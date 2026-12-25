@@ -2173,6 +2173,9 @@ public sealed partial class MpegAudioParser : IFormatParser, ICodecParser
         // The elements of the region's MP3 Surround streams, one scan a stream, in file order.
         public List<SurroundScan> Surrounds { get; } = [];
 
+        // The Enhancement node's stream also carries another extension's data.
+        public bool IsMixedEnhancement { get; set; }
+
         // The frames the Enhancement's signature leaves out as damaged.
         public int EnhancementLeftOut { get; set; }
 

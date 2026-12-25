@@ -108,6 +108,7 @@ internal sealed class UsacFrameDecoder : IFrameDecoder
     private readonly int[] _elementFirst;
     private readonly int[] _elementWidth;
     private readonly float[] _sbrPlanar;
+    private DelayedOutput _delayed;
     private readonly int _outChannels;
     private readonly int[] _outFirst;
     private readonly UsacMpsDecoder?[] _mps;
@@ -121,6 +122,9 @@ internal sealed class UsacFrameDecoder : IFrameDecoder
     // from the curve of docs/design/usac.md, "As built: MPEG Surround 2-1-2": the difference from an undisturbed decode is at most 1 percent of the peak from the fifth frame on).
     internal const int MpsUntrusted = 4;
     private readonly bool _hasMps;
+
+    // UsacDecoder.ForComparison.
+    public bool ForComparison { get; init; }
     private IPcmSink? _sink;
     private int _esbrUnits;
     private long _firstEsbrOffset;
@@ -137,7 +141,12 @@ internal sealed class UsacFrameDecoder : IFrameDecoder
     private readonly float[] _lpdFac = new float[256];
     private readonly float[] _lpdSlope;
     private readonly float[] _lpdShortSlope;
+    private readonly bool[] _isTailLost;
     private bool _isLpdTainted;
+    // The same after a unit that failed its checksum: written, and left out of the measurements (UsacLpd.Taint).
+    private bool _isLpdFailTainted;
+    private bool _isUnitFailTainted;
+    private int _sbrFailLeak;
     // The same for a unit whose samples may depend on the stand-in filter of 7.13.12: written, and left out of the measurements.
     private bool _isStartUpTainted;
 
@@ -164,15 +173,57 @@ internal sealed class UsacFrameDecoder : IFrameDecoder
     private bool _isFirst = true;
     private bool _lostBefore;
     private int _untrusted;
+
+    // Whether the last unit was withheld after a gap, and the current one changes the core after it: the transition reads back over that unit's output, which lacked what the lost unit left
+    // (up to 737 LSB of 16 bits for 633 samples on ISO's Cct_1_c1_CAc), so it is withheld too.
+    private bool _wasWithheld;
+    private bool _changesAfterWithheld;
+
+    // Per channel pair (by its first channel): whether the spectra and the coefficients kept for complex prediction are not the undamaged decode's, after a gap and after a failed checksum. A unit that
+    // predicts from them (use_prev_frame) or codes its coefficients as differences from them (delta_code_time) has a wrong spectrum too, and passes it on; the units it reaches through the overlap are left
+    // out with it (up to 3,832 LSB of 16 bits on ISO's Fd_2_c0_SfbCp).
+    private readonly bool[] _isSavedLost;
+    private readonly bool[] _isSavedFailed;
+    private readonly bool[] _isAlphaLost;
+    private readonly bool[] _isAlphaFailed;
+    private bool _usesPrevious;
+
+    // Whether the unit's estimate of the imaginary part filters with the window shape of a unit that was lost or failed (PreviousStart, CurrentLongShort).
+    private bool _isComplex;
+    private bool _isShapeLost;
+    private bool _isShapeFailed;
+    private int _predictionGapSpan;
+    private int _predictionFailSpan;
     // Per element and channel: the SBR envelope or noise floor values are still wrong after a gap, until a frame codes the channel's first envelope and first noise floor across frequency.
     private readonly bool[][] _sbrPending;
 
-    // Per element with MPEG Surround 2-1-2: whether its parameters, which a frame codes across time or keeps, still add to ones that the gap lost.
-    private readonly bool[] _mpsPending;
+    // Per element, after a unit that failed its checksum: the SBR header in force, and apart from it the two fields that sbrInfo() states again without a header.
+    private readonly HeaderTrust[] _sbrHeader;
+    private readonly HeaderTrust[] _sbrInfo;
+
+    // What MPEG Surround of each element still lacks after a gap and after a failed checksum (MpsTrust), and whether the current unit is still affected.
+    private readonly MpsTrust[] _mpsGap;
+    private readonly MpsTrust[] _mpsFail;
+    private readonly bool[] _isMpsAfterGap;
+    private readonly bool[] _isMpsAfterFail;
+
+    // The channels whose ACELP gain threshold is unknown since a gap (UsacLpd), and the units whose measurements still leave out what such a gain reaches: the frame lags by half its length.
+    private readonly bool[] _isThresholdLost;
+    private int _gainSpan;
 
     // The units after the one that clears the flags whose output still carries the wrong unit's QMF analysis history and the generator's history of it (the design's "plus the core's 1,024").
     internal const int SbrSettleUnits = 2;
+
+    // A stream that changes its crossover band between units keeps a difference longer: up to 78 LSB for 5,336 samples past the span above, lost, and 14 LSB, failed (ISO's eSbr_1_c2_TttXo). No bound is
+    // derived from the syntax, so the span is the largest measured, five units more, with one unit of margin.
+    private const int VaryingCrossoverSettleUnits = 4;
+    private readonly int[] _xover;
+    private bool _isXoverVarying;
+
+    private int SettleUnits => SbrSettleUnits + (_isXoverVarying ? VaryingCrossoverSettleUnits : 0);
     private int _sbrSettle;
+    private int _chirpSettle;
+    private int _headerSettle;
     private FailSpan _fail;
 
     public UsacFrameDecoder(DecodeContext context, DecodeConfig config, UsacSetup setup)
@@ -198,6 +249,10 @@ internal sealed class UsacFrameDecoder : IFrameDecoder
         _spectrum = new float[_channels][];
         _overlap = new float[_channels][];
         _saved = new float[_channels][];
+        _isSavedLost = new bool[_channels];
+        _isSavedFailed = new bool[_channels];
+        _isAlphaLost = new bool[_channels];
+        _isAlphaFailed = new bool[_channels];
         for (int ch = 0; ch < _channels; ch++)
         {
             _spectrum[ch] = new float[_lines];
@@ -212,6 +267,7 @@ internal sealed class UsacFrameDecoder : IFrameDecoder
         _isLpd = new bool[_channels];
         _prevLpd = new bool[_channels];
         _preTaint = new bool[_channels];
+        _isTailLost = new bool[_channels];
         _isAtStart = new bool[_channels];
         _tail = new float[_channels][];
         for (int ch = 0; ch < _channels; ch++)
@@ -241,7 +297,15 @@ internal sealed class UsacFrameDecoder : IFrameDecoder
         int elements = setup.Elements.Count;
         _sbrElements = new SbrElement?[elements];
         _sbrPending = new bool[elements][];
-        _mpsPending = new bool[elements];
+        _xover = new int[elements];
+        Array.Fill(_xover, -1);
+        _sbrHeader = [.. Enumerable.Range(0, elements).Select(static _ => new HeaderTrust())];
+        _sbrInfo = [.. Enumerable.Range(0, elements).Select(static _ => new HeaderTrust())];
+        _isThresholdLost = new bool[_channels];
+        _mpsGap = new MpsTrust[elements];
+        _mpsFail = new MpsTrust[elements];
+        _isMpsAfterGap = new bool[elements];
+        _isMpsAfterFail = new bool[elements];
         for (int e = 0; e < elements; e++)
         {
             _sbrPending[e] = new bool[2];
@@ -274,7 +338,15 @@ internal sealed class UsacFrameDecoder : IFrameDecoder
         _hasMps = _mps.Any(m => m is not null);
 
         _sbrPlanar = _isSbr ? new float[_outChannels * _outputLines] : _planar;
+        // Only stereoConfigIndex 3 runs SBR behind the upmix, whose hybrid filter then delays the output with it.
+        _delayed = new DelayedOutput(SbrReach(setup.SbrRatioIndex, _isHarmonic, _mps.Any(m => m is not null) && setup.Elements.Any(x => x.StereoConfigIndex == 3)));
     }
+
+    // The delay of eSBR's banks and buffers at the output rate, rounded up (SbrDelayTests): 6 slots of 64 samples behind the analysis at the ratios 2:1 and 8:3, 12 at 4:1; harmonic SBR adds the
+    // 32 columns of ESBR_HBE_DELAY_OFFSET (64 at 4:1), and SBR behind MPEG Surround 2-1-2 (stereoConfigIndex 3) the 6 slots of its hybrid filter.
+    internal static int SbrReach(int ratioIndex, bool isHarmonic, bool isBehindMps) =>
+        ratioIndex == 0 ? 0
+        : (ratioIndex switch { 1 => 1348, 2 => 963, _ => 962 }) + (isHarmonic ? (ratioIndex == 1 ? 4096 : 2048) : 0) + (isBehindMps ? 384 : 0);
 
     // The core channels of each element (a pair of stereoConfigIndex 1 codes one) and its output channels (a pair always makes two); returns the number of output channels.
     internal static int ChannelLayout(IReadOnlyList<(string Kind, int StereoConfigIndex)> elements, int[] coreFirst, int[] coreWidth, int[] outFirst)
@@ -298,6 +370,10 @@ internal sealed class UsacFrameDecoder : IFrameDecoder
     // decorrelators cross that unit, the after-gap span from it (MpsUntrusted frames in all).
     private int AfterGapSpan => _hasMps ? MpsUntrusted : _isHarmonic ? 2 : 1;
 
+    // After a failed checksum the same, and with SBR the units a gap withholds for the QMF histories (SbrSettleUnits after the first), which hold what was built from the failed unit: without
+    // them up to 455 LSB of 16 bits were left in the first measured unit of the fdk-aac files.
+    private int AfterFailSpan => Math.Max(AfterGapSpan, _isSbr ? SettleUnits + 1 : 1);
+
     // The units after one that depends on an unknown filter that depend on it too: eSBR's delay, and with MPEG Surround the upmix's decorrelators and envelopes, which carry it as far as after a gap.
     private int LeakUnits => Math.Max(SbrSettleUnits, _hasMps ? MpsUntrusted - 1 : 0);
 
@@ -305,6 +381,8 @@ internal sealed class UsacFrameDecoder : IFrameDecoder
     {
         private bool _isUntrusted;
         private int _tail;
+
+        public readonly bool IsUntrusted => _isUntrusted;
 
         public bool Next(bool fails, bool isIndependent, int afterGap)
         {
@@ -414,24 +492,44 @@ internal sealed class UsacFrameDecoder : IFrameDecoder
         _lostBefore = false;
         _unitOffset = frame.Bytes.FileStart;
         Array.Clear(_preTaint);
+        Array.Clear(_isMpsAfterGap);
+        Array.Clear(_isMpsAfterFail);
         if (primes)
         {
             Reset(record);
             Array.Fill(_isAtStart, isStart);
+            Array.Fill(_isTailLost, follows);
             _sbrGapLeak = 0;
+            _sbrFailLeak = 0;
             _sbrStartLeak = 0;
         }
 
         if (follows)
         {
+            Array.Fill(_isThresholdLost, true);
+            foreach (SbrElement? element in _sbrElements)
+            {
+                element?.ForgetChirp(false);
+            }
+
             _untrusted = AfterGapSpan;
+            Array.Fill(_isSavedLost, true);
+            Array.Fill(_isAlphaLost, true);
+            _isShapeLost = true;
             if (_isSbr)
             {
                 for (int e = 0; e < _sbrPending.Length; e++)
                 {
                     Array.Clear(_sbrPending[e]);
                     Array.Fill(_sbrPending[e], true, 0, SbrChannels(e));
-                    _mpsPending[e] = _mps[e] is not null;
+                }
+            }
+
+            for (int e = 0; e < _mps.Length; e++)
+            {
+                if (_mps[e] is { } mps)
+                {
+                    _mpsGap[e].Lose(mps);
                 }
             }
         }
@@ -439,10 +537,10 @@ internal sealed class UsacFrameDecoder : IFrameDecoder
         _isFirst = false;
         _context.CancellationToken.ThrowIfCancellationRequested();
         Charge(record, slots, primes);
-        bool sbrPending = _sbrPending.Any(static x => x[0] || x[1]) || _mpsPending.Any(static x => x);
+        bool sbrPending = _sbrPending.Any(static x => x[0] || x[1]);
         if (follows)
         {
-            _sbrSettle = _isSbr ? SbrSettleUnits + 1 : 0;
+            _sbrSettle = _isSbr ? SettleUnits + 1 : 0;
         }
 
         int at = 0;
@@ -467,7 +565,7 @@ internal sealed class UsacFrameDecoder : IFrameDecoder
             else if (unit == 0 || primes)
             {
                 isIndependent = record[(at * BlockRecord.Stride) + BlockRecord.Tag] != 0;
-                DecodeUnit(record, at, unit);
+                DecodeUnit(record, at, unit, frame.FailsChecksum);
             }
 
             at = end;
@@ -494,33 +592,101 @@ internal sealed class UsacFrameDecoder : IFrameDecoder
             _isStartPreTainted = false;
         }
 
-        bool isWithheld = _untrusted > 0 || _isLpdTainted || sbrPending || _sbrSettle > 0;
+        bool isWithheld = _untrusted > 0 || _isLpdTainted || sbrPending || _sbrSettle > 0 || _changesAfterWithheld || _predictionGapSpan > 0;
+        _predictionGapSpan = Math.Max(0, _predictionGapSpan - 1);
+        _isShapeLost = false;
+        _isShapeFailed = false;
+        _wasWithheld = _untrusted > 0;
+        _changesAfterWithheld = false;
         _sbrSettle = Math.Max(0, _sbrSettle - 1);
+        bool isChirpSettling = _chirpSettle > 0;
+        _chirpSettle = Math.Max(0, _chirpSettle - 1);
         bool isStartUp = _isStartUpTainted;
         _isStartUpTainted = false;
         _isLpdTainted = false;
-        bool isFailWithheld = _fail.Next(frame.FailsChecksum, isIndependent, AfterGapSpan);
+        bool isLpdFailed = _isLpdFailTainted;
+        _isLpdFailTainted = false;
+        bool isFailWithheld = _fail.Next(frame.FailsChecksum, isIndependent, AfterFailSpan) || isLpdFailed || _predictionFailSpan > 0;
+        _predictionFailSpan = Math.Max(0, _predictionFailSpan - 1);
         _untrusted = Math.Max(0, _untrusted - 1);
+        isWithheld |= _isMpsAfterGap.Contains(true);
+        isFailWithheld |= _isMpsAfterFail.Contains(true) || _headerSettle > 0;
+        _headerSettle = Math.Max(0, _headerSettle - 1);
 
+        if (frame.FailsChecksum || _fail.IsUntrusted)
+        {
+            Array.Fill(_isSavedFailed, true);
+            Array.Fill(_isAlphaFailed, true);
+            _isShapeFailed = true;
+        }
+
+        // The linear prediction core's memory holds what the failed unit and those that depend on it built.
+        if (frame.FailsChecksum || _fail.IsUntrusted)
+        {
+            foreach (UsacLpd? lpd in _lpd)
+            {
+                lpd?.Taint();
+            }
+        }
+
+        // The upmix settles from the last unit that is wrong: the failed one, and those that depend on it.
+        if (frame.FailsChecksum || _fail.IsUntrusted || isLpdFailed)
+        {
+            for (int e = 0; e < _mps.Length; e++)
+            {
+                if (_mps[e] is { } mps)
+                {
+                    _mpsFail[e].Lose(mps);
+                }
+            }
+
+            foreach (UsacLpd? lpd in _lpd)
+            {
+                lpd?.Distrust();
+            }
+        }
+
+        int skip = _delayed.Next(_context, frame.FirstSample, _outputLines, isWithheld, isFailWithheld, false);
         if (isWithheld)
         {
             _context.Withhold(frame.FirstSample, _outputLines, WithholdReason.AfterGap);
             return 0;
         }
 
+        int kept = _outputLines - skip;
         if (isFailWithheld)
         {
-            _context.WithholdFromMeasurements(frame.FirstSample, _outputLines);
+            _context.WithholdFromMeasurements(frame.FirstSample + skip, kept);
+        }
+
+        if (isChirpSettling)
+        {
+            _context.WithholdFromMeasurements(frame.FirstSample + skip, kept, WithholdReason.AfterGap);
+        }
+
+        if (_gainSpan > 0)
+        {
+            _gainSpan--;
+            _context.WithholdFromMeasurements(frame.FirstSample + skip, kept, WithholdReason.AfterGap);
         }
 
         if (isStartUp)
         {
-            _context.WithholdFromMeasurements(frame.FirstSample, _outputLines, WithholdReason.StartUpFilter);
+            _context.WithholdFromMeasurements(frame.FirstSample + skip, kept, WithholdReason.StartUpFilter);
         }
 
         _sink ??= _context.DeclareOutput(new PcmFormat(_isSbr ? _setup.SbrSampleRate : _config.SampleRate, _outChannels, 32, SampleFormat.Float32) { ChannelLayout = _config.Layout });
-        _sink.Write(new PcmBlock(frame.FirstSample, _outputLines, _outChannels, _outputLines, _sbrPlanar));
-        return _outputLines;
+        if (skip > 0)
+        {
+            DelayedOutput.DropStart(_sbrPlanar, _outChannels, _outputLines, _outputLines, skip);
+        }
+
+        if (kept > 0)
+        {
+            _sink.Write(new PcmBlock(frame.FirstSample + skip, kept, _outChannels, _outputLines, _sbrPlanar));
+        }
+
+        return kept;
     }
 
     // The first tool of the access unit's SBR data that the decoder does not take, or null: bs_pvc_mode 3, which libxaac does not decode either. The units of an audio pre-roll
@@ -564,6 +730,13 @@ internal sealed class UsacFrameDecoder : IFrameDecoder
             _lpd[ch]?.Reset();
         }
 
+        Array.Clear(_isSavedLost);
+        Array.Clear(_isSavedFailed);
+        Array.Clear(_isAlphaLost);
+        Array.Clear(_isAlphaFailed);
+        _isShapeLost = false;
+        _isShapeFailed = false;
+
         foreach (SbrElement? element in _sbrElements)
         {
             element?.Reset();
@@ -574,6 +747,11 @@ internal sealed class UsacFrameDecoder : IFrameDecoder
         {
             mps?.Reset();
         }
+
+        Array.Clear(_isThresholdLost);
+        _gainSpan = 0;
+        Array.Clear(_mpsGap);
+        Array.Clear(_mpsFail);
 
         int slots = record[BlockRecord.Slots];
         for (int ch = 0; ch < _channels; ch++)
@@ -755,12 +933,13 @@ internal sealed class UsacFrameDecoder : IFrameDecoder
     }
 
     // One access unit's channel streams, from slot first on, in the order of the elements.
-    private void DecodeUnit(ReadOnlySpan<int> record, int first, int unit)
+    private void DecodeUnit(ReadOnlySpan<int> record, int first, int unit, bool failsChecksum)
     {
         for (int ch = 0; ch < _channels; ch++)
         {
             ReadOnlySpan<int> slot = record.Slice((first + ch) * BlockRecord.Stride, BlockRecord.Stride);
             _isLpd[ch] = slot[BlockRecord.UsacCoreMode] != 0;
+            _changesAfterWithheld |= unit == 0 && _isLpd[ch] != _prevLpd[ch] && _wasWithheld;
             if (_isLpd[ch])
             {
                 continue;
@@ -806,6 +985,7 @@ internal sealed class UsacFrameDecoder : IFrameDecoder
             }
             else
             {
+                _isThresholdLost[ch] = false;
                 Synthesize(ch, slot);
 
                 // The frame takes its first samples from the tail of the linear prediction core before it: those that lag out of a tainted frame are tainted.
@@ -815,10 +995,13 @@ internal sealed class UsacFrameDecoder : IFrameDecoder
                 _prevLpd[ch] = false;
             }
 
+            _isTailLost[ch] = false;
             _isAtStart[ch] = false;
             bool isFromStartUp = _lpd[ch]?.IsFromStartUp == true;
             _isUnitStartTainted |= isTainted && isFromStartUp;
-            _isUnitGapTainted |= isTainted && !isFromStartUp;
+            bool isFromFailure = _lpd[ch]?.IsFromFailure == true;
+            _isUnitGapTainted |= isTainted && !isFromStartUp && !isFromFailure;
+            _isUnitFailTainted |= isTainted && !isFromStartUp && isFromFailure;
             if (unit != 0)
             {
                 _preTaint[ch] = NextPreTaint(_isLpd[ch], _preTaint[ch], isTainted);
@@ -834,28 +1017,32 @@ internal sealed class UsacFrameDecoder : IFrameDecoder
             }
 
             _isStartUpTainted |= isTainted && isFromStartUp;
-            _isLpdTainted |= isTainted && !isFromStartUp;
+            _isLpdTainted |= isTainted && !isFromStartUp && !isFromFailure;
+            _isLpdFailTainted |= isTainted && !isFromStartUp && isFromFailure;
         }
 
         if (_isSbr)
         {
-            RunSbr(record, unit);
+            RunSbr(record, unit, failsChecksum);
             if (unit == 0)
             {
                 _isStartUpTainted |= _sbrStartLeak > 0;
                 _isLpdTainted |= _sbrGapLeak > 0;
+                _isLpdFailTainted |= _sbrFailLeak > 0;
             }
 
             _sbrStartLeak = _isUnitStartTainted ? LeakUnits : Math.Max(0, _sbrStartLeak - 1);
             _sbrGapLeak = _isUnitGapTainted ? LeakUnits : Math.Max(0, _sbrGapLeak - 1);
+            _sbrFailLeak = _isUnitFailTainted ? LeakUnits : Math.Max(0, _sbrFailLeak - 1);
         }
 
         _isUnitStartTainted = false;
         _isUnitGapTainted = false;
+        _isUnitFailTainted = false;
     }
 
     // The SBR stage of every element of the unit: the high band from the core's samples and the element's SBR data of this unit, and the 64-band synthesis to twice the core's rate.
-    private void RunSbr(ReadOnlySpan<int> record, int unit)
+    private void RunSbr(ReadOnlySpan<int> record, int unit, bool failsChecksum)
     {
         int channelSlots = record[BlockRecord.Slots];
         int sbrSlots = record[BlockRecord.SbrSlots];
@@ -871,7 +1058,7 @@ internal sealed class UsacFrameDecoder : IFrameDecoder
             // libxaac's harmonic flag is stream-wide (ixheaacd_create.c ORs it over the elements, ixheaacd_sbrdecoder.c copies it to every SBR channel), so an LFE element, which has no SbrConfig of its own, is delayed like the others.
             bool isMps = _mps[e] is not null;
             bool isUpmixFirst = isMps && layout.StereoConfigIndex == 3;
-            SbrElement element = _sbrElements[e] ??= new SbrElement(_setup.SbrSampleRate, _lines, false, false, true, layout.Kind == "LFE" ? _isHarmonic : layout.HarmonicSbr, _setup.SbrRatioIndex switch { 1 => 16, 2 => 24, _ => 32 });
+            SbrElement element = _sbrElements[e] ??= new SbrElement(_setup.SbrSampleRate, _lines, false, false, true, layout.Kind == "LFE" ? _isHarmonic : layout.HarmonicSbr, _setup.SbrRatioIndex switch { 1 => 16, 2 => 24, _ => 32 }) { ForComparison = ForComparison };
             element.Configure(isMps && !isUpmixFirst ? 1 : width);
             element.Regroup = isMps && !isUpmixFirst;
             ReadOnlySpan<int> slot = default;
@@ -891,14 +1078,28 @@ internal sealed class UsacFrameDecoder : IFrameDecoder
             }
 
             int sbrChannels = SbrChannels(e);
+            if (sbrChannels > 0 && !failsChecksum && !slot.IsEmpty && slot[SbrRecord.Valid] == 1)
+            {
+                _isXoverVarying |= _xover[e] >= 0 && _xover[e] != slot[SbrRecord.XoverBand];
+                _xover[e] = slot[SbrRecord.XoverBand];
+            }
+
+            if (sbrChannels > 0 && IsSbrHeaderDoubtful(e, slot, failsChecksum) && !failsChecksum)
+            {
+                // As after the failed unit itself, for as long as its header is in force.
+                _headerSettle = SettleUnits + 1;
+                Array.Fill(_sbrPending[e], true, 0, sbrChannels);
+            }
+
             if (isUpmixFirst)
             {
-                RunUpmixFirst(record, unit, e, element, slot);
+                RunUpmixFirst(record, unit, e, element, slot, failsChecksum);
                 SettleEnvelope(e, element, slot, sbrChannels);
                 continue;
             }
 
             element.Process(_planar, _elementFirst[e], _lines, slot);
+            SettleChirp(element, failsChecksum);
             SettleEnvelope(e, element, slot, sbrChannels);
             if (isMps)
             {
@@ -922,6 +1123,43 @@ internal sealed class UsacFrameDecoder : IFrameDecoder
         return width == 0 || layout.Kind == "LFE" ? 0 : _mps[e] is not null && layout.StereoConfigIndex != 3 ? 1 : Math.Min(width, 2);
     }
 
+    // This unit and the one after it, which the filter banks' histories reach, are left out while the chirp factors may differ.
+    private void SettleChirp(SbrElement element, bool failsChecksum)
+    {
+        if (failsChecksum)
+        {
+            element.ForgetChirp(true);
+        }
+        else if (element.IsChirpUnsettled && element.IsChirpUnsettledByFailure)
+        {
+            _headerSettle = Math.Max(_headerSettle, 2);
+        }
+        else if (element.IsChirpUnsettled)
+        {
+            _chirpSettle = 2;
+        }
+    }
+
+    private bool IsSbrHeaderDoubtful(int e, ReadOnlySpan<int> slot, bool failsChecksum)
+    {
+        scoped ReadOnlySpan<int> header = default;
+        scoped ReadOnlySpan<int> info = default;
+        Span<int> pair = stackalloc int[2];
+        Span<int> rest = stackalloc int[SbrRecord.SmoothingMode - SbrRecord.AmpRes + 1];
+        int stated = slot.IsEmpty ? 0 : slot[SbrRecord.HasHeader];
+        if (!slot.IsEmpty && slot[SbrRecord.Valid] == 1)
+        {
+            slot[SbrRecord.AmpRes..(SbrRecord.SmoothingMode + 1)].CopyTo(rest);
+            (pair[0], pair[1]) = (slot[SbrRecord.AmpRes], slot[SbrRecord.XoverBand]);
+            (rest[0], rest[SbrRecord.XoverBand - SbrRecord.AmpRes]) = (0, 0);
+            header = rest;
+            info = pair;
+        }
+
+        bool headerDoubt = _sbrHeader[e].Read(header, stated == SbrRecord.FullHeader, failsChecksum);
+        return _sbrInfo[e].Read(info, stated != 0, failsChecksum) || headerDoubt;
+    }
+
     private void SettleEnvelope(int e, SbrElement element, ReadOnlySpan<int> slot, int channels)
     {
         for (int c = 0; c < channels && c < 2; c++)
@@ -929,6 +1167,8 @@ internal sealed class UsacFrameDecoder : IFrameDecoder
             if (_sbrPending[e][c] && SbrElement.CodesAcrossFrequency(element.IsActive, slot, c, true))
             {
                 _sbrPending[e][c] = false;
+                // The banks' and the generator's histories still hold the wrong units, from the unit that states the values again, not from the gap.
+                _sbrSettle = SettleUnits + 1;
             }
         }
     }
@@ -970,17 +1210,22 @@ internal sealed class UsacFrameDecoder : IFrameDecoder
             throw new InvalidDataException("The access unit's MPEG Surround data is missing or damaged");
         }
 
-        if (_mpsPending[e] && UsacMpsDecoder.CodesAcrossFrequency(slot))
-        {
-            _mpsPending[e] = false;
-        }
-
+        _mpsGap[e].Read(slot, _mps[e]!);
+        _mpsFail[e].Read(slot, _mps[e]!);
         return slot;
+    }
+
+    // isBehindSbr: the upmix's input is SBR's output, not the core's (stereoConfigIndex 3).
+    private void StepMps(int e, bool isBehindSbr)
+    {
+        bool isGapSettling = isBehindSbr && (_sbrSettle > 0 || _chirpSettle > 0 || Array.IndexOf(_sbrPending[e], true) >= 0);
+        _isMpsAfterGap[e] = _mpsGap[e].Step(_outputLines / 64, _mps[e]!, isGapSettling);
+        _isMpsAfterFail[e] = _mpsFail[e].Step(_outputLines / 64, _mps[e]!, isBehindSbr && _headerSettle > 0);
     }
 
     // stereoConfigIndex 3: both core channels (downmix and residual, or the pseudo left/right pair) go through the analysis alone, the upmix makes the two channels' QMF domains, and the
     // high band of each is made from its upmixed low band with the pair's SBR data (ixheaacd_sbr_dec_from_mps).
-    private void RunUpmixFirst(ReadOnlySpan<int> record, int unit, int e, SbrElement element, ReadOnlySpan<int> sbrSlot)
+    private void RunUpmixFirst(ReadOnlySpan<int> record, int unit, int e, SbrElement element, ReadOnlySpan<int> sbrSlot, bool failsChecksum)
     {
         ReadOnlySpan<int> slot = FindMps(record, unit, e);
         element.AnalyzeForUpmix(_planar, _elementFirst[e], _lines, _upmixRe, _upmixIm);
@@ -996,7 +1241,9 @@ internal sealed class UsacFrameDecoder : IFrameDecoder
             throw;
         }
 
+        StepMps(e, false);
         element.Process(_planar, _elementFirst[e], _lines, sbrSlot, mps);
+        SettleChirp(element, failsChecksum);
         for (int c = 0; c < 2; c++)
         {
             mps.SynthesizeSamples(c, element.Real(c), element.Imaginary(c), _sbrPlanar.AsSpan((_outFirst[e] + c) * _outputLines, _outputLines));
@@ -1025,6 +1272,7 @@ internal sealed class UsacFrameDecoder : IFrameDecoder
             throw;
         }
 
+        StepMps(e, _isSbr);
         for (int c = 0; c < 2; c++)
         {
             mps.SynthesizeSamples(c, _sbrPlanar.AsSpan((_outFirst[e] + c) * _outputLines, _outputLines));
@@ -1040,10 +1288,27 @@ internal sealed class UsacFrameDecoder : IFrameDecoder
     {
         UsacLpd lpd = _lpd[ch] ??= new UsacLpd(_lines, _config.SampleRate);
         Span<float> output = _planar.AsSpan(ch * _lines, _lines);
+        if (_isThresholdLost[ch])
+        {
+            _isThresholdLost[ch] = false;
+            lpd.Distrust();
+        }
+
+        // The unit after a gap starts from no tail: what was before it may have been of either core.
+        if (_isTailLost[ch] && !_prevLpd[ch])
+        {
+            lpd.LoseTail();
+        }
+
         lpd.Decode(slot, ref _seed[ch], _prevLpd[ch], _tail[ch], _lastSequence[ch] == 2, output, _isAtStart[ch]);
         for (int i = 0; i < output.Length; i++)
         {
             output[i] *= 1f / 32768f;
+        }
+
+        if (lpd.IsGainUnknown)
+        {
+            _gainSpan = 2;
         }
 
         return lpd.IsTainted;
@@ -1144,6 +1409,8 @@ internal sealed class UsacFrameDecoder : IFrameDecoder
             ApplyTns(ch + 1, second);
         }
 
+        _usesPrevious = false;
+        _isComplex = false;
         if (mask == 3)
         {
             ComplexPrediction(ch, first, second);
@@ -1158,6 +1425,16 @@ internal sealed class UsacFrameDecoder : IFrameDecoder
             ApplyTns(ch, first);
             ApplyTns(ch + 1, second);
         }
+
+        bool differs = mask == 3 && (first[BlockRecord.UsacStereo] & BlockRecord.UsacFlagDeltaTime) != 0;
+        _isAlphaLost[ch] &= differs;
+        _isAlphaFailed[ch] &= differs;
+        _isSavedLost[ch] = _isAlphaLost[ch] || (_isComplex && _isShapeLost) || (_usesPrevious && _isSavedLost[ch]);
+        _isSavedFailed[ch] = _isAlphaFailed[ch] || (_isComplex && _isShapeFailed) || (_usesPrevious && _isSavedFailed[ch]);
+
+        // This unit's overlap carries a wrong spectrum into the next one.
+        _predictionGapSpan = _isSavedLost[ch] ? 2 : _predictionGapSpan;
+        _predictionFailSpan = _isSavedFailed[ch] ? 2 : _predictionFailSpan;
 
         _spectrum[ch].AsSpan(offset, bins).CopyTo(savedLeft.AsSpan(offset, bins));
         _spectrum[ch + 1].AsSpan(offset, bins).CopyTo(savedRight.AsSpan(offset, bins));
@@ -1199,7 +1476,7 @@ internal sealed class UsacFrameDecoder : IFrameDecoder
         bool isFilling = (noise & (1 << 16)) != 0;
         int level = noise & 0xFF;
         int noiseOffset = (noise >> 8) & 0xFF;
-        float noiseAmplitude = level > 0 && level < NoiseLevels.Length ? NoiseLevels[level] : 0f;
+        float noiseAmplitude = !ForComparison && level > 0 && level < NoiseLevels.Length ? NoiseLevels[level] : 0f;
         int fillStart = _lines == 768 ? (isShort ? 15 : 120) : (isShort ? 20 : 160);
         ReadOnlySpan<int> values = slot.Slice(BlockRecord.Spectrum, 1024);
         int groups = isShort ? slot[BlockRecord.Groups] : 1;
@@ -1326,6 +1603,8 @@ internal sealed class UsacFrameDecoder : IFrameDecoder
         float factor = (stereo & BlockRecord.UsacFlagPredictionDirection) != 0 ? -1f : 1f;
         bool isComplex = (stereo & BlockRecord.UsacFlagComplexCoefficients) != 0;
         bool usesPrevious = (stereo & BlockRecord.UsacFlagPreviousFrame) != 0;
+        _usesPrevious = isComplex && usesPrevious;
+        _isComplex = isComplex;
         ReadOnlySpan<int> used = first.Slice(BlockRecord.MidSide, 512);
         ReadOnlySpan<int> alphas = first.Slice(BlockRecord.Codebooks, 512);
         float[] left = _spectrum[ch];

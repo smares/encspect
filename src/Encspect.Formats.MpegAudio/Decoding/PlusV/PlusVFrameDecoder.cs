@@ -43,7 +43,6 @@ internal sealed class PlusVFrameDecoder : IFrameDecoder
     private bool _wasSilent;
     // Whether the frame before had noise bands, whose filters still run for this one as the levels fall.
     private bool _hadNoise;
-    private bool _isFresh = true;
     private bool _isShort;
 
     public PlusVFrameDecoder(DecodeContext context, MpegHeader stream, int channels, PlusVPlan plan, Action<long, double[][]>? noise)
@@ -88,12 +87,12 @@ internal sealed class PlusVFrameDecoder : IFrameDecoder
             return 0;
         }
 
-        if (frame.FollowsGap && !_isFresh)
+        // Also before the first frame that decodes: a lost first frame is a loss like any other.
+        if (frame.FollowsGap)
         {
             Lose();
         }
 
-        _isFresh = false;
         Synthesize(blocks[..count], frame.FirstSample);
         Upsample(coreSamples);
 
@@ -148,7 +147,7 @@ internal sealed class PlusVFrameDecoder : IFrameDecoder
 
             if (isSilent || isRising)
             {
-                _context.WithholdFromMeasurements(first, samples, WithholdReason.NoFatBlock);
+                _context.WithholdFromMeasurements(first, samples, data.Reason == PlusVReason.OtherExtension ? WithholdReason.OtherExtension : WithholdReason.NoFatBlock);
             }
         }
 

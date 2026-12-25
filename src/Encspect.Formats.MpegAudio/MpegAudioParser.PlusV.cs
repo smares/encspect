@@ -129,7 +129,7 @@ public sealed partial class MpegAudioParser
         Node Field(string name, int start, int end, NodeValue? value, string description) =>
             Node.FromBits(name, mapped, start, Math.Min(end, totalBits), value, NodeKind.Detail, description, Topics.Mp3V);
 
-        Node frame = Node.FromBits("PlusV Frame", mapped, 0, totalBits, Bytes(r.DataLength), NodeKind.Detail, ExplainPlusV.Frame, Topics.Mp3V);
+        Node frame = Node.FromBits("PlusV Frame", mapped, 0, totalBits, Bytes(r.DataLength), NodeKind.FrameExtension, ExplainPlusV.Frame, Topics.Mp3V);
         int offset = 0;
         var trace = new List<PlusVField>();
         for (int b = 0; offset < data.Length; b++)
@@ -274,6 +274,7 @@ public sealed partial class MpegAudioParser
         PlusVReason.NoData => "Off: no data",
         PlusVReason.DataInvalid => $"Off: data invalid, {PlusVFaultText(r.Fault)}",
         PlusVReason.ChannelsDiffer => "Off: channels differ",
+        PlusVReason.OtherExtension => "Off: another extension's data",
         _ => "Off: waiting for a fat block",
     };
 
@@ -457,6 +458,11 @@ public sealed partial class MpegAudioParser
             if (t.Waiting > 0)
             {
                 offNode.Add("Waiting for a fat block", start, length, FramesText(t.Waiting), ExplainPlusV.OffWaiting);
+            }
+
+            if (t.OtherExtension > 0)
+            {
+                offNode.Add("Another extension's data", start, length, FramesText(t.OtherExtension), ExplainPlusV.OffOtherExtension);
             }
         }
     }

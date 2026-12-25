@@ -157,7 +157,7 @@ public sealed partial class MpegAudioParser
         Node Field(string name, int start, int end, NodeValue? value, string description, string? topic = null) =>
             Node.FromBits(name, mapped, start, end, value, NodeKind.Detail, description, topic);
 
-        Node element = Node.FromBits("SBR Element", mapped, 0, totalBits, Bytes(r.DataLength), NodeKind.Detail, ExplainSbr.Element, Topics.Mp3Pro);
+        Node element = Node.FromBits("SBR Element", mapped, 0, totalBits, Bytes(r.DataLength), NodeKind.FrameExtension, ExplainSbr.Element, Topics.Mp3Pro);
         element.Add(Field("HasSbrHeader", 2, 3, NodeValue.Boolean((segment[0] & 0x20) != 0), ExplainSbr.HasSbrHeader, Topics.Mp3Pro));
         element.Add(Field("IsMonoElement", 3, 4, NodeValue.Boolean((segment[0] & 0x10) != 0), ExplainSbr.IsMonoElement, Topics.Mp3Pro));
         int bodyBit = framing.HasElement ? framing.BodyBit : 12;
@@ -203,6 +203,7 @@ public sealed partial class MpegAudioParser
             SbrReason.SecondChannelFailed => "second channel failed",
             SbrReason.ElementType => "element type changed",
             SbrReason.FirstFrameGate => "first-frame gate",
+            SbrReason.OtherExtension => "another extension's data",
             _ => null,
         };
         return reason is null ? decision : $"{decision}: {reason}";

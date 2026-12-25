@@ -150,10 +150,11 @@ public class MpegDecoderTests
     [Fact]
     public void AMultichannelStreamWithAnExtensionBitstreamMeasuredAsItsBaseStereoSaysSo()
     {
-        StreamMeasurements m = MeasureLayer2("mc-extension-header.mp2");
+        // Read without its .ext file.
+        StreamMeasurements m = MeasureLayer2("../extension/philips-448-384.mp2");
 
         Assert.Equal(2, m.Channels);
-        Assert.Equal("the decoder outputs 2 channels of the stream's 5, and only those were measured", m.Reason);
+        Assert.Equal("the decoder outputs 2 channels of the stream's 6, and only those were measured", m.Reason);
     }
 
     [Fact]

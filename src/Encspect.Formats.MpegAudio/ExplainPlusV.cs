@@ -62,6 +62,7 @@ internal static class ExplainPlusV
     public const string OffNoData = "The frame has no PlusV data, so the high band stops until the next Fat Data Block.";
     public const string OffInvalid = "A block of the frame breaks a rule of the format, so none of the frame's blocks is used.";
     public const string OffChannels = "The stream's Fat Data Blocks declare another channel count than the MP3 core has, which the specification forbids (4.1.1), so the core plays alone.";
+    public const string OffOtherExtension = "The frame's ancillary data are another extension's, as in files joined one behind the other, so the core plays alone.";
     public const string OffWaiting = "Lean blocks whose values cannot be known, after missing or broken data, until the next Fat Data Block.";
 
     public const string PresenceSeries = "Whether each frame has PlusV data.";

@@ -1,6 +1,6 @@
 # The MPEG-2 multichannel extension bitstream and multilingual channels
 
-Status: design of 2026-12-24, with the lead's [decisions](#decisions-for-the-lead) of that day. Pull request 1 (the extension file and the pair) is built. Plan 0.6, "The MPEG-2 multichannel extension bitstream and multilingual channels" ([plan.md](../plan.md)). Written at `main` 0db0d7ce6.
+Status: design of 2026-12-24, with the lead's [decisions](#decisions-for-the-lead) of that day. Pull requests 1 (the extension file and the pair) and 2 (the main channels decoded) are built. Plan 0.6, "The MPEG-2 multichannel extension bitstream and multilingual channels" ([plan.md](../plan.md)). Written at `main` 0db0d7ce6.
 
 An MPEG-1 Layer II frame can carry the data of further channels in its ancillary data (ISO/IEC 13818-3 2.5). Where they do not fit, they continue in a second file, the extension bitstream. Encspect reads and decodes the part in the base frames today; this design adds the second file and the multilingual channels, up to seven further programs coded beside the main ones.
 
@@ -243,7 +243,8 @@ Pull request 1 corrects both.
 | Multichannel CRC fails in the joined data | lost, a gap follows (today's rule for the base part) | `mpeg-audio.multichannel-crc-mismatch` |
 | Data run past the joined string | lost, a gap follows; where only the multilingual data do, only their frame is | `mpeg-audio.multichannel-too-long`, `mpeg-audio.multilingual-too-long` |
 | Bytes that are no extension frame | a gap in the file, see the rule | `mpeg-audio.extension-junk` |
-| The last extension frame is cut | read as far as it goes; lost unless its data fit | `mpeg-audio.extension-truncated` |
+| An extension frame is cut | where the file ends inside it, read as far as it goes and lost unless its data fit; in the middle of the file, where the lost bytes may be anywhere, not read: lost unless the data fit the base frame | `mpeg-audio.extension-truncated` |
+| Bytes that are no whole frames follow a frame, with no sync word at its stated end | the frame may have gained bytes, and is not read: lost unless the data fit the base frame | `mpeg-audio.extension-junk` |
 | Fewer extension frames than announced | the base frames without one are lost, unless their main data fit the base part | `mpeg-audio.extension-frames-missing` |
 | More extension frames than announced | paired as far as there are base frames; the rest is counted | `mpeg-audio.extension-frames-left` |
 | The file holds none, or belongs to another stream | not used, stereo base | `mpeg-audio.extension-mismatch` |
@@ -415,6 +416,18 @@ The rules below were decided in the review of pull request 1 (the lead, 2026-12-
 
 - **The joined side information** gives the figures of the transmission channels for continued frames already, which the survey listed with pull request 2.
 - **A removed extension frame that leaves no gap** shifts the pairs; only the CRCs and lengths can show it.
+
+## As built: pull request 2
+
+- **Which pairs are decoded** with the extension: the pair is used and the pairing states no `FramesShort` or `FramesLeft`. Without that, a stream still gets the plan where every frame's main data fit its base frame.
+- **Lost frames** of a damaged pair are lost in all channels, as planned; no stereo concealment.
+- **A cut extension frame in the middle of the file:** a frame that no sync word follows, inside whose stated length another frame starts, ends there and is reported as cut. Its extension frame is not read, however much of the data seem to fit, since where the bytes went is not known; the base frame is decoded where it holds the data whole, else lost.
+- **A frame followed by bytes that are no whole frames,** with no sync word at its stated end, may have gained bytes, and is not read either. A gap of a whole number of frames says nothing against the frame before it.
+- **Damage** is tested in every frame of two Philips pairs, one at a time: the base frame zeroed or cut; the extension frame with a failing CRC, without its sync word, cut in half, or with 1, 3 or 20 bytes deleted or inserted. Every measured sample is within 4 LSB of 16 bits of the undamaged pair's (`ExtensionDamageTests`); a case that falls back to the stereo base, or that changes the file's first frame, is left out. Damage past the bits a CRC covers that changes no length is not tested and passes unseen.
+- **The first frame:** after a lost or failed first frame the same span is withheld as after any other, for every MPEG audio stream. Bytes between a VBR header frame and the first audio frame count as leading junk does: nothing is withheld for them.
+- **The limit of pairing by order** (two faults, one without a trace): an extension frame removed whole, with a gap that cannot be counted further on, leaves the frames between them paired with the wrong extension frames, since after such a gap the counts are not compared. The stricter rule, no decoding with the extension after any uncountable gap, would cost the good half of every file with one bad gap, so it is not taken.
+- **Determinism:** the decode goldens of the pairs' fixtures hold the PCM hash, checked on every platform.
+- **Checked against:** the eight conformance streams with an extension file, within 1 LSB of 16 bits of ISO's reference, and mctoolamed as a black box on the conformance streams and the pairs' fixtures.
 
 ## Decisions for the lead
 

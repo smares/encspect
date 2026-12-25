@@ -1,0 +1,10 @@
+{
+ "description": "40 silent MPEG-2.5 Layer III frames with MP3+V blocks.",
+ "derived": {
+  "from": "hand-built",
+  "tool": "make_mp3_combination_fixtures.py"
+ },
+ "findings": [
+  "mpeg-audio.unexpected-extension"
+ ]
+}

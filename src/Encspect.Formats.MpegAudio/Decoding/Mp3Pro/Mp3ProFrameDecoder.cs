@@ -49,6 +49,12 @@ internal sealed class Mp3ProFrameDecoder : IFrameDecoder
     private bool _keepsWide;
     // The frames before the first accepted header and the settle frames after it: written, and left out of the measurements as "no SBR header".
     private Tracker _head;
+    private int _chirpSpan;
+    private bool _isChirpSpanByFailure;
+
+    // A gap, a lost frame or a failed SBR CRC may have taken a header with it; and the next record, if any, that holds an accepted one.
+    private bool _isHeaderDoubted;
+    private int _nextHeader = -1;
     private int _coreSpan;
     // The same spans for the second channel of the core's frames. Mono frames feed the band replication of the second channel with their signal, but leave its core state (overlap and
     // synthesis history) and its coded references alone, so what a loss or a failed checksum did to those is still there at the next two-channel frame: these count two-channel frames only.
@@ -158,6 +164,7 @@ internal sealed class Mp3ProFrameDecoder : IFrameDecoder
         if (gap)
         {
             BeginSpan();
+            _isHeaderDoubted = true;
         }
 
         int index = _plan.Current;
@@ -171,6 +178,7 @@ internal sealed class Mp3ProFrameDecoder : IFrameDecoder
         {
             Restart();
             BeginSpan();
+            _isHeaderDoubted = true;
             _leftOut = WithholdReason.AfterGap;
             return 0;
         }
@@ -207,7 +215,7 @@ internal sealed class Mp3ProFrameDecoder : IFrameDecoder
 
         // A frame before the first accepted header is the core upsampled with band replication off, written as the black-box comparison with Musicmatch 10 shows (docs/design/mp3pro.md, "What is withheld"); it opens no
         // span, and the measurements leave it out. A span a gap opened before the header ends after its minimum of frames, and the frames after it are written like any other before the header.
-        bool isNoHeader = !isActive && record.Decision == SbrDecision.Off && record.Reason == SbrReason.BeforeHeader;
+        bool isNoHeader = !isActive && record.Decision == SbrDecision.Off && record.Reason is SbrReason.BeforeHeader or SbrReason.OtherExtension;
         bool isBeforeHeader = isNoHeader && (!_gap.Active || _gap.Count >= _gap.Minimum);
         if (isBeforeHeader)
         {
@@ -252,9 +260,33 @@ internal sealed class Mp3ProFrameDecoder : IFrameDecoder
             _bands[c].Synthesize(_synth[c]);
         }
 
+        // While a chirp factor may differ, this frame, the next, which takes the unsettled gains or prediction at its leading border, and the one the delay of that reaches are left out of the measurements
+        // (written all the same).
+        foreach (Mp3ProChannel channel in _bands)
+        {
+            if (channel.IsChirpUnsettled)
+            {
+                (_chirpSpan, _isChirpSpanByFailure) = (3, channel.IsChirpUnsettledByFailure);
+            }
+
+            if (isNoHeader)
+            {
+                channel.KnowChirp();
+            }
+            else if (failsCrc || isRangeLost)
+            {
+                channel.ForgetChirp(failsCrc);
+            }
+        }
+
+        _isHeaderDoubted |= (record.Flags & SbrFlags.CrcFailed) != 0 || isRangeLost;
+        bool isHeaderStale = _isHeaderDoubted && IsHeaderStale(index, record);
+        bool isChirpSettling = _chirpSpan > 0;
+        _chirpSpan = Math.Max(0, _chirpSpan - 1);
+
         if (isRangeLost)
         {
-            _pseudo?.Process(_synth[0], 0, _synth[0], _synth[1]);
+            _pseudo?.Process(_synth[0], 0, _synth[0], _synth[1], isStated: false, isDamaged: true);
             _leftOut = WithholdReason.AfterGap;
             return 0;
         }
@@ -340,21 +372,17 @@ internal sealed class Mp3ProFrameDecoder : IFrameDecoder
             }
         }
 
-        if (isActive && _pseudo is not null)
-        {
-            _pseudo.Process(_synth[0], capture!.PseudoStereo ? capture.Header.PseudoStereoWidth : 0, _synth[0], _synth[1]);
-        }
-        else if (_pseudo is not null)
-        {
-            _pseudo.Process(_synth[0], 0, _synth[0], _synth[1]);
-        }
+        bool isWidthSettling = _pseudo is not null
+            && _pseudo.Process(_synth[0], isActive && capture!.PseudoStereo ? capture.Header.PseudoStereoWidth : 0, _synth[0], _synth[1], isStated: isActive, isDamaged: failsCrc || isHeaderStale);
 
         ToPlanar(samples);
 
         WithholdReason? before = _leftOut;
         bool isChecksum = isCrcSpan || isCoreSpan || failsCrc;
         bool isUnheaded = isBeforeHeader || isHeadSpan;
-        _leftOut = isGapSpan ? WithholdReason.AfterGap : isChecksum ? WithholdReason.ChecksumFailed : isUnheaded ? WithholdReason.NoSbrHeader : null;
+        // A frame of another extension says so; the frames after its stretch that wait for a header say that.
+        WithholdReason unheaded = isBeforeHeader && record.Reason == SbrReason.OtherExtension ? WithholdReason.OtherExtension : WithholdReason.NoSbrHeader;
+        _leftOut = isGapSpan ? WithholdReason.AfterGap : isChecksum ? WithholdReason.ChecksumFailed : isUnheaded ? unheaded : null;
         if (isGapSpan)
         {
             _context.Withhold(frame.FirstSample, samples, WithholdReason.AfterGap);
@@ -378,9 +406,14 @@ internal sealed class Mp3ProFrameDecoder : IFrameDecoder
             _context.WithholdFromMeasurements(frame.FirstSample + skipped, isChecksum ? samples - skipped : DelaySamples);
         }
 
-        if (isUnheaded || before == WithholdReason.NoSbrHeader)
+        if (isUnheaded || before is WithholdReason.NoSbrHeader or WithholdReason.OtherExtension)
         {
-            _context.WithholdFromMeasurements(frame.FirstSample + skipped, isUnheaded ? samples - skipped : DelaySamples, WithholdReason.NoSbrHeader);
+            _context.WithholdFromMeasurements(frame.FirstSample + skipped, isUnheaded ? samples - skipped : DelaySamples, isUnheaded ? unheaded : before!.Value);
+        }
+
+        if ((isWidthSettling || isChirpSettling || isHeaderStale) && !isChecksum && !isUnheaded)
+        {
+            _context.WithholdFromMeasurements(frame.FirstSample + skipped, samples - skipped, isChirpSettling && _isChirpSpanByFailure ? WithholdReason.ChecksumFailed : WithholdReason.AfterGap);
         }
 
         _sink ??= _context.DeclareOutput(new PcmFormat(_outputRate, _channels, 32, SampleFormat.Float32)
@@ -424,6 +457,29 @@ internal sealed class Mp3ProFrameDecoder : IFrameDecoder
     // Whether the frame a span has just withheld is the last one it withholds.
     private static bool IsLast(in Tracker span) => span.Found && span.Count >= span.Minimum && span.Count > span.At + 1;
 
+    // Whether the header in force differs from the next one the stream holds, so that a header lost before this frame may have changed it: a cut frame that changed the pseudo-stereo width left 22.0 LSB in audio that was measured.
+    // With no later header, or an equal one, the header in force is taken as it is.
+    private bool IsHeaderStale(int index, SbrRecord record)
+    {
+        ChunkedList<SbrRecord> records = _plan.Scan.Records;
+        bool Holds(int i) => records[i].Header >= 0 && (records[i].Flags & (SbrFlags.HasHeader | SbrFlags.CrcFailed)) == SbrFlags.HasHeader;
+        if (index < 0 || index >= records.Count || Holds(index) || record.Header < 0)
+        {
+            _isHeaderDoubted = false;
+            return false;
+        }
+
+        if (_nextHeader <= index)
+        {
+            for (_nextHeader = index + 1; _nextHeader < records.Count && !Holds(_nextHeader); _nextHeader++)
+            {
+            }
+        }
+
+        _isHeaderDoubted = _nextHeader < records.Count && _plan.Scan.Headers[records[_nextHeader].Header] != _plan.Scan.Headers[record.Header];
+        return _isHeaderDoubted;
+    }
+
     private void Restart()
     {
         _core.Restart();
@@ -438,6 +494,7 @@ internal sealed class Mp3ProFrameDecoder : IFrameDecoder
         foreach (Mp3ProChannel channel in _bands)
         {
             channel.Reset();
+            channel.ForgetChirp(false);
         }
 
         _pseudo?.Reset();
@@ -478,7 +535,7 @@ internal sealed class Mp3ProFrameDecoder : IFrameDecoder
             return false;
         }
 
-        if (record.Decision == SbrDecision.Off && record.Reason is SbrReason.BeforeHeader or SbrReason.UnderFailedTables)
+        if (record.Decision == SbrDecision.Off && record.Reason is SbrReason.BeforeHeader or SbrReason.UnderFailedTables or SbrReason.OtherExtension)
         {
             span.Count++;
             return true;

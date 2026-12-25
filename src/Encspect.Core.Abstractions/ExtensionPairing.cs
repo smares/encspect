@@ -35,7 +35,7 @@ public enum ExtensionProblemKind
     // Places of bytes that are no extension frame.
     Junk,
 
-    // The last extension frame is cut.
+    // Extension frames that are cut short of the length they state.
     Truncated,
 
     // Frames after a gap whose number of lost frames cannot be counted, or all of them after a gap before the first, so that they are not paired.

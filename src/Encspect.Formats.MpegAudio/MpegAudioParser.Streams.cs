@@ -230,8 +230,8 @@ public sealed partial class MpegAudioParser
         return first is null || isChanged ? (layout, 0) : (first.Layout, first.MultilingualChannels);
     }
 
-    // What the decoder is told of a stream whose frames carry the multichannel extension in full: the speakers and the configuration, or null where the file carries none, its
-    // configuration changes, or an extension bitstream holds part of the data, which the analysis never sees.
+    // What the decoder is told of a stream with the multichannel extension: the speakers and the configuration, or null where the file carries none or its configuration
+    // changes. Where an extension bitstream holds part of the data, the pairs must be in use and unshifted, or every frame's main data must fit the base frame.
     private static MultichannelPlan? PlanFor(StreamState state, int start, int end)
     {
         if (!state.Build.HasMultichannel)
@@ -240,7 +240,59 @@ public sealed partial class MpegAudioParser
         }
 
         (Layer2Multichannel? first, bool hasExtension, bool isChanged) = ScanMultichannel(state, start, end, isReporting: false);
-        return first is null || isChanged || hasExtension ? null : new MultichannelPlan(first.Layout, first.ChannelKey, first.Center is 1 or 3, first.Surround, first.HasLfe);
+        if (first is null || isChanged || (hasExtension && !IsDecodableWithExtension(state, start, end)))
+        {
+            return null;
+        }
+
+        return new MultichannelPlan(first.Layout, first.ChannelKey, first.Center is 1 or 3, first.Surround, first.HasLfe);
+    }
+
+    private static bool IsDecodableWithExtension(StreamState state, int start, int end) =>
+        (state.Build.Extension is { IsDecodable: true } extension && extension.StreamStart == start) || AllMainDataFit(state, start, end);
+
+    // Whether the stream is decoded to all its main channels without reading a second file: for the findings that say what was decoded.
+    private static bool IsDecodedFromBaseAlone(StreamState state, int start, int end)
+    {
+        (Layer2Multichannel? first, _, bool isChanged) = ScanMultichannel(state, start, end, isReporting: false);
+        return first is not null && !isChanged && AllMainDataFit(state, start, end);
+    }
+
+    // Whether the base frames hold the main channels' data whole, so that nothing needs the extension bitstream.
+    private static bool AllMainDataFit(StreamState state, int start, int end)
+    {
+        ChunkedList<Entry> frames = state.Build.Frames;
+        for (int i = start; i < end; i++)
+        {
+            state.CheckCancellation(i - start);
+            ref readonly Entry frame = ref frames[i];
+            if (frame.IsGap || !frame.IsMultichannelCandidate)
+            {
+                continue;
+            }
+
+            (Layer2Multichannel mc, byte[] bytes, _, _, _) = ReadCandidate(state.Build, frame, frame.Parsed);
+            if (!mc.IsCrcValid)
+            {
+                if (!mc.Fits && mc.HasExtension)
+                {
+                    return false;
+                }
+
+                continue;
+            }
+
+            if (mc.HasExtension)
+            {
+                mc.ReadData(bytes);
+                if (!mc.DataFits)
+                {
+                    return false;
+                }
+            }
+        }
+
+        return true;
     }
 
     // The first frame of the stream among the records start to end whose multichannel extension is verified or continues in an extension bitstream, whether any such
@@ -416,7 +468,7 @@ public sealed partial class MpegAudioParser
         var categories = new List<CategorySeries>();
         var index = new TimeIndex(starts, firstUnits.ToArray());
         coding.Build(bitrate, index, starts, series, categories);
-        AddSurroundSeries(state, start, end, offsets, starts, regions, SurroundScansOf(state, start, end), series);
+        AddSurroundSeries(state, start, end, offsets, starts, regions, SurroundScansOf(state, start, end), bitrate, index, series, categories);
         AddLosslessSeries(state, start, end, offsets, starts, bitrate, index, series, categories);
         return (series, categories);
     }

@@ -190,7 +190,7 @@ public sealed partial class MpegAudioParser
                         IsUnreadable = isUnreadable || lent.IsEmpty,
                         IsDamaged = (facts.Problems & WalkProblems.HuffmanOverrun) != 0,
                         FailsChecksum = failsChecksum,
-                        FollowsGap = PendingGap,
+                        FollowsGap = PendingGap && first0 > 0,
                     });
                 }
             }
@@ -214,7 +214,7 @@ public sealed partial class MpegAudioParser
                         IsWalked = isReadable && !lent.IsEmpty,
                         IsUnreadable = !isReadable || lent.IsEmpty,
                         FailsChecksum = failsChecksum,
-                        FollowsGap = PendingGap,
+                        FollowsGap = PendingGap && first0 > 0,
                     });
                 }
             }
@@ -368,7 +368,8 @@ public sealed partial class MpegAudioParser
 
                     long firstSample = position;
                     position += header.Samples;
-                    if (FeedLayer2(session, state, entry, header, plan, firstSample, isPending || state.Build.FollowsLoss(entry.Offset)))
+                    PairedFrame? pair = plan is not null && state.Build.Extension is { IsDecodable: true } extension && extension.StreamStart == start ? extension.Find(entry.Offset) : null;
+                    if (FeedLayer2(session, state, entry, header, plan, pair, firstSample, isPending || state.Build.FollowsLoss(entry.Offset)))
                     {
                         frames.Set(i, entry with { IsUnreadable = true });
                     }
@@ -528,11 +529,14 @@ public sealed partial class MpegAudioParser
                 IsUnreadable = isUnreadable || lent.IsEmpty,
                 IsDamaged = (facts.Problems & WalkProblems.HuffmanOverrun) != 0,
                 FailsChecksum = entry.FailsCrc || state.Build.FailsContainerCheck(entry.Offset, entry.Length) || state.Build.RunsFailContainerCheck(entry.RunsBefore, entry.RunsAfter),
-                FollowsGap = isPending,
+                // Bytes between a VBR header frame and the first audio frame are no lost frame, as leading junk is none; after a lost or failed
+                // first frame the host marks the next one itself.
+                FollowsGap = isPending && firstSample > 0,
             });
         }
 
-        private bool FeedLayer2(IDecodeSession session, StreamState state, in Entry entry, MpegHeader header, MultichannelPlan? plan, long firstSample, bool isPending)
+        private bool FeedLayer2(IDecodeSession session, StreamState state, in Entry entry, MpegHeader header, MultichannelPlan? plan, PairedFrame? pair, long firstSample,
+            bool isPending)
         {
             int length = (int)entry.Length;
             bool isComplete = !entry.IsTruncated;
@@ -559,7 +563,15 @@ public sealed partial class MpegAudioParser
 
             if (isReadable && plan is not null)
             {
-                isReadable = !header.IsMono && ReadMultichannelData(header, _frame.AsSpan(0, length).ToArray(), plan, lent, firstSample, _scale);
+                byte[] data = [];
+                // A pair that lost or gained bytes is read as none: the base frame's part decides, as for a frame that has no extension frame.
+                if (pair is { IsLost: false } paired)
+                {
+                    data = new byte[paired.DataLength];
+                    state.Build.Extension!.Blocks!.ReadInto(paired.DataOffset, data);
+                }
+
+                isReadable = !header.IsMono && ReadMultichannelData(header, _frame.AsSpan(0, length).ToArray(), data, plan, lent, firstSample, _scale);
             }
 
             if (isDecoding)
@@ -568,19 +580,30 @@ public sealed partial class MpegAudioParser
                 {
                     IsWalked = isReadable && !lent.IsEmpty,
                     IsUnreadable = !isReadable || lent.IsEmpty,
-                    FailsChecksum = entry.FailsCrc || state.Build.FailsContainerCheck(entry.Offset, entry.Length),
-                    FollowsGap = isPending,
+                    FailsChecksum = entry.FailsCrc || pair is { FailsCrc: true, IsLost: false } || state.Build.FailsContainerCheck(entry.Offset, entry.Length),
+                    // Bytes between a VBR header frame and the first audio frame are no lost frame, as leading junk is none; after a lost or failed
+                    // first frame the host marks the next one itself.
+                    FollowsGap = isPending && firstSample > 0,
                 });
             }
 
             return !isReadable;
         }
 
-        // Reads the sample codes of the additional channels and the LFE into the lent planes; false where the extension is not the stream's, fails its CRC or runs past the frame.
-        private static bool ReadMultichannelData(MpegHeader header, byte[] bytes, MultichannelPlan plan, SampleBuffers lent, long firstSample, Layer12Scale scale)
+        // Reads the sample codes of the additional channels and the LFE into the lent planes; false where the extension is not the stream's, fails its CRC or runs past
+        // its data: the frame's part, and after it that of its extension frame (ISO/IEC 13818-3 2.5.1.12.3).
+        private static bool ReadMultichannelData(MpegHeader header, byte[] bytes, byte[] extensionData, MultichannelPlan plan, SampleBuffers lent, long firstSample,
+            Layer12Scale scale)
         {
             var audio = Layer2AudioData.Read(bytes, header);
-            var mc = Layer2Multichannel.Read(bytes, audio.End, bytes.Length * 8, audio.BaseAllocation(), header.SampleRate);
+            int end = bytes.Length * 8;
+            var mc = Layer2Multichannel.Read(bytes, audio.End, end, audio.BaseAllocation(), header.SampleRate);
+            if (extensionData.Length > 0 && mc.HeaderFits)
+            {
+                bytes = Join(bytes, mc.End, extensionData);
+                mc = Layer2Multichannel.Read(bytes, audio.End, end, audio.BaseAllocation(), header.SampleRate, extensionData.Length * 8);
+            }
+
             if (!mc.HeaderFits || !mc.IsCrcValid || mc.ChannelKey != plan.Key)
             {
                 return false;

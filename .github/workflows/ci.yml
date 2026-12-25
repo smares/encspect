@@ -667,7 +667,9 @@ jobs:
           python3 scripts/fixtures/make_layer3_derived_fixtures.py
           python3 scripts/fixtures/make_mp3pro_fixtures.py
           python3 scripts/fixtures/make_mp3_surround_fixtures.py
+          python3 scripts/fixtures/surround_elements.py
           python3 scripts/fixtures/make_plusv_fixtures.py
+          python3 scripts/fixtures/make_mp3_combination_fixtures.py
           python3 scripts/fixtures/make_extension_fixtures.py
 
       - name: Regenerate the hand-built Layer II fixtures
@@ -838,7 +840,7 @@ jobs:
       - name: Install ffmpeg, madplay and mpg123
         run: |
           bash scripts/ci/apt_update.sh
-          sudo apt-get install -y ffmpeg madplay mpg123 php-cli mediainfo
+          bash scripts/ci/apt_install.sh ffmpeg madplay mpg123 php-cli mediainfo
 
       - name: Cross-check the MPEG fixtures
         run: python3 scripts/fixtures/crosscheck_mpeg_fixtures.py
@@ -988,7 +990,7 @@ jobs:
       - name: Install ffmpeg, faad and mediainfo
         run: |
           bash scripts/ci/apt_update.sh
-          sudo apt-get install -y ffmpeg faad mediainfo build-essential cmake git
+          bash scripts/ci/apt_install.sh ffmpeg faad mediainfo build-essential cmake git
 
       # MP4Box from GPAC 2.2.1's source release, pinned by its SHA-256 and built minimal and static by gpac_tool.py,
       # which holds the pin and the configuration; the cache key holds it and the runner image, whose compiler built it.
@@ -1165,7 +1167,7 @@ jobs:
       - name: Install ffmpeg, oggz-tools, vorbis-tools, libvorbis-dev, speex and opus-tools
         run: |
           bash scripts/ci/apt_update.sh
-          sudo apt-get install -y ffmpeg oggz-tools vorbis-tools libvorbis-dev libogg-dev speex opus-tools mediainfo
+          bash scripts/ci/apt_install.sh ffmpeg oggz-tools vorbis-tools libvorbis-dev libogg-dev speex opus-tools mediainfo
 
       - name: Cross-check the Ogg fixtures
         run: python3 scripts/fixtures/crosscheck_ogg_fixtures.py
@@ -1284,7 +1286,7 @@ jobs:
       - name: Install musepack-tools and ffmpeg
         run: |
           bash scripts/ci/apt_update.sh
-          sudo apt-get install -y musepack-tools ffmpeg mediainfo
+          bash scripts/ci/apt_install.sh musepack-tools ffmpeg mediainfo
 
       # The Portable Musepack decoder's archive is only in the private repository, read with a read-only token.
       - name: Cross-check the Musepack fixtures
@@ -1366,7 +1368,7 @@ jobs:
       - name: Install wavpack, ffmpeg and mediainfo
         run: |
           bash scripts/ci/apt_update.sh
-          sudo apt-get install -y wavpack ffmpeg mediainfo build-essential python3-numpy
+          bash scripts/ci/apt_install.sh wavpack ffmpeg mediainfo build-essential python3-numpy
 
       - name: Cross-check the WavPack fixtures
         run: python3 scripts/fixtures/crosscheck_wavpack_fixtures.py
@@ -1430,7 +1432,7 @@ jobs:
       - name: Install ffmpeg, mediainfo and the build tools
         run: |
           bash scripts/ci/apt_update.sh
-          sudo apt-get install -y ffmpeg mediainfo build-essential cmake
+          bash scripts/ci/apt_install.sh ffmpeg mediainfo build-essential cmake
 
       - name: Cross-check the Monkey's Audio fixtures
         run: python3 scripts/fixtures/crosscheck_monkeys_audio_fixtures.py
@@ -1486,7 +1488,7 @@ jobs:
       - name: Install flac, ffmpeg and mediainfo
         run: |
           bash scripts/ci/apt_update.sh
-          sudo apt-get install -y flac ffmpeg mediainfo
+          bash scripts/ci/apt_install.sh flac ffmpeg mediainfo
 
       - name: Cross-check the FLAC fixtures
         run: python3 scripts/fixtures/crosscheck_flac_fixtures.py
@@ -1543,7 +1545,7 @@ jobs:
       - name: Install ffmpeg, mediainfo and the compilers
         run: |
           bash scripts/ci/apt_update.sh
-          sudo apt-get install -y ffmpeg mediainfo build-essential
+          bash scripts/ci/apt_install.sh ffmpeg mediainfo build-essential
 
       - name: Cross-check the TTA fixtures
         run: python3 scripts/fixtures/crosscheck_tta_fixtures.py
@@ -1576,7 +1578,7 @@ jobs:
       - name: Install ffmpeg and mediainfo
         run: |
           bash scripts/ci/apt_update.sh
-          sudo apt-get install -y ffmpeg mediainfo
+          bash scripts/ci/apt_install.sh ffmpeg mediainfo
 
       - name: Cross-check the OptimFROG fixtures
         run: python3 scripts/fixtures/crosscheck_optimfrog_fixtures.py
@@ -1598,7 +1600,7 @@ jobs:
       - name: Install ffmpeg and mediainfo
         run: |
           bash scripts/ci/apt_update.sh
-          sudo apt-get install -y ffmpeg mediainfo
+          bash scripts/ci/apt_install.sh ffmpeg mediainfo
 
       - name: Cross-check the TAK fixtures
         run: python3 scripts/fixtures/crosscheck_tak_fixtures.py
@@ -1632,7 +1634,7 @@ jobs:
       - name: Install ffmpeg, mediainfo and the compilers
         run: |
           bash scripts/ci/apt_update.sh
-          sudo apt-get install -y ffmpeg mediainfo build-essential git
+          bash scripts/ci/apt_install.sh ffmpeg mediainfo build-essential git
 
       - name: Cross-check the ALAC fixtures
         run: python3 scripts/fixtures/crosscheck_alac_fixtures.py
@@ -1664,7 +1666,7 @@ jobs:
       - name: Install ffmpeg and mediainfo
         run: |
           bash scripts/ci/apt_update.sh
-          sudo apt-get install -y ffmpeg mediainfo
+          bash scripts/ci/apt_install.sh ffmpeg mediainfo
 
       - name: Cross-check the WAV and AIFF fixtures
         run: python3 scripts/fixtures/crosscheck_wav_fixtures.py
@@ -1724,7 +1726,7 @@ jobs:
       - name: Install ffmpeg, mediainfo and numpy
         run: |
           bash scripts/ci/apt_update.sh
-          sudo apt-get install -y ffmpeg mediainfo python3-numpy
+          bash scripts/ci/apt_install.sh ffmpeg mediainfo python3-numpy
 
       - name: Check the WMA tables against FFmpeg's source
         run: python3 scripts/fixtures/wma_tables.py --check
@@ -1817,7 +1819,7 @@ jobs:
       - name: Install MKVToolNix, ffmpeg and mediainfo
         run: |
           bash scripts/ci/apt_update.sh
-          sudo apt-get install -y mkvtoolnix ffmpeg mediainfo
+          bash scripts/ci/apt_install.sh mkvtoolnix ffmpeg mediainfo
 
       - name: Check the element table against the RFCs
         run: python3 scripts/fixtures/matroska_tables.py --check
@@ -1890,7 +1892,7 @@ jobs:
       - name: Install ffmpeg and liba52
         run: |
           bash scripts/ci/apt_update.sh
-          sudo apt-get install -y ffmpeg liba52-0.7.4-dev mediainfo
+          bash scripts/ci/apt_install.sh ffmpeg liba52-0.7.4-dev mediainfo
 
       - uses: ./.github/actions/setup-dotnet
         with:
@@ -1980,7 +1982,7 @@ jobs:
       - name: Install ffmpeg, libdca, mediainfo and pdftotext
         run: |
           bash scripts/ci/apt_update.sh
-          sudo apt-get install -y ffmpeg libdca-dev mediainfo build-essential poppler-utils
+          bash scripts/ci/apt_install.sh ffmpeg libdca-dev mediainfo build-essential poppler-utils
 
       - uses: ./.github/actions/setup-dotnet
         with:
@@ -2068,7 +2070,7 @@ jobs:
       - name: Install ffmpeg and mediainfo
         run: |
           bash scripts/ci/apt_update.sh
-          sudo apt-get install -y ffmpeg mediainfo
+          bash scripts/ci/apt_install.sh ffmpeg mediainfo
 
       - uses: ./.github/actions/setup-dotnet
         with:
@@ -2130,7 +2132,7 @@ jobs:
       - name: Install ffmpeg and mediainfo
         run: |
           bash scripts/ci/apt_update.sh
-          sudo apt-get install -y ffmpeg mediainfo
+          bash scripts/ci/apt_install.sh ffmpeg mediainfo
 
       - name: Cross-check the sample kit fixtures
         run: python3 scripts/fixtures/crosscheck_sample_kit_fixtures.py

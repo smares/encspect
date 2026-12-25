@@ -423,6 +423,15 @@ public sealed class DecoderWorkTests(ITestOutputHelper output, DecoderWorkTests.
             Add("mpeg-" + label, () => new Case("mpeg-" + label, MpegCases.Repeated(file)));
         }
 
+        // MPEG-2 multichannel with an extension bitstream: every frame's side information continues in the second file, which the parser joins for the decoder.
+        Add("mpeg-layer2-extension", () =>
+        {
+            byte[] main = File.ReadAllBytes(Path.Combine(Fixtures.FixtureDirectory, "mpeg-audio", "extension", "philips-384-192.mp2"));
+            byte[] extension = File.ReadAllBytes(Path.Combine(Fixtures.FixtureDirectory, "mpeg-audio", "extension", "philips-384-192-ext.ext"));
+            int copies = MpegCases.Repeated("extension/philips-384-192.mp2", Target / 3).Length / main.Length;
+            return new Case("mpeg-layer2-extension", Unpooled.Repeat(main, copies), Companion: Unpooled.Repeat(extension, copies));
+        });
+
         // mp3PRO: a stereo stream and a mono core with the pseudo-stereo, each repeated whole as one stream; the decoder counts the core stage and its own.
         foreach ((string label, string file) in new[]
         {

@@ -13,7 +13,7 @@ public class PlusVDamageTests(ITestOutputHelper output)
     private const int Frame = 1152;
     private const double Bound = 4;
 
-    public enum Fault { Zeroed, Cut, BrokenData, FailedChecksum }
+    public enum Fault { Zeroed, Cut, BrokenData, FailedChecksum, Unreadable }
 
     private sealed record Decoded(Dictionary<long, float[][]> Blocks, List<(long From, long To)> Unmeasured, List<(long Offset, long Length)> Frames, List<(long Offset, long End)> Data);
 
@@ -61,6 +61,20 @@ public class PlusVDamageTests(ITestOutputHelper output)
         return new Decoded(sink.Blocks.ToDictionary(b => b.Position, b => b.Channels), withheld, frames, data);
     }
 
+    // big_values of the first granule's first channel set to 511, more than a granule holds (ISO/IEC 11172-3 2.4.2.7).
+    private static void SetBigValues(byte[] file, int frame)
+    {
+        bool isMono = (file[frame + 3] & 0xC0) == 0xC0;
+        int side = frame + 4 + ((file[frame + 1] & 1) == 0 ? 2 : 0);
+        bool isMpeg1 = (file[frame + 1] & 0x08) != 0;
+        // main_data_begin, private_bits and MPEG-1's scfsi, then part2_3_length (13818-3 2.4.1.7 for MPEG-2).
+        int start = (isMpeg1 ? 9 + (isMono ? 5 + 4 : 3 + 8) : 8 + (isMono ? 1 : 2)) + 12;
+        for (int bit = start; bit < start + 9; bit++)
+        {
+            file[side + (bit / 8)] |= (byte)(0x80 >> (bit % 8));
+        }
+    }
+
     [Theory]
     [InlineData("handbuilt-plusv-mixed-channels", Fault.Zeroed)]
     [InlineData("handbuilt-plusv-mixed-channels", Fault.Cut)]
@@ -78,13 +92,18 @@ public class PlusVDamageTests(ITestOutputHelper output)
     [InlineData("external-plusv-44k-mono-cbr48", Fault.Cut)]
     [InlineData("external-plusv-44k-sines-cbr64", Fault.Zeroed)]
     [InlineData("external-plusv-44k-bursts-cbr64", Fault.Cut)]
+    [InlineData("external-plusv-44k-full-rate", Fault.Unreadable)]
+    [InlineData("external-plusv-44k-stereo-cbr64", Fault.Unreadable)]
+    [InlineData("external-plusv-44k-mono-cbr48", Fault.Unreadable)]
+    [InlineData("external-plusv-32k-stereo-cbr56", Fault.Unreadable)]
     public void Every_measured_sample_of_a_damaged_stream_is_the_undamaged_ones(string name, Fault fault)
     {
         byte[] file = File.ReadAllBytes(Path.Combine(Fixtures.FixtureDirectory, "mpeg-audio/mp3v/" + name + ".mp3"));
         Decoded intact = Decode(file);
         var misses = new List<string>();
         long measured = 0;
-        for (int k = 1; k < intact.Frames.Count - 1; k++)
+        // A frame that stays a frame and does not decode can be the first one, which the other faults would take out of the stream.
+        for (int k = fault == Fault.Unreadable ? 0 : 1; k < intact.Frames.Count - 1; k++)
         {
             (long offset, long length) = intact.Frames[k];
             byte[] damaged;
@@ -98,6 +117,10 @@ public class PlusVDamageTests(ITestOutputHelper output)
                 case Fault.Cut:
                     removed = length / 2;
                     damaged = [.. file[..(int)(offset + length - removed)], .. file[(int)(offset + length)..]];
+                    break;
+                case Fault.Unreadable:
+                    damaged = [.. file];
+                    SetBigValues(damaged, (int)offset);
                     break;
                 case Fault.FailedChecksum:
                     damaged = [.. file];

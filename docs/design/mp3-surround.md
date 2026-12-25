@@ -1,16 +1,14 @@
-# MP3 Surround: what can be built, and on what basis
+# MP3 Surround: the study and the decoder's design
 
-**Status:** study, written on 2026-12-24 by a Claude agent (Opus) for the 0.6 item "MP3 Surround decoding" of [plan.md](../plan.md). The study built nothing; what 0.6 built after it is in [mpeg-audio.md](../formats/mpeg-audio.md#mp3-surround-elements). It collects the public sources, the patents, what the committed fixtures show and what a black-box study would need, and ends with a [recommendation](#recommendation), which the lead took on 2026-12-24: the frame around the data in 0.6, decoding after it.
+**Status:** the study was written on 2026-12-24 by a Claude agent (Opus) for the 0.6 item "MP3 Surround decoding" of [plan.md](../plan.md). The frame around the data was built from it ([mpeg-audio.md](../formats/mpeg-audio.md#mp3-surround-elements)). The same day the lead decided that the decoder goes into 0.6 as well; its design, written then by another Claude agent (Opus) and not built yet, starts at [Decoder: sources](#decoder-sources). Its five decisions were taken the same day, as recommended ([Decisions](#decisions)).
 
 MP3 Surround codes a stereo downmix as MPEG-1 Layer III and puts a description of the 5.1 image into the ancillary bytes of every frame. Encspect detects it and decodes the downmix ([mpeg-audio.md](../formats/mpeg-audio.md#ancillary-data), [the background article](../../src/Encspect.Host/Topics/mp3-surround.md)).
 
-## Result
+## Result of the study
 
-- **No public source found states the bit stream.** The papers and patents describe the method (Binaural Cue Coding, BCC) and a research prototype; none gives a field order, a field width or a code table of MP3 Surround.
-- **The frame around the data can be read now.** The fixtures show a sync pattern, a length in bytes and a CRC-12 that holds in all 22 different elements they contain. No source found describes it.
-- **What the CRC protects cannot be read.** Its fields, codebooks and band edges are unknown, and four fixtures of one steady signal cannot give them.
-- **Decoding is possible only through a black-box study** of Fraunhofer's encoder and decoder. Whether their license allows that is a decision for the lead ([License](#license)).
-- **Recommendation:** read the frame around the data in 0.6, and move decoding after 0.6 behind that decision.
+- **No published source found states the bit stream.** The papers and patents describe the method (Binaural Cue Coding, BCC) and a research prototype; none gives a field order, a field width or a code table of MP3 Surround.
+- **The frame around the data** shows in the fixtures: a sync pattern, a length in bytes and a CRC-12 that holds in all 22 different elements they contain.
+- **What the CRC protects** could not be read from the four fixtures of one steady signal. The clean-room description, finished after the study, gives it ([What the description settled](#what-the-description-settled)).
 
 ## Public sources
 
@@ -43,6 +41,7 @@ The texts of US 7,447,317, US 7,394,903, US 7,903,824 and US 7,805,313 were read
 
 - They place the data in the MP3 ancillary field and describe what a decoder does: base channels, weighting, one coherence value sent for the left and right pairs together (US 7,903,824), the LFE only below a cut-off frequency (US 7,805,313).
 - They give parameter rates in general terms and no field, width or table.
+- They are not a source of the decoder.
 
 ### Searched for without a result
 
@@ -73,7 +72,7 @@ Facts only. No source found lists the patents that cover MP3 Surround. These are
 | [8,204,261](https://patents.google.com/patent/US8204261B2/en) | shaping of diffuse sound | 2004-12-07 | **2030-08-11**, active | [1803325](https://patents.google.com/patent/EP1803325B1/en), 2005-09-12, 2025-09-12 |
 
 - Every EP entry looked up is shown as expired. Six US patents are shown as active, the last until 2030-08-11.
-- Whether MP3 Surround's decoder uses what a given patent claims is unknown, since its algorithm is not public.
+- This is a list of what the pages show, without an assessment.
 
 ## What the files show
 
@@ -98,92 +97,328 @@ These hold for every element of the four files.
 - **The data after bit 32 have no fixed positions.** One run of 44 bits and one of 40 bits occur in each of frames 3 to 20, but where they start varies by 68 and 82 bits, so data of variable length come before them.
 - **Bits 32 to 43** are 0x603 in every element. **Bits 44 to 55** are two groups of six bits: 000000 000000 in frame 0, 000000 111111 in frame 1, and all ones from frame 2 on. **Bits 56 to 61** are 100100 in every element.
 
-### Guesses
+### What the description settled
 
-Each fits the bytes and none is proven.
+The study had guesses and open questions here. The clean-room description answers them, and a reader written from it for this design reads all 22 elements to the last bit, with every value in range and the filling bits zero.
 
-- **The sync pattern may be shorter than 12 bits.** The four bits 0011 could be a version or a type. The detection rule in use asks for the bits 0x30 there, which fits both readings.
-- **A length of 255 or more** may have an extension, as in ISO/IEC 23003-1; no element comes near it.
-- **Two parameter sets per frame, each with a mask of six channels**, would explain the two groups of six bits, and match the thesis's update every 13 ms (half a frame is 576 samples, 13.06 ms).
-- **21 bands** would explain the runs of 20 zeros after a longer code in frame 0 (one start value and 20 differences of zero), and match subbands of 2 ERB, of which 44.1 kHz has 21.3.
-- **Prefix codes of differences**, as in the thesis, would explain the variable lengths and the repeated short patterns.
-
-### Not shown
-
-- How the data follow the signal: the signal is steady, so only its start and end change it. Frames 0, 1 and 21 differ in kind from the rest.
-- Which bits are levels, which coherence, whether time differences are sent, the quantizers, the codebooks, the band edges, and the offset in time between the data and the downmix.
-- 48 kHz, other channel layouts and other encoder versions.
+| Study | Now |
+|---|---|
+| The sync pattern may be shorter than 12 bits, the rest a version | 12 bits; the version lies behind the CRC, in the configuration |
+| A length of 255 or more may have an extension | there is none; an element has at most 255 bytes |
+| Bits 32 to 43, 0x603 in every element | the configuration: present, short form (version 1), two layers, the second of type 3 without a size |
+| Bits 44 to 55, two masks of six channels | right: the active channels of the two parameter sets |
+| Bits 56 to 61, 100100 in every element | the element needs no earlier one, and the flags of the five parameters coded as plain numbers, set for the LFE only |
+| 21 bands of 2 ERB | 20 bands at 44.1 and at 48 kHz |
+| Prefix codes of differences | right: pairs of differences, over time or over frequency, with 16 codebooks |
+| Whether time differences are sent | no; level differences, and a coherence value per band and set |
+| 48 kHz, other layouts | 48 kHz is the same syntax; the only layout is 5.1 |
 
 ## The reference programs
 
-### Where they are
+- **Source:** Rarewares' [MP3 Surround page](https://www.rarewares.org/rrw/fhgmp3s.php), which lists Fraunhofer's command line releases 1.5 and 1.4 (2008-05-30). `scripts/fixtures/fhg_tool.py` pins the encoder of 1.5 by SHA-256. Fraunhofer no longer distributes them.
+- **License:** a limited use agreement of Agere Systems and Fraunhofer: personal use for non-commercial evaluation, no transfer or distribution, no further copies. So neither the programs nor the decoder's PCM go into the repository.
+- **The decoder 1.4** runs on 64-bit Linux and writes six channels of 16 or 24 bits. It is the black box the design is checked against ([Cross-check](#cross-check)).
 
-- **On this machine and in the private repository:** no copy was found by file name on 2026-12-24, and the download cache has no entry for the encoder's archive. The private notes hold results of a probe of 2026-12-08, not the programs.
-- **Source:** Rarewares' [MP3 Surround page](https://www.rarewares.org/rrw/fhgmp3s.php), which lists the command line releases 1.5 and 1.4 (2008-05-30). `scripts/fixtures/fhg_tool.py` pins the encoder of 1.5 by SHA-256. By the probe's notes, the archive of 1.4 holds the decoder. Fraunhofer no longer distributes them.
-- **Running them:** by the same notes the decoder's static 64-bit Linux build runs without Wine and writes six channels of 16 bits (left, right, center, LFE, left surround, right surround). Both programs ask for the license to be accepted.
+## What was decided after the study
 
-### License
+- The study recommended reading the frame around the data in 0.6 (its option B) and decoding later. The lead took that on 2026-12-24, and later the same day moved the decoder into 0.6.
+- The study's other options were decoding from black-box experiments alone, which could have stalled on the codebooks, and leaving it at detection.
 
-- By the project's notes on its text, the programs carry a limited use agreement of Agere Systems and Fraunhofer: personal use for non-commercial evaluation, no transfer or distribution, no further copies.
-- It also excludes reverse engineering, except in the context of Article 69e of the German Copyright Act.
-- **Open for the lead, with legal advice where wanted:** whether encoding and decoding crafted files in order to find the syntax falls under that exclusion. This study takes no position. The committed fixtures were made as ordinary encodes, and reading their bytes needs neither program.
+## Decoder: sources
 
-### Experiments
+- **The clean-room description:** no published specification exists. The implementer works from a description without code written under the project's clean-room split ([CLAUDE.md](../../CLAUDE.md), "Architecture rules") and its tables. It is kept privately; the repository gets the facts this document and the format doc state, and the tables as [format data](#tables).
+- **What the description was checked against:** the black-box comparison with Fraunhofer's MP3 Surround decoder 1.4. A model written from the description, fed with mpg123's downmix, differs from it by at most 0.83 LSB of 16 bits over 240 s each at 44.1 and 48 kHz, and 99.87% of the 16-bit samples are equal. Crafted streams covered every code of the 16 level codebooks, both versions of the configuration, and about 40 damaged or refused streams. On 16 converter files the model is within 45 units of 24 bits.
+- **What this design checked by itself:** a second reader and model, written from the description alone. The reader reads the fixtures (above) and the 147 elements of audio frames and 3 of header frames in the four converter files; the formulas give the band edges exactly and the interpolation weights within 1e-9; all 32 codebooks are complete, prefix-free and without a double entry. The model gave the figures of [Damage](#damage-and-withheld-samples).
+- **The committed fixtures**, and new ones ([Fixtures](#fixtures)).
 
-Only if the lead decides they may be run. The CRC is what makes the second group possible: a changed element can be given a valid checksum.
+## What the frame reader must change
 
-| Group | Input | What it would settle |
+The description and the detection built from the study agree on the sync pattern, the length, the CRC-12 and its coverage, and the sampling rates. They differ in five places. All but the fourth come from files of another Fraunhofer program, the MP3 SX converter 1.1.0, which adds elements to an existing stereo MP3. The changes were checked with this design's own reader on four of its files.
+
+**What the converter does:** it keeps the audio data and the ancillary bytes of each frame and puts the element behind them, with at most zero bytes after it (other bytes in the last frame). Every frame of its output gets one, silent ones and the header frame included. It takes 44.1 kHz with two channels at 128 to 192 kbit/s, and refuses a file that has elements already.
+
+1. **An element need not come first.** It can follow other ancillary bytes, such as LAME's version string. `ProcessSurround` looks at the segment's first byte only (or behind the Original File Length block), so in the converter's version of a LAME file with silence (192 kbit/s) it finds 24 of 37 elements and reports the other 13 as missing. They lie 44 to 591 bytes into the segment.
+   - **Change:** search every byte position of the segment, from the first whole byte behind the frame's main data to where the next frame's main data begin (for the last frame, to the end of its data), for the sync pattern, a length of at least 4 that fits, and a right CRC; the first position where all hold is the element. This also covers the Original File Length block, whose 10-byte skip goes.
+   - Without a match, the two places read today (the segment's start, and byte 10 behind the block) still decide between a failed CRC, a wrong length and no element. A sync pattern elsewhere without a right CRC is chance: in random bytes one position in 4,096 has it.
+   - The whole segment is read then, not 255 bytes of it. The search skips from one 0xCF to the next.
+2. **The naming rule "8 right CRCs, whatever their share"** counted one position per frame. With the search, each byte position of random ancillary data matches by chance once in 2^24, so a long file with 400 random bytes in each of 330,000 frames has about 8.
+   - **Change:** at least 8 verified elements, and at least one in 1,000 segments. Chance gives at most one in 11,000 with the largest frames, and a stretch of MP3 Surround in a long joined file still counts.
+   - The second rule (sync pattern and fitting length in three quarters of the segments) stays, for elements at the two fixed places only.
+3. **Elements do not name the encoder of the MP3.** Today they give "Fraunhofer MP3 Surround encoder", before a LAME string in the ancillary data and beside a VBRI header. A converted file was coded by another encoder.
+   - **Change:** they name it only where the 12 bits behind the CRC are 0x603, as encoder 1.5 and an older encoder of the family write them in every element (the converter's are 0x152), and no LAME or Gogo string is in the ancillary data. Otherwise they are no encoder evidence, and what follows (string, header, traits) decides.
+4. **A mono stream is not MP3 Surround.** The reference decoder ignores elements there. The scan starts at the stream's header whatever its mode.
+   - **Change:** only for a stream whose first audio frame has two channels; dual channel is two. Mono frames later in such a stream keep their elements, which are checked and counted.
+5. **A header frame can have an element.** The converter gives one to the Xing, Info or VBRI frame of its input, behind that frame's own bytes (381 to 590 bytes in). LAME's and Fraunhofer's own header frames have none.
+   - **Change:** search the header frame too, from the end of its side information. A verified element is a node and counts in the checksum tally, and nowhere else: not in the frames, sizes, series, naming or encoder evidence. Without one nothing is reported.
+   - **It is not applied.** Encspect gives no output for header frames. The reference drops it with a Xing or VBRI frame and applies it to an Info frame's silence. In the model that changes the output of three converter files by less than 0.001 LSB.
+
+**A missing element stays a warning,** since both programs write one in every frame.
+
+**Fixtures for the change:** the four converter files ([Fixtures](#fixtures)), and crafted from the committed ones: a chance sync pattern before an element, verified elements in fewer than one in 1,000 segments, a mono stream.
+
+## The data in short
+
+Every frame has an element for its 1,152 samples. Behind the CRC:
+
+- **Configuration:** a bit that repeats the last one, or a short form (version 1) or long form (version 1 or 2, a bit that must be 1, for version 2 an optional 7-bit downmix gain), and the list of layers, each with a type and an optional size.
+- **Parameter block (layer type 1):** two parameter sets of 576 samples each. Per set the six active-channel flags; for right, center, LFE, left surround and right surround the level relative to the left channel, in 20 bands (one for the LFE), 17 steps of 3 dB from -24 to +24 dB. A coarse value of 9 steps is coded as pairs of differences or as plain numbers, and an optional bit per value refines it.
+- **Layer type 2,** written by the converter: 8 bits, the first a flag, 1 in its files. No decoder that was tried uses it.
+- **Coherence (layer type 3),** written by the encoder and the converter: one value of 0 to 7 per band and set, how alike each front channel and its surround channel are, both sides together. No decoder that was tried uses it: with the block as written, all 7, all 0 or removed, decoder 1.4 writes the same samples.
+- **Other types,** and a second layer of type 1, are skipped by their size; one without a size ends the element, and the filling bits are not checked then. The same holds for a coherence layer without a size, which decoder 1.4 does not know. Type 2 may occur again and is read each time. No known encoder writes either.
+
+The format doc states the full syntax when the parser is built.
+
+## Where it lives
+
+| Part | Place |
+|---|---|
+| Element search and CRC | `SurroundElements.cs`, as today |
+| Tables, bit syntax of all layers, state between elements | `Surround/SurroundTables.cs`, `Surround/SurroundSyntax.cs` (parser) |
+| Decision per frame, figures | `SurroundScan`, extended (parser) |
+| Nodes, statistics, series, findings | `MpegAudioParser.Surround.cs`, `ExplainSurround.cs` |
+| Synthesis | `Decoding/Surround/`: `SurroundDecoder` (codec ID `mp3surround`), `SurroundFrameDecoder`, `SurroundSynthesis`, `SurroundKernels` |
+
+- **On top of the core's samples, not its subbands.** The synthesis has a transform of its own (1,024 points every 576 samples), and the reference works on the plain decoder output. So it calls `FrameDecoder.DecodeCore`, unchanged, as mp3PRO and MP3+V do, and takes its floats at full scale 1.0.
+- **Shared:** the core stage, the held feed and the plan in `DecodeSetup.Shared` (as `PlusVPlan`: the scan's records and the stored bytes, which the decoder reads again with the parser's reader), the spans of the core. New: a real transform of 1,024 points. Nothing goes to `Core.Abstractions`, since no other format uses these tables or codes.
+- **Determinism:** the rules for lossy decoders. Doubles throughout, `DetMath` for angles and powers of ten, sums in bin order, with one exception: the smoothing of the levels is in single precision, first the factor, then the two products, then the sum, no fused operation. Its result is rounded to whole decibels and sometimes lies on an exact half, where double precision picks another step. This matches the reference and is as deterministic. Recursive states below 1e-30 are flushed at the start of each frame.
+- **Not bit-exact with the reference,** which no tolerance needs: an exact transform stays within 1 LSB of 16 bits.
+
+## When a stream decodes as 5.1
+
+- **The decision** is made where MP3+V's is, on the frames the feed holds (106 at most): the stream is named MP3 Surround by those frames, has two channels, and one of them has a usable element. Then its decoder writes six channels from the first frame on.
+- **Elements that begin later** (a joined file): the stream is named, decoded as stereo, and says so (`mpeg-audio.mp3-surround-decoded-as-core`). Waiting for the whole file would make every MP3 be read twice. The reference decides by the first audio frame alone.
+- **A first frame without an element** does not turn the file into stereo, unlike in the reference. The frames before the first usable element are written as the downmix and not measured; an info finding says that programs which decide by the first frame play the file as stereo.
+- **Dual channel** decodes as stereo does, to 5.1, with the first channel as left. The channel mode of the header still says dual channel.
+- **Frames of the stream that are mono** are off: written as the core in left and right. The reference mistakes their samples for pairs, which is not copied. A stream that starts in mono is not MP3 Surround.
+
+### Decisions per frame
+
+| Case | Decision | Reason shown |
 |---|---|---|
-| Encodes | one channel active, each pair alike, silence | the order of channels and parameter groups, the masks |
-| Encodes | level steps of 0.5 dB between two channels, -40 to +40 dB | the level quantizer's steps and range |
-| Encodes | one narrow band of noise, moved over the spectrum | the number and edges of the bands |
-| Encodes | pairs from equal to independent noise | the coherence quantizer and which pairs have one |
-| Encodes | the LFE over level and frequency | its fields and cut-off |
-| Encodes | clicks and level jumps at known samples | the parameter sets per frame, the offset in time |
-| Encodes | delays between channels of 0 to 1 ms | whether time differences are sent |
-| Encodes | 48 kHz, 5.0 input, other bit rates | what the constant fields mean |
-| Changed elements | one bit or one code changed, CRC renewed, then decoded | each code's length and meaning, the codebooks, the difference coding |
-| Changed elements | a failed CRC, a missing element | the decoder's handling of damage |
-| Decoder math | noise and clicks as downmix under constant parameters | gains per band, windows, delay, smoothing, the decorrelators |
+| The element reads whole | decoded | |
+| No element | off | no element |
+| CRC fails, or a wrong length | off | checksum failed, or length |
+| Data end early, a level outside its 17 steps, filling bits not 0 | off | data invalid |
+| "Same configuration" before any | off | no configuration |
+| Version other than 1 or 2, or the bit that must be 1 is 0 | off | configuration not supported |
+| Differences over time that refer to an element that is missing | off, until every parameter is known again | waits for an independent element |
+| A mono frame | off | one channel |
+| The core's main data are missing | lost | |
+| The frame is cut | none, as the frame is left out of the statistics | |
 
-- **Size:** about 150 to 200 short encodes and a few thousand changed elements, all scripted.
-- **What is likely to come out:** the syntax and the level quantizer, since both can be tested bit by bit. Band edges and windows can be fitted.
-- **What may not:** the decorrelators and any smoothing that depends on the signal. A decoder built from fits would be compared within a tolerance, not bit for bit.
+- **Two departures from the reference,** both only on damaged or crafted streams. It decodes differences against a base it no longer has, which gives wrong levels unnoticed; and after a refused configuration it stays off until one with another version comes, while here any accepted one switches back on. Both are listed residuals.
+- **A change of version** between elements (joined files) restarts the synthesis, as in the reference.
+- **An error in the coherence block or in a layer that is skipped** changes nothing in the decoding. It is a finding.
 
-## Options
+## Synthesis
 
-The estimates are rough and are for agents' work. Their basis is mp3PRO decoding: design on 2026-12-15, three steps merged by 2026-12-18, follow-ups until 2026-12-24, with a standard (ISO/IEC 14496-3 SBR) for most of the format and a finished description before the design.
+In the order of the work, per set of 576 samples:
 
-### A. Decode in 0.6
+1. Window and transform left and right (1,024 points; the window is flat in the middle, and its two passes add up to 1).
+2. How steady each band of the sum is, from recursive averages of 50 ms.
+3. Each channel's level in decibels; where the band is steady (over 0.8), smoothed with 500 ms; rounded to whole decibels; scaled so that the powers add up to 1.
+4. The base: left for left and left surround, right for right and right surround, the sum for center and LFE. A factor per band brings the base to the common power, at most 3.16, and takes the downmix gain out.
+5. A channel that is not active fades out within a few sets.
+6. The gains interpolated over the bins, times the base spectrum, back through the inverse transform, window and overlap.
+7. The two surround channels delayed by 27 ms (1,190 samples at 44.1 kHz, 1,296 at 48 kHz).
 
-- **Work:** the black-box study (several days, end open), a description, a design, a parser and a decoder (at least mp3PRO's ten days), and a tolerance for the cross-check.
-- **Risks:**
-  - The license question comes first and may end it.
-  - The study may stall on codebooks or decorrelators after most of the cost is spent.
-  - The only reference is one decoder, and the only test material comes from one encoder.
-  - Six US patents are shown as active.
-  - It holds up 0.6 for a format of which the committed test material is four encodes of one signal.
+There is no decorrelator and no use of the coherence. The LFE is what its single band leaves: half the amplitude at about 195 Hz, nothing above 300 Hz (44.1 kHz).
 
-### B. Read the frame around the data in 0.6, without decoding
+**A frame that is off** goes through the same filter bank with the gain 1 for left and right and 0 for the others. The result is the delayed downmix, as the reference writes it, and the change to and from 5.1 is the window's own cross-fade. Steps 1 and 2 go on during it, since they need the downmix only; the reference stands still there and skips one more frame.
 
-- **Work:** one small pull request, well below mp3PRO's parser step (built and merged within two days of the design):
-  - nodes for the sync pattern, the length, the CRC and the undecoded data;
-  - the CRC checked in every frame, with a finding where it fails and the project's usual checksum tally;
-  - the size of the elements as a series, and the data rate from the elements and not from the padding;
-  - valid elements as further evidence for the detection;
-  - fixtures derived from the committed ones (a failed CRC, a length past the segment, a cut element), and the format doc and the article brought up to date.
-- **Basis:** the committed fixtures, named as such in the descriptions, since no specification exists.
-- **Risks:** small. The frame is known from one encoder version and one signal, so an element that does not fit must stay a plain ancillary segment and not an error in the file. The two groups of six bits stay unnamed.
+## What the report shows
 
-### C. Leave it at detection
+### Stream
 
-- **Work:** none.
-- **Risk:** none to the release. The report keeps counting padding as MP3 Surround data and cannot tell a damaged element from a sound one.
+- **Channels:** 6, in the decoder's order: front left, front right, front center, LFE, back left, back right. That is the WAVE order of 5.1, the reference's order, and the project's rule that a format's only surround pair is the back pair ([architecture.md](../architecture.md#channel-layout)). The nodes of the data use the same names, with "surround" explained in the description.
+- **The downmix beside it:** the stream's channel mode stays the frame header's (joint stereo and so on), as for the MPEG-2 multichannel extension, and the Enhancement node gets "Downmix: Stereo" and "Output: 5.1". Whether anything is decoded does not change these fields.
+- **Samples:** 1,152 per frame and channel at the core's rate, none trimmed.
+- **Delay,** as statistics under "Surround", stated and not removed, as mp3PRO's: "Surround Delay" 576 samples for all channels, "Back Channel Delay" 1,190 or 1,296 more for the back pair.
+- **Gapless figures** keep the stored values. A LAME tag's and the Original File Length block's delays count for a stereo decoder; the descriptions say that the 5.1 output lies 576 samples later.
+- **Stated gains** (ReplayGain and the like) describe the stereo downmix wherever a stereo tool wrote them. The article says so; the report draws no comparison anyway.
 
-## Recommendation
+### What `--measure` measures
 
-**B in 0.6, and decoding after 0.6.**
+**Decided: the 5.1 output, and only it.** It is what the stream holds, and every other format measures its full decode: mp3PRO, parametric stereo, the MPEG-2 multichannel extension, although most players play only their core.
 
-- B is cheap, checks itself through the CRC and needs no program and no license decision.
-- Decoding moves behind 0.6 with this trigger: the lead's decision that crafted experiments with Fraunhofer's programs may be run, or a published description of the syntax.
-- If the decision is yes, the first step is a study limited to about two days: the changed elements of the table above, aimed at the codebook of the level differences. It decides whether the rest is worth doing.
+- Loudness then follows BS.1770 for 5.1: the back pair counts 1.41, the LFE nothing. The peak can lie above the downmix's, and above full scale, since the output is not clipped.
+- **The report says so:** the text of the finding `mpeg-audio.mp3-surround` states that the measurements are those of the 5.1 output, and that players without MP3 Surround play the stereo downmix. The format doc and the article add that a stereo player's loudness and peak differ.
+- **Not chosen,** both sets of figures: it needs a second set of measurements per stream in the host, the writers, the CSV and the GUI, and would be due for the four formats above too. If wanted, it is an item of its own.
+
+### Nodes
+
+Under each "Surround Element", in place of "Spatial Data":
+
+- **"Configuration":** "IsRepeated", "IsShortForm", "Version", "IsSupported", "Downmix Gain" (dB, and whether the default), "Layers" with the type and size of each.
+- **"Parameter Block":** "Active Channels" per set; "IsIndependent"; "IsDecodedBackward"; per channel a node "Level Differences, Front Right" and so on, with how it is coded (plain numbers, differences over frequency or over time) and the values of both sets in dB. The values are the levels after decoding; the description says that the stream holds differences.
+- **"Coherence":** its coding and the values of both sets, 0 to 1 in sevenths. The description says: how alike each front and back channel are, that no decoder the project could compare uses it, and that Encspect shows it and does not apply it.
+- **"Converter Flag"** for layer type 2, with what is known: 1 in every element of converted files.
+- **"Skipped Layer"** and "Padding".
+
+### Statistics, series and survey rows
+
+Existing: "Surround Frames", the checksums, "Without Surround data", "Surround Data Rate", "Surround Data Size" with its two series.
+
+| Figure and series | Kind | Counterpart |
+|---|---|---|
+| "Surround Decisions", with the reasons as statistic | category per frame: Decoded, Off, Lost | "SBR Decisions", "PlusV Decisions" |
+| "Independent Surround Frames" | flag per frame | "Independent MPEG Surround Frames" |
+| "Surround Delta Coding" | share of the frame's level parameters coded over time, percent per frame | "SBR Delta Coding" |
+| "Surround Level Refinement" | flag per set | none |
+| "Surround Channel Activity" | flag per set and channel | none |
+| "Downmix Gain", "Surround Layers", "Surround Configurations" (the number of different ones) | statistics only, constant in practice | "Fixed Downmix Gain" |
+
+- **Not built:** the level and coherence values as graphs, as for MPEG Surround ("not proposed", [eld-mps.md](eld-mps.md#statistics-series-and-survey-rows)); "Surround Parameter Sets", since a frame always has two.
+- **The survey** of [coding-graphs.md](coding-graphs.md#the-survey) gets three rows in step 1: decisions and independent frames; delta coding and refinement; channel activity. The row "MP3 Surround element size" loses its remark that nothing else is read.
+
+### Findings
+
+| Finding | Severity | Meaning |
+|---|---|---|
+| `mpeg-audio.mp3-surround` | info | exists; its text says that 5.1 is decoded and measured, and that players without support play the stereo downmix |
+| `-crc-mismatch`, `-element-length`, `-element-missing` | warning | exist; the text adds that these frames are written as the downmix |
+| `mpeg-audio.mp3-surround-data-invalid` | warning | an element with a right CRC breaks a rule; the message names it |
+| `mpeg-audio.mp3-surround-configuration` | warning | a configuration that is not supported |
+| `mpeg-audio.mp3-surround-waits` | warning | frames whose differences refer to a missing element |
+| `mpeg-audio.mp3-surround-late-start` | info | the first audio frame has no usable element |
+| `mpeg-audio.mp3-surround-decoded-as-core` | info | the elements begin after the frames the decision rests on, or none is usable |
+| `mpeg-audio.mp3-surround-coherence-invalid` | info | the coherence block does not read whole or has a value above 7; nothing depends on it |
+
+- **Article:** `mp3-surround` is rewritten: the downmix and the levels, what the coherence says, the converter, stereo and 5.1 players, the delay. No second article; `usac-mpeg-surround` gets a line that points to it.
+
+## Damage and withheld samples
+
+The rule ([plan.md](../plan.md), "One bound for measured audio after damage"): a measured sample is within 4 LSB of 16 bits of the undamaged decode.
+
+**Why a fixed span does not work here.** The smoothing of step 3 remembers levels for as long as a band is steady, and one decibel step is far more than 4 LSB. In a model of the synthesis on synthetic 5.1 signals of 24 s, one missing element changed the output by more than 4 LSB for up to 141 sets (1.8 s), and one lost MP3 frame for up to 274 (3.6 s). The shortest took 3 sets.
+
+**Decided: the decoder carries the bounds of what it does not know.**
+
+- After a loss it keeps, beside the smoothed level, a lowest and a highest possible one per channel and band. A missing element sets the level of its sets to anything from -24 to +24 dB; each later set moves both bounds by the same formula, and a band that is not steady sets both to the read level.
+- The steadiness itself is known after a missing element, since the downmix is intact. After lost or doubtful MP3 frames it has a margin: per bin 4 × (1 - a)^n times the ratio of the largest energy before and shortly after the loss to the present average, weighted as the steadiness is (n sets since the core is right again, a the constant of the 50 ms averages). A band within the margin of 0.8 takes the wider result of both cases.
+- Samples count as good once both bounds round to the same decibels in every channel and band, and the overlap and the back channels' delay hold nothing older: 1,152 samples from the start of the last doubtful set for the front, 1,190 or 1,296 more for the back pair. Positions cannot be withheld for one channel, so the later end counts.
+- **What it gives** in the model: in 18 cases of a missing element and 24 of one or three lost MP3 frames, no sample past the span differs by more than 4 LSB; in the 24, where this was checked, every sample past it is identical. The spans are 0 to 259 sets (3.4 s), about 110 on average (1.4 s).
+- **What it cannot promise:** the margin's factor 4 is a choice, not a proof. A lost frame far louder than everything around it could defeat it; the damage tests look for that.
+- **Cost:** two more levels per channel and band, and only while something is unknown.
+
+| Case | Written | Measured |
+|---|---|---|
+| Frame off, core intact | the downmix in left and right | no, nor the frames after it until the bounds agree |
+| The same, because of the CRC-12 | the same | the same, as "checksum failed" |
+| Frames before the first usable element | the downmix | no; from the first usable element on yes, as soon as the overlap and the back channels' delay hold nothing older |
+| Lost MP3 frame, main data not available | nothing | no |
+| The frames after it (the core is right again after 1,056 samples) | not until the bounds agree ("after a gap") | from there on |
+| A stream cut out of a longer one (its first main data are missing) | the same as after a lost frame | the same |
+| Core CRC-16 fails | as decoded | no, as "checksum failed", with the margin as after a lost frame |
+| Error in the coherence or a skipped layer | 5.1 | yes |
+
+- **A new reason,** `NoSurroundElement`, "no Surround element", beside "no SBR header" and "no fat block", for frames that are off without a failed checksum, and their span.
+- **An element whose CRC fails is not applied.** The project's rule decodes a failed unit as read; the unit here is the frame, whose downmix is decoded and written. Its levels would only enter the smoothing and make the span longer, and the reference does not apply them either.
+- **The core alone:** the downmix is written wherever the spatial data cannot be used, and never measured in a 5.1 stream. Its two full and four silent channels would mix another program into the figures.
+- **What nothing reveals** stays outside the bound: whole frames cut out without a trace in the reservoir.
+- **Second channel:** the core's spans are counted again over two-channel frames, as in mp3PRO and MP3+V.
+- The row of [damaged-units.md](damaged-units.md) is replaced in step 2.
+
+## Combinations
+
+- **mp3PRO:** excluded by the MPEG version (its cores are MPEG-2).
+- **MP3+V at the full rate:** both can stand in one frame's ancillary bytes. A stream has one decoder. The rule belongs to the item "Invalid combinations of MP3 extensions" of [plan.md](../plan.md); decided for it: verified elements win over MP3+V's evidence, since they have a checksum and PlusV has none. Until it is built MP3+V wins, as today.
+- **mp3HD:** mutually exclusive by the lead's rule, since no known encoder writes both. The host's warning `mp3hd.unexpected-stream` is built; MP3 Surround is decoded as usual.
+- **32 kHz, mono, MPEG-2:** not MP3 Surround. The reference programs refuse 32 kHz, and the element has no other band table. Verified elements there become a finding with the same plan item.
+
+## Tables
+
+| Table | Size | Form | Check |
+|---|---|---|---|
+| Codebooks of the level differences | 16 books, 258 codes | `SurroundTables.cs`: per code its length, bits and two values in one 32-bit number | complete (the code lengths fill the code space), prefix-free, no difference pair twice |
+| Codebooks of the coherence | 16 books, 285 codes | the same | the same |
+| Widths of the plain-number groups | 9 rows | the same file | computed: the width of N^j - 1 |
+| Band edges | 2 × 20 numbers | the same file | a test computes them from the ERB formula |
+| Interpolation weights | about 1,000 per rate | not stored: computed at the start with `DetMath`, rounded to single | sum 1 per bin; a pinned hash |
+
+- They are format data and get their row in [development.md](../development.md), with the source named as the clean-room description and the crafted streams that used every level code in the black-box comparison.
+- The scripts read the codebooks from `SurroundTables.cs`, so there is one copy.
+
+## Cost
+
+- **Work units,** first weights that `DecoderWorkTests` settles: the core's 41 per core sample and channel; 48 per output sample and channel for the synthesis (8 transforms of 1,024 points, the windows, averages and gains of a set come to about 135,000 for its 3,456 output samples); 22 for the write. A frame costs about 578,000.
+- **Per byte:** the smallest frames, 32 kbit/s at 48 kHz (96 bytes), need 6,030 units per byte. `WorkPerInputByte` is **8,192**.
+- **Memory:** constant, about 200 KB per stream: the input overlap, five averages per bin, the overlap of six channels, the back pair's delay, the weights.
+- **Parser:** an element has at most 255 bytes and its reader at most 9 layers, so nothing a file states makes it allocate or loop further. A record keeps the element's bytes (as today) and a few bytes of decisions; the values before it, about 400 bytes, are kept only for an element that refers to them, which no known encoder writes.
+
+## Fixtures
+
+In `tests/fixtures/mpeg-audio/mp3-surround/`, from signals the project makes.
+
+**Encoder 1.5** (`fhg_tool.py`), 3 to 5 s each:
+
+| Fixture | Covers |
+|---|---|
+| Six voices that move between the channels, 44.1 kHz, 192 kbit/s | the usual case: bands, activity, both difference kinds |
+| The same at 48 kHz, variable bit rate | the other band table |
+| Each channel alone in turn, silence between | order, activity, silence |
+| Quiet steady tones | refined levels, the smoothing |
+| Noise bursts at 128 kbit/s | large differences, escapes, no refinement |
+| LFE sweep, 20 to 400 Hz | the LFE band's end |
+| Front and back pairs from equal to independent noise | the coherence values |
+
+**MP3 SX converter 1.1.0:** four files of 1 s at 44.1 kHz, made as a black box from the project's own noise and tones (committed with step 1):
+
+| Fixture | Input | Covers |
+|---|---|---|
+| `lame-cbr192-info-gaps` | LAME 3.100, 192 kbit/s, silence at the start and in the middle | elements 44 to 591 bytes in, behind LAME's text and filling; an element in the Info frame |
+| `lame-v2-xing` | LAME 3.100, `-V 2` | variable bit rate, an element in the Xing frame |
+| `fhg-vbr-vbri` | Fraunhofer's encoder 1.5, stereo, variable bit rate | an element in the VBRI frame |
+| `fhg-cbr128-gaps` | Fraunhofer's encoder 1.5, stereo, 128 kbit/s, the same silence | no header frame |
+
+- All have version 2 with the default downmix gain and layer types 1, 2 and 3. There is none at 48 kHz, which the converter refuses.
+- The header's frame and byte counts and the LAME tag's CRC-16 no longer fit such a file, since the converter does not update them. The findings on them are right.
+
+**Crafted** (`surround_elements.py`, a writer of elements from values, put into LAME streams without a reservoir):
+
+- random valid elements that use every code of all 32 books, escapes, plain numbers of every group size, both directions;
+- version 2 with gain codes 0, 8, 12, 92, 93 and 127, layers with sizes, unknown layers, a second layer of type 1 with and without a size, a repeated configuration, a change of version, refused configurations;
+- the errors: a level out of range, filling bits that are not 0, data that end in each block, differences against a missing element, a coherence value above 7;
+- the structure: elements missing in the first frame, in all of the first 106, in the middle; a mono frame; a cut start; a lost MP3 frame; a failed core CRC-16.
+
+## Verification
+
+- **Reader:** round trip with the writer, every fixture's elements against the script's reader (`expected.json`), a mutation test like `Mp3ProMutationTests`.
+- **Synthesis, as tests without a reference:** an off frame gives the downmix 576 samples later within rounding; equal levels in all channels keep the total power; one active channel leaves the others silent; the delays, by a click.
+- **Damage:** `SurroundDamageTests` loses or fails one unit at many places of the encoder's fixtures and holds every measured sample to the 4 LSB; since the bounds promise more, it also expects identical samples.
+- **The usual ones:** report and decode goldens, determinism hashes, `DecoderWorkTests`, `MemoryTests`, `DescriptionTests`, the findings' coverage.
+
+### Cross-check
+
+`scripts/fixtures/check_mp3_surround.py`, the black-box comparison with Fraunhofer's MP3 Surround decoder 1.4: run by hand, not in CI, no PCM committed, the figures in [development.md](../development.md).
+
+- **How:** Encspect's output rounded to 16 bits, halves away from zero, and clipped, against the decoder's 16-bit output; for an `Info` header frame the decoder writes 1,152 samples more at the start, which the script skips; for a Xing or VBRI frame it does not.
+- **Bar:** 1 LSB on every sample of every encode, and at least 99% of the samples equal. The core is Encspect's own, so a sample above 1 LSB is sorted by mp3PRO's test: the core scaled by 1 ± 2^-21. If that moves it as much, it is core precision and listed; otherwise it is a defect.
+- **Listed residuals by design:** the frames after damage and before the first element ([Decisions per frame](#decisions-per-frame)), and samples above full scale at 24 bits, which the program lets wrap.
+
+## Steps
+
+| Step | Content | Rough size |
+|---|---|---|
+| 0. Frame reader | the five changes of [What the frame reader must change](#what-the-frame-reader-must-change), in its own pull request, before it merges | 150 lines of code, 120 of tests, 8 fixtures |
+| 1. Parser | tables, reader, decisions, nodes, statistics, series, findings, survey, format doc, article's first part, the writer script and most fixtures. The report still says stereo | 1,300 code, 900 tests, 900 scripts, about 25 fixtures |
+| 2. Decoder | feed and decision, synthesis, registration, six channels in the report, off frames, work, determinism, goldens, the cross-check. After any damage everything to the end of the stream is withheld | 900 code, 600 tests, 300 scripts |
+| 3. Damage | the bounds, the spans, the damage tests, [damaged-units.md](damaged-units.md) | 300 code, 500 tests |
+
+- For scale: MP3+V's parser and decoder were about 2,600 lines of code. This one has more syntax and no detection work left.
+- Step 2's simple rule for damage is right but wasteful; it keeps the two hard parts in separate reviews. Both steps go into 0.6.
+
+## Decisions
+
+Taken on 2026-12-24, each as this design recommended:
+
+1. **What is measured:** the 5.1 output only, and the report says so ([What `--measure` measures](#what---measure-measures)). Not chosen: the stereo downmix's figures beside it.
+2. **Damage:** the level bounds, with about 1.4 s left out after a loss on average, 3.4 s at most in the model ([Damage](#damage-and-withheld-samples)). Not chosen: a fixed span, which would have to be longer than the worst case (3.6 s seen) every time.
+3. **Elements whose CRC fails** are not applied; the downmix is written ([Damage](#damage-and-withheld-samples)). Not chosen: decoding them as read, as mp3PRO's.
+4. **A file whose first frame has no usable element** is 5.1 all the same, with the info finding `mpeg-audio.mp3-surround-late-start`: one damaged frame at the start does not decide what the rest of the stream is. The reference plays such a file as stereo, and mp3PRO's first-frame gate follows its reference; here the finding says it instead.
+5. **Verified elements win over MP3+V data** in one stream, since they have a checksum. Built with the plan's item on invalid combinations ([Combinations](#combinations)).
+
+## Limits of what is known
+
+- **How a decoder should apply the coherence:** no decoder the project could compare does it.
+- **Other encoders:** what is said here rests on encoder 1.5, the converter 1.1.0 and one sample file of 2006, whose elements have encoder 1.5's configuration.

@@ -1,0 +1,38 @@
+{
+ "description": "MP3 Surround made by Fraunhofer's MP3 SX converter 1.1.0 from Fraunhofer's constant 128 kbit/s for stereo, with silence at the start and in the middle and no header frame. The signals are the project's own.",
+ "derived": {
+  "from": "none",
+  "tool": "MP3 SX converter 1.1.0 (Linux command line build)"
+ },
+ "converter": {
+  "command": [
+   "MP3SXconv_CMDL",
+   "-if",
+   "fhg-cbr128-gaps.input.mp3",
+   "-of",
+   "fhg-cbr128-gaps.sx.mp3"
+  ],
+  "sha256": "de68a3e9e6af9aa0800745a3b08ed46c986140a2deecd57ebfd9135d6158a382",
+  "input": {
+   "command": [
+    "mp3sEncoder",
+    "-if",
+    "source-gaps.wav",
+    "-of",
+    "fhg-cbr128-gaps.input.mp3",
+    "-br",
+    "128000"
+   ],
+   "tool": "Fraunhofer's MP3 Surround Commandline Encoder 1.5 with stereo input",
+   "sha256": "0e0a2c0733281bbe55157c3fed556c2b2e7e11b1fe7b5fcdbf643d1b6e7a03a2"
+  }
+ },
+ "sha256": "bfe1dcb5c1af569773749ca7de176f8bdca0dbee1a18ab590f075de7cf4cd438",
+ "findings": [
+  "mpeg-audio.mp3-surround"
+ ],
+ "elements": 36,
+ "golden_hides": [
+  "frames"
+ ]
+}

@@ -1,9 +1,10 @@
 using Encspect.Core;
+using Encspect.Formats.MpegAudio.Surround;
 
 namespace Encspect.Formats.MpegAudio;
 
 // What an MP3 Surround stream reports of its elements: the "Surround Elements" node, the "Surround" statistics, the findings and the series.
-// The data behind each element's CRC is not decoded, so only the stereo downmix is (docs/design/mp3-surround.md, option B).
+// The elements are read whole, but 5.1 is not synthesized yet, so only the stereo downmix is decoded (docs/design/mp3-surround.md, "Steps").
 public sealed partial class MpegAudioParser
 {
     // The stand-in the findings point to: equal to the "Surround Element" node in name, offset and length.
@@ -58,32 +59,46 @@ public sealed partial class MpegAudioParser
     {
         SurroundRecord r = scan.Records[at];
         IReadOnlyList<ByteRange> ranges = scan.Ranges.TryGetValue(at, out ByteRange[]? pieces) ? pieces : [new ByteRange(r.Offset, r.Bytes)];
-        return SurroundElementNode(build, r, ranges, Explain.SurroundElement);
+        return SurroundElementNode(build, r, ranges, Explain.SurroundElement,
+            r.Configuration < 0 ? null : scan.Configurations[r.Configuration], r.Base < 0 ? null : scan.Bases[r.Base]);
     }
 
-    private static Node SurroundElementNode(BuildContext build, SurroundRecord r, IReadOnlyList<ByteRange> ranges, string description)
+    // last is the configuration received before the element, and before the values its differences over time refer to, where it has such.
+    private static Node SurroundElementNode(BuildContext build, SurroundRecord r, IReadOnlyList<ByteRange> ranges, string description, SurroundConfig? last, SurroundBase? before)
     {
         byte[] data = build.Store.Span(r.Data, r.Bytes).ToArray();
         var mapped = new MappedBytes(data, ranges);
         int bits = r.Bytes * 8;
-        Node element = Node.FromBits("Surround Element", mapped, 0, bits, Bytes(r.Bytes), NodeKind.Detail, description, Topics.Mp3Surround);
-        void Field(string name, int from, int to, NodeValue value, string description, string? topic = null)
-        {
-            if (to <= bits)
-            {
-                element.Add(Node.FromBits(name, mapped, from, to, value, NodeKind.Detail, description, topic));
-            }
-        }
-
-        Field("Sync Pattern", 0, 12, NodeValue.Hex(SurroundElement.SyncPattern, 3), Explain.SurroundSync);
-        Field("Element Length", 12, 20, NodeValue.Integer(r.StatedLength, "bytes", "byte"), r.Status == SurroundStatus.BadLength ? Explain.SurroundBadLength : Explain.SurroundLength);
-        Field("Element CRC", 20, 32, NodeValue.Hex(r.StoredCrc, 3),
+        Node element = Node.FromBits("Surround Element", mapped, 0, bits, Bytes(r.Bytes), NodeKind.FrameExtension, description, Topics.Mp3Surround);
+        var fields = new SurroundFields(mapped, bits);
+        fields.Add(element, "Sync Pattern", 0, 12, NodeValue.Hex(SurroundElement.SyncPattern, 3), Explain.SurroundSync);
+        fields.Add(element, "Element Length", 12, 20, NodeValue.Integer(r.StatedLength, "bytes", "byte"), r.Status == SurroundStatus.BadLength ? Explain.SurroundBadLength : Explain.SurroundLength);
+        fields.Add(element, "Element CRC", 20, 32, NodeValue.Hex(r.StoredCrc, 3),
             r.Status == SurroundStatus.Verified ? Explain.SurroundCrcVerified : r.Status == SurroundStatus.CrcFailed ? Explain.SurroundCrcFailed : Explain.SurroundCrcUnchecked, Topics.Crc);
-        if (bits > SurroundElement.HeaderBytes * 8)
+        if (bits <= SurroundElement.HeaderBytes * 8)
         {
-            Field("Spatial Data", SurroundElement.HeaderBytes * 8, bits, Bytes(r.Bytes - SurroundElement.HeaderBytes), Explain.SurroundData, Topics.Mp3Surround);
+            return element;
         }
 
+        if (r.Status != SurroundStatus.Verified)
+        {
+            fields.Add(element, "Spatial Data", SurroundElement.HeaderBytes * 8, bits, Bytes(r.Bytes - SurroundElement.HeaderBytes), ExplainSurround.Unread);
+            return element;
+        }
+
+        var basis = new SurroundBase();
+        if (before is not null)
+        {
+            basis.CopyFrom(before);
+        }
+        else
+        {
+            basis.Known = 0;
+        }
+
+        var parsed = new SurroundData();
+        SurroundSyntax.Read(data, last, basis, parsed);
+        AddSurroundElementFields(element, fields, parsed, basis);
         return element;
     }
 
@@ -120,15 +135,16 @@ public sealed partial class MpegAudioParser
         [.. state.Build.SurroundScans.Where(s => s.Records[0].Frame >= start && s.Records[0].Frame < end)];
 
     // One finding with the count of the stream's frames that have no element.
-    private static void ReportSurroundMissing(StreamState state, SurroundScan scan)
+    private static void ReportSurroundMissing(StreamState state, SurroundScan scan, bool isPlusVReported)
     {
-        if (scan.Missing == 0)
+        int missing = isPlusVReported ? scan.Missing - scan.MissingWithPlusV : scan.Missing;
+        if (missing == 0)
         {
             return;
         }
 
-        Entry first = state.Build.Frames[scan.FirstMissing];
-        for (int k = 0; k < scan.Missing; k++)
+        Entry first = state.Build.Frames[isPlusVReported ? scan.FirstMissingAlone : scan.FirstMissing];
+        for (int k = 0; k < missing; k++)
         {
             state.CheckCancellation(k);
             state.Findings.Add(Severity.Warning, "mpeg-audio.mp3-surround-element-missing", FindingNode(first), count =>
@@ -188,59 +204,7 @@ public sealed partial class MpegAudioParser
             size.Add("Largest", start, length, NodeValue.Integer(sizes.Keys.Last(), "bytes"), Explain.StatSurroundSize);
             region.Nodes.SurroundDataSize = size;
         }
-    }
 
-    // The element sizes per frame and per second, under mp3PRO's SBR Data Size. offsets are those of the stream's audio frames.
-    private static void AddSurroundSeries(StreamState state, int start, int end, double[] offsets, double[] secondStarts, IReadOnlyList<RegionState> regions, List<SurroundScan> scans, List<Series> series)
-    {
-        if (scans.Count == 0)
-        {
-            return;
-        }
-
-        ChunkedList<Entry> frames = state.Build.Frames;
-        var size = new Numeric(offsets.Length, offsets);
-        long time = 0;
-        int unit = 0;
-        // Scans and their records are in frame order, as the frames are: one pass over both.
-        int scan = 0;
-        int record = 0;
-        for (int i = start; i < end; i++)
-        {
-            state.CheckCancellation(i - start);
-            ref readonly Entry frame = ref frames[i];
-            if (!IsAudio(frame))
-            {
-                continue;
-            }
-
-            while (scan < scans.Count && (record >= scans[scan].Records.Count || scans[scan].Records[record].Frame < i))
-            {
-                if (record >= scans[scan].Records.Count)
-                {
-                    scan++;
-                    record = 0;
-                }
-                else
-                {
-                    record++;
-                }
-            }
-
-            double? value = scan < scans.Count && scans[scan].Records[record] is { Status: not SurroundStatus.BadLength } r && r.Frame == i ? r.Bytes : null;
-
-            size.Add(unit++, (int)(time / Clock), value, 0);
-            time += Ticks(frame);
-        }
-
-        if (size.Count == 0)
-        {
-            return;
-        }
-
-        Node? anchor = regions.Select(r => r.Nodes.SurroundDataSize ?? r.Nodes.Surround).FirstOrDefault(n => n is not null);
-        anchor = anchor is null ? null : regions[0].Map?.PlacedOf(anchor) ?? anchor;
-        series.Add(size.PerFrame("Surround Data Size", "bytes", Explain.SurroundSizeSeries, GraphConcept.BitDistribution, "Surround Data Size", anchor, size.X));
-        series.Add(size.PerSecond("Surround Data Size Over Time", "bytes", Explain.SurroundSizeSeries, GraphConcept.BitDistribution, "Surround Data Size", secondStarts, anchor, share: false));
+        AddSurroundDataStatistics(region.Nodes, surround, scans, start, length);
     }
 }
