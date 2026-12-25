@@ -493,6 +493,8 @@ public sealed partial class Mp4Parser
             indexes.Add(1);
         }
 
+        track.UsedDescriptions = indexes;
+
         List<SampleEntry> used = [.. indexes.Where(d => d >= 1 && d <= track.Entries.Count).Select(d => track.Entries[(int)d - 1])];
         // A description that points to no entry, or a track fragment that does not say whose it is, may be any entry.
         bool isUnresolved = indexes.Any(d => d < 1 || d > track.Entries.Count) || state.IsFragmentHeaderMissing;

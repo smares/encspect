@@ -30,6 +30,14 @@ public class AsfFindingTests
 
     private static readonly Dictionary<string, Func<byte[]>> Crafts = new()
     {
+        // WMA Voice data under the tag of version 2: a few frames read, the rest unread.
+        ["wma.coding-mismatch"] = () =>
+        {
+            byte[] data = File.ReadAllBytes(Path.Combine(Fixtures.FixtureDirectory, "asf", "external-windows-wmavoice-cbr-mono-11k-10-noise.wma"));
+            data[data.AsSpan().IndexOf(Convert.FromHexString("9107DCB7B7A9CF118EE600C00C205365")) + 78] = 0x61;
+            data[data.AsSpan().IndexOf(Convert.FromHexString("9107DCB7B7A9CF118EE600C00C205365")) + 79] = 0x01;
+            return data;
+        },
         ["asf.bitrate-record-unknown"] = () => Patch("two-streams", d => Set16(d, At(d, StreamBitrate) + 26, 9)),
         ["asf.boolean-value"] = () => Patch("metadata", d => Set32(d, Text(d, "IsVBR\0") + 16, 5)),
         ["asf.branding-image"] = () => Patch("metadata", d => Set32(d, At(d, ContentBranding) + 24, 0)),

@@ -65,6 +65,14 @@ public sealed record CodecConfiguration
     // it states none.
     public double? Duration { get; init; }
 
+    // The length the container's timing spans, in samples per channel at the rate of the container's format, where that is no length the container states: a figure
+    // to judge the data against (Matroska's A_MS/ACM, from the blocks' timestamps), not one to report.
+    public long? SpanSamples { get; init; }
+
+    // True where parts of the stream have configurations of their own that state different figures about it (lengths, checksums, largest sizes): the parser takes
+    // this one's for its own part and checks the stream against none of them.
+    public bool IsStatedForPart { get; init; }
+
     // The same length in samples per channel at the sample rate of the container's format for the stream, rounded to the nearest sample with halves up; null
     // where Duration is null, the format states no rate or the figure does not fit a long.
     public long? DurationSamples { get; init; }

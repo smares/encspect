@@ -162,7 +162,7 @@ internal sealed class State
             {
                 IsWalked = isDecoded,
                 IsUnreadable = isUnreadable,
-                FollowsGap = _followsGap,
+                FollowsGap = _followsGap || packet.FollowsGap,
                 FailsChecksum = packet.FailsChecksum,
             });
             _followsGap = isUnreadable;

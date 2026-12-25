@@ -63,7 +63,8 @@ public sealed class WmaVoiceParser : ICodecParser
 
         int mediaObjects = 0;
         long afterLimit = 0;
-        foreach (MappedBytes mediaObject in packets)
+        var fit = new CodingFit();
+        foreach (MappedBytes mediaObject in fit.Count(packets))
         {
             if (mediaObjects >= MaxPackets)
             {
@@ -124,6 +125,7 @@ public sealed class WmaVoiceParser : ICodecParser
         }
 
         IReadOnlyList<Series> series = statistics is null ? [] : VoiceReport.SeriesOf(voice, nodes, format.SampleRate, statistics);
+        fit.Check(findings, parent, config, format.SampleRate, totals.Samples + totals.LostSamples, voice.Truncated || afterLimit > 0);
         context.AddStream(new StreamInfo
         {
             Nodes = [streamNode],
