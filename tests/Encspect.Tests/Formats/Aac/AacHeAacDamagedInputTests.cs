@@ -56,11 +56,22 @@ public class AacHeAacDamagedInputTests
         Assert.All(report.Findings, f => Assert.True(f.Path is not null, $"The node of {f.Code} is not in the tree."));
     }
 
-    // Three channels of ER AAC ELD with low delay SBR, a unit that breaks after its first "SBR Data": the tree reads the unit again with the SBR headers that were in force before it, so every finding points to a node.
+    // Four channels of ER AAC ELD with low delay SBR, a unit that breaks after its first "SBR Data": the tree reads the unit again with the SBR headers that were in force before it, so every finding points to a node.
     [Fact]
-    public void AFindingInABrokenUnitOfThreeChannelsPointsToItsNode()
+    public void AFindingInABrokenUnitOfFourChannelsPointsToItsNode()
     {
         Report report = Decode("aac-eld-sbr-header-in-force.bin");
+
+        Assert.NotEmpty(report.Findings);
+        Assert.All(report.Findings, f => Assert.True(f.Path is not null, $"The node of {f.Code} is not in the tree."));
+    }
+
+    // Three channels, broken units whose ps_data runs past its extension: where the SBR data end depends on the parametric stereo header in force, which the tree takes over too.
+    [Fact]
+    public void AFindingAfterParametricStereoDataPastItsExtensionPointsToItsNode()
+    {
+        string path = Path.Combine(Fixtures.FixtureDirectory, "mp4", "eld-ld-sbr-ps-state.m4a");
+        Report report = Analyzer.CreateDefault().Analyze(path, new MemoryStream(File.ReadAllBytes(path)), new AnalysisOptions());
 
         Assert.NotEmpty(report.Findings);
         Assert.All(report.Findings, f => Assert.True(f.Path is not null, $"The node of {f.Code} is not in the tree."));

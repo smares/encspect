@@ -218,7 +218,7 @@ internal sealed class BlockLog
         {
             position = Store.AddWhole(data, start, limit, reader.IsRebuilt, reader.IsUnreadable);
             var locator = new BlockReader(reader.Setup, null);
-            locator.RestoreSbrHeaders(reader.SbrHeadersBefore);
+            locator.RestoreSbrState(reader.SbrHeadersBefore, reader.PsStatesBefore);
             locator.Nodes(data, start, limit, where, out BlockError? located, reader.IsRebuilt, reader.IsUnreadable);
             // The pass that locates the error starts without the state the unit follows (a dependent unit has none): where it finds another error than the reading did, the reading's stands.
             BlockError error = located is not null && result.Error is { } read && located.Code != read.Code ? read : located ?? result.Error!;
@@ -237,7 +237,7 @@ internal sealed class BlockLog
         {
             if (!result.Ok)
             {
-                Store.NoteSbrHeaders(position, reader.SbrHeadersBefore);
+                Store.NoteSbrState(position, reader.SbrHeadersBefore, reader.PsStatesBefore);
             }
 
             Store.NoteSetup(position, reader.Setup, setup);
@@ -342,7 +342,8 @@ internal sealed class BlockLog
         UnitStore.Entry entry = store.Read(position);
         if (entry.IsWhole)
         {
-            reader.RestoreSbrHeaders(store.SbrHeadersAt(position));
+            (IReadOnlyList<KeyValuePair<int, SbrHeader>> headers, IReadOnlyList<KeyValuePair<int, int>> psStates) = store.SbrStateAt(position);
+            reader.RestoreSbrState(headers, psStates);
         }
 
         return reader.Nodes(entry, where, store.UniDrcConfigBefore(position));

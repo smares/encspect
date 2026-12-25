@@ -6,8 +6,8 @@ MP4 and AAC.
 
 Scripts of `scripts/fixtures` that write this folder (docs/development.md): `make_mp4_fixtures.py`, `aac_block_fixtures.py`, `make_protection_fixtures.py`, `make_external_aac_fixtures.py`, `make_external_protection_fixtures.py`, `make_external_mp4_fixtures.py`, `make_external_mpeg_in_mp4_fixtures.py`, `make_ffmpeg91_aac_fixtures.py`, `import_macos_aac_fixtures.py`, `import_windows_aac_fixtures.py`.
 
-- Fixtures: 359.
-- With a manifest: 359, of which without a description: 0.
+- Fixtures: 360.
+- With a manifest: 360, of which without a description: 0.
 - Without a manifest: 0.
 
 Subfolders: [`hydrogenaudio`](hydrogenaudio/README.md).
@@ -119,7 +119,7 @@ Back to the [index of the folders](../README.md).
   - MP4Box -quiet -crypt {crypt} {clear} -out {out} on 1.5 s of a 440/660 Hz tone, with the test key and key ID of this script.
   - Alongside: [manifest](mp4box-cens-aac.expected.json), [report](mp4box-cens-aac.report.json), [decode golden](mp4box-cens-aac.decode.json).
 
-## Origin not recorded (325)
+## Origin not recorded (326)
 
 - [`aac-too-lavc.m4a`](aac-too-lavc.m4a): MP4; origin not recorded.
   - AAC LC with ffmpeg's signature in a fill element of its first access unit, laid out as the first access unit of tests/fixtures/aac/ffmpeg-adts.aac shows it, and a tool atom set to a libavcodec encoder ID: the atom adds to the encoder's evidence and names no writer.
@@ -466,6 +466,9 @@ Back to the [index of the folders](../README.md).
 - [`eld-ld-sbr-7.m4a`](eld-ld-sbr-7.m4a): MP4; origin not recorded.
   - AAC ELD, channel configuration 7, with low-delay SBR: 4 sbr_headers (one for each single channel and channel pair element), then an ELD extension of one byte, the terminator and epConfig 0. The access units are one byte long, so no block holds an element: each is lost.
   - Alongside: [manifest](eld-ld-sbr-7.expected.json), [report](eld-ld-sbr-7.report.json), [decode golden](eld-ld-sbr-7.decode.json).
+- [`eld-ld-sbr-ps-state.m4a`](eld-ld-sbr-ps-state.m4a): MP4; origin not recorded.
+  - AAC ELD, channel configuration 3, with low-delay SBR and parametric stereo data: 20 synthetic access units of random SBR data, several broken, in some of which ps_data runs past its extension's stated size, so that where the SBR data end depends on the parametric stereo header in force.
+  - Alongside: [manifest](eld-ld-sbr-ps-state.expected.json).
 - [`eld-mono-plain.m4a`](eld-mono-plain.m4a): MP4; origin not recorded.
   - ER AAC ELD (512 samples) with no SBR, mono at 24000 Hz: a pattern of every Huffman codebook in six blocks, the core of the low-delay SBR files.
   - Alongside: [manifest](eld-mono-plain.expected.json), [report](eld-mono-plain.report.json), [decode golden](eld-mono-plain.decode.json).
