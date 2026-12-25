@@ -49,7 +49,7 @@ internal static class CorruptFiles
             yield return name;
         }
 
-        foreach (string family in new[] { "dts", "ac3", "matroska", "musepack", "flac", "monkeys-audio", "optimfrog", "tak", "tta", "alac", "truehd", "wavpack", "wav", "aiff", "asf" })
+        foreach (string family in new[] { "dts", "ac3", "matroska", "musepack", "flac", "monkeys-audio", "optimfrog", "tak", "tta", "alac", "truehd", "wavpack", "wav", "aiff", "asf", "dcc-studio" })
         {
             foreach (string path in Directory.EnumerateFiles(Path.Combine(Fixtures.FixtureDirectory, family), "*", SearchOption.TopDirectoryOnly).Order(StringComparer.Ordinal)
                 .Where(p => !p.EndsWith(".json", StringComparison.Ordinal) && Path.GetFileName(p) != "README.md"))
