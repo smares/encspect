@@ -56,6 +56,16 @@ public class CorruptMp3ProFileTests
     public Task MutatedFixturesProduceReports(string name) => CorruptFiles.MutatedFixturesProduceReports(name);
 }
 
+// The files derived from an MP3 Surround encode in tests/fixtures/mpeg-audio/mp3-surround, and the mp3HD encodes in mpeg-audio/mp3hd.
+public class CorruptMp3ExtensionFileTests
+{
+    public static TheoryData<string> Names => CorruptFiles.Names(n => n.StartsWith("mpeg-audio/mp3-surround/", StringComparison.Ordinal) || n.StartsWith("mpeg-audio/mp3hd/", StringComparison.Ordinal));
+
+    [Theory]
+    [MemberData(nameof(Names))]
+    public Task MutatedFixturesProduceReports(string name) => CorruptFiles.MutatedFixturesProduceReports(name);
+}
+
 // The fixtures in tests/fixtures/mpeg-audio/vbr and mpeg-audio/stats.
 public class CorruptVbrFileTests
 {

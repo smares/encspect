@@ -123,7 +123,7 @@ import vbr_tags
 from conformance_mpeg_audio import guessenc as guessenc_multichannel
 
 ROOT = pathlib.Path(__file__).resolve().parents[2] / "tests" / "fixtures"
-DIRECTORIES = [ROOT / "mpeg-audio", ROOT / "mpeg-audio" / "layer3", ROOT / "mpeg-audio" / "mp3pro", ROOT / "mpeg-audio" / "mp3v", ROOT / "mpeg-audio" / "layer2", ROOT / "mpeg-audio" / "vbr", ROOT / "mpeg-audio" / "stats", ROOT / "mpeg-audio" / "music", ROOT / "mpeg-audio" / "emphasis"]
+DIRECTORIES = [ROOT / "mpeg-audio", ROOT / "mpeg-audio" / "layer3", ROOT / "mpeg-audio" / "mp3pro", ROOT / "mpeg-audio" / "mp3v", ROOT / "mpeg-audio" / "layer2", ROOT / "mpeg-audio" / "vbr", ROOT / "mpeg-audio" / "stats", ROOT / "mpeg-audio" / "music", ROOT / "mpeg-audio" / "emphasis", ROOT / "mpeg-audio" / "mp3hd"]
 TAGS = ROOT / "tags"
 CHANNELS = {"Mono": 1}
 GUESSENC_MODES = {"Simple stereo": "0", "Intensity stereo": "1", "Mid-side stereo": "2", "Intensity and mid-side stereo": "3"}
@@ -1192,9 +1192,13 @@ MP3GUESSENC_MISSES_SIGNATURE = {
     "derived-nero-rom-mp3pro-cbr64-damaged-frame-signature": "the last frame is cut short and the first two bytes of its ancillary data, which the analyzer leaves out of the signature as the cut frame's segment, are zeroed",
 }
 MP3PRO_GUESS = "EncSpot guesses from the habits of the frames; the analyzer names an encoder here from the mp3PRO signature, which EncSpot does not read"
+MP3HD_GUESS = "EncSpot guesses from the habits of the frames; the analyzer names Fraunhofer (medium) for these encodes of mp3HD Encoder 1.5.0, Fraunhofer's own tool"
+
 # MP3+V files carry no encoder signature that either reads by; EncSpot guesses from the habits of the frames.
 PLUSV_GUESS = "EncSpot guesses from the habits of the frames; the file has no signature from which the analyzer names an encoder"
 ENCSPOT_ENCODER_DIFFERENCES = {
+    "external-mp3hd-st44-cbr128": ("Gogo (before 3.0)", MP3HD_GUESS),
+    "external-mp3hd-st44-title": ("Gogo (before 3.0)", MP3HD_GUESS),
     **{f"external-plusv-{name}": (guess, PLUSV_GUESS) for name, guess in (
         ("32k-stereo-cbr56", "FhG (ACM or producer pro)"), ("44k-bursts-cbr64", "FhG (l3enc or fastenc)"), ("44k-full-rate", "Xing (new)"), ("44k-mono-cbr48", "Xing (old)"),
         ("44k-sines-cbr64", "FhG (l3enc)"), ("44k-stereo-cbr128", "FhG (l3enc or fastenc)"), ("44k-stereo-cbr64", "FhG (l3enc)"), ("44k-stereo-input-mono-core", "Xing (old)"),
@@ -1571,7 +1575,9 @@ def check(path, manifest, tools):
                 problems.append(f"ffprobe channels {stream['channels']} differ from {settings['channel_mode']}")
             # ffprobe divides the stream's bytes, the VBRI header frame included, by its duration (63,988 bits per second for 64 kbps in the LAME-X files).
             has_vbri = any(key.startswith("VBRI/") for key in manifest.get("vbr_header_fields", {}))
-            if settings.get("bitrate") and not has_vbri and int(stream["bit_rate"]) != settings["bitrate"] * 1000:
+            # A Xing (not Info) header frame makes ffprobe take the average of the header's frame and byte counts, as in the mp3HD encodes.
+            has_xing = (manifest.get("vbr_header") or {}).get("type") == "Xing"
+            if settings.get("bitrate") and not has_vbri and not has_xing and int(stream["bit_rate"]) != settings["bitrate"] * 1000:
                 problems.append(f"ffprobe bitrate {stream['bit_rate']} differs from {settings['bitrate']} kbps")
         # Plugger writes a CRC of 0000 with the protection bit: libmad fails every whole frame (the manifest lists mpeg-audio.crc-mismatch).
         if settings.get("protected"):

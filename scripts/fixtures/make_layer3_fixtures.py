@@ -557,7 +557,8 @@ class Layer3Fixture(Fixture):
             for group in streams_of(inside):
                 first = group[0][0]
                 version = mpeg.VERSION_NAMES[first.version]
-                enhancement, total, block = ancillary_scan.scan([segments[entry["offset"]] for _, entry in group], version, first.rate)
+                mono = next((f.mode == "Mono" for f, entry in group if not is_header(f)), False)
+                enhancement, total, block = ancillary_scan.scan([segments[entry["offset"]] for _, entry in group], version, first.rate, mono)
                 offsets = {entry["offset"] for _, entry in group}
                 audio = [frame for frame, entry in self.layer3
                          if entry["offset"] in offsets and not entry.get("truncated") and not is_header(frame)]
@@ -1220,14 +1221,27 @@ def mp3pro_short_stream():
         signatures(6, 0xC0, 0x08), "Fraunhofer IIS mp3PRO encoder", no_elements=True, **MP3PRO)
 
 
+def surround_elements(count):
+    """MP3 Surround elements of 20 bytes, each with other data and a right CRC-12."""
+    return [ancillary_scan.surround_element(b"\x60\x30" + bytes((k * 37 + i * 5 + 3) & 0xFF for i in range(14))) for k in range(count)]
+
+
+@fixture
+def mp3_surround_elements():
+    return enhancement_fixture(
+        "mp3-surround-elements",
+        "Twelve MPEG-1 Layer III frames at 44100 Hz whose ancillary data starts with an MP3 Surround element with a right CRC-12.",
+        surround_elements(12), "Fraunhofer IIS mp3Surround 5.1 encoder",
+        {"name": "Fraunhofer MP3 Surround encoder", "confidence": "Medium"}, **SURROUND)
+
+
 @fixture
 def mp3_surround_signature():
     return enhancement_fixture(
         "mp3-surround-signature",
-        "Twelve MPEG-1 Layer III frames at 44100 Hz whose ancillary data starts with the MP3 Surround signature: every "
-        "first byte keeps the bits 0xCF, every second byte the bits 0x30.",
-        signatures(12, 0xCF, 0x30), "Fraunhofer IIS mp3Surround 5.1 encoder",
-        {"name": "Fraunhofer MP3 Surround encoder", "confidence": "Medium"}, **SURROUND)
+        "Twelve MPEG-1 Layer III frames at 44100 Hz whose ancillary data keeps the bits of MP3 Surround's signature (0xCF in every first byte, 0x30 in every "
+        "second), which mp3guessenc takes for it, but holds no element with a right CRC-12: not MP3 Surround.",
+        signatures(12, 0xCF, 0x30), "Fraunhofer IIS mp3Surround 5.1 encoder", **SURROUND)
 
 
 @fixture
@@ -1253,12 +1267,12 @@ def ofl_plain():
 
 @fixture
 def ofl_surround():
-    segments = signatures(12, 0xCF, 0x30)
-    segments[0] = ofl_block(2176, 11000, b"\x00\x00\x00\xdf\x3c")
+    segments = surround_elements(12)
+    segments[0] = ofl_block(2176, 11000, b"\x00\x00\x00" + segments[0])
     return enhancement_fixture(
         "ofl-surround",
         "MP3 Surround with an Original File Length block: the first frame's ancillary data starts with the block (delay "
-        "2176, 11000 samples), and its signature follows at bytes 10 and 11. mp3guessenc adds 576 samples to the delay.",
+        "2176, 11000 samples), and its first MP3 Surround element follows at byte 10. mp3guessenc adds 576 samples to the delay.",
         segments, "Fraunhofer IIS mp3Surround 5.1 encoder with OFL",
         {"name": "Fraunhofer MP3 Surround encoder", "confidence": "Medium"}, {"delay": 2752, "length": 11000}, **SURROUND)
 
