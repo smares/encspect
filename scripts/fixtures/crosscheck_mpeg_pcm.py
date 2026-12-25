@@ -703,6 +703,10 @@ def main(argv=None):
                     print(f"FAIL {path.name}: {len(streams)} decoded streams, and the file is not in {'NO_STREAM' if not streams else 'MULTIPLE_STREAMS'}")
                     failed += 1
                 continue
+            if streams[0].get("codec") == "mp3hd":
+                # The PCM is that of mp3HD's lossless decoder, which these decoders do not have: Mp3HdDecodingTests compares it with the encodes' source samples.
+                print(f"skip {path.name}: decoded as mp3HD (compared with the source samples by Mp3HdDecodingTests)")
+                continue
             work = base / f"work{number}"
             work.mkdir(exist_ok=True)
             problems = []

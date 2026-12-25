@@ -482,7 +482,7 @@ mp3HD keeps the data that restores the original samples in the ID3v2 frame `XHD3
 
 **The report:** the stream is one, named "mp3HD", with the original's sample count and duration and the bitrate of both parts together. Its statistics give "Samples", "Coded Samples", "Duration", "Average Bitrate", "Core Bitrate", "Lossless Bitrate" and "Compression Ratio", and the MP3 frames' figures under "Core".
 
-**Verification and figures:** the checks are tallied as "lossless granule check" (they cover the coded data, never the audio). "Lossless Data Size" (with its form over time), "Compression Ratio" (with its form over time) and "Lossless Stereo Coding" are graphs, and the first and last have statistics. "Lossless Stereo Coding" counts the granules of the lossless frames that have an MP3 frame; the sizes count every frame read. Past the last MP3 frame the checks are compared only where the MP3 stream is whole, and no more than 16 granules are read there.
+**Verification and figures:** the checks are tallied as "lossless granule check" (they cover the coded data, never the audio). "Bitrate" (both parts) and "Core Bitrate" (the MP3 frames), each with its form over time, "Lossless Data Size" (with its form over time), "Compression Ratio" (with its form over time) and "Lossless Stereo Coding" are graphs; "Lossless Data Size" and "Lossless Stereo Coding" have statistics. "Lossless Stereo Coding" counts the granules of the lossless frames that have an MP3 frame; the sizes count every frame read. Past the last MP3 frame the checks are compared only where the MP3 stream is whole, and no more than 16 granules are read there.
 
 **Findings:**
 

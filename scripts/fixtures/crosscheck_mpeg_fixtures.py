@@ -1911,6 +1911,9 @@ def main():
     tools = (minimp3_tool.build(), mctoolamed_tool.build())
     for manifest_path in sorted(p for directory in DIRECTORIES for p in directory.glob("*.expected.json")):
         manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+        if "statistics" in manifest:
+            # An mp3HD stream's statistics keep those of its MP3 frames, which the tools count, under "Core".
+            manifest["statistics"] = {key.replace("Statistics/Core/", "Statistics/", 1): value for key, value in manifest["statistics"].items()}
         name = manifest_path.name[: -len(".expected.json")]
         path = next(p for p in manifest_path.parent.glob(name + ".*") if not p.name.endswith(".json"))
         problems = check(path, manifest, tools) + check_mediainfo(path, tally)
