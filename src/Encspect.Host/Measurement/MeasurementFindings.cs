@@ -96,6 +96,7 @@ internal static class MeasurementFindings
         "monkeys-audio" => "Monkey's Audio",
         "truehd" => "Dolby TrueHD",
         "mlp" => "MLP",
+        "mpeg-multilingual" => "MPEG-2 multilingual Layer II",
         _ => codecId,
     };
 }

@@ -690,6 +690,10 @@ MCTOOLAMED_RANGES = {
 # Streams that announce an extension bitstream, decoded in full since every frame's multichannel data fits its base frame, and for which mctoolamed writes other channels, so nothing
 # compares their additional channels. An entry whose comparison mctoolamed can run fails as stale.
 MCTOOLAMED_NOTHING = {
+    "mc-in-extension.mp2": "two frames continue their side information in an extension bitstream that is not there; mctoolamed writes other channels",
+    "mc-ancillary-overflow.mp2": "one frame's data cannot be placed without the extension bitstream; mctoolamed writes other channels",
+    "built-multilingual.mp2": "mctoolamed writes four of the six frames' channels, stopping at the crafted multilingual data",
+    "built-multilingual-layer3.mp2": "mctoolamed writes no channel file for a stream whose header states multilingual channels in Layer III",
     "built-front-cut.mp2": "the extension bitstream cannot be paired after the cut front, and mctoolamed pairs it from the first frame",
     "mc-extension-header.mp2": "no extension file",
 }
@@ -706,6 +710,21 @@ def compare_multichannel(manifest, stream, reference, ranges=()):
     if output.returncode != 0:
         worst = max(result["channels"], key=lambda c: c["max"])
         return [f"mctoolamed: outside the bound (largest {worst['max']:.3g} {result['unit']}, RMS {worst['rms']:.3g} {result['unit']})"]
+    return []
+
+
+def compare_multilingual(manifest, index, stream, reference):
+    """The multilingual channels, a stream of their own, against the file mctoolamed writes them to."""
+    raw = manifest.parent / "multilingual.s16"
+    raw.write_bytes(reference[:2 * stream["channels"] * stream["samples"]])
+    output = subprocess.run([sys.executable, str(HERE / "compare_pcm.py"), str(manifest), "--stream", str(index), "--reference", str(raw), "--reference-format", "int16",
+                             "--reference-channels", str(stream["channels"]), "--json"], capture_output=True, text=True)
+    if output.returncode == 2:
+        return [f"mctoolamed multilingual: {output.stderr.strip()}"]
+    result = json.loads(output.stdout)
+    worst = max(result["channels"], key=lambda c: c["max"])
+    if output.returncode != 0:
+        return [f"mctoolamed multilingual: outside the bound (largest {worst['max']:.3g} {result['unit']}, RMS {worst['rms']:.3g} {result['unit']})"]
     return []
 
 
@@ -757,6 +776,8 @@ def main(argv=None):
                 continue
             manifest = dump / f"0000-{path.name}.pcm.json"
             streams = json.loads(manifest.read_text())["streams"] if manifest.exists() else []
+            multilingual = [s for s in streams if s["codec"] == "mpeg-multilingual"]
+            streams = [s for s in streams if s["codec"] != "mpeg-multilingual"]
             if len(streams) != 1:
                 table, seen = (NO_STREAM, seen_none) if not streams else (MULTIPLE_STREAMS, seen_multiple)
                 seen.add(path.name)
@@ -766,13 +787,26 @@ def main(argv=None):
                     print(f"FAIL {path.name}: {len(streams)} decoded streams, and the file is not in {'NO_STREAM' if not streams else 'MULTIPLE_STREAMS'}")
                     failed += 1
                 continue
+            # The multilingual channels: minimp3 and FFmpeg do not decode them, so mctoolamed is the reference.
+            for stream in multilingual:
+                decoder = decoder or mctoolamed_tool.build()
+                found = compare_multilingual(manifest, stream["index"], stream, mctoolamed_tool.decode_multilingual(decoder, path, extension))
+                listed = EXPLAINED.get(path.name, {}).get("mctoolamed multilingual")
+                if listed and not found:
+                    found = [f"mctoolamed agrees with the analyzer on the multilingual channels, so its EXPLAINED entry for {path.name} is not needed: remove it"]
+                elif listed and all(p.startswith("mctoolamed multilingual:") for p in found):
+                    print(f"ok   {path.name} ({stream['channels']} multilingual channels; listed: {listed})")
+                    continue
+                failed += 1 if found else 0
+                print(f"FAIL {path.name}: " + "; ".join(found) if found else f"ok   {path.name} (mctoolamed, {stream['channels']} multilingual channels)")
             work = base / f"work{number}"
             work.mkdir(exist_ok=True)
             problems = []
             notes = []
             agreeing = set()
-            if streams[0]["channels"] > 2:
-                # The multichannel extension: minimp3 and FFmpeg decode the base stereo only, so mctoolamed is the reference.
+            if streams[0]["channels"] > 2 or multilingual:
+                # The multichannel extension: minimp3 and FFmpeg decode the base stereo only (without the denormalization of the extension, so a 2/0 stream with
+                # multilingual channels differs from them by it), so mctoolamed is the reference.
                 decoder = decoder or mctoolamed_tool.build()
                 reference = mctoolamed_reference(decoder, path, streams[0], extension)
                 spans = MCTOOLAMED_RANGES.get(path.name, [])

@@ -186,10 +186,12 @@ class Multichannel:
     """The MPEG-2 multichannel extension of one frame, without dynamic crosstalk."""
 
     def __init__(self, center=1, surround=2, lfe=0, audio_mix=0, dematrix=0, ml=0, ml_fs=0, ml_layer=0,
-                 copyright_bit=0, copyright_start=0, n_ad_bytes=None, tc_alloc=(0,), prediction=None,
+                 copyright_bit=0, copyright_start=0, n_ad_bytes=None, tc_alloc=(0,), prediction=None, ml_data=None,
                  lfe_alloc=0, seed=1, bad_crc=False, continues=False, declared_ad_bytes=None, empty=False, dynamic=None, lfe_scalefactor=30, accepted=False):
         self.center, self.surround, self.lfe, self.audio_mix, self.dematrix = center, surround, lfe, audio_mix, dematrix
         self.ml, self.ml_fs, self.ml_layer = ml, ml_fs, ml_layer
+        # What follows the multichannel data: a function that appends the multilingual data to the bits.
+        self.ml_data = ml_data
         self.copyright_bit, self.copyright_start = copyright_bit, copyright_start
         self.n_ad_bytes = n_ad_bytes  # None: no extension bitstream
         self.tc_alloc = tc_alloc  # one value for all subband groups, or twelve
@@ -367,6 +369,8 @@ class Multichannel:
                     if alloc.get((ch, sb)):
                         count, code = zero_code(table[sb][alloc[(ch, sb)]])
                         bits.put(code, count)
+        if self.ml_data:
+            self.ml_data(bits)
 
         node = "Multichannel/"
         fields["Multichannel"] = self.configuration()
@@ -913,13 +917,16 @@ def mc_in_extension():
         "MPEG-1 Layer II at 48000 Hz and 128 kbps carrying 3/2 + LFE whose first four frames hold their multichannel side "
         "information with a valid CRC and 12 bytes of MPEG-1 ancillary data, and whose last two frames announce an extension "
         "bitstream and 255 bytes of ancillary data, leaving too little room in the base frame: the side information of those "
-        "two continues in the extension bitstream, a separate file, so their multichannel CRC is not verified.",
+        "two continues in the extension bitstream, a separate file, so their multichannel CRC is not verified and they are "
+        "lost to the decoder.",
     )
     sparse = [[1, 1, 1, 1] + [0] * 23, [1, 1, 1, 1] + [0] * 23]
     f.add_frames(mc_stream(6, 128, 48000, lambda i: Multichannel(center=1, surround=2, lfe=1, lfe_alloc=2, seed=i, empty=i < 4,
                                                                   n_ad_bytes=12 if i < 4 else 255, continues=i >= 4, accepted=True),
                            ancillary=lambda i: text(12, b"MPEG-1 anc. ") if i < 4 else bytes(i % 251 for i in range(255)),
                            allocation=sparse))
+    for frame in f.frames[4:]:
+        frame["unreadable"] = True
     f.finding("mpeg-audio.extension-unchecked", "not looked for")
     return f.finding("mpeg-audio.multichannel-in-extension", "2 frames")
 
@@ -964,6 +971,7 @@ def mc_ancillary_overflow():
                        ancillary=text(12, b"MPEG-1 anc. "), allocation=sparse)
     f.add_frames(frames)
     frame, entry = frames[3], f.frames[3]
+    entry["unreadable"] = True
     del entry["mc_crc"]
     fields = entry["fields"]
     for key in [k for k in fields if k.startswith("Multichannel/") and not k.startswith(("Multichannel/Header", "Multichannel/CRC"))]:
@@ -1150,7 +1158,7 @@ def free_format_mode_switching():
     f = Layer2Fixture(
         "free-format-mode-switching",
         "Free-format MPEG-1 Layer II at 48000 Hz without CRC, 288-byte frames (96 kbps) that switch between stereo and joint stereo in runs of 1 to "
-        "7 frames, the first stereo, as in Hydrogenaudio's free-format test file. The frame length is the same across a change of channel mode, and "
+        "7 frames, the first stereo, as in HydrogenAudio's free-format test file. The frame length is the same across a change of channel mode, and "
         "each frame takes the table of its real bitrate (48 kbps per channel: B.2c), where the table of bitrate index 0 (B.2a) would read the "
         "allocation wrongly. No decoder the cross-check has reads it (ffmpeg not at all, mpg123 and libmad with other tables).",
         crosscheck=False,

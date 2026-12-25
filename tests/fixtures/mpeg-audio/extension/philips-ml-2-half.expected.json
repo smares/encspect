@@ -1,0 +1,18 @@
+{
+  "description": "MPEG-1 Layer II, 3/2 with LFE and two multilingual channels at half the sample rate, with an extension bitstream, encoded by Philips' multichannel encoder 2.5 (pub_enc -C 320 -L -b 448 -B 384 -g) from sines with noise.",
+  "encoder": {
+    "tool": "philips_mc_tool.py",
+    "name": "Philips multichannel encoder",
+    "version": "2.5"
+  },
+  "multilingual": {
+    "channels": 2,
+    "sample_rate": 24000
+  },
+  "findings": [],
+  "companion": "philips-ml-2-half-ext.ext",
+  "extension": {
+    "status": "consistent",
+    "frames": 16
+  }
+}

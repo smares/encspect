@@ -1,0 +1,6 @@
+{
+  "description": "MPEG-1 Layer II at 48000 Hz and 384 kbps, 3/2, whose header states two multilingual channels in Layer III, which are not read.",
+  "findings": [
+    "mpeg-audio.multilingual-not-decoded"
+  ]
+}

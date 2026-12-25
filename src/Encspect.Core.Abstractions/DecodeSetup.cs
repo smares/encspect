@@ -40,6 +40,10 @@ public sealed record DecodeSetup
     // to PCM (docs/design/dsd-to-pcm.md).
     public bool IsDsd { get; init; }
 
+    // True where the measurements of a stream whose every frame the parser hands as unreadable say so (not possible, every frame's data were lost, with the lost
+    // samples), in place of stopped: the multilingual channels of MPEG audio, whose data can all lie in an extension file that is missing.
+    public bool SaysWhenEveryFrameIsLost { get; init; }
+
     // True where the stream's decoded audio is a lossy coding's output (a WavPack hybrid file without its correction
     // file); the host copies it into StreamVerification.IsLossy.
     public bool IsLossy { get; init; }

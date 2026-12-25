@@ -39,6 +39,8 @@ public sealed partial class MpegAudioParser
 
         public Dictionary<int, IDecodeSession> Sessions { get; } = [];
 
+        public Dictionary<int, IDecodeSession> Multilingual { get; } = [];
+
         public int StreamStart { get; private set; }
 
         public Node? StreamNode { get; private set; }
@@ -374,6 +376,92 @@ public sealed partial class MpegAudioParser
 
                     isPending = false;
                 }
+
+                FeedMultilingual(state, start, end);
+            }
+        }
+
+        // The multilingual channels' session, fed every frame of the stream after the main one.
+        private void FeedMultilingual(StreamState state, int start, int end)
+        {
+            if (!state.Build.Multilingual.TryGetValue(start, out MultilingualStream? stream))
+            {
+                return;
+            }
+
+            ChunkedList<Entry> frames = state.Build.Frames;
+            var plan = new MultilingualPlan(stream.Channels, stream.IsHalfRate);
+            IDecodeSession? session = null;
+            bool isPending = false;
+            long position = 0;
+            int samples = stream.FrameSamples;
+            for (int i = start; i < end; i++)
+            {
+                state.CheckCancellation(i - start);
+                ref readonly Entry entry = ref frames[i];
+                if (entry.IsZeroBytes || entry.IsVbrHeader)
+                {
+                    continue;
+                }
+
+                if (entry.IsGap)
+                {
+                    isPending = true;
+                    continue;
+                }
+
+                long file = state.Build.Map?.FileOf(entry.Offset) ?? entry.Offset;
+                if (session is null)
+                {
+                    var first = new byte[4];
+                    state.Blocks.ReadInto(entry.Offset, first);
+                    session = state.Context!.StartDecoding(MultilingualCodecId, new DecodeSetup
+                    {
+                        Stream = state.Build.MultilingualPlaced.TryGetValue(start, out Node? placed) ? placed : stream.Node,
+                        Channels = stream.Channels,
+                        BitsPerSample = 32,
+                        Configuration = new MappedBytes(first, file),
+                        IsLossy = true,
+                        SaysWhenEveryFrameIsLost = true,
+                        Shared = plan,
+                    });
+                    Multilingual[start] = session;
+                }
+
+                if (!session.IsDecoding)
+                {
+                    return;
+                }
+
+                long firstSample = position;
+                position += samples;
+                SampleBuffers lent = session.Lend(LentLayout.PerChannel, stream.Channels);
+                PairedFrame? pair = PairFor(state, start, entry.Offset);
+                (MultilingualData Data, byte[] Bytes, int First, bool HasExtension)? read = null;
+                if (!lent.IsEmpty && entry.Length <= _frame.Length)
+                {
+                    lent.Narrow.Clear();
+                    read = ReadMultilingual(state, entry, pair, stream, lent.Narrow, lent.Stride);
+                }
+
+                bool isReadable = read is { Data.Fits: true };
+                ReadOnlyMemory<byte> bytes = ReadOnlyMemory<byte>.Empty;
+                if (isReadable)
+                {
+                    var frame = new byte[(int)entry.Length];
+                    state.Blocks.ReadInto(entry.Offset, frame);
+                    bytes = frame;
+                    plan.Offer(firstSample, read!.Value.Data);
+                }
+
+                session.Decode(new CodedFrame(new MappedBytes(bytes, file), "Frame", firstSample, samples)
+                {
+                    IsWalked = isReadable,
+                    IsUnreadable = !isReadable,
+                    FailsChecksum = entry.FailsCrc || pair is { FailsCrc: true } || state.Build.FailsContainerCheck(entry.Offset, entry.Length),
+                    FollowsGap = (isPending || state.Build.FollowsLoss(entry.Offset)) && firstSample > 0,
+                });
+                isPending = false;
             }
         }
 

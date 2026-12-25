@@ -2169,7 +2169,7 @@ Built on `feat/replicated-bands`, 2026-11-27, with the lead's decisions on S30 a
 
 ## Step 10: an edge at a lower rate's Nyquist frequency
 
-Status: signed off by the lead, 2026-11-27, every decision as recommended (S36 to S44, numbered after step 9's S27 to S35). It designs item 14 of [plan.md, 0.5](../plan.md#05-aac-and-wma) (the lead, 2026-11-26, from Hydrogenaudio's sample rate conversion comparison): a figure beside the spectral cutoff that says when the content ends in a steep edge at the Nyquist frequency of a lower common sample rate, and the level of the band above that edge against the band it mirrors. Host code at the end of the stream, in `CutoffFinder`, on the combined spectrum's rows and the cutoff's frame counters, which every searched stream already has; no parser, decoder or session change, and no finding (decision 6).
+Status: signed off by the lead, 2026-11-27, every decision as recommended (S36 to S44, numbered after step 9's S27 to S35). It designs item 14 of [plan.md, 0.5](../plan.md#05-aac-and-wma) (the lead, 2026-11-26, from HydrogenAudio's sample rate conversion comparison): a figure beside the spectral cutoff that says when the content ends in a steep edge at the Nyquist frequency of a lower common sample rate, and the level of the band above that edge against the band it mirrors. Host code at the end of the stream, in `CutoffFinder`, on the combined spectrum's rows and the cutoff's frame counters, which every searched stream already has; no parser, decoder or session change, and no finding (decision 6).
 
 - **Where the numbers come from:** a throwaway prototype of this draft (numpy; the analyzer's rows, Hann window, hop and FFT size by rate, the cutoff's counters with the 1 % reference and the 30 dB signal range; not committed; the scripts and their output are in the private notes of 2026-11-27), run on:
   - three sources, 8 s each, quantized to 16 bits with TPDF dither at their own rate before resampling: pink noise with a 330 Hz tone (-20 dBFS RMS, the step 1 source), a linear sweep from 20 Hz to 99.9 % of the source's Nyquist frequency (-6 dBFS), and a synthetic "music" source (decaying harmonic notes with partials up to the Nyquist frequency and noise hits, tilted down 6 dB an octave above 4 kHz, -18 dBFS RMS);
@@ -2188,7 +2188,7 @@ Status: signed off by the lead, 2026-11-27, every decision as recommended (S36 t
 
 ### What resampling leaves
 
-- **Upsampling from a rate r** puts no content above r / 2 into the output: the converter's lowpass (the anti-imaging filter) passes the band under r / 2 and stops what lies above it. What it does not stop above r / 2 is an image: the content at r / 2 - x lands at r / 2 + x (the Hydrogenaudio comparison's "Nyquist Filter" and "Imaging" tests: for 44.1 to 48 kHz, "anything between 22.05 and 24 kHz is an image").
+- **Upsampling from a rate r** puts no content above r / 2 into the output: the converter's lowpass (the anti-imaging filter) passes the band under r / 2 and stops what lies above it. What it does not stop above r / 2 is an image: the content at r / 2 - x lands at r / 2 + x (the HydrogenAudio comparison's "Nyquist Filter" and "Imaging" tests: for 44.1 to 48 kHz, "anything between 22.05 and 24 kHz is an image").
 - **Where the transition lies** is the converter's setting:
   - SoX 14.4.2's `rate` states its presets in `sox --help-effect rate`: band widths of 80 % (`-l`), 95 % (`-m`, `-h`, `-v`; `-h` is the default) and 99 % (`-s`), rejections of 100, 125 and 175 dB, `-a` to allow aliasing above the pass band, and `-q` with no band width (about 30 dB of rejection);
   - r8brain's `CDSPResampler` takes the transition band in percent of the input's spectral space between the filter's -3 dB point and the Nyquist frequency (2 by default, 0.5 to 2 called "extremely greedy" and 3 to 4 "relaxed" in its header) and the stopband attenuation in dB;
@@ -2349,11 +2349,11 @@ The lead approved the recommendation of each decision on 2026-11-27: S36(a) to S
 - The prototype ran on synthetic sources only; real recordings (their energy near 20 kHz, noise-shaped dither of CD masters, a 16-bit floor kept under a lower edge) can move the steps, the frames and the margins of S37 and S38.
 - The prototype's step and frames are numpy floats on the analyzer's geometry, not the integer rows; a boundary on a tie can differ by one row.
 - The cost is an operation count, not a measurement.
-- The Hydrogenaudio pages were read for their test descriptions; their plots were not read.
+- The HydrogenAudio pages were read for their test descriptions; their plots were not read.
 
 ### Sources for this step
 
-- Hydrogenaudio, "Sample Rate Conversion Comparison", upsampling results for 44.1 to 48 kHz of foobar2000 x64 with SoX Extreme 64 at 99.95 % (`foo_dsp_sox_resampler` 1.0.16) and with r8brain Highest quality at 99.95 % (`foo_dsp_r8brain_resampler` 0.1.8), the lead's PDF copies (2026-11-26): the descriptions of the "Imaging", "Nyquist Filter", "Impulse Transition" and "Image Rejection" tests.
+- HydrogenAudio, "Sample Rate Conversion Comparison", upsampling results for 44.1 to 48 kHz of foobar2000 x64 with SoX Extreme 64 at 99.95 % (`foo_dsp_sox_resampler` 1.0.16) and with r8brain Highest quality at 99.95 % (`foo_dsp_r8brain_resampler` 0.1.8), the lead's PDF copies (2026-11-26): the descriptions of the "Imaging", "Nyquist Filter", "Impulse Transition" and "Image Rejection" tests.
 - SoX 14.4.2 `sox --help-effect rate` (Ubuntu 24.04); r8brain-free-src commit `5792291` (MIT): `CDSPResampler.h`'s documentation of `ReqTransBand` and `ReqAtten`, `LICENSE`; FFmpeg 6.1.1 `ffmpeg -h filter=aresample` (the option list only).
 - The tools of the prototype: SoX 14.4.2, r8brain-free-src `5792291` with g++ 13, FFmpeg 6.1.1 (Ubuntu's 6.1.1-3ubuntu5), LAME 3.100, vorbis-tools 1.4.2, opus-tools 0.2, numpy 2.5.3.
 

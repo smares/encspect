@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Copies the chosen files of the Hydrogenaudio decoder test packs into tests/fixtures/<format>/hydrogenaudio and writes their manifests and
+"""Copies the chosen files of the HydrogenAudio decoder test packs into tests/fixtures/<format>/hydrogenaudio and writes their manifests and
 provenance records.
 
 The packs' test files are MIT-licensed, as their author states in reply #45 of STATEMENT; the copyright holder is HydrogenAudio. Only files
@@ -20,7 +20,7 @@ import sys
 
 ROOT = pathlib.Path(__file__).resolve().parents[2] / "tests" / "fixtures"
 STATEMENT = "https://hydrogenaudio.org/index.php/topic,130307.msg1093627.html#msg1093627"
-AUTHOR = "the author of the Hydrogenaudio decoder test packs"
+AUTHOR = "the author of the HydrogenAudio decoder test packs"
 HOLDER = "HydrogenAudio"
 PACKS = {
     "flac": "FLAC", "alac": "ALAC", "monkeys-audio": "Monkey's Audio", "wavpack": "WavPack", "wav": "WAV", "aiff": "AIFF",
@@ -284,17 +284,17 @@ def main(arguments):
             "bytes": len(data),
             "sha256": sha256,
             "reproducible": False,
-            "note": "A file of a Hydrogenaudio decoder test pack, committed byte for byte under its pack file name.",
+            "note": "A file of a HydrogenAudio decoder test pack, committed byte for byte under its pack file name.",
             "encoder": NAMED_ENCODERS.get(name, "not stated"),
             "tool": "scripts/fixtures/import_hydrogenaudio_fixtures.py",
-            "pack": f"Hydrogenaudio {PACKS[pack]} decoder test pack",
+            "pack": f"HydrogenAudio {PACKS[pack]} decoder test pack",
             "test": target.stem,
             "author": AUTHOR,
             "license": "MIT",
             "licenseStatement": f"{AUTHOR}, reply #45 of {STATEMENT}",
             "copyrightHolder": HOLDER,
             "copyrightNotice": "Copyright (c) 2026 HydrogenAudio",
-            "copyrightHolderSource": "the footer of Hydrogenaudio's decoder results page: \"Copyright HydrogenAudio 2026, All Rights Reserved.\"",
+            "copyrightHolderSource": "the footer of HydrogenAudio's decoder results page: \"Copyright HydrogenAudio 2026, All Rights Reserved.\"",
         }
         pathlib.Path(f"{stem}.provenance.json").write_text(json.dumps(record, indent=1, ensure_ascii=False) + "\n", encoding="utf-8")
         print(f"{folder}/hydrogenaudio/{name}: {len(data)} bytes")

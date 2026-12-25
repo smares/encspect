@@ -81,6 +81,14 @@ public class ExtensionBitstreamTests
     [InlineData("philips-392-384-ext.ext")]
     [InlineData("built-tagged-ext.ext")]
     [InlineData("built-front-cut.mp2")]
+    [InlineData("built-multilingual.mp2")]
+    [InlineData("built-multilingual-layer3.mp2")]
+    [InlineData("philips-ml-1.mp2")]
+    [InlineData("philips-ml-7.mp2")]
+    [InlineData("philips-ml-7-ext.ext")]
+    [InlineData("philips-ml-2-half.mp2")]
+    [InlineData("philips-ml-2-441.mp2")]
+    [InlineData("philips-ml-2-16.mp2")]
     public void ReportMatchesGoldenFile(string name)
     {
         string file = $"{Folder}/{name}";

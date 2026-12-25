@@ -10,7 +10,7 @@ it still serves the commit.
 - Needs git, make and g++.
 
 The official Windows build of lossyWAV 1.4.2 (WINDOWS) is pinned by its SHA-256 and run by the workflow's Windows job on the
-same inputs (decision 9 of the design). It is attached to the Hydrogenaudio forum, which scripts cannot reach, so the lead
+same inputs (decision 9 of the design). It is attached to the HydrogenAudio forum, which scripts cannot reach, so the lead
 downloaded it by hand into the private repository (downloads.private, with ENCSPECT_PRIVATE_TOKEN). The zip holds
 bin/32-Bit/lossyWAV.exe, bin/64-Bit/lossyWAV.exe, fftw.txt and gpl.txt; the job runs the 64-bit exe.
 
