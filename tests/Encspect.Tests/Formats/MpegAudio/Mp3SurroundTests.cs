@@ -12,6 +12,10 @@ public class Mp3SurroundTests
 
     public static TheoryData<string> Encoded => [.. EncoderFiles];
 
+    // The files Fraunhofer's encoder 1.5 wrote from the signals of make_mp3_surround_encoder_fixtures.py.
+    public static TheoryData<string> Signals =>
+        ["external-fhg-moving-voices", "external-fhg-moving-voices-48k-vbr", "external-fhg-channels-in-turn", "external-fhg-quiet-tones", "external-fhg-noise-bursts", "external-fhg-lfe-sweep", "external-fhg-coherence-pairs"];
+
     public static TheoryData<string> Derived => ["element-crc-changed", "element-length-past-frame", "element-sync-changed", "element-cut"];
 
     public static TheoryData<string> Converted =>
@@ -87,6 +91,19 @@ public class Mp3SurroundTests
     }
 
     [Theory]
+    [MemberData(nameof(Signals))]
+    public void Every_element_of_the_encoders_files_is_read_and_applied_to_six_channels(string name)
+    {
+        Report report = Fixtures.AnalyzeMpeg($"mpeg-audio/mp3-surround/{name}.mp3");
+
+        Assert.Equal(0L, Tally(report).Failed);
+        Assert.Equal(Elements(report).Length, (int)Tally(report).Checked);
+        Assert.Equal(["mpeg-audio.mp3-surround"], report.Findings.Select(f => f.Code));
+        Assert.Equal(6, Assert.Single(report.Streams).Channels);
+    }
+
+    [Theory]
+    [MemberData(nameof(Signals))]
     [MemberData(nameof(Derived))]
     [MemberData(nameof(Converted))]
     public void The_report_matches_the_golden_file(string name)

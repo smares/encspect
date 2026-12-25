@@ -4,17 +4,17 @@ Written by `scripts/fixtures/make_fixture_readmes.py`; do not edit it. A new fix
 
 MPEG audio.
 
-Scripts of `scripts/fixtures` that write this folder (docs/development.md): `make_mp3_surround_fixtures.py`.
+Scripts of `scripts/fixtures` that write this folder (docs/development.md): `make_mp3_surround_encoder_fixtures.py`, `make_mp3_surround_fixtures.py`.
 
-- Fixtures: 12.
-- With a manifest: 12, of which without a description: 0.
+- Fixtures: 19.
+- With a manifest: 19, of which without a description: 0.
 - Without a manifest: 0.
 
 Parent folder: [`mpeg-audio`](../README.md).
 
 Back to the [index of the folders](../../README.md).
 
-## Derived from other files (12)
+## Derived from other files (19)
 
 - [`element-crc-changed.mp3`](element-crc-changed.mp3): MPEG audio; derived from `mpeg-audio/external-fhg-surround-cbr.mp3` by `make_mp3_surround_fixtures.py`.
   - One byte of the fifth MP3 Surround element's data changed, so its CRC-12 fails; the stereo downmix is intact.
@@ -40,6 +40,27 @@ Back to the [index of the folders](../../README.md).
 - [`elements-missing.mp3`](elements-missing.mp3): MPEG audio; derived from `none` by `surround_elements.py`.
   - Built elements with differences over time next to a first frame without an element, a missing one and one with a failed CRC-12, and a mono frame.
   - Alongside: [manifest](elements-missing.expected.json), [decode golden](elements-missing.decode.json).
+- [`external-fhg-channels-in-turn.mp3`](external-fhg-channels-in-turn.mp3): MPEG audio; derived from `none` by `make_mp3_surround_encoder_fixtures.py`.
+  - Fraunhofer's MP3 Surround encoder 1.5 (-br 192000) on each channel alone in turn with silence between, 5.1 at 44100 Hz: channel order, activity and silence. The signal is the project's own.
+  - Alongside: [manifest](external-fhg-channels-in-turn.expected.json), [decode golden](external-fhg-channels-in-turn.decode.json).
+- [`external-fhg-coherence-pairs.mp3`](external-fhg-coherence-pairs.mp3): MPEG audio; derived from `none` by `make_mp3_surround_encoder_fixtures.py`.
+  - Fraunhofer's MP3 Surround encoder 1.5 (-br 192000) on front and back pairs from equal to independent and opposed noise, 5.1 at 44100 Hz: the coherence values. The signal is the project's own.
+  - Alongside: [manifest](external-fhg-coherence-pairs.expected.json), [decode golden](external-fhg-coherence-pairs.decode.json).
+- [`external-fhg-lfe-sweep.mp3`](external-fhg-lfe-sweep.mp3): MPEG audio; derived from `none` by `make_mp3_surround_encoder_fixtures.py`.
+  - Fraunhofer's MP3 Surround encoder 1.5 (-br 192000) on a sweep from 20 to 400 Hz in the LFE over quiet noise, 5.1 at 44100 Hz: where the LFE band ends. The signal is the project's own.
+  - Alongside: [manifest](external-fhg-lfe-sweep.expected.json), [decode golden](external-fhg-lfe-sweep.decode.json).
+- [`external-fhg-moving-voices.mp3`](external-fhg-moving-voices.mp3): MPEG audio; derived from `none` by `make_mp3_surround_encoder_fixtures.py`.
+  - Fraunhofer's MP3 Surround encoder 1.5 (-br 192000) on six voices that move between the channels and a low tone in the LFE, 5.1 at 44100 Hz: the usual case: bands, activity, both difference kinds. The signal is the project's own.
+  - Alongside: [manifest](external-fhg-moving-voices.expected.json), [decode golden](external-fhg-moving-voices.decode.json).
+- [`external-fhg-moving-voices-48k-vbr.mp3`](external-fhg-moving-voices-48k-vbr.mp3): MPEG audio; derived from `none` by `make_mp3_surround_encoder_fixtures.py`.
+  - Fraunhofer's MP3 Surround encoder 1.5 (-br 0 -m 2 -vbri) on six voices that move between the channels and a low tone in the LFE, 5.1 at 48000 Hz: the 48 kHz band table, variable bit rate. The signal is the project's own.
+  - Alongside: [manifest](external-fhg-moving-voices-48k-vbr.expected.json), [decode golden](external-fhg-moving-voices-48k-vbr.decode.json).
+- [`external-fhg-noise-bursts.mp3`](external-fhg-noise-bursts.mp3): MPEG audio; derived from `none` by `make_mp3_surround_encoder_fixtures.py`.
+  - Fraunhofer's MP3 Surround encoder 1.5 (-br 128000) on noise bursts of changing levels, 5.1 at 44100 Hz: large differences, escapes and frames without refinement. The signal is the project's own.
+  - Alongside: [manifest](external-fhg-noise-bursts.expected.json), [decode golden](external-fhg-noise-bursts.decode.json).
+- [`external-fhg-quiet-tones.mp3`](external-fhg-quiet-tones.mp3): MPEG audio; derived from `none` by `make_mp3_surround_encoder_fixtures.py`.
+  - Fraunhofer's MP3 Surround encoder 1.5 (-br 192000) on quiet steady tones whose levels change once, 5.1 at 44100 Hz: refined levels and the smoothing. The signal is the project's own.
+  - Alongside: [manifest](external-fhg-quiet-tones.expected.json), [decode golden](external-fhg-quiet-tones.decode.json).
 - [`external-mp3sx-fhg-cbr128-gaps.mp3`](external-mp3sx-fhg-cbr128-gaps.mp3): MPEG audio; derived from `none` by `MP3 SX converter 1.1.0 (Linux command line build)`.
   - MP3 Surround made by Fraunhofer's MP3 SX converter 1.1.0 from Fraunhofer's constant 128 kbit/s for stereo, with silence at the start and in the middle and no header frame. The signals are the project's own.
   - Alongside: [manifest](external-mp3sx-fhg-cbr128-gaps.expected.json), [report](external-mp3sx-fhg-cbr128-gaps.report.json), [decode golden](external-mp3sx-fhg-cbr128-gaps.decode.json).
