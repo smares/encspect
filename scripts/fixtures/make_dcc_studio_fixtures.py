@@ -40,7 +40,7 @@ def frames(data, start=2):
     return found
 
 
-def write(name, data, description, findings, listed=None):
+def write(name, data, description, findings, listed=None, shows_frames=False):
     OUT.mkdir(parents=True, exist_ok=True)
     (OUT / f"{name}.mpp").write_bytes(data)
     listed = frames(data) if listed is None else listed
@@ -54,6 +54,9 @@ def write(name, data, description, findings, listed=None):
         "frames": listed,
         "findings": findings,
     }
+    # The frames fill the golden report; it keeps them where a finding points into one, and in the two-record file.
+    if not shows_frames:
+        manifest["golden_hides"] = ["frames"]
     (OUT / f"{name}.expected.json").write_text(json.dumps(manifest, indent=1) + "\n", encoding="utf-8", newline="\n")
 
 
@@ -85,16 +88,16 @@ def built():
     write("built-rate-mismatch", b"\x30\x00" + base[2:], "A .mpp whose rate field states 48 kHz while its frames are at 44.1 kHz.", ["dcc-studio.rate-mismatch"])
     write("built-filling-not-zero", changed(starts[2] + 417, 0x55), "A .mpp with a byte that is not zero in the filling of its third record.", ["dcc-studio.filling-not-zero"])
     write("built-padding-bit-set", changed(starts[1] + 2, base[starts[1] + 2] | 2),
-          "A .mpp whose second frame sets its padding bit, so that the frame takes the whole record.", ["dcc-studio.padding-bit-set"])
-    write("built-record-cut", base[: starts[7] + 418], "A .mpp cut two bytes short of its last record, after the whole frame.", ["dcc-studio.record-cut"])
-    write("built-frame-cut", base[: starts[7] + 200], "A .mpp cut inside its last frame.", ["mpeg-audio.frame-truncated"])
+          "A .mpp whose second frame sets its padding bit, so that the frame takes the whole record.", ["dcc-studio.padding-bit-set"], shows_frames=True)
+    write("built-record-cut", base[: starts[7] + 418], "A .mpp cut two bytes short of its last record, after the whole frame.", ["dcc-studio.record-cut"], shows_frames=True)
+    write("built-frame-cut", base[: starts[7] + 200], "A .mpp cut inside its last frame.", ["mpeg-audio.frame-truncated"], shows_frames=True)
     write("built-sync-lost", changed(starts[3], 0), "A .mpp whose fourth frame header is damaged: sync is lost for that record.",
           ["mpeg-audio.sync-lost"], [f for f in frames(base) if f[0] != starts[3]])
     lost = base[: starts[2] + 100] + base[starts[2] + 200 :]
     write("built-bytes-removed", lost, "A .mpp with 100 bytes missing from its third record, which the next record cuts.", ["mpeg-audio.frame-cut"],
-          [[starts[0], 416], [starts[1], 416], [starts[2], 320]] + [[s - 100, 416] for s in starts[3:]])
+          [[starts[0], 416], [starts[1], 416], [starts[2], 320]] + [[s - 100, 416] for s in starts[3:]], shows_frames=True)
     write("built-trailing", base + b"trailing", "A .mpp with eight bytes of text after its last record.", ["mpeg-audio.trailing-data"])
-    write("built-two-records", base[: 2 + 2 * record], "The first two records of a .mpp: a file as short as this is still found.", [])
+    write("built-two-records", base[: 2 + 2 * record], "The first two records of a .mpp: a file as short as this is still found.", [], shows_frames=True)
     tag = b"TAG" + b"Encspect DCC-Studio".ljust(30, b"\0") + bytes(94) + b"\xff"
     id3v2 = b"ID3\x04\x00\x00\x00\x00\x00\x11TIT2\x00\x00\x00\x07\x00\x00\x03Test\x00\x00"
     write("built-tagged", id3v2 + base + tag, "A .mpp between an ID3v2 and an ID3v1 tag.", [], [[f[0] + len(id3v2), f[1]] for f in frames(base)])

@@ -130,8 +130,8 @@ def write_tone(path, rate, channels, seconds=0.5, signal="tone"):
     different content in each channel. "silence": all zeros."""
     loop = None
     if signal == "wma-tones":
-        # wma_signals.py's "tones" for 2 s: a tone per channel with noise bursts, on which CrO2's mixed mode picks both stereo and joint stereo.
-        wma_signals.write(path, rate, channels, 16, 2.0, "tones")
+        # wma_signals.py's "tones" for 1 s: a tone per channel with noise bursts, on which CrO2's mixed mode picks both stereo and joint stereo.
+        wma_signals.write(path, rate, channels, 16, 1.0, "tones")
         return
     if signal == "magic-flute":
         musopen_tool.write_wav(path)
@@ -361,15 +361,15 @@ FIXTURES = [
      dict(version="1", layer=1, sample_rate=44100, channel_mode="Stereo", bitrate=384, info_frame=False, signal="music")),
     # CrO2 (cro2_tool.py) writes PASC: Layer I at 384 kbit/s without a CRC, the padding slot zero; -b 192 writes mono.
     ("external-cro2-stereo", ".mp1", 44100, 2, ["cro2", "-m", "s"],
-     dict(version="1", layer=1, sample_rate=44100, channel_mode="Stereo", bitrate=384, info_frame=False, signal="music")),
+     dict(version="1", layer=1, sample_rate=44100, channel_mode="Stereo", bitrate=384, info_frame=False, golden_hides=["frames"], signal="wma-tones")),
     ("external-cro2-joint", ".mp1", 44100, 2, ["cro2", "-m", "j"],
-     dict(version="1", layer=1, sample_rate=44100, channel_mode="Joint stereo", bitrate=384, info_frame=False, signal="music")),
+     dict(version="1", layer=1, sample_rate=44100, channel_mode="Joint stereo", bitrate=384, info_frame=False, golden_hides=["frames"], signal="wma-tones")),
     ("external-cro2-dual", ".mp1", 48000, 2, ["cro2", "-m", "d"],
-     dict(version="1", layer=1, sample_rate=48000, channel_mode="Dual channel", bitrate=384, info_frame=False)),
+     dict(version="1", layer=1, sample_rate=48000, channel_mode="Dual channel", bitrate=384, info_frame=False, golden_hides=["frames"])),
     ("external-cro2-mono", ".mp1", 32000, 1, ["cro2", "-m", "m", "-b", "192"],
-     dict(version="1", layer=1, sample_rate=32000, channel_mode="Mono", bitrate=192, info_frame=False)),
+     dict(version="1", layer=1, sample_rate=32000, channel_mode="Mono", bitrate=192, info_frame=False, golden_hides=["frames"])),
     ("external-cro2-mixed", ".mp1", 44100, 2, ["cro2", "-m", "x"],
-     dict(version="1", layer=1, sample_rate=44100, channel_mode="Stereo", bitrate=384, info_frame=False, channel_mode_changes=True, signal="wma-tones")),
+     dict(version="1", layer=1, sample_rate=44100, channel_mode="Stereo", bitrate=384, info_frame=False, golden_hides=["frames"], channel_mode_changes=True, signal="wma-tones")),
     # BladeEnc codes plain stereo or mono, switches to short blocks, never uses scalefactor
     # scaling and leaves ancillary data at most in its last frame.
     ("external-blade-stereo", ".mp3", 44100, 2, ["bladeenc", "-128"],
@@ -1377,7 +1377,7 @@ def encode(command, source, path, temp):
 
 def write_manifest(name, path, rate, channels, command, settings, dumper):
     signal = {"clicks": "0.5 s of a quiet 440/660 Hz tone with a click every 50 ms", "music": "2 s of tones, noise with clicks and a chord",
-              "long-music": "6 s of tones, noise with clicks and a chord, three times, different in each channel", "silence": "0.5 s of silence", "wma-tones": "2 s of tones with noise bursts (wma_signals.py)", "magic-flute": "Mozart's Magic Flute overture (400.8 s, 16-bit PCM from the 24-bit FLAC that Musopen released into the public domain)",
+              "long-music": "6 s of tones, noise with clicks and a chord, three times, different in each channel", "silence": "0.5 s of silence", "wma-tones": "1 s of tones with noise bursts (wma_signals.py)", "magic-flute": "Mozart's Magic Flute overture (400.8 s, 16-bit PCM from the 24-bit FLAC that Musopen released into the public domain)",
               "pink-equal": "2 s of stereo pink noise, a mid signal and a side signal as loud (uncorrelated channels)", "pink-side-12-db": "2 s of stereo pink noise, a mid signal and a side signal 12 dB lower"}.get(settings.get("signal"), "0.5 s of a 440/660 Hz tone")
     if channels == 6:
         signal = f"0.5 s of a 5.1 tone of {'/'.join(map(str, SURROUND_FREQUENCIES))} Hz"
