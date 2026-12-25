@@ -1,5 +1,5 @@
 {
- "description": "A .mpp cut two bytes short of its last record, after the whole frame.",
+ "description": "A .mpp cut two bytes short of its last record, after the whole frame: read as cut, since bytes lost inside the frame look the same.",
  "rate_field": 44,
  "sample_rate": 44100,
  "record_bytes": 420,
@@ -38,6 +38,6 @@
   ]
  ],
  "findings": [
-  "dcc-studio.record-cut"
+  "dcc-studio.record-short"
  ]
 }

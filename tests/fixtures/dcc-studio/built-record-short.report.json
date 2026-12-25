@@ -12889,7 +12889,7 @@
       {
         "severity": "Warning",
         "code": "dcc-studio.record-short",
-        "message": "1 record is cut short by the next record: bytes of the frame or of its filling are missing, so the frame is read as cut and its audio is lost. The first at 0x34A has 417 of 420 bytes.",
+        "message": "1 record is shorter than a record: bytes of the frame or of its filling are missing, so the frame is read as cut and its audio is lost. The first at 0x34A has 417 of 420 bytes.",
         "offset": 842,
         "length": 416,
         "path": [

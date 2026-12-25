@@ -42,7 +42,7 @@ Back to the [index of the folders](../README.md).
   - A .mpp whose rate field states 48 kHz while its frames are at 44.1 kHz.
   - Alongside: [manifest](built-rate-mismatch.expected.json), [report](built-rate-mismatch.report.json), [decode golden](built-rate-mismatch.decode.json).
 - [`built-record-cut.mpp`](built-record-cut.mpp): DCC-Studio; hand-built.
-  - A .mpp cut two bytes short of its last record, after the whole frame.
+  - A .mpp cut two bytes short of its last record, after the whole frame: read as cut, since bytes lost inside the frame look the same.
   - Alongside: [manifest](built-record-cut.expected.json), [report](built-record-cut.report.json), [decode golden](built-record-cut.decode.json).
 - [`built-record-short.mpp`](built-record-short.mpp): DCC-Studio; hand-built.
   - A .mpp with 3 bytes missing from its third record, which the next record cuts short.

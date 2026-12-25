@@ -30,19 +30,25 @@
             {
               "name": "Statistics",
               "kind": "Statistics",
-              "value": "8 frames, 0.070 s",
+              "value": "7 frames, 0.070 s",
               "offset": 2,
               "length": 3356,
               "children": [
                 {
                   "name": "Frames",
-                  "value": 8,
+                  "value": 7,
                   "offset": 2,
                   "length": 3356
                 },
                 {
                   "name": "Samples",
                   "value": 3072,
+                  "offset": 2,
+                  "length": 3356
+                },
+                {
+                  "name": "Lost Samples",
+                  "value": 384,
                   "offset": 2,
                   "length": 3356
                 },
@@ -89,13 +95,13 @@
                   "children": [
                     {
                       "name": "384 kbps",
-                      "value": "8 frames (100.0%)",
+                      "value": "7 frames (100.0%)",
                       "offset": 2,
                       "length": 3356,
                       "children": [
                         {
                           "name": "Unpadded",
-                          "value": "8 frames of 416 bytes",
+                          "value": "7 frames of 416 bytes",
                           "offset": 2,
                           "length": 3356
                         }
@@ -112,7 +118,7 @@
                   "children": [
                     {
                       "name": "Stereo",
-                      "value": "8 frames (100.0%)",
+                      "value": "7 frames (100.0%)",
                       "offset": 2,
                       "length": 3356
                     }
@@ -120,14 +126,14 @@
                 },
                 {
                   "name": "Stereo Coding",
-                  "value": 8,
+                  "value": 7,
                   "unit": "frames",
                   "offset": 2,
                   "length": 3356,
                   "children": [
                     {
                       "name": "Left/right stereo",
-                      "value": "8 frames (100.0%)",
+                      "value": "7 frames (100.0%)",
                       "offset": 2,
                       "length": 3356
                     }
@@ -175,7 +181,7 @@
                     },
                     {
                       "name": "Overall",
-                      "value": 58.8,
+                      "value": 60,
                       "unit": "%",
                       "offset": 2,
                       "length": 3356
@@ -205,7 +211,7 @@
                     },
                     {
                       "name": "Data Rate",
-                      "value": 0.3,
+                      "value": 0.4,
                       "unit": "kbps",
                       "offset": 2,
                       "length": 3356
@@ -12639,6 +12645,7 @@
         ],
         "channelLayoutName": "stereo",
         "samples": 3072,
+        "lostSamples": 384,
         "duration": 0.06965986394557823,
         "averageBitrate": 384,
         "isVbr": false,
@@ -12689,11 +12696,9 @@
               1262,
               1682,
               2102,
-              2522,
-              2942
+              2522
             ],
             "values": [
-              384,
               384,
               384,
               384,
@@ -12729,8 +12734,7 @@
               1262,
               1682,
               2102,
-              2522,
-              2942
+              2522
             ],
             "values": [
               22050,
@@ -12739,7 +12743,6 @@
               22050,
               21361,
               19983,
-              18605,
               18605
             ]
           },
@@ -12773,8 +12776,7 @@
               1262,
               1682,
               2102,
-              2522,
-              2942
+              2522
             ],
             "values": [
               83.1,
@@ -12783,8 +12785,7 @@
               45.7,
               41.5,
               47.3,
-              50.9,
-              49.8
+              50.9
             ]
           },
           {
@@ -12801,7 +12802,7 @@
               0
             ],
             "values": [
-              58.8
+              60
             ]
           }
         ],
@@ -12812,7 +12813,7 @@
             "categories": [
               {
                 "name": "Stereo",
-                "count": 8
+                "count": 7
               },
               {
                 "name": "Joint stereo",
@@ -12827,12 +12828,12 @@
                 "count": 0
               }
             ],
-            "total": 8,
+            "total": 7,
             "xSeries": "Bitrate",
             "runs": [
               [
                 0,
-                8
+                7
               ]
             ],
             "seconds": [
@@ -12846,7 +12847,7 @@
             "categories": [
               {
                 "name": "Left/right stereo",
-                "count": 8
+                "count": 7
               },
               {
                 "name": "Mid/side stereo",
@@ -12869,12 +12870,12 @@
                 "count": 0
               }
             ],
-            "total": 8,
+            "total": 7,
             "xSeries": "Bitrate",
             "runs": [
               [
                 0,
-                8
+                7
               ]
             ],
             "seconds": [
@@ -12887,8 +12888,8 @@
     "findings": [
       {
         "severity": "Warning",
-        "code": "dcc-studio.record-cut",
-        "message": "1 record ends before the record's length after a whole frame, the first at 0xB7E with 418 of 420 bytes.",
+        "code": "dcc-studio.record-short",
+        "message": "1 record is shorter than a record: bytes of the frame or of its filling are missing, so the frame is read as cut and its audio is lost. The first at 0xB7E has 418 of 420 bytes.",
         "offset": 2942,
         "length": 416,
         "path": [
