@@ -1,0 +1,95 @@
+using System.Text.Json;
+using Encspect.Core;
+using Encspect.Host;
+
+namespace Encspect.Tests.Formats.MpegAudio;
+
+// What MP3 Surround's elements hold, against the values written into the hand-built fixtures (scripts/fixtures/surround_elements.py).
+public class Mp3SurroundElementTests
+{
+    private static readonly string[] Parameters = ["Front Right", "Front Center", "LFE", "Back Left", "Back Right"];
+
+    private static readonly (string Decision, string Reason)[] Reasons =
+    [
+        ("NoElement", "No element"), ("CrcFailed", "Checksum failed"), ("BadLength", "Wrong length"), ("DataInvalid", "Data invalid"),
+        ("NoConfiguration", "No configuration"), ("Unsupported", "Configuration not supported"), ("Waits", "Waits for an independent element"), ("OneChannel", "One channel"),
+    ];
+
+    public static TheoryData<string> Built => ["every-code", "configurations", "invalid", "missing"];
+
+    [Theory]
+    [MemberData(nameof(Built))]
+    public void The_findings_are_those_of_the_manifest(string name)
+    {
+        using JsonDocument manifest = Manifest(name);
+
+        Report report = Analyze(name);
+
+        string[] expected = [.. manifest.RootElement.GetProperty("findings").EnumerateArray().Select(e => e.GetString()!)];
+        Assert.Equal(expected.Order(), report.Findings.Select(f => f.Code).Where(c => c.StartsWith("mpeg-audio.mp3-surround", StringComparison.Ordinal)).Distinct().Order());
+    }
+
+    [Theory]
+    [MemberData(nameof(Built))]
+    public void The_decisions_are_tallied_as_the_manifest_states_them(string name)
+    {
+        using JsonDocument manifest = Manifest(name);
+        string[] decisions = [.. manifest.RootElement.GetProperty("frames").EnumerateArray().Select(f => f.GetProperty("decision").GetString()!)];
+
+        Node statistics = All(Analyze(name).Root).Single(n => n.Name == "Surround Decisions");
+
+        foreach ((string decision, string reason) in Reasons)
+        {
+            int expected = decisions.Count(d => d == decision);
+            Node? node = All(statistics).FirstOrDefault(n => n.Name == reason);
+            Assert.Equal(expected == 0 ? null : expected == 1 ? "1 frame" : $"{expected} frames", node?.Value!.ToString());
+        }
+    }
+
+    [Theory]
+    [MemberData(nameof(Built))]
+    public void The_decoded_elements_hold_the_values_written(string name)
+    {
+        using JsonDocument manifest = Manifest(name);
+        JsonElement[] frames = [.. manifest.RootElement.GetProperty("frames").EnumerateArray().Where(f => f.GetProperty("decision").GetString() != "NoElement")];
+        Node[] elements = [.. All(Analyze(name).Root).Where(n => n.Name == "Surround Element")];
+
+        Assert.Equal(frames.Length, elements.Length);
+        for (int i = 0; i < frames.Length; i++)
+        {
+            if (frames[i].TryGetProperty("levels", out JsonElement levels))
+            {
+                for (int set = 0; set < 2; set++)
+                {
+                    string[] read = [.. Parameters.Select(p => Text(elements[i], "Parameter Block", $"Level Differences, {p}", $"Set {set + 1}"))];
+                    Assert.Equal(levels[set].EnumerateArray().Select(e => e.GetString()), read);
+                }
+            }
+
+            if (frames[i].TryGetProperty("coherence", out JsonElement coherence) && coherence.ValueKind == JsonValueKind.Array)
+            {
+                for (int set = 0; set < 2; set++)
+                {
+                    Assert.Equal(coherence[set].GetString(), Text(elements[i], "Coherence", $"Set {set + 1}"));
+                }
+            }
+        }
+    }
+
+    private static Report Analyze(string name) => Fixtures.AnalyzeMpeg($"mpeg-audio/mp3-surround/elements-{name}.mp3");
+
+    private static JsonDocument Manifest(string name) =>
+        JsonDocument.Parse(File.ReadAllText(Path.Combine(Fixtures.FixtureDirectory, "mpeg-audio", "mp3-surround", $"elements-{name}.expected.json")));
+
+    private static string Text(Node node, params string[] path)
+    {
+        foreach (string name in path)
+        {
+            node = node.Children.Single(n => n.Name == name);
+        }
+
+        return node.Value!.ToString()!;
+    }
+
+    private static IEnumerable<Node> All(Node node) => node.Children.SelectMany(All).Prepend(node);
+}

@@ -198,7 +198,8 @@ public sealed partial class MpegAudioParser
                 continue;
             }
 
-            bool isKnown = (basis.Known & (1 << p)) != 0;
+            // Refinement bits behind an unknown level lie elsewhere, so no set of the element is then known.
+            bool isKnown = !data.IsBaseMissing;
             for (int set = 0; set < 2; set++)
             {
                 string values = string.Join(", ", data.Indices.Skip(SurroundSyntax.Index(set, p, 0)).Take(SurroundSyntax.BandsOf(p))

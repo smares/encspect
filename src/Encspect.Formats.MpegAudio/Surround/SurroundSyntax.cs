@@ -109,6 +109,9 @@ internal sealed class SurroundData
     public readonly int[] RefinementTo = new int[2];
     public bool HasLevels;
 
+    // A level builds on an element that is missing: the number of refinement bits, and so where everything behind them lies, is unknown.
+    public bool IsBaseMissing;
+
     public bool HasCoherence;
     public bool IsCoherenceValid;
     public bool IsCoherenceIndependent;
@@ -129,7 +132,7 @@ internal sealed class SurroundData
         Config = null;
         IsRepeated = false;
         ConfigurationFrom = ConfigurationTo = BlockFrom = BlockTo = 0;
-        HasBlock = HasLevels = HasCoherence = IsCoherenceValid = false;
+        HasBlock = HasLevels = IsBaseMissing = HasCoherence = IsCoherenceValid = false;
         ConverterFlag = -1;
         Skipped.Clear();
         PaddingFrom = PaddingTo = 0;
@@ -212,6 +215,12 @@ internal static class SurroundSyntax
                 if (data.Error != SurroundError.None)
                 {
                     break;
+                }
+
+                if (size < 0 && data.IsBaseMissing)
+                {
+                    basis.Known &= SurroundBase.LevelsKnown;
+                    return;
                 }
             }
             else if (layer.Type == ConverterLayer)
@@ -380,9 +389,10 @@ internal static class SurroundSyntax
 
         basis.Known = (basis.Known & SurroundBase.CoherenceKnown) | known;
         data.HasLevels = true;
+        data.IsBaseMissing = known != SurroundBase.LevelsKnown;
         Refine(ref bits, data);
         data.BlockTo = bits.Position;
-        if (bits.IsOverrun)
+        if (bits.IsOverrun && !data.IsBaseMissing)
         {
             data.Error = SurroundError.DataEnds;
         }
@@ -414,7 +424,8 @@ internal static class SurroundSyntax
                     int bit = data.IsRefined[set] && value != MiddleLevel ? (int)bits.Read(1) : 0;
                     int q = (2 * value) + (value < MiddleLevel ? bit : -bit);
                     value = (short)q;
-                    if (q is < 0 or >= LevelSteps)
+                    // Differences from a level that is missing give no value to judge.
+                    if (q is < 0 or >= LevelSteps && !data.IsBaseMissing)
                     {
                         data.Error = SurroundError.LevelOutOfRange;
                     }
@@ -468,7 +479,7 @@ internal static class SurroundSyntax
         data.IsCoherenceValid = isWhole;
         foreach (short value in data.Coherence)
         {
-            data.IsCoherenceValid &= value is >= 0 and <= FullCoherence;
+            data.IsCoherenceValid &= !isKnown || value is >= 0 and <= FullCoherence;
         }
     }
 
