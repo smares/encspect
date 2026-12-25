@@ -29,6 +29,9 @@ internal enum SbrReason : byte
     SecondChannelFailed,
     ElementType,
     FirstFrameGate,
+
+    // The frame's ancillary data are another extension's (docs/design/mp3-combinations.md).
+    OtherExtension,
 }
 
 [Flags]
@@ -180,7 +183,7 @@ internal sealed class SbrTally
 internal sealed class Mp3ProScan(int coreRate)
 {
     private const int EvidenceFrames = 32;
-    private const int EvidenceNeeded = 8;
+    public const int EvidenceNeeded = 8;
     private const int FlushWindow = 4;
 
     private readonly SbrHeader _default = new(0, 0, 5, 7, 0, 0, false, false, false, 0, 2, 1, 2, 2, 2, 1, 1, 0, 0);
@@ -271,6 +274,11 @@ internal sealed class Mp3ProScan(int coreRate)
 
     public SbrStatus Status => _status;
 
+    // The elements anywhere in the stream that read with a CRC that holds, and the frame of the first.
+    public int VerifiedElements { get; private set; }
+
+    public int FirstVerifiedFrame { get; private set; } = -1;
+
     // Processes one frame's segment: framing is from Mp3ProElement.Frame, segment holds its SegmentBytes where it has an element.
     public void Process(int frame, bool isVbrHeader, bool coreIsMono, in SbrFraming framing, byte[]? segment, long offset, ByteRange[]? ranges, uint data, bool beforeStream = false)
     {
@@ -358,6 +366,11 @@ internal sealed class Mp3ProScan(int coreRate)
             && record.Fault == SbrFault.None && record.Reason != SbrReason.ReadFailed)
         {
             EvidenceCount++;
+        }
+
+        if (record.HasElement && (record.Flags & SbrFlags.CrcFailed) == 0 && framing.Reason == SbrNoElement.None && record.Fault == SbrFault.None && record.Reason != SbrReason.ReadFailed)
+        {
+            FirstVerifiedFrame = VerifiedElements++ == 0 ? frame : FirstVerifiedFrame;
         }
     }
 
@@ -871,10 +884,27 @@ internal sealed class Mp3ProScan(int coreRate)
     // Whether the stream decodes as mp3PRO: the evidence holds and the first frame's gate does not.
     public bool IsMp3Pro => HasEvidence && !IsGated;
 
-    public void Finish()
+    // isForeign says which frames hold another extension's data: they are off and raise no finding.
+    public void Finish(Func<int, bool>? isForeign = null)
     {
         IsDecided = true;
         HasEvidence = EvidenceCount >= EvidenceNeeded;
+        for (int i = 0; isForeign is not null && i < Records.Count; i++)
+        {
+            SbrRecord record = Records[i];
+            if (isForeign(record.Frame))
+            {
+                record.Decision = SbrDecision.Off;
+                record.Reason = SbrReason.OtherExtension;
+                record.Fault = SbrFault.None;
+                record.Flags = SbrFlags.None;
+                record.Offset = -1;
+                record.DataLength = 0;
+                Ranges.Remove(i);
+                Records.Set(i, record);
+            }
+        }
+
         int last = -1;
         for (int i = Records.Count - 1; i >= 0 && last < 0; i--)
         {

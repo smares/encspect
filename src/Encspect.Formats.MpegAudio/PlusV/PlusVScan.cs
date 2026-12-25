@@ -157,6 +157,43 @@ internal sealed class PlusVScan(int coreRate, ByteStore store)
 
     public int FirstInvalidRecord { get; private set; } = -1;
 
+    // Whether the frame's data read as PlusV blocks, decoded or waiting for a Fat Data Block.
+    public bool Reads(int frame) => FindRecord(frame) is var i && i >= 0 && IsRead(Records[i]);
+
+    public (int Frames, int First) CountReadFrames()
+    {
+        int count = 0;
+        int first = -1;
+        for (int i = 0; i < Records.Count; i++)
+        {
+            PlusVRecord record = Records[i];
+            if (IsRead(record))
+            {
+                first = count++ == 0 ? record.Frame : first;
+            }
+        }
+
+        return (count, first);
+    }
+
+    private static bool IsRead(in PlusVRecord record) => record.IsDecoded || (record.Reason == PlusVReason.Waiting && record.Blocks > 0);
+
+    // Reads on after the scan gave up, from a segment that starts with the sync word, with a new window for the evidence.
+    public bool TryRevive(ReadOnlySpan<byte> segment)
+    {
+        if (!IsDead || !PlusVSyntax.StartsWithSync(segment))
+        {
+            return false;
+        }
+
+        _processed = 0;
+        _state = default;
+        _isWaiting = true;
+        _isCandidate = false;
+        _shortRecord = -1;
+        return true;
+    }
+
     // Processes one frame's segment. data holds its first bytes (up to PlusVSyntax.MaximumFrameBytes) and length its whole size; a null data
     // is a segment that cannot be read (a frame cut short or skipped, or a reservoir that cannot place it). ranges are the file ranges of
     // data's bytes. isAfterGap: MP3 data were lost between the frame before and this one. channels is the frame's own.

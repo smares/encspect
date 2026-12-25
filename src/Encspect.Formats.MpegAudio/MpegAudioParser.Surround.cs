@@ -120,15 +120,16 @@ public sealed partial class MpegAudioParser
         [.. state.Build.SurroundScans.Where(s => s.Records[0].Frame >= start && s.Records[0].Frame < end)];
 
     // One finding with the count of the stream's frames that have no element.
-    private static void ReportSurroundMissing(StreamState state, SurroundScan scan)
+    private static void ReportSurroundMissing(StreamState state, SurroundScan scan, bool isPlusVReported)
     {
-        if (scan.Missing == 0)
+        int missing = isPlusVReported ? scan.Missing - scan.MissingWithPlusV : scan.Missing;
+        if (missing == 0)
         {
             return;
         }
 
-        Entry first = state.Build.Frames[scan.FirstMissing];
-        for (int k = 0; k < scan.Missing; k++)
+        Entry first = state.Build.Frames[isPlusVReported ? scan.FirstMissingAlone : scan.FirstMissing];
+        for (int k = 0; k < missing; k++)
         {
             state.CheckCancellation(k);
             state.Findings.Add(Severity.Warning, "mpeg-audio.mp3-surround-element-missing", FindingNode(first), count =>
