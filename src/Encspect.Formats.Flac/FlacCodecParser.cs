@@ -23,7 +23,7 @@ public sealed class FlacCodecParser : ICodecParser
             return;
         }
 
-        var state = new State(context, isContained: true) { Stream = context.Parent, HeaderParent = context.Configuration?.Parent };
+        var state = new State(context, isContained: true) { Stream = context.Parent, HeaderParent = context.Configuration?.Parent, IsStatedForPart = context.Configuration?.IsStatedForPart == true };
         // A container with a configuration (Matroska's CodecPrivate: the "fLaC" marker and the metadata blocks) hands the blocks over as the header packets,
         // with no Ogg mapping header before them.
         bool isMapped = context.Configuration is null;

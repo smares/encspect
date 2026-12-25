@@ -105,6 +105,7 @@ Status: signed off by the lead, 2026-11-20 (every decision as recommended, the [
 
 - `IFrameDecoder.Decode` returns the samples it wrote, which still include a failed unit's. So `DecodedSamples`, `DecodeEnd.IsComplete` and the comparison of the whole-stream checksums are unchanged.
 - The rule never sets `CodedFrame.FollowsGap`: that flag would stop the MD5's comparison and make TrueHD reset.
+- Not this rule: `DecodeContext.BreakMeasurements(position)` marks a gap before written output where the container left audio out and nothing is counted as lost ([spectral-analysis.md](spectral-analysis.md), "Gaps"). It withholds no samples.
 - The tallies, `IsVerified`, every finding, the tree and the front end's PCM are unchanged. Only `StreamMeasurements` changes: fewer samples, more withheld, more gaps.
 
 ### Contract (Core.Abstractions)

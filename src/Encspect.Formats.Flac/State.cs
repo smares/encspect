@@ -30,6 +30,9 @@ internal sealed class State
 
     public bool IsContained { get; }
 
+    // CodecConfiguration.IsStatedForPart: STREAMINFO's figures hold for one part of the stream only, so nothing is checked against them.
+    public bool IsStatedForPart { get; init; }
+
     public Records Records { get; } = new();
 
     public ChunkedList<Entry> Entries => Records.Entries;
@@ -226,9 +229,17 @@ internal sealed class State
             Stream = Stream,
             Channels = channels,
             BitsPerSample = bits,
-            Samples = Info is { TotalSamples: > 0 } info ? info.TotalSamples : null,
-            Configuration = InfoBytes,
+            Samples = !IsStatedForPart && Info is { TotalSamples: > 0 } info ? info.TotalSamples : null,
+            Configuration = IsStatedForPart && InfoBytes is { } stated ? WithoutMd5(stated) : InfoBytes,
         });
+    }
+
+    // The decoder compares the MD5 it is handed; an MD5 of 0 is one that was not stored.
+    private static MappedBytes WithoutMd5(MappedBytes info)
+    {
+        byte[] bytes = info.Span.ToArray();
+        bytes.AsSpan(StreamInfoBlock.Md5Offset, StreamInfoBlock.Md5Length).Clear();
+        return new MappedBytes(bytes, info.FileStart);
     }
 
     public void StartSession()
@@ -472,7 +483,7 @@ internal sealed class State
         _hasFrame = true;
 
         CheckAgainstStreamInfo(header, coded, offset, index, isCut);
-        if (_previousBlockSize != 0 && Info is { MinBlockSize: > 0 } minimum && _previousBlockSize < minimum.MinBlockSize && !isCut)
+        if (_previousBlockSize != 0 && !IsStatedForPart && Info is { MinBlockSize: > 0 } minimum && _previousBlockSize < minimum.MinBlockSize && !isCut)
         {
             int previousSize = _previousBlockSize;
             int previousIndex = _previousNode;
@@ -676,14 +687,14 @@ internal sealed class State
         }
 
         Records records = Records;
-        if (header.BlockSize > info.MaxBlockSize && info.MaxBlockSize >= 16)
+        if (!IsStatedForPart && header.BlockSize > info.MaxBlockSize && info.MaxBlockSize >= 16)
         {
             int size = header.BlockSize;
             Findings.Add(Severity.Warning, "flac.block-size-out-of-range", () => Nodes.Frame(records, index), _ =>
                 $"The frame at 0x{offset:X} has {Counts.Of(size, "sample", "samples")}, more than the {info.MaxBlockSize} STREAMINFO gives as the largest block size.");
         }
 
-        if (!isCut && ((info.MaxFrameSize != 0 && length > info.MaxFrameSize) || (info.MinFrameSize != 0 && length < info.MinFrameSize)))
+        if (!isCut && !IsStatedForPart && ((info.MaxFrameSize != 0 && length > info.MaxFrameSize) || (info.MinFrameSize != 0 && length < info.MinFrameSize)))
         {
             Findings.Add(Severity.Warning, "flac.frame-size-out-of-range", () => Nodes.Frame(records, index), count =>
                 $"The frame at 0x{offset:X} is {Counts.Of(length, "byte", "bytes")} long, outside the {info.MinFrameSize} to {info.MaxFrameSize} bytes STREAMINFO states{(count > 1 ? $"; {Counts.Of(count - 1, "more frame", "more frames")} {Counts.Agree(count - 1, "is", "are")} outside them" : string.Empty)}.");

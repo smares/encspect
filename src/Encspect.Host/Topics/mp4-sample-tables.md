@@ -9,7 +9,7 @@ references: ISO/IEC 14496-12 8.5.1, 8.5.2, 8.6.1.2, 8.6.2, 8.7.3, 8.7.4, 8.7.5
 
 **How it works.** The sample table box `stbl` of each track answers with a few compact tables:
 
-- `stsd`, the sample descriptions: how the samples are coded, such as `mp4a` with an [AudioSpecificConfig](audio-specific-config) in its `esds` box.
+- `stsd`, the sample descriptions: how the samples are coded, such as `mp4a` with an [AudioSpecificConfig](audio-specific-config) in its `esds` box. A track may hold several, and `stsc` names the one each chunk uses.
 - `stts`, decoding time to sample: runs of samples that last the same time, so a constant frame length takes one entry.
 - `stsz`, the size of every sample, or one size for all.
 - `stco` or `co64`, the file offset of every chunk. A chunk is a run of samples stored back to back.
@@ -18,4 +18,4 @@ references: ISO/IEC 14496-12 8.5.1, 8.5.2, 8.6.1.2, 8.6.2, 8.7.3, 8.7.4, 8.7.5
 
 To find a sample, a reader looks up its chunk through `stsc`, takes the chunk's offset from `stco`, and adds the sizes of the samples before it in that chunk from `stsz`. Its time is the sum of the durations before it in `stts`.
 
-**What you see.** Each table with its first 1000 entries and a More Entries node for the rest, which are still read. The analyzer locates every sample this way and hands the samples to the codec's parser, whose nodes show each access unit. Findings report tables that disagree on the number of samples or place samples outside the file.
+**What you see.** Each table with its first 1000 entries and a More Entries node for the rest, which are still read. The analyzer locates every sample this way and hands them to the codec's parser, whose nodes show each access unit; samples of a description that codes differently from the one the track is read by are left out, with a finding. Findings report tables that disagree on the number of samples or place samples outside the file.

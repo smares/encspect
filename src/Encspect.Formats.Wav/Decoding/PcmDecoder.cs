@@ -114,6 +114,11 @@ public sealed class PcmDecoder : IDecoder
             PcmCoding coding = _coding;
             _sink ??= _context.DeclareOutput(_format);
             long position = frame.FirstSample;
+            if (frame.FollowsGap)
+            {
+                _context.BreakMeasurements(position);
+            }
+
             switch (_format.Format)
             {
                 case SampleFormat.Float32:
