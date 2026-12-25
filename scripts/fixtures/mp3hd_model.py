@@ -427,7 +427,8 @@ class Stereo:
 def intensity_tables():
     """The left and right factors of the intensity positions 0 to 6, as the description gives them."""
     left = [0, 453816704, 786033600, 1073741824, 1361450111, 1693666943, 2147483647]
-    return left, left[::-1]
+    # Position 7, legal in one case, reads on: the right channel's first factor for the left, then 0.
+    return left + left[::-1][:1], left[::-1] + [0]
 
 
 def lines_hash(seed, cases):
@@ -475,8 +476,72 @@ def plain_between_hash(seed, cases):
     return digest.hexdigest()
 
 
+class ShortGranule:
+    """A short block of window switching, unmixed, with no subblock gain."""
+
+    short, mixed, block_type, global_gain, scale, preflag, subblock = True, False, 2, 200, 0, 0, [0, 0, 0]
+    entries = [(False, band, window, width) for band, width in enumerate(SHORT_WIDTHS) for window in range(3)]
+
+
+def position_seven():
+    """Intensity position 7 where it is legal: the right channel's window 2 ends in short band 11 and window 0 has 7 there, so band 12 takes it. Writes the
+    MP3 frame (every frame is the same) and the lossless granule (every granule too) that holds for its lines."""
+    factors = [7 if (band, window) == (11, 0) else 1 for band in range(12) for window in range(3)] + [0] * 4
+
+    def bits(value, count):
+        return [value >> i & 1 for i in range(count - 1, -1, -1)]
+
+    def channel(last):
+        """One value 1 at line last of the coded order, coded with Huffman table 1."""
+        values = [0] * 576
+        values[last] = 1
+        main = [bit for i, factor in enumerate(factors[:36]) for bit in bits(factor, 4 if i < 18 else 3)]
+        for pair in range(0, last + 2, 2):
+            main += [0, 1, 0] if pair == last else [1]
+        side = bits(len(main), 12) + bits(last // 2 + 1, 9) + bits(200, 8) + bits(15, 4) + [1] + bits(2, 2) + [0] + bits(1, 5) * 2 + bits(0, 9) + [0, 0, 0]
+        return (ShortGranule(), values, factors, last + 2), side, main
+
+    left, right = channel(420), channel(380)
+    side = bits(0, 9 + 3 + 8)
+    main = []
+    for _ in range(2):
+        for _, one_side, one_main in (left, right):
+            side += one_side
+            main += one_main
+    stream = side + main
+    stream += [0] * (-len(stream) % 8)
+    frame = bytes([0xFF, 0xFB, 0x90, 0x54]) + int("".join(map(str, stream)), 2).to_bytes(len(stream) // 8, "big")
+
+    (left_lines, left_n), (right_lines, right_n) = dequantize(left[0]), dequantize(right[0])
+    stereo = Stereo(*intensity_tables())
+    assert stereo.apply(False, True, (*left[0], left_n), (*right[0], right_n), left_lines, right_lines)
+    total = 576 + sum(left_lines) + sum(right_lines)
+    for shift in (0, 1):
+        writer = Writer()
+        writer.start_granule()
+        writer.put(~0, 1)
+        write_block(writer, [1] * 576)
+        write_block(writer, [0] * 576)
+        unread = 8 - len(writer.bits)
+        length = unread + 8 - shift if unread < 4 else unread
+        stuffed = is_stuffed(writer)
+        value = (total & ((1 << (length + shift)) - 1)) >> shift
+        for i in range(length - 1, -1, -1):
+            writer.bit(~value >> i)
+            stuffed = stuffed or is_stuffed(writer)
+        if not writer.bits and stuffed == bool(shift) and value != (1 << (length + shift)) - 1:
+            break
+    else:
+        raise AssertionError("no check field fits")
+    return {
+        "frame": base64.b64encode(frame.rstrip(b"\0")).decode(),
+        "granule": base64.b64encode(bytes(writer.data)).decode(),
+        "lines": hashlib.sha256(b"".join(struct.pack("<i", v) for v in left_lines + right_lines)).hexdigest(),
+    }
+
+
 def vectors():
-    return {"residual": residual_cases(), "lines": lines_hash(11, 400), "stereo": stereo_hash(12, 400), "plain_between": plain_between_hash(13, 600), "fields": field_cases(), "modes": mode_cases()}
+    return {"residual": residual_cases(), "lines": lines_hash(11, 400), "stereo": stereo_hash(12, 400), "plain_between": plain_between_hash(13, 600), "fields": field_cases(), "modes": mode_cases(), "seven": position_seven()}
 
 
 def main():
@@ -486,7 +551,7 @@ def main():
         # The constants as the file has them, long strings joined again.
         text = re.sub(r'" \+\s+"', "", test.read_text())
         wanted = [c["data"] for c in out["residual"]] + [c["sha256"] for c in out["residual"]] + [out["lines"], out["stereo"], out["plain_between"]]
-        wanted += [c["data"] for c in out["fields"] + out["modes"]]
+        wanted += [c["data"] for c in out["fields"] + out["modes"]] + list(out["seven"].values())
         missing = [w for w in wanted if w not in text]
         print(f"mp3HD vectors: {len(wanted)} compared, {len(missing)} missing")
         sys.exit(1 if missing else 0)

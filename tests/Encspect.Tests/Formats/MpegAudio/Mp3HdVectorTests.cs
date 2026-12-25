@@ -217,6 +217,32 @@ public class Mp3HdVectorTests
         return frame.First;
     }
 
+    [Fact]
+    public void Intensity_position_seven_in_short_band_twelve_is_that_of_the_model()
+    {
+        var factors = new int[40];
+        for (int i = 0; i < 36; i++)
+        {
+            factors[i] = i == 33 ? 7 : 1;
+        }
+
+        var granule = new GranuleSyntax { BandRow = 5, Bands = BandKind.Short, BlockType = 2, GlobalGain = 200 };
+        var leftValues = new int[576];
+        var rightValues = new int[576];
+        (leftValues[420], rightValues[380]) = (1, 1);
+        var leftLines = new int[Mp3HdResidual.Lines];
+        var rightLines = new int[Mp3HdResidual.Lines];
+        var l = new Mp3HdLines.Channel(granule, Mp3HdLines.Dequantize(granule, leftValues, factors, 422, leftLines));
+        var r = new Mp3HdLines.Channel(granule, Mp3HdLines.Dequantize(granule, rightValues, factors, 382, rightLines));
+        using IncrementalHash hash = IncrementalHash.CreateHash(HashAlgorithmName.SHA256);
+
+        Assert.True(new Mp3HdLines().JointStereo(false, true, l, r, rightValues, factors, leftLines, rightLines));
+        Append(hash, leftLines);
+        Append(hash, rightLines);
+
+        Assert.Equal("3081250b605b3ccf17387074061000a3035ca9346fe07a1a5675188a65d2dd59", Convert.ToHexStringLower(hash.GetHashAndReset()));
+    }
+
     private static void Append(IncrementalHash hash, ReadOnlySpan<int> values)
     {
         var bytes = new byte[values.Length * 4];

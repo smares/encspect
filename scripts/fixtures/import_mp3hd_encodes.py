@@ -111,8 +111,8 @@ def samples_of(name, rate, channels, count, signal):
     return pcm.tobytes()
 
 
-# The golden reports of these four show every frame; the others' leave the frames out, which keeps them small. Between them they have mixed stereo
-# (intensity), short blocks, and stuffed and unchecked check fields.
+# The golden reports of these four show every frame; the others' leave the frames out, which keeps them small. Between them they have intensity
+# stereo, short blocks, and stuffed and unchecked check fields.
 SHOWS_FRAMES = {"chord-mo32-cbr64", "high-st32-cbr80", "clicks-st44-cbr128", "tone-st44-cbr320"}
 
 

@@ -71,7 +71,6 @@ public class Mp3HdDataTests
         Assert.True(tally.Checked > 0 && tally.Failed == 0, $"{tally.Failed} of {tally.Checked} failed");
     }
 
-    // One bit of a lossless frame: the checks of the frames that can still be read say where.
     // The tag comes first, so a cut download cuts the MP3 frames. 417 bytes a frame, the information frame included.
     [Theory]
     [InlineData(3 * 417, true)]
@@ -92,6 +91,34 @@ public class Mp3HdDataTests
         Assert.Equal(isStopped, report.Findings.Any(f => f.Code == "mp3hd.data-after-frames" && f.Message.Contains("cut", StringComparison.Ordinal)));
         Assert.Contains(report.Findings, f => f.Code == "mp3hd.size-mismatch" && f.Message.Contains("MP3 stream of", StringComparison.Ordinal));
         Assert.DoesNotContain(report.Findings, f => f.Code == "mp3hd.size-mismatch" && f.Message.Contains("frames give", StringComparison.Ordinal));
+    }
+
+    // Short band 12 takes the right channel's position 7, legal there where window 2 ends in band 11. The MP3 frame and the lossless granule are the model's
+    // (position_seven), which computes the lines the check holds for; every frame and granule of the file is the same.
+    [Fact]
+    public void Position_seven_is_read_where_it_is_legal()
+    {
+        byte[] frame = new byte[417];
+        Convert.FromBase64String(
+            "//uQVAAAAVNp5H4EIAAn6/yPwIQABU2nkfgQgACfr/I/AhAAERERERERERERJJJJJJJPJ///////////////////////////////////QiIiIiIiIiIiJJJJJJJJ5P////////////////////////" +
+            "///////oREREREREREREkkkkkkk8n//////////////////////////////////9CIiIiIiIiIiIkkkkkkknk///////////////////////////////+g").CopyTo(frame, 0);
+        byte[] granule = Convert.FromBase64String(
+            "vVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVV" +
+            "VVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVU+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAADU=");
+        byte[] mp3 = [.. Enumerable.Repeat(frame, 9).SelectMany(f => f)];
+        var builder = new Mp3HdBuilder
+        {
+            LayerFlags = 0x48,
+            Samples = (16 * 576) - 961,
+            Mp3Size = mp3.Length,
+            FrameData = [.. Enumerable.Repeat(granule, 16).SelectMany(g => g)],
+        };
+
+        Report report = Mp3HdBuilder.Analyze([.. Mp3HdBuilder.Tag(Mp3HdBuilder.Frame(builder.Payload())), .. mp3]);
+
+        Assert.DoesNotContain(report.Findings, f => (f.Code.StartsWith("mp3hd.", StringComparison.Ordinal) && f.Code != "mp3hd.lossless-data") || f.Code == "parse.failed");
+        ChecksumTally tally = Assert.Single(report.Streams[0].Verification!.Checksums, t => t.Name == "lossless granule check");
+        Assert.Equal((16, 16, 0), (tally.Stored, tally.Checked, tally.Failed));
     }
 
     [Fact]
@@ -130,6 +157,7 @@ public class Mp3HdDataTests
         static Node? Find(Node node, string name) => node.Name == name ? node : node.Children.Select(c => Find(c, name)).FirstOrDefault(n => n is not null);
     }
 
+    // One bit of a lossless frame: the checks of the frames that can still be read say where.
     [Fact]
     public void A_changed_lossless_frame_fails_its_check()
     {

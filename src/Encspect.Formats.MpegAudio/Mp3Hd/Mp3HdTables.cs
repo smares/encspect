@@ -50,10 +50,12 @@ internal static class Mp3HdTables
         268435456, 225726416, 189812528, 159612672,
     ];
 
-    // The intensity stereo factor of the left channel is entry p, that of the right channel entry p + 7 (p: the position, 0 to 6).
+    // The intensity stereo factor of the left channel is entry p, that of the right channel entry p + 7 (p: the position, 0 to 7). Position 7 is illegal but in short
+    // band 12 where the right channel's window 2 ends in band 11, so entry 7 (the right channel's first) and entry 14 (0) are read there.
     public static ReadOnlySpan<int> Intensity =>
     [
         0, 453816704, 786033600, 1073741824, 1361450111, 1693666943, 2147483647,
         2147483647, 1693666943, 1361450111, 1073741824, 786033600, 453816704, 0,
+        0,
     ];
 }
