@@ -71,6 +71,99 @@ public class Mp3HdDataTests
         Assert.True(tally.Checked > 0 && tally.Failed == 0, $"{tally.Failed} of {tally.Checked} failed");
     }
 
+    // One bit of a lossless frame: the checks of the frames that can still be read say where.
+    [Fact]
+    public void A_changed_lossless_frame_fails_its_check()
+    {
+        byte[] frames = Mp3HdBuilder.FixtureFrames;
+        // The last byte of the fifth frame is the check of its second granule.
+        frames[Mp3HdBuilder.FixtureFrameSizes.Take(5).Sum(s => (int)s) - 1] ^= 0x01;
+
+        Report report = new Mp3HdBuilder { FrameData = frames }.Analyze();
+
+        Finding finding = Assert.Single(report.Findings, f => f.Code == "mp3hd.checksum-mismatch");
+        Assert.Contains("1 of 79 lossless granule checks fails, the first in lossless frame 4", finding.Message);
+        Assert.Equal(1, report.Streams[0].Verification!.Checksums.Single(c => c.Name == "lossless granule check").Failed);
+    }
+
+    // Frames of another stream: most checks fail, so the data are said not to belong, and nothing is verified.
+    [Fact]
+    public void Frames_of_another_encode_do_not_belong()
+    {
+        byte[] other = File.ReadAllBytes(Path.Combine(Fixtures.FixtureDirectory, "mpeg-audio/mp3hd/external-mp3hd-clicks-st44-cbr128.mp3"));
+        Report source = Fixtures.AnalyzeMpeg("mpeg-audio/mp3hd/external-mp3hd-clicks-st44-cbr128.mp3");
+        Node clicks = Walk(source.Root).First(n => n.Name == "Lossless Frames");
+
+        Report report = new Mp3HdBuilder { FrameData = other[(int)clicks.Offset..(int)(clicks.Offset + clicks.Length)], Samples = 11025, LayerFlags = 0x48 }.Analyze();
+
+        Assert.Single(report.Findings, f => f.Code == "mp3hd.data-mismatch");
+        Assert.DoesNotContain(report.Findings, f => f.Code == "mp3hd.checksum-mismatch");
+        Assert.DoesNotContain(report.Streams[0].Verification?.Checksums ?? [], c => c.Name == "lossless granule check");
+    }
+
+    [Theory]
+    [InlineData("cut", "mp3hd.frame-invalid")]
+    [InlineData("short", "mp3hd.frames-missing")]
+    [InlineData("long", "mp3hd.data-after-frames")]
+    [InlineData("samples", "mp3hd.size-mismatch")]
+    [InlineData("entry", "mp3hd.frame-size-mismatch")]
+    public void Frames_that_do_not_fit_are_reported(string what, string code)
+    {
+        var builder = new Mp3HdBuilder();
+        int tenFrames = Mp3HdBuilder.FixtureFrameSizes.Take(10).Sum(s => (int)s);
+        switch (what)
+        {
+            case "cut":
+                builder.FrameData = Mp3HdBuilder.FixtureFrames[..(tenFrames + 100)];
+                break;
+            case "short":
+                builder.FrameData = Mp3HdBuilder.FixtureFrames[..tenFrames];
+                break;
+            case "long":
+                builder.FrameData = [.. Mp3HdBuilder.FixtureFrames, .. new byte[5000]];
+                builder.Samples = 40000;
+                break;
+            case "samples":
+                builder.Samples = 50000;
+                break;
+            case "entry":
+                builder.LosslessEntries[4]++;
+                break;
+        }
+
+        Report report = builder.Analyze();
+
+        Assert.Contains(report.Findings, f => f.Code == code);
+        Assert.DoesNotContain(report.Findings, f => f.Code == "mp3hd.data-mismatch" || f.Code.StartsWith("parse.", StringComparison.Ordinal));
+    }
+
+    // Whatever the frames hold, reading ends without a failure and keeps no more frames than the MP3 stream accounts for.
+    [Fact]
+    public void Damaged_frames_are_never_a_failure_and_stay_bounded()
+    {
+        var random = new Random(5);
+        for (int round = 0; round < 200; round++)
+        {
+            byte[] frames = Mp3HdBuilder.FixtureFrames;
+            for (int i = random.Next(1, 20); i > 0; i--)
+            {
+                frames[random.Next(frames.Length)] = (byte)random.Next(256);
+            }
+
+            if (round % 4 == 0)
+            {
+                frames = new byte[200_000];
+                random.NextBytes(frames.AsSpan(0, random.Next(frames.Length)));
+            }
+
+            Report report = new Mp3HdBuilder { FrameData = frames, Samples = long.MaxValue >> 30, LayerFlags = (byte)(round % 2 == 0 ? 0x58 : 0x48) }.Analyze();
+
+            Assert.DoesNotContain(report.Findings, f => f.Code.StartsWith("parse.", StringComparison.Ordinal));
+            Node? list = Walk(report.Root).FirstOrDefault(n => n.Name == "Lossless Frames");
+            Assert.True(list is null || list.Value!.AsInteger() <= 40 + 8, list?.Value?.ToString());
+        }
+    }
+
     [Fact]
     public void Optional_fields_and_extra_layers_are_shown()
     {
