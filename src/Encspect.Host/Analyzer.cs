@@ -253,7 +253,8 @@ public sealed partial class Analyzer
             List<Node> inWindow = embedded.Where(c => c.Tag.Offset < formatEnd).Select(c => shown[c.Tag]).ToList();
             var sniff = new SniffContext(window, Path.GetExtension(source)) { FirstEmbeddedTag = inWindow.Count > 0 ? inWindow.Min(t => t.Offset) : null };
             using var companionSession = new CompanionSession(this, source, options.Companions ?? defaultCompanions, options.CancellationToken);
-            (streams, detection) = ParseData(sniff, root, inWindow, claims, gaplessClaims, findings, failures, forced, decodeRun, companionSession);
+            List<TagPayload> payloads = leading.SelectMany(c => c.Probe.Payloads).ToList();
+            (streams, detection) = ParseData(sniff, root, inWindow, claims, gaplessClaims, payloads, findings, failures, forced, decodeRun, companionSession);
             streams = WithTagLevels(streams, leading.Concat(embedded).Concat(trailing));
             companions = companionSession.Finish(decodeRun);
             Mp3Hd.Apply(leading.Select(c => c.Tag), root.Value?.ToString(), streams, reader.Length, findings);
@@ -893,7 +894,7 @@ public sealed partial class Analyzer
     }
 
     private (IReadOnlyList<StreamInfo> Streams, FormatDetection? Detection) ParseData(SniffContext sniff, Node root, List<Node> embedded, List<EncoderClaim> claims,
-        List<GaplessClaim> gaplessClaims, List<Finding> findings, List<Failure> failures, IFormatParser? forced, DecodeRun? decoding, CompanionSession companions)
+        List<GaplessClaim> gaplessClaims, List<TagPayload> payloads, List<Finding> findings, List<Failure> failures, IFormatParser? forced, DecodeRun? decoding, CompanionSession companions)
     {
         ByteReader window = sniff.Reader;
         List<Ranked> ranked = Rank(sniff, failures, out List<Ranked> weak);
@@ -932,7 +933,7 @@ public sealed partial class Analyzer
         root.Value = parser.Name;
         var router = new ParserRouter(_codecParsers, _tagParsers, _decoders, decoding, companions);
         companions.Begin(parser, router);
-        var context = new ParseContext(window, root, embedded, claims, router, gaplessClaims: gaplessClaims);
+        var context = new ParseContext(window, root, embedded, claims, router, gaplessClaims: gaplessClaims, tagPayloads: payloads);
 
         try
         {

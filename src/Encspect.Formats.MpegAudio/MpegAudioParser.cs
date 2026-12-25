@@ -160,6 +160,7 @@ public sealed partial class MpegAudioParser : IFormatParser, ICodecParser
         }
 
         AddStreams(stream, context);
+        ReadMp3Hd(stream, context);
 
         // The region nodes' factories hold their RegionState; the scan holds the block reader, and
         // with it the input, which the report must not keep alive.

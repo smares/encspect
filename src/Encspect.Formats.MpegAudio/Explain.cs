@@ -29,6 +29,7 @@ internal static class Topics
     public const string BitReservoir = "bit-reservoir";
     public const string SubbandCoding = "subband-coding";
     public const string AncillaryData = "ancillary-data";
+    public const string Mp3Hd = "mp3hd";
     public const string Multichannel = "mpeg-multichannel";
     public const string XingHeader = "xing-header";
     public const string VbriHeader = "vbri-header";

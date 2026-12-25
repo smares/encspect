@@ -442,6 +442,47 @@ The decoder (`PlusVDecoder`, codec `mp3v`) takes the streams that [MP3+V](#mp3v-
 - **A core CRC-16 that fails:** written, and left out of the measurements with the two frames after it (one in a full-rate stream).
 - **Cross-check:** against `plusv.exe` 1.10 ([development.md](../development.md#mp3v-decoding); figures in [mp3v.md](../design/mp3v.md#as-built-the-decoder)). The program damages the core of full-rate streams, so only their high band is compared.
 
+## mp3HD
+
+mp3HD keeps the data that restores the original samples in the ID3v2 frame `XHD3` before an ordinary MP3 stream ([ID3v2](../tags/id3.md#mp3hd)). No specification of it is published; the layout read here is that of the clean-room description, checked against Encspect's three encodes (mp3HD encoder 1.5.0) and the black-box comparison with Fraunhofer's mp3HD decoder ([design](../design/mp3hd.md)). The lossless frames are not read, and the stream is reported and decoded as MP3.
+
+**When it is read:** the first stream after the tag is MPEG-1 Layer III. Where a tag holds several `XHD3` frames, the first that can be read is the one. The data of a later tag before the stream are not read. In joined files the second file's tag lies inside the stream, where it shows as lost sync only, and the first file's data are held against the stream up to the next information frame.
+
+**What is read**, as nodes under the frame's "Lossless Data", with unsynchronization undone:
+
+- the header: signature `hd3`, version, flags, the number of samples of the original, the sizes of the MP3 stream, of the lossless layer and of any extra layer, and an optional field for the MP3 data and start offset. The integers are stored big endian in groups of 15 bits, so that no MPEG sync word occurs in them.
+- the lossless layer's header (signature `cd`, flags, an extension it may have) and the frame access table: the widths, the number of entries, the frames per entry and the sizes of the two lists of entries.
+- the text `mp3HD`, the frame ID and a 4-byte field that the encoder writes into the information frame after the Xing fields, under "Xing" there. The 2-byte length (big endian) and the comment given to the encoder follow them; the comment's character set is not stated, so one that is not printable ASCII is shown by its length.
+
+**What is checked:**
+
+- the MP3 size in the header and the MP3 entries of the table against the stream's frames, from the information frame up to the next one, if any (nothing is compared without one);
+- the sizes of the layers against the bytes there, and the lossless entries against the lossless frames' bytes;
+- a sample count of 0 beside coded frames. A count larger than the frames give is not checked yet.
+
+**Findings:**
+
+| Code | Severity | When |
+| --- | --- | --- |
+| `mp3hd.header-invalid` | warning | a signature, width or table that the format does not have |
+| `mp3hd.data-truncated` | warning | the data end inside the header or table, or the stated layers are not all there |
+| `mp3hd.size-mismatch` | warning | the samples, the MP3 size, the layer sizes or the table do not fit, once for each |
+| `mp3hd.duplicate-data` | warning | more than one `XHD3` frame in a tag |
+| `mp3hd.tag-size-limit` | warning or info | below |
+| `mp3hd.extra-layer` | info | a layer beyond the lossless one (high resolution, surround, extension or one without a name), whose content is unknown |
+| `mp3hd.unknown-value` | info | a field of unknown meaning differs from the encodes of the encoder 1.5.0 |
+| `mp3hd.not-decoded` | info | a compressed or encrypted frame, a variant that no known decoder plays, a layer of no bytes, or data in a later tag |
+
+**A tag at ID3v2's size limit.** An ID3v2 tag holds at most 268,435,455 bytes, and the encoder 1.5.0 ends the whole file there, MP3 frames included, without a message. It lays out the table for the whole source before it encodes, so the table shows a cut. A complete file whose table is full (100 entries) has at most g = (S / 1,152 rounded up, + 1) / 100 frames per entry (at least 1), with S the header's sample count; the shorter tables of very short files take other forms and are not held to it. For a tag that ends within 64 KiB of the limit:
+
+- a full table with more frames per entry, which otherwise fits, is a warning: the recording is cut off, by about 1,152 × (100 × frames per entry − 1) − S samples or more;
+- else, where S is a multiple of 1,152, it is info: the file may be cut; with a full table that fits, by fewer than 100 frames;
+- else nothing is reported.
+
+A group size too large in a full table of a tag below that is a `mp3hd.size-mismatch`. The rule rests on 11 cut and 110 complete encodes of generated signals.
+
+**Not covered:** the lossless frames and their checks, the content of extra layers, and the data of a second file appended to the first.
+
 ## Stated gain and loudness
 
 What the file states is listed in the stream's Stated block ([cli.md](../cli.md#stated-gain-and-loudness)):
@@ -660,5 +701,5 @@ MP4 (one sample per frame or several), Matroska (`A_MPEG/L1`, `L2`, `L3`, also w
 - The Layer III intensity stereo bound is the frame's lowest intensity band in any granule: which granule or how many granules use intensity stereo is not reported, and the bound is read from the walk's quantized values, not from decoded audio.
 - **mp3PRO's band replication** is decoded where the stream passes the evidence test and the first-frame gate ([mp3PRO decoding](#mp3pro-decoding)); a stream the gate refuses decodes as its MP3 core. Out of scope for the reading: the meaning of the 2-bit "Frame Field" and the values of the slot-coded block, which the report shows without a meaning.
 - **MP3+V's high band** is read but not yet decoded.
-- **MP3 Surround's data** behind each element's CRC are not read: the stream decodes as its downmix only. Decoding is planned for 0.6; [mp3-surround.md](../design/mp3-surround.md) is the study.
-- **mp3HD's lossless data** (the ID3v2 frame `XHD3` before the MP3 stream) are named and sized ([ID3v2](../tags/id3.md#mp3hd)), not decoded: no layout of them is public. The host adds the info finding `mp3hd.lossless-data` with their share of the file and average bitrate; the format, figures and measurements stay the MP3 stream's. Before audio the encoder does not write them for (Layer I or II, MPEG-2 or 2.5), and before MP3 Surround or MP3+V, it adds the warning `mp3hd.unexpected-stream` instead.
+- **MP3 Surround's data** behind each element's CRC are not read: the stream decodes as its downmix only, since no description or permissively licensed source of the syntax is known; [mp3-surround.md](../design/mp3-surround.md) is the study.
+- **mp3HD's lossless data** (the ID3v2 frame `XHD3` before the MP3 stream) are sized, and their header and table read ([mp3HD](#mp3hd)), not decoded. The host adds the info finding `mp3hd.lossless-data` with their share of the file and average bitrate; the format, figures and measurements stay the MP3 stream's. Before audio the encoder does not write them for (Layer I or II, MPEG-2 or 2.5), and before MP3 Surround or MP3+V, it adds the warning `mp3hd.unexpected-stream` instead.
