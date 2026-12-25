@@ -676,6 +676,8 @@ MCTOOLAMED_RANGES = {
 # Streams that announce an extension bitstream, decoded in full since every frame's multichannel data fits its base frame, and for which mctoolamed writes other channels, so nothing
 # compares their additional channels. An entry whose comparison mctoolamed can run fails as stale.
 MCTOOLAMED_NOTHING = {
+    "mc-in-extension.mp2": "two frames continue their side information in an extension bitstream that is not there; mctoolamed writes other channels",
+    "mc-ancillary-overflow.mp2": "one frame's data cannot be placed without the extension bitstream; mctoolamed writes other channels",
     "built-multilingual.mp2": "mctoolamed writes four of the six frames' channels, stopping at the crafted multilingual data",
     "built-multilingual-layer3.mp2": "mctoolamed writes no channel file for a stream whose header states multilingual channels in Layer III",
     "built-front-cut.mp2": "the extension bitstream cannot be paired after the cut front, and mctoolamed pairs it from the first frame",

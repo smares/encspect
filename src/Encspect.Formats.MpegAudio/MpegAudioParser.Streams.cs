@@ -222,8 +222,21 @@ public sealed partial class MpegAudioParser
             return (layout, 0);
         }
 
-        (Layer2Multichannel? first, _, bool isChanged) = ScanMultichannel(state, start, end, isReporting: true);
-        return first is null || isChanged ? (layout, 0) : (first.Layout, first.MultilingualChannels);
+        (Layer2Multichannel? first, bool hasExtension, bool isChanged) = ScanMultichannel(state, start, end, isReporting: true);
+        if (first is null || isChanged)
+        {
+            return (layout, 0);
+        }
+
+        // The stream states its configuration's channels, but PlanFor gives the decoder none of them.
+        if (hasExtension && !IsDecodableWithExtension(state, start, end))
+        {
+            string configuration = first.Configuration;
+            state.Findings.Add(Severity.Info, "mpeg-audio.multichannel-base-only", FindingNode(state.Build.Frames[start]), _ =>
+                $"Only the stereo base of the multichannel configuration ({configuration}) is decoded: the main channels' data do not fit every base frame, and the extension bitstream is missing or not used.");
+        }
+
+        return (first.Layout, first.MultilingualChannels);
     }
 
     // What the decoder is told of a stream with the multichannel extension: the speakers and the configuration, or null where the file carries none or its configuration
@@ -258,6 +271,10 @@ public sealed partial class MpegAudioParser
     private static bool AllMainDataFit(StreamState state, int start, int end)
     {
         ChunkedList<Entry> frames = state.Build.Frames;
+
+        // Frames that nothing checks count as in ScanMultichannel, only where no frame's CRC holds: damage in one base allocation must cost that frame, not the stream's.
+        bool isAnyVerified = false;
+        bool isAnyContinued = false;
         for (int i = start; i < end; i++)
         {
             state.CheckCancellation(i - start);
@@ -270,13 +287,11 @@ public sealed partial class MpegAudioParser
             (Layer2Multichannel mc, byte[] bytes, _, _, _) = ReadCandidate(state.Build, frame, frame.Parsed);
             if (!mc.IsCrcValid)
             {
-                if (!mc.Fits && mc.HasExtension)
-                {
-                    return false;
-                }
-
+                isAnyContinued |= !mc.Fits && mc.HasExtension;
                 continue;
             }
+
+            isAnyVerified = true;
 
             if (mc.HasExtension)
             {
@@ -288,11 +303,11 @@ public sealed partial class MpegAudioParser
             }
         }
 
-        return true;
+        return isAnyVerified || !isAnyContinued;
     }
 
-    // The first frame of the stream among the records start to end whose multichannel extension is verified or continues in an extension bitstream, whether any such
-    // frame has an extension bitstream, and whether a later one states other channels (reported once, where reporting).
+    // The first frame of the stream among the records start to end whose multichannel extension is verified, or, where none is, continues in an extension bitstream;
+    // whether any frame of the same kind has an extension bitstream, and whether a later one states other channels (reported once, where reporting).
     private static (Layer2Multichannel? First, bool HasExtension, bool IsChanged) ScanMultichannel(StreamState state, int start, int end, bool isReporting)
     {
         ChunkedList<Entry> frames = state.Build.Frames;
@@ -302,7 +317,8 @@ public sealed partial class MpegAudioParser
         // second counts only where no frame's CRC holds.
         (Layer2Multichannel? First, int FirstIndex, Layer2Multichannel? Change, int ChangeIndex) verified = (null, -1, null, -1);
         (Layer2Multichannel? First, int FirstIndex, Layer2Multichannel? Change, int ChangeIndex) unchecked_ = (null, -1, null, -1);
-        bool hasExtension = false;
+        bool isExtensionVerified = false;
+        bool isExtensionUnchecked = false;
         for (int i = start; i < end; i++)
         {
             state.CheckCancellation(i - start);
@@ -318,7 +334,8 @@ public sealed partial class MpegAudioParser
                 continue;
             }
 
-            hasExtension |= mc.HasExtension;
+            isExtensionVerified |= mc.IsCrcValid && mc.HasExtension;
+            isExtensionUnchecked |= !mc.IsCrcValid && mc.HasExtension;
             ref var tally = ref mc.IsCrcValid ? ref verified : ref unchecked_;
             if (tally.First is null)
             {
@@ -331,6 +348,7 @@ public sealed partial class MpegAudioParser
         }
 
         var found = verified.First is null ? unchecked_ : verified;
+        bool hasExtension = verified.First is null ? isExtensionUnchecked : isExtensionVerified;
         if (found.Change is not { } to)
         {
             return (found.First, hasExtension, false);

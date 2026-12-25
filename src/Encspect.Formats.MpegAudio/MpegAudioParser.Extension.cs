@@ -26,7 +26,7 @@ public sealed partial class MpegAudioParser
     // A base frame paired with an extension frame: the offset of the base frame, the extension frame's index in the chain, the bytes of its data that the
     // side information reaches (in the ByteStore) and all the bytes of its data.
     private readonly record struct PairedFrame(long Offset, int Entry, uint Data, ushort Kept, ushort DataLength, long DataOffset, bool FailsCrc, bool DataFits,
-        bool HasUndefinedScalefactor, bool IsLost);
+        bool HasUndefinedScalefactor, bool IsLost, bool IsCut);
 
     // What the pairing gave the stream that starts at StreamStart.
     private sealed class ExtensionState
@@ -859,7 +859,7 @@ public sealed partial class MpegAudioParser
                 bool isLost = isCutInFile || isGrown;
                 (uint data, ushort kept, bool fits, bool undefined) = _read[p];
                 result.Frames.Add(new PairedFrame(frames[index].Offset, entry, data, kept, (ushort)extension.DataLength, extension.Offset + ExtensionChain.HeaderBytes,
-                    !extension.IsCrcValid && !extension.IsTruncated, fits, undefined, isLost));
+                    !extension.IsCrcValid && !extension.IsTruncated, fits, undefined, isLost, extension.IsTruncated));
             }
 
             var problems = new List<ExtensionProblem>();

@@ -227,9 +227,9 @@ public sealed partial class MpegAudioParser
             if (read is not ({ } data, { } bytes, var firstByte, var hasExtension) || !data.Fits)
             {
                 stream.LostSamples += stream.FrameSamples;
-                // Where the frame announces an extension frame that is missing or not paired, the data are not too long: the part that holds the rest is
+                // Where the frame announces an extension frame that is missing, cut or not paired, the data are not too long: the part that holds the rest is
                 // absent, which the extension's own findings say.
-                if (read is not null && (pair is not null || !read.Value.HasExtension))
+                if (read is not null && (pair is { IsCut: false, IsLost: false } || !read.Value.HasExtension))
                 {
                     long offset = frame.Offset;
                     state.Findings.Add(Severity.Warning, "mpeg-audio.multilingual-too-long", FindingNode(frame), count =>

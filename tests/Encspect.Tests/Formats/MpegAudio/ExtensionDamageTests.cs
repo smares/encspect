@@ -92,6 +92,73 @@ public class ExtensionDamageTests(ITestOutputHelper output)
         Check(name, fault, "mpeg-multilingual", samples);
     }
 
+    // Damage in the base allocation moves the multichannel header, which then states anything: it costs its frame, and every other frame is decoded to the same
+    // channels, main and multilingual.
+    [Theory]
+    [InlineData("philips-ml-1.mp2", "mpeg-audio", 700)]
+    [InlineData("philips-ml-1.mp2", "mpeg-multilingual", 700)]
+    [InlineData("../layer2/external-philips-5-1.mp2", "mpeg-audio", 600)]
+    public void A_damaged_base_allocation_costs_its_frame_and_not_the_streams(string name, string codec, int cases)
+    {
+        byte[] main = File.ReadAllBytes(PathOf(name));
+        Decoded intact = Decode(main, null, codec);
+        var random = new Random(1);
+        var misses = new List<string>();
+        for (int k = 0; k < cases; k++)
+        {
+            byte[] damaged = [.. main];
+            int frame = 1 + random.Next(intact.Frames.Count - 1);
+            for (int flips = 1 + random.Next(30); flips > 0; flips--)
+            {
+                damaged[intact.Frames[frame] + 6 + random.Next(24)] ^= (byte)(1 << random.Next(8));
+            }
+
+            Decoded actual = Decode(damaged, null, codec);
+            if (actual.Channels != intact.Channels || !actual.Frames.SequenceEqual(intact.Frames))
+            {
+                // Damage that reaches the header or the frame's length makes another file.
+                if (actual.Frames.SequenceEqual(intact.Frames))
+                {
+                    misses.Add($"case {k}: {actual.Channels} channels");
+                }
+
+                continue;
+            }
+
+            foreach ((long position, float[][] got) in actual.Blocks)
+            {
+                if (!intact.Blocks.TryGetValue(position, out float[][]? want))
+                {
+                    continue;
+                }
+
+                for (int n = 0; n < got[0].Length; n++)
+                {
+                    long at = position + n;
+                    if (!actual.Unmeasured.Any(u => at >= u.From && at < u.To) && got.Where((channel, c) => Math.Abs(channel[n] - want[c][n]) * 32768.0 > Bound).Any())
+                    {
+                        misses.Add($"case {k}: sample {at} differs");
+                        break;
+                    }
+                }
+            }
+        }
+
+        Assert.True(misses.Count == 0, $"{misses.Count} misses: " + string.Join("; ", misses.Take(12)));
+    }
+
+    // Without its extension file a stream whose data do not fit the base frames is decoded as its stereo base, and a finding says so.
+    [Theory]
+    [InlineData("philips-384-192")]
+    [InlineData("philips-448-384")]
+    public void A_fall_back_to_the_stereo_base_is_reported(string name)
+    {
+        Report report = Analyzer.CreateDefault().Analyze("test.mp2", new MemoryStream(File.ReadAllBytes(PathOf($"{name}.mp2"))), new AnalysisOptions());
+
+        Assert.Contains(report.Findings, f => f.Code == "mpeg-audio.multichannel-base-only");
+        Assert.True(report.Streams[0].Channels > 2);
+    }
+
     private void Check(string name, Fault fault, string codec, int frameSamples)
     {
         byte[] main = File.ReadAllBytes(PathOf($"{name}.mp2"));

@@ -917,13 +917,16 @@ def mc_in_extension():
         "MPEG-1 Layer II at 48000 Hz and 128 kbps carrying 3/2 + LFE whose first four frames hold their multichannel side "
         "information with a valid CRC and 12 bytes of MPEG-1 ancillary data, and whose last two frames announce an extension "
         "bitstream and 255 bytes of ancillary data, leaving too little room in the base frame: the side information of those "
-        "two continues in the extension bitstream, a separate file, so their multichannel CRC is not verified.",
+        "two continues in the extension bitstream, a separate file, so their multichannel CRC is not verified and they are "
+        "lost to the decoder.",
     )
     sparse = [[1, 1, 1, 1] + [0] * 23, [1, 1, 1, 1] + [0] * 23]
     f.add_frames(mc_stream(6, 128, 48000, lambda i: Multichannel(center=1, surround=2, lfe=1, lfe_alloc=2, seed=i, empty=i < 4,
                                                                   n_ad_bytes=12 if i < 4 else 255, continues=i >= 4, accepted=True),
                            ancillary=lambda i: text(12, b"MPEG-1 anc. ") if i < 4 else bytes(i % 251 for i in range(255)),
                            allocation=sparse))
+    for frame in f.frames[4:]:
+        frame["unreadable"] = True
     f.finding("mpeg-audio.extension-unchecked", "not looked for")
     return f.finding("mpeg-audio.multichannel-in-extension", "2 frames")
 
@@ -968,6 +971,7 @@ def mc_ancillary_overflow():
                        ancillary=text(12, b"MPEG-1 anc. "), allocation=sparse)
     f.add_frames(frames)
     frame, entry = frames[3], f.frames[3]
+    entry["unreadable"] = True
     del entry["mc_crc"]
     fields = entry["fields"]
     for key in [k for k in fields if k.startswith("Multichannel/") and not k.startswith(("Multichannel/Header", "Multichannel/CRC"))]:
