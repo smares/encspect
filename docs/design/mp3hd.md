@@ -270,6 +270,8 @@ MP3 Surround and full-rate MP3+V exclude mp3HD: no known encoder writes both. A 
 - **Codes beyond the limits** (a prefix above 37 one bits, or a code parameter above 2^26): the program still reads some of them. The description is not confirmed there.
 - **Intensity positions above 7:** the program reads on past the table's positions. MP3 does not define them.
 
+The other way round, a header whose MP3 size is smaller than the stream: the program takes the stream to end there, Encspect reports `mp3hd.size-mismatch` and reads the frames that are there, whose lines are known.
+
 ### 6. Findings, figures, articles
 
 #### Findings
