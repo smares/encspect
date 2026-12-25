@@ -294,6 +294,13 @@ public sealed class GraphsViewModel : ObservableObject
                 }
 
                 node = children[index];
+
+                // Frames inside a tag, as mp3HD's lossless frames are, are not the stream's: the map has no square for them.
+                if (node.Kind == NodeKind.Tag)
+                {
+                    break;
+                }
+
                 if (node.Kind == NodeKind.Frame)
                 {
                     result.Add(new MapFinding(node.Offset, finding.Severity, finding.Message, finding.Count));

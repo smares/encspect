@@ -1,0 +1,25 @@
+{
+  "streams": [
+    {
+      "decoding": "Decoded",
+      "decodedSamples": 244224,
+      "isVerified": null,
+      "checksums": [
+        {
+          "name": "frame CRC-16",
+          "stored": 0,
+          "checked": 0,
+          "failed": 0
+        },
+        {
+          "name": "lossless granule check",
+          "stored": 423,
+          "checked": 421,
+          "failed": 0
+        }
+      ],
+      "pcmSha256": "b6ef63de38a8b7ea39b0614a490beab004c31898e61977a51d2e68e5f7022faa"
+    }
+  ],
+  "findings": []
+}
