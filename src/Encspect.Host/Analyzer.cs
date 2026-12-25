@@ -69,7 +69,7 @@ public sealed partial class Analyzer
     // The names of the format parsers, in the order the host evaluates them.
     public IReadOnlyList<string> FormatNames => _formatParsers.Select(p => p.Name).ToList();
 
-    internal const string ExtensionFormat = "MPEG-2 extension bitstream";
+    internal const string ExtensionFormat = "MPEG-2 Extension Bitstream";
 
     // The format parsers a name stands for, by the start of their names, ignoring case and spaces
     // ("mpeg" is MPEG Audio): the one whose name it is exactly, or else every one whose name starts

@@ -16,7 +16,7 @@ public sealed class MpegExtensionParser : IFormatParser
     private const int VerifiedFrames = 3;
     private const int UnverifiedFrames = 8;
 
-    public string Name => "MPEG-2 extension bitstream";
+    public string Name => "MPEG-2 Extension Bitstream";
 
     public SniffResult Sniff(SniffContext context)
     {

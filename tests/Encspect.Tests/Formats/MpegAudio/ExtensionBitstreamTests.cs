@@ -64,7 +64,7 @@ public class ExtensionBitstreamTests
         Report report = Fixtures.AnalyzeMpeg(file);
         JsonElement manifest = Fixtures.LoadMpegManifest(file);
 
-        Assert.Equal("MPEG-2 extension bitstream", report.Root.Value!.ToString());
+        Assert.Equal("MPEG-2 Extension Bitstream", report.Root.Value!.ToString());
         Assert.Equal(manifest.GetProperty("findings").EnumerateArray().Select(f => f.GetString()!).Order(), report.Findings.Select(f => f.Code).Order());
         Assert.Equal(manifest.GetProperty("frames").GetInt32(), report.Root.Children.Single(c => c.Name == "Extension Frames").Children.Count);
         Assert.Equal(StreamKind.Other, Assert.Single(report.Streams).Kind);
