@@ -86,4 +86,26 @@ public class MultilingualTests
         Assert.Equal(1152, MultilingualStream(report).LostSamples);
         Assert.Equal(1152 + 480, sink.Blocks[0].Position);
     }
+
+    // The frame nodes of the fixtures whose goldens leave the frames out: the multilingual data of every frame, each part with an entry per channel that has one, in
+    // the tree its bytes lie in, the main file's or the extension bitstream's.
+    [Theory]
+    [InlineData("philips-ml-1", 1)]
+    [InlineData("philips-ml-7", 7)]
+    [InlineData("philips-ml-2-441", 2)]
+    [InlineData("philips-ml-2-16", 2)]
+    public void EveryFrameShowsItsMultilingualData(string name, int channels)
+    {
+        string companion = Path.Combine(Fixtures.FixtureDirectory, "mpeg-audio", "extension", $"{name}-ext.ext");
+
+        Report report = Analyze(Fixture($"{name}.mp2"), File.Exists(companion) ? File.ReadAllBytes(companion) : null);
+
+        List<Node> data = [.. report.Companions.Select(c => c.Report.Root).Prepend(report.Root).SelectMany(Walk).Where(n => n.Name == "Multilingual Data")];
+        Assert.True(data.Count >= 16, $"{data.Count} nodes");
+        Assert.All(data, n => Assert.False(string.IsNullOrEmpty(n.Description)));
+        Assert.Contains(data, n => n.Children.Any(c => c.Name == "Bit Allocation"));
+        Assert.All(data.SelectMany(n => n.Children).Where(c => c.Name == "Bit Allocation").SelectMany(c => c.Children), subband => Assert.InRange(subband.Children.Count, 1, channels));
+    }
+
+    private static IEnumerable<Node> Walk(Node node) => node.Children.SelectMany(Walk).Prepend(node);
 }

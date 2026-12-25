@@ -197,6 +197,9 @@ def encode_multilingual(philips_mc_tool, binary, work):
             "multilingual": {"channels": count, "sample_rate": ml_rate},
             "findings": [],
         }
+        # The frames of one golden are kept, the half-rate channels that continue in an extension bitstream; MultilingualTests holds the others' frame nodes.
+        if name != "philips-ml-2-half":
+            manifest["golden_hides"] = ["frames"]
         if has_extension:
             manifest["companion"] = f"{name}-ext.ext"
             manifest["extension"] = {"status": "consistent", "frames": 16}
