@@ -29,7 +29,7 @@ public sealed partial class MpegAudioParser
             var header = frames[i].Parsed;
             if (!isLimited && previous is { } last && !header.IsSameStream(last))
             {
-                context.AddStream(Stream(state, start, end));
+                AddWithMultilingual(state, context, start, end);
                 streams++;
                 start = -1;
                 isLimited = streams >= MaxStreams;
@@ -50,7 +50,19 @@ public sealed partial class MpegAudioParser
 
         if (start >= 0 && !isLimited)
         {
-            context.AddStream(Stream(state, start, end));
+            AddWithMultilingual(state, context, start, end);
+        }
+    }
+
+    // The stream, and after it that of its multilingual channels, which plays beside it (not counted toward MaxStreams).
+    private static void AddWithMultilingual(StreamState state, ParseContext context, int start, int end)
+    {
+        StreamInfo stream = Stream(state, start, end);
+        StreamInfo? multilingual = MultilingualStreamOf(state, start);
+        context.AddStream(multilingual is null ? stream : stream with { PlaybackGroup = multilingual.PlaybackGroup });
+        if (multilingual is not null)
+        {
+            context.AddStream(multilingual);
         }
     }
 

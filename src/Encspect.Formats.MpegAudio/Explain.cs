@@ -32,6 +32,7 @@ internal static class Topics
     public const string AncillaryData = "ancillary-data";
     public const string Mp3Hd = "mp3hd";
     public const string Multichannel = "mpeg-multichannel";
+    public const string Multilingual = "multilingual-channels";
     public const string XingHeader = "xing-header";
     public const string VbriHeader = "vbri-header";
     public const string VbrxHeader = "vbrx-header";
@@ -177,6 +178,15 @@ internal static class Explain
     public const string ExtensionBitrateSeries = "The bitrate of the extension frames that start in each second of audio.";
     public const string ExtensionBitrate = "The bitrate of the extension frames over the duration of the region's audio frames.";
 
+    public const string Multilingual = "The multilingual data: further programs in channels of their own, coded as mono Layer II channels, that follow the multichannel data (ISO/IEC 13818-3 2.5.1.18, 2.5.2.18). No CRC covers them.";
+    public const string MultilingualAudio = "The multilingual channels of the MPEG-2 multichannel extension as a stream of their own: further programs, coded as mono Layer II channels beside the main ones (ISO/IEC 13818-3 2.5.1.18).";
+    public const string MultilingualBandwidth = "The coded bandwidth of the multilingual channels in each frame in whole hertz: the upper edge of the highest subband with a bit allocation other than 0 in any of them, at their own sample rate (ISO/IEC 13818-3 2.5.2.18).";
+    public const string MultilingualBitShare = "How the bits of the multilingual data of each frame divide between the channels, in percent: allocation, scalefactor selection information (scfsi), scalefactors and samples (ISO/IEC 13818-3 2.5.2.18).";
+    public const string MlAllocation = "The bit allocation of each subband and multilingual channel (ISO/IEC 13818-3 2.5.2.18).";
+    public const string MlChannelLevels = "How many levels the channel's samples in this subband are quantized with, or none (ISO/IEC 11172-3 Table B.2, ISO/IEC 13818-3 Table B.1 at half rate).";
+    public const string MlScalefactors = "The scalefactors of the multilingual channels' allocated subbands (ISO/IEC 13818-3 2.5.2.18).";
+    public const string MlScalefactor = "The scalefactor indexes of the frame's three parts, as far as scfsi repeats them (ISO/IEC 11172-3 Table B.1); -1 where none is coded.";
+    public const string MlSamples = "The sample codes: groups of three samples of each allocated subband and channel, 12 at the full sample rate and 6 at half of it (ISO/IEC 13818-3 2.5.2.18).";
     public const string McData = "The rest of the multichannel data: the added channels' scalefactors and samples, and any multilingual channels.";
 
     public const string Xing = "The Xing header: frame and byte counts and a seek table for the stream after it. LAME writes 'Info' instead of 'Xing' for a CBR stream.";

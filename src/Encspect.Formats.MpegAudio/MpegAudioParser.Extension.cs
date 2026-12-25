@@ -404,7 +404,9 @@ public sealed partial class MpegAudioParser
             Entry frame = build.Frames[frameIndex];
             MpegHeader header = frame.Parsed;
             (Layer2Multichannel mc, long offset) = ReadMultichannel(build, frame, header);
-            return JoinedSplit.ExtensionPart(mc.ToNode(0, header.SampleRate), entries[pair.Entry].Offset + ExtensionChain.HeaderBytes, mc.End);
+            Node multichannel = mc.ToNode(0, header.SampleRate);
+            AddMultilingualNodes(multichannel, build, frame, 0);
+            return JoinedSplit.ExtensionPart(multichannel, entries[pair.Entry].Offset + ExtensionChain.HeaderBytes, mc.End);
         };
     }
 
