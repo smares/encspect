@@ -69,6 +69,8 @@ public sealed partial class Analyzer
     // The names of the format parsers, in the order the host evaluates them.
     public IReadOnlyList<string> FormatNames => _formatParsers.Select(p => p.Name).ToList();
 
+    internal const string ExtensionFormat = "MPEG-2 Extension Bitstream";
+
     // The format parsers a name stands for, by the start of their names, ignoring case and spaces
     // ("mpeg" is MPEG Audio): the one whose name it is exactly, or else every one whose name starts
     // with it. One entry is a usable name for AnalysisOptions.ForcedFormat; none is an unknown name,
@@ -96,7 +98,9 @@ public sealed partial class Analyzer
             return [target];
         }
 
-        return names.Where(n => NormalizeFormat(n).StartsWith(wanted, StringComparison.Ordinal)).ToList();
+        // The extension bitstream is a second file beside an MPEG audio stream: a name that starts "MPEG" or "MPEG-2" means the stream, so only a longer one reaches it.
+        return names.Where(n => NormalizeFormat(n).StartsWith(wanted, StringComparison.Ordinal)
+            && (n != ExtensionFormat || wanted.Length > "mpeg2".Length)).ToList();
     }
 
     // Other names a format goes by: the codec or the file extension. Used only where a name is not

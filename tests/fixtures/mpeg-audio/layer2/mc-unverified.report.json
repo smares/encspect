@@ -6351,6 +6351,13 @@
             }
           ]
         },
+        "extension": {
+          "status": "unchecked",
+          "source": "mc-unverified.ext",
+          "isUsed": false,
+          "problems": [],
+          "reason": "no folder to look in: the input is a stream"
+        },
         "series": [
           {
             "name": "Bitrate",
@@ -6567,6 +6574,18 @@
       }
     ],
     "findings": [
+      {
+        "severity": "Info",
+        "code": "mpeg-audio.extension-unchecked",
+        "message": "The stream announces an extension bitstream, which was not looked for: no folder to look in: the input is a stream.",
+        "offset": 0,
+        "length": 384,
+        "path": [
+          0,
+          1
+        ],
+        "count": 1
+      },
       {
         "severity": "Info",
         "code": "mpeg-audio.multichannel-unverified",

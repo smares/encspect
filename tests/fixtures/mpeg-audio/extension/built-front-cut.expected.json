@@ -1,0 +1,14 @@
+{
+  "description": "built-frame-sizes.mp2 without the first 576 bytes: what is left of its first frame is no frame, so how many frames were lost before the first one is not known, and the extension bitstream built-front-cut-ext.ext is not used.",
+  "companion": "built-front-cut-ext.ext",
+  "extension": {
+    "status": "inconsistent",
+    "frames": 6
+  },
+  "findings": [
+    {
+      "code": "mpeg-audio.extension-mismatch",
+      "contains": "before the stream's first frame"
+    }
+  ]
+}

@@ -11,9 +11,8 @@ The manifest is ours. Per stream it records the version, layer, sample rate and 
 channels, speaker layout and multilingual channels the analyzer's stream reports, and for the 22
 MPEG-1 Layer II streams with the MPEG-2 multichannel extension, what the analyzer must report: the multichannel header (configuration, center, surround, LFE, extension bitstream,
 dematrix procedure, multilingual channels), whether any frame uses prediction or dynamic
-crosstalk, and how many frames have a multichannel CRC that holds and how many continue their
-multichannel side information in the extension bitstream, a separate file the analyzer does not
-read, and how many channel files mctoolamed writes. The header values match ISO's description of
+crosstalk, and how many frames have a multichannel CRC that holds in the base stream alone and how many continue
+their multichannel side information in the extension bitstream, a separate file, and how many channel files mctoolamed writes. The header values match ISO's description of
 every stream. This script confirms the manifest with independent tools:
 
 - ffprobe finds the listed number of frames, and the channels of the stereo or mono base: the
@@ -28,11 +27,10 @@ every stream. This script confirms the manifest with independent tools:
 
 With --analyzer, the analyzer's report on every stream (encspect --ndjson) must match the
 manifest instead: frame count, version, layer and sample rate, the stream's channels, layout and
-multilingual channels, the multichannel configuration and header, prediction and dynamic crosstalk, the frames whose multichannel CRC holds and those that
-continue in the extension bitstream, and no warning or error beyond the stream's "findings". A
-stream whose multichannel side information never fits its base frame ("verified": false) cannot
-be verified at all, so the analyzer must report it as a possible extension instead, and its stream as
-the stereo base.
+multilingual channels, the multichannel configuration and header, prediction and dynamic crosstalk, the
+multichannel CRC of every frame (the analyzer reads the extension file beside the stream, which makes the
+frames that continue in it checkable), a consistent extension bitstream, and no warning or error beyond
+the stream's "findings".
 
 Needs curl, ffprobe and a C compiler, which builds mctoolamed and mp3guessenc (from third_party). Usage:
 
@@ -91,7 +89,7 @@ def ffprobe_channels(path):
 def verified(stream):
     """Whether the stream carries a multichannel extension the analyzer verifies."""
     mc = stream.get("multichannel")
-    return mc is not None and stream["layer"] == "II" and mc.get("verified") is not False
+    return mc is not None and stream["layer"] == "II"
 
 
 def ffprobe_frames(path):
@@ -134,20 +132,18 @@ def analyzer_problems(analyzer, path, stream):
         problems.append(f"the analyzer reports {serious}, the manifest expects {stream.get('findings', [])}")
     mc = stream.get("multichannel")
     nodes = [n for f in frames for n in [child(f, "Multichannel")] if n is not None]
-    if mc and mc.get("verified") is False:
-        found = [f for f in report["findings"] if f["code"] == "mpeg-audio.multichannel-unverified" and mc["configuration"] in f["message"]]
-        if nodes or not found:
-            problems.append(f"expected an unverified {mc['configuration']} extension and no multichannel nodes")
-        return problems
     if not mc:
         if nodes:
             problems.append("the analyzer reports a multichannel extension the stream does not have")
         return problems
     verified = [n for n in nodes if (crc := child(n, "CRC")) and (computed := child(crc, "Computed")) and computed["value"] == crc["value"]]
     continued = [n for n in nodes if child(child(n, "CRC"), "Computed") is None]
-    if (len(verified), len(continued)) != (mc["crc_verified_frames"], mc["frames_continued_in_extension"]):
-        problems.append(f"{len(verified)} frames pass the multichannel CRC and {len(continued)} continue in the extension bitstream, "
-                        f"the manifest says {mc['crc_verified_frames']} and {mc['frames_continued_in_extension']}")
+    # The analyzer reads the extension file beside the stream, so the side information of the frames that continue in it is checked too.
+    wanted_frames = (mc["crc_verified_frames"] + mc["frames_continued_in_extension"], 0)
+    if (len(verified), len(continued)) != wanted_frames:
+        problems.append(f"{len(verified)} frames pass the multichannel CRC and {len(continued)} are unchecked, the manifest's frames make {wanted_frames}")
+    if stream["extension_file"] and report["streams"][0].get("extension", {}).get("status") != "consistent":
+        problems.append(f"the extension bitstream is not consistent: {report['streams'][0].get('extension')}")
     if not verified:
         return problems + ["no frame's multichannel side information is verified"]
     first = verified[0]

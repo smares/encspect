@@ -5,6 +5,7 @@ internal static class Topics
 {
     public const string SamplesAndLostSamples = "samples-and-lost-samples";
     public const string FrameSync = "frame-sync";
+    public const string ExtensionBitstream = "mpeg-extension-bitstream";
     public const string ZeroBytesBetweenFrames = "zero-bytes-between-frames";
     public const string FrameHeader = "frame-header";
     public const string GranulesAndFrames = "granules-and-frames";
@@ -148,7 +149,7 @@ internal static class Explain
     public const string McDematrix = "dematrix_procedure: which matrix mixed the added channels into the stereo base, so the decoder can undo it.";
     public const string McMultilingualChannels = "no_of_multi_lingual_ch: how many additional commentary or language channels the frames carry.";
     public const string McMultilingualRate = "multi_lingual_fs: whether the multilingual channels use the main sample rate or half of it.";
-    public const string McMultilingualLayer = "multi_lingual_layer: the layer the multilingual channels are coded in.";
+    public const string McMultilingualLayer = "multi_lingual_layer (ISO/IEC 13818-3 2.5.2.13): the layer the multilingual channels are coded in, II for Layer II and III for Layer III.";
     public const string McCopyrightBit = "copyright_identification_bit: one bit of a copyright identifier that the frames carry a bit at a time.";
     public const string McCopyrightStart = "copyright_identification_start: whether the copyright identifier starts with this frame's bit.";
     public const string McCrc = "The multichannel CRC-16 over the multichannel header and the side information after it, which tells a real extension from random ancillary data (ISO/IEC 13818-3 2.5.2.14).";
@@ -165,6 +166,17 @@ internal static class Explain
     public const string McChannelLevels = "This transmission channel's allocation in the subband, as quantization levels, or None.";
     public const string McScfsi = "Scalefactor selection information of the added channels' coded subbands, read as in Layer II.";
     public const string McScfsiChannel = "How many scalefactors the subband sends for the frame's three parts: 0 three, 1 and 3 two, 2 one.";
+    public const string ExtensionStatistics = "The extension frames that the stream's frames take from the extension bitstream (ISO/IEC 13818-3 2.5).";
+    public const string ExtensionPaired = "The frames that are paired with an extension frame.";
+    public const string ExtensionHeaderOnly = "The extension frames that hold a header alone, for base frames that need no continuation.";
+    public const string ExtensionFrameSize = "The lengths of the extension frames (ext_length), header included.";
+    public const string ExtensionSizeSmallest = "The shortest extension frame.";
+    public const string ExtensionSizeMostCommon = "The most frequent extension frame length.";
+    public const string ExtensionSizeLargest = "The longest extension frame.";
+    public const string ExtensionSizeSeries = "The length of the extension frame that each frame takes (ext_length), 0 for a frame that has none.";
+    public const string ExtensionBitrateSeries = "The bitrate of the extension frames that start in each second of audio.";
+    public const string ExtensionBitrate = "The bitrate of the extension frames over the duration of the region's audio frames.";
+
     public const string McData = "The rest of the multichannel data: the added channels' scalefactors and samples, and any multilingual channels.";
 
     public const string Xing = "The Xing header: frame and byte counts and a seek table for the stream after it. LAME writes 'Info' instead of 'Xing' for a CBR stream.";

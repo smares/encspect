@@ -99,6 +99,11 @@ public sealed class StreamItem(StreamInfo stream)
                 parts.Add(Stream.CodingClass == CodingClass.Hybrid ? FileSummary.CorrectionDetails(pairing) : FileSummary.CorrectionLine(pairing));
             }
 
+            if (Stream.Extension is { } extension)
+            {
+                parts.Add(FileSummary.ExtensionLine(extension));
+            }
+
             return string.Join(" · ", parts);
         }
     }
