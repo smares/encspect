@@ -203,7 +203,8 @@ The format doc states the full syntax when the parser is built.
 | Version other than 1 or 2, or the bit that must be 1 is 0 | off | configuration not supported |
 | Differences over time that refer to an element that is missing | off, until every parameter is known again | waits for an independent element |
 | A mono frame | off | one channel |
-| The core's main data are missing, or the frame is cut | lost | |
+| The core's main data are missing | lost | |
+| The frame is cut | none, as the frame is left out of the statistics | |
 
 - **Two departures from the reference,** both only on damaged or crafted streams. It decodes differences against a base it no longer has, which gives wrong levels unnoticed; and after a refused configuration it stays off until one with another version comes, while here any accepted one switches back on. Both are listed residuals.
 - **A change of version** between elements (joined files) restarts the synthesis, as in the reference.

@@ -541,7 +541,7 @@ public sealed partial class MpegAudioParser
             }
             else if (_hasPrevious)
             {
-                stream.Surround?.AddLost(_previousIndex);
+                LoseSurround();
             }
 
             // Bytes that are not frames lie before this one: what its element's differences over time refer to may be among them.
@@ -719,7 +719,7 @@ public sealed partial class MpegAudioParser
             }
             else if (_hasPrevious)
             {
-                _stream?.Surround?.AddLost(_previousIndex);
+                LoseSurround();
             }
 
             Choose();
@@ -735,6 +735,15 @@ public sealed partial class MpegAudioParser
             _hasPrevious = false;
         }
 
+        // The previous frame's element cannot be read. A cut frame is left out of the statistics (R5), so it has no decision.
+        private void LoseSurround()
+        {
+            if (!_previousIsTruncated)
+            {
+                _stream?.Surround?.AddLost(_previousIndex);
+            }
+        }
+
         // One segment of the reservoir: the signature (R2), the Original File Length block of the
         // first frame's segment (R3) and the counts (R1, R5); isCounted is false for the segment
         // of a truncated frame, which R5 leaves out of the statistics.
@@ -743,7 +752,7 @@ public sealed partial class MpegAudioParser
         {
             if (to < from || _stream is not { } stream)
             {
-                _stream?.Surround?.AddLost(_previousIndex);
+                LoseSurround();
                 _surroundLimit = -1;
                 return;
             }
@@ -765,10 +774,6 @@ public sealed partial class MpegAudioParser
             if (isCounted && stream.Surround is { } surround)
             {
                 ProcessSurround(surround, from, _surroundLimit >= from && _surroundLimit < to ? (int)(_surroundLimit - from) : length);
-            }
-            else if (!isCounted && stream.Surround is { } cut)
-            {
-                cut.AddLost(_previousIndex);
             }
             else if (isCounted && stream.Surround is null && length >= SurroundElement.HeaderBytes
                 && SurroundElement.Find(Read(from, Math.Min(length, MaximumSearchedBytes))) >= 0)
