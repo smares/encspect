@@ -105,6 +105,15 @@ public class Mp3SurroundElementTests
         Assert.All(waiting, e => Assert.DoesNotContain(All(e), n => n.Name.StartsWith("HasRefinement", StringComparison.Ordinal)));
     }
 
+    [Fact]
+    public void Only_the_first_few_layer_lists_are_named()
+    {
+        Node layers = All(Analyze("configurations").Root).Single(n => n.Name == "Surround Layers");
+
+        Assert.Equal(3, layers.Value!.ToString()!.Count(c => c == ';') - 1);
+        Assert.EndsWith(" more", layers.Value!.ToString(), StringComparison.Ordinal);
+    }
+
     private static Report Analyze(string name) => Fixtures.AnalyzeMpeg($"mpeg-audio/mp3-surround/elements-{name}.mp3");
 
     private static JsonDocument Manifest(string name) =>

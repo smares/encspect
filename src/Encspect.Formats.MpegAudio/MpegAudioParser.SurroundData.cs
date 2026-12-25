@@ -217,6 +217,16 @@ public sealed partial class MpegAudioParser
         }
     }
 
+    // A crafted stream can write thousands of different layer lists, so only the first few are named.
+    private const int ListedLayerLists = 4;
+
+    private static string LayerLists(IEnumerable<SurroundConfig> configurations)
+    {
+        List<string> lists = [.. configurations.Select(c => string.Join(", ", c.Layers.Select(l => LayerName(l.Type)))).Distinct()];
+        string named = string.Join("; ", lists.Take(ListedLayerLists));
+        return lists.Count > ListedLayerLists ? $"{named}; and {Number(lists.Count - ListedLayerLists)} more" : named;
+    }
+
     private static string SetsText(int sets) => sets == 1 ? "1 set" : $"{Number(sets)} sets";
 
     // The entries of a tally, named as the categories of its series; one that does not occur is left out.
@@ -300,7 +310,7 @@ public sealed partial class MpegAudioParser
         if (accepted.Count > 0)
         {
             surround.Add("Downmix Gain", start, length, string.Join(", ", accepted.Select(c => GainText(c.Gain)).Distinct()), ExplainSurround.StatGain);
-            surround.Add("Surround Layers", start, length, string.Join("; ", accepted.Select(c => string.Join(", ", c.Layers.Select(l => LayerName(l.Type)))).Distinct()), ExplainSurround.StatLayers);
+            surround.Add("Surround Layers", start, length, LayerLists(accepted), ExplainSurround.StatLayers);
         }
 
         int configurations = scans.Sum(s => s.Configurations.Count);
