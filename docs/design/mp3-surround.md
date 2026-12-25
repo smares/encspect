@@ -250,7 +250,7 @@ There is no decorrelator and no use of the coherence. The LFE is what its single
 Under each "Surround Element", in place of "Spatial Data":
 
 - **"Configuration":** "IsRepeated", "IsShortForm", "Version", "IsSupported", "Downmix Gain" (dB, and whether the default), "Layers" with the type and size of each.
-- **"Parameter Block":** "Active Channels" per set; "IsIndependent"; "Decoded Backward"; per channel a node "Level Differences, Front Right" and so on, with how it is coded (plain numbers, differences over frequency or over time) and the values of both sets in dB. The values are the levels after decoding; the description says that the stream holds differences.
+- **"Parameter Block":** "Active Channels" per set; "IsIndependent"; "IsDecodedBackward"; per channel a node "Level Differences, Front Right" and so on, with how it is coded (plain numbers, differences over frequency or over time) and the values of both sets in dB. The values are the levels after decoding; the description says that the stream holds differences.
 - **"Coherence":** its coding and the values of both sets, 0 to 1 in sevenths. The description says: how alike each front and back channel are, that no decoder the project could compare uses it, and that Encspect shows it and does not apply it.
 - **"Converter Flag"** for layer type 2, with what is known: 1 in every element of converted files.
 - **"Skipped Layer"** and "Padding".

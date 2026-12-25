@@ -189,7 +189,7 @@ public sealed partial class MpegAudioParser
         fields.Add(block, "IsIndependent", data.IndependentAt, data.IndependentAt + 1, NodeValue.Boolean(data.IsIndependentStart), ExplainSurround.IsIndependent);
         if (data.Levels.Any(c => !c.IsPlain))
         {
-            fields.Add(block, "Decoded Backward", data.BackwardAt, data.BackwardAt + 1, NodeValue.Boolean(data.IsBackward), ExplainSurround.IsBackward);
+            fields.Add(block, "IsDecodedBackward", data.BackwardAt, data.BackwardAt + 1, NodeValue.Boolean(data.IsBackward), ExplainSurround.IsBackward);
         }
 
         for (int p = 0; p < SurroundSyntax.LevelParameters; p++)
@@ -285,7 +285,7 @@ public sealed partial class MpegAudioParser
             nodes.SurroundIndependence = independence;
             long overTime = scans.Sum(s => s.OverTime);
             long sets = (long)elements * SurroundFigures.ParameterSets;
-            surround.Add("Surround Delta Coding", start, length, Share($"{Number(overTime)} of {Number(sets)} parameter sets", overTime, sets), ExplainSurround.StatDelta);
+            nodes.SurroundDelta = surround.Add("Surround Delta Coding", start, length, Share($"{Number(overTime)} of {Number(sets)} parameter sets", overTime, sets), ExplainSurround.StatDelta);
             int refinementElements = scans.Sum(s => s.RefinementElements);
             if (refinementElements > 0)
             {
@@ -490,7 +490,7 @@ public sealed partial class MpegAudioParser
         if (delta.Count > 0)
         {
             categories.Add(independent.Build(offsets, bitrate, Anchor(r => r.Nodes.SurroundIndependence), ExplainSurround.IndependentSeries, Topics.Mp3Surround, timeIndex));
-            series.Add(delta.PerFrame("Surround Delta Coding", "%", ExplainSurround.DeltaSeries, GraphConcept.None, "Surround Delta Coding", surround, delta.X, ValueRange.Between(0, 100)));
+            series.Add(delta.PerFrame("Surround Delta Coding", "%", ExplainSurround.DeltaSeries, GraphConcept.None, "Surround Delta Coding", Anchor(r => r.Nodes.SurroundDelta) ?? surround, delta.X, ValueRange.Between(0, 100)));
             categories.Add(refinement.Build(offsets, bitrate, Anchor(r => r.Nodes.SurroundRefinement), ExplainSurround.RefinementSeries, Topics.Mp3Surround, timeIndex));
             categories.Add(activity.Build(offsets, bitrate, Anchor(r => r.Nodes.SurroundActivity), ExplainSurround.ActivitySeries, Topics.Mp3Surround, timeIndex));
         }
