@@ -8,7 +8,8 @@ public sealed partial class OpusParser
     // The extensions a packet's nodes list one by one for a stream's part; the rest are one node.
     private const int MaxListedExtensions = 64;
 
-    // One extension of a packet's part, or (IsRest) the ones after the listed ones together. Offset is relative to the part's padding.
+    // One extension of a packet's part, or (IsRest) the ones after the listed ones together, whose Size is their bytes and DataLength the span they lie in.
+    // Offset is relative to the part's padding.
     private readonly record struct ExtensionEntry(int Packet, byte Stream, int Offset, int Size, int DataOffset, int DataLength, byte Id, byte Frame, byte Version, bool IsRepeated, bool IsLFlagSet, bool IsRest, int Count);
 
     // The kind of an extension: its ID, DRED's 126 only with the payload's own marker ('D'; without it the key is UnmarkedDred).
@@ -57,6 +58,7 @@ public sealed partial class OpusParser
 
         private int _listed;
         private int _restSize;
+        private int _restSpan;
         private int _restCount;
         private int _restOffset;
 
@@ -83,14 +85,15 @@ public sealed partial class OpusParser
             }
 
             _restCount++;
-            _restSize = Math.Max(_restSize, item.Offset + item.Size - _restOffset);
+            _restSize += item.Size;
+            _restSpan = Math.Max(_restSpan, item.Offset + item.Size - _restOffset);
         }
 
         public readonly void Finish()
         {
             if (_restCount > 0)
             {
-                state.Records.Extensions.Add(new ExtensionEntry(packet, stream, _restOffset, _restSize, 0, 0, 0, 0, 0, false, false, true, _restCount));
+                state.Records.Extensions.Add(new ExtensionEntry(packet, stream, _restOffset, _restSize, 0, _restSpan, 0, 0, 0, false, false, true, _restCount));
             }
         }
     }
@@ -205,7 +208,7 @@ public sealed partial class OpusParser
             int first = start + entry.Offset;
             if (entry.IsRest)
             {
-                nodes.Add(at.Bytes("Further Extensions", first, first + entry.Size, Count(entry.Count, "instance", "instances"), Explain.ExtensionRest));
+                nodes.Add(at.Bytes("Further Extensions", first, first + entry.DataLength, Count(entry.Count, "instance", "instances"), Explain.ExtensionRest));
                 continue;
             }
 

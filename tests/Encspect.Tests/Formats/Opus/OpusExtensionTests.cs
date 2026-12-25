@@ -102,6 +102,22 @@ public class OpusExtensionTests
         Assert.DoesNotContain(report.Findings, f => f.Severity >= Severity.Warning);
     }
 
+    // Past the 64 listed one by one the rest are one node, which covers their span; the figures count their bytes, not the separators among them.
+    [Fact]
+    public void TheExtensionsPastTheListedOnesAreCountedByTheirBytes()
+    {
+        byte[] padding = [.. Enumerable.Repeat((byte)(3 << 1), 66), 1 << 1 | 1, 0, 3 << 1];
+
+        Report report = Ogg(Packet(padding));
+
+        Assert.Equal(64, Named(report.Root, "Extension").Count());
+        Node rest = Assert.Single(Named(report.Root, "Further Extensions"));
+        Assert.Equal("3 instances", rest.Value?.ToString());
+        Assert.Equal(5, rest.Length);
+        Assert.Equal("2 bytes", Named(report.Root, "Padding").First(n => n.Children.Count > 0).Value?.ToString());
+        Assert.Equal([67.0], Assert.Single(Assert.Single(report.Streams).Series, s => s.Name == "Extension Data Size").Values.ToArray());
+    }
+
     [Fact]
     public void RandomPaddingIsReadWithoutFailing()
     {
