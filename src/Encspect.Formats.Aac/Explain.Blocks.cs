@@ -8,6 +8,9 @@ internal static partial class Explain
     public const string ChannelElement = "A channel element: a single channel (SCE), an LFE channel (LFE) or a channel pair (CPE), with the coded spectrum of each channel (ISO/IEC 14496-3 4.4.2).";
     public const string EndElement = "The END element, which closes the raw data block; byte alignment bits may follow (ISO/IEC 14496-3 4.4.2).";
     public const string ByteAlignment = "Bits after the END element up to the next byte boundary of the raw data block (ISO/IEC 14496-3 4.4.2, byte_alignment).";
+
+    // ER AAC has no END element.
+    public const string ErByteAlignment = "Bits after the last element of the access unit up to the next byte boundary (ISO/IEC 14496-3 4.4.2, byte_alignment).";
     public const string HasCommonWindow = "common_window: whether both channels of the pair share one ics_info, which mid/side stereo and intensity stereo need (ISO/IEC 14496-3 4.4.2, 4.6.8.1, 4.6.8.2.3).";
     public const string MsMaskPresent = "ms_mask_present: 0 codes the pair as left/right, 1 sends a mid/side flag per band, 2 codes every band as mid/side; 3 is reserved (ISO/IEC 14496-3 4.5.2, 4.6.8.1).";
     public const string MidSideBands = "The bands whose ms_used flag is set, which the pair codes as mid/side instead of left/right; a band that either channel codes with noise substitution gets no mid/side (4.6.8.1.3, 4.6.13.3; faad2 skips the first channel's noise bands only, fdk-aac bands where both channels code noise), and on intensity stereo bands the flag inverts the sign instead, under ms_mask_present 1 (4.6.8.2.3).";
