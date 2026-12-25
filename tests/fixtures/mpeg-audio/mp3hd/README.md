@@ -41,7 +41,7 @@ Back to the [index of the folders](../../README.md).
   - mp3hdEncoder 1.5.0 -br 64000 on 1 s of a mono chord and noise at 48000 Hz. The ID3v2.4 tag holds the lossless data in an XHD3 frame before the MP3 stream.
   - Alongside: [manifest](external-mp3hd-mo48-cbr64.expected.json), [report](external-mp3hd-mo48-cbr64.report.json), [decode golden](external-mp3hd-mo48-cbr64.decode.json), [provenance](external-mp3hd-mo48-cbr64.provenance.json).
 - [`external-mp3hd-noise-st44-cbr128.mp3`](external-mp3hd-noise-st44-cbr128.mp3): MPEG audio; encoder: `mp3hdEncoder -br 128000`.
-  - mp3hdEncoder 1.5.0 -br 128000 on 0.2 s of full-scale noise at 44100 Hz. The ID3v2.4 tag holds the lossless data in an XHD3 frame before the MP3 stream.
+  - mp3hdEncoder 1.5.0 -br 128000 on 0.2 s of loud noise (peaks of 22,000) at 44100 Hz. The ID3v2.4 tag holds the lossless data in an XHD3 frame before the MP3 stream.
   - Alongside: [manifest](external-mp3hd-noise-st44-cbr128.expected.json), [report](external-mp3hd-noise-st44-cbr128.report.json), [decode golden](external-mp3hd-noise-st44-cbr128.decode.json), [provenance](external-mp3hd-noise-st44-cbr128.provenance.json).
 - [`external-mp3hd-one-sample-st44.mp3`](external-mp3hd-one-sample-st44.mp3): MPEG audio; encoder: `mp3hdEncoder -br 128000`.
   - mp3hdEncoder 1.5.0 -br 128000 on one sample at 44100 Hz. The ID3v2.4 tag holds the lossless data in an XHD3 frame before the MP3 stream.
@@ -53,7 +53,7 @@ Back to the [index of the folders](../../README.md).
   - mp3hdEncoder 1.5.0 -br 128000 on 0.2 s of two tones, the right channel the left inverted at 44100 Hz. The ID3v2.4 tag holds the lossless data in an XHD3 frame before the MP3 stream.
   - Alongside: [manifest](external-mp3hd-opposite-st44.expected.json), [report](external-mp3hd-opposite-st44.report.json), [decode golden](external-mp3hd-opposite-st44.decode.json), [provenance](external-mp3hd-opposite-st44.provenance.json).
 - [`external-mp3hd-samples-1151-st44.mp3`](external-mp3hd-samples-1151-st44.mp3): MPEG audio; encoder: `mp3hdEncoder -br 128000`.
-  - mp3hdEncoder 1.5.0 -br 128000 on 1151 samples of full-scale noise at 44100 Hz. The ID3v2.4 tag holds the lossless data in an XHD3 frame before the MP3 stream.
+  - mp3hdEncoder 1.5.0 -br 128000 on 1151 samples of loud noise (peaks of 22,000) at 44100 Hz. The ID3v2.4 tag holds the lossless data in an XHD3 frame before the MP3 stream.
   - Alongside: [manifest](external-mp3hd-samples-1151-st44.expected.json), [report](external-mp3hd-samples-1151-st44.report.json), [decode golden](external-mp3hd-samples-1151-st44.decode.json), [provenance](external-mp3hd-samples-1151-st44.provenance.json).
 - [`external-mp3hd-samples-1344-st44.mp3`](external-mp3hd-samples-1344-st44.mp3): MPEG audio; encoder: `mp3hdEncoder -br 128000`.
   - mp3hdEncoder 1.5.0 -br 128000 on 1344 samples of a chord and noise at 44100 Hz. The ID3v2.4 tag holds the lossless data in an XHD3 frame before the MP3 stream.
