@@ -35,6 +35,10 @@ public sealed record ChecksumTally
 
     public long Failed { get; init; }
 
+    // Why the stored values cannot be compared, where the parser knows it and it holds whatever the decoding did: the text output gives it in place
+    // of the reason read from the decoding's status.
+    public string? NotComparedReason { get; init; }
+
     // Not compared: decoding off or stopped, a frame not decoded, a frame the data cuts short.
     public long NotChecked => Stored - Checked;
 }

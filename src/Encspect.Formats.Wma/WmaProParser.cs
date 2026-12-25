@@ -36,6 +36,12 @@ public sealed class WmaProParser : ICodecParser
         CodecConfiguration configuration = context.Configuration!;
         var findings = new FindingCollector();
         ReadOnlySpan<byte> data = configuration.Data.Span;
+        if (data.Length == VoiceParameters.ExtraDataSize)
+        {
+            findings.AddNow(Severity.Warning, "wma.codec-data-size",
+                $"The codec-specific data of {Name} is {Counts.Bytes(data.Length)}." + StdText.VoiceData, configuration.Parent);
+        }
+
         if (data.Length >= ProParameters.DataSize)
         {
             CodecData.Add(configuration.Parent, configuration.Data, Topics.WmaPro, isLossless: false);
@@ -117,7 +123,8 @@ public sealed class WmaProParser : ICodecParser
                 tally.ResetFrame();
             },
         };
-        reader.Run(packets);
+        var fit = new CodingFit();
+        reader.Run(fit.Count(packets));
         if (reader.UnfinishedFrames > 0)
         {
             feed.Lost(reader.UnfinishedFrames, isUnfinished: true);
@@ -169,6 +176,7 @@ public sealed class WmaProParser : ICodecParser
             figures.AddTo(series, reader.BitrateX, statistics, context.CancellationToken);
         }
 
+        fit.Check(findings, parent, configuration, p.SampleRate, reader.Samples + reader.LostSamples, reader.Skipped > 0 || reader.SkippedFrames > 0);
         context.AddStream(new StreamInfo
         {
             Nodes = [stream],

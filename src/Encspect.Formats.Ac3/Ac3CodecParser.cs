@@ -50,6 +50,11 @@ public sealed class Ac3CodecParser(string id) : ICodecParser
                     context.CancellationToken.ThrowIfCancellationRequested();
                 }
 
+                if (packet.FollowsGap)
+                {
+                    analysis.NoteLoss();
+                }
+
                 ReadPacket(analysis, region, packet, observed);
             }
         }
