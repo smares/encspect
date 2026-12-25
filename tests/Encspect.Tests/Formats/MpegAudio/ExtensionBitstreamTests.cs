@@ -81,6 +81,14 @@ public class ExtensionBitstreamTests
     [InlineData("philips-392-384-ext.ext")]
     [InlineData("built-tagged-ext.ext")]
     [InlineData("built-front-cut.mp2")]
+    [InlineData("built-multilingual.mp2")]
+    [InlineData("built-multilingual-layer3.mp2")]
+    [InlineData("philips-ml-1.mp2")]
+    [InlineData("philips-ml-7.mp2")]
+    [InlineData("philips-ml-7-ext.ext")]
+    [InlineData("philips-ml-2-half.mp2")]
+    [InlineData("philips-ml-2-441.mp2")]
+    [InlineData("philips-ml-2-16.mp2")]
     public void ReportMatchesGoldenFile(string name)
     {
         string file = $"{Folder}/{name}";
@@ -287,6 +295,19 @@ public class ExtensionBitstreamTests
         Report report = Analyze(main, extension);
 
         Assert.True(report.Streams[0].Extension!.IsUsed, ExtensionText.Describe(report.Streams[0].Extension!));
+    }
+
+    // The finding of a missing file counts the frames that are lost to it, where all others are decoded to every main channel.
+    [Theory]
+    [InlineData("mc-in-extension", "except in 2 frames")]
+    [InlineData("mc-ancillary-overflow", "except in 1 frame ")]
+    public void AMissingFileNamesTheFramesItCosts(string name, string words)
+    {
+        byte[] main = File.ReadAllBytes(PathOf($"../layer2/{name}.mp2"));
+
+        Report report = Analyzer.CreateDefault().Analyze($"{name}.mp2", new MemoryStream(main), new AnalysisOptions { Companions = CompanionSource.From(_ => null) });
+
+        Assert.Contains(words, Assert.Single(report.Findings, f => f.Code == "mpeg-audio.extension-missing").Message);
     }
 
     // Pairs that may be shifted are not decoded from; where every frame's data fit its base frame, all channels are decoded all the same.

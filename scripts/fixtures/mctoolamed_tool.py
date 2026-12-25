@@ -95,3 +95,16 @@ def decode_pcm(binary, path, extension=None):
     lfe = next((f.read_bytes() for f in sorted(work.glob("*_lfe.dec"))), None)
     shutil.rmtree(work, ignore_errors=True)
     return channels, lfe
+
+
+def decode_multilingual(binary, path, extension=None):
+    """The multilingual channels mctoolamed writes for path, into a file of its own: interleaved little-endian 16-bit samples without a header, empty where it writes none."""
+    work = pathlib.Path(tempfile.mkdtemp(prefix="mctoolamed-run-"))
+    (work / "stream.mp2").write_bytes(pathlib.Path(path).read_bytes())
+    if extension is not None:
+        (work / "stream.ext").write_bytes(pathlib.Path(extension).read_bytes())
+    subprocess.run([str(binary), "-a", "stream", "stream.dec"], cwd=work, capture_output=True, text=True, timeout=300)
+    written = work / "stream.dec.aiff.ml"
+    samples = written.read_bytes() if written.exists() else b""
+    shutil.rmtree(work, ignore_errors=True)
+    return samples

@@ -216,6 +216,10 @@ internal sealed class Layer2Multichannel
 
     public int MultilingualChannels { get; private set; }
 
+    public bool IsMultilingualHalfRate { get; private set; }
+
+    public bool IsMultilingualLayer3 { get; private set; }
+
     // The header values that stay the same from frame to frame in a multichannel stream.
     public (int, int, int, bool, int, int) HeaderKey => (AncillaryBytes, Center, Surround, HasLfe, DematrixProcedure, MultilingualChannels);
 
@@ -325,8 +329,8 @@ internal sealed class Layer2Multichannel
         Field(mc._header, "Audio Mix", 1, Integer, Explain.McAudioMix);
         mc.DematrixProcedure = Field(mc._header, "Dematrix Procedure", 2, Integer, Explain.McDematrix);
         mc.MultilingualChannels = Field(mc._header, "Multilingual Channels", 3, Integer, Explain.McMultilingualChannels);
-        Field(mc._header, "Multilingual Sample Rate", 1, v => v == 0 ? "Full" : "Half", Explain.McMultilingualRate);
-        Field(mc._header, "Multilingual Layer", 1, v => v == 0 ? "II" : "III", Explain.McMultilingualLayer);
+        mc.IsMultilingualHalfRate = Field(mc._header, "Multilingual Sample Rate", 1, v => v == 0 ? "Full" : "Half", Explain.McMultilingualRate) == 1;
+        mc.IsMultilingualLayer3 = Field(mc._header, "Multilingual Layer", 1, v => v == 0 ? "II" : "III", Explain.McMultilingualLayer) == 1;
         Field(mc._header, "HasCopyrightIdentification", 1, Bool, Explain.McCopyrightBit);
         Field(mc._header, "IsCopyrightIdentificationStart", 1, Bool, Explain.McCopyrightStart);
         int headerEnd = bits.Position;

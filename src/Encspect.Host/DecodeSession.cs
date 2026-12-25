@@ -36,6 +36,9 @@ internal sealed class DecodeSession : IDecodeSession
     private bool _isLentWide;
     private long _framesDecoded;
     private long _framesNotDecoded;
+
+    // Of the frames not decoded, those the parser handed as unreadable: their data were lost.
+    private long _framesUnreadable;
     private bool _isAfterUnreadable;
     private long _decodedSamples;
     private bool _hasCodedRange;
@@ -199,6 +202,7 @@ internal sealed class DecodeSession : IDecodeSession
         if (frame.IsUnreadable)
         {
             _framesNotDecoded++;
+            _framesUnreadable++;
             _isAfterUnreadable = true;
             return IsDecoding;
         }
@@ -511,6 +515,17 @@ internal sealed class DecodeSession : IDecodeSession
                 Channels = _setup.Channels,
             };
             Add(Severity.Info, "measure.all-withheld", $"The decoder withheld all {counts.Total.ToString("N0", CultureInfo.InvariantCulture)} samples it decoded from the measurements (see the withheld samples by reason), so none of the stream is measured.", null, 1);
+        }
+        else if (_setup.SaysWhenEveryFrameIsLost && _status == DecodeStatus.Decoded && !_isEnded && !_isFailed && _framesDecoded == 0 && _framesUnreadable > 0 && _framesUnreadable == _framesNotDecoded
+            && !run.IsStopRequested && !run.IsOutOfBudget && !run.HasSinkFailure)
+        {
+            record = new StreamMeasurements
+            {
+                Status = MeasurementStatus.NotPossible,
+                Reason = "every frame's data were lost",
+                LostSamples = Math.Max(_setup.Samples ?? 0, _hasCodedRange ? _codedEnd : 0),
+                Channels = _setup.Channels,
+            };
         }
         else
         {

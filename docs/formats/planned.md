@@ -72,7 +72,7 @@ Later milestones, in this order.
 - **Specifications:** Sony's DSF specification and Philips' DSDIFF specification.
 - **Scope:** headers and chunks; the DST-compressed form of DSDIFF named and measured.
 - **Fixtures:** DSD made from the project's own signals by FFmpeg 9.1's `dsd_msbf` encoder (the lead, 2026-12-10), so the files are of known origin; the same signals give WavPack further DSD inputs.
-- **Cross-check:** Hydrogenaudio's DSD decoder test pack (src.hydrogenaudio.org/testsamples/dsd_test_files.zip, SHA-256 efe3a70f1a2127ff3f9266144d3628506976bb9f1ee893f706d9d09a83ce0d85, 34 files of DSD64 to DSD512, 30 of them in the 44.1 kHz family; the pack states no license, so its files are not committed): their conversion to PCM is compared with sox's and FFmpeg's at the conversion's own rate, 176.4 or 192 kHz (the lead, 2026-12-15). Hydrogenaudio's own comparison asks for 96 kHz WAVs, which needs a converter from the 44.1 kHz family that the analyzer does not have and does not need, so Encspect does not take part in it.
+- **Cross-check:** HydrogenAudio's DSD decoder test pack (src.hydrogenaudio.org/testsamples/dsd_test_files.zip, SHA-256 efe3a70f1a2127ff3f9266144d3628506976bb9f1ee893f706d9d09a83ce0d85, 34 files of DSD64 to DSD512, 30 of them in the 44.1 kHz family; the pack states no license, so its files are not committed): their conversion to PCM is compared with sox's and FFmpeg's at the conversion's own rate, 176.4 or 192 kHz (the lead, 2026-12-15). HydrogenAudio's own comparison asks for 96 kHz WAVs, which needs a converter from the 44.1 kHz family that the analyzer does not have and does not need, so Encspect does not take part in it.
 
 ### 7. AMR and AMR-WB
 
@@ -155,7 +155,7 @@ Later milestones, in this order.
 
 ### 18. HXLC
 
-- **What:** `.hxlc`, a lossless codec by GladosAudio, announced on Hydrogenaudio on 2026-11-04: integer PCM up to 32 channels, a layered mode that stores hi-res audio as a 44.1 or 48 kHz base layer plus lossless upper bands, and DSD from DSF and DSDIFF.
+- **What:** `.hxlc`, a lossless codec by GladosAudio, announced on HydrogenAudio on 2026-11-04: integer PCM up to 32 channels, a layered mode that stores hi-res audio as a 44.1 or 48 kHz base layer plus lossless upper bands, and DSD from DSF and DSDIFF.
 - **Specification:** the author's bitstream description, `FORMAT.md`, shipped with each release.
 - **Why late:** the format changed from version 1 to version 6 within four weeks (releases 1.0 to 1.4.0), and the author has not yet stated it frozen; it starts once the author does.
 - **Licenses:** releases 1.0 to 1.3.1 came with MIT source; from 1.4.0 the decoder library is LGPL v3 and the encoder and programs are GPL v3; the 1.4.0 source is not read. Format versions 1 to 5 may follow the MIT source of 1.3.1, with its notice; version 6, which 1.4.0 writes for almost every PCM file, is written from `FORMAT.md`, or through a clean-room split where that is not enough, by someone who has not read the 1.4.0 source.
@@ -202,7 +202,7 @@ The details of the plan's items that are not formats and have no design of their
 
 - **What:** files written by Takc 1.0 (2007-01-23), the first TAK release, from Encspect's own signals at its presets Turbo to Extra (`-p0` to `-p4`). They are codec 0 ("Integer 24 bit (TAK 1.0)"), which Encspect reads to the header and names "TAK 1.0" with medium confidence when no encoder info object is present; today one real file backs that ([tak.md](tak.md)).
 - **And 1.1.1:** TAK 1.1.1 Beta 1 (2009-02-14), the one other old release the lead found, whose encodes test that the last frame info object came with 1.1.1 ([tak.md](tak.md)), and whose decoder library is a second black-box reader of the files.
-- **Source:** the two old TAK archives the lead found (1.0 is the only one still attached on Hydrogenaudio), kept in the private repository next to TAK 2.3.3 and pinned by SHA-256; the TAK workflow reaches it with the private repository's read-only token.
+- **Source:** the two old TAK archives the lead found (1.0 is the only one still attached on HydrogenAudio), kept in the private repository next to TAK 2.3.3 and pinned by SHA-256; the TAK workflow reaches it with the private repository's read-only token.
 - **Terms:** freeware for private, non-commercial, educational and scientific use, as TAK 2.3.3: the files Takc writes are committed, the archive is not.
 - **Checks:** the header fields, the seek table and the last frame without the last frame info object (that came with 1.1.1), Takc 1.0's own test decode (`-t`), and FFmpeg's reading of the files.
 - **Then the codec 0 decoder** (the lead, 2026-12-01): the clean-room description of TAK's coded samples ([tak-format.md](../design/tak-format.md)) extended to codec 0 by an agent who reads FFmpeg's decoder (first finding out how far it decodes TAK 1.0 files), implemented by another who has not; cross-checked against TAK 2.3.3's decoder library and the 1.1.1 library as black boxes, and FFmpeg where it decodes the files. Codecs 1 and 3 stay not planned until files exist ([plan.md](../plan.md#not-planned)).

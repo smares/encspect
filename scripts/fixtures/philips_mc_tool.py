@@ -63,29 +63,33 @@ def run(binary, arguments, directory):
                           stdin=subprocess.DEVNULL, timeout=600, errors="replace")
 
 
-def write_aiff(wav_path, aiff_path):
-    """The 16-bit PCM of wav_path as a standard AIFF file."""
+def write_aiff(wav_path, aiff_path, is_little_endian=False):
+    """The 16-bit PCM of wav_path as a standard AIFF file. The file of multilingual channels (-g) is read with its samples little-endian, unlike an AIFF file's."""
     with wave.open(str(wav_path)) as wav:
         channels, frames, rate, data = wav.getnchannels(), wav.getnframes(), wav.getframerate(), wav.readframes(wav.getnframes())
         if wav.getsampwidth() != 2:
             raise SystemExit("the Philips encoder is fed 16-bit PCM")
     samples = array.array("h")
     samples.frombytes(data)
-    samples.byteswap()
+    if not is_little_endian:
+        samples.byteswap()
     comm = struct.pack(">hIh", channels, frames, 16) + struct.pack(">HQ", 16383 + rate.bit_length() - 1, rate << (64 - rate.bit_length()))
     ssnd = struct.pack(">II", 0, 0) + samples.tobytes()
     body = b"AIFF" + b"COMM" + struct.pack(">I", len(comm)) + comm + b"SSND" + struct.pack(">I", len(ssnd)) + ssnd
     pathlib.Path(aiff_path).write_bytes(b"FORM" + struct.pack(">I", len(body)) + body)
 
 
-def encode(binary, arguments, source, path):
-    """Encodes the WAVE file source to path; an extension bitstream, if the encoder writes one, goes next to it with the suffix .ext."""
+def encode(binary, arguments, source, path, multilingual=None):
+    """Encodes the WAVE file source to path; an extension bitstream, if the encoder writes one, goes next to it with the suffix .ext. multilingual is a WAVE file whose
+    channels are coded as multilingual channels (with -g among the arguments), at the source's sample rate or half of it."""
     binary = pathlib.Path(binary)
     with tempfile.TemporaryDirectory(prefix="philips-mc-") as temp:
         work = pathlib.Path(temp)
         shutil.copytree(binary.parent / "tables", work / "tables")
         shutil.copy(binary, work / binary.name)
         write_aiff(source, work / "in.aiff")
+        if multilingual is not None:
+            write_aiff(multilingual, work / "in.aiff.ml", is_little_endian=True)
         output = work / "out.mpg"
         run(work / binary.name, [*arguments, "in.aiff", "out"], work)
         if not output.exists() or output.stat().st_size == 0:

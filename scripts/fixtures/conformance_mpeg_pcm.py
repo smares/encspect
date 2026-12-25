@@ -196,6 +196,39 @@ def compare_multichannel(args, stream, directory, path, temporary, mctoolamed):
     worst = max(data["channels"], key=lambda c: c["max"])
     state = "FAIL" if outcome.returncode != 0 else "ok  "
     print(f"{state} {label}: largest {worst['max']:.3g} {data['unit']}, RMS {worst['rms']:.3g} {data['unit']}; mctoolamed: {second}")
+    failed = 1 if outcome.returncode != 0 else 0
+    if stream.get("multilingual_channels"):
+        failed |= compare_multilingual(stream, directory, label, manifest_file, dump)
+    return failed
+
+
+def compare_multilingual(stream, directory, label, manifest_file, dump):
+    """The multilingual channels, which Encspect decodes as a stream of their own, against testNN_m1.pcm and on; returns 1 where they are outside the bound."""
+    count = stream["multilingual_channels"]
+    info = next((s for s in json.loads(manifest_file.read_text())["streams"] if s["codec"] == "mpeg-multilingual"), None)
+    files = [find(directory, f"{stream['name']}_m{i + 1}.pcm") for i in range(count)]
+    if info is None or info["channels"] != count or None in files:
+        print(f"FAIL {label}: no stream of {count} multilingual channels, or a reference file is missing")
+        return 1
+    planes = [swap(f.read_bytes(), 2) for f in files]
+    reference = bytearray(len(planes[0]) * count)
+    for c, plane in enumerate(planes):
+        for k in range(2):
+            reference[c * 2 + k::2 * count] = plane[k::2]
+    raw = dump / "multilingual.raw"
+    raw.write_bytes(bytes(reference))
+    only = dump / "multilingual.pcm.json"
+    only.write_text(json.dumps({"file": "", "streams": [info]}))
+    outcome = subprocess.run([sys.executable, str(HERE / "compare_pcm.py"), str(only), "--reference", str(raw), "--reference-format", "int16",
+                              "--reference-channels", str(count), "--json"], capture_output=True, text=True)
+    if outcome.returncode == 2:
+        print(f"FAIL {label}: {outcome.stderr.strip()}")
+        return 1
+    data = json.loads(outcome.stdout)
+    worst = max(data["channels"], key=lambda c: c["max"])
+    state = "FAIL" if outcome.returncode != 0 else "ok  "
+    print(f"{state} {label}, {count} multilingual channels at {info['sampleRate']} Hz: largest {worst['max']:.3g} {data['unit']}, RMS {worst['rms']:.3g} {data['unit']}; "
+          f"{info['samples']} samples written of {len(planes[0]) // 2} in the reference")
     return 1 if outcome.returncode != 0 else 0
 
 # The differences of the MPEG-1 compliance streams without a reference output from minimp3 and FFmpeg, added to the tables of crosscheck_mpeg_pcm.py for this run

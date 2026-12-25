@@ -880,11 +880,18 @@ internal sealed partial class FileReader
     // codec states them (draft-ietf-cellar-codec, section 3.4).
     private void CompareStreams(TrackInfo track, string label, string codec, List<StreamInfo> streams)
     {
+        var groups = new HashSet<int>();
         foreach (StreamInfo stream in streams)
         {
             if (!track.HasAudio)
             {
                 return;
+            }
+
+            // The element states the track's main stream: the first of those that play together, not the ones beside it (multilingual channels, E-AC-3's further programs).
+            if (stream.PlaybackGroup is { } group && !groups.Add(group))
+            {
+                continue;
             }
 
             bool rateKnown = track.SamplingFrequency is { } known && Codecs.IsRate(known) || track.OutputSamplingFrequency is { } knownOutput && Codecs.IsRate(knownOutput);

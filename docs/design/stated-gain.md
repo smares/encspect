@@ -143,7 +143,7 @@ public sealed record LevelReference(int Level, string Unit);  // hundredths: -23
 
 | Tag, field | Source | Unit and scaling | Reference level | Scope | Read today, node | New |
 | --- | --- | --- | --- | --- | --- | --- |
-| APEv2, Vorbis comment, ID3v2 TXXX: `REPLAYGAIN_TRACK_GAIN`, `_ALBUM_GAIN` | ReplayGain 1.0 and 2.0 specifications (Hydrogenaudio) | text, `[-]a.bb dB`; readers also take `+`, more or fewer digits and any key case | 89 dB SPL; version 2.0 words it as -18 LUFS | by the key | text | entry `Gain` |
+| APEv2, Vorbis comment, ID3v2 TXXX: `REPLAYGAIN_TRACK_GAIN`, `_ALBUM_GAIN` | ReplayGain 1.0 and 2.0 specifications (HydrogenAudio) | text, `[-]a.bb dB`; readers also take `+`, more or fewer digits and any key case | 89 dB SPL; version 2.0 words it as -18 LUFS | by the key | text | entry `Gain` |
 | the same, `REPLAYGAIN_TRACK_PEAK`, `_ALBUM_PEAK` | the same | text, a fraction of full scale | 1.0 | by the key | text | entry `Peak` |
 | the same, `REPLAYGAIN_REFERENCE_LOUDNESS` | an extension; `metaflac` writes `89.0 dB` | text with `dB` or `LUFS` | - | - | text | the reference of the gains in the same tag, no entry |
 | Vorbis comment in Opus: `R128_TRACK_GAIN`, `R128_ALBUM_GAIN` | RFC 7845 5.2.1 | integer text, Q7.8 dB, added to the output gain | -23 LUFS (EBU R 128) | by the key | text, no own description | entry `Gain` |

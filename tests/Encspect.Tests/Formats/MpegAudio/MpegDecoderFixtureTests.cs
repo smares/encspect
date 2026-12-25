@@ -168,6 +168,14 @@ public class MpegDecoderFixtureTests
             StreamVerification verification = stream.Verification!;
             Assert.Equal(DecodeStatus.Decoded, verification.Decoding);
             Assert.True(verification.IsLossy);
+            // No CRC covers the multilingual data, so their stream declares none.
+            if (stream.Codec == "MPEG-2 multilingual Layer II")
+            {
+                Assert.Empty(verification.Checksums);
+                Assert.Null(verification.IsVerified);
+                continue;
+            }
+
             // An mp3PRO stream also declares the 7-bit CRC of its elements, which covers coded data, MP3 Surround its CRC-12 over coded data, a VBRX header its CRC-16, which covers a header,
             // an extension bitstream the CRC-16 of its frames, and mp3HD data the check of each lossless granule, over coded data.
             Assert.Equal(FrameCrc, verification.Checksums[0].Name);

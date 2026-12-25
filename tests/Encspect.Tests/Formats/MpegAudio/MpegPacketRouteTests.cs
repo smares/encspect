@@ -32,6 +32,39 @@ public class MpegPacketRouteTests
         return (Analyzer.CreateDefault().Analyze(name, stream, options), sinks);
     }
 
+    // A container states the channels and the rate of the main audio, which the multilingual channels' stream beside it need not have.
+    [Theory]
+    [InlineData("matroska", "philips-ml-1", 48000)]
+    [InlineData("matroska", "philips-ml-2-16", 32000)]
+    [InlineData("asf", "philips-ml-1", 48000)]
+    [InlineData("asf", "philips-ml-2-16", 32000)]
+    public void TheMultilingualStreamIsNotComparedWithWhatTheContainerStates(string container, string fixture, int rate)
+    {
+        byte[] audio = File.ReadAllBytes(Path.Combine(Fixtures.FixtureDirectory, "mpeg-audio", "extension", $"{fixture}.mp2"));
+        int frameBytes = audio.Length / 16;
+        byte[] file;
+        if (container == "asf")
+        {
+            byte[] format = [2, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0];
+            file = AsfBuilder.Build(AsfBuilder.StreamProperties(1, 0x50, 2, rate, audio.Length * 1000 / 384, 1, 0, format), audio, 1, 384);
+        }
+        else
+        {
+            byte[] frequency = new byte[8];
+            System.Buffers.Binary.BinaryPrimitives.WriteDoubleBigEndian(frequency, rate);
+            byte[] track = MatroskaBuilder.Element(0xAE, MatroskaBuilder.Unsigned(0xD7, 1), MatroskaBuilder.Unsigned(0x73C5, 1), MatroskaBuilder.Unsigned(0x83, 2),
+                MatroskaBuilder.Text(0x86, "A_MPEG/L2"), MatroskaBuilder.Element(0xE1, MatroskaBuilder.Element(0xB5, frequency), MatroskaBuilder.Unsigned(0x9F, 2)));
+            byte[][] blocks = [.. Enumerable.Range(0, 16).Select(i => MatroskaBuilder.SimpleBlock(1, i * 24, audio[(i * frameBytes)..((i + 1) * frameBytes)]))];
+            file = MatroskaBuilder.File(MatroskaBuilder.Info(), MatroskaBuilder.Element(0x1654AE6B, track), MatroskaBuilder.Cluster(0, blocks));
+        }
+
+        (Report report, List<PcmHashSink> sinks) = Decode(container == "asf" ? "multilingual.asf" : "multilingual.mka", new MemoryStream(file));
+
+        Assert.Equal(2, report.Streams.Count);
+        Assert.Equal(2, sinks.Count);
+        Assert.DoesNotContain(report.Findings, f => f.Code.EndsWith(".channels-differ", StringComparison.Ordinal) || f.Code.EndsWith(".sample-rate-differs", StringComparison.Ordinal));
+    }
+
     // The payloads of the bursts of an IEC 61937 file as the elementary stream they make: each payload's 16-bit words are swapped back from its own start (an odd payload
     // takes the byte after it, which is stuffing).
     private static byte[] Payloads(string name)
