@@ -131,6 +131,7 @@ public sealed partial class MpegAudioParser
 
     private static void AddSurroundConfiguration(Node parent, SurroundFields fields, SurroundConfig config, int at, int end)
     {
+        int start = at;
         fields.Add(parent, "IsShortForm", at, at + 1, NodeValue.Boolean(config.IsShortForm), ExplainSurround.IsShortForm);
         at++;
         if (!config.IsShortForm)
@@ -146,8 +147,10 @@ public sealed partial class MpegAudioParser
         }
 
         int gainBits = config.Version == 2 ? (config.GainCode is null ? 1 : 8) : 0;
-        fields.Add(parent, "Downmix Gain", at, at + Math.Max(gainBits, 1), GainText(config.Gain), ExplainSurround.DownmixGain);
-        fields.Add(parent, "IsDefaultDownmixGain", at, at + Math.Max(gainBits, 1), NodeValue.Boolean(config.GainCode is null), ExplainSurround.IsDefaultDownmixGain);
+        // Version 1 writes nothing for the gain, which follows from the bits that state the version.
+        (int from, int to) = gainBits > 0 ? (at, at + gainBits) : (start, at);
+        fields.Add(parent, "Downmix Gain", from, to, GainText(config.Gain), ExplainSurround.DownmixGain);
+        fields.Add(parent, "IsDefaultDownmixGain", from, to, NodeValue.Boolean(config.GainCode is null), ExplainSurround.IsDefaultDownmixGain);
         at += gainBits;
         if (fields.Add(parent, "Layers", at, end, NodeValue.Integer(config.Layers.Length, "layers", "layer"), ExplainSurround.Layers) is not { } layers)
         {

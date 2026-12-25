@@ -9,7 +9,7 @@ internal static class ExplainSurround
     public const string IsShortForm = "Whether the version and the bit after it are left out, which means version 1.";
     public const string Version = "The version of the configuration: 1 or 2.";
     public const string IsSupported = "A bit that must be 1; a configuration with 0 is refused.";
-    public const string DownmixGain = "The gain at which the encoder mixed the five channels into the stereo downmix. Version 2 writes it as a 7-bit code; otherwise it is 0.63.";
+    public const string DownmixGain = "The gain at which the encoder mixed the five channels into the stereo downmix. Version 1 writes nothing and has 0.63 (-4.01 dB). Version 2 writes a 7-bit code, where code 8 is 0.63 too, or none, which means code 13 (+1.00 dB).";
     public const string IsDefaultDownmixGain = "Whether no gain code is written, so that the gain is the default.";
     public const string Layers = "The layers that follow the configuration, each with its type and, where it states one, the length of its size field. Type 1 is the parameter block, type 2 the converter's flag, type 3 the coherence.";
     public const string Layer = "One layer of the element.";
