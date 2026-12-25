@@ -45,7 +45,7 @@ Status: approved by the project lead on 2026-11-08, with every recommendation of
 
 | Decoder (codec ID) | Covers | Leaves out, with the reason |
 | --- | --- | --- |
-| `mpeg-audio` | MPEG-1, MPEG-2 and MPEG-2.5, Layers I, II and III, free format | the multilingual channels of the MPEG-2 multichannel extension, and its additional channels where an extension bitstream, a separate file the analysis never sees, holds part of them (the decoder then outputs the base stereo); the extension is otherwise decoded in full ([MPEG-2 multichannel](#mpeg-2-multichannel)) |
+| `mpeg-audio` | MPEG-1, MPEG-2 and MPEG-2.5, Layers I, II and III, free format | the multilingual channels of the MPEG-2 multichannel extension, and its additional channels where the extension bitstream that holds part of them is missing or cannot be paired and some frame's data do not fit its base frame (the decoder then outputs the base stereo); the extension is otherwise decoded in full ([MPEG-2 multichannel](#mpeg-2-multichannel)) |
 | `vorbis` | Vorbis I: floors 0 and 1, residues 0 to 2 | nothing |
 | `opus` | SILK, CELT and hybrid, mono, stereo and the multistream mappings of RFC 7845, output at 48 kHz | packet loss concealment and forward error correction (the lead's rule); the transitions of decision 6 |
 | `ac-3` and `e-ac-3` | step 1: AC-3 (A/52); step 2: E-AC-3 (spectral extension, adaptive hybrid transform, enhanced coupling; the independent substreams, [as built](#as-built-e-ac-3)) | E-AC-3 frames at a reduced sample rate (fscod2) and AC-3 with bsid 9 and 10 (half and quarter rate): the parser notes that A/52 does not specify their bit allocation (`Ac3Analysis.cs` line 262), and no free source for it is known; the decoder-side gains of decision 9 |
@@ -232,7 +232,7 @@ The session lends the parser its sample buffers ([decoders.md](decoders.md#the-s
   - The integer Speex decoder writes 16-bit `Integer` blocks.
 - **Scale:** full scale is ±1.0. A decoder never clips, saturates or dithers, so the measurements count overs ("Samples Over Full Scale").
 - **Rate:** the stream's output rate as the parser reports it: twice the core rate for HE-AAC, 48 kHz for Opus whatever the header's input rate, the core rate for DTS.
-- **Channels:** every coded channel in the format's order, with the parser's `ChannelLayout`, and no downmix. MPEG-2 Layer II multichannel streams output the configuration's channels, left, right, center, the surround channels or the second stereo program, then the LFE held for 96 samples; a stream whose extension bitstream is a separate file outputs its two base channels, the MPEG-1 compatible stereo, and the measurement's reason says so.
+- **Channels:** every coded channel in the format's order, with the parser's `ChannelLayout`, and no downmix. MPEG-2 Layer II multichannel streams output the configuration's channels, left, right, center, the surround channels or the second stereo program, then the LFE held for 96 samples; a stream whose extension bitstream is missing or cannot be paired, with main channel data that do not all fit the base frames, outputs its two base channels, the MPEG-1 compatible stereo, and the measurement's reason says so.
 - **Channel changes inside a stream:** the decoder outputs the stream's channel count. A mono frame goes to both channels and a stereo frame in a mono stream is averaged, as RFC 6716 section 2.1.2 describes for Opus.
   - Opus's units may differ from the stream's channel count by design.
   - MPEG streams split only on version, layer, sample rate and free format (`MpegAudioParser.Streams.cs`), so a joined recording can mix channel modes. Decision 13 applies the Opus rule there.
@@ -334,9 +334,9 @@ The `--measure` goldens compare figures byte for byte on all six CI platforms an
 **MPEG's material, counted** (`tests/conformance/mpeg2-audio.json`, and ISO's site as listed on 2026-11-07):
 
 - The 35 ISO/IEC 13818-4 streams are 22 MPEG-1 Layer II streams with the multichannel extension, 10 MPEG-2 Layer II, one each of MPEG-1 Layer I, MPEG-1 Layer III and MPEG-2 Layer I. Their reference output is 16-bit PCM per channel (`test01_l.pcm`: 66,816 bytes, 29 frames of 1,152 samples of 2 bytes).
-- **The 22 multichannel streams:** their reference is the dematrixed L, R, C, Ls, Rs and LFE (`test01.txt`: matrix 3, 3/2). The 14 without an extension bitstream are compared with it channel by channel, mctoolamed as a second column; the other eight (test07, 08, 10, 12, 13, 17, 20 and 21) keep part of their channels in a separate extension file, so only mctoolamed, given both files, is compared.
+- **The 22 multichannel streams:** their reference is the dematrixed L, R, C, Ls, Rs and LFE (`test01.txt`: matrix 3, 3/2). All are compared with it channel by channel, mctoolamed as a second column; eight (test07, 08, 10, 12, 13, 17, 20 and 21) keep part of their channels in a separate extension file, which both are given.
 - **`test22`, the MPEG-1 Layer I stream with an extension, is left out too:** its archive holds only the dematrixed channels, not the base stereo.
-- **So the conformance comparison covers 26 streams:** the 14 multichannel streams above, 10 MPEG-2 Layer II, the MPEG-2 Layer I stream and the single MPEG-1 Layer III stream with an extension (`test23`, whose base stereo is `test23.pcm`).
+- **So the conformance comparison covers 34 streams:** the 22 multichannel streams above, 10 MPEG-2 Layer II, the MPEG-2 Layer I stream and the single MPEG-1 Layer III stream with an extension (`test23`, whose base stereo is `test23.pcm`).
 - **ISO/IEC 14496-26's DVD1** holds 37 Layer III streams (`compressedMpeg12/add-opt/l3_*.mpg`), whose names suggest MPEG-1, MPEG-2 and MPEG-2.5 (**unverified**). The folder is informative by its `README_audio.txt`, and no Layer III reference output was found in DVD1's `referencesWav` (DVD2 and DVD3 were not searched).
 - **References for MPEG-2 and MPEG-2.5 Layer III,** and for Layer III beyond the one stream:
   - minimp3 with float output: the decoder follows it closely, so it catches porting errors but not an error the two share;
@@ -747,9 +747,9 @@ Item 8 of 0.3 in [plan.md](../plan.md#03-lossy-formats-measured): the decoder of
 
 ### Scope
 
-- **Decoded:** a Layer II stream of MPEG-1 whose frames carry the extension in their ancillary data and no extension bitstream. The output is the configuration's channels in the order the parser reports (`Layer2Multichannel.Layout`): left and right, the center, the surround channels or the two channels of a second stereo program, then the LFE.
+- **Decoded:** a Layer II stream of MPEG-1 whose frames carry the extension in their ancillary data, alone or continued in an extension bitstream ([mpeg2-extension.md](mpeg2-extension.md#decoding)). The output is the configuration's channels in the order the parser reports (`Layer2Multichannel.Layout`): left and right, the center, the surround channels or the two channels of a second stereo program, then the LFE.
 - **Not decoded, the base channels stay:**
-  - a stream whose frames set `ext_bit_stream_present`: the rest of its multichannel data is in a separate file the analysis never sees (13818-3 2.5.1.12.3), so the decoder outputs the two base channels as before and the measurement says that only those were measured;
+  - a stream whose frames set `ext_bit_stream_present` and whose extension bitstream (13818-3 2.5.1.12.3) is missing or cannot be paired, where some frame's main channel data do not fit its base frame: the decoder outputs the two base channels and the measurement says that only those were measured;
   - the multilingual channels (2.5.1.18): their data follows the multichannel data. No conformance stream without an extension bitstream holds any, but the Philips encoder writes them there ([mpeg2-extension.md](mpeg2-extension.md)). They are read as far as the CRC needs and counted apart, as the parser does;
   - Layers I and III with the extension (test22 and test23): the parser does not read them yet.
 - **A frame that cannot be decoded** (its multichannel CRC fails, its side information or samples run past the frame, its configuration differs from the stream's) is handed unreadable: it counts as not decoded, the next frame follows a gap, and the parser has reported the cause already.
@@ -778,7 +778,7 @@ Item 8 of 0.3 in [plan.md](../plan.md#03-lossy-formats-measured): the decoder of
 
 ### Verification
 
-- **Conformance streams:** `conformance_mpeg_pcm.py` compares the 14 streams of the 22 that have no extension bitstream with their dematrixed reference (`testNN_l.pcm`, `_r`, `_c`, `_ls`, `_rs`, `_lfe`, 16-bit samples), with mctoolamed run as a black box as a second column. The other eight have an extension bitstream (test07, 08, 10, 12, 13, 17, 20 and 21): their base channels are checked as far as the reference allows.
+- **Conformance streams:** `conformance_mpeg_pcm.py` compares the 22 streams with their dematrixed reference (`testNN_l.pcm`, `_r`, `_c`, `_ls`, `_rs`, `_lfe`, 16-bit samples), with mctoolamed run as a black box as a second column. Eight have an extension bitstream (test07, 08, 10, 12, 13, 17, 20 and 21), which the decoder is given.
 - **Fixtures:** the crafted and encoder-written fixtures of `layer2/mc-*` and `layer2/external-mctoolame-*` and `external-philips-*` gain their decode reports; the PCM of one is pinned in `DecoderDeterminismTests`.
 
 ### As built
@@ -786,7 +786,7 @@ Item 8 of 0.3 in [plan.md](../plan.md#03-lossy-formats-measured): the decoder of
 What the pull request did differently from the design above, or added to it:
 
 - **Feeding:** `DecodeDeferred` (`MpegAudioParser.Decoding.cs`) feeds every stream of MPEG-1 Layer II, mono and plain stereo ones too, after `DecideMultichannel`, from the frame records and the file. Their `.decode.json` goldens are unchanged but for the multichannel fixtures'.
-- **The plan** (`MultichannelPlan`, passed as `DecodeSetup.Shared`) exists where `DecideMultichannel` accepted the file, the stream's configuration does not change and no accepted frame sets `ext_bit_stream_present`.
+- **The plan** (`MultichannelPlan`, passed as `DecodeSetup.Shared`) exists where `DecideMultichannel` accepted the file, the stream's configuration does not change and, where accepted frames set `ext_bit_stream_present`, the pairing is used with no unexplained difference of counts or every frame's data fit the base frame.
 - **De-normalization applies to the base channels of a 2/0 stream too** (with or without an LFE): the factor table of 2.5.3.2.5 names no configuration, and mctoolamed does so; a second stereo program is not scaled.
 - **The LFE** is scaled by 2, the requantized scale of ISO/IEC 11172-3 itself: the decoder's subband samples are half of the requantized values (as in minimp3 and Table B.1's scalefactors) and its synthesis window carries the 2 back, and the LFE skips the filter bank. 2.5.3.2.4 points to the Layer I requantization, and the reference output of test01 confirms it.
 - **What it unlocks:** the measurements of every channel of a surround stream (the combined figures leave out the LFE as they do for other formats), and the transmission channel figures the lead decided on 2026-11-14: the "Transmission Channel Coding" tally ("Dynamic Crosstalk", "Prediction", "Bits per Transmission Channel"), the category series "Dynamic Crosstalk Use" and "Prediction Use" and the numeric series "Transmission Channel Bit Share T0" to "LFE" (%, `bitDistribution`). "Channel Bit Share" keeps its two-channel meaning ([coding-graphs.md](coding-graphs.md#as-built-the-mpeg-2-multichannel-extension-2026-11-14)). They are read from the extension's side information, so they exist for every frame whose multichannel CRC holds, with or without an extension bitstream.

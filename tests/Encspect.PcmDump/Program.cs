@@ -224,6 +224,8 @@ internal static class Program
         {
             var options = new AnalysisOptions
             {
+                // An MPEG audio stream's extension bitstream lies beside it.
+                Companions = CompanionSource.Beside(path),
                 Decoding = new DecodeOptions
                 {
                     Measure = s_measure ? new MeasureOptions() : null,
