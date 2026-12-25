@@ -58,10 +58,15 @@ public class AacSbrGapAccuracyTests
             double best = double.MaxValue;
             foreach (long shift in new long[] { 0, 2048, -2048 })
             {
-                if (!intact.Blocks.TryGetValue(position + shift, out float[][]? reference) || reference[0].Length != block[0].Length)
+                // The first block after the withheld span starts after SBR's delayed output, so it is the end of the block it is compared with.
+                long start = position + shift;
+                float[][]? reference = intact.Blocks.Where(x => x.Key <= start && x.Key + x.Value[0].Length == start + block[0].Length).Select(x => x.Value).FirstOrDefault();
+                if (reference is null)
                 {
                     continue;
                 }
+
+                int at = reference[0].Length - block[0].Length;
 
                 double error = 0;
                 double signal = 0;
@@ -69,9 +74,9 @@ public class AacSbrGapAccuracyTests
                 {
                     for (int i = 0; i < block[c].Length; i++)
                     {
-                        double d = block[c][i] - reference[c][i];
+                        double d = block[c][i] - reference[c][at + i];
                         error += d * d;
-                        signal += (double)reference[c][i] * reference[c][i];
+                        signal += (double)reference[c][at + i] * reference[c][at + i];
                     }
                 }
 

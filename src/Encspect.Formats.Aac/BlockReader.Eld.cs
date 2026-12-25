@@ -48,7 +48,14 @@ internal sealed partial class BlockReader
         try
         {
             AacBits sub = bits.Window(dataStart, blockEnd);
-            (_, string? error, _) = Sbr.ReadData(ref sub, current, id == 1);
+            if (!_psState.TryGetValue(key, out int[]? psState))
+            {
+                psState = new int[PsStateValues];
+                _psState[key] = psState;
+            }
+
+            // Where ps_data runs past its extension's size, the end of the data depends on the parametric stereo header's modes.
+            (_, string? error, _) = Sbr.ReadData(ref sub, current, id == 1, default, psState);
             return error is null ? sub.Original : blockEnd;
         }
         catch (BlockOverrun)

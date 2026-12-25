@@ -338,6 +338,9 @@ public class SamplesDefinitionTests
         public const string musepackSv6Overrun =
             "correct behavior, Musepack SV6: libmpcdec synthesizes one more frame after the last (the extra frame of `Reasons.musepacksv6`), and after a band overrun its output meets the end trim, so the sum is 481 over the coded stage; not modeled";
 
+        public const string writtenAfterGap =
+            "the decoder writes blocks while SBR's chirp factors may still differ from an undamaged decode's and leaves them out of the measurements as after a gap, so they count both as written and as withheld";
+
         public const string wmaStdStartTrim =
             "correct behavior, standard WMA: lost frames inside the start trim count as lost at the coded stage (samples-definition.md:68), outside the samples";
 
@@ -430,6 +433,17 @@ public class SamplesDefinitionTests
     // passes both, fails, so the list never keeps a stale entry. Goldens without a report and files whose report has other streams than the golden are counted and pinned.
     private static readonly Dictionary<string, string> LossyEqualityExceptions = new()
     {
+        ["aac/adts/sbr-data-invalid.decode.json"] = Reasons.writtenAfterGap,
+        ["aac/adts/sbr-header-recovered.decode.json"] = Reasons.writtenAfterGap,
+        ["aac/adts/sbr-header-repeated-unbuildable.decode.json"] = Reasons.writtenAfterGap,
+        ["aac/adts/sbr-lost-then-broken-element.decode.json"] = Reasons.writtenAfterGap,
+        ["aac/adts/sbr-past-fill.decode.json"] = Reasons.writtenAfterGap,
+        ["aac/adts/sbr-payload-missing.decode.json"] = Reasons.writtenAfterGap,
+        ["aac/adts/sbr-two-elements.decode.json"] = Reasons.writtenAfterGap,
+        ["mpeg-audio/mp3pro/derived-musicmatch10-mp3pro-44k-cbr64-crossover-above-band-32.decode.json"] = Reasons.writtenAfterGap,
+        ["mpeg-audio/mp3pro/derived-nero-rom-mp3pro-cbr64-level-out-of-range-then-blocks.decode.json"] = Reasons.writtenAfterGap,
+        ["mpeg-audio/mp3pro/derived-nero-rom-mp3pro-cbr64-unbuildable-header-then-previous.decode.json"] = Reasons.writtenAfterGap,
+        ["mpeg-audio/layer3/derived-nero-rom-mp3pro-cbr64-count1-signs-past-part2-3-length.decode.json"] = Reasons.writtenAfterGap,
         ["musepack/sv6-band-overrun.decode.json"] = Reasons.musepackSv6Overrun,
         ["asf/writer-stamp-last.decode.json"] = Reasons.wmaStdStartTrim,
         ["asf/writer-stamp-not-last.decode.json"] = Reasons.wmaStdStartTrim,
@@ -448,6 +462,17 @@ public class SamplesDefinitionTests
         ["asf/writer-stamp-last.decode.json"] = "0:4096/0",
         ["asf/writer-stamp-not-last.decode.json"] = "0:4096/0",
         ["asf/fragments-in-two-streams.decode.json"] = "0:4096/0 1:4096/0",
+        ["aac/adts/sbr-data-invalid.decode.json"] = "0:1086/0",
+        ["aac/adts/sbr-header-recovered.decode.json"] = "0:3134/0",
+        ["aac/adts/sbr-header-repeated-unbuildable.decode.json"] = "0:3134/0",
+        ["aac/adts/sbr-lost-then-broken-element.decode.json"] = "0:1086/0",
+        ["aac/adts/sbr-past-fill.decode.json"] = "0:1086/0",
+        ["aac/adts/sbr-payload-missing.decode.json"] = "0:1086/0",
+        ["aac/adts/sbr-two-elements.decode.json"] = "0:1086/0",
+        ["mpeg-audio/mp3pro/derived-musicmatch10-mp3pro-44k-cbr64-crossover-above-band-32.decode.json"] = "0:3646/0",
+        ["mpeg-audio/mp3pro/derived-nero-rom-mp3pro-cbr64-level-out-of-range-then-blocks.decode.json"] = "0:3646/0",
+        ["mpeg-audio/mp3pro/derived-nero-rom-mp3pro-cbr64-unbuildable-header-then-previous.decode.json"] = "0:2494/0",
+        ["mpeg-audio/layer3/derived-nero-rom-mp3pro-cbr64-count1-signs-past-part2-3-length.decode.json"] = "0:190/0",
         ["musepack/sv6-band-overrun.decode.json"] = "0:481/0",
         ["ogg/opus-toc-configs.decode.json"] = "0:-500/0",
         ["ogg/external-libopus-mono-silk-dtx.decode.json"] = "0:-648/0",
@@ -587,7 +612,7 @@ public class SamplesDefinitionTests
                 long written = Number(decoded[i], "decodedSamples");
                 long held = Number(decoded[i], "withheldSamples");
                 // The reasons whose output is written and only left out of the measurements.
-                long failedWritten = decoded[i].TryGetProperty("withheldReasons", out JsonElement reasons) ? Number(reasons, "checksumFailed") + Number(reasons, "noSbrHeader") + Number(reasons, "startUpFilter") + Number(reasons, "noFatBlock") : 0;
+                long failedWritten = decoded[i].TryGetProperty("withheldReasons", out JsonElement reasons) ? Number(reasons, "checksumFailed") + Number(reasons, "noSbrHeader") + Number(reasons, "startUpFilter") + Number(reasons, "noFatBlock") + Number(reasons, "otherExtension") : 0;
                 long notWritten = held - failedWritten;
                 long lostByMeasurer = Number(decoded[i], "lostSamples");
                 long lostByReport = Number(reported[i], "lostSamples");

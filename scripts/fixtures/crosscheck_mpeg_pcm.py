@@ -80,6 +80,13 @@ R4 = (
 )
 R5 = (
     "FFmpeg 6.1.1 differs from the analyzer (largest 0.125 of full scale) in the granules of the ranges (FFMPEG_RANGES) of a stream whose channel mode changes (mpeg-audio.channel-mode-changed); the cause in FFmpeg's handling was not traced")
+R14 = (
+    "FFmpeg differs from the analyzer (largest 0.28 of full scale) in the granules at the join of two encodes' frames (FFMPEG_RANGES), where a short block follows a long one with no start block between. The error is "
+    "FFmpeg's at such a join: the decode of the joined file must be that of the first part followed by silence plus that of silence followed by the second part, which mpg123 1.33.3 and the analyzer hold and FFmpeg does not; "
+    "mpg123 1.33.3 matches the analyzer to 1.1e-6 (ISO/IEC 11172-3 2.4.3.4.10 windows each block by its own type)")
+R15 = (
+    "minimp3 takes the long block's overlap for a short block's saved half where a short block follows a long one with no start block between, as at this join of two encodes' frames, "
+    "where ISO/IEC 11172-3 2.4.3.4.10 windows it by the long block's own type, as the analyzer and mpg123 1.33.3 do (mpg123 matches the analyzer to 1.1e-6)")
 R9 = (
     "the analyzer applies the de-emphasis the header's emphasis field names (docs/formats/mpeg-audio.md, \"Decoding\"), which {reference} does not: in Encspect's test files FFmpeg 8.0.1, mpg123 1.33.3, madplay and minimp3 "
     "each decode the none, 50/15 µs, CCITT J.17 and reserved streams of every set of emphasis/layer1-steps-* to bit-identical samples (a black-box observation), so the difference is the filter's response, "
@@ -184,6 +191,12 @@ EXPLAINED = {
     },
     "derived-nero-rom-mp3pro-cbr64-element-type-changed.mp3": {"ffmpeg": R5},
     "derived-nero-rom-mp3pro-cbr64-channels-changed.mp3": {"ffmpeg": R5},
+    "mp3pro-then-mp3v.mp3": {"ffmpeg": R14, "minimp3": R15},
+    "surround-then-mp3v.mp3": {"ffmpeg": R14, "minimp3": R15},
+    "mp3pro-100-then-mp3v.mp3": {"ffmpeg": R14, "minimp3": R15},
+    "mp3pro-short-then-mp3v.mp3": {"ffmpeg": R14, "minimp3": R15},
+    "mp3v-mono-core-then-mp3pro.mp3": {"ffmpeg": "the stream turns from mono to stereo at frame 60 and the analyzer keeps its one channel, averaging the two (docs/design/lossy-decoders.md, decision 13); FFmpeg outputs one channel as well and, "
+                                                 "from there on (FFMPEG_RANGES), adds the two channels with 1/sqrt(2) each instead: its output is the square root of 2 times the analyzer's to a difference below 1e-6"},
     "external-plugger-pro-cbr.mp3": {"ffmpeg": R1},
     "external-plugger-cbr.mp3": {"ffmpeg": R1},
     "external-plugger-original.mp3": {"ffmpeg": R1},
@@ -293,6 +306,7 @@ NO_STREAM = (
 MINIMP3_NOTHING = {
     "handbuilt-plusv-mixed-channels.mp3": "the stream changes between stereo and mono, and minimp3's output changes its channel count",
     "handbuilt-plusv-mono-to-stereo.mp3": "the stream changes from mono to stereo, and minimp3's output changes its channel count",
+    "mp3v-mono-core-then-mp3pro.mp3": "the stream changes from mono to stereo, and minimp3's output changes its channel count",
     "layer1-steps-32k-switch-none.mp1": "observed (minimp3 as pinned): its decode of this stereo stream with mono frames in the middle does not keep the analyzer's two channels (the script reads no single channel count from it)",
     "layer1-steps-32k-switch-j17.mp1": "observed (minimp3 as pinned): its decode of this stereo stream with mono frames in the middle does not keep the analyzer's two channels (the script reads no single channel count from it)",
     "zero-bytes-after-every-frame.mp3": "observed (minimp3 as pinned): it lists no decoded frame of frames with a zero byte after each",
@@ -408,6 +422,11 @@ def minimp3_reference(binary, path, work, frame_offsets=None):
 # The positions of a file that the comparison with FFmpeg leaves out because FFmpeg differs there for a reason listed in EXPLAINED: [first, end), end exclusive. A difference
 # outside them fails, so a change elsewhere in these files is not hidden by the listing, and a range that is not needed fails as stale.
 FFMPEG_RANGES = {
+    "mp3pro-then-mp3v.mp3": [[63360, 64512]],
+    "surround-then-mp3v.mp3": [[23040, 24192]],
+    "mp3pro-100-then-mp3v.mp3": [[57600, 58752]],
+    "mp3pro-short-then-mp3v.mp3": [[11520, 12672]],
+    "mp3v-mono-core-then-mp3pro.mp3": [[34560, 51840]],
     "mixed-block-transitions.mp3": [[14976, 16128], [17856, 19008]],
     "mixed-external-helix-r11-mono.mp3": [[2304, 3456]],
     "external-nero-rom-mp3pro-cbr64.mp3": [[188352, 204480]],

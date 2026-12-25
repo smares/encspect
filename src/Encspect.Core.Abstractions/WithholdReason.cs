@@ -5,7 +5,7 @@ namespace Encspect.Core;
 public enum WithholdReason
 {
     // The output after a gap or an unreadable unit that depends on the state the lost unit left: an overlap, a filter's history, a
-    // predictor that has not converged.
+    // predictor that has not converged. Not written (DecodeContext.Withhold), but for output a decoder writes while a state restarted at the gap settles (WithholdFromMeasurements).
     AfterGap,
 
     // The output after frames of 0 bytes (Opus DTX or lost frames), which carry no data to decode.
@@ -36,11 +36,15 @@ public enum WithholdReason
     // Output of an MP3+V frame that waits for a Fat Data Block, or whose PlusV data are missing or invalid: the core alone, written as the specification has it (PlusV
     // Specification 1.1, 4.1) and left out of the measurements (docs/design/mp3v.md, "What is withheld"). Reported with DecodeContext.WithholdFromMeasurements only.
     NoFatBlock,
+
+    // Output of an mp3PRO or MP3+V frame whose ancillary data are another extension's: the core without this stream's upper band, written and left out of the
+    // measurements (docs/design/mp3-combinations.md). Reported with DecodeContext.WithholdFromMeasurements only.
+    OtherExtension,
 }
 
 public static class WithholdReasons
 {
-    public const int Count = 9;
+    public const int Count = 10;
 
     // The reason as the writers spell it in text: "after a gap".
     public static string Text(WithholdReason reason) => reason switch
@@ -54,6 +58,7 @@ public static class WithholdReasons
         WithholdReason.NoSbrHeader => "no SBR header",
         WithholdReason.StartUpFilter => "start-up filter",
         WithholdReason.NoFatBlock => "no fat block",
+        WithholdReason.OtherExtension => "another extension's data",
         _ => throw new ArgumentOutOfRangeException(nameof(reason)),
     };
 
@@ -69,12 +74,13 @@ public static class WithholdReasons
         WithholdReason.NoSbrHeader => "noSbrHeader",
         WithholdReason.StartUpFilter => "startUpFilter",
         WithholdReason.NoFatBlock => "noFatBlock",
+        WithholdReason.OtherExtension => "otherExtension",
         _ => throw new ArgumentOutOfRangeException(nameof(reason)),
     };
 }
 
 // The withheld samples of a stream by reason; a struct, so that records holding it compare by value.
-public readonly record struct WithheldCounts(long AfterGap, long EmptyFrame, long MainDataUnavailable, long ModeTransition, long ChecksumFailed = 0, long FilterEdge = 0, long NoSbrHeader = 0, long StartUpFilter = 0, long NoFatBlock = 0)
+public readonly record struct WithheldCounts(long AfterGap, long EmptyFrame, long MainDataUnavailable, long ModeTransition, long ChecksumFailed = 0, long FilterEdge = 0, long NoSbrHeader = 0, long StartUpFilter = 0, long NoFatBlock = 0, long OtherExtension = 0)
 {
     public long this[WithholdReason reason] => reason switch
     {
@@ -87,10 +93,11 @@ public readonly record struct WithheldCounts(long AfterGap, long EmptyFrame, lon
         WithholdReason.NoSbrHeader => NoSbrHeader,
         WithholdReason.StartUpFilter => StartUpFilter,
         WithholdReason.NoFatBlock => NoFatBlock,
+        WithholdReason.OtherExtension => OtherExtension,
         _ => throw new ArgumentOutOfRangeException(nameof(reason)),
     };
 
-    public long Total => AfterGap + EmptyFrame + MainDataUnavailable + ModeTransition + ChecksumFailed + FilterEdge + NoSbrHeader + StartUpFilter + NoFatBlock;
+    public long Total => AfterGap + EmptyFrame + MainDataUnavailable + ModeTransition + ChecksumFailed + FilterEdge + NoSbrHeader + StartUpFilter + NoFatBlock + OtherExtension;
 
-    public static WithheldCounts From(ReadOnlySpan<long> byReason) => new(byReason[0], byReason[1], byReason[2], byReason[3], byReason[4], byReason[5], byReason[6], byReason[7], byReason[8]);
+    public static WithheldCounts From(ReadOnlySpan<long> byReason) => new(byReason[0], byReason[1], byReason[2], byReason[3], byReason[4], byReason[5], byReason[6], byReason[7], byReason[8], byReason[9]);
 }

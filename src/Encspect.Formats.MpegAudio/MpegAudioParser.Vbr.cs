@@ -702,6 +702,10 @@ public sealed partial class MpegAudioParser
                         ? $"{Counts.Of(scan.Verified + scan.Failed, "MP3 Surround element", "MP3 Surround elements")} with a length that fits, {scan.Verified} with a CRC-12 that holds"
                         : $"{scan.Verified} MP3 Surround elements whose CRC-12 holds";
                 }
+                else if (region.IsMixedEnhancement)
+                {
+                    text = $"{enhanced.Value} elements with a right CRC in the ancillary data";
+                }
                 else
                 {
                     text = $"{enhanced.Value} signature in the ancillary data of every frame{(region.EnhancementLeftOut == 0 ? "" : $" but {leftOut} left out as damaged")}";

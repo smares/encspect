@@ -99,7 +99,7 @@ internal sealed partial class BlockReader
         bits.Align(_anchor);
         if (root is not null && bits.Original > alignStart)
         {
-            root.Add(_where.Bits("Byte Alignment", alignStart, bits.Original, NodeValue.Integer(bits.Original - alignStart, "bits"), Explain.ByteAlignment));
+            root.Add(_where.Bits("Byte Alignment", alignStart, bits.Original, NodeValue.Integer(bits.Original - alignStart, "bits"), Explain.ErByteAlignment));
         }
     }
 

@@ -65,8 +65,8 @@ public class Mp3ProDecoderTests
     {
         (long failed, long afterGap) = Withheld("core-crc-fails");
         Assert.Equal(0, afterGap);
-        // The frames and the delayed output of the last one, at the start of the next.
-        Assert.Equal((4 * 1152) + Mp3ProSpanTests.Delayed, failed);
+        // The frames, and two more while the chirp factors may differ.
+        Assert.Equal(6 * 1152, failed);
     }
 
     // The core stage of the mp3PRO decoder (FrameDecoder.DecodeCore) must give, frame by frame, what MpegDecoder writes for the same frames, de-emphasis included.
