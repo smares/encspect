@@ -462,11 +462,7 @@ public sealed partial class MpegAudioParser : IFormatParser, ICodecParser
         region.Value = NodeValue.Integer(frames, "frames", "frame");
         regionState.End = build.Frames.Count;
 
-        void StreamChanged(MpegHeader from, MpegHeader to, Node node) =>
-            findings.Add(Severity.Info, "mpeg-audio.stream-changed", node, count =>
-                count == 1
-                    ? $"The stream changes from {from.StreamName} to {to.StreamName} at {findings.At(node.Offset)}."
-                    : $"The stream changes {count} times, first from {from.StreamName} to {to.StreamName} at {findings.At(node.Offset)}.");
+        void StreamChanged(MpegHeader from, MpegHeader to, Node node) => AddStreamChanged(state, from, to, node);
 
         void FreeFormat(MpegHeader header, int length)
         {
@@ -488,7 +484,16 @@ public sealed partial class MpegAudioParser : IFormatParser, ICodecParser
     }
 
     // Records bytes that are no frame, from gapStart to gapEnd of the region that ends at end.
-    private static void AddGap(StreamState state, long gapStart, long gapEnd, long end, bool leading, bool trailing, string? afterHeaderFrame)
+    private static void AddStreamChanged(StreamState state, MpegHeader from, MpegHeader to, Node node)
+    {
+        FindingCollector findings = state.Findings;
+        findings.Add(Severity.Info, "mpeg-audio.stream-changed", node, count =>
+            count == 1
+                ? $"The stream changes from {from.StreamName} to {to.StreamName} at {findings.At(node.Offset)}."
+                : $"The stream changes {count} times, first from {from.StreamName} to {to.StreamName} at {findings.At(node.Offset)}.");
+    }
+
+    private static void AddGap(StreamState state, long gapStart, long gapEnd, long end, bool leading, bool trailing, string? afterHeaderFrame, int lostRecordBytes = 0)
     {
         (BlockReader blocks, FindingCollector findings, BuildContext build) = (state.Blocks, state.Findings, state.Build);
         var gap = Entry.Gap(gapStart, gapEnd - gapStart);
@@ -496,7 +501,12 @@ public sealed partial class MpegAudioParser : IFormatParser, ICodecParser
         state.Feed.PendingGap = true;
         state.Reservoir.NoteJunk(gap.Length);
         long length = gap.Length;
-        if (leading && !trailing && gapEnd < end)
+        if (lostRecordBytes > 0)
+        {
+            string what = length % lostRecordBytes == 0 ? Counts.Of(length / lostRecordBytes, "record", "records") : Counts.Of(length, "byte", "bytes");
+            findings.AddNow(Severity.Warning, "dcc-studio.records-lost", $"No frame can be read in the first {what} of the file: {(length == lostRecordBytes ? "its" : "their")} audio is lost.", GapNode(gap, state.Build.Stretches));
+        }
+        else if (leading && !trailing && gapEnd < end)
         {
             string what = ZeroRunEnd(blocks, gapStart, gapEnd) == gapEnd ? " (all zero bytes)" : string.Empty;
             findings.AddNow(Severity.Warning, "mpeg-audio.leading-junk", $"{Counts.Of(length, "byte", "bytes")} before the first frame {Counts.Agree(length, "is", "are")} not audio{what}.", GapNode(gap, state.Build.Stretches));
@@ -522,7 +532,7 @@ public sealed partial class MpegAudioParser : IFormatParser, ICodecParser
     // Records the frame at position, with the bytes its nodes are built from, and reports its
     // problems. Its nodes are built from the record when the report is read.
     // A cut frame ends where the next frame starts, before the length its header gives.
-    private static Entry AddFrame(StreamState state, RegionState region, long position, long end, MpegHeader header, int freeLength, bool isCut = false)
+    private static Entry AddFrame(StreamState state, RegionState region, long position, long end, MpegHeader header, int freeLength, bool isCut = false, bool isDamaged = false)
     {
         (BlockReader blocks, FindingCollector findings, BuildContext build) = (state.Blocks, state.Findings, state.Build);
         int index = build.Frames.Count;
@@ -535,7 +545,7 @@ public sealed partial class MpegAudioParser : IFormatParser, ICodecParser
         int length = build.AreRecords ? FrameBytes(header) : header.FrameLength(freeLength);
         header = header.WithFrameLength(length);
         long available = Math.Min(length, end - position);
-        bool isComplete = available == length;
+        bool isComplete = available == length && !isDamaged;
         int stored = -1;
         int computed = -1;
         int runsBefore = build.Runs.Count;
@@ -560,7 +570,7 @@ public sealed partial class MpegAudioParser : IFormatParser, ICodecParser
         byte[]? vbrFrame = HasVbrMagic(blocks, position, available, header) ? blocks.Read(position, (int)available) : null;
         VbrHeader? vbr = vbrFrame is null ? null : VbrHeader.TryRead(vbrFrame, header);
 
-        var frame = new Entry(position, available, header.Raw) { Crc = stored, ComputedCrc = computed, IsTruncated = available < length, FreeKbps = (ushort)header.FreeKbps, RunsBefore = runsBefore };
+        var frame = new Entry(position, available, header.Raw) { Crc = stored, ComputedCrc = computed, IsTruncated = available < length || isDamaged, FreeKbps = (ushort)header.FreeKbps, RunsBefore = runsBefore };
         MainDataPlacement? placement = null;
         Layer3SideInfo? audioSideInfo = null;
         long sideInfoOffset = position + 4 + (header.IsProtected ? 2 : 0);
@@ -2270,7 +2280,7 @@ public sealed partial class MpegAudioParser : IFormatParser, ICodecParser
 
         public Node? RateFieldNode { get; set; }
 
-        public MpegHeader? FirstRecord { get; set; }
+        public MpegHeader? RecordStream { get; set; }
 
         // Whether the stream is one a container holds, which has no file beside it.
         public bool IsContained { get; init; }

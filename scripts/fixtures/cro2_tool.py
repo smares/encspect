@@ -4,6 +4,7 @@ The crate is downloaded into the download cache, checked against a pinned SHA-25
 run on signals this project generates; what it writes is committed as test files, the program is not.
 """
 
+import atexit
 import pathlib
 import shutil
 import subprocess
@@ -23,6 +24,7 @@ def build():
     if shutil.which("cargo") is None:
         raise SystemExit("cargo is not installed: cro2_tool.py builds CrO2 with it (the CrO2 fixtures are not rebuilt without it)")
     directory = pathlib.Path(tempfile.mkdtemp(prefix="cro2-"))
+    atexit.register(shutil.rmtree, directory, ignore_errors=True)
     archive = directory / ARCHIVE
     downloads.fetch(ADDRESSES, SHA256, archive)
     with tarfile.open(archive) as files:

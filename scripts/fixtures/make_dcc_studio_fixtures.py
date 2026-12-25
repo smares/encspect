@@ -16,7 +16,8 @@ import tempfile
 
 import wma_signals
 
-OUT = pathlib.Path(__file__).resolve().parents[2] / "tests" / "fixtures" / "dcc-studio"
+ROOT = pathlib.Path(__file__).resolve().parents[2]
+OUT = ROOT / "tests" / "fixtures" / "dcc-studio"
 
 RECORDS = {32000: 576, 44100: 420, 48000: 384}
 BUILT_RECORDS = 8
@@ -40,7 +41,7 @@ def frames(data, start=2):
     return found
 
 
-def write(name, data, description, findings, listed=None, shows_frames=False):
+def write(name, data, description, findings, listed=None, shows_frames=False, tool=None):
     OUT.mkdir(parents=True, exist_ok=True)
     (OUT / f"{name}.mpp").write_bytes(data)
     listed = frames(data) if listed is None else listed
@@ -54,6 +55,8 @@ def write(name, data, description, findings, listed=None, shows_frames=False):
         "frames": listed,
         "findings": findings,
     }
+    if tool is not None:
+        manifest["tool"] = tool
     # The frames fill the golden report; it keeps them where a finding points into one, and in the two-record file.
     if not shows_frames:
         manifest["golden_hides"] = ["frames"]
@@ -71,7 +74,8 @@ def encode():
             wma_signals.write(source, rate, 2, 16, 0.5, "tones")
             cro2_tool.encode_studio(binary, source, temp)
             data = (temp / f"s{label}.mpp").read_bytes()
-            write(f"external-cro2-{label}", data, f"CrO2 {cro2_tool.VERSION} -s on 0.5 s of tones with noise bursts, {rate} Hz, 2 channels: the .mpp it writes for DCC-Studio.", [])
+            write(f"external-cro2-{label}", data, f"CrO2 {cro2_tool.VERSION} -s on 0.5 s of tones with noise bursts, {rate} Hz, 2 channels: the .mpp it writes for DCC-Studio.", [],
+                  tool=f"CrO2 {cro2_tool.VERSION} -s (crate SHA-256 {cro2_tool.SHA256})")
 
 
 def built():
@@ -87,8 +91,46 @@ def built():
 
     write("built-rate-mismatch", b"\x30\x00" + base[2:], "A .mpp whose rate field states 48 kHz while its frames are at 44.1 kHz.", ["dcc-studio.rate-mismatch"])
     write("built-filling-not-zero", changed(starts[2] + 417, 0x55), "A .mpp with a byte that is not zero in the filling of its third record.", ["dcc-studio.filling-not-zero"])
-    write("built-padding-bit-set", changed(starts[1] + 2, base[starts[1] + 2] | 2),
-          "A .mpp whose second frame sets its padding bit, so that the frame takes the whole record.", ["dcc-studio.padding-bit-set"], shows_frames=True)
+    source48 = (OUT / "external-cro2-48k.mpp").read_bytes()
+    source32 = (OUT / "external-cro2-32k.mpp").read_bytes()
+    base48 = source48[: 2 + BUILT_RECORDS * RECORDS[48000]]
+    padded = bytearray(base48)
+    padded[2 + RECORDS[48000] + 2] |= 2
+    write("built-padding-bit-set", bytes(padded), "A 48 kHz .mpp whose second frame sets its padding bit, for which its record has no room.", ["dcc-studio.padding-bit-set"], shows_frames=True)
+
+    # A .mp1 as DCCU (DCCU/DCCU/DCCU.c, MIT) lays it out in a .mpp: every frame unchanged, four zero bytes after the 416-byte ones.
+    stream = (ROOT / "tests" / "fixtures" / "mpeg-audio" / "external-cro2-stereo.mp1").read_bytes()
+    kept = bytearray(b"\x2c\x00")
+    position = 0
+    for _ in range(BUILT_RECORDS):
+        length = 420 if stream[position + 2] & 2 else 416
+        kept += stream[position : position + length] + bytes(record - length)
+        position += length
+    write("built-padded-records", bytes(kept), "A 44.1 kHz .mpp whose frames keep their padding bit: a 420-byte frame fills its record, a 416-byte one is followed by four zero bytes.", [])
+
+    cut = base[: starts[2] + 100] + base[starts[2] + 103 :]
+    write("built-record-short", cut, "A .mpp with 3 bytes missing from its third record, which the next record cuts short.", ["dcc-studio.record-short"],
+          [[starts[0], 416], [starts[1], 416], [starts[2], 416]] + [[s - 3, 416] for s in starts[3:]], shows_frames=True)
+    write("built-first-record-lost", changed(starts[0], 0), "A .mpp whose first frame header is damaged: the file is found by the records after it.", ["dcc-studio.records-lost"], frames(base)[1:])
+
+    def part(data, rate, count):
+        return data[2 : 2 + count * RECORDS[rate]]
+
+    def listed_of(parts):
+        found, position = [], 2
+        for data, rate in parts:
+            for offset in range(0, len(data), RECORDS[rate]):
+                found.append([position + offset, frames(b"\x00\x00" + data[offset : offset + RECORDS[rate]])[0][1]])
+            position += len(data)
+        return found
+
+    for name, field, description, parts in (
+            ("built-rate-change-48-32", b"\x30\x00", "A .mpp with three records at 48 kHz and then three at 32 kHz.",
+             [(part(source48, 48000, 3), 48000), (part(source32, 32000, 3), 32000)]),
+            ("built-rate-change-44-48-44", b"\x2c\x00", "A .mpp with three records at 44.1 kHz, three at 48 kHz and three at 44.1 kHz again.",
+             [(part(source, 44100, 3), 44100), (part(source48, 48000, 3), 48000), (part(source, 44100, 3), 44100)])):
+        write(name, field + b"".join(data for data, _ in parts), description, ["mpeg-audio.stream-changed"], listed_of(parts), shows_frames=True)
+
     write("built-record-cut", base[: starts[7] + 418], "A .mpp cut two bytes short of its last record, after the whole frame.", ["dcc-studio.record-cut"], shows_frames=True)
     write("built-frame-cut", base[: starts[7] + 200], "A .mpp cut inside its last frame.", ["mpeg-audio.frame-truncated"], shows_frames=True)
     write("built-sync-lost", changed(starts[3], 0), "A .mpp whose fourth frame header is damaged: sync is lost for that record.",

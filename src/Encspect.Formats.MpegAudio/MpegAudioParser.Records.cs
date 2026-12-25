@@ -29,6 +29,31 @@ public sealed partial class MpegAudioParser
             && (first is not { } stream || header.IsSameStream(stream));
     }
 
+    // The record length of the sampling rate a rate field states.
+    internal static int RecordBytesOfField(int field) => field switch { 32 => 576, 44 => 420, _ => 384 };
+
+    // Whether a chain of records of one sampling rate starts at position: three, or fewer that reach the end of the data.
+    private static bool StartsChain(BlockReader blocks, long position, long end)
+    {
+        if (!TryReadRecordHeader(blocks, position, end, null, out MpegHeader first))
+        {
+            return false;
+        }
+
+        int count = 0;
+        while (count < 3 && TryReadRecordHeader(blocks, position, end, first, out MpegHeader header) && position + FrameBytes(header) <= end)
+        {
+            count++;
+            position += RecordBytes(header);
+        }
+
+        return count >= 3 || (count > 0 && EndsWithin(blocks, position, end, first));
+    }
+
+    // Whether a record starts at position in a stream of records of stream's rate: a header of it, or a chain at another rate.
+    private static bool IsRecordAt(BlockReader blocks, long position, long end, MpegHeader stream) =>
+        TryReadRecordHeader(blocks, position, end, stream, out _) || StartsChain(blocks, position, end);
+
     // A record holds the frame with its padding slot where the sampling rate needs one (44.1 kHz), else the frame alone.
     internal static int RecordBytes(MpegHeader header) => ((12 * DccBitrate * 1000 / header.SampleRate) + (header.SampleRate == 44100 ? 1 : 0)) * 4;
 
@@ -57,24 +82,41 @@ public sealed partial class MpegAudioParser
 
     internal void ParseRecords(ParseContext context) => Parse(context, null, null, null, areRecords: true);
 
-    // Whether a record starts at position inside a file whose records are lost or cut: the next one follows at its length, or the data ends
-    // there, or, unless strict, within this record.
-    private static bool StartsRecord(BlockReader blocks, long position, long end, MpegHeader? first, bool isStrict)
+    // How many bytes a record may have lost for the one before it to still count the one after it as following.
+    private const int LostBytes = 16;
+
+    // Whether a record starts at position inside a file whose records are lost or cut: the next one follows at its length, or a little before it
+    // where this one lost bytes, or the data ends there, or, unless strict, within this record.
+    private static bool StartsRecord(BlockReader blocks, long position, long end, MpegHeader? stream, bool isStrict)
     {
-        if (!TryReadRecordHeader(blocks, position, end, first, out MpegHeader header))
+        if (!TryReadRecordHeader(blocks, position, end, null, out MpegHeader header)
+            || (stream is { } current && !header.IsSameStream(current) && !StartsChain(blocks, position, end)))
         {
             return false;
         }
 
         long next = position + RecordBytes(header);
-        return next == end || TryReadRecordHeader(blocks, next, end, header, out _) || (!isStrict && next + 4 > end);
+        if (next == end || (next < end && IsRecordAt(blocks, next, end, header)) || (!isStrict && next + 4 > end))
+        {
+            return true;
+        }
+
+        for (long early = next - 1; early >= next - LostBytes; early--)
+        {
+            if (TryReadRecordHeader(blocks, early, end, header, out _))
+            {
+                return true;
+            }
+        }
+
+        return false;
     }
 
-    private static long FindRecord(BlockReader blocks, long from, long limit, long end, MpegHeader? first, bool isStrict)
+    private static long FindRecord(BlockReader blocks, long from, long limit, long end, MpegHeader? stream, bool isStrict)
     {
         for (long position = blocks.IndexOf(0xFF, from, limit); position >= 0; position = blocks.IndexOf(0xFF, position + 1, limit))
         {
-            if (StartsRecord(blocks, position, end, first, isStrict))
+            if (StartsRecord(blocks, position, end, stream, isStrict))
             {
                 return position;
             }
@@ -119,30 +161,39 @@ public sealed partial class MpegAudioParser
         while (position < end)
         {
             state.CheckCancellation(frames);
-            if (TryReadRecordHeader(blocks, position, end, build.FirstRecord, out MpegHeader header))
+            if (TryReadRecordHeader(blocks, position, end, null, out MpegHeader header)
+                && (build.RecordStream is not { } running || header.IsSameStream(running) || StartsChain(blocks, position, end)))
             {
-                if (build.FirstRecord is null)
-                {
-                    build.FirstRecord = header;
-                    CheckRateField(state, header);
-                }
-
                 long recordEnd = position + RecordBytes(header);
                 long limit = Math.Min(end, recordEnd);
                 // A record that lost bytes ends where the next one starts.
-                if (recordEnd < end && !TryReadRecordHeader(blocks, recordEnd, end, header, out _)
+                if (recordEnd < end && !IsRecordAt(blocks, recordEnd, end, header)
                     && FindRecord(blocks, position + 4, recordEnd, end, header, isStrict: true) is var cut and >= 0)
                 {
                     limit = cut;
                 }
 
+                // Which bytes a record cut short by the next one has lost, its frame's or its filling's, cannot be told, so the frame is read as cut.
+                // At the end of the data the file was cut off, and a whole frame is whole.
+                bool isShort = limit < Math.Min(end, recordEnd);
                 long frameEnd = position + FrameBytes(header);
-                Entry frame = AddFrame(state, region, position, Math.Min(limit, frameEnd), header, 0, limit < Math.Min(end, frameEnd));
-                if (header.Padding == 1)
+                Entry frame = AddFrame(state, region, position, Math.Min(limit, frameEnd), header, 0, limit < Math.Min(end, frameEnd), isShort && limit >= frameEnd);
+                if (build.RecordStream is not { } previous)
+                {
+                    CheckRateField(state, header);
+                }
+                else if (!header.IsSameStream(previous))
+                {
+                    AddStreamChanged(state, previous, header, FindingNode(frame));
+                }
+
+                build.RecordStream = header;
+                // At 44.1 kHz a record has room for the padding slot, and a frame with it fills the record.
+                if (header.Padding == 1 && header.SampleRate != 44100)
                 {
                     long at = position;
                     findings.Add(Severity.Warning, "dcc-studio.padding-bit-set", HeaderField(at, "HasPadding"), count =>
-                        $"{Frames(count, "sets", "set")} the padding bit, which DCC-Studio's records have clear, the first at {findings.At(at)}.");
+                        $"{Frames(count, "sets", "set")} the padding bit, for which a record at its sampling rate has no room, the first at {findings.At(at)}.");
                 }
 
                 if (limit >= frameEnd)
@@ -157,8 +208,16 @@ public sealed partial class MpegAudioParser
                         long at = position;
                         long held = limit - position;
                         long size = recordEnd - position;
-                        findings.Add(Severity.Warning, "dcc-studio.record-cut", FindingNode(frame), count =>
-                            $"{Counts.Of(count, "record", "records")} {Counts.Agree(count, "ends", "end")} before the record's length after a whole frame, the first at {findings.At(at)} with {held} of {size} bytes.");
+                        if (isShort)
+                        {
+                            findings.Add(Severity.Warning, "dcc-studio.record-short", FindingNode(frame), count =>
+                                $"{Counts.Of(count, "record", "records")} {Counts.Agree(count, "is", "are")} cut short by the next record: bytes of the frame or of its filling are missing, so the frame is read as cut and its audio is lost. The first at {findings.At(at)} has {held} of {size} bytes.");
+                        }
+                        else
+                        {
+                            findings.Add(Severity.Warning, "dcc-studio.record-cut", FindingNode(frame), count =>
+                                $"{Counts.Of(count, "record", "records")} {Counts.Agree(count, "ends", "end")} before the record's length after a whole frame, the first at {findings.At(at)} with {held} of {size} bytes.");
+                        }
                     }
                 }
 
@@ -167,9 +226,11 @@ public sealed partial class MpegAudioParser
                 continue;
             }
 
-            long next = FindRecord(blocks, position + 1, end, end, build.FirstRecord, isStrict: false);
+            long next = FindRecord(blocks, position + 1, end, end, build.RecordStream, isStrict: false);
             long gapEnd = next < 0 ? end : next;
-            AddGap(state, position, gapEnd, end, frames == 0, next < 0 && frames > 0, null);
+            // Before the first record of the file nothing is junk: the records there are damaged.
+            int lostRecord = build.RecordStream is null && next >= 0 && TryReadRecordHeader(blocks, next, end, null, out MpegHeader after) ? RecordBytes(after) : 0;
+            AddGap(state, position, gapEnd, end, frames == 0, next < 0 && frames > 0, null, lostRecord);
             position = gapEnd;
         }
 

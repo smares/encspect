@@ -47,12 +47,14 @@ public class DccStudioTests
             report.Findings.Where(f => !f.Code.StartsWith("id3", StringComparison.Ordinal)).Select(f => f.Code).Order(StringComparer.Ordinal));
         Assert.All(report.Findings, f => Assert.NotNull(f.Path));
 
-        StreamInfo stream = Assert.Single(report.Streams);
-        Assert.Equal("MPEG-1 Layer I", stream.Codec);
-        Assert.Equal(manifest.GetProperty("sample_rate").GetInt32(), stream.SampleRate);
-        Assert.Equal(2, stream.Channels);
-        Assert.Equal(384, stream.AverageBitrate);
-        Assert.False(stream.IsVbr);
+        Assert.Equal(manifest.GetProperty("sample_rate").GetInt32(), report.Streams[0].SampleRate);
+        Assert.All(report.Streams, stream =>
+        {
+            Assert.Equal("MPEG-1 Layer I", stream.Codec);
+            Assert.Equal(2, stream.Channels);
+            Assert.Equal(384, stream.AverageBitrate);
+            Assert.False(stream.IsVbr);
+        });
     }
 
     [Fact]
@@ -92,15 +94,15 @@ public class DccStudioTests
         (Report plain, PcmHashSink unpacked) = Decode("file.mp1", Unpacked(name));
 
         Assert.DoesNotContain(report.Findings, f => f.Code is "decode.failed" or "parse.failed");
-        Assert.Equal(DecodeStatus.Decoded, report.Streams[0].Verification!.Decoding);
-        // A lost record is a gap in the .mpp, after which the samples that depend on the lost frame are withheld; the unpacked stream has no gap.
-        if (name.Contains("sync-lost", StringComparison.Ordinal))
+        Assert.All(report.Streams, stream => Assert.Equal(DecodeStatus.Decoded, stream.Verification!.Decoding));
+        // A lost or cut record is a gap in the .mpp, after which the samples that depend on the lost frame are withheld; the unpacked stream has no gap.
+        if (name.Contains("sync-lost", StringComparison.Ordinal) || name.Contains("record-short", StringComparison.Ordinal))
         {
             Assert.InRange(report.Streams[0].Verification!.DecodedSamples, 1, plain.Streams[0].Verification!.DecodedSamples - 1);
         }
         else
         {
-            Assert.Equal(plain.Streams[0].Verification!.DecodedSamples, report.Streams[0].Verification!.DecodedSamples);
+            Assert.Equal(plain.Streams.Select(x => x.Verification!.DecodedSamples), report.Streams.Select(x => x.Verification!.DecodedSamples));
             Assert.Equal(unpacked.Hash(), mpp.Hash());
         }
 
@@ -175,6 +177,70 @@ public class DccStudioTests
         (data[0], data[1]) = ((byte)field, (byte)(field >> 8));
         using var stream = new MemoryStream(data);
         Assert.Equal(isFound, Analyzer.CreateDefault().DetectFormat("file", stream) == "DCC-Studio");
+    }
+
+    // Bytes lost from a 44.1 kHz record, one to four, in its frame or its filling: the frame is not measured, and what is measured is the undamaged decode's
+    // within 4 LSB of 16 bits (docs/design/damaged-units.md).
+    [Theory]
+    [InlineData(1, 100)]
+    [InlineData(1, 300)]
+    [InlineData(2, 100)]
+    [InlineData(3, 100)]
+    [InlineData(4, 300)]
+    [InlineData(3, 415)]
+    [InlineData(2, 417)]
+    public void BytesLostFromARecordAreNotMeasured(int count, int at)
+    {
+        byte[] original = File.ReadAllBytes(External44);
+        const int Record = 10;
+        int from = 2 + (Record * 420) + at;
+        byte[] damaged = [.. original.AsSpan(0, from), .. original.AsSpan(from + count)];
+
+        (_, Dictionary<long, float> reference) = Measured(original);
+        (Report report, Dictionary<long, float> samples) = Measured(damaged);
+
+        Assert.DoesNotContain(report.Findings, f => f.Code is "decode.failed" or "parse.failed");
+        Assert.Contains(report.Findings, f => f.Code is "dcc-studio.record-short" or "mpeg-audio.frame-cut");
+        // The cut frame's samples and those that depend on it are left out, and no others.
+        Assert.InRange(samples.Count, reference.Count - (3 * 384), reference.Count - 384);
+        Assert.All(samples, x => Assert.InRange(Math.Abs(x.Value - reference[x.Key]), 0f, 4f / 32768));
+    }
+
+    // The measured samples of channel 0 by position: those written and not withheld from the measurements.
+    private static (Report Report, Dictionary<long, float> Samples) Measured(byte[] data)
+    {
+        var sink = new VorbisStreams.RecordingSink();
+        var withheld = new List<(long From, long To)>();
+        IDecoder[] decoders = [.. DefaultParsers.Decoders.Select(d => d.Id == "mpeg-audio" ? new Recording(d, withheld) : d)];
+        var analyzer = new Analyzer(DefaultParsers.Tags, DefaultParsers.Formats, DefaultParsers.Codecs, decoders);
+        using var stream = new MemoryStream(data);
+        Report report = analyzer.Analyze("file.mpp", stream, new AnalysisOptions { Decoding = new DecodeOptions { Output = _ => sink } });
+        Dictionary<long, float> samples = VorbisStreams.ByPosition(sink);
+        foreach ((long from, long to) in withheld)
+        {
+            for (long at = from; at < to; at++)
+            {
+                samples.Remove(at);
+            }
+        }
+
+        return (report, samples);
+    }
+
+    private sealed class Recording(IDecoder real, List<(long From, long To)> withheld) : IDecoder
+    {
+        public string Id => real.Id;
+
+        public long WorkPerInputByte => real.WorkPerInputByte;
+
+        public bool DeclaresChecksums => real.DeclaresChecksums;
+
+        public IFrameDecoder Open(DecodeContext context) => real.Open(new DecodeContext(context.Setup, context.CancellationToken, context.AddFinding, context.DeclareOutput, context.AddWork,
+            () => context.LentBuffers, context.Withhold, (position, samples, reason) =>
+            {
+                withheld.Add((position, position + samples));
+                context.WithholdFromMeasurements(position, samples, reason);
+            }));
     }
 
     // At 48 kHz a record has no room for a padding slot: the bit is reported, and the frame keeps the record's bytes and is decoded.

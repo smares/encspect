@@ -1,40 +1,40 @@
 {
- "description": "A .mpp whose second frame sets its padding bit, so that the frame takes the whole record.",
- "rate_field": 44,
- "sample_rate": 44100,
- "record_bytes": 420,
+ "description": "A 48 kHz .mpp whose second frame sets its padding bit, for which its record has no room.",
+ "rate_field": 48,
+ "sample_rate": 48000,
+ "record_bytes": 384,
  "frames": [
   [
    2,
-   416
+   384
   ],
   [
-   422,
-   420
+   386,
+   384
   ],
   [
-   842,
-   416
+   770,
+   384
   ],
   [
-   1262,
-   416
+   1154,
+   384
   ],
   [
-   1682,
-   416
+   1538,
+   384
   ],
   [
-   2102,
-   416
+   1922,
+   384
   ],
   [
-   2522,
-   416
+   2306,
+   384
   ],
   [
-   2942,
-   416
+   2690,
+   384
   ]
  ],
  "findings": [

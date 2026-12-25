@@ -62,8 +62,8 @@ internal static class Explain
     public const string ZeroBytes = "One or two zero bytes between two frames that follow each other. They are not audio and not a frame, and the stream goes on past them.";
 
     public const string RateField = "The first two bytes of a DCC-Studio file: the sampling rate in kHz as a little-endian number, 32, 44 (for 44.1 kHz) or 48. The frames' headers state the rate again.";
-    public const string RecordFilling = "The bytes of a record after its frame. At 44.1 kHz a DCC-Studio record is 420 bytes and a frame 416; the four bytes left, zero in the files of the encoders Encspect knows, keep every frame at a fixed place.";
-    public const string DccAverageBitrate = "The bitrate the frame headers state. A record holds its frame without the padding slot that a 44.1 kHz stream of this bitrate has in about half its frames, so the frames' own bytes would give less.";
+    public const string RecordFilling = "The bytes of a record after its frame. At 44.1 kHz a DCC-Studio record is 420 bytes, which keeps every frame at a fixed place: a frame with its padding slot fills it, and one of 416 bytes is followed by four bytes, which are zero.";
+    public const string DccAverageBitrate = "The bitrate the frame headers state. At 44.1 kHz some writers put frames without their padding slot in every record, so the frames' own bytes can give less.";
 
     public const string Gap = "Bytes between frames that are not a frame: data before the first frame, where sync was lost, or after the last frame.";
 
