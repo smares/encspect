@@ -1,0 +1,226 @@
+{
+ "description": "cro2 -m m -b 192 on 0.5 s of a 440/660 Hz tone, 32000 Hz, 1 channels.",
+ "crosscheck": true,
+ "encoder": {
+  "command": [
+   "cro2",
+   "-m",
+   "m",
+   "-b",
+   "192"
+  ],
+  "version": "1",
+  "layer": 1,
+  "sample_rate": 32000,
+  "channel_mode": "Mono",
+  "bitrate": 192,
+  "info_frame": false
+ },
+ "ffprobe_packets": [
+  [
+   0,
+   288
+  ],
+  [
+   288,
+   288
+  ],
+  [
+   576,
+   288
+  ],
+  [
+   864,
+   288
+  ],
+  [
+   1152,
+   288
+  ],
+  [
+   1440,
+   288
+  ],
+  [
+   1728,
+   288
+  ],
+  [
+   2016,
+   288
+  ],
+  [
+   2304,
+   288
+  ],
+  [
+   2592,
+   288
+  ],
+  [
+   2880,
+   288
+  ],
+  [
+   3168,
+   288
+  ],
+  [
+   3456,
+   288
+  ],
+  [
+   3744,
+   288
+  ],
+  [
+   4032,
+   288
+  ],
+  [
+   4320,
+   288
+  ],
+  [
+   4608,
+   288
+  ],
+  [
+   4896,
+   288
+  ],
+  [
+   5184,
+   288
+  ],
+  [
+   5472,
+   288
+  ],
+  [
+   5760,
+   288
+  ],
+  [
+   6048,
+   288
+  ],
+  [
+   6336,
+   288
+  ],
+  [
+   6624,
+   288
+  ],
+  [
+   6912,
+   288
+  ],
+  [
+   7200,
+   288
+  ],
+  [
+   7488,
+   288
+  ],
+  [
+   7776,
+   288
+  ],
+  [
+   8064,
+   288
+  ],
+  [
+   8352,
+   288
+  ],
+  [
+   8640,
+   288
+  ],
+  [
+   8928,
+   288
+  ],
+  [
+   9216,
+   288
+  ],
+  [
+   9504,
+   288
+  ],
+  [
+   9792,
+   288
+  ],
+  [
+   10080,
+   288
+  ],
+  [
+   10368,
+   288
+  ],
+  [
+   10656,
+   288
+  ],
+  [
+   10944,
+   288
+  ],
+  [
+   11232,
+   288
+  ],
+  [
+   11520,
+   288
+  ],
+  [
+   11808,
+   288
+  ],
+  [
+   12096,
+   288
+  ]
+ ],
+ "findings": [],
+ "vbr_header": null,
+ "detected_encoder": null,
+ "mp3guessenc_encoder_string": null,
+ "mp3guessenc_stream": {
+  "histogram": {
+   "192": [
+    43,
+    "100.0"
+   ]
+  },
+  "Length": "0:00:00.516",
+  "Data rate": "192.0 kbps",
+  "Number of frames": "43"
+ },
+ "mp3guessenc_guess": null,
+ "enhancement": null,
+ "statistics": {
+  "Statistics/Channel Modes": "1 mode",
+  "Statistics/Channel Modes/Mono": "43 frames (100.0%)",
+  "Statistics/Stereo Coding": "43 frames",
+  "Statistics/Stereo Coding/Mono": "43 frames (100.0%)",
+  "Statistics/Bitrate Distribution/192 kbps/Unpadded": "43 frames of 288 bytes",
+  "Statistics/Coded Bandwidth/Lowest": "14500 Hz",
+  "Statistics/Coded Bandwidth/Most Common": "14500 Hz",
+  "Statistics/Coded Bandwidth/Highest": "16000 Hz",
+  "Statistics/Ancillary Data": "43 bytes",
+  "Statistics/Ancillary Data/Share": "0.3 %",
+  "Statistics/Ancillary Data/Data Rate": "0.7 kbps",
+  "Statistics/Ancillary Data/Smallest Nonzero Amount": "1 byte",
+  "Statistics/Ancillary Data/Largest Amount": "1 byte",
+  "Statistics/UsesPadding": "false"
+ }
+}

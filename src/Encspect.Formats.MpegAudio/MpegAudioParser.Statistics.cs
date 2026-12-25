@@ -146,7 +146,10 @@ public sealed partial class MpegAudioParser
         }
 
         Add("Bitrate Mode", audio == 1 ? "unknown" : counts.Count > 1 ? "variable" : "constant", Explain.BitrateMode, Topics.BitrateModes);
-        Add("Average Bitrate", NodeValue.Decimal(RoundHalfEven((Int128)bits * Clock * 10, (Int128)ticks * 1000) / 10.0, 1, "kbps"), Explain.AverageBitrate);
+        // A DCC-Studio record leaves out the padding slot of a frame that had one, so the frames' own bytes understate the stream's rate at 44.1 kHz; it is the header's.
+        Add("Average Bitrate", state.Build.AreRecords
+            ? NodeValue.Decimal(DccBitrate, 1, "kbps")
+            : NodeValue.Decimal(RoundHalfEven((Int128)bits * Clock * 10, (Int128)ticks * 1000) / 10.0, 1, "kbps"), state.Build.AreRecords ? Explain.DccAverageBitrate : Explain.AverageBitrate);
         if (fixedRates.Count > 0)
         {
             Add("Minimum Bitrate", NodeValue.Integer(fixedRates.Keys.First(), "kbps"), Explain.MinimumBitrate);

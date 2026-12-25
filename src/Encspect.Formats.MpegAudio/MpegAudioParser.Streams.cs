@@ -178,7 +178,7 @@ public sealed partial class MpegAudioParser
             Samples = samples,
             LostSamples = lost,
             Duration = (ticks + lostTicks) / (double)Clock,
-            AverageBitrate = ticks > 0 ? bits * (double)Clock / (ticks * 1000.0) : null,
+            AverageBitrate = ticks > 0 ? state.Build.AreRecords ? DccBitrate : bits * (double)Clock / (ticks * 1000.0) : null,
             IsVbr = isVbr,
             Encoder = encoderName,
             EncoderConfidence = encoderConfidence,
