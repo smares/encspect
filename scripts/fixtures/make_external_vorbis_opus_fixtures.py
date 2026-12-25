@@ -200,6 +200,8 @@ LIBOPUS_SERIALS = {
 }
 
 DESCRIPTIONS = {
+    "external-libopus-qext": "Stereo at 96 kHz (0.3 s, 320 kbit/s), coded by libopus 1.6.1 with Opus HD (--enable-qext, OPUS_SET_QEXT): extension 124 in the padding of its packets.",
+    "external-libopus-dred": "Mono speech-mode audio (1.5 s, 32 kbit/s) coded by libopus 1.6.1 with DRED (--enable-dred, 20% expected packet loss, up to 100 frames of 10 ms of redundancy): extension 126 with DRED's marker in the padding of its packets.",
     "external-opusenc-replaygain": "opusenc 0.2 (libopus 1.4) from a FLAC (written by ffmpeg) with a ReplayGain track gain of -1.00 dB and album gain of +2.68 dB: opusenc moves the album gain into the header's output gain and writes R128_TRACK_GAIN.",
     "external-opusenc-wideband-silk-to-celt": "opusenc 0.2 (libopus 1.4) at 17 kbit/s VBR with the bandwidth capped at wideband (--set-ctl-int 4004=1103), mono at 48 kHz, on 2.6 s of synthesized speech for 2 s and then synthetic music: SILK-only and then CELT-only, with no hybrid frame between, the last SILK-only frame carrying a redundant CELT frame (RFC 6716, section 4.5.1).",
     "external-opusenc-wideband-celt-to-silk": "opusenc 0.2 (libopus 1.4) at 14 kbit/s VBR with the bandwidth capped at wideband (--set-ctl-int 4004=1103), at 48 kHz, on 3.16 s of synthesized speech and pink noise in turn every 1.5 s, stereo input that libopus codes as mono: CELT-only and then SILK-only, the first SILK-only frame carrying a redundant CELT frame at its start (RFC 6716, section 4.5.1).",

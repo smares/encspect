@@ -1080,5 +1080,6 @@
  "findings": [],
  "crosscheck": {
   "valid": true
- }
+ },
+ "description": "Mono speech-mode audio (1.5 s, 32 kbit/s) coded by libopus 1.6.1 with DRED (--enable-dred, 20% expected packet loss, up to 100 frames of 10 ms of redundancy): extension 126 with DRED's marker in the padding of its packets."
 }
