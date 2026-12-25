@@ -35,6 +35,12 @@ mp3HD is Thomson's (later Technicolor's) and Fraunhofer's lossless extension of 
 3. The residual, coded with an adaptive Golomb code, is added.
 4. An inverse integer MDCT gives 576 samples a channel. Its overlap is one granule.
 
+Three rules of the clean-room description matter for few granules only. Each is held to Fraunhofer's decoder by a fixture, encodes and crafted files:
+
+- **Mixed blocks in joint stereo:** where the right channel's block is mixed, the short bands 0 to 2 are counted too. Without intensity stereo's short block before them they take position 0, and past long band 7 they take part in mid/side.
+- **Very short collections:** where only short blocks with fewer than 9 lines reach a collection of the mapping, it ends at 9 or 10 lines, and its last line takes part in the middle step only.
+- **Quiet audio and the transform:** lines of only 0 and -1 are not shifted before the transform or after its FFT. The block scale falls to -6 then, the shifts that follow take their counts mod 32, and the result restores the samples.
+
 Two properties carry the design:
 
 - **Every rounding is normative,** and everything is integer arithmetic of 32 and 64 bits, so the result is the same on every platform.
@@ -260,7 +266,7 @@ MP3 Surround and full-rate MP3+V exclude mp3HD: no known encoder writes both. A 
 
 **Where Fraunhofer's decoder 1.5.0 decodes and Encspect calls a frame unreadable.** Only damaged or crafted data reach these; no encode was seen to. The program was run as a black box on crafted files.
 
-- **The transform without headroom** (a block scale r below 1, from DCT results near 2^28): the program goes on with every shift count taken mod 32. That gives no meaningful audio.
+- **The transform without headroom** (a block scale r below 1 from large values, DCT results near 2^28): the program goes on with every shift count taken mod 32. That gives no meaningful audio.
 - **Codes beyond the limits** (a prefix above 37 one bits, or a code parameter above 2^26): the program still reads some of them. The description is not confirmed there.
 - **Intensity positions above 7:** the program reads on past the table's positions. MP3 does not define them.
 

@@ -541,7 +541,7 @@ mp3HD keeps the data that restores the original samples in the ID3v2 frame `XHD3
 
 A group size too large in a full table of a tag below that is a `mp3hd.size-mismatch`. The rule rests on 11 cut and 110 complete encodes of generated signals.
 
-**Not covered:** decoding to samples; reading on after a frame that cannot be read; the content of extra layers; the data of a second file appended to the first; an intensity stereo position above 7 (MP3 does not define it, so the check is not compared). At most 16 granules past the MP3 stream's are read.
+**Not covered:** reading on after a frame that cannot be read; the content of extra layers; the data of a second file appended to the first; an intensity stereo position above 7 (MP3 does not define it, so the check is not compared). At most 16 granules past the MP3 stream's are read.
 
 ## Stated gain and loudness
 
