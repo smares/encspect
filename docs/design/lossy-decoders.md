@@ -750,7 +750,7 @@ Item 8 of 0.3 in [plan.md](../plan.md#03-lossy-formats-measured): the decoder of
 - **Decoded:** a Layer II stream of MPEG-1 whose frames carry the extension in their ancillary data and no extension bitstream. The output is the configuration's channels in the order the parser reports (`Layer2Multichannel.Layout`): left and right, the center, the surround channels or the two channels of a second stereo program, then the LFE.
 - **Not decoded, the base channels stay:**
   - a stream whose frames set `ext_bit_stream_present`: the rest of its multichannel data is in a separate file the analysis never sees (13818-3 2.5.1.12.3), so the decoder outputs the two base channels as before and the measurement says that only those were measured;
-  - the multilingual channels (2.5.1.18): their data follows the multichannel data, and no stream without an extension bitstream holds any. They are read as far as the CRC needs and counted apart, as the parser does;
+  - the multilingual channels (2.5.1.18): their data follows the multichannel data. No conformance stream without an extension bitstream holds any, but the Philips encoder writes them there ([mpeg2-extension.md](mpeg2-extension.md)). They are read as far as the CRC needs and counted apart, as the parser does;
   - Layers I and III with the extension (test22 and test23): the parser does not read them yet.
 - **A frame that cannot be decoded** (its multichannel CRC fails, its side information or samples run past the frame, its configuration differs from the stream's) is handed unreadable: it counts as not decoded, the next frame follows a gap, and the parser has reported the cause already.
 

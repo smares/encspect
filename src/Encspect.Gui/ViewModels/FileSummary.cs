@@ -8,7 +8,7 @@ namespace Encspect.Gui.ViewModels;
 // of files does not hold thousands of trees.
 public sealed record FileSummary(ReportSummary Summary, bool? IsVbr, string? Problem)
 {
-    // How the first stream that has one stands with its correction file, worded as the command line words it ("Correction file: consistent
+    // How the first stream that has one stands with its correction file (or else with its extension bitstream), worded as the command line words it ("Correction file: consistent
     // (x.wvc), lossless with its correction file"); null for a file without the concept.
     public string? Correction { get; init; }
 
@@ -35,7 +35,7 @@ public sealed record FileSummary(ReportSummary Summary, bool? IsVbr, string? Pro
         CorrectionPairing? pairing = report.Streams.Select(s => s.Correction).FirstOrDefault(c => c is not null);
         return new FileSummary(ReportSummary.From(report), isVbr, problem)
         {
-            Correction = pairing is null ? null : CorrectionLine(pairing),
+            Correction = pairing is not null ? CorrectionLine(pairing) : report.Streams.Select(s => s.Extension).FirstOrDefault(e => e is not null) is { } extension ? ExtensionLine(extension) : null,
             CompanionPaths = lookedFor.Select(l => l.Path).ToList(),
             CompanionLengths = lookedFor.Select(l => l.Length).ToList(),
         };
@@ -43,6 +43,8 @@ public sealed record FileSummary(ReportSummary Summary, bool? IsVbr, string? Pro
 
     // The line the stream's pairing gets in the command line's text output.
     internal static string CorrectionLine(CorrectionPairing pairing) => "Correction file: " + CorrectionText.Describe(pairing);
+
+    internal static string ExtensionLine(ExtensionPairing pairing) => "Extension bitstream: " + ExtensionText.Describe(pairing);
 
     // The pairing without the sentence about what it means for the stream, which the coding line of a hybrid stream already says.
     internal static string CorrectionDetails(CorrectionPairing pairing)
@@ -72,6 +74,14 @@ public sealed record FileSummary(ReportSummary Summary, bool? IsVbr, string? Pro
         foreach (CorrectionPairing pairing in report.Streams.Select(s => s.Correction).OfType<CorrectionPairing>())
         {
             if (pairing.Source is { Length: > 0 } source && (pairing.Status != CorrectionStatus.Unchecked || pairing.IsUnreadable))
+            {
+                paths.Add((string.IsNullOrEmpty(folder) ? source : Path.Combine(folder, source), null));
+            }
+        }
+
+        foreach (ExtensionPairing pairing in report.Streams.Select(s => s.Extension).OfType<ExtensionPairing>())
+        {
+            if (pairing.Source is { Length: > 0 } source && (pairing.Status != ExtensionStatus.Unchecked || pairing.IsUnreadable))
             {
                 paths.Add((string.IsNullOrEmpty(folder) ? source : Path.Combine(folder, source), null));
             }

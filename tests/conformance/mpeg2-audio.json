@@ -476,10 +476,14 @@
    "layer": "II",
    "sample_rate": 48000,
    "frames": 39,
-   "channels": 2,
+   "channels": 6,
    "channel_layout": [
     "front left",
-    "front right"
+    "front right",
+    "front center",
+    "back left",
+    "back right",
+    "LFE"
    ],
    "multichannel": {
     "configuration": "3/2 (phantom center) + LFE",
@@ -493,7 +497,6 @@
     "dynamic_crosstalk": true,
     "crc_verified_frames": 0,
     "frames_continued_in_extension": 39,
-    "verified": false,
     "decoded_channels": 6
    },
    "mp3guessenc": {
