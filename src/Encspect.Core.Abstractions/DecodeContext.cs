@@ -67,7 +67,7 @@ public sealed class DecodeContext
     {
         ArgumentOutOfRangeException.ThrowIfNegative(firstSample);
         ArgumentOutOfRangeException.ThrowIfNegative(samples);
-        if (!Enum.IsDefined(reason) || reason is WithholdReason.ChecksumFailed or WithholdReason.FilterEdge or WithholdReason.NoSbrHeader or WithholdReason.StartUpFilter or WithholdReason.NoFatBlock or WithholdReason.OtherExtension)
+        if (!Enum.IsDefined(reason) || reason is WithholdReason.ChecksumFailed or WithholdReason.FilterEdge or WithholdReason.NoSbrHeader or WithholdReason.StartUpFilter or WithholdReason.NoFatBlock or WithholdReason.OtherExtension or WithholdReason.NoSurroundElement)
         {
             // ChecksumFailed, NoSbrHeader, StartUpFilter, NoFatBlock and OtherExtension are for output that is written: WithholdFromMeasurements; FilterEdge is the host converter's own.
             throw new ArgumentOutOfRangeException(nameof(reason));
@@ -87,7 +87,7 @@ public sealed class DecodeContext
     {
         ArgumentOutOfRangeException.ThrowIfNegative(firstSample);
         ArgumentOutOfRangeException.ThrowIfNegative(samples);
-        if (reason is not (WithholdReason.ChecksumFailed or WithholdReason.NoSbrHeader or WithholdReason.StartUpFilter or WithholdReason.NoFatBlock or WithholdReason.OtherExtension))
+        if (reason is not (WithholdReason.ChecksumFailed or WithholdReason.NoSbrHeader or WithholdReason.StartUpFilter or WithholdReason.NoFatBlock or WithholdReason.OtherExtension or WithholdReason.NoSurroundElement))
         {
             throw new ArgumentOutOfRangeException(nameof(reason));
         }

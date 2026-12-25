@@ -1,6 +1,7 @@
 using Encspect.Core;
 using Encspect.Formats.MpegAudio.Mp3Pro;
 using Encspect.Formats.MpegAudio.PlusV;
+using Encspect.Formats.MpegAudio.Surround;
 
 namespace Encspect.Formats.MpegAudio;
 
@@ -18,6 +19,7 @@ public sealed partial class MpegAudioParser
 
     internal const string Mp3ProCodecId = "mp3pro";
     internal const string PlusVCodecId = "mp3v";
+    internal const string SurroundCodecId = "mp3surround";
 
     // What the feeding of one stream keeps.
     private sealed class DecodeFeed
@@ -58,14 +60,31 @@ public sealed partial class MpegAudioParser
 
         // A stream of MPEG-1 Layer III may be a full-rate MP3+V one, which only its first frames' ancillary data tell (docs/design/mp3v.md, "Detection"): the decoding waits for
         // that many of them, and then starts as plain MPEG audio with the frames held so far, or leaves the stream to DecodeCandidates.
-        private const int HeldFrames = PlusVScan.EvidenceFrames + 6;
+        internal const int HeldFrames = PlusVScan.EvidenceFrames + 6;
 
         private bool _isUndecided;
         private int _held;
 
+        // The first frames of all streams, and of those decoded as MP3 Surround (docs/design/mp3-surround.md, "The decision").
+        private readonly List<int> _starts = [];
+        private readonly HashSet<int> _surroundStarts = [];
+
+        // Whether the stream that the frame belongs to is decoded as MP3 Surround.
+        public bool IsDecodedAsSurround(int frame)
+        {
+            int at = _starts.BinarySearch(frame);
+            at = at >= 0 ? at : ~at - 1;
+            return at >= 0 && _surroundStarts.Contains(_starts[at]);
+        }
+
+        // The scan of the stream among the frames start to end where it is decoded as MP3 Surround.
+        public SurroundScan? SurroundOf(StreamState state, int start, int end) =>
+            _surroundStarts.Contains(start) ? state.Build.SurroundScans.FirstOrDefault(s => s.Records[0].Frame >= start && s.Records[0].Frame < end) : null;
+
         public void StartStream(StreamState state, int index, Node? node, MpegHeader header)
         {
             Settle(state, index);
+            _starts.Add(index);
             Streams++;
             IsLimited = Streams > MaxStreams;
             IsDeferred = header.Layer == 2 && header.IsMpeg1;
@@ -246,7 +265,13 @@ public sealed partial class MpegAudioParser
             }
 
             scan.Close();
-            if (scan.Streams.Any(s => s.PlusV is { HasEvidence: true }))
+            bool isSurround = scan.Streams.Any(IsDecodableSurround);
+            if (isSurround)
+            {
+                _surroundStarts.Add(StreamStart);
+            }
+
+            if (isSurround || scan.Streams.Any(s => s.PlusV is { HasEvidence: true }))
             {
                 IsCandidate = true;
                 Candidates.Add((StreamStart, StreamNode));
@@ -402,6 +427,8 @@ public sealed partial class MpegAudioParser
                     end = i + 1;
                 }
 
+                SurroundScan? surround = SurroundOf(state, start, end);
+                SurroundPlan? spatial = surround is not null ? new SurroundPlan(surround, state.Build.Store) : null;
                 Mp3ProScan? pro = state.Build.ProScans.FirstOrDefault(p => p.FirstFrame >= start && p.FirstFrame < end);
                 Mp3ProPlan? plan = pro is { IsMp3Pro: true } ? new Mp3ProPlan(pro, state.Build.Store) : null;
                 PlusVScan? plusV = state.Build.PlusVScans.FirstOrDefault(p => p.FirstFrame >= start && p.FirstFrame < end);
@@ -435,15 +462,15 @@ public sealed partial class MpegAudioParser
                     {
                         var first = new byte[4];
                         state.Blocks.ReadInto(entry.Offset, first);
-                        int channels = plus is not null ? (header.IsMono ? 1 : 2) : header.IsMono ? (pro is { HasPseudoStereoLatch: true } && plan is not null ? 2 : 1) : 2;
-                        session = state.Context!.StartDecoding(plan is not null ? Mp3ProCodecId : plus is not null ? PlusVCodecId : CodecId, new DecodeSetup
+                        int channels = spatial is not null ? 6 : plus is not null ? (header.IsMono ? 1 : 2) : header.IsMono ? (pro is { HasPseudoStereoLatch: true } && plan is not null ? 2 : 1) : 2;
+                        session = state.Context!.StartDecoding(spatial is not null ? SurroundCodecId : plan is not null ? Mp3ProCodecId : plus is not null ? PlusVCodecId : CodecId, new DecodeSetup
                         {
                             Stream = node ?? state.Context.Root,
                             Channels = channels,
                             BitsPerSample = 32,
                             Configuration = new MappedBytes(first, state.Build.Map?.FileOf(entry.Offset) ?? entry.Offset),
                             IsLossy = true,
-                            Shared = (object?)plan ?? plus,
+                            Shared = (object?)spatial ?? (object?)plan ?? plus,
                         });
                         Sessions[start] = session;
                         if (!session.IsDecoding)
@@ -469,6 +496,11 @@ public sealed partial class MpegAudioParser
                     if (plus is not null)
                     {
                         plus.Current = plusV!.FindRecord(i);
+                    }
+
+                    if (spatial is not null)
+                    {
+                        spatial.Current = surround!.FindRecord(i);
                     }
 
                     FeedLayer3(session, state, entry, header, firstSample, header.Samples * scale, isPending || state.Build.FollowsLoss(entry.Offset));

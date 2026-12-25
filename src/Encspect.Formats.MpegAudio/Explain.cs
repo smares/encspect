@@ -376,7 +376,7 @@ internal static class Explain
     public const string SurroundCrcVerified = "The CRC-12 of the element (polynomial 0x80F, initial value 0xFFF) over the bytes after it. It matches the one computed.";
     public const string SurroundCrcFailed = "The CRC-12 of the element (polynomial 0x80F, initial value 0xFFF) over the bytes after it. It differs from the one computed: the element is damaged, or laid out in a way the analyzer does not know.";
     public const string SurroundCrcUnchecked = "The CRC-12 of the element. It is not checked, since the element's length is wrong.";
-    public const string StatSurround = "MP3 Surround's elements and what they hold. Only the stereo downmix is decoded so far.";
+    public const string StatSurround = "MP3 Surround's elements and what they hold.";
     public const string StatSurroundFrames = "The frames that have an MP3 Surround element.";
     public const string StatSurroundWithout = "The frames whose ancillary data hold no MP3 Surround element.";
     public const string StatSurroundChecksums = "The elements whose CRC-12 matches the covered bytes.";
@@ -388,6 +388,10 @@ internal static class Explain
     public const string EnhancementBytes = "The ancillary bytes that carry the extension.";
     public const string MixedEnhancement = "An extension carried in the ancillary data of the frames, named by its elements' checksums; other frames of the stream carry MP3+V data.";
     public const string MixedEnhancementBytes = "The ancillary bytes of the stream, those of the frames with MP3+V data included.";
+    public const string SurroundDownmix = "The channels the MP3 frames carry: the downmix that decoders without MP3 Surround support play.";
+    public const string SurroundOutput = "The channels the elements' levels restore from the downmix, which are decoded and measured here.";
+    public const string StatSurroundDelay = "The samples by which the 5.1 channels lag behind the downmix that a decoder without MP3 Surround support plays.";
+    public const string StatBackDelay = "The samples by which the back channels lag behind the front ones, 27 ms, on top of the delay of all six channels.";
     public const string SurroundEnhancement = "MP3 Surround's spatial data in the ancillary data of the frames, recognized by its elements: a sync pattern, a length that fits and a CRC-12.";
     public const string SurroundEnhancementBytes = "The ancillary bytes of the stream's frames, which hold the elements and any padding behind them.";
     public const string EnhancementRate = "The data rate of those bytes.";

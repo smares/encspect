@@ -345,16 +345,16 @@ public sealed partial class MpegAudioParser
                         _ => "data that end early",
                     };
                     state.Findings.Add(Severity.Warning, "mpeg-audio.mp3-surround-data-invalid", SurroundFindingNode(scan, index), count =>
-                        $"{Frames(count, "has", "have")} an MP3 Surround element with a right CRC-12 that breaks a rule of its syntax, the first at {At()}, which has {rule}; such a frame stays the stereo downmix.");
+                        $"{Frames(count, "has", "have")} an MP3 Surround element with a right CRC-12 that breaks a rule of its syntax, the first at {At()}, which has {rule}; such a frame is written as the stereo downmix.");
                     break;
                 case SurroundDecision.NoConfiguration:
                 case SurroundDecision.Unsupported:
                     state.Findings.Add(Severity.Warning, "mpeg-audio.mp3-surround-configuration", SurroundFindingNode(scan, index), count =>
-                        $"{Frames(count, "has", "have")} an MP3 Surround element under a configuration that is missing or not supported, the first at {At()}; such a frame stays the stereo downmix.");
+                        $"{Frames(count, "has", "have")} an MP3 Surround element under a configuration that is missing or not supported, the first at {At()}; such a frame is written as the stereo downmix.");
                     break;
                 case SurroundDecision.Waits:
                     state.Findings.Add(Severity.Warning, "mpeg-audio.mp3-surround-waits", SurroundFindingNode(scan, index), count =>
-                        $"{Frames(count, "has", "have")} an MP3 Surround element with differences over time to an element that is missing, the first at {At()}; such a frame stays the stereo downmix until every level is known again.");
+                        $"{Frames(count, "has", "have")} an MP3 Surround element with differences over time to an element that is missing, the first at {At()}; such a frame is written as the stereo downmix until every level is known again.");
                     break;
             }
 

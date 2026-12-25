@@ -247,6 +247,36 @@ internal sealed class SurroundScan
 
     public int LastFrame { get; private set; } = -1;
 
+    // The record of the frame, -1 where it has none; the records are in frame order.
+    public int FindRecord(int frame)
+    {
+        int low = 0;
+        int high = Records.Count;
+        while (low < high)
+        {
+            int middle = (low + high) / 2;
+            (low, high) = Records[middle].Frame < frame ? (middle + 1, high) : (low, middle);
+        }
+
+        return low < Records.Count && Records[low].Frame == frame ? low : -1;
+    }
+
+    public bool HasDecodedRecord
+    {
+        get
+        {
+            for (int i = 0; i < Records.Count; i++)
+            {
+                if (Records[i].Decision == SurroundDecision.Decoded)
+                {
+                    return true;
+                }
+            }
+
+            return false;
+        }
+    }
+
     public void Cover(int frame)
     {
         FirstFrame = FirstFrame < 0 ? frame : FirstFrame;

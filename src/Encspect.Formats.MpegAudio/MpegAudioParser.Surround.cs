@@ -4,9 +4,12 @@ using Encspect.Formats.MpegAudio.Surround;
 namespace Encspect.Formats.MpegAudio;
 
 // What an MP3 Surround stream reports of its elements: the "Surround Elements" node, the "Surround" statistics, the findings and the series.
-// The elements are read whole, but 5.1 is not synthesized yet, so only the stereo downmix is decoded (docs/design/mp3-surround.md, "Steps").
+// Whether the decoding restores 5.1 channels from them is decided on the stream's first frames (docs/design/mp3-surround.md, "The decision").
 public sealed partial class MpegAudioParser
 {
+    // By how much the synthesis of the six channels lags behind the downmix: one set of 576 samples (docs/design/mp3-surround.md, "Synthesis").
+    private const int SurroundDelaySamples = 576;
+
     // The stand-in the findings point to: equal to the "Surround Element" node in name, offset and length.
     private static Node SurroundFindingNode(SurroundScan scan, int at)
     {
@@ -120,12 +123,12 @@ public sealed partial class MpegAudioParser
                 // With fewer right CRCs than name a stream by themselves, damage is not the only explanation.
                 string cause = scan.Verified >= MinEnhancedSegments ? "the spatial data are damaged" : "the spatial data are damaged, or laid out in a way the analyzer does not know";
                 state.Findings.Add(Severity.Warning, "mpeg-audio.mp3-surround-crc-mismatch", SurroundFindingNode(scan, index), count =>
-                    $"{Frames(count, "has", "have")} an MP3 Surround element whose CRC-12 differs from the one computed over its data, the first at {state.Findings.At(where)}; {cause}, which leaves the stereo downmix as it is.");
+                    $"{Frames(count, "has", "have")} an MP3 Surround element whose CRC-12 differs from the one computed over its data, the first at {state.Findings.At(where)}; {cause}, which are written as the downmix.");
             }
             else
             {
                 state.Findings.Add(Severity.Warning, "mpeg-audio.mp3-surround-element-length", SurroundFindingNode(scan, index), count =>
-                    $"{Frames(count, "has", "have")} an MP3 Surround element whose length runs past the frame's ancillary data or is shorter than its own header, the first at {state.Findings.At(where)}; {(count == 1 ? "it is" : "they are")} not checked, and the stereo downmix is as it is.");
+                    $"{Frames(count, "has", "have")} an MP3 Surround element whose length runs past the frame's ancillary data or is shorter than its own header, the first at {state.Findings.At(where)}; {(count == 1 ? "it is" : "they are")} not checked, and written as the downmix.");
             }
         }
     }
@@ -148,12 +151,12 @@ public sealed partial class MpegAudioParser
         {
             state.CheckCancellation(k);
             state.Findings.Add(Severity.Warning, "mpeg-audio.mp3-surround-element-missing", FindingNode(first), count =>
-                $"{Frames(count, "has", "have")} no MP3 Surround element in {(count == 1 ? "its" : "their")} ancillary data, the first at {state.Findings.At(first.Offset)}; the stereo downmix is as it is.");
+                $"{Frames(count, "has", "have")} no MP3 Surround element in {(count == 1 ? "its" : "their")} ancillary data, the first at {state.Findings.At(first.Offset)}; the frames are written as the downmix.");
         }
     }
 
     // The "Surround" statistics of a region, over all its streams, under mp3PRO's names where the concept is the same.
-    private static void AddSurroundStatistics(Node statistics, RegionState region, IReadOnlyList<SurroundScan> scans, long start, long length, long ticks, long bits)
+    private static void AddSurroundStatistics(Node statistics, RegionState region, IReadOnlyList<SurroundScan> scans, long start, long length, long ticks, long bits, int backDelay)
     {
         int records = scans.Sum(s => s.Records.Count);
         int verified = scans.Sum(s => s.Verified);
@@ -206,5 +209,10 @@ public sealed partial class MpegAudioParser
         }
 
         AddSurroundDataStatistics(region.Nodes, surround, scans, start, length);
+        if (backDelay > 0)
+        {
+            surround.Add("Surround Delay", start, length, NodeValue.Integer(SurroundDelaySamples, "samples"), Explain.StatSurroundDelay);
+            surround.Add("Back Channel Delay", start, length, NodeValue.Integer(backDelay, "samples"), Explain.StatBackDelay);
+        }
     }
 }

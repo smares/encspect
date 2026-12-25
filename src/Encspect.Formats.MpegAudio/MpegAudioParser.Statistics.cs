@@ -1,5 +1,6 @@
 using System.Globalization;
 using Encspect.Core;
+using Encspect.Formats.MpegAudio.Surround;
 using Encspect.Formats.MpegAudio.Mp3Pro;
 
 namespace Encspect.Formats.MpegAudio;
@@ -183,7 +184,10 @@ public sealed partial class MpegAudioParser
         AddExtensionStatistics(node, state, region, start, length, ticks);
         if (region.Surrounds.Count > 0)
         {
-            AddSurroundStatistics(node, region, region.Surrounds, start, length, ticks, bits);
+            SurroundRecord first = region.Surrounds[0].Records[0];
+            int rate = state.Build.Frames[first.Frame].Parsed.SampleRate;
+            int backDelay = state.Feed.IsDecodedAsSurround(first.Frame) ? (int)(0.027 * rate) : 0;
+            AddSurroundStatistics(node, region, region.Surrounds, start, length, ticks, bits, backDelay);
         }
 
         if (SbrOf(region) is { } sbrScan)
