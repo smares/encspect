@@ -1,6 +1,6 @@
 # The MPEG-2 multichannel extension bitstream and multilingual channels
 
-Status: design of 2026-12-24, with the lead's [decisions](#decisions-for-the-lead) of that day. Pull requests 1 (the extension file and the pair) and 2 (the main channels decoded) are built. Plan 0.6, "The MPEG-2 multichannel extension bitstream and multilingual channels" ([plan.md](../plan.md)). Written at `main` 0db0d7ce6.
+Status: design of 2026-12-24, with the lead's [decisions](#decisions-for-the-lead) of that day. All three pull requests are built: 1 (the extension file and the pair), 2 (the main channels decoded) and 3 (the multilingual channels). Plan 0.6, "The MPEG-2 multichannel extension bitstream and multilingual channels" ([plan.md](../plan.md)). Written at `main` 0db0d7ce6.
 
 An MPEG-1 Layer II frame can carry the data of further channels in its ancillary data (ISO/IEC 13818-3 2.5). Where they do not fit, they continue in a second file, the extension bitstream. Encspect reads and decodes the part in the base frames today; this design adds the second file and the multilingual channels, up to seven further programs coded beside the main ones.
 
@@ -428,6 +428,14 @@ The rules below were decided in the review of pull request 1 (the lead, 2026-12-
 - **The limit of pairing by order** (two faults, one without a trace): an extension frame removed whole, with a gap that cannot be counted further on, leaves the frames between them paired with the wrong extension frames, since after such a gap the counts are not compared. The stricter rule, no decoding with the extension after any uncountable gap, would cost the good half of every file with one bad gap, so it is not taken.
 - **Determinism:** the decode goldens of the pairs' fixtures hold the PCM hash, checked on every platform.
 - **Checked against:** the eight conformance streams with an extension file, within 1 LSB of 16 bits of ISO's reference, and mctoolamed as a black box on the conformance streams and the pairs' fixtures.
+
+## As built: pull request 3
+
+- **What is read and reported** is as in [What the multilingual channels become](#what-the-multilingual-channels-become); the account for users is in [mpeg-audio.md](../formats/mpeg-audio.md#multilingual-channels).
+- **Half rate at 32 and 16 kHz, and 44.1 kHz:** Philips' encoder writes them with Tables B.2a, B.2b and B.1 of 13818-3 as the design assumed; the fixtures `philips-ml-2-16` and `philips-ml-2-441` agree with mctoolamed.
+- **A 2/0 stream with multilingual channels only** has a multichannel header, so its base channels are de-normalized by the extension (the factor 1 + √2 for Philips' files). minimp3 and FFmpeg decode without it and differ by that factor; mctoolamed agrees with Encspect.
+- **Damage** is tested in every frame of three Philips files (`ExtensionDamageTests`): every measured multilingual sample is within 4 LSB of 16 bits of the undamaged file's. Damage in the multilingual data that no checksum or length shows is not tested.
+- **Determinism:** the decode goldens of the fixtures hold the PCM hash of each stream.
 
 ## Decisions for the lead
 
