@@ -26,7 +26,7 @@ public static class VerificationText
             else if (tally.NotChecked > 0)
             {
                 anyProblem = true;
-                string reason = tally.Covers == ChecksumCoverage.DecodedAudio ? $": {Reason(verification, tally)}" : string.Empty;
+                string reason = tally.Covers == ChecksumCoverage.DecodedAudio ? $": {tally.NotComparedReason ?? Reason(verification, tally)}" : string.Empty;
                 parts.Add(tally.Checked == 0 ? $"{tally.Name} not compared{reason}" : $"{tally.Name} {tally.Checked} of {tally.Stored} compared{reason}");
             }
             else

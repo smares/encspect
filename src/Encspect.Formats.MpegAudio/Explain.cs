@@ -362,9 +362,9 @@ internal static class Explain
     public const string SurroundLength = "The element's length in bytes, its four header bytes included.";
     public const string SurroundBadLength = "The element's length in bytes. It runs past the frame's ancillary data, or is shorter than the four bytes of the header, so the element is not checked.";
     public const string SurroundCrcVerified = "The CRC-12 of the element (polynomial 0x80F, initial value 0xFFF) over the bytes after it. It matches the one computed.";
-    public const string SurroundCrcFailed = "The CRC-12 of the element (polynomial 0x80F, initial value 0xFFF) over the bytes after it. It differs from the one computed, so the spatial data are damaged.";
+    public const string SurroundCrcFailed = "The CRC-12 of the element (polynomial 0x80F, initial value 0xFFF) over the bytes after it. It differs from the one computed: the element is damaged, or laid out in a way the analyzer does not know.";
     public const string SurroundCrcUnchecked = "The CRC-12 of the element. It is not checked, since the element's length is wrong.";
-    public const string SurroundData = "The spatial data, not decoded: their fields are not known. Only the stereo downmix is decoded.";
+    public const string SurroundData = "The spatial data, not decoded yet (decoding is planned for 0.6). Only the stereo downmix is decoded.";
     public const string StatSurround = "MP3 Surround's elements. Their data are not decoded: only the stereo downmix is.";
     public const string StatSurroundFrames = "The frames that have an MP3 Surround element.";
     public const string StatSurroundWithout = "The frames whose ancillary data hold no MP3 Surround element.";

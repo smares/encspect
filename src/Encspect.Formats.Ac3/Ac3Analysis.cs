@@ -309,6 +309,13 @@ internal sealed class Ac3Analysis
     // The program in progress follows a gap: what lies between its frames is no frame.
     public void NoteGap() => _gaps++;
 
+    // The container left something out before the next frame: the unit held ends there, and the next one follows a gap.
+    public void NoteLoss()
+    {
+        CommitUnit(endsAtGap: true);
+        _gaps++;
+    }
+
     // The feed a frame goes to: the one of the program it continues, or a new one (with its session) where it starts a program, as Assign will decide. Dependent frames,
     // E-AC-3 at a reduced sample rate and the frames of bsid 9 and 10 start none.
     private DecodeFeed? PrepareFeed(Region region, long offset, SyncFrame header)
