@@ -85,6 +85,16 @@ public class Mp3SurroundElementTests
     public void Each_finding_of_the_elements_has_its_severity(string name, string code, Severity severity) =>
         Assert.Equal(severity, Assert.Single(Analyze(name).Findings, f => f.Code == code).Severity);
 
+    [Fact]
+    public void Nothing_behind_a_coherence_layer_without_a_size_is_read()
+    {
+        Node element = All(Analyze("configurations").Root).Where(n => n.Name == "Surround Element")
+            .Single(n => All(n).Where(f => f.Name.StartsWith("Layer ", StringComparison.Ordinal)).Select(f => f.Value!.ToString()).SequenceEqual(["parameter block", "coherence", "converter flag"]));
+
+        Assert.Contains(element.Children, c => c.Name == "Coherence");
+        Assert.DoesNotContain(element.Children, c => c.Name == "Converter Flag");
+    }
+
     private static Report Analyze(string name) => Fixtures.AnalyzeMpeg($"mpeg-audio/mp3-surround/elements-{name}.mp3");
 
     private static JsonDocument Manifest(string name) =>

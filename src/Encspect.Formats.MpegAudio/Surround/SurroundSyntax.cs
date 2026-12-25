@@ -203,6 +203,7 @@ internal static class SurroundSyntax
         }
 
         bool hasParameters = false;
+        bool isEnded = false;
         for (int i = 0; i < config.Layers.Length; i++)
         {
             SurroundLayer layer = config.Layers[i];
@@ -255,18 +256,21 @@ internal static class SurroundSyntax
             {
                 Reader block = size < 0 ? bits : bits.Confined(size);
                 ReadCoherence(ref block, basis, data);
-                bits.Position = size < 0 ? block.Position : from + size;
-                if (size < 0 && i == config.Layers.Length - 1)
+                if (size < 0)
                 {
-                    // Fraunhofer's decoder does not know this layer, so it checks nothing behind it; the filling bits belong to what is shown only.
-                    data.IsCoherenceValid &= ReadFilling(ref bits, data);
-                    return;
+                    // Fraunhofer's decoder does not know this layer, so without a size it ends the element: nothing behind it counts. Where it is the last
+                    // one, the filling bits belong to what is shown only.
+                    bits.Position = block.Position;
+                    if (i == config.Layers.Length - 1)
+                    {
+                        data.IsCoherenceValid &= ReadFilling(ref bits, data);
+                    }
+
+                    isEnded = true;
+                    break;
                 }
 
-                if (size < 0 && !data.IsCoherenceValid)
-                {
-                    return;
-                }
+                bits.Position = from + size;
             }
             else if (size >= 0)
             {
@@ -281,7 +285,7 @@ internal static class SurroundSyntax
             }
         }
 
-        if (data.Error == SurroundError.None && !ReadFilling(ref bits, data))
+        if (data.Error == SurroundError.None && !isEnded && !ReadFilling(ref bits, data))
         {
             data.Error = SurroundError.FillingBits;
         }

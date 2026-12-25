@@ -164,7 +164,7 @@ Every frame has an element for its 1,152 samples. Behind the CRC:
 - **Parameter block (layer type 1):** two parameter sets of 576 samples each. Per set the six active-channel flags; for right, center, LFE, left surround and right surround the level relative to the left channel, in 20 bands (one for the LFE), 17 steps of 3 dB from -24 to +24 dB. A coarse value of 9 steps is coded as pairs of differences or as plain numbers, and an optional bit per value refines it.
 - **Layer type 2,** written by the converter: 8 bits, the first a flag, 1 in its files. No decoder that was tried uses it.
 - **Coherence (layer type 3),** written by the encoder and the converter: one value of 0 to 7 per band and set, how alike each front channel and its surround channel are, both sides together. No decoder that was tried uses it: with the block as written, all 7, all 0 or removed, decoder 1.4 writes the same samples.
-- **Other types,** and a second layer of type 1, are skipped by their size; one without a size ends the element, and the filling bits are not checked then. Type 2 may occur again and is read each time. No known encoder writes either.
+- **Other types,** and a second layer of type 1, are skipped by their size; one without a size ends the element, and the filling bits are not checked then. The same holds for a coherence layer without a size, which decoder 1.4 does not know. Type 2 may occur again and is read each time. No known encoder writes either.
 
 The format doc states the full syntax when the parser is built.
 

@@ -482,6 +482,9 @@ def configurations(rng):
         last = configuration(layers=((1, None), (kind, None), (3, None)))
         element_, decision, levels, _ = plain_frame(state, rng, last, layers=lambda p, c: [(p, None), (unknown, None)])
         frames.append((element_, decision, levels, None))
+    # A coherence layer without a size ends the element where layers follow it: they are not read.
+    open_coherence = configuration(layers=((1, None), (3, None), (2, 4)))
+    frames.append(plain_frame(state, rng, open_coherence, layers=lambda p, c: [(p, None), (c, None), (flag, 4)]))
     # A change from version 1 to 2 and back restarts; refused configurations switch off until an accepted one.
     frames.append(plain_frame(state, rng, configuration(short=False, version=2)))
     frames.append(plain_frame(state, rng))
