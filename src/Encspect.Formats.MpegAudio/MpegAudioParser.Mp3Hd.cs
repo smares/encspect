@@ -4,7 +4,7 @@ using Encspect.Formats.MpegAudio.Mp3Hd;
 namespace Encspect.Formats.MpegAudio;
 
 // mp3HD (docs/design/mp3hd.md): the data of the ID3v2 frame XHD3 before the stream, read where the first stream is MPEG-1 Layer III, and held against the
-// stream's frames. The lossless frames are not read.
+// stream's frames. The lossless frames are read in MpegAudioParser.Mp3HdFrames.cs.
 public sealed partial class MpegAudioParser
 {
     // An ID3v2 tag's size has 28 bits. A tag this close below them may be cut: mp3HD encoder 1.5.0 ends the whole file there without a message.
@@ -32,6 +32,7 @@ public sealed partial class MpegAudioParser
         Mp3HdData data = Mp3HdReader.Read(payload, context);
         ReportSampleCount(context, data);
         bool hasTableMismatch = CompareMp3Stream(state, context, first, data);
+        ReadLosslessFrames(state, context, first, payload, data, ref hasTableMismatch);
         ReportTableAndTagSize(context, payload, data, hasTableMismatch);
     }
 

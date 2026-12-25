@@ -3,7 +3,7 @@ using Encspect.Core;
 namespace Encspect.Host;
 
 // mp3HD (docs/design/mp3hd.md): an ordinary MP3 stream with the data that restores the original samples in an ID3v2 frame XHD3 before it. The MPEG audio parser
-// reads the data's header and table where MPEG-1 Layer III follows; this states what no parser sees (mp3hd.unexpected-stream) and, while the data are not decoded,
+// reads the data where MPEG-1 Layer III follows; this states what no parser sees (mp3hd.unexpected-stream) and, while the data are not decoded,
 // their share of the file and average bitrate, known only where the frame, the stream's duration and the file's length are together.
 internal static class Mp3Hd
 {
@@ -72,7 +72,7 @@ internal static class Mp3Hd
         string share = (bytes * 100.0 / fileLength).ToString("0.0", System.Globalization.CultureInfo.InvariantCulture);
         long rate = (long)Math.Floor((bytes * 8.0 / duration / 1000.0) + 0.5);
         findings.Add(new Finding(Severity.Info, "mp3hd.lossless-data",
-            $"The file is MP3 with mp3HD lossless data: {Counts.Of(bytes, "byte", "bytes")} in {where}, {share}% of the file and {rate} kbit/s on average over the MP3 stream's duration (both computed from these sizes). It is not decoded: the format, the figures and the measurements are those of the MP3 stream, which is lossy, and whether the data still belong to it cannot be checked.",
+            $"The file is MP3 with mp3HD lossless data: {Counts.Of(bytes, "byte", "bytes")} in {where}, {share}% of the file and {rate} kbit/s on average over the MP3 stream's duration (both computed from these sizes). It is not decoded: the format, the figures and the measurements are those of the MP3 stream, which is lossy.",
             first));
     }
 

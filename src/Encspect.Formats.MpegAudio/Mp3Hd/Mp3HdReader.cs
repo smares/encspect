@@ -19,6 +19,18 @@ internal sealed class Mp3HdData
 
     public FrameAccessTable? Table { get; set; }
 
+    // The lossless layer's node, where its frames are read: their place in the payload, the width of the stereo mode field and whether the bits are stuffed.
+    public Node? LayerNode { get; set; }
+
+    public long FrameDataStart { get; set; }
+
+    public int StereoModeWidth { get; set; }
+
+    public bool IsStuffed { get; set; }
+
+    // The samples the decoder drops at the start on top of the delay.
+    public long StartOffset { get; set; }
+
     // The bytes of the lossless frames as far as they are there, and whether the data hold all the header states.
     public long FrameDataLength { get; set; }
 
@@ -26,7 +38,7 @@ internal sealed class Mp3HdData
 }
 
 // Reads the header, the lossless layer's header and the frame access table of mp3HD's data into nodes under the frame's "Lossless Data" node, as the
-// clean-room description lays them out. The lossless frames are not read. Everything is bounded by the payload's length, never by a size it states.
+// clean-room description lays them out. The lossless frames are read after them (Mp3HdFrameReader). Everything is bounded by the payload's length, never by a size it states.
 internal sealed class Mp3HdReader(TagPayload payload, ParseContext context)
 {
     private const int MaxSizeWidth = 5;
@@ -213,7 +225,8 @@ internal sealed class Mp3HdReader(TagPayload payload, ParseContext context)
 
             int frames = (offset[0] << 3) | (offset[1] >> 5);
             int extra = ((offset[1] & 0x0F) << 7) | (offset[2] >> 1);
-            Node node = NewNode("Start Offset", _position, 3, NodeValue.Integer((frames * 1152L) + extra, "samples"), ExplainMp3Hd.StartOffset);
+            _data.StartOffset = (frames * 1152L) + extra;
+            Node node = NewNode("Start Offset", _position, 3, NodeValue.Integer(_data.StartOffset, "samples"), ExplainMp3Hd.StartOffset);
             node.Add(NewNode("Frames", _position, 2, NodeValue.Integer(frames), ExplainMp3Hd.StartFrames));
             node.Add(NewNode("Samples", _position + 1, 2, NodeValue.Integer(extra), ExplainMp3Hd.StartSamples));
             fields.Add(node);
@@ -393,8 +406,13 @@ internal sealed class Mp3HdReader(TagPayload payload, ParseContext context)
             return;
         }
 
+        _data.FrameDataStart = _position;
         _data.FrameDataLength = end - _position;
-        if (_position < end)
+        if (_position < end && flags >> 6 != 3)
+        {
+            (_data.LayerNode, _data.StereoModeWidth, _data.IsStuffed) = (layer, flags >> 6, (flags & 0x08) != 0);
+        }
+        else if (_position < end)
         {
             layer.Add(NewNode("Frame Data", _position, end - _position, NodeValue.Integer(end - _position, "bytes"), ExplainMp3Hd.FrameData));
         }

@@ -10,6 +10,9 @@ internal static class SbrRecord
     public const int Pair = 3;
     public const int HasHeader = 4;
 
+    // HasHeader of a USAC unit that states the whole header (sbrHeader), where 1 is its sbrInfo alone.
+    public const int FullHeader = 2;
+
     // The header's fields, in the order of sbr_header.
     public const int AmpRes = 5;
     public const int StartFrequency = 6;

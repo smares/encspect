@@ -5,7 +5,7 @@ namespace Encspect.Core;
 public enum WithholdReason
 {
     // The output after a gap or an unreadable unit that depends on the state the lost unit left: an overlap, a filter's history, a
-    // predictor that has not converged.
+    // predictor that has not converged. Not written (DecodeContext.Withhold), but for output a decoder writes while a state restarted at the gap settles (WithholdFromMeasurements).
     AfterGap,
 
     // The output after frames of 0 bytes (Opus DTX or lost frames), which carry no data to decode.

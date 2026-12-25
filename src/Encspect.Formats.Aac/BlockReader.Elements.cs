@@ -1017,7 +1017,7 @@ internal sealed partial class BlockReader
         {
             if (!_psState.TryGetValue(key, out int[]? psState))
             {
-                psState = new int[8];
+                psState = new int[PsStateValues];
                 _psState[key] = psState;
             }
 
