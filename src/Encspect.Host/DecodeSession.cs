@@ -516,7 +516,7 @@ internal sealed class DecodeSession : IDecodeSession
             };
             Add(Severity.Info, "measure.all-withheld", $"The decoder withheld all {counts.Total.ToString("N0", CultureInfo.InvariantCulture)} samples it decoded from the measurements (see the withheld samples by reason), so none of the stream is measured.", null, 1);
         }
-        else if (_status == DecodeStatus.Decoded && !_isEnded && !_isFailed && _framesDecoded == 0 && _framesUnreadable > 0 && _framesUnreadable == _framesNotDecoded
+        else if (_setup.SaysWhenEveryFrameIsLost && _status == DecodeStatus.Decoded && !_isEnded && !_isFailed && _framesDecoded == 0 && _framesUnreadable > 0 && _framesUnreadable == _framesNotDecoded
             && !run.IsStopRequested && !run.IsOutOfBudget && !run.HasSinkFailure)
         {
             record = new StreamMeasurements

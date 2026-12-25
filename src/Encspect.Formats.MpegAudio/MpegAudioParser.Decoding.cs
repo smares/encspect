@@ -422,6 +422,7 @@ public sealed partial class MpegAudioParser
                         BitsPerSample = 32,
                         Configuration = new MappedBytes(first, file),
                         IsLossy = true,
+                        SaysWhenEveryFrameIsLost = true,
                         Shared = plan,
                     });
                     Multilingual[start] = session;
