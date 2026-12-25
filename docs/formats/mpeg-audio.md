@@ -486,7 +486,7 @@ mp3HD keeps the data that restores the original samples in the ID3v2 frame `XHD3
 | `mp3hd.frame-invalid` | warning | a lossless frame cannot be read; it and those after it are not read |
 | `mp3hd.frame-size-mismatch` | warning | a group of frames does not start where the table says |
 | `mp3hd.frames-missing` | warning | the lossless frames end before the MP3 stream does |
-| `mp3hd.data-after-frames` | warning | bytes follow the last frame that the MP3 stream and the sample count need |
+| `mp3hd.data-after-frames` | warning | bytes follow the last frame that the MP3 stream and the sample count need, or the reading stopped 16 granules past a cut MP3 stream |
 | `mp3hd.duplicate-data` | warning | more than one `XHD3` frame in a tag |
 | `mp3hd.tag-size-limit` | warning or info | below |
 | `mp3hd.extra-layer` | info | a layer beyond the lossless one (high resolution, surround, extension or one without a name), whose content is unknown |
