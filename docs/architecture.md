@@ -39,7 +39,7 @@ flowchart TD
   - its text is what the report shows ("128 kbps", "0.261 s", "0x1A2B", "true");
   - names, descriptions and mixed text ("255 (none)", a frame's summary) stay text, and so does a list of numbers ("1, 5, 12");
   - JSON writes numbers and booleans as such, with `unit` beside them: `"value": 128, "unit": "kbps"`.
-- **Node kinds:** `NodeKind` says what a node stands for: a Tag (wherever it sits), a Stream (a stretch of a format's audio data, such as an MPEG Audio region), a Frame, its SideInfo, Statistics, or, by default, a Detail.
+- **Node kinds:** `NodeKind` says what a node stands for: a Tag (wherever it sits), a Stream (a stretch of a format's audio data, such as an MPEG Audio region), a Frame, its SideInfo, Statistics, a FrameExtension (a frame's extension data listed apart from the frames, hidden with them and not counted as one), or, by default, a Detail.
   - Front ends find sections by kind, never by name: `--hide` and the summary's tags read kinds.
   - So an APEv1 or APEv2 item named "Frame" is tag content, and a Monkey's Audio stream named "APE" is no tag.
 - **Bit positions:** a field that does not cover whole bytes also carries its bit offset within its first byte and its width in bits (`Node.FromBits`), so the hex view can mark the exact bits.

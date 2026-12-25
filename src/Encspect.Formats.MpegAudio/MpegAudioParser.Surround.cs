@@ -69,7 +69,7 @@ public sealed partial class MpegAudioParser
         byte[] data = build.Store.Span(r.Data, r.Bytes).ToArray();
         var mapped = new MappedBytes(data, ranges);
         int bits = r.Bytes * 8;
-        Node element = Node.FromBits("Surround Element", mapped, 0, bits, Bytes(r.Bytes), NodeKind.Detail, description, Topics.Mp3Surround);
+        Node element = Node.FromBits("Surround Element", mapped, 0, bits, Bytes(r.Bytes), NodeKind.FrameExtension, description, Topics.Mp3Surround);
         var fields = new SurroundFields(mapped, bits);
         fields.Add(element, "Sync Pattern", 0, 12, NodeValue.Hex(SurroundElement.SyncPattern, 3), Explain.SurroundSync);
         fields.Add(element, "Element Length", 12, 20, NodeValue.Integer(r.StatedLength, "bytes", "byte"), r.Status == SurroundStatus.BadLength ? Explain.SurroundBadLength : Explain.SurroundLength);
