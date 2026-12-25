@@ -186,10 +186,12 @@ class Multichannel:
     """The MPEG-2 multichannel extension of one frame, without dynamic crosstalk."""
 
     def __init__(self, center=1, surround=2, lfe=0, audio_mix=0, dematrix=0, ml=0, ml_fs=0, ml_layer=0,
-                 copyright_bit=0, copyright_start=0, n_ad_bytes=None, tc_alloc=(0,), prediction=None,
+                 copyright_bit=0, copyright_start=0, n_ad_bytes=None, tc_alloc=(0,), prediction=None, ml_data=None,
                  lfe_alloc=0, seed=1, bad_crc=False, continues=False, declared_ad_bytes=None, empty=False, dynamic=None, lfe_scalefactor=30, accepted=False):
         self.center, self.surround, self.lfe, self.audio_mix, self.dematrix = center, surround, lfe, audio_mix, dematrix
         self.ml, self.ml_fs, self.ml_layer = ml, ml_fs, ml_layer
+        # What follows the multichannel data: a function that appends the multilingual data to the bits.
+        self.ml_data = ml_data
         self.copyright_bit, self.copyright_start = copyright_bit, copyright_start
         self.n_ad_bytes = n_ad_bytes  # None: no extension bitstream
         self.tc_alloc = tc_alloc  # one value for all subband groups, or twelve
@@ -367,6 +369,8 @@ class Multichannel:
                     if alloc.get((ch, sb)):
                         count, code = zero_code(table[sb][alloc[(ch, sb)]])
                         bits.put(code, count)
+        if self.ml_data:
+            self.ml_data(bits)
 
         node = "Multichannel/"
         fields["Multichannel"] = self.configuration()

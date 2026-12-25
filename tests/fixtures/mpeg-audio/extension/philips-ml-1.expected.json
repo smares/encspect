@@ -1,0 +1,13 @@
+{
+  "description": "MPEG-1 Layer II, 2/0 with one multilingual channel, all in the base frames, encoded by Philips' multichannel encoder 2.5 (pub_enc -C 200 -b 384 -B 384 -g) from sines with noise.",
+  "encoder": {
+    "tool": "philips_mc_tool.py",
+    "name": "Philips multichannel encoder",
+    "version": "2.5"
+  },
+  "multilingual": {
+    "channels": 1,
+    "sample_rate": 48000
+  },
+  "findings": []
+}

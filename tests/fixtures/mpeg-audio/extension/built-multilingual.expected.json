@@ -1,0 +1,7 @@
+{
+  "description": "MPEG-1 Layer II at 48000 Hz and 384 kbps, 3/2 with two multilingual channels in the base frames: the third frame has a scalefactor index of 63 and the multilingual data of the fifth run past the frame.",
+  "findings": [
+    "mpeg-audio.multilingual-value-forbidden",
+    "mpeg-audio.multilingual-too-long"
+  ]
+}
