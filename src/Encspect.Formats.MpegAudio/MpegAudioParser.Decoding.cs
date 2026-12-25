@@ -188,7 +188,7 @@ public sealed partial class MpegAudioParser
                         IsUnreadable = isUnreadable || lent.IsEmpty,
                         IsDamaged = (facts.Problems & WalkProblems.HuffmanOverrun) != 0,
                         FailsChecksum = failsChecksum,
-                        FollowsGap = PendingGap,
+                        FollowsGap = PendingGap && first0 > 0,
                     });
                 }
             }
@@ -212,7 +212,7 @@ public sealed partial class MpegAudioParser
                         IsWalked = isReadable && !lent.IsEmpty,
                         IsUnreadable = !isReadable || lent.IsEmpty,
                         FailsChecksum = failsChecksum,
-                        FollowsGap = PendingGap,
+                        FollowsGap = PendingGap && first0 > 0,
                     });
                 }
             }
@@ -522,7 +522,9 @@ public sealed partial class MpegAudioParser
                 IsUnreadable = isUnreadable || lent.IsEmpty,
                 IsDamaged = (facts.Problems & WalkProblems.HuffmanOverrun) != 0,
                 FailsChecksum = entry.FailsCrc || state.Build.FailsContainerCheck(entry.Offset, entry.Length) || state.Build.RunsFailContainerCheck(entry.RunsBefore, entry.RunsAfter),
-                FollowsGap = isPending,
+                // Bytes between a VBR header frame and the first audio frame are no lost frame, as leading junk is none; after a lost or failed
+                // first frame the host marks the next one itself.
+                FollowsGap = isPending && firstSample > 0,
             });
         }
 
@@ -571,7 +573,9 @@ public sealed partial class MpegAudioParser
                     IsWalked = isReadable && !lent.IsEmpty,
                     IsUnreadable = !isReadable || lent.IsEmpty,
                     FailsChecksum = entry.FailsCrc || pair is { FailsCrc: true } || state.Build.FailsContainerCheck(entry.Offset, entry.Length),
-                    FollowsGap = isPending,
+                    // Bytes between a VBR header frame and the first audio frame are no lost frame, as leading junk is none; after a lost or failed
+                    // first frame the host marks the next one itself.
+                    FollowsGap = isPending && firstSample > 0,
                 });
             }
 

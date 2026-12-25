@@ -5,8 +5,10 @@ using Xunit.Abstractions;
 
 namespace Encspect.Tests.Formats.MpegAudio;
 
-// One frame of a Layer II pair with an MPEG-2 extension bitstream damaged, at every place (docs/design/damaged-units.md): every sample that is written and measured
-// must be within 4 LSB of 16 bits of the undamaged pair's, and a damaged extension frame must cost something.
+// One frame of a Layer II pair with an MPEG-2 extension bitstream damaged, in every frame, the first and the last included (docs/design/damaged-units.md): every sample
+// that is written and measured must be within 4 LSB of 16 bits of the undamaged pair's. The damage is of the kinds listed in Fault, detected by a checksum, a sync
+// word or a length; damage past the bits a CRC covers that leaves those intact is not tested and passes unseen. A case that falls back to the stereo base, or whose
+// first frame is no longer the file's, is another stream and is left out.
 public class ExtensionDamageTests(ITestOutputHelper output)
 {
     private const int Frame = 1152;
@@ -81,7 +83,7 @@ public class ExtensionDamageTests(ITestOutputHelper output)
         long measured = 0;
         long left = 0;
         Assert.True(intact.Channels > 2);
-        for (int k = 1; k < frames - 1; k++)
+        for (int k = 0; k < frames; k++)
         {
             byte[] damagedMain = [.. main];
             byte[] damagedExtension = [.. extension];
@@ -121,7 +123,7 @@ public class ExtensionDamageTests(ITestOutputHelper output)
 
             Decoded actual = Decode(damagedMain, damagedExtension);
             // Where the count of lost frames is unknown, or the pairs may be shifted, the stereo base is decoded, which is another stream.
-            if (actual.Channels != intact.Channels || actual.Frames[0] != 0)
+            if (actual.Channels != intact.Channels || actual.Frames[0] != 0 || actual.Frames.Count < 2)
             {
                 continue;
             }
