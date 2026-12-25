@@ -265,7 +265,8 @@ public sealed class VorbisCommentTagParser : ITagParser
             string description = separator < 0 ? Explain.NoSeparator : isFieldName ? Explain.Field(name) : Explain.InvalidName;
             string? topic = isFieldName ? Explain.FieldTopic(name) : null;
             Node comment = Node.FromMapped(isFieldName && separator <= 64 ? name : "Comment", data, start, end, separator < 0 ? name : value, description: description, topic: topic);
-            comment.Add(Node.FromMapped("Length", data, start, textStart, NodeValue.Integer(end - textStart, "bytes"), description: Explain.Length));
+            // The field's own value: a comment the data cuts short (vorbis-comment.length-overrun) states more than it holds.
+            comment.Add(Node.FromMapped("Length", data, start, textStart, NodeValue.Integer(BinaryPrimitives.ReadUInt32LittleEndian(data.Span[start..textStart]), "bytes"), description: Explain.Length));
             if (separator < 0)
             {
                 comment.Add(Node.FromMapped("Text", data, textStart, end, name, description: Explain.Text));

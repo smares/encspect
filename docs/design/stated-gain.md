@@ -272,6 +272,9 @@ One group, placed right before `Sample Peak (dBFS)` and the measured columns aft
 | `mp4.loudness-reserved` | Warning | reserved bits that are not 0, a measurement system above 6, room type above 2 or mixing level above 31, a reserved method or reliability | 23003-4 Tables A.49 to A.52 |
 | `mp4.loudness-box-unread` | Info | a version above 1 or a loudness info type other than 0; not read | the syntax read is that of versions 0 and 1, type 0 |
 | `mp4.replaygain-invalid` | Info | as `ape.replaygain-invalid` | ReplayGain 2.0 specification |
+| `matroska.replaygain-invalid`, `asf.replaygain-invalid` | Info | as `ape.replaygain-invalid` | ReplayGain 2.0 specification |
+| `matroska.loudness-invalid` | Info | an `EBU_R128_*` SimpleTag without a TagBinary of 4 or 8 bytes holding a finite number below 1,000,000 in magnitude; an empty TagString or TagBinary states that no value applies and is no finding | draft-ietf-cellar-tags-25, section 4.10; RFC 9559 section 24.2 |
+| `matroska.r128-gain-invalid` | Info | an `R128_*` SimpleTag that is no integer as `opus.r128-gain-invalid` has it | RFC 7845 5.2.1 |
 | `wav.bext-loudness-out-of-range` | Warning | a loudness value outside its range that is not 0x7FFF; shown today as "out of range, ignored" without a finding | EBU Tech 3285 v2, 2.4 |
 | `ac-3.emdf-loudness-dialnorm-differs` | Warning | the loudness that loudcorrdialgat names, limited to dialnorm's -31 to -1 dB, differs from it by more than half a dB | ETSI TS 102 366 H.3.1.3.8, H.3.1.3.10, H.3.1.3.35 |
 | `ac-3.emdf-loudness-version` | Info | payload 1 with a version other than 1, or payload 4 with one other than 0; not read | the same, H.3.1.3.1, H.3.4.3.1 |
@@ -333,6 +336,16 @@ As built for pull request 3:
 As built for pull request 5:
 
 - The syntax is that of ETSI TS 102 366 V1.4.1 H.3.1.2 and H.3.4.2. The design's two findings are built, the mismatch only where loudcorrdialgat is sent, to half a dB after limiting the loudness to dialnorm's -31 to -1 dB, not with a speech-gated value of another gating type than the correction's (H.3.1.3.35), the reserved dialnorm 0 or a 1+1 stream; a third, `ac-3.emdf-loudness-short`, reports a payload that ends inside its fields. The true peak "since the last one stated" stays a node, and only `maxtruepk` is an entry. Fill bits that are not 0 and a prgmbndy above 512 are `ac-3.emdf-reserved`; the loudness findings are not raised for a frame that fails its CRC.
+
+As built for pull request 6:
+
+- **Matroska, two key forms:** draft-ietf-cellar-tags-25 names `REPLAYGAIN_GAIN` and `REPLAYGAIN_PEAK` and gives the scope by TargetTypeValue (30 Track, 50 Album; other levels give no entry). FFmpeg writes the ReplayGain keys instead (`REPLAYGAIN_TRACK_GAIN` and the like, seen with `ffmpeg -metadata`), so those are read too, with the scope of the key.
+- **R128 gains:** `R128_TRACK_GAIN` and `R128_ALBUM_GAIN` SimpleTags, as FFmpeg writes them when it remuxes Ogg Opus, are listed for Opus tracks, with RFC 7845's Q7.8 form and reference.
+- **Cut values:** a value that its element, object, frame, atom or comment cuts short is shown in the tree as far as it goes and gives no entry, in every carrier that shows such a value.
+- **Which Tags count:** TargetTypeValue is 50 where absent; a Tag that targets an edition, chapter, attachment or block addition, or whose targets cannot be read, gives no entry; only the Tag's direct SimpleTags are read. A Tag with TagTrackUIDs belongs to those tracks, one without (or with 0) to every audio stream of the Segment, as file-level values.
+- **`EBU_R128_LOUDNESS`:** the draft's text ("in LUFS normalized to a Target Level of -23.0 LUFS") can be read as the loudness or as a gain; it is read as the loudness in LUFS, which its name and its four neighbors support.
+- **ASF:** the Extended Content Description's attributes are the file's; those of the Metadata and Metadata Library Objects that name a stream number belong to that stream. Only Unicode string values are read.
+- **Not entries:** WMA's `PeakValue` and `AverageLevel`, which Microsoft Learn documents as "16-bit amplitude value" without a scale or reference level, and the `WM/WMADRC*` attributes, for which it states no unit.
 
 ## Checks
 
@@ -396,7 +409,7 @@ All nine are taken as recommended by the lead on 2026-12-23.
    - (c) Raw words only, for good.
    - **Recommended: (a).** The project's rule asks for a source that can be cited or a check; the runner check is cheap and settles the scale, the Music check the reference.
    - **Observed while building pull request 4:** for the same ten words, `afinfo` prints a "sound check volume normalization gain" of -5.00 dB for `apple-lc-m4a-soundcheck-st44.m4a` and `apple-lc-m4a-music-st44.m4a` and 0.00 dB for `apple-lc-m4b-cbr-st44.m4b` (their provenance records), so the words alone do not give the gain `afinfo` states.
-6. **Matroska SimpleTags and ASF attributes,** which [planned.md](../formats/planned.md#stated-gain-and-loudness) does not list.
+6. **Matroska SimpleTags and ASF attributes,** which the item's text in [planned.md](../formats/planned.md) did not list.
    - (a) In, as the last pull request.
    - (b) Out, with a line under "not covered" in both format docs.
    - **Recommended: (a).** "The same name for every format" is the item's goal, and both parsers show the texts already.

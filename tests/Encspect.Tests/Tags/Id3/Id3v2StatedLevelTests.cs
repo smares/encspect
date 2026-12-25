@@ -46,6 +46,20 @@ public class Id3v2StatedLevelTests
         Assert.True(watch.Elapsed < TimeSpan.FromSeconds(30), $"{Count} frames took {watch.Elapsed.TotalSeconds:F0} s");
     }
 
+    // The frame declares five bytes more than the tag holds, so its "-6.52 dB" ends after "-6.": no gain of -6 dB.
+    [Fact]
+    public void AValueTheTagCutsShortStatesNoGain()
+    {
+        byte[] content = [0, .. "replaygain_track_gain\0-6.52 dB"u8];
+        byte[] frame = [.. "TXXX"u8, .. Syncsafe(content.Length), 0, 0, .. content[..^5]];
+        byte[] file = [.. "ID3"u8, 4, 0, 0, .. Syncsafe(frame.Length), .. frame, .. Audio()];
+
+        Report report = Analyzer.CreateDefault().Analyze("test.mp3", new MemoryStream(file));
+
+        Assert.Contains(report.Findings, f => f.Code == "id3v2.frame-too-large");
+        Assert.Empty(Assert.Single(report.Streams).StatedLevels);
+    }
+
     // A comment in UTF-16 (encoding 1, a byte order mark before the description and the text) gives the same words and peak as one in Latin-1.
     [Fact]
     public void ACommentInUtf16IsReadAsITunNorm()
