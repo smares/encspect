@@ -557,13 +557,14 @@ public sealed partial class MpegAudioParser
             if (isReadable && plan is not null)
             {
                 byte[] data = [];
-                if (pair is { } paired)
+                // A pair that lost or gained bytes is read as none: the base frame's part decides, as for a frame that has no extension frame.
+                if (pair is { IsLost: false } paired)
                 {
                     data = new byte[paired.DataLength];
                     state.Build.Extension!.Blocks!.ReadInto(paired.DataOffset, data);
                 }
 
-                isReadable = !header.IsMono && pair is not { IsLost: true } && ReadMultichannelData(header, _frame.AsSpan(0, length).ToArray(), data, plan, lent, firstSample, _scale);
+                isReadable = !header.IsMono && ReadMultichannelData(header, _frame.AsSpan(0, length).ToArray(), data, plan, lent, firstSample, _scale);
             }
 
             if (isDecoding)
@@ -572,7 +573,7 @@ public sealed partial class MpegAudioParser
                 {
                     IsWalked = isReadable && !lent.IsEmpty,
                     IsUnreadable = !isReadable || lent.IsEmpty,
-                    FailsChecksum = entry.FailsCrc || pair is { FailsCrc: true } || state.Build.FailsContainerCheck(entry.Offset, entry.Length),
+                    FailsChecksum = entry.FailsCrc || pair is { FailsCrc: true, IsLost: false } || state.Build.FailsContainerCheck(entry.Offset, entry.Length),
                     // Bytes between a VBR header frame and the first audio frame are no lost frame, as leading junk is none; after a lost or failed
                     // first frame the host marks the next one itself.
                     FollowsGap = isPending && firstSample > 0,

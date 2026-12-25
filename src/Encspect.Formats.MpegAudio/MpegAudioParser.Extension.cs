@@ -913,13 +913,13 @@ public sealed partial class MpegAudioParser
             if (chain.Gaps > 0)
             {
                 Add("mpeg-audio.extension-junk", _pairs.Count > 0 ? _pairs[0].Frame : -1, chain.Gaps, _ =>
-                    $"The extension bitstream holds bytes that are no extension frame in {Counts.Of(chain.Gaps, "place", "places")}.{(lostToGrowth == 0 ? string.Empty : $" {Counts.Of(lostToGrowth, "frame before such bytes is", "frames before such bytes are")} not decoded, since {Counts.Agree(lostToGrowth, "its extension frame", "their extension frames")} may have gained them.")}");
+                    $"The extension bitstream holds bytes that are no extension frame in {Counts.Of(chain.Gaps, "place", "places")}.{(lostToGrowth == 0 ? string.Empty : $" {Counts.Of(lostToGrowth, "frame before such bytes is", "frames before such bytes are")} decoded from the base frame alone, where that holds the data whole, since {Counts.Agree(lostToGrowth, "its extension frame", "their extension frames")} may have gained them.")}");
             }
 
             if (firstCut >= 0)
             {
                 string lost = lostToCuts == 0 ? string.Empty
-                    : $" {Counts.Of(lostToCuts, "frame is", "frames are")} not decoded: where a frame cut in the middle of the file lost its bytes is not known.";
+                    : $" {Counts.Of(lostToCuts, "frame is", "frames are")} decoded from the base frame alone, where that holds the data whole: where a frame cut in the middle of the file lost its bytes is not known.";
                 Add("mpeg-audio.extension-truncated", firstCut, cuts, at =>
                     $"{Counts.Of(cuts, "extension frame is", "extension frames are")} cut short of the length {Counts.Agree(cuts, "it states", "they state")}, {(cuts == 1 ? string.Empty : "the first ")}paired with the frame at {at}.{lost}");
             }
