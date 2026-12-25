@@ -127,7 +127,7 @@ internal static partial class Summary
                     $"STREAMINFO does not say how many samples the stream holds (the count is 0, as an encoder writes it when it cannot seek back); the frames hold {s.Samples}.");
             }
         }
-        else if (info.TotalSamples != s.Samples && s.Frames > 0)
+        else if (!s.IsStatedForPart && info.TotalSamples != s.Samples && s.Frames > 0)
         {
             long stated = info.TotalSamples;
             long counted = s.Samples;
@@ -145,14 +145,14 @@ internal static partial class Summary
     private static StreamVerification Verify(State s)
     {
         long md5 = s.Info is not null && !StreamInfoBlock.IsMd5Unknown(s.InfoBytes!.Span) ? 1 : 0;
-        bool matches = s.Info is not { TotalSamples: > 0 } info || info.TotalSamples == s.Samples;
+        bool matches = s.IsStatedForPart || s.Info is not { TotalSamples: > 0 } info || info.TotalSamples == s.Samples;
         bool coversAll = !s.HasGap && matches && s.CutFrames == 0 && s.UnreadableFrames == 0;
         IDecodeSession session = s.Session ?? s.Context.StartDecoding(FlacCodecParser.CodecId, new DecodeSetup { Stream = s.Stream, Channels = 1, BitsPerSample = 16 });
         return session.Finish(
         [
             new ChecksumTally { Name = ChecksumNames.HeaderCrc8, Covers = ChecksumCoverage.Header, Stored = s.Frames, Checked = s.Frames, Failed = s.Crc8Failures },
             new ChecksumTally { Name = ChecksumNames.FrameCrc16, Covers = ChecksumCoverage.CodedData, CoversAllAudio = coversAll, Stored = s.Frames, Checked = s.Frames - s.CutFrames, Failed = s.Crc16Failures },
-            new ChecksumTally { Name = ChecksumNames.StreamInfoMd5, Covers = ChecksumCoverage.DecodedAudio, CoversAllAudio = true, Stored = md5 },
+            new ChecksumTally { Name = ChecksumNames.StreamInfoMd5, Covers = ChecksumCoverage.DecodedAudio, CoversAllAudio = true, Stored = md5, NotComparedReason = s.IsStatedForPart ? "the stored MD5 is of one part of the stream's audio" : null },
         ]);
     }
 

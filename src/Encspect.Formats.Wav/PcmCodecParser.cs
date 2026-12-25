@@ -141,6 +141,7 @@ public sealed class PcmCodecParser : ICodecParser
 
         // A packet that fails its container's check (MappedBytes.FailsChecksum) marks the slice it gives bytes to.
         bool fails = false;
+        bool isAfterGap = false;
         long done = 0;
         int index = 0;
         foreach (MappedBytes packet in packets)
@@ -157,6 +158,18 @@ public sealed class PcmCodecParser : ICodecParser
 
             ReadOnlySpan<byte> data = packet.Span;
             int position = 0;
+            if (packet.FollowsGap)
+            {
+                if (held >= frameBytes && done < frames)
+                {
+                    done = Hand(session, buffer, held, pieces, node, frameBytes, done, frames, fails, isAfterGap);
+                }
+
+                held = 0;
+                fails = false;
+                pieces.Clear();
+                isAfterGap = true;
+            }
             while (position < data.Length && done < frames)
             {
                 int take = Math.Min(data.Length - position, capacity - held);
@@ -172,7 +185,8 @@ public sealed class PcmCodecParser : ICodecParser
                     }
                     else
                     {
-                        done = Hand(session, buffer, held, pieces, node, frameBytes, done, frames, fails);
+                        done = Hand(session, buffer, held, pieces, node, frameBytes, done, frames, fails, isAfterGap);
+                        isAfterGap = false;
                         DropFront(buffer, pieces, held - partial, held);
                         held = partial;
                         fails = packet.FailsChecksum;
@@ -204,7 +218,8 @@ public sealed class PcmCodecParser : ICodecParser
                 position += take;
                 if (held == capacity)
                 {
-                    done = Hand(session, buffer, held, pieces, node, frameBytes, done, frames, fails);
+                    done = Hand(session, buffer, held, pieces, node, frameBytes, done, frames, fails, isAfterGap);
+                    isAfterGap = false;
                     held = 0;
                     fails = false;
                     pieces.Clear();
@@ -214,7 +229,7 @@ public sealed class PcmCodecParser : ICodecParser
 
         if (held >= frameBytes && done < frames)
         {
-            Hand(session, buffer, held, pieces, node, frameBytes, done, frames, fails);
+            Hand(session, buffer, held, pieces, node, frameBytes, done, frames, fails, isAfterGap);
         }
     }
 
@@ -243,7 +258,7 @@ public sealed class PcmCodecParser : ICodecParser
         }
     }
 
-    private static long Hand(IDecodeSession session, byte[] buffer, int held, List<ByteRange> pieces, Node node, long frameBytes, long done, long frames, bool fails)
+    private static long Hand(IDecodeSession session, byte[] buffer, int held, List<ByteRange> pieces, Node node, long frameBytes, long done, long frames, bool fails, bool isAfterGap)
     {
         int count = (int)Math.Min(held / frameBytes, frames - done);
         if (count < 1 || !session.IsDecoding)
@@ -251,7 +266,7 @@ public sealed class PcmCodecParser : ICodecParser
             return done;
         }
 
-        session.Decode(new CodedFrame(SliceOf(buffer, (int)(count * frameBytes), pieces), node.Name, done, count) { Node = node, FailsChecksum = fails });
+        session.Decode(new CodedFrame(SliceOf(buffer, (int)(count * frameBytes), pieces), node.Name, done, count) { Node = node, FailsChecksum = fails, FollowsGap = isAfterGap });
         return done + count;
     }
 

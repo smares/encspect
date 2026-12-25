@@ -64,6 +64,13 @@ internal sealed class BitReservoir(ChunkedList<MainDataRun> runs, Func<long, lon
     // Junk between frames (a stretch where sync was lost): it adds no byte to the stream, but a decoder cannot tell whether a frame was in it.
     public void NoteJunk(long length) => _junk += length;
 
+    // The container left bytes out before the next frame, whose main data are then gone.
+    public void NoteLoss()
+    {
+        _gapPending = true;
+        _junk += 1L << 40;
+    }
+
     // Zero bytes between two frames of a chain: neither a frame nor a gap, since they cannot hold one and the stream goes on past them.
     public void NoteZeroBytes(long length) => _frameEnd += length;
 

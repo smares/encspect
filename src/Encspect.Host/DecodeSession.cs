@@ -94,7 +94,7 @@ internal sealed class DecodeSession : IDecodeSession
         try
         {
             _unitsPerByte = decoder.WorkPerInputByte;
-            _decoder = decoder.Open(new DecodeContext(_setup, _run!.Token, AddFromDecoder, DeclareOutput, AddWorkFromDecoder, LentToDecoder, WithholdFromDecoder, WithholdWrittenFromDecoder));
+            _decoder = decoder.Open(new DecodeContext(_setup, _run!.Token, AddFromDecoder, DeclareOutput, AddWorkFromDecoder, LentToDecoder, WithholdFromDecoder, WithholdWrittenFromDecoder, BreakFromDecoder));
             _status = DecodeStatus.Decoded;
         }
         catch (InvalidDataException ex)
@@ -621,6 +621,9 @@ internal sealed class DecodeSession : IDecodeSession
             _sink.Measurer?.Withhold(first, samples, reason);
         }
     }
+
+    // DecodeContext.BreakMeasurements; before the output is declared nothing has been measured that a gap could follow.
+    private void BreakFromDecoder(long position) => _sink?.Measurer?.Break(position);
 
     // Positions the decoder writes but the measurements leave out (CodedFrame.FailsChecksum, DecodeContext.WithholdFromMeasurements); the
     // front end's sink still gets the output. Spans before the declaration of the output wait for it, as the withheld ones do.
