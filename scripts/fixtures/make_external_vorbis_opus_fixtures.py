@@ -48,6 +48,7 @@ OLD_LIBVORBIS["1.1.2"] = {"name": "libvorbis 1.1.1 or 1.1.2", "confidence": "Hig
 FFMPEG_WRITER = {"name": "FFmpeg (Lavf60.16.100)", "confidence": "Low"}
 OPUSENC = {"name": "libopus 1.4", "confidence": "Medium", "writer": {"name": "opusenc 0.2", "confidence": "Low"}}
 LIBOPUS_152 = {"name": "libopus 1.5.2", "confidence": "Medium"}
+LIBOPUS_161 = {"name": "libopus 1.6.1", "confidence": "Medium"}
 FFMPEG_LIBVORBIS = {"name": "FFmpeg (Lavc60.31.102 libvorbis)", "confidence": "Medium", "writer": FFMPEG_WRITER}
 FFMPEG_VORBIS = {"name": "FFmpeg (Lavc60.31.102 vorbis)", "confidence": "Medium", "writer": FFMPEG_WRITER}
 FFMPEG_LIBOPUS = {"name": "FFmpeg (Lavc60.31.102 libopus)", "confidence": "Medium", "writer": FFMPEG_WRITER}
@@ -128,6 +129,9 @@ FIXTURES = {
     "external-libopus-mono-silk-60ms-fec": ("libopus", 48000, 1, 1.5, ["voip", "20000", "60", "1", "wb", "silk"], LIBOPUS_152, []),
     "external-libopus-stereo-hybrid-20ms": ("libopus", 48000, 2, 1.5, ["audio", "40000", "20", "1", "fb", "hybrid"], LIBOPUS_152, []),
     "external-libopus-stereo-celt-lowdelay": ("libopus", 48000, 2, 1.0, ["lowdelay", "96000", "5", "0", "fb", "celt"], LIBOPUS_152, []),
+    # libopus 1.6.1 built with the extensions (opus_enc.c, opus_tool.build_enc_extensions): Opus HD (QEXT, at 96 kHz) and DRED in the packet padding.
+    "external-libopus-qext": ("libopus-extensions", 96000, 2, 0.3, ["audio", "320000", "20", "0", "auto", "celt", "qext"], LIBOPUS_161, [("opus.hd-not-decoded", "Opus HD")]),
+    "external-libopus-dred": ("libopus-extensions", 48000, 1, 1.5, ["voip", "32000", "20", "0", "auto", "auto", "dred"], LIBOPUS_161, []),
     "external-ffmpeg-libopus": ("ffmpeg", 48000, 2, 1.5, ["-c:a", "libopus", "-b:a", "96k"], FFMPEG_LIBOPUS, []),
     "external-ffmpeg-libopus-ambisonics": ("ffmpeg", 48000, 4, 0.5, ["-c:a", "libopus", "-mapping_family", "2"], FFMPEG_LIBOPUS, []),
     "external-ffmpeg-opus": ("ffmpeg", 48000, 2, 1.5, ["-strict", "-2", "-c:a", "opus", "-b:a", "96k"], FFMPEG_OPUS, []),
@@ -180,6 +184,8 @@ LIBOPUS_SERIALS = {
     "external-libopus-mono-silk-60ms-fec": 0x4F505300 + 38,
     "external-libopus-stereo-hybrid-20ms": 0x4F505300 + 39,
     "external-libopus-stereo-celt-lowdelay": 0x4F505300 + 40,
+    "external-libopus-qext": 0x4F505300 + 80,
+    "external-libopus-dred": 0x4F505300 + 81,
     "external-libopus-ambisonics-o1": 0x4F505300 + 46,
     "external-libopus-ambisonics-o1-stereo": 0x4F505300 + 47,
     "external-libopus-ambisonics-o2": 0x4F505300 + 48,
@@ -454,6 +460,10 @@ def encode(name, tool, rate, channels, seconds, arguments, work):
         if name in SWITCH_SIGNALS:
             result["signal"] = switch_signal_name(SWITCH_SIGNALS[name])
         return result
+    elif tool == "libopus-extensions":
+        serial = LIBOPUS_SERIALS[name]
+        subprocess.run([str(opus_tool.build_enc_extensions(work)), str(source), str(target), str(serial), *arguments], check=True)
+        return {"tool": "opus_enc.c (opus_tool.py) with libopus 1.6.1, configured with --enable-qext and --enable-dred", "arguments": arguments, "rate": rate, "channels": channels, "seconds": seconds}
     elif tool == "opusenc":
         subprocess.run(["opusenc", "--quiet", *arguments, str(source), str(target)], check=True)
     else:
@@ -524,7 +534,7 @@ def main():
     if unused:
         raise SystemExit(f"STATED names no fixture: {', '.join(unused)}")
     if not only_manifests:
-        needed = {"libopus": ("cc", "cmake"), "oggenc": ("oggenc",), "opusenc": ("opusenc",), "ffmpeg": ("ffmpeg",), "aotuv": ("oggenc", "autoreconf"), "wine": ("wine",),
+        needed = {"libopus": ("cc", "cmake"), "libopus-extensions": ("cc", "make"), "oggenc": ("oggenc",), "opusenc": ("opusenc",), "ffmpeg": ("ffmpeg",), "aotuv": ("oggenc", "autoreconf"), "wine": ("wine",),
                   "xiph": ("oggenc", "autoreconf", "gcc", "git")}
         missing = sorted({tool for name in names for tool in needed[FIXTURES[name][0].split(":")[0]] if shutil.which(tool) is None})
         if missing:

@@ -1,0 +1,369 @@
+{
+ "length": 13868,
+ "regions": [
+  {
+   "name": "Ogg",
+   "offset": 0,
+   "length": 13868
+  }
+ ],
+ "encoder": {
+  "tool": "opus_enc.c (opus_tool.py) with libopus 1.6.1, configured with --enable-qext and --enable-dred",
+  "arguments": [
+   "audio",
+   "320000",
+   "20",
+   "0",
+   "auto",
+   "celt",
+   "qext"
+  ],
+  "rate": 96000,
+  "channels": 2,
+  "seconds": 0.3
+ },
+ "pages": [
+  {
+   "name": "Page",
+   "offset": 0,
+   "length": 47,
+   "serial": 1330664272,
+   "sequence": 0,
+   "granule": 0,
+   "flags": 2,
+   "crc_ok": true
+  },
+  {
+   "name": "Page",
+   "offset": 47,
+   "length": 57,
+   "serial": 1330664272,
+   "sequence": 1,
+   "granule": 0,
+   "flags": 0,
+   "crc_ok": true
+  },
+  {
+   "name": "Page",
+   "offset": 104,
+   "length": 4513,
+   "serial": 1330664272,
+   "sequence": 2,
+   "granule": 4800,
+   "flags": 0,
+   "crc_ok": true
+  },
+  {
+   "name": "Page",
+   "offset": 4617,
+   "length": 4767,
+   "serial": 1330664272,
+   "sequence": 3,
+   "granule": 10560,
+   "flags": 0,
+   "crc_ok": true
+  },
+  {
+   "name": "Page",
+   "offset": 9384,
+   "length": 4484,
+   "serial": 1330664272,
+   "sequence": 4,
+   "granule": 14712,
+   "flags": 4,
+   "crc_ok": true
+  }
+ ],
+ "streams": [
+  {
+   "serial": "0x4F505350",
+   "codec": "Opus",
+   "link": 1,
+   "pages": 5,
+   "packets": 18,
+   "has_eos": true,
+   "opus": {
+    "header": {
+     "Magic Signature": "OpusHead",
+     "Version": "1",
+     "Channels": "2",
+     "Channel Layout": "Stereo: front left, front right",
+     "Pre-skip": "312 samples",
+     "Input Sample Rate": "96000 Hz",
+     "Output Gain": "+0.00 dB",
+     "Mapping Family": "0 (mono or stereo)"
+    },
+    "comment": {
+     "vendor": "libopus 1.6.1",
+     "comments": []
+    },
+    "packets": [
+     [
+      153,
+      1334
+     ],
+     [
+      1487,
+      783
+     ],
+     [
+      2270,
+      782
+     ],
+     [
+      3052,
+      782
+     ],
+     [
+      3834,
+      783
+     ],
+     [
+      4668,
+      782
+     ],
+     [
+      5450,
+      784
+     ],
+     [
+      6234,
+      787
+     ],
+     [
+      7021,
+      786
+     ],
+     [
+      7807,
+      788
+     ],
+     [
+      8595,
+      789
+     ],
+     [
+      9432,
+      788
+     ],
+     [
+      10220,
+      1245
+     ],
+     [
+      11465,
+      775
+     ],
+     [
+      12240,
+      772
+     ],
+     [
+      13012,
+      856
+     ]
+    ],
+    "tocs": [
+     [
+      [
+       31,
+       1,
+       3,
+       1
+      ]
+     ],
+     [
+      [
+       31,
+       1,
+       3,
+       1
+      ]
+     ],
+     [
+      [
+       31,
+       1,
+       3,
+       1
+      ]
+     ],
+     [
+      [
+       31,
+       1,
+       3,
+       1
+      ]
+     ],
+     [
+      [
+       31,
+       1,
+       3,
+       1
+      ]
+     ],
+     [
+      [
+       31,
+       1,
+       3,
+       1
+      ]
+     ],
+     [
+      [
+       31,
+       1,
+       3,
+       1
+      ]
+     ],
+     [
+      [
+       31,
+       1,
+       3,
+       1
+      ]
+     ],
+     [
+      [
+       31,
+       1,
+       3,
+       1
+      ]
+     ],
+     [
+      [
+       31,
+       1,
+       3,
+       1
+      ]
+     ],
+     [
+      [
+       31,
+       1,
+       3,
+       1
+      ]
+     ],
+     [
+      [
+       31,
+       1,
+       3,
+       1
+      ]
+     ],
+     [
+      [
+       31,
+       1,
+       3,
+       1
+      ]
+     ],
+     [
+      [
+       31,
+       1,
+       3,
+       1
+      ]
+     ],
+     [
+      [
+       31,
+       1,
+       3,
+       1
+      ]
+     ],
+     [
+      [
+       31,
+       1,
+       3,
+       1
+      ]
+     ]
+    ],
+    "statistics": {
+     "Packets": "16",
+     "Frames": "16",
+     "Coded Samples": "15360 samples",
+     "Start Trimming": "312 samples",
+     "Start Offset": "0 samples",
+     "End Trimming": "648 samples",
+     "Samples": "14400 samples",
+     "Duration": "0.300 s",
+     "Average Bitrate": "340.4 kbps",
+     "Minimum Bitrate": "308.8 kbps",
+     "Maximum Bitrate": "533.6 kbps",
+     "Bitrate Mode": "variable",
+     "Bitrate Distribution": null,
+     "Bitrate Distribution/288 to 319 kbps": "13 packets (81.2%)",
+     "Bitrate Distribution/320 to 351 kbps": "1 packet (6.2%)",
+     "Bitrate Distribution/480 to 511 kbps": "1 packet (6.2%)",
+     "Bitrate Distribution/512 to 543 kbps": "1 packet (6.2%)",
+     "Packet Sizes": "772 to 1334 bytes, 851.0 on average",
+     "Modes": "1 mode",
+     "Modes/CELT-only": "16 frames (100.0%)",
+     "Bandwidths": "1 bandwidth",
+     "Bandwidths/Fullband (20 kHz)": "16 frames (100.0%)",
+     "Coded Bandwidth": null,
+     "Coded Bandwidth/Lowest": "20000 Hz",
+     "Coded Bandwidth/Most Common": "20000 Hz",
+     "Coded Bandwidth/Highest": "20000 Hz",
+     "Frame Sizes": "1 size",
+     "Frame Sizes/20 ms": "16 frames (100.0%)",
+     "Channel Coding": "16 stereo packets",
+     "Channel Coding/Stereo": "16 packets (100.0%)",
+     "Channel Coding/Mono": "0 packets (0.0%)",
+     "Frame Packing": "1 code",
+     "Frame Packing/Code 3 (any number of frames)": "16 packets (100.0%)",
+     "Extensions": "1911 bytes",
+     "Extensions/Opus HD": "16 packets, 1911 bytes (14.0% of the packet bytes)"
+    },
+    "encoder": {
+     "name": "libopus 1.6.1",
+     "confidence": "Medium"
+    }
+   }
+  }
+ ],
+ "stream_infos": [
+  {
+   "codec": "Opus",
+   "sample_rate": 48000,
+   "channels": 2,
+   "samples": 14400,
+   "lost_samples": 0,
+   "duration": 0.3,
+   "average_bitrate": 340.4,
+   "is_vbr": true,
+   "channel_mode": "Stereo",
+   "channel_layout": [
+    "front left",
+    "front right"
+   ],
+   "playback_group": 1,
+   "encoder": "libopus 1.6.1",
+   "encoder_confidence": "Medium"
+  }
+ ],
+ "findings": [
+  {
+   "code": "opus.hd-not-decoded",
+   "contains": "Opus HD"
+  }
+ ],
+ "crosscheck": {
+  "valid": true
+ }
+}

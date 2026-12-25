@@ -1455,6 +1455,59 @@ def opus_empty_page_bad_crc():
     f.write()
 
 
+def extension(ident, data=b"", flag=None):
+    """An extension (draft-ietf-mlcodec-opus-extension-07): a short one (ID 3 to 31) with no data or one byte, a long one with its length coded unless flag is 0."""
+    if ident < 32:
+        return bytes([ident << 1 | len(data)]) + data
+    if flag == 0:
+        return bytes([ident << 1]) + data
+    return bytes([ident << 1 | 1]) + b"\xff" * (len(data) // 255) + bytes([len(data) % 255]) + data
+
+
+def opus_extensions():
+    # One case a packet: the padding's content, and the frames of the packet.
+    repeated = bytes([4 << 1 | 1, 0x55, 50 << 1 | 1, 2, 0x61, 0x62, 2 << 1, 0x66, 1, 2, 3, 4])  # frame 0: a short one and a long one; "Repeat These Extensions" without L; frame 1's payloads
+    cases = [
+        bytes(16),                                                       # plain zero padding
+        extension(5, b"\xaa") + extension(40, b"\x01\x02\x03"),           # unassigned IDs, short and long
+        extension(124, bytes(range(1, 13)), flag=0),                     # Opus HD's experimental ID, taking the rest
+        extension(126, b"D\x0c" + bytes(range(1, 21))),                  # DRED's marker
+        extension(126, b"\x01\x02"),                                      # ID 126 without the marker
+        (repeated, 2),
+        (bytes([1 << 1, 3 << 1, 1 << 1 | 1, 0, 6 << 1, 1 << 1 | 1, 1, 7 << 1]), 2),  # separators; an increment of 0; a frame past the last
+        bytes([40 << 1 | 1, 50, 1, 2, 3]),                                # a length past the padding
+        extension(5) + bytes([40 << 1 | 1, 50, 1, 2]),                   # one that fits, then one that does not
+        b"\xff" * 12,                                                     # not extension data
+        bytes([1, 1]) + extension(6) + bytes([0, 9, 9]),                  # padding bytes, an extension, then plain padding
+        bytes([3 << 1]) * 70,                                            # more than are listed one by one
+    ]
+    audio = []
+    for case in cases * 2:
+        data, frames = case if isinstance(case, tuple) else (case, 1)
+        audio.append(v.opus_packet(31, 0, [40] * frames, code=3, vbr=False, padding_data=data))
+    packets, granules = opus_stream(v.opus_head(1, pre_skip=312, rate=48000), audio)
+    f = single("opus-extensions", packets, granules, opus_cuts(len(audio)), serial=0x0F0F0050, extension=".opus", codec="Opus")
+    f.description = ("An Opus stream whose packets carry extensions in their padding (draft-ietf-mlcodec-opus-extension-07): plain zero padding, unassigned IDs, ID 124 (Opus HD) taking the rest, "
+                     "DRED's marker on ID 126 and ID 126 without it, \"Repeat These Extensions\" over two frames, frame separators, a cut extension, padding that is not extension data, padding "
+                     "bytes before an extension and more extensions than are listed one by one. The payloads are not real coded data.")
+    f.finding("opus.hd-not-decoded", "2 packets carry extension 124")
+    f.write()
+
+
+def opus_extensions_multistream():
+    head = v.opus_head(2, family=255, streams=2, coupled=0, mapping=[0, 1])
+    first = extension(124, bytes(range(1, 9)), flag=0)
+    second = extension(32, b"\x07\x08\x09")
+    audio = [multistream_packet([(31, 0, [30], {"code": 3, "vbr": False, "padding_data": first}), (31, 0, [30], {"code": 3, "vbr": False, "padding_data": second})]) for _ in range(20)]
+    packets, granules = opus_stream(head, audio)
+    f = single("opus-extensions-multistream", packets, granules, opus_cuts(len(audio)), serial=0x0F0F0051, extension=".opus", codec="Opus")
+    f.description = ("An Opus stream of two streams per packet (mapping family 255): the first, self-delimited, carries extension 124 in its padding and the second extension 32, "
+                     "both before the next stream's frames.")
+    f.finding("opus.hd-not-decoded", "20 packets carry extension 124")
+    f.crosscheck = {"valid": True, "skip": {"opusdec": "libopusfile 0.12, which opusdec reads with, refuses channel mapping family 255 (\"Failed to open\": info.c, opus_head_parse returns OP_EIMPL for it; checked with 0.12 and opus-tools 0.2 of Ubuntu 26.04)"}}
+    f.write()
+
+
 def opus_start_negative_crc_failed():
     # The first audio page's granule position is smaller than its samples, but the page fails its CRC (the damaged byte is the position): libogg drops the page, so the start is judged
     # on the first page that passes, and the stream is decoded.
@@ -1550,7 +1603,7 @@ def vorbis_packet_ends_in_floors():
 FIXTURES = [
     vorbis_mono, vorbis_writer_claims_differ, vorbis_encoder_other_format, vorbis_encoder_vendor_wins, vorbis_encoder_fields, vorbis_stereo, vorbis_surround, vorbis_start_offset, vorbis_start_trim, vorbis_end_trim_large, vorbis_granule_errors, vorbis_packet_repeated, vorbis_granule_midstream, vorbis_granule_extreme, vorbis_empty_carrier, vorbis_end_page_repeated, vorbis_eos_then_eos, vorbis_eos_mid_then_more, vorbis_first_extreme, vorbis_skip_before_first, vorbis_skip_then_small, vorbis_short_start_trim, vorbis_packet_errors,
     vorbis_ident_invalid, vorbis_header_layout, vorbis_setup_truncated, vorbis_setup_invalid, vorbis_setup_rich, vorbis_codebook_millions, vorbis_vendors,
-    opus_toc_configs, opus_cbr, opus_multistream, opus_family255, opus_ambisonics2, opus_ambisonics3, opus_ambisonics3_counts, opus_ambisonics3_dense, opus_head_invalid, opus_granules,
+    opus_toc_configs, opus_cbr, opus_multistream, opus_extensions, opus_extensions_multistream, opus_family255, opus_ambisonics2, opus_ambisonics3, opus_ambisonics3_counts, opus_ambisonics3_dense, opus_head_invalid, opus_granules,
     opus_packets_corrupt, opus_writer_claims_differ, opus_encoder_other_format, opus_encoder_vendor_wins, opus_encoder_fields, opus_tags_variants, opus_r128_gains, opus_r128_invalid,
     vorbis_cut_last_packet, opus_cut_last_packet, opus_empty_frame_tail, opus_multistream_empty_frames,
     vorbis_empty_pages_between, opus_empty_pages_between, vorbis_cut_mid_page, opus_cut_mid_page, opus_zero_frames_packet, opus_start_negative, opus_empty_page_bad_crc, opus_start_negative_crc_failed, opus_gap_then_end_page, vorbis_packet_ends_in_floors,
