@@ -181,6 +181,7 @@ public sealed partial class MpegAudioParser
         long to = frames[end - 1].End;
         var node = new Node("Multilingual Audio", from, to - from, $"{Counts.Of(channels, "channel", "channels")}, {rate.ToString(System.Globalization.CultureInfo.InvariantCulture)} Hz")
         {
+            Kind = NodeKind.Stream,
             Description = Explain.MultilingualAudio,
             Topic = Topics.Multilingual,
         };
