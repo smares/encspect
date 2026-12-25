@@ -19,9 +19,7 @@ public sealed partial class MpegAudioParser
 
         public ChunkedList<Mp3HdFrame> Frames { get; } = new();
 
-        public ChunkedList<long> Offsets { get; } = new();
-
-        public Dictionary<int, ByteRange[]> Split { get; } = [];
+        public ChunkedList<Mp3HdPlace> Places { get; } = new();
 
         public Mp3HdFrameNodes Nodes { get; set; } = null!;
 
@@ -135,14 +133,15 @@ public sealed partial class MpegAudioParser
 
         int channels = state.Build.Frames[audio[0]].Parsed.IsMono ? 1 : 2;
         var result = new Mp3HdStream(first);
-        result.Nodes = new Mp3HdFrameNodes(result.Frames, result.Offsets, result.Split, channels, data.StereoModeWidth);
+        result.Nodes = new Mp3HdFrameNodes(result.Frames, result.Places, channels, data.StereoModeWidth);
         var mp3 = new Mp3HdMp3Frames(state, audio, channels);
         long end = data.FrameDataStart + data.FrameDataLength;
         var reader = new Mp3HdFrameReader(new Mp3HdBitReader(payload, end, data.IsStuffed), channels, data.StereoModeWidth, end);
 
-        // The granules the header's sample count needs beyond those of the first MP3 frame, which has no lossless frame.
+        // The granules the header's sample count needs after the delay. mp3HD encoder 1.5.0 writes exactly these: where they pass the last MP3 frame, the lines
+        // of the lossless frames after it are zero, and the last may hold one granule.
         long needed = data.SampleCount is { } samples and > 0 && samples <= (long)int.MaxValue * 576
-            ? Math.Max(0, ((Mp3HdDelay + data.StartOffset + samples + 575) / 576) - 2)
+            ? (Mp3HdDelay + data.StartOffset + samples + 575) / 576
             : 0;
         FrameAccessTable? table = data.Table;
         long tableSum = 0;
@@ -175,13 +174,7 @@ public sealed partial class MpegAudioParser
                 break;
             }
 
-            IReadOnlyList<ByteRange> ranges = payload.RangesOf(position, frame.Length);
-            if (ranges.Count > 1)
-            {
-                result.Split[index] = [.. ranges];
-            }
-
-            result.Offsets.Add(ranges[0].Offset);
+            result.Places.Add(Mp3HdPlace.Of(payload, frame));
             result.Frames.Add(frame);
             CheckGroup(context, data, table, index, position - data.FrameDataStart, ref tableSum, ref hasTableMismatch);
             for (int g = 0; g < frame.Granules; g++)
@@ -250,25 +243,23 @@ public sealed partial class MpegAudioParser
 
     private static void AddFrameNodes(ParseContext context, TagPayload payload, Mp3HdData data, Node layer, Mp3HdStream result, long rest, long restLength)
     {
-        IReadOnlyList<ByteRange> all = payload.RangesOf(data.FrameDataStart, data.FrameDataLength);
+        ByteRange all = payload.SpanOf(data.FrameDataStart, data.FrameDataLength);
         int count = result.Frames.Count;
-        ByteRange[] unread = restLength > 0 ? [.. payload.RangesOf(rest, restLength)] : [];
+        ByteRange unread = restLength > 0 ? payload.SpanOf(rest, restLength) : default;
         Mp3HdFrameNodes nodes = result.Nodes;
-        long offset = all[0].Offset;
-        int total = count + (unread.Length > 0 ? 1 : 0);
-        var node = new Node("Lossless Frames", offset, all[^1].End - offset, NodeValue.Integer(count, "frames", "frame"),
+        int total = count + (restLength > 0 ? 1 : 0);
+        var node = new Node("Lossless Frames", all.Offset, all.Length, NodeValue.Integer(count, "frames", "frame"),
             () => new BlockedChildren([], total, i => i < count ? nodes.Frame(i) : Unread(unread, restLength)))
         {
             Description = ExplainMp3Hd.LosslessFrames,
             Topic = Topics.Mp3Hd,
-            Ranges = all.Count > 1 ? all : null,
         };
         layer.Add(node);
         result.FramesNode = node;
         if (data.Table is { FramesPerEntry: > 0 } table)
         {
             // Entry j covers frames gj-1 to gj+g-2, so the entries' sizes end before frame g times their number, less one.
-            long past = Math.Max(0, count - ((table.FramesPerEntry * table.LosslessEntries.Count) - 1));
+            long past = table.FramesPerEntry > count ? 0 : Math.Max(0, count - ((table.FramesPerEntry * table.LosslessEntries.Count) - 1));
             table.Node.Add(new Node("Frames past the Last Entry", table.Node.Offset, table.Node.Length, NodeValue.Integer(past, "frames", "frame"))
             {
                 Description = ExplainMp3Hd.FramesPast,
@@ -278,12 +269,11 @@ public sealed partial class MpegAudioParser
         }
     }
 
-    private static Node Unread(ByteRange[] ranges, long length) =>
-        new("Unread Frame Data", ranges[0].Offset, ranges[^1].End - ranges[0].Offset, NodeValue.Integer(length, "bytes"))
+    private static Node Unread(ByteRange range, long length) =>
+        new("Unread Frame Data", range.Offset, range.Length, NodeValue.Integer(length, "bytes"))
         {
             Description = ExplainMp3Hd.UnreadFrames,
             Topic = Topics.Mp3Hd,
-            Ranges = ranges.Length > 1 ? ranges : null,
         };
 
     private static void ReportFrames(ParseContext context, Mp3HdData data, Mp3HdStream result, int audioFrames, bool hasRest, bool isUnreadable, bool hasBytesAfter,
