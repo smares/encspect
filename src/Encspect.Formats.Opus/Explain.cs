@@ -13,6 +13,7 @@ internal static class Topics
     public const string EncoderDetection = "encoder-detection";
     public const string OpusCelt = "opus-celt";
     public const string OpusSilk = "opus-silk";
+    public const string OpusExtensions = "opus-extensions";
     public const string IntensityStereo = "intensity-stereo";
     public const string BlockSwitching = "block-switching";
     public const string MidSideStereo = "mid-side-stereo";
@@ -115,6 +116,23 @@ internal static class Explain
     public const string StatLongestPitch = "The longest pitch lag any subframe of a voiced SILK frame has, counted as the shortest pitch is.";
     public const string PaddingTotal = "The padding bytes of all audio packets, which decoders ignore (RFC 6716, section 3.2.5).";
 
+    public const string PaddingWithExtensions = "Padding after the frames, which a decoder without extensions ignores (RFC 6716, section 3.2.5). The extensions in it are listed below; the value is the bytes they leave.";
+    public const string PaddingTotalBesideExtensions = "The padding bytes of all audio packets without those of the extensions in them, which Extensions counts (draft-ietf-mlcodec-opus-extension-07).";
+    public const string ExtensionsTotal = "The bytes the extensions in the packet padding take, their ID and length bytes included; separators and repeat indicators stay padding (draft-ietf-mlcodec-opus-extension-07, section 2).";
+    public const string ExtensionKindShare = "The packets that carry extensions of this kind, their bytes, and the share of the audio packets' bytes.";
+    public const string ExtensionOpusHd = "An extension with ID 124, the experimental ID the Opus HD draft (draft-ietf-mlcodec-opus-scalable-quality-extension-02) and libopus 1.6 use for a layer of higher resolution; the payload has no marker of its own, and experimental IDs may be used by others. Not decoded.";
+    public const string ExtensionDred = "An extension with ID 126 whose data begins with 'D' and a version number, the marker of DRED's experimental payload (draft-ietf-mlcodec-opus-dred-07, section 5): redundant coding of earlier audio for lost packets. Not decoded.";
+    public const string ExtensionExperimental = "An extension with an ID of 120 to 126, which the extension draft reserves for experiments (draft-ietf-mlcodec-opus-extension-07, section 2.5), without a payload marker this analyzer knows.";
+    public const string ExtensionOther = "An extension whose ID this analyzer does not know (draft-ietf-mlcodec-opus-extension-07, section 2.4); decoders skip it.";
+    public const string ExtensionRest = "The extensions of this part after the 64 listed one by one; the figures count them.";
+    public const string ExtensionId = "The extension ID, the upper 7 bits of the extension's first byte (draft-ietf-mlcodec-opus-extension-07, section 2).";
+    public const string ExtensionRepeatedId = "The ID of the extension that a Repeat These Extensions indicator repeats here, which is not coded again (draft-ietf-mlcodec-opus-extension-07, section 2.3).";
+    public const string ExtensionLengthFlag = "The L flag: for an ID below 32 whether one byte of data follows, for one from 32 on whether a length is coded or the data takes the rest of the padding (draft-ietf-mlcodec-opus-extension-07, section 2).";
+    public const string ExtensionFrame = "The frame of the packet the extension belongs to, counted from 0; frame separators and repeats move it (draft-ietf-mlcodec-opus-extension-07, sections 2.2 and 2.3).";
+    public const string ExtensionLength = "The coded length of the extension's data: each byte of 255 adds 255 and continues (draft-ietf-mlcodec-opus-extension-07, section 2).";
+    public const string ExtensionDredMarker = "DRED's experimental prefix: the letter 'D' and the draft's version number (draft-ietf-mlcodec-opus-dred-07, section 5).";
+    public const string ExtensionData = "The extension's data, not read further.";
+
     public const string Encoder = "Which program or library encoded the stream, as the analyzer concludes from the evidence below.";
     public const string Confidence = "How sure the naming is: medium, as it rests on the libopus vendor string or on ffmpeg's ENCODER ID, which other software may write too.";
     public const string Evidence = "What points to the encoder, at the bytes it was found in.";
@@ -133,5 +151,7 @@ internal static class SeriesText
     public const string FrameSizes = "The duration of each stream packet's frames, from 2.5 to 60 ms, from its TOC config (RFC 6716, section 3.1); a value stands for the frames of its stream packet, so the counts equal the tally of Frame Sizes; a packet the container cut has none, and a stream packet that breaks the framing rules has none, nor do the stream packets after it.";
     public const string ChannelCoding = "Whether each stream packet is coded as stereo or mono, from the stereo flag of its TOC byte (RFC 6716, section 3.1), as the tally of Channel Coding counts them; a multistream packet has a value for each stream packet it holds, and one the container cut has none.";
     public const string Pitch = "The pitch of each subframe of the voiced SILK frames, in samples at 48 kHz: the lag of the long-term predictor, the frame's primary lag plus the subframe's contour, coded in samples at SILK's internal rate (8 kHz narrowband, 12 kHz mediumband, 16 kHz wideband and hybrid) and held to 2 to 18 ms (RFC 6716, section 4.2.7.6.1). The subframes of a packet share its offset; a packet with several channels, frames or streams gives each in stream order. Frames that are not voiced, and the in-band redundancy, have none. Only the first 1,048,576 lags are graphed.";
+    public const string ExtensionDataSize = "The bytes of the extensions in each audio packet's padding, their ID and length bytes included; 0 for a packet without any.";
+    public const string ExtensionDataSizeOverTime = "The extension bytes of the packets that start in each second of audio.";
     public const string BitrateOverTime = "The bitrate in each second of audio: the bits of the packets that start in it over their duration.";
 }

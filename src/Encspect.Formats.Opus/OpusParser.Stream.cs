@@ -25,6 +25,9 @@ public sealed partial class OpusParser
 
         public ChunkedList<ushort> FrameLengths { get; } = new();
 
+        // The extensions of the packets that have them, in packet order.
+        public ChunkedList<ExtensionEntry> Extensions { get; } = new();
+
         // Packets that span pages, by index: their file ranges.
         public Dictionary<int, ByteRange[]> Ranges { get; } = [];
 
@@ -549,6 +552,7 @@ public sealed partial class OpusParser
             {
                 PartRecord part = Framing.Read(data[position..], s < streams - 1, _records.FrameLengths, out string? error);
                 _records.Parts.Add(part);
+                long extensionBytes = ReadExtensions(packet, index, s, position, part);
                 position += part.Length;
                 if (part.Status != PartStatus.Valid)
                 {
@@ -558,7 +562,7 @@ public sealed partial class OpusParser
 
                 if (!packet.IsCut)
                 {
-                    Tally(part);
+                    Tally(part, extensionBytes);
                 }
                 if (part.HasToc)
                 {
@@ -603,7 +607,7 @@ public sealed partial class OpusParser
                 $"{Count(count, "packet breaks", "packets break")} rule R{rule} of RFC 6716, section 3.4: in {where}, {error}; decoders refuse such a packet.");
         }
 
-        private void Tally(PartRecord part)
+        private void Tally(PartRecord part, long extensionBytes)
         {
             if (!part.HasToc)
             {
@@ -632,7 +636,7 @@ public sealed partial class OpusParser
                 _emptyFrames += length == 0 ? 1 : 0;
             }
 
-            _padding += part.Length - part.Header - data;
+            _padding += part.Length - part.Header - data - extensionBytes;
         }
 
         private void TrackPosition(MappedBytes packet)

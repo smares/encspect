@@ -180,6 +180,27 @@ def build_enc(directory):
     return binary
 
 
+def build_enc_extensions(directory):
+    """Compiles opus_enc.c against libopus 1.6.1 with Opus HD (--enable-qext) and DRED (--enable-dred), which write extensions into the packet padding, and returns the binary."""
+    target = pathlib.Path(directory) / "libopus-release-1.6.1"
+    if not target.exists():
+        with tarfile.open(fetch_reference(directory)) as tar:
+            tar.extractall(target, filter="data")
+    source = next(target.iterdir())
+    build = pathlib.Path(directory) / "libopus-build-extensions"
+    binary = pathlib.Path(directory) / "opus_enc_extensions"
+    prefix = pathlib.Path(directory) / "libopus-install-extensions"
+    library = prefix / "lib" / "libopus.a"
+    if not binary.exists():
+        build.mkdir(exist_ok=True)
+        if not library.exists():
+            subprocess.run([str(source / "configure"), "--enable-qext", "--enable-dred", "--disable-shared", "--disable-doc", "--disable-extra-programs", "CFLAGS=-ffp-contract=off -O2", f"--prefix={prefix}"],
+                           cwd=build, check=True, capture_output=True)
+            subprocess.run(["make", "-j4", "install"], cwd=build, check=True, capture_output=True)
+        subprocess.run(["cc", "-O1", "-ffp-contract=off", f"-I{prefix / 'include'}", "-o", str(binary), str(ENC_SOURCE), str(library), "-logg", "-lm"], check=True)
+    return binary
+
+
 def decode_pcm(binary, mode, arguments, output, reset_empty=False):
     """Runs opus_pcm (mode "ogg": [INPUT]; mode "bit": [CHANNELS, INPUT]; reset_empty resets the decoder at each packet of no frame data) and returns (the packets, one dict each, and the stream's channels)."""
     environment = {**os.environ, "OPUS_PCM_RESET_EMPTY": "1"} if reset_empty else None
