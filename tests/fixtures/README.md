@@ -14,7 +14,7 @@ Written by `scripts/fixtures/make_fixture_readmes.py`; do not edit it. Every fol
 - [`aac/apple`](aac/apple/README.md): 31 fixtures. Files written by Apple's AAC encoder (`afconvert`) on macOS runners, with their `.provenance.json` records.
 - [`aac/hydrogenaudio`](aac/hydrogenaudio/README.md): 3 fixtures. Files of the Hydrogenaudio decoder test packs (MIT; copyright HydrogenAudio) whose cases no other fixture covers.
 - [`aac/sample-kit`](aac/sample-kit/README.md): 45 fixtures. A selection of the files of a private sample kit, imported without running an encoder.
-- [`ac3`](ac3/README.md): 120 fixtures. AC-3 and E-AC-3.
+- [`ac3`](ac3/README.md): 138 fixtures. AC-3 and E-AC-3.
 - [`ac3/damaged-units`](ac3/damaged-units/README.md): 2 fixtures. Files whose stored checksum of one unit was changed, so that unit fails its check while its data stays intact (docs/design/damaged-units.md).
 - [`ac3/sample-kit`](ac3/sample-kit/README.md): 3 fixtures. A selection of the files of a private sample kit, imported without running an encoder.
 - [`aiff`](aiff/README.md): 166 fixtures, 120 without a description. WAV, Wave64 and AIFF.
@@ -22,7 +22,7 @@ Written by `scripts/fixtures/make_fixture_readmes.py`; do not edit it. Every fol
 - [`alac`](alac/README.md): 110 fixtures, 35 without a description. ALAC.
 - [`alac/hydrogenaudio`](alac/hydrogenaudio/README.md): 2 fixtures. Files of the Hydrogenaudio decoder test packs (MIT; copyright HydrogenAudio) whose cases no other fixture covers.
 - [`alac/sample-kit`](alac/sample-kit/README.md): 1 fixture. A selection of the files of a private sample kit, imported without running an encoder.
-- [`asf`](asf/README.md): 269 fixtures. ASF and WMA.
+- [`asf`](asf/README.md): 272 fixtures. ASF and WMA.
 - [`asf/sample-kit`](asf/sample-kit/README.md): 12 fixtures. A selection of the files of a private sample kit, imported without running an encoder.
 - [`dts`](dts/README.md): 239 fixtures. DTS and DTS-HD files.
 - [`flac`](flac/README.md): 277 fixtures, 173 without a description. FLAC.
@@ -30,7 +30,7 @@ Written by `scripts/fixtures/make_fixture_readmes.py`; do not edit it. Every fol
 - [`flac/hydrogenaudio`](flac/hydrogenaudio/README.md): 3 fixtures. Files of the Hydrogenaudio decoder test packs (MIT; copyright HydrogenAudio) whose cases no other fixture covers.
 - [`flac/sample-kit`](flac/sample-kit/README.md): 1 fixture. A selection of the files of a private sample kit, imported without running an encoder.
 - [`fuzz`](fuzz/README.md): 101 fixtures. Inputs the fuzzer (`tests/Encspect.Fuzz`) once failed on, kept as regression inputs of `FuzzRegressionTests`; the name starts with the format. Covers several formats and has no manifests.
-- [`matroska`](matroska/README.md): 271 fixtures. Matroska and WebM.
+- [`matroska`](matroska/README.md): 274 fixtures. Matroska and WebM.
 - [`matroska/damaged-units`](matroska/damaged-units/README.md): 8 fixtures. Files whose stored checksum of one unit was changed, so that unit fails its check while its data stays intact (docs/design/damaged-units.md).
 - [`measurement`](measurement/README.md): 215 fixtures. Signals, encoder-written lossy files decoded and stored as FLAC, and resampled files, each with the figures the measurements must give (`.measure.json`). Covers several formats.
 - [`monkeys-audio`](monkeys-audio/README.md): 180 fixtures, 175 without a description. Monkey's Audio.
@@ -43,7 +43,7 @@ Written by `scripts/fixtures/make_fixture_readmes.py`; do not edit it. Every fol
 - [`mpeg-audio/layer2`](mpeg-audio/layer2/README.md): 74 fixtures. MPEG audio.
 - [`mpeg-audio/layer3`](mpeg-audio/layer3/README.md): 49 fixtures. MPEG audio.
 - [`mpeg-audio/mp3pro`](mpeg-audio/mp3pro/README.md): 58 fixtures. MPEG audio.
-- [`mpeg-audio/mp3v`](mpeg-audio/mp3v/README.md): 24 fixtures. MPEG audio.
+- [`mpeg-audio/mp3v`](mpeg-audio/mp3v/README.md): 26 fixtures. MPEG audio.
 - [`mpeg-audio/music`](mpeg-audio/music/README.md): 1 fixture. MPEG audio.
 - [`mpeg-audio/sample-kit`](mpeg-audio/sample-kit/README.md): 15 fixtures. A selection of the files of a private sample kit, imported without running an encoder.
 - [`mpeg-audio/stats`](mpeg-audio/stats/README.md): 9 fixtures. MPEG audio.

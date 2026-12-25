@@ -116,7 +116,7 @@ public sealed partial class MpegAudioParser
                 PlusVScan plusV = stream.PlusV!;
                 node.Add("Mode", start, length, plusV.IsHalfRate ? "half-rate" : "full-rate", ExplainPlusV.Mode, Topics.Mp3V);
                 state.Findings.AddNow(Severity.Info, "mpeg-audio.mp3v",
-                    $"The stream is MP3+V: ancillary data carry PlusV blocks that describe the upper half of the spectrum. Decoders without PlusV play only the MP3 core at {header.SampleRate} Hz, and so does Encspect for now: only the core is decoded.", node);
+                    $"The stream is MP3+V: ancillary data carry PlusV blocks that describe the upper half of the spectrum. Decoders without PlusV play only the MP3 core at {header.SampleRate} Hz.", node);
             }
             else
             {

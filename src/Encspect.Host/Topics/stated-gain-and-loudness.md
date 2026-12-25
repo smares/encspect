@@ -1,7 +1,7 @@
 ---
 id: stated-gain-and-loudness
 title: Stated gain and loudness
-related: loudness, sample-peak-and-true-peak, replaygain, dialogue-normalization, lame-tag, bwf-broadcast-extension, measurements, sound-check
+related: loudness, sample-peak-and-true-peak, replaygain, dialogue-normalization, lame-tag, bwf-broadcast-extension, measurements, sound-check, eac3-loudness-metadata
 references: ITU-R BS.1770-5; EBU R 128; EBU Tech 3285 v2; ATSC A/52:2018 5.4.2.8; ETSI TS 102 114 5.4.2; RFC 7845 5.1; ISO/IEC 14496-3; ISO/IEC 23003-4
 ---
 
@@ -13,4 +13,4 @@ references: ITU-R BS.1770-5; EBU R 128; EBU Tech 3285 v2; ATSC A/52:2018 5.4.2.8
 
 **Stated against measured.** These values are claims written by an encoder or a tagger, sometimes from other audio than the file now holds. The analyzer lists them apart from what it [measures](measurements), applies none but Opus's output gain, and draws no difference or verdict between the two. Where a file states contradicting values, all are listed.
 
-**What you see.** The Stated block of a stream: each value with its field, where it is stored, and its reference level. Encspect reads these from a format's own fields, from ReplayGain, R128, RVA2 and RVAD tags, and from [Sound Check](sound-check)'s iTunNORM peak and MP4's `ludt` box, not yet from the tags of Matroska or ASF. Gains that change with the signal, such as AC-3's dynrng, are series instead.
+**What you see.** The Stated block of a stream: each value with its field, where it is stored, and its reference level. Encspect reads these from a format's own fields, from ReplayGain, R128, RVA2 and RVAD tags, and from [Sound Check](sound-check)'s iTunNORM peak, MP4's `ludt` box and the tags of Matroska and ASF. Gains that change with the signal, such as AC-3's dynrng, are series instead.

@@ -476,6 +476,58 @@ fixture("writer-stamp-not-last", "The same attributes with another attribute (WM
         lambda: stamp_file([("WMFSDKVersion", 0, "12.0.26100.1"), ("WM/EncodingSettings", 0, "Lavf60.16.100"), ("WM/ToolName", 0, "Tagger 1.0")]),
         WMA_NOISE + [finding("wma.writer-claim-differs", "Lavf60.16.100")] , {"ffprobe": False, "reason": "the media objects are not Windows Media Audio superframes."})
 
+# ---- what the replaygain_* attributes state (docs/design/stated-gain.md) ----
+
+
+def stated_gain(scope, value, field):
+    return f"{scope} gain {value} dB @ 89.00 dB SPL; ASF {field}"
+
+
+# The entries each fixture's streams state, a stream's own before the file's.
+STATED_OF_FILE = [stated_gain("track", "-6.50", "REPLAYGAIN_TRACK_GAIN"), "track peak -0.10 dBFS; ASF REPLAYGAIN_TRACK_PEAK", stated_gain("album", "-7.25", "REPLAYGAIN_ALBUM_GAIN")]
+STATED = {
+    "stated-gain": [*STATED_OF_FILE, stated_gain("track", "1.25", "REPLAYGAIN_TRACK_GAIN"), "track peak -6.02 dBFS; ASF REPLAYGAIN_TRACK_PEAK", *STATED_OF_FILE],
+    "stated-gain-invalid": [],
+    "stated-gain-cut": [],
+}
+
+
+def stated_gain_file():
+    return m.asf_file(
+        [pcm(1), pcm(2),
+         m.extended_content_description([("replaygain_track_gain", 0, "-6.50 dB"), ("REPLAYGAIN_TRACK_PEAK", 0, "0.988553"), ("replaygain_album_gain", 0, "-7.25 dB"),
+                                         ("replaygain_reference_loudness", 0, "89.0 dB")]),
+         m.metadata([(2, "replaygain_track_gain", 0, "+1.25 dB")]),
+         m.metadata_library([(2, "replaygain_track_peak", 0, "0.5", 0)])],
+        objects_in([1, 2], 4, 60, 256), 256, file_id=FILE_ID, play=500_000)
+
+
+fixture("stated-gain", "Two PCM streams and replaygain_* attributes: those of the whole file in the Extended Content Description Object and a track gain and peak of the second stream "
+        "in a Metadata Object and a Metadata Library Object.", stated_gain_file)
+
+
+def stated_gain_invalid_file():
+    return m.asf_file(
+        [pcm(1), m.extended_content_description([("replaygain_track_gain", 0, "loud"), ("replaygain_track_peak", 0, "-1"), ("replaygain_album_gain", 3, 5)]),
+         m.metadata([(1, "replaygain_track_gain", 0, "louder")])],
+        objects_in([1], 3, 60, 256), 256, file_id=FILE_ID, play=500_000)
+
+
+fixture("stated-gain-invalid", "A PCM stream and replaygain_* attributes that hold no readable value: a track gain that is no number and a negative peak; an album gain stored as a number "
+        "is not read.", stated_gain_invalid_file, [finding("asf.replaygain-invalid", "2 ReplayGain fields")])
+
+
+def stated_gain_cut_file():
+    name, value = m.utf16("replaygain_track_gain"), m.utf16("-6.52 dB")
+    # The descriptor states the whole value's length, but the object ends after "-6" of it.
+    body = struct.pack("<HH", 1, len(name)) + name + struct.pack("<HH", 0, len(value)) + value[:4]
+    return m.asf_file([pcm(1), m.obj(m.EXTENDED_CONTENT_DESCRIPTION, body)], objects_in([1], 3, 60, 256), 256, file_id=FILE_ID, play=500_000)
+
+
+fixture("stated-gain-cut", "A PCM stream and a replaygain_track_gain attribute whose value the object cuts short, which states no gain.", stated_gain_cut_file,
+        [finding("asf.object-truncated", "replaygain_track_gain")])
+
+
 def fragments_in_two_streams_file():
     codec = struct.pack("<IHI", 17 * 2048, 0x000F, 0)
 
@@ -1122,6 +1174,8 @@ def main():
             source = json.loads((OUT / (no_prefix.SOURCE[:-4] + ".provenance.json")).read_text(encoding="utf-8"))
             record = no_prefix.provenance(data, derived["derived"], source)
             (OUT / f"{name}.provenance.json").write_text(json.dumps(record, indent=1, ensure_ascii=False) + "\n", encoding="utf-8")
+        if name in STATED:
+            manifest["statedLevels"] = STATED[name]
         if name in PROTECTION:
             manifest["protection"] = ([None] if name in CLEAR_PCM_BEFORE_PROTECTED else []) + PROTECTION[name]
         (OUT / f"{name}.expected.json").write_text(json.dumps(manifest, indent=1, ensure_ascii=False) + "\n", encoding="utf-8")

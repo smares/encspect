@@ -999,6 +999,10 @@ What mp3PRO decoding (step 2 of [mp3pro.md](mp3pro.md#implementation-order)) add
 - **Cost:** the weights of [mp3pro.md](mp3pro.md#work-units), charged from each frame's own header (core samples of its channels, replication per core channel, the write per output channel, pseudo-stereo per output sample); `DecoderWorkTests` has the cases `mp3pro-stereo` and `mp3pro-pseudo-stereo`.
 - **Not built:** concealment of damaged frames (Musicmatch 10 conceals; Encspect's frames of a damaged element are decoded as read or lost by the rules above).
 
+## As built: MP3+V
+
+The PlusV decoder is described in [mp3v.md](mp3v.md#as-built-the-decoder) and [mpeg-audio.md](../formats/mpeg-audio.md#mp3v-decoding): the MPEG decoder's core stage, a 1:2 upsampler, sines and noise, with the MP3 rules after gaps and a reason of its own, "no fat block", for output the measurements leave out.
+
 ## As built: AAC Main and LTP
 
 What the first pull request of plan 0.5 item 3 ([aac-main-ltp-er.md](aac-main-ltp-er.md)) added to the AAC decoder; the description is in [aac.md](../formats/aac.md#decoding). The ER types and ELD are the next pull requests.
