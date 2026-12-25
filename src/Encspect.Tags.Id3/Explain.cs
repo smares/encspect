@@ -117,7 +117,7 @@ internal static class Explain
     public const string Owner = "Who defined the data: an email address or a URL that identifies the organization or program.";
     public const string Identifier = "The identifier the owner gave the file, up to 64 bytes.";
     public const string PrivateData = "Data in a format only its owner defines.";
-    public const string Mp3HdData = "mp3HD's lossless data, which is not decoded: the MP3 stream of the file is what is analyzed. Where MPEG-1 Layer III audio follows the tag, the data's header and table of frame sizes are shown inside.";
+    public const string Mp3HdData = "mp3HD's lossless data, which restore the original audio from the MP3 stream after the tag. Where MPEG-1 Layer III audio follows, the data's header, table of frame sizes and frames are shown inside.";
     public const string FrameData = "The frame's content, which the analyzer does not decode.";
     public const string Email = "The email address of the user the rating belongs to.";
     public const string Rating = "The rating, from 1 to 255, higher for tracks the user likes more; 0 means unknown.";

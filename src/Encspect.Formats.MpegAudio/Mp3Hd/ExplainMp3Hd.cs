@@ -55,6 +55,22 @@ internal static class ExplainMp3Hd
     public const string KeptBits = "How many bits of the sum the check keeps. A wrong granule passes a check of this width once in two to the power of this number.";
     public const string FramesPast = "How many lossless frames no entry of the table counts, since the encoder writes at most 100 entries and each has the same number of frames.";
     public const string UnreadFrames = "Bytes of the lossless data that were not read as frames.";
+    public const string Statistics = "Figures of the stream: of the audio that the lossless data restore, then, under Core, those of the MP3 frames.";
+
+    public const string StatSamples = "The samples per channel of the original audio, as the mp3HD header states them, as far as the frames give them.";
+
+    public const string StatCodedSamples = "The samples a decoder writes before trimming: 576 for each granule past the first MP3 audio frame. The first 961 are the delay of the transforms, and padding follows the original's samples.";
+
+    public const string StatDuration = "The playing time of the original audio.";
+
+    public const string StatAverageBitrate = "The bits of the MP3 frames and of the lossless frames together, over the playing time of the MP3 frames.";
+
+    public const string StatCoreBitrate = "The bits of the MP3 frames over their playing time.";
+
+    public const string StatLosslessBitrate = "The bits of the lossless frames over the playing time of the MP3 frames.";
+
+    public const string StatCore = "The figures of the MP3 frames, which are a lossy coding of the audio that any MP3 decoder plays.";
+
     public const string StatLosslessSize = "The sizes of the lossless frames.";
     public const string StatLosslessStereo = "The stereo coding of the lossless residual, counted over the granules.";
     public const string LosslessSizeSeries = "The bytes of the lossless frame that belongs to each MP3 frame.";
