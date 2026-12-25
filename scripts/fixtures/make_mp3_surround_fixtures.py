@@ -49,6 +49,8 @@ def write(name, data, description, findings, elements_reported):
         "derived": {"from": f"mpeg-audio/{SOURCE}", "tool": "make_mp3_surround_fixtures.py"},
         "findings": findings,
         "elements": elements_reported,
+        # The report golden is compared without the frames and the elements, which make it long.
+        "golden_hides": ["frames"],
     }
     (OUT / f"{name}.expected.json").write_text(json.dumps(manifest, indent=1) + "\n", encoding="utf-8", newline="\n")
 

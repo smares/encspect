@@ -452,7 +452,7 @@ public sealed partial class MpegAudioParser
         var categories = new List<CategorySeries>();
         var index = new TimeIndex(starts, firstUnits.ToArray());
         coding.Build(bitrate, index, starts, series, categories);
-        AddSurroundSeries(state, start, end, offsets, starts, regions, SurroundScansOf(state, start, end), series);
+        AddSurroundSeries(state, start, end, offsets, starts, regions, SurroundScansOf(state, start, end), bitrate, index, series, categories);
         AddLosslessSeries(state, start, end, offsets, starts, bitrate, index, series, categories);
         return (series, categories);
     }

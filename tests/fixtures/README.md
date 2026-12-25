@@ -44,7 +44,7 @@ Written by `scripts/fixtures/make_fixture_readmes.py`; do not edit it. Every fol
 - [`mpeg-audio/layer2`](mpeg-audio/layer2/README.md): 74 fixtures. MPEG audio.
 - [`mpeg-audio/layer3`](mpeg-audio/layer3/README.md): 50 fixtures. MPEG audio.
 - [`mpeg-audio/mp3-combinations`](mpeg-audio/mp3-combinations/README.md): 8 fixtures. A topic folder of `mpeg-audio`; its scripts are those of that format.
-- [`mpeg-audio/mp3-surround`](mpeg-audio/mp3-surround/README.md): 4 fixtures. MPEG audio.
+- [`mpeg-audio/mp3-surround`](mpeg-audio/mp3-surround/README.md): 12 fixtures. MPEG audio.
 - [`mpeg-audio/mp3hd`](mpeg-audio/mp3hd/README.md): 19 fixtures. MPEG audio.
 - [`mpeg-audio/mp3pro`](mpeg-audio/mp3pro/README.md): 58 fixtures. MPEG audio.
 - [`mpeg-audio/mp3v`](mpeg-audio/mp3v/README.md): 26 fixtures. MPEG audio.

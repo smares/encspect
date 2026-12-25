@@ -21,4 +21,7 @@ public enum NodeKind
 
     // Figures computed over many frames.
     Statistics,
+
+    // A frame's extension data listed apart from the frames, such as an MP3 Surround element: hidden with the frames and not counted as one.
+    FrameExtension,
 }

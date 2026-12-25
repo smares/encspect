@@ -489,7 +489,7 @@ public class MpegCodingSeriesTests
 
             Assert.Null(stream.Series.First(s => s.Name == "Bitrate Over Time").DeclaredRange);
             foreach (Series other in stream.Series.Where(s => s.Name is not ("Bitrate" or "Channel Bit Share" or "Channel Bit Share Over Time") && !s.Name.StartsWith("Transmission Channel Bit Share", StringComparison.Ordinal)
-                && !s.Name.StartsWith("SBR ", StringComparison.Ordinal) && !s.Name.StartsWith("Pseudo-Stereo ", StringComparison.Ordinal)))
+                && !s.Name.StartsWith("SBR ", StringComparison.Ordinal) && !s.Name.StartsWith("Pseudo-Stereo ", StringComparison.Ordinal) && s.Name != "Surround Delta Coding"))
             {
                 Assert.Null(other.DeclaredRange);
             }
