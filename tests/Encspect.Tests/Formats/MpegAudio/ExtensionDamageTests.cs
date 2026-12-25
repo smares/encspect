@@ -12,7 +12,7 @@ public class ExtensionDamageTests(ITestOutputHelper output)
     private const int Frame = 1152;
     private const double Bound = 4;
 
-    public enum Fault { BaseZeroed, BaseCut, ExtensionCrc, ExtensionSync, ExtensionCut, Delete1, Delete3, Delete20 }
+    public enum Fault { BaseZeroed, BaseCut, ExtensionCrc, ExtensionSync, ExtensionCut, Delete1, Delete3, Delete20, Insert1, Insert3, Insert20 }
 
     private sealed record Decoded(Dictionary<long, float[][]> Blocks, List<(long From, long To)> Unmeasured, List<long> Frames, int Channels);
 
@@ -110,6 +110,12 @@ public class ExtensionDamageTests(ITestOutputHelper output)
                     int count = fault == Fault.Delete1 ? 1 : fault == Fault.Delete3 ? 3 : 20;
                     int at = (k * extensionBytes) + (k % 3 == 0 ? 8 : k % 3 == 1 ? extensionBytes / 2 : extensionBytes - count - 2);
                     damagedExtension = [.. extension[..at], .. extension[(at + count)..]];
+                    break;
+                case Fault.Insert1 or Fault.Insert3 or Fault.Insert20:
+                    // Bytes gained inside the frame: past what the CRC covers, near its end, or in its middle, in turn.
+                    int added = fault == Fault.Insert1 ? 1 : fault == Fault.Insert3 ? 3 : 20;
+                    int into = (k * extensionBytes) + (k % 3 == 0 ? 24 : k % 3 == 1 ? extensionBytes / 2 : extensionBytes - 2);
+                    damagedExtension = [.. extension[..into], .. new byte[added], .. extension[into..]];
                     break;
             }
 

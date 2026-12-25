@@ -186,7 +186,7 @@ internal sealed class ExtensionChain
         return true;
     }
 
-    private static bool HasSync(BlockReader blocks, long position)
+    public static bool HasSync(BlockReader blocks, long position)
     {
         if (blocks.TryReadUInt32(position, out uint word))
         {

@@ -610,6 +610,19 @@ public sealed partial class MpegAudioParser
             return !before.IsGap && !after.IsGap && before.Declared == after.Declared && gap.Length % before.Declared == 0 ? (int)(gap.Length / before.Declared) : -1;
         }
 
+        // Whether bytes that are no whole frames follow the frame at index where no sync word stands at its stated end: it may have gained bytes, so what it
+        // holds may be read shifted. A gap of a whole number of frames says nothing against the frame before it.
+        private bool HasGrown(BlockReader blocks, int index)
+        {
+            ChunkedList<ExtensionEntry> entries = chain.Entries;
+            if (index + 1 >= entries.Count || !entries[index + 1].IsGap || entries[index].IsTruncated || ExtensionChain.HasSync(blocks, entries[index].End))
+            {
+                return false;
+            }
+
+            return index + 2 < entries.Count ? CountInGap(index + 1) < 0 : entries[index + 1].Length % entries[index].Declared != 0;
+        }
+
         // Passes over the extension frames of count base frames that are lost.
         private void Skip(int count)
         {
@@ -829,7 +842,7 @@ public sealed partial class MpegAudioParser
 
                 // A frame cut in the middle of the file has lost bytes at an unknown place, so what follows them is read shifted, however much of it "fits"; one the
                 // file ends inside holds what it holds.
-                bool isLost = extension.IsTruncated && entry < chain.Entries.Count - 1;
+                bool isLost = (extension.IsTruncated && entry < chain.Entries.Count - 1) || HasGrown(blocks, entry);
                 (uint data, ushort kept, bool fits, bool undefined) = _read[p];
                 result.Frames.Add(new PairedFrame(frames[index].Offset, entry, data, kept, (ushort)extension.DataLength, extension.Offset + ExtensionChain.HeaderBytes,
                     !extension.IsCrcValid && !extension.IsTruncated, fits, undefined, isLost));
