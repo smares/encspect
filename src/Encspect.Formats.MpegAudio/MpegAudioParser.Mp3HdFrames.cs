@@ -67,7 +67,6 @@ public sealed partial class MpegAudioParser
                 return false;
             }
 
-            bool isJoint = channels == 2 && header.ChannelModeBits == 1;
             Span<Mp3HdLines.Channel> pair = stackalloc Mp3HdLines.Channel[2];
             for (int gr = 0; gr < 2; gr++)
             {
@@ -79,10 +78,10 @@ public sealed partial class MpegAudioParser
                     pair[ch] = new Mp3HdLines.Channel(_granules[at], n);
                 }
 
-                if (isJoint)
+                if (channels == 2)
                 {
                     ReadOnlySpan<int> right = _planes.AsSpan(LentLayout.PerChannel + (gr * LentLayout.GranuleStride), LentLayout.GranuleStride);
-                    if (!_lines.JointStereo((header.ModeExtension & 2) != 0, (header.ModeExtension & 1) != 0, pair[0], pair[1], right[..LentLayout.Values],
+                    if (!_lines.ApplyStereo(header.ChannelModeBits, header.ModeExtension, pair[0], pair[1], right[..LentLayout.Values],
                         right.Slice(LentLayout.ScalefactorOffset, LentLayout.Scalefactors), Result.Lines[gr * 2], Result.Lines[(gr * 2) + 1]))
                     {
                         return false;

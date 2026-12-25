@@ -100,6 +100,40 @@ public class Mp3HdVectorTests
         Assert.Equal("cc93ff390c5863674c852765774385dc204cd05705643e3bf66e979d87ddff3a", Convert.ToHexStringLower(hash.GetHashAndReset()));
     }
 
+    // Header modes 0 (plain stereo) and 2 (dual channel) change no line, but their scalefactors are positions for the joint stereo granules after them.
+    [Fact]
+    public void Positions_come_from_the_granules_of_every_two_channel_mode()
+    {
+        var random = new Xorshift(13);
+        var stereo = new Mp3HdLines();
+        var leftLines = new int[Mp3HdResidual.Lines];
+        var rightLines = new int[Mp3HdResidual.Lines];
+        using IncrementalHash hash = IncrementalHash.CreateHash(HashAlgorithmName.SHA256);
+        for (int round = 0; round < 600; round++)
+        {
+            int channelMode = random.Next(3) switch { 0 => 1, 1 => 0, _ => 2 };
+            int extension = random.Next(4);
+            (GranuleSyntax left, int[] leftValues, int[] leftFactors, int leftCoded) = random.Channel();
+            (GranuleSyntax right, int[] rightValues, int[] rightFactors, int rightCoded) = random.Channel();
+            var l = new Mp3HdLines.Channel(left, Mp3HdLines.Dequantize(left, leftValues, leftFactors, leftCoded, leftLines));
+            var r = new Mp3HdLines.Channel(right, Mp3HdLines.Dequantize(right, rightValues, rightFactors, rightCoded, rightLines));
+            bool isRead = stereo.ApplyStereo(channelMode, extension, l, r, rightValues, rightFactors, leftLines, rightLines);
+            if (channelMode != 1)
+            {
+                continue;
+            }
+
+            Append(hash, [isRead ? 1 : 0]);
+            if (isRead)
+            {
+                Append(hash, leftLines);
+                Append(hash, rightLines);
+            }
+        }
+
+        Assert.Equal("60a8554f2bf48f794948cb820c4b65f2ffca9391e00647fb27d45be5c39824a4", Convert.ToHexStringLower(hash.GetHashAndReset()));
+    }
+
     private static void Append(IncrementalHash hash, ReadOnlySpan<int> values)
     {
         var bytes = new byte[values.Length * 4];

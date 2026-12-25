@@ -5,7 +5,7 @@ namespace Encspect.Formats.MpegAudio.Mp3Hd;
 
 // The MP3 lines the lossless data were coded against: each granule's quantized values through the integer inverse quantizer and joint stereo of the clean-room
 // description, in the order the values are coded (short blocks band by band, each window after window). All arithmetic is 32-bit and wraps, products are 64-bit.
-// One instance serves one stream and keeps the intensity stereo positions that a later granule of another block type reads.
+// One instance serves one stream and keeps the intensity stereo positions that a later granule of another block type reads, from every two-channel frame.
 internal sealed class Mp3HdLines
 {
     private const int Lines = Mp3HdResidual.Lines;
@@ -108,6 +108,19 @@ internal sealed class Mp3HdLines
     // What joint stereo needs of one channel of a granule.
     internal readonly record struct Channel(GranuleSyntax Granule, int Count);
 
+    // The stereo step of one two-channel granule. channelMode is the header's; only joint stereo (1) changes the lines, but the right channel's scalefactors of
+    // a granule of any mode are the positions a later one may read.
+    public bool ApplyStereo(int channelMode, int modeExtension, in Channel left, in Channel right, ReadOnlySpan<int> rightValues, ReadOnlySpan<int> rightScalefactors, Span<int> leftLines, Span<int> rightLines)
+    {
+        if (channelMode == 1)
+        {
+            return JointStereo((modeExtension & 2) != 0, (modeExtension & 1) != 0, left, right, rightValues, rightScalefactors, leftLines, rightLines);
+        }
+
+        Remember(right.Granule, rightScalefactors);
+        return true;
+    }
+
     // Mid/side and intensity stereo on the lines of a joint stereo granule. values and scalefactors are those of the right channel, leftValues those of the left.
     // False where an intensity position is above 7, which MP3 does not define.
     [MethodImpl(MethodImplOptions.AggressiveOptimization)]
@@ -128,14 +141,7 @@ internal sealed class Mp3HdLines
         rightWindows.Clear();
         int rightShort = isRightShort && !isRightOnlyLong ? ShortCounts(r, right.Count, rightValues, rightWindows) : 0;
         int leftShort = isLeftShort ? ShortCounts(l, left.Count, default, default) : 0;
-        RememberPositions(r, rightScalefactors);
-        // The long bands above a mixed block's: 0, a legal position, where only mixed blocks have come.
-        if (isRightShort && r.MixedBlock != 0 && !_hasLongBlock)
-        {
-            _longPositions.AsSpan(r.LongBandCount).Clear();
-        }
-
-        _hasLongBlock |= !isRightShort;
+        Remember(r, rightScalefactors);
 
         ReadOnlySpan<byte> widths = Layer3Syntax.BandWidths(l);
         int start = 0;
@@ -264,7 +270,7 @@ internal sealed class Mp3HdLines
         return bands;
     }
 
-    private void RememberPositions(in GranuleSyntax r, ReadOnlySpan<int> scalefactors)
+    private void Remember(in GranuleSyntax r, ReadOnlySpan<int> scalefactors)
     {
         ReadOnlySpan<byte> widths = Layer3Syntax.BandWidths(r);
         for (int entry = 0; entry < widths.Length && widths[entry] != 0; entry++)
@@ -279,5 +285,13 @@ internal sealed class Mp3HdLines
                 _shortPositions[(Math.Min(band, ShortBands - 1) * 3) + ((entry - r.LongBandCount) % 3)] = scalefactors[entry];
             }
         }
+
+        // The long bands above a mixed block's: 0, a legal position, where only mixed blocks have come.
+        if (r.BlockType == Layer3Syntax.ShortBlockType && r.MixedBlock != 0 && !_hasLongBlock)
+        {
+            _longPositions.AsSpan(r.LongBandCount).Clear();
+        }
+
+        _hasLongBlock |= r.BlockType != Layer3Syntax.ShortBlockType;
     }
 }

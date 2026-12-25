@@ -255,6 +255,19 @@ class Stereo:
         self.had_long = False
         self.left_of, self.right_of = is_left, is_right
 
+    def remember(self, other, factors):
+        """Every two-channel granule's right scalefactors, whatever the header's mode."""
+        for entry, (long, band, window, _) in enumerate(other.entries):
+            if long:
+                self.long[band] = factors[entry]
+            else:
+                self.short[band][window] = factors[entry]
+
+        # Long bands above a mixed block's are at position 0, a legal one, where only mixed blocks have come.
+        if other.mixed and not self.had_long:
+            self.long[MIXED_LONG:] = [0] * (22 - MIXED_LONG)
+        self.had_long = self.had_long or not other.short
+
     def apply(self, mid_side, intensity, left, right, left_lines, right_lines):
         granule = left[0]
         other, values, factors = right[:3]
@@ -293,16 +306,7 @@ class Stereo:
                 if band < right_short and any(values[position : position + width]):
                     windows[window] = band + 1
 
-        for entry, (long, band, window, _) in enumerate(other.entries):
-            if long:
-                self.long[band] = factors[entry]
-            else:
-                self.short[band][window] = factors[entry]
-
-        # Long bands above a mixed block's are at position 0, a legal one, where only mixed blocks have come.
-        if other.mixed and not self.had_long:
-            self.long[MIXED_LONG:] = [0] * (22 - MIXED_LONG)
-        self.had_long = self.had_long or not other.short
+        self.remember(other, factors)
 
         start = 0
         for long, band, window, width in granule.entries:
@@ -368,8 +372,28 @@ def stereo_hash(seed, cases):
     return digest.hexdigest()
 
 
+def plain_between_hash(seed, cases):
+    """Joint stereo granules between plain stereo (0) and dual channel (2) ones, whose right scalefactors are positions too."""
+    random = Random(seed)
+    digest = hashlib.sha256()
+    stereo = Stereo(*intensity_tables())
+    for _ in range(cases):
+        channel_mode = [1, 0, 2][random.next(3)]
+        mode = random.next(4)
+        left, right = random_channel(random), random_channel(random)
+        (left_lines, left_n), (right_lines, right_n) = dequantize(left), dequantize(right)
+        if channel_mode != 1:
+            stereo.remember(right[0], right[2])
+            continue
+        ok = stereo.apply(mode & 2 != 0, mode & 1 != 0, (*left, left_n), (*right, right_n), left_lines, right_lines)
+        digest.update(struct.pack("<i", ok))
+        if ok:
+            digest.update(b"".join(struct.pack("<i", v) for v in left_lines + right_lines))
+    return digest.hexdigest()
+
+
 def vectors():
-    return {"residual": residual_cases(), "lines": lines_hash(11, 400), "stereo": stereo_hash(12, 400)}
+    return {"residual": residual_cases(), "lines": lines_hash(11, 400), "stereo": stereo_hash(12, 400), "plain_between": plain_between_hash(13, 600)}
 
 
 def main():
@@ -378,7 +402,7 @@ def main():
         test = pathlib.Path(__file__).resolve().parents[2] / "tests/Encspect.Tests/Formats/MpegAudio/Mp3HdVectorTests.cs"
         # The constants as the file has them, long strings joined again.
         text = re.sub(r'" \+\s+"', "", test.read_text())
-        wanted = [c["data"] for c in out["residual"]] + [c["sha256"] for c in out["residual"]] + [out["lines"], out["stereo"]]
+        wanted = [c["data"] for c in out["residual"]] + [c["sha256"] for c in out["residual"]] + [out["lines"], out["stereo"], out["plain_between"]]
         missing = [w for w in wanted if w not in text]
         print(f"mp3HD vectors: {len(wanted)} compared, {len(missing)} missing")
         sys.exit(1 if missing else 0)
