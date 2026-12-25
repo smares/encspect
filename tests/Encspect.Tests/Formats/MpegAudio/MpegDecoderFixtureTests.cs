@@ -176,10 +176,10 @@ public class MpegDecoderFixtureTests
                 continue;
             }
 
-            // An mp3PRO stream also declares the 7-bit CRC of its elements, which covers coded data, MP3 Surround its CRC-12 over coded data, a VBRX header its CRC-16,
-            // which covers a header, and an extension bitstream the CRC-16 of its frames.
+            // An mp3PRO stream also declares the 7-bit CRC of its elements, which covers coded data, MP3 Surround its CRC-12 over coded data, a VBRX header its CRC-16, which covers a header,
+            // an extension bitstream the CRC-16 of its frames, and mp3HD data the check of each lossless granule, over coded data.
             Assert.Equal(FrameCrc, verification.Checksums[0].Name);
-            Assert.All(verification.Checksums.Skip(1), c => Assert.Contains(c.Name, new[] { "SBR CRC-7", "MP3 Surround CRC-12", "VBRX CRC-16", "extension CRC-16" }));
+            Assert.All(verification.Checksums.Skip(1), c => Assert.Contains(c.Name, new[] { "SBR CRC-7", "MP3 Surround CRC-12", "VBRX CRC-16", "extension CRC-16", "lossless granule check" }));
             Assert.Equal(ChecksumCoverage.Header, verification.Checksums[0].Covers);
 
             // The CRCs cover no sample, so the stream is never verified; a CRC that fails says the stream is not.

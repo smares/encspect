@@ -16,6 +16,9 @@ public sealed class TagPayload
     // Where the decoded position k * CheckpointSpacing lies in the file, so a position is found without reading from the start again.
     private readonly List<(long File, bool PreviousWasFF)> _checkpoints = [];
 
+    // Where the last read ended, since most reads go on from there.
+    private ((long File, bool PreviousWasFF) State, long Position) _last;
+
     private byte[] _window = [];
     private long _windowStart;
     private int _windowLength;
@@ -91,6 +94,7 @@ public sealed class TagPayload
             buffer[read++] = value;
         }
 
+        _last = (walker.State, walker.Position);
         return read;
     }
 
@@ -140,6 +144,7 @@ public sealed class TagPayload
             }
         }
 
+        _last = (walker.State, walker.Position);
         return ranges;
     }
 
@@ -168,7 +173,10 @@ public sealed class TagPayload
         }
 
         int index = (int)Math.Min(position / CheckpointSpacing, _checkpoints.Count - 1);
-        var walker = new Walker(this, _checkpoints[index], (long)index * CheckpointSpacing);
+        long checkpoint = (long)index * CheckpointSpacing;
+        Walker walker = _last.Position > checkpoint && _last.Position <= position
+            ? new Walker(this, _last.State, _last.Position)
+            : new Walker(this, _checkpoints[index], checkpoint);
         while (walker.Position < position && walker.TryNext(out _, out _))
         {
         }
@@ -183,6 +191,8 @@ public sealed class TagPayload
         private bool _previousWasFF = from.PreviousWasFF;
 
         public long Position { get; private set; } = position;
+
+        public readonly (long File, bool PreviousWasFF) State => (_file, _previousWasFF);
 
         public bool TryNext(out byte value, out long offset)
         {

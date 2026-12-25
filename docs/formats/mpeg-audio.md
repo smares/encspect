@@ -372,6 +372,12 @@ The rules by which the analyzer finds the ancillary data of each frame, counts i
   - Or at least 8 elements with the sync pattern and a length that fits, at the encoder's two places, in at least three quarters of the segments. The stream is named, the failed CRCs are a finding, and the encoder's confidence is low.
   - Only a stream whose first audio frame has two channels; verified elements win over MP3+V where both would match.
   - mp3guessenc names MP3 Surround by the signature, so the cross-check lists the streams where the two differ.
+- **Two extensions in one stream** (joined files; [mp3-combinations.md](../design/mp3-combinations.md)): no known encoder writes both, so the stream is named for one and the other's frames are the warning `mpeg-audio.unexpected-extension`.
+  - Verified MP3 Surround comes first. Between mp3PRO and MP3+V, the one with more readable frames; only a CRC-7 or a block read whole counts, never a signature.
+  - Where MP3+V data start the stream, mp3PRO's first-frame gate waits for the first element whose CRC holds.
+  - The warning needs the other extension's own evidence: 8 elements with a right CRC, or blocks read whole. With fewer, its frames are reported as the named extension's unreadable ones.
+  - The other extension's frames are written as the core alone and left out of the measurements as "another extension's data" (under MP3 Surround the downmix is as it is; where MP3+V's channel count differs from the core's, the whole stream is the core alone and measured). Under mp3PRO and MP3+V, frames without data within 33 frames of such a stretch belong to it.
+- **Where an extension cannot be:** MP3 Surround elements in MPEG-2, 32 kHz or mono Layer III, and MP3+V data in MPEG-2.5, are the same warning, and nothing is decoded from them. Layers I and II are not searched.
 - **Report:** the total segment bytes and their data rate over the stream's audio frames.
 - **What the extensions are:** mp3PRO keeps spectral band replication data, from which an mp3PRO decoder restores the high frequencies of an MPEG-2 or 2.5 core; MP3 Surround keeps the spatial data that turns an MPEG-1 stereo downmix at 44.1 or 48 kHz back into 5.1 channels. What mp3PRO's extension data holds is read under [mp3PRO elements](#mp3pro-elements); of MP3 Surround's only the frame around it, under [MP3 Surround elements](#mp3-surround-elements).
 - **In the report:** the region gets an Enhancement node with the ancillary bytes and their data rate, and an info finding says that decoders without support play only the core or the downmix.
@@ -437,8 +443,8 @@ The decoder (`Mp3ProDecoder`, codec `mp3pro`) takes the streams that [mp3PRO ele
 
 PlusV was developed by VLSI Solution Oy. Its data lie in the ancillary bytes of Layer III frames ([mp3v.md](../design/mp3v.md) is the design; [MP3+V](../../src/Encspect.Host/Topics/mp3v.md) the background article). The syntax is that of the PlusV Specification, revision 1.1.
 
-- **Candidates:** MPEG-1 and MPEG-2 Layer III. An MPEG-2 core means a half-rate stream, whose output has twice the core's rate; an MPEG-1 core a full-rate one. MPEG-2.5 is left out.
-- **Detection:** within the first 101 frames with side information, a frame's data start with the sync word and read whole as a mixed frame, and the next frame's continue it or the stream ends there. MP3+V evidence wins over the mp3PRO signature and over MP3 Surround's unverified elements; verified MP3 Surround elements (R4) win over it.
+- **Candidates:** MPEG-1 and MPEG-2 Layer III. An MPEG-2 core means a half-rate stream, whose output has twice the core's rate; an MPEG-1 core a full-rate one. MPEG-2.5 is left out, but scanned so that the warning can be given.
+- **Detection:** within the first 101 frames with side information, a frame's data start with the sync word and read whole as a mixed frame, and the next frame's continue it or the stream ends there. MP3+V evidence wins over the mp3PRO signature and over MP3 Surround's unverified elements; verified MP3 Surround elements (R4) win over it, and mp3PRO with more readable frames does. A scan that found nothing in those frames starts again at a segment with the sync word once another extension's verified elements name the stream, as in joined files.
 - **Read:** every block's fields. A frame's data can be decoded, or they are off because there are none, a block does not read whole, they wait for a fat block after missing or broken data or MP3 frames lost or cut, or the data declare another channel count than the core's (then every frame of the stream).
 - **Levels** are shown in dB relative to a full-scale sine. The specification counts a factor of 2 in energy as 6 dB, so its level steps of 4, 2 and 1 dB are shown as 2.0, 1.0 and 0.5 dB.
 - **Reported:**
@@ -464,7 +470,7 @@ The decoder (`PlusVDecoder`, codec `mp3v`) takes the streams that [MP3+V](#mp3v-
 
 ## mp3HD
 
-mp3HD keeps the data that restores the original samples in the ID3v2 frame `XHD3` before an ordinary MP3 stream ([ID3v2](../tags/id3.md#mp3hd)). No specification of it is published; the layout read here is that of the clean-room description, checked against Encspect's three encodes (mp3HD encoder 1.5.0) and the black-box comparison with Fraunhofer's mp3HD decoder ([design](../design/mp3hd.md)). The lossless frames are not read, and the stream is reported and decoded as MP3.
+mp3HD keeps the data that restores the original samples in the ID3v2 frame `XHD3` before an ordinary MP3 stream ([ID3v2](../tags/id3.md#mp3hd)). No specification of it is published; the layout read here is that of the clean-room description, checked against Encspect's encodes (mp3HD encoder 1.5.0) and the black-box comparison with Fraunhofer's mp3HD decoder ([design](../design/mp3hd.md)). The lossless data are read and checked but not decoded yet: the stream is reported and decoded as MP3.
 
 **When it is read:** the first stream after the tag is MPEG-1 Layer III. Where a tag holds several `XHD3` frames, the first that can be read is the one. The data of a later tag before the stream are not read. In joined files the second file's tag lies inside the stream, where it shows as lost sync only, and the first file's data are held against the stream up to the next information frame.
 
@@ -472,13 +478,20 @@ mp3HD keeps the data that restores the original samples in the ID3v2 frame `XHD3
 
 - the header: signature `hd3`, version, flags, the number of samples of the original, the sizes of the MP3 stream, of the lossless layer and of any extra layer, and an optional field for the MP3 data and start offset. The integers are stored big endian in groups of 15 bits, so that no MPEG sync word occurs in them.
 - the lossless layer's header (signature `cd`, flags, an extension it may have) and the frame access table: the widths, the number of entries, the frames per entry and the sizes of the two lists of entries.
+- the lossless frames: per granule the stereo coding of the coded difference (two channels, where the header gives the field a width), a coded block of 576 values for each channel, and the stored check with the number of bits it keeps;
 - the text `mp3HD`, the frame ID and a 4-byte field that the encoder writes into the information frame after the Xing fields, under "Xing" there. The 2-byte length (big endian) and the comment given to the encoder follow them; the comment's character set is not stated, so one that is not printable ASCII is shown by its length.
 
 **What is checked:**
 
 - the MP3 size in the header and the MP3 entries of the table against the stream's frames, from the information frame up to the next one, if any (nothing is compared without one);
 - the sizes of the layers against the bytes there, and the lossless entries against the lossless frames' bytes;
-- a sample count of 0 beside coded frames. A count larger than the frames give is not checked yet.
+- a sample count of 0 beside coded frames, and a count larger than the frames give;
+- **the check of each lossless granule**: the sum, over all channels and lines, of the line of the MP3 frame (from an integer inverse quantizer and joint stereo) and the coded difference, of which a few low bits are stored. Lossless frame k belongs to the MP3 audio frame k+2, counting the information frame as frame 0; frames past the last MP3 frame go with lines of zero. A granule whose stored bits are all zero is not checked;
+- the table's lossless entries against where the frames start, at the start of each group.
+
+**Do the data belong?** Among the compared checks of granules that are not silence, more than half must hold. Where none is left to compare, the sizes must fit. If they do not belong (another encode, or changed MP3 data), the file is analyzed as MP3 with a warning, and the checks are not counted.
+
+**Verification and figures:** the checks are tallied as "lossless granule check" (they cover the coded data, never the audio). "Lossless Data Size" (with its form over time) and "Lossless Stereo Coding" are graphs, and both have statistics. "Lossless Stereo Coding" counts the granules of the lossless frames that have an MP3 frame; the sizes count every frame read. Past the last MP3 frame the checks are compared only where the MP3 stream is whole, and no more than 16 granules are read there.
 
 **Findings:**
 
@@ -487,6 +500,12 @@ mp3HD keeps the data that restores the original samples in the ID3v2 frame `XHD3
 | `mp3hd.header-invalid` | warning | a signature, width or table that the format does not have |
 | `mp3hd.data-truncated` | warning | the data end inside the header or table, or the stated layers are not all there |
 | `mp3hd.size-mismatch` | warning | the samples, the MP3 size, the layer sizes or the table do not fit, once for each |
+| `mp3hd.data-mismatch` | warning | the data do not belong to these MP3 frames |
+| `mp3hd.checksum-mismatch` | warning | checks of some granules fail in data that belong: the lossless data or the MP3 frames are damaged there |
+| `mp3hd.frame-invalid` | warning | a lossless frame cannot be read; it and those after it are not read |
+| `mp3hd.frame-size-mismatch` | warning | a group of frames does not start where the table says |
+| `mp3hd.frames-missing` | warning | the lossless frames end before the MP3 stream does |
+| `mp3hd.data-after-frames` | warning | bytes follow the last frame that the MP3 stream and the sample count need, or the reading stopped 16 granules past a cut MP3 stream |
 | `mp3hd.duplicate-data` | warning | more than one `XHD3` frame in a tag |
 | `mp3hd.tag-size-limit` | warning or info | below |
 | `mp3hd.extra-layer` | info | a layer beyond the lossless one (high resolution, surround, extension or one without a name), whose content is unknown |
@@ -501,7 +520,7 @@ mp3HD keeps the data that restores the original samples in the ID3v2 frame `XHD3
 
 A group size too large in a full table of a tag below that is a `mp3hd.size-mismatch`. The rule rests on 11 cut and 110 complete encodes of generated signals.
 
-**Not covered:** the lossless frames and their checks, the content of extra layers, and the data of a second file appended to the first.
+**Not covered:** decoding to samples; reading on after a frame that cannot be read; the content of extra layers; the data of a second file appended to the first; an intensity stereo position above 7 (MP3 does not define it, so the check is not compared). At most 16 granules past the MP3 stream's are read.
 
 ## Stated gain and loudness
 
@@ -632,7 +651,7 @@ The decoder (`mpeg-audio`, codec ID of the parser) follows minimp3 (CC0 1.0, `th
 
 - **The split:** the parser's entropy pass reads every coded bit into the buffers the session lends, per channel and granule: the 576 quantized values, the scalefactors and the intensity stereo positions of Layer III, the sample codes of Layers I and II. The decoder reads the side information again from the frame's bytes and adds requantization, mid/side and intensity stereo, reordering of short blocks, the antialias butterflies, the inverse transforms with overlap and the polyphase synthesis.
 - **Output:** planar floats at full scale 1.0, unclipped and undithered, at the stream's sample rate and channel count, untrimmed from the first audio frame. A Xing, Info or VBRI header frame holds no audio and is no position. The powers (x^(4/3), 2^(x/4)) come from `DetMath`; the stages use no fused multiply-add and sum in one fixed order, so the output is the same on every platform.
-- **Windows at block transitions:** the overlap a block leaves is windowed by that block's own window, not by the window of the block that follows (ISO/IEC 11172-3 2.4.3.4.10). The two agree for the transitions the standard lays out (long, start, short, stop), but not in the two lowest subbands of a mixed block, which use the long window. That makes three cases differ: a mixed block after a start block without the mixed block flag, a stop block after a mixed block, and a short block without the flag after a mixed block or after a start block with the flag. A start or stop block with the flag uses the long window in those two subbands as well. minimp3 windows the previous block's overlap with the new block's window and differs in these cases. `mixed-block-transitions.mp3` (hand-built) has all of them. mpg123 1.33.3 matches the analyzer on it to 3.3e-7 of full scale over the whole file and madplay 0.15.2b to the quantization of its 16-bit output; FFmpeg 8.0.1 matches to 4e-7 except for the short block without the flag after a mixed block or after a start block with the flag (and the granule after each), where it differs by up to 0.027 (the PCM cross-check lists it). Its decode golden pins the analyzer's output.
+- **Windows at block transitions:** the overlap a block leaves is windowed by that block's own window, not by the window of the block that follows (ISO/IEC 11172-3 2.4.3.4.10). The two agree for the transitions the standard lays out (long, start, short, stop), but not where a short block follows a long or stop block with no start block between, as at a join of two files, nor in the two lowest subbands of a mixed block, which use the long window. mpg123 1.33.3 matches the analyzer at such a join; FFmpeg and minimp3 differ there. The mixed blocks make three cases differ: a mixed block after a start block without the mixed block flag, a stop block after a mixed block, and a short block without the flag after a mixed block or after a start block with the flag. A start or stop block with the flag uses the long window in those two subbands as well. minimp3 windows the previous block's overlap with the new block's window and differs in these cases. `mixed-block-transitions.mp3` (hand-built) has all of them. mpg123 1.33.3 matches the analyzer on it to 3.3e-7 of full scale over the whole file and madplay 0.15.2b to the quantization of its 16-bit output; FFmpeg 8.0.1 matches to 4e-7 except for the short block without the flag after a mixed block or after a start block with the flag (and the granule after each), where it differs by up to 0.027 (the PCM cross-check lists it). Its decode golden pins the analyzer's output.
 - **De-emphasis** (the lead's decision of 2026-12-15; `DeEmphasis.cs`):
   - **What is applied:** the curve the emphasis field of each frame's header names (ISO/IEC 11172-3 2.4.2.3, ISO/IEC 13818-3 for the lower sampling frequencies) in all three layers and at every sampling frequency from 48 kHz to 8 kHz: 01 is 50/15 µs, 11 is CCITT J.17, 00 is none and 10, the reserved value, names no curve and applies none (the parser reports it with `mpeg-audio.emphasis-reserved`, a warning, as before). The filter runs on the output of the polyphase synthesis, before the samples go to the sink and so to the measurements: levels, spectra and the cutoff describe the de-emphasized audio.
   - **50/15 µs:** the analog de-emphasis H(s) = (1 + s·15 µs) / (1 + s·50 µs): unity at 0 Hz, 15/50 (-10.5 dB) at high frequencies, -9.5 dB at 20 kHz. The two time constants are the field's own definition ("50/15 microseconds", ISO/IEC 11172-3 2.4.2.3); the check is the figure that the Compact Disc's pre-emphasis, which has the same time constants, boosts by 9.49 dB at 20 kHz (Wikipedia's article on the Compact Disc), which the analog response gives at the same frequency.

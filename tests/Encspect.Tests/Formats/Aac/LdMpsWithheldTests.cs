@@ -34,9 +34,9 @@ public class LdMpsWithheldTests
     }
 
     // Units withheld after a loss, where unit n holds frames(n): the run from the first unit on, as FrameDecoder.Upmix does it.
-    private static int Withheld(int slots, Func<int, int[]> frames, int units = 400)
+    private static int Withheld(int slots, Func<int, int[]> frames, int units = 400, int shaping = 0, int settling = 0)
     {
-        var config = new LdMpsConfig(48000, slots, 2, LdMpsConfig.Tree212, 0, false, 0, 0, 0, 0, IsCut: false);
+        var config = new LdMpsConfig(48000, slots, 2, LdMpsConfig.Tree212, 0, false, 0, shaping, 0, 0, IsCut: false);
         var mps = new UsacMpsDecoder(config, slots, 64);
         float[] re = new float[slots * 64];
         float[] im = new float[slots * 64];
@@ -45,14 +45,9 @@ public class LdMpsWithheldTests
         for (int n = 0; n < units; n++)
         {
             int[] record = frames(n);
-            trust.Read(record);
-            if (trust.IsParameterLost)
-            {
-                mps.Distrust();
-            }
-
+            trust.Read(record, mps);
             mps.Process(record, re, im, 64, [], [], 0);
-            if (!trust.Step(slots, mps))
+            if (!trust.Step(slots, mps, n < settling))
             {
                 return n;
             }
@@ -61,12 +56,19 @@ public class LdMpsWithheldTests
         return units;
     }
 
-    // 128 slots, counted in slots and not in units: 16 units of 8 slots, 8 of 16.
+    // 384 slots for low delay, counted in slots and not in units: 48 units of 8 slots, 24 of 16.
     [Theory]
-    [InlineData(8, 16)]
-    [InlineData(16, 8)]
+    [InlineData(8, 48)]
+    [InlineData(16, 24)]
     public void TheSpanAfterALossIsCountedInSlots(int slots, int units) =>
         Assert.Equal(units, Withheld(slots, _ => Record(slots, true)));
+
+    // While SBR behind the core settles, the decorrelator is fed a wrong high band: the slots count from its end.
+    [Theory]
+    [InlineData(8, 48)]
+    [InlineData(16, 24)]
+    public void TheSlotsCountFromTheEndOfSbrsSettling(int slots, int units) =>
+        Assert.Equal(10 + units, Withheld(slots, _ => Record(slots, true), settling: 10));
 
     // The span also waits for a frame that codes its parameters across frequency, and the unit after it; with none it lasts.
     [Theory]
@@ -74,14 +76,19 @@ public class LdMpsWithheldTests
     [InlineData(16)]
     public void TheSpanLastsUntilAnIndependentFrame(int slots)
     {
-        Assert.Equal(42, Withheld(slots, n => Record(slots, n == 40, n == 40 ? "00" : "01")));
+        Assert.Equal(40 + (384 / slots), Withheld(slots, n => Record(slots, n == 40, n == 40 ? "00" : "01")));
         Assert.Equal(400, Withheld(slots, _ => Record(slots, false, "01")));
     }
 
-    // Smoothing keeps a part of the lost matrices: the span lasts until less than a hundredth is left of it, (1 - slots / time)^units, time 64 (bsSmoothTime 0) here.
+    // Subband-domain temporal processing holds energies that come from the matrices: the span lasts 160 slots from the frame that states the parameters, and low delay 384 from it for the decorrelator.
+    [Fact]
+    public void WithSubbandTemporalProcessingTheSpanLastsFromTheIndependentFrame() =>
+        Assert.Equal(64, Withheld(16, n => Record(16, n == 40, n == 40 ? "00" : "01"), shaping: 1));
+
+    // Smoothing keeps a part of the lost matrices: the span lasts until less than 1/8,192 is left of it, (1 - slots / time)^units, time 64 (bsSmoothTime 0) here.
     [Theory]
-    [InlineData(8, 34)]
-    [InlineData(16, 16)]
+    [InlineData(8, 67)]
+    [InlineData(16, 31)]
     public void WithSmoothingTheSpanLastsUntilItsStateIsRebuilt(int slots, int units) =>
         Assert.Equal(units, Withheld(slots, _ => Record(slots, true, smoothing: "1000")));
 
@@ -90,7 +97,7 @@ public class LdMpsWithheldTests
     public void SmoothingThatIsKeptFromALostFrameWaitsForAFrameThatStatesItsOwn()
     {
         Assert.Equal(400, Withheld(16, _ => Record(16, true, smoothing: "01")));
-        Assert.Equal(20, Withheld(16, n => Record(16, true, smoothing: n < 20 ? "01" : "00")));
+        Assert.Equal(24, Withheld(16, n => Record(16, true, smoothing: n < 20 ? "01" : "00")));
     }
 
     // ER AAC ELD of one channel at the rate of the index (Table 1.18), with low-delay SBR (dual-rate or downsampled, with the header of eld-sbr-mono-fixfix) or without, and
@@ -130,7 +137,7 @@ public class LdMpsWithheldTests
     }
 
     // The file of the units under a sample entry.
-    private static byte[] MovieOf(byte[] entry, List<byte[]> units, int frame)
+    internal static byte[] MovieOf(byte[] entry, List<byte[]> units, int frame)
     {
         return Mp4Builder.FileWithMoov(
             offset => Mp4Builder.Trak(1, entry, Mp4Builder.Stts(units.Count, frame), Mp4Builder.Stsc(units.Count), Mp4Builder.Sizes(units.Select(u => u.Length)), Mp4Builder.ChunkOffsets([offset])),

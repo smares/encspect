@@ -397,6 +397,8 @@ internal static class Explain
     public const string SurroundSizeSeries = "The size of each frame's MP3 Surround element in bytes.";
     public const string Enhancement = "An extension carried in the ancillary data of every frame, found by its signature.";
     public const string EnhancementBytes = "The ancillary bytes that carry the extension.";
+    public const string MixedEnhancement = "An extension carried in the ancillary data of the frames, named by its elements' checksums; other frames of the stream carry MP3+V data.";
+    public const string MixedEnhancementBytes = "The ancillary bytes of the stream, those of the frames with MP3+V data included.";
     public const string SurroundEnhancement = "MP3 Surround's spatial data in the ancillary data of the frames, recognized by its elements: a sync pattern, a length that fits and a CRC-12.";
     public const string SurroundEnhancementBytes = "The ancillary bytes of the stream's frames, which hold the elements and any padding behind them.";
     public const string EnhancementRate = "The data rate of those bytes.";

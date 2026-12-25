@@ -429,8 +429,8 @@ internal static class Layer3Kernels
     }
 
     // The inverse transforms of a granule's 32 subbands: the first longBands with the long window, the rest with the window of the block type (minimp3's L3_imdct_gr).
-    // The previous block's type and long bands say how its second half was shaped, which is not the long window in the subbands where a mixed block (or a block with
-    // the mixed block flag) meets a start, short or stop block: the previous block's own window applies there, as in ISO/IEC 11172-3 2.4.3.4.10.
+    // Every block's second half is shaped by that block's own window, as in ISO/IEC 11172-3 2.4.3.4.10, whatever block follows: the previous block's type and long bands
+    // say which window that was.
     [MethodImpl(MethodImplOptions.AggressiveOptimization)]
     public static void ImdctGranule(Span<float> lines, Span<float> overlap, int blockType, int longBands, int previousType, int previousLongBands)
     {
@@ -445,10 +445,11 @@ internal static class Layer3Kernels
             bool isLong = band < longBands;
             if (!isLong && blockType == Layer3Syntax.ShortBlockType)
             {
-                // ImdctShort expects the second half of a start or short block in the overlap; where the previous block used the long window (a mixed block, or a start block
-                // with the mixed block flag), its tail is windowed here and the short block starts from an empty overlap.
+                // ImdctShort expects the second half of a start or short block in the overlap. Where the previous block used the long window (a long or stop block with no
+                // start block between, a mixed block, or a start block with the mixed block flag), its tail is windowed here and the short block starts from an empty
+                // overlap.
                 Span<float> longTail = stackalloc float[18];
-                for (; band < previousLongBands && band < 32; band++)
+                for (int longTails = isSlopeTail ? previousLongBands : 32; band < longTails; band++)
                 {
                     Span<float> subband = lines.Slice(18 * band, 18);
                     Span<float> saved = overlap.Slice(9 * band, 9);

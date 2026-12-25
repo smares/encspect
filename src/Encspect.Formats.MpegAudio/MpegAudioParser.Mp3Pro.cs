@@ -203,6 +203,7 @@ public sealed partial class MpegAudioParser
             SbrReason.SecondChannelFailed => "second channel failed",
             SbrReason.ElementType => "element type changed",
             SbrReason.FirstFrameGate => "first-frame gate",
+            SbrReason.OtherExtension => "another extension's data",
             _ => null,
         };
         return reason is null ? decision : $"{decision}: {reason}";

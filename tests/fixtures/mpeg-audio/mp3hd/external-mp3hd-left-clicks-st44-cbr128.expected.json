@@ -1,0 +1,254 @@
+{
+ "description": "mp3hdEncoder 1.5.0 -br 128000 on 0.25 s of noise clicks in the left channel beside a tone at 44100 Hz. The ID3v2.4 tag holds the lossless data in an XHD3 frame before the MP3 stream.",
+ "source_sha256": "fc7a9dc329b812ba1364cd15e9ce58f95219ffaee61d8da7f0ff2eafc71dffd5",
+ "crosscheck": true,
+ "encoder": {
+  "command": [
+   "mp3hdEncoder",
+   "-br",
+   "128000"
+  ],
+  "version": "1",
+  "layer": 3,
+  "sample_rate": 44100,
+  "channel_mode": "Joint stereo",
+  "bitrate": 128,
+  "info_frame": true,
+  "enhancement": null
+ },
+ "ffprobe_packets": [
+  [
+   15645,
+   417
+  ],
+  [
+   16062,
+   417
+  ],
+  [
+   16479,
+   417
+  ],
+  [
+   16896,
+   417
+  ],
+  [
+   17313,
+   417
+  ],
+  [
+   17730,
+   417
+  ],
+  [
+   18147,
+   417
+  ],
+  [
+   18564,
+   417
+  ],
+  [
+   18981,
+   417
+  ],
+  [
+   19398,
+   417
+  ],
+  [
+   19815,
+   417
+  ]
+ ],
+ "vbr_header": {
+  "type": "Xing",
+  "offset": 36,
+  "truncated": false,
+  "flags": 7,
+  "frames": 12,
+  "bytes": 5004,
+  "toc": [
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   21,
+   21,
+   21,
+   21,
+   21,
+   21,
+   21,
+   21,
+   42,
+   42,
+   42,
+   42,
+   42,
+   42,
+   42,
+   42,
+   64,
+   64,
+   64,
+   64,
+   64,
+   64,
+   64,
+   64,
+   64,
+   85,
+   85,
+   85,
+   85,
+   85,
+   85,
+   85,
+   85,
+   106,
+   106,
+   106,
+   106,
+   106,
+   106,
+   106,
+   106,
+   128,
+   128,
+   128,
+   128,
+   128,
+   128,
+   128,
+   128,
+   128,
+   149,
+   149,
+   149,
+   149,
+   149,
+   149,
+   149,
+   149,
+   170,
+   170,
+   170,
+   170,
+   170,
+   170,
+   170,
+   170,
+   192,
+   192,
+   192,
+   192,
+   192,
+   192,
+   192,
+   192,
+   192,
+   213,
+   213,
+   213,
+   213,
+   213,
+   213,
+   213,
+   213,
+   234,
+   234,
+   234,
+   234,
+   234,
+   234,
+   234,
+   234
+  ],
+  "quality": null,
+  "after_fields": "000000006d70334844015848443300000000000000000000000000000000000000000000",
+  "frame_offset": 15228
+ },
+ "vbr_header_fields": {
+  "Xing": "Xing",
+  "Xing/Flags": "0x00000007",
+  "Xing/Flags/HasFrameCount": "true",
+  "Xing/Flags/HasByteCount": "true",
+  "Xing/Flags/HasToc": "true",
+  "Xing/Flags/HasQuality": "false",
+  "Xing/Frame Count": "12",
+  "Xing/Byte Count": "5004",
+  "Xing/TOC": "100 entries",
+  "Xing/TOC/Entry 0": "0",
+  "Xing/TOC/Entry 1": "0",
+  "Xing/TOC/Entry 50": "128",
+  "Xing/TOC/Entry 99": "234"
+ },
+ "vbr_findings": [],
+ "detected_encoder": {
+  "name": "Fraunhofer",
+  "confidence": "Medium"
+ },
+ "mp3guessenc_stream": {
+  "histogram": {
+   "128": [
+    11,
+    "100.0"
+   ]
+  },
+  "Length": "0:00:00.287",
+  "Data rate": "127.7 kbps",
+  "Number of frames": "11"
+ },
+ "mp3guessenc_guess": "FhG mp3sEncoder with OFL",
+ "mp3guessenc_encoder_string": null,
+ "enhancement": null,
+ "mp3guessenc_ofl": {
+  "delay": 1201,
+  "length": 11025
+ },
+ "statistics": {
+  "Statistics/Channel Modes": "1 mode",
+  "Statistics/Channel Modes/Joint stereo": "11 frames (100.0%)",
+  "Statistics/Stereo Coding": "11 frames",
+  "Statistics/Stereo Coding/Left/right stereo": "11 frames (100.0%)",
+  "Statistics/Joint Stereo Modes": "11 frames",
+  "Statistics/Joint Stereo Modes/Left/right stereo": "11 frames (100.0%)",
+  "Statistics/Bitrate Distribution/128 kbps/Unpadded": "11 frames of 417 bytes",
+  "Statistics/Block Usage": "44 granules",
+  "Statistics/Block Usage/Long": "22 granules (50.0%)",
+  "Statistics/Block Usage/Start": "6 granules (13.6%)",
+  "Statistics/Block Usage/Short": "10 granules (22.7%)",
+  "Statistics/Block Usage/Stop": "6 granules (13.6%)",
+  "Statistics/Block Sizes": "44 granules",
+  "Statistics/Block Sizes/Long, start and stop": "34 granules (77.3%)",
+  "Statistics/Block Sizes/Short": "10 granules (22.7%)",
+  "Statistics/Global Gain/Channel 0/Minimum": "151",
+  "Statistics/Global Gain/Channel 0/Maximum": "194",
+  "Statistics/Global Gain/Channel 1/Minimum": "139",
+  "Statistics/Global Gain/Channel 1/Maximum": "172",
+  "Statistics/Channel Bit Share/Lowest": "52.6 %",
+  "Statistics/Channel Bit Share/Overall": "79.1 %",
+  "Statistics/Channel Bit Share/Highest": "86.8 %",
+  "Statistics/Ancillary Data": "521 bytes",
+  "Statistics/Ancillary Data/Share": "11.4 %",
+  "Statistics/Ancillary Data/Data Rate": "14.5 kbps",
+  "Statistics/Ancillary Data/Smallest Nonzero Amount": "10 bytes",
+  "Statistics/Ancillary Data/Largest Amount": "511 bytes",
+  "Statistics/UsesPadding": "false",
+  "Statistics/UsesScfsi": "false",
+  "Statistics/UsesScalefactorScaling": "true",
+  "Statistics/Scalefactor Scaling": "27.3 %",
+  "Statistics/Average Main Data Begin": "260.2 bytes",
+  "Statistics/Maximum Main Data Begin": "367 bytes"
+ },
+ "golden_hides": [
+  "frames"
+ ]
+}

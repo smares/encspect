@@ -155,6 +155,7 @@ public sealed partial class MpegAudioParser : IFormatParser, ICodecParser
 
         stream.Feed.DecodeCandidates(stream, FeedsLostFramesAsCore);
         AddStatistics(stream);
+        ReadMp3Hd(stream, context);
         if (map is not null)
         {
             foreach (RegionState region in stream.Regions)
@@ -164,7 +165,6 @@ public sealed partial class MpegAudioParser : IFormatParser, ICodecParser
         }
 
         AddStreams(stream, context);
-        ReadMp3Hd(stream, context);
 
         // The region nodes' factories hold their RegionState; the scan holds the block reader, and
         // with it the input, which the report must not keep alive.
@@ -2113,6 +2113,9 @@ public sealed partial class MpegAudioParser : IFormatParser, ICodecParser
 
         public DecodeFeed Feed { get; } = new();
 
+        // The lossless frames of mp3HD that belong to a stream.
+        public Mp3HdStream? Mp3Hd { get; set; }
+
         // The frames each VBR header describes, by the header frame's index.
         public Dictionary<int, Coverage> Coverages { get; } = [];
 
@@ -2174,6 +2177,9 @@ public sealed partial class MpegAudioParser : IFormatParser, ICodecParser
 
         // The elements of the region's MP3 Surround streams, one scan a stream, in file order.
         public List<SurroundScan> Surrounds { get; } = [];
+
+        // The Enhancement node's stream also carries another extension's data.
+        public bool IsMixedEnhancement { get; set; }
 
         // The frames the Enhancement's signature leaves out as damaged.
         public int EnhancementLeftOut { get; set; }

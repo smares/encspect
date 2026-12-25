@@ -25,6 +25,7 @@ internal sealed partial class BlockReader
 
             SbrHeader header = _usacState!.Headers[elementIndex] ?? layout.DefaultHeader ?? new SbrHeader();
             bool changed = false;
+            bool full = false;
             if (info)
             {
                 header = header with
@@ -88,6 +89,7 @@ internal sealed partial class BlockReader
                 }
 
                 changed = true;
+                full = true;
                 if (_tally is not null)
                 {
                     _tally.SbrHeaders++;
@@ -130,7 +132,7 @@ internal sealed partial class BlockReader
                         record[SbrRecord.ChannelSlot] = _usacIcs[0].Slot;
                         record[SbrRecord.Unit] = _usacUnit;
                         record[SbrRecord.Element] = elementIndex;
-                        record[SbrRecord.HasHeader] = changed ? 1 : 0;
+                        record[SbrRecord.HasHeader] = full ? SbrRecord.FullHeader : changed ? 1 : 0;
                     }
                 }
 

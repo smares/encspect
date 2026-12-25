@@ -10,6 +10,9 @@ public class AacUnusableSbrTests
 {
     private const int Frame = 2048;
 
+    // SBR's delayed output of the last left-out frame, at the start of the frame after it.
+    private const int Delayed = 962;
+
     private static StreamInfo Measure(string name)
     {
         byte[] file = File.ReadAllBytes(Path.Combine(Fixtures.FixtureDirectory, "aac", "adts", name));
@@ -83,7 +86,7 @@ public class AacUnusableSbrTests
 
         Assert.Equal(Frame, stream.LostSamples);
         Assert.Equal(Frame, stream.Measurements!.LostSamples);
-        Assert.Equal(3 * Frame, stream.Measurements!.WithheldByReason.AfterGap);
+        Assert.Equal(4 * Frame, stream.Measurements!.WithheldByReason.AfterGap);
         Assert.Equal([(0, 6), (10, 12)], Written(name));
         Assert.Equal([11, 0, 0], Decisions(name));
     }
@@ -98,9 +101,9 @@ public class AacUnusableSbrTests
         StreamMeasurements m = Measure(name).Measurements!;
 
         Assert.Equal(Frame, m.LostSamples);
-        Assert.Equal(3 * Frame, m.WithheldSamples);
-        Assert.Equal(3 * Frame, m.WithheldByReason.AfterGap);
-        Assert.Equal(12 * Frame, m.Samples);
+        Assert.Equal(4 * Frame, m.WithheldSamples);
+        Assert.Equal(4 * Frame, m.WithheldByReason.AfterGap);
+        Assert.Equal(11 * Frame, m.Samples);
         Assert.Equal([15, 1, 0], Decisions(name));
         Assert.Equal(Frame, Measure(name).LostSamples);
         Assert.Equal([(0, 5), (9, 16)], Written(name));
@@ -113,10 +116,10 @@ public class AacUnusableSbrTests
         StreamMeasurements m = Measure("sbr-header-recovered.aac").Measurements!;
 
         Assert.Equal(Frame, m.LostSamples);
-        Assert.Equal(5 * Frame, m.WithheldSamples);
-        Assert.Equal(10 * Frame, m.Samples);
+        Assert.Equal(7 * Frame, m.WithheldSamples);
+        Assert.Equal(8 * Frame, m.Samples);
         Assert.Equal([12, 1, 3], Decisions("sbr-header-recovered.aac"));
-        Assert.Equal(5 * Frame, m.WithheldByReason.AfterGap);
+        Assert.Equal(7 * Frame, m.WithheldByReason.AfterGap);
         Assert.Equal(Frame, Measure("sbr-header-recovered.aac").LostSamples);
         Assert.Equal([(0, 2), (8, 16)], Written("sbr-header-recovered.aac"));
     }
@@ -143,10 +146,10 @@ public class AacUnusableSbrTests
         StreamMeasurements m = Measure("sbr-cut-before-header.aac").Measurements!;
 
         Assert.Equal(0, m.LostSamples);
-        Assert.Equal(7 * Frame, m.WithheldSamples);
+        Assert.Equal((7 * Frame) + Delayed, m.WithheldSamples);
         Assert.Equal(0, m.WithheldByReason.AfterGap);
-        Assert.Equal(7 * Frame, m.WithheldByReason.NoSbrHeader);
-        Assert.Equal(5 * Frame, m.Samples);
+        Assert.Equal((7 * Frame) + Delayed, m.WithheldByReason.NoSbrHeader);
+        Assert.Equal((5 * Frame) - Delayed, m.Samples);
         Assert.Equal([7, 0, 5], Decisions("sbr-cut-before-header.aac"));
         Assert.Equal([(0, 12)], Written("sbr-cut-before-header.aac"));
     }
@@ -219,7 +222,7 @@ public class AacUnusableSbrTests
         StreamInfo stream = Measure(name);
 
         Assert.Equal(Frame, stream.LostSamples);
-        Assert.Equal([(0, 14), (18, 22)], Written(name));
+        Assert.Equal([(0, 14), (19, 22)], Written(name));
     }
 
     // A block of a single channel element and a channel pair element is the core upsampled whole where one payload comes before its header, and lost whole where one cannot be read.

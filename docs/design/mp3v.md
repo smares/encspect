@@ -127,7 +127,7 @@ PlusV is VLSI Solution's parametric coding of the upper half of the spectrum, fr
 
 - **mp3PRO:** its elements start with the bits 11 in every frame. A lean block never does, since the counter 3 is forbidden, so the signature test ([R2 and R4](../formats/mpeg-audio.md#r2-signature)) fails on any MP3+V stream with a lean frame. A stream of mixed frames only fails it too: the test wants the bit `08` of the second byte, which is clear in `53`. The evidence test for decoding (eight elements with a valid CRC) cannot pass on PlusV data but by chance.
 - **MP3 Surround:** the same signature argument holds for full-rate streams.
-- **Order:** the scans of both extensions run on the same segments; MP3+V evidence wins, since it is the stronger one.
+- **Order:** the scans of both extensions run on the same segments; which of MP3+V and another extension names a stream is the rule of [mp3-combinations.md](mp3-combinations.md).
 - **Ancillary data that are neither** (BladeEnc's, LAME's filler) start with no sync word.
 - The segment of a PlusV frame is no junk and raises no finding today: a build of 2026-12-21 reports the test encodes as plain MP3 with ancillary data.
 
