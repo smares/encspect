@@ -125,7 +125,7 @@ public class Mp3HdDataTests
     {
         Report report = new Mp3HdBuilder { LosslessEntries = [], Mp3Entries = [] }.Analyze();
 
-        Assert.Equal(40, Find(report.Root, "Frames past the Last Entry")!.Value!.Value.AsInteger());
+        Assert.Equal(40, Find(report.Root, "Frames past the Last Entry")!.Value!.AsInteger());
 
         static Node? Find(Node node, string name) => node.Name == name ? node : node.Children.Select(c => Find(c, name)).FirstOrDefault(n => n is not null);
     }
