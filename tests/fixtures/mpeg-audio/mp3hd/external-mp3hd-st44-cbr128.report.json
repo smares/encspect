@@ -398,15 +398,3038 @@
                               "unit": "bytes",
                               "offset": 136,
                               "length": 76
+                            },
+                            {
+                              "name": "Frames past the Last Entry",
+                              "value": 3,
+                              "unit": "frames",
+                              "offset": 53,
+                              "length": 159
                             }
                           ]
                         },
                         {
-                          "name": "Frame Data",
-                          "value": 111374,
-                          "unit": "bytes",
+                          "name": "Lossless Frames",
+                          "value": 40,
+                          "unit": "frames",
                           "offset": 212,
-                          "length": 111374
+                          "length": 111374,
+                          "children": [
+                            {
+                              "name": "Lossless Frame",
+                              "value": 2149,
+                              "unit": "bytes",
+                              "offset": 212,
+                              "length": 2149,
+                              "children": [
+                                {
+                                  "name": "Granule 0",
+                                  "offset": 212,
+                                  "length": 655,
+                                  "children": [
+                                    {
+                                      "name": "Stereo Coding",
+                                      "value": "Mid/side stereo",
+                                      "offset": 212,
+                                      "length": 1,
+                                      "bitOffset": 0,
+                                      "bitLength": 1
+                                    },
+                                    {
+                                      "name": "Check",
+                                      "value": 5,
+                                      "offset": 866,
+                                      "length": 1,
+                                      "bitOffset": 3,
+                                      "bitLength": 5,
+                                      "children": [
+                                        {
+                                          "name": "Kept Bits",
+                                          "value": 5,
+                                          "unit": "bits",
+                                          "offset": 866,
+                                          "length": 1,
+                                          "bitOffset": 3,
+                                          "bitLength": 5
+                                        }
+                                      ]
+                                    }
+                                  ]
+                                },
+                                {
+                                  "name": "Granule 1",
+                                  "offset": 867,
+                                  "length": 1494,
+                                  "children": [
+                                    {
+                                      "name": "Stereo Coding",
+                                      "value": "Left/right stereo",
+                                      "offset": 867,
+                                      "length": 1,
+                                      "bitOffset": 0,
+                                      "bitLength": 1
+                                    },
+                                    {
+                                      "name": "Check",
+                                      "value": 148,
+                                      "offset": 2359,
+                                      "length": 2,
+                                      "bitOffset": 7,
+                                      "bitLength": 9,
+                                      "children": [
+                                        {
+                                          "name": "Kept Bits",
+                                          "value": 9,
+                                          "unit": "bits",
+                                          "offset": 2359,
+                                          "length": 2,
+                                          "bitOffset": 7,
+                                          "bitLength": 9
+                                        }
+                                      ]
+                                    }
+                                  ]
+                                }
+                              ]
+                            },
+                            {
+                              "name": "Lossless Frame",
+                              "value": 2935,
+                              "unit": "bytes",
+                              "offset": 2361,
+                              "length": 2935,
+                              "children": [
+                                {
+                                  "name": "Granule 0",
+                                  "offset": 2361,
+                                  "length": 1465,
+                                  "children": [
+                                    {
+                                      "name": "Stereo Coding",
+                                      "value": "Left/right stereo",
+                                      "offset": 2361,
+                                      "length": 1,
+                                      "bitOffset": 0,
+                                      "bitLength": 1
+                                    },
+                                    {
+                                      "name": "Check",
+                                      "value": 56,
+                                      "offset": 3825,
+                                      "length": 1,
+                                      "bitOffset": 2,
+                                      "bitLength": 6,
+                                      "children": [
+                                        {
+                                          "name": "Kept Bits",
+                                          "value": 6,
+                                          "unit": "bits",
+                                          "offset": 3825,
+                                          "length": 1,
+                                          "bitOffset": 2,
+                                          "bitLength": 6
+                                        }
+                                      ]
+                                    }
+                                  ]
+                                },
+                                {
+                                  "name": "Granule 1",
+                                  "offset": 3826,
+                                  "length": 1470,
+                                  "children": [
+                                    {
+                                      "name": "Stereo Coding",
+                                      "value": "Left/right stereo",
+                                      "offset": 3826,
+                                      "length": 1,
+                                      "bitOffset": 0,
+                                      "bitLength": 1
+                                    },
+                                    {
+                                      "name": "Check",
+                                      "value": 218,
+                                      "offset": 5294,
+                                      "length": 2,
+                                      "bitOffset": 5,
+                                      "bitLength": 11,
+                                      "children": [
+                                        {
+                                          "name": "Kept Bits",
+                                          "value": 11,
+                                          "unit": "bits",
+                                          "offset": 5294,
+                                          "length": 2,
+                                          "bitOffset": 5,
+                                          "bitLength": 11
+                                        }
+                                      ]
+                                    }
+                                  ]
+                                }
+                              ]
+                            },
+                            {
+                              "name": "Lossless Frame",
+                              "value": 2927,
+                              "unit": "bytes",
+                              "offset": 5296,
+                              "length": 2927,
+                              "children": [
+                                {
+                                  "name": "Granule 0",
+                                  "offset": 5296,
+                                  "length": 1473,
+                                  "children": [
+                                    {
+                                      "name": "Stereo Coding",
+                                      "value": "Left/right stereo",
+                                      "offset": 5296,
+                                      "length": 1,
+                                      "bitOffset": 0,
+                                      "bitLength": 1
+                                    },
+                                    {
+                                      "name": "Check",
+                                      "value": 34,
+                                      "offset": 6768,
+                                      "length": 1,
+                                      "bitOffset": 2,
+                                      "bitLength": 6,
+                                      "children": [
+                                        {
+                                          "name": "Kept Bits",
+                                          "value": 6,
+                                          "unit": "bits",
+                                          "offset": 6768,
+                                          "length": 1,
+                                          "bitOffset": 2,
+                                          "bitLength": 6
+                                        }
+                                      ]
+                                    }
+                                  ]
+                                },
+                                {
+                                  "name": "Granule 1",
+                                  "offset": 6769,
+                                  "length": 1454,
+                                  "children": [
+                                    {
+                                      "name": "Stereo Coding",
+                                      "value": "Left/right stereo",
+                                      "offset": 6769,
+                                      "length": 1,
+                                      "bitOffset": 0,
+                                      "bitLength": 1
+                                    },
+                                    {
+                                      "name": "Check",
+                                      "value": 12,
+                                      "offset": 8222,
+                                      "length": 1,
+                                      "bitOffset": 3,
+                                      "bitLength": 5,
+                                      "children": [
+                                        {
+                                          "name": "Kept Bits",
+                                          "value": 5,
+                                          "unit": "bits",
+                                          "offset": 8222,
+                                          "length": 1,
+                                          "bitOffset": 3,
+                                          "bitLength": 5
+                                        }
+                                      ]
+                                    }
+                                  ]
+                                }
+                              ]
+                            },
+                            {
+                              "name": "Lossless Frame",
+                              "value": 2922,
+                              "unit": "bytes",
+                              "offset": 8223,
+                              "length": 2922,
+                              "children": [
+                                {
+                                  "name": "Granule 0",
+                                  "offset": 8223,
+                                  "length": 1465,
+                                  "children": [
+                                    {
+                                      "name": "Stereo Coding",
+                                      "value": "Mid/side stereo",
+                                      "offset": 8223,
+                                      "length": 1,
+                                      "bitOffset": 0,
+                                      "bitLength": 1
+                                    },
+                                    {
+                                      "name": "Check",
+                                      "value": 54,
+                                      "offset": 9687,
+                                      "length": 1,
+                                      "children": [
+                                        {
+                                          "name": "Kept Bits",
+                                          "value": 8,
+                                          "unit": "bits",
+                                          "offset": 9687,
+                                          "length": 1
+                                        }
+                                      ]
+                                    }
+                                  ]
+                                },
+                                {
+                                  "name": "Granule 1",
+                                  "offset": 9688,
+                                  "length": 1457,
+                                  "children": [
+                                    {
+                                      "name": "Stereo Coding",
+                                      "value": "Left/right stereo",
+                                      "offset": 9688,
+                                      "length": 1,
+                                      "bitOffset": 0,
+                                      "bitLength": 1
+                                    },
+                                    {
+                                      "name": "Check",
+                                      "value": 504,
+                                      "offset": 11143,
+                                      "length": 2,
+                                      "bitOffset": 5,
+                                      "bitLength": 11,
+                                      "children": [
+                                        {
+                                          "name": "Kept Bits",
+                                          "value": 11,
+                                          "unit": "bits",
+                                          "offset": 11143,
+                                          "length": 2,
+                                          "bitOffset": 5,
+                                          "bitLength": 11
+                                        }
+                                      ]
+                                    }
+                                  ]
+                                }
+                              ]
+                            },
+                            {
+                              "name": "Lossless Frame",
+                              "value": 2875,
+                              "unit": "bytes",
+                              "offset": 11145,
+                              "length": 2875,
+                              "children": [
+                                {
+                                  "name": "Granule 0",
+                                  "offset": 11145,
+                                  "length": 1440,
+                                  "children": [
+                                    {
+                                      "name": "Stereo Coding",
+                                      "value": "Left/right stereo",
+                                      "offset": 11145,
+                                      "length": 1,
+                                      "bitOffset": 0,
+                                      "bitLength": 1
+                                    },
+                                    {
+                                      "name": "Check",
+                                      "value": 39,
+                                      "offset": 12584,
+                                      "length": 1,
+                                      "bitOffset": 2,
+                                      "bitLength": 6,
+                                      "children": [
+                                        {
+                                          "name": "Kept Bits",
+                                          "value": 6,
+                                          "unit": "bits",
+                                          "offset": 12584,
+                                          "length": 1,
+                                          "bitOffset": 2,
+                                          "bitLength": 6
+                                        }
+                                      ]
+                                    }
+                                  ]
+                                },
+                                {
+                                  "name": "Granule 1",
+                                  "offset": 12585,
+                                  "length": 1435,
+                                  "children": [
+                                    {
+                                      "name": "Stereo Coding",
+                                      "value": "Left/right stereo",
+                                      "offset": 12585,
+                                      "length": 1,
+                                      "bitOffset": 0,
+                                      "bitLength": 1
+                                    },
+                                    {
+                                      "name": "Check",
+                                      "value": 13,
+                                      "offset": 14019,
+                                      "length": 1,
+                                      "bitOffset": 2,
+                                      "bitLength": 6,
+                                      "children": [
+                                        {
+                                          "name": "Kept Bits",
+                                          "value": 6,
+                                          "unit": "bits",
+                                          "offset": 14019,
+                                          "length": 1,
+                                          "bitOffset": 2,
+                                          "bitLength": 6
+                                        }
+                                      ]
+                                    }
+                                  ]
+                                }
+                              ]
+                            },
+                            {
+                              "name": "Lossless Frame",
+                              "value": 2874,
+                              "unit": "bytes",
+                              "offset": 14020,
+                              "length": 2874,
+                              "children": [
+                                {
+                                  "name": "Granule 0",
+                                  "offset": 14020,
+                                  "length": 1441,
+                                  "children": [
+                                    {
+                                      "name": "Stereo Coding",
+                                      "value": "Left/right stereo",
+                                      "offset": 14020,
+                                      "length": 1,
+                                      "bitOffset": 0,
+                                      "bitLength": 1
+                                    },
+                                    {
+                                      "name": "Check",
+                                      "value": 146,
+                                      "offset": 15460,
+                                      "length": 1,
+                                      "children": [
+                                        {
+                                          "name": "Kept Bits",
+                                          "value": 8,
+                                          "unit": "bits",
+                                          "offset": 15460,
+                                          "length": 1
+                                        }
+                                      ]
+                                    }
+                                  ]
+                                },
+                                {
+                                  "name": "Granule 1",
+                                  "offset": 15461,
+                                  "length": 1433,
+                                  "children": [
+                                    {
+                                      "name": "Stereo Coding",
+                                      "value": "Left/right stereo",
+                                      "offset": 15461,
+                                      "length": 1,
+                                      "bitOffset": 0,
+                                      "bitLength": 1
+                                    },
+                                    {
+                                      "name": "Check",
+                                      "value": 7,
+                                      "offset": 16893,
+                                      "length": 1,
+                                      "bitOffset": 4,
+                                      "bitLength": 4,
+                                      "children": [
+                                        {
+                                          "name": "Kept Bits",
+                                          "value": 4,
+                                          "unit": "bits",
+                                          "offset": 16893,
+                                          "length": 1,
+                                          "bitOffset": 4,
+                                          "bitLength": 4
+                                        }
+                                      ]
+                                    }
+                                  ]
+                                }
+                              ]
+                            },
+                            {
+                              "name": "Lossless Frame",
+                              "value": 2861,
+                              "unit": "bytes",
+                              "offset": 16894,
+                              "length": 2861,
+                              "children": [
+                                {
+                                  "name": "Granule 0",
+                                  "offset": 16894,
+                                  "length": 1432,
+                                  "children": [
+                                    {
+                                      "name": "Stereo Coding",
+                                      "value": "Left/right stereo",
+                                      "offset": 16894,
+                                      "length": 1,
+                                      "bitOffset": 0,
+                                      "bitLength": 1
+                                    },
+                                    {
+                                      "name": "Check",
+                                      "value": 410,
+                                      "offset": 18324,
+                                      "length": 2,
+                                      "bitOffset": 5,
+                                      "bitLength": 11,
+                                      "children": [
+                                        {
+                                          "name": "Kept Bits",
+                                          "value": 11,
+                                          "unit": "bits",
+                                          "offset": 18324,
+                                          "length": 2,
+                                          "bitOffset": 5,
+                                          "bitLength": 11
+                                        }
+                                      ]
+                                    }
+                                  ]
+                                },
+                                {
+                                  "name": "Granule 1",
+                                  "offset": 18326,
+                                  "length": 1429,
+                                  "children": [
+                                    {
+                                      "name": "Stereo Coding",
+                                      "value": "Left/right stereo",
+                                      "offset": 18326,
+                                      "length": 1,
+                                      "bitOffset": 0,
+                                      "bitLength": 1
+                                    },
+                                    {
+                                      "name": "Check",
+                                      "value": 210,
+                                      "offset": 19754,
+                                      "length": 1,
+                                      "children": [
+                                        {
+                                          "name": "Kept Bits",
+                                          "value": 8,
+                                          "unit": "bits",
+                                          "offset": 19754,
+                                          "length": 1
+                                        }
+                                      ]
+                                    }
+                                  ]
+                                }
+                              ]
+                            },
+                            {
+                              "name": "Lossless Frame",
+                              "value": 2869,
+                              "unit": "bytes",
+                              "offset": 19755,
+                              "length": 2869,
+                              "children": [
+                                {
+                                  "name": "Granule 0",
+                                  "offset": 19755,
+                                  "length": 1439,
+                                  "children": [
+                                    {
+                                      "name": "Stereo Coding",
+                                      "value": "Left/right stereo",
+                                      "offset": 19755,
+                                      "length": 1,
+                                      "bitOffset": 0,
+                                      "bitLength": 1
+                                    },
+                                    {
+                                      "name": "Check",
+                                      "value": 1013,
+                                      "offset": 21192,
+                                      "length": 2,
+                                      "bitOffset": 5,
+                                      "bitLength": 11,
+                                      "children": [
+                                        {
+                                          "name": "Kept Bits",
+                                          "value": 11,
+                                          "unit": "bits",
+                                          "offset": 21192,
+                                          "length": 2,
+                                          "bitOffset": 5,
+                                          "bitLength": 11
+                                        }
+                                      ]
+                                    }
+                                  ]
+                                },
+                                {
+                                  "name": "Granule 1",
+                                  "offset": 21194,
+                                  "length": 1430,
+                                  "children": [
+                                    {
+                                      "name": "Stereo Coding",
+                                      "value": "Left/right stereo",
+                                      "offset": 21194,
+                                      "length": 1,
+                                      "bitOffset": 0,
+                                      "bitLength": 1
+                                    },
+                                    {
+                                      "name": "Check",
+                                      "value": 596,
+                                      "offset": 22622,
+                                      "length": 2,
+                                      "bitOffset": 6,
+                                      "bitLength": 10,
+                                      "children": [
+                                        {
+                                          "name": "Kept Bits",
+                                          "value": 10,
+                                          "unit": "bits",
+                                          "offset": 22622,
+                                          "length": 2,
+                                          "bitOffset": 6,
+                                          "bitLength": 10
+                                        }
+                                      ]
+                                    }
+                                  ]
+                                }
+                              ]
+                            },
+                            {
+                              "name": "Lossless Frame",
+                              "value": 2836,
+                              "unit": "bytes",
+                              "offset": 22624,
+                              "length": 2836,
+                              "children": [
+                                {
+                                  "name": "Granule 0",
+                                  "offset": 22624,
+                                  "length": 1427,
+                                  "children": [
+                                    {
+                                      "name": "Stereo Coding",
+                                      "value": "Mid/side stereo",
+                                      "offset": 22624,
+                                      "length": 1,
+                                      "bitOffset": 0,
+                                      "bitLength": 1
+                                    },
+                                    {
+                                      "name": "Check",
+                                      "value": 12,
+                                      "offset": 24050,
+                                      "length": 1,
+                                      "bitOffset": 3,
+                                      "bitLength": 5,
+                                      "children": [
+                                        {
+                                          "name": "Kept Bits",
+                                          "value": 5,
+                                          "unit": "bits",
+                                          "offset": 24050,
+                                          "length": 1,
+                                          "bitOffset": 3,
+                                          "bitLength": 5
+                                        }
+                                      ]
+                                    }
+                                  ]
+                                },
+                                {
+                                  "name": "Granule 1",
+                                  "offset": 24051,
+                                  "length": 1409,
+                                  "children": [
+                                    {
+                                      "name": "Stereo Coding",
+                                      "value": "Left/right stereo",
+                                      "offset": 24051,
+                                      "length": 1,
+                                      "bitOffset": 0,
+                                      "bitLength": 1
+                                    },
+                                    {
+                                      "name": "Check",
+                                      "value": 36,
+                                      "offset": 25459,
+                                      "length": 1,
+                                      "bitOffset": 2,
+                                      "bitLength": 6,
+                                      "children": [
+                                        {
+                                          "name": "Kept Bits",
+                                          "value": 6,
+                                          "unit": "bits",
+                                          "offset": 25459,
+                                          "length": 1,
+                                          "bitOffset": 2,
+                                          "bitLength": 6
+                                        }
+                                      ]
+                                    }
+                                  ]
+                                }
+                              ]
+                            },
+                            {
+                              "name": "Lossless Frame",
+                              "value": 2851,
+                              "unit": "bytes",
+                              "offset": 25460,
+                              "length": 2851,
+                              "children": [
+                                {
+                                  "name": "Granule 0",
+                                  "offset": 25460,
+                                  "length": 1422,
+                                  "children": [
+                                    {
+                                      "name": "Stereo Coding",
+                                      "value": "Left/right stereo",
+                                      "offset": 25460,
+                                      "length": 1,
+                                      "bitOffset": 0,
+                                      "bitLength": 1
+                                    },
+                                    {
+                                      "name": "Check",
+                                      "value": 343,
+                                      "offset": 26880,
+                                      "length": 2,
+                                      "bitOffset": 6,
+                                      "bitLength": 10,
+                                      "children": [
+                                        {
+                                          "name": "Kept Bits",
+                                          "value": 10,
+                                          "unit": "bits",
+                                          "offset": 26880,
+                                          "length": 2,
+                                          "bitOffset": 6,
+                                          "bitLength": 10
+                                        }
+                                      ]
+                                    }
+                                  ]
+                                },
+                                {
+                                  "name": "Granule 1",
+                                  "offset": 26882,
+                                  "length": 1429,
+                                  "children": [
+                                    {
+                                      "name": "Stereo Coding",
+                                      "value": "Left/right stereo",
+                                      "offset": 26882,
+                                      "length": 1,
+                                      "bitOffset": 0,
+                                      "bitLength": 1
+                                    },
+                                    {
+                                      "name": "Check",
+                                      "value": 984,
+                                      "offset": 28309,
+                                      "length": 2,
+                                      "bitOffset": 6,
+                                      "bitLength": 10,
+                                      "children": [
+                                        {
+                                          "name": "Kept Bits",
+                                          "value": 10,
+                                          "unit": "bits",
+                                          "offset": 28309,
+                                          "length": 2,
+                                          "bitOffset": 6,
+                                          "bitLength": 10
+                                        }
+                                      ]
+                                    }
+                                  ]
+                                }
+                              ]
+                            },
+                            {
+                              "name": "Lossless Frame",
+                              "value": 2844,
+                              "unit": "bytes",
+                              "offset": 28311,
+                              "length": 2844,
+                              "children": [
+                                {
+                                  "name": "Granule 0",
+                                  "offset": 28311,
+                                  "length": 1426,
+                                  "children": [
+                                    {
+                                      "name": "Stereo Coding",
+                                      "value": "Left/right stereo",
+                                      "offset": 28311,
+                                      "length": 1,
+                                      "bitOffset": 0,
+                                      "bitLength": 1
+                                    },
+                                    {
+                                      "name": "Check",
+                                      "value": 707,
+                                      "offset": 29735,
+                                      "length": 2,
+                                      "bitOffset": 5,
+                                      "bitLength": 11,
+                                      "children": [
+                                        {
+                                          "name": "Kept Bits",
+                                          "value": 11,
+                                          "unit": "bits",
+                                          "offset": 29735,
+                                          "length": 2,
+                                          "bitOffset": 5,
+                                          "bitLength": 11
+                                        }
+                                      ]
+                                    }
+                                  ]
+                                },
+                                {
+                                  "name": "Granule 1",
+                                  "offset": 29737,
+                                  "length": 1418,
+                                  "children": [
+                                    {
+                                      "name": "Stereo Coding",
+                                      "value": "Left/right stereo",
+                                      "offset": 29737,
+                                      "length": 1,
+                                      "bitOffset": 0,
+                                      "bitLength": 1
+                                    },
+                                    {
+                                      "name": "Check",
+                                      "value": 657,
+                                      "offset": 31153,
+                                      "length": 2,
+                                      "bitOffset": 5,
+                                      "bitLength": 11,
+                                      "children": [
+                                        {
+                                          "name": "Kept Bits",
+                                          "value": 11,
+                                          "unit": "bits",
+                                          "offset": 31153,
+                                          "length": 2,
+                                          "bitOffset": 5,
+                                          "bitLength": 11
+                                        }
+                                      ]
+                                    }
+                                  ]
+                                }
+                              ]
+                            },
+                            {
+                              "name": "Lossless Frame",
+                              "value": 2843,
+                              "unit": "bytes",
+                              "offset": 31155,
+                              "length": 2843,
+                              "children": [
+                                {
+                                  "name": "Granule 0",
+                                  "offset": 31155,
+                                  "length": 1427,
+                                  "children": [
+                                    {
+                                      "name": "Stereo Coding",
+                                      "value": "Left/right stereo",
+                                      "offset": 31155,
+                                      "length": 1,
+                                      "bitOffset": 0,
+                                      "bitLength": 1
+                                    },
+                                    {
+                                      "name": "Check",
+                                      "value": 7,
+                                      "offset": 32581,
+                                      "length": 1,
+                                      "bitOffset": 2,
+                                      "bitLength": 6,
+                                      "children": [
+                                        {
+                                          "name": "Kept Bits",
+                                          "value": 6,
+                                          "unit": "bits",
+                                          "offset": 32581,
+                                          "length": 1,
+                                          "bitOffset": 2,
+                                          "bitLength": 6
+                                        }
+                                      ]
+                                    }
+                                  ]
+                                },
+                                {
+                                  "name": "Granule 1",
+                                  "offset": 32582,
+                                  "length": 1416,
+                                  "children": [
+                                    {
+                                      "name": "Stereo Coding",
+                                      "value": "Left/right stereo",
+                                      "offset": 32582,
+                                      "length": 1,
+                                      "bitOffset": 0,
+                                      "bitLength": 1
+                                    },
+                                    {
+                                      "name": "Check",
+                                      "value": 1263,
+                                      "offset": 33996,
+                                      "length": 2,
+                                      "bitOffset": 5,
+                                      "bitLength": 11,
+                                      "children": [
+                                        {
+                                          "name": "Kept Bits",
+                                          "value": 11,
+                                          "unit": "bits",
+                                          "offset": 33996,
+                                          "length": 2,
+                                          "bitOffset": 5,
+                                          "bitLength": 11
+                                        }
+                                      ]
+                                    }
+                                  ]
+                                }
+                              ]
+                            },
+                            {
+                              "name": "Lossless Frame",
+                              "value": 2846,
+                              "unit": "bytes",
+                              "offset": 33998,
+                              "length": 2846,
+                              "children": [
+                                {
+                                  "name": "Granule 0",
+                                  "offset": 33998,
+                                  "length": 1425,
+                                  "children": [
+                                    {
+                                      "name": "Stereo Coding",
+                                      "value": "Left/right stereo",
+                                      "offset": 33998,
+                                      "length": 1,
+                                      "bitOffset": 0,
+                                      "bitLength": 1
+                                    },
+                                    {
+                                      "name": "Check",
+                                      "value": 522,
+                                      "offset": 35421,
+                                      "length": 2,
+                                      "bitOffset": 6,
+                                      "bitLength": 10,
+                                      "children": [
+                                        {
+                                          "name": "Kept Bits",
+                                          "value": 10,
+                                          "unit": "bits",
+                                          "offset": 35421,
+                                          "length": 2,
+                                          "bitOffset": 6,
+                                          "bitLength": 10
+                                        }
+                                      ]
+                                    }
+                                  ]
+                                },
+                                {
+                                  "name": "Granule 1",
+                                  "offset": 35423,
+                                  "length": 1421,
+                                  "children": [
+                                    {
+                                      "name": "Stereo Coding",
+                                      "value": "Left/right stereo",
+                                      "offset": 35423,
+                                      "length": 1,
+                                      "bitOffset": 0,
+                                      "bitLength": 1
+                                    },
+                                    {
+                                      "name": "Check",
+                                      "value": 13,
+                                      "offset": 36843,
+                                      "length": 1,
+                                      "bitOffset": 4,
+                                      "bitLength": 4,
+                                      "children": [
+                                        {
+                                          "name": "Kept Bits",
+                                          "value": 4,
+                                          "unit": "bits",
+                                          "offset": 36843,
+                                          "length": 1,
+                                          "bitOffset": 4,
+                                          "bitLength": 4
+                                        }
+                                      ]
+                                    }
+                                  ]
+                                }
+                              ]
+                            },
+                            {
+                              "name": "Lossless Frame",
+                              "value": 2830,
+                              "unit": "bytes",
+                              "offset": 36844,
+                              "length": 2830,
+                              "children": [
+                                {
+                                  "name": "Granule 0",
+                                  "offset": 36844,
+                                  "length": 1410,
+                                  "children": [
+                                    {
+                                      "name": "Stereo Coding",
+                                      "value": "Left/right stereo",
+                                      "offset": 36844,
+                                      "length": 1,
+                                      "bitOffset": 0,
+                                      "bitLength": 1
+                                    },
+                                    {
+                                      "name": "Check",
+                                      "value": 1856,
+                                      "offset": 38252,
+                                      "length": 2,
+                                      "bitOffset": 5,
+                                      "bitLength": 11,
+                                      "children": [
+                                        {
+                                          "name": "Kept Bits",
+                                          "value": 11,
+                                          "unit": "bits",
+                                          "offset": 38252,
+                                          "length": 2,
+                                          "bitOffset": 5,
+                                          "bitLength": 11
+                                        }
+                                      ]
+                                    }
+                                  ]
+                                },
+                                {
+                                  "name": "Granule 1",
+                                  "offset": 38254,
+                                  "length": 1420,
+                                  "children": [
+                                    {
+                                      "name": "Stereo Coding",
+                                      "value": "Left/right stereo",
+                                      "offset": 38254,
+                                      "length": 1,
+                                      "bitOffset": 0,
+                                      "bitLength": 1
+                                    },
+                                    {
+                                      "name": "Check",
+                                      "value": 23,
+                                      "offset": 39673,
+                                      "length": 1,
+                                      "bitOffset": 3,
+                                      "bitLength": 5,
+                                      "children": [
+                                        {
+                                          "name": "Kept Bits",
+                                          "value": 5,
+                                          "unit": "bits",
+                                          "offset": 39673,
+                                          "length": 1,
+                                          "bitOffset": 3,
+                                          "bitLength": 5
+                                        }
+                                      ]
+                                    }
+                                  ]
+                                }
+                              ]
+                            },
+                            {
+                              "name": "Lossless Frame",
+                              "value": 2829,
+                              "unit": "bytes",
+                              "offset": 39674,
+                              "length": 2829,
+                              "children": [
+                                {
+                                  "name": "Granule 0",
+                                  "offset": 39674,
+                                  "length": 1415,
+                                  "children": [
+                                    {
+                                      "name": "Stereo Coding",
+                                      "value": "Left/right stereo",
+                                      "offset": 39674,
+                                      "length": 1,
+                                      "bitOffset": 0,
+                                      "bitLength": 1
+                                    },
+                                    {
+                                      "name": "Check",
+                                      "value": 19,
+                                      "offset": 41088,
+                                      "length": 1,
+                                      "bitOffset": 2,
+                                      "bitLength": 6,
+                                      "children": [
+                                        {
+                                          "name": "Kept Bits",
+                                          "value": 6,
+                                          "unit": "bits",
+                                          "offset": 41088,
+                                          "length": 1,
+                                          "bitOffset": 2,
+                                          "bitLength": 6
+                                        }
+                                      ]
+                                    }
+                                  ]
+                                },
+                                {
+                                  "name": "Granule 1",
+                                  "offset": 41089,
+                                  "length": 1414,
+                                  "children": [
+                                    {
+                                      "name": "Stereo Coding",
+                                      "value": "Left/right stereo",
+                                      "offset": 41089,
+                                      "length": 1,
+                                      "bitOffset": 0,
+                                      "bitLength": 1
+                                    },
+                                    {
+                                      "name": "Check",
+                                      "value": 27,
+                                      "offset": 42502,
+                                      "length": 1,
+                                      "bitOffset": 3,
+                                      "bitLength": 5,
+                                      "children": [
+                                        {
+                                          "name": "Kept Bits",
+                                          "value": 5,
+                                          "unit": "bits",
+                                          "offset": 42502,
+                                          "length": 1,
+                                          "bitOffset": 3,
+                                          "bitLength": 5
+                                        }
+                                      ]
+                                    }
+                                  ]
+                                }
+                              ]
+                            },
+                            {
+                              "name": "Lossless Frame",
+                              "value": 2834,
+                              "unit": "bytes",
+                              "offset": 42503,
+                              "length": 2834,
+                              "children": [
+                                {
+                                  "name": "Granule 0",
+                                  "offset": 42503,
+                                  "length": 1415,
+                                  "children": [
+                                    {
+                                      "name": "Stereo Coding",
+                                      "value": "Left/right stereo",
+                                      "offset": 42503,
+                                      "length": 1,
+                                      "bitOffset": 0,
+                                      "bitLength": 1
+                                    },
+                                    {
+                                      "name": "Check",
+                                      "value": 81,
+                                      "offset": 43917,
+                                      "length": 1,
+                                      "bitOffset": 1,
+                                      "bitLength": 7,
+                                      "children": [
+                                        {
+                                          "name": "Kept Bits",
+                                          "value": 7,
+                                          "unit": "bits",
+                                          "offset": 43917,
+                                          "length": 1,
+                                          "bitOffset": 1,
+                                          "bitLength": 7
+                                        }
+                                      ]
+                                    }
+                                  ]
+                                },
+                                {
+                                  "name": "Granule 1",
+                                  "offset": 43918,
+                                  "length": 1419,
+                                  "children": [
+                                    {
+                                      "name": "Stereo Coding",
+                                      "value": "Left/right stereo",
+                                      "offset": 43918,
+                                      "length": 1,
+                                      "bitOffset": 0,
+                                      "bitLength": 1
+                                    },
+                                    {
+                                      "name": "Check",
+                                      "value": 131,
+                                      "offset": 45336,
+                                      "length": 1,
+                                      "children": [
+                                        {
+                                          "name": "Kept Bits",
+                                          "value": 8,
+                                          "unit": "bits",
+                                          "offset": 45336,
+                                          "length": 1
+                                        }
+                                      ]
+                                    }
+                                  ]
+                                }
+                              ]
+                            },
+                            {
+                              "name": "Lossless Frame",
+                              "value": 2833,
+                              "unit": "bytes",
+                              "offset": 45337,
+                              "length": 2833,
+                              "children": [
+                                {
+                                  "name": "Granule 0",
+                                  "offset": 45337,
+                                  "length": 1416,
+                                  "children": [
+                                    {
+                                      "name": "Stereo Coding",
+                                      "value": "Left/right stereo",
+                                      "offset": 45337,
+                                      "length": 1,
+                                      "bitOffset": 0,
+                                      "bitLength": 1
+                                    },
+                                    {
+                                      "name": "Check",
+                                      "value": 64,
+                                      "offset": 46752,
+                                      "length": 1,
+                                      "children": [
+                                        {
+                                          "name": "Kept Bits",
+                                          "value": 8,
+                                          "unit": "bits",
+                                          "offset": 46752,
+                                          "length": 1
+                                        }
+                                      ]
+                                    }
+                                  ]
+                                },
+                                {
+                                  "name": "Granule 1",
+                                  "offset": 46753,
+                                  "length": 1417,
+                                  "children": [
+                                    {
+                                      "name": "Stereo Coding",
+                                      "value": "Left/right stereo",
+                                      "offset": 46753,
+                                      "length": 1,
+                                      "bitOffset": 0,
+                                      "bitLength": 1
+                                    },
+                                    {
+                                      "name": "Check",
+                                      "value": 106,
+                                      "offset": 48169,
+                                      "length": 1,
+                                      "bitOffset": 1,
+                                      "bitLength": 7,
+                                      "children": [
+                                        {
+                                          "name": "Kept Bits",
+                                          "value": 7,
+                                          "unit": "bits",
+                                          "offset": 48169,
+                                          "length": 1,
+                                          "bitOffset": 1,
+                                          "bitLength": 7
+                                        }
+                                      ]
+                                    }
+                                  ]
+                                }
+                              ]
+                            },
+                            {
+                              "name": "Lossless Frame",
+                              "value": 2820,
+                              "unit": "bytes",
+                              "offset": 48170,
+                              "length": 2820,
+                              "children": [
+                                {
+                                  "name": "Granule 0",
+                                  "offset": 48170,
+                                  "length": 1402,
+                                  "children": [
+                                    {
+                                      "name": "Stereo Coding",
+                                      "value": "Left/right stereo",
+                                      "offset": 48170,
+                                      "length": 1,
+                                      "bitOffset": 0,
+                                      "bitLength": 1
+                                    },
+                                    {
+                                      "name": "Check",
+                                      "value": 40,
+                                      "offset": 49571,
+                                      "length": 1,
+                                      "bitOffset": 2,
+                                      "bitLength": 6,
+                                      "children": [
+                                        {
+                                          "name": "Kept Bits",
+                                          "value": 6,
+                                          "unit": "bits",
+                                          "offset": 49571,
+                                          "length": 1,
+                                          "bitOffset": 2,
+                                          "bitLength": 6
+                                        }
+                                      ]
+                                    }
+                                  ]
+                                },
+                                {
+                                  "name": "Granule 1",
+                                  "offset": 49572,
+                                  "length": 1418,
+                                  "children": [
+                                    {
+                                      "name": "Stereo Coding",
+                                      "value": "Left/right stereo",
+                                      "offset": 49572,
+                                      "length": 1,
+                                      "bitOffset": 0,
+                                      "bitLength": 1
+                                    },
+                                    {
+                                      "name": "Check",
+                                      "value": 41,
+                                      "offset": 50989,
+                                      "length": 1,
+                                      "bitOffset": 2,
+                                      "bitLength": 6,
+                                      "children": [
+                                        {
+                                          "name": "Kept Bits",
+                                          "value": 6,
+                                          "unit": "bits",
+                                          "offset": 50989,
+                                          "length": 1,
+                                          "bitOffset": 2,
+                                          "bitLength": 6
+                                        }
+                                      ]
+                                    }
+                                  ]
+                                }
+                              ]
+                            },
+                            {
+                              "name": "Lossless Frame",
+                              "value": 2839,
+                              "unit": "bytes",
+                              "offset": 50990,
+                              "length": 2839,
+                              "children": [
+                                {
+                                  "name": "Granule 0",
+                                  "offset": 50990,
+                                  "length": 1418,
+                                  "children": [
+                                    {
+                                      "name": "Stereo Coding",
+                                      "value": "Left/right stereo",
+                                      "offset": 50990,
+                                      "length": 1,
+                                      "bitOffset": 0,
+                                      "bitLength": 1
+                                    },
+                                    {
+                                      "name": "Check",
+                                      "value": 1010,
+                                      "offset": 52406,
+                                      "length": 2,
+                                      "bitOffset": 5,
+                                      "bitLength": 11,
+                                      "children": [
+                                        {
+                                          "name": "Kept Bits",
+                                          "value": 11,
+                                          "unit": "bits",
+                                          "offset": 52406,
+                                          "length": 2,
+                                          "bitOffset": 5,
+                                          "bitLength": 11
+                                        }
+                                      ]
+                                    }
+                                  ]
+                                },
+                                {
+                                  "name": "Granule 1",
+                                  "offset": 52408,
+                                  "length": 1421,
+                                  "children": [
+                                    {
+                                      "name": "Stereo Coding",
+                                      "value": "Left/right stereo",
+                                      "offset": 52408,
+                                      "length": 1,
+                                      "bitOffset": 0,
+                                      "bitLength": 1
+                                    },
+                                    {
+                                      "name": "Check",
+                                      "value": 479,
+                                      "offset": 53827,
+                                      "length": 2,
+                                      "bitOffset": 5,
+                                      "bitLength": 11,
+                                      "children": [
+                                        {
+                                          "name": "Kept Bits",
+                                          "value": 11,
+                                          "unit": "bits",
+                                          "offset": 53827,
+                                          "length": 2,
+                                          "bitOffset": 5,
+                                          "bitLength": 11
+                                        }
+                                      ]
+                                    }
+                                  ]
+                                }
+                              ]
+                            },
+                            {
+                              "name": "Lossless Frame",
+                              "value": 2866,
+                              "unit": "bytes",
+                              "offset": 53829,
+                              "length": 2866,
+                              "children": [
+                                {
+                                  "name": "Granule 0",
+                                  "offset": 53829,
+                                  "length": 1419,
+                                  "children": [
+                                    {
+                                      "name": "Stereo Coding",
+                                      "value": "Left/right stereo",
+                                      "offset": 53829,
+                                      "length": 1,
+                                      "bitOffset": 0,
+                                      "bitLength": 1
+                                    },
+                                    {
+                                      "name": "Check",
+                                      "value": 49,
+                                      "offset": 55247,
+                                      "length": 1,
+                                      "bitOffset": 1,
+                                      "bitLength": 7,
+                                      "children": [
+                                        {
+                                          "name": "Kept Bits",
+                                          "value": 7,
+                                          "unit": "bits",
+                                          "offset": 55247,
+                                          "length": 1,
+                                          "bitOffset": 1,
+                                          "bitLength": 7
+                                        }
+                                      ]
+                                    }
+                                  ]
+                                },
+                                {
+                                  "name": "Granule 1",
+                                  "offset": 55248,
+                                  "length": 1447,
+                                  "children": [
+                                    {
+                                      "name": "Stereo Coding",
+                                      "value": "Left/right stereo",
+                                      "offset": 55248,
+                                      "length": 1,
+                                      "bitOffset": 0,
+                                      "bitLength": 1
+                                    },
+                                    {
+                                      "name": "Check",
+                                      "value": 22,
+                                      "offset": 56694,
+                                      "length": 1,
+                                      "bitOffset": 3,
+                                      "bitLength": 5,
+                                      "children": [
+                                        {
+                                          "name": "Kept Bits",
+                                          "value": 5,
+                                          "unit": "bits",
+                                          "offset": 56694,
+                                          "length": 1,
+                                          "bitOffset": 3,
+                                          "bitLength": 5
+                                        }
+                                      ]
+                                    }
+                                  ]
+                                }
+                              ]
+                            },
+                            {
+                              "name": "Lossless Frame",
+                              "value": 2852,
+                              "unit": "bytes",
+                              "offset": 56695,
+                              "length": 2852,
+                              "children": [
+                                {
+                                  "name": "Granule 0",
+                                  "offset": 56695,
+                                  "length": 1422,
+                                  "children": [
+                                    {
+                                      "name": "Stereo Coding",
+                                      "value": "Left/right stereo",
+                                      "offset": 56695,
+                                      "length": 1,
+                                      "bitOffset": 0,
+                                      "bitLength": 1
+                                    },
+                                    {
+                                      "name": "Check",
+                                      "value": 376,
+                                      "offset": 58115,
+                                      "length": 2,
+                                      "bitOffset": 7,
+                                      "bitLength": 9,
+                                      "children": [
+                                        {
+                                          "name": "Kept Bits",
+                                          "value": 9,
+                                          "unit": "bits",
+                                          "offset": 58115,
+                                          "length": 2,
+                                          "bitOffset": 7,
+                                          "bitLength": 9
+                                        }
+                                      ]
+                                    }
+                                  ]
+                                },
+                                {
+                                  "name": "Granule 1",
+                                  "offset": 58117,
+                                  "length": 1430,
+                                  "children": [
+                                    {
+                                      "name": "Stereo Coding",
+                                      "value": "Left/right stereo",
+                                      "offset": 58117,
+                                      "length": 1,
+                                      "bitOffset": 0,
+                                      "bitLength": 1
+                                    },
+                                    {
+                                      "name": "Check",
+                                      "value": 38,
+                                      "offset": 59545,
+                                      "length": 2,
+                                      "bitOffset": 6,
+                                      "bitLength": 10,
+                                      "children": [
+                                        {
+                                          "name": "Kept Bits",
+                                          "value": 10,
+                                          "unit": "bits",
+                                          "offset": 59545,
+                                          "length": 2,
+                                          "bitOffset": 6,
+                                          "bitLength": 10
+                                        }
+                                      ]
+                                    }
+                                  ]
+                                }
+                              ]
+                            },
+                            {
+                              "name": "Lossless Frame",
+                              "value": 2880,
+                              "unit": "bytes",
+                              "offset": 59547,
+                              "length": 2880,
+                              "children": [
+                                {
+                                  "name": "Granule 0",
+                                  "offset": 59547,
+                                  "length": 1439,
+                                  "children": [
+                                    {
+                                      "name": "Stereo Coding",
+                                      "value": "Left/right stereo",
+                                      "offset": 59547,
+                                      "length": 1,
+                                      "bitOffset": 0,
+                                      "bitLength": 1
+                                    },
+                                    {
+                                      "name": "Check",
+                                      "value": 1,
+                                      "offset": 60985,
+                                      "length": 1,
+                                      "bitOffset": 4,
+                                      "bitLength": 4,
+                                      "children": [
+                                        {
+                                          "name": "Kept Bits",
+                                          "value": 4,
+                                          "unit": "bits",
+                                          "offset": 60985,
+                                          "length": 1,
+                                          "bitOffset": 4,
+                                          "bitLength": 4
+                                        }
+                                      ]
+                                    }
+                                  ]
+                                },
+                                {
+                                  "name": "Granule 1",
+                                  "offset": 60986,
+                                  "length": 1441,
+                                  "children": [
+                                    {
+                                      "name": "Stereo Coding",
+                                      "value": "Left/right stereo",
+                                      "offset": 60986,
+                                      "length": 1,
+                                      "bitOffset": 0,
+                                      "bitLength": 1
+                                    },
+                                    {
+                                      "name": "Check",
+                                      "value": 354,
+                                      "offset": 62425,
+                                      "length": 2,
+                                      "bitOffset": 5,
+                                      "bitLength": 11,
+                                      "children": [
+                                        {
+                                          "name": "Kept Bits",
+                                          "value": 11,
+                                          "unit": "bits",
+                                          "offset": 62425,
+                                          "length": 2,
+                                          "bitOffset": 5,
+                                          "bitLength": 11
+                                        }
+                                      ]
+                                    }
+                                  ]
+                                }
+                              ]
+                            },
+                            {
+                              "name": "Lossless Frame",
+                              "value": 2856,
+                              "unit": "bytes",
+                              "offset": 62427,
+                              "length": 2856,
+                              "children": [
+                                {
+                                  "name": "Granule 0",
+                                  "offset": 62427,
+                                  "length": 1429,
+                                  "children": [
+                                    {
+                                      "name": "Stereo Coding",
+                                      "value": "Left/right stereo",
+                                      "offset": 62427,
+                                      "length": 1,
+                                      "bitOffset": 0,
+                                      "bitLength": 1
+                                    },
+                                    {
+                                      "name": "Check",
+                                      "value": 307,
+                                      "offset": 63854,
+                                      "length": 2,
+                                      "bitOffset": 6,
+                                      "bitLength": 10,
+                                      "children": [
+                                        {
+                                          "name": "Kept Bits",
+                                          "value": 10,
+                                          "unit": "bits",
+                                          "offset": 63854,
+                                          "length": 2,
+                                          "bitOffset": 6,
+                                          "bitLength": 10
+                                        }
+                                      ]
+                                    }
+                                  ]
+                                },
+                                {
+                                  "name": "Granule 1",
+                                  "offset": 63856,
+                                  "length": 1427,
+                                  "children": [
+                                    {
+                                      "name": "Stereo Coding",
+                                      "value": "Left/right stereo",
+                                      "offset": 63856,
+                                      "length": 1,
+                                      "bitOffset": 0,
+                                      "bitLength": 1
+                                    },
+                                    {
+                                      "name": "Check",
+                                      "value": 101,
+                                      "offset": 65281,
+                                      "length": 2,
+                                      "bitOffset": 6,
+                                      "bitLength": 10,
+                                      "children": [
+                                        {
+                                          "name": "Kept Bits",
+                                          "value": 10,
+                                          "unit": "bits",
+                                          "offset": 65281,
+                                          "length": 2,
+                                          "bitOffset": 6,
+                                          "bitLength": 10
+                                        }
+                                      ]
+                                    }
+                                  ]
+                                }
+                              ]
+                            },
+                            {
+                              "name": "Lossless Frame",
+                              "value": 2862,
+                              "unit": "bytes",
+                              "offset": 65283,
+                              "length": 2862,
+                              "children": [
+                                {
+                                  "name": "Granule 0",
+                                  "offset": 65283,
+                                  "length": 1427,
+                                  "children": [
+                                    {
+                                      "name": "Stereo Coding",
+                                      "value": "Left/right stereo",
+                                      "offset": 65283,
+                                      "length": 1,
+                                      "bitOffset": 0,
+                                      "bitLength": 1
+                                    },
+                                    {
+                                      "name": "Check",
+                                      "value": 8,
+                                      "offset": 66709,
+                                      "length": 1,
+                                      "bitOffset": 1,
+                                      "bitLength": 7,
+                                      "children": [
+                                        {
+                                          "name": "Kept Bits",
+                                          "value": 7,
+                                          "unit": "bits",
+                                          "offset": 66709,
+                                          "length": 1,
+                                          "bitOffset": 1,
+                                          "bitLength": 7
+                                        }
+                                      ]
+                                    }
+                                  ]
+                                },
+                                {
+                                  "name": "Granule 1",
+                                  "offset": 66710,
+                                  "length": 1435,
+                                  "children": [
+                                    {
+                                      "name": "Stereo Coding",
+                                      "value": "Left/right stereo",
+                                      "offset": 66710,
+                                      "length": 1,
+                                      "bitOffset": 0,
+                                      "bitLength": 1
+                                    },
+                                    {
+                                      "name": "Check",
+                                      "value": 114,
+                                      "offset": 68143,
+                                      "length": 2,
+                                      "bitOffset": 7,
+                                      "bitLength": 9,
+                                      "children": [
+                                        {
+                                          "name": "Kept Bits",
+                                          "value": 9,
+                                          "unit": "bits",
+                                          "offset": 68143,
+                                          "length": 2,
+                                          "bitOffset": 7,
+                                          "bitLength": 9
+                                        }
+                                      ]
+                                    }
+                                  ]
+                                }
+                              ]
+                            },
+                            {
+                              "name": "Lossless Frame",
+                              "value": 2850,
+                              "unit": "bytes",
+                              "offset": 68145,
+                              "length": 2850,
+                              "children": [
+                                {
+                                  "name": "Granule 0",
+                                  "offset": 68145,
+                                  "length": 1430,
+                                  "children": [
+                                    {
+                                      "name": "Stereo Coding",
+                                      "value": "Left/right stereo",
+                                      "offset": 68145,
+                                      "length": 1,
+                                      "bitOffset": 0,
+                                      "bitLength": 1
+                                    },
+                                    {
+                                      "name": "Check",
+                                      "value": 330,
+                                      "offset": 69573,
+                                      "length": 2,
+                                      "bitOffset": 6,
+                                      "bitLength": 10,
+                                      "children": [
+                                        {
+                                          "name": "Kept Bits",
+                                          "value": 10,
+                                          "unit": "bits",
+                                          "offset": 69573,
+                                          "length": 2,
+                                          "bitOffset": 6,
+                                          "bitLength": 10
+                                        }
+                                      ]
+                                    }
+                                  ]
+                                },
+                                {
+                                  "name": "Granule 1",
+                                  "offset": 69575,
+                                  "length": 1420,
+                                  "children": [
+                                    {
+                                      "name": "Stereo Coding",
+                                      "value": "Left/right stereo",
+                                      "offset": 69575,
+                                      "length": 1,
+                                      "bitOffset": 0,
+                                      "bitLength": 1
+                                    },
+                                    {
+                                      "name": "Check",
+                                      "value": 481,
+                                      "offset": 70993,
+                                      "length": 2,
+                                      "bitOffset": 7,
+                                      "bitLength": 9,
+                                      "children": [
+                                        {
+                                          "name": "Kept Bits",
+                                          "value": 9,
+                                          "unit": "bits",
+                                          "offset": 70993,
+                                          "length": 2,
+                                          "bitOffset": 7,
+                                          "bitLength": 9
+                                        }
+                                      ]
+                                    }
+                                  ]
+                                }
+                              ]
+                            },
+                            {
+                              "name": "Lossless Frame",
+                              "value": 2856,
+                              "unit": "bytes",
+                              "offset": 70995,
+                              "length": 2856,
+                              "children": [
+                                {
+                                  "name": "Granule 0",
+                                  "offset": 70995,
+                                  "length": 1421,
+                                  "children": [
+                                    {
+                                      "name": "Stereo Coding",
+                                      "value": "Left/right stereo",
+                                      "offset": 70995,
+                                      "length": 1,
+                                      "bitOffset": 0,
+                                      "bitLength": 1
+                                    },
+                                    {
+                                      "name": "Check",
+                                      "value": 10,
+                                      "offset": 72415,
+                                      "length": 1,
+                                      "bitOffset": 3,
+                                      "bitLength": 5,
+                                      "children": [
+                                        {
+                                          "name": "Kept Bits",
+                                          "value": 5,
+                                          "unit": "bits",
+                                          "offset": 72415,
+                                          "length": 1,
+                                          "bitOffset": 3,
+                                          "bitLength": 5
+                                        }
+                                      ]
+                                    }
+                                  ]
+                                },
+                                {
+                                  "name": "Granule 1",
+                                  "offset": 72416,
+                                  "length": 1435,
+                                  "children": [
+                                    {
+                                      "name": "Stereo Coding",
+                                      "value": "Left/right stereo",
+                                      "offset": 72416,
+                                      "length": 1,
+                                      "bitOffset": 0,
+                                      "bitLength": 1
+                                    },
+                                    {
+                                      "name": "Check",
+                                      "value": 402,
+                                      "offset": 73849,
+                                      "length": 2,
+                                      "bitOffset": 7,
+                                      "bitLength": 9,
+                                      "children": [
+                                        {
+                                          "name": "Kept Bits",
+                                          "value": 9,
+                                          "unit": "bits",
+                                          "offset": 73849,
+                                          "length": 2,
+                                          "bitOffset": 7,
+                                          "bitLength": 9
+                                        }
+                                      ]
+                                    }
+                                  ]
+                                }
+                              ]
+                            },
+                            {
+                              "name": "Lossless Frame",
+                              "value": 2846,
+                              "unit": "bytes",
+                              "offset": 73851,
+                              "length": 2846,
+                              "children": [
+                                {
+                                  "name": "Granule 0",
+                                  "offset": 73851,
+                                  "length": 1433,
+                                  "children": [
+                                    {
+                                      "name": "Stereo Coding",
+                                      "value": "Left/right stereo",
+                                      "offset": 73851,
+                                      "length": 1,
+                                      "bitOffset": 0,
+                                      "bitLength": 1
+                                    },
+                                    {
+                                      "name": "Check",
+                                      "value": 10,
+                                      "offset": 75283,
+                                      "length": 1,
+                                      "bitOffset": 4,
+                                      "bitLength": 4,
+                                      "children": [
+                                        {
+                                          "name": "Kept Bits",
+                                          "value": 4,
+                                          "unit": "bits",
+                                          "offset": 75283,
+                                          "length": 1,
+                                          "bitOffset": 4,
+                                          "bitLength": 4
+                                        }
+                                      ]
+                                    }
+                                  ]
+                                },
+                                {
+                                  "name": "Granule 1",
+                                  "offset": 75284,
+                                  "length": 1413,
+                                  "children": [
+                                    {
+                                      "name": "Stereo Coding",
+                                      "value": "Left/right stereo",
+                                      "offset": 75284,
+                                      "length": 1,
+                                      "bitOffset": 0,
+                                      "bitLength": 1
+                                    },
+                                    {
+                                      "name": "Check",
+                                      "value": 447,
+                                      "offset": 76695,
+                                      "length": 2,
+                                      "bitOffset": 7,
+                                      "bitLength": 9,
+                                      "children": [
+                                        {
+                                          "name": "Kept Bits",
+                                          "value": 9,
+                                          "unit": "bits",
+                                          "offset": 76695,
+                                          "length": 2,
+                                          "bitOffset": 7,
+                                          "bitLength": 9
+                                        }
+                                      ]
+                                    }
+                                  ]
+                                }
+                              ]
+                            },
+                            {
+                              "name": "Lossless Frame",
+                              "value": 2834,
+                              "unit": "bytes",
+                              "offset": 76697,
+                              "length": 2834,
+                              "children": [
+                                {
+                                  "name": "Granule 0",
+                                  "offset": 76697,
+                                  "length": 1425,
+                                  "children": [
+                                    {
+                                      "name": "Stereo Coding",
+                                      "value": "Left/right stereo",
+                                      "offset": 76697,
+                                      "length": 1,
+                                      "bitOffset": 0,
+                                      "bitLength": 1
+                                    },
+                                    {
+                                      "name": "Check",
+                                      "value": 119,
+                                      "offset": 78121,
+                                      "length": 1,
+                                      "bitOffset": 1,
+                                      "bitLength": 7,
+                                      "children": [
+                                        {
+                                          "name": "Kept Bits",
+                                          "value": 7,
+                                          "unit": "bits",
+                                          "offset": 78121,
+                                          "length": 1,
+                                          "bitOffset": 1,
+                                          "bitLength": 7
+                                        }
+                                      ]
+                                    }
+                                  ]
+                                },
+                                {
+                                  "name": "Granule 1",
+                                  "offset": 78122,
+                                  "length": 1409,
+                                  "children": [
+                                    {
+                                      "name": "Stereo Coding",
+                                      "value": "Left/right stereo",
+                                      "offset": 78122,
+                                      "length": 1,
+                                      "bitOffset": 0,
+                                      "bitLength": 1
+                                    },
+                                    {
+                                      "name": "Check",
+                                      "value": 13,
+                                      "offset": 79530,
+                                      "length": 1,
+                                      "bitOffset": 2,
+                                      "bitLength": 6,
+                                      "children": [
+                                        {
+                                          "name": "Kept Bits",
+                                          "value": 6,
+                                          "unit": "bits",
+                                          "offset": 79530,
+                                          "length": 1,
+                                          "bitOffset": 2,
+                                          "bitLength": 6
+                                        }
+                                      ]
+                                    }
+                                  ]
+                                }
+                              ]
+                            },
+                            {
+                              "name": "Lossless Frame",
+                              "value": 2854,
+                              "unit": "bytes",
+                              "offset": 79531,
+                              "length": 2854,
+                              "children": [
+                                {
+                                  "name": "Granule 0",
+                                  "offset": 79531,
+                                  "length": 1419,
+                                  "children": [
+                                    {
+                                      "name": "Stereo Coding",
+                                      "value": "Left/right stereo",
+                                      "offset": 79531,
+                                      "length": 1,
+                                      "bitOffset": 0,
+                                      "bitLength": 1
+                                    },
+                                    {
+                                      "name": "Check",
+                                      "value": 10,
+                                      "offset": 80949,
+                                      "length": 1,
+                                      "bitOffset": 3,
+                                      "bitLength": 5,
+                                      "children": [
+                                        {
+                                          "name": "Kept Bits",
+                                          "value": 5,
+                                          "unit": "bits",
+                                          "offset": 80949,
+                                          "length": 1,
+                                          "bitOffset": 3,
+                                          "bitLength": 5
+                                        }
+                                      ]
+                                    }
+                                  ]
+                                },
+                                {
+                                  "name": "Granule 1",
+                                  "offset": 80950,
+                                  "length": 1435,
+                                  "children": [
+                                    {
+                                      "name": "Stereo Coding",
+                                      "value": "Left/right stereo",
+                                      "offset": 80950,
+                                      "length": 1,
+                                      "bitOffset": 0,
+                                      "bitLength": 1
+                                    },
+                                    {
+                                      "name": "Check",
+                                      "value": 21,
+                                      "offset": 82384,
+                                      "length": 1,
+                                      "children": [
+                                        {
+                                          "name": "Kept Bits",
+                                          "value": 8,
+                                          "unit": "bits",
+                                          "offset": 82384,
+                                          "length": 1
+                                        }
+                                      ]
+                                    }
+                                  ]
+                                }
+                              ]
+                            },
+                            {
+                              "name": "Lossless Frame",
+                              "value": 2836,
+                              "unit": "bytes",
+                              "offset": 82385,
+                              "length": 2836,
+                              "children": [
+                                {
+                                  "name": "Granule 0",
+                                  "offset": 82385,
+                                  "length": 1420,
+                                  "children": [
+                                    {
+                                      "name": "Stereo Coding",
+                                      "value": "Left/right stereo",
+                                      "offset": 82385,
+                                      "length": 1,
+                                      "bitOffset": 0,
+                                      "bitLength": 1
+                                    },
+                                    {
+                                      "name": "Check",
+                                      "value": 1004,
+                                      "offset": 83803,
+                                      "length": 2,
+                                      "bitOffset": 6,
+                                      "bitLength": 10,
+                                      "children": [
+                                        {
+                                          "name": "Kept Bits",
+                                          "value": 10,
+                                          "unit": "bits",
+                                          "offset": 83803,
+                                          "length": 2,
+                                          "bitOffset": 6,
+                                          "bitLength": 10
+                                        }
+                                      ]
+                                    }
+                                  ]
+                                },
+                                {
+                                  "name": "Granule 1",
+                                  "offset": 83805,
+                                  "length": 1416,
+                                  "children": [
+                                    {
+                                      "name": "Stereo Coding",
+                                      "value": "Left/right stereo",
+                                      "offset": 83805,
+                                      "length": 1,
+                                      "bitOffset": 0,
+                                      "bitLength": 1
+                                    },
+                                    {
+                                      "name": "Check",
+                                      "value": 216,
+                                      "offset": 85219,
+                                      "length": 2,
+                                      "bitOffset": 7,
+                                      "bitLength": 9,
+                                      "children": [
+                                        {
+                                          "name": "Kept Bits",
+                                          "value": 9,
+                                          "unit": "bits",
+                                          "offset": 85219,
+                                          "length": 2,
+                                          "bitOffset": 7,
+                                          "bitLength": 9
+                                        }
+                                      ]
+                                    }
+                                  ]
+                                }
+                              ]
+                            },
+                            {
+                              "name": "Lossless Frame",
+                              "value": 2821,
+                              "unit": "bytes",
+                              "offset": 85221,
+                              "length": 2821,
+                              "children": [
+                                {
+                                  "name": "Granule 0",
+                                  "offset": 85221,
+                                  "length": 1409,
+                                  "children": [
+                                    {
+                                      "name": "Stereo Coding",
+                                      "value": "Left/right stereo",
+                                      "offset": 85221,
+                                      "length": 1,
+                                      "bitOffset": 0,
+                                      "bitLength": 1
+                                    },
+                                    {
+                                      "name": "Check",
+                                      "value": 9,
+                                      "offset": 86628,
+                                      "length": 2,
+                                      "bitOffset": 7,
+                                      "bitLength": 9,
+                                      "children": [
+                                        {
+                                          "name": "Kept Bits",
+                                          "value": 9,
+                                          "unit": "bits",
+                                          "offset": 86628,
+                                          "length": 2,
+                                          "bitOffset": 7,
+                                          "bitLength": 9
+                                        }
+                                      ]
+                                    }
+                                  ]
+                                },
+                                {
+                                  "name": "Granule 1",
+                                  "offset": 86630,
+                                  "length": 1412,
+                                  "children": [
+                                    {
+                                      "name": "Stereo Coding",
+                                      "value": "Left/right stereo",
+                                      "offset": 86630,
+                                      "length": 1,
+                                      "bitOffset": 0,
+                                      "bitLength": 1
+                                    },
+                                    {
+                                      "name": "Check",
+                                      "value": 170,
+                                      "offset": 88040,
+                                      "length": 2,
+                                      "bitOffset": 5,
+                                      "bitLength": 11,
+                                      "children": [
+                                        {
+                                          "name": "Kept Bits",
+                                          "value": 11,
+                                          "unit": "bits",
+                                          "offset": 88040,
+                                          "length": 2,
+                                          "bitOffset": 5,
+                                          "bitLength": 11
+                                        }
+                                      ]
+                                    }
+                                  ]
+                                }
+                              ]
+                            },
+                            {
+                              "name": "Lossless Frame",
+                              "value": 2836,
+                              "unit": "bytes",
+                              "offset": 88042,
+                              "length": 2836,
+                              "children": [
+                                {
+                                  "name": "Granule 0",
+                                  "offset": 88042,
+                                  "length": 1419,
+                                  "children": [
+                                    {
+                                      "name": "Stereo Coding",
+                                      "value": "Left/right stereo",
+                                      "offset": 88042,
+                                      "length": 1,
+                                      "bitOffset": 0,
+                                      "bitLength": 1
+                                    },
+                                    {
+                                      "name": "Check",
+                                      "value": 120,
+                                      "offset": 89460,
+                                      "length": 1,
+                                      "children": [
+                                        {
+                                          "name": "Kept Bits",
+                                          "value": 8,
+                                          "unit": "bits",
+                                          "offset": 89460,
+                                          "length": 1
+                                        }
+                                      ]
+                                    }
+                                  ]
+                                },
+                                {
+                                  "name": "Granule 1",
+                                  "offset": 89461,
+                                  "length": 1417,
+                                  "children": [
+                                    {
+                                      "name": "Stereo Coding",
+                                      "value": "Left/right stereo",
+                                      "offset": 89461,
+                                      "length": 1,
+                                      "bitOffset": 0,
+                                      "bitLength": 1
+                                    },
+                                    {
+                                      "name": "Check",
+                                      "value": 90,
+                                      "offset": 90876,
+                                      "length": 2,
+                                      "bitOffset": 7,
+                                      "bitLength": 9,
+                                      "children": [
+                                        {
+                                          "name": "Kept Bits",
+                                          "value": 9,
+                                          "unit": "bits",
+                                          "offset": 90876,
+                                          "length": 2,
+                                          "bitOffset": 7,
+                                          "bitLength": 9
+                                        }
+                                      ]
+                                    }
+                                  ]
+                                }
+                              ]
+                            },
+                            {
+                              "name": "Lossless Frame",
+                              "value": 2837,
+                              "unit": "bytes",
+                              "offset": 90878,
+                              "length": 2837,
+                              "children": [
+                                {
+                                  "name": "Granule 0",
+                                  "offset": 90878,
+                                  "length": 1415,
+                                  "children": [
+                                    {
+                                      "name": "Stereo Coding",
+                                      "value": "Mid/side stereo",
+                                      "offset": 90878,
+                                      "length": 1,
+                                      "bitOffset": 0,
+                                      "bitLength": 1
+                                    },
+                                    {
+                                      "name": "Check",
+                                      "value": 202,
+                                      "offset": 92291,
+                                      "length": 2,
+                                      "bitOffset": 5,
+                                      "bitLength": 11,
+                                      "children": [
+                                        {
+                                          "name": "Kept Bits",
+                                          "value": 11,
+                                          "unit": "bits",
+                                          "offset": 92291,
+                                          "length": 2,
+                                          "bitOffset": 5,
+                                          "bitLength": 11
+                                        }
+                                      ]
+                                    }
+                                  ]
+                                },
+                                {
+                                  "name": "Granule 1",
+                                  "offset": 92293,
+                                  "length": 1422,
+                                  "children": [
+                                    {
+                                      "name": "Stereo Coding",
+                                      "value": "Left/right stereo",
+                                      "offset": 92293,
+                                      "length": 1,
+                                      "bitOffset": 0,
+                                      "bitLength": 1
+                                    },
+                                    {
+                                      "name": "Check",
+                                      "value": 1841,
+                                      "offset": 93713,
+                                      "length": 2,
+                                      "bitOffset": 5,
+                                      "bitLength": 11,
+                                      "children": [
+                                        {
+                                          "name": "Kept Bits",
+                                          "value": 11,
+                                          "unit": "bits",
+                                          "offset": 93713,
+                                          "length": 2,
+                                          "bitOffset": 5,
+                                          "bitLength": 11
+                                        }
+                                      ]
+                                    }
+                                  ]
+                                }
+                              ]
+                            },
+                            {
+                              "name": "Lossless Frame",
+                              "value": 2823,
+                              "unit": "bytes",
+                              "offset": 93715,
+                              "length": 2823,
+                              "children": [
+                                {
+                                  "name": "Granule 0",
+                                  "offset": 93715,
+                                  "length": 1406,
+                                  "children": [
+                                    {
+                                      "name": "Stereo Coding",
+                                      "value": "Left/right stereo",
+                                      "offset": 93715,
+                                      "length": 1,
+                                      "bitOffset": 0,
+                                      "bitLength": 1
+                                    },
+                                    {
+                                      "name": "Check",
+                                      "value": 48,
+                                      "offset": 95120,
+                                      "length": 1,
+                                      "bitOffset": 2,
+                                      "bitLength": 6,
+                                      "children": [
+                                        {
+                                          "name": "Kept Bits",
+                                          "value": 6,
+                                          "unit": "bits",
+                                          "offset": 95120,
+                                          "length": 1,
+                                          "bitOffset": 2,
+                                          "bitLength": 6
+                                        }
+                                      ]
+                                    }
+                                  ]
+                                },
+                                {
+                                  "name": "Granule 1",
+                                  "offset": 95121,
+                                  "length": 1417,
+                                  "children": [
+                                    {
+                                      "name": "Stereo Coding",
+                                      "value": "Left/right stereo",
+                                      "offset": 95121,
+                                      "length": 1,
+                                      "bitOffset": 0,
+                                      "bitLength": 1
+                                    },
+                                    {
+                                      "name": "Check",
+                                      "value": 13,
+                                      "offset": 96537,
+                                      "length": 1,
+                                      "bitOffset": 2,
+                                      "bitLength": 6,
+                                      "children": [
+                                        {
+                                          "name": "Kept Bits",
+                                          "value": 6,
+                                          "unit": "bits",
+                                          "offset": 96537,
+                                          "length": 1,
+                                          "bitOffset": 2,
+                                          "bitLength": 6
+                                        }
+                                      ]
+                                    }
+                                  ]
+                                }
+                              ]
+                            },
+                            {
+                              "name": "Lossless Frame",
+                              "value": 2819,
+                              "unit": "bytes",
+                              "offset": 96538,
+                              "length": 2819,
+                              "children": [
+                                {
+                                  "name": "Granule 0",
+                                  "offset": 96538,
+                                  "length": 1411,
+                                  "children": [
+                                    {
+                                      "name": "Stereo Coding",
+                                      "value": "Left/right stereo",
+                                      "offset": 96538,
+                                      "length": 1,
+                                      "bitOffset": 0,
+                                      "bitLength": 1
+                                    },
+                                    {
+                                      "name": "Check",
+                                      "value": 688,
+                                      "offset": 97947,
+                                      "length": 2,
+                                      "bitOffset": 5,
+                                      "bitLength": 11,
+                                      "children": [
+                                        {
+                                          "name": "Kept Bits",
+                                          "value": 11,
+                                          "unit": "bits",
+                                          "offset": 97947,
+                                          "length": 2,
+                                          "bitOffset": 5,
+                                          "bitLength": 11
+                                        }
+                                      ]
+                                    }
+                                  ]
+                                },
+                                {
+                                  "name": "Granule 1",
+                                  "offset": 97949,
+                                  "length": 1408,
+                                  "children": [
+                                    {
+                                      "name": "Stereo Coding",
+                                      "value": "Left/right stereo",
+                                      "offset": 97949,
+                                      "length": 1,
+                                      "bitOffset": 0,
+                                      "bitLength": 1
+                                    },
+                                    {
+                                      "name": "Check",
+                                      "value": 30,
+                                      "offset": 99356,
+                                      "length": 1,
+                                      "bitOffset": 3,
+                                      "bitLength": 5,
+                                      "children": [
+                                        {
+                                          "name": "Kept Bits",
+                                          "value": 5,
+                                          "unit": "bits",
+                                          "offset": 99356,
+                                          "length": 1,
+                                          "bitOffset": 3,
+                                          "bitLength": 5
+                                        }
+                                      ]
+                                    }
+                                  ]
+                                }
+                              ]
+                            },
+                            {
+                              "name": "Lossless Frame",
+                              "value": 2829,
+                              "unit": "bytes",
+                              "offset": 99357,
+                              "length": 2829,
+                              "children": [
+                                {
+                                  "name": "Granule 0",
+                                  "offset": 99357,
+                                  "length": 1420,
+                                  "children": [
+                                    {
+                                      "name": "Stereo Coding",
+                                      "value": "Left/right stereo",
+                                      "offset": 99357,
+                                      "length": 1,
+                                      "bitOffset": 0,
+                                      "bitLength": 1
+                                    },
+                                    {
+                                      "name": "Check",
+                                      "value": 26,
+                                      "offset": 100776,
+                                      "length": 1,
+                                      "bitOffset": 1,
+                                      "bitLength": 7,
+                                      "children": [
+                                        {
+                                          "name": "Kept Bits",
+                                          "value": 7,
+                                          "unit": "bits",
+                                          "offset": 100776,
+                                          "length": 1,
+                                          "bitOffset": 1,
+                                          "bitLength": 7
+                                        }
+                                      ]
+                                    }
+                                  ]
+                                },
+                                {
+                                  "name": "Granule 1",
+                                  "offset": 100777,
+                                  "length": 1409,
+                                  "children": [
+                                    {
+                                      "name": "Stereo Coding",
+                                      "value": "Left/right stereo",
+                                      "offset": 100777,
+                                      "length": 1,
+                                      "bitOffset": 0,
+                                      "bitLength": 1
+                                    },
+                                    {
+                                      "name": "Check",
+                                      "value": 7,
+                                      "offset": 102185,
+                                      "length": 1,
+                                      "bitOffset": 4,
+                                      "bitLength": 4,
+                                      "children": [
+                                        {
+                                          "name": "Kept Bits",
+                                          "value": 4,
+                                          "unit": "bits",
+                                          "offset": 102185,
+                                          "length": 1,
+                                          "bitOffset": 4,
+                                          "bitLength": 4
+                                        }
+                                      ]
+                                    }
+                                  ]
+                                }
+                              ]
+                            },
+                            {
+                              "name": "Lossless Frame",
+                              "value": 2831,
+                              "unit": "bytes",
+                              "offset": 102186,
+                              "length": 2831,
+                              "children": [
+                                {
+                                  "name": "Granule 0",
+                                  "offset": 102186,
+                                  "length": 1409,
+                                  "children": [
+                                    {
+                                      "name": "Stereo Coding",
+                                      "value": "Left/right stereo",
+                                      "offset": 102186,
+                                      "length": 1,
+                                      "bitOffset": 0,
+                                      "bitLength": 1
+                                    },
+                                    {
+                                      "name": "Check",
+                                      "value": 80,
+                                      "offset": 103594,
+                                      "length": 1,
+                                      "bitOffset": 1,
+                                      "bitLength": 7,
+                                      "children": [
+                                        {
+                                          "name": "Kept Bits",
+                                          "value": 7,
+                                          "unit": "bits",
+                                          "offset": 103594,
+                                          "length": 1,
+                                          "bitOffset": 1,
+                                          "bitLength": 7
+                                        }
+                                      ]
+                                    }
+                                  ]
+                                },
+                                {
+                                  "name": "Granule 1",
+                                  "offset": 103595,
+                                  "length": 1422,
+                                  "children": [
+                                    {
+                                      "name": "Stereo Coding",
+                                      "value": "Left/right stereo",
+                                      "offset": 103595,
+                                      "length": 1,
+                                      "bitOffset": 0,
+                                      "bitLength": 1
+                                    },
+                                    {
+                                      "name": "Check",
+                                      "value": 149,
+                                      "offset": 105016,
+                                      "length": 1,
+                                      "children": [
+                                        {
+                                          "name": "Kept Bits",
+                                          "value": 8,
+                                          "unit": "bits",
+                                          "offset": 105016,
+                                          "length": 1
+                                        }
+                                      ]
+                                    }
+                                  ]
+                                }
+                              ]
+                            },
+                            {
+                              "name": "Lossless Frame",
+                              "value": 2807,
+                              "unit": "bytes",
+                              "offset": 105017,
+                              "length": 2807,
+                              "children": [
+                                {
+                                  "name": "Granule 0",
+                                  "offset": 105017,
+                                  "length": 1401,
+                                  "children": [
+                                    {
+                                      "name": "Stereo Coding",
+                                      "value": "Left/right stereo",
+                                      "offset": 105017,
+                                      "length": 1,
+                                      "bitOffset": 0,
+                                      "bitLength": 1
+                                    },
+                                    {
+                                      "name": "Check",
+                                      "value": 17,
+                                      "offset": 106417,
+                                      "length": 1,
+                                      "bitOffset": 3,
+                                      "bitLength": 5,
+                                      "children": [
+                                        {
+                                          "name": "Kept Bits",
+                                          "value": 5,
+                                          "unit": "bits",
+                                          "offset": 106417,
+                                          "length": 1,
+                                          "bitOffset": 3,
+                                          "bitLength": 5
+                                        }
+                                      ]
+                                    }
+                                  ]
+                                },
+                                {
+                                  "name": "Granule 1",
+                                  "offset": 106418,
+                                  "length": 1406,
+                                  "children": [
+                                    {
+                                      "name": "Stereo Coding",
+                                      "value": "Left/right stereo",
+                                      "offset": 106418,
+                                      "length": 1,
+                                      "bitOffset": 0,
+                                      "bitLength": 1
+                                    },
+                                    {
+                                      "name": "Check",
+                                      "value": 1948,
+                                      "offset": 107822,
+                                      "length": 2,
+                                      "bitOffset": 5,
+                                      "bitLength": 11,
+                                      "children": [
+                                        {
+                                          "name": "Kept Bits",
+                                          "value": 11,
+                                          "unit": "bits",
+                                          "offset": 107822,
+                                          "length": 2,
+                                          "bitOffset": 5,
+                                          "bitLength": 11
+                                        }
+                                      ]
+                                    }
+                                  ]
+                                }
+                              ]
+                            },
+                            {
+                              "name": "Lossless Frame",
+                              "value": 2782,
+                              "unit": "bytes",
+                              "offset": 107824,
+                              "length": 2782,
+                              "children": [
+                                {
+                                  "name": "Granule 0",
+                                  "offset": 107824,
+                                  "length": 1401,
+                                  "children": [
+                                    {
+                                      "name": "Stereo Coding",
+                                      "value": "Left/right stereo",
+                                      "offset": 107824,
+                                      "length": 1,
+                                      "bitOffset": 0,
+                                      "bitLength": 1
+                                    },
+                                    {
+                                      "name": "Check",
+                                      "value": 55,
+                                      "offset": 109224,
+                                      "length": 1,
+                                      "bitOffset": 2,
+                                      "bitLength": 6,
+                                      "children": [
+                                        {
+                                          "name": "Kept Bits",
+                                          "value": 6,
+                                          "unit": "bits",
+                                          "offset": 109224,
+                                          "length": 1,
+                                          "bitOffset": 2,
+                                          "bitLength": 6
+                                        }
+                                      ]
+                                    }
+                                  ]
+                                },
+                                {
+                                  "name": "Granule 1",
+                                  "offset": 109225,
+                                  "length": 1381,
+                                  "children": [
+                                    {
+                                      "name": "Stereo Coding",
+                                      "value": "Left/right stereo",
+                                      "offset": 109225,
+                                      "length": 1,
+                                      "bitOffset": 0,
+                                      "bitLength": 1
+                                    },
+                                    {
+                                      "name": "Check",
+                                      "value": 32,
+                                      "offset": 110605,
+                                      "length": 1,
+                                      "bitOffset": 2,
+                                      "bitLength": 6,
+                                      "children": [
+                                        {
+                                          "name": "Kept Bits",
+                                          "value": 6,
+                                          "unit": "bits",
+                                          "offset": 110605,
+                                          "length": 1,
+                                          "bitOffset": 2,
+                                          "bitLength": 6
+                                        }
+                                      ]
+                                    }
+                                  ]
+                                }
+                              ]
+                            },
+                            {
+                              "name": "Lossless Frame",
+                              "value": 980,
+                              "unit": "bytes",
+                              "offset": 110606,
+                              "length": 980,
+                              "children": [
+                                {
+                                  "name": "Granule 0",
+                                  "offset": 110606,
+                                  "length": 980,
+                                  "children": [
+                                    {
+                                      "name": "Stereo Coding",
+                                      "value": "Left/right stereo",
+                                      "offset": 110606,
+                                      "length": 1,
+                                      "bitOffset": 0,
+                                      "bitLength": 1
+                                    },
+                                    {
+                                      "name": "Check",
+                                      "value": 583,
+                                      "offset": 111584,
+                                      "length": 2,
+                                      "bitOffset": 6,
+                                      "bitLength": 10,
+                                      "children": [
+                                        {
+                                          "name": "Kept Bits",
+                                          "value": 10,
+                                          "unit": "bits",
+                                          "offset": 111584,
+                                          "length": 2,
+                                          "bitOffset": 6,
+                                          "bitLength": 10
+                                        }
+                                      ]
+                                    }
+                                  ]
+                                }
+                              ]
+                            }
+                          ]
                         }
                       ]
                     }
@@ -918,6 +3941,55 @@
                     {
                       "name": "Counted Bytes",
                       "value": 17097,
+                      "offset": 112006,
+                      "length": 16680
+                    }
+                  ]
+                },
+                {
+                  "name": "Lossless Data Size",
+                  "offset": 112006,
+                  "length": 16680,
+                  "children": [
+                    {
+                      "name": "Smallest",
+                      "value": 980,
+                      "unit": "bytes",
+                      "offset": 112006,
+                      "length": 16680
+                    },
+                    {
+                      "name": "Most Common",
+                      "value": 2836,
+                      "unit": "bytes",
+                      "offset": 112006,
+                      "length": 16680
+                    },
+                    {
+                      "name": "Largest",
+                      "value": 2935,
+                      "unit": "bytes",
+                      "offset": 112006,
+                      "length": 16680
+                    }
+                  ]
+                },
+                {
+                  "name": "Lossless Stereo Coding",
+                  "value": 79,
+                  "unit": "granules",
+                  "offset": 112006,
+                  "length": 16680,
+                  "children": [
+                    {
+                      "name": "Left/right stereo",
+                      "value": "75 granules (94.9%)",
+                      "offset": 112006,
+                      "length": 16680
+                    },
+                    {
+                      "name": "Mid/side stereo",
+                      "value": "4 granules (5.1%)",
                       "offset": 112006,
                       "length": 16680
                     }
@@ -25624,6 +28696,14 @@
               "stored": 0,
               "checked": 0,
               "failed": 0
+            },
+            {
+              "name": "lossless granule check",
+              "covers": "codedData",
+              "coversAllAudio": false,
+              "stored": 79,
+              "checked": 79,
+              "failed": 0
             }
           ]
         },
@@ -26183,6 +29263,110 @@
               50,
               60.8
             ]
+          },
+          {
+            "name": "Lossless Data Size",
+            "unit": "bytes",
+            "axis": "frameOffset",
+            "concept": "bitDistribution",
+            "quantity": "Lossless Data Size",
+            "x": [
+              112423,
+              112840,
+              113257,
+              113674,
+              114091,
+              114508,
+              114925,
+              115342,
+              115759,
+              116176,
+              116593,
+              117010,
+              117427,
+              117844,
+              118261,
+              118678,
+              119095,
+              119512,
+              119929,
+              120346,
+              120763,
+              121180,
+              121597,
+              122014,
+              122431,
+              122848,
+              123265,
+              123682,
+              124099,
+              124516,
+              124933,
+              125350,
+              125767,
+              126184,
+              126601,
+              127018,
+              127435,
+              127852,
+              128269
+            ],
+            "values": [
+              2149,
+              2935,
+              2927,
+              2922,
+              2875,
+              2874,
+              2861,
+              2869,
+              2836,
+              2851,
+              2844,
+              2843,
+              2846,
+              2830,
+              2829,
+              2834,
+              2833,
+              2820,
+              2839,
+              2866,
+              2852,
+              2880,
+              2856,
+              2862,
+              2850,
+              2856,
+              2846,
+              2834,
+              2854,
+              2836,
+              2821,
+              2836,
+              2837,
+              2823,
+              2819,
+              2829,
+              2831,
+              2807,
+              2782
+            ]
+          },
+          {
+            "name": "Lossless Data Size Over Time",
+            "unit": "bytes",
+            "axis": "seconds",
+            "concept": "bitDistribution",
+            "quantity": "Lossless Data Size",
+            "x": [
+              0,
+              1
+            ],
+            "values": [
+              2935,
+              2782
+            ]
           }
         ],
         "categorySeries": [
@@ -26433,6 +29617,78 @@
               [
                 1,
                 160
+              ]
+            ],
+            "seconds": [
+              0,
+              39
+            ]
+          },
+          {
+            "name": "Lossless Stereo Coding",
+            "concept": "stereoCoding",
+            "valueLabel": "granule",
+            "valuesPerUnit": 2,
+            "valueNames": [
+              "Granule 0",
+              "Granule 1"
+            ],
+            "categories": [
+              {
+                "name": "Left/right stereo",
+                "count": 74
+              },
+              {
+                "name": "Mid/side stereo",
+                "count": 4
+              },
+              {
+                "name": "Left/side stereo",
+                "count": 0
+              },
+              {
+                "name": "Side/right stereo",
+                "count": 0
+              }
+            ],
+            "total": 78,
+            "xSeries": "Bitrate",
+            "runs": [
+              [
+                null,
+                2
+              ],
+              [
+                1,
+                1
+              ],
+              [
+                0,
+                5
+              ],
+              [
+                1,
+                1
+              ],
+              [
+                0,
+                9
+              ],
+              [
+                1,
+                1
+              ],
+              [
+                0,
+                47
+              ],
+              [
+                1,
+                1
+              ],
+              [
+                0,
+                13
               ]
             ],
             "seconds": [

@@ -398,15 +398,2587 @@
                               "unit": "bytes",
                               "offset": 142,
                               "length": 82
+                            },
+                            {
+                              "name": "Frames past the Last Entry",
+                              "value": 3,
+                              "unit": "frames",
+                              "offset": 53,
+                              "length": 171
                             }
                           ]
                         },
                         {
-                          "name": "Frame Data",
-                          "value": 61024,
-                          "unit": "bytes",
+                          "name": "Lossless Frames",
+                          "value": 43,
+                          "unit": "frames",
                           "offset": 224,
-                          "length": 61024
+                          "length": 61024,
+                          "children": [
+                            {
+                              "name": "Lossless Frame",
+                              "value": 1087,
+                              "unit": "bytes",
+                              "offset": 224,
+                              "length": 1087,
+                              "children": [
+                                {
+                                  "name": "Granule 0",
+                                  "offset": 224,
+                                  "length": 321,
+                                  "children": [
+                                    {
+                                      "name": "Check",
+                                      "value": 929,
+                                      "offset": 543,
+                                      "length": 2,
+                                      "bitOffset": 5,
+                                      "bitLength": 11,
+                                      "children": [
+                                        {
+                                          "name": "Kept Bits",
+                                          "value": 11,
+                                          "unit": "bits",
+                                          "offset": 543,
+                                          "length": 2,
+                                          "bitOffset": 5,
+                                          "bitLength": 11
+                                        }
+                                      ]
+                                    }
+                                  ]
+                                },
+                                {
+                                  "name": "Granule 1",
+                                  "offset": 545,
+                                  "length": 766,
+                                  "children": [
+                                    {
+                                      "name": "Check",
+                                      "value": 429,
+                                      "offset": 1309,
+                                      "length": 2,
+                                      "bitOffset": 7,
+                                      "bitLength": 9,
+                                      "children": [
+                                        {
+                                          "name": "Kept Bits",
+                                          "value": 9,
+                                          "unit": "bits",
+                                          "offset": 1309,
+                                          "length": 2,
+                                          "bitOffset": 7,
+                                          "bitLength": 9
+                                        }
+                                      ]
+                                    }
+                                  ]
+                                }
+                              ]
+                            },
+                            {
+                              "name": "Lossless Frame",
+                              "value": 1489,
+                              "unit": "bytes",
+                              "offset": 1311,
+                              "length": 1489,
+                              "children": [
+                                {
+                                  "name": "Granule 0",
+                                  "offset": 1311,
+                                  "length": 751,
+                                  "children": [
+                                    {
+                                      "name": "Check",
+                                      "value": 756,
+                                      "offset": 2060,
+                                      "length": 2,
+                                      "bitOffset": 6,
+                                      "bitLength": 10,
+                                      "children": [
+                                        {
+                                          "name": "Kept Bits",
+                                          "value": 10,
+                                          "unit": "bits",
+                                          "offset": 2060,
+                                          "length": 2,
+                                          "bitOffset": 6,
+                                          "bitLength": 10
+                                        }
+                                      ]
+                                    }
+                                  ]
+                                },
+                                {
+                                  "name": "Granule 1",
+                                  "offset": 2062,
+                                  "length": 738,
+                                  "children": [
+                                    {
+                                      "name": "Check",
+                                      "value": 14,
+                                      "offset": 2799,
+                                      "length": 1,
+                                      "bitOffset": 4,
+                                      "bitLength": 4,
+                                      "children": [
+                                        {
+                                          "name": "Kept Bits",
+                                          "value": 4,
+                                          "unit": "bits",
+                                          "offset": 2799,
+                                          "length": 1,
+                                          "bitOffset": 4,
+                                          "bitLength": 4
+                                        }
+                                      ]
+                                    }
+                                  ]
+                                }
+                              ]
+                            },
+                            {
+                              "name": "Lossless Frame",
+                              "value": 1485,
+                              "unit": "bytes",
+                              "offset": 2800,
+                              "length": 1485,
+                              "children": [
+                                {
+                                  "name": "Granule 0",
+                                  "offset": 2800,
+                                  "length": 745,
+                                  "children": [
+                                    {
+                                      "name": "Check",
+                                      "value": 116,
+                                      "offset": 3544,
+                                      "length": 1,
+                                      "children": [
+                                        {
+                                          "name": "Kept Bits",
+                                          "value": 8,
+                                          "unit": "bits",
+                                          "offset": 3544,
+                                          "length": 1
+                                        }
+                                      ]
+                                    }
+                                  ]
+                                },
+                                {
+                                  "name": "Granule 1",
+                                  "offset": 3545,
+                                  "length": 740,
+                                  "children": [
+                                    {
+                                      "name": "Check",
+                                      "value": 40,
+                                      "offset": 4284,
+                                      "length": 1,
+                                      "bitOffset": 1,
+                                      "bitLength": 7,
+                                      "children": [
+                                        {
+                                          "name": "Kept Bits",
+                                          "value": 7,
+                                          "unit": "bits",
+                                          "offset": 4284,
+                                          "length": 1,
+                                          "bitOffset": 1,
+                                          "bitLength": 7
+                                        }
+                                      ]
+                                    }
+                                  ]
+                                }
+                              ]
+                            },
+                            {
+                              "name": "Lossless Frame",
+                              "value": 1492,
+                              "unit": "bytes",
+                              "offset": 4285,
+                              "length": 1492,
+                              "children": [
+                                {
+                                  "name": "Granule 0",
+                                  "offset": 4285,
+                                  "length": 746,
+                                  "children": [
+                                    {
+                                      "name": "Check",
+                                      "value": 26,
+                                      "offset": 5030,
+                                      "length": 1,
+                                      "bitOffset": 3,
+                                      "bitLength": 5,
+                                      "children": [
+                                        {
+                                          "name": "Kept Bits",
+                                          "value": 5,
+                                          "unit": "bits",
+                                          "offset": 5030,
+                                          "length": 1,
+                                          "bitOffset": 3,
+                                          "bitLength": 5
+                                        }
+                                      ]
+                                    }
+                                  ]
+                                },
+                                {
+                                  "name": "Granule 1",
+                                  "offset": 5031,
+                                  "length": 746,
+                                  "children": [
+                                    {
+                                      "name": "Check",
+                                      "value": 14,
+                                      "offset": 5776,
+                                      "length": 1,
+                                      "bitOffset": 1,
+                                      "bitLength": 7,
+                                      "children": [
+                                        {
+                                          "name": "Kept Bits",
+                                          "value": 7,
+                                          "unit": "bits",
+                                          "offset": 5776,
+                                          "length": 1,
+                                          "bitOffset": 1,
+                                          "bitLength": 7
+                                        }
+                                      ]
+                                    }
+                                  ]
+                                }
+                              ]
+                            },
+                            {
+                              "name": "Lossless Frame",
+                              "value": 1471,
+                              "unit": "bytes",
+                              "offset": 5777,
+                              "length": 1471,
+                              "children": [
+                                {
+                                  "name": "Granule 0",
+                                  "offset": 5777,
+                                  "length": 742,
+                                  "children": [
+                                    {
+                                      "name": "Check",
+                                      "value": 5,
+                                      "offset": 6518,
+                                      "length": 1,
+                                      "bitOffset": 4,
+                                      "bitLength": 4,
+                                      "children": [
+                                        {
+                                          "name": "Kept Bits",
+                                          "value": 4,
+                                          "unit": "bits",
+                                          "offset": 6518,
+                                          "length": 1,
+                                          "bitOffset": 4,
+                                          "bitLength": 4
+                                        }
+                                      ]
+                                    }
+                                  ]
+                                },
+                                {
+                                  "name": "Granule 1",
+                                  "offset": 6519,
+                                  "length": 729,
+                                  "children": [
+                                    {
+                                      "name": "Check",
+                                      "value": 1359,
+                                      "offset": 7246,
+                                      "length": 2,
+                                      "bitOffset": 5,
+                                      "bitLength": 11,
+                                      "children": [
+                                        {
+                                          "name": "Kept Bits",
+                                          "value": 11,
+                                          "unit": "bits",
+                                          "offset": 7246,
+                                          "length": 2,
+                                          "bitOffset": 5,
+                                          "bitLength": 11
+                                        }
+                                      ]
+                                    }
+                                  ]
+                                }
+                              ]
+                            },
+                            {
+                              "name": "Lossless Frame",
+                              "value": 1469,
+                              "unit": "bytes",
+                              "offset": 7248,
+                              "length": 1469,
+                              "children": [
+                                {
+                                  "name": "Granule 0",
+                                  "offset": 7248,
+                                  "length": 734,
+                                  "children": [
+                                    {
+                                      "name": "Check",
+                                      "value": 8,
+                                      "offset": 7981,
+                                      "length": 1,
+                                      "bitOffset": 1,
+                                      "bitLength": 7,
+                                      "children": [
+                                        {
+                                          "name": "Kept Bits",
+                                          "value": 7,
+                                          "unit": "bits",
+                                          "offset": 7981,
+                                          "length": 1,
+                                          "bitOffset": 1,
+                                          "bitLength": 7
+                                        }
+                                      ]
+                                    }
+                                  ]
+                                },
+                                {
+                                  "name": "Granule 1",
+                                  "offset": 7982,
+                                  "length": 735,
+                                  "children": [
+                                    {
+                                      "name": "Check",
+                                      "value": 322,
+                                      "offset": 8715,
+                                      "length": 2,
+                                      "bitOffset": 7,
+                                      "bitLength": 9,
+                                      "children": [
+                                        {
+                                          "name": "Kept Bits",
+                                          "value": 9,
+                                          "unit": "bits",
+                                          "offset": 8715,
+                                          "length": 2,
+                                          "bitOffset": 7,
+                                          "bitLength": 9
+                                        }
+                                      ]
+                                    }
+                                  ]
+                                }
+                              ]
+                            },
+                            {
+                              "name": "Lossless Frame",
+                              "value": 1456,
+                              "unit": "bytes",
+                              "offset": 8717,
+                              "length": 1456,
+                              "children": [
+                                {
+                                  "name": "Granule 0",
+                                  "offset": 8717,
+                                  "length": 727,
+                                  "children": [
+                                    {
+                                      "name": "Check",
+                                      "value": 486,
+                                      "offset": 9442,
+                                      "length": 2,
+                                      "bitOffset": 6,
+                                      "bitLength": 10,
+                                      "children": [
+                                        {
+                                          "name": "Kept Bits",
+                                          "value": 10,
+                                          "unit": "bits",
+                                          "offset": 9442,
+                                          "length": 2,
+                                          "bitOffset": 6,
+                                          "bitLength": 10
+                                        }
+                                      ]
+                                    }
+                                  ]
+                                },
+                                {
+                                  "name": "Granule 1",
+                                  "offset": 9444,
+                                  "length": 729,
+                                  "children": [
+                                    {
+                                      "name": "Check",
+                                      "value": 508,
+                                      "offset": 10171,
+                                      "length": 2,
+                                      "bitOffset": 5,
+                                      "bitLength": 11,
+                                      "children": [
+                                        {
+                                          "name": "Kept Bits",
+                                          "value": 11,
+                                          "unit": "bits",
+                                          "offset": 10171,
+                                          "length": 2,
+                                          "bitOffset": 5,
+                                          "bitLength": 11
+                                        }
+                                      ]
+                                    }
+                                  ]
+                                }
+                              ]
+                            },
+                            {
+                              "name": "Lossless Frame",
+                              "value": 1467,
+                              "unit": "bytes",
+                              "offset": 10173,
+                              "length": 1467,
+                              "children": [
+                                {
+                                  "name": "Granule 0",
+                                  "offset": 10173,
+                                  "length": 736,
+                                  "children": [
+                                    {
+                                      "name": "Check",
+                                      "value": 571,
+                                      "offset": 10907,
+                                      "length": 2,
+                                      "bitOffset": 6,
+                                      "bitLength": 10,
+                                      "children": [
+                                        {
+                                          "name": "Kept Bits",
+                                          "value": 10,
+                                          "unit": "bits",
+                                          "offset": 10907,
+                                          "length": 2,
+                                          "bitOffset": 6,
+                                          "bitLength": 10
+                                        }
+                                      ]
+                                    }
+                                  ]
+                                },
+                                {
+                                  "name": "Granule 1",
+                                  "offset": 10909,
+                                  "length": 731,
+                                  "children": [
+                                    {
+                                      "name": "Check",
+                                      "value": 745,
+                                      "offset": 11638,
+                                      "length": 2,
+                                      "bitOffset": 6,
+                                      "bitLength": 10,
+                                      "children": [
+                                        {
+                                          "name": "Kept Bits",
+                                          "value": 10,
+                                          "unit": "bits",
+                                          "offset": 11638,
+                                          "length": 2,
+                                          "bitOffset": 6,
+                                          "bitLength": 10
+                                        }
+                                      ]
+                                    }
+                                  ]
+                                }
+                              ]
+                            },
+                            {
+                              "name": "Lossless Frame",
+                              "value": 1442,
+                              "unit": "bytes",
+                              "offset": 11640,
+                              "length": 1442,
+                              "children": [
+                                {
+                                  "name": "Granule 0",
+                                  "offset": 11640,
+                                  "length": 724,
+                                  "children": [
+                                    {
+                                      "name": "Check",
+                                      "value": 53,
+                                      "offset": 12363,
+                                      "length": 1,
+                                      "children": [
+                                        {
+                                          "name": "Kept Bits",
+                                          "value": 8,
+                                          "unit": "bits",
+                                          "offset": 12363,
+                                          "length": 1
+                                        }
+                                      ]
+                                    }
+                                  ]
+                                },
+                                {
+                                  "name": "Granule 1",
+                                  "offset": 12364,
+                                  "length": 718,
+                                  "children": [
+                                    {
+                                      "name": "Check",
+                                      "value": 260,
+                                      "offset": 13080,
+                                      "length": 2,
+                                      "bitOffset": 7,
+                                      "bitLength": 9,
+                                      "children": [
+                                        {
+                                          "name": "Kept Bits",
+                                          "value": 9,
+                                          "unit": "bits",
+                                          "offset": 13080,
+                                          "length": 2,
+                                          "bitOffset": 7,
+                                          "bitLength": 9
+                                        }
+                                      ]
+                                    }
+                                  ]
+                                }
+                              ]
+                            },
+                            {
+                              "name": "Lossless Frame",
+                              "value": 1438,
+                              "unit": "bytes",
+                              "offset": 13082,
+                              "length": 1438,
+                              "children": [
+                                {
+                                  "name": "Granule 0",
+                                  "offset": 13082,
+                                  "length": 716,
+                                  "children": [
+                                    {
+                                      "name": "Check",
+                                      "value": 1,
+                                      "offset": 13797,
+                                      "length": 1,
+                                      "bitOffset": 4,
+                                      "bitLength": 4,
+                                      "children": [
+                                        {
+                                          "name": "Kept Bits",
+                                          "value": 4,
+                                          "unit": "bits",
+                                          "offset": 13797,
+                                          "length": 1,
+                                          "bitOffset": 4,
+                                          "bitLength": 4
+                                        }
+                                      ]
+                                    }
+                                  ]
+                                },
+                                {
+                                  "name": "Granule 1",
+                                  "offset": 13798,
+                                  "length": 722,
+                                  "children": [
+                                    {
+                                      "name": "Check",
+                                      "value": 11,
+                                      "offset": 14519,
+                                      "length": 1,
+                                      "bitOffset": 3,
+                                      "bitLength": 5,
+                                      "children": [
+                                        {
+                                          "name": "Kept Bits",
+                                          "value": 5,
+                                          "unit": "bits",
+                                          "offset": 14519,
+                                          "length": 1,
+                                          "bitOffset": 3,
+                                          "bitLength": 5
+                                        }
+                                      ]
+                                    }
+                                  ]
+                                }
+                              ]
+                            },
+                            {
+                              "name": "Lossless Frame",
+                              "value": 1445,
+                              "unit": "bytes",
+                              "offset": 14520,
+                              "length": 1445,
+                              "children": [
+                                {
+                                  "name": "Granule 0",
+                                  "offset": 14520,
+                                  "length": 719,
+                                  "children": [
+                                    {
+                                      "name": "Check",
+                                      "value": 196,
+                                      "offset": 15238,
+                                      "length": 1,
+                                      "children": [
+                                        {
+                                          "name": "Kept Bits",
+                                          "value": 8,
+                                          "unit": "bits",
+                                          "offset": 15238,
+                                          "length": 1
+                                        }
+                                      ]
+                                    }
+                                  ]
+                                },
+                                {
+                                  "name": "Granule 1",
+                                  "offset": 15239,
+                                  "length": 726,
+                                  "children": [
+                                    {
+                                      "name": "Check",
+                                      "value": 68,
+                                      "offset": 15964,
+                                      "length": 1,
+                                      "children": [
+                                        {
+                                          "name": "Kept Bits",
+                                          "value": 8,
+                                          "unit": "bits",
+                                          "offset": 15964,
+                                          "length": 1
+                                        }
+                                      ]
+                                    }
+                                  ]
+                                }
+                              ]
+                            },
+                            {
+                              "name": "Lossless Frame",
+                              "value": 1433,
+                              "unit": "bytes",
+                              "offset": 15965,
+                              "length": 1433,
+                              "children": [
+                                {
+                                  "name": "Granule 0",
+                                  "offset": 15965,
+                                  "length": 717,
+                                  "children": [
+                                    {
+                                      "name": "Check",
+                                      "value": 16,
+                                      "offset": 16681,
+                                      "length": 1,
+                                      "bitOffset": 3,
+                                      "bitLength": 5,
+                                      "children": [
+                                        {
+                                          "name": "Kept Bits",
+                                          "value": 5,
+                                          "unit": "bits",
+                                          "offset": 16681,
+                                          "length": 1,
+                                          "bitOffset": 3,
+                                          "bitLength": 5
+                                        }
+                                      ]
+                                    }
+                                  ]
+                                },
+                                {
+                                  "name": "Granule 1",
+                                  "offset": 16682,
+                                  "length": 716,
+                                  "children": [
+                                    {
+                                      "name": "Check",
+                                      "value": 12,
+                                      "offset": 17397,
+                                      "length": 1,
+                                      "bitOffset": 4,
+                                      "bitLength": 4,
+                                      "children": [
+                                        {
+                                          "name": "Kept Bits",
+                                          "value": 4,
+                                          "unit": "bits",
+                                          "offset": 17397,
+                                          "length": 1,
+                                          "bitOffset": 4,
+                                          "bitLength": 4
+                                        }
+                                      ]
+                                    }
+                                  ]
+                                }
+                              ]
+                            },
+                            {
+                              "name": "Lossless Frame",
+                              "value": 1426,
+                              "unit": "bytes",
+                              "offset": 17398,
+                              "length": 1426,
+                              "children": [
+                                {
+                                  "name": "Granule 0",
+                                  "offset": 17398,
+                                  "length": 716,
+                                  "children": [
+                                    {
+                                      "name": "Check",
+                                      "value": 109,
+                                      "offset": 18112,
+                                      "length": 2,
+                                      "bitOffset": 5,
+                                      "bitLength": 11,
+                                      "children": [
+                                        {
+                                          "name": "Kept Bits",
+                                          "value": 11,
+                                          "unit": "bits",
+                                          "offset": 18112,
+                                          "length": 2,
+                                          "bitOffset": 5,
+                                          "bitLength": 11
+                                        }
+                                      ]
+                                    }
+                                  ]
+                                },
+                                {
+                                  "name": "Granule 1",
+                                  "offset": 18114,
+                                  "length": 710,
+                                  "children": [
+                                    {
+                                      "name": "Check",
+                                      "value": 10,
+                                      "offset": 18823,
+                                      "length": 1,
+                                      "bitOffset": 3,
+                                      "bitLength": 5,
+                                      "children": [
+                                        {
+                                          "name": "Kept Bits",
+                                          "value": 5,
+                                          "unit": "bits",
+                                          "offset": 18823,
+                                          "length": 1,
+                                          "bitOffset": 3,
+                                          "bitLength": 5
+                                        }
+                                      ]
+                                    }
+                                  ]
+                                }
+                              ]
+                            },
+                            {
+                              "name": "Lossless Frame",
+                              "value": 1436,
+                              "unit": "bytes",
+                              "offset": 18824,
+                              "length": 1436,
+                              "children": [
+                                {
+                                  "name": "Granule 0",
+                                  "offset": 18824,
+                                  "length": 718,
+                                  "children": [
+                                    {
+                                      "name": "Check",
+                                      "value": 14,
+                                      "offset": 19541,
+                                      "length": 1,
+                                      "bitOffset": 4,
+                                      "bitLength": 4,
+                                      "children": [
+                                        {
+                                          "name": "Kept Bits",
+                                          "value": 4,
+                                          "unit": "bits",
+                                          "offset": 19541,
+                                          "length": 1,
+                                          "bitOffset": 4,
+                                          "bitLength": 4
+                                        }
+                                      ]
+                                    }
+                                  ]
+                                },
+                                {
+                                  "name": "Granule 1",
+                                  "offset": 19542,
+                                  "length": 718,
+                                  "children": [
+                                    {
+                                      "name": "Check",
+                                      "value": 268,
+                                      "offset": 20258,
+                                      "length": 2,
+                                      "bitOffset": 5,
+                                      "bitLength": 11,
+                                      "children": [
+                                        {
+                                          "name": "Kept Bits",
+                                          "value": 11,
+                                          "unit": "bits",
+                                          "offset": 20258,
+                                          "length": 2,
+                                          "bitOffset": 5,
+                                          "bitLength": 11
+                                        }
+                                      ]
+                                    }
+                                  ]
+                                }
+                              ]
+                            },
+                            {
+                              "name": "Lossless Frame",
+                              "value": 1433,
+                              "unit": "bytes",
+                              "offset": 20260,
+                              "length": 1433,
+                              "children": [
+                                {
+                                  "name": "Granule 0",
+                                  "offset": 20260,
+                                  "length": 718,
+                                  "children": [
+                                    {
+                                      "name": "Check",
+                                      "value": 6,
+                                      "offset": 20977,
+                                      "length": 1,
+                                      "bitOffset": 3,
+                                      "bitLength": 5,
+                                      "children": [
+                                        {
+                                          "name": "Kept Bits",
+                                          "value": 5,
+                                          "unit": "bits",
+                                          "offset": 20977,
+                                          "length": 1,
+                                          "bitOffset": 3,
+                                          "bitLength": 5
+                                        }
+                                      ]
+                                    }
+                                  ]
+                                },
+                                {
+                                  "name": "Granule 1",
+                                  "offset": 20978,
+                                  "length": 715,
+                                  "children": [
+                                    {
+                                      "name": "Check",
+                                      "value": 20,
+                                      "offset": 21691,
+                                      "length": 2,
+                                      "bitOffset": 5,
+                                      "bitLength": 11,
+                                      "children": [
+                                        {
+                                          "name": "Kept Bits",
+                                          "value": 11,
+                                          "unit": "bits",
+                                          "offset": 21691,
+                                          "length": 2,
+                                          "bitOffset": 5,
+                                          "bitLength": 11
+                                        }
+                                      ]
+                                    }
+                                  ]
+                                }
+                              ]
+                            },
+                            {
+                              "name": "Lossless Frame",
+                              "value": 1427,
+                              "unit": "bytes",
+                              "offset": 21693,
+                              "length": 1427,
+                              "children": [
+                                {
+                                  "name": "Granule 0",
+                                  "offset": 21693,
+                                  "length": 708,
+                                  "children": [
+                                    {
+                                      "name": "Check",
+                                      "value": 379,
+                                      "offset": 22399,
+                                      "length": 2,
+                                      "bitOffset": 7,
+                                      "bitLength": 9,
+                                      "children": [
+                                        {
+                                          "name": "Kept Bits",
+                                          "value": 9,
+                                          "unit": "bits",
+                                          "offset": 22399,
+                                          "length": 2,
+                                          "bitOffset": 7,
+                                          "bitLength": 9
+                                        }
+                                      ]
+                                    }
+                                  ]
+                                },
+                                {
+                                  "name": "Granule 1",
+                                  "offset": 22401,
+                                  "length": 719,
+                                  "children": [
+                                    {
+                                      "name": "Check",
+                                      "value": 88,
+                                      "offset": 23118,
+                                      "length": 2,
+                                      "bitOffset": 7,
+                                      "bitLength": 9,
+                                      "children": [
+                                        {
+                                          "name": "Kept Bits",
+                                          "value": 9,
+                                          "unit": "bits",
+                                          "offset": 23118,
+                                          "length": 2,
+                                          "bitOffset": 7,
+                                          "bitLength": 9
+                                        }
+                                      ]
+                                    }
+                                  ]
+                                }
+                              ]
+                            },
+                            {
+                              "name": "Lossless Frame",
+                              "value": 1424,
+                              "unit": "bytes",
+                              "offset": 23120,
+                              "length": 1424,
+                              "children": [
+                                {
+                                  "name": "Granule 0",
+                                  "offset": 23120,
+                                  "length": 712,
+                                  "children": [
+                                    {
+                                      "name": "Check",
+                                      "value": 118,
+                                      "offset": 23830,
+                                      "length": 2,
+                                      "bitOffset": 6,
+                                      "bitLength": 10,
+                                      "children": [
+                                        {
+                                          "name": "Kept Bits",
+                                          "value": 10,
+                                          "unit": "bits",
+                                          "offset": 23830,
+                                          "length": 2,
+                                          "bitOffset": 6,
+                                          "bitLength": 10
+                                        }
+                                      ]
+                                    }
+                                  ]
+                                },
+                                {
+                                  "name": "Granule 1",
+                                  "offset": 23832,
+                                  "length": 712,
+                                  "children": [
+                                    {
+                                      "name": "Check",
+                                      "value": 145,
+                                      "offset": 24543,
+                                      "length": 1,
+                                      "children": [
+                                        {
+                                          "name": "Kept Bits",
+                                          "value": 8,
+                                          "unit": "bits",
+                                          "offset": 24543,
+                                          "length": 1
+                                        }
+                                      ]
+                                    }
+                                  ]
+                                }
+                              ]
+                            },
+                            {
+                              "name": "Lossless Frame",
+                              "value": 1424,
+                              "unit": "bytes",
+                              "offset": 24544,
+                              "length": 1424,
+                              "children": [
+                                {
+                                  "name": "Granule 0",
+                                  "offset": 24544,
+                                  "length": 708,
+                                  "children": [
+                                    {
+                                      "name": "Check",
+                                      "value": 51,
+                                      "offset": 25251,
+                                      "length": 1,
+                                      "bitOffset": 2,
+                                      "bitLength": 6,
+                                      "children": [
+                                        {
+                                          "name": "Kept Bits",
+                                          "value": 6,
+                                          "unit": "bits",
+                                          "offset": 25251,
+                                          "length": 1,
+                                          "bitOffset": 2,
+                                          "bitLength": 6
+                                        }
+                                      ]
+                                    }
+                                  ]
+                                },
+                                {
+                                  "name": "Granule 1",
+                                  "offset": 25252,
+                                  "length": 716,
+                                  "children": [
+                                    {
+                                      "name": "Check",
+                                      "value": 269,
+                                      "offset": 25966,
+                                      "length": 2,
+                                      "bitOffset": 5,
+                                      "bitLength": 11,
+                                      "children": [
+                                        {
+                                          "name": "Kept Bits",
+                                          "value": 11,
+                                          "unit": "bits",
+                                          "offset": 25966,
+                                          "length": 2,
+                                          "bitOffset": 5,
+                                          "bitLength": 11
+                                        }
+                                      ]
+                                    }
+                                  ]
+                                }
+                              ]
+                            },
+                            {
+                              "name": "Lossless Frame",
+                              "value": 1436,
+                              "unit": "bytes",
+                              "offset": 25968,
+                              "length": 1436,
+                              "children": [
+                                {
+                                  "name": "Granule 0",
+                                  "offset": 25968,
+                                  "length": 718,
+                                  "children": [
+                                    {
+                                      "name": "Check",
+                                      "value": 209,
+                                      "offset": 26684,
+                                      "length": 2,
+                                      "bitOffset": 6,
+                                      "bitLength": 10,
+                                      "children": [
+                                        {
+                                          "name": "Kept Bits",
+                                          "value": 10,
+                                          "unit": "bits",
+                                          "offset": 26684,
+                                          "length": 2,
+                                          "bitOffset": 6,
+                                          "bitLength": 10
+                                        }
+                                      ]
+                                    }
+                                  ]
+                                },
+                                {
+                                  "name": "Granule 1",
+                                  "offset": 26686,
+                                  "length": 718,
+                                  "children": [
+                                    {
+                                      "name": "Check",
+                                      "value": 9,
+                                      "offset": 27403,
+                                      "length": 1,
+                                      "bitOffset": 3,
+                                      "bitLength": 5,
+                                      "children": [
+                                        {
+                                          "name": "Kept Bits",
+                                          "value": 5,
+                                          "unit": "bits",
+                                          "offset": 27403,
+                                          "length": 1,
+                                          "bitOffset": 3,
+                                          "bitLength": 5
+                                        }
+                                      ]
+                                    }
+                                  ]
+                                }
+                              ]
+                            },
+                            {
+                              "name": "Lossless Frame",
+                              "value": 1430,
+                              "unit": "bytes",
+                              "offset": 27404,
+                              "length": 1430,
+                              "children": [
+                                {
+                                  "name": "Granule 0",
+                                  "offset": 27404,
+                                  "length": 712,
+                                  "children": [
+                                    {
+                                      "name": "Check",
+                                      "value": 24,
+                                      "offset": 28114,
+                                      "length": 2,
+                                      "bitOffset": 7,
+                                      "bitLength": 9,
+                                      "children": [
+                                        {
+                                          "name": "Kept Bits",
+                                          "value": 9,
+                                          "unit": "bits",
+                                          "offset": 28114,
+                                          "length": 2,
+                                          "bitOffset": 7,
+                                          "bitLength": 9
+                                        }
+                                      ]
+                                    }
+                                  ]
+                                },
+                                {
+                                  "name": "Granule 1",
+                                  "offset": 28116,
+                                  "length": 718,
+                                  "children": [
+                                    {
+                                      "name": "Check",
+                                      "value": 29,
+                                      "offset": 28833,
+                                      "length": 1,
+                                      "bitOffset": 3,
+                                      "bitLength": 5,
+                                      "children": [
+                                        {
+                                          "name": "Kept Bits",
+                                          "value": 5,
+                                          "unit": "bits",
+                                          "offset": 28833,
+                                          "length": 1,
+                                          "bitOffset": 3,
+                                          "bitLength": 5
+                                        }
+                                      ]
+                                    }
+                                  ]
+                                }
+                              ]
+                            },
+                            {
+                              "name": "Lossless Frame",
+                              "value": 1426,
+                              "unit": "bytes",
+                              "offset": 28834,
+                              "length": 1426,
+                              "children": [
+                                {
+                                  "name": "Granule 0",
+                                  "offset": 28834,
+                                  "length": 711,
+                                  "children": [
+                                    {
+                                      "name": "Check",
+                                      "value": 34,
+                                      "offset": 29544,
+                                      "length": 1,
+                                      "children": [
+                                        {
+                                          "name": "Kept Bits",
+                                          "value": 8,
+                                          "unit": "bits",
+                                          "offset": 29544,
+                                          "length": 1
+                                        }
+                                      ]
+                                    }
+                                  ]
+                                },
+                                {
+                                  "name": "Granule 1",
+                                  "offset": 29545,
+                                  "length": 715,
+                                  "children": [
+                                    {
+                                      "name": "Check",
+                                      "value": 27,
+                                      "offset": 30259,
+                                      "length": 1,
+                                      "bitOffset": 1,
+                                      "bitLength": 7,
+                                      "children": [
+                                        {
+                                          "name": "Kept Bits",
+                                          "value": 7,
+                                          "unit": "bits",
+                                          "offset": 30259,
+                                          "length": 1,
+                                          "bitOffset": 1,
+                                          "bitLength": 7
+                                        }
+                                      ]
+                                    }
+                                  ]
+                                }
+                              ]
+                            },
+                            {
+                              "name": "Lossless Frame",
+                              "value": 1452,
+                              "unit": "bytes",
+                              "offset": 30260,
+                              "length": 1452,
+                              "children": [
+                                {
+                                  "name": "Granule 0",
+                                  "offset": 30260,
+                                  "length": 727,
+                                  "children": [
+                                    {
+                                      "name": "Check",
+                                      "value": 139,
+                                      "offset": 30985,
+                                      "length": 2,
+                                      "bitOffset": 7,
+                                      "bitLength": 9,
+                                      "children": [
+                                        {
+                                          "name": "Kept Bits",
+                                          "value": 9,
+                                          "unit": "bits",
+                                          "offset": 30985,
+                                          "length": 2,
+                                          "bitOffset": 7,
+                                          "bitLength": 9
+                                        }
+                                      ]
+                                    }
+                                  ]
+                                },
+                                {
+                                  "name": "Granule 1",
+                                  "offset": 30987,
+                                  "length": 725,
+                                  "children": [
+                                    {
+                                      "name": "Check",
+                                      "value": 38,
+                                      "offset": 31710,
+                                      "length": 2,
+                                      "bitOffset": 7,
+                                      "bitLength": 9,
+                                      "children": [
+                                        {
+                                          "name": "Kept Bits",
+                                          "value": 9,
+                                          "unit": "bits",
+                                          "offset": 31710,
+                                          "length": 2,
+                                          "bitOffset": 7,
+                                          "bitLength": 9
+                                        }
+                                      ]
+                                    }
+                                  ]
+                                }
+                              ]
+                            },
+                            {
+                              "name": "Lossless Frame",
+                              "value": 1433,
+                              "unit": "bytes",
+                              "offset": 31712,
+                              "length": 1433,
+                              "children": [
+                                {
+                                  "name": "Granule 0",
+                                  "offset": 31712,
+                                  "length": 717,
+                                  "children": [
+                                    {
+                                      "name": "Check",
+                                      "value": 51,
+                                      "offset": 32428,
+                                      "length": 1,
+                                      "bitOffset": 2,
+                                      "bitLength": 6,
+                                      "children": [
+                                        {
+                                          "name": "Kept Bits",
+                                          "value": 6,
+                                          "unit": "bits",
+                                          "offset": 32428,
+                                          "length": 1,
+                                          "bitOffset": 2,
+                                          "bitLength": 6
+                                        }
+                                      ]
+                                    }
+                                  ]
+                                },
+                                {
+                                  "name": "Granule 1",
+                                  "offset": 32429,
+                                  "length": 716,
+                                  "children": [
+                                    {
+                                      "name": "Check",
+                                      "value": 436,
+                                      "offset": 33143,
+                                      "length": 2,
+                                      "bitOffset": 7,
+                                      "bitLength": 9,
+                                      "children": [
+                                        {
+                                          "name": "Kept Bits",
+                                          "value": 9,
+                                          "unit": "bits",
+                                          "offset": 33143,
+                                          "length": 2,
+                                          "bitOffset": 7,
+                                          "bitLength": 9
+                                        }
+                                      ]
+                                    }
+                                  ]
+                                }
+                              ]
+                            },
+                            {
+                              "name": "Lossless Frame",
+                              "value": 1438,
+                              "unit": "bytes",
+                              "offset": 33145,
+                              "length": 1438,
+                              "children": [
+                                {
+                                  "name": "Granule 0",
+                                  "offset": 33145,
+                                  "length": 714,
+                                  "children": [
+                                    {
+                                      "name": "Check",
+                                      "value": 38,
+                                      "offset": 33858,
+                                      "length": 1,
+                                      "bitOffset": 2,
+                                      "bitLength": 6,
+                                      "children": [
+                                        {
+                                          "name": "Kept Bits",
+                                          "value": 6,
+                                          "unit": "bits",
+                                          "offset": 33858,
+                                          "length": 1,
+                                          "bitOffset": 2,
+                                          "bitLength": 6
+                                        }
+                                      ]
+                                    }
+                                  ]
+                                },
+                                {
+                                  "name": "Granule 1",
+                                  "offset": 33859,
+                                  "length": 724,
+                                  "children": [
+                                    {
+                                      "name": "Check",
+                                      "value": 478,
+                                      "offset": 34581,
+                                      "length": 2,
+                                      "bitOffset": 7,
+                                      "bitLength": 9,
+                                      "children": [
+                                        {
+                                          "name": "Kept Bits",
+                                          "value": 9,
+                                          "unit": "bits",
+                                          "offset": 34581,
+                                          "length": 2,
+                                          "bitOffset": 7,
+                                          "bitLength": 9
+                                        }
+                                      ]
+                                    }
+                                  ]
+                                }
+                              ]
+                            },
+                            {
+                              "name": "Lossless Frame",
+                              "value": 1445,
+                              "unit": "bytes",
+                              "offset": 34583,
+                              "length": 1445,
+                              "children": [
+                                {
+                                  "name": "Granule 0",
+                                  "offset": 34583,
+                                  "length": 723,
+                                  "children": [
+                                    {
+                                      "name": "Check",
+                                      "value": 63,
+                                      "offset": 35305,
+                                      "length": 1,
+                                      "bitOffset": 1,
+                                      "bitLength": 7,
+                                      "children": [
+                                        {
+                                          "name": "Kept Bits",
+                                          "value": 7,
+                                          "unit": "bits",
+                                          "offset": 35305,
+                                          "length": 1,
+                                          "bitOffset": 1,
+                                          "bitLength": 7
+                                        }
+                                      ]
+                                    }
+                                  ]
+                                },
+                                {
+                                  "name": "Granule 1",
+                                  "offset": 35306,
+                                  "length": 722,
+                                  "children": [
+                                    {
+                                      "name": "Check",
+                                      "value": 26,
+                                      "offset": 36027,
+                                      "length": 1,
+                                      "children": [
+                                        {
+                                          "name": "Kept Bits",
+                                          "value": 8,
+                                          "unit": "bits",
+                                          "offset": 36027,
+                                          "length": 1
+                                        }
+                                      ]
+                                    }
+                                  ]
+                                }
+                              ]
+                            },
+                            {
+                              "name": "Lossless Frame",
+                              "value": 1431,
+                              "unit": "bytes",
+                              "offset": 36028,
+                              "length": 1431,
+                              "children": [
+                                {
+                                  "name": "Granule 0",
+                                  "offset": 36028,
+                                  "length": 719,
+                                  "children": [
+                                    {
+                                      "name": "Check",
+                                      "value": 26,
+                                      "offset": 36746,
+                                      "length": 1,
+                                      "bitOffset": 1,
+                                      "bitLength": 7,
+                                      "children": [
+                                        {
+                                          "name": "Kept Bits",
+                                          "value": 7,
+                                          "unit": "bits",
+                                          "offset": 36746,
+                                          "length": 1,
+                                          "bitOffset": 1,
+                                          "bitLength": 7
+                                        }
+                                      ]
+                                    }
+                                  ]
+                                },
+                                {
+                                  "name": "Granule 1",
+                                  "offset": 36747,
+                                  "length": 712,
+                                  "children": [
+                                    {
+                                      "name": "Check",
+                                      "value": 62,
+                                      "offset": 37458,
+                                      "length": 1,
+                                      "bitOffset": 2,
+                                      "bitLength": 6,
+                                      "children": [
+                                        {
+                                          "name": "Kept Bits",
+                                          "value": 6,
+                                          "unit": "bits",
+                                          "offset": 37458,
+                                          "length": 1,
+                                          "bitOffset": 2,
+                                          "bitLength": 6
+                                        }
+                                      ]
+                                    }
+                                  ]
+                                }
+                              ]
+                            },
+                            {
+                              "name": "Lossless Frame",
+                              "value": 1430,
+                              "unit": "bytes",
+                              "offset": 37459,
+                              "length": 1430,
+                              "children": [
+                                {
+                                  "name": "Granule 0",
+                                  "offset": 37459,
+                                  "length": 709,
+                                  "children": [
+                                    {
+                                      "name": "Check",
+                                      "value": 109,
+                                      "offset": 38167,
+                                      "length": 1,
+                                      "bitOffset": 1,
+                                      "bitLength": 7,
+                                      "children": [
+                                        {
+                                          "name": "Kept Bits",
+                                          "value": 7,
+                                          "unit": "bits",
+                                          "offset": 38167,
+                                          "length": 1,
+                                          "bitOffset": 1,
+                                          "bitLength": 7
+                                        }
+                                      ]
+                                    }
+                                  ]
+                                },
+                                {
+                                  "name": "Granule 1",
+                                  "offset": 38168,
+                                  "length": 721,
+                                  "children": [
+                                    {
+                                      "name": "Check",
+                                      "value": 845,
+                                      "offset": 38887,
+                                      "length": 2,
+                                      "bitOffset": 5,
+                                      "bitLength": 11,
+                                      "children": [
+                                        {
+                                          "name": "Kept Bits",
+                                          "value": 11,
+                                          "unit": "bits",
+                                          "offset": 38887,
+                                          "length": 2,
+                                          "bitOffset": 5,
+                                          "bitLength": 11
+                                        }
+                                      ]
+                                    }
+                                  ]
+                                }
+                              ]
+                            },
+                            {
+                              "name": "Lossless Frame",
+                              "value": 1433,
+                              "unit": "bytes",
+                              "offset": 38889,
+                              "length": 1433,
+                              "children": [
+                                {
+                                  "name": "Granule 0",
+                                  "offset": 38889,
+                                  "length": 720,
+                                  "children": [
+                                    {
+                                      "name": "Check",
+                                      "value": 16,
+                                      "offset": 39608,
+                                      "length": 1,
+                                      "bitOffset": 2,
+                                      "bitLength": 6,
+                                      "children": [
+                                        {
+                                          "name": "Kept Bits",
+                                          "value": 6,
+                                          "unit": "bits",
+                                          "offset": 39608,
+                                          "length": 1,
+                                          "bitOffset": 2,
+                                          "bitLength": 6
+                                        }
+                                      ]
+                                    }
+                                  ]
+                                },
+                                {
+                                  "name": "Granule 1",
+                                  "offset": 39609,
+                                  "length": 713,
+                                  "children": [
+                                    {
+                                      "name": "Check",
+                                      "value": 353,
+                                      "offset": 40320,
+                                      "length": 2,
+                                      "bitOffset": 7,
+                                      "bitLength": 9,
+                                      "children": [
+                                        {
+                                          "name": "Kept Bits",
+                                          "value": 9,
+                                          "unit": "bits",
+                                          "offset": 40320,
+                                          "length": 2,
+                                          "bitOffset": 7,
+                                          "bitLength": 9
+                                        }
+                                      ]
+                                    }
+                                  ]
+                                }
+                              ]
+                            },
+                            {
+                              "name": "Lossless Frame",
+                              "value": 1443,
+                              "unit": "bytes",
+                              "offset": 40322,
+                              "length": 1443,
+                              "children": [
+                                {
+                                  "name": "Granule 0",
+                                  "offset": 40322,
+                                  "length": 721,
+                                  "children": [
+                                    {
+                                      "name": "Check",
+                                      "value": 177,
+                                      "offset": 41042,
+                                      "length": 1,
+                                      "children": [
+                                        {
+                                          "name": "Kept Bits",
+                                          "value": 8,
+                                          "unit": "bits",
+                                          "offset": 41042,
+                                          "length": 1
+                                        }
+                                      ]
+                                    }
+                                  ]
+                                },
+                                {
+                                  "name": "Granule 1",
+                                  "offset": 41043,
+                                  "length": 722,
+                                  "children": [
+                                    {
+                                      "name": "Check",
+                                      "value": 47,
+                                      "offset": 41764,
+                                      "length": 1,
+                                      "children": [
+                                        {
+                                          "name": "Kept Bits",
+                                          "value": 8,
+                                          "unit": "bits",
+                                          "offset": 41764,
+                                          "length": 1
+                                        }
+                                      ]
+                                    }
+                                  ]
+                                }
+                              ]
+                            },
+                            {
+                              "name": "Lossless Frame",
+                              "value": 1423,
+                              "unit": "bytes",
+                              "offset": 41765,
+                              "length": 1423,
+                              "children": [
+                                {
+                                  "name": "Granule 0",
+                                  "offset": 41765,
+                                  "length": 709,
+                                  "children": [
+                                    {
+                                      "name": "Check",
+                                      "value": 388,
+                                      "offset": 42472,
+                                      "length": 2,
+                                      "bitOffset": 7,
+                                      "bitLength": 9,
+                                      "children": [
+                                        {
+                                          "name": "Kept Bits",
+                                          "value": 9,
+                                          "unit": "bits",
+                                          "offset": 42472,
+                                          "length": 2,
+                                          "bitOffset": 7,
+                                          "bitLength": 9
+                                        }
+                                      ]
+                                    }
+                                  ]
+                                },
+                                {
+                                  "name": "Granule 1",
+                                  "offset": 42474,
+                                  "length": 714,
+                                  "children": [
+                                    {
+                                      "name": "Check",
+                                      "value": 15,
+                                      "offset": 43187,
+                                      "length": 1,
+                                      "bitOffset": 3,
+                                      "bitLength": 5,
+                                      "children": [
+                                        {
+                                          "name": "Kept Bits",
+                                          "value": 5,
+                                          "unit": "bits",
+                                          "offset": 43187,
+                                          "length": 1,
+                                          "bitOffset": 3,
+                                          "bitLength": 5
+                                        }
+                                      ]
+                                    }
+                                  ]
+                                }
+                              ]
+                            },
+                            {
+                              "name": "Lossless Frame",
+                              "value": 1445,
+                              "unit": "bytes",
+                              "offset": 43188,
+                              "length": 1445,
+                              "children": [
+                                {
+                                  "name": "Granule 0",
+                                  "offset": 43188,
+                                  "length": 726,
+                                  "children": [
+                                    {
+                                      "name": "Check",
+                                      "value": 613,
+                                      "offset": 43912,
+                                      "length": 2,
+                                      "bitOffset": 6,
+                                      "bitLength": 10,
+                                      "children": [
+                                        {
+                                          "name": "Kept Bits",
+                                          "value": 10,
+                                          "unit": "bits",
+                                          "offset": 43912,
+                                          "length": 2,
+                                          "bitOffset": 6,
+                                          "bitLength": 10
+                                        }
+                                      ]
+                                    }
+                                  ]
+                                },
+                                {
+                                  "name": "Granule 1",
+                                  "offset": 43914,
+                                  "length": 719,
+                                  "children": [
+                                    {
+                                      "name": "Check",
+                                      "value": 122,
+                                      "offset": 44632,
+                                      "length": 1,
+                                      "bitOffset": 1,
+                                      "bitLength": 7,
+                                      "children": [
+                                        {
+                                          "name": "Kept Bits",
+                                          "value": 7,
+                                          "unit": "bits",
+                                          "offset": 44632,
+                                          "length": 1,
+                                          "bitOffset": 1,
+                                          "bitLength": 7
+                                        }
+                                      ]
+                                    }
+                                  ]
+                                }
+                              ]
+                            },
+                            {
+                              "name": "Lossless Frame",
+                              "value": 1433,
+                              "unit": "bytes",
+                              "offset": 44633,
+                              "length": 1433,
+                              "children": [
+                                {
+                                  "name": "Granule 0",
+                                  "offset": 44633,
+                                  "length": 713,
+                                  "children": [
+                                    {
+                                      "name": "Check",
+                                      "value": 13,
+                                      "offset": 45345,
+                                      "length": 1,
+                                      "bitOffset": 3,
+                                      "bitLength": 5,
+                                      "children": [
+                                        {
+                                          "name": "Kept Bits",
+                                          "value": 5,
+                                          "unit": "bits",
+                                          "offset": 45345,
+                                          "length": 1,
+                                          "bitOffset": 3,
+                                          "bitLength": 5
+                                        }
+                                      ]
+                                    }
+                                  ]
+                                },
+                                {
+                                  "name": "Granule 1",
+                                  "offset": 45346,
+                                  "length": 720,
+                                  "children": [
+                                    {
+                                      "name": "Check",
+                                      "value": 625,
+                                      "offset": 46064,
+                                      "length": 2,
+                                      "bitOffset": 6,
+                                      "bitLength": 10,
+                                      "children": [
+                                        {
+                                          "name": "Kept Bits",
+                                          "value": 10,
+                                          "unit": "bits",
+                                          "offset": 46064,
+                                          "length": 2,
+                                          "bitOffset": 6,
+                                          "bitLength": 10
+                                        }
+                                      ]
+                                    }
+                                  ]
+                                }
+                              ]
+                            },
+                            {
+                              "name": "Lossless Frame",
+                              "value": 1433,
+                              "unit": "bytes",
+                              "offset": 46066,
+                              "length": 1433,
+                              "children": [
+                                {
+                                  "name": "Granule 0",
+                                  "offset": 46066,
+                                  "length": 712,
+                                  "children": [
+                                    {
+                                      "name": "Check",
+                                      "value": 202,
+                                      "offset": 46777,
+                                      "length": 1,
+                                      "children": [
+                                        {
+                                          "name": "Kept Bits",
+                                          "value": 8,
+                                          "unit": "bits",
+                                          "offset": 46777,
+                                          "length": 1
+                                        }
+                                      ]
+                                    }
+                                  ]
+                                },
+                                {
+                                  "name": "Granule 1",
+                                  "offset": 46778,
+                                  "length": 721,
+                                  "children": [
+                                    {
+                                      "name": "Check",
+                                      "value": 125,
+                                      "offset": 47498,
+                                      "length": 1,
+                                      "bitOffset": 1,
+                                      "bitLength": 7,
+                                      "children": [
+                                        {
+                                          "name": "Kept Bits",
+                                          "value": 7,
+                                          "unit": "bits",
+                                          "offset": 47498,
+                                          "length": 1,
+                                          "bitOffset": 1,
+                                          "bitLength": 7
+                                        }
+                                      ]
+                                    }
+                                  ]
+                                }
+                              ]
+                            },
+                            {
+                              "name": "Lossless Frame",
+                              "value": 1430,
+                              "unit": "bytes",
+                              "offset": 47499,
+                              "length": 1430,
+                              "children": [
+                                {
+                                  "name": "Granule 0",
+                                  "offset": 47499,
+                                  "length": 715,
+                                  "children": [
+                                    {
+                                      "name": "Check",
+                                      "value": 25,
+                                      "offset": 48213,
+                                      "length": 1,
+                                      "bitOffset": 3,
+                                      "bitLength": 5,
+                                      "children": [
+                                        {
+                                          "name": "Kept Bits",
+                                          "value": 5,
+                                          "unit": "bits",
+                                          "offset": 48213,
+                                          "length": 1,
+                                          "bitOffset": 3,
+                                          "bitLength": 5
+                                        }
+                                      ]
+                                    }
+                                  ]
+                                },
+                                {
+                                  "name": "Granule 1",
+                                  "offset": 48214,
+                                  "length": 715,
+                                  "children": [
+                                    {
+                                      "name": "Check",
+                                      "value": 156,
+                                      "offset": 48928,
+                                      "length": 1,
+                                      "children": [
+                                        {
+                                          "name": "Kept Bits",
+                                          "value": 8,
+                                          "unit": "bits",
+                                          "offset": 48928,
+                                          "length": 1
+                                        }
+                                      ]
+                                    }
+                                  ]
+                                }
+                              ]
+                            },
+                            {
+                              "name": "Lossless Frame",
+                              "value": 1417,
+                              "unit": "bytes",
+                              "offset": 48929,
+                              "length": 1417,
+                              "children": [
+                                {
+                                  "name": "Granule 0",
+                                  "offset": 48929,
+                                  "length": 704,
+                                  "children": [
+                                    {
+                                      "name": "Check",
+                                      "value": 6,
+                                      "offset": 49632,
+                                      "length": 1,
+                                      "bitOffset": 3,
+                                      "bitLength": 5,
+                                      "children": [
+                                        {
+                                          "name": "Kept Bits",
+                                          "value": 5,
+                                          "unit": "bits",
+                                          "offset": 49632,
+                                          "length": 1,
+                                          "bitOffset": 3,
+                                          "bitLength": 5
+                                        }
+                                      ]
+                                    }
+                                  ]
+                                },
+                                {
+                                  "name": "Granule 1",
+                                  "offset": 49633,
+                                  "length": 713,
+                                  "children": [
+                                    {
+                                      "name": "Check",
+                                      "value": 13,
+                                      "offset": 50345,
+                                      "length": 1,
+                                      "bitOffset": 1,
+                                      "bitLength": 7,
+                                      "children": [
+                                        {
+                                          "name": "Kept Bits",
+                                          "value": 7,
+                                          "unit": "bits",
+                                          "offset": 50345,
+                                          "length": 1,
+                                          "bitOffset": 1,
+                                          "bitLength": 7
+                                        }
+                                      ]
+                                    }
+                                  ]
+                                }
+                              ]
+                            },
+                            {
+                              "name": "Lossless Frame",
+                              "value": 1424,
+                              "unit": "bytes",
+                              "offset": 50346,
+                              "length": 1424,
+                              "children": [
+                                {
+                                  "name": "Granule 0",
+                                  "offset": 50346,
+                                  "length": 702,
+                                  "children": [
+                                    {
+                                      "name": "Check",
+                                      "value": 3,
+                                      "offset": 51047,
+                                      "length": 1,
+                                      "bitOffset": 4,
+                                      "bitLength": 4,
+                                      "children": [
+                                        {
+                                          "name": "Kept Bits",
+                                          "value": 4,
+                                          "unit": "bits",
+                                          "offset": 51047,
+                                          "length": 1,
+                                          "bitOffset": 4,
+                                          "bitLength": 4
+                                        }
+                                      ]
+                                    }
+                                  ]
+                                },
+                                {
+                                  "name": "Granule 1",
+                                  "offset": 51048,
+                                  "length": 722,
+                                  "children": [
+                                    {
+                                      "name": "Check",
+                                      "value": 9,
+                                      "offset": 51769,
+                                      "length": 1,
+                                      "bitOffset": 3,
+                                      "bitLength": 5,
+                                      "children": [
+                                        {
+                                          "name": "Kept Bits",
+                                          "value": 5,
+                                          "unit": "bits",
+                                          "offset": 51769,
+                                          "length": 1,
+                                          "bitOffset": 3,
+                                          "bitLength": 5
+                                        }
+                                      ]
+                                    }
+                                  ]
+                                }
+                              ]
+                            },
+                            {
+                              "name": "Lossless Frame",
+                              "value": 1424,
+                              "unit": "bytes",
+                              "offset": 51770,
+                              "length": 1424,
+                              "children": [
+                                {
+                                  "name": "Granule 0",
+                                  "offset": 51770,
+                                  "length": 716,
+                                  "children": [
+                                    {
+                                      "name": "Check",
+                                      "value": 31,
+                                      "offset": 52485,
+                                      "length": 1,
+                                      "bitOffset": 2,
+                                      "bitLength": 6,
+                                      "children": [
+                                        {
+                                          "name": "Kept Bits",
+                                          "value": 6,
+                                          "unit": "bits",
+                                          "offset": 52485,
+                                          "length": 1,
+                                          "bitOffset": 2,
+                                          "bitLength": 6
+                                        }
+                                      ]
+                                    }
+                                  ]
+                                },
+                                {
+                                  "name": "Granule 1",
+                                  "offset": 52486,
+                                  "length": 708,
+                                  "children": [
+                                    {
+                                      "name": "Check",
+                                      "value": 106,
+                                      "offset": 53192,
+                                      "length": 2,
+                                      "bitOffset": 6,
+                                      "bitLength": 10,
+                                      "children": [
+                                        {
+                                          "name": "Kept Bits",
+                                          "value": 10,
+                                          "unit": "bits",
+                                          "offset": 53192,
+                                          "length": 2,
+                                          "bitOffset": 6,
+                                          "bitLength": 10
+                                        }
+                                      ]
+                                    }
+                                  ]
+                                }
+                              ]
+                            },
+                            {
+                              "name": "Lossless Frame",
+                              "value": 1417,
+                              "unit": "bytes",
+                              "offset": 53194,
+                              "length": 1417,
+                              "children": [
+                                {
+                                  "name": "Granule 0",
+                                  "offset": 53194,
+                                  "length": 709,
+                                  "children": [
+                                    {
+                                      "name": "Check",
+                                      "value": 122,
+                                      "offset": 53901,
+                                      "length": 2,
+                                      "bitOffset": 5,
+                                      "bitLength": 11,
+                                      "children": [
+                                        {
+                                          "name": "Kept Bits",
+                                          "value": 11,
+                                          "unit": "bits",
+                                          "offset": 53901,
+                                          "length": 2,
+                                          "bitOffset": 5,
+                                          "bitLength": 11
+                                        }
+                                      ]
+                                    }
+                                  ]
+                                },
+                                {
+                                  "name": "Granule 1",
+                                  "offset": 53903,
+                                  "length": 708,
+                                  "children": [
+                                    {
+                                      "name": "Check",
+                                      "value": 18,
+                                      "offset": 54610,
+                                      "length": 1,
+                                      "bitOffset": 2,
+                                      "bitLength": 6,
+                                      "children": [
+                                        {
+                                          "name": "Kept Bits",
+                                          "value": 6,
+                                          "unit": "bits",
+                                          "offset": 54610,
+                                          "length": 1,
+                                          "bitOffset": 2,
+                                          "bitLength": 6
+                                        }
+                                      ]
+                                    }
+                                  ]
+                                }
+                              ]
+                            },
+                            {
+                              "name": "Lossless Frame",
+                              "value": 1420,
+                              "unit": "bytes",
+                              "offset": 54611,
+                              "length": 1420,
+                              "children": [
+                                {
+                                  "name": "Granule 0",
+                                  "offset": 54611,
+                                  "length": 714,
+                                  "children": [
+                                    {
+                                      "name": "Check",
+                                      "value": 93,
+                                      "offset": 55324,
+                                      "length": 1,
+                                      "bitOffset": 1,
+                                      "bitLength": 7,
+                                      "children": [
+                                        {
+                                          "name": "Kept Bits",
+                                          "value": 7,
+                                          "unit": "bits",
+                                          "offset": 55324,
+                                          "length": 1,
+                                          "bitOffset": 1,
+                                          "bitLength": 7
+                                        }
+                                      ]
+                                    }
+                                  ]
+                                },
+                                {
+                                  "name": "Granule 1",
+                                  "offset": 55325,
+                                  "length": 706,
+                                  "children": [
+                                    {
+                                      "name": "Check",
+                                      "value": 87,
+                                      "offset": 56030,
+                                      "length": 1,
+                                      "children": [
+                                        {
+                                          "name": "Kept Bits",
+                                          "value": 8,
+                                          "unit": "bits",
+                                          "offset": 56030,
+                                          "length": 1
+                                        }
+                                      ]
+                                    }
+                                  ]
+                                }
+                              ]
+                            },
+                            {
+                              "name": "Lossless Frame",
+                              "value": 1421,
+                              "unit": "bytes",
+                              "offset": 56031,
+                              "length": 1421,
+                              "children": [
+                                {
+                                  "name": "Granule 0",
+                                  "offset": 56031,
+                                  "length": 711,
+                                  "children": [
+                                    {
+                                      "name": "Check",
+                                      "value": 100,
+                                      "offset": 56740,
+                                      "length": 2,
+                                      "bitOffset": 6,
+                                      "bitLength": 10,
+                                      "children": [
+                                        {
+                                          "name": "Kept Bits",
+                                          "value": 10,
+                                          "unit": "bits",
+                                          "offset": 56740,
+                                          "length": 2,
+                                          "bitOffset": 6,
+                                          "bitLength": 10
+                                        }
+                                      ]
+                                    }
+                                  ]
+                                },
+                                {
+                                  "name": "Granule 1",
+                                  "offset": 56742,
+                                  "length": 710,
+                                  "children": [
+                                    {
+                                      "name": "Check",
+                                      "value": 232,
+                                      "offset": 57451,
+                                      "length": 1,
+                                      "children": [
+                                        {
+                                          "name": "Kept Bits",
+                                          "value": 8,
+                                          "unit": "bits",
+                                          "offset": 57451,
+                                          "length": 1
+                                        }
+                                      ]
+                                    }
+                                  ]
+                                }
+                              ]
+                            },
+                            {
+                              "name": "Lossless Frame",
+                              "value": 1419,
+                              "unit": "bytes",
+                              "offset": 57452,
+                              "length": 1419,
+                              "children": [
+                                {
+                                  "name": "Granule 0",
+                                  "offset": 57452,
+                                  "length": 707,
+                                  "children": [
+                                    {
+                                      "name": "Check",
+                                      "value": 4,
+                                      "offset": 58158,
+                                      "length": 1,
+                                      "bitOffset": 4,
+                                      "bitLength": 4,
+                                      "children": [
+                                        {
+                                          "name": "Kept Bits",
+                                          "value": 4,
+                                          "unit": "bits",
+                                          "offset": 58158,
+                                          "length": 1,
+                                          "bitOffset": 4,
+                                          "bitLength": 4
+                                        }
+                                      ]
+                                    }
+                                  ]
+                                },
+                                {
+                                  "name": "Granule 1",
+                                  "offset": 58159,
+                                  "length": 712,
+                                  "children": [
+                                    {
+                                      "name": "Check",
+                                      "value": 119,
+                                      "offset": 58870,
+                                      "length": 1,
+                                      "bitOffset": 1,
+                                      "bitLength": 7,
+                                      "children": [
+                                        {
+                                          "name": "Kept Bits",
+                                          "value": 7,
+                                          "unit": "bits",
+                                          "offset": 58870,
+                                          "length": 1,
+                                          "bitOffset": 1,
+                                          "bitLength": 7
+                                        }
+                                      ]
+                                    }
+                                  ]
+                                }
+                              ]
+                            },
+                            {
+                              "name": "Lossless Frame",
+                              "value": 1423,
+                              "unit": "bytes",
+                              "offset": 58871,
+                              "length": 1423,
+                              "children": [
+                                {
+                                  "name": "Granule 0",
+                                  "offset": 58871,
+                                  "length": 713,
+                                  "children": [
+                                    {
+                                      "name": "Check",
+                                      "value": 220,
+                                      "offset": 59583,
+                                      "length": 1,
+                                      "children": [
+                                        {
+                                          "name": "Kept Bits",
+                                          "value": 8,
+                                          "unit": "bits",
+                                          "offset": 59583,
+                                          "length": 1
+                                        }
+                                      ]
+                                    }
+                                  ]
+                                },
+                                {
+                                  "name": "Granule 1",
+                                  "offset": 59584,
+                                  "length": 710,
+                                  "children": [
+                                    {
+                                      "name": "Check",
+                                      "value": 21,
+                                      "offset": 60293,
+                                      "length": 1,
+                                      "bitOffset": 3,
+                                      "bitLength": 5,
+                                      "children": [
+                                        {
+                                          "name": "Kept Bits",
+                                          "value": 5,
+                                          "unit": "bits",
+                                          "offset": 60293,
+                                          "length": 1,
+                                          "bitOffset": 3,
+                                          "bitLength": 5
+                                        }
+                                      ]
+                                    }
+                                  ]
+                                }
+                              ]
+                            },
+                            {
+                              "name": "Lossless Frame",
+                              "value": 954,
+                              "unit": "bytes",
+                              "offset": 60294,
+                              "length": 954,
+                              "children": [
+                                {
+                                  "name": "Granule 0",
+                                  "offset": 60294,
+                                  "length": 672,
+                                  "children": [
+                                    {
+                                      "name": "Check",
+                                      "value": 301,
+                                      "offset": 60964,
+                                      "length": 2,
+                                      "bitOffset": 7,
+                                      "bitLength": 9,
+                                      "children": [
+                                        {
+                                          "name": "Kept Bits",
+                                          "value": 9,
+                                          "unit": "bits",
+                                          "offset": 60964,
+                                          "length": 2,
+                                          "bitOffset": 7,
+                                          "bitLength": 9
+                                        }
+                                      ]
+                                    }
+                                  ]
+                                },
+                                {
+                                  "name": "Granule 1",
+                                  "offset": 60966,
+                                  "length": 282,
+                                  "children": [
+                                    {
+                                      "name": "Check",
+                                      "value": 197,
+                                      "offset": 61247,
+                                      "length": 1,
+                                      "children": [
+                                        {
+                                          "name": "Kept Bits",
+                                          "value": 8,
+                                          "unit": "bits",
+                                          "offset": 61247,
+                                          "length": 1
+                                        }
+                                      ]
+                                    }
+                                  ]
+                                }
+                              ]
+                            }
+                          ]
                         }
                       ]
                     }
@@ -856,6 +3428,34 @@
                     {
                       "name": "Counted Bytes",
                       "value": 8448,
+                      "offset": 61443,
+                      "length": 8256
+                    }
+                  ]
+                },
+                {
+                  "name": "Lossless Data Size",
+                  "offset": 61443,
+                  "length": 8256,
+                  "children": [
+                    {
+                      "name": "Smallest",
+                      "value": 954,
+                      "unit": "bytes",
+                      "offset": 61443,
+                      "length": 8256
+                    },
+                    {
+                      "name": "Most Common",
+                      "value": 1433,
+                      "unit": "bytes",
+                      "offset": 61443,
+                      "length": 8256
+                    },
+                    {
+                      "name": "Largest",
+                      "value": 1492,
+                      "unit": "bytes",
                       "offset": 61443,
                       "length": 8256
                     }
@@ -18797,6 +21397,14 @@
               "stored": 0,
               "checked": 0,
               "failed": 0
+            },
+            {
+              "name": "lossless granule check",
+              "covers": "codedData",
+              "coversAllAudio": false,
+              "stored": 86,
+              "checked": 86,
+              "failed": 0
             }
           ]
         },
@@ -19265,6 +21873,116 @@
             "values": [
               198,
               174
+            ]
+          },
+          {
+            "name": "Lossless Data Size",
+            "unit": "bytes",
+            "axis": "frameOffset",
+            "concept": "bitDistribution",
+            "quantity": "Lossless Data Size",
+            "x": [
+              61635,
+              61827,
+              62019,
+              62211,
+              62403,
+              62595,
+              62787,
+              62979,
+              63171,
+              63363,
+              63555,
+              63747,
+              63939,
+              64131,
+              64323,
+              64515,
+              64707,
+              64899,
+              65091,
+              65283,
+              65475,
+              65667,
+              65859,
+              66051,
+              66243,
+              66435,
+              66627,
+              66819,
+              67011,
+              67203,
+              67395,
+              67587,
+              67779,
+              67971,
+              68163,
+              68355,
+              68547,
+              68739,
+              68931,
+              69123,
+              69315,
+              69507
+            ],
+            "values": [
+              1087,
+              1489,
+              1485,
+              1492,
+              1471,
+              1469,
+              1456,
+              1467,
+              1442,
+              1438,
+              1445,
+              1433,
+              1426,
+              1436,
+              1433,
+              1427,
+              1424,
+              1424,
+              1436,
+              1430,
+              1426,
+              1452,
+              1433,
+              1438,
+              1445,
+              1431,
+              1430,
+              1433,
+              1443,
+              1423,
+              1445,
+              1433,
+              1433,
+              1430,
+              1417,
+              1424,
+              1424,
+              1417,
+              1420,
+              1421,
+              1419,
+              1423
+            ]
+          },
+          {
+            "name": "Lossless Data Size Over Time",
+            "unit": "bytes",
+            "axis": "seconds",
+            "concept": "bitDistribution",
+            "quantity": "Lossless Data Size",
+            "x": [
+              0,
+              1
+            ],
+            "values": [
+              1492,
+              1423
             ]
           }
         ],

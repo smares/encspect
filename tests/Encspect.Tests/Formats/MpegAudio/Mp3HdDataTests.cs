@@ -57,6 +57,20 @@ public class Mp3HdDataTests
         Assert.Equal(["mp3hd.lossless-data"], Codes(report));
     }
 
+    public static TheoryData<string> Encodes => [.. Directory.GetFiles(Path.Combine(Fixtures.FixtureDirectory, "mpeg-audio/mp3hd"), "*.mp3").Select(p => Path.GetFileName(p)).Order(StringComparer.Ordinal)];
+
+    // Every check of every encode holds: the residuals are read and the MP3 lines computed as the encoder had them. Whether the samples follow is the decoder's test.
+    [Theory]
+    [MemberData(nameof(Encodes))]
+    public void Every_check_of_an_encode_holds(string name)
+    {
+        Report report = Fixtures.AnalyzeMpeg($"mpeg-audio/mp3hd/{name}");
+
+        Assert.DoesNotContain(report.Findings, f => f.Code.StartsWith("mp3hd.", StringComparison.Ordinal) && f.Code != "mp3hd.lossless-data");
+        ChecksumTally tally = report.Streams[0].Verification!.Checksums.Single(c => c.Name == "lossless granule check");
+        Assert.True(tally.Checked > 0 && tally.Failed == 0, $"{tally.Failed} of {tally.Checked} failed");
+    }
+
     [Fact]
     public void Optional_fields_and_extra_layers_are_shown()
     {

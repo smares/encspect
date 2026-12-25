@@ -1199,6 +1199,9 @@ PLUSV_GUESS = "EncSpot guesses from the habits of the frames; the file has no si
 ENCSPOT_ENCODER_DIFFERENCES = {
     "external-mp3hd-st44-cbr128": ("Gogo (before 3.0)", MP3HD_GUESS),
     "external-mp3hd-st44-title": ("Gogo (before 3.0)", MP3HD_GUESS),
+    "external-mp3hd-chord-mo32-cbr64": ("Xing (old)", MP3HD_GUESS),
+    "external-mp3hd-comment-mo44-cbr64": ("Xing (old)", MP3HD_GUESS),
+    "external-mp3hd-sparse-5s-st44": ("Gogo (before 3.0)", MP3HD_GUESS),
     **{f"external-plusv-{name}": (guess, PLUSV_GUESS) for name, guess in (
         ("32k-stereo-cbr56", "FhG (ACM or producer pro)"), ("44k-bursts-cbr64", "FhG (l3enc or fastenc)"), ("44k-full-rate", "Xing (new)"), ("44k-mono-cbr48", "Xing (old)"),
         ("44k-sines-cbr64", "FhG (l3enc)"), ("44k-stereo-cbr128", "FhG (l3enc or fastenc)"), ("44k-stereo-cbr64", "FhG (l3enc)"), ("44k-stereo-input-mono-core", "Xing (old)"),
