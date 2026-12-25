@@ -6,15 +6,15 @@ MPEG audio.
 
 Scripts of `scripts/fixtures` that write this folder (docs/development.md): `import_mp3hd_encodes.py`.
 
-- Fixtures: 32.
-- With a manifest: 32, of which without a description: 0.
+- Fixtures: 33.
+- With a manifest: 33, of which without a description: 0.
 - Without a manifest: 0.
 
 Parent folder: [`mpeg-audio`](../README.md).
 
 Back to the [index of the folders](../../README.md).
 
-## Hand-built (10)
+## Hand-built (11)
 
 - [`built-mp3hd-block-types-st48.mp3`](built-mp3hd-block-types-st48.mp3): MPEG audio; hand-built.
   - Crafted: all 25 pairs of block types, intensity positions 0 to 7 and lossless stereo modes 0 to 3. Written by the project's own script, not by an encoder, and checked by the black-box comparison with Fraunhofer's mp3HD decoder 1.5.0, whose samples the manifest names.
@@ -26,17 +26,20 @@ Back to the [index of the folders](../../README.md).
   - Crafted: intensity stereo with short blocks in the left channel and mixed blocks in the right, which puts short bands 0 to 2 at position 0. Written by the project's own script, not by an encoder, and checked by the black-box comparison with Fraunhofer's mp3HD decoder 1.5.0, whose samples the manifest names.
   - Alongside: [manifest](built-mp3hd-joint-mixed-positions-st44.expected.json), [report](built-mp3hd-joint-mixed-positions-st44.report.json), [decode golden](built-mp3hd-joint-mixed-positions-st44.decode.json).
 - [`built-mp3hd-mixed-blocks-st44.mp3`](built-mp3hd-mixed-blocks-st44.mp3): MPEG audio; hand-built.
-  - Crafted: mixed blocks and a 1-bit stereo mode field. Written by the project's own script, not by an encoder, and checked by the black-box comparison with Fraunhofer's mp3HD decoder 1.5.0, whose samples the manifest names.
+  - Crafted: mixed blocks and a 1-bit stereo mode field. MP3 frames of an encode of the project's own with changed fields and new lossless data, made by the project's script, and checked by the black-box comparison with Fraunhofer's mp3HD decoder 1.5.0, whose samples the manifest names.
   - Alongside: [manifest](built-mp3hd-mixed-blocks-st44.expected.json), [report](built-mp3hd-mixed-blocks-st44.report.json), [decode golden](built-mp3hd-mixed-blocks-st44.decode.json).
 - [`built-mp3hd-no-mode-field-st32.mp3`](built-mp3hd-no-mode-field-st32.mp3): MPEG audio; hand-built.
-  - Crafted: no stereo mode field, at 32 kHz. Written by the project's own script, not by an encoder, and checked by the black-box comparison with Fraunhofer's mp3HD decoder 1.5.0, whose samples the manifest names.
+  - Crafted: no stereo mode field, at 32 kHz. MP3 frames of an encode of the project's own with changed fields and new lossless data, made by the project's script, and checked by the black-box comparison with Fraunhofer's mp3HD decoder 1.5.0, whose samples the manifest names.
   - Alongside: [manifest](built-mp3hd-no-mode-field-st32.expected.json), [report](built-mp3hd-no-mode-field-st32.report.json), [decode golden](built-mp3hd-no-mode-field-st32.decode.json).
 - [`built-mp3hd-no-stuffing-mo32.mp3`](built-mp3hd-no-stuffing-mo32.mp3): MPEG audio; hand-built.
-  - Crafted: mono without bit stuffing. Written by the project's own script, not by an encoder, and checked by the black-box comparison with Fraunhofer's mp3HD decoder 1.5.0, whose samples the manifest names.
+  - Crafted: mono without bit stuffing. MP3 frames of an encode of the project's own with changed fields and new lossless data, made by the project's script, and checked by the black-box comparison with Fraunhofer's mp3HD decoder 1.5.0, whose samples the manifest names.
   - Alongside: [manifest](built-mp3hd-no-stuffing-mo32.expected.json), [report](built-mp3hd-no-stuffing-mo32.report.json), [decode golden](built-mp3hd-no-stuffing-mo32.decode.json).
 - [`built-mp3hd-no-stuffing-st48.mp3`](built-mp3hd-no-stuffing-st48.mp3): MPEG audio; hand-built.
-  - Crafted: stereo without bit stuffing, at 48 kHz. Written by the project's own script, not by an encoder, and checked by the black-box comparison with Fraunhofer's mp3HD decoder 1.5.0, whose samples the manifest names.
+  - Crafted: stereo without bit stuffing, at 48 kHz. MP3 frames of an encode of the project's own with changed fields and new lossless data, made by the project's script, and checked by the black-box comparison with Fraunhofer's mp3HD decoder 1.5.0, whose samples the manifest names.
   - Alongside: [manifest](built-mp3hd-no-stuffing-st48.expected.json), [report](built-mp3hd-no-stuffing-st48.report.json), [decode golden](built-mp3hd-no-stuffing-st48.decode.json).
+- [`built-mp3hd-right-mixed-bands-st44.mp3`](built-mp3hd-right-mixed-bands-st44.mp3): MPEG audio; hand-built.
+  - Crafted: mixed blocks of 31 to 36 lines in the right channel beside short blocks that end below line 25 in the left, so that the band count of the mixed block decides. Written by the project's own script, not by an encoder, and checked by the black-box comparison with Fraunhofer's mp3HD decoder 1.5.0, whose samples the manifest names.
+  - Alongside: [manifest](built-mp3hd-right-mixed-bands-st44.expected.json), [report](built-mp3hd-right-mixed-bands-st44.report.json), [decode golden](built-mp3hd-right-mixed-bands-st44.decode.json).
 - [`built-mp3hd-shift-flag-st44.mp3`](built-mp3hd-shift-flag-st44.mp3): MPEG audio; hand-built.
   - Crafted: all block types and stereo modes, the transform's block scale at -6 with the noise flag off and on. Written by the project's own script, not by an encoder, and checked by the black-box comparison with Fraunhofer's mp3HD decoder 1.5.0, whose samples the manifest names.
   - Alongside: [manifest](built-mp3hd-shift-flag-st44.expected.json), [report](built-mp3hd-shift-flag-st44.report.json), [decode golden](built-mp3hd-shift-flag-st44.decode.json).

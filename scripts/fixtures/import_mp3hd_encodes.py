@@ -149,6 +149,8 @@ CRAFTED = {
                          "mono without bit stuffing", "4d931d13abad606f22941ca1c7a0837f4adef5d11074ebbc79053f3d2fb2d3db"),
     "no-stuffing-st48": ("c139-m1w1s0-chord-st48-vbr2.mp3", "28807c4e53ef6a75262ed89cbd6e8fdb5387a0ae35cf5075c76b795f5f696c6d",
                          "stereo without bit stuffing, at 48 kHz", "41d42e38b99e8f8245e59b557f9d506ab2ec708578087ee1d81d938ce387a3d3"),
+    "right-mixed-bands-st44": ("ns-0-44k-ms.mp3", "cedd72d6deb35f7216dc0d1bfe27ad5df08b11814285be19c7fba97c090d54a5",
+                               "mixed blocks of 31 to 36 lines in the right channel beside short blocks that end below line 25 in the left, so that the band count of the mixed block decides", "eb1367574b1c4e761ee9c592506d1d9ea890281d67c1256d38f16941c50c094d"),
     "short-lengths-mo44": ("mp3hd-length-short-mo44.mp3", "76e27fc2679875aa7be0cbabcf035077d075907a93cabfb008e26c66176c230f",
                            "short blocks, pure and mixed, with at most 8 lines, which end the mapping's collections at 9 or 10 lines", "04a81dbba52ca941543b0b40aba9ffeb592e4e28a946b9e4813f26398790319d"),
     "shift-quiet-mo44": ("mp3hd-shift-quiet-mo44.mp3", "671ebcfeeee1be064578255c0e13ae8c029f749a64518e82e054a482c0cabe19",
@@ -156,6 +158,10 @@ CRAFTED = {
     "shift-flag-st44": ("mp3hd-shift-flag-st44.mp3", "99d34e09fa2f7babbe77cbdabb02441f0df5e56a76bacf9b4e713efd76b6f2fa",
                         "all block types and stereo modes, the transform's block scale at -6 with the noise flag off and on", "f7dfe760fe938a6523eaffeaa02a12b2c03fcb239348e0486fa4cb653345abb1"),
 }
+
+
+# These are MP3 frames of the project's own encodes with changed fields and new lossless data; the others are written whole by the script.
+FROM_ENCODES = {"mixed-blocks-st44", "no-mode-field-st32", "no-stuffing-mo32", "no-stuffing-st48"}
 
 
 def take_crafted(folder):
@@ -168,8 +174,9 @@ def take_crafted(folder):
             raise SystemExit(f"{made_as} is not the file listed")
         stem = f"built-mp3hd-{name}"
         (OUT / f"{stem}.mp3").write_bytes(data)
+        made = "MP3 frames of an encode of the project's own with changed fields and new lossless data, made by the project's script" if name in FROM_ENCODES else "Written by the project's own script, not by an encoder"
         manifest = {
-            "description": f"Crafted: {holds}. Written by the project's own script, not by an encoder, and checked by the black-box comparison with Fraunhofer's mp3HD decoder 1.5.0, whose samples the manifest names.",
+            "description": f"Crafted: {holds}. {made}, and checked by the black-box comparison with Fraunhofer's mp3HD decoder 1.5.0, whose samples the manifest names.",
             "source_sha256": pcm,
             "length": len(data),
             "crosscheck": False,

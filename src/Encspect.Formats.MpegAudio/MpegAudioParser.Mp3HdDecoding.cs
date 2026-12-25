@@ -134,6 +134,8 @@ public sealed partial class MpegAudioParser
                     }
                 }
 
+                lent.Channel(0)[Mp3HdLentLayout.IsCoreAlone] = hasResidual ? 0 : 1;
+
                 // Without its lossless frame the core is written alone, and left out of the measurements.
                 fails |= u > 0 && !hasResidual && sample < to;
                 int length = u < audio.Count ? (int)entry.Length : lossless?.Length ?? 0;

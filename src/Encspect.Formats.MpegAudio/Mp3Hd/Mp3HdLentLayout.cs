@@ -9,5 +9,8 @@ internal static class Mp3HdLentLayout
     public const int BlockType = 2 * Lines;
     public const int Count = BlockType + 1;
     public const int GranuleStride = Count + 1;
-    public const int PerChannel = 2 * GranuleStride;
+
+    // In the first channel's buffer: whether the unit is written from the MP3 frame alone.
+    public const int IsCoreAlone = 2 * GranuleStride;
+    public const int PerChannel = IsCoreAlone + 1;
 }

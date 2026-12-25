@@ -54,6 +54,9 @@ public sealed class Mp3HdDecoder : IDecoder
         private readonly int[] _mdct = new int[Lines];
         private readonly int[] _output = new int[2 * Lines * context.Setup.Channels];
         private readonly OutOfRangeSamples _outOfRange = new();
+
+        // Where a unit is written from its MP3 frame alone, samples beyond 16 bits are MP3's and no sign of the lossless data: they are confined and not counted.
+        private readonly OutOfRangeSamples _coreAlone = new();
         private IPcmSink? _sink;
 
         [MethodImpl(MethodImplOptions.AggressiveOptimization)]
@@ -85,7 +88,7 @@ public sealed class Mp3HdDecoder : IDecoder
             }
 
             int samples = granules * Lines;
-            _outOfRange.Confine(_output, 2 * Lines, _channels, samples, 16, frame.FirstSample, frame);
+            (lent.Channel(0)[Mp3HdLentLayout.IsCoreAlone] != 0 ? _coreAlone : _outOfRange).Confine(_output, 2 * Lines, _channels, samples, 16, frame.FirstSample, frame);
             _sink.Write(new PcmBlock(frame.FirstSample, samples, _channels, 2 * Lines, _output));
             return samples;
         }

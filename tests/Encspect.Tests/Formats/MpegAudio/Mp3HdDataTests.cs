@@ -95,6 +95,28 @@ public class Mp3HdDataTests
         Assert.True(info.LostSamples > 0);
     }
 
+    // One audio frame after the information frame: no lossless frame has its MP3 frame, so no check is compared, and a cut stream says nothing else for the data.
+    [Fact]
+    public void With_nothing_compared_a_cut_stream_does_not_belong()
+    {
+        var builder = new Mp3HdBuilder();
+
+        Report report = Mp3HdBuilder.Analyze([.. Mp3HdBuilder.Tag(Mp3HdBuilder.Frame(builder.Payload())), .. Mp3HdBuilder.Audio[..(2 * 417)]]);
+
+        Assert.Contains(report.Findings, f => f.Code == "mp3hd.data-mismatch" && f.Message.Contains("no lossless granule check could be compared", StringComparison.Ordinal));
+        Assert.NotEqual("mp3HD", Assert.Single(report.Streams).Codec);
+    }
+
+    [Fact]
+    public void The_lowest_and_highest_compression_ratio_are_those_of_the_units()
+    {
+        Report report = Fixtures.AnalyzeMpeg("mpeg-audio/mp3hd/external-mp3hd-clicks-st44-cbr128.mp3");
+
+        Node ratio = Walk(report.Root).First(n => n.Name == "Compression Ratio");
+        double[] values = [.. new[] { "Lowest", "Overall", "Highest" }.Select(name => double.Parse(ratio.Children.Single(c => c.Name == name).Value!.ToString()!.TrimEnd('%', ' '), System.Globalization.CultureInfo.InvariantCulture))];
+        Assert.True(values[0] < values[1] && values[1] < values[2], string.Join(" ", values));
+    }
+
     // Short band 12 takes the right channel's position 7, legal there where window 2 ends in band 11. The MP3 frame and the lossless granule are the model's
     // (position_seven), which computes the lines the check holds for; every frame and granule of the file is the same.
     [Fact]

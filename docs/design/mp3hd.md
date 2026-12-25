@@ -35,11 +35,11 @@ mp3HD is Thomson's (later Technicolor's) and Fraunhofer's lossless extension of 
 3. The residual, coded with an adaptive Golomb code, is added.
 4. An inverse integer MDCT gives 576 samples a channel. Its overlap is one granule.
 
-Three rules of the clean-room description matter for few granules only. Each is held to Fraunhofer's decoder by a fixture, encodes and crafted files:
+Three rules of the clean-room description matter for few granules only. Each is held to Fraunhofer's mp3HD decoder by fixtures:
 
-- **Mixed blocks in joint stereo:** where the right channel's block is mixed, the short bands 0 to 2 are counted too. Without intensity stereo's short block before them they take position 0, and past long band 7 they take part in mid/side.
-- **Very short collections:** where only short blocks with fewer than 9 lines reach a collection of the mapping, it ends at 9 or 10 lines, and its last line takes part in the middle step only.
-- **Quiet audio and the transform:** lines of only 0 and -1 are not shifted before the transform or after its FFT. The block scale falls to -6 then, the shifts that follow take their counts mod 32, and the result restores the samples.
+- **Mixed blocks in joint stereo:** a mixed block of the right channel counts the short bands 0 to 2 (in the window counts, and in the band count where its lines pass the start of long band 7, so that the left channel's short bands 0 to 2 are treated, intensity or mid/side, also above its own last line). Those bands are at position 0 where the right channel had no pure short block before. Held by crafted files only; no encode reaches the rule.
+- **Very short collections:** a short block with at most 8 lines, then two granules of other types that are as short (the middle one up to 10 lines if long), give the mapping a collection that ends at 9 or 10 lines, and its last line takes part in the middle step only. Held by a crafted file only; on the encodes the rule changes no sample.
+- **Quiet audio and the transform:** lines of only 0 and -1 are not shifted before the transform or after its FFT. The block scale falls to -6 then, the shifts that follow take their counts mod 32, and the result restores the samples. Held by encodes of very quiet signals and by crafted files.
 
 Two properties carry the design:
 
@@ -378,7 +378,7 @@ Each one pull request, sizes without fixtures and goldens.
 1. **Route, header and table** (about 900 lines): `TagPayload` with unsynchronization, header, layers and table as nodes, their findings, the changed `Mp3Hd` in the host. The stream stays MP3.
 2. **Residuals, lines and checks** (about 1,300 lines): the bit reader, the Golomb code, dequantizer and joint stereo, the pairing of frames, the decision whether the data belong, lossless frames as nodes, the tally, two series; the Python model; the encodes.
 3. **The decoder** (about 1,200 lines and 60 KB of tables): generator, mapping, transform, trims; the stream becomes "mp3HD"; bitrate and compression ratio; both articles; work weights. Done when every encode is bit-exact.
-4. **Damage** (about 700 lines): spans, the core alone, finding the place again, changed files, crafted fixtures, the test over every unit, the table audit.
+4. **Damage** (about 700 lines): first, data that end after the first granule of a frame while the MP3 stream goes on (the unit is written with 576 samples today, so that all that follows is 576 samples early; both granules are to be decoded, the second without a residual, and the unit withheld); spans, the core alone, finding the place again, changed files, crafted fixtures, the test over every unit, the table audit.
 
 Steps 1 and 2 do not touch `--measure`. If 0.6 has to close early, they stand on their own.
 
