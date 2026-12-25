@@ -218,6 +218,8 @@ public sealed partial class MpegAudioParser
             CodingClass = CodingClass.Lossless,
             BitsPerSample = 16,
             Samples = original,
+            LostSamples = Math.Min(original, info.LostSamples + Mp3HdSamplesPastMp3(restored)),
+            IsVbr = restored.IsVbr,
             Duration = original / (double)header.SampleRate,
             AverageBitrate = restored.AverageKbps > 0 ? restored.AverageKbps : info.AverageBitrate,
         };

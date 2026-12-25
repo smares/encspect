@@ -55,7 +55,7 @@ internal static class ExplainMp3Hd
     public const string KeptBits = "How many bits of the sum the check keeps. A wrong granule passes a check of this width once in two to the power of this number.";
     public const string FramesPast = "How many lossless frames no entry of the table counts, since the encoder writes at most 100 entries and each has the same number of frames.";
     public const string UnreadFrames = "Bytes of the lossless data that were not read as frames.";
-    public const string Statistics = "Figures of the stream: of the audio that the lossless data restore, then, under Core, those of the MP3 frames.";
+    public const string Statistics = "Figures of the stream with its lossless data, then, under Core, those of the MP3 frames.";
 
     public const string StatSamples = "The samples per channel of the original audio, as the mp3HD header states them, as far as the frames give them.";
 
@@ -63,6 +63,10 @@ internal static class ExplainMp3Hd
 
     public const string StatDuration = "The playing time of the original audio.";
 
+    public const string StatLowestRatio = "The lowest compression ratio of any unit that has both an MP3 frame and a lossless frame.";
+    public const string StatHighestRatio = "The highest compression ratio of any unit that has both an MP3 frame and a lossless frame.";
+    public const string RatioSeries = "The coded size of each MP3 frame with its lossless frame as a share of the size of its audio as PCM, in percent. Frames without a lossless frame are left out.";
+    public const string RatioOverTimeSeries = "The compression ratio of each second of audio, over the MP3 frames starting in it that have a lossless frame.";
     public const string StatAverageBitrate = "The bits of the MP3 frames and of the lossless frames together, over the playing time of the MP3 frames.";
 
     public const string StatCoreBitrate = "The bits of the MP3 frames over their playing time.";

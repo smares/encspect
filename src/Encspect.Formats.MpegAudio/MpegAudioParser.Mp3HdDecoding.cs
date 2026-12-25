@@ -70,6 +70,12 @@ public sealed partial class MpegAudioParser
                     entry = state.Build.Frames[audio[u]];
                     isThere = mp3.TryCompute(u);
                 }
+                else if (!stream.IsWhole)
+                {
+                    // A cut stream: the lines here are not known, so nothing is written and the samples are lost.
+                    lines.Clear();
+                    isThere = false;
+                }
                 else
                 {
                     lines.Clear();
@@ -165,12 +171,18 @@ public sealed partial class MpegAudioParser
         }
     }
 
-    // The original's samples as far as the frames give them.
+    // The original's samples as far as the frames give them: the header's count less its start offset.
     private static long Mp3HdSamples(Mp3HdStream stream)
     {
         Mp3HdData data = stream.Data;
-        long granules = stream.Frames.Count == 0 ? 0 : (2L * (stream.Frames.Count - 1)) + stream.Frames[stream.Frames.Count - 1].Granules;
-        long available = Math.Max(0, (576 * Math.Max(2L * (stream.Audio.Count - 1), granules)) - Mp3HdDelay - data.StartOffset);
-        return Math.Min(data.SampleCount ?? 0, available);
+        long available = Math.Max(0, DecodedSamples(stream) - Mp3HdDelay - data.StartOffset);
+        return Math.Clamp((data.SampleCount ?? 0) - data.StartOffset, 0, available);
+    }
+
+    // The samples of Mp3HdSamples that lie past the last MP3 frame of a cut stream.
+    private static long Mp3HdSamplesPastMp3(Mp3HdStream stream)
+    {
+        long there = Math.Max(0, OutputSamples(stream.Audio.Count, 0) - Mp3HdDelay - stream.Data.StartOffset);
+        return stream.IsWhole ? 0 : Math.Max(0, Mp3HdSamples(stream) - there);
     }
 }

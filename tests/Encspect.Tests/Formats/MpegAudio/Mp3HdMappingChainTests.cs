@@ -35,7 +35,8 @@ public class Mp3HdMappingChainTests
                 energy += want * want;
             }
 
-            double bound = line < 18 ? first : line < 558 ? middle : last;
+            // Short blocks' lines 567 to 575 reach no table, so they give no output.
+            double bound = line < 18 ? first : line < 558 ? middle : type == 2 && line < 567 ? middle : last;
             Assert.True(Math.Sqrt(error / energy) < bound, $"Line {line}: {Math.Sqrt(error / energy):F4}");
         }
     }

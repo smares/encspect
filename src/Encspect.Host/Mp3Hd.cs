@@ -64,8 +64,9 @@ internal static class Mp3Hd
             return;
         }
 
+        // A decoded stream's statistics give the two parts' bitrates.
         double duration = streams.Where(IsLayerIII).Sum(s => s.Duration);
-        if (duration <= 0)
+        if (isDecoded || duration <= 0)
         {
             return;
         }
@@ -73,7 +74,7 @@ internal static class Mp3Hd
         string share = (bytes * 100.0 / fileLength).ToString("0.0", System.Globalization.CultureInfo.InvariantCulture);
         long rate = (long)Math.Floor((bytes * 8.0 / duration / 1000.0) + 0.5);
         findings.Add(new Finding(Severity.Info, "mp3hd.lossless-data",
-            $"The file is MP3 with mp3HD lossless data: {Counts.Of(bytes, "byte", "bytes")} in {where}, {share}% of the file and {rate} kbit/s on average over the {(isDecoded ? "audio's" : "MP3 stream's")} duration (both computed from these sizes). {(isDecoded ? "They restore the original samples, so the format, the figures and the measurements are those of the restored audio." : "It is not decoded: the format, the figures and the measurements are those of the MP3 stream, which is lossy.")}",
+            $"The file is MP3 with mp3HD lossless data: {Counts.Of(bytes, "byte", "bytes")} in {where}, {share}% of the file and {rate} kbit/s on average over the MP3 stream's duration (both computed from these sizes). It is not decoded: the format, the figures and the measurements are those of the MP3 stream, which is lossy.",
             first));
     }
 
