@@ -72,6 +72,28 @@ public class Mp3HdDataTests
     }
 
     // One bit of a lossless frame: the checks of the frames that can still be read say where.
+    // The tag comes first, so a cut download cuts the MP3 frames. 417 bytes a frame, the information frame included.
+    [Theory]
+    [InlineData(3 * 417, true)]
+    [InlineData(6 * 417, true)]
+    [InlineData(12 * 417, true)]
+    [InlineData(20 * 417, true)]
+    [InlineData(30 * 417, true)]
+    [InlineData((20 * 417) + 200, true)]
+    [InlineData(39 * 417, false)]
+    [InlineData((39 * 417) + 200, false)]
+    public void A_cut_mp3_stream_is_not_compared_past_its_end(int bytes, bool isStopped)
+    {
+        var builder = new Mp3HdBuilder();
+
+        Report report = Mp3HdBuilder.Analyze([.. Mp3HdBuilder.Tag(Mp3HdBuilder.Frame(builder.Payload())), .. Mp3HdBuilder.Audio[..bytes]]);
+
+        Assert.DoesNotContain(report.Findings, f => f.Code is "mp3hd.checksum-mismatch" or "mp3hd.data-mismatch" or "mp3hd.frames-missing");
+        Assert.Equal(isStopped, report.Findings.Any(f => f.Code == "mp3hd.data-after-frames" && f.Message.Contains("cut", StringComparison.Ordinal)));
+        Assert.Contains(report.Findings, f => f.Code == "mp3hd.size-mismatch" && f.Message.Contains("MP3 stream of", StringComparison.Ordinal));
+        Assert.DoesNotContain(report.Findings, f => f.Code == "mp3hd.size-mismatch" && f.Message.Contains("frames give", StringComparison.Ordinal));
+    }
+
     [Fact]
     public void A_changed_lossless_frame_fails_its_check()
     {

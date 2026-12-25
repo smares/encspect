@@ -146,9 +146,15 @@ public sealed partial class MpegAudioParser
 
         // The granules the header's sample count needs after the delay. mp3HD encoder 1.5.0 writes exactly these: where they pass the last MP3 frame, the lines
         // of the lossless frames after it are zero, and the last may hold one granule.
-        long needed = data.SampleCount is { } samples and > 0
-            ? Math.Min(samples <= (long)int.MaxValue * 576 ? (Mp3HdDelay + data.StartOffset + samples + 575) / 576 : long.MaxValue, (2L * (mp3.Count - 1)) + MaxGranulesPastMp3)
+        long wanted = data.SampleCount is { } samples and > 0
+            ? samples <= (long)int.MaxValue * 576 ? (Mp3HdDelay + data.StartOffset + samples + 575) / 576 : long.MaxValue
             : 0;
+        long cap = (2L * (mp3.Count - 1)) + MaxGranulesPastMp3;
+        long needed = Math.Min(wanted, cap);
+
+        // Past the last MP3 frame the lines are zero only where the stream is whole. In a cut stream they are not known, and nothing there can be compared.
+        Entry last = state.Build.Frames[audio[^1]];
+        bool isWhole = wanted <= cap && !last.IsTruncated && !(data.Mp3Size > last.End - state.Build.Frames[first].Offset);
         FrameAccessTable? table = data.Table;
         long tableSum = 0;
         long compared = 0;
@@ -163,13 +169,12 @@ public sealed partial class MpegAudioParser
             context.CancellationToken.ThrowIfCancellationRequested();
             int index = result.Frames.Count;
             Mp3HdFrameLines? lines = null;
-            if (index + 1 >= mp3.Count)
+            if (index + 1 >= mp3.Count && isWhole)
             {
-                // After the last MP3 frame the lines are zero.
                 mp3.Result.Clear();
                 lines = mp3.Result;
             }
-            else if (mp3.TryCompute(index + 1))
+            else if (index + 1 < mp3.Count && mp3.TryCompute(index + 1))
             {
                 lines = mp3.Result;
             }
@@ -200,9 +205,10 @@ public sealed partial class MpegAudioParser
         }
 
         bool hasBytesAfter = !isUnreadable && position < end;
+        bool isStoppedByCap = hasBytesAfter && wanted > cap && granules >= needed;
         AddFrameNodes(context, payload, data, layer, result, position, end - position);
-        ReportFrames(context, data, result, mp3.Count, position < end, isUnreadable, hasBytesAfter, audio.Count, granules);
-        bool belongs = compared > 0 ? held * 2 > compared : !hasTableMismatch && !isUnreadable && !hasBytesAfter && !data.IsTruncated;
+        ReportFrames(context, data, result, mp3.Count, position < end, isUnreadable, hasBytesAfter, isStoppedByCap, audio.Count, granules);
+        bool belongs = compared > 0 ? held * 2 > compared : !hasTableMismatch && !isUnreadable && (!hasBytesAfter || isStoppedByCap) && !data.IsTruncated;
         if (!belongs)
         {
             string why = compared > 0
@@ -283,7 +289,7 @@ public sealed partial class MpegAudioParser
             Topic = Topics.Mp3Hd,
         };
 
-    private static void ReportFrames(ParseContext context, Mp3HdData data, Mp3HdStream result, int audioFrames, bool hasRest, bool isUnreadable, bool hasBytesAfter,
+    private static void ReportFrames(ParseContext context, Mp3HdData data, Mp3HdStream result, int audioFrames, bool hasRest, bool isUnreadable, bool hasBytesAfter, bool isStoppedByCap,
         int mp3Frames, long granules)
     {
         Node node = result.FramesNode!;
@@ -296,6 +302,11 @@ public sealed partial class MpegAudioParser
                 context.AddFinding(Severity.Warning, "mp3hd.frame-invalid",
                     $"Lossless frame {read} cannot be read: a code is longer than the format has, or the data break or end inside it. It and the frames after it are not read.", node);
             }
+        }
+        else if (isStoppedByCap)
+        {
+            context.AddFinding(Severity.Warning, "mp3hd.data-after-frames",
+                $"The mp3HD data are read no further than {MaxGranulesPastMp3} granules past the last MP3 frame: the header's sample count needs more than the MP3 stream gives, so the stream is cut or the count is wrong. The bytes after that are not read.", node);
         }
         else if (read < audioFrames - 1 && !data.IsTruncated)
         {
@@ -310,7 +321,7 @@ public sealed partial class MpegAudioParser
 
         // The output of the decoder: 576 samples a granule, the first MP3 frame's included, less the delay.
         long available = (576 * Math.Max(2L * mp3Frames, 2 + granules)) - Mp3HdDelay - data.StartOffset;
-        if (data.SampleCount is { } samples && samples > Math.Max(0, available) && !data.IsTruncated && !isUnreadable)
+        if (data.SampleCount is { } samples && samples > Math.Max(0, available) && !data.IsTruncated && !isUnreadable && !isStoppedByCap)
         {
             context.AddFinding(Severity.Warning, "mp3hd.size-mismatch",
                 $"The mp3HD header states {Counts.Of(samples, "sample", "samples")}, but the frames give only {Math.Max(0, available)}.", data.SampleCountNode!);

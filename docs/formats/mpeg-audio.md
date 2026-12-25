@@ -472,7 +472,7 @@ mp3HD keeps the data that restores the original samples in the ID3v2 frame `XHD3
 
 **Do the data belong?** Among the compared checks of granules that are not silence, more than half must hold. Where none is left to compare, the sizes must fit. If they do not belong (another encode, or changed MP3 data), the file is analyzed as MP3 with a warning, and the checks are not counted.
 
-**Verification and figures:** the checks are tallied as "lossless granule check" (they cover the coded data, never the audio). "Lossless Data Size" (with its form over time) and "Lossless Stereo Coding" are graphs, and both have statistics. "Lossless Stereo Coding" counts the granules of the lossless frames that have an MP3 frame.
+**Verification and figures:** the checks are tallied as "lossless granule check" (they cover the coded data, never the audio). "Lossless Data Size" (with its form over time) and "Lossless Stereo Coding" are graphs, and both have statistics. "Lossless Stereo Coding" counts the granules of the lossless frames that have an MP3 frame; the sizes count every frame read. Past the last MP3 frame the checks are compared only where the MP3 stream is whole, and no more than 16 granules are read there.
 
 **Findings:**
 
