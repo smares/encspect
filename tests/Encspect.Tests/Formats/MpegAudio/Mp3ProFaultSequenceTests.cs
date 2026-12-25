@@ -507,7 +507,7 @@ public class Mp3ProFaultSequenceTests(ITestOutputHelper output)
 
         // The committed sequences that still differ by more than the rule's bound in one or two frames past their spans (seed, LSB of 16 bits): after a level out of range, or with two faults. They belong to
         // the plan's item "One bound for measured audio after damage"; none is the chirp factors' smoothing.
-        var known = new Dictionary<int, double> { [43] = 9, [94] = 6, [120] = 7, [150] = 9, [167] = 6, [219] = 7, [234] = 8, [287] = 15, [40] = 5, [296] = 6 };
+        var known = new Dictionary<int, double> { [40] = 5, [43] = 9, [94] = 6, [167] = 6, [234] = 7, [296] = 6 };
         for (int seed = 0; seed < count; seed++)
         {
             if (known.TryGetValue(seed, out double most) && outcomes[seed].Miss is not null && outcomes[seed].Largest <= most)

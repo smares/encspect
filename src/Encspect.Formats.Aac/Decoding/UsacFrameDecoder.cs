@@ -1215,10 +1215,12 @@ internal sealed class UsacFrameDecoder : IFrameDecoder
         return slot;
     }
 
-    private void StepMps(int e)
+    // isBehindSbr: the upmix's input is SBR's output, not the core's (stereoConfigIndex 3).
+    private void StepMps(int e, bool isBehindSbr)
     {
-        _isMpsAfterGap[e] = _mpsGap[e].Step(_outputLines / 64, _mps[e]!);
-        _isMpsAfterFail[e] = _mpsFail[e].Step(_outputLines / 64, _mps[e]!);
+        bool isGapSettling = isBehindSbr && (_sbrSettle > 0 || _chirpSettle > 0 || Array.IndexOf(_sbrPending[e], true) >= 0);
+        _isMpsAfterGap[e] = _mpsGap[e].Step(_outputLines / 64, _mps[e]!, isGapSettling);
+        _isMpsAfterFail[e] = _mpsFail[e].Step(_outputLines / 64, _mps[e]!, isBehindSbr && _headerSettle > 0);
     }
 
     // stereoConfigIndex 3: both core channels (downmix and residual, or the pseudo left/right pair) go through the analysis alone, the upmix makes the two channels' QMF domains, and the
@@ -1239,7 +1241,7 @@ internal sealed class UsacFrameDecoder : IFrameDecoder
             throw;
         }
 
-        StepMps(e);
+        StepMps(e, false);
         element.Process(_planar, _elementFirst[e], _lines, sbrSlot, mps);
         SettleChirp(element, failsChecksum);
         for (int c = 0; c < 2; c++)
@@ -1270,7 +1272,7 @@ internal sealed class UsacFrameDecoder : IFrameDecoder
             throw;
         }
 
-        StepMps(e);
+        StepMps(e, _isSbr);
         for (int c = 0; c < 2; c++)
         {
             mps.SynthesizeSamples(c, _sbrPlanar.AsSpan((_outFirst[e] + c) * _outputLines, _outputLines));

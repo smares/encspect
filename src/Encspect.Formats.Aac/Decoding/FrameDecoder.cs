@@ -669,9 +669,9 @@ internal sealed partial class FrameDecoder : IFrameDecoder
         }
 
         int slots = _config.LdMps!.TimeSlots;
-        bool afterLoss = _mpsGap.Step(slots, _mps);
-        bool afterFailure = _mpsFail.Step(slots, _mps);
-        bool atStart = _mpsStart.Step(slots, _mps);
+        bool afterLoss = _mpsGap.Step(slots, _mps, _gapSettle > 0 || _chirpSettle > 0 || Array.IndexOf(_gapEnvelope, true) >= 0);
+        bool afterFailure = _mpsFail.Step(slots, _mps, _failSettle > 0 || Array.IndexOf(_failEnvelope, true) >= 0);
+        bool atStart = _mpsStart.Step(slots, _mps, false);
         int count = _mpsPlanar.Length / 2;
         for (int c = 0; c < 2; c++)
         {
