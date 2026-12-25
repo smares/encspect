@@ -491,7 +491,12 @@ public sealed partial class MpegAudioParser
         {
             categories.Add(independent.Build(offsets, bitrate, Anchor(r => r.Nodes.SurroundIndependence), ExplainSurround.IndependentSeries, Topics.Mp3Surround, timeIndex));
             series.Add(delta.PerFrame("Surround Delta Coding", "%", ExplainSurround.DeltaSeries, GraphConcept.None, "Surround Delta Coding", Anchor(r => r.Nodes.SurroundDelta) ?? surround, delta.X, ValueRange.Between(0, 100)));
-            categories.Add(refinement.Build(offsets, bitrate, Anchor(r => r.Nodes.SurroundRefinement), ExplainSurround.RefinementSeries, Topics.Mp3Surround, timeIndex));
+            // Where every element waits, no refinement was read.
+            if (Anchor(r => r.Nodes.SurroundRefinement) is { } refined)
+            {
+                categories.Add(refinement.Build(offsets, bitrate, refined, ExplainSurround.RefinementSeries, Topics.Mp3Surround, timeIndex));
+            }
+
             categories.Add(activity.Build(offsets, bitrate, Anchor(r => r.Nodes.SurroundActivity), ExplainSurround.ActivitySeries, Topics.Mp3Surround, timeIndex));
         }
     }

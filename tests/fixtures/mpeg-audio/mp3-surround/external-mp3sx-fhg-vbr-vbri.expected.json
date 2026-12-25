@@ -16,13 +16,15 @@
   "input": {
    "command": [
     "mp3sEncoder",
+    "-if",
+    "source.wav",
+    "-of",
+    "fhg-vbr-vbri.input.mp3",
     "-br",
     "0",
     "-m",
     "3",
-    "-vbri",
-    "source.wav",
-    "fhg-vbr-vbri.input.mp3"
+    "-vbri"
    ],
    "tool": "Fraunhofer's MP3 Surround Commandline Encoder 1.5 with stereo input",
    "sha256": "d3f3f56ac34e572ebac23ba98eba25f2c62417e8583f78f4264cefa6795e124d"
