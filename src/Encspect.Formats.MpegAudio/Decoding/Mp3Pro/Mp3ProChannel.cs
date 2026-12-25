@@ -63,6 +63,9 @@ internal sealed class Mp3ProChannel
     public bool IsChirpUnsettledByFailure { get; private set; }
 
     // The frames before are lost or failed their checksum, so the factor an undamaged decode would smooth from is unknown.
+    // Before a stream's first header the factors are those of a decoder that has generated nothing, known whatever was lost.
+    public void KnowChirp() => (_isChirpUnknown, IsChirpUnsettled) = (false, false);
+
     public void ForgetChirp(bool failed)
     {
         (_isChirpUnknown, _isModeUnknown, IsChirpUnsettledByFailure, _chirpLow, _chirpHigh) = (true, true, failed, 0, 1);

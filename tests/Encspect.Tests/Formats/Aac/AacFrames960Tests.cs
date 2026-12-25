@@ -134,7 +134,7 @@ public class AacFrames960Tests
     [InlineData("lc-960-windows.m4a", 4, 960)]
     [InlineData("lc-960-pair.m4a", 4, 960)]
     [InlineData("ltp-960.m4a", 4, 7680)]
-    [InlineData("sbr-960-stereo.m4a", 4, 5760 + 962)]
+    [InlineData("sbr-960-stereo.m4a", 4, 4 * 1920)]
     [InlineData("ps-960.m4a", 4, 7680 + 962)]
     public void ABlockLostAt960SamplesWithholdsWhatDependsOnIt(string name, int lost, int withheld)
     {
@@ -151,7 +151,7 @@ public class AacFrames960Tests
     {
         StreamInfo stream = Measured(File.ReadAllBytes(Path.Combine(Fixtures.FixtureDirectory, "mp4", "sbr-960-crc-failed.m4a")), "sbr-960-crc-failed.m4a");
 
-        Assert.Equal((6 * 1920) + 962, stream.Measurements!.WithheldSamples);
+        Assert.Equal(7 * 1920, stream.Measurements!.WithheldSamples);
         Assert.Equal(stream.Measurements.WithheldSamples, stream.Measurements.WithheldByReason.ChecksumFailed);
         Assert.Equal(0, stream.Measurements.WithheldByReason.AfterGap);
     }

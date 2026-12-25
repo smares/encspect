@@ -268,7 +268,11 @@ internal sealed class Mp3ProFrameDecoder : IFrameDecoder
                 (_chirpSpan, _isChirpSpanByFailure) = (2, channel.IsChirpUnsettledByFailure);
             }
 
-            if (failsCrc || isRangeLost)
+            if (isNoHeader)
+            {
+                channel.KnowChirp();
+            }
+            else if (failsCrc || isRangeLost)
             {
                 channel.ForgetChirp(failsCrc);
             }

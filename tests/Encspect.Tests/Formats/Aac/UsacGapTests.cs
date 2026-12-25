@@ -24,10 +24,10 @@ public class UsacGapTests
     // libxaac's encoder writes one independent unit per file, so after a lost unit no independent one follows; the eSBR state comes back at the first unit that codes its envelope and
     // noise floor across frequency instead (docs/design/usac.md, "Withheld after a gap, per tool").
     [Theory]
-    [InlineData("xaac-esbr-8-3.m4a", 10, 6144 + 963)]
+    [InlineData("xaac-esbr-8-3.m4a", 10, 8192)]
     [InlineData("xaac-esbr-2-1.m4a", 10, 6144 + 3010)]
-    [InlineData("xaac-random-access.m4a", 10, 6144 + 962)]
-    [InlineData("xaac-esbr-copy-up-mono.m4a", 10, 6144 + 962)]
+    [InlineData("xaac-random-access.m4a", 10, 8192)]
+    [InlineData("xaac-esbr-copy-up-mono.m4a", 10, 8192)]
     [InlineData("xaac-mps212.m4a", 10, 28672 + 3010)]
     public void AnEsbrStreamWhoseOnlyIndependentUnitIsBeforeTheGapIsMeasuredAgain(string name, int lostSample, long withheld)
     {
@@ -35,7 +35,7 @@ public class UsacGapTests
 
         StreamMeasurements m = info.Measurements!;
 
-        // The last part of each figure is eSBR's delayed output (UsacFrameDecoder.SbrReach). Observed: three units (2,048 samples each; the first after the gap and two more) and, for MPEG Surround 2-1-2, until a frame codes its parameters without reference to the frame before (13 units here); the rule that waited for the next independent unit withheld all of the 25 units after the gap.
+        // The last part of each figure is eSBR's delayed output (UsacFrameDecoder.SbrReach), or the one unit more where the chirp factors may still differ. Observed: three units (2,048 samples each; the first after the gap and two more) and, for MPEG Surround 2-1-2, until a frame codes its parameters without reference to the frame before (13 units here); the rule that waited for the next independent unit withheld all of the 25 units after the gap.
         Assert.Equal(withheld, m.WithheldSamples);
         Assert.Equal(info.Samples, m.Samples + m.LostSamples + m.WithheldSamples);
     }

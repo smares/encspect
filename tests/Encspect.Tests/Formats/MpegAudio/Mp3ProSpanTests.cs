@@ -37,7 +37,7 @@ public class Mp3ProSpanTests
         Assert.Equal(70272, report.Streams.Single(s => s.Codec is not null).Measurements!.WithheldByReason[WithholdReason.AfterGap]);
     }
 
-    private const long ChirpReach = 7 * 2304;
+    internal const long ChirpReach = 7 * 2304;
 
     private const int Frame = 1152;
     private const double ToleranceDb = 2.0;

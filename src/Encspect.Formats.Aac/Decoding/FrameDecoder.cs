@@ -754,7 +754,11 @@ internal sealed partial class FrameDecoder : IFrameDecoder
             // This block and the one after it, which the filter bank's history reaches, while the chirp factors may differ.
             if (failsChecksum)
             {
-                element.ForgetChirp(true);
+                // Before the element's first SBR data there are no factors to lose.
+                if (element.IsActive || _hadSbr[ch])
+                {
+                    element.ForgetChirp(true);
+                }
             }
             else if (element.IsChirpUnsettled && element.IsChirpUnsettledByFailure)
             {
