@@ -84,4 +84,41 @@ public class SbrDelayTests
         Assert.True(Error(delay - 0.5) > 100 * stated);
         Assert.True(Error(delay + 0.5) > 100 * stated);
     }
+
+    // eSBR's banks at the three ratios, with and without harmonic SBR: UsacFrameDecoder.SbrReach is the delay rounded up, which is how far into the next block a left-out one reaches.
+    [Theory]
+    [InlineData(3, 32, 1024, false, 962)]
+    [InlineData(3, 32, 1024, true, 3010)]
+    [InlineData(2, 24, 768, false, 962.75)]
+    [InlineData(2, 24, 768, true, 3010.75)]
+    [InlineData(1, 16, 1024, false, 1348)]
+    [InlineData(1, 16, 1024, true, 5444)]
+    public void TheEsbrChainDelaysByWithinItsReach(int ratioIndex, int bands, int lines, bool harmonic, double delay)
+    {
+        var element = new SbrElement(48000, lines, false, false, true, harmonic, bands);
+        double ratio = 64.0 / bands;
+        int size = lines / bands * 64;
+        const int Frames = 12;
+        double[] frequencies = [0.0031, 0.0107, 0.0193, 0.0271, 0.0419];
+        double Signal(double t) => frequencies.Select((f, i) => Math.Sin((2 * Math.PI * f * t) + (i * 1.3))).Sum() / 8;
+        var result = new float[Frames * size];
+        var block = new float[lines];
+        for (int frame = 0; frame < Frames; frame++)
+        {
+            for (int i = 0; i < lines; i++)
+            {
+                block[i] = (float)Signal((frame * lines) + i);
+            }
+
+            element.Process(block, 0, lines, default);
+            element.Synthesize(0, element.Real(0), element.Imaginary(0), result.AsSpan(frame * size, size));
+        }
+
+        double Error(double shift) => Enumerable.Range(3 * size, result.Length - (3 * size)).Average(n => Math.Pow(result[n] - Signal((n - shift) / ratio), 2));
+        double stated = Error(delay);
+        Assert.True(stated < 1e-5, $"error {stated:E3}");
+        Assert.True(Error(delay - 0.5) > 10 * stated);
+        Assert.True(Error(delay + 0.5) > 10 * stated);
+        Assert.Equal((int)Math.Ceiling(delay), UsacFrameDecoder.SbrReach(ratioIndex, harmonic, false));
+    }
 }
