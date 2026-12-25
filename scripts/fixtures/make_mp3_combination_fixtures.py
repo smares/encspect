@@ -19,6 +19,7 @@ MP3PRO = "mp3pro/external-impload-mp3pro-44k-cbr64.mp3"
 HALF_RATE = "mp3v/external-plusv-44k-stereo-cbr64.mp3"
 FULL_RATE = "mp3v/external-plusv-44k-full-rate.mp3"
 SURROUND = "external-fhg-surround-cbr.mp3"
+MONO_CORE = "mp3v/external-plusv-44k-stereo-input-mono-core.mp3"
 
 # kbit/s of Layer III by bitrate index, and the sample rates, for MPEG-1 and MPEG-2.
 BITRATES = {3: [0, 32, 40, 48, 56, 64, 80, 96, 112, 128, 160, 192, 224, 256, 320], 2: [0, 8, 16, 24, 32, 40, 48, 56, 64, 80, 96, 112, 128, 144, 160]}
@@ -93,6 +94,15 @@ def main():
         [f"mpeg-audio/{SURROUND}", f"mpeg-audio/{FULL_RATE}"],
         "20 MP3 Surround frames, then 30 full-rate MP3+V frames: the elements' CRC-12 names the stream and the MP3+V frames are counted.",
         findings,
+    )
+    write("mp3pro-short-then-mp3v", frames(MP3PRO, 20) + plusv, both, "20 mp3PRO frames, then 40 MP3+V frames: the stream is named MP3+V, which has more readable frames, and the mp3PRO frames are counted.", findings)
+    write("mp3pro-100-then-mp3v", frames(MP3PRO, 100) + frames(HALF_RATE, 30), both, "100 mp3PRO frames, then 30 MP3+V frames: the join is at the last frame the MP3+V scan reads before it knows the stream.", findings)
+    write(
+        "mp3v-mono-core-then-mp3pro",
+        frames(MONO_CORE, 60) + frames(MP3PRO, 30),
+        [f"mpeg-audio/{MONO_CORE}", f"mpeg-audio/{MP3PRO}"],
+        "60 MP3+V frames whose blocks declare two channels over a mono core, then 30 mp3PRO frames: the stream is named MP3+V, decoded as the core alone.",
+        findings + ["mpeg-audio.mp3v-channels-mismatch"],
     )
     write("surround-in-mpeg2", blocks.stream([element()] * 20, blocks.MPEG2), "hand-built", "20 silent MPEG-2 Layer III frames, each with an MP3 Surround element.", findings)
     write("mp3v-in-mpeg25", mpeg25(plusv_segments(40)), "hand-built", "40 silent MPEG-2.5 Layer III frames with MP3+V blocks.", findings)

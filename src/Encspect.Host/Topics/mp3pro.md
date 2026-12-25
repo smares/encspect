@@ -15,4 +15,4 @@ references: ISO/IEC 14496-3 4.4.2.8, 4.5.2.8, 4.6.18 (the band replication of th
 
 **Decoding.** Encspect rebuilds the upper band of a verified stream as the specification's band replication does: the core's spectrum is analyzed in 32 bands, copied up in patches, shaped by each frame's envelopes and noise floor and synthesized at twice the rate. A mono core with the pseudo-stereo flag gives two channels. Musicmatch 10 decodes the same where it opens the file, within 2 least significant bits of 16-bit audio on most of Encspect's test files.
 
-[MP3+V](mp3v) puts other data in the same place: PlusV's sines and noise bands, not spectral band replication.
+[MP3+V](mp3v) puts other data in the same place: PlusV's sines and noise bands, not spectral band replication. Where joined files carry both, one names the stream and a finding counts the other's frames.

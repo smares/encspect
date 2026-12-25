@@ -81,8 +81,12 @@ R4 = (
 R5 = (
     "FFmpeg 6.1.1 differs from the analyzer (largest 0.125 of full scale) in the granules of the ranges (FFMPEG_RANGES) of a stream whose channel mode changes (mpeg-audio.channel-mode-changed); the cause in FFmpeg's handling was not traced")
 R11 = (
-    "FFmpeg 6.1.1 differs from the analyzer (largest 0.18 of full scale) in the two granules after the join of two encodes' frames (FFMPEG_RANGES), where the appended file's first frame has a main_data_begin "
-    "of 0; minimp3 agrees with the analyzer there; the cause in FFmpeg was not traced (black box)")
+    "FFmpeg differs from the analyzer (largest 0.28 of full scale) in the granules at the join of two encodes' frames (FFMPEG_RANGES), where a short block follows a long one with no start block between. The error is "
+    "FFmpeg's at such a join: the decode of the joined file must be that of the first part followed by silence plus that of silence followed by the second part, which mpg123 1.33.3 and the analyzer hold and FFmpeg does not; "
+    "mpg123 1.33.3 matches the analyzer to 1.1e-6 (ISO/IEC 11172-3 2.4.3.4.10 windows each block by its own type)")
+R12 = (
+    "minimp3 takes the long block's overlap for a short block's saved half where a short block follows a long one with no start block between, as at this join of two encodes' frames, "
+    "where ISO/IEC 11172-3 2.4.3.4.10 windows it by the long block's own type, as the analyzer and mpg123 1.33.3 do (mpg123 matches the analyzer to 1.1e-6)")
 R9 = (
     "the analyzer applies the de-emphasis the header's emphasis field names (docs/formats/mpeg-audio.md, \"Decoding\"), which {reference} does not: in Encspect's test files FFmpeg 8.0.1, mpg123 1.33.3, madplay and minimp3 "
     "each decode the none, 50/15 µs, CCITT J.17 and reserved streams of every set of emphasis/layer1-steps-* to bit-identical samples (a black-box observation), so the difference is the filter's response, "
@@ -187,8 +191,8 @@ EXPLAINED = {
     },
     "derived-nero-rom-mp3pro-cbr64-element-type-changed.mp3": {"ffmpeg": R5},
     "derived-nero-rom-mp3pro-cbr64-channels-changed.mp3": {"ffmpeg": R5},
-    "mp3pro-then-mp3v.mp3": {"ffmpeg": R11},
-    "surround-then-mp3v.mp3": {"ffmpeg": R11},
+    "mp3pro-then-mp3v.mp3": {"ffmpeg": R11, "minimp3": R12},
+    "surround-then-mp3v.mp3": {"ffmpeg": R11, "minimp3": R12},
     "external-plugger-pro-cbr.mp3": {"ffmpeg": R1},
     "external-plugger-cbr.mp3": {"ffmpeg": R1},
     "external-plugger-original.mp3": {"ffmpeg": R1},

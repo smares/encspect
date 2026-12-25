@@ -157,7 +157,7 @@ Each milestone is something a user can do that they could not do before.
 
   The design: [mp3-combinations.md](design/mp3-combinations.md).
 
-  **Today** (read from the code): a stream gets one extension. MP3+V's evidence, looked for in the first 101 frames, wins over mp3PRO's and MP3 Surround's, silently, and no test holds it.
+  **Before this item** (read from the code): a stream got one extension. MP3+V's evidence, looked for in the first 101 frames, won over mp3PRO's and MP3 Surround's, silently, and no test held it.
 
   **The matrix to check, each with a crafted file:** mp3PRO and MP3+V, mp3PRO and MP3 Surround, MP3 Surround and MP3+V, (a) in turns within one stream, (b) one after the other, as in files joined at the same rate and mode, with the change before and after frame 101, (c) both in one frame's ancillary bytes, one behind the other. Also an extension where it cannot be: any of them in MPEG-2.5, mp3PRO on an MPEG-1 core, MP3 Surround on an MPEG-2 core or a mono one, MP3+V on a rate its specification does not have. Layers I and II are not searched: it would be a new scan over every Layer II file for data no tool writes there.
 
