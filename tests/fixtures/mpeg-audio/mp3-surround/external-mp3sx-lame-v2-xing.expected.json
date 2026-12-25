@@ -1,0 +1,42 @@
+{
+ "description": "MP3 Surround made by Fraunhofer's MP3 SX converter 1.1.0 from LAME's -V 2 of noise and tones, with a Xing header frame. The signals are the project's own.",
+ "derived": {
+  "from": "none",
+  "tool": "MP3 SX converter 1.1.0 (Linux command line build)"
+ },
+ "converter": {
+  "command": [
+   "MP3SXconv_CMDL",
+   "-if",
+   "lame-v2-xing.input.mp3",
+   "-of",
+   "lame-v2-xing.sx.mp3"
+  ],
+  "sha256": "de68a3e9e6af9aa0800745a3b08ed46c986140a2deecd57ebfd9135d6158a382",
+  "input": {
+   "command": [
+    "lame",
+    "--quiet",
+    "-V",
+    "2",
+    "source.wav",
+    "lame-v2-xing.input.mp3"
+   ],
+   "tool": "LAME 3.100 (64 bits)",
+   "sha256": "f9077d4ccad27611cb8d8ce80b1c162c58e517e764d9cec07519194daa8c56a9"
+  }
+ },
+ "sha256": "f90b53409211bc755b8c41bf0428850a542f971fb7b81de5b5ba3b71fce402f2",
+ "findings": [
+  "mpeg-audio.lame-tag-crc-mismatch",
+  "mpeg-audio.main-data-in-vbr-header-frame",
+  "mpeg-audio.mp3-surround",
+  "mpeg-audio.music-crc-not-verified",
+  "mpeg-audio.vbr-byte-count-mismatch",
+  "mpeg-audio.vbr-frame-count-mismatch"
+ ],
+ "elements": 37,
+ "golden_hides": [
+  "frames"
+ ]
+}

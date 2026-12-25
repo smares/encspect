@@ -307,6 +307,7 @@ MINIMP3_NOTHING = {
     "handbuilt-plusv-mixed-channels.mp3": "the stream changes between stereo and mono, and minimp3's output changes its channel count",
     "handbuilt-plusv-mono-to-stereo.mp3": "the stream changes from mono to stereo, and minimp3's output changes its channel count",
     "mp3v-mono-core-then-mp3pro.mp3": "the stream changes from mono to stereo, and minimp3's output changes its channel count",
+    "elements-missing.mp3": "one mono frame stands among the stereo ones, and minimp3's output changes its channel count",
     "layer1-steps-32k-switch-none.mp1": "observed (minimp3 as pinned): its decode of this stereo stream with mono frames in the middle does not keep the analyzer's two channels (the script reads no single channel count from it)",
     "layer1-steps-32k-switch-j17.mp1": "observed (minimp3 as pinned): its decode of this stereo stream with mono frames in the middle does not keep the analyzer's two channels (the script reads no single channel count from it)",
     "zero-bytes-after-every-frame.mp3": "observed (minimp3 as pinned): it lists no decoded frame of frames with a zero byte after each",
@@ -507,6 +508,11 @@ ONLY_IN_MINIMP3 = {
     "lame-joined-other-version.mp3": [[11520, 12672]],
     "lame-mid-stream.mp3": [[11520, 12672]],
     "lame-truncated-last-frame.mp3": [[8064, 9216]],
+    # Fraunhofer's MP3 SX converter puts an element into the header frame, and the next frames' main data begin behind it (mpeg-audio.main-data-in-vbr-header-frame),
+    # as in main-data-in-header-frame.mp3.
+    "external-mp3sx-fhg-vbr-vbri.mp3": [[0, 2208]],
+    "external-mp3sx-lame-cbr192-info-gaps.mp3": [[0, 2208]],
+    "external-mp3sx-lame-v2-xing.mp3": [[0, 2208]],
     "main-data-before-header-frame.mp3": [[0, 2208]],
     "main-data-in-header-frame.mp3": [[0, 2208]],
     # The same with 100 bytes of junk between the header frame and the audio: the first frames' main data begins in the header frame's unused bytes, which are not audio main

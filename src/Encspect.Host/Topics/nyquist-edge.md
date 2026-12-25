@@ -2,7 +2,7 @@
 id: nyquist-edge
 title: Nyquist edge
 related: spectral-cutoff, spectral-bandwidth, spectral-slope, lowpass, spectrogram, measurements
-references: Hydrogenaudio, Sample Rate Conversion Comparison; SoX 14.4.2, sox --help-effect rate; r8brain-free-src, CDSPResampler.h; Encspect design, docs/design/spectral-analysis.md
+references: HydrogenAudio, Sample Rate Conversion Comparison; SoX 14.4.2, sox --help-effect rate; r8brain-free-src, CDSPResampler.h; Encspect design, docs/design/spectral-analysis.md
 ---
 **The problem.** A converter that raises the sample rate lowpasses at the old rate's Nyquist frequency, half the old rate: audio taken from 44,100 to 48,000 Hz ends in a steep edge near 22,050 Hz.
 

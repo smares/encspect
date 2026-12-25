@@ -1,5 +1,5 @@
 {
- "description": "Twelve frames, with none, one or two zero bytes after each in turn, as in Hydrogenaudio's zero-byte test file: one stream, with the zero bytes reported. The bit reservoir goes on past them. ffprobe counts the zero bytes into its packets, so the cross-check skips it.",
+ "description": "Twelve frames, with none, one or two zero bytes after each in turn, as in HydrogenAudio's zero-byte test file: one stream, with the zero bytes reported. The bit reservoir goes on past them. ffprobe counts the zero bytes into its packets, so the cross-check skips it.",
  "length": 5025,
  "crosscheck": false,
  "regions": [

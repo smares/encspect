@@ -1154,7 +1154,7 @@ def free_format_mode_switching():
     f = Layer2Fixture(
         "free-format-mode-switching",
         "Free-format MPEG-1 Layer II at 48000 Hz without CRC, 288-byte frames (96 kbps) that switch between stereo and joint stereo in runs of 1 to "
-        "7 frames, the first stereo, as in Hydrogenaudio's free-format test file. The frame length is the same across a change of channel mode, and "
+        "7 frames, the first stereo, as in HydrogenAudio's free-format test file. The frame length is the same across a change of channel mode, and "
         "each frame takes the table of its real bitrate (48 kbps per channel: B.2c), where the table of bitrate index 0 (B.2a) would read the "
         "allocation wrongly. No decoder the cross-check has reads it (ffmpeg not at all, mpg123 and libmad with other tables).",
         crosscheck=False,

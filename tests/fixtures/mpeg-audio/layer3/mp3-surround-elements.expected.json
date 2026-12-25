@@ -1927,6 +1927,10 @@
  ],
  "findings": [
   {
+   "code": "mpeg-audio.mp3-surround-data-invalid",
+   "contains": "data that end early"
+  },
+  {
    "code": "mpeg-audio.mp3-surround",
    "contains": "3383 bytes"
   }

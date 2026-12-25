@@ -1,0 +1,43 @@
+{
+ "description": "MP3 Surround made by Fraunhofer's MP3 SX converter 1.1.0 from LAME's constant 192 kbit/s of noise and tones with silence at the start and in the middle. The signals are the project's own.",
+ "derived": {
+  "from": "none",
+  "tool": "MP3 SX converter 1.1.0 (Linux command line build)"
+ },
+ "converter": {
+  "command": [
+   "MP3SXconv_CMDL",
+   "-if",
+   "lame-cbr192-info-gaps.input.mp3",
+   "-of",
+   "lame-cbr192-info-gaps.sx.mp3"
+  ],
+  "sha256": "de68a3e9e6af9aa0800745a3b08ed46c986140a2deecd57ebfd9135d6158a382",
+  "input": {
+   "command": [
+    "lame",
+    "--quiet",
+    "-b",
+    "192",
+    "source-gaps.wav",
+    "lame-cbr192-info-gaps.input.mp3"
+   ],
+   "tool": "LAME 3.100 (64 bits)",
+   "sha256": "7d4838415f5638bae2405b0dc4f12a92a8b149bf9c81e53fb902c76f080013d7"
+  }
+ },
+ "sha256": "164e629f84fd4c53fc58581efc62f8e3907e5ea6735e4819b35c07b87823deaa",
+ "findings": [
+  "mpeg-audio.lame-tag-crc-mismatch",
+  "mpeg-audio.main-data-begin-exceeds-buffer",
+  "mpeg-audio.main-data-in-vbr-header-frame",
+  "mpeg-audio.mp3-surround",
+  "mpeg-audio.music-crc-mismatch",
+  "mpeg-audio.vbr-byte-count-mismatch",
+  "mpeg-audio.vbr-frame-count-mismatch"
+ ],
+ "elements": 37,
+ "golden_hides": [
+  "frames"
+ ]
+}

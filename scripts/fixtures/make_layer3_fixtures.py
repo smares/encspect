@@ -1154,6 +1154,8 @@ MP3PRO = dict(bitrate=64, rate=22050, version="2")
 # mp3guessenc's guess for constant-bitrate frames without other evidence.
 OLD_XING = "Xing (old)"
 SURROUND = dict(bitrate=128, rate=44100)
+# The elements built here hold made-up data, whose syntax does not read whole.
+SURROUND_DATA_END_EARLY = ("mpeg-audio.mp3-surround-data-invalid", "data that end early")
 
 
 def ofl_block(delay, length, rest=b""):
@@ -1232,7 +1234,7 @@ def mp3_surround_elements():
         "mp3-surround-elements",
         "Twelve MPEG-1 Layer III frames at 44100 Hz whose ancillary data starts with an MP3 Surround element with a right CRC-12.",
         surround_elements(12), "Fraunhofer IIS mp3Surround 5.1 encoder",
-        {"name": "Fraunhofer MP3 Surround encoder", "confidence": "Medium"}, **SURROUND)
+        {"name": "Fraunhofer MP3 Surround encoder", "confidence": "Medium"}, **SURROUND).finding(*SURROUND_DATA_END_EARLY)
 
 
 @fixture
@@ -1274,7 +1276,7 @@ def ofl_surround():
         "MP3 Surround with an Original File Length block: the first frame's ancillary data starts with the block (delay "
         "2176, 11000 samples), and its first MP3 Surround element follows at byte 10. mp3guessenc adds 576 samples to the delay.",
         segments, "Fraunhofer IIS mp3Surround 5.1 encoder with OFL",
-        {"name": "Fraunhofer MP3 Surround encoder", "confidence": "Medium"}, {"delay": 2752, "length": 11000}, **SURROUND)
+        {"name": "Fraunhofer MP3 Surround encoder", "confidence": "Medium"}, {"delay": 2752, "length": 11000}, **SURROUND).finding(*SURROUND_DATA_END_EARLY)
 
 
 @fixture

@@ -418,7 +418,7 @@ The lead allowed accepting the license for ordinary encodes on 2026-12-24. Three
 | [US 8,326,639](https://patents.google.com/patent/US8326639B2/en) (priority 2006-07-18), data structure | The contents of a header and of frames: ID, header length, optional fingerprint, mode, side information (codec delay, original length, word size, sample rate, MP3 frames per block), a cue point table; frames with an optional sync word and a length | No width, value or signature. It offers several arrangements (one, two or three files, streaming) and does not say which one shipped |
 | [US 8,326,618](https://patents.google.com/patent/US8326618B2/en) and [US 8,428,941](https://patents.google.com/patent/US8428941B2/en) (priority 2006-05-05) | An older, different design: a residual in the time domain, whitened by finer quantization of the spectrum and by prediction with a filter derived from MP3's scale factors, coded with Golomb-Rice codes in the preferred form of the second | Tables and syntax. Nothing says the product uses it |
 | [US 2009/0306993](https://patents.google.com/patent/US20090306993A1/en) (priority 2006-07-24) | A third design: an integer MDCT per subband of MP3's filter bank, with one residual in the frequency and one in the time domain | As above |
-| [Hydrogenaudio thread](https://hydrogenaudio.org/index.php/topic,70548.0.html), [knowledge base](https://wiki.hydrogenaudio.org/index.php?title=Mp3HD), [Wikipedia](https://en.wikipedia.org/wiki/Mp3HD), [Network World](https://www.networkworld.com/article/789402/applications-thomson-pumps-up-volume-with-tools-for-mp3hd-lossless-codec.html), [RareWares](https://www.rarewares.org/rrw/fhgmp3hd.php) | Users' and press statements: the data is in the ID3v2 tag, whose limit is 256 MB; the lossless part gets smaller as the MP3 bitrate rises; tag editors have removed it | No layout |
+| [HydrogenAudio thread](https://hydrogenaudio.org/index.php/topic,70548.0.html), [knowledge base](https://wiki.hydrogenaudio.org/index.php?title=Mp3HD), [Wikipedia](https://en.wikipedia.org/wiki/Mp3HD), [Network World](https://www.networkworld.com/article/789402/applications-thomson-pumps-up-volume-with-tools-for-mp3hd-lossless-codec.html), [RareWares](https://www.rarewares.org/rrw/fhgmp3hd.php) | Users' and press statements: the data is in the ID3v2 tag, whose limit is 256 MB; the lossless part gets smaller as the MP3 bitrate rises; tag editors have removed it | No layout |
 
 - **No paper** on mp3HD or hd3 was found, in the AES library's search results or elsewhere.
 - **No published specification** was found. Wikipedia says that the website, the specification and the encoder were no longer available in April 2013.
@@ -446,7 +446,7 @@ The decoder that follows from these patents (US 8,566,083 gives the order, US 9,
 
 ### The claim that mp3HD is MPEG-4 SLS
 
-The claim is in [a blog post of 2009-03-25](https://daniel.haxx.se/blog/?p=635), without a source for it. In the Hydrogenaudio thread a user says the same of the principle, with MP3 as the core.
+The claim is in [a blog post of 2009-03-25](https://daniel.haxx.se/blog/?p=635), without a source for it. In the HydrogenAudio thread a user says the same of the principle, with MP3 as the core.
 
 - **What supports it:** only the principle. US 9,093,065 calls its concept comparable to that of MPEG SLS, and both add a residual to a deterministic core spectrum before an inverse integer MDCT (ISO/IEC 14496-3:2019, 12.5.1 and Figure 12.1).
 - **What contradicts it as a statement about the bit stream:**
