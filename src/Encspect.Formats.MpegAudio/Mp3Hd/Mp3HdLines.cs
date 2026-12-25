@@ -19,6 +19,7 @@ internal sealed class Mp3HdLines
     // The right channel's scalefactors last read for long bands and for the windows of short bands, the positions of intensity stereo.
     private readonly int[] _longPositions = new int[LongBands];
     private readonly int[] _shortPositions = new int[ShortBands * 3];
+    private bool _hasLongBlock;
 
     public Mp3HdLines()
     {
@@ -128,6 +129,13 @@ internal sealed class Mp3HdLines
         int rightShort = isRightShort && !isRightOnlyLong ? ShortCounts(r, right.Count, rightValues, rightWindows) : 0;
         int leftShort = isLeftShort ? ShortCounts(l, left.Count, default, default) : 0;
         RememberPositions(r, rightScalefactors);
+        // The long bands above a mixed block's: 0, a legal position, where only mixed blocks have come.
+        if (isRightShort && r.MixedBlock != 0 && !_hasLongBlock)
+        {
+            _longPositions.AsSpan(r.LongBandCount).Clear();
+        }
+
+        _hasLongBlock |= !isRightShort;
 
         ReadOnlySpan<byte> widths = Layer3Syntax.BandWidths(l);
         int start = 0;
@@ -142,17 +150,25 @@ internal sealed class Mp3HdLines
             int illegal = IllegalPosition;
             if (isLong)
             {
-                usesIntensity = isIntensity && band >= rightLong && (isLeftMixed ? isRightOnlyLong : band < Math.Max(leftLong, rightLong));
+                usesIntensity = isIntensity && band >= rightLong && (!isLeftMixed || isRightOnlyLong);
                 position = band >= LongBands - 1 ? (rightLong == LongBands - 1 ? 0 : _longPositions[LongBands - 2]) : _longPositions[band];
             }
             else
             {
-                usesIntensity = isIntensity && band >= rightWindows[window] && band < Math.Max(leftShort, rightShort);
+                usesIntensity = isIntensity && band >= rightWindows[window];
                 position = band >= ShortBands - 1 ? (rightWindows[window] == ShortBands - 1 ? 0 : _shortPositions[((ShortBands - 2) * 3) + window]) : _shortPositions[(band * 3) + window];
                 if (band == ShortBands - 1 && rightWindows[2] == ShortBands - 1)
                 {
                     illegal = 1;
                 }
+            }
+
+            // From the larger of the two counts on, both channels keep their own lines; a mixed block's long bands have no such limit.
+            bool isTreated = isLong ? isLeftMixed || band < Math.Max(leftLong, rightLong) : band < Math.Max(leftShort, rightShort);
+            if (!isTreated)
+            {
+                start += width;
+                continue;
             }
 
             if (usesIntensity && position != illegal)
