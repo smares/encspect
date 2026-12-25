@@ -104,6 +104,9 @@ public sealed class TagProbe
 
     public IReadOnlyList<GaplessClaim> GaplessClaims { get; private init; } = [];
 
+    // The data the tag holds for a format parser, in file order (TagPayload).
+    public IReadOnlyList<TagPayload> Payloads { get; private init; } = [];
+
     // What the tag states about gain and loudness (docs/design/stated-gain.md), at most StatedLevel.MaxPerTag of them, and how many more it holds.
     public IReadOnlyList<StatedLevel> StatedLevels { get; private init; } = [];
 
@@ -118,7 +121,8 @@ public sealed class TagProbe
         long? nextTagOffset = null,
         IReadOnlyList<EncoderClaim>? encoderClaims = null,
         IReadOnlyList<GaplessClaim>? gaplessClaims = null,
-        StatedLevelList? statedLevels = null)
+        StatedLevelList? statedLevels = null,
+        IReadOnlyList<TagPayload>? payloads = null)
     {
         ArgumentNullException.ThrowIfNull(tag);
         ArgumentNullException.ThrowIfNull(evidence);
@@ -135,6 +139,7 @@ public sealed class TagProbe
             GaplessClaims = gaplessClaims ?? [],
             StatedLevels = statedLevels?.Items ?? [],
             StatedLevelsOmitted = statedLevels?.Omitted ?? 0,
+            Payloads = payloads ?? [],
         };
     }
 

@@ -2454,6 +2454,19 @@
           1
         ],
         "count": 1
+      },
+      {
+        "severity": "Warning",
+        "code": "mp3hd.header-invalid",
+        "message": "The mp3HD data do not start with the signature \"hd3\", so nothing of them is read.",
+        "offset": 20,
+        "length": 300,
+        "path": [
+          0,
+          1,
+          1
+        ],
+        "count": 1
       }
     ]
   }

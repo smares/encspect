@@ -143,30 +143,6 @@ public class Mp3HdTests
         $"{s.Codec}, {s.SampleRate} Hz, {s.ChannelMode}, {s.Samples} samples, {s.Duration} s, {s.AverageBitrate}, {s.CodingClass}, encoder {s.Encoder} ({s.EncoderConfidence}), "
         + string.Join("; ", s.Series.Select(x => $"{x.Name}:{x.Values.Length}"));
 
-    // The tag's size field ends at 268,435,455; the tag is nearly all zeros, which the stream below does not hold in memory.
-    [Theory]
-    [InlineData(268_435_455 - 65_535, null, true)]
-    [InlineData(268_435_455 - 65_536, null, false)]
-    [InlineData(268_435_455 - 65_535, 11_520, true)]
-    [InlineData(268_435_455 - 65_535, 11_000, false)]
-    public void A_tag_near_ID3v2s_size_limit_may_end_a_recording_early(int size, int? originalLength, bool isReported)
-    {
-        int data = size - 10;
-        byte[] head =
-        [
-            .. "ID3"u8, 4, 0, 0, .. Syncsafe(size), .. "XHD3"u8, .. Syncsafe(data), 0, 0,
-        ];
-        // An Original File Length block with a delay of 1201 samples in the first frame's ancillary data.
-        byte[] audio = originalLength is { } length
-            ? [.. SurroundBuilder.Frame([0xB4, 0x04, 0xB1, (byte)(length >> 24), (byte)(length >> 16), (byte)(length >> 8), (byte)length, 0, 0, 0]), .. SurroundBuilder.Frames(12, [])]
-            : Audio;
-        using var stream = new GapStream(head, data, audio);
-
-        Report report = Analyzer.CreateDefault().Analyze("long.mp3", stream);
-
-        Assert.Single(report.Findings, f => f.Code == "mp3hd.lossless-data");
-        Assert.Equal(isReported, report.Findings.Any(f => f.Code == "mp3hd.tag-size-limit" && f.Severity == Severity.Info && f.Message.Contains($"has {size} of at most 268435455 bytes", StringComparison.Ordinal)));
-    }
 
     private static byte[] Syncsafe(int value) => [(byte)(value >> 21 & 0x7F), (byte)(value >> 14 & 0x7F), (byte)(value >> 7 & 0x7F), (byte)(value & 0x7F)];
 

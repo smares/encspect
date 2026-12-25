@@ -2,39 +2,16 @@ using Encspect.Core;
 
 namespace Encspect.Host;
 
-// mp3HD (docs/design/mp3hd.md, "What 'named and sized' can report"): an ordinary MP3 stream with the data that restores the original samples in an ID3v2
-// frame XHD3 before it. The tag parser names the frame; only here are the frame, the stream's duration and the file's length known together, so this states
-// the data's share of the file and its average bitrate, and that the figures and measurements are the MP3 stream's. Nothing is claimed about the data.
+// mp3HD (docs/design/mp3hd.md): an ordinary MP3 stream with the data that restores the original samples in an ID3v2 frame XHD3 before it. The MPEG audio parser
+// reads the data's header and table where MPEG-1 Layer III follows; this states what no parser sees (mp3hd.unexpected-stream) and, while the data are not decoded,
+// their share of the file and average bitrate, known only where the frame, the stream's duration and the file's length are together.
 internal static class Mp3Hd
 {
     private const string FrameId = "XHD3";
 
     // format is the name of the parser that read the data; the first stream after the tag decides whether the data fit, also in joined files.
-    // An ID3v2 tag's size field has 28 bits. mp3hdEncoder 1.5.0 ends the file there, MP3 stream included, without a message (all 11 test files that would
-    // have gone beyond the limit ended 436 to 28,760 bytes below it), so a tag this close to it is reported.
-    private const long TagSizeLimit = (1L << 28) - 1;
-    private const long NearTagSizeLimit = 1 << 16;
-    private const int SamplesPerFrame = 1152;
-
     public static void Apply(IEnumerable<Node> leadingTags, string? format, IReadOnlyList<StreamInfo> streams, long fileLength, List<Finding> findings)
     {
-        foreach (Node tag in leadingTags)
-        {
-            // The stream's nodes are read only for a tag this large: reading them builds them.
-            if (streams.Count > 0 && format == "MPEG Audio" && streams[0].Codec == "MPEG-1 Layer III"
-                && tag.Children.FirstOrDefault(c => c.Name == FrameId) is { } data
-                && tag.Children.FirstOrDefault(c => c.Name == "Header")?.Children.FirstOrDefault(c => c.Name == "Size")?.Value?.AsInteger() is { } size
-                && TagSizeLimit - size < NearTagSizeLimit
-                // The encoder shortens the stream to whole frames where it stops, so an Original File Length block that states no multiple of 1,152 samples
-                // shows a complete file. Without a block, the size alone says it may be cut.
-                && !(OriginalLength(streams[0]) is { } samples && samples % SamplesPerFrame != 0))
-            {
-                findings.Add(new Finding(Severity.Info, "mp3hd.tag-size-limit",
-                    $"The ID3v2 tag with the mp3HD data has {size} of at most {TagSizeLimit} bytes. mp3hdEncoder 1.5.0 stops the lossless data and the MP3 stream there without a message, so the recording may be cut short.",
-                    data));
-            }
-        }
-
         if (streams.Count == 0 || fileLength <= 0)
         {
             return;
@@ -111,9 +88,6 @@ internal static class Mp3Hd
             .Select(c => c.Value!.ToString())
             .FirstOrDefault(v => v is "MP3 Surround" or "MP3+V (PlusV)");
     }
-
-    private static long? OriginalLength(StreamInfo stream) =>
-        Leading(stream.Nodes[0]).FirstOrDefault(c => c.Name == "Original File Length")?.Children.FirstOrDefault(c => c.Name == "Original Length")?.Value?.AsInteger();
 
     // A region's own nodes, which come before its frames: the frames' nodes are not all built for them.
     private static IEnumerable<Node> Leading(Node region) => region.Children.TakeWhile(c => c.Name != "Frame");

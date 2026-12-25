@@ -134,8 +134,8 @@ internal sealed class ParserRouter(IReadOnlyList<ICodecParser> codecs, IReadOnly
         return shown;
     }
 
-    public Companion OpenCompanion(AnalysisContext caller, string extension) =>
-        companions?.Open(caller, extension) ?? Companion.Unchecked(string.Empty, "the analysis has no host to look for it");
+    public Companion OpenCompanion(AnalysisContext caller, string extension, string role) =>
+        companions?.Open(caller, extension, role) ?? Companion.Unchecked(string.Empty, "the analysis has no host to look for it");
 
     public IDecodeSession StartDecoding(AnalysisContext caller, string codecId, DecodeSetup setup)
     {
