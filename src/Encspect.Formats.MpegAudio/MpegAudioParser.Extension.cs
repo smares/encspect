@@ -814,6 +814,9 @@ public sealed partial class MpegAudioParser
             int crcFailures = 0;
             int firstFailure = -1;
             int firstCut = -1;
+            int cuts = 0;
+            int cutInFile = 0;
+            int grown = 0;
             long badPairs = 0;
             int firstBad = -1;
             var result = new ExtensionState { StreamStart = start, Pairing = new() { Status = ExtensionStatus.Consistent, Source = source }, Blocks = blocks };
@@ -833,7 +836,11 @@ public sealed partial class MpegAudioParser
                     firstFailure = firstFailure < 0 ? index : firstFailure;
                 }
 
-                firstCut = extension.IsTruncated ? index : firstCut;
+                if (extension.IsTruncated)
+                {
+                    cuts++;
+                    firstCut = firstCut < 0 ? index : firstCut;
+                }
                 if (isBad == true)
                 {
                     badPairs++;
@@ -842,7 +849,11 @@ public sealed partial class MpegAudioParser
 
                 // A frame cut in the middle of the file has lost bytes at an unknown place, so what follows them is read shifted, however much of it "fits"; one the
                 // file ends inside holds what it holds.
-                bool isLost = (extension.IsTruncated && entry < chain.Entries.Count - 1) || HasGrown(blocks, entry);
+                bool isCutInFile = extension.IsTruncated && entry < chain.Entries.Count - 1;
+                bool isGrown = HasGrown(blocks, entry);
+                cutInFile += isCutInFile ? 1 : 0;
+                grown += isGrown ? 1 : 0;
+                bool isLost = isCutInFile || isGrown;
                 (uint data, ushort kept, bool fits, bool undefined) = _read[p];
                 result.Frames.Add(new PairedFrame(frames[index].Offset, entry, data, kept, (ushort)extension.DataLength, extension.Offset + ExtensionChain.HeaderBytes,
                     !extension.IsCrcValid && !extension.IsTruncated, fits, undefined, isLost));
@@ -864,8 +875,9 @@ public sealed partial class MpegAudioParser
             Problem(ExtensionProblemKind.PairingLost, _lost, _firstLost);
             Problem(ExtensionProblemKind.FramesLeft, _left, _firstAnnouncing);
             Problem(ExtensionProblemKind.Junk, chain.Gaps, _pairs.Count > 0 ? _pairs[0].Frame : -1);
-            Problem(ExtensionProblemKind.Truncated, firstCut >= 0 ? 1 : 0, firstCut);
-            Report(crcFailures, firstFailure, firstCut);
+            Problem(ExtensionProblemKind.Truncated, cuts, firstCut);
+            bool arePairsDecoded = _short == 0 && _left == 0;
+            Report(crcFailures, firstFailure, firstCut, cuts, arePairsDecoded ? cutInFile : 0, arePairsDecoded ? grown : 0);
             return result.With(new()
             {
                 Status = problems.Count == 0 ? ExtensionStatus.Consistent : ExtensionStatus.Inconsistent,
@@ -875,7 +887,7 @@ public sealed partial class MpegAudioParser
             });
         }
 
-        private void Report(int crcFailures, int firstFailure, int firstCut)
+        private void Report(int crcFailures, int firstFailure, int firstCut, int cuts, int lostToCuts, int lostToGrowth)
         {
             ChunkedList<Entry> frames = state.Build.Frames;
             FindingCollector findings = state.Findings;
@@ -900,12 +912,15 @@ public sealed partial class MpegAudioParser
             if (chain.Gaps > 0)
             {
                 Add("mpeg-audio.extension-junk", _pairs.Count > 0 ? _pairs[0].Frame : -1, chain.Gaps, _ =>
-                    $"The extension bitstream holds bytes that are no extension frame in {Counts.Of(chain.Gaps, "place", "places")}.");
+                    $"The extension bitstream holds bytes that are no extension frame in {Counts.Of(chain.Gaps, "place", "places")}.{(lostToGrowth == 0 ? string.Empty : $" {Counts.Of(lostToGrowth, "frame before such bytes is", "frames before such bytes are")} not decoded, since {Counts.Agree(lostToGrowth, "its extension frame", "their extension frames")} may have gained them.")}");
             }
 
             if (firstCut >= 0)
             {
-                Add("mpeg-audio.extension-truncated", firstCut, 1, at => $"The extension frame paired with the frame at {at} is cut short of the length it states.");
+                string lost = lostToCuts == 0 ? string.Empty
+                    : $" {Counts.Of(lostToCuts, "frame is", "frames are")} not decoded: where a frame cut in the middle of the file lost its bytes is not known.";
+                Add("mpeg-audio.extension-truncated", firstCut, cuts, at =>
+                    $"{Counts.Of(cuts, "extension frame is", "extension frames are")} cut short of the length {Counts.Agree(cuts, "it states", "they state")}, the {(cuts == 1 ? string.Empty : "first ")}paired with the frame at {at}.{lost}");
             }
 
             if (_missing > 0)

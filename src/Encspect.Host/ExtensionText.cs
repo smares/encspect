@@ -30,7 +30,7 @@ public static class ExtensionText
         ExtensionProblemKind.FramesLeft => $"{Counts.Of(problem.Count, "extension frame", "extension frames")} left over at an unknown place",
         ExtensionProblemKind.ChecksumsFail => $"{Counts.Of(problem.Count, "extension CRC", "extension CRCs")} {Counts.Agree(problem.Count, "fails", "fail")}",
         ExtensionProblemKind.Junk => $"{Counts.Of(problem.Count, "place", "places")} with bytes that are no extension frame",
-        ExtensionProblemKind.Truncated => "an extension frame is cut",
+        ExtensionProblemKind.Truncated => $"{Counts.Of(problem.Count, "extension frame", "extension frames")} cut",
         ExtensionProblemKind.PairingLost => "frames after a gap not paired",
         _ => $"{Counts.Of(problem.Count, "pair", "pairs")} {Counts.Agree(problem.Count, "does", "do")} not fit together",
     };
