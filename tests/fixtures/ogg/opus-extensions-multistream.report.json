@@ -7214,7 +7214,13 @@
         "code": "opus.hd-not-decoded",
         "message": "20 packets carry extension 124, the experimental ID that the Opus HD draft (draft-ietf-mlcodec-opus-scalable-quality-extension-02) and libopus 1.6 use for a layer of higher resolution; Encspect does not decode it, so its decoded audio is that of standard Opus.",
         "offset": 180,
-        "length": 43,
+        "length": 81,
+        "path": [
+          0,
+          0,
+          12,
+          0
+        ],
         "count": 20
       }
     ]
