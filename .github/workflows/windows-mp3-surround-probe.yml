@@ -1,0 +1,39 @@
+name: Windows MP3 Surround probe
+
+# A black-box probe (never a check, nothing is committed from it): does Windows' own MP3 decoder decode MP3 Surround to six channels, and how close is it to Encspect? Only figures are printed.
+on:
+  push:
+    branches: [ci/windows-mp3-surround-probe]
+permissions:
+  contents: read
+jobs:
+  probe:
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-2025, windows-11-arm]
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v5
+      - uses: ./.github/actions/setup-dotnet
+        with:
+          dotnet-version: 10.0.x
+      - name: Decode with Windows
+        shell: cmd
+        run: |
+          for /f "usebackq delims=" %%i in (`"%ProgramFiles(x86)%\Microsoft Visual Studio\Installer\vswhere.exe" -latest -products * -property installationPath`) do set VS=%%i
+          if "%PROCESSOR_ARCHITECTURE%"=="ARM64" (call "%VS%\VC\Auxiliary\Build\vcvarsall.bat" arm64) else (call "%VS%\VC\Auxiliary\Build\vcvars64.bat")
+          cl /nologo /EHsc /std:c++17 /O2 mp3s-probe\probe.cpp /Fe:probe.exe || exit /b 1
+          mkdir w
+          setlocal enabledelayedexpansion
+          for %%f in (mp3s-probe\files\*.mp3) do probe.exe w %%f
+          ver
+          powershell -c "Get-Item C:\Windows\System32\mp3dmod.dll,C:\Windows\System32\mfmp3srcsnk.dll,C:\Windows\System32\l3codeca.acm -EA 0 | %% { $_.Name + ' ' + $_.VersionInfo.ProductVersion }"
+      - name: Compare with Encspect
+        shell: bash
+        run: |
+          python -m pip -q install numpy
+          dotnet publish tests/Encspect.PcmDump -c Release -o pd -v q
+          dotnet pd/Encspect.PcmDump.dll d mp3s-probe/files/*.mp3 | tail -1
+          python mp3s-probe/cmpw.py w d
