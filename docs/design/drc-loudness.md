@@ -40,7 +40,7 @@ As of origin/main `607d4d6b`.
 
 - **DTS:** RANGE, the dynamic range coefficient per subframe (ETSI TS 102 114 5.5.1, D.4: 8 bits, -31.75 to +32.00 dB in 0.25 dB steps), is read by `SubframeWalker` and not kept; dialnorm is read; the extension substream's nuDRCCode (7.5.3.3) is named. The shared-concept rule asks for "DRC Gain" here too ([decision 9](#decisions)).
 - **WMA Professional:** "Dynamic Range Gain" is read as a raw integer; no source at hand maps it to dB, so it gets no series, and [asf-wma.md](../formats/asf-wma.md) says so under what is not covered. Its statistic "Frames with a Dynamic Range Gain" is renamed to the AC-3 wording ("Frames With Dynamic Range Gain") in the AC-3 pull request (one concept, one name; Title Case).
-- **Stated loudness of other formats** (the LAME tag's ReplayGain, Musepack, WAV `bext`, MP4 iTunNORM and `ludt`, the tags): 0.6's "Stated gain and loudness" ([planned.md](../formats/planned.md#stated-gain-and-loudness)).
+- **Stated loudness of other formats** (the LAME tag's ReplayGain, Musepack, WAV `bext`, MP4 iTunNORM and `ludt`, the tags): 0.6's "Stated gain and loudness" ([stated-gain.md](stated-gain.md)).
 - **MPEG-H 3D Audio** carries MPEG-D DRC too (23003-4 C.6): with the MPEG-H parser (item 11), which reuses this reader.
 
 ## What is reported

@@ -306,7 +306,7 @@ public sealed class Id3v2TagParser : ITagParser
     {
         var levels = new StatedLevelList(StatedLevel.MaxPerTag);
         var replayGain = new StatedLevelText.ReplayGain("ID3v2");
-        foreach (Node frame in state.Frames.Where(f => f.Name is "TXXX" or "TXX"))
+        foreach (Node frame in state.Frames.Where(f => f.Name is "TXXX" or "TXX" && !state.CutFrames.Contains(f)))
         {
             string? key = frame.Children.FirstOrDefault(c => c.Name == "Description")?.Value?.AsText();
             if (key is null || !StatedLevelText.IsReplayGainKey(key))
@@ -320,7 +320,7 @@ public sealed class Id3v2TagParser : ITagParser
             }
         }
 
-        foreach (Node frame in state.Frames.Where(f => f.Name is "COMM" or "COM"))
+        foreach (Node frame in state.Frames.Where(f => f.Name is "COMM" or "COM" && !state.CutFrames.Contains(f)))
         {
             ITunNormLevel(state, frame, levels);
         }
@@ -333,7 +333,7 @@ public sealed class Id3v2TagParser : ITagParser
 
         // The invalid frames once, as a set: a search of the findings for each frame would take time that grows with the square of their number.
         HashSet<Node?> invalidVolumes = [.. state.Findings.Where(f => f.Code == "id3v2.rva2-invalid").Select(f => f.Node)];
-        foreach (Node frame in state.Frames.Where(f => f.Name == "RVA2" && !invalidVolumes.Contains(f)))
+        foreach (Node frame in state.Frames.Where(f => f.Name == "RVA2" && !invalidVolumes.Contains(f) && !state.CutFrames.Contains(f)))
         {
             StatedScope? scope = frame.Children.FirstOrDefault(c => c.Name == "Identification")?.Value?.AsText()?.ToUpperInvariant() switch
             {
@@ -1042,6 +1042,7 @@ public sealed class Id3v2TagParser : ITagParser
 
         if (readTotal < frameSize)
         {
+            state.CutFrames.Add(frame);
             findings.Add(new Finding(
                 Severity.Warning,
                 "id3v2.frame-too-large",
@@ -1445,6 +1446,9 @@ public sealed class Id3v2TagParser : ITagParser
         public bool HasProblems => Findings.Any(f => f.Severity >= Severity.Warning);
 
         public bool IsTruncated { get; init; }
+
+        // Frames that declare more bytes than the tag holds: shown as far as they go, but they state no gain or peak.
+        public HashSet<Node> CutFrames { get; } = new(ReferenceEqualityComparer.Instance);
 
         // Where the zero padding of a truncated tag stops, if data follows it.
         public long? PaddingEnd { get; set; }
