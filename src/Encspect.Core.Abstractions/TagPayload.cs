@@ -61,9 +61,6 @@ public sealed class TagPayload
 
     public string? Refusal { get; }
 
-    // Whether positions in the payload and in the file differ by more than the start.
-    public bool IsUnsynchronized => _isUnsynchronized;
-
     // Fills buffer from position and returns how many bytes there were: fewer than asked for only at the end of the payload.
     public int Read(long position, Span<byte> buffer)
     {
