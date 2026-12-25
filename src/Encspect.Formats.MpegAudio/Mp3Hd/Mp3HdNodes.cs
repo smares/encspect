@@ -36,7 +36,7 @@ internal sealed class Mp3HdFrameNodes(ChunkedList<Mp3HdFrame> frames, ChunkedLis
         Mp3HdPlace place = places[index];
         long offset = place.First;
         long end = place.Granule(frame.Granules - 1).Last + 1;
-        var node = new Node("Lossless Frame", offset, end - offset, NodeValue.Integer(frame.Length, "bytes")) { Description = ExplainMp3Hd.LosslessFrame, Topic = Topics.Mp3Hd };
+        var node = new Node("Lossless Frame", offset, end - offset, NodeValue.Integer(frame.Length, "bytes")) { Kind = NodeKind.Frame, Description = ExplainMp3Hd.LosslessFrame, Topic = Topics.Mp3Hd };
         for (int g = 0; g < frame.Granules; g++)
         {
             Mp3HdGranule granule = frame.Granule(g);

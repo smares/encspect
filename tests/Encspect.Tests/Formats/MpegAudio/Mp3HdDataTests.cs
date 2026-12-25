@@ -95,6 +95,32 @@ public class Mp3HdDataTests
     }
 
     [Fact]
+    public void Lossless_frames_are_frames()
+    {
+        Report report = new Mp3HdBuilder().Analyze();
+
+        var frames = new List<Node>();
+        Collect(report.Root, frames);
+
+        Assert.NotEmpty(frames);
+        Assert.All(frames, f => Assert.Equal(NodeKind.Frame, f.Kind));
+
+        static void Collect(Node node, List<Node> found)
+        {
+            if (node.Name == "Lossless Frame")
+            {
+                found.Add(node);
+                return;
+            }
+
+            foreach (Node child in node.Children)
+            {
+                Collect(child, found);
+            }
+        }
+    }
+
+    [Fact]
     public void A_changed_lossless_frame_fails_its_check()
     {
         byte[] frames = Mp3HdBuilder.FixtureFrames;
