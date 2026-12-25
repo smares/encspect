@@ -1078,7 +1078,7 @@ internal sealed class UsacFrameDecoder : IFrameDecoder
             }
 
             int sbrChannels = SbrChannels(e);
-            if (sbrChannels > 0 && !failsChecksum && slot[SbrRecord.Valid] == 1)
+            if (sbrChannels > 0 && !failsChecksum && !slot.IsEmpty && slot[SbrRecord.Valid] == 1)
             {
                 _isXoverVarying |= _xover[e] >= 0 && _xover[e] != slot[SbrRecord.XoverBand];
                 _xover[e] = slot[SbrRecord.XoverBand];
