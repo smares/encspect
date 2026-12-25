@@ -49,7 +49,8 @@ internal readonly struct ExtensionEntry
 }
 
 // The extension bitstream (ISO/IEC 13818-3 2.5.1.5, 2.5.2.10): a chain of frames of a 12-bit sync word 0x7FF, a CRC, an 11-bit length in bytes and an
-// ID bit, then the data. The CRC, that of the Layer II frames, covers the 128 bits from ext_length on, or fewer where ext_data ends earlier. Where
+// ID bit, then the data. The CRC, that of the Layer II frames, covers ext_length and what follows: 2.5.2.10 says 128 bits, or fewer where ext_data ends
+// earlier; Philips' encoder covers 128 bits even then (the rest of a shorter frame), and mctoolamed checks them so. Where
 // ext_data ends is not stated, so a frame on its own is taken to hold where the CRC does over the 128 bits (or the rest of a shorter frame), or over
 // ext_length and the ID bit alone, that of a frame with no ext_data. A frame is
 // taken by its sync word and length, where its CRC holds or the next sync word is at its end; otherwise the next frame whose CRC holds and that another

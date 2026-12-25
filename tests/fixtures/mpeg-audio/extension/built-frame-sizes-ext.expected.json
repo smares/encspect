@@ -1,5 +1,5 @@
 {
-  "description": "An extension bitstream of six frames of 5, 12, 19, 5, 64 and 5 bytes, none with ext_data: headers alone and frames of a header and extension ancillary data, so that the CRC covers the length and the ID bit alone; one has the reserved ID bit set.",
+  "description": "An extension bitstream of six frames of 5, 12, 19, 5, 64 and 5 bytes: headers alone, frames that end before the 128 bits the CRC covers, and one with the reserved ID bit set.",
   "frames": 6,
   "findings": [
     "mpeg-audio.extension-id-bit",

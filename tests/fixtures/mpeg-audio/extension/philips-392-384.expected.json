@@ -1,0 +1,14 @@
+{
+  "description": "MPEG-1 Layer II, 3/2 with LFE, 392 kbps over 384, encoded by Philips' multichannel encoder 2.5 (pub_enc -C 320 -L -b 392 -B 384) from six sines with noise: the few multichannel bytes of each frame that do not fit continue in the extension bitstream philips-392-384-ext.ext.",
+  "companion": "philips-392-384-ext.ext",
+  "encoder": {
+    "tool": "philips_mc_tool.py",
+    "name": "Philips multichannel encoder",
+    "version": "2.5"
+  },
+  "extension": {
+    "status": "consistent",
+    "frames": 16
+  },
+  "findings": []
+}

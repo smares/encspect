@@ -21,22 +21,22 @@ import make_layer2_fixtures as layer2
 OUT = pathlib.Path(__file__).resolve().parents[2] / "tests" / "fixtures" / "mpeg-audio" / "extension"
 
 
-def extension_crc(data, data_bits=0):
-    """The CRC of an extension frame (13818-3 2.5.2.10): that of the Layer II frames, over the 128 bits from ext_length (bit 28) on, or fewer where ext_data,
-    of data_bits bits after the 40-bit header, ends earlier. The bytes after ext_data are ext_ancillary_data, which the CRC does not cover."""
+def extension_crc(data):
+    """The CRC of an extension frame: that of the Layer II frames, over the 128 bits from ext_length (bit 28) on, or to the frame's end where that is
+    nearer. 13818-3 2.5.2.10 words it as fewer bits where ext_data ends earlier; Philips' encoder writes 128 there too, and mctoolamed checks them so."""
     bits = [(byte >> (7 - i)) & 1 for byte in data for i in range(8)]
-    return layer2.crc16(bits[28 : min(28 + 128, 40 + data_bits)])
+    return layer2.crc16(bits[28 : min(28 + 128, len(bits))])
 
 
-def extension_frame(length, payload, id_bit=0, data_bits=0):
-    """An extension frame of length bytes: the 40-bit header, then payload (data_bits of ext_data, then ancillary data), cut or padded with zero bytes."""
+def extension_frame(length, payload, id_bit=0):
+    """An extension frame of length bytes: the 40-bit header, then payload, cut or padded with zero bytes."""
     data = bytearray(length)
     data[5 : 5 + length - 5] = payload[: length - 5].ljust(length - 5, b"\0")
     data[0] = 0x7F
     data[1] = 0xF0
     data[3] = (length >> 7) & 0x0F
     data[4] = ((length & 0x7F) << 1) | id_bit
-    crc = extension_crc(data, data_bits)
+    crc = extension_crc(data)
     data[1] |= crc >> 12
     data[2] = (crc >> 4) & 0xFF
     data[3] |= (crc & 0x0F) << 4
@@ -66,8 +66,8 @@ def crafted():
         "findings": [],
     })
     write("built-frame-sizes-ext.ext", extension, {
-        "description": "An extension bitstream of six frames of 5, 12, 19, 5, 64 and 5 bytes, none with ext_data: headers alone and frames of a header and "
-                       "extension ancillary data, so that the CRC covers the length and the ID bit alone; one has the reserved ID bit set.",
+        "description": "An extension bitstream of six frames of 5, 12, 19, 5, 64 and 5 bytes: headers alone, frames that end before the 128 bits the CRC "
+                       "covers, and one with the reserved ID bit set.",
         "frames": len(sizes),
         "findings": ["mpeg-audio.extension-id-bit", "mpeg-audio.extension-bitstream"],
     })
@@ -114,6 +114,7 @@ def source(path, frames=16, rate=48000):
 ENCODED = {
     "philips-448-384": (["-C", "320", "-L", "-b", "448", "-B", "384"], "448 kbps over 384", "part of the multichannel data of each frame continues"),
     "philips-384-192": (["-C", "320", "-L", "-b", "384", "-B", "192"], "384 kbps over 192", "the multichannel side information of every frame continues"),
+    "philips-392-384": (["-C", "320", "-L", "-b", "392", "-B", "384"], "392 kbps over 384", "the few multichannel bytes of each frame that do not fit continue"),
 }
 
 

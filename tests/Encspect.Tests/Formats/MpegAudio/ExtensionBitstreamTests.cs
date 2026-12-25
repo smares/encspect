@@ -77,6 +77,8 @@ public class ExtensionBitstreamTests
     [InlineData("philips-384-192.mp2")]
     [InlineData("philips-448-384-ext.ext")]
     [InlineData("philips-384-192-ext.ext")]
+    [InlineData("philips-392-384.mp2")]
+    [InlineData("philips-392-384-ext.ext")]
     [InlineData("built-tagged-ext.ext")]
     [InlineData("built-front-cut.mp2")]
     public void ReportMatchesGoldenFile(string name)
@@ -177,7 +179,9 @@ public class ExtensionBitstreamTests
         { "no-multichannel-data", ExtensionStatus.Consistent, true, [] },
         { "front-cut-inside", ExtensionStatus.Inconsistent, false, [ExtensionProblemKind.PairingLost] },
         { "front-junk", ExtensionStatus.Inconsistent, false, [ExtensionProblemKind.PairingLost] },
-        { "front-zeros", ExtensionStatus.Inconsistent, false, [ExtensionProblemKind.PairingLost] },
+        // All-zero bytes are padding: the zeroed first frame leaves one extension frame over.
+        { "front-zeros", ExtensionStatus.Inconsistent, true, [ExtensionProblemKind.FramesLeft] },
+        { "front-padding", ExtensionStatus.Consistent, true, [] },
         { "front-cut-whole", ExtensionStatus.Inconsistent, true, [ExtensionProblemKind.FramesLeft] },
         { "middle-removed", ExtensionStatus.Inconsistent, true, [ExtensionProblemKind.FramesLeft] },
         { "extension-removed", ExtensionStatus.Inconsistent, true, [ExtensionProblemKind.FramesShort] },
@@ -211,6 +215,9 @@ public class ExtensionBitstreamTests
             case "front-zeros":
                 main.AsSpan(0, BaseFrameBytes).Clear();
                 break;
+            case "front-padding":
+                main = [.. new byte[4096], .. main];
+                break;
             case "front-cut-whole":
                 main = main[BaseFrameBytes..];
                 break;
@@ -240,6 +247,75 @@ public class ExtensionBitstreamTests
         Assert.DoesNotContain(report.Findings, f => f.Code is "parse.failed" or "decode.failed");
         Assert.Equal(problems, pairing.Problems.Select(p => p.Kind));
         Assert.Equal((status, isUsed), (pairing.Status, pairing.IsUsed));
+    }
+
+    // Philips' pair of 24-byte extension frames: the data end before the 128 bits the CRC covers, and the encoder covers them all.
+    [Fact]
+    public void TheExtensionCrcCoversTheBitsPastTheEndOfTheData()
+    {
+        Report report = Analyzer.CreateDefault().AnalyzeFile(PathOf("philips-392-384.mp2"));
+
+        Assert.Equal(ExtensionStatus.Consistent, report.Streams[0].Extension!.Status);
+        Assert.Equal((16L, 0L), report.Streams[0].Verification!.Checksums.Where(c => c.Name.Contains("extension", StringComparison.OrdinalIgnoreCase)).Select(c => (c.Checked, c.Failed)).Single());
+        Assert.Equal(24 * 16, new FileInfo(PathOf("philips-392-384-ext.ext")).Length);
+    }
+
+    // A long pair with a bad start is the stream's own: the probe looks past it, and the rule of half keeps it.
+    [Theory]
+    [InlineData("damaged-side-information", 40)]
+    [InlineData("no-multichannel-data", 100)]
+    public void ALongPairWithABadStartIsUsed(string kind, int bad)
+    {
+        byte[] main = [.. Enumerable.Repeat(File.ReadAllBytes(PathOf($"{Pair}.mp2")), 20).SelectMany(b => b)];
+        byte[] extension = [.. Enumerable.Repeat(File.ReadAllBytes(PathOf($"{Pair}-ext.ext")), 20).SelectMany(b => b)];
+        for (int i = 0; i < bad; i++)
+        {
+            // The multichannel header follows the base frame's samples; these positions break its CRC, or take all of it away.
+            Span<byte> frame = main.AsSpan(i * BaseFrameBytes, BaseFrameBytes);
+            if (kind == "no-multichannel-data")
+            {
+                frame[4..40].Fill(0xFF);
+            }
+            else
+            {
+                Node multichannel = Fixtures.Resolve(Analyzer.CreateDefault().Analyze($"{Pair}.mp2", new MemoryStream(main, 0, (i + 1) * BaseFrameBytes)).Root, $"MPEG Audio/Frame[{i}]/Multichannel").Single();
+                frame[(int)(multichannel.Offset - (i * BaseFrameBytes)) + 3] ^= 0x55;
+            }
+        }
+
+        Report report = Analyze(main, extension);
+
+        Assert.True(report.Streams[0].Extension!.IsUsed, ExtensionText.Describe(report.Streams[0].Extension!));
+    }
+
+    // An unused file says why.
+    [Theory]
+    [InlineData("ends-early", ExtensionProblemKind.FramesShort, "ends early")]
+    [InlineData("first-frame-destroyed", ExtensionProblemKind.PairingLost, "before its first one")]
+    [InlineData("foreign", ExtensionProblemKind.Mismatch, "fits")]
+    public void AnUnusedFileSaysWhy(string kind, ExtensionProblemKind problem, string words)
+    {
+        byte[] main = File.ReadAllBytes(PathOf($"{Pair}.mp2"));
+        byte[] extension = File.ReadAllBytes(PathOf($"{Pair}-ext.ext"));
+        switch (kind)
+        {
+            case "ends-early":
+                extension = extension[..(5 * FrameBytes)];
+                break;
+            case "first-frame-destroyed":
+                extension[0] = 0;
+                break;
+            case "foreign":
+                extension = File.ReadAllBytes(PathOf("built-frame-sizes-ext.ext"));
+                break;
+        }
+
+        Report report = Analyze(main, extension);
+
+        ExtensionPairing pairing = report.Streams[0].Extension!;
+        Assert.False(pairing.IsUsed);
+        Assert.Equal(problem, Assert.Single(pairing.Problems).Kind);
+        Assert.Contains(words, Assert.Single(report.Findings, f => f.Code == "mpeg-audio.extension-mismatch").Message, StringComparison.Ordinal);
     }
 
     // Ancillary data that are no multichannel extension never cause a lookup, whatever the second file beside the stream holds.

@@ -69,10 +69,10 @@ public sealed partial class MpegAudioParser
 
     // The first stream (a run of frames of one kind) whose multichannel data the decision accepts and in which at least two of its candidate frames set
     // ext_bit_stream_present, the number of those frames, the later streams that do the same, and the index past its last record.
-    private static (int Start, int End, int Announcing, List<int> Others) AnnouncingStream(StreamState state)
+    private static (int Start, int End, List<int> Others) AnnouncingStream(StreamState state)
     {
         ChunkedList<Entry> frames = state.Build.Frames;
-        (int Start, int End, int Announcing) found = (-1, -1, 0);
+        (int Start, int End) found = (-1, -1);
         var others = new List<int>();
         int start = -1;
         MpegHeader? previous = null;
@@ -91,7 +91,7 @@ public sealed partial class MpegAudioParser
                 {
                     if (found.Start < 0)
                     {
-                        found = (start, i, run.Announcing);
+                        found = (start, i);
                     }
                     else
                     {
@@ -111,19 +111,45 @@ public sealed partial class MpegAudioParser
             start = start < 0 ? i : start;
         }
 
-        return (found.Start, found.End, found.Announcing, others);
+        return (found.Start, found.End, others);
     }
 
-    // The bytes that are no frames before the record start: any of them may be what is left of a lost frame.
+    // The bytes that are no frames before the record start: any of them may be what is left of a lost frame, but for runs of zero bytes alone, which are
+    // padding.
     private static long LeadingGap(StreamState state, int start)
     {
         long bytes = 0;
         for (int i = start - 1; i >= 0 && state.Build.Frames[i].IsGap; i--)
         {
-            bytes += state.Build.Frames[i].IsZeroBytes ? 0 : state.Build.Frames[i].Length;
+            Entry gap = state.Build.Frames[i];
+            bytes += ZeroRunEnd(state.Blocks, gap.Offset, gap.Offset + gap.Length) == gap.Offset + gap.Length ? 0 : gap.Length;
         }
 
         return bytes;
+    }
+
+    // The number of the stream's frames before the first one whose multichannel CRC holds without the extension bitstream, or int.MaxValue.
+    private static int FramesBeforeFirstCrc(StreamState state, int start, int end)
+    {
+        int before = 0;
+        for (int i = start; i < end; i++)
+        {
+            state.CheckCancellation(i - start);
+            Entry frame = state.Build.Frames[i];
+            if (frame.IsGap || frame.IsVbrHeader)
+            {
+                continue;
+            }
+
+            if (frame.IsMultichannelCandidate && ReadBase(state.Build, frame, frame.Parsed).Mc.IsCrcValid)
+            {
+                return before;
+            }
+
+            before++;
+        }
+
+        return int.MaxValue;
     }
 
     // Asks for the extension bitstream and pairs it, where a stream announces one. Sets BuildContext.Extension; the multichannel decision then reads
@@ -135,7 +161,7 @@ public sealed partial class MpegAudioParser
             return;
         }
 
-        (int start, int end, int announcing, List<int> others) = AnnouncingStream(state);
+        (int start, int end, List<int> others) = AnnouncingStream(state);
         if (start < 0)
         {
             return;
@@ -195,14 +221,24 @@ public sealed partial class MpegAudioParser
         var blocks = new BlockReader(other.Reader);
         ExtensionChain ReadChain(int maxFrames) => ExtensionChain.Read(blocks, other.Reader.Start, other.Reader.End, state.Cancellation, maxFrames, SearchLimit);
 
-        ExtensionChain chain = ReadChain(ProbeFrames);
+        // The probe reads 64 frames past those of the base frames before the first one whose multichannel CRC holds by itself (all, where none does), so
+        // that damage at the start of the base file does not decide; no more than twice the stream's records and 64 are ever read.
+        int most = (int)Math.Min((2L * (end - start)) + ProbeFrames, int.MaxValue);
+        int probe = (int)Math.Min((long)FramesBeforeFirstCrc(state, start, end) + ProbeFrames, most);
+        ExtensionChain chain = ReadChain(probe);
         var pairs = new PairWalk(state, chain, start, end);
         long leading = LeadingGap(state, start);
         ExtensionState result;
         if (leading > 0)
         {
             result = pairs.Reject(companion.Source, ExtensionProblemKind.PairingLost,
-                $"is not used: {Counts.Of(leading, "byte that is", "bytes that are")} no frame come before the stream's first frame, so it cannot be told how many frames were lost there");
+                $"is not used: {Counts.Of(leading, "byte that is", "bytes that are")} no frame {Counts.Agree(leading, "comes", "come")} before the stream's first frame, so it cannot be told how many frames were lost there");
+        }
+        else if (chain.Frames > 0 && chain.Entries[0].IsGap)
+        {
+            long before = chain.Entries[0].Length;
+            result = pairs.Reject(companion.Source, ExtensionProblemKind.PairingLost,
+                $"is not used: {Counts.Of(before, "byte that is", "bytes that are")} no extension frame {Counts.Agree(before, "comes", "come")} before its first one, so it cannot be told how many frames were lost there");
         }
         else
         {
@@ -210,14 +246,13 @@ public sealed partial class MpegAudioParser
             pairs.Judge(blocks);
             if (pairs.ProbeFails)
             {
-                result = pairs.Reject(companion.Source, ExtensionProblemKind.Mismatch, pairs.MismatchReason);
+                result = pairs.Reject(companion.Source, ExtensionProblemKind.Mismatch, pairs.ProbeReason);
             }
             else
             {
-                if (chain.Frames == ProbeFrames && chain.IsCapped)
+                if (chain.Frames == probe && chain.IsCapped && probe < most)
                 {
-                    // More than twice the frames the stream can take: the rest says nothing more.
-                    chain = ReadChain((int)Math.Min((2L * announcing) + ProbeFrames, int.MaxValue));
+                    chain = ReadChain(most);
                     pairs = new PairWalk(state, chain, start, end);
                     pairs.Walk();
                     pairs.Judge(blocks);
@@ -412,12 +447,19 @@ public sealed partial class MpegAudioParser
 
         private long Readable => _pairs.Count(p => p.IsBad == false);
 
-        // Fewer than half of the first pairs can be read, or there are none.
-        public bool ProbeFails => chain.Frames == 0 || _pairs.Count == 0 || Readable * 2 < _pairs.Count(p => p.IsBad is not null);
+        // Whether none of the pairs can be read, so that the rest of the file need not be.
+        public bool ProbeFails => Readable == 0;
 
-        public string MismatchReason => chain.Frames == 0
-            ? "holds no extension frame, so it is not used"
-            : $"fits fewer than half of the frames that announce an extension ({Readable} of {(_pairs.Count < _announcing ? _pairs.Count : _announcing)}), so it is not used";
+        public string ProbeReason
+        {
+            get
+            {
+                long compared = _pairs.Count(p => p.IsBad is not null);
+                return chain.Frames == 0 ? "holds no extension frame, so it is not used"
+                    : compared == 0 ? "holds no extension frame that can be paired with a frame of the stream, so it is not used"
+                    : $"fits none of the first {Counts.Of(compared, "frame that announces", "frames that announce")} an extension, so it is not used";
+            }
+        }
 
         public void Walk()
         {
@@ -673,8 +715,8 @@ public sealed partial class MpegAudioParser
             }
         }
 
-        // Reads one pair, keeps what the side information reaches past the base part, and checks the extension CRC over the data this pair shows the frame
-        // to hold (13818-3 2.5.2.10). Whether the pair is bad, or null where the base frame holds no multichannel data.
+        // Reads one pair and keeps what the side information reaches past the base part. The extension CRC holds over 128 bits, as the encoder writes it
+        // (the frame's own reading), or over ext_data alone where the pair shows that it ends earlier, as 13818-3 2.5.2.10 words it. Whether the pair is bad, or null where the base frame holds no multichannel data.
         private bool? Read(BlockReader blocks, in Entry frame, int index)
         {
             if (!frame.IsMultichannelCandidate)
@@ -696,8 +738,8 @@ public sealed partial class MpegAudioParser
                 mc.ReadData(joined);
                 (fits, undefined) = (mc.DataFits, mc.HasUndefinedScalefactor);
 
-                // The multilingual data are not read, so with them the end of ext_data is not known and the CRC keeps the full 128 bits.
-                if (mc.MultilingualChannels == 0 && !entry.IsTruncated)
+                // The multilingual data are not read, so with them the end of ext_data is not known.
+                if (!entry.IsCrcValid && mc.MultilingualChannels == 0 && !entry.IsTruncated)
                 {
                     chain.Entries.Set(index, entry.WithCrc(ExtensionChain.CrcHolds(blocks, entry, Math.Clamp(mc.DataEnd - mc.End, 0, data.Length * 8))));
                 }
@@ -709,7 +751,7 @@ public sealed partial class MpegAudioParser
         }
 
         // The file is not used: one finding says why, and the pairing holds one problem.
-        public ExtensionState Reject(string source, ExtensionProblemKind kind, string why)
+        public ExtensionState Reject(string source, ExtensionProblemKind kind, string why, long count = 1)
         {
             ChunkedList<Entry> frames = state.Build.Frames;
             Node at = FindingNode(frames[_firstAnnouncing < 0 ? start : _firstAnnouncing]);
@@ -721,7 +763,7 @@ public sealed partial class MpegAudioParser
                 {
                     Status = ExtensionStatus.Inconsistent,
                     Source = source,
-                    Problems = [new ExtensionProblem(kind, 1, at)],
+                    Problems = [new ExtensionProblem(kind, count, at)],
                 },
             };
         }
@@ -730,9 +772,19 @@ public sealed partial class MpegAudioParser
         {
             ChunkedList<Entry> frames = state.Build.Frames;
             Node Node(int index) => FindingNode(frames[index < 0 ? start : index]);
-            if (chain.Frames == 0 || Readable * 2 < _announcing - _pairs.Count(p => p.IsBad is null))
+            long readable = Readable;
+            long silent = _pairs.Count(p => p.IsBad is null);
+            long announced = _announcing - silent;
+            if (readable * 2 < announced)
             {
-                return Reject(source, ExtensionProblemKind.Mismatch, MismatchReason);
+                // Where most pairs that exist fit, the file is the stream's and too few frames have one.
+                bool isOwn = readable > 0 && readable * 2 >= _pairs.Count - silent;
+                return !isOwn
+                    ? Reject(source, ExtensionProblemKind.Mismatch, $"fits fewer than half of the frames that announce an extension ({readable} of {announced}), so it is not used")
+                    : _lost > 0
+                        ? Reject(source, ExtensionProblemKind.PairingLost, $"is not used: only {readable} of the {announced} frames that announce an extension can be paired, the rest lying after a gap whose lost frames cannot be counted")
+                        : Reject(source, _short > 0 ? ExtensionProblemKind.FramesShort : ExtensionProblemKind.FramesMissing,
+                            $"ends early: it fits {readable} of the {announced} frames that announce an extension, so it is not used", announced - readable);
             }
 
             int crcFailures = 0;
