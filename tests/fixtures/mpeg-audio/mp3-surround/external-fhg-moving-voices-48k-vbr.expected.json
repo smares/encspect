@@ -1,0 +1,30 @@
+{
+ "description": "Fraunhofer's MP3 Surround encoder 1.5 (-br 0 -m 2 -vbri) on six voices that move between the channels and a low tone in the LFE, 5.1 at 48000 Hz: the 48 kHz band table, variable bit rate. The signal is the project's own.",
+ "derived": {
+  "from": "none",
+  "tool": "make_mp3_surround_encoder_fixtures.py"
+ },
+ "encoder_run": {
+  "command": [
+   "mp3sEncoder",
+   "-if",
+   "external-fhg-moving-voices-48k-vbr.wav",
+   "-of",
+   "external-fhg-moving-voices-48k-vbr.mp3",
+   "-br",
+   "0",
+   "-m",
+   "2",
+   "-vbri"
+  ],
+  "tool": "Fraunhofer IIS MP3 Surround Commandline Encoder V1.5",
+  "tool_sha256": "693f27d5224bdff2520d74349b6fdd732386e81949b11996fb23ef3dbdf9fa38"
+ },
+ "sha256": "35f35c54f144e34c6ed10e18efb145d9cc313bbfa2ad5c7c09431b57c854e790",
+ "findings": [
+  "mpeg-audio.mp3-surround"
+ ],
+ "golden_hides": [
+  "frames"
+ ]
+}

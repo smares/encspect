@@ -15,6 +15,7 @@ internal static class Program
     private static bool s_coreOnly;
     private static bool s_measure;
     private static Action<long, double[][]>? s_plusVNoise;
+    private static float s_surroundCoreScale = 1;
     private static readonly Encspect.Formats.MpegAudio.MpegAudioParser s_corePlain = new() { FeedsLostFramesAsCore = true, DecodesSurroundAsCore = true };
 
     private static int Main(string[] args)
@@ -22,7 +23,7 @@ internal static class Program
         bool isHelp = args.Length > 0 && args[0] is "-h" or "--help";
         if (args.Length < 2 || isHelp)
         {
-            Console.Error.WriteLine("usage: PcmDump [--core] [--plusv-noise <file>] [--measure] <output folder> <audio file>...");
+            Console.Error.WriteLine("usage: PcmDump [--core] [--plusv-noise <file>] [--surround-core-scale <factor>] [--measure] <output folder> <audio file>...");
             return isHelp ? 0 : 2;
         }
 
@@ -31,6 +32,13 @@ internal static class Program
         if (args[0] == "--plusv-noise")
         {
             s_plusVNoise = RecordedNoise(args[1]);
+            args = args[2..];
+        }
+
+        // --surround-core-scale: the MP3 Surround decoder's downmix times this factor, for the cross-check's test of core precision (check_mp3_surround.py).
+        if (args[0] == "--surround-core-scale")
+        {
+            s_surroundCoreScale = float.Parse(args[1], System.Globalization.CultureInfo.InvariantCulture);
             args = args[2..];
         }
 
@@ -179,7 +187,9 @@ internal static class Program
         };
     }
 
-    private static Analyzer CreateAnalyzer() => s_plusVNoise is not null
+    private static Analyzer CreateAnalyzer() => s_surroundCoreScale != 1
+        ? new Analyzer(DefaultParsers.Tags, DefaultParsers.Formats, DefaultParsers.Codecs, DefaultParsers.Decoders.Select(d => d.Id == "mp3surround" ? new Encspect.Formats.MpegAudio.Decoding.SurroundDecoder { CoreScale = s_surroundCoreScale } : d))
+        : s_plusVNoise is not null
         ? new Analyzer(DefaultParsers.Tags, DefaultParsers.Formats, DefaultParsers.Codecs, DefaultParsers.Decoders.Select(d => d.Id == "mp3v" ? new Encspect.Formats.MpegAudio.Decoding.PlusVDecoder { NoiseSource = s_plusVNoise } : d))
         : s_coreOnly
         ? new Analyzer(DefaultParsers.Tags, DefaultParsers.Formats.Select(CoreOnlyParser), DefaultParsers.Codecs.Select(CoreOnlyParser), DefaultParsers.Decoders.Select(d => d.Id is "mp3pro" or "mp3v" ? new CoreOnlyDecoder(d.Id) : d))

@@ -38,6 +38,8 @@ internal sealed class SurroundFrameDecoder : IFrameDecoder
     private int _skipSecond;
     private bool _isFresh = true;
 
+    public float CoreScale { get; init; } = 1;
+
     public SurroundFrameDecoder(DecodeContext context, MpegHeader stream, SurroundPlan plan)
     {
         _context = context;
@@ -61,6 +63,14 @@ internal sealed class SurroundFrameDecoder : IFrameDecoder
             _context.Withhold(frame.FirstSample, FrameSamples, WithholdReason.MainDataUnavailable);
             Lose();
             return 0;
+        }
+
+        if (CoreScale != 1)
+        {
+            foreach (ref float sample in _core.Planar.AsSpan())
+            {
+                sample *= CoreScale;
+            }
         }
 
         if (frame.FollowsGap && !_isFresh)
