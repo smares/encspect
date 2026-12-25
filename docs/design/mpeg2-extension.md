@@ -1,6 +1,6 @@
 # The MPEG-2 multichannel extension bitstream and multilingual channels
 
-Status: design of 2026-12-24, with the lead's [decisions](#decisions-for-the-lead) of that day. Pull requests 1 (the extension file and the pair) and 2 (the main channels decoded) are built. Plan 0.6, "The MPEG-2 multichannel extension bitstream and multilingual channels" ([plan.md](../plan.md)). Written at `main` 0db0d7ce6.
+Status: design of 2026-12-24, with the lead's [decisions](#decisions-for-the-lead) of that day. All three pull requests are built: 1 (the extension file and the pair), 2 (the main channels decoded) and 3 (the multilingual channels). Plan 0.6, "The MPEG-2 multichannel extension bitstream and multilingual channels" ([plan.md](../plan.md)). Written at `main` 0db0d7ce6.
 
 An MPEG-1 Layer II frame can carry the data of further channels in its ancillary data (ISO/IEC 13818-3 2.5). Where they do not fit, they continue in a second file, the extension bitstream. Encspect reads and decodes the part in the base frames today; this design adds the second file and the multilingual channels, up to seven further programs coded beside the main ones.
 
@@ -210,7 +210,7 @@ Pull request 1 corrects both.
 
 - It carries the source name, the counts of the problems, each with the node of the main tree it concerns, and the reason.
 - **Why not `StreamInfo.Correction`:** its words, its claim and its verification are about a lossless pair. An extension changes how many channels there are, not whether they are lossless.
-- **Without the file** a stream decodes to its stereo base, as today, with one exception: where every frame's main multichannel data end in the base frame (test12), all main channels are decoded and only the multilingual ones are missing.
+- **Without the file** a stream decodes to its stereo base, as today, with one exception: where every frame's main multichannel data end in the base frame (test12), all main channels are decoded and only the multilingual ones are missing. Frames whose multichannel side information itself continues in the file are lost then, and the finding gives their number.
 
 ### The extension file opened alone
 
@@ -408,7 +408,7 @@ The rules below were decided in the review of pull request 1 (the lead, 2026-12-
 - **Bytes before the extension file's first frame** leave it unused for the same reason.
 - **A gap in the base file** is counted only where one number of frames fits it, from the lengths of the frames on both sides (mixes of the two included; a byte of padding per frame at 44.1 kHz only). Otherwise nothing after it is paired.
 - **A difference of counts that no gap or cut explains** (an extension file that ends between two frames short, frames left over) is stated as such, with the place unknown. **Pull request 2 does not decode such a stream with its extension:** it decodes the base channels only and says why, since pairs that are shifted would reach the measurements.
-- **The extension CRC:** 2.5.2.10 says it covers 128 bits from `ext_length` on, or fewer where the end of `ext_data` is reached earlier. Philips' encoder covers 128 bits even where `ext_data` ends earlier (pairs with 24-byte frames: 392 over 384, 328 over 320, 200 over 192, 136 over 128 kbps), and mctoolamed, as a black box, checks 128 and rejects the shorter reading. So a CRC holds where it holds over the 128 bits (to the frame's end where that is nearer), and also over `ext_data` as far as a pair shows it (without multilingual channels, whose data are not read yet; for a file alone, over the length and ID bit alone).
+- **The extension CRC:** 2.5.2.10 says it covers 128 bits from `ext_length` on, or fewer where the end of `ext_data` is reached earlier. Philips' encoder covers 128 bits even where `ext_data` ends earlier (pairs with 24-byte frames: 392 over 384, 328 over 320, 200 over 192, 136 over 128 kbps), and mctoolamed, as a black box, checks 128 and rejects the shorter reading. So a CRC holds where it holds over the 128 bits (to the frame's end where that is nearer), and also over `ext_data` as far as a pair shows it (where `ext_data` holds no multilingual data; for a file alone, over the length and ID bit alone).
 - **A file that does not belong** is judged by its first pairs: the probe reads 64 extension frames past those of the base frames before the first one whose multichannel CRC holds by itself (all of them where none does), and rejects the file where no pair can be read. Otherwise the file is read and the rule of half of the announcing frames decides. No more than twice the stream's frames and 64 are read or listed, and a search of 1 MiB without a frame ends the reading.
 - **An unused file says why:** it ends early, the frames after a gap cannot be counted, bytes come before a first frame, or it does not fit.
 - **Asked only** for a stream the multichannel decision accepts; a possible, unverified extension whose header reads forbidden values (padding) asks for nothing.
@@ -428,6 +428,18 @@ The rules below were decided in the review of pull request 1 (the lead, 2026-12-
 - **The limit of pairing by order** (two faults, one without a trace): an extension frame removed whole, with a gap that cannot be counted further on, leaves the frames between them paired with the wrong extension frames, since after such a gap the counts are not compared. The stricter rule, no decoding with the extension after any uncountable gap, would cost the good half of every file with one bad gap, so it is not taken.
 - **Determinism:** the decode goldens of the pairs' fixtures hold the PCM hash, checked on every platform.
 - **Checked against:** the eight conformance streams with an extension file, within 1 LSB of 16 bits of ISO's reference, and mctoolamed as a black box on the conformance streams and the pairs' fixtures.
+
+## As built: pull request 3
+
+- **What is read and reported** is as in [What the multilingual channels become](#what-the-multilingual-channels-become); the account for users is in [mpeg-audio.md](../formats/mpeg-audio.md#multilingual-channels).
+- **Half rate at 32 and 16 kHz, and 44.1 kHz:** Philips' encoder writes them with Tables B.2a, B.2b and B.1 of 13818-3 as the design assumed; the fixtures `philips-ml-2-16` and `philips-ml-2-441` agree with mctoolamed.
+- **A 2/0 stream with multilingual channels only** has a multichannel header, so its base channels are de-normalized by the extension (the factor 1 + √2 for Philips' files). minimp3 and FFmpeg decode without it and differ by that factor; mctoolamed agrees with Encspect.
+- **Damage** is tested in every frame of three Philips files (`ExtensionDamageTests`): every measured multilingual sample is within 4 LSB of 16 bits of the undamaged file's. Damage in the multilingual data that no checksum or length shows is not tested.
+- **Determinism:** the decode goldens of the fixtures hold the PCM hash of each stream.
+- **The configuration:** a frame whose multichannel CRC fails sets and changes nothing, for the main channels and the multilingual ones; frames whose CRC cannot be checked count only where no frame's CRC holds (one damaged allocation could otherwise drop the whole stream). The same holds for whether the stream is decoded to its main channels at all; a fall back to the stereo base is `mpeg-audio.multichannel-base-only`.
+- **Lost frames:** `multilingual-too-long` is said only of a frame that has its pair or announces no extension. A stream whose every frame is lost says so in its measurements ("every frame's data were lost", with the lost samples). The span after a lost first frame is withheld, as for every MPEG audio stream: the host marks the next frame as following a gap.
+- **Containers** compare what they state (channels, rate) with a track's main stream only, not with the streams that play beside it (Matroska and ASF).
+- **Extension CRC and multilingual data:** its 128 bits reach up to the first 116 bits of `ext_data`, which are multilingual data where only those spill.
 
 ## Decisions for the lead
 

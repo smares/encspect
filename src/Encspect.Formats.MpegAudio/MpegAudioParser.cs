@@ -141,6 +141,7 @@ public sealed partial class MpegAudioParser : IFormatParser, ICodecParser
         PairExtension(stream);
         stream.Feed.Settle(stream, build.Frames.Count);
         DecideMultichannel(stream);
+        ScanMultilingualStreams(stream);
         stream.Feed.DecodeDeferred(stream);
         CheckMusicCrcs(stream);
         CheckLameSettings(stream);
@@ -159,7 +160,7 @@ public sealed partial class MpegAudioParser : IFormatParser, ICodecParser
         {
             foreach (RegionState region in stream.Regions)
             {
-                region.Placed = [.. RegionNodes(region).Select(map.PlaceRecorded)];
+                region.Placed = [.. RegionNodes(region).Select(n => map.PlacedOf(n) is { } done && done != n ? done : map.PlaceRecorded(n))];
             }
         }
 
@@ -775,6 +776,7 @@ public sealed partial class MpegAudioParser : IFormatParser, ICodecParser
         }
 
         nodes.AddRange(region.MoreAncillary);
+        nodes.AddRange(region.Multilingual);
         if (region.Statistics is { } statistics)
         {
             nodes.Add(statistics);
@@ -1346,9 +1348,10 @@ public sealed partial class MpegAudioParser : IFormatParser, ICodecParser
         if (build.HasMultichannel && frame.IsMultichannelCandidate)
         {
             (Layer2Multichannel mc, long offset) = ReadMultichannel(build, frame, header);
-            children.Add(build.Extension?.Find(frame.Offset) is null
-                ? mc.ToNode(offset, header.SampleRate)
-                : JoinedSplit.BasePart(mc.ToNode(0, header.SampleRate), offset, mc.End)!);
+            bool isPaired = build.Extension?.Find(frame.Offset) is not null;
+            Node multichannel = mc.ToNode(isPaired ? 0 : offset, header.SampleRate);
+            AddMultilingualNodes(multichannel, build, frame, isPaired ? 0 : offset);
+            children.Add(isPaired ? JoinedSplit.BasePart(multichannel, offset, mc.End)! : multichannel);
             long start = offset + ((mc.End + 7) / 8);
             if (end > start)
             {
@@ -2162,6 +2165,9 @@ public sealed partial class MpegAudioParser : IFormatParser, ICodecParser
 
         public Node? UndefinedScalefactor { get; set; }
 
+        // The "Multilingual Audio" nodes of the streams that start in the region.
+        public List<Node> Multilingual { get; } = [];
+
         public Node? Encoder { get; set; }
 
         public Node? Writer { get; set; }
@@ -2226,6 +2232,13 @@ public sealed partial class MpegAudioParser : IFormatParser, ICodecParser
         public ChunkedList<MainDataRun> Runs { get; } = new();
 
         public bool HasMultichannel { get; set; }
+
+        // The streams with multilingual channels by their first record, their nodes where the image is mapped, and what each frame's nodes need of its data.
+        public Dictionary<int, MultilingualStream> Multilingual { get; } = [];
+
+        public Dictionary<int, Node> MultilingualPlaced { get; } = [];
+
+        public Dictionary<long, (uint Data, ushort Length, int Bit, bool IsHalfRate, int Channels, int Table)> MultilingualFrames { get; } = [];
 
         // Whether the stream is one a container holds, which has no file beside it.
         public bool IsContained { get; init; }

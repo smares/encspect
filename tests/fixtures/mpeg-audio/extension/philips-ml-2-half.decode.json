@@ -1,0 +1,32 @@
+{
+  "streams": [
+    {
+      "decoding": "Decoded",
+      "decodedSamples": 18432,
+      "isVerified": null,
+      "checksums": [
+        {
+          "name": "frame CRC-16",
+          "stored": 0,
+          "checked": 0,
+          "failed": 0
+        },
+        {
+          "name": "extension CRC-16",
+          "stored": 16,
+          "checked": 16,
+          "failed": 0
+        }
+      ],
+      "pcmSha256": "866c1a02a692b9d0cd4873e8b3f244f1aab39b8ec554add2d9d575b9d2fa5153"
+    },
+    {
+      "decoding": "Decoded",
+      "decodedSamples": 9216,
+      "isVerified": null,
+      "checksums": [],
+      "pcmSha256": "836432fbfe2aa159dcc28e851210a848ba9299c74274dbe98880d538d5ac8a14"
+    }
+  ],
+  "findings": []
+}

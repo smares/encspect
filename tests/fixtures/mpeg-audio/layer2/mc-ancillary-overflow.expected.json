@@ -14,6 +14,7 @@
     "Statistics/Duration": "0.144 s",
     "Statistics/Bitrate Mode": "constant",
     "Statistics/Average Bitrate": "112.0 kbps",
+    "Statistics/Lost Samples": "1152",
     "Statistics/Minimum Bitrate": "112 kbps",
     "Statistics/Maximum Bitrate": "112 kbps",
     "Statistics/Bitrate Distribution": "1 bitrate",
@@ -1786,7 +1787,8 @@
       }
      ]
     ]
-   }
+   },
+   "unreadable": true
   },
   {
    "offset": 1344,
@@ -2714,6 +2716,7 @@
    "sample_rate": 48000,
    "samples": 6912,
    "duration": "0.144 s",
+   "lost_samples": 1152,
    "channel_layout": [
     "front left",
     "front right",

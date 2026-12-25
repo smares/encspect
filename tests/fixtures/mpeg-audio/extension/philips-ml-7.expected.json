@@ -1,0 +1,21 @@
+{
+  "description": "MPEG-1 Layer II, 3/2 with LFE and seven multilingual channels, which continue in the extension bitstream, encoded by Philips' multichannel encoder 2.5 (pub_enc -C 320 -L -b 640 -B 384 -g) from sines with noise.",
+  "encoder": {
+    "tool": "philips_mc_tool.py",
+    "name": "Philips multichannel encoder",
+    "version": "2.5"
+  },
+  "multilingual": {
+    "channels": 7,
+    "sample_rate": 48000
+  },
+  "findings": [],
+  "golden_hides": [
+    "frames"
+  ],
+  "companion": "philips-ml-7-ext.ext",
+  "extension": {
+    "status": "consistent",
+    "frames": 16
+  }
+}
