@@ -1,0 +1,2358 @@
+[
+  {
+    "schemaVersion": 1,
+    "tool": {
+      "name": "encspect",
+      "version": "(build)"
+    },
+    "source": "stated-gain.asf",
+    "root": {
+      "name": "File",
+      "value": "ASF",
+      "offset": 0,
+      "length": 1436,
+      "children": [
+        {
+          "name": "ASF",
+          "value": "2 streams (2 audio)",
+          "offset": 0,
+          "length": 1436,
+          "children": [
+            {
+              "name": "Header Object",
+              "value": 7,
+              "unit": "objects",
+              "offset": 0,
+              "length": 874,
+              "children": [
+                {
+                  "name": "Object ID",
+                  "value": "Header Object (75B22630-668E-11CF-A6D9-00AA0062CE6C)",
+                  "offset": 0,
+                  "length": 16
+                },
+                {
+                  "name": "Object Size",
+                  "value": 874,
+                  "unit": "bytes",
+                  "offset": 16,
+                  "length": 8
+                },
+                {
+                  "name": "Number of Header Objects",
+                  "value": 7,
+                  "offset": 24,
+                  "length": 4
+                },
+                {
+                  "name": "Reserved1",
+                  "value": 1,
+                  "offset": 28,
+                  "length": 1
+                },
+                {
+                  "name": "Reserved2",
+                  "value": 2,
+                  "offset": 29,
+                  "length": 1
+                },
+                {
+                  "name": "File Properties Object",
+                  "value": "0.050 s",
+                  "offset": 30,
+                  "length": 104,
+                  "children": [
+                    {
+                      "name": "Object ID",
+                      "value": "File Properties Object (8CABDCA1-A947-11CF-8EE4-00C00C205365)",
+                      "offset": 30,
+                      "length": 16
+                    },
+                    {
+                      "name": "Object Size",
+                      "value": 104,
+                      "unit": "bytes",
+                      "offset": 46,
+                      "length": 8
+                    },
+                    {
+                      "name": "File ID",
+                      "value": "04030201-0605-0807-090A-0B0C0D0E0F10",
+                      "offset": 54,
+                      "length": 16
+                    },
+                    {
+                      "name": "File Size",
+                      "value": 1436,
+                      "unit": "bytes",
+                      "offset": 70,
+                      "length": 8
+                    },
+                    {
+                      "name": "Creation Date",
+                      "value": "0 (not set)",
+                      "offset": 78,
+                      "length": 8
+                    },
+                    {
+                      "name": "Data Packets Count",
+                      "value": 2,
+                      "offset": 86,
+                      "length": 8
+                    },
+                    {
+                      "name": "Play Duration",
+                      "value": 0.05,
+                      "unit": "s",
+                      "offset": 94,
+                      "length": 8
+                    },
+                    {
+                      "name": "Send Duration",
+                      "value": 0,
+                      "unit": "s",
+                      "offset": 102,
+                      "length": 8
+                    },
+                    {
+                      "name": "Preroll",
+                      "value": 0,
+                      "unit": "ms",
+                      "offset": 110,
+                      "length": 8
+                    },
+                    {
+                      "name": "Flags",
+                      "value": 2,
+                      "offset": 118,
+                      "length": 4,
+                      "children": [
+                        {
+                          "name": "Broadcast Flag",
+                          "value": false,
+                          "offset": 118,
+                          "length": 1,
+                          "bitOffset": 0,
+                          "bitLength": 1,
+                          "bitOrder": "leastSignificantFirst"
+                        },
+                        {
+                          "name": "Seekable Flag",
+                          "value": true,
+                          "offset": 118,
+                          "length": 1,
+                          "bitOffset": 1,
+                          "bitLength": 1,
+                          "bitOrder": "leastSignificantFirst"
+                        },
+                        {
+                          "name": "Reserved",
+                          "value": 0,
+                          "offset": 118,
+                          "length": 4,
+                          "bitOffset": 2,
+                          "bitLength": 30,
+                          "bitOrder": "leastSignificantFirst"
+                        }
+                      ]
+                    },
+                    {
+                      "name": "Minimum Data Packet Size",
+                      "value": 256,
+                      "unit": "bytes",
+                      "offset": 122,
+                      "length": 4
+                    },
+                    {
+                      "name": "Maximum Data Packet Size",
+                      "value": 256,
+                      "unit": "bytes",
+                      "offset": 126,
+                      "length": 4
+                    },
+                    {
+                      "name": "Maximum Bitrate",
+                      "value": 0,
+                      "unit": "bps",
+                      "offset": 130,
+                      "length": 4
+                    }
+                  ]
+                },
+                {
+                  "name": "Stream Properties Object",
+                  "value": "stream 1, audio",
+                  "offset": 134,
+                  "length": 96,
+                  "children": [
+                    {
+                      "name": "Object ID",
+                      "value": "Stream Properties Object (B7DC0791-A9B7-11CF-8EE6-00C00C205365)",
+                      "offset": 134,
+                      "length": 16
+                    },
+                    {
+                      "name": "Object Size",
+                      "value": 96,
+                      "unit": "bytes",
+                      "offset": 150,
+                      "length": 8
+                    },
+                    {
+                      "name": "Stream Type",
+                      "value": "Audio (F8699E40-5B4D-11CF-A8FD-00805F5C442B)",
+                      "offset": 158,
+                      "length": 16
+                    },
+                    {
+                      "name": "Error Correction Type",
+                      "value": "No error correction (20FB5700-5B55-11CF-A8FD-00805F5C442B)",
+                      "offset": 174,
+                      "length": 16
+                    },
+                    {
+                      "name": "Time Offset",
+                      "value": 0,
+                      "unit": "s",
+                      "offset": 190,
+                      "length": 8
+                    },
+                    {
+                      "name": "Type-Specific Data Length",
+                      "value": 18,
+                      "unit": "bytes",
+                      "offset": 198,
+                      "length": 4
+                    },
+                    {
+                      "name": "Error Correction Data Length",
+                      "value": 0,
+                      "unit": "bytes",
+                      "offset": 202,
+                      "length": 4
+                    },
+                    {
+                      "name": "Flags",
+                      "value": 1,
+                      "offset": 206,
+                      "length": 2,
+                      "children": [
+                        {
+                          "name": "Stream Number",
+                          "value": 1,
+                          "offset": 206,
+                          "length": 1,
+                          "bitOffset": 0,
+                          "bitLength": 7,
+                          "bitOrder": "leastSignificantFirst"
+                        },
+                        {
+                          "name": "Reserved",
+                          "value": 0,
+                          "offset": 206,
+                          "length": 2,
+                          "bitOffset": 7,
+                          "bitLength": 8,
+                          "bitOrder": "leastSignificantFirst"
+                        },
+                        {
+                          "name": "Encrypted Content Flag",
+                          "value": false,
+                          "offset": 207,
+                          "length": 1,
+                          "bitOffset": 7,
+                          "bitLength": 1,
+                          "bitOrder": "leastSignificantFirst"
+                        }
+                      ]
+                    },
+                    {
+                      "name": "Reserved",
+                      "value": 0,
+                      "offset": 208,
+                      "length": 4
+                    },
+                    {
+                      "name": "Type-Specific Data",
+                      "value": 18,
+                      "unit": "bytes",
+                      "offset": 212,
+                      "length": 18,
+                      "children": [
+                        {
+                          "name": "Format Tag",
+                          "value": "0x0001 (PCM)",
+                          "offset": 212,
+                          "length": 2
+                        },
+                        {
+                          "name": "Channels",
+                          "value": 1,
+                          "offset": 214,
+                          "length": 2
+                        },
+                        {
+                          "name": "Samples Per Second",
+                          "value": 8000,
+                          "unit": "Hz",
+                          "offset": 216,
+                          "length": 4
+                        },
+                        {
+                          "name": "Average Bytes Per Second",
+                          "value": 16000,
+                          "unit": "bytes/s",
+                          "offset": 220,
+                          "length": 4
+                        },
+                        {
+                          "name": "Block Alignment",
+                          "value": 2,
+                          "unit": "bytes",
+                          "offset": 224,
+                          "length": 2
+                        },
+                        {
+                          "name": "Bits Per Sample",
+                          "value": 16,
+                          "unit": "bits",
+                          "offset": 226,
+                          "length": 2
+                        },
+                        {
+                          "name": "Codec Specific Data Size",
+                          "value": 0,
+                          "unit": "bytes",
+                          "offset": 228,
+                          "length": 2
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "name": "Stream Properties Object",
+                  "value": "stream 2, audio",
+                  "offset": 230,
+                  "length": 96,
+                  "children": [
+                    {
+                      "name": "Object ID",
+                      "value": "Stream Properties Object (B7DC0791-A9B7-11CF-8EE6-00C00C205365)",
+                      "offset": 230,
+                      "length": 16
+                    },
+                    {
+                      "name": "Object Size",
+                      "value": 96,
+                      "unit": "bytes",
+                      "offset": 246,
+                      "length": 8
+                    },
+                    {
+                      "name": "Stream Type",
+                      "value": "Audio (F8699E40-5B4D-11CF-A8FD-00805F5C442B)",
+                      "offset": 254,
+                      "length": 16
+                    },
+                    {
+                      "name": "Error Correction Type",
+                      "value": "No error correction (20FB5700-5B55-11CF-A8FD-00805F5C442B)",
+                      "offset": 270,
+                      "length": 16
+                    },
+                    {
+                      "name": "Time Offset",
+                      "value": 0,
+                      "unit": "s",
+                      "offset": 286,
+                      "length": 8
+                    },
+                    {
+                      "name": "Type-Specific Data Length",
+                      "value": 18,
+                      "unit": "bytes",
+                      "offset": 294,
+                      "length": 4
+                    },
+                    {
+                      "name": "Error Correction Data Length",
+                      "value": 0,
+                      "unit": "bytes",
+                      "offset": 298,
+                      "length": 4
+                    },
+                    {
+                      "name": "Flags",
+                      "value": 2,
+                      "offset": 302,
+                      "length": 2,
+                      "children": [
+                        {
+                          "name": "Stream Number",
+                          "value": 2,
+                          "offset": 302,
+                          "length": 1,
+                          "bitOffset": 0,
+                          "bitLength": 7,
+                          "bitOrder": "leastSignificantFirst"
+                        },
+                        {
+                          "name": "Reserved",
+                          "value": 0,
+                          "offset": 302,
+                          "length": 2,
+                          "bitOffset": 7,
+                          "bitLength": 8,
+                          "bitOrder": "leastSignificantFirst"
+                        },
+                        {
+                          "name": "Encrypted Content Flag",
+                          "value": false,
+                          "offset": 303,
+                          "length": 1,
+                          "bitOffset": 7,
+                          "bitLength": 1,
+                          "bitOrder": "leastSignificantFirst"
+                        }
+                      ]
+                    },
+                    {
+                      "name": "Reserved",
+                      "value": 0,
+                      "offset": 304,
+                      "length": 4
+                    },
+                    {
+                      "name": "Type-Specific Data",
+                      "value": 18,
+                      "unit": "bytes",
+                      "offset": 308,
+                      "length": 18,
+                      "children": [
+                        {
+                          "name": "Format Tag",
+                          "value": "0x0001 (PCM)",
+                          "offset": 308,
+                          "length": 2
+                        },
+                        {
+                          "name": "Channels",
+                          "value": 1,
+                          "offset": 310,
+                          "length": 2
+                        },
+                        {
+                          "name": "Samples Per Second",
+                          "value": 8000,
+                          "unit": "Hz",
+                          "offset": 312,
+                          "length": 4
+                        },
+                        {
+                          "name": "Average Bytes Per Second",
+                          "value": 16000,
+                          "unit": "bytes/s",
+                          "offset": 316,
+                          "length": 4
+                        },
+                        {
+                          "name": "Block Alignment",
+                          "value": 2,
+                          "unit": "bytes",
+                          "offset": 320,
+                          "length": 2
+                        },
+                        {
+                          "name": "Bits Per Sample",
+                          "value": 16,
+                          "unit": "bits",
+                          "offset": 322,
+                          "length": 2
+                        },
+                        {
+                          "name": "Codec Specific Data Size",
+                          "value": 0,
+                          "unit": "bytes",
+                          "offset": 324,
+                          "length": 2
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "name": "Extended Content Description Object",
+                  "kind": "Tag",
+                  "value": 4,
+                  "unit": "descriptors",
+                  "offset": 326,
+                  "length": 312,
+                  "children": [
+                    {
+                      "name": "Object ID",
+                      "value": "Extended Content Description Object (D2D0A440-E307-11D2-97F0-00A0C95EA850)",
+                      "offset": 326,
+                      "length": 16
+                    },
+                    {
+                      "name": "Object Size",
+                      "value": 312,
+                      "unit": "bytes",
+                      "offset": 342,
+                      "length": 8
+                    },
+                    {
+                      "name": "Content Descriptors Count",
+                      "value": 4,
+                      "offset": 350,
+                      "length": 2
+                    },
+                    {
+                      "name": "replaygain_track_gain",
+                      "value": "-6.50 dB",
+                      "offset": 352,
+                      "length": 68,
+                      "children": [
+                        {
+                          "name": "Name Length",
+                          "value": 44,
+                          "unit": "bytes",
+                          "offset": 352,
+                          "length": 2
+                        },
+                        {
+                          "name": "Name",
+                          "value": "replaygain_track_gain",
+                          "offset": 354,
+                          "length": 44
+                        },
+                        {
+                          "name": "Value Data Type",
+                          "value": "0 (Unicode string)",
+                          "offset": 398,
+                          "length": 2
+                        },
+                        {
+                          "name": "Value Length",
+                          "value": 18,
+                          "unit": "bytes",
+                          "offset": 400,
+                          "length": 2
+                        },
+                        {
+                          "name": "Value",
+                          "value": "-6.50 dB",
+                          "offset": 402,
+                          "length": 18
+                        }
+                      ]
+                    },
+                    {
+                      "name": "REPLAYGAIN_TRACK_PEAK",
+                      "value": "0.988553",
+                      "offset": 420,
+                      "length": 68,
+                      "children": [
+                        {
+                          "name": "Name Length",
+                          "value": 44,
+                          "unit": "bytes",
+                          "offset": 420,
+                          "length": 2
+                        },
+                        {
+                          "name": "Name",
+                          "value": "REPLAYGAIN_TRACK_PEAK",
+                          "offset": 422,
+                          "length": 44
+                        },
+                        {
+                          "name": "Value Data Type",
+                          "value": "0 (Unicode string)",
+                          "offset": 466,
+                          "length": 2
+                        },
+                        {
+                          "name": "Value Length",
+                          "value": 18,
+                          "unit": "bytes",
+                          "offset": 468,
+                          "length": 2
+                        },
+                        {
+                          "name": "Value",
+                          "value": "0.988553",
+                          "offset": 470,
+                          "length": 18
+                        }
+                      ]
+                    },
+                    {
+                      "name": "replaygain_album_gain",
+                      "value": "-7.25 dB",
+                      "offset": 488,
+                      "length": 68,
+                      "children": [
+                        {
+                          "name": "Name Length",
+                          "value": 44,
+                          "unit": "bytes",
+                          "offset": 488,
+                          "length": 2
+                        },
+                        {
+                          "name": "Name",
+                          "value": "replaygain_album_gain",
+                          "offset": 490,
+                          "length": 44
+                        },
+                        {
+                          "name": "Value Data Type",
+                          "value": "0 (Unicode string)",
+                          "offset": 534,
+                          "length": 2
+                        },
+                        {
+                          "name": "Value Length",
+                          "value": 18,
+                          "unit": "bytes",
+                          "offset": 536,
+                          "length": 2
+                        },
+                        {
+                          "name": "Value",
+                          "value": "-7.25 dB",
+                          "offset": 538,
+                          "length": 18
+                        }
+                      ]
+                    },
+                    {
+                      "name": "replaygain_reference_loudness",
+                      "value": "89.0 dB",
+                      "offset": 556,
+                      "length": 82,
+                      "children": [
+                        {
+                          "name": "Name Length",
+                          "value": 60,
+                          "unit": "bytes",
+                          "offset": 556,
+                          "length": 2
+                        },
+                        {
+                          "name": "Name",
+                          "value": "replaygain_reference_loudness",
+                          "offset": 558,
+                          "length": 60
+                        },
+                        {
+                          "name": "Value Data Type",
+                          "value": "0 (Unicode string)",
+                          "offset": 618,
+                          "length": 2
+                        },
+                        {
+                          "name": "Value Length",
+                          "value": 16,
+                          "unit": "bytes",
+                          "offset": 620,
+                          "length": 2
+                        },
+                        {
+                          "name": "Value",
+                          "value": "89.0 dB",
+                          "offset": 622,
+                          "length": 16
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "name": "Metadata Object",
+                  "kind": "Tag",
+                  "value": 1,
+                  "unit": "records",
+                  "offset": 638,
+                  "length": 100,
+                  "children": [
+                    {
+                      "name": "Object ID",
+                      "value": "Metadata Object (C5F8CBEA-5BAF-4877-8467-AA8C44FA4CCA)",
+                      "offset": 638,
+                      "length": 16
+                    },
+                    {
+                      "name": "Object Size",
+                      "value": 100,
+                      "unit": "bytes",
+                      "offset": 654,
+                      "length": 8
+                    },
+                    {
+                      "name": "Description Records Count",
+                      "value": 1,
+                      "offset": 662,
+                      "length": 2
+                    },
+                    {
+                      "name": "replaygain_track_gain",
+                      "value": "+1.25 dB",
+                      "offset": 664,
+                      "length": 74,
+                      "children": [
+                        {
+                          "name": "Reserved",
+                          "value": 0,
+                          "offset": 664,
+                          "length": 2
+                        },
+                        {
+                          "name": "Stream Number",
+                          "value": 2,
+                          "offset": 666,
+                          "length": 2
+                        },
+                        {
+                          "name": "Name Length",
+                          "value": 44,
+                          "unit": "bytes",
+                          "offset": 668,
+                          "length": 2
+                        },
+                        {
+                          "name": "Data Type",
+                          "value": "0 (Unicode string)",
+                          "offset": 670,
+                          "length": 2
+                        },
+                        {
+                          "name": "Data Length",
+                          "value": 18,
+                          "unit": "bytes",
+                          "offset": 672,
+                          "length": 4
+                        },
+                        {
+                          "name": "Name",
+                          "value": "replaygain_track_gain",
+                          "offset": 676,
+                          "length": 44
+                        },
+                        {
+                          "name": "Value",
+                          "value": "+1.25 dB",
+                          "offset": 720,
+                          "length": 18
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "name": "Metadata Library Object",
+                  "kind": "Tag",
+                  "value": 1,
+                  "unit": "records",
+                  "offset": 738,
+                  "length": 90,
+                  "children": [
+                    {
+                      "name": "Object ID",
+                      "value": "Metadata Library Object (44231C94-9498-49D1-A141-1D134E457054)",
+                      "offset": 738,
+                      "length": 16
+                    },
+                    {
+                      "name": "Object Size",
+                      "value": 90,
+                      "unit": "bytes",
+                      "offset": 754,
+                      "length": 8
+                    },
+                    {
+                      "name": "Description Records Count",
+                      "value": 1,
+                      "offset": 762,
+                      "length": 2
+                    },
+                    {
+                      "name": "replaygain_track_peak",
+                      "value": "0.5",
+                      "offset": 764,
+                      "length": 64,
+                      "children": [
+                        {
+                          "name": "Language List Index",
+                          "value": 0,
+                          "offset": 764,
+                          "length": 2
+                        },
+                        {
+                          "name": "Stream Number",
+                          "value": 2,
+                          "offset": 766,
+                          "length": 2
+                        },
+                        {
+                          "name": "Name Length",
+                          "value": 44,
+                          "unit": "bytes",
+                          "offset": 768,
+                          "length": 2
+                        },
+                        {
+                          "name": "Data Type",
+                          "value": "0 (Unicode string)",
+                          "offset": 770,
+                          "length": 2
+                        },
+                        {
+                          "name": "Data Length",
+                          "value": 8,
+                          "unit": "bytes",
+                          "offset": 772,
+                          "length": 4
+                        },
+                        {
+                          "name": "Name",
+                          "value": "replaygain_track_peak",
+                          "offset": 776,
+                          "length": 44
+                        },
+                        {
+                          "name": "Value",
+                          "value": "0.5",
+                          "offset": 820,
+                          "length": 8
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "name": "Header Extension Object",
+                  "value": 0,
+                  "unit": "objects",
+                  "offset": 828,
+                  "length": 46,
+                  "children": [
+                    {
+                      "name": "Object ID",
+                      "value": "Header Extension Object (5FBF03B5-A92E-11CF-8EE3-00C00C205365)",
+                      "offset": 828,
+                      "length": 16
+                    },
+                    {
+                      "name": "Object Size",
+                      "value": 46,
+                      "unit": "bytes",
+                      "offset": 844,
+                      "length": 8
+                    },
+                    {
+                      "name": "Reserved Field 1",
+                      "value": "ABD3D211-A9BA-11CF-8EE6-00C00C205365",
+                      "offset": 852,
+                      "length": 16
+                    },
+                    {
+                      "name": "Reserved Field 2",
+                      "value": 6,
+                      "offset": 868,
+                      "length": 2
+                    },
+                    {
+                      "name": "Header Extension Data Size",
+                      "value": 0,
+                      "unit": "bytes",
+                      "offset": 870,
+                      "length": 4
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "name": "Data Object",
+              "value": "2 packets",
+              "offset": 874,
+              "length": 562,
+              "children": [
+                {
+                  "name": "Object ID",
+                  "value": "Data Object (75B22636-668E-11CF-A6D9-00AA0062CE6C)",
+                  "offset": 874,
+                  "length": 16
+                },
+                {
+                  "name": "Object Size",
+                  "value": 562,
+                  "unit": "bytes",
+                  "offset": 890,
+                  "length": 8
+                },
+                {
+                  "name": "File ID",
+                  "value": "04030201-0605-0807-090A-0B0C0D0E0F10",
+                  "offset": 898,
+                  "length": 16
+                },
+                {
+                  "name": "Total Data Packets",
+                  "value": 2,
+                  "offset": 914,
+                  "length": 8
+                },
+                {
+                  "name": "Reserved",
+                  "value": 257,
+                  "offset": 922,
+                  "length": 2
+                },
+                {
+                  "name": "Data Packets",
+                  "value": 2,
+                  "unit": "packets",
+                  "offset": 924,
+                  "length": 512,
+                  "children": [
+                    {
+                      "name": "Packet",
+                      "kind": "Frame",
+                      "value": "3 payloads",
+                      "offset": 924,
+                      "length": 256,
+                      "children": [
+                        {
+                          "name": "Error Correction Flags",
+                          "value": 130,
+                          "offset": 924,
+                          "length": 1,
+                          "children": [
+                            {
+                              "name": "Error Correction Data Length",
+                              "value": 2,
+                              "unit": "bytes",
+                              "offset": 924,
+                              "length": 1,
+                              "bitOffset": 0,
+                              "bitLength": 4,
+                              "bitOrder": "leastSignificantFirst"
+                            },
+                            {
+                              "name": "Opaque Data Present",
+                              "value": false,
+                              "offset": 924,
+                              "length": 1,
+                              "bitOffset": 4,
+                              "bitLength": 1,
+                              "bitOrder": "leastSignificantFirst"
+                            },
+                            {
+                              "name": "Error Correction Length Type",
+                              "value": 0,
+                              "offset": 924,
+                              "length": 1,
+                              "bitOffset": 5,
+                              "bitLength": 2,
+                              "bitOrder": "leastSignificantFirst"
+                            },
+                            {
+                              "name": "Error Correction Present",
+                              "value": true,
+                              "offset": 924,
+                              "length": 1,
+                              "bitOffset": 7,
+                              "bitLength": 1,
+                              "bitOrder": "leastSignificantFirst"
+                            }
+                          ]
+                        },
+                        {
+                          "name": "Error Correction Data",
+                          "value": 2,
+                          "unit": "bytes",
+                          "offset": 925,
+                          "length": 2,
+                          "children": [
+                            {
+                              "name": "Type and Number",
+                              "value": 0,
+                              "offset": 925,
+                              "length": 1
+                            },
+                            {
+                              "name": "Cycle",
+                              "value": 0,
+                              "offset": 926,
+                              "length": 1
+                            }
+                          ]
+                        },
+                        {
+                          "name": "Length Type Flags",
+                          "value": 17,
+                          "offset": 927,
+                          "length": 1,
+                          "children": [
+                            {
+                              "name": "Multiple Payloads Present",
+                              "value": true,
+                              "offset": 927,
+                              "length": 1,
+                              "bitOffset": 0,
+                              "bitLength": 1,
+                              "bitOrder": "leastSignificantFirst"
+                            },
+                            {
+                              "name": "Sequence Type",
+                              "value": 0,
+                              "offset": 927,
+                              "length": 1,
+                              "bitOffset": 1,
+                              "bitLength": 2,
+                              "bitOrder": "leastSignificantFirst"
+                            },
+                            {
+                              "name": "Padding Length Type",
+                              "value": 2,
+                              "offset": 927,
+                              "length": 1,
+                              "bitOffset": 3,
+                              "bitLength": 2,
+                              "bitOrder": "leastSignificantFirst"
+                            },
+                            {
+                              "name": "Packet Length Type",
+                              "value": 0,
+                              "offset": 927,
+                              "length": 1,
+                              "bitOffset": 5,
+                              "bitLength": 2,
+                              "bitOrder": "leastSignificantFirst"
+                            },
+                            {
+                              "name": "Error Correction Present",
+                              "value": false,
+                              "offset": 927,
+                              "length": 1,
+                              "bitOffset": 7,
+                              "bitLength": 1,
+                              "bitOrder": "leastSignificantFirst"
+                            }
+                          ]
+                        },
+                        {
+                          "name": "Property Flags",
+                          "value": 93,
+                          "offset": 928,
+                          "length": 1,
+                          "children": [
+                            {
+                              "name": "Replicated Data Length Type",
+                              "value": 1,
+                              "offset": 928,
+                              "length": 1,
+                              "bitOffset": 0,
+                              "bitLength": 2,
+                              "bitOrder": "leastSignificantFirst"
+                            },
+                            {
+                              "name": "Offset Into Media Object Length Type",
+                              "value": 3,
+                              "offset": 928,
+                              "length": 1,
+                              "bitOffset": 2,
+                              "bitLength": 2,
+                              "bitOrder": "leastSignificantFirst"
+                            },
+                            {
+                              "name": "Media Object Number Length Type",
+                              "value": 1,
+                              "offset": 928,
+                              "length": 1,
+                              "bitOffset": 4,
+                              "bitLength": 2,
+                              "bitOrder": "leastSignificantFirst"
+                            },
+                            {
+                              "name": "Stream Number Length Type",
+                              "value": 1,
+                              "offset": 928,
+                              "length": 1,
+                              "bitOffset": 6,
+                              "bitLength": 2,
+                              "bitOrder": "leastSignificantFirst"
+                            }
+                          ]
+                        },
+                        {
+                          "name": "Padding Length",
+                          "value": 11,
+                          "unit": "bytes",
+                          "offset": 929,
+                          "length": 2
+                        },
+                        {
+                          "name": "Send Time",
+                          "value": 0,
+                          "unit": "ms",
+                          "offset": 931,
+                          "length": 4
+                        },
+                        {
+                          "name": "Duration",
+                          "value": 0,
+                          "unit": "ms",
+                          "offset": 935,
+                          "length": 2
+                        },
+                        {
+                          "name": "Payload Flags",
+                          "value": 131,
+                          "offset": 937,
+                          "length": 1,
+                          "children": [
+                            {
+                              "name": "Number of Payloads",
+                              "value": 3,
+                              "offset": 937,
+                              "length": 1,
+                              "bitOffset": 0,
+                              "bitLength": 6,
+                              "bitOrder": "leastSignificantFirst"
+                            },
+                            {
+                              "name": "Payload Length Type",
+                              "value": 2,
+                              "offset": 937,
+                              "length": 1,
+                              "bitOffset": 6,
+                              "bitLength": 2,
+                              "bitOrder": "leastSignificantFirst"
+                            }
+                          ]
+                        },
+                        {
+                          "name": "Payload",
+                          "value": "stream 1",
+                          "offset": 938,
+                          "length": 77,
+                          "children": [
+                            {
+                              "name": "Stream Number",
+                              "value": 129,
+                              "offset": 938,
+                              "length": 1,
+                              "children": [
+                                {
+                                  "name": "Stream Number",
+                                  "value": 1,
+                                  "offset": 938,
+                                  "length": 1,
+                                  "bitOffset": 0,
+                                  "bitLength": 7,
+                                  "bitOrder": "leastSignificantFirst"
+                                },
+                                {
+                                  "name": "Key Frame Bit",
+                                  "value": true,
+                                  "offset": 938,
+                                  "length": 1,
+                                  "bitOffset": 7,
+                                  "bitLength": 1,
+                                  "bitOrder": "leastSignificantFirst"
+                                }
+                              ]
+                            },
+                            {
+                              "name": "Media Object Number",
+                              "value": 1,
+                              "offset": 939,
+                              "length": 1
+                            },
+                            {
+                              "name": "Offset Into Media Object",
+                              "value": 0,
+                              "unit": "bytes",
+                              "offset": 940,
+                              "length": 4
+                            },
+                            {
+                              "name": "Replicated Data Length",
+                              "value": 8,
+                              "unit": "bytes",
+                              "offset": 944,
+                              "length": 1
+                            },
+                            {
+                              "name": "Replicated Data",
+                              "value": 8,
+                              "unit": "bytes",
+                              "offset": 945,
+                              "length": 8,
+                              "children": [
+                                {
+                                  "name": "Media Object Size",
+                                  "value": 60,
+                                  "unit": "bytes",
+                                  "offset": 945,
+                                  "length": 4
+                                },
+                                {
+                                  "name": "Presentation Time",
+                                  "value": 0,
+                                  "unit": "ms",
+                                  "offset": 949,
+                                  "length": 4
+                                }
+                              ]
+                            },
+                            {
+                              "name": "Payload Length",
+                              "value": 60,
+                              "unit": "bytes",
+                              "offset": 953,
+                              "length": 2
+                            },
+                            {
+                              "name": "Payload Data",
+                              "value": 60,
+                              "unit": "bytes",
+                              "offset": 955,
+                              "length": 60
+                            }
+                          ]
+                        },
+                        {
+                          "name": "Payload",
+                          "value": "stream 2",
+                          "offset": 1015,
+                          "length": 77,
+                          "children": [
+                            {
+                              "name": "Stream Number",
+                              "value": 130,
+                              "offset": 1015,
+                              "length": 1,
+                              "children": [
+                                {
+                                  "name": "Stream Number",
+                                  "value": 2,
+                                  "offset": 1015,
+                                  "length": 1,
+                                  "bitOffset": 0,
+                                  "bitLength": 7,
+                                  "bitOrder": "leastSignificantFirst"
+                                },
+                                {
+                                  "name": "Key Frame Bit",
+                                  "value": true,
+                                  "offset": 1015,
+                                  "length": 1,
+                                  "bitOffset": 7,
+                                  "bitLength": 1,
+                                  "bitOrder": "leastSignificantFirst"
+                                }
+                              ]
+                            },
+                            {
+                              "name": "Media Object Number",
+                              "value": 1,
+                              "offset": 1016,
+                              "length": 1
+                            },
+                            {
+                              "name": "Offset Into Media Object",
+                              "value": 0,
+                              "unit": "bytes",
+                              "offset": 1017,
+                              "length": 4
+                            },
+                            {
+                              "name": "Replicated Data Length",
+                              "value": 8,
+                              "unit": "bytes",
+                              "offset": 1021,
+                              "length": 1
+                            },
+                            {
+                              "name": "Replicated Data",
+                              "value": 8,
+                              "unit": "bytes",
+                              "offset": 1022,
+                              "length": 8,
+                              "children": [
+                                {
+                                  "name": "Media Object Size",
+                                  "value": 60,
+                                  "unit": "bytes",
+                                  "offset": 1022,
+                                  "length": 4
+                                },
+                                {
+                                  "name": "Presentation Time",
+                                  "value": 25,
+                                  "unit": "ms",
+                                  "offset": 1026,
+                                  "length": 4
+                                }
+                              ]
+                            },
+                            {
+                              "name": "Payload Length",
+                              "value": 60,
+                              "unit": "bytes",
+                              "offset": 1030,
+                              "length": 2
+                            },
+                            {
+                              "name": "Payload Data",
+                              "value": 60,
+                              "unit": "bytes",
+                              "offset": 1032,
+                              "length": 60
+                            }
+                          ]
+                        },
+                        {
+                          "name": "Payload",
+                          "value": "stream 1",
+                          "offset": 1092,
+                          "length": 77,
+                          "children": [
+                            {
+                              "name": "Stream Number",
+                              "value": 129,
+                              "offset": 1092,
+                              "length": 1,
+                              "children": [
+                                {
+                                  "name": "Stream Number",
+                                  "value": 1,
+                                  "offset": 1092,
+                                  "length": 1,
+                                  "bitOffset": 0,
+                                  "bitLength": 7,
+                                  "bitOrder": "leastSignificantFirst"
+                                },
+                                {
+                                  "name": "Key Frame Bit",
+                                  "value": true,
+                                  "offset": 1092,
+                                  "length": 1,
+                                  "bitOffset": 7,
+                                  "bitLength": 1,
+                                  "bitOrder": "leastSignificantFirst"
+                                }
+                              ]
+                            },
+                            {
+                              "name": "Media Object Number",
+                              "value": 2,
+                              "offset": 1093,
+                              "length": 1
+                            },
+                            {
+                              "name": "Offset Into Media Object",
+                              "value": 0,
+                              "unit": "bytes",
+                              "offset": 1094,
+                              "length": 4
+                            },
+                            {
+                              "name": "Replicated Data Length",
+                              "value": 8,
+                              "unit": "bytes",
+                              "offset": 1098,
+                              "length": 1
+                            },
+                            {
+                              "name": "Replicated Data",
+                              "value": 8,
+                              "unit": "bytes",
+                              "offset": 1099,
+                              "length": 8,
+                              "children": [
+                                {
+                                  "name": "Media Object Size",
+                                  "value": 60,
+                                  "unit": "bytes",
+                                  "offset": 1099,
+                                  "length": 4
+                                },
+                                {
+                                  "name": "Presentation Time",
+                                  "value": 50,
+                                  "unit": "ms",
+                                  "offset": 1103,
+                                  "length": 4
+                                }
+                              ]
+                            },
+                            {
+                              "name": "Payload Length",
+                              "value": 60,
+                              "unit": "bytes",
+                              "offset": 1107,
+                              "length": 2
+                            },
+                            {
+                              "name": "Payload Data",
+                              "value": 60,
+                              "unit": "bytes",
+                              "offset": 1109,
+                              "length": 60
+                            }
+                          ]
+                        },
+                        {
+                          "name": "Padding",
+                          "value": 11,
+                          "unit": "bytes",
+                          "offset": 1169,
+                          "length": 11
+                        }
+                      ]
+                    },
+                    {
+                      "name": "Packet",
+                      "kind": "Frame",
+                      "value": "1 payload",
+                      "offset": 1180,
+                      "length": 256,
+                      "children": [
+                        {
+                          "name": "Error Correction Flags",
+                          "value": 130,
+                          "offset": 1180,
+                          "length": 1,
+                          "children": [
+                            {
+                              "name": "Error Correction Data Length",
+                              "value": 2,
+                              "unit": "bytes",
+                              "offset": 1180,
+                              "length": 1,
+                              "bitOffset": 0,
+                              "bitLength": 4,
+                              "bitOrder": "leastSignificantFirst"
+                            },
+                            {
+                              "name": "Opaque Data Present",
+                              "value": false,
+                              "offset": 1180,
+                              "length": 1,
+                              "bitOffset": 4,
+                              "bitLength": 1,
+                              "bitOrder": "leastSignificantFirst"
+                            },
+                            {
+                              "name": "Error Correction Length Type",
+                              "value": 0,
+                              "offset": 1180,
+                              "length": 1,
+                              "bitOffset": 5,
+                              "bitLength": 2,
+                              "bitOrder": "leastSignificantFirst"
+                            },
+                            {
+                              "name": "Error Correction Present",
+                              "value": true,
+                              "offset": 1180,
+                              "length": 1,
+                              "bitOffset": 7,
+                              "bitLength": 1,
+                              "bitOrder": "leastSignificantFirst"
+                            }
+                          ]
+                        },
+                        {
+                          "name": "Error Correction Data",
+                          "value": 2,
+                          "unit": "bytes",
+                          "offset": 1181,
+                          "length": 2,
+                          "children": [
+                            {
+                              "name": "Type and Number",
+                              "value": 0,
+                              "offset": 1181,
+                              "length": 1
+                            },
+                            {
+                              "name": "Cycle",
+                              "value": 0,
+                              "offset": 1182,
+                              "length": 1
+                            }
+                          ]
+                        },
+                        {
+                          "name": "Length Type Flags",
+                          "value": 17,
+                          "offset": 1183,
+                          "length": 1,
+                          "children": [
+                            {
+                              "name": "Multiple Payloads Present",
+                              "value": true,
+                              "offset": 1183,
+                              "length": 1,
+                              "bitOffset": 0,
+                              "bitLength": 1,
+                              "bitOrder": "leastSignificantFirst"
+                            },
+                            {
+                              "name": "Sequence Type",
+                              "value": 0,
+                              "offset": 1183,
+                              "length": 1,
+                              "bitOffset": 1,
+                              "bitLength": 2,
+                              "bitOrder": "leastSignificantFirst"
+                            },
+                            {
+                              "name": "Padding Length Type",
+                              "value": 2,
+                              "offset": 1183,
+                              "length": 1,
+                              "bitOffset": 3,
+                              "bitLength": 2,
+                              "bitOrder": "leastSignificantFirst"
+                            },
+                            {
+                              "name": "Packet Length Type",
+                              "value": 0,
+                              "offset": 1183,
+                              "length": 1,
+                              "bitOffset": 5,
+                              "bitLength": 2,
+                              "bitOrder": "leastSignificantFirst"
+                            },
+                            {
+                              "name": "Error Correction Present",
+                              "value": false,
+                              "offset": 1183,
+                              "length": 1,
+                              "bitOffset": 7,
+                              "bitLength": 1,
+                              "bitOrder": "leastSignificantFirst"
+                            }
+                          ]
+                        },
+                        {
+                          "name": "Property Flags",
+                          "value": 93,
+                          "offset": 1184,
+                          "length": 1,
+                          "children": [
+                            {
+                              "name": "Replicated Data Length Type",
+                              "value": 1,
+                              "offset": 1184,
+                              "length": 1,
+                              "bitOffset": 0,
+                              "bitLength": 2,
+                              "bitOrder": "leastSignificantFirst"
+                            },
+                            {
+                              "name": "Offset Into Media Object Length Type",
+                              "value": 3,
+                              "offset": 1184,
+                              "length": 1,
+                              "bitOffset": 2,
+                              "bitLength": 2,
+                              "bitOrder": "leastSignificantFirst"
+                            },
+                            {
+                              "name": "Media Object Number Length Type",
+                              "value": 1,
+                              "offset": 1184,
+                              "length": 1,
+                              "bitOffset": 4,
+                              "bitLength": 2,
+                              "bitOrder": "leastSignificantFirst"
+                            },
+                            {
+                              "name": "Stream Number Length Type",
+                              "value": 1,
+                              "offset": 1184,
+                              "length": 1,
+                              "bitOffset": 6,
+                              "bitLength": 2,
+                              "bitOrder": "leastSignificantFirst"
+                            }
+                          ]
+                        },
+                        {
+                          "name": "Padding Length",
+                          "value": 165,
+                          "unit": "bytes",
+                          "offset": 1185,
+                          "length": 2
+                        },
+                        {
+                          "name": "Send Time",
+                          "value": 25,
+                          "unit": "ms",
+                          "offset": 1187,
+                          "length": 4
+                        },
+                        {
+                          "name": "Duration",
+                          "value": 0,
+                          "unit": "ms",
+                          "offset": 1191,
+                          "length": 2
+                        },
+                        {
+                          "name": "Payload Flags",
+                          "value": 129,
+                          "offset": 1193,
+                          "length": 1,
+                          "children": [
+                            {
+                              "name": "Number of Payloads",
+                              "value": 1,
+                              "offset": 1193,
+                              "length": 1,
+                              "bitOffset": 0,
+                              "bitLength": 6,
+                              "bitOrder": "leastSignificantFirst"
+                            },
+                            {
+                              "name": "Payload Length Type",
+                              "value": 2,
+                              "offset": 1193,
+                              "length": 1,
+                              "bitOffset": 6,
+                              "bitLength": 2,
+                              "bitOrder": "leastSignificantFirst"
+                            }
+                          ]
+                        },
+                        {
+                          "name": "Payload",
+                          "value": "stream 2",
+                          "offset": 1194,
+                          "length": 77,
+                          "children": [
+                            {
+                              "name": "Stream Number",
+                              "value": 130,
+                              "offset": 1194,
+                              "length": 1,
+                              "children": [
+                                {
+                                  "name": "Stream Number",
+                                  "value": 2,
+                                  "offset": 1194,
+                                  "length": 1,
+                                  "bitOffset": 0,
+                                  "bitLength": 7,
+                                  "bitOrder": "leastSignificantFirst"
+                                },
+                                {
+                                  "name": "Key Frame Bit",
+                                  "value": true,
+                                  "offset": 1194,
+                                  "length": 1,
+                                  "bitOffset": 7,
+                                  "bitLength": 1,
+                                  "bitOrder": "leastSignificantFirst"
+                                }
+                              ]
+                            },
+                            {
+                              "name": "Media Object Number",
+                              "value": 2,
+                              "offset": 1195,
+                              "length": 1
+                            },
+                            {
+                              "name": "Offset Into Media Object",
+                              "value": 0,
+                              "unit": "bytes",
+                              "offset": 1196,
+                              "length": 4
+                            },
+                            {
+                              "name": "Replicated Data Length",
+                              "value": 8,
+                              "unit": "bytes",
+                              "offset": 1200,
+                              "length": 1
+                            },
+                            {
+                              "name": "Replicated Data",
+                              "value": 8,
+                              "unit": "bytes",
+                              "offset": 1201,
+                              "length": 8,
+                              "children": [
+                                {
+                                  "name": "Media Object Size",
+                                  "value": 60,
+                                  "unit": "bytes",
+                                  "offset": 1201,
+                                  "length": 4
+                                },
+                                {
+                                  "name": "Presentation Time",
+                                  "value": 75,
+                                  "unit": "ms",
+                                  "offset": 1205,
+                                  "length": 4
+                                }
+                              ]
+                            },
+                            {
+                              "name": "Payload Length",
+                              "value": 60,
+                              "unit": "bytes",
+                              "offset": 1209,
+                              "length": 2
+                            },
+                            {
+                              "name": "Payload Data",
+                              "value": 60,
+                              "unit": "bytes",
+                              "offset": 1211,
+                              "length": 60
+                            }
+                          ]
+                        },
+                        {
+                          "name": "Padding",
+                          "value": 165,
+                          "unit": "bytes",
+                          "offset": 1271,
+                          "length": 165
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "name": "Statistics",
+                  "kind": "Statistics",
+                  "value": "2 packets",
+                  "offset": 924,
+                  "length": 512,
+                  "children": [
+                    {
+                      "name": "Packets",
+                      "value": 2,
+                      "offset": 924,
+                      "length": 512
+                    },
+                    {
+                      "name": "Payloads",
+                      "value": 4,
+                      "offset": 924,
+                      "length": 512
+                    },
+                    {
+                      "name": "Packet Size",
+                      "value": 256,
+                      "unit": "bytes",
+                      "offset": 924,
+                      "length": 512
+                    },
+                    {
+                      "name": "Packets with Multiple Payloads",
+                      "value": 2,
+                      "offset": 924,
+                      "length": 512
+                    },
+                    {
+                      "name": "Packets with Error Correction",
+                      "value": 2,
+                      "offset": 924,
+                      "length": 512
+                    },
+                    {
+                      "name": "Compressed Payloads",
+                      "value": 0,
+                      "offset": 924,
+                      "length": 512
+                    },
+                    {
+                      "name": "Payload Bytes",
+                      "value": 240,
+                      "unit": "bytes",
+                      "offset": 924,
+                      "length": 512
+                    },
+                    {
+                      "name": "Padding Bytes",
+                      "value": 176,
+                      "unit": "bytes",
+                      "offset": 924,
+                      "length": 512
+                    },
+                    {
+                      "name": "Packet Overhead",
+                      "value": 96,
+                      "unit": "bytes",
+                      "offset": 924,
+                      "length": 512
+                    },
+                    {
+                      "name": "First Send Time",
+                      "value": 0,
+                      "unit": "ms",
+                      "offset": 924,
+                      "length": 512
+                    },
+                    {
+                      "name": "Last Send Time",
+                      "value": 25,
+                      "unit": "ms",
+                      "offset": 924,
+                      "length": 512
+                    },
+                    {
+                      "name": "Stream 1",
+                      "value": "2 payloads",
+                      "offset": 924,
+                      "length": 512,
+                      "children": [
+                        {
+                          "name": "Stream Type",
+                          "value": "audio",
+                          "offset": 924,
+                          "length": 512
+                        },
+                        {
+                          "name": "Payloads",
+                          "value": 2,
+                          "offset": 924,
+                          "length": 512
+                        },
+                        {
+                          "name": "Payload Bytes",
+                          "value": 120,
+                          "unit": "bytes",
+                          "offset": 924,
+                          "length": 512
+                        },
+                        {
+                          "name": "Media Objects",
+                          "value": 2,
+                          "offset": 924,
+                          "length": 512
+                        },
+                        {
+                          "name": "Fragmented Media Objects",
+                          "value": 0,
+                          "offset": 924,
+                          "length": 512
+                        },
+                        {
+                          "name": "Key Frame Payloads",
+                          "value": 2,
+                          "offset": 924,
+                          "length": 512
+                        },
+                        {
+                          "name": "Smallest Media Object",
+                          "value": 60,
+                          "unit": "bytes",
+                          "offset": 924,
+                          "length": 512
+                        },
+                        {
+                          "name": "Largest Media Object",
+                          "value": 60,
+                          "unit": "bytes",
+                          "offset": 924,
+                          "length": 512
+                        },
+                        {
+                          "name": "First Presentation Time",
+                          "value": 0,
+                          "unit": "ms",
+                          "offset": 924,
+                          "length": 512
+                        },
+                        {
+                          "name": "Last Presentation Time",
+                          "value": 50,
+                          "unit": "ms",
+                          "offset": 924,
+                          "length": 512
+                        }
+                      ]
+                    },
+                    {
+                      "name": "Stream 2",
+                      "value": "2 payloads",
+                      "offset": 924,
+                      "length": 512,
+                      "children": [
+                        {
+                          "name": "Stream Type",
+                          "value": "audio",
+                          "offset": 924,
+                          "length": 512
+                        },
+                        {
+                          "name": "Payloads",
+                          "value": 2,
+                          "offset": 924,
+                          "length": 512
+                        },
+                        {
+                          "name": "Payload Bytes",
+                          "value": 120,
+                          "unit": "bytes",
+                          "offset": 924,
+                          "length": 512
+                        },
+                        {
+                          "name": "Media Objects",
+                          "value": 2,
+                          "offset": 924,
+                          "length": 512
+                        },
+                        {
+                          "name": "Fragmented Media Objects",
+                          "value": 0,
+                          "offset": 924,
+                          "length": 512
+                        },
+                        {
+                          "name": "Key Frame Payloads",
+                          "value": 2,
+                          "offset": 924,
+                          "length": 512
+                        },
+                        {
+                          "name": "Smallest Media Object",
+                          "value": 60,
+                          "unit": "bytes",
+                          "offset": 924,
+                          "length": 512
+                        },
+                        {
+                          "name": "Largest Media Object",
+                          "value": 60,
+                          "unit": "bytes",
+                          "offset": 924,
+                          "length": 512
+                        },
+                        {
+                          "name": "First Presentation Time",
+                          "value": 25,
+                          "unit": "ms",
+                          "offset": 924,
+                          "length": 512
+                        },
+                        {
+                          "name": "Last Presentation Time",
+                          "value": 75,
+                          "unit": "ms",
+                          "offset": 924,
+                          "length": 512
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "name": "Stream 1 Media Objects",
+                  "kind": "Stream",
+                  "value": 2,
+                  "unit": "media objects",
+                  "offset": 874,
+                  "length": 562,
+                  "children": [
+                    {
+                      "name": "Statistics",
+                      "kind": "Statistics",
+                      "offset": 874,
+                      "length": 562,
+                      "children": [
+                        {
+                          "name": "Codec",
+                          "value": "PCM",
+                          "offset": 874,
+                          "length": 562
+                        },
+                        {
+                          "name": "Sample Frames",
+                          "value": 60,
+                          "unit": "sample frames",
+                          "offset": 874,
+                          "length": 562
+                        },
+                        {
+                          "name": "Duration",
+                          "value": 0.0075,
+                          "unit": "s",
+                          "offset": 874,
+                          "length": 562
+                        },
+                        {
+                          "name": "Sample Rate",
+                          "value": 8000,
+                          "unit": "Hz",
+                          "offset": 874,
+                          "length": 562
+                        },
+                        {
+                          "name": "Channels",
+                          "value": 1,
+                          "unit": "channels",
+                          "offset": 874,
+                          "length": 562
+                        },
+                        {
+                          "name": "Channel Layout",
+                          "value": "mono (front center)",
+                          "offset": 874,
+                          "length": 562
+                        },
+                        {
+                          "name": "Bits Per Sample",
+                          "value": 16,
+                          "unit": "bits",
+                          "offset": 874,
+                          "length": 562
+                        },
+                        {
+                          "name": "Sample Format",
+                          "value": "signed integer",
+                          "offset": 874,
+                          "length": 562
+                        },
+                        {
+                          "name": "Byte Order",
+                          "value": "little-endian",
+                          "offset": 874,
+                          "length": 562
+                        },
+                        {
+                          "name": "Average Bitrate",
+                          "value": 128,
+                          "unit": "kbps",
+                          "offset": 874,
+                          "length": 562
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "name": "Stream 2 Media Objects",
+                  "kind": "Stream",
+                  "value": 2,
+                  "unit": "media objects",
+                  "offset": 874,
+                  "length": 562,
+                  "children": [
+                    {
+                      "name": "Statistics",
+                      "kind": "Statistics",
+                      "offset": 874,
+                      "length": 562,
+                      "children": [
+                        {
+                          "name": "Codec",
+                          "value": "PCM",
+                          "offset": 874,
+                          "length": 562
+                        },
+                        {
+                          "name": "Sample Frames",
+                          "value": 60,
+                          "unit": "sample frames",
+                          "offset": 874,
+                          "length": 562
+                        },
+                        {
+                          "name": "Duration",
+                          "value": 0.0075,
+                          "unit": "s",
+                          "offset": 874,
+                          "length": 562
+                        },
+                        {
+                          "name": "Sample Rate",
+                          "value": 8000,
+                          "unit": "Hz",
+                          "offset": 874,
+                          "length": 562
+                        },
+                        {
+                          "name": "Channels",
+                          "value": 1,
+                          "unit": "channels",
+                          "offset": 874,
+                          "length": 562
+                        },
+                        {
+                          "name": "Channel Layout",
+                          "value": "mono (front center)",
+                          "offset": 874,
+                          "length": 562
+                        },
+                        {
+                          "name": "Bits Per Sample",
+                          "value": 16,
+                          "unit": "bits",
+                          "offset": 874,
+                          "length": 562
+                        },
+                        {
+                          "name": "Sample Format",
+                          "value": "signed integer",
+                          "offset": 874,
+                          "length": 562
+                        },
+                        {
+                          "name": "Byte Order",
+                          "value": "little-endian",
+                          "offset": 874,
+                          "length": 562
+                        },
+                        {
+                          "name": "Average Bitrate",
+                          "value": 128,
+                          "unit": "kbps",
+                          "offset": 874,
+                          "length": 562
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "streams": [
+      {
+        "nodes": [
+          [
+            0,
+            1,
+            7
+          ]
+        ],
+        "codec": "PCM",
+        "codingClass": "lossless",
+        "sampleRate": 8000,
+        "channels": 1,
+        "channelMode": "Mono",
+        "channelLayout": [
+          "front center"
+        ],
+        "channelLayoutName": "mono",
+        "bitsPerSample": 16,
+        "samples": 60,
+        "duration": 0.0075,
+        "averageBitrate": 128,
+        "isVbr": false,
+        "playbackGroup": 1,
+        "statedLevels": [
+          {
+            "quantity": "gain",
+            "scope": "track",
+            "value": -6.50,
+            "unit": "dB",
+            "reference": {
+              "value": 89.00,
+              "unit": "dB SPL"
+            },
+            "field": "REPLAYGAIN_TRACK_GAIN",
+            "carrier": "ASF",
+            "isFileLevel": true,
+            "isApplied": false,
+            "path": [
+              0,
+              0,
+              8,
+              3,
+              4
+            ]
+          },
+          {
+            "quantity": "peak",
+            "scope": "track",
+            "value": -0.10,
+            "unit": "dBFS",
+            "reference": null,
+            "field": "REPLAYGAIN_TRACK_PEAK",
+            "carrier": "ASF",
+            "isFileLevel": true,
+            "isApplied": false,
+            "path": [
+              0,
+              0,
+              8,
+              4,
+              4
+            ]
+          },
+          {
+            "quantity": "gain",
+            "scope": "album",
+            "value": -7.25,
+            "unit": "dB",
+            "reference": {
+              "value": 89.00,
+              "unit": "dB SPL"
+            },
+            "field": "REPLAYGAIN_ALBUM_GAIN",
+            "carrier": "ASF",
+            "isFileLevel": true,
+            "isApplied": false,
+            "path": [
+              0,
+              0,
+              8,
+              5,
+              4
+            ]
+          }
+        ],
+        "series": []
+      },
+      {
+        "nodes": [
+          [
+            0,
+            1,
+            8
+          ]
+        ],
+        "codec": "PCM",
+        "codingClass": "lossless",
+        "sampleRate": 8000,
+        "channels": 1,
+        "channelMode": "Mono",
+        "channelLayout": [
+          "front center"
+        ],
+        "channelLayoutName": "mono",
+        "bitsPerSample": 16,
+        "samples": 60,
+        "duration": 0.0075,
+        "averageBitrate": 128,
+        "isVbr": false,
+        "playbackGroup": 1,
+        "statedLevels": [
+          {
+            "quantity": "gain",
+            "scope": "track",
+            "value": 1.25,
+            "unit": "dB",
+            "reference": {
+              "value": 89.00,
+              "unit": "dB SPL"
+            },
+            "field": "REPLAYGAIN_TRACK_GAIN",
+            "carrier": "ASF",
+            "isFileLevel": false,
+            "isApplied": false,
+            "path": [
+              0,
+              0,
+              9,
+              3,
+              6
+            ]
+          },
+          {
+            "quantity": "peak",
+            "scope": "track",
+            "value": -6.02,
+            "unit": "dBFS",
+            "reference": null,
+            "field": "REPLAYGAIN_TRACK_PEAK",
+            "carrier": "ASF",
+            "isFileLevel": false,
+            "isApplied": false,
+            "path": [
+              0,
+              0,
+              10,
+              3,
+              6
+            ]
+          },
+          {
+            "quantity": "gain",
+            "scope": "track",
+            "value": -6.50,
+            "unit": "dB",
+            "reference": {
+              "value": 89.00,
+              "unit": "dB SPL"
+            },
+            "field": "REPLAYGAIN_TRACK_GAIN",
+            "carrier": "ASF",
+            "isFileLevel": true,
+            "isApplied": false,
+            "path": [
+              0,
+              0,
+              8,
+              3,
+              4
+            ]
+          },
+          {
+            "quantity": "peak",
+            "scope": "track",
+            "value": -0.10,
+            "unit": "dBFS",
+            "reference": null,
+            "field": "REPLAYGAIN_TRACK_PEAK",
+            "carrier": "ASF",
+            "isFileLevel": true,
+            "isApplied": false,
+            "path": [
+              0,
+              0,
+              8,
+              4,
+              4
+            ]
+          },
+          {
+            "quantity": "gain",
+            "scope": "album",
+            "value": -7.25,
+            "unit": "dB",
+            "reference": {
+              "value": 89.00,
+              "unit": "dB SPL"
+            },
+            "field": "REPLAYGAIN_ALBUM_GAIN",
+            "carrier": "ASF",
+            "isFileLevel": true,
+            "isApplied": false,
+            "path": [
+              0,
+              0,
+              8,
+              5,
+              4
+            ]
+          }
+        ],
+        "series": []
+      }
+    ],
+    "findings": []
+  }
+]

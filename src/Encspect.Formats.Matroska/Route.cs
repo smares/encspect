@@ -50,7 +50,7 @@ internal sealed partial class FileReader
                     stream = stream with { Writer = writerName, WriterConfidence = writerConfidence };
                 }
 
-                _context.UpdateStream(original, stream with { PlaybackGroup = isTogether ? segment.Number : null });
+                _context.UpdateStream(original, WithStated(segment, track, stream) with { PlaybackGroup = isTogether ? segment.Number : null });
             }
         }
 

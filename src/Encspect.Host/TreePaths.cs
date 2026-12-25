@@ -13,6 +13,20 @@ internal sealed class TreePaths(Node root)
 {
     private readonly Dictionary<Node, ChildIndex> _indexes = new(ReferenceEqualityComparer.Instance);
 
+    private readonly Dictionary<Node, IReadOnlyList<int>?> _found = new(ReferenceEqualityComparer.Instance);
+
+    // For a node that many callers ask about, as the source of a file-level value that every stream lists: one search, whose cost grows with the
+    // nodes that contain the source, instead of one for each stream.
+    public IReadOnlyList<int>? FindOnce(Node target)
+    {
+        if (!_found.TryGetValue(target, out IReadOnlyList<int>? path))
+        {
+            _found[target] = path = Find(target);
+        }
+
+        return path;
+    }
+
     public IReadOnlyList<int>? Find(Node? target)
     {
         if (target is null)

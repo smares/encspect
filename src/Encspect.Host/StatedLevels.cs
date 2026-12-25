@@ -28,7 +28,7 @@ internal static class StatedLevels
                 .. ordered.Take(StatedLevel.MaxPerStream).Select(level =>
                 {
                     StatedLevel placed = shown is not null && shown.TryGetValue(level.Source, out Node? copy) ? level with { Source = copy } : level;
-                    return placed with { Path = paths.Find(placed.Source) };
+                    return placed with { Path = paths.FindOnce(placed.Source) };
                 }),
             ],
             StatedLevelsOmitted = omitted,
