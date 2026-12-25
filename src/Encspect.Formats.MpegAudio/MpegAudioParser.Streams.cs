@@ -367,7 +367,8 @@ public sealed partial class MpegAudioParser
         {
             bitrate,
             new("Bitrate Over Time", "kbps", SeriesAxis.Seconds, starts,
-                seconds.Select(s => s.Ticks > 0 ? (double)RoundHalfEven((Int128)s.Bits * Clock, (Int128)s.Ticks * 1000) : 0).ToArray(), first.Distribution)
+                // DCC-Studio's records state the rate only in the frame headers (the statistics' Average Bitrate says why).
+                seconds.Select(s => s.Ticks > 0 ? state.Build.AreRecords ? DccBitrate : (double)RoundHalfEven((Int128)s.Bits * Clock, (Int128)s.Ticks * 1000) : 0).ToArray(), first.Distribution)
             {
                 Description = SeriesText.BitrateOverTime,
                 Concept = GraphConcept.BitDistribution,

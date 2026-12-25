@@ -1,0 +1,43 @@
+{
+ "description": "A .mpp with eight bytes of text after its last record.",
+ "rate_field": 44,
+ "sample_rate": 44100,
+ "record_bytes": 420,
+ "frames": [
+  [
+   2,
+   416
+  ],
+  [
+   422,
+   416
+  ],
+  [
+   842,
+   416
+  ],
+  [
+   1262,
+   416
+  ],
+  [
+   1682,
+   416
+  ],
+  [
+   2102,
+   416
+  ],
+  [
+   2522,
+   416
+  ],
+  [
+   2942,
+   416
+  ]
+ ],
+ "findings": [
+  "mpeg-audio.trailing-data"
+ ]
+}
