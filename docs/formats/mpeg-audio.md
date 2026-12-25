@@ -16,7 +16,7 @@ MP1, MP2 and MP3 (MPEG-1, MPEG-2 and MPEG-2.5, Layers I to III).
 - **VBR headers:** Xing, Info, LAME, VBRI and VBRX. The LAME tag's CRC and its music CRC are verified, and the VBRX header's CRC-16.
 - **mp3PRO and MP3 Surround:** mp3PRO detected from the signature its encoders put into the ancillary data of every frame, MP3 Surround from the elements of its data (R4). mp3PRO's band replication elements are also read, as [mp3PRO elements](#mp3pro-elements) describes; of MP3 Surround's data only the frame around it is read, as [MP3 Surround elements](#mp3-surround-elements) describes.
 - **Fraunhofer's Original File Length block.**
-- **MP3+V (PlusV):** the blocks of VLSI Solution's high-band data, as [MP3+V](#mp3v-plusv) describes; new for 0.6 and not in 0.5.5.
+- **MP3+V (PlusV):** the blocks of VLSI Solution's high-band data, as [MP3+V](#mp3v-plusv) describes.
 
 ### Frames and sync
 
@@ -348,8 +348,9 @@ The rules by which the analyzer finds the ancillary data of each frame, counts i
   - **In Encspect's test files:** no real mp3PRO encode loses a confidence step. `external-musicmatch10-mp3pro-48k-vbr-q50.mp3` (the frame at 0x6690) and the sample kit's `external-nero-rom-mp3pro-vbr-low.mp3` (0xD134) have such a frame and are named from their VBRI header, whose confidence stays high; the other encodes have none. The derived files that are damaged on purpose lose the step (`derived-nero-rom-mp3pro-cbr64-core-crc-fails`, `-frame-dropped`, `-cut-mid-stream`, `-damaged-frame-signature`).
   - A cut last frame is left out too and has no band replication element decision.
 - **MP3 Surround:** the stream is MPEG-1 at 44100 or 48000 Hz and its elements ([MP3 Surround elements](#mp3-surround-elements)) show it. The signature bytes are not used: filler such as 0xFF 0xFF keeps them.
-  - At least 8 elements whose CRC holds, whatever their share of the segments: each matches in 24 bits.
-  - Or at least 8 elements with the sync pattern and a length that fits, in at least three quarters of the segments. The stream is named, the failed CRCs are a finding, and the encoder's confidence is low.
+  - At least 8 elements whose CRC holds, anywhere in their segments, and at least one in 1,000 segments: each matches in 24 bits, so chance reaches at most one segment in 11,000.
+  - Or at least 8 elements with the sync pattern and a length that fits, at the encoder's two places, in at least three quarters of the segments. The stream is named, the failed CRCs are a finding, and the encoder's confidence is low.
+  - Only a stream whose first audio frame has two channels; verified elements win over MP3+V where both would match.
   - mp3guessenc names MP3 Surround by the signature, so the cross-check lists the streams where the two differ.
 - **Report:** the total segment bytes and their data rate over the stream's audio frames.
 - **What the extensions are:** mp3PRO keeps spectral band replication data, from which an mp3PRO decoder restores the high frequencies of an MPEG-2 or 2.5 core; MP3 Surround keeps the spatial data that turns an MPEG-1 stereo downmix at 44.1 or 48 kHz back into 5.1 channels. What mp3PRO's extension data holds is read under [mp3PRO elements](#mp3pro-elements); of MP3 Surround's only the frame around it, under [MP3 Surround elements](#mp3-surround-elements).
@@ -392,8 +393,9 @@ No specification of MP3 Surround is public. The frame around its data is the one
 
 - **Which streams:** MPEG-1 Layer III at 44.1 or 48 kHz that are named MP3 Surround (R4).
 - **Frames without an element** in such a stream are one warning with their count (`mpeg-audio.mp3-surround-element-missing`) and the statistic "Without Surround data".
-- **Where an element starts:** at the first byte of the frame's ancillary segment, or 10 bytes later in a first segment that starts with the Original File Length block of MP3 Surround (bytes 0xB4, 0x08).
-- **Layout:** 12 bits 0xCF3, 8 bits of length in bytes (these four bytes included), 12 bits of CRC-12 (polynomial 0x80F, initial value 0xFFF, no final inversion, most significant bit first) over the bytes from bit 32 to the element's end. A segment without the pattern has no element and is no error.
+- **Where an element starts:** at the first place of the frame's ancillary segment that has the pattern, a length that fits and a right CRC: other ancillary bytes, such as LAME's version string, can come first (files of a converter that adds elements to an existing MP3). Without one, the segment's start, or 10 bytes later in a first segment that starts with the Original File Length block of MP3 Surround (bytes 0xB4, 0x08), decide between a failed CRC, a wrong length and no element.
+- **Layout:** 12 bits 0xCF3, 8 bits of length in bytes (these four bytes included), 12 bits of CRC-12 (polynomial 0x80F, initial value 0xFFF, no final inversion, most significant bit first) over the bytes from bit 32 to the element's end. A segment without the pattern there has no element.
+- **Header frames:** a Xing, Info or VBRI frame of the stream is searched too, from the end of its side information to where the next frame's main data begin: a converter writes an element there. A verified one is a "Surround Element" node and counts in the checksum tally, since the file stores it, but not in the frames, sizes, rate, series, naming or encoder evidence, as the frame has no audio. A header frame without one is nothing.
 - **Not read:** the data behind the CRC. Only the stereo downmix is decoded.
 - **In the report:** a list "Surround Elements" with a "Surround Element" node each (Sync Pattern, Element Length, Element CRC, Spatial Data); the region statistics a "Surround" node with the frames, the verified and failed checksums, the data rate of the elements (without the padding after them) and their sizes; the series "Surround Data Size" and "Surround Data Size Over Time".
 - **Checksum:** "MP3 Surround CRC-12" of the stream's verification, over the coded spatial data, so it never counts as covering the audio. Damage there does not withhold anything from the measurements, which are of the downmix.
@@ -416,7 +418,7 @@ The decoder (`Mp3ProDecoder`, codec `mp3pro`) takes the streams that [mp3PRO ele
 PlusV was developed by VLSI Solution Oy. Its data lie in the ancillary bytes of Layer III frames ([mp3v.md](../design/mp3v.md) is the design; [MP3+V](../../src/Encspect.Host/Topics/mp3v.md) the background article). The syntax is that of the PlusV Specification, revision 1.1.
 
 - **Candidates:** MPEG-1 and MPEG-2 Layer III. An MPEG-2 core means a half-rate stream, whose output has twice the core's rate; an MPEG-1 core a full-rate one. MPEG-2.5 is left out.
-- **Detection:** within the first 101 frames with side information, a frame's data start with the sync word and read whole as a mixed frame, and the next frame's continue it or the stream ends there. MP3+V evidence wins over the mp3PRO and MP3 Surround signatures.
+- **Detection:** within the first 101 frames with side information, a frame's data start with the sync word and read whole as a mixed frame, and the next frame's continue it or the stream ends there. MP3+V evidence wins over the mp3PRO signature and over MP3 Surround's unverified elements; verified MP3 Surround elements (R4) win over it.
 - **Read:** every block's fields. A frame's data can be decoded, or they are off because there are none, a block does not read whole, they wait for a fat block after missing or broken data or MP3 frames lost or cut, or the data declare another channel count than the core's (then every frame of the stream).
 - **Levels** are shown in dB relative to a full-scale sine. The specification counts a factor of 2 in energy as 6 dB, so its level steps of 4, 2 and 1 dB are shown as 2.0, 1.0 and 0.5 dB.
 - **Reported:**
@@ -473,7 +475,7 @@ Mono, stereo, or the two discrete programs of dual channel. Where the file carri
 - **LAME before 3.90 has no LAME tag.** Its VBR modes (`-v`, `--r3mix` from 3.88) write a Xing header with the version ("LAME3.20", "LAME3.88 (beta)") in the nine or more bytes after the header's fields, which names the encoder with medium confidence (checked on 3.20 to 3.89b). 3.80 and later also drain the version into the padding (low confidence alone). CBR streams before 3.80 (checked on 3.20, 3.34, 3.57 and 3.70) carry nothing that names the encoder, and the analyzer names none; mp3guessenc says only "dist10 encoder or other encoder". Those builds also leave a truncated last frame (`mpeg-audio.frame-truncated`).
 - **Helix:** the maintained Helix encoder (hmp3 5.2.4) writes a LAME tag whose encoder string is `LAMEH5.24`; it names Helix, not LAME, with the tag's confidence.
   - A fork of it with a lossless re-coding step (A1, below) writes the same tag and string, since it identifies itself as 5.2.4; the analyzer names its files "Helix MP3 Encoder 5.24" like the original's, and cannot tell the two apart from the tag.
-- **mp3PRO and MP3 Surround** name the encoder with medium confidence: Fraunhofer's MP3 Surround encoder, or an mp3PRO encoder, since several licensees wrote those (see "Ancillary data"). It is low where damaged frames are left out (R4), and for MP3 Surround also where fewer than 8 elements have a CRC that holds.
+- **mp3PRO and MP3 Surround** name the encoder with medium confidence: Fraunhofer's MP3 Surround encoder, or an mp3PRO encoder, since several licensees wrote those (see "Ancillary data"). It is low where damaged frames are left out (R4), and for MP3 Surround also where fewer than 8 elements have a CRC that holds. MP3 Surround elements name Fraunhofer only where the 12 bits behind the CRC are 0x603, as its encoder 1.5 writes them, and no LAME or Gogo string is in the ancillary data: another program can add elements to any stream.
 - **The Original File Length block** names Fraunhofer with medium confidence; a VBRI header still decides the encoder, with high confidence.
 
 ### Signatures in the padding

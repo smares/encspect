@@ -19,24 +19,74 @@ internal static class SurroundElement
 
     public static int StoredCrc(ReadOnlySpan<byte> data) => ((data[2] & 0x0F) << 8) | data[3];
 
-    // Generator x^12 + x^11 + x^3 + x^2 + x + 1 (0x80F), initial value 0xFFF, no final inversion, most significant bit first.
+    // The 12 bits behind the CRC, which Fraunhofer's encoder 1.5 writes as 0x603 in every element (-1 where the element is too short).
+    public const int Fraunhofer15Configuration = 0x603;
+
+    public static int Configuration(ReadOnlySpan<byte> element) => element.Length >= 6 ? (element[4] << 4) | (element[5] >> 4) : -1;
+
+    // Generator x^12 + x^11 + x^3 + x^2 + x + 1 (0x80F), initial value 0xFFF, no final inversion, most significant bit first. Table driven: the search tries
+    // it at every place that has the sync pattern.
     public static int Crc(ReadOnlySpan<byte> data)
     {
         int crc = 0xFFF;
         foreach (byte b in data)
         {
-            for (int bit = 7; bit >= 0; bit--)
-            {
-                bool top = (crc & 0x800) != 0;
-                crc = (crc << 1) & 0xFFF;
-                if (top ^ (((b >> bit) & 1) != 0))
-                {
-                    crc ^= 0x80F;
-                }
-            }
+            crc = ((crc << 8) & 0xFFF) ^ CrcTable[((crc >> 4) ^ b) & 0xFF];
         }
 
         return crc;
+    }
+
+    private static readonly ushort[] CrcTable = BuildCrcTable();
+
+    private static ushort[] BuildCrcTable()
+    {
+        var table = new ushort[256];
+        for (int i = 0; i < table.Length; i++)
+        {
+            int crc = i << 4;
+            for (int bit = 0; bit < 8; bit++)
+            {
+                crc = (crc & 0x800) != 0 ? ((crc << 1) ^ 0x80F) & 0xFFF : (crc << 1) & 0xFFF;
+            }
+
+            table[i] = (ushort)crc;
+        }
+
+        return table;
+    }
+
+    // Whether an element with a right CRC starts the data.
+    public static bool IsVerified(ReadOnlySpan<byte> data)
+    {
+        if (!HasSync(data) || data.Length < HeaderBytes)
+        {
+            return false;
+        }
+
+        int length = Length(data);
+        return length >= HeaderBytes && length <= data.Length && Crc(data[HeaderBytes..length]) == StoredCrc(data);
+    }
+
+    // The first place in the data where an element with a right CRC starts, -1 where none does.
+    public static int Find(ReadOnlySpan<byte> data)
+    {
+        for (int from = 0; ;)
+        {
+            int at = data[from..].IndexOf((byte)0xCF);
+            if (at < 0)
+            {
+                return -1;
+            }
+
+            from += at;
+            if (IsVerified(data[from..]))
+            {
+                return from;
+            }
+
+            from++;
+        }
     }
 }
 
@@ -69,13 +119,25 @@ internal sealed class SurroundScan
 
     public long ElementBytes { get; private set; }
 
-    // The elements whose marker is followed by a length that fits, whether or not the CRC holds.
-    public int Marked => Verified + Failed;
+    // The elements at the two places where the encoder writes them (the segment's start, or behind the first frame's Original File Length block) whose
+    // marker is followed by a length that fits, whether or not the CRC holds.
+    public int Marked => _verifiedInPlace + Failed;
+
+    // Whether the elements carry what Fraunhofer's encoder 1.5 writes behind the CRC: the verified ones decide, the failed ones where none verifies.
+    public bool IsFraunhofer => Verified > 0 ? _otherConfigurations == 0 : Failed > 0 && _otherFailedConfigurations == 0;
+
+    private int _verifiedInPlace;
+    private int _otherConfigurations;
+    private int _otherFailedConfigurations;
 
     // The frames whose segment has no element, and the record of the first of them.
     public int Missing { get; private set; }
 
     public int FirstMissing { get; private set; }
+
+    // A verified element in a VBR header frame, which has no audio: a converter writes one behind the header's own bytes. It counts in the checksum
+    // tally only.
+    public (SurroundRecord Record, ByteRange[] Ranges)? Header { get; set; }
 
     public void AddMissing(int frame)
     {
@@ -83,7 +145,7 @@ internal sealed class SurroundScan
         Missing++;
     }
 
-    public void Add(SurroundRecord record, IReadOnlyList<ByteRange> ranges)
+    public void Add(SurroundRecord record, IReadOnlyList<ByteRange> ranges, bool isInPlace, int configuration)
     {
         if (ranges.Count > 1)
         {
@@ -95,10 +157,13 @@ internal sealed class SurroundScan
         {
             case SurroundStatus.Verified:
                 Verified++;
+                _verifiedInPlace += isInPlace ? 1 : 0;
+                _otherConfigurations += configuration == SurroundElement.Fraunhofer15Configuration ? 0 : 1;
                 ElementBytes += record.Bytes;
                 break;
             case SurroundStatus.CrcFailed:
                 Failed++;
+                _otherFailedConfigurations += configuration == SurroundElement.Fraunhofer15Configuration ? 0 : 1;
                 ElementBytes += record.Bytes;
                 break;
             default:

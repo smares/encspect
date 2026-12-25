@@ -557,7 +557,8 @@ class Layer3Fixture(Fixture):
             for group in streams_of(inside):
                 first = group[0][0]
                 version = mpeg.VERSION_NAMES[first.version]
-                enhancement, total, block = ancillary_scan.scan([segments[entry["offset"]] for _, entry in group], version, first.rate)
+                mono = next((f.mode == "Mono" for f, entry in group if not is_header(f)), False)
+                enhancement, total, block = ancillary_scan.scan([segments[entry["offset"]] for _, entry in group], version, first.rate, mono)
                 offsets = {entry["offset"] for _, entry in group}
                 audio = [frame for frame, entry in self.layer3
                          if entry["offset"] in offsets and not entry.get("truncated") and not is_header(frame)]
@@ -1222,7 +1223,7 @@ def mp3pro_short_stream():
 
 def surround_elements(count):
     """MP3 Surround elements of 20 bytes, each with other data and a right CRC-12."""
-    return [ancillary_scan.surround_element(bytes((k * 37 + i * 5 + 3) & 0xFF for i in range(16))) for k in range(count)]
+    return [ancillary_scan.surround_element(b"\x60\x30" + bytes((k * 37 + i * 5 + 3) & 0xFF for i in range(14))) for k in range(count)]
 
 
 @fixture

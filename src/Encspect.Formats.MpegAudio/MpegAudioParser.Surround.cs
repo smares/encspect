@@ -57,11 +57,16 @@ public sealed partial class MpegAudioParser
     private static Node SurroundElementNode(BuildContext build, SurroundScan scan, int at)
     {
         SurroundRecord r = scan.Records[at];
-        byte[] data = build.Store.Span(r.Data, r.Bytes).ToArray();
         IReadOnlyList<ByteRange> ranges = scan.Ranges.TryGetValue(at, out ByteRange[]? pieces) ? pieces : [new ByteRange(r.Offset, r.Bytes)];
+        return SurroundElementNode(build, r, ranges, Explain.SurroundElement);
+    }
+
+    private static Node SurroundElementNode(BuildContext build, SurroundRecord r, IReadOnlyList<ByteRange> ranges, string description)
+    {
+        byte[] data = build.Store.Span(r.Data, r.Bytes).ToArray();
         var mapped = new MappedBytes(data, ranges);
         int bits = r.Bytes * 8;
-        Node element = Node.FromBits("Surround Element", mapped, 0, bits, Bytes(r.Bytes), NodeKind.Detail, Explain.SurroundElement, Topics.Mp3Surround);
+        Node element = Node.FromBits("Surround Element", mapped, 0, bits, Bytes(r.Bytes), NodeKind.Detail, description, Topics.Mp3Surround);
         void Field(string name, int from, int to, NodeValue value, string description, string? topic = null)
         {
             if (to <= bits)

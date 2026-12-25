@@ -411,7 +411,7 @@ public sealed partial class MpegAudioParser
 
         if (surrounds.Count > 0)
         {
-            long checkedElements = surrounds.Sum(s => (long)(s.Verified + s.Failed));
+            long checkedElements = surrounds.Sum(s => (long)(s.Verified + s.Failed + (s.Header is null ? 0 : 1)));
             tallies.Add(new ChecksumTally
             {
                 Name = SurroundCrc,
