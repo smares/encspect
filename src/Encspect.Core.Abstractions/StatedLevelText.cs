@@ -68,13 +68,14 @@ public static class StatedLevelText
             ? $"{_invalidKey} holds \"{_invalidValue}\", which is no gain in dB, peak or reference level, so nothing is listed for it."
             : $"{InvalidCount} ReplayGain fields hold no gain in dB, peak or reference level, so nothing is listed for them; the first, {_invalidKey}, holds \"{_invalidValue}\".";
 
-        public void Add(string key, string value, Func<Node> node)
+        // scope: what a key that names neither the track nor the album applies to (Matroska's REPLAYGAIN_GAIN, whose Tag says it).
+        public void Add(string key, string value, Func<Node> node, StatedScope? scope = null)
         {
             ArgumentNullException.ThrowIfNull(key);
             ArgumentNullException.ThrowIfNull(value);
             ArgumentNullException.ThrowIfNull(node);
             string field = key.ToUpperInvariant();
-            StatedScope scope = field.Contains("ALBUM", StringComparison.Ordinal) ? StatedScope.Album : StatedScope.Track;
+            StatedScope applies = scope ?? (field.Contains("ALBUM", StringComparison.Ordinal) ? StatedScope.Album : StatedScope.Track);
 
             // A zero character after a value (a terminator some writers store) is not part of it.
             ReadOnlySpan<char> span = value.AsSpan().TrimEnd('\0').Trim();
@@ -85,7 +86,7 @@ public static class StatedLevelText
                 readable = TryGain(text, out int gain);
                 if (readable)
                 {
-                    Hold((StatedQuantity.Gain, gain, scope, field, node));
+                    Hold((StatedQuantity.Gain, gain, applies, field, node));
                 }
             }
             else if (field.EndsWith("PEAK", StringComparison.Ordinal))
@@ -93,7 +94,7 @@ public static class StatedLevelText
                 readable = TryPeak(text, out double fraction);
                 if (readable && fraction > 0)
                 {
-                    Hold((StatedQuantity.Peak, StatedLevel.AmplitudeHundredths(fraction), scope, field, node));
+                    Hold((StatedQuantity.Peak, StatedLevel.AmplitudeHundredths(fraction), applies, field, node));
                 }
             }
             else

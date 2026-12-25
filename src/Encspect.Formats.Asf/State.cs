@@ -259,6 +259,9 @@ internal sealed class State(ParseContext context, ByteReader reader)
 
     public Node? TagNode { get; set; }
 
+    // The replaygain_* attributes by the stream number they name, 0 for the whole file, in the order first seen.
+    public SortedDictionary<int, StatedLevelText.ReplayGain> ReplayGain { get; } = [];
+
     public StreamEntry? Stream(int number) => StreamsByNumber.GetValueOrDefault(number);
 }
 

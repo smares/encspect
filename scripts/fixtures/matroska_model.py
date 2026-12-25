@@ -259,6 +259,7 @@ ID = {
     "BlockAdditions": 0x75A1, "BlockMore": 0xA6, "BlockAddID": 0xEE, "BlockAdditional": 0xA5, "CodecState": 0xA4,
     "CuePoint": 0xBB, "CueTime": 0xB3, "CueTrackPositions": 0xB7, "CueTrack": 0xF7, "CueClusterPosition": 0xF1, "CueRelativePosition": 0xF0,
     "Tag": 0x7373, "Targets": 0x63C0, "TargetTypeValue": 0x68CA, "SimpleTag": 0x67C8, "TagName": 0x45A3, "TagString": 0x4487,
+    "TagBinary": 0x4485, "TagTrackUID": 0x63C5, "TagChapterUID": 0x63C4,
     "EditionEntry": 0x45B9, "ChapterAtom": 0xB6, "ChapterUID": 0x73C4, "ChapterTimeStart": 0x91, "ChapterDisplay": 0x80, "ChapString": 0x85,
     "AttachedFile": 0x61A7, "FileName": 0x466E, "FileMediaType": 0x4660, "FileData": 0x465C, "FileUID": 0x46AE,
     "SilentTracks": 0x5854, "SilentTrackNumber": 0x58D7,
