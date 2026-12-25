@@ -7038,7 +7038,15 @@
                       "name": "Independent Surround Frames",
                       "value": "20 frames (100.0%)",
                       "offset": 0,
-                      "length": 31300
+                      "length": 31300,
+                      "children": [
+                        {
+                          "name": "Independent",
+                          "value": "20 frames (100.0%)",
+                          "offset": 0,
+                          "length": 31300
+                        }
+                      ]
                     },
                     {
                       "name": "Surround Delta Coding",
@@ -7050,7 +7058,21 @@
                       "name": "Surround Level Refinement",
                       "value": "1 of 40 sets (2.5%)",
                       "offset": 0,
-                      "length": 31300
+                      "length": 31300,
+                      "children": [
+                        {
+                          "name": "Refined",
+                          "value": "1 set (2.5%)",
+                          "offset": 0,
+                          "length": 31300
+                        },
+                        {
+                          "name": "Not refined",
+                          "value": "39 sets (97.5%)",
+                          "offset": 0,
+                          "length": 31300
+                        }
+                      ]
                     },
                     {
                       "name": "Surround Channel Activity",
@@ -7059,38 +7081,52 @@
                       "length": 31300,
                       "children": [
                         {
-                          "name": "Front Left",
-                          "value": "37 (92.5%)",
+                          "name": "Active",
+                          "value": "222 sets (92.5%)",
                           "offset": 0,
-                          "length": 31300
+                          "length": 31300,
+                          "children": [
+                            {
+                              "name": "Front Left",
+                              "value": "37 sets (92.5%)",
+                              "offset": 0,
+                              "length": 31300
+                            },
+                            {
+                              "name": "Front Right",
+                              "value": "37 sets (92.5%)",
+                              "offset": 0,
+                              "length": 31300
+                            },
+                            {
+                              "name": "Front Center",
+                              "value": "37 sets (92.5%)",
+                              "offset": 0,
+                              "length": 31300
+                            },
+                            {
+                              "name": "LFE",
+                              "value": "37 sets (92.5%)",
+                              "offset": 0,
+                              "length": 31300
+                            },
+                            {
+                              "name": "Back Left",
+                              "value": "37 sets (92.5%)",
+                              "offset": 0,
+                              "length": 31300
+                            },
+                            {
+                              "name": "Back Right",
+                              "value": "37 sets (92.5%)",
+                              "offset": 0,
+                              "length": 31300
+                            }
+                          ]
                         },
                         {
-                          "name": "Front Right",
-                          "value": "37 (92.5%)",
-                          "offset": 0,
-                          "length": 31300
-                        },
-                        {
-                          "name": "Front Center",
-                          "value": "37 (92.5%)",
-                          "offset": 0,
-                          "length": 31300
-                        },
-                        {
-                          "name": "LFE",
-                          "value": "37 (92.5%)",
-                          "offset": 0,
-                          "length": 31300
-                        },
-                        {
-                          "name": "Back Left",
-                          "value": "37 (92.5%)",
-                          "offset": 0,
-                          "length": 31300
-                        },
-                        {
-                          "name": "Back Right",
-                          "value": "37 (92.5%)",
+                          "name": "Silent",
+                          "value": "18 sets (7.5%)",
                           "offset": 0,
                           "length": 31300
                         }
@@ -38386,7 +38422,7 @@
       {
         "severity": "Info",
         "code": "mpeg-audio.mp3-surround",
-        "message": "The stream is MP3 Surround: its 7785 bytes of ancillary data hold 20 elements of spatial data, 20 of them with a CRC-12 that holds, from which an MP3 Surround decoder restores 5.1 channels. Only the stereo downmix is decoded here, as decoders without MP3 Surround support play it; the data inside the elements are not decoded.",
+        "message": "The stream is MP3 Surround: its 7785 bytes of ancillary data hold 20 elements of spatial data, 20 of them with a CRC-12 that holds, from which an MP3 Surround decoder restores 5.1 channels. Only the stereo downmix is decoded here, as decoders without MP3 Surround support play it; the elements are read but not applied.",
         "offset": 0,
         "length": 31300,
         "path": [
