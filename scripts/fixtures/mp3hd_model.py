@@ -143,13 +143,96 @@ def residual_cases():
     ]
 
 
+def is_stuffed(writer):
+    """Whether the byte being written has had its stuffed bit."""
+    return writer.previous == 0xFF and writer.bits[:3] == [1, 1, 1]
+
+
+def field_case(name, unread, first, second, total, checked, seed):
+    """A mono granule whose check field lies as one of the description's examples: unread bits left in the byte its block ends in, that byte or the next one
+    stuffed. The residual is searched for; the first MP3 line makes the sum of lines and residual the wanted one."""
+    random = Random(seed)
+    while True:
+        values = [random.next(5) - 2 for _ in range(576)]
+        for line in range(3):
+            values[line] = random.next(1 << (2 + random.next(14))) * (1 - 2 * random.next(2))
+        writer = Writer()
+        writer.start_granule()
+        write_block(writer, values)
+        if 8 - len(writer.bits) != unread or is_stuffed(writer) != first:
+            continue
+        shift = int(second if unread < 4 else first)
+        length = unread + 8 - shift if unread < 4 else unread
+        value = (total & ((1 << (length + shift)) - 1)) >> shift
+        next_stuffed = False
+        for position, i in enumerate(range(length - 1, -1, -1)):
+            writer.bit(~value >> i)
+            next_stuffed = next_stuffed or (position >= unread and is_stuffed(writer))
+        if writer.bits or next_stuffed != second:
+            continue
+        return {
+            "name": name,
+            "data": base64.b64encode(bytes(writer.data)).decode(),
+            "line": total - sum(values),
+            "value": value,
+            "bits": length,
+            "checked": checked,
+        }
+
+
+def field_cases():
+    return [
+        field_case("one byte, not stuffed", 6, False, False, 30581, True, 21),
+        field_case("one stuffed byte", 4, True, False, 25204, True, 22),
+        field_case("first byte stuffed", 2, True, False, 35527, True, 23),
+        field_case("second byte stuffed", 2, False, True, 37913, True, 24),
+        field_case("all stored bits zero", 6, False, False, 63, False, 25),
+        field_case("all ones after a lost bit", 4, True, False, 30, True, 26),
+    ]
+
+
+def mode_case(mode, seed):
+    """A stereo granule whose residual is coded in stereo mode 2 (left/side) or 3 (side/right), the mode in two inverted bits."""
+    random = Random(seed)
+    while True:
+        first = [random.next(81) - 40 for _ in range(576)]
+        second = [random.next(81) - 40 for _ in range(576)]
+        x, y = random.next(100_000), random.next(100_000)
+        total = x + y
+        for a, b in zip(first, second):
+            left, right = {2: (a, a - b), 3: (a + b, a)}[mode]
+            total += left + right
+        writer = Writer()
+        writer.start_granule()
+        writer.put(~mode, 2)
+        write_block(writer, first)
+        write_block(writer, second)
+        unread = 8 - len(writer.bits)
+        if is_stuffed(writer):
+            continue
+        length = unread if unread >= 4 else unread + 8
+        value = total & ((1 << length) - 1)
+        if value == (1 << length) - 1:
+            continue
+        stuffed = False
+        for i in range(length - 1, -1, -1):
+            writer.bit(~value >> i)
+            stuffed = stuffed or is_stuffed(writer)
+        if writer.bits or stuffed:
+            continue
+        return {"mode": mode, "data": base64.b64encode(bytes(writer.data)).decode(), "left": x, "right": y, "value": value, "bits": length}
+
+
+def mode_cases():
+    return [mode_case(2, 31), mode_case(3, 32)]
+
+
 # The scalefactor band widths of ISO/IEC 11172-3 Table B.8 for MPEG-1 at 44.1 kHz.
 LONG_WIDTHS = [4, 4, 4, 4, 4, 4, 6, 6, 8, 8, 10, 12, 16, 20, 24, 28, 34, 42, 50, 54, 76, 158]
 SHORT_WIDTHS = [4, 4, 4, 4, 6, 8, 10, 12, 14, 18, 22, 30, 56]
 MIXED_LONG = 8
 PRETAB = [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 2, 2, 3, 3, 3, 2, 0]
 
-TABLES = pathlib.Path(__file__).resolve().parents[2] / "src/Encspect.Formats.MpegAudio/Mp3Hd/Mp3HdTables.cs"
 
 
 def single(value):
@@ -393,7 +476,7 @@ def plain_between_hash(seed, cases):
 
 
 def vectors():
-    return {"residual": residual_cases(), "lines": lines_hash(11, 400), "stereo": stereo_hash(12, 400), "plain_between": plain_between_hash(13, 600)}
+    return {"residual": residual_cases(), "lines": lines_hash(11, 400), "stereo": stereo_hash(12, 400), "plain_between": plain_between_hash(13, 600), "fields": field_cases(), "modes": mode_cases()}
 
 
 def main():
@@ -403,6 +486,7 @@ def main():
         # The constants as the file has them, long strings joined again.
         text = re.sub(r'" \+\s+"', "", test.read_text())
         wanted = [c["data"] for c in out["residual"]] + [c["sha256"] for c in out["residual"]] + [out["lines"], out["stereo"], out["plain_between"]]
+        wanted += [c["data"] for c in out["fields"] + out["modes"]]
         missing = [w for w in wanted if w not in text]
         print(f"mp3HD vectors: {len(wanted)} compared, {len(missing)} missing")
         sys.exit(1 if missing else 0)

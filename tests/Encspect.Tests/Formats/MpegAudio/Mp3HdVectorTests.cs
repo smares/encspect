@@ -134,6 +134,89 @@ public class Mp3HdVectorTests
         Assert.Equal("60a8554f2bf48f794948cb820c4b65f2ffca9391e00647fb27d45be5c39824a4", Convert.ToHexStringLower(hash.GetHashAndReset()));
     }
 
+    // The description's examples of the check field: one byte; one stuffed byte; the first or the second of two bytes stuffed; all stored bits zero, which means not
+    // checked; and all ones after a bit lost to stuffing, which is checked. line is the only nonzero MP3 line.
+    [Theory]
+    [InlineData(
+        "fnbd2wkhBXxV3PWXdGUZrLDZakR3ea2LQ8mbdltvbsAaru95rpEa3ptNGlhG51Xsl7b2mwTRd5PHc8q7zLXpH0AgaQkpu62U3Zu7NmSzNrG2Je7dNt1rW7daaDqzwXSu7m2yzYQa3ZResqu5vN3hLb" +
+        "XdsmzJNmaigKnZrVbe9t2EQaOt7ebrtWu7V55zu8yvWLOltlNlRjuPe2soNt4qHvap1NfBIbZZqSXdm10rrou7222Vk01kmydarrvS88S7HYGsYJTvb3LYpv/v+cs+OFgNCg==",
+        18170, 53, 6, true)]
+    [InlineData(
+        "e1rL0bc7ldrLaO18zbGyxdlBdL3mO9CyAMoV253RCkpvJZGUZ62T3rF8hG3Srb0jsJUkEvWku2E27Wtmu1Xtk1bdJGu3WTbK7CpN1LU27ANpF14JvUjoOlL7WAaF3XSakgUhhPc17ZYye9tdLEkm66" +
+        "0S3WrudH11LSNkjbuw0LBfO7RV720bWlm7k27pGyRZuiRl953tZJSSSTayTtdtgSm7aaSaJFiu457vW7okJbJIrLdjtjIEdjJbptbITd2NtpbN3ZYJlA01P//uP3Gs1f/l",
+        2210, 10, 4, true)]
+    [InlineData(
+        "d2iHam12Slt1JsjV0kpV2MkpdlkasmkNW3YaErLu0I7umzTNskALu2jtjKvD6514l2woMZ7V6UNsbAsdlGsPG01Nu0ul023dZdA21q3XtbVorLnerW1hqawrp0XdutoBeGt56PbsgW6Or01K0bJD6V" +
+        "1rtgBeSPXpsu0SZNWUe2ur4lr62TSyErrLrTVxq92uxupsu2MkgSa7stV2CtK7su67dK2AXZE1rup60Xb6aQ0bYGlfL3tLqXXWkKbqCaXbe11rXZt2Qsls3dG0gv/v/tj5/0yg/+k4",
+        26975, 711, 10, true)]
+    [InlineData(
+        "e7ZCWTda0u1taWoembe0ulZqKvePaVjutadHbpptlSybZsVabe9PBrGQklbV8J27Y8StjpNutqD696TR02JJdIlhG4toX23XUksZtWOvqZ7Za7Jo0jdLds0Ldu6aBbXdddtBuOm67KWxmtkghNrQ55" +
+        "612rq+202slspEruOz5du7uskiRUm23WwZs2sWRVnZnbca7KRR9pp1Zsgx27WWa7SbNk2wTaEbbutozbTSJZthqkmyysk3Saxaaw620llhY6NDtpGaAK9e8Ug3dj//7jf1Ll//4w==",
+        52958, 12, 9, true)]
+    [InlineData(
+        "f7zrrt01d02Nhuu7SDuo3VZ49tlcvbRe83zzaRe8ds1l2u7ZELCBm4vaFtrY66x8CvSrrc9Yes7e0mlVXu729E0QQeNeavUju1ko1J2O228Td0UUVK7ssbtla6N69N2VYmms6FKzb3StYuzdg7AdTe" +
+        "eHufGimt7U6DNNkrpNbLCWTdrpLYuwpCals3aNSmvuhtlXZdbV27oV13ZTZoohqyhusXULz0dxYPtNFu6hTjk9qN104R7bWeuu62s3dbaV27WNhtNmlbah7y3f+3/+oHUA",
+        428, 63, 6, false)]
+    [InlineData(
+        "dV7y3h6ak3U2u667u21CSDNIRCOrrvN2lu0NYaNS8nt3mOljN20m7tSbpDrHXbuhNAsX1g3g9t1m3XdkAuxl2m0u0u7CstS+fEqVV7eZnG07RYbWPrtNm0JNBlupWO2T3tS02mhNbNmgupp15pJuy2" +
+        "SZKSl100tqLe63XMljprKQ3brC7syGxtKry9nobrdze0m7rok1jNS9G663bXSOkV3SA7wy7dWO2sZ6s9ta+3XYNinFeTvVc7D3PIrXLr1DQsgbq7dmpUhYW9pLf//tRIftgP/g",
+        -4886, 15, 4, true)]
+    public void A_check_field_is_read_across_stuffed_bytes(string data, int line, int value, int bits, bool isChecked)
+    {
+        var lines = new Mp3HdFrameLines();
+        lines.Lines[0][0] = line;
+
+        Mp3HdGranule granule = ReadGranule(data, 1, 0, lines);
+
+        Assert.Equal((value, bits, isChecked ? Mp3HdCheck.Holds : Mp3HdCheck.Unchecked), ((int)granule.CheckValue, (int)granule.CheckBits, granule.Check));
+    }
+
+    // Residuals coded left/side (2) and side/right (3), the mode in two inverted bits.
+    [Theory]
+    [InlineData(
+        "YVU3Zhra0hafXCThkZGBmUhUUm3JHrWSNHZpwVwS0ac2Hq3912ZvIsnNMM1O1ePzay68+ay5Hn6+0TdV3rZMiMj5GOQARdqxLAViasafQ3w8iMwhIbRi7lCRKoQMtQcBTNYtOU27VNUBGT6UUgKlBI" +
+        "WRJBDgsytOXBgpIQBD2zhp1QyBTg6sJMPMipCy0IlAYm1THmLJX4dK+vIqaWnaCkCRYxHdikbadSdHpIEBaB2hv3m9LeKCplIZHT7jUmVaszR9WxckNJujo5Qouo7BQ0A9abRuym1jKgkOgDuatB6I" +
+        "IqNXgFAujg7TIzKgh7yusauXjT3Y2awJs0ULUIHavFZMGROSHo19tqjCAdm5dZavs1QOStjxkNPcuRIKcQJBEaZcW9FiyttZffnXiFUnOFJzRq+vWvXN1MeQbIrgNWkxeRuj60S9CRO6EpgJZEzZjR" +
+        "okNvhopmivbq7T9BvW3rtmfTioqjPUow+89KU5ycHAUNugCD1ZG0WE33p6ZlvVFgQlkeSHeQhQYabHUsxtKFDK0WYGKVm25hUWtWm25K4SNEVbcjEUiEPUmV1JloS6ujPzTEq+9DlqMJL3ZyeoSCcX" +
+        "JH1NEqHtwjoUmckJNKYxhOuhAEDMdI2Y4qYpRvRvc0l9KPHBwMtFDHhAGYzdmA5cWoOlQ6pssG9YUzJ42ztJPwSqR2+VWBx7sGWOpM7UCCSFjHzG9aGKTziBtZMMJNGnV6gABlhYwnZsyV6XIvKRgp" +
+        "d2ztmWat1WoYjsQUdOMDqkEQMW6qce1eYm3QpUa5WuX98Per044bJKrkPSt2xKmgINd665CPWM4PSjTwqW9IbJh0xps2YeC5GVGGlW6GfoG2qZiNE8Ka6Gy5e72DQZcuNYiAyyKQl05HQ1s6uDg42j" +
+        "FA6ZAlKpXd4JNtK67c4SbN2Ipdt6TAQV4+Hu2t2gFDgQJAe+vS1QqxMfXq1lLyQFUPedrMCFmMM7env1LAKalvARzcSxAw7ezdC7V8DbflhjxZiAQp+bsEzSYV+OJLYAsTc2zIq5lC7Wqz51m8DJMQ" +
+        "KkHKhhQlOIpyRKOjhDl2lFlgEpdtIjQ0mjuQ0aNbdgl0YETtQtZqjTkUnHQ+8SVAatdCQFnxlQYJWLW0b9gpKDpXaFZXYiRMdTvLiqqUhcX39+Xcci5MkWUBxqVRIuFAyX4hpUG9KIkku2bM3aqz1I" +
+        "FKHOpim5ckpiXbMqZqxASFZO107M3yc6WPvtTBlWOigxKDHFI8XFzQgQwQQGbz9yGGmnRA9YJIR1ioLeNtVUJlxEksHQoakK3cR2g9cssebSltLZeoJMAQZaRe6Dsf0=",
+        2, 673, 39008, 2, 9)]
+    [InlineData(
+        "CQ+xeD1zdaiemfSDQdrdGirSzJyRW2mTo73qNuLUpbQeKrzGnRoSaEtngh4doZIeYzg044WSiBvVo1+ZE3oxkkmLF3t+yxRtWoaSpBEIwygHDgaTN+cVq7gAC7usGwV1dmVsyqk+PI3oe22VlWohGR" +
+        "RZqV95KbRN3t4XDyYSSrDa4xaQJz5GYTp0ApVYLcia0azv2kScOhGoSpULRhJJHMOJQxKTLtqXqxXNTKjpbQCHDyw9srTullo3b1attlbIl4kIq5ojSttvfoCJL7diFFW34OOFcar5cWAnzCGt8TJT" +
+        "MpWLRKdwnLokoWyxaTFT048+REIgSREVOl2o8RPAQY6sJF2nd8mHqg7JlluDAsp0JbFHT1rSBbLdPIHj1d25AmQYwhfKxYSiHSjFtytC2BlGBlCJojKFR01GoXEj7ztIaZEiI1WGmlUE4i0knXIA0t" +
+        "BIjV2YNe2ZIjAD2+P3Ll4fNCtQln6lmPaLuzdqnOPCrtlS4KVefqjTdm9F246LfAzEsEWOStAgxKEtKAH6VKHGMB0a9XenlP7U3cfiw6zW+pPbYAOp5pkhOEFY1SZoEyFmgJVRkC7uXZsEG3bs0OOF" +
+        "xF6Yu0IuUB2J0zQE3K8paFEn47Ondu7xNMPYWoDoYIH2odKZPTmTQoOHAhI+KffKZ3X6d+HShZk4ZpAkF92CCjrS5G9MkLEkVjKthibUsDTaQODMpyDK26aGB7sUTMdvVQi8ydAMb7VwuoXDcPWPHq" +
+        "z7dIvPjQZ8NGTwQYaie7pX5MasTA7EiWHyF+nXakpiXIxh2uCfpQsdXAINArEd4eZjbO7MkDkwZfjo6bMGWt2raEkRDqm6m3mzJmBn34ewGkaJIAqyIICNvy8uXdvKRYOFX2g9GVTDkSTFhFCbuz9W" +
+        "1rhiZUODOlIm1IBaUiSLiYiam6qLrblc/Zox8ZsWXqzgSVKxYHm0HWNQSzv0o6Auww06EDoTLqWjHMPGUzGnzN2piQcXZIr79msYFxBcZDEJaa/THOCBxYKQ3RXNnxnEV9eHZgvVadsrTvNwtW1EAp" +
+        "T46FXmtNgR4MssFsZHQo79IZesToUUzNoAJO3CbqG1SHrgpEey7OkHx9WJKhaD5kw6i1lI1rdcrVjJ7NYjbHmvXATYgM2g6yi7rMo6sAEuMADQM4BUCvw9Zadc3ZpMNHhnZ116YEiVqzAQTVvXXRAJ" +
+        "cqkU8OR0Lm9ym9AIOTq514DunSVYBQ2Cq2agMWSomFG0ZlcOHsnUXoggPX0HIBRRk3Rjg9GUsMVrjYpm/AtIzX5pt0nHhHhICCVMwGLmqzqjC1YWVApit5VtrWXGnqEDB0A=",
+        3, 96306, 33470, 191, 9)]
+    public void The_residual_stereo_modes_two_and_three_are_undone(string data, int mode, int left, int right, int value, int bits)
+    {
+        var lines = new Mp3HdFrameLines();
+        (lines.Lines[0][0], lines.Lines[1][0]) = (left, right);
+
+        Mp3HdGranule granule = ReadGranule(data, 2, 2, lines);
+
+        Assert.Equal((mode, value, bits, Mp3HdCheck.Holds), ((int)granule.StereoMode, (int)granule.CheckValue, (int)granule.CheckBits, granule.Check));
+    }
+
+    private static Mp3HdGranule ReadGranule(string data, int channels, int stereoModeWidth, Mp3HdFrameLines lines)
+    {
+        byte[] bytes = Convert.FromBase64String(data);
+        var payload = new TagPayload("XHD3", new Node("Data", 0, bytes.Length), new ByteReader(new MemoryStream(bytes)), 0, bytes.Length, bytes.Length, false, 0, bytes.Length);
+        var reader = new Mp3HdFrameReader(new Mp3HdBitReader(payload, bytes.Length, true), channels, stereoModeWidth, bytes.Length);
+        long compared = 0;
+        long held = 0;
+        Assert.True(reader.TryRead(0, lines, out Mp3HdFrame frame, ref compared, ref held));
+        Assert.Equal((1, bytes.Length), (frame.Granules, frame.Length));
+        return frame.First;
+    }
+
     private static void Append(IncrementalHash hash, ReadOnlySpan<int> values)
     {
         var bytes = new byte[values.Length * 4];
