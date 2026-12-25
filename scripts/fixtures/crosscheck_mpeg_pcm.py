@@ -80,6 +80,9 @@ R4 = (
 )
 R5 = (
     "FFmpeg 6.1.1 differs from the analyzer (largest 0.125 of full scale) in the granules of the ranges (FFMPEG_RANGES) of a stream whose channel mode changes (mpeg-audio.channel-mode-changed); the cause in FFmpeg's handling was not traced")
+R11 = (
+    "FFmpeg 6.1.1 differs from the analyzer (largest 0.18 of full scale) in the two granules after the join of two encodes' frames (FFMPEG_RANGES), where the appended file's first frame has a main_data_begin "
+    "of 0; minimp3 agrees with the analyzer there; the cause in FFmpeg was not traced (black box)")
 R9 = (
     "the analyzer applies the de-emphasis the header's emphasis field names (docs/formats/mpeg-audio.md, \"Decoding\"), which {reference} does not: in Encspect's test files FFmpeg 8.0.1, mpg123 1.33.3, madplay and minimp3 "
     "each decode the none, 50/15 µs, CCITT J.17 and reserved streams of every set of emphasis/layer1-steps-* to bit-identical samples (a black-box observation), so the difference is the filter's response, "
@@ -184,6 +187,8 @@ EXPLAINED = {
     },
     "derived-nero-rom-mp3pro-cbr64-element-type-changed.mp3": {"ffmpeg": R5},
     "derived-nero-rom-mp3pro-cbr64-channels-changed.mp3": {"ffmpeg": R5},
+    "mp3pro-then-mp3v.mp3": {"ffmpeg": R11},
+    "surround-then-mp3v.mp3": {"ffmpeg": R11},
     "external-plugger-pro-cbr.mp3": {"ffmpeg": R1},
     "external-plugger-cbr.mp3": {"ffmpeg": R1},
     "external-plugger-original.mp3": {"ffmpeg": R1},
@@ -408,6 +413,8 @@ def minimp3_reference(binary, path, work, frame_offsets=None):
 # The positions of a file that the comparison with FFmpeg leaves out because FFmpeg differs there for a reason listed in EXPLAINED: [first, end), end exclusive. A difference
 # outside them fails, so a change elsewhere in these files is not hidden by the listing, and a range that is not needed fails as stale.
 FFMPEG_RANGES = {
+    "mp3pro-then-mp3v.mp3": [[63360, 64512]],
+    "surround-then-mp3v.mp3": [[23040, 24192]],
     "mixed-block-transitions.mp3": [[14976, 16128], [17856, 19008]],
     "mixed-external-helix-r11-mono.mp3": [[2304, 3456]],
     "external-nero-rom-mp3pro-cbr64.mp3": [[188352, 204480]],
