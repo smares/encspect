@@ -473,10 +473,10 @@ mp3HD keeps the data that restores the original samples in the ID3v2 frame `XHD3
 | `mp3hd.unknown-value` | info | a field of unknown meaning differs from the encodes of the encoder 1.5.0 |
 | `mp3hd.not-decoded` | info | a compressed or encrypted frame, a variant that no known decoder plays, a layer of no bytes, or data in a later tag |
 
-**A tag at ID3v2's size limit.** An ID3v2 tag holds at most 268,435,455 bytes, and the encoder 1.5.0 ends the whole file there, MP3 frames included, without a message. It lays out the table for the source before it encodes, so for a tag within 64 KiB of the limit, with S the header's sample count. A complete file whose table is full (100 entries) has at most g = (S / 1,152 rounded up, + 1) / 100 frames per entry (at least 1); the shorter tables of very short files take other forms and are not held to it.
+**A tag at ID3v2's size limit.** An ID3v2 tag holds at most 268,435,455 bytes, and the encoder 1.5.0 ends the whole file there, MP3 frames included, without a message. It lays out the table for the whole source before it encodes, so the table shows a cut. A complete file whose table is full (100 entries) has at most g = (S / 1,152 rounded up, + 1) / 100 frames per entry (at least 1), with S the header's sample count; the shorter tables of very short files take other forms and are not held to it. For a tag that ends within 64 KiB of the limit:
 
 - a full table with more frames per entry, which otherwise fits, is a warning: the recording is cut off, by about 1,152 × (100 × frames per entry − 1) − S samples or more;
-- else, where S is a multiple of 1,152, it is info: the file may be cut, and with a full table that fits by fewer than 100 frames;
+- else, where S is a multiple of 1,152, it is info: the file may be cut; with a full table that fits, by fewer than 100 frames;
 - else nothing is reported.
 
 A group size too large in a full table of a tag below that is a `mp3hd.size-mismatch`. The rule rests on 11 cut and 110 complete encodes of generated signals.
