@@ -25,7 +25,7 @@ jobs:
       - name: Install flac, wavpack and the compilers
         run: |
           bash scripts/ci/apt_update.sh
-          sudo apt-get install -y flac wavpack g++ make cmake
+          bash scripts/ci/apt_install.sh flac wavpack g++ make cmake
 
       - name: Build lossyWAV for POSIX
         id: lossywav

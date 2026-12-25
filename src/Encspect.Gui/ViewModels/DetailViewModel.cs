@@ -1178,6 +1178,15 @@ public sealed class DetailViewModel : ObservableObject, IDisposable
             row = row.Parent;
         }
 
+        // A frame inside a tag is not one of the stream's, which alone the graphs have.
+        for (TreeRow? above = row?.Parent; above is not null; above = above.Parent)
+        {
+            if (above.Kind == NodeKind.Tag)
+            {
+                return null;
+            }
+        }
+
         return row;
     }
 

@@ -3,6 +3,7 @@
   "series": {
     "Channel Modes": { "form": "entries", "anchor": "Channel Modes", "denominator": "Frames", "findings": ["mpeg-audio.streams-limited"] },
     "Stereo Coding": { "form": "entries", "anchor": "Stereo Coding", "denominator": ["Channel Pairs", "Stereo Coding", "Frames"], "findings": ["monkeys-audio.frames-not-listed", "mpeg-audio.streams-limited"] },
+    "Lossless Stereo Coding": { "form": "entries", "anchor": "Lossless Stereo Coding", "denominator": "Lossless Stereo Coding", "findings": ["mpeg-audio.streams-limited"] },
     "Joint Stereo Modes": { "form": "entries", "anchor": "Joint Stereo Modes", "denominator": "Joint Stereo Modes", "findings": ["mpeg-audio.streams-limited"] },
     "Intensity Stereo Bounds": { "form": "entries", "anchor": "Intensity Stereo Bounds", "denominator": "Intensity Stereo Bounds", "findings": ["mpeg-audio.streams-limited"] },
     "Dynamic Crosstalk Use": { "form": "entries", "anchor": "Dynamic Crosstalk", "denominator": "Transmission Channel Coding", "findings": ["mpeg-audio.streams-limited"] },

@@ -50,6 +50,23 @@ public class Mp3SurroundTests
         Assert.StartsWith("15674 bit/s", rate.Value!.ToString());
     }
 
+    // The levels of one converter file's first element, stated in its manifest: no golden holds them, since they are nodes of the frames, which the goldens hide.
+    [Fact]
+    public void The_first_elements_levels_of_a_converters_file_are_the_manifests()
+    {
+        const string Name = "external-mp3sx-lame-v2-xing";
+        using JsonDocument manifest = JsonDocument.Parse(File.ReadAllText(Path.Combine(Fixtures.FixtureDirectory, "mpeg-audio", "mp3-surround", $"{Name}.expected.json")));
+
+        Node first = Elements(Fixtures.AnalyzeMpeg($"mpeg-audio/mp3-surround/{Name}.mp3"))[0];
+
+        Node block = first.Children.Single(c => c.Name == "Parameter Block");
+        foreach (JsonProperty channel in manifest.RootElement.GetProperty("first_element_levels").EnumerateObject())
+        {
+            Node levels = block.Children.Single(c => c.Name == $"Level Differences, {channel.Name}");
+            Assert.Equal(channel.Value.EnumerateArray().Select(v => v.GetString()), levels.Children.Select(c => c.Value!.ToString()));
+        }
+    }
+
     // The files of Fraunhofer's MP3 SX converter: version 2 with its default gain and a flag of the converter's own in every element.
     [Theory]
     [MemberData(nameof(Converted))]

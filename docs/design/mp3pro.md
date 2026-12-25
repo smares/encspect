@@ -301,6 +301,17 @@ The project's rules hold unchanged: a unit the decoder cannot decode is a gap (t
   - **Frames after them, of the core's state:** a two-channel frame withheld for the second channel's core state is itself wrong to its last sample, and what follows depends on it: the first such frame also withholds the next two frames, the second the next one, the third none, whatever their channels.
   - **Mono frames after them, of the coded references:** a mono frame right after a two-channel frame withheld for the second channel's after-gap span, element CRC or settling is withheld for the same reason, since the 962-sample delay carries that frame's output into it; not after the last frame of a span, and flush frames never.
 - **A frame without a usable header inside a span** (a failed header CRC in the frames a gap withholds): the next header restarts band replication, and the mono frames after it are left out of the measurements as "no SBR header" through the frame after the first one coded across frequency. Two-channel frames are not: they decode as in the undamaged file.
+- **The pseudo-stereo's width** restarts at 0 after a reset, and the width an undamaged decode has there can be anything up to the widest, 0.7071. The decoder runs the width's recursion from both ends and leaves the frames out of the measurements ("after a gap", written all the same) until both are within 1/16,384 of this decode's width (an error in the width reaches a sample by at most the two signals that make the side, so this is within 4 LSB at full scale); it has no other cap (the lead, 2026-12-24). A frame whose element the decoder cannot use (no usable header) states no width and ends nothing; a frame lost to a level out of range, or read from a unit that failed its checksum, starts the settling, since an undamaged decode may have another width there. No clause defines the tool and the black-box comparison with Musicmatch 10 did not cover what it keeps over a gap, so the state is not kept.
+  - How long that is while the headers keep one width index (the figures are frames of 1,152 samples at 32 to 48 kHz, so seconds hardly depend on the rate):
+
+    | Width index | Target | Frames (32 / 44.1 / 48 kHz) | Seconds |
+    |---|---|---|---|
+    | 0 | 0, set at once | 1 / 1 / 1 | 0.03 |
+    | 1 | 0, approached | 828 / 1,141 / 1,242 | 30 |
+    | 2 | 0.448 | 740 / 1,019 / 1,109 | 27 |
+    | 3 | 0.7071 | 18 / 25 / 27 | 0.65 |
+
+  - Encspect's pseudo-stereo files change the index as they go, and a frame with index 0 ends the span: with one frame lost at 30 places of each of five of them, at most 32 frames (0.8 s) were left out, the core's own spans included.
 - **The delayed output** of a frame that is left out, the band replication's 962 samples at the start of the frame after it, is left out the same way: not written after a frame that is not written (`AfterGap`), left out of the measurements after one the measurements leave out ("checksum failed" or "no SBR header"). The frame's other samples are written and measured as the rules above say. The output rate is twice the core's at every sampling frequency, so the figure is the same for all of them.
 - **After a parser gap** the core stage resets itself before it decodes the next frame, and the band replication restarts with it, once: the core keeps the state that frame gives it.
 - **Not withheld** (but for the delayed output of a left-out frame before them): flush frames (off frames at the end of every encode, neither lost nor withheld), re-bordered frames, frames decoded as read after a continuity mismatch, and gated streams.
@@ -308,15 +319,14 @@ The project's rules hold unchanged: a unit the decoder cannot decode is a gap (t
 Step 3 checks the spans on derived files: past each span, the output equals the undamaged file's decode, but for two things after a gap:
 
 - the noise floor's phase;
-- in a mono stream with pseudo-stereo, the width, which restarts at 0: the side signal is lower than the undamaged decode's for 10 to 30 frames.
+- in a mono stream with pseudo-stereo, the width, which restarts at 0: the side signal differs from the undamaged decode's until the widths agree, and the measurements leave those frames out (above).
 
 For a stream cut mid-way, the output equals the uncut file's decode at the same positions, but for the same two things.
 
-`Mp3ProFaultSequenceTests` holds the rules on random sequences of LAME-X's stereo and mono frames with one or two faults (a lost frame, a failed element or core CRC, a level out of range): every sample written and measured, with the noise floor, the chirp factors' smoothing and the last frame's prediction left out of both decodes, is within 8 LSB of the undamaged decode. In 20,000 sequences 31 have a frame past a span that differs by more, each of them on `main`'s decoder too:
+- **The chirp factors** (and the last frame's prediction they smooth) are unknown after a reset or a failed SBR CRC-8: the recursion of 4.6.18.6.2 is followed from both ends, as for the width, and the frames, with the two after them, are left out of the measurements until both are within 1/4,096 (up to 28.4 LSB of 16 bits without it, `external-lamex-mp3pro-cbr64-48k`).
+- **A header the lost frames may have held:** where the next header of the stream differs from the one in force after a gap, a lost frame or a failed SBR CRC-8, the frames up to it are left out of the measurements (22.0 LSB without it, a cut frame of `external-audition3-mp3pro-44k-cbr48-lcs` that changes the width).
 
-- After a level out of range: 50 to 85 LSB for one or two frames.
-- With two faults, mostly one of them a failed core CRC-16: 8 to 17 LSB for one frame.
-- The cause of three of them, found by reading and not proved: the first mono frame under other SBR tables than the withheld stereo frames before it. New tables keep the last frame's generated slots in the first six (`Mp3ProChannel`), and the first envelope's energy takes them in, so that envelope's gain is off. The others are unexplained.
+`Mp3ProFaultSequenceTests` holds the rules on random sequences of LAME-X's stereo and mono frames with one or two faults (a lost frame, a failed element or core CRC, a level out of range): every sample written and measured, with only the noise floor left out of both decodes, is within 4 LSB of 16 bits of the undamaged decode. Of the 300 sequences of the test, 6 have a frame past a span that differs by more (4.9 to 8.8 LSB for one or two frames, listed in the test with their faults); they follow a level out of range or two faults, and belong to the plan's item "One bound for measured audio after damage".
 
 ### The three groups of damaged input
 

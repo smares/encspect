@@ -217,7 +217,9 @@ internal sealed class BlockLog
         else
         {
             position = Store.AddWhole(data, start, limit, reader.IsRebuilt, reader.IsUnreadable);
-            new BlockReader(reader.Setup, null).Nodes(data, start, limit, where, out BlockError? located, reader.IsRebuilt, reader.IsUnreadable);
+            var locator = new BlockReader(reader.Setup, null);
+            locator.RestoreSbrState(reader.SbrHeadersBefore, reader.PsStatesBefore);
+            locator.Nodes(data, start, limit, where, out BlockError? located, reader.IsRebuilt, reader.IsUnreadable);
             // The pass that locates the error starts without the state the unit follows (a dependent unit has none): where it finds another error than the reading did, the reading's stands.
             BlockError error = located is not null && result.Error is { } read && located.Code != read.Code ? read : located ?? result.Error!;
             Node node = error.Node ?? unitNode();
@@ -233,6 +235,11 @@ internal sealed class BlockLog
 
         if (position >= 0)
         {
+            if (!result.Ok)
+            {
+                Store.NoteSbrState(position, reader.SbrHeadersBefore, reader.PsStatesBefore);
+            }
+
             Store.NoteSetup(position, reader.Setup, setup);
             if (reader.BlockUniDrcConfig is { } uniDrcConfig)
             {
@@ -329,8 +336,18 @@ internal sealed class BlockLog
     };
 
     // The nodes of the block the store keeps at position, read again; where places them.
-    public static List<Node> Nodes(UnitStore store, StreamSetup setup, long position, UnitBytes where) =>
-        new BlockReader(store.SetupAt(position) ?? setup, null).Nodes(store.Read(position), where, store.UniDrcConfigBefore(position));
+    public static List<Node> Nodes(UnitStore store, StreamSetup setup, long position, UnitBytes where)
+    {
+        var reader = new BlockReader(store.SetupAt(position) ?? setup, null);
+        UnitStore.Entry entry = store.Read(position);
+        if (entry.IsWhole)
+        {
+            (IReadOnlyList<KeyValuePair<int, SbrHeader>> headers, IReadOnlyList<KeyValuePair<int, int>> psStates) = store.SbrStateAt(position);
+            reader.RestoreSbrState(headers, psStates);
+        }
+
+        return reader.Nodes(entry, where, store.UniDrcConfigBefore(position));
+    }
 
     // The access unit's or frame's figures for its node's summary: its elements, by the packed IDs
     // of BlockResult.Elements.

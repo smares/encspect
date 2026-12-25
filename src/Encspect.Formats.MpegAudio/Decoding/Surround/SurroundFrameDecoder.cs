@@ -171,7 +171,7 @@ internal sealed class SurroundFrameDecoder : IFrameDecoder
         // A loss before the first element is applied, as at the start of a stream cut out of a longer one, damages nothing that is measured.
         if (_isStarted)
         {
-            _damage ??= WithholdReason.NoSurroundElement;
+            _damage ??= WithholdReason.AfterGap;
         }
 
         _hadOff = true;

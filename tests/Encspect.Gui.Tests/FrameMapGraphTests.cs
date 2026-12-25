@@ -132,8 +132,12 @@ public class FrameMapGraphTests
         frame1.Add(new Node("Header", 100, 4) { Kind = NodeKind.Detail });
         stream.Add(new Node("Gap", 150, 50) { Kind = NodeKind.Detail });
         stream.Add(new Node("Frame", 200, 50) { Kind = NodeKind.Frame });
+        var tag = new Node("ID3v2 Tag", 0, 50) { Kind = NodeKind.Tag };
+        root.Add(tag);
+        tag.Add(new Node("Lossless Frame", 10, 20) { Kind = NodeKind.Frame });
         Finding[] findings =
         [
+            new(Severity.Warning, "g", "On a frame inside a tag.") { Path = [1, 0] },
             new(Severity.Warning, "a", "In a field of the second frame.") { Path = [0, 1, 0], Count = 50 },
             new(Severity.Error, "b", "On the frame.") { Path = [0, 3] },
             new(Severity.Info, "c", "On a gap.") { Path = [0, 2] },

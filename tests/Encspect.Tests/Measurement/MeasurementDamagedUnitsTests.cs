@@ -436,7 +436,8 @@ public class MeasurementDamagedUnitsTests
         var context = new DecodeContext(new DecodeSetup { Stream = new Node("Stream", 0, 1), Channels = 1, BitsPerSample = 16 }, CancellationToken.None, (_, _, _, _, _) => { }, _ => throw new InvalidOperationException(), _ => { });
 
         Assert.Throws<ArgumentOutOfRangeException>(() => context.Withhold(0, 10, WithholdReason.NoSbrHeader));
-        Assert.Throws<ArgumentOutOfRangeException>(() => context.WithholdFromMeasurements(0, 10, WithholdReason.AfterGap));
+        Assert.Throws<ArgumentOutOfRangeException>(() => context.WithholdFromMeasurements(0, 10, WithholdReason.EmptyFrame));
+        context.WithholdFromMeasurements(0, 10, WithholdReason.AfterGap);
         Assert.Throws<ArgumentOutOfRangeException>(() => context.WithholdFromMeasurements(0, 10, WithholdReason.FilterEdge));
         context.WithholdFromMeasurements(0, 10, WithholdReason.NoSbrHeader);
         context.WithholdFromMeasurements(0, 10);

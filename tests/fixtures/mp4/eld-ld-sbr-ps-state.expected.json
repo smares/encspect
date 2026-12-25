@@ -1,0 +1,245 @@
+{
+ "description": "AAC ELD, channel configuration 3, with low-delay SBR and parametric stereo data: 20 synthetic access units of random SBR data, several broken, in some of which ps_data runs past its extension's stated size, so that where the SBR data end depends on the parametric stereo header in force.",
+ "length": 1049,
+ "format": "MP4",
+ "boxes": [
+  [
+   "ftyp",
+   0,
+   28
+  ],
+  [
+   "moov",
+   28,
+   656
+  ],
+  [
+   "moov/mvhd",
+   36,
+   108
+  ],
+  [
+   "moov/trak",
+   144,
+   540
+  ],
+  [
+   "moov/trak/tkhd",
+   152,
+   92
+  ],
+  [
+   "moov/trak/mdia",
+   244,
+   440
+  ],
+  [
+   "moov/trak/mdia/mdhd",
+   252,
+   32
+  ],
+  [
+   "moov/trak/mdia/hdlr",
+   284,
+   45
+  ],
+  [
+   "moov/trak/mdia/minf",
+   329,
+   355
+  ],
+  [
+   "moov/trak/mdia/minf/smhd",
+   337,
+   16
+  ],
+  [
+   "moov/trak/mdia/minf/dinf",
+   353,
+   36
+  ],
+  [
+   "moov/trak/mdia/minf/dinf/dref",
+   361,
+   28
+  ],
+  [
+   "moov/trak/mdia/minf/dinf/dref/url ",
+   377,
+   12
+  ],
+  [
+   "moov/trak/mdia/minf/stbl",
+   389,
+   295
+  ],
+  [
+   "moov/trak/mdia/minf/stbl/stsd",
+   397,
+   111
+  ],
+  [
+   "moov/trak/mdia/minf/stbl/stsd/mp4a",
+   413,
+   95
+  ],
+  [
+   "moov/trak/mdia/minf/stbl/stsd/mp4a/esds",
+   449,
+   59
+  ],
+  [
+   "moov/trak/mdia/minf/stbl/stts",
+   508,
+   24
+  ],
+  [
+   "moov/trak/mdia/minf/stbl/stsc",
+   532,
+   28
+  ],
+  [
+   "moov/trak/mdia/minf/stbl/stsz",
+   560,
+   100
+  ],
+  [
+   "moov/trak/mdia/minf/stbl/stco",
+   660,
+   24
+  ],
+  [
+   "mdat",
+   684,
+   365
+  ]
+ ],
+ "streams": [
+  {
+   "codec": "ER AAC ELD with SBR",
+   "sample_rate": 48000,
+   "channels": 3,
+   "channel_mode": "3.0",
+   "channel_layout": [
+    "front center",
+    "front left",
+    "front right"
+   ],
+   "samples": 10240,
+   "is_vbr": true,
+   "lost_samples": 8704
+  }
+ ],
+ "units": [
+  [
+   692,
+   31
+  ],
+  [
+   723,
+   22
+  ],
+  [
+   745,
+   19
+  ],
+  [
+   764,
+   26
+  ],
+  [
+   790,
+   6
+  ],
+  [
+   796,
+   29
+  ],
+  [
+   825,
+   12
+  ],
+  [
+   837,
+   16
+  ],
+  [
+   853,
+   16
+  ],
+  [
+   869,
+   10
+  ],
+  [
+   879,
+   2
+  ],
+  [
+   881,
+   32
+  ],
+  [
+   913,
+   26
+  ],
+  [
+   939,
+   5
+  ],
+  [
+   944,
+   8
+  ],
+  [
+   952,
+   16
+  ],
+  [
+   968,
+   27
+  ],
+  [
+   995,
+   27
+  ],
+  [
+   1022,
+   11
+  ],
+  [
+   1033,
+   16
+  ]
+ ],
+ "fields": {
+  "MP4/moov/trak/mdia/minf/stbl/stsd/mp4a/esds/ES_Descriptor/DecoderConfigDescriptor/DecoderSpecificInfo/AudioSpecificConfig/Channel Configuration": "3 (3.0: center, left/right)"
+ },
+ "findings": [
+  [
+   "aac.sbr-header-invalid",
+   "12 raw data blocks hold an SBR header"
+  ],
+  [
+   "aac.element-past-end",
+   "17 raw data blocks are not read to their end"
+  ],
+  [
+   "aac.sbr-past-fill",
+   "4 raw data blocks hold SBR data"
+  ],
+  [
+   "aac.sbr-data-invalid",
+   "8 envelopes"
+  ]
+ ],
+ "crosscheck": {
+  "ffprobe": false,
+  "mp4box": true,
+  "faad": null,
+  "skip": {
+   "ffprobe": "ffmpeg cannot open its decoder for ELD with low-delay SBR (\"Not yet implemented in FFmpeg\"), so it lists no stream.",
+   "faad": "faad2 decodes ER AAC LD but not ELD."
+  }
+ }
+}

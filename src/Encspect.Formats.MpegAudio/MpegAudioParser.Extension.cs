@@ -20,9 +20,13 @@ public sealed partial class MpegAudioParser
     private const int ProbeFrames = 64;
     private const long SearchLimit = 1 << 20;
 
+    // What is said instead of "ends early" where the file goes on after a stretch the chain does not search past (SearchLimit).
+    private const string UnsearchedStretch = "has more than 1 MiB without a frame, past which it is not read";
+
     // A base frame paired with an extension frame: the offset of the base frame, the extension frame's index in the chain, the bytes of its data that the
     // side information reaches (in the ByteStore) and all the bytes of its data.
-    private readonly record struct PairedFrame(long Offset, int Entry, uint Data, ushort Kept, ushort DataLength, bool DataFits, bool HasUndefinedScalefactor);
+    private readonly record struct PairedFrame(long Offset, int Entry, uint Data, ushort Kept, ushort DataLength, long DataOffset, bool FailsCrc, bool DataFits,
+        bool HasUndefinedScalefactor, bool IsLost);
 
     // What the pairing gave the stream that starts at StreamStart.
     private sealed class ExtensionState
@@ -38,7 +42,14 @@ public sealed partial class MpegAudioParser
             Frames = Frames,
             Checked = Checked,
             Failed = Failed,
+            Blocks = Blocks,
         };
+
+        // Reads the extension file, for the decoding, which needs a pair's whole data; set where the file is used.
+        public BlockReader? Blocks { get; init; }
+
+        // Whether nothing says the pairs are shifted: a difference of the two counts that no gap or cut explains does.
+        public bool IsDecodable => Pairing.IsUsed && !Pairing.Problems.Any(p => p.Kind is ExtensionProblemKind.FramesShort or ExtensionProblemKind.FramesLeft);
 
         // Sorted by the base frame's offset; empty where the file is not used.
         public ChunkedList<PairedFrame> Frames { get; private init; } = new();
@@ -176,8 +187,9 @@ public sealed partial class MpegAudioParser
         {
             case CompanionStatus.Missing:
                 own = new() { Status = ExtensionStatus.Missing, Source = companion.Source };
+                string anyway = IsDecodedFromBaseAlone(state, start, end) ? " Every frame's main channel data fit its base frame, so all main channels are decoded without it." : string.Empty;
                 state.Findings.Add(Severity.Info, "mpeg-audio.extension-missing", first, _ =>
-                    $"The stream announces an extension bitstream, and no {companion.Source} was found beside the file, so what it holds of the multichannel data cannot be read.");
+                    $"The stream announces an extension bitstream, and no {companion.Source} was found beside the file, so what it holds of the multichannel data cannot be read.{anyway}");
                 break;
             case CompanionStatus.Unchecked:
                 string? source = companion.Source.Length == 0 ? null : companion.Source;
@@ -599,6 +611,19 @@ public sealed partial class MpegAudioParser
             return !before.IsGap && !after.IsGap && before.Declared == after.Declared && gap.Length % before.Declared == 0 ? (int)(gap.Length / before.Declared) : -1;
         }
 
+        // Whether bytes that are no whole frames follow the frame at index where no sync word stands at its stated end: it may have gained bytes, so what it
+        // holds may be read shifted. A gap of a whole number of frames says nothing against the frame before it.
+        private bool HasGrown(BlockReader blocks, int index)
+        {
+            ChunkedList<ExtensionEntry> entries = chain.Entries;
+            if (index + 1 >= entries.Count || !entries[index + 1].IsGap || entries[index].IsTruncated || ExtensionChain.HasSync(blocks, entries[index].End))
+            {
+                return false;
+            }
+
+            return index + 2 < entries.Count ? CountInGap(index + 1) < 0 : entries[index + 1].Length % entries[index].Declared != 0;
+        }
+
         // Passes over the extension frames of count base frames that are lost.
         private void Skip(int count)
         {
@@ -784,15 +809,18 @@ public sealed partial class MpegAudioParser
                     : _lost > 0
                         ? Reject(source, ExtensionProblemKind.PairingLost, $"is not used: only {readable} of the {announced} frames that announce an extension can be paired, the rest lying after a gap whose lost frames cannot be counted")
                         : Reject(source, _short > 0 ? ExtensionProblemKind.FramesShort : ExtensionProblemKind.FramesMissing,
-                            $"ends early: it fits {readable} of the {announced} frames that announce an extension, so it is not used", announced - readable);
+                            $"{(chain.IsCapped ? UnsearchedStretch : "ends early")}: it fits {readable} of the {announced} frames that announce an extension, so it is not used", announced - readable);
             }
 
             int crcFailures = 0;
             int firstFailure = -1;
             int firstCut = -1;
+            int cuts = 0;
+            int cutInFile = 0;
+            int grown = 0;
             long badPairs = 0;
             int firstBad = -1;
-            var result = new ExtensionState { StreamStart = start, Pairing = new() { Status = ExtensionStatus.Consistent, Source = source } };
+            var result = new ExtensionState { StreamStart = start, Pairing = new() { Status = ExtensionStatus.Consistent, Source = source }, Blocks = blocks };
             for (int p = 0; p < _pairs.Count; p++)
             {
                 (int index, int entry, _, bool? isBad) = _pairs[p];
@@ -809,15 +837,27 @@ public sealed partial class MpegAudioParser
                     firstFailure = firstFailure < 0 ? index : firstFailure;
                 }
 
-                firstCut = extension.IsTruncated ? index : firstCut;
+                if (extension.IsTruncated)
+                {
+                    cuts++;
+                    firstCut = firstCut < 0 ? index : firstCut;
+                }
                 if (isBad == true)
                 {
                     badPairs++;
                     firstBad = firstBad < 0 ? index : firstBad;
                 }
 
+                // A frame cut in the middle of the file has lost bytes at an unknown place, so what follows them is read shifted, however much of it "fits"; one the
+                // file ends inside holds what it holds.
+                bool isCutInFile = extension.IsTruncated && entry < chain.Entries.Count - 1;
+                bool isGrown = HasGrown(blocks, entry);
+                cutInFile += isCutInFile ? 1 : 0;
+                grown += isGrown ? 1 : 0;
+                bool isLost = isCutInFile || isGrown;
                 (uint data, ushort kept, bool fits, bool undefined) = _read[p];
-                result.Frames.Add(new PairedFrame(frames[index].Offset, entry, data, kept, (ushort)extension.DataLength, fits, undefined));
+                result.Frames.Add(new PairedFrame(frames[index].Offset, entry, data, kept, (ushort)extension.DataLength, extension.Offset + ExtensionChain.HeaderBytes,
+                    !extension.IsCrcValid && !extension.IsTruncated, fits, undefined, isLost));
             }
 
             var problems = new List<ExtensionProblem>();
@@ -836,8 +876,9 @@ public sealed partial class MpegAudioParser
             Problem(ExtensionProblemKind.PairingLost, _lost, _firstLost);
             Problem(ExtensionProblemKind.FramesLeft, _left, _firstAnnouncing);
             Problem(ExtensionProblemKind.Junk, chain.Gaps, _pairs.Count > 0 ? _pairs[0].Frame : -1);
-            Problem(ExtensionProblemKind.Truncated, firstCut >= 0 ? 1 : 0, firstCut);
-            Report(crcFailures, firstFailure, firstCut);
+            Problem(ExtensionProblemKind.Truncated, cuts, firstCut);
+            bool arePairsDecoded = _short == 0 && _left == 0;
+            Report(crcFailures, firstFailure, firstCut, cuts, arePairsDecoded ? cutInFile : 0, arePairsDecoded ? grown : 0);
             return result.With(new()
             {
                 Status = problems.Count == 0 ? ExtensionStatus.Consistent : ExtensionStatus.Inconsistent,
@@ -847,10 +888,15 @@ public sealed partial class MpegAudioParser
             });
         }
 
-        private void Report(int crcFailures, int firstFailure, int firstCut)
+        private void Report(int crcFailures, int firstFailure, int firstCut, int cuts, int lostToCuts, int lostToGrowth)
         {
             ChunkedList<Entry> frames = state.Build.Frames;
             FindingCollector findings = state.Findings;
+
+            // What happens to a stream whose pairs may be shifted.
+            string shifted = _short == 0 && _left == 0 ? string.Empty
+                : IsDecodedFromBaseAlone(state, start, end) ? "the pairs are not used in decoding: every frame's main channel data fit its base frame, so all main channels are decoded from the base frames alone"
+                : "the stream is decoded as its stereo base alone";
             void Add(string code, int index, long count, Func<string, string> message)
             {
                 long offset = frames[index < 0 ? start : index].Offset;
@@ -867,12 +913,15 @@ public sealed partial class MpegAudioParser
             if (chain.Gaps > 0)
             {
                 Add("mpeg-audio.extension-junk", _pairs.Count > 0 ? _pairs[0].Frame : -1, chain.Gaps, _ =>
-                    $"The extension bitstream holds bytes that are no extension frame in {Counts.Of(chain.Gaps, "place", "places")}.");
+                    $"The extension bitstream holds bytes that are no extension frame in {Counts.Of(chain.Gaps, "place", "places")}.{(lostToGrowth == 0 ? string.Empty : $" {Counts.Of(lostToGrowth, "frame before such bytes is", "frames before such bytes are")} decoded from the base frame alone, where that holds the data whole, since {Counts.Agree(lostToGrowth, "its extension frame", "their extension frames")} may have gained them.")}");
             }
 
             if (firstCut >= 0)
             {
-                Add("mpeg-audio.extension-truncated", firstCut, 1, at => $"The last extension frame, paired with the frame at {at}, is cut short of the length it states.");
+                string lost = lostToCuts == 0 ? string.Empty
+                    : $" {Counts.Of(lostToCuts, "frame is", "frames are")} decoded from the base frame alone, where that holds the data whole: where a frame cut in the middle of the file lost its bytes is not known.";
+                Add("mpeg-audio.extension-truncated", firstCut, cuts, at =>
+                    $"{Counts.Of(cuts, "extension frame is", "extension frames are")} cut short of the length {Counts.Agree(cuts, "it states", "they state")}, {(cuts == 1 ? string.Empty : "the first ")}paired with the frame at {at}.{lost}");
             }
 
             if (_missing > 0)
@@ -884,7 +933,7 @@ public sealed partial class MpegAudioParser
             if (_short > 0)
             {
                 Add("mpeg-audio.extension-frames-missing", _firstAnnouncing, _short, _ =>
-                    $"The extension bitstream holds {Counts.Of(_short, "frame", "frames")} fewer than the stream takes, and no gap or cut explains it: where {Counts.Agree(_short, "it is", "they are")} missing is not known, so frames may be paired with the wrong extension frame.");
+                    $"{(chain.IsCapped ? $"The extension bitstream {UnsearchedStretch}: the frames read are {Counts.Of(_short, "frame", "frames")} fewer than the stream takes" : $"The extension bitstream holds {Counts.Of(_short, "frame", "frames")} fewer than the stream takes, and no gap or cut explains it")}: where {Counts.Agree(_short, "it is", "they are")} missing is not known, so frames may be paired with the wrong extension frame, and {shifted}.");
             }
 
             if (_lost > 0)
@@ -897,7 +946,7 @@ public sealed partial class MpegAudioParser
             {
                 string atLeast = chain.IsCapped ? "at least " : string.Empty;
                 Add("mpeg-audio.extension-frames-left", _firstAnnouncing, _left, _ =>
-                    $"The extension bitstream holds {atLeast}{Counts.Of(_left, "frame", "frames")} more than the stream takes, and no gap explains it: which {Counts.Agree(_left, "frame belongs", "frames belong")} to none is not known, so frames may be paired with the wrong extension frame.");
+                    $"The extension bitstream holds {atLeast}{Counts.Of(_left, "frame", "frames")} more than the stream takes, and no gap explains it: which {Counts.Agree(_left, "frame belongs", "frames belong")} to none is not known, so frames may be paired with the wrong extension frame, and {shifted}.");
             }
         }
     }

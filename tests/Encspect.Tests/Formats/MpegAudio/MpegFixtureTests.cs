@@ -456,8 +456,8 @@ public class MpegFixtureTests
 
         Assert.NotNull(ofl);
         int delay = read.GetProperty("delay").GetInt32() - (expected == "MP3 Surround" ? 576 : 0);
-        Assert.Equal($"{delay} samples", Value(ofl, "Delay"));
-        Assert.Equal($"{read.GetProperty("length").GetInt64()} samples", Value(ofl, "Original Length"));
+        Assert.Equal(Counted(delay, "sample", "samples"), Value(ofl, "Delay"));
+        Assert.Equal(Counted(read.GetProperty("length").GetInt32(), "sample", "samples"), Value(ofl, "Original Length"));
     }
 
     // Side information as minimp3_side_info.c prints it: compared field by field where minimp3

@@ -16,10 +16,12 @@
   "input": {
    "command": [
     "mp3sEncoder",
-    "-br",
-    "128000",
+    "-if",
     "source-gaps.wav",
-    "fhg-cbr128-gaps.input.mp3"
+    "-of",
+    "fhg-cbr128-gaps.input.mp3",
+    "-br",
+    "128000"
    ],
    "tool": "Fraunhofer's MP3 Surround Commandline Encoder 1.5 with stereo input",
    "sha256": "0e0a2c0733281bbe55157c3fed556c2b2e7e11b1fe7b5fcdbf643d1b6e7a03a2"

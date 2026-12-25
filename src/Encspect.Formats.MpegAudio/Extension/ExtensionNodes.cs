@@ -35,6 +35,8 @@ internal static class ExtensionNodes
         Node? firstCrc = null;
         Node? firstId = null;
         Node? cut = null;
+        int cuts = 0;
+        bool isLastCut = false;
         int ids = 0;
         int failed = 0;
         for (int i = 0; i < entries.Count; i++)
@@ -67,7 +69,9 @@ internal static class ExtensionNodes
 
             if (entry.IsTruncated)
             {
-                cut = new Node("Extension Frame", entry.Offset, entry.Length);
+                cuts++;
+                cut ??= new Node("Extension Frame", entry.Offset, entry.Length);
+                isLastCut = i == entries.Count - 1;
             }
         }
 
@@ -85,7 +89,9 @@ internal static class ExtensionNodes
 
         if (cut is not null)
         {
-            context.AddFinding(Severity.Warning, "mpeg-audio.extension-truncated", $"The last extension frame, at 0x{cut.Offset:X}, is cut short of the length it states.", cut);
+            context.AddFinding(Severity.Warning, "mpeg-audio.extension-truncated",
+                cuts == 1 ? $"The {(isLastCut ? "last " : string.Empty)}extension frame{(isLastCut ? "," : string.Empty)} at 0x{cut.Offset:X}{(isLastCut ? "," : string.Empty)} is cut short of the length it states."
+                    : $"{Counts.Of(cuts, "extension frame is", "extension frames are")} cut short of the length they state, the first at 0x{cut.Offset:X}.", cut, cuts);
         }
 
         if (firstId is not null)

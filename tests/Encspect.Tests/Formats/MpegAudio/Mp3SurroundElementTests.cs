@@ -143,6 +143,23 @@ public class Mp3SurroundElementTests
     }
 
     [Fact]
+    public void A_stream_of_waiting_elements_has_no_refinement_figure_and_no_series()
+    {
+        byte[] data = File.ReadAllBytes(Path.Combine(Fixtures.FixtureDirectory, "mpeg-audio", "mp3-surround", "elements-missing.mp3"));
+        Node[] frames = [.. All(Analyze("missing").Root).Where(n => n.Name == "Frame")];
+        byte[] FrameBytes(int index) => data[(int)frames[index].Offset..(int)(frames[index].Offset + frames[index].Length)];
+        // The second frame's element refers to the one before it, which the first frame lacks.
+        byte[] waiting = [.. FrameBytes(0), .. Enumerable.Repeat(FrameBytes(1), 12).SelectMany(b => b)];
+
+        Report report = Analyzer.CreateDefault().Analyze("waiting.mp3", new MemoryStream(waiting));
+
+        StreamInfo stream = Assert.Single(report.Streams);
+        Assert.Contains(stream.CategorySeries, c => c.Name == "Independent Surround Frames");
+        Assert.DoesNotContain(stream.CategorySeries, c => c.Name == "Surround Level Refinement");
+        Assert.DoesNotContain(All(report.Root), n => n.Name == "Surround Level Refinement");
+    }
+
+    [Fact]
     public void Only_the_first_few_layer_lists_are_named()
     {
         Node layers = All(Analyze("configurations").Root).Single(n => n.Name == "Surround Layers");

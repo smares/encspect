@@ -190,7 +190,7 @@ public sealed partial class MpegAudioParser
             StatedLevelsOmitted = stated.Omitted,
             Extension = ExtensionOf(state, start),
             Verification = state.Feed.Sessions.TryGetValue(start, out IDecodeSession? session)
-                ? session.Finish([.. Checksums(pro, surrounds, crcsStored, crcsChecked, crcsFailed, vbrxStored, vbrxFailed), .. ExtensionChecksums(state, start)])
+                ? session.Finish([.. Checksums(pro, surrounds, state.Mp3Hd is { } hd && hd.FirstFrame >= start && hd.FirstFrame < end ? hd.Tally : null, crcsStored, crcsChecked, crcsFailed, vbrxStored, vbrxFailed), .. ExtensionChecksums(state, start)])
                 : null,
         };
     }
@@ -219,8 +219,8 @@ public sealed partial class MpegAudioParser
         return first is null || isChanged ? (layout, 0) : (first.Layout, first.MultilingualChannels);
     }
 
-    // What the decoder is told of a stream whose frames carry the multichannel extension in full: the speakers and the configuration, or null where the file carries none, its
-    // configuration changes, or an extension bitstream holds part of the data, which the analysis never sees.
+    // What the decoder is told of a stream with the multichannel extension: the speakers and the configuration, or null where the file carries none or its configuration
+    // changes. Where an extension bitstream holds part of the data, the pairs must be in use and unshifted, or every frame's main data must fit the base frame.
     private static MultichannelPlan? PlanFor(StreamState state, int start, int end)
     {
         if (!state.Build.HasMultichannel)
@@ -229,7 +229,59 @@ public sealed partial class MpegAudioParser
         }
 
         (Layer2Multichannel? first, bool hasExtension, bool isChanged) = ScanMultichannel(state, start, end, isReporting: false);
-        return first is null || isChanged || hasExtension ? null : new MultichannelPlan(first.Layout, first.ChannelKey, first.Center is 1 or 3, first.Surround, first.HasLfe);
+        if (first is null || isChanged || (hasExtension && !IsDecodableWithExtension(state, start, end)))
+        {
+            return null;
+        }
+
+        return new MultichannelPlan(first.Layout, first.ChannelKey, first.Center is 1 or 3, first.Surround, first.HasLfe);
+    }
+
+    private static bool IsDecodableWithExtension(StreamState state, int start, int end) =>
+        (state.Build.Extension is { IsDecodable: true } extension && extension.StreamStart == start) || AllMainDataFit(state, start, end);
+
+    // Whether the stream is decoded to all its main channels without reading a second file: for the findings that say what was decoded.
+    private static bool IsDecodedFromBaseAlone(StreamState state, int start, int end)
+    {
+        (Layer2Multichannel? first, _, bool isChanged) = ScanMultichannel(state, start, end, isReporting: false);
+        return first is not null && !isChanged && AllMainDataFit(state, start, end);
+    }
+
+    // Whether the base frames hold the main channels' data whole, so that nothing needs the extension bitstream.
+    private static bool AllMainDataFit(StreamState state, int start, int end)
+    {
+        ChunkedList<Entry> frames = state.Build.Frames;
+        for (int i = start; i < end; i++)
+        {
+            state.CheckCancellation(i - start);
+            ref readonly Entry frame = ref frames[i];
+            if (frame.IsGap || !frame.IsMultichannelCandidate)
+            {
+                continue;
+            }
+
+            (Layer2Multichannel mc, byte[] bytes, _, _, _) = ReadCandidate(state.Build, frame, frame.Parsed);
+            if (!mc.IsCrcValid)
+            {
+                if (!mc.Fits && mc.HasExtension)
+                {
+                    return false;
+                }
+
+                continue;
+            }
+
+            if (mc.HasExtension)
+            {
+                mc.ReadData(bytes);
+                if (!mc.DataFits)
+                {
+                    return false;
+                }
+            }
+        }
+
+        return true;
     }
 
     // The first frame of the stream among the records start to end whose multichannel extension is verified or continues in an extension bitstream, whether any such
@@ -403,13 +455,15 @@ public sealed partial class MpegAudioParser
         }
 
         var categories = new List<CategorySeries>();
-        coding.Build(bitrate, new TimeIndex(starts, firstUnits.ToArray()), starts, series, categories);
-        AddSurroundSeries(state, start, end, offsets, starts, regions, SurroundScansOf(state, start, end), bitrate, new TimeIndex(starts, firstUnits.ToArray()), series, categories);
+        var index = new TimeIndex(starts, firstUnits.ToArray());
+        coding.Build(bitrate, index, starts, series, categories);
+        AddSurroundSeries(state, start, end, offsets, starts, regions, SurroundScansOf(state, start, end), bitrate, index, series, categories);
+        AddLosslessSeries(state, start, end, offsets, starts, bitrate, index, series, categories);
         return (series, categories);
     }
 
     // The checksums the stream states: the frames' CRC-16, for an mp3PRO stream the elements' 7-bit CRC, for an MP3 Surround stream the elements' CRC-12 and a VBRX header's CRC-16 over the bytes of its frame before it.
-    private static ChecksumTally[] Checksums(Mp3ProScan? pro, IReadOnlyList<SurroundScan> surrounds, long stored, long checkedCount, long failed, long vbrxStored, long vbrxFailed)
+    private static ChecksumTally[] Checksums(Mp3ProScan? pro, IReadOnlyList<SurroundScan> surrounds, ChecksumTally? lossless, long stored, long checkedCount, long failed, long vbrxStored, long vbrxFailed)
     {
         var tallies = new List<ChecksumTally>
         {
@@ -436,6 +490,11 @@ public sealed partial class MpegAudioParser
         if (vbrxStored > 0)
         {
             tallies.Add(new ChecksumTally { Name = VbrxCrc, Covers = ChecksumCoverage.Header, Stored = vbrxStored, Checked = vbrxStored, Failed = vbrxFailed });
+        }
+
+        if (lossless is not null)
+        {
+            tallies.Add(lossless);
         }
 
         return [.. tallies];

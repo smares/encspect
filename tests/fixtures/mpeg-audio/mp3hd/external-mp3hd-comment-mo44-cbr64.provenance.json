@@ -1,0 +1,13 @@
+{
+ "tool": "mp3hdEncoder 1.5.0 (Linux, library 1.1.7)",
+ "tool_sha256": "61d75dd27e226b18afcdc7c2bfc4166e7fbe7789bf7d558dd54d324a8439d9cd",
+ "command": [
+  "mp3hdEncoder",
+  "-br",
+  "64000",
+  "-com",
+  "A comment of the encoder"
+ ],
+ "signal": "0.15 s of a mono chord and noise",
+ "sha256": "d093011fd10b937b8c1b56878658561a1b5551eb0c5262095c06e039ca91a77e"
+}
