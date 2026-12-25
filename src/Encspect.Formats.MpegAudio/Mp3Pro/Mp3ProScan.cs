@@ -912,9 +912,37 @@ internal sealed class Mp3ProScan(int coreRate)
         Records.Set(i, record);
     }
 
-    private void TakeForeign(int i, int neighbor)
+    // How far a frame without an element can lie from a stretch of foreign frames and still be its own: the other extension's scan does not read the frames
+    // before its first block that can stand alone, at most the longest distance of two PlusV Fat Data Blocks.
+    private const int ForeignReach = 33;
+
+    // Takes over the frames without an element next to the foreign stretches, at most ForeignReach on each side; further ones are plain missing elements.
+    private void TakeForeignNeighbors()
     {
-        if (Records[neighbor].Reason == SbrReason.OtherExtension && Records[i].Reason == SbrReason.NoElement)
+        var taken = new List<int>();
+        foreach (int step in (ReadOnlySpan<int>)[1, -1])
+        {
+            int run = ForeignReach;
+            for (int i = step > 0 ? 0 : Records.Count - 1; i >= 0 && i < Records.Count; i += step)
+            {
+                SbrReason reason = Records[i].Reason;
+                if (reason == SbrReason.OtherExtension)
+                {
+                    run = 0;
+                }
+                else if (reason == SbrReason.NoElement && run < ForeignReach)
+                {
+                    taken.Add(i);
+                    run++;
+                }
+                else
+                {
+                    run = ForeignReach;
+                }
+            }
+        }
+
+        foreach (int i in taken)
         {
             SetForeign(i);
         }
@@ -949,15 +977,9 @@ internal sealed class Mp3ProScan(int coreRate)
             }
         }
 
-        // Frames without an element next to such a stretch are its own, of which the other extension's scan could not read them.
-        for (int i = 1; isForeign is not null && i < Records.Count; i++)
+        if (isForeign is not null)
         {
-            TakeForeign(i, i - 1);
-        }
-
-        for (int i = Records.Count - 2; isForeign is not null && i >= 0; i--)
-        {
-            TakeForeign(i, i + 1);
+            TakeForeignNeighbors();
         }
 
         int last = -1;

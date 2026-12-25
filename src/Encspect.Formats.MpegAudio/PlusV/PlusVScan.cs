@@ -108,7 +108,8 @@ internal sealed class PlusVTally
 }
 
 // The state and records of one stream of Layer III frames, at a core rate PlusV can double or keep (MPEG-1 and MPEG-2). Only the stream's
-// first 101 frames are read before it is known to carry PlusV data; a stream that does not is forgotten.
+// first 101 frames are read before it is known to carry PlusV data; the records of a stream that does not are kept for a later restart, and for the frames of
+// another extension that a restarted scan counts.
 internal sealed class PlusVScan(int coreRate, ByteStore store)
 {
     // Three of the longest distances of two Fat Data Blocks (33 frames) and the frame that confirms one.
@@ -290,11 +291,13 @@ internal sealed class PlusVScan(int coreRate, ByteStore store)
         _isCandidate = record.IsDecoded && (record.Flags & PlusVFlags.Fat) != 0 && _processed <= EvidenceFrames;
         Records.Add(record);
         _processed++;
-        if (IsDead)
-        {
-            Records = new ChunkedList<PlusVRecord>();
-            Ranges = [];
-        }
+    }
+
+    // A frame the scan does not read after it gave up, in a stream that may yet be read on: it has its record, so that it counts as what it is.
+    public void Skip(int frame, int channels)
+    {
+        LastFrame = frame;
+        Records.Add(new PlusVRecord { Frame = frame, Offset = -1, Flags = channels == 1 ? PlusVFlags.Mono : PlusVFlags.None, Reason = PlusVReason.NoData });
     }
 
     private static List<ByteRange> Clip(IReadOnlyList<ByteRange> ranges, int bytes)

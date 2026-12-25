@@ -609,6 +609,11 @@ public sealed partial class MpegAudioParser
             _plusVFrame = -1;
             if (plusV.IsDead && !TryRevive(plusV, from, to))
             {
+                if (HasVerifiedOther)
+                {
+                    plusV.Skip(frame, _plusVChannels);
+                }
+
                 return;
             }
 
@@ -625,11 +630,14 @@ public sealed partial class MpegAudioParser
             plusV.Process(frame, data, length, ranges, _plusVAfterGap, _plusVChannels, _plusVIsCut);
         }
 
+        // Whether another extension's verified elements name the stream.
+        private bool HasVerifiedOther => _stream!.Pro is { VerifiedElements: >= MinEnhancedSegments } || _stream.Surround is { Verified: >= MinEnhancedSegments };
+
         // A scan that found nothing in the first frames reads on where another extension's verified elements name the stream and a segment starts with the
         // PlusV sync word, as in files joined one behind the other: four bytes a frame, only in such streams.
         private bool TryRevive(PlusVScan plusV, long from, long to)
         {
-            if (from < 0 || to - from < 4 || (_stream!.Pro is not { VerifiedElements: >= MinEnhancedSegments } && _stream.Surround is not { Verified: >= MinEnhancedSegments }))
+            if (from < 0 || to - from < 4 || !HasVerifiedOther)
             {
                 return false;
             }

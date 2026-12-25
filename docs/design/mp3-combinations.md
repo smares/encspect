@@ -47,7 +47,9 @@ The mp3HD pairs keep `mp3hd.unexpected-stream`.
 
 - **Evidence that counts:** only what a chance match cannot give: MP3 Surround's CRC-12 (the naming rule's 8 and 1 in 1,000), mp3PRO's CRC-7 (8 elements), MP3+V's whole read from the sync word. Never a signature alone.
 - **Naming:** verified MP3 Surround first (as built). Between mp3PRO and MP3+V, the one with more readable frames, not the one seen in the first 101; the MP3+V scan has to look on where mp3PRO reports missing elements.
-- **Decoder:** another extension's frames are the core alone and left out of the measurements, never lost and never read as the named extension's data. The withheld reason is "another extension's data" (`otherExtension`).
+- **Decoder:** another extension's frames are the core alone and left out of the measurements, never read as the named extension's data. The withheld reason is "another extension's data" (`otherExtension`).
+  - A frame without an extension's data takes that reason only within 33 frames of such a stretch (the longest distance of two PlusV Fat Data Blocks).
+  - A second part that the other scan never confirms (MP3+V without any Fat Data Block) is not named, and its frames are reported as the named extension's missing elements, which mp3PRO does not write.
 - **Impossible places:** MP3 Surround elements in MPEG-2, 32 kHz or mono Layer III, and MP3+V in MPEG-2.5. Layers I and II are **not** searched: it would be a new scan over every Layer II file for data no tool writes there.
 - **The gate:** mp3PRO is judged by the stream's first frame. Where that frame holds MP3+V data, the gate waits for the first element whose CRC holds.
 - **No split:** a change of extension does not split the stream. The frame headers go on unchanged, so nothing shows that two files were joined; the finding gives the offset.

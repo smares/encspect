@@ -7,11 +7,11 @@ references: Encspect's designs for lossy decoders (docs/design/lossy-decoders.md
 
 **The problem.** A lossy unit's output depends on earlier units: a transform adds the overlap of the previous unit, a filter keeps a history, a predictor adapts over many units. When a unit is lost, the first units after it cannot be rebuilt correctly.
 
-**How it works.** No lost unit is concealed. After a gap it resets its state and holds back the output that depends on what was lost. Those positions are withheld samples, a count of samples per channel with a reason, such as after a gap or main data not available.
+**How it works.** No lost unit is concealed. After a gap it resets its state and holds back the output that depends on what was lost. Those positions are withheld samples, a count per channel with a reason, such as after a gap or main data not available.
 
 **Not lost samples.** [Lost samples](samples-and-lost-samples) are the declared samples of units that could not be read or decoded; withheld samples belong to units that were, whose output would be wrong. The measurements cover neither, and count them apart.
 
-**Written all the same.** For a few reasons the audio is written and only the measurements leave it out. "start-up filter" is for samples that may depend on the stand-in filter of an xHE-AAC start (ISO/IEC 23003-3, 7.13.12), on the frames before the first one of a cut ELD v2 stream, or on lost data in WMA Professional at 32 kbit/s. MP3+V has "no fat block"; both have "another extension's data".
+**Written all the same.** For a few reasons the audio is written and only the measurements leave it out. "start-up filter" is for samples that may depend on the stand-in filter of an xHE-AAC start (ISO/IEC 23003-3, 7.13.12), on the frames before the first one of a cut ELD v2 stream, or on lost data in WMA Professional at 32 kbit/s. MP3+V has "no fat block". With mp3PRO it has "another extension's data".
 
 **A failed checksum.** A unit whose own checksum fails (the [CRC](crc) article names them) is decoded, but the measurements leave it out and resume after it as after a gap. Dependent units go with it: the rest of its WavPack set, TrueHD units up to the next that restarts every substream, and after an MPEG audio, AC-3, DTS, Vorbis, Opus or Speex unit the span that a gap would withhold. An Ogg page or Matroska Cluster whose CRC fails counts for its packets. A unit with no checksum is never withheld on suspicion.
 

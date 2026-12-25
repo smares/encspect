@@ -59,4 +59,50 @@ public class Mp3CombinationTests
         Node[] enhancements = [.. report.Root.Children.SelectMany(c => c.Children.TakeWhile(n => n.Name != "Frame")).Where(n => n.Name == "Enhancement")];
         Assert.Equal(extension is null ? [] : [extension], enhancements.Select(e => e.Value!.ToString()!.Replace(" (PlusV)", "")));
     }
+
+    // The MP3+V scan gives up in the mp3PRO frames and starts again: the frames it passed over are still another extension's.
+    [Fact]
+    public void Mp3ProFramesAheadOfALongMp3VPartAreAnotherExtensions()
+    {
+        (byte[] pro, byte[] plusv) = Parts();
+
+        (Report report, WithheldCounts withheld) = Decode([.. pro, .. Enumerable.Repeat(plusv, 10).SelectMany(p => p)]);
+
+        Assert.Contains("110 frames carry mp3PRO data in a stream that is MP3+V", Assert.Single(report.Findings, f => f.Code == "mpeg-audio.unexpected-extension").Message);
+        Assert.Equal(110 * 1152, withheld.OtherExtension);
+    }
+
+    // Frames with no extension data behind a foreign stretch take its reason only as far as a Fat Data Block's distance.
+    [Fact]
+    public void PlainFramesFarBehindAForeignStretchAreNotAnotherExtensions()
+    {
+        (byte[] pro, byte[] plusv) = Parts();
+        var plain = new byte[(72 * 64000 / 22050) + (pro[2] >> 1 & 1)];
+        pro.AsSpan(0, 4).CopyTo(plain);
+        plain[2] &= 0xFD;
+        plain = plain[..(72 * 64000 / 22050)];
+
+        (_, WithheldCounts withheld) = Decode([.. pro, .. plusv, .. Enumerable.Repeat(plain, 100).SelectMany(p => p)]);
+
+        // The stretch's frames, and the decoder's delay behind it (962 samples).
+        Assert.Equal(((40 + 33) * 1152) + 962, withheld.OtherExtension);
+    }
+
+    // The 110 mp3PRO frames and the 40 MP3+V frames of the joined fixture.
+    private static (byte[] Pro, byte[] PlusV) Parts()
+    {
+        byte[] data = File.ReadAllBytes(Path.Combine(Fixtures.FixtureDirectory, "mpeg-audio", "mp3-combinations", "mp3pro-then-mp3v.mp3"));
+        Report report = Fixtures.AnalyzeMpeg("mpeg-audio/mp3-combinations/mp3pro-then-mp3v.mp3");
+        int join = (int)report.Root.Children.Single(n => n.Name == "MPEG Audio").Children.Where(n => n.Name == "Frame").ElementAt(110).Offset;
+        return (data[..join], data[join..]);
+    }
+
+    private static (Report Report, WithheldCounts Withheld) Decode(byte[] data)
+    {
+        Report report = Analyzer.CreateDefault().Analyze("joined.mp3", new MemoryStream(data), new AnalysisOptions
+        {
+            Decoding = new DecodeOptions { Measure = DecodeGoldenCounts.Measure },
+        });
+        return (report, report.Streams.Single(s => s.Codec is not null).Measurements!.WithheldByReason);
+    }
 }
