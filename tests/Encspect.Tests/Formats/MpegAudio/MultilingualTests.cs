@@ -26,7 +26,7 @@ public class MultilingualTests
 
         StreamInfo stream = MultilingualStream(report);
         Assert.Equal(stream.Samples, stream.LostSamples);
-        Assert.Contains(report.Findings, f => f.Code == "mpeg-audio.extension-missing");
+        Assert.Contains(report.Findings, f => f.Code == "mpeg-audio.extension-unchecked");
         Assert.DoesNotContain(report.Findings, f => f.Code == "mpeg-audio.multilingual-too-long");
     }
 
@@ -41,5 +41,33 @@ public class MultilingualTests
         Assert.Equal(MeasurementStatus.NotPossible, measurements.Status);
         Assert.Equal("every frame's data were lost", measurements.Reason);
         Assert.Equal((stream.Samples, 7), (measurements.LostSamples, measurements.Channels));
+    }
+
+    // Damage in the base allocation moves the multichannel header, which then states anything: a frame whose CRC fails must not change the configuration or the
+    // multilingual channels that the other frames state.
+    [Fact]
+    public void ADamagedAllocationCostsItsFrameAndNotTheStreams()
+    {
+        byte[] intact = Fixture("philips-ml-1.mp2");
+        int frameBytes = intact.Length / 16;
+        var random = new Random(1);
+        var changed = new List<int>();
+        for (int k = 0; k < 2000; k++)
+        {
+            byte[] damaged = [.. intact];
+            int frame = 1 + random.Next(15);
+            for (int flips = 1 + random.Next(30); flips > 0; flips--)
+            {
+                damaged[(frame * frameBytes) + 6 + random.Next(24)] ^= (byte)(1 << random.Next(8));
+            }
+
+            Report report = Analyzer.CreateDefault().Analyze("test.mp2", new MemoryStream(damaged));
+            if (report.Findings.Any(f => f.Code is "mpeg-audio.multilingual-not-decoded" or "mpeg-audio.multichannel-configuration-changes"))
+            {
+                changed.Add(k);
+            }
+        }
+
+        Assert.Empty(changed);
     }
 }

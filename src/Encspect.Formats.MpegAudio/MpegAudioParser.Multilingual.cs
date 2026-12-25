@@ -30,6 +30,19 @@ public sealed partial class MpegAudioParser
         public int FrameSamples => IsHalfRate ? 576 : 1152;
     }
 
+    // What the frames of one kind state about the multilingual channels.
+    private sealed class MultilingualTally
+    {
+        public (int Channels, bool IsHalfRate, bool IsLayer3)? First;
+
+        public int FirstIndex = -1;
+
+        public int ChangedIndex = -1;
+
+        // The number in the first frame that states any.
+        public int? FirstWithChannels;
+    }
+
     // Where the records of the stream that starts at start end.
     private static int StreamEnd(StreamState state, int start)
     {
@@ -120,10 +133,10 @@ public sealed partial class MpegAudioParser
     private static void ScanMultilingual(StreamState state, int start, int end)
     {
         ChunkedList<Entry> frames = state.Build.Frames;
-        (int Channels, bool IsHalfRate, bool IsLayer3)? first = null;
-        int firstIndex = -1;
-        int changedIndex = -1;
-        bool hasChannels = false;
+
+        // As for the main configuration (ScanMultichannel): a frame whose CRC fails states nothing, and frames that nothing checks count only where none holds.
+        MultilingualTally verified = new();
+        MultilingualTally unchecked_ = new();
         for (int i = start; i < end; i++)
         {
             state.CheckCancellation(i - start);
@@ -139,22 +152,31 @@ public sealed partial class MpegAudioParser
                 continue;
             }
 
+            MultilingualTally tally = mc.IsCrcValid ? verified : unchecked_;
             var key = (mc.MultilingualChannels, mc.IsMultilingualHalfRate, mc.IsMultilingualLayer3);
-            hasChannels |= mc.MultilingualChannels > 0;
-            if (first is null)
+            if (mc.MultilingualChannels > 0)
             {
-                (first, firstIndex) = (key, i);
+                tally.FirstWithChannels ??= mc.MultilingualChannels;
             }
-            else if (key != first.Value && changedIndex < 0)
+
+            if (tally.First is null)
             {
-                changedIndex = i;
+                (tally.First, tally.FirstIndex) = (key, i);
+            }
+            else if (key != tally.First.Value && tally.ChangedIndex < 0)
+            {
+                tally.ChangedIndex = i;
             }
         }
 
-        if (!hasChannels || first is not { } found)
+        MultilingualTally chosen = verified.First is null ? unchecked_ : verified;
+        if (chosen.FirstWithChannels is not { } stated || chosen.First is not { } found)
         {
             return;
         }
+
+        int firstIndex = chosen.FirstIndex;
+        int changedIndex = chosen.ChangedIndex;
 
         // A change of the main configuration leaves the stream with its stereo base; the channels beside it are then not read either.
         bool isConfigurationChanged = ScanMultichannel(state, start, end, isReporting: false).IsChanged;
@@ -166,7 +188,7 @@ public sealed partial class MpegAudioParser
                 : found.IsLayer3 ? "they are coded in Layer III, the first"
                 : "the multichannel configuration changes within the stream, which starts";
             state.Findings.Add(Severity.Info, "mpeg-audio.multilingual-not-decoded", FindingNode(frames[at]), _ =>
-                $"The multilingual channels of the MPEG-2 multichannel extension ({Counts.Of(found.Channels, "channel", "channels")} in the first frame that states them) are not read: {why} at {state.Findings.At(offset)}.");
+                $"The multilingual channels of the MPEG-2 multichannel extension ({Counts.Of(stated, "channel", "channels")} in the first frame that states them) are not read: {why} at {state.Findings.At(offset)}.");
             return;
         }
 
