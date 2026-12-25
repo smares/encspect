@@ -508,6 +508,11 @@ ONLY_IN_MINIMP3 = {
     "lame-joined-other-version.mp3": [[11520, 12672]],
     "lame-mid-stream.mp3": [[11520, 12672]],
     "lame-truncated-last-frame.mp3": [[8064, 9216]],
+    # Fraunhofer's MP3 SX converter puts an element into the header frame, and the next frames' main data begin behind it (mpeg-audio.main-data-in-vbr-header-frame),
+    # as in main-data-in-header-frame.mp3.
+    "external-mp3sx-fhg-vbr-vbri.mp3": [[0, 2208]],
+    "external-mp3sx-lame-cbr192-info-gaps.mp3": [[0, 2208]],
+    "external-mp3sx-lame-v2-xing.mp3": [[0, 2208]],
     "main-data-before-header-frame.mp3": [[0, 2208]],
     "main-data-in-header-frame.mp3": [[0, 2208]],
     # The same with 100 bytes of junk between the header frame and the audio: the first frames' main data begins in the header frame's unused bytes, which are not audio main
