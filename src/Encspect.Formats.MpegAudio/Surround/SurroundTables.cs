@@ -1,8 +1,9 @@
 namespace Encspect.Formats.MpegAudio.Surround;
 
-// The format data of MP3 Surround's element (docs/development.md, "Tables"): the clean-room description's prefix codes and band edges, confirmed by the
-// black-box comparison with Fraunhofer's MP3 Surround decoder. A code is one number: the code in bits 0 to 15, its length in bits 16 to 19, the pair's two
-// values in bits 20 to 24 and 25 to 29, bit 30 for the escape. The books lie by D (0, 1), then pairs over frequency and over time, then M.
+// The format data of MP3 Surround's element (docs/development.md, "Tables"): the clean-room description's prefix codes and band edges. The black-box comparison
+// with Fraunhofer's MP3 Surround decoder confirms the level books; that decoder ignores the coherence, and the comparison of the band edges comes with the
+// synthesis. A code is one number: the code in bits 0 to 15, its length in bits 16 to 19, the pair's two values in bits 20 to 24 and 25 to 29, bit 30 for the
+// escape. The books lie by D (0, 1), then pairs over frequency and over time, then M.
 internal static class SurroundTables
 {
     public const uint Escape = 1u << 30;
