@@ -51,7 +51,7 @@ Adds the byte offset and length of each node, and of the node each finding point
 Leaves those sections out of the text tree and JSON; of them only `stated` applies to `--csv`, whose stated columns it empties (another section with `--csv` is wrong usage). Sections are recognized by the kind the parser gives a node, not by its name, so an APEv1 or APEv2 item named `Frame` stays.
 
 - **Paths in JSON** index the tree as written. With sections hidden, a finding's `path` and the paths in a stream's `nodes` count the siblings that are kept, so following them through the written `children` arrays reaches the node they name.
-- **`frames`** also hides a frame's extension data listed apart from the frames, such as the MP3 Surround elements (`FrameExtension`).
+- **`frames`** also hides a frame's extension data listed apart from the frames, such as mp3PRO's SBR elements, MP3+V's PlusV frames and the MP3 Surround elements (`FrameExtension`).
 - **`measurements`** hides the measurement lines of the text tree and the `measurements` object of the JSON (see `--measure`); it is not a kind of node.
 - **`stated`** hides the Stated block of the text tree, the `statedLevels` and `statedLevelsOmitted` of the JSON and the values of the CSV's stated columns (see "Stated gain and loudness"). `--hide measurements` and `--hide tags` keep them: a value a tag states is part of the stream's claims, not of the tag's section.
 - **A path to a hidden node,** or through one, names no node of the output: the finding has no `path` (its `offset` and `length` stay), and the entry in `nodes` is `null`.
