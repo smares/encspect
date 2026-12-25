@@ -42,7 +42,7 @@ internal sealed class Mp3HdFrameReader(Mp3HdBitReader bits, int channels, int st
     private readonly int[] _second = new int[Mp3HdResidual.Lines];
 
     // The frame at position; lines are those of its MP3 frame (null where they are not there). False where a block cannot be read or the data end inside a
-    // granule. countsForMatch and held count the compared granules that are not silence in both parts, and those of them whose check holds.
+    // granule. compared and held count the compared granules that are not silence in both parts, and those of them whose check holds.
     public bool TryRead(long position, Mp3HdFrameLines? lines, out Mp3HdFrame frame, ref long compared, ref long held)
     {
         frame = default;
