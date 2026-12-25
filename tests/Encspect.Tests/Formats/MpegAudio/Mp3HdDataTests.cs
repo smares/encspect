@@ -121,6 +121,16 @@ public class Mp3HdDataTests
     }
 
     [Fact]
+    public void Without_table_entries_every_frame_is_past_the_last_one()
+    {
+        Report report = new Mp3HdBuilder { LosslessEntries = [], Mp3Entries = [] }.Analyze();
+
+        Assert.Equal(40, Find(report.Root, "Frames past the Last Entry")!.Value!.Value.AsInteger());
+
+        static Node? Find(Node node, string name) => node.Name == name ? node : node.Children.Select(c => Find(c, name)).FirstOrDefault(n => n is not null);
+    }
+
+    [Fact]
     public void A_changed_lossless_frame_fails_its_check()
     {
         byte[] frames = Mp3HdBuilder.FixtureFrames;

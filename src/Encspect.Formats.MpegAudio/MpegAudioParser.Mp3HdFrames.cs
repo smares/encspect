@@ -271,7 +271,8 @@ public sealed partial class MpegAudioParser
         if (data.Table is { FramesPerEntry: > 0 } table)
         {
             // Entry j covers frames gj-1 to gj+g-2, so the entries' sizes end before frame g times their number, less one.
-            long past = table.FramesPerEntry > count ? 0 : Math.Max(0, count - ((table.FramesPerEntry * table.LosslessEntries.Count) - 1));
+            long covered = table.LosslessEntries.Count == 0 ? 0 : (table.FramesPerEntry * table.LosslessEntries.Count) - 1;
+            long past = table.FramesPerEntry > count && covered > 0 ? 0 : Math.Max(0, count - covered);
             table.Node.Add(new Node("Frames past the Last Entry", table.Node.Offset, table.Node.Length, NodeValue.Integer(past, "frames", "frame"))
             {
                 Description = ExplainMp3Hd.FramesPast,
