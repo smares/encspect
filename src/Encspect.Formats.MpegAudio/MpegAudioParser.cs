@@ -393,8 +393,7 @@ public sealed partial class MpegAudioParser : IFormatParser, ICodecParser
                     {
                         if (audio is { } last && header.ChannelModeBits != last.ChannelModeBits)
                         {
-                            findings.Add(Severity.Info, "mpeg-audio.channel-mode-changed", FindingNode(frame), count =>
-                                $"The channel mode changes {Times(count)}, first from {last.ChannelMode} to {header.ChannelMode} at {findings.At(at)}.");
+                            AddChannelModeChanged(findings, last, header, FindingNode(frame), at);
                         }
 
                         audio = header;
@@ -483,6 +482,10 @@ public sealed partial class MpegAudioParser : IFormatParser, ICodecParser
                 $"Zero bytes lie between frames in {Counts.Of(count, "place", "places")}, the first at {findings.At(from)}; they are not audio, and the frames on both sides read as one stream.");
         }
     }
+
+    private static void AddChannelModeChanged(FindingCollector findings, MpegHeader from, MpegHeader to, Node node, long at) =>
+        findings.Add(Severity.Info, "mpeg-audio.channel-mode-changed", node, count =>
+            $"The channel mode changes {Times(count)}, first from {from.ChannelMode} to {to.ChannelMode} at {findings.At(at)}.");
 
     private static void AddStreamChanged(StreamState state, MpegHeader from, MpegHeader to, Node node)
     {

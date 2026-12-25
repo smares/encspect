@@ -8,12 +8,12 @@ The audio files of DCC-Studio, a PC program for Digital Compact Cassette (DCC) r
 - **44.1 kHz:** the public description, DCCU, wav2pasc and CrO2.
 - **48 kHz:** wav2pasc, CrO2 and DCCU, whose notes report that DCC-Studio imported and opened such a file.
 
-CrO2's author states that their files are not yet tested on hardware or in DCC-Studio.
+CrO2's author states that their files are not yet tested on hardware or in DCC-Studio. CrO2 writes no `.mpp` in the joint stereo, mixed or mono modes; the test files of those are its `.mp1` frames put into records.
 
 ## What is read
 
 - **The first two bytes:** the sampling rate in kHz, little-endian: 32, 44 or 48.
-- **Then the frames:** MPEG-1 Layer I, 384 kbit/s, two channels, no CRC, each in a record of one length:
+- **Then the frames:** MPEG-1 Layer I, 384 kbit/s, any channel mode, no CRC, each in a record of one length:
 
 | Sampling rate | Record | Frame | Filling |
 |---|---|---|---|
@@ -52,7 +52,9 @@ A frame cut short, lost sync and bytes after the last record are reported with t
 
 ## Channel layout
 
-Left and right, as the Layer I header's channel mode gives them (stereo, joint stereo or dual channel).
+Left and right, or one channel, as the Layer I header's channel mode gives them (stereo, joint stereo, dual channel or mono). A change of channel mode is read as in MPEG audio (`mpeg-audio.channel-mode-changed`).
+
+Whether PASC has a single-channel mode, and what recorders do with it and with joint stereo, is open: the sources disagree ([pasc.md](../design/pasc.md)). The notes of a test compilation posted in [the thread on joint stereo](https://forum.dccmuseum.com/t/joint-stero-quo-vadis/1910) say that DCC-Studio 1.2's editor rejects mono.
 
 ## Encoder detection
 

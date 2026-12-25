@@ -15,7 +15,7 @@ public sealed partial class MpegAudioParser
     // The sampling rate in kHz that the file states, the whole kHz of 32000, 44100 and 48000 Hz.
     internal static bool IsDccRateField(int field) => field is 32 or 44 or 48;
 
-    // The header of a frame such a file holds: MPEG-1 Layer I, 384 kbps, no CRC, two channels, and, where first is given, of its stream.
+    // The header of a frame such a file holds: MPEG-1 Layer I, 384 kbps, no CRC, of any channel mode, and, where first is given, of its stream.
     internal static bool TryReadRecordHeader(BlockReader blocks, long position, long end, MpegHeader? first, out MpegHeader header)
     {
         header = default;
@@ -25,7 +25,7 @@ public sealed partial class MpegAudioParser
         }
 
         header = new MpegHeader(raw);
-        return header is { IsValid: true, IsMpeg1: true, Layer: 1, IsProtected: false, IsMono: false, IsFreeFormat: false } && header.Bitrate == DccBitrate
+        return header is { IsValid: true, IsMpeg1: true, Layer: 1, IsProtected: false, IsFreeFormat: false } && header.Bitrate == DccBitrate
             && (first is not { } stream || header.IsSameStream(stream));
     }
 
@@ -185,6 +185,10 @@ public sealed partial class MpegAudioParser
                 else if (!header.IsSameStream(previous))
                 {
                     AddStreamChanged(state, previous, header, FindingNode(frame));
+                }
+                else if (header.ChannelModeBits != previous.ChannelModeBits)
+                {
+                    AddChannelModeChanged(findings, previous, header, FindingNode(frame), position);
                 }
 
                 build.RecordStream = header;

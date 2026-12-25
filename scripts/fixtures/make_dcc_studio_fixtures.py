@@ -77,6 +77,27 @@ def encode():
             data = (temp / f"s{label}.mpp").read_bytes()
             write(f"external-cro2-{label}", data, f"CrO2 {cro2_tool.VERSION} -s on 0.5 s of tones with noise bursts, {rate} Hz, 2 channels: the .mpp it writes for DCC-Studio.", [],
                   tool=f"CrO2 {cro2_tool.VERSION} -s (crate SHA-256 {cro2_tool.SHA256})")
+        # CrO2 writes no .mpp in these modes (-s takes stereo and dual channel), so the frames of its .mp1 go into records as -s lays them out at 44.1 kHz.
+        for label, mode, channels, what in (("mixed", "x", 2, "stereo and joint stereo frames"), ("mono", "m", 1, "single channel frames")):
+            source, stream = temp / f"{label}.wav", temp / f"{label}.mp1"
+            wma_signals.write(source, 44100, channels, 16, 0.5, "tones")
+            cro2_tool.encode(binary, ["-m", mode], source, stream)
+            write(f"external-cro2-{label}", b"\x2c\x00" + records(stream.read_bytes()),
+                  f"The .mp1 that CrO2 {cro2_tool.VERSION} -m {mode} writes for 0.5 s of tones with noise bursts, 44100 Hz, {what}, in records of 420 bytes: no .mpp is written in this mode.",
+                  ["mpeg-audio.channel-mode-changed"] if mode == "x" else [],
+                  tool=f"CrO2 {cro2_tool.VERSION} -m {mode} (crate SHA-256 {cro2_tool.SHA256})")
+
+
+def records(stream):
+    """The frames of a 44.1 kHz Layer I stream at 384 kbit/s as -s stores them: 416 bytes with the padding bit clear, then 4 zero bytes."""
+    packed, position = b"", 0
+    while position + 416 <= len(stream):
+        frame = bytearray(stream[position : position + 416])
+        padding = frame[2] & 2
+        frame[2] &= 0xFD
+        packed += bytes(frame) + bytes(4)
+        position += 416 + 2 * padding
+    return packed
 
 
 def built():

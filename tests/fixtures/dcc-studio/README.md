@@ -6,8 +6,8 @@ MPEG audio.
 
 Scripts of `scripts/fixtures` that write this folder (docs/development.md): `make_extension_fixtures.py`, `make_mpeg_fixtures.py`, `make_layer2_fixtures.py`, `make_layer3_fixtures.py`, `make_layer3_derived_fixtures.py`, `make_mp3pro_fixtures.py`, `mp3pro_elements.py`, `import_mp3pro_encodes.py`, `make_mp3_surround_fixtures.py`, `import_mp3hd_encodes.py`, `make_plusv_fixtures.py`, `plusv_blocks.py`, `make_vbr_fixtures.py`, `make_stats_fixtures.py`, `make_emphasis_fixtures.py`, `make_external_mpeg_fixtures.py`, `make_dcc_studio_fixtures.py`.
 
-- Fixtures: 18.
-- With a manifest: 18, of which without a description: 0.
+- Fixtures: 20.
+- With a manifest: 20, of which without a description: 0.
 - Without a manifest: 0.
 
 Back to the [index of the folders](../README.md).
@@ -60,7 +60,7 @@ Back to the [index of the folders](../README.md).
   - The first two records of a .mpp: a file as short as this is still found.
   - Alongside: [manifest](built-two-records.expected.json), [report](built-two-records.report.json), [decode golden](built-two-records.decode.json).
 
-## Written by an encoder (3)
+## Written by an encoder (5)
 
 - [`external-cro2-32k.mpp`](external-cro2-32k.mpp): DCC-Studio; encoder: CrO2 0.5.0 -s (crate SHA-256 ee4aaa464428542789383391867d5c60a45461db13c663d3ae64c29a30aa894f).
   - CrO2 0.5.0 -s on 0.5 s of tones with noise bursts, 32000 Hz, 2 channels: the .mpp it writes for DCC-Studio.
@@ -71,3 +71,9 @@ Back to the [index of the folders](../README.md).
 - [`external-cro2-48k.mpp`](external-cro2-48k.mpp): DCC-Studio; encoder: CrO2 0.5.0 -s (crate SHA-256 ee4aaa464428542789383391867d5c60a45461db13c663d3ae64c29a30aa894f).
   - CrO2 0.5.0 -s on 0.5 s of tones with noise bursts, 48000 Hz, 2 channels: the .mpp it writes for DCC-Studio.
   - Alongside: [manifest](external-cro2-48k.expected.json), [report](external-cro2-48k.report.json), [decode golden](external-cro2-48k.decode.json).
+- [`external-cro2-mixed.mpp`](external-cro2-mixed.mpp): DCC-Studio; encoder: CrO2 0.5.0 -m x (crate SHA-256 ee4aaa464428542789383391867d5c60a45461db13c663d3ae64c29a30aa894f).
+  - The .mp1 that CrO2 0.5.0 -m x writes for 0.5 s of tones with noise bursts, 44100 Hz, stereo and joint stereo frames, in records of 420 bytes: no .mpp is written in this mode.
+  - Alongside: [manifest](external-cro2-mixed.expected.json), [report](external-cro2-mixed.report.json), [decode golden](external-cro2-mixed.decode.json).
+- [`external-cro2-mono.mpp`](external-cro2-mono.mpp): DCC-Studio; encoder: CrO2 0.5.0 -m m (crate SHA-256 ee4aaa464428542789383391867d5c60a45461db13c663d3ae64c29a30aa894f).
+  - The .mp1 that CrO2 0.5.0 -m m writes for 0.5 s of tones with noise bursts, 44100 Hz, single channel frames, in records of 420 bytes: no .mpp is written in this mode.
+  - Alongside: [manifest](external-cro2-mono.expected.json), [report](external-cro2-mono.report.json), [decode golden](external-cro2-mono.decode.json).

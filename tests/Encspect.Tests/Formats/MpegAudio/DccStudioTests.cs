@@ -51,7 +51,7 @@ public class DccStudioTests
         Assert.All(report.Streams, stream =>
         {
             Assert.Equal("MPEG-1 Layer I", stream.Codec);
-            Assert.Equal(2, stream.Channels);
+            Assert.Equal(name.Contains("mono", StringComparison.Ordinal) ? 1 : 2, stream.Channels);
             Assert.Equal(384, stream.AverageBitrate);
             Assert.False(stream.IsVbr);
         });
@@ -369,6 +369,24 @@ public class DccStudioTests
                     context.WithholdFromMeasurements(position, samples, reason);
                 }));
         }
+    }
+
+    // The channel mode is no part of what makes frames one stream, so a file that changes between two channels and one reads as the Layer I stream of its frames does.
+    [Theory]
+    [InlineData("external-cro2-44k.mpp", "external-cro2-mono.mpp")]
+    [InlineData("external-cro2-mono.mpp", "external-cro2-44k.mpp")]
+    public void AChangeBetweenOneChannelAndTwoIsReadAsInAPlainStream(string first, string second)
+    {
+        byte[] file = [.. File.ReadAllBytes(Path.Combine(Directory, first)), .. File.ReadAllBytes(Path.Combine(Directory, second)).AsSpan(2)];
+        byte[] frames = [.. Enumerable.Range(0, (file.Length - 2) / 420).SelectMany(i => file.AsSpan(2 + (i * 420), 416).ToArray())];
+        (Report report, PcmHashSink mpp) = Decode("file.mpp", file);
+        (Report plain, PcmHashSink stream) = Decode("file.mp1", frames);
+
+        using var sniffed = new MemoryStream(file);
+        Assert.Equal("DCC-Studio", Analyzer.CreateDefault().DetectFormat("file", sniffed));
+        Assert.Equal(plain.Findings.Select(f => f.Code), report.Findings.Select(f => f.Code));
+        Assert.Equal(plain.Streams.Single().Samples, report.Streams.Single().Samples);
+        Assert.Equal(stream.Hash(), mpp.Hash());
     }
 
     // At 48 kHz a record has no room for a padding slot: the bit is reported, and the frame keeps the record's bytes and is decoded.
