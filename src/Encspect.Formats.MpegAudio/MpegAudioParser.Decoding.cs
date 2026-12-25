@@ -14,6 +14,7 @@ public sealed partial class MpegAudioParser
     internal const string FrameCrc = "frame CRC-16";
     internal const string SbrCrc = "SBR CRC-7";
     internal const string VbrxCrc = "VBRX CRC-16";
+    internal const string SurroundCrc = "MP3 Surround CRC-12";
 
     internal const string Mp3ProCodecId = "mp3pro";
     internal const string PlusVCodecId = "mp3v";

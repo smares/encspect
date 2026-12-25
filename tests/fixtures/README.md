@@ -41,7 +41,9 @@ Written by `scripts/fixtures/make_fixture_readmes.py`; do not edit it. Every fol
 - [`mpeg-audio/damaged-units`](mpeg-audio/damaged-units/README.md): 3 fixtures. Files whose stored checksum of one unit was changed, so that unit fails its check while its data stays intact (docs/design/damaged-units.md).
 - [`mpeg-audio/emphasis`](mpeg-audio/emphasis/README.md): 19 fixtures. MPEG audio.
 - [`mpeg-audio/layer2`](mpeg-audio/layer2/README.md): 74 fixtures. MPEG audio.
-- [`mpeg-audio/layer3`](mpeg-audio/layer3/README.md): 49 fixtures. MPEG audio.
+- [`mpeg-audio/layer3`](mpeg-audio/layer3/README.md): 50 fixtures. MPEG audio.
+- [`mpeg-audio/mp3-surround`](mpeg-audio/mp3-surround/README.md): 4 fixtures. MPEG audio.
+- [`mpeg-audio/mp3hd`](mpeg-audio/mp3hd/README.md): 3 fixtures. MPEG audio.
 - [`mpeg-audio/mp3pro`](mpeg-audio/mp3pro/README.md): 58 fixtures. MPEG audio.
 - [`mpeg-audio/mp3v`](mpeg-audio/mp3v/README.md): 26 fixtures. MPEG audio.
 - [`mpeg-audio/music`](mpeg-audio/music/README.md): 1 fixture. MPEG audio.
@@ -55,7 +57,7 @@ Written by `scripts/fixtures/make_fixture_readmes.py`; do not edit it. Every fol
 - [`ogg/hydrogenaudio`](ogg/hydrogenaudio/README.md): 7 fixtures. Files of the Hydrogenaudio decoder test packs (MIT; copyright HydrogenAudio) whose cases no other fixture covers.
 - [`ogg/sample-kit`](ogg/sample-kit/README.md): 2 fixtures. A selection of the files of a private sample kit, imported without running an encoder.
 - [`optimfrog`](optimfrog/README.md): 73 fixtures, 68 without a description. OptimFROG.
-- [`tags`](tags/README.md): 161 fixtures. Tags.
+- [`tags`](tags/README.md): 164 fixtures. Tags.
 - [`tak`](tak/README.md): 57 fixtures, 55 without a description. TAK.
 - [`truehd`](truehd/README.md): 91 fixtures, 39 without a description. Dolby TrueHD and MLP.
 - [`tta`](tta/README.md): 73 fixtures, 28 without a description. TTA.

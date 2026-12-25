@@ -21,48 +21,6 @@
           "length": 5015,
           "children": [
             {
-              "name": "Encoder",
-              "value": "Fraunhofer MP3 Surround encoder",
-              "offset": 0,
-              "length": 5015,
-              "children": [
-                {
-                  "name": "Confidence",
-                  "value": "Medium",
-                  "offset": 0,
-                  "length": 5015
-                },
-                {
-                  "name": "Evidence",
-                  "value": "MP3 Surround signature in the ancillary data of every frame",
-                  "offset": 0,
-                  "length": 5015
-                }
-              ]
-            },
-            {
-              "name": "Enhancement",
-              "value": "MP3 Surround",
-              "offset": 0,
-              "length": 5015,
-              "children": [
-                {
-                  "name": "Ancillary Data",
-                  "value": 3383,
-                  "unit": "bytes",
-                  "offset": 0,
-                  "length": 5015
-                },
-                {
-                  "name": "Data Rate",
-                  "value": 86.3,
-                  "unit": "kbps",
-                  "offset": 0,
-                  "length": 5015
-                }
-              ]
-            },
-            {
               "name": "Statistics",
               "kind": "Statistics",
               "value": "12 frames, 0.313 s",
@@ -7616,8 +7574,6 @@
             }
           ]
         },
-        "encoder": "Fraunhofer MP3 Surround encoder",
-        "encoderConfidence": "Medium",
         "series": [
           {
             "name": "Bitrate",
@@ -8124,19 +8080,6 @@
         ]
       }
     ],
-    "findings": [
-      {
-        "severity": "Info",
-        "code": "mpeg-audio.mp3-surround",
-        "message": "The stream is MP3 Surround: 3383 bytes of ancillary data carry the spatial data of its 5.1 channels. Decoders without MP3 Surround support play the stereo downmix.",
-        "offset": 0,
-        "length": 5015,
-        "path": [
-          0,
-          1
-        ],
-        "count": 1
-      }
-    ]
+    "findings": []
   }
 ]

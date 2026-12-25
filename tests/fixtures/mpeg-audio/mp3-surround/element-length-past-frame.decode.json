@@ -1,0 +1,25 @@
+{
+  "streams": [
+    {
+      "decoding": "Decoded",
+      "decodedSamples": 25344,
+      "isVerified": null,
+      "checksums": [
+        {
+          "name": "frame CRC-16",
+          "stored": 0,
+          "checked": 0,
+          "failed": 0
+        },
+        {
+          "name": "MP3 Surround CRC-12",
+          "stored": 22,
+          "checked": 21,
+          "failed": 0
+        }
+      ],
+      "pcmSha256": "87395ff484953a4ed21d71c8cd7bc4932f6e3abbc44851aef8c651fd484abe22"
+    }
+  ],
+  "findings": []
+}

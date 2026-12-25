@@ -1,6 +1,6 @@
 # mp3HD: can the lossless part be decoded?
 
-**Status:** study, written on 2026-12-24 by a Claude agent (Opus) for the 0.6 item "mp3HD: whether the lossless part can be decoded, a study" of [plan.md](../plan.md). It recommends; the lead decides.
+**Status:** study, written on 2026-12-24 by a Claude agent (Opus) for the 0.6 item "mp3HD: whether the lossless part can be decoded, a study" of [plan.md](../plan.md). The recommendation was taken, and "named and sized" is built; encodes of our own signals made after the study confirmed the frame ([The files](#confirmed-by-encodes)).
 
 mp3HD is Thomson's (later Technicolor's) and Fraunhofer's lossless extension of MP3, released in March 2009: an ordinary MP3 stream, and the data that restores the original samples in an ID3v2 frame.
 
@@ -9,7 +9,7 @@ mp3HD is Thomson's (later Technicolor's) and Fraunhofer's lossless extension of 
 - **Recommendation: name and size only, in 0.6.** The method is well documented in public, the bit stream is not. No public source found here gives a field layout, an entropy code or the integer tables, and a lossless decoder needs all of them exactly.
 - **The basis for the method is better than expected.** Thomson's own patents describe the codec under its working name "hd3", and lead step by step to its design: the MP3 frequency lines are mapped to an integer MDCT and the difference is entropy coded ([The method](#the-method-as-the-patents-describe-it)).
 - **It is not MPEG-4 SLS** as ISO/IEC 14496-3 specifies it. The idea is related, by the inventors' own words ([SLS](#the-claim-that-mp3hd-is-mpeg-4-sls)).
-- **The files were not probed.** Inferring the format from crafted inputs touches a clause of the tools' license, so the study stopped there ([The files](#the-files-what-was-not-done-and-why)). No tool was run on audio, so nothing below is an observation on a file.
+- **The files were not probed.** Inferring the format from crafted inputs touches a clause of the tools' license, so the study stopped there ([The files](#the-files-what-was-not-done-and-why)). The study ran no tool on audio, so the only observations on files are those of the encodes made after it ([Confirmed by encodes](#confirmed-by-encodes)).
 - **What would change the recommendation:** the bitstream specification. One is said to have been public until about 2013 ([What to try next](#what-to-try-next)).
 
 ## How the sources were read
@@ -20,13 +20,23 @@ mp3HD is Thomson's (later Technicolor's) and Fraunhofer's lossless extension of 
 - **Not reachable from the study's environment:** web.archive.org, the EPO Register and Espacenet. The archived pages of the former mp3HD site were therefore not read.
 - **Left unread on purpose:** a search lists a pull request of Librempeg, a fork of FFmpeg, about decoding mp3HD. It was not opened: the project does not read such source, and how its author came by the format is unknown. The search result itself showed a few claimed details; they are not repeated or used here.
 
+## Confirmed by encodes
+
+The lead allowed accepting the license for ordinary encodes on 2026-12-24. Three one-second encodes of the project's own signals with the tools 1.5.0 (`tests/fixtures/mpeg-audio/mp3hd`) showed:
+
+- The tool's decoder returns the input bit for bit (the two files checked).
+- The ID3v2.4 tag before the MP3 frames holds one frame `XHD3`, the last frame of the tag, followed by 3 bytes of padding.
+- The frame's flags are 0x1000 (read only) without other frames and 0x2000 (discard when the file is altered) with a title and artist.
+- The MP3 stream starts with a Xing header frame and carries an Original File Length block with a delay of 1,201 samples; with a title the tool also writes TENC and an ID3v1 tag.
+- Nothing was probed beyond these ordinary encodes, and nothing inside the frame was looked at.
+
 ## Public sources
 
 "hd3" is the working name in Thomson's patents. US 8,731,946 describes an hd3 file as an MP3 file plus data that restores its source bit by bit, for one or two channels, 32, 44.1 or 48 kHz and 16 bits, which are the limits the mp3HD tools' readme gives. That hd3 is mp3HD is an inference from this match and from the dates; no source found says it outright.
 
 | Source | What it states about the bit stream | What is missing |
 |---|---|---|
-| [US 8,731,946](https://patents.google.com/patent/US8731946B2/en) (priority 2008-06-02), file format, streaming and cutting | The closest to a format description. The sections of an hd3 file: an ID section with file mode, length and CRC in the ancillary data of a silent MP3 frame, after a Xing or VBRI header where there is one; the MP3 data, whose sync words may be scrambled; the lossless data, optionally unsynchronized; optional ID3v2 and ID3v1 tags. Header fields by name: original file length, file mode, a flag for a cut file, the frames and samples to mute, a checksum of the previous super frame | Most field widths (given as "X"), field positions, signatures, the CRC, everything inside a lossless frame. It speaks of "the current version" of a format still in development, and does not say that the data is in an ID3v2 frame |
+| [US 8,731,946](https://patents.google.com/patent/US8731946B2/en) (priority 2008-06-02: application 08157417.0, published 2009-12-09 as [EP 2131590 A1](https://patentimages.storage.googleapis.com/da/f7/47/4d4cea4b54da73/EP2131590A1.pdf), Deutsche Thomson OHG, read in full on 2026-12-24, the same description as the US text), file format, streaming and cutting. Its Table 1 gives a width only for the two flags `FileMode` and `MuteIfFirstSuperFrame` (1 bit each) and "X" for every other field; [0050] names an optional "hd-data" section for sources of up to 24 bits and 192 kHz, beyond the limits of the mp3HD tools (16 bits, 32 to 48 kHz) | The closest to a format description. The sections of an hd3 file: an ID section with file mode, length and CRC in the ancillary data of a silent MP3 frame, after a Xing or VBRI header where there is one; the MP3 data, whose sync words may be scrambled; the lossless data, optionally unsynchronized; optional ID3v2 and ID3v1 tags. Header fields by name: original file length, file mode, a flag for a cut file, the frames and samples to mute, a checksum of the previous super frame | Most field widths (given as "X"), field positions, signatures, the CRC, everything inside a lossless frame. It speaks of "the current version" of a format still in development, and does not say that the data is in an ID3v2 frame |
 | [US 8,620,671](https://patents.google.com/patent/US8620671B2/en) (priority 2008-03-05), mapping in two steps | The mapping from MP3's hybrid filter bank to an integer MDCT through an intermediate domain, with the formula of its phase term, the structure of its matrices and the total size of the tables (12,664 bytes) | The tables' values, their word lengths and the rounding |
 | [US 9,093,065](https://patents.google.com/patent/US9093065B2/en) (priority 2006-09-20), mapping in one step | An encoder and decoder for lossless coding on top of MP3: integer MDCT with MP3's frame advance, line count and window switching, predicted from the mapped and rounded MP3 lines | The residual's code, the integer MDCT's steps, the inverse quantizer's arithmetic |
 | [US 8,566,083](https://patents.google.com/patent/US8566083B2/en) (priority 2009-09-04), decoding with less power | The order of the bit-exact decoder's steps, with an entropy decoder for the residual | Which entropy code; mp3HD is not named |
@@ -78,7 +88,7 @@ The plan of the study was to encode crafted signals with the evaluation tools 1.
 - **Why the study stopped:** feeding an encoder chosen signals to find out an unpublished coding, with a decoder of one's own as the aim, may be read as reverse engineering the software even though no program is opened. This page does not decide that; it is the lead's question, if need be with legal advice.
 - **The license prompt:** the tools do nothing until the user answers "Y" to accepting the license, which says it then counts as signed. The study did not answer it. Ordinary encoding for test files needs that answer too, so it comes before the fixtures of "named and sized".
 
-**Not verified for these reasons:** that the tool's round trip is bit-exact (its readme promises it), every property of the lossless data, and the frame ID on a file.
+**Not verified for these reasons:** every property of the lossless data. That the tool's round trip is bit-exact and that the frame is `XHD3` were confirmed by the encodes made later ([Confirmed by encodes](#confirmed-by-encodes)).
 
 ### Certain, likely and open
 
@@ -98,7 +108,7 @@ Facts from Google Patents, which repeats the offices' published legal events, re
 | Integer MDCT per subband, US 2009/0306993 | 2007-07-12 | Never granted, abandoned 2016 | EP 2044589 not in force (GB 2016-07-12, FR 2016-08-01, DE 2017-02-01); JP, KR, CN lapsed |
 | Mapping in one step, US 9,093,065 | 2007-09-06 | Lapsed 2019-07-28, fee not paid | EP 2064700 not in force (GB 2016-09-06, FR 2016-09-30, DE 2017-04-01); JP, KR, CA, TW lapsed |
 | Mapping in two steps, US 8,620,671 | 2009-02-19 | Lapsed 2017-12-31, fee not paid | EP 2250642 not in force (GB 2016-02-19, FR 2017-02-28, DE 2017-09-01); JP, KR, CN, AU lapsed |
-| File format, US 8,731,946 | 2009-05-11 | Lapsed 2018-05-20, fee not paid | EP 2289245 not in force (GB 2016-05-11, FR 2016-05-31, DE 2016-12-01); JP, CN, TW lapsed |
+| File format, US 8,731,946 (priority EP 2131590 A1) | 2009-05-11 | Lapsed 2018-05-20, fee not paid | EP 2289245 not in force (GB 2016-05-11, FR 2016-05-31, DE 2016-12-01); JP, CN, TW lapsed |
 | Decoding with less power, US 8,566,083 | 2010-09-03 | Lapsed 2017-10-22, fee not paid | EP 2306454 not in force; JP, CN lapsed |
 
 - **The one still listed as in force:** all eleven claims of US 8,326,639 are to a storage medium that holds the data structure. Claim 1 requires a header with an ID, its length, side information and a cue point table, and frames of lossless data after it, in a section of the file apart from the MP3 data.
@@ -133,6 +143,7 @@ Facts from Google Patents, which repeats the offices' published legal events, re
 - **The name:** an ID3v2 frame with the ID `XHD3` in the tag before the MP3 stream is "mp3HD lossless data (not decoded)". The format stays MP3 and lossy, since that is what Encspect decodes.
 - **Position and size:** the frame's offset and length from its ID3v2 header, its flags, and the tag's version. The readme says that version 1.5.0 of the encoder changed its default tag version to ID3v2.4, so both ways to write a frame's size can occur (plain in ID3v2.3, syncsafe in ID3v2.4), and the tag parser reads both.
 - **Shares:** the lossless data as a share of the file, and its average bitrate over the duration of the MP3 stream, stated as computed from these two.
+- **The audio it goes with:** the encoder's readme limits it to 32, 44.1 or 48 kHz, mono or stereo, which of MP3 means MPEG-1 Layer III. The first stream after the tag decides. Where it is Layer I or II, MPEG-2 or 2.5 (half-rate mp3PRO and MP3+V included, judged by the core's rate) or another format, a warning (`mp3hd.unexpected-stream`) says the data probably do not belong to this audio: "probably", since these are the tool's limits and no public source says what the format allows. MP3 Surround and full-rate MP3+V are warned about too, with the fact that no known encoder writes both (the lead, 2026-12-24: the mp3HD encoder takes mono or stereo WAV and has no surround or PlusV option, and the encoders of the other two write no lossless data). Both parts stay in the report, since each original decoder still reads its own.
 - **The MP3 stream** as in any other file, with its own figures. File size divided by duration is not the MP3 bitrate here, and an overall bitrate should not suggest it.
 
 **What the report must not claim:**
@@ -147,16 +158,18 @@ Facts from Google Patents, which repeats the offices' published legal events, re
 - US 8,428,941 describes a preferred form that puts the delay and the original length in the ancillary data of the first one or two MP3 frames and in the first lossless frame, and US 8,731,946 an ID section with the length. Neither gives a layout, so Encspect reports only what a Xing, Info, LAME or VBRI header or an iTunSMPB comment states, and otherwise the untrimmed count.
 - How long the delay is was not measured.
 
+**ID3v2's size limit:** the tag's size field has 28 bits, at most 268,435,455 bytes. mp3hdEncoder 1.5.0 ended all 11 test files of our own signals that would have gone beyond the limit there, MP3 stream included, with exit code 0 and no message. For example, of 30 minutes of noise at 44.1 kHz stereo 1,713.8 s remain, the tag has 268,414,756 bytes, and Xing's frame count and the Original File Length block state the shortened length. Encspect does not read the lossless data, so it judges by the tag's size alone and says no more than "may". At 28 minutes (tag 263,131,067 bytes) the file is complete. So a tag with mp3HD data that ends less than 64 KiB below the limit is noted (`mp3hd.tag-size-limit`, info): the recording may be cut short. Not where an Original File Length block states a count that is no multiple of 1,152 samples, since the encoder cuts at whole frames, so that file is complete. A warning for a certain cut needs the lossless data's header and table.
+
 **Damage:** a frame that runs past the tag or the file is a finding of the tag parser already. A file whose frame a tag editor removed is an ordinary MP3 file, and nothing is left to report.
 
 **Fixtures:** short encodes of the project's own signals (stereo with constant and with variable bitrate, mono), with the tool's hash in the manifest, and hand-built tags for a truncated frame and for ID3v2.3 beside ID3v2.4. The lead decided on 2026-12-10 that encodes may be committed.
 
 ## What to try next
 
-In this order; each is a decision or an action of the lead.
+In this order.
 
-1. **The license prompt:** accept it for ordinary encodes, or leave "named and sized" to hand-built fixtures, which cannot confirm the frame ID.
-2. **The archived pages** of the former site, which this environment blocks: [the format's page](https://web.archive.org/web/20130216021454/http://www.all4mp3.com/learn/mp3HD.php) and [the tools' page](https://web.archive.org/web/20130322024023/http://www.all4mp3.com/tools/mp3HD-tools.php), both of early 2013. They would show whether a specification was offered to the public, and under which terms.
-3. **Asking Fraunhofer IIS** for the specification, with the permission to implement a decoder from it.
+1. **The license prompt:** done. Accepted for ordinary encodes on 2026-12-24.
+2. **The archived pages** of the former site ([the format's page](https://web.archive.org/web/20130216021454/http://www.all4mp3.com/learn/mp3HD.php), [the tools' page](https://web.archive.org/web/20130322024023/http://www.all4mp3.com/tools/mp3HD-tools.php)): done. The lead looked at them on 2026-12-24 and found no documentation of the bit stream; they lead to a download form, which the archive cannot submit.
+3. **Asking Fraunhofer IIS** for the specification, with the permission to implement a decoder from it. This remains.
 
-If neither 2 nor 3 brings a specification, decoding belongs under "Not planned" in the plan, with a public specification as the trigger that would bring it back.
+Decoding does not wait for it: it is planned for 0.6 ([plan.md](../plan.md)).
