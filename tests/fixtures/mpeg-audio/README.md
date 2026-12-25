@@ -63,19 +63,19 @@ Back to the [index of the folders](../README.md).
   - Alongside: [manifest](external-blade0936-stereo.expected.json), [report](external-blade0936-stereo.report.json), [decode golden](external-blade0936-stereo.decode.json).
 - [`external-cro2-dual.mp1`](external-cro2-dual.mp1): MPEG audio Layer I; encoder: `cro2 -m d`.
   - cro2 -m d on 0.5 s of a 440/660 Hz tone, 48000 Hz, 2 channels.
-  - Alongside: [manifest](external-cro2-dual.expected.json).
+  - Alongside: [manifest](external-cro2-dual.expected.json), [report](external-cro2-dual.report.json), [decode golden](external-cro2-dual.decode.json).
 - [`external-cro2-joint.mp1`](external-cro2-joint.mp1): MPEG audio Layer I; encoder: `cro2 -m j`.
   - cro2 -m j on 2 s of tones, noise with clicks and a chord, 44100 Hz, 2 channels.
-  - Alongside: [manifest](external-cro2-joint.expected.json).
+  - Alongside: [manifest](external-cro2-joint.expected.json), [report](external-cro2-joint.report.json), [decode golden](external-cro2-joint.decode.json).
 - [`external-cro2-mixed.mp1`](external-cro2-mixed.mp1): MPEG audio Layer I; encoder: `cro2 -m x`.
   - cro2 -m x on 2 s of tones with noise bursts (wma_signals.py), 44100 Hz, 2 channels.
-  - Alongside: [manifest](external-cro2-mixed.expected.json).
+  - Alongside: [manifest](external-cro2-mixed.expected.json), [report](external-cro2-mixed.report.json), [decode golden](external-cro2-mixed.decode.json).
 - [`external-cro2-mono.mp1`](external-cro2-mono.mp1): MPEG audio Layer I; encoder: `cro2 -m m -b 192`.
   - cro2 -m m -b 192 on 0.5 s of a 440/660 Hz tone, 32000 Hz, 1 channels.
-  - Alongside: [manifest](external-cro2-mono.expected.json).
+  - Alongside: [manifest](external-cro2-mono.expected.json), [report](external-cro2-mono.report.json), [decode golden](external-cro2-mono.decode.json).
 - [`external-cro2-stereo.mp1`](external-cro2-stereo.mp1): MPEG audio Layer I; encoder: `cro2 -m s`.
   - cro2 -m s on 2 s of tones, noise with clicks and a chord, 44100 Hz, 2 channels.
-  - Alongside: [manifest](external-cro2-stereo.expected.json).
+  - Alongside: [manifest](external-cro2-stereo.expected.json), [report](external-cro2-stereo.report.json), [decode golden](external-cro2-stereo.decode.json).
 - [`external-ffmpeg-bitexact.mp3`](external-ffmpeg-bitexact.mp3): MPEG audio; encoder: `ffmpeg -v error -y -i {in} -fflags +bitexact -flags:a +bitexact -c:a libmp3lame -b:a 128k {out}`.
   - ffmpeg -v error -y -i {in} -fflags +bitexact -flags:a +bitexact -c:a libmp3lame -b:a 128k {out} on 0.5 s of a 440/660 Hz tone, 44100 Hz, 2 channels.
   - Alongside: [manifest](external-ffmpeg-bitexact.expected.json), [report](external-ffmpeg-bitexact.report.json), [decode golden](external-ffmpeg-bitexact.decode.json).

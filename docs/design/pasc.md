@@ -1,12 +1,13 @@
 # PASC and MPEG-1 Layer I
 
-Status: research note for item 14 of the [plan](../plan.md), 2026-11-23. Nothing is built. No real DCC-Studio file or DCC recording was available, so every statement about files below is about files made by tools, as marked.
+Status: research note for item 14 of the [plan](../plan.md), 2026-11-23, updated 2026-12-25. No detection of PASC in a plain stream is built; `.mpp` files are read since 2026-12-25 ([dcc-studio.md](../formats/dcc-studio.md)). No real DCC-Studio file or DCC recording was available, so every statement about files below is about files made by tools, as marked.
 
 ## Result
 
 - PASC (the Digital Compact Cassette's coding) is a subset of MPEG-1 Layer I: every source below says so, and the bytes of a reimplementation's output agree.
 - No structural signal was found that a Layer I stream from another encoder does not also show. The one bit that differs between two encoders in the repository's fixtures (the original bit) is a property of those encoders, not of PASC, and one file each cannot say more.
-- So no detection rule is proposed. The item goes under "Not planned" with real DCC-Studio files as its trigger.
+- So no detection rule is proposed for a plain stream. That part goes under "Not planned" with real DCC-Studio files as its trigger.
+- A `.mpp` file has a layout of its own (a rate field and records), which two tools write the same way; it is recognized by that layout and named DCC-Studio.
 
 ## What the sources state
 
@@ -46,6 +47,15 @@ Black box: [github.com/MEDVEDx64/wav2pasc](https://github.com/MEDVEDx64/wav2pasc
   - The plan's description of the preamble and records matches these files exactly. They show what the tool writes, not what DCC-Studio writes.
 - **Contrast in the repository's fixtures.** `external-xing-layer1.mp1` (Xing tompg 3.0, 44.1 kHz, 384 kbit/s, stereo) also has 24 padded frames of 49 (zero slots in 111 of 111), no CRC, and the headers `FF FF C0 04` and `FF FF C2 04`: the original bit is 1, where wav2pasc writes 0. Its 49-cycle has the pair `00` at frames 0 and 1, so it is one frame out of phase with wav2pasc's; with a file that may start anywhere in the cycle, the phase says nothing without the start of the stream.
 
+## What CrO2 writes
+
+CrO2 0.5.0 (MIT, "Copyright (c) 2026 Max Emig"; the crate from crates.io, SHA-256 `ee4aaa464428542789383391867d5c60a45461db13c663d3ae64c29a30aa894f`), built from its source and run on the project's own signals.
+
+- **`.mp1` (`-m s|j|d|x`, `-b`):** MPEG-1 Layer I, stereo, joint stereo, dual channel, mono or mixed, with padding at 44.1 kHz.
+- **`.mpp` with `.lvl` (`-s`):** the 2-byte rate field (`20 00`, `2C 00`, `30 00`), then the frames: 576-byte frames at 32 kHz and 384-byte frames at 48 kHz, identical to the `.mp1` after the field; at 44.1 kHz records of 420 bytes, each the 416-byte frame with its padding bit clear and 4 zero bytes, the audio data equal to the `.mp1`'s frame for frame. The `.lvl` file has 2 bytes a frame (the peaks of the left and right channel).
+- **The two tools agree** on the field and on the records at 44.1 and 48 kHz. CrO2's author has not tested the files in DCC-Studio.
+- The analyzer's decoded PCM of CrO2's `.mp1` files is within 0.016 of a 16-bit step of mpg123's.
+
 ## Real DCC transfers
 
 - **None found** that is lawfully and publicly available as a file with a clear origin.
@@ -58,10 +68,10 @@ Black box: [github.com/MEDVEDx64/wav2pasc](https://github.com/MEDVEDx64/wav2pasc
 
 - Which copyright, original, emphasis and mode bits a DCC recorder or DCC-Studio sets; no public page read states them and no file shows them.
 - Whether Philips' encoder leaves a pattern in allocations or scale factors that another Layer I encoder does not: no public source read describes it.
-- Whether DCC-Studio's `.mpp` header word is `0x20` or `0x30` for the other rates: only 44.1 kHz is stated by a source.
+- Whether DCC-Studio's `.mpp` header word is `0x20` or `0x30` for the other rates: only 44.1 kHz is stated by a source; wav2pasc and CrO2 write those values.
 - Whether the lossless transcoding claims on the forum (MP2 and back) hold; they are untested.
 
 ## If it is picked up again
 
 - Evidence that would justify a rule: two or more files whose origin is a DCC recorder or DCC-Studio, with the stated rate and settings, showing header bits or allocation behavior that the repository's Layer I fixtures (tompg, Gogo-no-coda, FFmpeg's `mp1`) do not.
-- A cheaper claim worth stating on its own, with no verdict: a Layer I stream that fits the subset above (384 kbit/s, stereo, no CRC, one of the three rates, zero padding slots) can be a PASC stream; it is also what a Layer I encoder set to those values writes. `.mpp` files themselves (the 2-byte preamble and 420-byte records) could be detected as a container for the frames, once a real file shows the preamble and `.lvl`/`.trk` relation.
+- A cheaper claim worth stating on its own, with no verdict: a Layer I stream that fits the subset above (384 kbit/s, stereo, no CRC, one of the three rates, zero padding slots) can be a PASC stream; it is also what a Layer I encoder set to those values writes. A real DCC-Studio file would confirm the `.mpp` layout that the analyzer reads and show the relation to `.lvl` and `.trk`.
