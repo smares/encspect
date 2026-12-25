@@ -26,6 +26,13 @@ public sealed partial class MpegAudioParser
 
         public Mp3HdFrameNodes Nodes { get; set; } = null!;
 
+        // What the decoder is fed from.
+        public TagPayload Payload { get; init; } = null!;
+
+        public Mp3HdData Data { get; init; } = null!;
+
+        public List<int> Audio { get; init; } = [];
+
         public Node? SizeNode { get; set; }
 
         public Node? StereoNode { get; set; }
@@ -76,6 +83,8 @@ public sealed partial class MpegAudioParser
                     ReadOnlySpan<int> block = _planes.AsSpan((ch * LentLayout.PerChannel) + (gr * LentLayout.GranuleStride), LentLayout.GranuleStride);
                     int n = Mp3HdLines.Dequantize(_granules[at], block[..LentLayout.Values], block.Slice(LentLayout.ScalefactorOffset, LentLayout.Scalefactors), _counts[at], Result.Lines[(gr * 2) + ch]);
                     pair[ch] = new Mp3HdLines.Channel(_granules[at], n);
+                    Result.BlockTypes[(gr * 2) + ch] = _granules[at].BlockType;
+                    Result.Counts[(gr * 2) + ch] = n;
                 }
 
                 if (channels == 2)
@@ -86,10 +95,59 @@ public sealed partial class MpegAudioParser
                     {
                         return false;
                     }
+
+                    if (header.ChannelModeBits == 1)
+                    {
+                        Result.Counts[gr * 2] = Result.Counts[(gr * 2) + 1] = Math.Max(Result.Counts[gr * 2], Result.Counts[(gr * 2) + 1]);
+                    }
+                }
+
+                for (int ch = 0; ch < channels; ch++)
+                {
+                    Reorder(_granules[(gr * channels) + ch], Result.Lines[(gr * 2) + ch]);
                 }
             }
 
             return true;
+        }
+    }
+
+    // The lines of short blocks come band by band, each window after window: they go to line 3 start + 3k + window of their band.
+    private static void Reorder(in GranuleSyntax granule, int[] lines)
+    {
+        if (granule.BlockType != Layer3Syntax.ShortBlockType)
+        {
+            return;
+        }
+
+        ReadOnlySpan<byte> widths = Layer3Syntax.BandWidths(granule);
+        int start = 0;
+        int entry = 0;
+        for (; entry < granule.LongBandCount; entry++)
+        {
+            start += widths[entry];
+        }
+
+        Span<int> band = stackalloc int[3 * 256];
+        for (; entry + 2 < widths.Length && widths[entry] != 0; entry += 3)
+        {
+            int width = widths[entry];
+            if (start + (3 * width) > lines.Length)
+            {
+                break;
+            }
+
+            Span<int> at = lines.AsSpan(start, 3 * width);
+            at.CopyTo(band);
+            for (int window = 0; window < 3; window++)
+            {
+                for (int k = 0; k < width; k++)
+                {
+                    at[(3 * k) + window] = band[(window * width) + k];
+                }
+            }
+
+            start += 3 * width;
         }
     }
 
@@ -137,7 +195,7 @@ public sealed partial class MpegAudioParser
         }
 
         int channels = state.Build.Frames[audio[0]].Parsed.IsMono ? 1 : 2;
-        var result = new Mp3HdStream(first);
+        var result = new Mp3HdStream(first) { Payload = payload, Data = data, Audio = audio };
         result.Nodes = new Mp3HdFrameNodes(result.Frames, result.Places, channels, data.StereoModeWidth);
         var mp3 = new Mp3HdMp3Frames(state, audio, channels);
         long end = data.FrameDataStart + data.FrameDataLength;

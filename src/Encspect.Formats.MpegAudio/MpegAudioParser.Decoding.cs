@@ -20,7 +20,7 @@ public sealed partial class MpegAudioParser
     internal const string PlusVCodecId = "mp3v";
 
     // What the feeding of one stream keeps.
-    private sealed class DecodeFeed
+    private sealed partial class DecodeFeed
     {
         private readonly Layer3Walker _walker = new();
         private readonly Layer12Scale _scale = new();
@@ -69,9 +69,11 @@ public sealed partial class MpegAudioParser
             Streams++;
             IsLimited = Streams > MaxStreams;
             IsDeferred = header.Layer == 2 && header.IsMpeg1;
-            IsCandidate = header.Layer == 3 && !header.IsMpeg1 && header.SampleRate is 16000 or 22050 or 24000;
+            // The first stream behind mp3HD data waits: only the whole file tells whether the data belong to it.
+            bool mayBeMp3Hd = Streams == 1 && header.Layer == 3 && header.IsMpeg1 && state.Context!.TagPayloads.Count > 0;
+            IsCandidate = mayBeMp3Hd || (header.Layer == 3 && !header.IsMpeg1 && header.SampleRate is 16000 or 22050 or 24000);
             (Session, StreamStart, StreamNode, Position, PendingGap) = (null, index, node, 0, false);
-            (_isUndecided, _held) = (header.Layer == 3 && header.IsMpeg1 && !IsLimited, 0);
+            (_isUndecided, _held) = (header.Layer == 3 && header.IsMpeg1 && !IsLimited && !mayBeMp3Hd, 0);
             if (IsDeferred && !IsLimited)
             {
                 Deferred.Add((index, node));
@@ -383,6 +385,11 @@ public sealed partial class MpegAudioParser
             ChunkedList<Entry> frames = state.Build.Frames;
             foreach ((int start, Node? node) in Candidates)
             {
+                if (state.Mp3Hd?.FirstFrame == start)
+                {
+                    continue;
+                }
+
                 int end = start;
                 MpegHeader? previous = null;
                 for (int i = start; i < frames.Count; i++)
