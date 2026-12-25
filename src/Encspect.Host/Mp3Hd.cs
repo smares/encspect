@@ -10,8 +10,8 @@ internal static class Mp3Hd
     private const string FrameId = "XHD3";
 
     // format is the name of the parser that read the data; the first stream after the tag decides whether the data fit, also in joined files.
-    // An ID3v2 tag's size field has 28 bits. mp3hdEncoder 1.5.0 ends the file there, MP3 stream included, without a message (one observation: 30 minutes of
-    // noise at 44.1 kHz stereo gave a tag 20,699 bytes below the limit and 1,713.8 s of the 1,800), so a tag this close to it is reported.
+    // An ID3v2 tag's size field has 28 bits. mp3hdEncoder 1.5.0 ends the file there, MP3 stream included, without a message (all 11 test files that would
+    // have gone beyond the limit ended 436 to 28,760 bytes below it), so a tag this close to it is reported.
     private const long TagSizeLimit = (1L << 28) - 1;
     private const long NearTagSizeLimit = 1 << 16;
     private const int SamplesPerFrame = 1152;
@@ -21,12 +21,13 @@ internal static class Mp3Hd
         foreach (Node tag in leadingTags)
         {
             // The stream's nodes are read only for a tag this large: reading them builds them.
-            if (tag.Children.FirstOrDefault(c => c.Name == FrameId) is { } data
+            if (streams.Count > 0 && format == "MPEG Audio" && streams[0].Codec == "MPEG-1 Layer III"
+                && tag.Children.FirstOrDefault(c => c.Name == FrameId) is { } data
                 && tag.Children.FirstOrDefault(c => c.Name == "Header")?.Children.FirstOrDefault(c => c.Name == "Size")?.Value?.AsInteger() is { } size
                 && TagSizeLimit - size < NearTagSizeLimit
                 // The encoder shortens the stream to whole frames where it stops, so an Original File Length block that states no multiple of 1,152 samples
                 // shows a complete file. Without a block, the size alone says it may be cut.
-                && !(streams.Count > 0 && OriginalLength(streams[0]) is { } samples && samples % SamplesPerFrame != 0))
+                && !(OriginalLength(streams[0]) is { } samples && samples % SamplesPerFrame != 0))
             {
                 findings.Add(new Finding(Severity.Info, "mp3hd.tag-size-limit",
                     $"The ID3v2 tag with the mp3HD data has {size} of at most {TagSizeLimit} bytes. mp3hdEncoder 1.5.0 stops the lossless data and the MP3 stream there without a message, so the recording may be cut short.",
@@ -67,7 +68,7 @@ internal static class Mp3Hd
         // The encoder takes MPEG-1's three sample rates, mono or stereo; no public source says what the format allows.
         if (format != "MPEG Audio" || audio.Codec != "MPEG-1 Layer III")
         {
-            string actual = format == "MPEG Audio" ? $"{audio.Codec} at {audio.SampleRate} Hz" : format == audio.Codec ? audio.Codec : $"{audio.Codec} in a {format} file";
+            string actual = format == "MPEG Audio" ? $"{audio.Codec} at {audio.SampleRate} Hz" : format == audio.Codec ? audio.Codec : $"{audio.Codec} in {(format is "AIFF" or "ASF" or "Ogg" ? "an" : "a")} {format} file";
             findings.Add(new Finding(Severity.Warning, "mp3hd.unexpected-stream",
                 $"The tag holds mp3HD data of {Counts.Of(bytes, "byte", "bytes")} in {where}, but the file's audio is {actual}; the mp3HD encoder writes them only for MP3 at 32, 44.1 or 48 kHz, so they probably do not belong to this audio.",
                 first));
@@ -96,13 +97,15 @@ internal static class Mp3Hd
             first));
     }
 
-    // The extension of the stream's first run of frames: its Enhancement node starts where that run does, behind a header frame at most.
+    // The extension of the stream's first run of frames: its Enhancement node starts where that run does, behind a header frame at most. Junk can lie before
+    // the run, so the distance is from the first frame.
     private static string? OtherExtension(StreamInfo stream)
     {
         const int HeaderFrameBytes = 2048;
         Node region = stream.Nodes[0];
+        long start = region.Children.FirstOrDefault(c => c.Name == "Frame")?.Offset ?? region.Offset;
         return Leading(region)
-            .Where(c => c.Name == "Enhancement" && c.Offset - region.Offset < HeaderFrameBytes)
+            .Where(c => c.Name == "Enhancement" && c.Offset - start < HeaderFrameBytes)
             .Select(c => c.Value!.ToString())
             .FirstOrDefault(v => v is "MP3 Surround" or "MP3+V (PlusV)");
     }

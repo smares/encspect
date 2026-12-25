@@ -16,7 +16,7 @@ The order follows two rules: formats whose audio the existing parsers and decode
 ### mp3HD
 
 - **What:** Fraunhofer's lossless extension of MP3: an ordinary MP3 stream plus a lossless residual in its ID3v2 tag.
-- **Status:** named and sized ([ID3v2](../tags/id3.md#mp3hd), [mpeg-audio.md](mpeg-audio.md#not-yet-covered)); decoding waits for a specification ([mp3hd.md](../design/mp3hd.md#what-to-try-next)).
+- **Status:** named and sized ([ID3v2](../tags/id3.md#mp3hd), [mpeg-audio.md](mpeg-audio.md#not-yet-covered)); decoding is planned for 0.6 ([plan](../plan.md)).
 - **Scope:** naming the extension and the residual's size and position; no decoding of the residual.
 - **Fixtures:** encodes of the project's own signals with Fraunhofer's mp3HD tools 1.5.0 (Linux), in `tests/fixtures/mpeg-audio/mp3hd`, and hand-built tags.
 

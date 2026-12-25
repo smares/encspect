@@ -166,6 +166,31 @@ public class Mp3SurroundTests
         Assert.DoesNotContain(report.Findings, f => f.Code == "mpeg-audio.mp3-surround-element-missing");
     }
 
+    // In joined files a header frame stands between audio frames: its element is not that of the frame before it, and each header frame's counts.
+    [Fact]
+    public void A_header_frame_in_the_middle_keeps_its_element()
+    {
+        byte[] header = SurroundBuilder.Frame([.. "Xing"u8, 0, 0, 0, 0, .. SurroundBuilder.Element()]);
+        byte[] one = [.. header, .. SurroundBuilder.Frames(10, SurroundBuilder.Element()), .. SurroundBuilder.Frame([])];
+        Report report = Analyze([.. one, .. one]);
+
+        Assert.Equal(20, Elements(report).Length);
+        Assert.Equal(22, Tally(report).Stored);
+        Assert.Equal(2, Find(report.Root, "Surround Element").Count(n => n.Description!.Contains("header frame", StringComparison.Ordinal)));
+    }
+
+    [Theory]
+    [InlineData(8, "MP3 Surround")]
+    [InlineData(7, "MP3+V (PlusV)")]
+    public void Verified_elements_win_over_mp3v(int surround, string name)
+    {
+        byte[] plusV = File.ReadAllBytes(Path.Combine(Fixtures.FixtureDirectory, "mpeg-audio/mp3v/external-plusv-44k-full-rate.mp3"));
+
+        Report report = Analyze([.. plusV, .. SurroundBuilder.Frames(surround, SurroundBuilder.Element())]);
+
+        Assert.Equal(name, Assert.Single(Find(report.Root, "Enhancement")).Value!.ToString());
+    }
+
     [Fact]
     public void Markers_and_lengths_in_most_segments_name_the_stream_though_no_crc_holds()
     {

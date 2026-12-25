@@ -85,6 +85,32 @@ public class Mp3HdTests
         Assert.DoesNotContain(report.Findings, f => f.Code == "mp3hd.lossless-data");
     }
 
+    // Junk between the tag and the first frame does not hide the extension.
+    [Fact]
+    public void Junk_before_the_first_frame_does_not_hide_another_extension()
+    {
+        byte[] audio = File.ReadAllBytes(Path.Combine(Fixtures.FixtureDirectory, "mpeg-audio/external-fhg-surround-cbr.mp3"));
+
+        Report report = Tagged(Tag(4, Frame(new byte[300])), [.. Enumerable.Repeat((byte)0x55, 3000), .. audio]);
+
+        Assert.Contains("no known encoder writes both", Assert.Single(report.Findings, f => f.Code == "mp3hd.unexpected-stream").Message);
+    }
+
+    // The size limit is the mp3HD encoder's, which writes MPEG-1 Layer III only.
+    [Fact]
+    public void A_tag_near_the_limit_before_other_audio_is_not_noted()
+    {
+        int size = 268_435_455 - 100;
+        byte[] head = [.. "ID3"u8, 4, 0, 0, .. Syncsafe(size), .. "XHD3"u8, .. Syncsafe(size - 10), 0, 0];
+        byte[] audio = File.ReadAllBytes(Path.Combine(Fixtures.FixtureDirectory, "mpeg-audio/layer2/external-mctoolame-2-1.mp2"));
+        using var stream = new GapStream(head, size - 10, audio);
+
+        Report report = Analyzer.CreateDefault().Analyze("long.mp2", stream);
+
+        Assert.Single(report.Findings, f => f.Code == "mp3hd.unexpected-stream");
+        Assert.DoesNotContain(report.Findings, f => f.Code == "mp3hd.tag-size-limit");
+    }
+
     // An empty frame, a cut one and one that declares more than the tag holds change nothing about the audio.
     [Theory]
     [InlineData("mpeg-audio/layer2/external-mctoolame-2-1.mp2")]
