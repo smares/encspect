@@ -1,3 +1,4 @@
+using System.Security.Cryptography;
 using Encspect.Formats.MpegAudio.Decoding;
 using Encspect.Formats.MpegAudio.Surround;
 
@@ -62,6 +63,27 @@ public class Mp3SurroundSynthesisTests
         }
 
         Assert.All(total, t => Assert.Equal(1.0, t, 1e-6));
+    }
+
+    // The weights are computed with DetMath, so they are the same on every platform: the hash pins them.
+    [Fact]
+    public void The_weights_are_pinned()
+    {
+        var bytes = new List<byte>();
+        foreach (int rate in new[] { 44100, 48000 })
+        {
+            SurroundWeights weights = SurroundWeights.For(rate);
+            for (int b = 0; b < SurroundSyntax.Bands; b++)
+            {
+                bytes.AddRange(BitConverter.GetBytes(weights.First(b)));
+                foreach (float value in weights.Of(b))
+                {
+                    bytes.AddRange(BitConverter.GetBytes(BitConverter.SingleToInt32Bits(value)));
+                }
+            }
+        }
+
+        Assert.Equal("91124e8068504c4a98b7fcf5e37675d2a4ef44d0318b933feab1197dd535186b", Convert.ToHexString(SHA256.HashData(bytes.ToArray())).ToLowerInvariant());
     }
 
     // A set without a usable element: left and right are the downmix, one set later, and the other channels are silent.
