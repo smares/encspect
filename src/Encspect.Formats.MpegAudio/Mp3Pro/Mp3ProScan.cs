@@ -29,6 +29,9 @@ internal enum SbrReason : byte
     SecondChannelFailed,
     ElementType,
     FirstFrameGate,
+
+    // The frame's ancillary data are another extension's (docs/design/mp3-combinations.md).
+    OtherExtension,
 }
 
 [Flags]
@@ -180,7 +183,7 @@ internal sealed class SbrTally
 internal sealed class Mp3ProScan(int coreRate)
 {
     private const int EvidenceFrames = 32;
-    private const int EvidenceNeeded = 8;
+    public const int EvidenceNeeded = 8;
     private const int FlushWindow = 4;
 
     private readonly SbrHeader _default = new(0, 0, 5, 7, 0, 0, false, false, false, 0, 2, 1, 2, 2, 2, 1, 1, 0, 0);
@@ -225,6 +228,8 @@ internal sealed class Mp3ProScan(int coreRate)
 
     // The first frame's gate verdict, and whether the evidence holds.
     public bool IsGated { get; private set; }
+
+    public bool StartsAsPlusV { get; set; }
 
     public bool HasEvidence { get; private set; }
 
@@ -271,6 +276,11 @@ internal sealed class Mp3ProScan(int coreRate)
 
     public SbrStatus Status => _status;
 
+    // The elements anywhere in the stream that read with a CRC that holds, and the frame of the first.
+    public int VerifiedElements { get; private set; }
+
+    public int FirstVerifiedFrame { get; private set; } = -1;
+
     // Processes one frame's segment: framing is from Mp3ProElement.Frame, segment holds its SegmentBytes where it has an element.
     public void Process(int frame, bool isVbrHeader, bool coreIsMono, in SbrFraming framing, byte[]? segment, long offset, ByteRange[]? ranges, uint data, bool beforeStream = false)
     {
@@ -282,7 +292,9 @@ internal sealed class Mp3ProScan(int coreRate)
         }
 
         // The gate judges the first frame whose element lies inside the stream; the frames before it, whose main data begin before the stream, have no band replication.
-        bool isBefore = beforeStream && !_isJudged;
+        // Where MP3+V data start the stream (joined files), the gate waits for the first element whose CRC holds: judged on their frames, it would take the
+        // stream for one without band replication.
+        bool isBefore = !_isJudged && (beforeStream || (StartsAsPlusV && !HasRightCrc(framing, segment)));
         if (!_isJudged && !isBefore)
         {
             _isJudged = true;
@@ -359,6 +371,11 @@ internal sealed class Mp3ProScan(int coreRate)
         {
             EvidenceCount++;
         }
+
+        if (record.HasElement && (record.Flags & SbrFlags.CrcFailed) == 0 && framing.Reason == SbrNoElement.None && record.Fault == SbrFault.None && record.Reason != SbrReason.ReadFailed)
+        {
+            FirstVerifiedFrame = VerifiedElements++ == 0 ? frame : FirstVerifiedFrame;
+        }
     }
 
     private bool Gate(bool isVbrHeader, in SbrFraming framing, byte[]? segment)
@@ -374,6 +391,17 @@ internal sealed class Mp3ProScan(int coreRate)
         }
 
         return RejectsHeader(framing, segment);
+    }
+
+    private static bool HasRightCrc(in SbrFraming framing, byte[]? segment)
+    {
+        if (!framing.HasElement || framing.Reason != SbrNoElement.None || segment is null)
+        {
+            return false;
+        }
+
+        (int stored, int computed) = Mp3ProElement.Crc(segment, framing);
+        return stored == computed;
     }
 
     private static bool RejectsHeader(in SbrFraming framing, byte[]? segment)
@@ -871,10 +899,89 @@ internal sealed class Mp3ProScan(int coreRate)
     // Whether the stream decodes as mp3PRO: the evidence holds and the first frame's gate does not.
     public bool IsMp3Pro => HasEvidence && !IsGated;
 
-    public void Finish()
+    private void SetForeign(int i)
+    {
+        SbrRecord record = Records[i];
+        record.Decision = SbrDecision.Off;
+        record.Reason = SbrReason.OtherExtension;
+        record.Fault = SbrFault.None;
+        record.Flags = SbrFlags.None;
+        record.Offset = -1;
+        record.DataLength = 0;
+        Ranges.Remove(i);
+        Records.Set(i, record);
+    }
+
+    // How far a frame without an element can lie from a stretch of foreign frames and still be its own: the other extension's scan does not read the frames
+    // before its first block that can stand alone, at most the longest distance of two PlusV Fat Data Blocks.
+    private const int ForeignReach = 33;
+
+    // Takes over the frames without an element next to the foreign stretches, at most ForeignReach on each side; further ones are plain missing elements.
+    private void TakeForeignNeighbors()
+    {
+        var taken = new List<int>();
+        foreach (int step in (ReadOnlySpan<int>)[1, -1])
+        {
+            int run = ForeignReach;
+            for (int i = step > 0 ? 0 : Records.Count - 1; i >= 0 && i < Records.Count; i += step)
+            {
+                SbrReason reason = Records[i].Reason;
+                if (reason == SbrReason.OtherExtension)
+                {
+                    run = 0;
+                }
+                else if (reason == SbrReason.NoElement && run < ForeignReach)
+                {
+                    taken.Add(i);
+                    run++;
+                }
+                else
+                {
+                    run = ForeignReach;
+                }
+            }
+        }
+
+        foreach (int i in taken)
+        {
+            SetForeign(i);
+        }
+    }
+
+    // Whether the frame's element reads with a right CRC.
+    public bool IsVerified(int frame)
+    {
+        int low = 0;
+        int high = Records.Count;
+        while (low < high)
+        {
+            int middle = (low + high) / 2;
+            (low, high) = Records[middle].Frame < frame ? (middle + 1, high) : (low, middle);
+        }
+
+        return low < Records.Count && Records[low] is var record && record.Frame == frame && record.HasElement
+            && (record.Flags & SbrFlags.CrcFailed) == 0 && record.Fault == SbrFault.None && record.Reason != SbrReason.ReadFailed;
+    }
+
+    // isForeign says which frames hold another extension's data: they are off and raise no finding.
+    public void Finish(Func<int, bool>? isForeign = null)
     {
         IsDecided = true;
         HasEvidence = EvidenceCount >= EvidenceNeeded;
+        for (int i = 0; isForeign is not null && i < Records.Count; i++)
+        {
+            SbrRecord record = Records[i];
+            if (isForeign(record.Frame))
+            {
+                SetForeign(i);
+            }
+        }
+
+        if (isForeign is not null)
+        {
+            TakeForeignNeighbors();
+        }
+
         int last = -1;
         for (int i = Records.Count - 1; i >= 0 && last < 0; i--)
         {

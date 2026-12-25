@@ -215,7 +215,7 @@ internal sealed class Mp3ProFrameDecoder : IFrameDecoder
 
         // A frame before the first accepted header is the core upsampled with band replication off, written as the black-box comparison with Musicmatch 10 shows (docs/design/mp3pro.md, "What is withheld"); it opens no
         // span, and the measurements leave it out. A span a gap opened before the header ends after its minimum of frames, and the frames after it are written like any other before the header.
-        bool isNoHeader = !isActive && record.Decision == SbrDecision.Off && record.Reason == SbrReason.BeforeHeader;
+        bool isNoHeader = !isActive && record.Decision == SbrDecision.Off && record.Reason is SbrReason.BeforeHeader or SbrReason.OtherExtension;
         bool isBeforeHeader = isNoHeader && (!_gap.Active || _gap.Count >= _gap.Minimum);
         if (isBeforeHeader)
         {
@@ -380,7 +380,9 @@ internal sealed class Mp3ProFrameDecoder : IFrameDecoder
         WithholdReason? before = _leftOut;
         bool isChecksum = isCrcSpan || isCoreSpan || failsCrc;
         bool isUnheaded = isBeforeHeader || isHeadSpan;
-        _leftOut = isGapSpan ? WithholdReason.AfterGap : isChecksum ? WithholdReason.ChecksumFailed : isUnheaded ? WithholdReason.NoSbrHeader : null;
+        // A frame of another extension says so; the frames after its stretch that wait for a header say that.
+        WithholdReason unheaded = isBeforeHeader && record.Reason == SbrReason.OtherExtension ? WithholdReason.OtherExtension : WithholdReason.NoSbrHeader;
+        _leftOut = isGapSpan ? WithholdReason.AfterGap : isChecksum ? WithholdReason.ChecksumFailed : isUnheaded ? unheaded : null;
         if (isGapSpan)
         {
             _context.Withhold(frame.FirstSample, samples, WithholdReason.AfterGap);
@@ -404,9 +406,9 @@ internal sealed class Mp3ProFrameDecoder : IFrameDecoder
             _context.WithholdFromMeasurements(frame.FirstSample + skipped, isChecksum ? samples - skipped : DelaySamples);
         }
 
-        if (isUnheaded || before == WithholdReason.NoSbrHeader)
+        if (isUnheaded || before is WithholdReason.NoSbrHeader or WithholdReason.OtherExtension)
         {
-            _context.WithholdFromMeasurements(frame.FirstSample + skipped, isUnheaded ? samples - skipped : DelaySamples, WithholdReason.NoSbrHeader);
+            _context.WithholdFromMeasurements(frame.FirstSample + skipped, isUnheaded ? samples - skipped : DelaySamples, isUnheaded ? unheaded : before!.Value);
         }
 
         if ((isWidthSettling || isChirpSettling || isHeaderStale) && !isChecksum && !isUnheaded)
@@ -533,7 +535,7 @@ internal sealed class Mp3ProFrameDecoder : IFrameDecoder
             return false;
         }
 
-        if (record.Decision == SbrDecision.Off && record.Reason is SbrReason.BeforeHeader or SbrReason.UnderFailedTables)
+        if (record.Decision == SbrDecision.Off && record.Reason is SbrReason.BeforeHeader or SbrReason.UnderFailedTables or SbrReason.OtherExtension)
         {
             span.Count++;
             return true;
