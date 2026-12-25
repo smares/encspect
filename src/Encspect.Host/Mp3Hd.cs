@@ -18,15 +18,15 @@ internal static class Mp3Hd
 
     public static void Apply(IEnumerable<Node> leadingTags, string? format, IReadOnlyList<StreamInfo> streams, long fileLength, List<Finding> findings)
     {
-        // The encoder shortens the stream to whole frames where it stops, so an Original File Length block that states no multiple of 1,152 samples shows a
-        // complete file. Without a block, the size alone says it may be cut.
-        bool isWholeFrames = streams.Count == 0 || OriginalLength(streams[0]) is not { } samples || samples % SamplesPerFrame == 0;
         foreach (Node tag in leadingTags)
         {
-            if (isWholeFrames
-                && tag.Children.FirstOrDefault(c => c.Name == FrameId) is { } data
+            // The stream's nodes are read only for a tag this large: reading them builds them.
+            if (tag.Children.FirstOrDefault(c => c.Name == FrameId) is { } data
                 && tag.Children.FirstOrDefault(c => c.Name == "Header")?.Children.FirstOrDefault(c => c.Name == "Size")?.Value?.AsInteger() is { } size
-                && TagSizeLimit - size < NearTagSizeLimit)
+                && TagSizeLimit - size < NearTagSizeLimit
+                // The encoder shortens the stream to whole frames where it stops, so an Original File Length block that states no multiple of 1,152 samples
+                // shows a complete file. Without a block, the size alone says it may be cut.
+                && !(streams.Count > 0 && OriginalLength(streams[0]) is { } samples && samples % SamplesPerFrame != 0))
             {
                 findings.Add(new Finding(Severity.Info, "mp3hd.tag-size-limit",
                     $"The ID3v2 tag with the mp3HD data has {size} of at most {TagSizeLimit} bytes. mp3hdEncoder 1.5.0 stops the lossless data and the MP3 stream there without a message, so the recording may be cut short.",
@@ -101,14 +101,17 @@ internal static class Mp3Hd
     {
         const int HeaderFrameBytes = 2048;
         Node region = stream.Nodes[0];
-        return region.Children
+        return Leading(region)
             .Where(c => c.Name == "Enhancement" && c.Offset - region.Offset < HeaderFrameBytes)
             .Select(c => c.Value!.ToString())
             .FirstOrDefault(v => v is "MP3 Surround" or "MP3+V (PlusV)");
     }
 
     private static long? OriginalLength(StreamInfo stream) =>
-        stream.Nodes[0].Children.FirstOrDefault(c => c.Name == "Original File Length")?.Children.FirstOrDefault(c => c.Name == "Original Length")?.Value?.AsInteger();
+        Leading(stream.Nodes[0]).FirstOrDefault(c => c.Name == "Original File Length")?.Children.FirstOrDefault(c => c.Name == "Original Length")?.Value?.AsInteger();
+
+    // A region's own nodes, which come before its frames: the frames' nodes are not all built for them.
+    private static IEnumerable<Node> Leading(Node region) => region.Children.TakeWhile(c => c.Name != "Frame");
 
     private static bool IsLayerIII(StreamInfo s) => s.Codec.StartsWith("MPEG-", StringComparison.Ordinal) && s.Codec.EndsWith("Layer III", StringComparison.Ordinal);
 }

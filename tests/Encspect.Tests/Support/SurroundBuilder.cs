@@ -38,6 +38,16 @@ public static class SurroundBuilder
         return frame;
     }
 
-    public static byte[] Frames(int count, byte[] ancillary, bool is48Khz = false, bool isMono = false) =>
-        [.. Enumerable.Repeat(Frame(ancillary, is48Khz, isMono), count).SelectMany(f => f)];
+    // Sized up front: a memory test builds its file on its own thread, where a growing list would rent from the shared array pool.
+    public static byte[] Frames(int count, byte[] ancillary, bool is48Khz = false, bool isMono = false)
+    {
+        byte[] frame = Frame(ancillary, is48Khz, isMono);
+        byte[] frames = new byte[frame.Length * count];
+        for (int i = 0; i < count; i++)
+        {
+            frame.CopyTo(frames, i * frame.Length);
+        }
+
+        return frames;
+    }
 }
