@@ -10207,7 +10207,7 @@
       {
         "severity": "Info",
         "code": "mpeg-audio.mp3-surround",
-        "message": "The stream is MP3 Surround: its 3383 bytes of ancillary data hold 12 elements of spatial data, 12 of them with a CRC-12 that holds, from which an MP3 Surround decoder restores 5.1 channels. Only the stereo downmix is decoded here, as decoders without MP3 Surround support play it; the elements are read but not applied.",
+        "message": "The stream is MP3 Surround: its 3383 bytes of ancillary data hold 12 elements of spatial data, 12 of them with a CRC-12 that holds, from which an MP3 Surround decoder restores 5.1 channels. Only the stereo downmix is decoded here, as decoders without MP3 Surround support play it.",
         "offset": 0,
         "length": 5015,
         "path": [
@@ -10219,7 +10219,7 @@
       {
         "severity": "Warning",
         "code": "mpeg-audio.mp3-surround-data-invalid",
-        "message": "12 frames have an MP3 Surround element with a right CRC-12 that breaks a rule of its syntax, the first at 0x88, which has data that end early; such a frame stays the stereo downmix.",
+        "message": "12 frames have an MP3 Surround element with a right CRC-12 that breaks a rule of its syntax, the first at 0x88, which has data that end early; such a frame is written as the stereo downmix.",
         "offset": 136,
         "length": 20,
         "path": [

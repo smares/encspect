@@ -402,7 +402,7 @@ In `tests/fixtures/mpeg-audio/mp3-surround/`, from signals the project makes.
 |---|---|---|
 | 0. Frame reader | the five changes of [What the frame reader must change](#what-the-frame-reader-must-change), in its own pull request, before it merges | 150 lines of code, 120 of tests, 8 fixtures |
 | 1. Parser | tables, reader, decisions, nodes, statistics, series, findings, survey, format doc, article's first part, the writer script and most fixtures. The report still says stereo | 1,300 code, 900 tests, 900 scripts, about 25 fixtures |
-| 2. Decoder | feed and decision, synthesis, registration, six channels in the report, off frames, work, determinism, goldens, the cross-check. After any damage everything to the end of the stream is withheld | 900 code, 600 tests, 300 scripts |
+| 2. Decoder (built) | feed and decision, synthesis, registration, six channels in the report, off frames, work, determinism, goldens, the cross-check. After any damage everything to the end of the stream is withheld | 900 code, 600 tests, 300 scripts |
 | 3. Damage | the bounds, the spans, the damage tests, [damaged-units.md](damaged-units.md) | 300 code, 500 tests |
 
 - For scale: MP3+V's parser and decoder were about 2,600 lines of code. This one has more syntax and no detection work left.

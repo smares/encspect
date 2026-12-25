@@ -26,6 +26,9 @@ public sealed partial class MpegAudioParser : IFormatParser, ICodecParser
     // The frames the mp3PRO scan decides are lost reach the decoder as unreadable; set, they are fed as the core's frames, for the cross-check dump that plays the core alone (tests/Encspect.PcmDump).
     public bool FeedsLostFramesAsCore { get; init; }
 
+    // Set, an MP3 Surround stream is decoded as its stereo downmix alone, by the plain decoder, for the same dump.
+    public bool DecodesSurroundAsCore { get; init; }
+
     public string Name => "MPEG Audio";
 
     public string Id => CodecId;
@@ -125,6 +128,7 @@ public sealed partial class MpegAudioParser : IFormatParser, ICodecParser
         var findings = new FindingCollector(map);
         var build = new BuildContext { Stretches = stretches, Map = map, Failing = failing, Losses = losses, IsContained = isContained };
         var stream = new StreamState(blocks, findings, build, new BitReservoir(build.Runs, blocks.Hop), [], [], context.CancellationToken) { Context = context };
+        stream.Feed.IsSurroundAsCore = DecodesSurroundAsCore;
         long position = context.Reader.Start;
 
         foreach (Node? tag in context.EmbeddedTags.OrderBy(t => t.Offset).Append<Node?>(null))

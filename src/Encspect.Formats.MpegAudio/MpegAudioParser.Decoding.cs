@@ -31,6 +31,8 @@ public sealed partial class MpegAudioParser
 
         public MpegHeader? Previous { get; set; }
 
+        public bool IsSurroundAsCore { get; set; }
+
         public int Streams { get; private set; }
 
         public bool IsLimited { get; private set; }
@@ -265,7 +267,7 @@ public sealed partial class MpegAudioParser
             }
 
             scan.Close();
-            bool isSurround = scan.Streams.Any(IsDecodableSurround);
+            bool isSurround = !IsSurroundAsCore && scan.Streams.Any(IsDecodableSurround);
             if (isSurround)
             {
                 _surroundStarts.Add(StreamStart);

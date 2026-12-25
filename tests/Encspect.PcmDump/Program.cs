@@ -15,7 +15,7 @@ internal static class Program
     private static bool s_coreOnly;
     private static bool s_measure;
     private static Action<long, double[][]>? s_plusVNoise;
-    private static readonly Encspect.Formats.MpegAudio.MpegAudioParser s_corePlain = new() { FeedsLostFramesAsCore = true };
+    private static readonly Encspect.Formats.MpegAudio.MpegAudioParser s_corePlain = new() { FeedsLostFramesAsCore = true, DecodesSurroundAsCore = true };
 
     private static int Main(string[] args)
     {
@@ -34,7 +34,7 @@ internal static class Program
             args = args[2..];
         }
 
-        // --core: an mp3PRO or MP3+V stream is decoded by its Layer III core alone, at the core's rate and positions, as the reference decoders play it.
+        // --core: an mp3PRO, MP3+V or MP3 Surround stream is decoded by its Layer III core alone, at the core's rate and positions, as the reference decoders play it.
         if (args[0] == "--core")
         {
             s_coreOnly = true;

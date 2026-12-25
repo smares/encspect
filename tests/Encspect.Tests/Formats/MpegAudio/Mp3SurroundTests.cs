@@ -33,7 +33,7 @@ public class Mp3SurroundTests
             Assert.Contains(e.Children, c => c.Name == "Parameter Block");
         });
         Assert.DoesNotContain(report.Findings, f => f.Severity != Severity.Info);
-        Assert.Contains("Only the stereo downmix is decoded", Assert.Single(report.Findings, f => f.Code == "mpeg-audio.mp3-surround").Message);
+        Assert.Contains("They are decoded and measured here", Assert.Single(report.Findings, f => f.Code == "mpeg-audio.mp3-surround").Message);
     }
 
     [Fact]
