@@ -2,7 +2,7 @@
 
 **Status:** two parts, both written on 2026-12-24 by Claude agents (Opus).
 
-- **The design** ([below](#the-decoder-design)) of the decoder that the lead put into 0.6 on 2026-12-24. [Step 1](#10-steps) (route, header and table) is built ([mpeg-audio.md](../formats/mpeg-audio.md#mp3hd)); the [decisions](#decisions) are made.
+- **The design** ([below](#the-decoder-design)) of the decoder that the lead put into 0.6 on 2026-12-24. [Steps 1 and 2](#10-steps) (route, header and table; residuals, lines and checks) are built ([mpeg-audio.md](../formats/mpeg-audio.md#mp3hd)); the [decisions](#decisions) are made.
 - **The study** ([after it](#the-study)) that came first and asked whether the lossless part can be decoded. Its first answer, "named and sized", is built. Its findings on sources, patents and license stand as written; where later work settled a question, the text says so.
 
 mp3HD is Thomson's (later Technicolor's) and Fraunhofer's lossless extension of MP3, released in March 2009: an ordinary MP3 stream, and the data that restores the original samples in an ID3v2 frame.
@@ -327,13 +327,11 @@ With mp3HD encoder 1.5.0, 0.25 to 0.5 s each unless stated, imported by `import_
 | Clicks in one channel only | block types that differ between the channels |
 | Stereo, 32 kHz, 80 kbit/s | intensity stereo |
 | Stereo, 48 kHz, VBR; mono, 32 kHz | the other rates, changing frame sizes |
-| Loud noise near full scale, lowest bitrate | large residuals, long prefixes, wide products |
+| Loud noise (the encoder refuses a full-scale one) | large residuals, long prefixes, wide products |
 | Loud low tone, 320 kbit/s | large quantized values, escapes |
 | Silence; one silent channel; equal and opposite channels | shortest codes, no lines, mid/side |
 | Lengths around the frame and granule limits, and one sample | the tail, a last frame of one granule |
-| A heavily clipped signal at the lowest bitrate | a file the encoder cut short |
-| Mostly silent, 3 s | one frame per entry, and frames past the last entry |
-| Mostly silent, 5.5 s | two frames per entry |
+| Mostly silent, 5.5 s | two frames per entry, and frames past the last entry |
 | With a comment | the text after the Xing fields |
 
 - **Not committed:** the encodes around the size limit (about 290 MB each). Tests for `mp3hd.tag-size-limit` generate the tag as a stream, without a file on disk: one for each wording, and a complete file just below the limit without the finding.

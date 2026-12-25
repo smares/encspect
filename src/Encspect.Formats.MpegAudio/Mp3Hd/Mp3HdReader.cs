@@ -38,7 +38,7 @@ internal sealed class Mp3HdData
 }
 
 // Reads the header, the lossless layer's header and the frame access table of mp3HD's data into nodes under the frame's "Lossless Data" node, as the
-// clean-room description lays them out. The lossless frames are not read. Everything is bounded by the payload's length, never by a size it states.
+// clean-room description lays them out. The lossless frames are read after them (Mp3HdFrameReader). Everything is bounded by the payload's length, never by a size it states.
 internal sealed class Mp3HdReader(TagPayload payload, ParseContext context)
 {
     private const int MaxSizeWidth = 5;

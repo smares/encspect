@@ -444,7 +444,7 @@ The decoder (`PlusVDecoder`, codec `mp3v`) takes the streams that [MP3+V](#mp3v-
 
 ## mp3HD
 
-mp3HD keeps the data that restores the original samples in the ID3v2 frame `XHD3` before an ordinary MP3 stream ([ID3v2](../tags/id3.md#mp3hd)). No specification of it is published; the layout read here is that of the clean-room description, checked against Encspect's three encodes (mp3HD encoder 1.5.0) and the black-box comparison with Fraunhofer's mp3HD decoder ([design](../design/mp3hd.md)). The lossless frames are not read, and the stream is reported and decoded as MP3.
+mp3HD keeps the data that restores the original samples in the ID3v2 frame `XHD3` before an ordinary MP3 stream ([ID3v2](../tags/id3.md#mp3hd)). No specification of it is published; the layout read here is that of the clean-room description, checked against Encspect's encodes (mp3HD encoder 1.5.0) and the black-box comparison with Fraunhofer's mp3HD decoder ([design](../design/mp3hd.md)). The lossless data are read and checked but not decoded yet: the stream is reported and decoded as MP3.
 
 **When it is read:** the first stream after the tag is MPEG-1 Layer III. Where a tag holds several `XHD3` frames, the first that can be read is the one. The data of a later tag before the stream are not read. In joined files the second file's tag lies inside the stream, where it shows as lost sync only, and the first file's data are held against the stream up to the next information frame.
 
@@ -452,13 +452,20 @@ mp3HD keeps the data that restores the original samples in the ID3v2 frame `XHD3
 
 - the header: signature `hd3`, version, flags, the number of samples of the original, the sizes of the MP3 stream, of the lossless layer and of any extra layer, and an optional field for the MP3 data and start offset. The integers are stored big endian in groups of 15 bits, so that no MPEG sync word occurs in them.
 - the lossless layer's header (signature `cd`, flags, an extension it may have) and the frame access table: the widths, the number of entries, the frames per entry and the sizes of the two lists of entries.
+- the lossless frames: per granule the stereo coding of the coded difference (two channels, where the header gives the field a width), a coded block of 576 values for each channel, and the stored check with the number of bits it keeps;
 - the text `mp3HD`, the frame ID and a 4-byte field that the encoder writes into the information frame after the Xing fields, under "Xing" there. The 2-byte length (big endian) and the comment given to the encoder follow them; the comment's character set is not stated, so one that is not printable ASCII is shown by its length.
 
 **What is checked:**
 
 - the MP3 size in the header and the MP3 entries of the table against the stream's frames, from the information frame up to the next one, if any (nothing is compared without one);
 - the sizes of the layers against the bytes there, and the lossless entries against the lossless frames' bytes;
-- a sample count of 0 beside coded frames. A count larger than the frames give is not checked yet.
+- a sample count of 0 beside coded frames, and a count larger than the frames give;
+- **the check of each lossless granule**: the sum, over all channels and lines, of the line of the MP3 frame (from an integer inverse quantizer and joint stereo) and the coded difference, of which a few low bits are stored. Lossless frame k belongs to the MP3 audio frame k+2, counting the information frame as frame 0; frames past the last MP3 frame go with lines of zero. A granule whose stored bits are all zero is not checked;
+- the table's lossless entries against where the frames start, at the start of each group.
+
+**Do the data belong?** Among the compared checks of granules that are not silence, more than half must hold. Where none is left to compare, the sizes must fit. If they do not belong (another encode, or changed MP3 data), the file is analyzed as MP3 with a warning, and the checks are not counted.
+
+**Verification and figures:** the checks are tallied as "lossless granule check" (they cover the coded data, never the audio). "Lossless Data Size" (with its form over time) and "Lossless Stereo Coding" are graphs, and both have statistics.
 
 **Findings:**
 
@@ -467,6 +474,12 @@ mp3HD keeps the data that restores the original samples in the ID3v2 frame `XHD3
 | `mp3hd.header-invalid` | warning | a signature, width or table that the format does not have |
 | `mp3hd.data-truncated` | warning | the data end inside the header or table, or the stated layers are not all there |
 | `mp3hd.size-mismatch` | warning | the samples, the MP3 size, the layer sizes or the table do not fit, once for each |
+| `mp3hd.data-mismatch` | warning | the data do not belong to these MP3 frames |
+| `mp3hd.checksum-mismatch` | warning | checks of some granules fail in data that belong: the lossless data or the MP3 frames are damaged there |
+| `mp3hd.frame-invalid` | warning | a lossless frame cannot be read; it and those after it are not read |
+| `mp3hd.frame-size-mismatch` | warning | a group of frames does not start where the table says |
+| `mp3hd.frames-missing` | warning | the lossless frames end before the MP3 stream does |
+| `mp3hd.data-after-frames` | warning | bytes follow the last frame that the MP3 stream and the sample count need |
 | `mp3hd.duplicate-data` | warning | more than one `XHD3` frame in a tag |
 | `mp3hd.tag-size-limit` | warning or info | below |
 | `mp3hd.extra-layer` | info | a layer beyond the lossless one (high resolution, surround, extension or one without a name), whose content is unknown |
@@ -481,7 +494,7 @@ mp3HD keeps the data that restores the original samples in the ID3v2 frame `XHD3
 
 A group size too large in a full table of a tag below that is a `mp3hd.size-mismatch`. The rule rests on 11 cut and 110 complete encodes of generated signals.
 
-**Not covered:** the lossless frames and their checks, the content of extra layers, and the data of a second file appended to the first.
+**Not covered:** decoding to samples; reading on after a frame that cannot be read; the content of extra layers; the data of a second file appended to the first; an intensity stereo position above 7 (MP3 does not define it, so the check is not compared). At most 16 granules past the MP3 stream's are read.
 
 ## Stated gain and loudness
 
