@@ -253,7 +253,7 @@ public sealed partial class MpegAudioParser
             (Layer2Multichannel mc, byte[] bytes, _, _, _) = ReadCandidate(state.Build, frame, frame.Parsed);
             if (!mc.IsCrcValid)
             {
-                if (!mc.Fits && mc.HasExtension && !mc.HasAncillaryOverflow)
+                if (!mc.Fits && mc.HasExtension)
                 {
                     return false;
                 }

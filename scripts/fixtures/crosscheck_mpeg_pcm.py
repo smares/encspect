@@ -652,7 +652,6 @@ MCTOOLAMED_RANGES = {
 # compares their additional channels. An entry whose comparison mctoolamed can run fails as stale.
 MCTOOLAMED_NOTHING = {
     "built-front-cut.mp2": "the extension bitstream cannot be paired after the cut front, and mctoolamed pairs it from the first frame",
-    "mc-ancillary-overflow.mp2": "no extension file, and one frame declares more ancillary bytes than it holds",
     "mc-extension-header.mp2": "no extension file",
 }
 
