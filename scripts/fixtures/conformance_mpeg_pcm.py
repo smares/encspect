@@ -9,10 +9,9 @@ and `testNN_r.pcm`). They are downloaded into CACHE (default .cache/conformance,
 conformance_mpeg_audio.py uses) and never committed (ISO's license lets them be used unmodified for the purpose of the standard).
 
 The decoder outputs the channels of the configuration, left, right, center, the surround channels or the second stereo program, then the LFE, which it holds for 96 samples
-(the reference's LFE file has a twelfth of the samples of a frame), so the 14 MPEG-1 Layer II streams with the multichannel extension and no extension bitstream are compared with the
-reference's dematrixed channel files. The other eight (test07, 08, 10, 12, 13, 17, 20 and 21) keep part of their multichannel data in a separate extension bitstream the analysis never
-sees, so the decoder outputs their base stereo and they are left out of the Encspect column, as are test22 (MPEG-1 Layer I with an extension, whose archive holds only dematrixed
-channels) and test23's multichannel part (Layer III). That leaves the 12 streams without the extension (test23's base stereo, test24 to test34) and the 14 multichannel ones. mctoolamed
+(the reference's LFE file has a twelfth of the samples of a frame), so the 22 MPEG-1 Layer II streams with the multichannel extension are compared with the reference's dematrixed
+channel files, the eight (test07, 08, 10, 12, 13, 17, 20 and 21) that keep part of their data in an extension bitstream with that file beside them. test22 (MPEG-1 Layer I with an
+extension, whose archive holds only dematrixed channels) and test23's multichannel part (Layer III) are left out, so test23's base stereo and test24 to test34 are compared besides. mctoolamed
 (derived from the ISO reference software, built from the pinned source and run as a black box, with the extension bitstream where there is one) is a second column: its channel files
 against the same reference, for every multichannel stream; it says "n/a" where it cannot be built.
 
@@ -56,10 +55,6 @@ DEFAULT_PCMDUMP = "dotnet " + str(ROOT / "tests" / "Encspect.PcmDump" / "bin" / 
 
 
 SPEAKERS = {"front left": "l", "front right": "r", "front center": "c", "back left": "ls", "back right": "rs", "back center": "s", "LFE": "lfe"}
-
-
-def has_extension(stream):
-    return "multichannel" in stream and stream["multichannel"]["extension_bitstream"]
 
 
 def channel_files(directory, stream):
@@ -176,9 +171,6 @@ def compare_multichannel(args, stream, directory, path, temporary, mctoolamed):
     column = mctoolamed_column(mctoolamed, directory, stream)
     second = "n/a" if column is None else f"largest {column} LSB"
     label = f"{stream['name']} ({stream['version']} Layer {stream['layer']}, {stream['multichannel']['configuration']}, {stream['sample_rate']} Hz)"
-    if has_extension(stream):
-        print(f"skip {label}: an extension bitstream holds part of its channels, which the analysis never sees (the decoder outputs the base stereo); mctoolamed: {second}")
-        return 0
     dump = temporary / stream["name"]
     result = subprocess.run(shlex.split(args.pcmdump) + [str(dump), str(path)], capture_output=True)
     manifest_file = dump / f"0000-{path.name}.pcm.json"
