@@ -1,6 +1,6 @@
 # The MPEG-2 multichannel extension bitstream and multilingual channels
 
-Status: design of 2026-12-24, with the lead's [decisions](#decisions-for-the-lead) of that day. Pull request 1 (the extension file and the pair) is built. Plan 0.6, "The MPEG-2 multichannel extension bitstream and multilingual channels" ([plan.md](../plan.md)). Written at `main` 0db0d7ce6.
+Status: design of 2026-12-24, with the lead's [decisions](#decisions-for-the-lead) of that day. Pull requests 1 (the extension file and the pair) and 2 (the main channels decoded) are built. Plan 0.6, "The MPEG-2 multichannel extension bitstream and multilingual channels" ([plan.md](../plan.md)). Written at `main` 0db0d7ce6.
 
 An MPEG-1 Layer II frame can carry the data of further channels in its ancillary data (ISO/IEC 13818-3 2.5). Where they do not fit, they continue in a second file, the extension bitstream. Encspect reads and decodes the part in the base frames today; this design adds the second file and the multilingual channels, up to seven further programs coded beside the main ones.
 
@@ -415,6 +415,15 @@ The rules below were decided in the review of pull request 1 (the lead, 2026-12-
 
 - **The joined side information** gives the figures of the transmission channels for continued frames already, which the survey listed with pull request 2.
 - **A removed extension frame that leaves no gap** shifts the pairs; only the CRCs and lengths can show it.
+
+## As built: pull request 2
+
+- **Which pairs are decoded** with the extension: the pair is used and the pairing states no `FramesShort` or `FramesLeft`. Without that, a stream still gets the plan where every frame's main data fit its base frame.
+- **Lost frames** of a damaged pair are lost in all channels, as planned; no stereo concealment.
+- **A cut extension frame in the middle of the file:** a frame that no sync word follows, inside whose stated length another frame starts, ends there and is reported as cut.
+- **Damage** is tested at every frame of two Philips pairs (base frame zeroed or cut, extension frame with a failing CRC, without its sync word or cut): every measured sample is within 4 LSB of 16 bits of the undamaged pair's (`ExtensionDamageTests`).
+- **Determinism:** the decode goldens of the pairs' fixtures hold the PCM hash, checked on every platform.
+- **Checked against:** the eight conformance streams with an extension file, within 1 LSB of 16 bits of ISO's reference, and mctoolamed as a black box on the conformance streams and the pairs' fixtures.
 
 ## Decisions for the lead
 
