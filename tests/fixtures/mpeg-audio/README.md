@@ -6,15 +6,15 @@ MPEG audio.
 
 Scripts of `scripts/fixtures` that write this folder (docs/development.md): `make_extension_fixtures.py`, `make_mpeg_fixtures.py`, `make_layer2_fixtures.py`, `make_layer3_fixtures.py`, `make_layer3_derived_fixtures.py`, `make_mp3pro_fixtures.py`, `mp3pro_elements.py`, `import_mp3pro_encodes.py`, `make_mp3_surround_fixtures.py`, `import_mp3hd_encodes.py`, `make_plusv_fixtures.py`, `plusv_blocks.py`, `make_vbr_fixtures.py`, `make_stats_fixtures.py`, `make_emphasis_fixtures.py`, `make_external_mpeg_fixtures.py`.
 
-- Fixtures: 259.
-- With a manifest: 259, of which without a description: 0.
+- Fixtures: 264.
+- With a manifest: 264, of which without a description: 0.
 - Without a manifest: 0.
 
 Subfolders: [`damaged-units`](damaged-units/README.md), [`emphasis`](emphasis/README.md), [`extension`](extension/README.md), [`layer2`](layer2/README.md), [`layer3`](layer3/README.md), [`mp3-combinations`](mp3-combinations/README.md), [`mp3-surround`](mp3-surround/README.md), [`mp3hd`](mp3hd/README.md), [`mp3pro`](mp3pro/README.md), [`mp3v`](mp3v/README.md), [`music`](music/README.md), [`sample-kit`](sample-kit/README.md), [`stats`](stats/README.md), [`vbr`](vbr/README.md).
 
 Back to the [index of the folders](../README.md).
 
-## Written by an encoder (191)
+## Written by an encoder (196)
 
 - [`external-8hz-48k.mp3`](external-8hz-48k.mp3): MPEG audio; encoder: `8hz-mp3 -b 160`.
   - 8hz-mp3 -b 160 on 2 s of tones, noise with clicks and a chord, 48000 Hz, 2 channels.
@@ -61,6 +61,21 @@ Back to the [index of the folders](../README.md).
 - [`external-blade0936-stereo.mp3`](external-blade0936-stereo.mp3): MPEG audio; encoder: `bladeenc-0.93.6 -128`.
   - bladeenc-0.93.6 -128 on 2 s of tones, noise with clicks and a chord, 44100 Hz, 2 channels.
   - Alongside: [manifest](external-blade0936-stereo.expected.json), [report](external-blade0936-stereo.report.json), [decode golden](external-blade0936-stereo.decode.json).
+- [`external-cro2-dual.mp1`](external-cro2-dual.mp1): MPEG audio Layer I; encoder: `cro2 -m d`.
+  - cro2 -m d on 0.5 s of a 440/660 Hz tone, 48000 Hz, 2 channels.
+  - Alongside: [manifest](external-cro2-dual.expected.json).
+- [`external-cro2-joint.mp1`](external-cro2-joint.mp1): MPEG audio Layer I; encoder: `cro2 -m j`.
+  - cro2 -m j on 2 s of tones, noise with clicks and a chord, 44100 Hz, 2 channels.
+  - Alongside: [manifest](external-cro2-joint.expected.json).
+- [`external-cro2-mixed.mp1`](external-cro2-mixed.mp1): MPEG audio Layer I; encoder: `cro2 -m x`.
+  - cro2 -m x on 2 s of tones with noise bursts (wma_signals.py), 44100 Hz, 2 channels.
+  - Alongside: [manifest](external-cro2-mixed.expected.json).
+- [`external-cro2-mono.mp1`](external-cro2-mono.mp1): MPEG audio Layer I; encoder: `cro2 -m m -b 192`.
+  - cro2 -m m -b 192 on 0.5 s of a 440/660 Hz tone, 32000 Hz, 1 channels.
+  - Alongside: [manifest](external-cro2-mono.expected.json).
+- [`external-cro2-stereo.mp1`](external-cro2-stereo.mp1): MPEG audio Layer I; encoder: `cro2 -m s`.
+  - cro2 -m s on 2 s of tones, noise with clicks and a chord, 44100 Hz, 2 channels.
+  - Alongside: [manifest](external-cro2-stereo.expected.json).
 - [`external-ffmpeg-bitexact.mp3`](external-ffmpeg-bitexact.mp3): MPEG audio; encoder: `ffmpeg -v error -y -i {in} -fflags +bitexact -flags:a +bitexact -c:a libmp3lame -b:a 128k {out}`.
   - ffmpeg -v error -y -i {in} -fflags +bitexact -flags:a +bitexact -c:a libmp3lame -b:a 128k {out} on 0.5 s of a 440/660 Hz tone, 44100 Hz, 2 channels.
   - Alongside: [manifest](external-ffmpeg-bitexact.expected.json), [report](external-ffmpeg-bitexact.report.json), [decode golden](external-ffmpeg-bitexact.decode.json).

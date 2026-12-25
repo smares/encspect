@@ -51,7 +51,7 @@ FORMATS = {
     ".wvc": "WavPack correction file", ".ape": "Monkey's Audio", ".mpc": "Musepack", ".tak": "TAK", ".tta": "TTA",
     ".ofr": "OptimFROG", ".ofs": "OptimFROG", ".ofc": "OptimFROG", ".dts": "DTS", ".dtshd": "DTS-HD", ".ac3": "AC-3",
     ".eac3": "E-AC-3", ".thd": "Dolby TrueHD", ".mlp": "MLP", ".mka": "Matroska", ".mkv": "Matroska", ".webm": "WebM",
-    ".asf": "ASF", ".wma": "ASF (WMA)", ".bin": "Raw bytes",
+    ".asf": "ASF", ".wma": "ASF (WMA)", ".mpp": "DCC-Studio", ".bin": "Raw bytes",
 }
 
 # Folders whose purpose the scripts' docstrings and the table do not say; each sentence is from docs/development.md.

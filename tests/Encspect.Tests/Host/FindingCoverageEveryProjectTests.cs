@@ -20,7 +20,7 @@ public partial class FindingCoverageTests
         ["Encspect.Formats.Matroska"] = ["matroska"],
         ["Encspect.Formats.MonkeysAudio"] = ["monkeys-audio"],
         ["Encspect.Formats.Mp4"] = ["mp4"],
-        ["Encspect.Formats.MpegAudio"] = ["mpeg-audio"],
+        ["Encspect.Formats.MpegAudio"] = ["mpeg-audio", "dcc-studio"],
         ["Encspect.Formats.Musepack"] = ["musepack"],
         ["Encspect.Formats.Ogg"] = ["ogg"],
         ["Encspect.Formats.OptimFrog"] = ["optimfrog"],
