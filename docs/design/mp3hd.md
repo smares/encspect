@@ -297,7 +297,7 @@ All with the prefix `mp3hd.`, which the host already uses.
 | Sines and tangents of the integer MDCT, twiddles | 1,449 | 32 bits | computed |
 | Matrices and filters of the mapping (49 tables) | 12,874 | 16 bits | data only, see below |
 
-- **The computed tables are exact by formula.** This design found it: the value in single precision (tangents with their argument in single precision too) times 2^31 - 1, rounded to the nearest; the twiddles the same in double precision with halves toward zero. Every value agrees but one, the last power, which is higher by 1 and is stated as an exception. (The description has one more table of 32 values, for intensity positions above 7, which the decoder does not need.)
+- **The computed tables are exact by formula.** This design found it: the value in single precision (tangents with their argument in single precision too) times 2^31 - 1, rounded to the nearest; the twiddles the same in double precision with halves toward zero. Every value agrees but one, the last power, which is higher by 1 and is stated as an exception. The intensity ratios take no tangent argument in single precision, which gives two of the 14 wrong: the tangent and the ratio tan / (1 + tan) are computed in double precision and rounded once to single precision, then scaled and rounded as the others. (The description has one more table of 32 values, for intensity positions above 7, which the decoder does not need.)
 - **Generator:** `scripts/fixtures/mp3hd_tables.py` writes the C# files from a committed JSON file of the 49 data tables and from the formulas. `--check` runs in CI and recomputes the first two groups.
 - **The 49 data tables have no formula.** They approximate a known chain: MP3's synthesis (ISO/IEC 11172-3) followed by an MDCT of 576 lines. Their checks:
   - a test runs that chain in floating point and holds the mapping to it, per block type and line, within bounds measured in step 3;
@@ -324,8 +324,8 @@ With mp3HD encoder 1.5.0, 0.25 to 0.5 s each unless stated, imported by `import_
 | --- | --- |
 | The three committed ones | long blocks, mono and stereo, stereo modes 0 and 1, table |
 | Clicks, stereo, 44.1 kHz, 128 and 320 kbit/s | start, short and stop blocks, all lines |
-| Clicks in one channel only | block types that differ between the channels |
-| Stereo, 32 kHz, 80 kbit/s | intensity stereo |
+| Clicks in one channel only | channels of unlike content (the block types are equal in every granule) |
+| Stereo, 32 kHz, 80 kbit/s | intensity stereo, in one band of one granule (position 3) |
 | Stereo, 48 kHz, VBR; mono, 32 kHz | the other rates, changing frame sizes |
 | Loud noise (the encoder refuses a full-scale one) | large residuals, long prefixes, wide products |
 | Loud low tone, 320 kbit/s | large quantized values, escapes |
@@ -338,7 +338,7 @@ With mp3HD encoder 1.5.0, 0.25 to 0.5 s each unless stated, imported by `import_
 
 #### Crafted files
 
-Written by `mp3hd_model.py`, a second reader and writer in Python that another agent writes from the description. It does not copy the C# code, and it can write random MP3 frames, random residuals and right checks.
+Written by `mp3hd_model.py`, a second reader and writer in Python written from the description. It does not copy the C# code, and it can write random MP3 frames, random residuals and right checks. An independent reader written in the review of step 2 gives the same hashes for the lines and for joint stereo.
 
 - **Paths no encode uses:** stereo modes 2 and 3, the wider mode field, mixed blocks, every pair of block types in sequence, intensity stereo with and without mid/side in each block kind, exponents outside 0 to 127, small exponents whose values wrap at 32 bits, unchecked granules, checks with a stuffed byte, tables of more frames per entry and with wrong or zero entries, no table, no stuffing, the skipped extension, the start offset, extra layers, each refused variant.
 - **Damage:** a bit flipped in a lossless frame at the start of a group, inside one and past the last entry; a bit flipped in main data and in side information; a check changed; the data cut in each section; an MP3 frame removed, doubled or zeroed; stale sizes; an unsynchronized and a compressed tag; `XHD3` before another encode.
