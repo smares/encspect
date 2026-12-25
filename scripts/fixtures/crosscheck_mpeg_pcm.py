@@ -307,6 +307,7 @@ MINIMP3_NOTHING = {
     "handbuilt-plusv-mixed-channels.mp3": "the stream changes between stereo and mono, and minimp3's output changes its channel count",
     "handbuilt-plusv-mono-to-stereo.mp3": "the stream changes from mono to stereo, and minimp3's output changes its channel count",
     "mp3v-mono-core-then-mp3pro.mp3": "the stream changes from mono to stereo, and minimp3's output changes its channel count",
+    "elements-missing.mp3": "one mono frame stands among the stereo ones, and minimp3's output changes its channel count",
     "layer1-steps-32k-switch-none.mp1": "observed (minimp3 as pinned): its decode of this stereo stream with mono frames in the middle does not keep the analyzer's two channels (the script reads no single channel count from it)",
     "layer1-steps-32k-switch-j17.mp1": "observed (minimp3 as pinned): its decode of this stereo stream with mono frames in the middle does not keep the analyzer's two channels (the script reads no single channel count from it)",
     "zero-bytes-after-every-frame.mp3": "observed (minimp3 as pinned): it lists no decoded frame of frames with a zero byte after each",
