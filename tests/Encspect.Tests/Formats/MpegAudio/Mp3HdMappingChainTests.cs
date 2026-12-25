@@ -9,7 +9,7 @@ public class Mp3HdMappingChainTests
 {
     private const int Lines = 576;
     private const int Granules = 12;
-    private const int Amplitude = 1 << 24;
+    private const int Amplitude = 1 << 27;
     private const int Delay = 912;
     private const int LongScale = 0x43E1DB33;
     private const int ShortScale = 0x27311C28;

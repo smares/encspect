@@ -181,7 +181,7 @@ public class Mp3HdVectorTests
             }
         }
 
-        Assert.Equal("60a8554f2bf48f794948cb820c4b65f2ffca9391e00647fb27d45be5c39824a4", Convert.ToHexStringLower(hash.GetHashAndReset()));
+        Assert.Equal("b440c9b9bf6c580683cee60c7c5e9d639620f81fe47301d4a0f119cc57b240f2", Convert.ToHexStringLower(hash.GetHashAndReset()));
     }
 
     // The description's examples of the check field: one byte; one stuffed byte; the first or the second of two bytes stuffed; all stored bits zero, which means not

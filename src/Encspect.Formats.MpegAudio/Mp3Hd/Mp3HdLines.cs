@@ -11,6 +11,9 @@ internal sealed class Mp3HdLines
     private const int Lines = Mp3HdResidual.Lines;
     private const int LongBands = 22;
     private const int ShortBands = 13;
+
+    // The first short band of a mixed block.
+    private const int MixedShortStart = 3;
     private const int IllegalPosition = 7;
     private const int SqrtHalf = 0x5A82797F;
 
@@ -20,6 +23,7 @@ internal sealed class Mp3HdLines
     private readonly int[] _longPositions = new int[LongBands];
     private readonly int[] _shortPositions = new int[ShortBands * 3];
     private bool _hasLongBlock;
+    private bool _hasShortBlock;
 
     public Mp3HdLines()
     {
@@ -248,7 +252,21 @@ internal sealed class Mp3HdLines
             start += widths[i];
         }
 
-        int bands = 0;
+        // In a mixed block, a window's last band with a value also counts short bands 0 to 2, taken in the layout of short blocks from line 0 (four lines a window
+        // at every MPEG-1 rate). The short bands a mixed block has come after them and override.
+        for (int band = 0; !windows.IsEmpty && gr.MixedBlock != 0 && band < MixedShortStart; band++)
+        {
+            for (int window = 0; window < 3; window++)
+            {
+                if (values.Slice((12 * band) + (4 * window), 4).ContainsAnyExcept(0))
+                {
+                    windows[window] = band + 1;
+                }
+            }
+        }
+
+        // A mixed block whose lines reach past long band 7's start counts short bands 0 to 2 as well, which have their first lines below that.
+        int bands = gr.MixedBlock != 0 && count > LongStart(gr, 7) ? MixedShortStart : 0;
         for (int entry = gr.LongBandCount; entry < widths.Length && widths[entry] != 0; entry++)
         {
             int band = ((entry - gr.LongBandCount) / 3) + (gr.LongBandCount > 0 ? 3 : 0);
@@ -285,6 +303,14 @@ internal sealed class Mp3HdLines
                 _shortPositions[(Math.Min(band, ShortBands - 1) * 3) + ((entry - r.LongBandCount) % 3)] = scalefactors[entry];
             }
         }
+
+        // Short bands 0 to 2, which a mixed block does not have, are at position 0 where no short or mixed block came before it.
+        if (r.BlockType == Layer3Syntax.ShortBlockType && r.MixedBlock != 0 && !_hasShortBlock)
+        {
+            _shortPositions.AsSpan(0, 3 * MixedShortStart).Clear();
+        }
+
+        _hasShortBlock |= r.BlockType == Layer3Syntax.ShortBlockType;
 
         // The long bands above a mixed block's: 0, a legal position, where only mixed blocks have come.
         if (r.BlockType == Layer3Syntax.ShortBlockType && r.MixedBlock != 0 && !_hasLongBlock)

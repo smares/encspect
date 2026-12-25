@@ -165,15 +165,15 @@ internal sealed class Mp3HdTransform
         [MethodImpl(MethodImplOptions.AggressiveOptimization)]
         public (int[] Result, int Shift) Run(ReadOnlySpan<int> input)
         {
-            int any = Magnitude(input);
-            if (any == 0)
+            if (!input.ContainsAnyExcept(0))
             {
                 Array.Clear(_d);
                 return (_d, 8);
             }
 
-            int headroom = BitOperations.LeadingZeroCount((uint)any);
-            int z = Math.Clamp(headroom - 2, 0, 15);
+            // Lines of only 0 and -1 have no magnitude bit and are not shifted at all, before the transform or after its FFT.
+            int any = Magnitude(input);
+            int z = any == 0 ? 0 : Math.Clamp(BitOperations.LeadingZeroCount((uint)any) - 2, 0, 15);
             Span<int> u = _u;
             for (int i = 0; i < Half; i++)
             {
@@ -182,9 +182,13 @@ internal sealed class Mp3HdTransform
 
             PreRotate(u, _w);
             Fft(_w, _y);
-            int z2 = Math.Min(BitOperations.LeadingZeroCount((uint)Magnitude(_y)) - 1, 15);
+            int after = Magnitude(_y);
+            int z2 = after == 0 ? 0 : Math.Min(BitOperations.LeadingZeroCount((uint)after) - 1, 15);
+
+            // A block scale below 1 makes the shifts that follow take their counts mod 32, as C# does. For lines of only 0 and -1, which quiet audio has, that is
+            // the lossless way; reached by large values it gives no meaningful audio, and the granule is refused.
             int r = z + z2 - 6;
-            if (r < 1)
+            if (r < 1 && any != 0)
             {
                 throw new InvalidDataException("A granule's values are larger than the transform takes.");
             }
@@ -206,8 +210,7 @@ internal sealed class Mp3HdTransform
                 any |= v ^ (v >> 31);
             }
 
-            // A block of -1 has no bit here and is not all zero.
-            return any == 0 && values.ContainsAnyExcept(0) ? 1 : any;
+            return any;
         }
 
         private static int G(int a, int b) => unchecked(2 * MulHigh(a, b));

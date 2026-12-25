@@ -8,6 +8,10 @@ SHA-256. The signals are the project's own, generated here, 16 bits; each manife
 decoder must give back. The first three encodes predate the generator: their signals are not here, and their hashes are of what Fraunhofer's mp3HD decoder, run as
 a black box, writes for them. They are kept as they are.
 
+Crafted files, which no encoder writes (mixed blocks, unlike block types, rare modes, tiny values), are kept too: the project's and its reviewers' own scripts
+wrote them from the MP3 frames and lossless data laid out as the format has them, and Fraunhofer's mp3HD decoder 1.5.0, run as a black box, gave the samples whose
+SHA-256 the manifest holds. `--crafted <folder>` takes those listed in CRAFTED from a folder and writes their manifests.
+
 For each encode the script writes external-mp3hd-<name>.mp3, its .provenance.json and its .expected.json (the manifest the MPEG fixture tests check), with the
 packets ffprobe finds. Without names, all are made.
 """
@@ -103,6 +107,48 @@ FIRST = {
 }
 
 
+# Kept files: name -> (file it was made as, SHA-256 of the MP3, what it holds, SHA-256 of Fraunhofer's samples)
+CRAFTED = {
+    "joint-mixed-positions-st44": ("jm-00-44k.mp3", "dec063ff9e892003b8dac4ff734597d705af89e7f32321f26a661575187735bc",
+                                   "intensity stereo with short blocks in the left channel and mixed blocks in the right, which puts short bands 0 to 2 at position 0", "4d4445ba73ae8c96bf2997d111d581b479e2d8093c72c4045628adf3c6995ade"),
+    "joint-mixed-limit-st48": ("jm-01-48k.mp3", "bd4ab0c6653b0844df924a506405d63c4b86080c4253a9cdbcae1c4c6483eff3",
+                               "intensity stereo with short blocks in the left channel and mixed blocks of 31 to 36 lines in the right", "5ee605350a4c826c03bcb8a79a02d6e608402d830afb5ba40da71f7d806d2332"),
+    "block-types-st48": ("js-01-48k-a2.mp3", "8eca6ce9c5eb13dea8a6fb4b9b343e6dcdbde9ab43cbefaca5c5c674c35e5199",
+                         "all 25 pairs of block types, intensity positions 0 to 7 and lossless stereo modes 0 to 3", "815d18c4cbb64dfda98090e8bd0a716cb7944597d2d288fc122638eb27ec5ac4"),
+    "mixed-blocks-st44": ("c181-m2w1s1-left-clicks-st44-cbr128.mp3", "45fa76bf62fb25ef21647f5ce68b93f35aee10e45fad0cd9eec86fed2ae665cf",
+                          "mixed blocks and a 1-bit stereo mode field", "c1853c6f5f4631a4357817fac996fb3e2a72df8364f273fca0922443483a17f7"),
+    "no-mode-field-st32": ("c042-m1w0s1-high-st32-cbr80.mp3", "6c216f94c8a121d26077ffd23a3c9e93f7168de97df5c2445e3836c18e0d3cfb",
+                           "no stereo mode field, at 32 kHz", "57d3677254e1fe14ce1578ad93dd2790217eb2f95aebcc28183602d46f79ce72"),
+    "no-stuffing-mo32": ("c239-m1w2s0-chord-mo32-cbr64.mp3", "480050a9a11d99c1765cec73c27be0922aed1772441cb5aac6c6cf318e8f174c",
+                         "mono without bit stuffing", "4d931d13abad606f22941ca1c7a0837f4adef5d11074ebbc79053f3d2fb2d3db"),
+    "no-stuffing-st48": ("c139-m1w1s0-chord-st48-vbr2.mp3", "28807c4e53ef6a75262ed89cbd6e8fdb5387a0ae35cf5075c76b795f5f696c6d",
+                         "stereo without bit stuffing, at 48 kHz", "41d42e38b99e8f8245e59b557f9d506ab2ec708578087ee1d81d938ce387a3d3"),
+    "shift-quiet-mo44": ("mp3hd-shift-quiet-mo44.mp3", "671ebcfeeee1be064578255c0e13ae8c029f749a64518e82e054a482c0cabe19",
+                         "residuals so small over silent MP3 lines that the transform's block scale is -6", "c8c063be3fc6abc33ac2f3f28c3a23f88704f8913900229dc00b9c5e0f712718"),
+    "shift-flag-st44": ("mp3hd-shift-flag-st44.mp3", "99d34e09fa2f7babbe77cbdabb02441f0df5e56a76bacf9b4e713efd76b6f2fa",
+                        "all block types and stereo modes, the transform's block scale at -6 with the noise flag off and on", "f7dfe760fe938a6523eaffeaa02a12b2c03fcb239348e0486fa4cb653345abb1"),
+}
+
+
+def take_crafted(folder):
+    for name, (made_as, mp3, holds, pcm) in CRAFTED.items():
+        source = folder / made_as
+        if not source.exists():
+            continue
+        data = source.read_bytes()
+        if hashlib.sha256(data).hexdigest() != mp3:
+            raise SystemExit(f"{made_as} is not the file listed")
+        stem = f"built-mp3hd-{name}"
+        (OUT / f"{stem}.mp3").write_bytes(data)
+        manifest = {
+            "description": f"Crafted: {holds}. Written by the project's own script, not by an encoder, and checked by the black-box comparison with Fraunhofer's mp3HD decoder 1.5.0, whose samples the manifest names.",
+            "source_sha256": pcm,
+            "length": len(data),
+            "crosscheck": False,
+        }
+        (OUT / f"{stem}.expected.json").write_text(json.dumps(manifest, indent=1) + "\n", encoding="utf-8", newline="\n")
+
+
 def samples_of(name, rate, channels, count, signal):
     noise = random.Random(name)
     pcm = array.array("h", (max(-32768, min(32767, int(signal(noise, i / rate, channel)))) for i in range(count) for channel in range(channels)))
@@ -161,10 +207,13 @@ def take(name, arguments, rate, channels, description, source_sha256, target):
 
 
 def main():
+    OUT.mkdir(parents=True, exist_ok=True)
+    if sys.argv[1] == "--crafted":
+        take_crafted(pathlib.Path(sys.argv[2]).resolve())
+        return
     encoder = pathlib.Path(sys.argv[1]).resolve()
     if hashlib.sha256(encoder.read_bytes()).hexdigest() != ENCODER_SHA256:
         raise SystemExit("not the encoder the fixtures are made with")
-    OUT.mkdir(parents=True, exist_ok=True)
     names = sys.argv[2:] or [*FIRST, *SIGNALS]
     for name in names:
         target = OUT / f"external-mp3hd-{name}.mp3"

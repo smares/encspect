@@ -27,6 +27,11 @@ internal sealed class Mp3HdMapping
     // The block type of the call before.
     private int _previousType;
 
+    // The length of each collection: the highest line that its contributions can touch, plus one.
+    private int _length0;
+    private int _length1;
+    private int _length2;
+
     // y: the scaled lines, type: the block type (0 long, 1 start, 2 short, 3 stop), count: the number of coded lines. output receives the MDCT lines.
     [MethodImpl(MethodImplOptions.AggressiveOptimization)]
     public void Map(ReadOnlySpan<int> y, int type, int count, Span<int> output)
@@ -38,6 +43,7 @@ internal sealed class Mp3HdMapping
         Span<int> finished = stackalloc int[Lines];
         sum.CopyTo(finished);
         Array.Clear(_q3);
+        (_length0, _length1, _length2) = (_length1, _length2, 0);
         int previous = _previousType;
         _previousType = type;
 
@@ -54,6 +60,7 @@ internal sealed class Mp3HdMapping
         }
 
         Collect(y, type, n);
+        Lengthen(type, n);
 
         // x is B0 with the sign of lines 18 to 35 of every 36 changed.
         Span<int> x = _x;
@@ -64,6 +71,16 @@ internal sealed class Mp3HdMapping
             {
                 x[k] = unchecked(-x[k]);
             }
+        }
+
+        // A collection of very few low lines ends at its length: above it x is zero, and its line takes part in the middle step only. It is so only for a length of
+        // 9 or 10, which granules of short blocks with a last line below 8 among granules as short give; any longer collection is worked on in all 576 lines.
+        bool isCut = _length0 is 9 or 10;
+        int edge = 0;
+        if (isCut)
+        {
+            edge = x[_length0];
+            x[_length0..].Clear();
         }
 
         Span<int> t = _t;
@@ -80,7 +97,17 @@ internal sealed class Mp3HdMapping
             Half(t, finished);
         }
 
-        Middle(x, previous);
+        if (isCut)
+        {
+            x[_length0] = edge;
+        }
+
+        Middle(x, previous, isCut ? _length0 : Lines - 1);
+        if (isCut)
+        {
+            x[_length0] = 0;
+        }
+
         Last(x, previous, t);
         Direct(y, type);
 
@@ -89,6 +116,26 @@ internal sealed class Mp3HdMapping
             int v = finished[i];
             output[i] = unchecked(v + 256 + (v >> 31)) >> 9;
         }
+    }
+
+    // The contributions of this granule to the three collections' lengths (the description's len_A, len_B, len_C and len_C2).
+    private void Lengthen(int type, int n)
+    {
+        int a = n <= 8 ? 9 : n >= 567 ? n : 27 + (18 * ((n - 9) / 18));
+        int first = a, second = a, third = a;
+        if (type == 0)
+        {
+            second = n <= 9 ? 9 : n == 10 ? 10 : n >= 567 ? n : Math.Max(n, 7 + (18 * ((n - 9 + 17) / 18)));
+        }
+        else if (type == 2)
+        {
+            first = second = n <= 8 ? 18 : n >= 549 ? Lines : 36 + (18 * ((n - 9) / 18));
+            third = n <= 8 ? 9 : first;
+        }
+
+        _length0 = Math.Max(_length0, first);
+        _length1 = Math.Max(_length1, second);
+        _length2 = Math.Max(_length2, third);
     }
 
     private static int Mul(int coefficient, int x) => (int)(((long)coefficient * x) >> 16);
@@ -321,12 +368,13 @@ internal sealed class Mp3HdMapping
         }
     }
 
-    private void Middle(ReadOnlySpan<int> x, int previous)
+    // last is the highest line that the middle step's own terms reach; the antisymmetric filter's results are kept in all lines.
+    private void Middle(ReadOnlySpan<int> x, int previous, int last)
     {
         ReadOnlySpan<short> diagonal = Tables.MD;
         ReadOnlySpan<short> below = Tables.ML;
         ReadOnlySpan<short> above = Tables.MU;
-        for (int i = 0; i < Lines; i++)
+        for (int i = 0; i <= last; i++)
         {
             int sum = Mul(diagonal[i], x[i]) >> 1;
             if (i > 0)

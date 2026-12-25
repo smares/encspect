@@ -587,7 +587,7 @@
                   "children": [
                     {
                       "name": "Lowest",
-                      "value": 9,
+                      "value": 15.4,
                       "unit": "%",
                       "offset": 2990,
                       "length": 3753
@@ -1052,7 +1052,7 @@
         "samples": 8820,
         "duration": 0.2,
         "averageBitrate": 212.16319444444446,
-        "isVbr": false,
+        "isVbr": true,
         "verification": {
           "decoding": "notRequested",
           "decodedSamples": 0,
@@ -1399,7 +1399,6 @@
             "concept": "bitDistribution",
             "quantity": "Compression Ratio",
             "x": [
-              2990,
               3407,
               3824,
               4241,
@@ -1410,7 +1409,6 @@
               6326
             ],
             "values": [
-              9,
               15.4,
               15.4,
               15.4,
@@ -1431,7 +1429,7 @@
               0
             ],
             "values": [
-              14.7
+              15.4
             ]
           }
         ],
@@ -1718,19 +1716,6 @@
         ]
       }
     ],
-    "findings": [
-      {
-        "severity": "Info",
-        "code": "mp3hd.lossless-data",
-        "message": "The file is MP3 with mp3HD lossless data: 2550 bytes in an ID3v2 XHD3 frame, 37.8% of the file and 102 kbit/s on average over the audio's duration (both computed from these sizes). They restore the original samples, so the format, the figures and the measurements are those of the restored audio.",
-        "offset": 10,
-        "length": 2560,
-        "path": [
-          0,
-          1
-        ],
-        "count": 1
-      }
-    ]
+    "findings": []
   }
 ]

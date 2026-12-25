@@ -338,6 +338,7 @@ class Stereo:
         self.long = [7] * 22
         self.short = [[7] * 3 for _ in range(13)]
         self.had_long = False
+        self.had_short = False
         self.left_of, self.right_of = is_left, is_right
 
     def remember(self, other, factors):
@@ -347,6 +348,11 @@ class Stereo:
                 self.long[band] = factors[entry]
             else:
                 self.short[band][window] = factors[entry]
+
+        # Short bands 0 to 2, which a mixed block does not have, are at position 0 where no short or mixed block came before it.
+        if other.mixed and not self.had_short:
+            self.short[:3] = [[0] * 3 for _ in range(3)]
+        self.had_short = self.had_short or other.short
 
         # Long bands above a mixed block's are at position 0, a legal one, where only mixed blocks have come.
         if other.mixed and not self.had_long:
@@ -370,7 +376,8 @@ class Stereo:
         def short_spans(g, n):
             """ns, and each window of each short band with its first line in the coded order."""
             position = sum(LONG_WIDTHS[:MIXED_LONG]) if g.mixed else 0
-            count, spans = 0, []
+            # A mixed block whose lines reach past long band 7's start counts short bands 0 to 2 as well.
+            count, spans = 3 if g.mixed and n > sum(LONG_WIDTHS[:7]) else 0, []
             for long, band, window, width in g.entries:
                 if long:
                     continue
@@ -387,6 +394,12 @@ class Stereo:
         right_short = 0
         if other.short and not right_only_long:
             right_short, spans = short_spans(other, right_count)
+            # A mixed block also counts the values in the places that short bands 0 to 2 of short blocks have, from line 0.
+            if other.mixed:
+                for band in range(3):
+                    for window in range(3):
+                        if any(values[12 * band + 4 * window : 12 * band + 4 * window + 4]):
+                            windows[window] = band + 1
             for band, window, position, width in spans:
                 if band < right_short and any(values[position : position + width]):
                     windows[window] = band + 1
@@ -547,11 +560,24 @@ def clz(value):
 
 
 def half_up(value, shift):
-    return ((value >> (shift - 1)) + 1) >> 1
+    # Shift counts are taken mod 32, as the program's are: a block scale of the transform can be negative.
+    return ((value >> ((shift - 1) & 31)) + 1) >> 1
 
 
 def taps(coefficient, value):
     return (coefficient * value) >> 16
+
+
+def contributions(kind, n):
+    """The lengths a granule of type kind with n lines gives to the three collections."""
+    a = 9 if n <= 8 else n if n >= 567 else 27 + 18 * ((n - 9) // 18)
+    if kind == 0:
+        b = 9 if n <= 9 else 10 if n == 10 else n if n >= 567 else max(n, 7 + 18 * ((n - 9 + 17) // 18))
+        return a, b, a
+    if kind == 2:
+        c = 18 if n <= 8 else 576 if n >= 549 else 36 + 18 * ((n - 9) // 18)
+        return c, c, 9 if n <= 8 else c
+    return a, a, a
 
 
 class Mapping:
@@ -562,6 +588,7 @@ class Mapping:
         self.b = [[0] * 576 for _ in range(3)]
         self.q = [[0] * 576 for _ in range(4)]
         self.previous = 0
+        self.lengths = [0, 0, 0]
 
     def product(self, name, row, values, shift=0):
         return 2 * sum(taps(c, v) >> shift for c, v in zip(self.data[name][row], values))
@@ -627,6 +654,7 @@ class Mapping:
     def call(self, y, kind, count):
         data = self.data
         self.b = [self.b[1], self.b[2], [0] * 576]
+        self.lengths = [self.lengths[1], self.lengths[2], 0]
         out = self.q[0]
         self.q = [self.q[1], self.q[2], self.q[3], [0] * 576]
         previous, self.previous = self.previous, kind
@@ -665,14 +693,23 @@ class Mapping:
             self.add_low(b1, "S1_short_low", y, 0)
             self.add_short(b2, "S2_short", y, n, 2)
             self.add_low(b2, "S2_short_low", y, 2)
+        self.lengths = [max(a, b) for a, b in zip(self.lengths, contributions(kind, n))]
         x = [wrap(-v) if i % 36 >= 18 else wrap(v) for i, v in enumerate(b0)]
 
+        # A collection of length 9 or 10 ends there: x is zero above it, and its line takes part in the middle step only.
+        last, cut = 575, self.lengths[0]
+        edge = 0
+        if cut in (9, 10):
+            last, edge = cut, x[cut]
+            x[cut:] = [0] * (576 - cut)
         q0, q1, q2, q3 = self.q
         t = self.window("W_b" if previous >= 2 else "W_a", x)
         for i in range(576):
             out[i] += self.fir("h29", t, i) + self.fir("h28", t, i) if previous >= 2 else self.fir("h57", t, i) + self.around(t, i)
 
-        for i in range(576):
+        if last != 575:
+            x[last] = edge
+        for i in range(last + 1):
             total = taps(data["M_D"][i], x[i]) >> 1
             if i > 0:
                 total += taps(data["M_L"][i - 1], x[i - 1]) >> 1
@@ -702,6 +739,8 @@ class Mapping:
                         total += 2 * taps(c, wrap(u[i + d] - u[i - d]))
                 q0[i] += total
 
+        if last != 575:
+            x[last] = 0
         if previous == 1:
             t = self.window("W_b", x)
         elif previous == 3:
@@ -810,7 +849,8 @@ class Inverse:
         bits = 0
         for v in u:
             bits |= v ^ (v >> 31)
-        z = min(max(clz(bits) - 2, 0), 15)
+        # Lines of only 0 and -1 are not shifted at all.
+        z = min(max(clz(bits) - 2, 0), 15) if bits else 0
         u = [wrap(v << z) for v in u]
         g = lambda a, b: wrap(2 * high(a, b))
         w = [0] * 288
@@ -828,7 +868,7 @@ class Inverse:
         bits = 0
         for v in y:
             bits |= v ^ (v >> 31)
-        z2 = min(clz(bits) - 1, 15)
+        z2 = min(clz(bits) - 1, 15) if bits else 0
         y = [high(wrap(v << z2), 0x78ADF777) for v in y]
         d = [0] * 288
         d[0], d[287] = y[0], wrap(-y[1])
@@ -853,18 +893,18 @@ class Inverse:
         for i in range(288):
             q[287 - i] = wrap(q[287 - i] - ((high(c["S576"][i], wrap(4 * p[i])) + 1) >> 1))
         d, r = self.dct(q)
-        p = [wrap(p[i] - (((d[i] >> r) + high(c["T576"][i], wrap(4 * q[287 - i])) + 1) >> 1)) for i in range(288)]
+        p = [wrap(p[i] - (((d[i] >> (r & 31)) + high(c["T576"][i], wrap(4 * q[287 - i])) + 1) >> 1)) for i in range(288)]
         d, r = self.dct(p)
         q = [wrap(q[i] + half_up(d[i], r)) for i in range(288)]
         d, r = self.dct(q)
         shift = r + 1 if r <= 5 else 6
         carry = 0
         for i in range(288):
-            t = wrap(d[i] - (q[i] << r)) if r <= 5 else wrap((d[i] >> (r - 5)) - 32 * q[i])
+            t = wrap(d[i] - (q[i] << (r & 31))) if r <= 5 else wrap((d[i] >> (r - 5)) - 32 * q[i])
             if noisy:
                 v = wrap(t + carry)
                 e = half_up(v, shift)
-                carry = wrap((e << shift) - v)
+                carry = wrap((e << (shift & 31)) - v)
             else:
                 e = half_up(t, shift)
             p[i] = wrap(p[i] - e)
