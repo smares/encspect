@@ -607,7 +607,7 @@ def write(name, frames, description, findings, mono_at=()):
 
 def main():
     write("elements-every-code", every_code_stream(random.Random(1)), "Built elements that use every prefix code of the 16 level books and the 16 coherence books, with escaped pairs, both directions and both pairings.", ["mpeg-audio.mp3-surround"])
-    write("elements-configurations", configurations(random.Random(2)), "Built elements under both versions and several downmix gain codes, repeated and refused configurations, layers with sizes, the converter's flag, unknown layers and a second parameter block.", ["mpeg-audio.mp3-surround", "mpeg-audio.mp3-surround-configuration"])
+    write("elements-configurations", configurations(random.Random(2)), "Built elements under both versions and several downmix gain codes, repeated and refused configurations, layers with sizes, the converter's flag, unknown layers and a second parameter block.", ["mpeg-audio.mp3-surround", "mpeg-audio.mp3-surround-configuration", "mpeg-audio.mp3-surround-late-start"])
     write("elements-invalid", errors(random.Random(3)), "Built elements with a right CRC-12 that break a rule: a level out of range, filling bits that are not 0, data that end early in each block and a coherence value above 7.",
           ["mpeg-audio.mp3-surround", "mpeg-audio.mp3-surround-data-invalid", "mpeg-audio.mp3-surround-coherence-invalid"])
     frames = structure(random.Random(4))

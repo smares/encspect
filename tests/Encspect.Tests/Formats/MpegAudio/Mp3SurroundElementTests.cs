@@ -95,7 +95,9 @@ public class Mp3SurroundElementTests
 
                 if (frames[i].TryGetProperty("refinement", out JsonElement refinement))
                 {
-                    Assert.Equal(NodeValue.Boolean(refinement[set].GetBoolean()).ToString(), Text(elements[i], "Parameter Block", $"HasRefinement, Set {set + 1}"));
+                    // A set with every level in the middle writes no bit, and so has no field.
+                    Node? read = elements[i].Children.Single(n => n.Name == "Parameter Block").Children.SingleOrDefault(n => n.Name == $"HasRefinement, Set {set + 1}");
+                    Assert.Equal(NodeValue.Boolean(refinement[set].GetBoolean()).ToString(), (read?.Value ?? NodeValue.Boolean(false)).ToString());
                 }
             }
 
