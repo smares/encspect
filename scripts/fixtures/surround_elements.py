@@ -450,6 +450,16 @@ def plain_frame(state, rng, config=None, filling=0, decision="Decoded", independ
     return (element(data), decision, levels_text(q), coherence_text(values))
 
 
+def coherence_over_time(state, rng):
+    """An independent element whose coherence differs over time from an element whose coherence the reader does not have."""
+    q = random_levels(rng)
+    parameters = block(state, q, plans=[Plan(plain=True) for _ in range(5)])
+    values = [[7] * 20, [7] * 20]
+    coherent = coherence(state, values, independent=False, plan=Plan(time=(True, False)))
+    data = payload(configuration(), [(parameters, None), (coherent, None)])
+    return (element(data), "Decoded", levels_text(q), ["unknown", "unknown"])
+
+
 def configurations(rng):
     state = State()
     frames = []
@@ -493,6 +503,8 @@ def errors(rng):
     start = 12 + 1 + 5
     parameters.bits[start : start + 16] = [1] * 16
     frames.append((element(payload(configuration(), [(parameters, None), (coherence(state, random_coherence(rng), pcm=True), None)])), "DataInvalid", None, None))
+    # The coherence behind that block was not read, so differences over time to it give nothing to show.
+    frames.append(coherence_over_time(state, rng))
     # Filling bits that are not 0.
     two = configuration(layers=((1, None),))
     while True:

@@ -161,6 +161,18 @@ internal static class SurroundSyntax
     // which the element replaces: a parameter is known afterwards where it needs nothing unknown.
     public static void Read(ReadOnlySpan<byte> element, SurroundConfig? last, SurroundBase basis, SurroundData data)
     {
+        ReadElement(element, last, basis, data);
+
+        // An element has a coherence layer that was not read, behind an error or a layer that ends it: the values kept are older ones, which the next element
+        // does not refer to.
+        if (!data.HasCoherence && data.Config is { IsAccepted: true } own && Array.Exists(own.Layers, l => l.Type == CoherenceLayer))
+        {
+            basis.Known &= ~SurroundBase.CoherenceKnown;
+        }
+    }
+
+    private static void ReadElement(ReadOnlySpan<byte> element, SurroundConfig? last, SurroundBase basis, SurroundData data)
+    {
         data.Reset();
         var bits = new Reader(element[SurroundElement.HeaderBytes..]);
         data.ConfigurationFrom = bits.Position;
