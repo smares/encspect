@@ -92,7 +92,8 @@ public class OpusExtensionTests
     [InlineData(new byte[] { 40 << 1 | 1, 255 }, 0)]
     [InlineData(new byte[] { 3 << 1 | 1 }, 0)]
     [InlineData(new byte[] { 3 << 1, 40 << 1 | 1, 9, 1 }, 1)]
-    [InlineData(new byte[] { 2 << 1, 3 << 1 }, 1)]
+    [InlineData(new byte[] { 2 << 1 | 1, 3 << 1 }, 1)]
+    [InlineData(new byte[] { 2 << 1, 3 << 1 }, 0)]
     public void DamagedOrForeignPaddingStaysPadding(byte[] padding, int extensions)
     {
         Report report = Ogg(Packet(padding));

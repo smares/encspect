@@ -583,6 +583,8 @@ public sealed partial class OpusParser
                 Report(index, b.Stream, b.Status, b.Error);
             }
 
+            ReportOpusHd(index);
+
             if (differs is { } d && !packet.IsCut)
             {
                 _findings.Add(Severity.Warning, "opus.stream-durations-differ", PacketNode(_records, index), count =>

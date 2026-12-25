@@ -120,15 +120,22 @@ public sealed partial class OpusParser
             if (!packet.IsCut && _records.Extensions.Count > before)
             {
                 _extensionBytes += visitor.Bytes;
-                if (_lastHdPacket != index && _extensionKinds.TryGetValue(OpusExtensions.OpusHd, out KindTally? hd) && hd.LastPacket == index)
-                {
-                    _lastHdPacket = index;
-                    _findings.Add(Severity.Info, "opus.hd-not-decoded", () => PacketNode(_records, index), count =>
-                        $"{Count(count, "packet carries", "packets carry")} extension 124, the experimental ID that the Opus HD draft (draft-ietf-mlcodec-opus-scalable-quality-extension-02) and libopus 1.6 use for a layer of higher resolution; Encspect does not decode it, so its decoded audio is that of standard Opus.");
-                }
             }
 
             return visitor.Bytes;
+        }
+
+        // Once the packet's parts are all read, as the finding's node needs them.
+        private void ReportOpusHd(int packet)
+        {
+            if (_lastHdPacket == packet || !_extensionKinds.TryGetValue(OpusExtensions.OpusHd, out KindTally? hd) || hd.LastPacket != packet)
+            {
+                return;
+            }
+
+            _lastHdPacket = packet;
+            _findings.Add(Severity.Info, "opus.hd-not-decoded", () => PacketNode(_records, packet), count =>
+                $"{Count(count, "packet carries", "packets carry")} extension 124, the experimental ID that the Opus HD draft (draft-ietf-mlcodec-opus-scalable-quality-extension-02) and libopus 1.6 use for a layer of higher resolution; Encspect does not decode it, so its decoded audio is that of standard Opus.");
         }
 
         internal void TallyExtension(int kind, int packet, int size)
