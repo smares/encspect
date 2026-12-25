@@ -598,11 +598,18 @@ def compare(manifest, reference, channels, label, extra=()):
     return result, problems
 
 
-def mctoolamed_reference(decoder, path, stream):
+def extension_of(path):
+    """The extension bitstream a fixture's expected.json names as the stream's second file, or None."""
+    expected = path.with_suffix(".expected.json")
+    name = json.loads(expected.read_text()).get("companion") if expected.is_file() else None
+    return path.parent / name if name and name.endswith(".ext") else None
+
+
+def mctoolamed_reference(decoder, path, stream, extension=None):
     """The multichannel decoder's output (a black box derived from the ISO reference software) as one raw file of interleaved little-endian 16-bit samples in the analyzer's channel
     order, or None: the full-bandwidth channels in the order of its channel files, which the layout follows, then the LFE, which the analyzer holds for 96 samples (the decoder
     writes twelve a frame)."""
-    channels, lfe = mctoolamed_tool.decode_pcm(decoder, path)
+    channels, lfe = mctoolamed_tool.decode_pcm(decoder, path, extension)
     layout = stream["channelLayout"]
     wide = [c for speaker, c in zip((x for x in layout if x != "LFE"), channels)]
     if len(wide) != sum(1 for x in layout if x != "LFE") or ("LFE" in layout) != (lfe is not None):
@@ -638,6 +645,15 @@ def shrunk_ranges(spans, number, unit=RANGE_UNIT):
 
 MCTOOLAMED_RANGES = {
     "mc-forbidden-values.mp2": [[1152, 3456]],
+}
+
+
+# Streams that announce an extension bitstream, decoded in full since every frame's multichannel data fits its base frame, and for which mctoolamed writes other channels, so nothing
+# compares their additional channels. An entry whose comparison mctoolamed can run fails as stale.
+MCTOOLAMED_NOTHING = {
+    "built-front-cut.mp2": "the extension bitstream cannot be paired after the cut front, and mctoolamed pairs it from the first frame",
+    "mc-ancillary-overflow.mp2": "no extension file, and one frame declares more ancillary bytes than it holds",
+    "mc-extension-header.mp2": "no extension file",
 }
 
 
@@ -687,7 +703,16 @@ def main(argv=None):
         base.mkdir(parents=True, exist_ok=True)
         for number, path in enumerate(files):
             dump = base / f"dump{number}"
-            result = subprocess.run(shlex.split(args.pcmdump) + ["--core", str(dump), str(path)], capture_output=True)
+            extension = extension_of(path)
+            dumped = path
+            if extension is not None:
+                # The analyzer looks for the stream's name with the extension .ext.
+                pair = base / f"pair{number}"
+                pair.mkdir(exist_ok=True)
+                dumped = pair / path.name
+                dumped.write_bytes(path.read_bytes())
+                dumped.with_suffix(".ext").write_bytes(extension.read_bytes())
+            result = subprocess.run(shlex.split(args.pcmdump) + ["--core", str(dump), str(dumped)], capture_output=True)
             if result.returncode != 0:
                 print(f"FAIL {path.name}: PcmDump exits {result.returncode}: {result.stderr.decode('utf-8', 'replace')[-300:]}")
                 failed += 1
@@ -711,10 +736,12 @@ def main(argv=None):
             if streams[0]["channels"] > 2:
                 # The multichannel extension: minimp3 and FFmpeg decode the base stereo only, so mctoolamed is the reference.
                 decoder = decoder or mctoolamed_tool.build()
-                reference = mctoolamed_reference(decoder, path, streams[0])
+                reference = mctoolamed_reference(decoder, path, streams[0], extension)
                 spans = MCTOOLAMED_RANGES.get(path.name, [])
                 if reference is None:
-                    problems = [f"mctoolamed writes other channels than the analyzer's {streams[0]['channels']}"]
+                    problems = [] if path.name in MCTOOLAMED_NOTHING else [f"mctoolamed writes other channels than the analyzer's {streams[0]['channels']}"]
+                elif path.name in MCTOOLAMED_NOTHING:
+                    problems = ["mctoolamed writes the analyzer's channels, so its MCTOOLAMED_NOTHING entry is not needed: remove it"]
                 else:
                     problems = compare_multichannel(manifest, streams[0], reference, spans)
                     if spans:
@@ -727,7 +754,7 @@ def main(argv=None):
                         # Listed (and so removed below) only if the bound holds outside the ranges; the message of a failure there has no "mctoolamed:" prefix to be listed by.
                         problems = [f"mctoolamed is outside the bound beyond the positions of MCTOOLAMED_RANGES ({p})" for p in problems if p.startswith("mctoolamed:")] + \
                                    [p for p in problems if not p.startswith("mctoolamed:")] or ["mctoolamed: outside the bound only at the positions of MCTOOLAMED_RANGES"]
-                note = f"mctoolamed, {streams[0]['channels']} channels"
+                note = f"mctoolamed, {streams[0]['channels']} channels" if reference is not None else f"nothing compared: {MCTOOLAMED_NOTHING.get(path.name)}"
                 for name, reason in EXPLAINED.get(path.name, {}).items():
                     listed = [p for p in problems if p.startswith(name + ":")]
                     if listed:
