@@ -436,7 +436,7 @@ public sealed partial class MpegAudioParser
                 position += samples;
                 SampleBuffers lent = session.Lend(LentLayout.PerChannel, stream.Channels);
                 PairedFrame? pair = PairFor(state, start, entry.Offset);
-                (MultilingualData Data, byte[] Bytes, int First)? read = null;
+                (MultilingualData Data, byte[] Bytes, int First, bool HasExtension)? read = null;
                 if (!lent.IsEmpty && entry.Length <= _frame.Length)
                 {
                     lent.Narrow.Clear();

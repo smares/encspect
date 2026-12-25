@@ -63,7 +63,7 @@ public sealed partial class MpegAudioParser
 
     // The multilingual data of one frame, with the joined string they were read from, or null where the multichannel data cannot be read: the frame is cut, its CRC fails,
     // or its data run past what the frame and its extension frame hold. planes takes the sample codes (MultilingualData.Read).
-    private static (MultilingualData Data, byte[] Bytes, int First)? ReadMultilingual(StreamState state, in Entry frame, PairedFrame? pair, MultilingualStream stream,
+    private static (MultilingualData Data, byte[] Bytes, int First, bool HasExtension)? ReadMultilingual(StreamState state, in Entry frame, PairedFrame? pair, MultilingualStream stream,
         Span<int> planes = default, int stride = 0)
     {
         if (frame.IsTruncated || !frame.IsMultichannelCandidate)
@@ -99,7 +99,7 @@ public sealed partial class MpegAudioParser
 
         var data = MultilingualData.Read(bytes, mc.DataEnd, mc.JoinedEnd, stream.Channels, stream.IsHalfRate, MultilingualData.TableOf(header.SampleRate, stream.IsHalfRate),
             withSamples: true, planes, stride);
-        return (data, bytes, audio.End / 8);
+        return (data, bytes, audio.End / 8, mc.HasExtension);
     }
 
     // Reads the multilingual channels of every stream that has them, once the multichannel decision and the pairing are made: the figures of the stream, the node under
@@ -200,11 +200,14 @@ public sealed partial class MpegAudioParser
             }
 
             stream.Samples += stream.FrameSamples;
-            (MultilingualData Data, byte[] Bytes, int First)? read = ReadMultilingual(state, frame, PairFor(state, start, frame.Offset), stream);
-            if (read is not ({ } data, { } bytes, var firstByte) || !data.Fits)
+            PairedFrame? pair = PairFor(state, start, frame.Offset);
+            (MultilingualData Data, byte[] Bytes, int First, bool HasExtension)? read = ReadMultilingual(state, frame, pair, stream);
+            if (read is not ({ } data, { } bytes, var firstByte, var hasExtension) || !data.Fits)
             {
                 stream.LostSamples += stream.FrameSamples;
-                if (read is not null)
+                // Where the frame announces an extension frame that is missing or not paired, the data are not too long: the part that holds the rest is
+                // absent, which the extension's own findings say.
+                if (read is not null && (pair is not null || !read.Value.HasExtension))
                 {
                     long offset = frame.Offset;
                     state.Findings.Add(Severity.Warning, "mpeg-audio.multilingual-too-long", FindingNode(frame), count =>
