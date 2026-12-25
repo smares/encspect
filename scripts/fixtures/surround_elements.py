@@ -9,6 +9,7 @@ The expected.json of each fixture states the decision of every frame and the val
 """
 
 import json
+import math
 import pathlib
 import random
 import re
@@ -441,13 +442,28 @@ def every_code_stream(rng):
     return frames
 
 
-def plain_frame(state, rng, config=None, filling=0, decision="Decoded", independent=True, plans=None, values=None, q=None, layers=None, kind="Decoded"):
+CHANNELS = ["Front Left", "Front Right", "Front Center", "LFE", "Back Left", "Back Right"]
+
+
+def active_text(mask):
+    return ", ".join(name for i, name in enumerate(CHANNELS) if mask >> (5 - i) & 1) or "none"
+
+
+def gain_text(version=1, code=None):
+    g = 13 if code is None else code
+    gain = 0.63 if version != 2 or g == 8 else 2 ** ((g - 12 if g <= 92 else 2 * g - 104) / 6)
+    return f"{20 * math.log10(gain):.2f} dB"
+
+
+def plain_frame(state, rng, config=None, filling=0, decision="Decoded", independent=True, plans=None, values=None, q=None, layers=None, kind="Decoded", active=(63, 63), stated=None):
     q = q or random_levels(rng)
     values = values or random_coherence(rng)
-    parameters = block(state, q, independent=independent, plans=plans or [Plan(plain=True) for _ in range(5)])
+    parameters = block(state, q, active, independent=independent, plans=plans or [Plan(plain=True) for _ in range(5)])
     coherent = coherence(state, values, pcm=True)
     data = payload(config or configuration(), layers(parameters, coherent) if layers else [(parameters, None), (coherent, None)], filling)
-    return (element(data), decision, levels_text(q), coherence_text(values))
+    refinement = [any(coarse_of(x)[1] for p in range(5) for x in q[s][p]) for s in range(2)]
+    entry = {"active": [active_text(a) for a in active], "refinement": refinement, **(stated or {})}
+    return (element(data), decision, levels_text(q), coherence_text(values), entry)
 
 
 def coherence_over_time(state, rng):
@@ -462,12 +478,15 @@ def coherence_over_time(state, rng):
 
 def configurations(rng):
     state = State()
-    frames = []
+    # A repeated configuration before any has come, then channels that are silent and sets without a refinement bit.
+    frames = [(element(payload(configuration(repeated=True), [])), "NoConfiguration", None, None)]
+    steady = [[[8] * n for n in BANDS] for _ in range(2)]
+    frames.append(plain_frame(state, rng, q=steady, active=(0b101010, 0), stated={"gain": gain_text()}))
     for _ in range(8):
         frames.append(plain_frame(state, rng))
     # Version 2 with its default gain and with gain codes, a repeated configuration.
     for gain in (None, 0, 8, 12, 92, 93, 127):
-        frames.append(plain_frame(state, rng, configuration(short=False, version=2, gain=gain)))
+        frames.append(plain_frame(state, rng, configuration(short=False, version=2, gain=gain), stated={"gain": gain_text(2, gain)}))
         frames.append(plain_frame(state, rng, configuration(repeated=True)))
     # Layers with sizes, a converter flag, unknown types and a second parameter block, skipped.
     flag = Bits()
@@ -475,12 +494,12 @@ def configurations(rng):
     unknown = Bits()
     unknown.put(0b1011, 4)
     sized = configuration(layers=((1, None), (2, 4), (17, 5), (1, 8), (3, None)))
-    frames.append(plain_frame(state, rng, sized, layers=lambda p, c: [(p, None), (flag, 4), (unknown, 5), (unknown, 8), (c, None)]))
+    frames.append(plain_frame(state, rng, sized, layers=lambda p, c: [(p, None), (flag, 4), (unknown, 5), (unknown, 8), (c, None)], stated={"converterFlag": True}))
     frames.append(plain_frame(state, rng, configuration(layers=((1, None), (2, None), (3, None))), layers=lambda p, c: [(p, None), (flag, None), (c, None)]))
     # A second parameter block without a size ends the element, as does an unknown type: the coherence behind it is not read.
     for kind in (1, 40):
         last = configuration(layers=((1, None), (kind, None), (3, None)))
-        element_, decision, levels, _ = plain_frame(state, rng, last, layers=lambda p, c: [(p, None), (unknown, None)])
+        element_, decision, levels, _, _ = plain_frame(state, rng, last, layers=lambda p, c: [(p, None), (unknown, None)])
         frames.append((element_, decision, levels, None))
     # A coherence layer without a size ends the element where layers follow it: they are not read.
     open_coherence = configuration(layers=((1, None), (3, None), (2, 4)))
@@ -567,12 +586,14 @@ def write(name, frames, description, findings, mono_at=()):
     data = b"".join(plusv_blocks.frame(f[0], plusv_blocks.MPEG1, mono=i in mono_at) for i, f in enumerate(frames))
     (OUT / f"{name}.mp3").write_bytes(data)
     expected = []
-    for _, decision, levels, coherent in frames:
+    for _, decision, levels, coherent, *rest in frames:
         entry = {"decision": decision}
         if decision == "Decoded":
             entry["levels"] = levels
             if coherent is not None:
                 entry["coherence"] = coherent
+        if decision == "Decoded" and rest:
+            entry.update(rest[0])
         expected.append(entry)
     manifest = {
         "description": description,

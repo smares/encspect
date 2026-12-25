@@ -77,6 +77,41 @@ public class Mp3SurroundElementTests
     }
 
     [Theory]
+    [MemberData(nameof(Built))]
+    public void The_elements_show_the_flags_and_figures_written(string name)
+    {
+        using JsonDocument manifest = Manifest(name);
+        JsonElement[] frames = [.. manifest.RootElement.GetProperty("frames").EnumerateArray().Where(f => f.GetProperty("decision").GetString() != "NoElement")];
+        Node[] elements = [.. All(Analyze(name).Root).Where(n => n.Name == "Surround Element")];
+
+        for (int i = 0; i < frames.Length; i++)
+        {
+            for (int set = 0; set < 2; set++)
+            {
+                if (frames[i].TryGetProperty("active", out JsonElement active))
+                {
+                    Assert.Equal(active[set].GetString(), Text(elements[i], "Parameter Block", $"Active Channels, Set {set + 1}"));
+                }
+
+                if (frames[i].TryGetProperty("refinement", out JsonElement refinement))
+                {
+                    Assert.Equal(NodeValue.Boolean(refinement[set].GetBoolean()).ToString(), Text(elements[i], "Parameter Block", $"HasRefinement, Set {set + 1}"));
+                }
+            }
+
+            if (frames[i].TryGetProperty("gain", out JsonElement gain))
+            {
+                Assert.Equal(gain.GetString(), Text(elements[i], "Configuration", "Downmix Gain"));
+            }
+
+            if (frames[i].TryGetProperty("converterFlag", out JsonElement flag))
+            {
+                Assert.Equal(NodeValue.Boolean(flag.GetBoolean()).ToString(), Text(elements[i], "Converter Flag"));
+            }
+        }
+    }
+
+    [Theory]
     [InlineData("configurations", "mpeg-audio.mp3-surround-configuration", Severity.Warning)]
     [InlineData("invalid", "mpeg-audio.mp3-surround-data-invalid", Severity.Warning)]
     [InlineData("invalid", "mpeg-audio.mp3-surround-coherence-invalid", Severity.Info)]
