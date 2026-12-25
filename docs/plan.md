@@ -155,6 +155,8 @@ Each milestone is something a user can do that they could not do before.
 - **MP3 Surround decoding:** Planned, after mp3HD decoding. In 0.6 (the lead, 2026-12-24, moved back from after 0.6). The spatial data decoded to 5.1 on top of the stereo downmix at 44.1 and 48 kHz, from a clean-room description, with Fraunhofer's MP3 Surround decoder as the black-box reference (at most 1 LSB of 16 bits); its fields as nodes and its coding graphs; a design in [mp3-surround.md](design/mp3-surround.md) comes first.
 - **Invalid combinations of MP3 extensions:** Planned, after MP3 Surround's data. In 0.6 (the user, 2026-12-24).
 
+  The design: [mp3-combinations.md](design/mp3-combinations.md).
+
   **Today** (read from the code): a stream gets one extension. MP3+V's evidence, looked for in the first 101 frames, wins over mp3PRO's and MP3 Surround's, silently, and no test holds it.
 
   **The matrix to check, each with a crafted file:** mp3PRO and MP3+V, mp3PRO and MP3 Surround, MP3 Surround and MP3+V, (a) in turns within one stream, (b) one after the other, as in files joined at the same rate and mode, with the change before and after frame 101, (c) both in one frame's ancillary bytes, one behind the other. Also an extension where it cannot be: any of them in Layer I or II or MPEG-2.5, mp3PRO on an MPEG-1 core, MP3 Surround on an MPEG-2 core or a mono one, MP3+V on a rate its specification does not have.
