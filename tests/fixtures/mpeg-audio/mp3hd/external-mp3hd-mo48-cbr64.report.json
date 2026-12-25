@@ -1653,7 +1653,7 @@
                   "name": "mp3HD",
                   "value": "mp3HD",
                   "offset": 61392,
-                  "length": 14,
+                  "length": 16,
                   "children": [
                     {
                       "name": "Signature",
@@ -1678,15 +1678,22 @@
                       "value": 0,
                       "offset": 61402,
                       "length": 4
+                    },
+                    {
+                      "name": "Comment Length",
+                      "value": 0,
+                      "unit": "bytes",
+                      "offset": 61406,
+                      "length": 2
                     }
                   ]
                 },
                 {
                   "name": "Unused",
-                  "value": 37,
+                  "value": 35,
                   "unit": "bytes",
-                  "offset": 61406,
-                  "length": 37
+                  "offset": 61408,
+                  "length": 35
                 }
               ]
             },
