@@ -918,7 +918,7 @@ def zero_bytes_between_frames():
     f = Fixture(
         "zero-bytes-between-frames",
         ".mp3",
-        "Twelve frames, with none, one or two zero bytes after each in turn, as in Hydrogenaudio's zero-byte test file: one stream, with the zero bytes "
+        "Twelve frames, with none, one or two zero bytes after each in turn, as in HydrogenAudio's zero-byte test file: one stream, with the zero bytes "
         "reported. The bit reservoir goes on past them. "
         "ffprobe counts the zero bytes into its packets, so the cross-check skips it.",
         crosscheck=False,

@@ -320,7 +320,7 @@ libxaac's encoder at the pinned commit writes ELD v2 with `-aot:39 -mps:1` from 
 - damaged ones: a unit lost in the middle, a cut parameter payload, a reserved bsFreqRes, frames without a configuration;
 - one with bsTreeConfig 0, for the refusal.
 
-**A second encoder:** the file of Hydrogenaudio's pack has the same configuration bytes as libxaac's at 48 kHz, but looks like FFmpeg's muxer, so Fraunhofer's encoder probably wrote it (**unverified**). The library `fdk_tool.py` builds may write such a file through its own interface; that is worth one attempt.
+**A second encoder:** the file of HydrogenAudio's pack has the same configuration bytes as libxaac's at 48 kHz, but looks like FFmpeg's muxer, so Fraunhofer's encoder probably wrote it (**unverified**). The library `fdk_tool.py` builds may write such a file through its own interface; that is worth one attempt.
 
 ### Conformance streams
 
