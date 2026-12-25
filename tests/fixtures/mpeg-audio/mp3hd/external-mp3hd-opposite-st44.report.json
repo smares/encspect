@@ -1108,6 +1108,48 @@
             "axis": "frameOffset",
             "concept": "bitDistribution",
             "quantity": "Bitrate",
+            "x": [
+              7452,
+              7869,
+              8286,
+              8703,
+              9120,
+              9537,
+              9954,
+              10371,
+              10788
+            ],
+            "values": [
+              127.70625,
+              485.1,
+              374.54375,
+              341.46875,
+              342.08125,
+              346.0625,
+              348.5125,
+              350.35,
+              370.5625
+            ]
+          },
+          {
+            "name": "Bitrate Over Time",
+            "unit": "kbps",
+            "axis": "seconds",
+            "concept": "bitDistribution",
+            "quantity": "Bitrate",
+            "x": [
+              0
+            ],
+            "values": [
+              342.93194444444447
+            ]
+          },
+          {
+            "name": "Core Bitrate",
+            "unit": "kbps",
+            "axis": "frameOffset",
+            "concept": "bitDistribution",
+            "quantity": "Core Bitrate",
             "declaredRange": {
               "steps": [
                 32,
@@ -1150,11 +1192,11 @@
             ]
           },
           {
-            "name": "Bitrate Over Time",
+            "name": "Core Bitrate Over Time",
             "unit": "kbps",
             "axis": "seconds",
             "concept": "bitDistribution",
-            "quantity": "Bitrate",
+            "quantity": "Core Bitrate",
             "x": [
               0
             ],

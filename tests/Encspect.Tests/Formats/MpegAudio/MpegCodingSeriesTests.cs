@@ -15,6 +15,9 @@ public class MpegCodingSeriesTests
 
     public static TheoryData<string> Names() => Fixtures.MpegFixtures();
 
+    // An mp3HD stream's MP3 frames are Layer III, whose series it keeps.
+    private static bool IsLayer3(StreamInfo stream) => stream.Codec == "mp3HD" || stream.Codec.EndsWith("III", StringComparison.Ordinal);
+
     [Theory]
     [MemberData(nameof(Names))]
     public void The_codes_of_every_frame_equal_what_its_nodes_state(string name)
@@ -107,7 +110,7 @@ public class MpegCodingSeriesTests
     {
         Report report = Fixtures.AnalyzeMpeg(name);
         if (report.Streams.Count != 1 || report.Streams[0].Series.FirstOrDefault(s => s.Name == "Coded Bandwidth") is not { } bandwidth
-            || report.Streams[0].Codec.EndsWith("III", StringComparison.Ordinal))
+            || IsLayer3(report.Streams[0]))
         {
             return;
         }
@@ -163,7 +166,7 @@ public class MpegCodingSeriesTests
     {
         Report report = Fixtures.AnalyzeMpeg(name);
         if (report.Streams.Count != 1 || report.Streams[0].Series.FirstOrDefault(s => s.Name == "Coded Bandwidth") is not { } bandwidth
-            || !report.Streams[0].Codec.EndsWith("III", StringComparison.Ordinal))
+            || !IsLayer3(report.Streams[0]))
         {
             return;
         }
@@ -209,7 +212,7 @@ public class MpegCodingSeriesTests
     {
         Report report = Fixtures.AnalyzeMpeg(name);
         if (report.Streams.Count != 1 || report.Streams[0].Series.FirstOrDefault(s => s.Name == "Channel Bit Share") is not { } share
-            || !report.Streams[0].Codec.EndsWith("III", StringComparison.Ordinal))
+            || !IsLayer3(report.Streams[0]))
         {
             return;
         }
@@ -243,7 +246,7 @@ public class MpegCodingSeriesTests
     {
         Report report = Fixtures.AnalyzeMpeg(name);
         if (report.Streams.Count != 1 || report.Streams[0].Series.FirstOrDefault(s => s.Name == "Channel Bit Share") is not { } share
-            || report.Streams[0].Codec.EndsWith("III", StringComparison.Ordinal))
+            || IsLayer3(report.Streams[0]))
         {
             return;
         }
@@ -416,7 +419,7 @@ public class MpegCodingSeriesTests
         {
             CategorySeries? modes = Series(stream, "Channel Modes");
             bool hasJoint = modes is not null && modes.Counts[1] > 0;
-            bool isLayer3 = stream.Codec.EndsWith("III", StringComparison.Ordinal);
+            bool isLayer3 = IsLayer3(stream);
             Assert.Equal(hasJoint && isLayer3, Series(stream, "Joint Stereo Modes") is not null);
             Assert.Equal(hasJoint && !isLayer3, Series(stream, "Intensity Stereo Bounds") is not null);
         }
@@ -476,7 +479,10 @@ public class MpegCodingSeriesTests
         Report report = Fixtures.AnalyzeMpeg(name);
         foreach (StreamInfo stream in report.Streams.Where(s => s.Series.Any(x => x.Name == "Bitrate")))
         {
-            Series bitrate = stream.Series.First(s => s.Name == "Bitrate");
+            // An mp3HD stream's "Bitrate" counts both parts, so it has no table; its MP3 frames' is "Core Bitrate".
+            bool isMp3Hd = stream.Codec == "mp3HD";
+            string core = isMp3Hd ? "Core Bitrate" : "Bitrate";
+            Series bitrate = stream.Series.First(s => s.Name == core);
             bool isFreeFormat = Field(AudioFrames(stream)[0], "Header/Bitrate") == "free";
             if (isFreeFormat)
             {
@@ -484,11 +490,11 @@ public class MpegCodingSeriesTests
             }
             else
             {
-                Assert.Equal(BitrateTables[stream.Codec], bitrate.DeclaredRange?.Steps.ToArray());
+                Assert.Equal(BitrateTables[isMp3Hd ? "MPEG-1 Layer III" : stream.Codec], bitrate.DeclaredRange?.Steps.ToArray());
             }
 
-            Assert.Null(stream.Series.First(s => s.Name == "Bitrate Over Time").DeclaredRange);
-            foreach (Series other in stream.Series.Where(s => s.Name is not ("Bitrate" or "Channel Bit Share" or "Channel Bit Share Over Time") && !s.Name.StartsWith("Transmission Channel Bit Share", StringComparison.Ordinal)
+            Assert.Null(stream.Series.First(s => s.Name == core + " Over Time").DeclaredRange);
+            foreach (Series other in stream.Series.Where(s => s.Name != core && s.Name is not ("Channel Bit Share" or "Channel Bit Share Over Time") && !s.Name.StartsWith("Transmission Channel Bit Share", StringComparison.Ordinal)
                 && !s.Name.StartsWith("SBR ", StringComparison.Ordinal) && !s.Name.StartsWith("Pseudo-Stereo ", StringComparison.Ordinal)))
             {
                 Assert.Null(other.DeclaredRange);

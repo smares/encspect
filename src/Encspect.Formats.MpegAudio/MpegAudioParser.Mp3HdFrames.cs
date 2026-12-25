@@ -507,6 +507,15 @@ public sealed partial class MpegAudioParser
         }
     }
 
+    private static Series Core(Series series) => new("Core " + series.Name, series.Unit, series.Axis, series.X, series.Values, series.Anchor)
+    {
+        Description = series.Description,
+        Concept = series.Concept,
+        Quantity = "Core " + series.Quantity,
+        DeclaredRange = series.DeclaredRange,
+        Runs = series.Runs,
+    };
+
     // The sizes per MP3 frame and per second, and the stereo coding of each frame's two granules. offsets are those of the stream's audio frames; the first
     // of the mp3HD stream has no lossless frame.
     private static void AddLosslessSeries(StreamState state, int start, int end, double[] offsets, double[] secondStarts, Series bitrate, TimeIndex time, List<Series> series, List<CategorySeries> categories)
@@ -555,19 +564,41 @@ public sealed partial class MpegAudioParser
             return;
         }
 
+        // "Bitrate" counts both parts, as the stream's average does, so the series of the MP3 frames alone take the core's name.
+        for (int i = 0; i < series.Count; i++)
+        {
+            if (series[i].Quantity == "Bitrate")
+            {
+                series[i] = Core(series[i]);
+            }
+        }
+
+        Series[] combined =
+        [
+            new("Bitrate", "kbps", SeriesAxis.FrameOffset, offsets, kbps, anchor)
+            {
+                Description = ExplainMp3Hd.BitrateSeries,
+                Concept = GraphConcept.BitDistribution,
+                Quantity = "Bitrate",
+            },
+            new("Bitrate Over Time", "kbps", SeriesAxis.Seconds, secondStarts, seconds.Select(s => s.Ticks > 0 ? s.Bytes * 8.0 * Clock / (s.Ticks * 1000.0) : 0).ToArray())
+            {
+                Description = ExplainMp3Hd.BitrateOverTimeSeries,
+                Concept = GraphConcept.BitDistribution,
+                Quantity = "Bitrate",
+            },
+        ];
+        series.InsertRange(0, combined);
+
         series.Add(size.PerFrame("Lossless Data Size", "bytes", ExplainMp3Hd.LosslessSizeSeries, GraphConcept.BitDistribution, "Lossless Data Size", anchor, size.X));
         series.Add(size.PerSecond("Lossless Data Size Over Time", "bytes", ExplainMp3Hd.LosslessSizeSeries, GraphConcept.BitDistribution, "Lossless Data Size", secondStarts, anchor, share: false));
         if (result.RatioNode is { } ratio)
         {
             // The ratio of the MP3 frame and the lossless frame together, drawn from their bitrate as that of any lossless coding is.
-            var combined = new List<Series>
-            {
-                new("Bitrate", "kbps", SeriesAxis.FrameOffset, offsets, kbps),
-                new("Bitrate Over Time", "kbps", SeriesAxis.Seconds, secondStarts, seconds.Select(s => s.Ticks > 0 ? s.Bytes * 8.0 * Clock / (s.Ticks * 1000.0) : 0).ToArray()),
-            };
+            var ratios = combined.ToList();
             long pcm = CompressionRatio.PcmBitsPerSecond(state.Build.Frames[result.Audio[0]].Parsed.SampleRate, result.Nodes.Channels, 16);
-            CompressionRatio.AddTo(combined, pcm, ratio, state.Context!.CancellationToken);
-            series.AddRange(combined.Skip(2));
+            CompressionRatio.AddTo(ratios, pcm, ratio, state.Context!.CancellationToken);
+            series.AddRange(ratios.Skip(combined.Length));
         }
 
         if (stereo is not null && result.StereoNode is { } stereoNode)

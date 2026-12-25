@@ -73,6 +73,8 @@ internal static class ExplainMp3Hd
 
     public const string StatLosslessSize = "The sizes of the lossless frames.";
     public const string StatLosslessStereo = "The stereo coding of the lossless residual, counted over the granules.";
+    public const string BitrateSeries = "Each MP3 frame's bits and those of its lossless frame over the frame's playing time.";
+    public const string BitrateOverTimeSeries = "The bits of the MP3 frames and of their lossless frames in each second of audio.";
     public const string LosslessSizeSeries = "The bytes of the lossless frame that belongs to each MP3 frame.";
     public const string LosslessStereoSeries = "The stereo coding of the lossless residual of each MP3 frame's two granules.";
     public const string HighResolutionLayer = "An extra layer by the name \"high resolution\". Its content is unknown and no file with one is known.";
