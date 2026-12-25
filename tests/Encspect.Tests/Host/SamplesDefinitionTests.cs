@@ -616,7 +616,7 @@ public class SamplesDefinitionTests
                 long written = Number(decoded[i], "decodedSamples");
                 long held = Number(decoded[i], "withheldSamples");
                 // The reasons whose output is written and only left out of the measurements.
-                long failedWritten = decoded[i].TryGetProperty("withheldReasons", out JsonElement reasons) ? Number(reasons, "checksumFailed") + Number(reasons, "noSbrHeader") + Number(reasons, "startUpFilter") + Number(reasons, "noFatBlock") + Number(reasons, "otherExtension") : 0;
+                long failedWritten = decoded[i].TryGetProperty("withheldReasons", out JsonElement reasons) ? Number(reasons, "checksumFailed") + Number(reasons, "noSbrHeader") + Number(reasons, "startUpFilter") + Number(reasons, "noFatBlock") + Number(reasons, "otherExtension") + Number(reasons, "noSurroundElement") : 0;
                 long notWritten = held - failedWritten;
                 long lostByMeasurer = Number(decoded[i], "lostSamples");
                 long lostByReport = Number(reported[i], "lostSamples");
