@@ -289,6 +289,28 @@ public class ExtensionBitstreamTests
         Assert.True(report.Streams[0].Extension!.IsUsed, ExtensionText.Describe(report.Streams[0].Extension!));
     }
 
+    // Pairs that may be shifted are not decoded from; where every frame's data fit its base frame, all channels are decoded all the same.
+    [Theory]
+    [InlineData("philips-392-384", 6, "all main channels are decoded from the base frames alone")]
+    [InlineData("philips-448-384", 2, "decoded as its stereo base alone")]
+    public void PairsThatMayBeShiftedKeepWhatTheBaseFramesHold(string name, int channels, string words)
+    {
+        byte[] main = File.ReadAllBytes(PathOf($"{name}.mp2"));
+        byte[] extension = File.ReadAllBytes(PathOf($"{name}-ext.ext"));
+        int frame = extension.Length / Frames;
+        extension = [.. extension[..(5 * frame)], .. extension[(6 * frame)..]];
+        var sink = new VorbisStreams.RecordingSink();
+
+        Report report = Analyzer.CreateDefault().Analyze($"{name}.mp2", new MemoryStream(main), new AnalysisOptions
+        {
+            Companions = CompanionSource.From(_ => new MemoryStream(extension)),
+            Decoding = new DecodeOptions { Output = _ => sink },
+        });
+
+        Assert.Equal(channels, sink.Blocks[0].Channels.Length);
+        Assert.Contains(words, Assert.Single(report.Findings, f => f.Code == "mpeg-audio.extension-frames-missing").Message, StringComparison.Ordinal);
+    }
+
     // An unused file says why.
     [Theory]
     [InlineData("ends-early", ExtensionProblemKind.FramesShort, "ends early")]

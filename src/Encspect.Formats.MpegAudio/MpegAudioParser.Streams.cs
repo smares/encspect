@@ -232,14 +232,19 @@ public sealed partial class MpegAudioParser
         return new MultichannelPlan(first.Layout, first.ChannelKey, first.Center is 1 or 3, first.Surround, first.HasLfe);
     }
 
-    private static bool IsDecodableWithExtension(StreamState state, int start, int end)
-    {
-        if (state.Build.Extension is { } extension && extension.StreamStart == start && extension.Pairing.IsUsed)
-        {
-            return extension.IsDecodable;
-        }
+    private static bool IsDecodableWithExtension(StreamState state, int start, int end) =>
+        (state.Build.Extension is { IsDecodable: true } extension && extension.StreamStart == start) || AllMainDataFit(state, start, end);
 
-        // Without the file, or with one that is not used: whether the base frames hold the main data whole.
+    // Whether the stream is decoded to all its main channels without reading a second file: for the findings that say what was decoded.
+    private static bool IsDecodedFromBaseAlone(StreamState state, int start, int end)
+    {
+        (Layer2Multichannel? first, _, bool isChanged) = ScanMultichannel(state, start, end, isReporting: false);
+        return first is not null && !isChanged && AllMainDataFit(state, start, end);
+    }
+
+    // Whether the base frames hold the main channels' data whole, so that nothing needs the extension bitstream.
+    private static bool AllMainDataFit(StreamState state, int start, int end)
+    {
         ChunkedList<Entry> frames = state.Build.Frames;
         for (int i = start; i < end; i++)
         {

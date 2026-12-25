@@ -879,6 +879,11 @@ public sealed partial class MpegAudioParser
         {
             ChunkedList<Entry> frames = state.Build.Frames;
             FindingCollector findings = state.Findings;
+
+            // What happens to a stream whose pairs may be shifted.
+            string shifted = _short == 0 && _left == 0 ? string.Empty
+                : IsDecodedFromBaseAlone(state, start, end) ? "the pairs are not used in decoding: every frame's main channel data fit its base frame, so all main channels are decoded from the base frames alone"
+                : "the stream is decoded as its stereo base alone";
             void Add(string code, int index, long count, Func<string, string> message)
             {
                 long offset = frames[index < 0 ? start : index].Offset;
@@ -912,7 +917,7 @@ public sealed partial class MpegAudioParser
             if (_short > 0)
             {
                 Add("mpeg-audio.extension-frames-missing", _firstAnnouncing, _short, _ =>
-                    $"{(chain.IsCapped ? $"The extension bitstream {UnsearchedStretch}: the frames read are {Counts.Of(_short, "frame", "frames")} fewer than the stream takes" : $"The extension bitstream holds {Counts.Of(_short, "frame", "frames")} fewer than the stream takes, and no gap or cut explains it")}: where {Counts.Agree(_short, "it is", "they are")} missing is not known, so frames may be paired with the wrong extension frame, and the stream is decoded as its stereo base alone.");
+                    $"{(chain.IsCapped ? $"The extension bitstream {UnsearchedStretch}: the frames read are {Counts.Of(_short, "frame", "frames")} fewer than the stream takes" : $"The extension bitstream holds {Counts.Of(_short, "frame", "frames")} fewer than the stream takes, and no gap or cut explains it")}: where {Counts.Agree(_short, "it is", "they are")} missing is not known, so frames may be paired with the wrong extension frame, and {shifted}.");
             }
 
             if (_lost > 0)
@@ -925,7 +930,7 @@ public sealed partial class MpegAudioParser
             {
                 string atLeast = chain.IsCapped ? "at least " : string.Empty;
                 Add("mpeg-audio.extension-frames-left", _firstAnnouncing, _left, _ =>
-                    $"The extension bitstream holds {atLeast}{Counts.Of(_left, "frame", "frames")} more than the stream takes, and no gap explains it: which {Counts.Agree(_left, "frame belongs", "frames belong")} to none is not known, so frames may be paired with the wrong extension frame, and the stream is decoded as its stereo base alone.");
+                    $"The extension bitstream holds {atLeast}{Counts.Of(_left, "frame", "frames")} more than the stream takes, and no gap explains it: which {Counts.Agree(_left, "frame belongs", "frames belong")} to none is not known, so frames may be paired with the wrong extension frame, and {shifted}.");
             }
         }
     }

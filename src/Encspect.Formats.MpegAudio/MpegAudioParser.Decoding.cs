@@ -366,7 +366,7 @@ public sealed partial class MpegAudioParser
 
                     long firstSample = position;
                     position += header.Samples;
-                    PairedFrame? pair = plan is not null && state.Build.Extension is { } extension && extension.StreamStart == start ? extension.Find(entry.Offset) : null;
+                    PairedFrame? pair = plan is not null && state.Build.Extension is { IsDecodable: true } extension && extension.StreamStart == start ? extension.Find(entry.Offset) : null;
                     if (FeedLayer2(session, state, entry, header, plan, pair, firstSample, isPending || state.Build.FollowsLoss(entry.Offset)))
                     {
                         frames.Set(i, entry with { IsUnreadable = true });
