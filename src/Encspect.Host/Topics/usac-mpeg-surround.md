@@ -14,3 +14,5 @@ references: ISO/IEC 23003-3 5.2 (Mps212Config), 7.11 (Mps212Data); ISO/IEC 14496
 **What you see.** An MPEG Surround Data node with its length, a count of the frames by their number of parameter sets and, for xHE-AAC, the share of frames with phase coding; for ELD v2, the share of independent frames.
 
 **Where it is specified.** ISO/IEC 23003-3 for the 2-1-2 mode of xHE-AAC, which refers to ISO/IEC 23003-1; ISO/IEC 23003-2 Annex B for the low-delay form, carried as ISO/IEC 14496-3 4.4.2 says.
+
+[MP3 Surround](mp3-surround) is a different, earlier scheme.
