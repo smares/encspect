@@ -8,7 +8,7 @@
  ],
  "changed": [
   {"scope": "stream", "fields": ["channels", "channelLayout", "channelLayoutName"]},
-  {"scope": "decode", "fields": ["pcmSha256", "decodedSamples", "withheldSamples", "withheldReasons", "gaps"]},
+  {"scope": "decode", "fields": ["pcmSha256", "decodedSamples", "withheldSamples", "withheldReasons", "afterGap", "gaps"]},
   {"scope": "finding", "code": "mpeg-audio.mp3-surround", "fields": ["message"]},
   {"scope": "finding", "code": "mpeg-audio.mp3-surround-crc-mismatch", "fields": ["message"]},
   {"scope": "finding", "code": "mpeg-audio.mp3-surround-element-length", "fields": ["message"]},
