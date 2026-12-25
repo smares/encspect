@@ -27,7 +27,7 @@ Each claim names its source and whether it can be checked here.
   - **DCCU's source and notes** (facts only; none of its code is used):
     - `DCCU/DCCU/DCCU.c` takes a frame as 416 or 420 bytes by its padding bit at 44.1 kHz and as 384 at 48 kHz, writes the frame unchanged, and adds four zero bytes after a 416-byte one. So a 44.1 kHz file may hold frames with the padding bit set that fill their record.
     - The README states that it converts files at 32, 44.1 and 48 kHz.
-    - The history file reports that a 48 kHz file built this way was imported and played in DCC-Studio (with another file's `.lvl`).
+    - The history file reports that a 48 kHz file built this way was imported and opened in DCC-Studio (with another file's `.lvl`).
     - The list of planned work states that DCC-Studio writes files with several sampling rates when it records from tapes with mixed rates.
   - DCC-Studio crashes on an `.mpp` without its `.lvl` file; `.trk` lists the files used (ASCII), `.lvl` holds per-frame level data (unverified).
   - The plan's FF FF C0 or C4 at the start of a record is the Layer I header; no forum source states a record layout beyond the above.
@@ -59,7 +59,7 @@ CrO2 0.5.0 (MIT; the crate from crates.io, SHA-256 `ee4aaa464428542789383391867d
 - **`.mp1` (`-m s|j|d|x`, `-b`):** MPEG-1 Layer I, stereo, joint stereo, dual channel, mono or mixed, with padding at 44.1 kHz.
 - **`.mpp` with `.lvl` (`-s`):** the 2-byte rate field (`20 00`, `2C 00`, `30 00`), then the frames: 576-byte frames at 32 kHz and 384-byte frames at 48 kHz, identical to the `.mp1` after the field; at 44.1 kHz records of 420 bytes, each the 416-byte frame with its padding bit clear and 4 zero bytes, the audio data equal to the `.mp1`'s frame for frame. The `.lvl` file has 2 bytes a frame (the peaks of the left and right channel).
 - **The two tools agree** on the field and on the records at 44.1 and 48 kHz; wav2pasc does not take 32 kHz. CrO2's author states that the files are not yet tested on hardware or in DCC-Studio ([forum thread](https://forum.dccmuseum.com/t/cro2-pasc-mp1-encoder/1909), 2026-12-24).
-- **What each rate's form rests on:** 32 kHz on CrO2 and DCCU; 44.1 kHz on the public description above and DCCU; 48 kHz on wav2pasc, CrO2 and DCCU, with its report of a file playing in DCC-Studio.
+- **What each rate's form rests on:** 32 kHz on CrO2 and DCCU; 44.1 kHz on the public description above and DCCU; 48 kHz on wav2pasc, CrO2 and DCCU, with its report of a file imported and opened in DCC-Studio.
 - The analyzer's decoded PCM of CrO2's `.mp1` files is within 0.016 of a 16-bit step of mpg123's.
 
 ## Real DCC transfers

@@ -173,11 +173,11 @@ public sealed partial class MpegAudioParser
                     limit = cut;
                 }
 
-                // Which bytes a record cut short by the next one has lost, its frame's or its filling's, cannot be told, so the frame is read as cut.
-                // At the end of the data the file was cut off, and a whole frame is whole.
-                bool isShort = limit < Math.Min(end, recordEnd);
+                // Which bytes a record shorter than its length has lost, its frame's or its filling's, cannot be told, so the frame is read as cut: before
+                // another record, and also before the end of the data, where a file that lost bytes looks like one that was cut off.
                 long frameEnd = position + FrameBytes(header);
-                Entry frame = AddFrame(state, region, position, Math.Min(limit, frameEnd), header, 0, limit < Math.Min(end, frameEnd), isShort && limit >= frameEnd);
+                bool isShort = limit >= frameEnd && limit < recordEnd;
+                Entry frame = AddFrame(state, region, position, Math.Min(limit, frameEnd), header, 0, limit < Math.Min(end, frameEnd), isShort);
                 if (build.RecordStream is not { } previous)
                 {
                     CheckRateField(state, header);
@@ -203,21 +203,13 @@ public sealed partial class MpegAudioParser
                         AddFilling(state, frameEnd, limit);
                     }
 
-                    if (limit < recordEnd)
+                    if (isShort)
                     {
                         long at = position;
                         long held = limit - position;
                         long size = recordEnd - position;
-                        if (isShort)
-                        {
-                            findings.Add(Severity.Warning, "dcc-studio.record-short", FindingNode(frame), count =>
-                                $"{Counts.Of(count, "record", "records")} {Counts.Agree(count, "is", "are")} cut short by the next record: bytes of the frame or of its filling are missing, so the frame is read as cut and its audio is lost. The first at {findings.At(at)} has {held} of {size} bytes.");
-                        }
-                        else
-                        {
-                            findings.Add(Severity.Warning, "dcc-studio.record-cut", FindingNode(frame), count =>
-                                $"{Counts.Of(count, "record", "records")} {Counts.Agree(count, "ends", "end")} before the record's length after a whole frame, the first at {findings.At(at)} with {held} of {size} bytes.");
-                        }
+                        findings.Add(Severity.Warning, "dcc-studio.record-short", FindingNode(frame), count =>
+                            $"{Counts.Of(count, "record", "records")} {Counts.Agree(count, "is", "are")} shorter than a record: bytes of the frame or of its filling are missing, so the frame is read as cut and its audio is lost. The first at {findings.At(at)} has {held} of {size} bytes.");
                     }
                 }
 

@@ -484,7 +484,6 @@ public sealed partial class MpegAudioParser : IFormatParser, ICodecParser
         }
     }
 
-    // Records bytes that are no frame, from gapStart to gapEnd of the region that ends at end.
     private static void AddStreamChanged(StreamState state, MpegHeader from, MpegHeader to, Node node)
     {
         FindingCollector findings = state.Findings;
@@ -494,6 +493,7 @@ public sealed partial class MpegAudioParser : IFormatParser, ICodecParser
                 : $"The stream changes {count} times, first from {from.StreamName} to {to.StreamName} at {findings.At(node.Offset)}.");
     }
 
+    // Records bytes that are no frame, from gapStart to gapEnd of the region that ends at end.
     private static void AddGap(StreamState state, long gapStart, long gapEnd, long end, bool leading, bool trailing, string? afterHeaderFrame, int lostRecordBytes = 0)
     {
         (BlockReader blocks, FindingCollector findings, BuildContext build) = (state.Blocks, state.Findings, state.Build);
@@ -504,7 +504,9 @@ public sealed partial class MpegAudioParser : IFormatParser, ICodecParser
         long length = gap.Length;
         if (lostRecordBytes > 0)
         {
-            string what = length % lostRecordBytes == 0 ? Counts.Of(length / lostRecordBytes, "record", "records") : Counts.Of(length, "byte", "bytes");
+            string what = length == lostRecordBytes ? "record"
+                : length % lostRecordBytes == 0 ? $"{length / lostRecordBytes} records"
+                : Counts.Of(length, "byte", "bytes");
             findings.AddNow(Severity.Warning, "dcc-studio.records-lost", $"No frame can be read in the first {what} of the file: {(length == lostRecordBytes ? "its" : "their")} audio is lost.", GapNode(gap, state.Build.Stretches));
         }
         else if (leading && !trailing && gapEnd < end)

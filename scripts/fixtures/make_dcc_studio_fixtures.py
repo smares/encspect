@@ -132,7 +132,7 @@ def built():
              [(part(source, 44100, 3), 44100), (part(source48, 48000, 3), 48000), (part(source, 44100, 3), 44100)])):
         write(name, field + b"".join(data for data, _ in parts), description, ["mpeg-audio.stream-changed"], listed_of(parts), shows_frames=True)
 
-    write("built-record-cut", base[: starts[7] + 418], "A .mpp cut two bytes short of its last record, after the whole frame.", ["dcc-studio.record-cut"], shows_frames=True)
+    write("built-record-cut", base[: starts[7] + 418], "A .mpp cut two bytes short of its last record, after the whole frame: read as cut, since bytes lost inside the frame look the same.", ["dcc-studio.record-short"], shows_frames=True)
     write("built-frame-cut", base[: starts[7] + 200], "A .mpp cut inside its last frame.", ["mpeg-audio.frame-truncated"], shows_frames=True)
     write("built-sync-lost", changed(starts[3], 0), "A .mpp whose fourth frame header is damaged: sync is lost for that record.",
           ["mpeg-audio.sync-lost"], [f for f in frames(base) if f[0] != starts[3]])

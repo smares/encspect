@@ -6,7 +6,7 @@ The audio files of DCC-Studio, a PC program for Digital Compact Cassette (DCC) r
 
 - **32 kHz:** CrO2 0.5.0 and DCCU.
 - **44.1 kHz:** the public description, DCCU, wav2pasc and CrO2.
-- **48 kHz:** wav2pasc, CrO2 and DCCU, whose notes report such a file playing in DCC-Studio.
+- **48 kHz:** wav2pasc, CrO2 and DCCU, whose notes report that DCC-Studio imported and opened such a file.
 
 CrO2's author states that their files are not yet tested on hardware or in DCC-Studio.
 
@@ -45,9 +45,8 @@ CrO2's author states that their files are not yet tested on hardware or in DCC-S
 | `dcc-studio.rate-mismatch` | the rate field disagrees with the frames' sampling rate |
 | `dcc-studio.filling-not-zero` | a filling holds a byte that is not zero |
 | `dcc-studio.padding-bit-set` | a frame at 32 or 48 kHz sets the padding bit, for which its record has no room |
-| `dcc-studio.record-cut` | the data ends before the last record's length, after a whole frame, which is read |
-| `dcc-studio.record-short` | a record is cut short by the next one: which bytes are lost cannot be told, so the frame is read as cut and not measured |
-| `dcc-studio.records-lost` | no frame can be read in the first records of the file |
+| `dcc-studio.record-short` | a record is shorter than its length, before the next one or before the end of the data: which bytes are lost cannot be told, so the frame is read as cut and not measured, also in a file that was cut off inside the filling |
+| `dcc-studio.records-lost` | no frame can be read in the first records of the file; the output starts as after a gap, so its first samples are not measured |
 
 A frame cut short, lost sync and bytes after the last record are reported with the codes of MPEG audio (`mpeg-audio.*`), and the damage rule of [damaged-units.md](../design/damaged-units.md) is that of Layer I.
 

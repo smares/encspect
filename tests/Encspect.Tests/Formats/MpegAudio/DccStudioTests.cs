@@ -96,7 +96,7 @@ public class DccStudioTests
         Assert.DoesNotContain(report.Findings, f => f.Code is "decode.failed" or "parse.failed");
         Assert.All(report.Streams, stream => Assert.Equal(DecodeStatus.Decoded, stream.Verification!.Decoding));
         // A lost or cut record is a gap in the .mpp, after which the samples that depend on the lost frame are withheld; the unpacked stream has no gap.
-        if (name.Contains("sync-lost", StringComparison.Ordinal) || name.Contains("record-short", StringComparison.Ordinal))
+        if (name.Contains("sync-lost", StringComparison.Ordinal) || name.Contains("record-short", StringComparison.Ordinal) || name.Contains("record-cut", StringComparison.Ordinal))
         {
             Assert.InRange(report.Streams[0].Verification!.DecodedSamples, 1, plain.Streams[0].Verification!.DecodedSamples - 1);
         }
