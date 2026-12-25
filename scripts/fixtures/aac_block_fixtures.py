@@ -1561,21 +1561,71 @@ ELD_CONFIGURATIONS = [
 ]
 
 
+def eld_ld_sbr_config(configuration, headers):
+    """The AudioSpecificConfig of an ER AAC ELD stream at 48 kHz with low-delay SBR, `headers` sbr_headers and an ELD extension of one byte."""
+    bits = Bits()
+    bits.put(31, 5).put(39 - 32, 6).put(rate_index(48000), 4).put(configuration, 4)
+    bits.put(0, 1).put(0, 1).put(0, 1).put(0, 1)  # frameLengthFlag (512 samples), resilience flags
+    bits.put(1, 1).put(0, 1).put(0, 1)  # ldSbrPresentFlag, ldSbrSamplingRate, ldSbrCrcFlag
+    for _ in range(headers):
+        bits.put(1, 1).put(5, 4).put(9, 4).put(0, 3).put(0, 2).put(0, 1).put(0, 1)  # amp_res 1, start 5, stop 9, no header extras
+    bits.put(1, 4).put(1, 4).put(0xA5, 8)  # an extension of type 1 and one byte
+    bits.put(0, 4)  # ELDEXT_TERM
+    bits.put(0, 2)  # epConfig
+    return bits.align().bytes()
+
+
+# Access units of the three-channel configuration, built as random low-delay SBR data behind the single channel element's and channel pair element's core: in several of them a parametric
+# stereo header's ps_data runs past the size its extension states, so where the SBR data end depends on the modes of the header in force.
+ELD_PS_STATE_UNITS = [
+    "640000c86470600008000000000000000020a0000000000000000804000200",
+    "640000c86401754ae046d190684a11215ce925ca0500",
+    "640000c86477002e0d66521798406b1eaa6de0",
+    "640000c864000080010010000020000001000020000440040000",
+    "640000c86430",
+    "640000c86458c00a44000b84740a3b4811940000102b8023000c8ac56a",
+    "640000c8646b200068000810",
+    "640000c8640813dd11b42851c6ce5e80",
+    "640000c8640000000800600010400004",
+    "640000c8645d08859100",
+    "6400",
+    "640000c8646380000640240004200882208068080000a0000008c20001000008",
+    "640000c8643b0d1b94300020b8024e00000420559232028710e0",
+    "640000c800",
+    "640000c864756404",
+    "640000c8640044a50a026008472b0100",
+    "640000c8646b200000804020000040000200000010000802000000",
+    "640000c864748419414b42b62ebe8de78c6b43468ab2aaff0a0580",
+    "640000c8644b281b085e30",
+    "640000c86454a40c80ba7e3a0783da0a",
+]
+
+
+def eld_ld_sbr_ps_state():
+    """ER AAC ELD of three channels whose broken access units' SBR data end where the parametric stereo header's modes put them: each finding points to its node only where the tree
+    reads the unit again with that state."""
+    samples = [bytes.fromhex(u) for u in ELD_PS_STATE_UNITS]
+    layout = ["front center", "front left", "front right"]
+    asc = "MP4/moov/trak/mdia/minf/stbl/stsd/mp4a/esds/ES_Descriptor/DecoderConfigDescriptor/DecoderSpecificInfo/AudioSpecificConfig"
+    entry = stream("ER AAC ELD with SBR", 48000, 3, "3.0", len(samples) * 512, vbr=True, layout=layout, lost_samples=17 * 512)
+    return ('mp4',) + mp4_only(
+        "eld-ld-sbr-ps-state",
+        "AAC ELD, channel configuration 3, with low-delay SBR and parametric stereo data: 20 synthetic access units of random SBR data, several broken, in some of which ps_data runs past "
+        "its extension's stated size, so that where the SBR data end depends on the parametric stereo header in force.",
+        eld_ld_sbr_config(3, 2), 48000, 3, samples, [512] * len(samples), [entry], {asc + "/Channel Configuration": "3 (3.0: center, left/right)"},
+        [["aac.sbr-header-invalid", "12 raw data blocks hold an SBR header"], ["aac.element-past-end", "17 raw data blocks are not read to their end"],
+         ["aac.sbr-past-fill", "4 raw data blocks hold SBR data"], ["aac.sbr-data-invalid", "8 envelopes"]],
+        {"ffprobe": False, "mp4box": True, "faad": None,
+         "skip": {"ffprobe": "ffmpeg cannot open its decoder for ELD with low-delay SBR (\"Not yet implemented in FFmpeg\"), so it lists no stream.",
+                  "faad": "faad2 decodes ER AAC LD but not ELD."}})
+
+
 def eld_ld_sbr():
     """AAC ELD with low-delay SBR for each channel configuration with a count of headers: the headers, then an ELD extension and the terminator and
     epConfig after them, so a wrong header count shows as a lost extension. The SBR rate is the core rate (ldSbrSamplingRate 0)."""
     out = []
     for configuration, headers, mode, layout in ELD_CONFIGURATIONS:
-        bits = Bits()
-        bits.put(31, 5).put(39 - 32, 6).put(rate_index(48000), 4).put(configuration, 4)
-        bits.put(0, 1).put(0, 1).put(0, 1).put(0, 1)  # frameLengthFlag (512 samples), resilience flags
-        bits.put(1, 1).put(0, 1).put(0, 1)  # ldSbrPresentFlag, ldSbrSamplingRate, ldSbrCrcFlag
-        for _ in range(headers):
-            bits.put(1, 1).put(5, 4).put(9, 4).put(0, 3).put(0, 2).put(0, 1).put(0, 1)  # amp_res 1, start 5, stop 9, no header extras
-        bits.put(1, 4).put(1, 4).put(0xA5, 8)  # an extension of type 1 and one byte
-        bits.put(0, 4)  # ELDEXT_TERM
-        bits.put(0, 2)  # epConfig
-        config = bits.align().bytes()
+        config = eld_ld_sbr_config(configuration, headers)
         samples = [bytes([((i * 7) % 30 + 40) & 0xFC]) for i in range(20)]
         asc = "MP4/moov/trak/mdia/minf/stbl/stsd/mp4a/esds/ES_Descriptor/DecoderConfigDescriptor/DecoderSpecificInfo/AudioSpecificConfig"
         fields = {asc + "/Channel Configuration": f"{configuration} ({ELD_NAMES[configuration]})", asc + "/HasLowDelaySbr": "true",
@@ -2635,5 +2685,5 @@ def fixtures():
     out += aac_960_fixtures.fixtures()
     import aac_usac_fixtures
     out += aac_usac_fixtures.fixtures()
-    out += eld_ld_sbr() + parametric_stereo_cores() + signature_streams() + streams_limited() + sbr_evidence() + blocks_missing() + prediction_bands() + rate_fixtures() + sbr_unusable_payloads() + sbr_unusable_edges()
+    out += eld_ld_sbr() + [eld_ld_sbr_ps_state()] + parametric_stereo_cores() + signature_streams() + streams_limited() + sbr_evidence() + blocks_missing() + prediction_bands() + rate_fixtures() + sbr_unusable_payloads() + sbr_unusable_edges()
     return out

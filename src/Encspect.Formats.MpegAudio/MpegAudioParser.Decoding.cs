@@ -611,6 +611,33 @@ public sealed partial class MpegAudioParser
             return mc.DataFits;
         }
 
+        // The walk of one frame for mp3HD, outside the feeding of the decoder: planes and counts receive what Layer3Walker stores (LentLayout). False where the
+        // frame cannot be walked: cut, without its main data, or broken.
+        public bool TryWalk(StreamState state, in Entry entry, MpegHeader header, Span<int> planes, Span<int> counts, Span<GranuleSyntax> granules)
+        {
+            int length = (int)entry.Length;
+            if (entry.IsTruncated || !entry.HasMainData || length > _frame.Length)
+            {
+                return false;
+            }
+
+            Span<byte> frame = _frame.AsSpan(0, length);
+            state.Blocks.ReadInto(entry.Offset, frame);
+            ReadOnlySpan<byte> mainData = GatherMainData(state, entry.RunsBefore, entry.RunsAfter, entry.Offset, length, out int claimed);
+            WalkFacts facts = _walker.Walk(header, frame, mainData, planes, LentLayout.PerChannel, claimed, counts);
+            if ((facts.Problems & (WalkProblems.Unreadable | WalkProblems.PartsExceedData)) != 0)
+            {
+                return false;
+            }
+
+            for (int i = 0; i < granules.Length; i++)
+            {
+                granules[i] = _walker.Granule(i);
+            }
+
+            return true;
+        }
+
         // The frame's main data: the runs the reservoir placed for it, in file order, read into one buffer (claimed bytes), then the bytes of the frame after the last run.
         [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.AggressiveOptimization)]
         private ReadOnlySpan<byte> GatherMainData(StreamState state, int runsBefore, int runsAfter, long position, int length, out int claimed)

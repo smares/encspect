@@ -4,15 +4,16 @@ Written by `scripts/fixtures/make_fixture_readmes.py`; do not edit it. A new fix
 
 Inputs the fuzzer (`tests/Encspect.Fuzz`) once failed on, kept as regression inputs of `FuzzRegressionTests`; the name starts with the format. Covers several formats and has no manifests.
 
-- Fixtures: 101.
+- Fixtures: 102.
 - With a manifest: 0, of which without a description: 0.
-- Without a manifest: 101.
+- Without a manifest: 102.
 
 Back to the [index of the folders](../README.md).
 
-## Files without a manifest (101)
+## Files without a manifest (102)
 
 - [`aac-eld-sbr-border-beyond-slots.bin`](aac-eld-sbr-border-beyond-slots.bin): Raw bytes; no manifest.
+- [`aac-eld-sbr-header-in-force.bin`](aac-eld-sbr-header-in-force.bin): Raw bytes; no manifest.
 - [`aac-eld-sbr-patches-over-limit.bin`](aac-eld-sbr-patches-over-limit.bin): Raw bytes; no manifest.
 - [`aac-ps-border-past-the-last-slot.bin`](aac-ps-border-past-the-last-slot.bin): Raw bytes; no manifest.
 - [`aac-ps-fine-to-coarse-iid-without-envelopes.bin`](aac-ps-fine-to-coarse-iid-without-envelopes.bin): Raw bytes; no manifest.

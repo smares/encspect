@@ -3,7 +3,7 @@ using Encspect.Core;
 namespace Encspect.Host;
 
 // mp3HD (docs/design/mp3hd.md): an ordinary MP3 stream with the data that restores the original samples in an ID3v2 frame XHD3 before it. The MPEG audio parser
-// reads the data's header and table where MPEG-1 Layer III follows; this states what no parser sees (mp3hd.unexpected-stream) and, while the data are not decoded,
+// reads the data where MPEG-1 Layer III follows; this states what no parser sees (mp3hd.unexpected-stream) and, while the data are not decoded,
 // their share of the file and average bitrate, known only where the frame, the stream's duration and the file's length are together.
 internal static class Mp3Hd
 {
@@ -45,7 +45,9 @@ internal static class Mp3Hd
         // The encoder takes MPEG-1's three sample rates, mono or stereo; no public source says what the format allows.
         if (format != "MPEG Audio" || audio.Codec != "MPEG-1 Layer III")
         {
-            string actual = format == "MPEG Audio" ? $"{audio.Codec} at {audio.SampleRate} Hz" : format == audio.Codec ? audio.Codec : $"{audio.Codec} in {(format is "AIFF" or "ASF" or "Ogg" ? "an" : "a")} {format} file";
+            // mp3PRO and half-rate MP3+V state twice the core's rate, above what MPEG-2 Layer III goes to.
+            int coreRate = audio.Codec == "MPEG-2 Layer III" && audio.SampleRate > 24000 ? audio.SampleRate / 2 : audio.SampleRate;
+            string actual = format == "MPEG Audio" ? $"{audio.Codec} at {coreRate} Hz" : format == audio.Codec ? audio.Codec : $"{audio.Codec} in {(format is "AIFF" or "ASF" or "Ogg" ? "an" : "a")} {format} file";
             findings.Add(new Finding(Severity.Warning, "mp3hd.unexpected-stream",
                 $"The tag holds mp3HD data of {Counts.Of(bytes, "byte", "bytes")} in {where}, but the file's audio is {actual}; the mp3HD encoder writes them only for MP3 at 32, 44.1 or 48 kHz, so they probably do not belong to this audio.",
                 first));
@@ -70,7 +72,7 @@ internal static class Mp3Hd
         string share = (bytes * 100.0 / fileLength).ToString("0.0", System.Globalization.CultureInfo.InvariantCulture);
         long rate = (long)Math.Floor((bytes * 8.0 / duration / 1000.0) + 0.5);
         findings.Add(new Finding(Severity.Info, "mp3hd.lossless-data",
-            $"The file is MP3 with mp3HD lossless data: {Counts.Of(bytes, "byte", "bytes")} in {where}, {share}% of the file and {rate} kbit/s on average over the MP3 stream's duration (both computed from these sizes). It is not decoded: the format, the figures and the measurements are those of the MP3 stream, which is lossy, and whether the data still belong to it cannot be checked.",
+            $"The file is MP3 with mp3HD lossless data: {Counts.Of(bytes, "byte", "bytes")} in {where}, {share}% of the file and {rate} kbit/s on average over the MP3 stream's duration (both computed from these sizes). It is not decoded: the format, the figures and the measurements are those of the MP3 stream, which is lossy.",
             first));
     }
 

@@ -67,6 +67,12 @@ internal sealed class UsacLpd
     private readonly float[] _synthPrev = new float[History + MaxSynthDelay];
     private readonly float[] _bassPrev = new float[FilterDelay + SubframeLength];
     private float _gainThreshold;
+
+    // Where the threshold of the ACELP gain post-processing can be after a loss: it moves by a factor of 1.19 a subframe towards the code gain, from the value before, however far back that was
+    // (TCX frames leave it). It is run from both ends, which keeps it between them; the loss is over for it where they make the same innovation gain (within 1/1024).
+    private float _thresholdLow;
+    private float _thresholdHigh;
+    private bool _isThresholdLost;
     private float _facGain;
     private readonly float[] _lpcPrev = new float[Order + 1];
     private readonly float[] _acelpIn = new float[1 + (2 * MaxFac)];
@@ -157,13 +163,31 @@ internal sealed class UsacLpd
         3392.56f, 3744.71f, 4118.14f, 4483.09f, 4862.21f, 5219.69f, 5594.41f, 5945.73f,
     ];
 
+    // Whether an ACELP subframe of the last frame decoded used a gain that depends on what was lost.
+    public bool IsGainUnknown { get; private set; }
+
+    // What came before is unknown from here on.
+    public void Distrust()
+    {
+        _thresholdLow = 0f;
+        _thresholdHigh = float.MaxValue / 2;
+        _isThresholdLost = true;
+    }
+
     // The state of a decoder that starts, or starts again after a gap: as libxaac's at the start of a stream (ixheaacd_init_acelp_data).
     public void Reset()
     {
+        _thresholdLow = 0f;
+        _thresholdHigh = 0f;
+        _isThresholdLost = false;
+        IsGainUnknown = false;
         Array.Clear(_lsfFlat);
         Array.Clear(_lspOld);
         _isMemoryTainted = false;
         _isTailTainted = false;
+        _isTailOfFailure = false;
+        _isTailLost = false;
+        IsFromFailure = false;
         Array.Clear(_lsfPrev);
         Array.Clear(_filterPrev);
         Array.Clear(_excitationTail);
@@ -186,6 +210,7 @@ internal sealed class UsacLpd
     // from this core's tail (7.13.3, 7.16). The taint ends after that frame; the next unit with its own lpc0 starts from its own filter.
     public bool Skip(int lines)
     {
+        _isTailOfFailure = false;
         bool reaches = _carry > _lines / 2;
         _carry = Math.Max(_carry - lines, 0);
         return reaches;
@@ -208,6 +233,9 @@ internal sealed class UsacLpd
     // Whether the last frame ended with an ACELP frame, which the next frame of the frequency domain core takes its aliasing cancellation from.
     public bool EndsWithAcelp => _modePrev == 0;
 
+    // The tail of the frame before the next one of this core was lost, so what the memory is built from there is unknown (6.2 LSB were left in Cct_1_c1_FltCnf_0x16 without this).
+    public void LoseTail() => _isTailLost = true;
+
     // Whether the samples the last Decode delivered depend on a filter the decoder could not build (see IsTainted in the decoder's notes).
     public bool IsTainted { get; private set; }
 
@@ -217,6 +245,23 @@ internal sealed class UsacLpd
     private bool _isMemoryTainted;
     private bool _isTailTainted;
     private int _cleanSamples;
+
+    // Whether what is tainted follows a unit that failed its checksum, not one that was lost: the decoder leaves such output out of the measurements instead of withholding it. And whether the frequency
+    // domain frame before the next of this core failed too, so that the memory built from its tail is tainted.
+    public bool IsFromFailure { get; private set; }
+    private bool _isTailOfFailure;
+    private bool _isTailLost;
+
+    // The memory was built from a unit that failed its checksum: it is unknown, as after a gap, until a frame states its own filter and the span of the adaptive codebook has passed.
+    public void Taint()
+    {
+        IsFromFailure |= _isKnown && !_isMemoryTainted && _carry == 0;
+        _isKnown = false;
+        _isMemoryTainted = true;
+        _isTailTainted = true;
+        _isTailOfFailure = true;
+        _cleanSamples = 0;
+    }
 
     // Whether a subframe of the ACELP frame whose pitch lags start at pitchAt reads further back than the samples since the last tainted one: its lag, and two subframes for the interpolation
     // and the postfilter's window. The postfilter also reads lag / 2 + 96 samples back from the two subframes before the frame, which take its first lag (the reach of a lag below 192).
@@ -486,8 +531,9 @@ internal sealed class UsacLpd
     private void StartAfterFrequencyDomain(ReadOnlySpan<float> tail, bool wasShort)
     {
         _modePrev = wasShort ? -2 : -1;
-        _isMemoryTainted = false;
-        _isTailTainted = false;
+        _isMemoryTainted = _isTailOfFailure || _isTailLost;
+        _isTailTainted = _isTailOfFailure || _isTailLost;
+        _cleanSamples = 0;
         Array.Fill(_pitchPrev, 64);
         Array.Clear(_gainPrev);
         _isBassPostfilterPrev = false;
@@ -510,6 +556,14 @@ internal sealed class UsacLpd
         Array.Clear(_synthPrev);
         Array.Clear(_bassPrev);
         _gainThreshold = 0f;
+
+        // As the stream's own threshold here, unless the frame before is one that was lost: then it may have been of this core.
+        if (!_isThresholdLost)
+        {
+            _thresholdLow = 0f;
+            _thresholdHigh = 0f;
+        }
+
         Array.Clear(_excitationTail);
         for (int i = 0; i < (2 * fac) + 1; i++)
         {
@@ -523,6 +577,7 @@ internal sealed class UsacLpd
     public void Decode(ReadOnlySpan<int> slot, ref uint seed, bool afterLpd, ReadOnlySpan<float> tail, bool wasShort, Span<float> output, bool isAtStart = false)
     {
         FlushState();
+        IsGainUnknown = false;
         if (afterLpd)
         {
             Array.Clear(_overlap);
@@ -531,6 +586,12 @@ internal sealed class UsacLpd
         {
             StartAfterFrequencyDomain(tail, wasShort);
         }
+
+        _isTailOfFailure = false;
+        _isTailLost = false;
+        IsFromFailure &= !(_isKnown && !_isMemoryTainted && _carry == 0);
+
+        _isThresholdLost = false;
 
         bool isFirstLpd = slot[BlockRecord.LpdIsFirst] != 0;
         bool hasBassPostfilter = slot[BlockRecord.LpdBassPostfilter] != 0;
@@ -1223,6 +1284,10 @@ internal sealed class UsacLpd
         }
     }
 
+    // The gain after one step of the post-processing from the threshold (ixheaacd_acelp_alias_cnx): 1.19 times nearer to the code gain, never past it.
+    private static float TowardsGain(float codeGain, float threshold) =>
+        codeGain < threshold ? MathF.Min((float)(codeGain * 1.19), threshold) : MathF.Max((float)(codeGain / 1.19), threshold);
+
     // ixheaacd_acelp_alias_cnx: the ACELP frame k (adaptive and algebraic codebooks, gains, postprocessing of the excitation, the synthesis filter per subframe, the de-emphasis), and the forward aliasing
     // cancellation that corrects the end of a TCX frame before it.
     [MethodImpl(MethodImplOptions.AggressiveOptimization)]
@@ -1417,25 +1482,11 @@ internal sealed class UsacLpd
 
             float voicing = (float)(0.5 * (1.0 - rv));
             float smoothFactor = stability * voicing;
-            float gain0 = codeGain;
-            if (gain0 < _gainThreshold)
-            {
-                gain0 = (float)(gain0 * 1.19);
-                if (gain0 > _gainThreshold)
-                {
-                    gain0 = _gainThreshold;
-                }
-            }
-            else
-            {
-                gain0 = (float)(gain0 / 1.19);
-                if (gain0 < _gainThreshold)
-                {
-                    gain0 = _gainThreshold;
-                }
-            }
-
+            float gain0 = TowardsGain(codeGain, _gainThreshold);
             _gainThreshold = gain0;
+            _thresholdLow = TowardsGain(codeGain, _thresholdLow);
+            _thresholdHigh = TowardsGain(codeGain, _thresholdHigh);
+            IsGainUnknown |= smoothFactor * (_thresholdHigh - _thresholdLow) > codeGain / 1024f;
             float smooth = (float)((smoothFactor * gain0) + ((1.0 - smoothFactor) * codeGain));
             for (int i = 0; i < SubframeLength; i++)
             {

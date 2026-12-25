@@ -139,10 +139,23 @@ internal sealed class SurroundScan
     // tally only.
     public List<(SurroundRecord Record, ByteRange[] Ranges)> Headers { get; } = [];
 
-    public void AddMissing(int frame)
+    // The frames without an element whose data are MP3+V's, which a finding of their own reports, and the first of the other ones.
+    public int MissingWithPlusV { get; private set; }
+
+    public int FirstMissingAlone { get; private set; }
+
+    public void AddMissing(int frame, bool hasPlusV)
     {
         FirstMissing = Missing == 0 ? frame : FirstMissing;
         Missing++;
+        if (hasPlusV)
+        {
+            MissingWithPlusV++;
+        }
+        else
+        {
+            FirstMissingAlone = Missing - MissingWithPlusV == 1 ? frame : FirstMissingAlone;
+        }
     }
 
     public void Add(SurroundRecord record, IReadOnlyList<ByteRange> ranges, bool isInPlace, int configuration)

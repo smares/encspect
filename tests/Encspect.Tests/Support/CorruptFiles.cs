@@ -62,7 +62,7 @@ internal static class CorruptFiles
         foreach (string directory in Directory.EnumerateDirectories(Fixtures.FixtureDirectory, "*", SearchOption.AllDirectories).Order(StringComparer.Ordinal))
         {
             string relative = Path.GetRelativePath(Fixtures.FixtureDirectory, directory).Replace('\\', '/');
-            if (Path.GetFileName(directory) is "sample-kit" or "damaged-units" || relative is "aac/apple" or "mpeg-audio/extension" or "mpeg-audio/mp3-surround"
+            if (Path.GetFileName(directory) is "sample-kit" or "damaged-units" || relative is "aac/apple" or "mpeg-audio/extension" or "mpeg-audio/mp3-surround" or "mpeg-audio/mp3-combinations"
                 // The test packs' files; those of the MP4, AAC and Ogg folders are among the names above.
                 || (Path.GetFileName(directory) == "hydrogenaudio" && relative.Split('/')[0] is not ("aac" or "mp4" or "ogg")))
             {

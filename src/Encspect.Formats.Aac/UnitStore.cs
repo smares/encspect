@@ -34,6 +34,39 @@ internal sealed class UnitStore
         }
     }
 
+    // The low delay SBR headers and parametric stereo states in force before the broken units, noted where they differ from those noted last: only a broken unit is read again from its own bytes.
+    private readonly List<(long Position, KeyValuePair<int, SbrHeader>[] Headers, KeyValuePair<int, int>[] PsStates)> _sbrStates = [];
+
+    public void NoteSbrState(long position, IReadOnlyList<KeyValuePair<int, SbrHeader>> headers, IReadOnlyList<KeyValuePair<int, int>> psStates)
+    {
+        if (_sbrStates.Count > 0 ? !headers.SequenceEqual(_sbrStates[^1].Headers) || !psStates.SequenceEqual(_sbrStates[^1].PsStates) : headers.Count > 0 || psStates.Count > 0)
+        {
+            _sbrStates.Add((position, [.. headers], [.. psStates]));
+        }
+    }
+
+    public (IReadOnlyList<KeyValuePair<int, SbrHeader>> Headers, IReadOnlyList<KeyValuePair<int, int>> PsStates) SbrStateAt(long position)
+    {
+        int low = 0;
+        int high = _sbrStates.Count - 1;
+        (long Position, KeyValuePair<int, SbrHeader>[] Headers, KeyValuePair<int, int>[] PsStates) found = (0, [], []);
+        while (low <= high)
+        {
+            int middle = (low + high) / 2;
+            if (_sbrStates[middle].Position <= position)
+            {
+                found = _sbrStates[middle];
+                low = middle + 1;
+            }
+            else
+            {
+                high = middle - 1;
+            }
+        }
+
+        return (found.Headers, found.PsStates);
+    }
+
     // The setup of the unit at position: that of the last change at or before it, or null where it was never changed.
     public StreamSetup? SetupAt(long position)
     {

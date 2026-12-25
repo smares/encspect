@@ -1,0 +1,13 @@
+{
+ "description": "40 MP3+V frames, then 110 mp3PRO frames: the stream is named mp3PRO, which has more readable frames.",
+ "derived": {
+  "from": [
+   "mpeg-audio/mp3pro/external-impload-mp3pro-44k-cbr64.mp3",
+   "mpeg-audio/mp3v/external-plusv-44k-stereo-cbr64.mp3"
+  ],
+  "tool": "make_mp3_combination_fixtures.py"
+ },
+ "findings": [
+  "mpeg-audio.unexpected-extension"
+ ]
+}
