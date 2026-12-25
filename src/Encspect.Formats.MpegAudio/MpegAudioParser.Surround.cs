@@ -205,6 +205,6 @@ public sealed partial class MpegAudioParser
             region.Nodes.SurroundDataSize = size;
         }
 
-        AddSurroundDataStatistics(surround, scans, start, length);
+        AddSurroundDataStatistics(region.Nodes, surround, scans, start, length);
     }
 }

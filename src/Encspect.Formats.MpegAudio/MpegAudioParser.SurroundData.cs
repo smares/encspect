@@ -214,8 +214,17 @@ public sealed partial class MpegAudioParser
         }
     }
 
+    private static string SetsText(int sets) => sets == 1 ? "1 set" : $"{Number(sets)} sets";
+
+    // The entries of a tally, named as the categories of its series; one that does not occur is left out.
+    private static Node?[] AddSurroundTally(Node parent, Category[] categories, int[] counts, Func<int, string> text, long start, long length)
+    {
+        int total = counts.Sum();
+        return [.. categories.Select((category, i) => counts[i] == 0 ? null : parent.Add(category.Name, start, length, Share(text(counts[i]), counts[i], total), category.Description))];
+    }
+
     // The statistics of what the elements hold, under "Surround".
-    private static void AddSurroundDataStatistics(Node surround, IReadOnlyList<SurroundScan> scans, long start, long length)
+    private static void AddSurroundDataStatistics(TallyNodes nodes, Node surround, IReadOnlyList<SurroundScan> scans, long start, long length)
     {
         int[] decisions = new int[Enum.GetValues<SurroundDecision>().Length];
         foreach (SurroundScan scan in scans)
@@ -230,6 +239,7 @@ public sealed partial class MpegAudioParser
         int decoded = decisions[(int)SurroundDecision.Decoded];
         int lost = decisions[(int)SurroundDecision.Lost];
         Node node = surround.Add("Surround Decisions", start, length, FramesText(frames), ExplainSurround.StatDecisions, Topics.Mp3Surround);
+        nodes.SurroundDecisions = node;
         Span<int> byCode = [decoded, frames - decoded - lost, lost];
         for (int i = 0; i < byCode.Length; i++)
         {
@@ -257,17 +267,24 @@ public sealed partial class MpegAudioParser
         if (elements > 0)
         {
             int independent = scans.Sum(s => s.Independent);
-            surround.Add("Independent Surround Frames", start, length, Share(FramesText(independent), independent, elements), ExplainSurround.StatIndependent);
+            Node independence = surround.Add("Independent Surround Frames", start, length, Share(FramesText(independent), independent, elements), ExplainSurround.StatIndependent);
+            AddSurroundTally(independence, SurroundCategories.Independence, [independent, elements - independent], FramesText, start, length);
+            nodes.SurroundIndependence = independence;
             long overTime = scans.Sum(s => s.OverTime);
             long sets = (long)elements * SurroundFigures.ParameterSets;
             surround.Add("Surround Delta Coding", start, length, Share($"{Number(overTime)} of {Number(sets)} parameter sets", overTime, sets), ExplainSurround.StatDelta);
             int refined = scans.Sum(s => s.RefinedSets);
-            surround.Add("Surround Level Refinement", start, length, Share($"{Number(refined)} of {Number(2L * elements)} sets", refined, 2L * elements), ExplainSurround.StatRefinement);
+            Node refinement = surround.Add("Surround Level Refinement", start, length, Share($"{Number(refined)} of {Number(2L * elements)} sets", refined, 2L * elements), ExplainSurround.StatRefinement);
+            AddSurroundTally(refinement, SurroundCategories.Refinement, [refined, (2 * elements) - refined], SetsText, start, length);
+            nodes.SurroundRefinement = refinement;
             Node activity = surround.Add("Surround Channel Activity", start, length, $"{Number(2L * elements)} sets", ExplainSurround.StatActivity);
-            for (int channel = 0; channel < SurroundChannels.Length; channel++)
+            nodes.SurroundActivity = activity;
+            int[] activeSets = [.. Enumerable.Range(0, SurroundChannels.Length).Select(c => scans.Sum(s => s.ActiveSets[c]))];
+            int allActive = activeSets.Sum();
+            Node?[] entries = AddSurroundTally(activity, SurroundCategories.Activity, [allActive, (2 * elements * SurroundChannels.Length) - allActive], SetsText, start, length);
+            for (int channel = 0; entries[0] is { } on && channel < SurroundChannels.Length; channel++)
             {
-                int active = scans.Sum(s => s.ActiveSets[channel]);
-                activity.Add(SurroundChannels[channel], start, length, Share($"{Number(active)}", active, 2L * elements), ExplainSurround.StatChannel);
+                on.Add(SurroundChannels[channel], start, length, Share(SetsText(activeSets[channel]), activeSets[channel], 2L * elements), ExplainSurround.StatChannel);
             }
         }
 
@@ -451,13 +468,13 @@ public sealed partial class MpegAudioParser
             series.Add(size.PerSecond("Surround Data Size Over Time", "bytes", Explain.SurroundSizeSeries, GraphConcept.BitDistribution, "Surround Data Size", secondStarts, anchor, share: false));
         }
 
-        categories.Add(decisions.Build(offsets, bitrate, surround, ExplainSurround.DecisionsSeries, Topics.Mp3Surround, timeIndex));
+        categories.Add(decisions.Build(offsets, bitrate, Anchor(r => r.Nodes.SurroundDecisions), ExplainSurround.DecisionsSeries, Topics.Mp3Surround, timeIndex));
         if (delta.Count > 0)
         {
-            categories.Add(independent.Build(offsets, bitrate, surround, ExplainSurround.IndependentSeries, Topics.Mp3Surround, timeIndex));
+            categories.Add(independent.Build(offsets, bitrate, Anchor(r => r.Nodes.SurroundIndependence), ExplainSurround.IndependentSeries, Topics.Mp3Surround, timeIndex));
             series.Add(delta.PerFrame("Surround Delta Coding", "%", ExplainSurround.DeltaSeries, GraphConcept.None, "Surround Delta Coding", surround, delta.X, ValueRange.Between(0, 100)));
-            categories.Add(refinement.Build(offsets, bitrate, surround, ExplainSurround.RefinementSeries, Topics.Mp3Surround, timeIndex));
-            categories.Add(activity.Build(offsets, bitrate, surround, ExplainSurround.ActivitySeries, Topics.Mp3Surround, timeIndex));
+            categories.Add(refinement.Build(offsets, bitrate, Anchor(r => r.Nodes.SurroundRefinement), ExplainSurround.RefinementSeries, Topics.Mp3Surround, timeIndex));
+            categories.Add(activity.Build(offsets, bitrate, Anchor(r => r.Nodes.SurroundActivity), ExplainSurround.ActivitySeries, Topics.Mp3Surround, timeIndex));
         }
     }
 }
