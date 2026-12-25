@@ -215,6 +215,7 @@ public sealed class DecoderWorkTests(ITestOutputHelper output, DecoderWorkTests.
         _ when name.StartsWith("tak", StringComparison.Ordinal) => new TakDecoder(),
         _ when name.StartsWith("mpeg", StringComparison.Ordinal) => new MpegDecoder(),
         _ when name.StartsWith("mp3pro", StringComparison.Ordinal) => new Mp3ProDecoder(),
+        _ when name.StartsWith("mp3v", StringComparison.Ordinal) => new PlusVDecoder(),
         _ when name.StartsWith("vorbis", StringComparison.Ordinal) => new VorbisDecoder(),
         _ when name.StartsWith("opus", StringComparison.Ordinal) => new OpusDecoder(),
         _ when name.StartsWith("musepack", StringComparison.Ordinal) => new MusepackDecoder(),
@@ -243,7 +244,7 @@ public sealed class DecoderWorkTests(ITestOutputHelper output, DecoderWorkTests.
         _ when name.StartsWith("tak", StringComparison.Ordinal) => ".tak",
         _ when name.StartsWith("mpeg-layer2", StringComparison.Ordinal) => ".mp2",
         _ when name.StartsWith("mpeg-layer1", StringComparison.Ordinal) => ".mp1",
-        _ when name.StartsWith("mpeg", StringComparison.Ordinal) || name.StartsWith("mp3pro", StringComparison.Ordinal) => ".mp3",
+        _ when name.StartsWith("mpeg", StringComparison.Ordinal) || name.StartsWith("mp3pro", StringComparison.Ordinal) || name.StartsWith("mp3v", StringComparison.Ordinal) => ".mp3",
         _ when name.StartsWith("vorbis", StringComparison.Ordinal) => ".ogg",
         _ when name.StartsWith("opus", StringComparison.Ordinal) => ".opus",
         _ when name.StartsWith("musepack", StringComparison.Ordinal) => ".mpc",
@@ -429,6 +430,16 @@ public sealed class DecoderWorkTests(ITestOutputHelper output, DecoderWorkTests.
         })
         {
             Add("mp3pro-" + label, () => new Case("mp3pro-" + label, MpegCases.Repeated(file, decoder: () => new Mp3ProDecoder()), Decoder: () => new Mp3ProDecoder()));
+        }
+
+        // MP3+V: a half-rate stereo stream, which the decoder upsamples, and a full-rate one.
+        foreach ((string label, string file) in new[]
+        {
+            ("half-rate", "mp3v/external-plusv-44k-stereo-cbr64.mp3"),
+            ("full-rate", "mp3v/external-plusv-44k-full-rate.mp3"),
+        })
+        {
+            Add("mp3v-" + label, () => new Case("mp3v-" + label, MpegCases.Repeated(file, decoder: () => new PlusVDecoder()), Decoder: () => new PlusVDecoder()));
         }
 
         // Musepack SV8: stereo at the standard profile and at the highest (the largest resolutions, 36 samples in 14 bits), mono, noise substitution, 32 and 48 kHz. Each case repeats the audio packets of an encoder's file in one stream whose header states no length.
@@ -632,6 +643,7 @@ public sealed class DecoderWorkTests(ITestOutputHelper output, DecoderWorkTests.
             ("stereo-384k", "external-windows-wma10pro-cbr-stereo-44k-384-sdk.wma"),
             ("stereo-q10", "external-windows-wma10pro-vbr-stereo-44k-q10.wma"),
             ("stereo-64k-layer", "external-windows-wma10pro-cbr-stereo-44k-64.wma"),
+            ("stereo-32k", "external-windows-wma10pro-cbr-32k-mbands.wma"),
             ("surround-384k", "external-windows-wma10pro-cbr-5.1-48k-384.wma"),
             ("surround-q50", "external-windows-wma10pro-vbr-5.1-48k-q50.wma"),
         })

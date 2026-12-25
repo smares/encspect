@@ -1,7 +1,7 @@
 namespace Encspect.Core;
 
 // The text forms of what a tag states about gain and loudness, read in one place for the tag and container parsers (docs/design/stated-gain.md, "The routes"): a ReplayGain gain or peak
-// (ReplayGain 1.0 and 2.0 specifications) and an R128 integer (RFC 7845 section 5.2.1). Numbers are read as decimal digits into integers, never through floating-point parsing.
+// (ReplayGain 1.0 and 2.0 specifications), an R128 integer (RFC 7845 section 5.2.1) and the words of Apple's iTunNORM. Numbers are read as decimal digits into integers, never through floating-point parsing.
 public static class StatedLevelText
 {
     // The reference ReplayGain gains aim at where the tag states none: 89 dB SPL; version 2.0 words it as -18 LUFS.
@@ -68,13 +68,14 @@ public static class StatedLevelText
             ? $"{_invalidKey} holds \"{_invalidValue}\", which is no gain in dB, peak or reference level, so nothing is listed for it."
             : $"{InvalidCount} ReplayGain fields hold no gain in dB, peak or reference level, so nothing is listed for them; the first, {_invalidKey}, holds \"{_invalidValue}\".";
 
-        public void Add(string key, string value, Func<Node> node)
+        // scope: what a key that names neither the track nor the album applies to (Matroska's REPLAYGAIN_GAIN, whose Tag says it).
+        public void Add(string key, string value, Func<Node> node, StatedScope? scope = null)
         {
             ArgumentNullException.ThrowIfNull(key);
             ArgumentNullException.ThrowIfNull(value);
             ArgumentNullException.ThrowIfNull(node);
             string field = key.ToUpperInvariant();
-            StatedScope scope = field.Contains("ALBUM", StringComparison.Ordinal) ? StatedScope.Album : StatedScope.Track;
+            StatedScope applies = scope ?? (field.Contains("ALBUM", StringComparison.Ordinal) ? StatedScope.Album : StatedScope.Track);
 
             // A zero character after a value (a terminator some writers store) is not part of it.
             ReadOnlySpan<char> span = value.AsSpan().TrimEnd('\0').Trim();
@@ -85,7 +86,7 @@ public static class StatedLevelText
                 readable = TryGain(text, out int gain);
                 if (readable)
                 {
-                    Hold((StatedQuantity.Gain, gain, scope, field, node));
+                    Hold((StatedQuantity.Gain, gain, applies, field, node));
                 }
             }
             else if (field.EndsWith("PEAK", StringComparison.Ordinal))
@@ -93,7 +94,7 @@ public static class StatedLevelText
                 readable = TryPeak(text, out double fraction);
                 if (readable && fraction > 0)
                 {
-                    Hold((StatedQuantity.Peak, StatedLevel.AmplitudeHundredths(fraction), scope, field, node));
+                    Hold((StatedQuantity.Peak, StatedLevel.AmplitudeHundredths(fraction), applies, field, node));
                 }
             }
             else
@@ -260,6 +261,116 @@ public static class StatedLevelText
 
         q78 = value;
         return true;
+    }
+
+    // Apple's iTunNORM comment: ten hexadecimal words of up to 8 digits, each after a space, with zero characters after the last. Apple publishes no definition of it; the seventh and eighth word are
+    // the peak sample of the two channels on a 32768 scale, as Apple's afinfo names them for a file afconvert wrote with Sound Check (docs/design/stated-gain.md, "iTunNORM").
+    public static bool TryITunNorm(string text, out ITunNormWords words)
+    {
+        ArgumentNullException.ThrowIfNull(text);
+        words = default;
+        var found = new (int Start, int Length, long Value)[ITunNormWords.Count];
+        int count = 0;
+        int end = text.Length;
+        while (end > 0 && text[end - 1] is '\0' or ' ')
+        {
+            end--;
+        }
+
+        for (int i = 0; i < end;)
+        {
+            if (text[i] == ' ')
+            {
+                i++;
+                continue;
+            }
+
+            int start = i;
+            long value = 0;
+            while (i < end && text[i] != ' ')
+            {
+                char c = text[i++];
+                int digit = c is >= '0' and <= '9' ? c - '0' : c is >= 'A' and <= 'F' ? c - 'A' + 10 : c is >= 'a' and <= 'f' ? c - 'a' + 10 : -1;
+                if (digit < 0 || i - start > 8)
+                {
+                    return false;
+                }
+
+                value = (value << 4) | (uint)digit;
+            }
+
+            if (count == ITunNormWords.Count)
+            {
+                return false;
+            }
+
+            found[count++] = (start, i - start, value);
+        }
+
+        if (count != ITunNormWords.Count)
+        {
+            return false;
+        }
+
+        words = new ITunNormWords(found);
+        return true;
+    }
+
+    // The ten words with their place in the text (character index and count) and value.
+    public readonly struct ITunNormWords((int Start, int Length, long Value)[] words)
+    {
+        public const int Count = 10;
+
+        public (int Start, int Length, long Value) this[int index] => words[index];
+
+        // The index of the higher of the two peak words (the left channel's where they are equal), or null where both are 0: a peak of 0 has no level.
+        public int? PeakWord
+        {
+            get
+            {
+                int index = words[7].Value > words[6].Value ? 7 : 6;
+                return words[index].Value > 0 ? index : null;
+            }
+        }
+    }
+
+    // The node name, value and description of each word, shared by the parsers that show them. The names are those Apple's afinfo gives the same figures ("sc ave perceived power coeff", "sc max
+    // perceived power coeff", "sc max perceived power msec", "sc peak amplitude", "sc peak amplitude msec"), which it prints for a file afconvert wrote with Sound Check.
+    public static string ITunNormWordName(int index) => ITunNormWordNames[index];
+
+    public static NodeValue ITunNormWordValue(int index, long number) => index is 4 or 5 or 8 or 9 ? NodeValue.Integer(number, "ms") : NodeValue.Integer(number);
+
+    public static string ITunNormWordDescription(int index) => (index / 2) switch
+    {
+        0 => ITunNormAveragePower,
+        1 => ITunNormMaximumPower,
+        2 => ITunNormMaximumPowerTime,
+        3 => ITunNormPeakWord,
+        _ => ITunNormPeakTime,
+    };
+
+    private static readonly string[] ITunNormWordNames =
+    [
+        "Average Perceived Power Coefficient, Left", "Average Perceived Power Coefficient, Right",
+        "Maximum Perceived Power Coefficient, Left", "Maximum Perceived Power Coefficient, Right",
+        "Maximum Perceived Power Time, Left", "Maximum Perceived Power Time, Right",
+        "Peak Amplitude, Left", "Peak Amplitude, Right",
+        "Peak Amplitude Time, Left", "Peak Amplitude Time, Right",
+    ];
+
+    private const string ITunNormNamed = " Apple publishes no definition of iTunNORM; the name is written out from what Apple's afinfo prints for this pair of figures, and left and right is how this project reads their order.";
+    private const string ITunNormAveragePower = "A coefficient of the average perceived power of one channel." + ITunNormNamed + " How it maps to a level or a gain is not stated.";
+    private const string ITunNormMaximumPower = "A coefficient of the maximum perceived power of one channel." + ITunNormNamed + " How it maps to a level or a gain is not stated.";
+    private const string ITunNormMaximumPowerTime = "Where in the audio the maximum perceived power of one channel lies, in milliseconds." + ITunNormNamed;
+    private const string ITunNormPeakWord = "The peak sample of one channel on a scale where full scale is 32768." + ITunNormNamed;
+    private const string ITunNormPeakTime = "Where in the audio the peak of one channel lies, in milliseconds." + ITunNormNamed;
+    private const string ITunNormPeakDescription = "The higher of the two channel peaks of iTunNORM, in dB relative to full scale (32768). Apple publishes no definition of iTunNORM, and it does not say whether the peak is a sample or a true peak. Written by whoever wrote the file, not checked here.";
+
+    // The entry of iTunNORM's peak, for the node of the higher peak word; call it only where PeakWord is set.
+    public static StatedLevel ITunNormPeak(ITunNormWords words, string carrier, Node source)
+    {
+        int peak = words.PeakWord ?? throw new ArgumentException("The words state no peak.", nameof(words));
+        return StatedLevel.Single(StatedQuantity.Peak, StatedLevel.AmplitudeHundredths(words[peak].Value / 32768.0), "dBFS", null, null, "iTunNORM", carrier, source, ITunNormPeakDescription);
     }
 
     private static ReadOnlySpan<char> Strip(string text, string unit)

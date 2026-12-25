@@ -1,0 +1,79 @@
+{
+ "description": "Three 2/0 frames with the reserved dialnorm 0 whose payload 1 states -24 LUFS.",
+ "length": 1800,
+ "format": "AC-3",
+ "frames": [
+  [
+   0,
+   600
+  ],
+  [
+   600,
+   600
+  ],
+  [
+   1200,
+   600
+  ]
+ ],
+ "gaps": [],
+ "streams": [
+  {
+   "codec": "E-AC-3",
+   "sample_rate": 48000,
+   "channels": 2,
+   "channel_mode": "2/0",
+   "channel_layout": [
+    "front left",
+    "front right"
+   ],
+   "samples": 4608,
+   "is_vbr": false
+  }
+ ],
+ "fields": {},
+ "findings": [
+  [
+   "ac-3.dialnorm-reserved",
+   "0"
+  ]
+ ],
+ "crosscheck": {
+  "ffprobe": true,
+  "decode": true,
+  "skip_insertion": false,
+  "skip": {
+   "skip_insertion": "The frames' auxiliary data would move with the rewritten sizes; the check adds nothing for them."
+  }
+ },
+ "block_ends": {
+  "0": [
+   232,
+   236,
+   240,
+   244,
+   248,
+   252
+  ],
+  "600": [
+   232,
+   236,
+   240,
+   244,
+   248,
+   252
+  ],
+  "1200": [
+   232,
+   236,
+   240,
+   244,
+   248,
+   252
+  ]
+ },
+ "statedLevels": [
+  "- DialogueLevel -31.00 dBFS; E-AC-3 dialnorm",
+  "- IntegratedLoudness -24.00 LUFS; E-AC-3 loudrelgat"
+ ]
+}

@@ -52,6 +52,10 @@ public sealed record CodecConfiguration
     // coding. The figures that a WAVEFORMATEX would hold (channels, rate) come in Format.
     public PcmCoding? Pcm { get; init; }
 
+    // True where the container states that the file ends before the stream's data does (ASF: fewer packets than the header counts, and a Data Object that runs past the file's end;
+    // WAV and Wave64: a data chunk that states more than the file holds), so the audio after the last packet is missing: a decoder treats what needs it as before a gap. No codec parser counts lost samples from it.
+    public bool IsAudioMissingAtEnd { get; init; }
+
     // The bytes of the stream's data that the container holds, for a codec parser that counts samples from them without reading the packets (the codec
     // parser "pcm", whose packets are read only where the decoder runs); null where the container does not state it.
     public long? DataBytes { get; init; }

@@ -16,6 +16,7 @@ MP1, MP2 and MP3 (MPEG-1, MPEG-2 and MPEG-2.5, Layers I to III).
 - **VBR headers:** Xing, Info, LAME, VBRI and VBRX. The LAME tag's CRC and its music CRC are verified, and the VBRX header's CRC-16.
 - **mp3PRO and MP3 Surround:** detected from the signature their encoders put into the ancillary data of every frame. mp3PRO's band replication elements are also read, as [mp3PRO elements](#mp3pro-elements) describes; MP3 Surround's data are not.
 - **Fraunhofer's Original File Length block.**
+- **MP3+V (PlusV):** the blocks of VLSI Solution's high-band data, as [MP3+V](#mp3v-plusv) describes.
 
 ### Frames and sync
 
@@ -155,7 +156,7 @@ MP1, MP2 and MP3 (MPEG-1, MPEG-2 and MPEG-2.5, Layers I to III).
     - the block (`IsVbrxBlockValid`) when the header fits its frame, has version 1 and length 56 and its CRC-16 holds: its delay, padding and settings count like a LAME tag's, in the settings checks and as encoder evidence (LAME-X, high confidence, from the block's encoder string);
     - the sample count (`IsVbrxValid`) when the block is valid and the count is not 0, and, for the exact length, when half the sample count (rounded up) plus delay plus padding equals the samples of the audio frames after the header frame.
   - **The nodes keep the stored values:** delay and padding count the core's samples (half the full rate in an mp3PRO stream), the sample count the source's at full rate, and their descriptions say so. A count above 2^63 - 1 is shown in hex.
-  - **The "Gapless" statistic** counts in the samples the stream outputs. In an mp3PRO stream that is twice the core's: it shows twice the stored delay and padding, and the source's exact sample count, with the "Original Length" and its "Sample Rate" (twice the core's) as the Original File Length block names them. A player drops the delay and the decoder's own delay of 529 core samples from the start: in Encspect's decode of a LAME-X encode of a known signal the audio starts 3,172 samples in, 2 x (1,057 + 529) ([development.md](../development.md), "VBRX fixtures"). Where the stream is not detected as mp3PRO (the 1,000-sample encode, whose last frames hold no band replication data), the figures are the core's: the stored delay and padding, and half the source's samples, rounded up.
+  - **The "Gapless" statistic** counts in the samples the stream outputs. A half-rate MP3+V stream outputs twice the core's, so a LAME tag's delay, padding and sample count are shown doubled. In an mp3PRO stream the output is also twice the core's: it shows twice the stored delay and padding, and the source's exact sample count, with the "Original Length" and its "Sample Rate" (twice the core's) as the Original File Length block names them. A player drops the delay and the decoder's own delay of 529 core samples from the start: in Encspect's decode of a LAME-X encode of a known signal the audio starts 3,172 samples in, 2 x (1,057 + 529) ([development.md](../development.md), "VBRX fixtures"). Where the stream is not detected as mp3PRO (the 1,000-sample encode, whose last frames hold no band replication data), the figures are the core's: the stored delay and padding, and half the source's samples, rounded up.
   - **A header that fails a check** keeps the frames' and the VBRI header's figures; where its CRC-16, version, length or sample count fail, the sample count is not used and the encoder is named LAME-X at medium confidence by the string where the frame holds one (low without it), never Fraunhofer. Where only the equation fails, the block keeps its checks and the finding says the sample count is set aside. A VBRI header of one file joined to a LAME-X file is reported as joined. The audio is never dropped.
   - **Findings:** warnings `mpeg-audio.vbrx-truncated` (the signature is there but the 56 bytes are not), `-version-unknown`, `-length-invalid`, `-crc-mismatch`, `-sample-count-zero` and `-sample-count-mismatch` (the equation fails); info `mpeg-audio.vbrx-gapless-unusual` (a delay other than 1,057 or a padding below 529, the convention Poikosoft documents, which the encodes confirm; the values are used as stored).
   - **Observed in LAME-X 4.1.1** (the `external-lamex-mp3pro-*` files): VBRX only in mp3PRO streams (`--mp3pro`), which also carry a VBRI header; plain MP3 gets Xing or Info with the LAME tag ("LAMEX4.1", read as the tag, named "LAME-X 4.1": `external-lamex-mp3-cbr128-brief.mp3` with an Info header, `external-lamex-mp3-vbr-v2-brief.mp3` with a Xing header). Encoder string "LAMEX4.1" and a NUL; quality 60 for constant bit rate and 80 for `-V2`; delay 1,057 in all seven encodes and padding 922 (88,201-sample sources, stereo and mono), 670 (34,561 samples), 1,055 (a 48 kHz source of 96,000 samples, whose core is 24 kHz) and 747 (a source of 1,000 samples); the music length is the file's length and the music CRC holds. The equation holds for every encode, odd counts included, with the VBRI frame count one above the audio frames.
@@ -395,6 +396,35 @@ The decoder (`Mp3ProDecoder`, codec `mp3pro`) takes the streams that [mp3PRO ele
 - **Cost:** 41 units per core sample and channel, 400 per output sample and core channel for the replication, 22 per output sample and output channel for the write, and 16 per output sample for the pseudo-stereo; `Mp3ProDecoder.WorkPerInputByte` is 16,384.
 - **Cross-check:** against Musicmatch 10 where it opens the file ([development.md](../development.md#mp3pro-decoding)).
 
+## MP3+V (PlusV)
+
+PlusV was developed by VLSI Solution Oy. Its data lie in the ancillary bytes of Layer III frames ([mp3v.md](../design/mp3v.md) is the design; [MP3+V](../../src/Encspect.Host/Topics/mp3v.md) the background article). The syntax is that of the PlusV Specification, revision 1.1.
+
+- **Candidates:** MPEG-1 and MPEG-2 Layer III. An MPEG-2 core means a half-rate stream, whose output has twice the core's rate; an MPEG-1 core a full-rate one. MPEG-2.5 is left out.
+- **Detection:** within the first 101 frames with side information, a frame's data start with the sync word and read whole as a mixed frame, and the next frame's continue it or the stream ends there. MP3+V evidence wins over the mp3PRO and MP3 Surround signatures.
+- **Read:** every block's fields. A frame's data can be decoded, or they are off because there are none, a block does not read whole, they wait for a fat block after missing or broken data or MP3 frames lost or cut, or the data declare another channel count than the core's (then every frame of the stream).
+- **Levels** are shown in dB relative to a full-scale sine. The specification counts a factor of 2 in energy as 6 dB, so its level steps of 4, 2 and 1 dB are shown as 2.0, 1.0 and 0.5 dB.
+- **Reported:**
+  - an "MP3+V (PlusV)" Enhancement node, with the mode (half-rate or full-rate), the ancillary bytes and their data rate;
+  - a "PlusV Frames" list with each frame's blocks, fields and decision;
+  - "PlusV" statistics and the series of the frames' data, decisions, block length, sines, transitions, range and noise level;
+  - the findings `mpeg-audio.mp3v`, `-data-invalid`, `-data-missing`, `-before-fat-block`, `-fat-block-late` and `-channels-mismatch`.
+- **Damage:** a level or frequency changed by damage that stays within the rules cannot be noticed: PlusV has no checksum.
+- **Half-rate report:** the stream states the output rate, twice the core's, and 1,152 samples per frame, with "Core Sample Rate" as a statistic.
+- **Encoder detection:** none. The programs run LAME, which the LAME tag names where one is written.
+- **Fixtures:** `tests/fixtures/mpeg-audio/mp3v` (`plusv_tool.py` for the programs' files, `make_plusv_fixtures.py` for the hand-built ones).
+
+### MP3+V decoding
+
+The decoder (`PlusVDecoder`, codec `mp3v`) takes the streams that [MP3+V](#mp3v-plusv) detection names, but for those whose data declare another channel count than the core's, which are decoded as MPEG audio.
+
+- **Output:** 1,152 samples per frame and channel, at twice the core's rate for a half-rate stream and at the core's for a full-rate one; none trimmed (the upsampler delays by 63 output samples). The core stage is the MPEG decoder's; sines and noise bands are made at half the output rate and upsampled.
+- **What holds sample by sample:** the core and the sines, within a few LSB of the program (the sines' phases only while the stream has been read from its start). The noise is Encspect's own, with the level of each band, so another decoder's noise peaks elsewhere.
+- **Off frames** (no data, invalid data, waiting for a fat block) are written as the core alone, the high band fading out, and left out of the measurements as "no fat block", with the frame that ends the wait.
+- **Lost or cut MP3 frames:** not written, nor the two frames after them (one in a full-rate stream).
+- **A core CRC-16 that fails:** written, and left out of the measurements with the two frames after it (one in a full-rate stream).
+- **Cross-check:** against `plusv.exe` 1.10 ([development.md](../development.md#mp3v-decoding); figures in [mp3v.md](../design/mp3v.md#as-built-the-decoder)). The program damages the core of full-rate streams, so only their high band is compared.
+
 ## Stated gain and loudness
 
 What the file states is listed in the stream's Stated block ([cli.md](../cli.md#stated-gain-and-loudness)):
@@ -612,4 +642,5 @@ MP4 (one sample per frame or several), Matroska (`A_MPEG/L1`, `L2`, `L3`, also w
 - Layer II samples and Layer III Huffman values are not shown as nodes; the report holds figures from them (Coded Bandwidth), not the values.
 - The Layer III intensity stereo bound is the frame's lowest intensity band in any granule: which granule or how many granules use intensity stereo is not reported, and the bound is read from the walk's quantized values, not from decoded audio.
 - **mp3PRO's band replication** is decoded where the stream passes the evidence test and the first-frame gate ([mp3PRO decoding](#mp3pro-decoding)); a stream the gate refuses decodes as its MP3 core. Out of scope for the reading: the meaning of the 2-bit "Frame Field" and the values of the slot-coded block, which the report shows without a meaning.
-- **MP3 Surround's data** are detected, not decoded: the stream decodes as its downmix only, since no description or permissively licensed source of the syntax is known.
+- **MP3+V's high band** is read but not yet decoded.
+- **MP3 Surround's data** are detected, not decoded: the stream decodes as its downmix only, since no description or permissively licensed source of the syntax is known; [mp3-surround.md](../design/mp3-surround.md) is the study of what could be read or decoded.

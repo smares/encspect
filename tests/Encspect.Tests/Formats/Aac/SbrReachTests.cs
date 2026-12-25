@@ -70,7 +70,22 @@ public class SbrReachTests
         units[39] = [0];
         WithheldCounts withheld = Analyzer.CreateDefault().Analyze(name, new MemoryStream(LdMpsWithheldTests.MovieOf(entry, units, 4096)), options).Streams.Single().Measurements!.WithheldByReason;
 
-        // 17,732 samples are the gap's own; the 8,192 more are the file's last ACELP frame and the unit after it.
-        Assert.Equal(17732 + 8192, withheld.AfterGap);
+        // The gap's own samples, more while the chirp factors may differ, and the file's last ACELP frame with the unit after it.
+        Assert.Equal(32768, withheld.AfterGap);
+    }
+
+    // HE-AAC of the Windows encoder, one unit lost: the chirp factors' smoothing restarts, and the frames are left out until the recursion from both ends agrees (26.6 LSB of 16 bits without it).
+    [Fact]
+    public void TheChirpFactorsAfterALossAreLeftOutUntilTheyAgree()
+    {
+        const string name = "windows-he-m4a-cbr-six44.m4a";
+        byte[] file = File.ReadAllBytes(Path.Combine(Fixtures.FixtureDirectory, "aac", name));
+        var options = new AnalysisOptions { Decoding = new DecodeOptions { Measure = new MeasureOptions() } };
+
+        (byte[] entry, List<byte[]> units) = DecoderWorkTests.AacCases.Mp4Units(file);
+        units[22] = [0];
+        WithheldCounts withheld = Analyzer.CreateDefault().Analyze(name, new MemoryStream(LdMpsWithheldTests.MovieOf(entry, units, 2048)), options).Streams.Single().Measurements!.WithheldByReason;
+
+        Assert.Equal(12288, withheld.AfterGap);
     }
 }

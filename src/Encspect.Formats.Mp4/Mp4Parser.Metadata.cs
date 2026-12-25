@@ -116,6 +116,7 @@ public sealed partial class Mp4Parser
         string? name = null;
         int dataAtoms = 0;
         string? text = null;
+        bool isCut = false;
         ReadChildren(state, node, f.Position, header.End, depth + 1, custom: (s, child, h, fields, d) =>
         {
             switch (h.Type)
@@ -131,7 +132,11 @@ public sealed partial class Mp4Parser
                     child.Value = name;
                     break;
                 case "data":
-                    NodeValue? value = Data(s, node, child, fields, header.Type, name, out uint dataType);
+                    // A data atom that states more than its parent or the file holds is shown as far as it goes, but states no gain or peak.
+                    isCut |= h.IsLarge
+                        ? BinaryPrimitives.ReadUInt64BigEndian(s.Reader.ReadBytesAt(h.Offset + 8, 8)) > (ulong)h.Size
+                        : BinaryPrimitives.ReadUInt32BigEndian(s.Reader.ReadBytesAt(h.Offset, 4)) > h.Size;
+                    NodeValue? value = Data(s, node, child, fields, header.Type, name, mean, out uint dataType);
                     dataAtoms++;
                     // Only text data types (1 to 5) are compared with Nero's copy, and only of an item with one data atom.
                     text = dataType is >= 1 and <= 5 && value?.AsText() is { } t ? t.TrimEnd('\0') : null;
@@ -157,6 +162,14 @@ public sealed partial class Mp4Parser
             state.ItunesText.TryAdd(header.Type == "----" ? name! : header.Type, text);
         }
 
+        if (dataAtoms == 1 && text is not null && !isCut && header.Type == "----" && mean == "com.apple.iTunes" && name is not null && StatedLevelText.IsReplayGainKey(name))
+        {
+            if (!state.IsMovieIgnored)
+            {
+                ItemReplayGain(state).Add(name, text, () => state.Findings.Resolve(node));
+            }
+        }
+
         if (header.Type == "----" && name is not null)
         {
             node.Value = node.Value is null ? $"{mean}:{name}" : node.Value;
@@ -165,7 +178,7 @@ public sealed partial class Mp4Parser
 
     // Apple's iTunes metadata format, "Data atom": a type (one byte of type set, then three of the
     // well-known type), a locale and the value.
-    private static NodeValue? Data(State state, Node item, Node node, BoxFields f, string itemType, string? freeform, out uint dataType)
+    private static NodeValue? Data(State state, Node item, Node node, BoxFields f, string itemType, string? freeform, string? mean, out uint dataType)
     {
         uint type = (uint)f.Field(node, "Data Type", 4, Explain.DataType, v => $"{v & 0xFFFFFF} ({DataTypeName((int)(v & 0xFFFFFF))})") & 0xFFFFFF;
         f.U32(node, "Locale", Explain.Locale);
@@ -191,6 +204,10 @@ public sealed partial class Mp4Parser
         if (freeform == "iTunSMPB" && text is not null)
         {
             Smpb(state, shown, bytes, at);
+        }
+        else if (freeform == "iTunNORM" && mean == "com.apple.iTunes" && text is not null)
+        {
+            ITunNorm(state, shown, bytes, at);
         }
         else if (freeform == "Encoding Params")
         {

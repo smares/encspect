@@ -478,6 +478,23 @@ def stereo_coding(data, framing, counts, status, rates, overrides=None):
 
 # --- the manifest ---------------------------------------------------------------------------------------------------------------------------
 
+def extra_data(tail):
+    """What the bytes after the last substream are (section 4.8 of Dolby's description): "padding" where the first word is zero, "data" where a check nibble, a
+    length one less than the number of words and a parity byte hold, "parity" where only the parity byte does not, None otherwise."""
+    if len(tail) < 2:
+        return None
+    word = int.from_bytes(tail[:2], "big")
+    if word == 0:
+        return "padding"
+    nibbles = (word >> 12) ^ (word >> 8) ^ (word >> 4) ^ word
+    if len(tail) < 4 or nibbles & 0xF != 0xF or ((word & 0xFFF) + 1) * 2 != len(tail):
+        return None
+    parity = 0xA9
+    for b in tail[2:-1]:
+        parity ^= b
+    return "data" if parity == tail[-1] else "parity"
+
+
 def simulate(data, framing, unreadable=(), lossless_failures=()):
     """The unit-level reading of a stream by the rules of docs/formats/truehd.md, for the manifests: which units are read, which wait for a major
     sync, which the decoder decodes, and the counts the verification states.
@@ -504,9 +521,9 @@ def simulate(data, framing, unreadable=(), lossless_failures=()):
     paused = False
     decoder_synced = False
     t = {"sync_units": 0, "sync_failures": 0, "parity_checked": 0, "parity_failures": 0, "restart_headers": 0, "restart_failures": 0, "substream_checked": 0,
-         "substream_parity_failures": 0, "substream_crc_failures": 0, "substream_failing": 0, "without_check": 0, "unreadable": 0, "unsupported": 0, "cut": 0, "skipped": 0,
+         "substream_parity_failures": 0, "substream_crc_failures": 0, "substream_failing": 0, "without_check": 0, "decoded_without_check": 0, "unreadable": 0, "unsupported": 0, "cut": 0, "skipped": 0,
          "leading": 0, "after_damage": 0, "lossless_stored": {0: 0, 1: 0, 2: 0}, "lossless_checked": {0: 0, 1: 0, 2: 0}, "lossless_failed": {0: 0, 1: 0, 2: 0},
-         "gap": False, "syncs": [], "restarts": [], "failures": [], "no_check_data": [], "channels": {}, "rates": [], "decoded": []}
+         "extra_checked": 0, "extra_failures": 0, "gap": False, "syncs": [], "restarts": [], "failures": [], "no_check_data": [], "channels": {}, "rates": [], "decoded": []}
     status = []
 
     def reset():
@@ -593,9 +610,10 @@ def simulate(data, framing, unreadable=(), lossless_failures=()):
             if faulty is not None:
                 is_unreadable = True
             for k, (entry_, sub) in enumerate(zip(unit.directory, unit.substreams)):
-                if k >= 3:
-                    continue
-                if entry_["check"]:
+                # A fourth substream too short for its parity byte and CRC-8 has none compared; it leaves the unit readable.
+                if entry_["check"] and k >= 3 and sub["end"] - sub["start"] < 2:
+                    pass
+                elif entry_["check"]:
                     t["substream_checked"] += 1
                     if sub["parity_ok"] is False:
                         t["substream_parity_failures"] += 1
@@ -605,7 +623,9 @@ def simulate(data, framing, unreadable=(), lossless_failures=()):
                         t["substream_failing"] += 1
                 else:
                     t["without_check"] += 1
-                if sub["restart"] is not None and k != faulty:
+                    t["decoded_without_check"] += k < 3
+                # The fourth substream is compared, and not read.
+                if k < 3 and sub["restart"] is not None and k != faulty:
                     r = sub["restart"]
                     t["restart_headers"] += 1
                     if not r["crc_ok"]:
@@ -645,6 +665,13 @@ def simulate(data, framing, unreadable=(), lossless_failures=()):
                 for k in valid:
                     valid[k] = False
         t["decoded"][index] = decodable
+        if not is_unreadable and unit.directory and not is_mlp:
+            end = unit.dir_end + 2 * max(entry_["end"] for entry_ in unit.directory)
+            tail = bytes(unit.data[end:unit.length])
+            kind = extra_data(tail)
+            if kind in ("data", "parity"):
+                t["extra_checked"] += 1
+                t["extra_failures"] += kind == "parity"
         # What the nodes of a unit that was read show; a unit that was not has the nodes of its header alone, or of its major sync.
         if not is_unreadable:
             t["restarts"] += [{"unit": index, "sub": k, "bit": sub["restart"]["bit"], "crc_ok": sub["restart"]["crc_ok"], "lossless": sub["restart"]["lossless"]}
@@ -652,7 +679,7 @@ def simulate(data, framing, unreadable=(), lossless_failures=()):
             for k, (entry_, sub) in enumerate(zip(unit.directory, unit.substreams)):
                 if not entry_["check"]:
                     t["no_check_data"].append([index, k])
-                elif k < 3 and (sub["parity_ok"] is False or sub["crc_ok"] is False):
+                elif sub["parity_ok"] is False or sub["crc_ok"] is False:
                     t["failures"].append({"unit": index, "sub": k, "parity_ok": sub["parity_ok"], "crc_ok": sub["crc_ok"]})
         if is_unreadable:
             t["unreadable"] += 1
@@ -674,7 +701,7 @@ def simulate(data, framing, unreadable=(), lossless_failures=()):
 
 def verification(t, decoded):
     """The verification record of a stream: without decoding (the lossless checks not compared) or with it."""
-    covers_all = t["substream_checked"] > 0 and t["without_check"] == 0 and not t["gap"] and t["unreadable"] == 0 and t["cut"] == 0 and t["skipped"] == 0
+    covers_all = t["substream_checked"] > 0 and t["decoded_without_check"] == 0 and not t["gap"] and t["unreadable"] == 0 and t["cut"] == 0 and t["skipped"] == 0
     tallies = [
         ["major sync CRC-16", "header", False, t["sync_units"], t["sync_units"], t["sync_failures"]],
         ["unit parity nibble", "header", False, t["parity_checked"], t["parity_checked"], t["parity_failures"]],
@@ -682,6 +709,8 @@ def verification(t, decoded):
         ["substream parity byte", "codedData", covers_all, t["substream_checked"], t["substream_checked"], t["substream_parity_failures"]],
         ["substream CRC-8", "codedData", covers_all, t["substream_checked"], t["substream_checked"], t["substream_crc_failures"]],
     ]
+    if t["extra_checked"]:
+        tallies.append(["EXTRA_DATA parity byte", "header", False, t["extra_checked"], t["extra_checked"], t["extra_failures"]])
     # One tally for each substream the first usable major sync gives, up to the third, whether or not it was read.
     first = next((s for s in t["syncs"] if s["usable"] and s["supported"]), None)
     for k in range(min(first["substreams"], 3) if first else 0):

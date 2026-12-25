@@ -1,0 +1,214 @@
+{
+ "description": "Two PCM streams and replaygain_* attributes: those of the whole file in the Extended Content Description Object and a track gain and peak of the second stream in a Metadata Object and a Metadata Library Object.",
+ "format": "ASF",
+ "length": 1436,
+ "objects": [
+  [
+   "Header Object",
+   0,
+   874
+  ],
+  [
+   "Data Object",
+   874,
+   562
+  ]
+ ],
+ "header_objects": [
+  [
+   "File Properties Object",
+   30,
+   104
+  ],
+  [
+   "Stream Properties Object",
+   134,
+   96
+  ],
+  [
+   "Stream Properties Object",
+   230,
+   96
+  ],
+  [
+   "Extended Content Description Object",
+   326,
+   312
+  ],
+  [
+   "Metadata Object",
+   638,
+   100
+  ],
+  [
+   "Metadata Library Object",
+   738,
+   90
+  ],
+  [
+   "Header Extension Object",
+   828,
+   46
+  ]
+ ],
+ "extension_objects": [],
+ "streams": [
+  {
+   "number": 1,
+   "type": "F8699E40-5B4D-11CF-A8FD-00805F5C442B",
+   "error_correction": "20FB5700-5B55-11CF-A8FD-00805F5C442B",
+   "encrypted": false,
+   "type_length": 18,
+   "tag": 1,
+   "channels": 1,
+   "rate": 8000,
+   "avg_bytes": 16000,
+   "block_align": 2,
+   "bits": 16,
+   "codec_data": ""
+  },
+  {
+   "number": 2,
+   "type": "F8699E40-5B4D-11CF-A8FD-00805F5C442B",
+   "error_correction": "20FB5700-5B55-11CF-A8FD-00805F5C442B",
+   "encrypted": false,
+   "type_length": 18,
+   "tag": 1,
+   "channels": 1,
+   "rate": 8000,
+   "avg_bytes": 16000,
+   "block_align": 2,
+   "bits": 16,
+   "codec_data": ""
+  }
+ ],
+ "packets": [
+  [
+   924,
+   256,
+   3
+  ],
+  [
+   1180,
+   256,
+   1
+  ]
+ ],
+ "payloads": [
+  [
+   0,
+   1,
+   1,
+   0,
+   8,
+   60,
+   false,
+   true
+  ],
+  [
+   0,
+   2,
+   1,
+   0,
+   8,
+   60,
+   false,
+   true
+  ],
+  [
+   0,
+   1,
+   2,
+   0,
+   8,
+   60,
+   false,
+   true
+  ],
+  [
+   1,
+   2,
+   2,
+   0,
+   8,
+   60,
+   false,
+   true
+  ]
+ ],
+ "media_objects": [
+  [
+   1,
+   1,
+   60,
+   0,
+   [
+    [
+     955,
+     60
+    ]
+   ]
+  ],
+  [
+   2,
+   1,
+   60,
+   25,
+   [
+    [
+     1032,
+     60
+    ]
+   ]
+  ],
+  [
+   1,
+   2,
+   60,
+   50,
+   [
+    [
+     1109,
+     60
+    ]
+   ]
+  ],
+  [
+   2,
+   2,
+   60,
+   75,
+   [
+    [
+     1211,
+     60
+    ]
+   ]
+  ]
+ ],
+ "file": {
+  "file_size": 1436,
+  "packets": 2,
+  "play_duration": 500000,
+  "send_duration": 0,
+  "preroll": 0,
+  "flags": 2,
+  "min_packet": 256,
+  "max_packet": 256,
+  "max_bitrate": 0
+ },
+ "findings": [],
+ "crosscheck": {
+  "ffprobe": true
+ },
+ "statedLevels": [
+  "track gain -6.50 dB @ 89.00 dB SPL; ASF REPLAYGAIN_TRACK_GAIN",
+  "track peak -0.10 dBFS; ASF REPLAYGAIN_TRACK_PEAK",
+  "album gain -7.25 dB @ 89.00 dB SPL; ASF REPLAYGAIN_ALBUM_GAIN",
+  "track gain 1.25 dB @ 89.00 dB SPL; ASF REPLAYGAIN_TRACK_GAIN",
+  "track peak -6.02 dBFS; ASF REPLAYGAIN_TRACK_PEAK",
+  "track gain -6.50 dB @ 89.00 dB SPL; ASF REPLAYGAIN_TRACK_GAIN",
+  "track peak -0.10 dBFS; ASF REPLAYGAIN_TRACK_PEAK",
+  "album gain -7.25 dB @ 89.00 dB SPL; ASF REPLAYGAIN_ALBUM_GAIN"
+ ]
+}

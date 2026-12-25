@@ -1,0 +1,365 @@
+{
+ "description": "external-windows-wma10pro-cbr-32k-sangle.wma without the packet of its fourth media object: in the 32 kbit/s mode the frames after the gap wait for the next superframe header.",
+ "format": "ASF",
+ "length": 15784,
+ "objects": [
+  [
+   "Header Object",
+   0,
+   1649
+  ],
+  [
+   "Data Object",
+   1649,
+   14135
+  ]
+ ],
+ "header_objects": [
+  [
+   "File Properties Object",
+   30,
+   104
+  ],
+  [
+   "Stream Bitrate Properties Object",
+   134,
+   32
+  ],
+  [
+   "Stream Properties Object",
+   166,
+   122
+  ],
+  [
+   "Header Extension Object",
+   288,
+   225
+  ],
+  [
+   "Padding Object",
+   513,
+   1024
+  ],
+  [
+   "Extended Content Description Object",
+   1537,
+   112
+  ]
+ ],
+ "extension_objects": [
+  [
+   "Language List Object",
+   334,
+   39
+  ],
+  [
+   "Extended Stream Properties Object",
+   373,
+   88
+  ],
+  [
+   "Metadata Object",
+   461,
+   52
+  ]
+ ],
+ "streams": [
+  {
+   "number": 1,
+   "type": "F8699E40-5B4D-11CF-A8FD-00805F5C442B",
+   "error_correction": "BFC3CD50-618F-11CF-8BB2-00AA00B4E220",
+   "encrypted": false,
+   "type_length": 36,
+   "tag": 354,
+   "channels": 2,
+   "rate": 32000,
+   "avg_bytes": 4000,
+   "block_align": 1536,
+   "bits": 16,
+   "codec_data": "10000300000000000000000000006000c620"
+  }
+ ],
+ "packets": [
+  [
+   1699,
+   1565,
+   1
+  ],
+  [
+   3264,
+   1565,
+   1
+  ],
+  [
+   4829,
+   1565,
+   1
+  ],
+  [
+   6394,
+   1565,
+   1
+  ],
+  [
+   7959,
+   1565,
+   1
+  ],
+  [
+   9524,
+   1565,
+   1
+  ],
+  [
+   11089,
+   1565,
+   1
+  ],
+  [
+   12654,
+   1565,
+   1
+  ],
+  [
+   14219,
+   1565,
+   1
+  ]
+ ],
+ "payloads": [
+  [
+   0,
+   1,
+   0,
+   0,
+   8,
+   1536,
+   false,
+   false
+  ],
+  [
+   1,
+   1,
+   1,
+   0,
+   8,
+   1536,
+   false,
+   false
+  ],
+  [
+   2,
+   1,
+   2,
+   0,
+   8,
+   1536,
+   false,
+   false
+  ],
+  [
+   3,
+   1,
+   4,
+   0,
+   8,
+   1536,
+   false,
+   false
+  ],
+  [
+   4,
+   1,
+   5,
+   0,
+   8,
+   1536,
+   false,
+   false
+  ],
+  [
+   5,
+   1,
+   6,
+   0,
+   8,
+   1536,
+   false,
+   false
+  ],
+  [
+   6,
+   1,
+   7,
+   0,
+   8,
+   1536,
+   false,
+   false
+  ],
+  [
+   7,
+   1,
+   8,
+   0,
+   8,
+   1536,
+   false,
+   false
+  ],
+  [
+   8,
+   1,
+   9,
+   0,
+   8,
+   1536,
+   false,
+   false
+  ]
+ ],
+ "media_objects": [
+  [
+   1,
+   0,
+   1536,
+   3000,
+   [
+    [
+     1727,
+     1536
+    ]
+   ]
+  ],
+  [
+   1,
+   1,
+   1536,
+   3256,
+   [
+    [
+     3292,
+     1536
+    ]
+   ]
+  ],
+  [
+   1,
+   2,
+   1536,
+   3448,
+   [
+    [
+     4857,
+     1536
+    ]
+   ]
+  ],
+  [
+   1,
+   4,
+   1536,
+   3832,
+   [
+    [
+     6422,
+     1536
+    ]
+   ]
+  ],
+  [
+   1,
+   5,
+   1536,
+   4024,
+   [
+    [
+     7987,
+     1536
+    ]
+   ]
+  ],
+  [
+   1,
+   6,
+   1536,
+   4216,
+   [
+    [
+     9552,
+     1536
+    ]
+   ]
+  ],
+  [
+   1,
+   7,
+   1536,
+   4472,
+   [
+    [
+     11117,
+     1536
+    ]
+   ]
+  ],
+  [
+   1,
+   8,
+   1536,
+   4728,
+   [
+    [
+     12682,
+     1536
+    ]
+   ]
+  ],
+  [
+   1,
+   9,
+   1536,
+   5048,
+   [
+    [
+     14247,
+     1536
+    ]
+   ]
+  ]
+ ],
+ "file": {
+  "file_size": 15784,
+  "packets": 9,
+  "play_duration": 66421818,
+  "send_duration": 37705426,
+  "preroll": 3000,
+  "flags": 2,
+  "min_packet": 1565,
+  "max_packet": 1565,
+  "max_bitrate": 32546
+ },
+ "derived": {
+  "from": "external-windows-wma10pro-cbr-32k-sangle.wma",
+  "tool": "scripts/fixtures/windows/make_wma_damaged_variants.py",
+  "note": "Not an encoder's output: the source's bytes with a cut or damage added."
+ },
+ "findings": [
+  {
+   "code": "asf.object-missing",
+   "contains": "skips ahead"
+  },
+  {
+   "code": "wma.packet-sequence",
+   "contains": "does not follow the packet before"
+  },
+  {
+   "code": "wma.frame-unfinished",
+   "contains": "no packet follows to finish one"
+  }
+ ],
+ "crosscheck": {
+  "ffprobe": false,
+  "reason": "a media object is missing from the file."
+ }
+}

@@ -30,13 +30,17 @@ public enum WithholdReason
     NoSbrHeader,
 
     // Output that may depend on a filter the stream does not state where decoding starts (ISO/IEC 23003-3 7.13.12: xHE-AAC whose first decoded frame is of the linear prediction
-    // domain without lpc0), computed from the clause's stand-in filter, or on parameters the stream codes against units before its first (low-delay MPEG Surround in a cut stream): written, with the measurements leaving it out. Reported with DecodeContext.WithholdFromMeasurements, never DecodeContext.Withhold.
+    // domain without lpc0), computed from the clause's stand-in filter, or on parameters the stream codes against units before its first (low-delay MPEG Surround in a cut stream), or on a filter that runs in after lost data (WMA Professional's 32 kbit/s mode): written, with the measurements leaving it out. Reported with DecodeContext.WithholdFromMeasurements, never DecodeContext.Withhold.
     StartUpFilter,
+
+    // Output of an MP3+V frame that waits for a Fat Data Block, or whose PlusV data are missing or invalid: the core alone, written as the specification has it (PlusV
+    // Specification 1.1, 4.1) and left out of the measurements (docs/design/mp3v.md, "What is withheld"). Reported with DecodeContext.WithholdFromMeasurements only.
+    NoFatBlock,
 }
 
 public static class WithholdReasons
 {
-    public const int Count = 8;
+    public const int Count = 9;
 
     // The reason as the writers spell it in text: "after a gap".
     public static string Text(WithholdReason reason) => reason switch
@@ -49,6 +53,7 @@ public static class WithholdReasons
         WithholdReason.FilterEdge => "filter edge",
         WithholdReason.NoSbrHeader => "no SBR header",
         WithholdReason.StartUpFilter => "start-up filter",
+        WithholdReason.NoFatBlock => "no fat block",
         _ => throw new ArgumentOutOfRangeException(nameof(reason)),
     };
 
@@ -63,12 +68,13 @@ public static class WithholdReasons
         WithholdReason.FilterEdge => "filterEdge",
         WithholdReason.NoSbrHeader => "noSbrHeader",
         WithholdReason.StartUpFilter => "startUpFilter",
+        WithholdReason.NoFatBlock => "noFatBlock",
         _ => throw new ArgumentOutOfRangeException(nameof(reason)),
     };
 }
 
 // The withheld samples of a stream by reason; a struct, so that records holding it compare by value.
-public readonly record struct WithheldCounts(long AfterGap, long EmptyFrame, long MainDataUnavailable, long ModeTransition, long ChecksumFailed = 0, long FilterEdge = 0, long NoSbrHeader = 0, long StartUpFilter = 0)
+public readonly record struct WithheldCounts(long AfterGap, long EmptyFrame, long MainDataUnavailable, long ModeTransition, long ChecksumFailed = 0, long FilterEdge = 0, long NoSbrHeader = 0, long StartUpFilter = 0, long NoFatBlock = 0)
 {
     public long this[WithholdReason reason] => reason switch
     {
@@ -80,10 +86,11 @@ public readonly record struct WithheldCounts(long AfterGap, long EmptyFrame, lon
         WithholdReason.FilterEdge => FilterEdge,
         WithholdReason.NoSbrHeader => NoSbrHeader,
         WithholdReason.StartUpFilter => StartUpFilter,
+        WithholdReason.NoFatBlock => NoFatBlock,
         _ => throw new ArgumentOutOfRangeException(nameof(reason)),
     };
 
-    public long Total => AfterGap + EmptyFrame + MainDataUnavailable + ModeTransition + ChecksumFailed + FilterEdge + NoSbrHeader + StartUpFilter;
+    public long Total => AfterGap + EmptyFrame + MainDataUnavailable + ModeTransition + ChecksumFailed + FilterEdge + NoSbrHeader + StartUpFilter + NoFatBlock;
 
-    public static WithheldCounts From(ReadOnlySpan<long> byReason) => new(byReason[0], byReason[1], byReason[2], byReason[3], byReason[4], byReason[5], byReason[6], byReason[7]);
+    public static WithheldCounts From(ReadOnlySpan<long> byReason) => new(byReason[0], byReason[1], byReason[2], byReason[3], byReason[4], byReason[5], byReason[6], byReason[7], byReason[8]);
 }

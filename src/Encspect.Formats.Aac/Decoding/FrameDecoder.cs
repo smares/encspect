@@ -193,6 +193,8 @@ internal sealed partial class FrameDecoder : IFrameDecoder
     private int FailSettleFrames => LossSettleFrames + (_isEld ? 3 : 0);
     private int _gapSettle;
     private int _failSettle;
+    // As _gapSettle for the chirp factors, which leave a block written and only out of the measurements.
+    private int _chirpSettle;
 
     // The position of the next block in samples of the core, which the history of long-term prediction counts in.
     private long _clock;
@@ -370,6 +372,13 @@ internal sealed partial class FrameDecoder : IFrameDecoder
         if (follows)
         {
             Reset();
+            foreach (SbrElement? element in _elements)
+            {
+                element?.ForgetChirp(false);
+            }
+
+            _chirpSettle = 0;
+
             _mps?.ResumeAt(frame.FirstSample / Math.Max(1, _mpsBands));
             _gap.Lose(position, true);
             _fail.Clear(position);
@@ -529,9 +538,10 @@ internal sealed partial class FrameDecoder : IFrameDecoder
         // A block is wrong where it uses what was lost, and the one after it adds to its second half (DependencyTrust).
         bool isGapWithheld = _gap.IsOverlapUntrusted || gapDepends || gapPending || _gapSettle > 0 || sbrWithheld;
         bool isFailWithheld = _fail.IsOverlapUntrusted || failDepends || failPending || _failSettle > 0 || mpsFailed;
-        if (Environment.GetEnvironmentVariable("DBG") is { } dbg && position / _lines is >= 362 and <= 385) { File.AppendAllText(dbg, $"u {position / _lines} gw {isGapWithheld} gs {_gapSettle} gp {gapPending} env {string.Join(',', _gapEnvelope)} ov {_gap.IsOverlapUntrusted} dep {gapDepends} sbrw {sbrWithheld} elden {_isEld}\n"); }
         _gapSettle = Math.Max(0, _gapSettle - 1);
         _failSettle = Math.Max(0, _failSettle - 1);
+        bool isChirpSettling = _chirpSettle > 0;
+        _chirpSettle = Math.Max(0, _chirpSettle - 1);
         _preSettle = beforeHeader ? SbrSettleFrames : Math.Max(0, _preSettle - 1);
 
         _gap.Settle(isGapWithheld, gapDepends, position + _lines);
@@ -575,6 +585,10 @@ internal sealed partial class FrameDecoder : IFrameDecoder
         else if (isUnheaded)
         {
             _context.WithholdFromMeasurements(frame.FirstSample + skip, count - skip, WithholdReason.NoSbrHeader);
+        }
+        else if (isChirpSettling)
+        {
+            _context.WithholdFromMeasurements(frame.FirstSample + skip, count - skip, WithholdReason.AfterGap);
         }
         else if (mpsStarting)
         {
@@ -736,6 +750,25 @@ internal sealed partial class FrameDecoder : IFrameDecoder
             }
 
             element.Process(_planar, ch, _lines, slot);
+
+            // This block and the one after it, which the filter bank's history reaches, while the chirp factors may differ.
+            if (failsChecksum)
+            {
+                // Before the element's first SBR data there are no factors to lose.
+                if (element.IsActive || _hadSbr[ch])
+                {
+                    element.ForgetChirp(true);
+                }
+            }
+            else if (element.IsChirpUnsettled && element.IsChirpUnsettledByFailure)
+            {
+                _failSettle = Math.Max(_failSettle, 2);
+            }
+            else if (element.IsChirpUnsettled)
+            {
+                _chirpSettle = 2;
+            }
+
             for (int c = 0; c < width; c++)
             {
                 _hadSbr[ch + c] |= element.IsActive;

@@ -437,6 +437,12 @@ public sealed partial class OpusParser
                     trackAt = field.Offset;
                 }
 
+                // A comment the data cuts short (vorbis-comment.length-overrun) states no gain.
+                if (field.Children.FirstOrDefault(c => c.Name == "Length")?.Value?.AsInteger() is long declared && declared > (field.Ranges?.Sum(r => r.Length) ?? field.Length) - 4)
+                {
+                    continue;
+                }
+
                 string value = field.Value?.AsText() ?? string.Empty;
                 if (!StatedLevelText.TryR128(value, out int q78))
                 {

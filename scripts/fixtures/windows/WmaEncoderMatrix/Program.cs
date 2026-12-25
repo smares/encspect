@@ -67,6 +67,7 @@ public static class Program
 
         string outDir = Arg("--out", "out");
         string signals = Arg("--signals", "signals");
+        Plan.SignalFolder = signals;
         string plan = Arg("--plan", "full");
         string filter = Arg("--filter");
         int limit = int.TryParse(Arg("--limit"), out int l) ? l : int.MaxValue;

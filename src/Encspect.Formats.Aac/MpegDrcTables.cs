@@ -115,60 +115,6 @@ internal static class MpegDrcTables
         _ => $"{type} (reserved)",
     };
 
-    public static string MeasurementSystemName(int system) => system switch
-    {
-        0 => "0 (unknown or other)",
-        1 => "1 (EBU R-128)",
-        2 => "2 (ITU-R BS.1770-4)",
-        3 => "3 (ITU-R BS.1770-4 with pre-processing)",
-        4 => "4 (user)",
-        5 => "5 (expert or panel)",
-        6 => "6 (ITU-R BS.1771-1)",
-        <= 11 => $"{system} (reserved, not permitted)",
-        _ => $"{system} (reserved)",
-    };
-
-    public static string ReliabilityName(int reliability) => reliability switch
-    {
-        0 => "0 (unknown)",
-        1 => "1 (unverified)",
-        2 => "2 (not to exceed)",
-        _ => "3 (measured and accurate)",
-    };
-
-    public static string MethodName(int method) => method switch
-    {
-        0 => "0 (unknown or other)",
-        1 => "1 (program loudness)",
-        2 => "2 (anchor loudness)",
-        3 => "3 (maximum of the loudness range)",
-        4 => "4 (maximum momentary loudness)",
-        5 => "5 (maximum short-term loudness)",
-        6 => "6 (loudness range)",
-        7 => "7 (mixing level)",
-        8 => "8 (room type)",
-        9 => "9 (short-term loudness)",
-        _ => $"{method} (reserved)",
-    };
-
     // The bits of the value that follows a method definition (Table 59).
     public static int MethodWidth(int method) => method switch { 7 => 5, 8 => 2, _ => 8 };
-
-    // The coded value in the unit of its method (Table A.50): loudness in LUFS (the specification writes LKFS), the range in LU, the mixing level in dB SPL, the room type as its index.
-    public static double MethodNumber(int method, long coded) => method switch
-    {
-        6 => coded switch { 0 => 0, <= 128 => coded / 4.0, <= 204 => coded / 2.0 - 32, _ => coded - 134.0 },
-        7 => coded + 80,
-        8 => coded,
-        9 => -116 + coded / 2.0,
-        _ => -57.75 + coded / 4.0,
-    };
-
-    public static NodeValue MethodValue(int method, long coded) => method switch
-    {
-        6 => NodeValue.Decimal(MethodNumber(method, coded), 2, "LU"),
-        7 => NodeValue.Decimal(MethodNumber(method, coded), 0, "dB SPL"),
-        8 => NodeValue.Text(coded switch { 0 => "0 (not indicated)", 1 => "1 (large room, X curve monitor)", 2 => "2 (small room, flat monitor)", _ => "3 (reserved)" }),
-        _ => NodeValue.Decimal(MethodNumber(method, coded), 2, "LUFS"),
-    };
 }

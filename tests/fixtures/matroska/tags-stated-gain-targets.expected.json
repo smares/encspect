@@ -1,0 +1,932 @@
+{
+ "description": "Two Opus tracks and a PCM track, and Tags that test what they are about: an empty TagBinary and TagString, which state that no value applies (RFC 9559, section 24.2); TagTrackUID 0 beside another, which is every track; a TagTrackUID of 9 bytes and a TagBlockAddIDValue, which give nothing; R128 gain comments as ffmpeg copies them, listed for the Opus tracks only; and a TagBinary and a TagString that state more bytes than their SimpleTag holds.",
+ "length": 1244,
+ "format": "Matroska",
+ "ebml": {
+  "version": 1,
+  "read_version": 1,
+  "max_id_length": 4,
+  "max_size_length": 8,
+  "doctype": "matroska",
+  "doctype_version": 4,
+  "doctype_read_version": 2
+ },
+ "segments": [
+  {
+   "offset": 40,
+   "clusters": [
+    {
+     "offset": 754,
+     "length": 490,
+     "timestamp": 0,
+     "size_unknown": false,
+     "blocks": 7
+    }
+   ],
+   "size_unknown": false,
+   "header_missing": false,
+   "info": {
+    "timestamp_scale": 1000000,
+    "duration": 100.0,
+    "muxing_app": "encspect fixtures",
+    "writing_app": "encspect fixtures"
+   },
+   "length": 1204,
+   "declared_end": 1244
+  }
+ ],
+ "tree": [
+  [
+   "EBML",
+   0,
+   40,
+   [
+    [
+     "EBMLVersion",
+     5,
+     4
+    ],
+    [
+     "EBMLReadVersion",
+     9,
+     4
+    ],
+    [
+     "EBMLMaxIDLength",
+     13,
+     4
+    ],
+    [
+     "EBMLMaxSizeLength",
+     17,
+     4
+    ],
+    [
+     "DocType",
+     21,
+     11
+    ],
+    [
+     "DocTypeVersion",
+     32,
+     4
+    ],
+    [
+     "DocTypeReadVersion",
+     36,
+     4
+    ]
+   ]
+  ],
+  [
+   "Segment",
+   40,
+   1204,
+   [
+    [
+     "Info",
+     46,
+     63,
+     [
+      [
+       "TimestampScale",
+       51,
+       7
+      ],
+      [
+       "Duration",
+       58,
+       11
+      ],
+      [
+       "MuxingApp",
+       69,
+       20
+      ],
+      [
+       "WritingApp",
+       89,
+       20
+      ]
+     ]
+    ],
+    [
+     "Tracks",
+     109,
+     195,
+     [
+      [
+       "TrackEntry",
+       115,
+       71,
+       [
+        [
+         "TrackNumber",
+         117,
+         3
+        ],
+        [
+         "TrackUID",
+         120,
+         5
+        ],
+        [
+         "TrackType",
+         125,
+         3
+        ],
+        [
+         "CodecID",
+         128,
+         8
+        ],
+        [
+         "CodecPrivate",
+         136,
+         22
+        ],
+        [
+         "CodecDelay",
+         158,
+         6
+        ],
+        [
+         "SeekPreRoll",
+         164,
+         7
+        ],
+        [
+         "Audio",
+         171,
+         15,
+         [
+          [
+           "SamplingFrequency",
+           173,
+           10
+          ],
+          [
+           "Channels",
+           183,
+           3
+          ]
+         ]
+        ]
+       ]
+      ],
+      [
+       "TrackEntry",
+       186,
+       71,
+       [
+        [
+         "TrackNumber",
+         188,
+         3
+        ],
+        [
+         "TrackUID",
+         191,
+         5
+        ],
+        [
+         "TrackType",
+         196,
+         3
+        ],
+        [
+         "CodecID",
+         199,
+         8
+        ],
+        [
+         "CodecPrivate",
+         207,
+         22
+        ],
+        [
+         "CodecDelay",
+         229,
+         6
+        ],
+        [
+         "SeekPreRoll",
+         235,
+         7
+        ],
+        [
+         "Audio",
+         242,
+         15,
+         [
+          [
+           "SamplingFrequency",
+           244,
+           10
+          ],
+          [
+           "Channels",
+           254,
+           3
+          ]
+         ]
+        ]
+       ]
+      ],
+      [
+       "TrackEntry",
+       257,
+       47,
+       [
+        [
+         "TrackNumber",
+         259,
+         3
+        ],
+        [
+         "TrackUID",
+         262,
+         5
+        ],
+        [
+         "TrackType",
+         267,
+         3
+        ],
+        [
+         "CodecID",
+         270,
+         15
+        ],
+        [
+         "Audio",
+         285,
+         19,
+         [
+          [
+           "SamplingFrequency",
+           287,
+           10
+          ],
+          [
+           "Channels",
+           297,
+           3
+          ],
+          [
+           "BitDepth",
+           300,
+           4
+          ]
+         ]
+        ]
+       ]
+      ]
+     ]
+    ],
+    [
+     "Tags",
+     304,
+     450,
+     [
+      [
+       "Tag",
+       310,
+       63,
+       [
+        [
+         "Targets",
+         313,
+         3
+        ],
+        [
+         "SimpleTag",
+         316,
+         30,
+         [
+          [
+           "TagName",
+           319,
+           20
+          ],
+          [
+           "TagBinary",
+           339,
+           7
+          ]
+         ]
+        ],
+        [
+         "SimpleTag",
+         346,
+         27,
+         [
+          [
+           "TagName",
+           349,
+           18
+          ],
+          [
+           "TagString",
+           367,
+           6
+          ]
+         ]
+        ]
+       ]
+      ],
+      [
+       "Tag",
+       373,
+       72,
+       [
+        [
+         "Targets",
+         376,
+         12,
+         [
+          [
+           "TargetTypeValue",
+           379,
+           4
+          ],
+          [
+           "TagTrackUID",
+           383,
+           5
+          ]
+         ]
+        ],
+        [
+         "SimpleTag",
+         388,
+         26,
+         [
+          [
+           "TagName",
+           391,
+           20
+          ],
+          [
+           "TagBinary",
+           411,
+           3
+          ]
+         ]
+        ],
+        [
+         "SimpleTag",
+         414,
+         31,
+         [
+          [
+           "TagName",
+           417,
+           25
+          ],
+          [
+           "TagString",
+           442,
+           3
+          ]
+         ]
+        ]
+       ]
+      ],
+      [
+       "Tag",
+       445,
+       48,
+       [
+        [
+         "Targets",
+         448,
+         16,
+         [
+          [
+           "TargetTypeValue",
+           451,
+           4
+          ],
+          [
+           "TagTrackUID",
+           455,
+           4
+          ],
+          [
+           "TagTrackUID",
+           459,
+           5
+          ]
+         ]
+        ],
+        [
+         "SimpleTag",
+         464,
+         29,
+         [
+          [
+           "TagName",
+           467,
+           18
+          ],
+          [
+           "TagString",
+           485,
+           8
+          ]
+         ]
+        ]
+       ]
+      ],
+      [
+       "Tag",
+       493,
+       51,
+       [
+        [
+         "Targets",
+         496,
+         19,
+         [
+          [
+           "TargetTypeValue",
+           499,
+           4
+          ],
+          [
+           "TagTrackUID",
+           503,
+           12
+          ]
+         ]
+        ],
+        [
+         "SimpleTag",
+         515,
+         29,
+         [
+          [
+           "TagName",
+           518,
+           18
+          ],
+          [
+           "TagString",
+           536,
+           8
+          ]
+         ]
+        ]
+       ]
+      ],
+      [
+       "Tag",
+       544,
+       48,
+       [
+        [
+         "Targets",
+         547,
+         16,
+         [
+          [
+           "TargetTypeValue",
+           550,
+           4
+          ],
+          [
+           "TagTrackUID",
+           554,
+           5
+          ],
+          [
+           "TagBlockAddIDValue",
+           559,
+           4
+          ]
+         ]
+        ],
+        [
+         "SimpleTag",
+         563,
+         29,
+         [
+          [
+           "TagName",
+           566,
+           18
+          ],
+          [
+           "TagString",
+           584,
+           8
+          ]
+         ]
+        ]
+       ]
+      ],
+      [
+       "Tag",
+       592,
+       70,
+       [
+        [
+         "Targets",
+         595,
+         12,
+         [
+          [
+           "TargetTypeValue",
+           598,
+           4
+          ],
+          [
+           "TagTrackUID",
+           602,
+           5
+          ]
+         ]
+        ],
+        [
+         "SimpleTag",
+         607,
+         28,
+         [
+          [
+           "TagName",
+           610,
+           18
+          ],
+          [
+           "TagString",
+           628,
+           7
+          ]
+         ]
+        ],
+        [
+         "SimpleTag",
+         635,
+         27,
+         [
+          [
+           "TagName",
+           638,
+           18
+          ],
+          [
+           "TagString",
+           656,
+           6
+          ]
+         ]
+        ]
+       ]
+      ],
+      [
+       "Tag",
+       662,
+       51,
+       [
+        [
+         "Targets",
+         665,
+         12,
+         [
+          [
+           "TargetTypeValue",
+           668,
+           4
+          ],
+          [
+           "TagTrackUID",
+           672,
+           5
+          ]
+         ]
+        ],
+        [
+         "SimpleTag",
+         677,
+         36,
+         [
+          [
+           "TagName",
+           680,
+           26
+          ],
+          [
+           "TagBinary",
+           706,
+           7
+          ]
+         ]
+        ]
+       ]
+      ],
+      [
+       "Tag",
+       713,
+       41,
+       [
+        [
+         "Targets",
+         716,
+         12,
+         [
+          [
+           "TargetTypeValue",
+           719,
+           4
+          ],
+          [
+           "TagTrackUID",
+           723,
+           5
+          ]
+         ]
+        ],
+        [
+         "SimpleTag",
+         728,
+         26,
+         [
+          [
+           "TagName",
+           731,
+           18
+          ],
+          [
+           "TagString",
+           749,
+           5
+          ]
+         ]
+        ]
+       ]
+      ]
+     ]
+    ],
+    [
+     "Cluster",
+     754,
+     490,
+     [
+      [
+       "Timestamp",
+       760,
+       3
+      ],
+      [
+       "SimpleBlock",
+       763,
+       46
+      ],
+      [
+       "SimpleBlock",
+       809,
+       47
+      ],
+      [
+       "SimpleBlock",
+       856,
+       48
+      ],
+      [
+       "SimpleBlock",
+       904,
+       46
+      ],
+      [
+       "SimpleBlock",
+       950,
+       47
+      ],
+      [
+       "SimpleBlock",
+       997,
+       48
+      ],
+      [
+       "SimpleBlock",
+       1045,
+       199
+      ]
+     ]
+    ]
+   ]
+  ]
+ ],
+ "blocks": [
+  {
+   "name": "SimpleBlock",
+   "offset": 763,
+   "length": 46,
+   "track": 1,
+   "timestamp": 0,
+   "cluster_timestamp": 0,
+   "flags": 128,
+   "lacing": "none",
+   "frames": [
+    [
+     769,
+     40
+    ]
+   ]
+  },
+  {
+   "name": "SimpleBlock",
+   "offset": 809,
+   "length": 47,
+   "track": 1,
+   "timestamp": 20,
+   "cluster_timestamp": 0,
+   "flags": 128,
+   "lacing": "none",
+   "frames": [
+    [
+     815,
+     41
+    ]
+   ]
+  },
+  {
+   "name": "SimpleBlock",
+   "offset": 856,
+   "length": 48,
+   "track": 1,
+   "timestamp": 40,
+   "cluster_timestamp": 0,
+   "flags": 128,
+   "lacing": "none",
+   "frames": [
+    [
+     862,
+     42
+    ]
+   ]
+  },
+  {
+   "name": "SimpleBlock",
+   "offset": 904,
+   "length": 46,
+   "track": 2,
+   "timestamp": 0,
+   "cluster_timestamp": 0,
+   "flags": 128,
+   "lacing": "none",
+   "frames": [
+    [
+     910,
+     40
+    ]
+   ]
+  },
+  {
+   "name": "SimpleBlock",
+   "offset": 950,
+   "length": 47,
+   "track": 2,
+   "timestamp": 20,
+   "cluster_timestamp": 0,
+   "flags": 128,
+   "lacing": "none",
+   "frames": [
+    [
+     956,
+     41
+    ]
+   ]
+  },
+  {
+   "name": "SimpleBlock",
+   "offset": 997,
+   "length": 48,
+   "track": 2,
+   "timestamp": 40,
+   "cluster_timestamp": 0,
+   "flags": 128,
+   "lacing": "none",
+   "frames": [
+    [
+     1003,
+     42
+    ]
+   ]
+  },
+  {
+   "name": "SimpleBlock",
+   "offset": 1045,
+   "length": 199,
+   "track": 3,
+   "timestamp": 0,
+   "cluster_timestamp": 0,
+   "flags": 128,
+   "lacing": "none",
+   "frames": [
+    [
+     1052,
+     192
+    ]
+   ]
+  }
+ ],
+ "tracks": [
+  {
+   "number": 1,
+   "uid": 4097,
+   "type": 2,
+   "codec": "A_OPUS",
+   "private": [
+    139,
+    19
+   ],
+   "channels": 1,
+   "rate": 48000.0,
+   "bits": null,
+   "delay": 6500000,
+   "encodings": [],
+   "lacing": true
+  },
+  {
+   "number": 2,
+   "uid": 4098,
+   "type": 2,
+   "codec": "A_OPUS",
+   "private": [
+    210,
+    19
+   ],
+   "channels": 1,
+   "rate": 48000.0,
+   "bits": null,
+   "delay": 6500000,
+   "encodings": [],
+   "lacing": true
+  },
+  {
+   "number": 3,
+   "uid": 4099,
+   "type": 2,
+   "codec": "A_PCM/INT/LIT",
+   "private": null,
+   "channels": 2,
+   "rate": 48000.0,
+   "bits": 16,
+   "delay": 0,
+   "encodings": [],
+   "lacing": true
+  }
+ ],
+ "writers": [
+  {
+   "name": "encspect fixtures",
+   "confidence": "Low"
+  }
+ ],
+ "streams": [
+  {
+   "codec": "Opus",
+   "sample_rate": 48000,
+   "channels": 1
+  },
+  {
+   "codec": "Opus",
+   "sample_rate": 48000,
+   "channels": 1
+  },
+  {
+   "codec": "PCM",
+   "sample_rate": 48000,
+   "channels": 2
+  }
+ ],
+ "findings": [
+  {
+   "code": "matroska.value-size",
+   "contains": "TagTrackUID"
+  },
+  {
+   "code": "matroska.element-overruns-parent",
+   "contains": "TagBinary"
+  }
+ ],
+ "crosscheck": {
+  "valid": false
+ },
+ "statedLevels": [
+  "- gain 0.00 dB applied; OpusHead Output Gain",
+  "album IntegratedLoudness -20.00 LUFS; Matroska EBU_R128_LOUDNESS",
+  "album gain 1.00 dB @ -23.00 LUFS; Matroska R128_ALBUM_GAIN",
+  "track gain -1.00 dB @ 89.00 dB SPL; Matroska REPLAYGAIN_GAIN",
+  "- gain 0.00 dB applied; OpusHead Output Gain",
+  "track gain -2.00 dB @ -23.00 LUFS; Matroska R128_TRACK_GAIN",
+  "album gain 1.00 dB @ -23.00 LUFS; Matroska R128_ALBUM_GAIN",
+  "album IntegratedLoudness -20.00 LUFS; Matroska EBU_R128_LOUDNESS",
+  "album gain 1.00 dB @ -23.00 LUFS; Matroska R128_ALBUM_GAIN",
+  "track gain -1.00 dB @ 89.00 dB SPL; Matroska REPLAYGAIN_GAIN",
+  "album IntegratedLoudness -20.00 LUFS; Matroska EBU_R128_LOUDNESS",
+  "track gain -1.00 dB @ 89.00 dB SPL; Matroska REPLAYGAIN_GAIN"
+ ]
+}

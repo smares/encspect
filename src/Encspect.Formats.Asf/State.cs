@@ -238,6 +238,9 @@ internal sealed class State(ParseContext context, ByteReader reader)
 
     public long PacketsEnd { get; set; }
 
+    // Set by the Data Object's scan where the file ends before its stated packet count.
+    public bool IsEndMissing { get; set; }
+
     public int PacketSize { get; set; }
 
     // The File Properties Object gives one packet size as minimum and maximum, which fixes the size of every
@@ -255,6 +258,9 @@ internal sealed class State(ParseContext context, ByteReader reader)
     public List<AdvancedEncryption> AdvancedEncryptions { get; } = [];
 
     public Node? TagNode { get; set; }
+
+    // The replaygain_* attributes by the stream number they name, 0 for the whole file, in the order first seen.
+    public SortedDictionary<int, StatedLevelText.ReplayGain> ReplayGain { get; } = [];
 
     public StreamEntry? Stream(int number) => StreamsByNumber.GetValueOrDefault(number);
 }

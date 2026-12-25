@@ -14,6 +14,7 @@ public class TrueHdDamagedUnitsTests
         "truehd/built-substream-parity-mismatch.thd",
         "truehd/built-mlp-substream-crc-mismatch.mlp",
         "truehd/built-audio-bit-flipped.thd",
+        "truehd/built-atmos-fourth-substream-damaged.thd",
     };
 
     private static (Report Report, string Pcm) Analyze(string name, byte[]? data = null, bool measure = true, Analyzer? analyzer = null)
@@ -61,6 +62,18 @@ public class TrueHdDamagedUnitsTests
         StreamInfo stream = report.Streams[0];
 
         Assert.Equal(1, stream.Verification!.Checksums.Single(c => c.Name.StartsWith("lossless check", StringComparison.Ordinal)).Failed);
+        Assert.Equal(0, stream.Measurements!.WithheldSamples);
+        Assert.Equal(0, stream.Measurements.Gaps);
+    }
+
+    // The fourth substream is compared and not decoded, so a failure there withholds nothing.
+    [Fact]
+    public void AFailedFourthSubstreamWithholdsNothing()
+    {
+        (Report report, _) = Analyze("truehd/built-atmos-fourth-substream-damaged.thd");
+        StreamInfo stream = report.Streams[0];
+
+        Assert.Contains(report.Findings, f => f.Code is "truehd.substream-crc-mismatch" or "truehd.substream-parity-mismatch");
         Assert.Equal(0, stream.Measurements!.WithheldSamples);
         Assert.Equal(0, stream.Measurements.Gaps);
     }

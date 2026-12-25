@@ -65,6 +65,12 @@ internal sealed class SbrChannel
     private readonly float[] _gainHistory = new float[5 * 64];
     private readonly float[] _noiseHistory = new float[5 * 64];
     private readonly float[] _chirpPrevious = new float[5];
+
+    // The ends the chirp factors of an undamaged decode lie between while they may differ (SbrFormatData.ChirpTolerance).
+    private readonly float[] _chirpLow = new float[5];
+    private readonly float[] _chirpHigh = new float[5];
+    private bool _isChirpUnknown;
+    private bool _isModeUnknown;
     private readonly bool[] _harmonicPrevious = new bool[64];
     private readonly float[] _estimate = new float[64];
     private readonly float[] _reference = new float[64];
@@ -147,6 +153,23 @@ internal sealed class SbrChannel
     // The previous frame's inverse filtering modes, envelope values (as indexes, on the high resolution bands) and noise values, for what is coded across time.
     public int[] PreviousInverseFilter { get; } = new int[5];
 
+    // Whether the high band of the last frame generated may differ from an undamaged decode's by the smoothing of the chirp factors, and whether a failed unit (not a gap) is why.
+    public bool IsChirpUnsettled { get; private set; }
+
+    public bool IsChirpUnsettledByFailure { get; private set; }
+
+    public void ClearChirpUnsettled() => IsChirpUnsettled = false;
+
+    // The frames before are lost or failed their checksum, so the factors an undamaged decode would smooth from are unknown.
+    public void ForgetChirp(bool failed)
+    {
+        _isChirpUnknown = true;
+        _isModeUnknown = true;
+        IsChirpUnsettledByFailure = failed;
+        Array.Clear(_chirpLow);
+        Array.Fill(_chirpHigh, 1f);
+    }
+
     public int[] PreviousEnvelope { get; } = new int[64];
 
     public int[] PreviousNoise { get; } = new int[5];
@@ -211,6 +234,8 @@ internal sealed class SbrChannel
         _shortPrevious = esbr ? 0 : -1;
         Array.Clear(_chirpPrevious);
         Array.Clear(PreviousInverseFilter);
+        _isChirpUnknown = false;
+        IsChirpUnsettled = false;
         _harmonicIndex = 0;
         _previousMode = 0;
         _previousEnd = _timeSlots;
@@ -397,15 +422,35 @@ internal sealed class SbrChannel
 
         for (int i = 0; i < layout.Noise; i++)
         {
-            float bw = ChirpTable[PreviousInverseFilter[i], frame[SbrRecord.InverseFilterMode + i]];
-            float previous = _chirpPrevious[i];
-            bw = bw < previous ? (0.75000f * bw) + (0.25000f * previous) : (0.90625f * bw) + (0.09375f * previous);
-            if (bw < 0.015625f)
+            int mode = frame[SbrRecord.InverseFilterMode + i];
+            chirp[i] = Smooth(ChirpTable[PreviousInverseFilter[i], mode], _chirpPrevious[i]);
+            if (_isChirpUnknown)
             {
-                bw = 0;
+                // The mode before is unknown too in the first frame after the loss: the lowest and highest target any mode before gives.
+                float lowest = ChirpTable[PreviousInverseFilter[i], mode], highest = lowest;
+                for (int before = 0; _isModeUnknown && before < 4; before++)
+                {
+                    lowest = MathF.Min(lowest, ChirpTable[before, mode]);
+                    highest = MathF.Max(highest, ChirpTable[before, mode]);
+                }
+
+                _chirpLow[i] = Smooth(lowest, _chirpLow[i]);
+                _chirpHigh[i] = Smooth(highest, _chirpHigh[i]);
+            }
+        }
+
+        _isModeUnknown = false;
+        IsChirpUnsettled = _isChirpUnknown;
+        if (_isChirpUnknown)
+        {
+            bool settled = true;
+            for (int i = 0; i < layout.Noise; i++)
+            {
+                settled &= MathF.Abs(chirp[i] - _chirpLow[i]) <= (float)SbrFormatData.ChirpTolerance && MathF.Abs(chirp[i] - _chirpHigh[i]) <= (float)SbrFormatData.ChirpTolerance;
             }
 
-            chirp[i] = bw;
+            _isChirpUnknown = !settled;
+            IsChirpUnsettled = !settled;
         }
 
         for (int i = start; i < end; i++)
@@ -483,6 +528,12 @@ internal sealed class SbrChannel
         }
 
         _ = kx;
+    }
+
+    private static float Smooth(float target, float previous)
+    {
+        float bw = target < previous ? (0.75000f * target) + (0.25000f * previous) : (0.90625f * target) + (0.09375f * previous);
+        return bw < 0.015625f ? 0 : bw;
     }
 
     // ixheaacd_generate_hf for sbrPatchingMode 0: each band of the high band is the transposer's output for it, with the inverse filter of the transposed signal's own prediction.

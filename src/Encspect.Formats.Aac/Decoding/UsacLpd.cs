@@ -186,6 +186,7 @@ internal sealed class UsacLpd
         _isMemoryTainted = false;
         _isTailTainted = false;
         _isTailOfFailure = false;
+        _isTailLost = false;
         IsFromFailure = false;
         Array.Clear(_lsfPrev);
         Array.Clear(_filterPrev);
@@ -232,6 +233,9 @@ internal sealed class UsacLpd
     // Whether the last frame ended with an ACELP frame, which the next frame of the frequency domain core takes its aliasing cancellation from.
     public bool EndsWithAcelp => _modePrev == 0;
 
+    // The tail of the frame before the next one of this core was lost, so what the memory is built from there is unknown (6.2 LSB were left in Cct_1_c1_FltCnf_0x16 without this).
+    public void LoseTail() => _isTailLost = true;
+
     // Whether the samples the last Decode delivered depend on a filter the decoder could not build (see IsTainted in the decoder's notes).
     public bool IsTainted { get; private set; }
 
@@ -246,6 +250,7 @@ internal sealed class UsacLpd
     // domain frame before the next of this core failed too, so that the memory built from its tail is tainted.
     public bool IsFromFailure { get; private set; }
     private bool _isTailOfFailure;
+    private bool _isTailLost;
 
     // The memory was built from a unit that failed its checksum: it is unknown, as after a gap, until a frame states its own filter and the span of the adaptive codebook has passed.
     public void Taint()
@@ -526,8 +531,8 @@ internal sealed class UsacLpd
     private void StartAfterFrequencyDomain(ReadOnlySpan<float> tail, bool wasShort)
     {
         _modePrev = wasShort ? -2 : -1;
-        _isMemoryTainted = _isTailOfFailure;
-        _isTailTainted = _isTailOfFailure;
+        _isMemoryTainted = _isTailOfFailure || _isTailLost;
+        _isTailTainted = _isTailOfFailure || _isTailLost;
         _cleanSamples = 0;
         Array.Fill(_pitchPrev, 64);
         Array.Clear(_gainPrev);
@@ -583,6 +588,7 @@ internal sealed class UsacLpd
         }
 
         _isTailOfFailure = false;
+        _isTailLost = false;
         IsFromFailure &= !(_isKnown && !_isMemoryTainted && _carry == 0);
 
         _isThresholdLost = false;

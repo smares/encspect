@@ -50,6 +50,26 @@ internal sealed class Mp3ProChannel
     private bool _previousTransientLast;
     private bool _previousBlock;
     private double _smoothedChirp;
+
+    // The ends the chirp factor of an undamaged decode lies between while it may differ (SbrFormatData.ChirpTolerance).
+    private double _chirpLow;
+    private double _chirpHigh;
+    private bool _isChirpUnknown;
+    private bool _isModeUnknown;
+
+    // Whether the last frame's factor may differ from an undamaged decode's, and whether a failed frame (not a gap) is why.
+    public bool IsChirpUnsettled { get; private set; }
+
+    public bool IsChirpUnsettledByFailure { get; private set; }
+
+    // The frames before are lost or failed their checksum, so the factor an undamaged decode would smooth from is unknown.
+    // Before a stream's first header the factors are those of a decoder that has generated nothing, known whatever was lost.
+    public void KnowChirp() => (_isChirpUnknown, IsChirpUnsettled) = (false, false);
+
+    public void ForgetChirp(bool failed)
+    {
+        (_isChirpUnknown, _isModeUnknown, IsChirpUnsettledByFailure, _chirpLow, _chirpHigh) = (true, true, failed, 0, 1);
+    }
     private int _previousMode;
     private int _kx;
     private bool _afterActive;
@@ -113,6 +133,7 @@ internal sealed class Mp3ProChannel
         _synthesis.Clear();
         _inForce = null;
         (_hasHistory, _hasPreviousGain, _noiseIndex, _previousOverlap, _previousTransientLast, _previousBlock, _smoothedChirp, _previousMode, _kx, _afterActive, _field, _isWide) = (false, false, 0, 0, false, false, 0, 0, 0, false, 0, false);
+        (_isChirpUnknown, IsChirpUnsettled) = (false, false);
     }
 
     // The frame's core samples (full scale 1.0, 576 of them) through the analysis bank: rows 8 to 25 of the core's buffer, after the rows 18 to 25 of the last frame moved to 0 to 7.
@@ -174,6 +195,7 @@ internal sealed class Mp3ProChannel
     [MethodImpl(MethodImplOptions.AggressiveOptimization)]
     public void Off(bool keepsState = false)
     {
+        IsChirpUnsettled = false;
         (bool afterActive, bool isWide, int keptKx) = (_afterActive, _isWide, _kx);
         Shift();
         bool first = _afterActive;
@@ -294,16 +316,6 @@ internal sealed class Mp3ProChannel
         _field = data.PatchField;
         Prediction(tables, _previousOverlap > 0 ? 4 : 2, _previousOverlap > 0 ? 22 : 24);
         Chirp(tables, data.InverseFiltering);
-        if (ForComparison)
-        {
-            // Nothing of the last frame's prediction crosses the leading border.
-            Array.Copy(_a0Re, _previousA0Re, 32);
-            Array.Copy(_a0Im, _previousA0Im, 32);
-            Array.Copy(_a1Re, _previousA1Re, 32);
-            Array.Copy(_a1Im, _previousA1Im, 32);
-            Array.Copy(_chirp, _previousChirp, _chirp.Length);
-        }
-
         Generate(tables, borders, s0, last, isNewGeneration, keepsGeneration);
         Adjust(capture, tables, grid, borders, originalEnergies, originalNoise, header);
         Block(data.Block, k2);
@@ -408,11 +420,17 @@ internal sealed class Mp3ProChannel
         double strong = new[] { 0.95, 0.85, 0.85, 0.90, 0.90, 0.95 }[column];
         double increment = new[] { 0.1, 0.2, 0.2, 0.2, 0.1, 0.1 }[column];
         double target = mode switch { 1 => low, 2 => mid, 3 => strong, _ => _previousMode == 1 ? offAfterLow : 0.0 };
-        double smoothed = target < _smoothedChirp ? (0.75 * target) + (0.25 * _smoothedChirp) : (0.90625 * target) + (0.09375 * _smoothedChirp);
-        smoothed = ForComparison ? target : smoothed;
-        if (smoothed < 0.015625)
+        double smoothed = Smooth(target, _smoothedChirp);
+        IsChirpUnsettled = false;
+        if (_isChirpUnknown)
         {
-            smoothed = 0;
+            // In the first frame after the loss the mode before is unknown too, which sets the target of mode 0.
+            bool anyBefore = _isModeUnknown && mode is not (1 or 2 or 3);
+            _chirpLow = Smooth(anyBefore ? 0 : target, _chirpLow);
+            _chirpHigh = Smooth(anyBefore ? offAfterLow : target, _chirpHigh);
+            _isChirpUnknown = Math.Abs(smoothed - _chirpLow) > SbrFormatData.ChirpTolerance || Math.Abs(smoothed - _chirpHigh) > SbrFormatData.ChirpTolerance;
+            IsChirpUnsettled = _isChirpUnknown;
+            _isModeUnknown = false;
         }
 
         _smoothedChirp = smoothed;
@@ -422,6 +440,12 @@ internal sealed class Mp3ProChannel
         {
             _chirp[i] = i == 0 ? smoothed : smoothed == 0 ? 0 : Math.Min(smoothed + increment, 0.99609375);
         }
+    }
+
+    private static double Smooth(double target, double previous)
+    {
+        double smoothed = target < previous ? (0.75 * target) + (0.25 * previous) : (0.90625 * target) + (0.09375 * previous);
+        return smoothed < 0.015625 ? 0 : smoothed;
     }
 
     // The raw high band of all 24 slots (the core's source bands plus the prediction), the crossfade between this frame's prediction and the last one's at the leading border,

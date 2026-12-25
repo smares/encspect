@@ -314,4 +314,9 @@ internal interface IFrameSyntax
     int SubframesRead { get; }
 
     FrameOutcome Read(Bits bits, int start, int limit, int declaredLength, TraceWriter trace);
+
+    // Frames are missing from here on, or one could not be read: a syntax that keeps state across frames drops it.
+    void Lose()
+    {
+    }
 }

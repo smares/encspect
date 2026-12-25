@@ -218,6 +218,84 @@ internal sealed class ProNodes(StreamData data, ProParameters parameters)
         }
     }
 
+    // The parts of the 32 kbit/s mode in the extended header's fill bits: superframe header, stereo part, coding-domain extension, upper band.
+    private void AddLowRate(ref TraceReader trace, Node extended, long start, Func<string, long, long, NodeValue, string, string?, Node> place)
+    {
+        var refusal = (LowRateRefusal)trace.GetInt();
+        long fill = trace.Get();
+        if (refusal != LowRateRefusal.None)
+        {
+            extended.Add(place("Headers of the 32 kbit/s Mode", start, fill, NodeValue.Text($"not read: {ProExplain.Refused(refusal)}"), ProExplain.HeaderNotRead, Topics.WmaUpperBand));
+            return;
+        }
+
+        long bits = trace.Get();
+        bool isSuperframeStart = trace.Get() != 0;
+        long startLine = trace.Get();
+        if (bits > 0)
+        {
+            extended.Add(isSuperframeStart
+                ? place("Superframe Header", start, bits, NodeValue.Text($"upper band from line {startLine}"), ProExplain.SuperframeHeader, Topics.WmaUpperBand)
+                : place("Superframe Header", start, bits, NodeValue.Text("none"), ProExplain.NoSuperframeHeader, Topics.WmaUpperBand));
+        }
+
+        long at = start + bits;
+        bits = trace.Get();
+        bool hasStereo = trace.Get() != 0;
+        long atTwice = hasStereo ? trace.Get() : 0;
+        long tiles = hasStereo ? trace.Get() : 0;
+        if (bits > 0)
+        {
+            string text = hasStereo
+                ? $"parameters for 20 bands at {((atTwice & 1) == 0 ? "the start" : "the center")} of tile {(atTwice / 2) + 1} of {tiles}"
+                : "no parameters, equal channels";
+            extended.Add(place("Stereo Parameters", at, bits, NodeValue.Text(text), ProExplain.StereoPart, Topics.ParametricStereo));
+        }
+
+        at += bits;
+        bits = trace.Get();
+        if (trace.Get() != 0)
+        {
+            long bands = trace.Get();
+            var kinds = new long[4];
+            for (int k = 0; k < kinds.Length; k++)
+            {
+                kinds[k] = trace.Get();
+            }
+
+            long from = trace.Get();
+            long to = trace.Get();
+            var names = new List<string>(4);
+            foreach ((LowRateKind kind, string name) in new[] { (LowRateKind.Copy, "copies"), (LowRateKind.Noise, "noise"), (LowRateKind.CopyWithNoise, "copies with noise"), (LowRateKind.Quiet, "quiet") })
+            {
+                if (kinds[(int)kind] > 0)
+                {
+                    names.Add($"{name}: {kinds[(int)kind]}");
+                }
+            }
+
+            extended.Add(place("Coding-Domain Extension", at, bits, NodeValue.Text($"{Counts.Of(bands, "band", "bands")} from {from} Hz to {to} Hz: {string.Join(", ", names)}"), ProExplain.CodingExtension, Topics.WmaUpperBand));
+        }
+        else if (bits > 0)
+        {
+            extended.Add(place("Coding-Domain Extension", at, bits, NodeValue.Text("none"), ProExplain.CodingExtension, Topics.WmaUpperBand));
+        }
+
+        at += bits;
+        bits = trace.Get();
+        if (trace.Get() != 0)
+        {
+            long covered = trace.Get();
+            long region = trace.Get();
+            long line = trace.Get();
+            long noise = trace.Get();
+            long from = trace.Get();
+            long to = trace.Get();
+            string text = $"{covered} of {Counts.Of(region, "tile", "tiles")}, from line {line} ({from} Hz to {to} Hz), copies: {6 - noise}, noise: {noise}";
+            extended.Add(place("Upper Band Layer", at, bits, NodeValue.Text(text), ProExplain.UpperBandPart, Topics.WmaUpperBand));
+        }
+    }
+
     private long ReadSubframe(ref TraceReader trace, Subframe sub, long cursor, Func<string, long, long, NodeValue, string, string?, bool, Node> place)
     {
         var members = new List<int>();
@@ -366,6 +444,9 @@ internal sealed class ProNodes(StreamData data, ProParameters parameters)
                     break;
                 case Tag.Layer:
                     AddLayer(ref trace, extended!, extendedAt, N);
+                    break;
+                case Tag.LowRate:
+                    AddLowRate(ref trace, extended!, extendedAt, N);
                     break;
                 default:
                     break;

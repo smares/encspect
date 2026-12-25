@@ -236,6 +236,12 @@ internal sealed class TrackInfo
 // A Segment and what the passes over it share.
 internal sealed class SegmentState
 {
+    // The entries of the Tag elements about gain and loudness, and how many more they stated than are held.
+    public List<TagLevels> TagLevels { get; } = [];
+
+    // Built from TagLevels when the first track is routed: the entries for the whole Segment and for each track that Tags name.
+    public StatedIndex? Stated { get; set; }
+
     public required int Number { get; init; }
 
     public required Records Records { get; init; }

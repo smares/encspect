@@ -29,6 +29,7 @@ internal static class Tag
     public const int Layer = 9;
     public const int LosslessHead = 10;
     public const int LosslessChannel = 11;
+    public const int LowRate = 12;
 }
 
 internal sealed class TraceWriter

@@ -125,12 +125,18 @@ public sealed partial class AsfParser
     {
         CheckEncryptedStreams(state);
         SummarizeAdvancedEncryption(state);
+        StatedIndex? stated = IndexStated(state);
         if (state.DataNode is null || state.Figures is null)
         {
             // Without a Data Object there is nothing to read, but a protected stream is still reported as such.
             foreach (StreamEntry stream in state.Streams)
             {
+                int before = state.Context.Streams.Count;
                 AddProtectedStream(state, stream);
+                if (stated is not null && stream.IsAudio)
+                {
+                    AttachStated(state, stream, stated, before);
+                }
             }
 
             return;
@@ -139,107 +145,118 @@ public sealed partial class AsfParser
         AddWriterEvidence(state);
         foreach (StreamEntry stream in state.Streams)
         {
-            Node anchor = stream.Properties ?? state.DataNode;
-            if (!stream.IsAudio)
+            int before = state.Context.Streams.Count;
+            RouteStream(state, stream);
+            if (stated is not null && stream.IsAudio)
             {
-                state.Findings.AddNow(Severity.Info, "asf.stream-not-analyzed", $"Stream {stream.Number} is a {stream.TypeName.ToLowerInvariant()} stream, which is not analyzed; the file's packets are reported as they are.", anchor);
-                AddProtectedStream(state, stream);
-                continue;
+                AttachStated(state, stream, stated, before);
+            }
+        }
+    }
+
+    private static void RouteStream(State state, StreamEntry stream)
+    {
+        Node anchor = stream.Properties ?? state.DataNode!;
+        if (!stream.IsAudio)
+        {
+            state.Findings.AddNow(Severity.Info, "asf.stream-not-analyzed", $"Stream {stream.Number} is a {stream.TypeName.ToLowerInvariant()} stream, which is not analyzed; the file's packets are reported as they are.", anchor);
+            AddProtectedStream(state, stream);
+            return;
+        }
+
+        if (stream.Format is not { } format)
+        {
+            state.Findings.AddNow(Severity.Info, "asf.stream-not-analyzed", $"Stream {stream.Number} is an audio stream without a readable WAVEFORMATEX, so its coding is not analyzed.", anchor);
+            AddProtectedStream(state, stream);
+            return;
+        }
+
+        string? codec = state.Routes.GetValueOrDefault(format.EffectiveTag);
+        if (codec is null)
+        {
+            state.Findings.AddNow(Severity.Info, "asf.codec-not-analyzed",
+                $"Stream {stream.Number} is coded as {CodecNameOf(format.EffectiveTag)} (format tag 0x{format.EffectiveTag:X4}), which ASF does not route to a codec parser; its media objects are not analyzed.", anchor);
+            AddProtectedStream(state, stream);
+            return;
+        }
+
+        if (ProtectionOf(state, stream) is { } protection)
+        {
+            RouteEncrypted(state, stream, codec, format, protection, anchor);
+            return;
+        }
+
+        PcmCoding? pcm = null;
+        if (codec == WaveFormatRoutes.PcmSamples)
+        {
+            pcm = WaveFormatRoutes.PcmCodingOf(format.EffectiveTag, format.Channels, format.BitsPerSample, format.BlockAlign, format.SamplesPerSecond, false,
+                WaveFormatRoutes.StreamLayout(format.Channels, format.Tag == WaveFormatRoutes.Extensible, format.ChannelMask), out string why);
+            if (pcm is null)
+            {
+                state.Findings.AddNow(Severity.Warning, "asf.codec-not-analyzed",
+                    $"Stream {stream.Number} is coded as {CodecNameOf(format.EffectiveTag)} (format tag 0x{format.EffectiveTag:X4}) and its WAVEFORMATEX {why}, so its samples are not read; the stream is reported from the header.", anchor);
+                AddHeaderStream(state, stream, "samples not read", Explain.UnreadableStream, null, null);
+                return;
+            }
+        }
+
+        if (stream.Spread is { Scrambles: true })
+        {
+            state.Findings.AddNow(Severity.Info, "asf.audio-spread",
+                $"Stream {stream.Number} spreads its audio over {Counts.Of(stream.Spread.Span, "packet", "packets")} (section 9.1.1), which scrambles the media objects; descrambling is not done, so the stream is not analyzed.", anchor);
+            return;
+        }
+
+        CodecConfiguration? configuration = ConfigurationOf(state, stream, format);
+        if (configuration is null)
+        {
+            state.Findings.AddNow(Severity.Info, "asf.stream-not-analyzed", $"Stream {stream.Number}'s codec-specific data cannot be read.", anchor);
+            return;
+        }
+
+        if (pcm is not null)
+        {
+            // The samples are counted from the bytes the media objects hold (not the payloads': a compressed payload's length bytes, the fragments past an object's size and the
+            // dropped ones are no samples), which takes one walk over them; it makes the findings about damaged objects, so they do not wait for a decoder.
+            long held = 0;
+            foreach (MappedBytes mediaObject in MediaObjects(state, stream.Number))
+            {
+                held += mediaObject.Length;
             }
 
-            if (stream.Format is not { } format)
-            {
-                state.Findings.AddNow(Severity.Info, "asf.stream-not-analyzed", $"Stream {stream.Number} is an audio stream without a readable WAVEFORMATEX, so its coding is not analyzed.", anchor);
-                AddProtectedStream(state, stream);
-                continue;
-            }
+            configuration = configuration with { Pcm = pcm, DataBytes = held };
+        }
 
-            string? codec = state.Routes.GetValueOrDefault(format.EffectiveTag);
-            if (codec is null)
-            {
-                state.Findings.AddNow(Severity.Info, "asf.codec-not-analyzed",
-                    $"Stream {stream.Number} is coded as {CodecNameOf(format.EffectiveTag)} (format tag 0x{format.EffectiveTag:X4}), which ASF does not route to a codec parser; its media objects are not analyzed.", anchor);
-                AddProtectedStream(state, stream);
-                continue;
-            }
+        IEnumerable<MappedBytes> objects = MediaObjects(state, stream.Number, report: pcm is null);
+        if (codec == "mpeg-audio")
+        {
+            // The MPEG audio parser reads the packets again from the file, a media object fragmented across packets as the pieces of it.
+            configuration = configuration with { Source = state.Reader };
+        }
 
-            if (ProtectionOf(state, stream) is { } protection)
+        configuration = configuration with { IsAudioMissingAtEnd = state.IsEndMissing };
+        int streamsBefore = state.Context.Streams.Count;
+        Node parent = state.DataNode!;
+        if (pcm is not null)
+        {
+            // The PCM parser describes the stream under the node it is handed, which is the stream's own, as the Data Object may hold several.
+            long figuresObjects = state.Figures!.Streams.GetValueOrDefault(stream.Number)?.Objects ?? 0;
+            parent = state.DataNode!.Add(new Node($"Stream {stream.Number} Media Objects", state.DataNode.Offset, state.DataNode.Length, NodeValue.Integer(figuresObjects, "media objects", "media object"))
             {
-                RouteEncrypted(state, stream, codec, format, protection, anchor);
-                continue;
-            }
+                Description = Explain.PcmMediaObjects,
+                Topic = Topics.PcmSamples,
+            });
+        }
 
-            PcmCoding? pcm = null;
-            if (codec == WaveFormatRoutes.PcmSamples)
-            {
-                pcm = WaveFormatRoutes.PcmCodingOf(format.EffectiveTag, format.Channels, format.BitsPerSample, format.BlockAlign, format.SamplesPerSecond, false,
-                    WaveFormatRoutes.StreamLayout(format.Channels, format.Tag == WaveFormatRoutes.Extensible, format.ChannelMask), out string why);
-                if (pcm is null)
-                {
-                    state.Findings.AddNow(Severity.Warning, "asf.codec-not-analyzed",
-                        $"Stream {stream.Number} is coded as {CodecNameOf(format.EffectiveTag)} (format tag 0x{format.EffectiveTag:X4}) and its WAVEFORMATEX {why}, so its samples are not read; the stream is reported from the header.", anchor);
-                    AddHeaderStream(state, stream, "samples not read", Explain.UnreadableStream, null, null);
-                    continue;
-                }
-            }
-
-            if (stream.Spread is { Scrambles: true })
-            {
-                state.Findings.AddNow(Severity.Info, "asf.audio-spread",
-                    $"Stream {stream.Number} spreads its audio over {Counts.Of(stream.Spread.Span, "packet", "packets")} (section 9.1.1), which scrambles the media objects; descrambling is not done, so the stream is not analyzed.", anchor);
-                continue;
-            }
-
-            CodecConfiguration? configuration = ConfigurationOf(state, stream, format);
-            if (configuration is null)
-            {
-                state.Findings.AddNow(Severity.Info, "asf.stream-not-analyzed", $"Stream {stream.Number}'s codec-specific data cannot be read.", anchor);
-                continue;
-            }
-
-            if (pcm is not null)
-            {
-                // The samples are counted from the bytes the media objects hold (not the payloads': a compressed payload's length bytes, the fragments past an object's size and the
-                // dropped ones are no samples), which takes one walk over them; it makes the findings about damaged objects, so they do not wait for a decoder.
-                long held = 0;
-                foreach (MappedBytes mediaObject in MediaObjects(state, stream.Number))
-                {
-                    held += mediaObject.Length;
-                }
-
-                configuration = configuration with { Pcm = pcm, DataBytes = held };
-            }
-
-            IEnumerable<MappedBytes> objects = MediaObjects(state, stream.Number, report: pcm is null);
-            if (codec == "mpeg-audio")
-            {
-                // The MPEG audio parser reads the packets again from the file, a media object fragmented across packets as the pieces of it.
-                configuration = configuration with { Source = state.Reader };
-            }
-
-            int streamsBefore = state.Context.Streams.Count;
-            Node parent = state.DataNode;
-            if (pcm is not null)
-            {
-                // The PCM parser describes the stream under the node it is handed, which is the stream's own, as the Data Object may hold several.
-                long figuresObjects = state.Figures.Streams.GetValueOrDefault(stream.Number)?.Objects ?? 0;
-                parent = state.DataNode.Add(new Node($"Stream {stream.Number} Media Objects", state.DataNode.Offset, state.DataNode.Length, NodeValue.Integer(figuresObjects, "media objects", "media object"))
-                {
-                    Description = Explain.PcmMediaObjects,
-                    Topic = Topics.PcmSamples,
-                });
-            }
-
-            bool routed = state.Context.ParsePackets(codec, parent, objects, configuration);
-            if (!routed)
-            {
-                state.Findings.AddNow(Severity.Info, "asf.codec-not-analyzed",
-                    $"Stream {stream.Number} is coded as {CodecNameOf(format.EffectiveTag)}, but the analyzer has no parser for the {codec} coding.", anchor);
-            }
-            else if (codec is "mpeg-audio" or "ac-3")
-            {
-                CompareStreams(state, stream, format, streamsBefore, anchor);
-            }
+        bool routed = state.Context.ParsePackets(codec, parent, objects, configuration);
+        if (!routed)
+        {
+            state.Findings.AddNow(Severity.Info, "asf.codec-not-analyzed",
+                $"Stream {stream.Number} is coded as {CodecNameOf(format.EffectiveTag)}, but the analyzer has no parser for the {codec} coding.", anchor);
+        }
+        else if (codec is "mpeg-audio" or "ac-3")
+        {
+            CompareStreams(state, stream, format, streamsBefore, anchor);
         }
     }
 

@@ -1,3 +1,4 @@
+using System.Buffers.Binary;
 using System.Globalization;
 using System.Text;
 using System.Text.Json;
@@ -80,12 +81,140 @@ public class StatedRouteTests
         Assert.Equal(1, Assert.Single(report.Findings, f => f.Code == "vorbis-comment.replaygain-invalid").Count);
     }
 
+    // A file-level value stands in every stream's list; its path is searched for once and shared, so the work stays linear in the tracks.
+    [Fact]
+    public void AFileLevelValueIsResolvedOnceForAllStreams()
+    {
+        string file = Path.Combine(Fixtures.FixtureDirectory, "matroska", "tags-stated-gain.mka");
+
+        Report report = Analyzer.CreateDefault().Analyze("tags-stated-gain.mka", new MemoryStream(File.ReadAllBytes(file)));
+
+        IReadOnlyList<int>[] paths = [.. report.Streams.Select(s => s.StatedLevels.First(l => l.IsFileLevel).Path!)];
+        Assert.Equal(2, paths.Length);
+        Assert.Same(paths[0], paths[1]);
+    }
+
+    // The first freeform item of the file ends three bytes before its data atom does, which leaves "+1.25" of "+1.25 dB".
+    [Fact]
+    public void AnMp4ValueItsItemCutsShortStatesNoGain()
+    {
+        byte[] file = File.ReadAllBytes(Path.Combine(Fixtures.FixtureDirectory, "mp4", "two-tracks-replaygain.m4a"));
+        int type = file.AsSpan().IndexOf("----"u8);
+        BinaryPrimitives.WriteUInt32BigEndian(file.AsSpan(type - 4), BinaryPrimitives.ReadUInt32BigEndian(file.AsSpan(type - 4)) - 3);
+
+        Report report = Analyzer.CreateDefault().Analyze("cut.m4a", new MemoryStream(file));
+
+        Assert.Contains(report.Findings, f => f.Code == "mp4.box-overruns-parent");
+        Assert.DoesNotContain(report.Streams.SelectMany(s => s.StatedLevels), l => l.Lowest == 125);
+    }
+
+    // The R128 comment states more bytes than the comment header has left, so what follows it would be read as part of the value or the value cut.
+    [Fact]
+    public void AnOpusGainCommentTheDataCutsShortStatesNoGain()
+    {
+        byte[] file = File.ReadAllBytes(Path.Combine(Fixtures.FixtureDirectory, "ogg", "external-opusenc-replaygain.opus"));
+        int text = file.AsSpan().IndexOf("R128_TRACK_GAIN"u8);
+        BinaryPrimitives.WriteUInt32LittleEndian(file.AsSpan(text - 4), BinaryPrimitives.ReadUInt32LittleEndian(file.AsSpan(text - 4)) + 100_000);
+
+        Report report = Analyzer.CreateDefault().Analyze("cut.opus", new MemoryStream(file));
+
+        Assert.Contains(report.Findings, f => f.Code == "vorbis-comment.length-overrun");
+        Assert.DoesNotContain(report.Findings, f => f.Code == "opus.r128-gain-invalid");
+        Assert.DoesNotContain(report.Streams.SelectMany(s => s.StatedLevels), l => l.Field == "R128_TRACK_GAIN");
+    }
+
+    // As above with a data atom whose size is a 64-bit one (1 in the 32-bit field): 8 bytes are inserted and the boxes around it grow by them.
+    [Theory]
+    [InlineData(0, true)]
+    [InlineData(3, false)]
+    public void AnMp4ValueWithA64BitSizeStatesAGainOnlyWhenWhole(int overrun, bool isListed)
+    {
+        byte[] file = File.ReadAllBytes(Path.Combine(Fixtures.FixtureDirectory, "mp4", "two-tracks-replaygain.m4a"));
+        int item = file.AsSpan().IndexOf("----"u8) - 4;
+        int data = item + file.AsSpan(item).IndexOf("data"u8) - 4;
+        uint size = BinaryPrimitives.ReadUInt32BigEndian(file.AsSpan(data));
+        foreach (string box in (string[])["moov", "udta", "meta", "ilst", "----"])
+        {
+            int at = file.AsSpan(0, item + 8).LastIndexOf(System.Text.Encoding.ASCII.GetBytes(box)) - 4;
+            BinaryPrimitives.WriteUInt32BigEndian(file.AsSpan(at), BinaryPrimitives.ReadUInt32BigEndian(file.AsSpan(at)) + 8);
+        }
+
+        byte[] large = new byte[8];
+        BinaryPrimitives.WriteUInt64BigEndian(large, (ulong)(size + 8 + overrun));
+        BinaryPrimitives.WriteUInt32BigEndian(file.AsSpan(data), 1);
+        byte[] changed = [.. file.AsSpan(0, data + 8), .. large, .. file.AsSpan(data + 8)];
+
+        Report report = Analyzer.CreateDefault().Analyze("large.m4a", new MemoryStream(changed));
+
+        Assert.Equal(isListed, report.Streams.SelectMany(s => s.StatedLevels).Any(l => l.Lowest == 125));
+    }
+
+    // An R128 comment that crosses an Ogg page and lacks its last two bytes: the page header between its two parts is not part of its value.
+    [Fact]
+    public void AnOpusGainCommentCutAcrossAnOggPageStatesNoGain()
+    {
+        const int PageBody = 255 * 255;
+        byte[] gain = [.. "R128_TRACK_GAIN=-512"u8];
+        byte[] Tags(int padding)
+        {
+            byte[] filler = [.. "TITLE="u8, .. Enumerable.Repeat((byte)'a', padding)];
+            var packet = new List<byte>([.. "OpusTags"u8]);
+            foreach (byte[] part in (byte[][])[[.. "x"u8], [], filler, gain])
+            {
+                byte[] length = new byte[4];
+                BinaryPrimitives.WriteUInt32LittleEndian(length, part.Length == 0 ? 2u : (uint)part.Length);
+                packet.AddRange(length);
+                packet.AddRange(part);
+            }
+
+            return [.. packet];
+        }
+
+        // The page ends 10 bytes into the comment.
+        byte[] tags = Tags(PageBody - 10 - (Tags(0).Length - gain.Length));
+        byte[] head = [.. "OpusHead"u8, 1, 1, 0x38, 1, 0x80, 0xBB, 0, 0, 0, 0, 0];
+        var ogg = new OggBuilder().Page(1, 0, 2, head).SpanningPacket(1, tags[..^2], 0).Page(1, 960, 4, [0xF8, 1, 2, 3]);
+
+        Report report = Analyzer.CreateDefault().Analyze("cut.opus", new MemoryStream(ogg.Bytes));
+
+        Assert.Contains(report.Findings, f => f.Code == "vorbis-comment.length-overrun");
+        Assert.DoesNotContain(report.Streams.SelectMany(s => s.StatedLevels), l => l.Field == "R128_TRACK_GAIN");
+    }
+
     // Every fixture whose manifest lists its stated entries. A manifest that lost its list fails the theory below, and a new one is added here.
     private static readonly string[] Listed =
     [
-        "flac/built-comment-replaygain.expected.json",
+        "ac3/emdf-loudness-1plus1.expected.json",
+        "ac3/emdf-loudness-ac3.expected.json",
+        "ac3/emdf-loudness-all.expected.json",
+        "ac3/emdf-loudness-boundary.expected.json",
+        "ac3/emdf-loudness-changing.expected.json",
+        "ac3/emdf-loudness-crc.expected.json",
+        "ac3/emdf-loudness-dependent.expected.json",
+        "ac3/emdf-loudness-dialnorm-half.expected.json",
+        "ac3/emdf-loudness-dialnorm-quiet.expected.json",
+        "ac3/emdf-loudness-dialnorm-zero.expected.json",
+        "ac3/emdf-loudness-dialnorm.expected.json",
+        "ac3/emdf-loudness-extended.expected.json",
+        "ac3/emdf-loudness-fill.expected.json",
+        "ac3/emdf-loudness-not-compared.expected.json",
+        "ac3/emdf-loudness-repeated.expected.json",
+        "ac3/emdf-loudness-short.expected.json",
+        "ac3/emdf-loudness-version-extended.expected.json",
+        "ac3/emdf-loudness-version.expected.json",
+        "ac3/emdf-payloads.expected.json",
+        "asf/stated-gain-cut.expected.json",
+        "asf/stated-gain-invalid.expected.json",
+        "asf/stated-gain.expected.json",
         "flac/built-comment-replaygain-invalid.expected.json",
+        "flac/built-comment-replaygain.expected.json",
         "flac/external-metaflac-replaygain.expected.json",
+        "matroska/tags-stated-gain-invalid.expected.json",
+        "matroska/tags-stated-gain-targets.expected.json",
+        "matroska/tags-stated-gain.expected.json",
+        "mp4/loudness-box-faults.expected.json",
+        "mp4/loudness-boxes.expected.json",
+        "mp4/two-tracks-replaygain.expected.json",
         "ogg/external-opusenc-replaygain.expected.json",
         "ogg/opus-r128-gains.expected.json",
         "ogg/opus-r128-invalid.expected.json",
@@ -94,13 +223,24 @@ public class StatedRouteTests
         "tags/external-mutagen-id3v24-rva2.expected.json",
         "tags/external-rsgain-id3v2.expected.json",
         "tags/id3v22-rva.expected.json",
-        "tags/id3v23-rvad.expected.json",
         "tags/id3v23-rvad-no-bits.expected.json",
+        "tags/id3v23-rvad.expected.json",
         "tags/id3v24-rva2.expected.json",
         "tags/replaygain-invalid.expected.json",
         "tags/replaygain-two-tags.expected.json",
         "truehd/built-dialogue-normalization.expected.json",
-        "truehd/built-sixteen-channel-meaning.expected.json",
+        "truehd/built-sixteen-channel-all-kinds.expected.json",
+        "truehd/built-sixteen-channel-count.expected.json",
+        "truehd/built-sixteen-channel-cut.expected.json",
+        "truehd/built-sixteen-channel-feeds-objects.expected.json",
+        "truehd/built-sixteen-channel-feeds-spatial.expected.json",
+        "truehd/built-sixteen-channel-feeds.expected.json",
+        "truehd/built-sixteen-channel-illegal.expected.json",
+        "truehd/built-sixteen-channel-lfe-objects.expected.json",
+        "truehd/built-sixteen-channel-objects.expected.json",
+        "truehd/built-sixteen-channel-reserved.expected.json",
+        "truehd/built-sixteen-channel-spatial-objects.expected.json",
+        "truehd/built-sixteen-channel-spatial.expected.json",
         "wavpack/external-wvgain-replaygain.expected.json",
     ];
 

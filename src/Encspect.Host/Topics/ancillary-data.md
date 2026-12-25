@@ -1,7 +1,7 @@
 ---
 id: ancillary-data
 title: Ancillary data
-related: bit-reservoir, encoder-detection, mp3pro, mp3-surround, mpeg-multichannel
+related: bit-reservoir, encoder-detection, mp3pro, mp3v, mp3-surround, mpeg-multichannel
 references: ISO/IEC 11172-3 2.4.1.8, 2.4.2.8; ISO/IEC 13818-3 2.5.1.9
 ---
 

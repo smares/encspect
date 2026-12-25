@@ -340,6 +340,10 @@ internal sealed partial class FileReader
         {
             Collect(definition, header, node, new Leaf(u, s, d, text, bytes, length));
         }
+        else if (isPlaced)
+        {
+            UnreadableTarget(definition);
+        }
     }
 
     // The binary elements whose bytes are shown: checksums, IDs and UIDs.

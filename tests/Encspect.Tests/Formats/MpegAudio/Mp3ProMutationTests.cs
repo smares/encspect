@@ -326,7 +326,10 @@ public class Mp3ProMutationTests
         long unwrittenCount = unwritten.Count(u => u);
         Assert.Equal(lostCount * 1152L, measurements.LostSamples);
         long delayed = Enumerable.Range(1, frames - 1).Count(i => !unwritten[i] && unwritten[i - 1]) * (long)Mp3ProSpanTests.Delayed;
-        Assert.Equal((unwrittenCount - lostCount) * 1152L - mainDataUnavailable + delayed, measurements.WithheldByReason[WithholdReason.AfterGap]);
+        // And the written frames while the chirp factors may differ, or up to a header that differs, after each run of them.
+        long chirpRuns = Enumerable.Range(0, frames).Count(i => records[i].Decision == SbrDecision.Lost && (i == 0 || records[i - 1].Decision != SbrDecision.Lost)) + 1L;
+        long afterGap = (unwrittenCount - lostCount) * 1152L - mainDataUnavailable + delayed;
+        Assert.InRange(measurements.WithheldByReason[WithholdReason.AfterGap], afterGap, afterGap + (chirpRuns * Mp3ProSpanTests.ChirpReach));
 
         var failed = new bool[frames];
         int failedRecords = 0;
@@ -348,7 +351,7 @@ public class Mp3ProMutationTests
         }
 
         long Failed(int count) => Enumerable.Range(0, count).Sum(i => Mp3ProSpanTests.LeftOut(failed, unwritten, i));
-        Assert.Equal(Failed(frames), measurements.WithheldByReason[WithholdReason.ChecksumFailed]);
+        Assert.InRange(measurements.WithheldByReason[WithholdReason.ChecksumFailed], Failed(frames), Failed(frames) + (Math.Max(1, failedRecords) * Mp3ProSpanTests.ChirpReach));
         ChecksumTally tally = stream.Verification!.Checksums.Single(c => c.Name == "SBR CRC-7");
         Assert.True(tally.Failed >= failedRecords, $"{what}: the tally counts {tally.Failed} failed CRCs, the records {failedRecords}");
         int baselineFailed = (int)baseline.Streams.Single(s => s.Codec is not null).Verification!.Checksums.Single(c => c.Name == "SBR CRC-7").Failed;
@@ -369,7 +372,7 @@ public class Mp3ProMutationTests
 
             (Report cut, _) = Decode(data[..(int)frameNodes[n].Offset]);
             long count = cut.Streams.Single(s => s.Codec is not null).Measurements!.WithheldByReason[WithholdReason.ChecksumFailed];
-            Assert.True(count == Failed(n), $"{what}: {count} samples are withheld as checksum failed before frame {n}, expected {Failed(n)}");
+            Assert.True(count >= Failed(n) && count <= Failed(n) + (Math.Max(1, failedRecords) * Mp3ProSpanTests.ChirpReach), $"{what}: {count} samples are withheld as checksum failed before frame {n}, expected {Failed(n)}");
         }
 
         string[] added = report.Findings.Select(f => f.Code).Distinct().Except(baselineCodes).ToArray();

@@ -158,7 +158,8 @@ public sealed partial class MpegAudioParser
         }
 
         bool isMp3Pro = pro is { IsMp3Pro: true };
-        if (isMp3Pro)
+        bool isDoubled = isMp3Pro || state.Build.PlusVScans.Any(p => p.FirstFrame >= start && p.FirstFrame < end && p.IsDoubled);
+        if (isDoubled)
         {
             samples *= 2;
             lost *= 2;
@@ -168,7 +169,7 @@ public sealed partial class MpegAudioParser
         {
             Nodes = regions.Select(r => r.Node!).ToList(),
             Codec = $"{header.VersionName} Layer {header.LayerName}",
-            SampleRate = isMp3Pro ? header.SampleRate * 2 : header.SampleRate,
+            SampleRate = isDoubled ? header.SampleRate * 2 : header.SampleRate,
             Channels = layout.Count,
             ChannelMode = header.ChannelMode,
             ChannelLayout = layout,
@@ -316,7 +317,8 @@ public sealed partial class MpegAudioParser
         }
 
         StreamCoding coding = new(state.Build, offsets, count, regions, new MpegHeader(frames[firstAudio].Header), hasTwoChannels, hasJointStereo,
-            state.Build.ProScans.FirstOrDefault(p => p.FirstFrame >= start && p.FirstFrame < end));
+            state.Build.ProScans.FirstOrDefault(p => p.FirstFrame >= start && p.FirstFrame < end),
+            state.Build.PlusVScans.FirstOrDefault(p => p.FirstFrame >= start && p.FirstFrame < end));
         int n = 0;
         for (int i = start; i < end; i++)
         {

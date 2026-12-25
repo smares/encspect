@@ -1,0 +1,47 @@
+{
+ "description": "external-windows-wma10pro-cbr-32k-sangle.wma without the packet of its fourth media object: in the 32 kbit/s mode the frames after the gap wait for the next superframe header. Not an encoder's output (decoded by Windows in run 46756034959 of windows-wma-decode.yml).",
+ "bytes": 15784,
+ "sha256": "612745b4ec6074f8d0a84e1cabc07ac3f90d612796de4a1ff2ed833862bf68c0",
+ "reproducible": true,
+ "note": "Written by the script from the committed source; running it again gives the same bytes.",
+ "derived": {
+  "from": "external-windows-wma10pro-cbr-32k-sangle.wma",
+  "tool": "scripts/fixtures/windows/make_wma_damaged_variants.py",
+  "note": "Not an encoder's output: the source's bytes with a cut or damage added.",
+  "source": {
+   "source": {
+    "file": "pro-2ch-32000-16-sangle-32k.wma",
+    "sha256": "0eae979bd2e9ab5b1daa581269d3bd91098020774d9e6ca0d8851087a548bd04",
+    "packets": 55
+   },
+   "encoder": {
+    "tool": "Media Foundation's Sink Writer with Microsoft's WMA encoder (wmadmoe.dll), the properties set through the encoder's IPropertyStore",
+    "path": "media-foundation-sink-writer",
+    "mode": "cbr"
+   },
+   "derivation": "header objects and the first packets byte for byte; sizes, packet counts and durations rewritten",
+   "input": {
+    "signal": "a tone whose channels change their phase",
+    "channels": 2,
+    "rate": 32000,
+    "bits": 16,
+    "generator": "wma_pro_32k_signals.py"
+   },
+   "actual": {
+    "format_tag": 354,
+    "channels": 2,
+    "rate": 32000,
+    "bytes_per_second": 4000,
+    "bits": 16
+   },
+   "run": 51319813073,
+   "runner": {
+    "image_os": "windows-2025-vs2026",
+    "image_version": "20261213.340.1",
+    "windows": "Microsoft Windows Server 2025",
+    "windows_version": "10.0.26100",
+    "architecture": "AMD64"
+   }
+  }
+ }
+}

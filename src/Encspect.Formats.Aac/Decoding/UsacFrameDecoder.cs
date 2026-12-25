@@ -141,6 +141,7 @@ internal sealed class UsacFrameDecoder : IFrameDecoder
     private readonly float[] _lpdFac = new float[256];
     private readonly float[] _lpdSlope;
     private readonly float[] _lpdShortSlope;
+    private readonly bool[] _isTailLost;
     private bool _isLpdTainted;
     // The same after a unit that failed its checksum: written, and left out of the measurements (UsacLpd.Taint).
     private bool _isLpdFailTainted;
@@ -221,6 +222,7 @@ internal sealed class UsacFrameDecoder : IFrameDecoder
 
     private int SettleUnits => SbrSettleUnits + (_isXoverVarying ? VaryingCrossoverSettleUnits : 0);
     private int _sbrSettle;
+    private int _chirpSettle;
     private int _headerSettle;
     private FailSpan _fail;
 
@@ -265,6 +267,7 @@ internal sealed class UsacFrameDecoder : IFrameDecoder
         _isLpd = new bool[_channels];
         _prevLpd = new bool[_channels];
         _preTaint = new bool[_channels];
+        _isTailLost = new bool[_channels];
         _isAtStart = new bool[_channels];
         _tail = new float[_channels][];
         for (int ch = 0; ch < _channels; ch++)
@@ -495,6 +498,7 @@ internal sealed class UsacFrameDecoder : IFrameDecoder
         {
             Reset(record);
             Array.Fill(_isAtStart, isStart);
+            Array.Fill(_isTailLost, follows);
             _sbrGapLeak = 0;
             _sbrFailLeak = 0;
             _sbrStartLeak = 0;
@@ -503,6 +507,11 @@ internal sealed class UsacFrameDecoder : IFrameDecoder
         if (follows)
         {
             Array.Fill(_isThresholdLost, true);
+            foreach (SbrElement? element in _sbrElements)
+            {
+                element?.ForgetChirp(false);
+            }
+
             _untrusted = AfterGapSpan;
             Array.Fill(_isSavedLost, true);
             Array.Fill(_isAlphaLost, true);
@@ -590,6 +599,8 @@ internal sealed class UsacFrameDecoder : IFrameDecoder
         _wasWithheld = _untrusted > 0;
         _changesAfterWithheld = false;
         _sbrSettle = Math.Max(0, _sbrSettle - 1);
+        bool isChirpSettling = _chirpSettle > 0;
+        _chirpSettle = Math.Max(0, _chirpSettle - 1);
         bool isStartUp = _isStartUpTainted;
         _isStartUpTainted = false;
         _isLpdTainted = false;
@@ -646,6 +657,11 @@ internal sealed class UsacFrameDecoder : IFrameDecoder
         if (isFailWithheld)
         {
             _context.WithholdFromMeasurements(frame.FirstSample + skip, kept);
+        }
+
+        if (isChirpSettling)
+        {
+            _context.WithholdFromMeasurements(frame.FirstSample + skip, kept, WithholdReason.AfterGap);
         }
 
         if (_gainSpan > 0)
@@ -979,6 +995,7 @@ internal sealed class UsacFrameDecoder : IFrameDecoder
                 _prevLpd[ch] = false;
             }
 
+            _isTailLost[ch] = false;
             _isAtStart[ch] = false;
             bool isFromStartUp = _lpd[ch]?.IsFromStartUp == true;
             _isUnitStartTainted |= isTainted && isFromStartUp;
@@ -1076,12 +1093,13 @@ internal sealed class UsacFrameDecoder : IFrameDecoder
 
             if (isUpmixFirst)
             {
-                RunUpmixFirst(record, unit, e, element, slot);
+                RunUpmixFirst(record, unit, e, element, slot, failsChecksum);
                 SettleEnvelope(e, element, slot, sbrChannels);
                 continue;
             }
 
             element.Process(_planar, _elementFirst[e], _lines, slot);
+            SettleChirp(element, failsChecksum);
             SettleEnvelope(e, element, slot, sbrChannels);
             if (isMps)
             {
@@ -1103,6 +1121,23 @@ internal sealed class UsacFrameDecoder : IFrameDecoder
         int width = _elementWidth[e];
         UsacElementLayout layout = _setup.Elements[e];
         return width == 0 || layout.Kind == "LFE" ? 0 : _mps[e] is not null && layout.StereoConfigIndex != 3 ? 1 : Math.Min(width, 2);
+    }
+
+    // This unit and the one after it, which the filter banks' histories reach, are left out while the chirp factors may differ.
+    private void SettleChirp(SbrElement element, bool failsChecksum)
+    {
+        if (failsChecksum)
+        {
+            element.ForgetChirp(true);
+        }
+        else if (element.IsChirpUnsettled && element.IsChirpUnsettledByFailure)
+        {
+            _headerSettle = Math.Max(_headerSettle, 2);
+        }
+        else if (element.IsChirpUnsettled)
+        {
+            _chirpSettle = 2;
+        }
     }
 
     private bool IsSbrHeaderDoubtful(int e, ReadOnlySpan<int> slot, bool failsChecksum)
@@ -1188,7 +1223,7 @@ internal sealed class UsacFrameDecoder : IFrameDecoder
 
     // stereoConfigIndex 3: both core channels (downmix and residual, or the pseudo left/right pair) go through the analysis alone, the upmix makes the two channels' QMF domains, and the
     // high band of each is made from its upmixed low band with the pair's SBR data (ixheaacd_sbr_dec_from_mps).
-    private void RunUpmixFirst(ReadOnlySpan<int> record, int unit, int e, SbrElement element, ReadOnlySpan<int> sbrSlot)
+    private void RunUpmixFirst(ReadOnlySpan<int> record, int unit, int e, SbrElement element, ReadOnlySpan<int> sbrSlot, bool failsChecksum)
     {
         ReadOnlySpan<int> slot = FindMps(record, unit, e);
         element.AnalyzeForUpmix(_planar, _elementFirst[e], _lines, _upmixRe, _upmixIm);
@@ -1206,6 +1241,7 @@ internal sealed class UsacFrameDecoder : IFrameDecoder
 
         StepMps(e);
         element.Process(_planar, _elementFirst[e], _lines, sbrSlot, mps);
+        SettleChirp(element, failsChecksum);
         for (int c = 0; c < 2; c++)
         {
             mps.SynthesizeSamples(c, element.Real(c), element.Imaginary(c), _sbrPlanar.AsSpan((_outFirst[e] + c) * _outputLines, _outputLines));
@@ -1254,6 +1290,12 @@ internal sealed class UsacFrameDecoder : IFrameDecoder
         {
             _isThresholdLost[ch] = false;
             lpd.Distrust();
+        }
+
+        // The unit after a gap starts from no tail: what was before it may have been of either core.
+        if (_isTailLost[ch] && !_prevLpd[ch])
+        {
+            lpd.LoseTail();
         }
 
         lpd.Decode(slot, ref _seed[ch], _prevLpd[ch], _tail[ch], _lastSequence[ch] == 2, output, _isAtStart[ch]);

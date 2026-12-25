@@ -240,7 +240,73 @@
                   "name": "Text",
                   "value": " 000006A0 00000000 00004016 00000000 0000110A 00000000 0000476B 00000000 00001743 00000000",
                   "offset": 98,
-                  "length": 90
+                  "length": 90,
+                  "children": [
+                    {
+                      "name": "Average Perceived Power Coefficient, Left",
+                      "value": 1696,
+                      "offset": 99,
+                      "length": 8
+                    },
+                    {
+                      "name": "Average Perceived Power Coefficient, Right",
+                      "value": 0,
+                      "offset": 108,
+                      "length": 8
+                    },
+                    {
+                      "name": "Maximum Perceived Power Coefficient, Left",
+                      "value": 16406,
+                      "offset": 117,
+                      "length": 8
+                    },
+                    {
+                      "name": "Maximum Perceived Power Coefficient, Right",
+                      "value": 0,
+                      "offset": 126,
+                      "length": 8
+                    },
+                    {
+                      "name": "Maximum Perceived Power Time, Left",
+                      "value": 4362,
+                      "unit": "ms",
+                      "offset": 135,
+                      "length": 8
+                    },
+                    {
+                      "name": "Maximum Perceived Power Time, Right",
+                      "value": 0,
+                      "unit": "ms",
+                      "offset": 144,
+                      "length": 8
+                    },
+                    {
+                      "name": "Peak Amplitude, Left",
+                      "value": 18283,
+                      "offset": 153,
+                      "length": 8
+                    },
+                    {
+                      "name": "Peak Amplitude, Right",
+                      "value": 0,
+                      "offset": 162,
+                      "length": 8
+                    },
+                    {
+                      "name": "Peak Amplitude Time, Left",
+                      "value": 5955,
+                      "unit": "ms",
+                      "offset": 171,
+                      "length": 8
+                    },
+                    {
+                      "name": "Peak Amplitude Time, Right",
+                      "value": 0,
+                      "unit": "ms",
+                      "offset": 180,
+                      "length": 8
+                    }
+                  ]
                 }
               ]
             },
@@ -100830,6 +100896,25 @@
             }
           ]
         },
+        "statedLevels": [
+          {
+            "quantity": "peak",
+            "scope": null,
+            "value": -5.07,
+            "unit": "dBFS",
+            "reference": null,
+            "field": "iTunNORM",
+            "carrier": "ID3v2",
+            "isFileLevel": true,
+            "isApplied": false,
+            "path": [
+              0,
+              4,
+              4,
+              6
+            ]
+          }
+        ],
         "series": [
           {
             "name": "Bitrate",

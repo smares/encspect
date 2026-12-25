@@ -42,6 +42,7 @@ internal static class Topics
     public const string EncoderDetection = "encoder-detection";
     public const string Mp3Pro = "mp3pro";
     public const string Mp3Surround = "mp3-surround";
+    public const string Mp3V = "mp3v";
     public const string CodedBandwidth = "coded-bandwidth";
     public const string Sbr = "sbr";
     public const string ReplicatedBands = "replicated-bands";
@@ -204,6 +205,8 @@ internal static class Explain
     public const string LameMinimumBitrate = "The lowest bitrate the encoder was allowed in VBR; 255 means 255 kbps or more.";
     public const string EncoderDelay = "Samples the encoder added before the audio, which a gapless player drops.";
     public const string EncoderPadding = "Samples the encoder added after the audio to fill the last frame, which a gapless player drops.";
+    public const string PlusVEncoderDelay = "Samples the encoder added before the audio, which a gapless player drops: twice the stored figure, as the MP3+V output has twice the core's rate.";
+    public const string PlusVEncoderPadding = "Samples the encoder added after the audio to fill the last frame, which a gapless player drops: twice the stored figure, as the MP3+V output has twice the core's rate.";
     public const string NoiseShaping = "The noise shaping mode of LAME's quantization, 0 to 3.";
     public const string StereoMode = "The stereo mode the encoder was set to, which the frame headers do not show, such as forced mid/side or auto.";
     public const string HasUnwiseSettings = "The LAME tag's 'unwise settings used' bit.";

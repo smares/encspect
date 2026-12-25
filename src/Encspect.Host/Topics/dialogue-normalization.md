@@ -1,7 +1,7 @@
 ---
 id: dialogue-normalization
 title: Dialogue normalization and dynamic range control
-related: stated-gain-and-loudness, ac3-frames-and-bsi, dts-core-frames, replaygain, loudness
+related: stated-gain-and-loudness, ac3-frames-and-bsi, dts-core-frames, replaygain, loudness, eac3-loudness-metadata
 references: ATSC A/52:2018 5.4.2.8 to 5.4.2.10, 5.4.3.3 to 5.4.3.6, 7.6, 7.7, Annex E 3.8.5; ETSI TS 102 114 5.4.2 Tables 5-8 and 5-20, 5.5.1, 5.8.3, 7.5.3.3, 7.5.3.4, Annex D.4; Dolby TrueHD (MLP), High-level bitstream description, 7 February 2018, 3.3, 4.3
 ---
 
@@ -13,6 +13,6 @@ references: ATSC A/52:2018 5.4.2.8 to 5.4.2.10, 5.4.3.3 to 5.4.3.6, 7.6, 7.7, An
 
 **In DTS.** DIALNORM and VERNUM together give the gain DNG: 0 to -15 dB for VERNUM 7, -16 to -31 dB for VERNUM 6, and 0 dB, no normalization, for other revisions. It scales the decoder's output. With the DYNF flag, each subframe also carries a dynamic range coefficient, RANGE, from -31.75 to +32 dB in 0.25 dB steps. A Rev2 auxiliary data chunk may state its own of both, which count instead. An extension substream states such a code per asset (nuDRCCode).
 
-**In Dolby TrueHD.** Each major sync states a value for the 2-, 6- and 8-channel presentations, 1 to 63 (2-channel) or 1 to 31 (6 and 8) as -1 to -63 or -31 LKFS; 0 is reserved and read as -31.
+**In Dolby TrueHD.** Each major sync states a value for each presentation (2, 6, 8 and 16 channels), 1 to 63 (2-channel) or 1 to 31 (6, 8 and 16) as -1 to -63 or -31 LKFS; 0 is reserved and read as -31.
 
 **What you see.** dialnorm and compr in each frame's bit stream information, dynrng in the blocks that carry it, with their gains in dB. The statistics and the [Stated block](stated-gain-and-loudness) list the dialnorm values; the statistics also count the frames with compr and the blocks with dynrng. The series "DRC Gain" (dynrng, DTS's RANGE, Rev2 values, nuDRCCode and revision 2 codes) and "Compression Gain" (compr) have a point for each frame that states one, at its lowest value. The analyzer applies none of them. Unlike [ReplayGain](replaygain) tags, these are part of the coding.

@@ -1,0 +1,161 @@
+{
+ "description": "Every code word of the three tables of the PlusV Specification 4.3, in lean blocks: level differences with the table of each step, frequency differences with table 3.",
+ "crosscheck": false,
+ "encoder": {
+  "tool": "hand-built (scripts/fixtures/make_plusv_fixtures.py)",
+  "info_frame": false,
+  "version": "2",
+  "layer": 3,
+  "sample_rate": 22050,
+  "channel_mode": "Stereo",
+  "bitrate": 64
+ },
+ "ffprobe_packets": [
+  [
+   0,
+   208
+  ],
+  [
+   208,
+   208
+  ],
+  [
+   416,
+   208
+  ],
+  [
+   624,
+   208
+  ],
+  [
+   832,
+   208
+  ],
+  [
+   1040,
+   208
+  ],
+  [
+   1248,
+   208
+  ],
+  [
+   1456,
+   208
+  ],
+  [
+   1664,
+   208
+  ],
+  [
+   1872,
+   208
+  ],
+  [
+   2080,
+   208
+  ],
+  [
+   2288,
+   208
+  ],
+  [
+   2496,
+   208
+  ],
+  [
+   2704,
+   208
+  ],
+  [
+   2912,
+   208
+  ],
+  [
+   3120,
+   208
+  ],
+  [
+   3328,
+   208
+  ],
+  [
+   3536,
+   208
+  ],
+  [
+   3744,
+   208
+  ],
+  [
+   3952,
+   208
+  ],
+  [
+   4160,
+   208
+  ],
+  [
+   4368,
+   208
+  ],
+  [
+   4576,
+   208
+  ],
+  [
+   4784,
+   208
+  ],
+  [
+   4992,
+   208
+  ],
+  [
+   5200,
+   208
+  ],
+  [
+   5408,
+   208
+  ]
+ ],
+ "findings": [
+  "mpeg-audio.mp3v"
+ ],
+ "statistics": {
+  "Statistics/Channel Modes": "1 mode",
+  "Statistics/Channel Modes/Stereo": "27 frames (100.0%)",
+  "Statistics/Stereo Coding": "27 frames",
+  "Statistics/Stereo Coding/Left/right stereo": "27 frames (100.0%)",
+  "Statistics/Bitrate Distribution/64 kbps/Unpadded": "27 frames of 208 bytes",
+  "Statistics/Block Usage": "54 granules",
+  "Statistics/Block Usage/Long": "54 granules (100.0%)",
+  "Statistics/Block Sizes": "54 granules",
+  "Statistics/Block Sizes/Long, start and stop": "54 granules (100.0%)",
+  "Statistics/Global Gain/Channel 0/Minimum": "0",
+  "Statistics/Global Gain/Channel 0/Maximum": "0",
+  "Statistics/Global Gain/Channel 1/Minimum": "0",
+  "Statistics/Global Gain/Channel 1/Maximum": "0",
+  "Statistics/Ancillary Data": "5049 bytes",
+  "Statistics/Ancillary Data/Share": "89.9 %",
+  "Statistics/Ancillary Data/Data Rate": "57.3 kbps",
+  "Statistics/Ancillary Data/Smallest Nonzero Amount": "187 bytes",
+  "Statistics/Ancillary Data/Largest Amount": "187 bytes",
+  "Statistics/UsesPadding": "false",
+  "Statistics/UsesScfsi": "false",
+  "Statistics/UsesScalefactorScaling": "false",
+  "Statistics/Scalefactor Scaling": "0.0 %",
+  "Statistics/Average Main Data Begin": "0.0 bytes",
+  "Statistics/Maximum Main Data Begin": "0 bytes"
+ },
+ "enhancement": "MP3+V (PlusV)",
+ "plusv": {
+  "decisions": {
+   "Decoded": 27
+  },
+  "fat_blocks": 3,
+  "lean_blocks": 51,
+  "data_bytes": 1505
+ }
+}

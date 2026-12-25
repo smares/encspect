@@ -2,6 +2,7 @@ using System.Globalization;
 using System.Runtime.InteropServices;
 using Encspect.Core;
 using Encspect.Formats.MpegAudio.Mp3Pro;
+using Encspect.Formats.MpegAudio.PlusV;
 
 namespace Encspect.Formats.MpegAudio;
 
@@ -135,6 +136,7 @@ public sealed partial class MpegAudioParser : IFormatParser, ICodecParser
             position = tag?.End ?? position;
         }
 
+        stream.Feed.Settle(stream, build.Frames.Count);
         DecideMultichannel(stream);
         stream.Feed.DecodeDeferred(stream);
         CheckMusicCrcs(stream);
@@ -596,7 +598,7 @@ public sealed partial class MpegAudioParser : IFormatParser, ICodecParser
         DecodeFeed feed = state.Feed;
         if (feed.Previous is not { } previousHeader || !header.IsSameStream(previousHeader))
         {
-            feed.StartStream(index, region.Node, header);
+            feed.StartStream(state, index, region.Node, header);
         }
 
         feed.Previous = header;
@@ -2133,6 +2135,9 @@ public sealed partial class MpegAudioParser : IFormatParser, ICodecParser
 
         // The mp3PRO scans of the regions whose streams pass the evidence test.
         public List<Mp3ProScan> ProScans { get; } = [];
+
+        // The MP3+V scans of the streams that pass the evidence test.
+        public List<PlusVScan> PlusVScans { get; } = [];
 
         public ChunkedList<MainDataRun> Runs { get; } = new();
 
