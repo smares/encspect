@@ -235,10 +235,10 @@ public class Ac3DamagedUnitsTests
 
     // The E-AC-3 frames of eac3-signal-transient.eac3 in a Matroska file, one frame to a Cluster, the Cluster of the last frame (11, from sample 16896) with a CRC-32 that fails; the frames'
     // own CRCs hold, so nothing is silenced and the transient data is used. Frame 11's right channel states a transient 692 samples into the frame with length 71: its block starts at
-    // 17152, so the pre-noise is 436, the correction covers 436 + 71 + 256 = 763 samples before 17588 and starts at 16825, 71 samples before the frame. No frame follows, so the withheld
-    // range is [16825, 18432): the frame's own 1,536 samples and the 71 before it, which the frame's data rewrites.
+    // 17152, so the pre-noise is 436, the correction covers 436 + 71 + 256 = 763 samples before 17588 and starts at 16825, 71 samples before the frame. The failed packet's data may be
+    // damaged, so the whole reach of a correction before the frame, 1,024 samples, is left out: [15872, 18432), with no frame after it.
     [Fact]
-    public void AFrameThatFailsOnlyItsContainersCheckWithholdsTheEarlierSamplesItsTransientDataRewrites()
+    public void AFrameThatFailsOnlyItsContainersCheckWithholdsTheWholeReachBeforeIt()
     {
         byte[] source = File.ReadAllBytes(Path.Combine(Fixtures.FixtureDirectory, "ac3/eac3-signal-transient.eac3"));
         const int failing = 11;
@@ -258,7 +258,7 @@ public class Ac3DamagedUnitsTests
 
         Assert.Contains(report.Findings, f => f.Code == "matroska.crc-mismatch");
         Assert.Equal(0, report.Streams[0].Verification!.Checksums.Sum(c => c.Failed));
-        Assert.Equal(18432 - 16825, report.Streams[0].Measurements!.WithheldSamples);
+        Assert.Equal(18432 - (16896 - 1024), report.Streams[0].Measurements!.WithheldSamples);
         Assert.DoesNotContain(report.Findings, f => f.Code is "decode.failed" or "measure.failed");
     }
 
