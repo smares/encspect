@@ -33,7 +33,7 @@ public class MeasuredBoundTests(ITestOutputHelper output)
         new("E-AC-3 transients", "e-ac-3", OwnChecks, ["ac3/eac3-signal-transient.eac3"]),
         new("E-AC-3 enhanced coupling", "e-ac-3", OwnChecks, ["ac3/eac3-signal-ecpl.eac3"]),
         new("DTS", "dts", [DamageKind.LostUnit, DamageKind.ZeroedUnit], ["dts/external-ffmpeg-stereo-44k-256k.dts", "dts/external-*.dts", "dts/subframes-*.dts", "dts/core-*.dts", "dts/amode-*.dts"]),
-        new("DTS in Matroska", "dts", Units, ["matroska/external-mkvmerge-dts.mka", "matroska/external-ffmpeg-dts-51.mka", "matroska/dts-frames.mka"], 30862),
+        new("DTS in Matroska", "dts", Units, ["matroska/external-mkvmerge-dts.mka", "matroska/external-ffmpeg-dts-51.mka", "matroska/dts-frames.mka"]),
         new("Musepack", "musepack", [DamageKind.LostUnit], ["musepack/external-mpcenc-standard.mpc", "musepack/external-*.mpc", "musepack/derived-*.mpc"]),
         new("Layer I", "mpeg-audio", OwnChecks, ["mpeg-audio/external-cro2-stereo.mp1", "mpeg-audio/external-*.mp1", "dcc-studio/*.mpp"]),
         new("Layer II", "mpeg-audio", OwnChecks, ["mpeg-audio/external-ffmpeg-mp2.mp2", "mpeg-audio/external-*.mp2", "mpeg-audio/layer2/external-philips-*.mp2", "mpeg-audio/layer2/external-mctoolame-*.mp2"]),

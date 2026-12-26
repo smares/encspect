@@ -158,9 +158,12 @@ internal sealed class DtsAnalysis
             $"Zero bytes lie between frames in {Counts.Of(count, "place", "places")}, the first at {At(start)}; they are not audio, and the frames on both sides read as one stream.");
     }
 
+    // A unit is missing before the next one, which follows a gap.
+    public void NoteLoss() => _current?.Feed?.Gap();
+
     public void AddGap(long start, long end, bool leading, bool trailing, ISource source)
     {
-        _current?.Feed?.Gap();
+        NoteLoss();
         Frames.Add(Frame.Gap(start, end - start));
         var node = new Node("Gap", start, end - start, NodeValue.Integer(end - start, "bytes")) { Description = Explain.Gap };
         long length = end - start;

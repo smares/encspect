@@ -88,6 +88,12 @@ public sealed class DtsCodecParser : ICodecParser
                 }
 
                 analysis.Frames.Add(DtsAnalysis.Frame.Gap(offset, rest));
+                // The sample's access unit is dropped. Bytes after a unit that was read lose nothing.
+                if (position == source.Start)
+                {
+                    analysis.NoteLoss();
+                }
+
                 return;
             }
 
