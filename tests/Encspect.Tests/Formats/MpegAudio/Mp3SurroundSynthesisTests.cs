@@ -209,4 +209,27 @@ public class Mp3SurroundSynthesisTests
         Assert.Equal((3 * Set) + 100, Peak(front), 2.0);
         Assert.Equal(Peak(front) + delay, Peak(back), 2.0);
     }
+
+    // A smoothed level can lie on the half where it is rounded: bounds that are close but not equal are not done.
+    [Fact]
+    public void Bounds_are_done_only_when_they_are_equal()
+    {
+        var bounds = new SurroundBounds(new float[SurroundSynthesis.Channels, SurroundSyntax.Bands], new double[SurroundSynthesis.Channels]);
+        bounds.Lose();
+        bounds.Fade(0);
+        // After 420 sets of a steady band the bounds are less than 0.001 dB apart.
+        for (int set = 0; set < 420; set++)
+        {
+            for (int c = 0; c < SurroundSynthesis.Channels; c++)
+            {
+                bounds.Activity(c, 1, 0.5, out _);
+                for (int b = 0; b < SurroundSyntax.Bands; b++)
+                {
+                    bounds.Level(c, b, 3, 1.0, 576f / 22050, out _);
+                }
+            }
+        }
+
+        Assert.False(bounds.IsDone());
+    }
 }

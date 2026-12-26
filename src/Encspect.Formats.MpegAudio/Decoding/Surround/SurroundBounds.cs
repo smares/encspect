@@ -13,8 +13,8 @@ internal sealed class SurroundBounds
     private const float MostLevel = 24;
     private const double MarginFactor = 4;
 
-    // Bounds closer than these are one value; a margin below the last is none.
-    private const float LevelWidth = 1e-3f;
+    // Activities closer than this are one value; a margin below the last is none. Levels have no such width: a smoothed level can lie on the half where it is
+    // rounded, so the bounds are kept until they are equal.
     private const double ActivityWidth = 1e-9;
     private const double MarginGone = 1e-9;
 
@@ -128,7 +128,7 @@ internal sealed class SurroundBounds
 
             for (int b = 0; b < SurroundSyntax.Bands; b++)
             {
-                if (_high[c, b] - _low[c, b] > LevelWidth)
+                if (_high[c, b] != _low[c, b])
                 {
                     return false;
                 }
