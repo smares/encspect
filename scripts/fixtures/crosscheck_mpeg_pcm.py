@@ -36,6 +36,7 @@ import tempfile
 HERE = pathlib.Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 import mctoolamed_tool  # noqa: E402
+import make_dcc_studio_fixtures  # noqa: E402
 import minimp3_tool  # noqa: E402
 import work_folder  # noqa: E402
 
@@ -346,11 +347,24 @@ NOT_COMPARED = {
 
 
 def default_files():
-    every = sorted(FIXTURES.glob("mpeg-audio/**/*.mp3")) + sorted(FIXTURES.glob("mpeg-audio/**/*.mp2")) + sorted(FIXTURES.glob("mpeg-audio/**/*.mp1"))
+    every = sorted(FIXTURES.glob("mpeg-audio/**/*.mp3")) + sorted(FIXTURES.glob("mpeg-audio/**/*.mp2")) + sorted(FIXTURES.glob("mpeg-audio/**/*.mp1")) + sorted(FIXTURES.glob("dcc-studio/external-*.mpp"))
     unknown = sorted(set(NOT_COMPARED) - {p.name for p in every})
     if unknown:
         raise SystemExit(f"NOT_COMPARED names no fixture: {', '.join(unknown)}")
     return [p for p in every if p.name not in NOT_COMPARED]
+
+
+def unpacked(path, work):
+    """A DCC-Studio .mpp as the Layer I stream its frames make (the rate field and the records' filling left out), for the references, which read no .mpp; written into work."""
+    data = path.read_bytes()
+    out = work / (path.stem + ".mp1")
+    out.write_bytes(b"".join(data[offset : offset + length] for offset, length in make_dcc_studio_fixtures.frames(data)))
+    return out
+
+
+def mpg123_reference(path):
+    """mpg123's floats of a stream without a VBR header frame, which it decodes from the first frame on."""
+    return subprocess.run(["mpg123", "-q", "--no-gapless", "-e", "f32", "-s", str(path)], capture_output=True, check=True).stdout
 
 
 def is_header_frame(data, offset, length):
@@ -830,7 +844,9 @@ def main(argv=None):
                 failed += 1 if problems else 0
                 print(f"FAIL {path.name}: " + "; ".join(problems) if problems else f"ok   {path.name} ({note})")
                 continue
-            reference = minimp3_reference(binary, path, work, streams[0].get("frameOffsets"))
+            # The references read the frames of a .mpp unpacked; the analyzer's positions are those of the frames either way.
+            stream_path = unpacked(path, work) if path.suffix == ".mpp" else path
+            reference = minimp3_reference(binary, stream_path, work, None if path.suffix == ".mpp" else streams[0].get("frameOffsets"))
             layer = reference[3] if reference is not None else None
             if reference is None:
                 seen_minimp3.add(path.name)
@@ -872,8 +888,11 @@ def main(argv=None):
                         only = outcome["notComparedOnlyInAnalyzer"] + outcome["notComparedOnlyInReference"]
                         if only:
                             notes.append(f"minimp3: positions only one side has: analyzer {outcome['notComparedOnlyInAnalyzer']}, reference {outcome['notComparedOnlyInReference']}")
-                        problems += position_problems(path, outcome, layer, reference[4])
-            second = ffmpeg_reference(args.ffmpeg, path, layer)
+                        problems += position_problems(stream_path, outcome, layer, reference[4])
+            if path.suffix == ".mpp":
+                _, third = compare(manifest, mpg123_reference(stream_path), streams[0]["channels"], "mpg123")
+                problems += third
+            second = ffmpeg_reference(args.ffmpeg, stream_path, layer)
             if second is None:
                 seen_ffmpeg.add(path.name)
                 if path.name in FFMPEG_NOTHING:

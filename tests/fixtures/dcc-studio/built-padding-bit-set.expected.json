@@ -1,0 +1,43 @@
+{
+ "description": "A 48 kHz .mpp whose second frame sets its padding bit, for which its record has no room.",
+ "rate_field": 48,
+ "sample_rate": 48000,
+ "record_bytes": 384,
+ "frames": [
+  [
+   2,
+   384
+  ],
+  [
+   386,
+   384
+  ],
+  [
+   770,
+   384
+  ],
+  [
+   1154,
+   384
+  ],
+  [
+   1538,
+   384
+  ],
+  [
+   1922,
+   384
+  ],
+  [
+   2306,
+   384
+  ],
+  [
+   2690,
+   384
+  ]
+ ],
+ "findings": [
+  "dcc-studio.padding-bit-set"
+ ]
+}

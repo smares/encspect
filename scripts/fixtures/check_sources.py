@@ -59,6 +59,7 @@ import msaudio_tool
 import oxideav_mp3_tool
 import third_decoders_oxideav
 import uzura_tool
+import cro2_tool
 import gpac_tool
 import helix_tool
 import lame_win_tool
@@ -155,6 +156,7 @@ def sources():
     yield plugger_tool.ARCHIVE, plugger_tool.SHA256, plugger_tool.ADDRESSES
     yield hz8_mp3_tool.ARCHIVE, hz8_mp3_tool.SHA256, hz8_mp3_tool.ADDRESSES
     yield uzura_tool.ARCHIVE, uzura_tool.SHA256, uzura_tool.ADDRESSES
+    yield cro2_tool.ARCHIVE, cro2_tool.SHA256, cro2_tool.ADDRESSES
     for _version in msaudio_tool.VERSIONS.values():
         yield _version["archive"], _version["sha256"], _version["addresses"]
     # cdex.mu refuses GitHub's runners (403, 2026-12-05), so only the private copy is checked; msaudio_tool.py still tries cdex.mu first.

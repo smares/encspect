@@ -36,10 +36,10 @@ public class CorruptMpegFileTests
     public Task MutatedFixturesProduceReports(string name) => CorruptFiles.MutatedFixturesProduceReports(name);
 }
 
-// The fixtures in tests/fixtures/mpeg-audio/layer2, mpeg-audio/layer3 and mpeg-audio/emphasis.
+// The fixtures in tests/fixtures/mpeg-audio/layer2, mpeg-audio/layer3 and mpeg-audio/emphasis, and those of DCC-Studio's files (dcc-studio).
 public class CorruptLayerFileTests
 {
-    public static TheoryData<string> Names => CorruptFiles.Names(n => n.StartsWith("mpeg-audio/layer2/", StringComparison.Ordinal) || n.StartsWith("mpeg-audio/layer3/", StringComparison.Ordinal) || n.StartsWith("mpeg-audio/emphasis/", StringComparison.Ordinal) || n.StartsWith("mpeg-audio/extension/", StringComparison.Ordinal));
+    public static TheoryData<string> Names => CorruptFiles.Names(n => n.StartsWith("mpeg-audio/layer2/", StringComparison.Ordinal) || n.StartsWith("mpeg-audio/layer3/", StringComparison.Ordinal) || n.StartsWith("mpeg-audio/emphasis/", StringComparison.Ordinal) || n.StartsWith("mpeg-audio/extension/", StringComparison.Ordinal) || n.StartsWith("dcc-studio/", StringComparison.Ordinal));
 
     [Theory]
     [MemberData(nameof(Names))]
