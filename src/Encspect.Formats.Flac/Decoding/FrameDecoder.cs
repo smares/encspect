@@ -354,9 +354,24 @@ internal sealed class FrameDecoder : IFrameDecoder
         bool secondIsWide = !wide.IsEmpty && narrow[stride + n + SubframeLayout.IsWide] != 0;
         for (int i = 0; i < n; i++)
         {
-            (long left, long right) = Undo(header.Assignment, firstIsWide ? wide[i] : narrow[i], secondIsWide ? wide[second + i] : narrow[second + i]);
-            output[i] = (int)left;
-            output[n + i] = (int)right;
+            long a = firstIsWide ? wide[i] : narrow[i];
+            long b = secondIsWide ? wide[second + i] : narrow[second + i];
+            switch (header.Assignment)
+            {
+                case ChannelAssignment.LeftSide:
+                    output[i] = (int)a;
+                    output[n + i] = (int)(a - b);
+                    break;
+                case ChannelAssignment.SideRight:
+                    output[i] = (int)(a + b);
+                    output[n + i] = (int)b;
+                    break;
+                default:
+                    long mid = (a << 1) | (b & 1);
+                    output[i] = (int)((mid + b) >> 1);
+                    output[n + i] = (int)((mid - b) >> 1);
+                    break;
+            }
         }
 
         // A second pass, so that the loop above costs no more for the depths that cannot leave their output.
