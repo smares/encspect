@@ -69,22 +69,22 @@ Back to the [index of the folders](../README.md).
   - Alongside: [manifest](exhale-silent-lead.expected.json), [report](exhale-silent-lead.report.json), [decode golden](exhale-silent-lead.decode.json).
 - [`ezcd-fdk-he-m4a-vbr-q4-st44.m4a`](ezcd-fdk-he-m4a-vbr-q4-st44.m4a): MP4; encoder: `ezcd Fraunhofer FDK HE-AAC, variable bitrate Q 4`.
   - EZ CD Audio Converter 14.1.0, encoder "Fraunhofer FDK" (HE-AAC, variable bitrate Q 4, stereo 44.1 kHz, M4A) on the project's 10 s stereo music signal; committed as it wrote it. Poikosoft names the encoder; EZ CD's files were not read.
-  - Alongside: [manifest](ezcd-fdk-he-m4a-vbr-q4-st44.expected.json), [report](ezcd-fdk-he-m4a-vbr-q4-st44.report.json), [decode golden](ezcd-fdk-he-m4a-vbr-q4-st44.decode.json).
+  - Alongside: [manifest](ezcd-fdk-he-m4a-vbr-q4-st44.expected.json), [report](ezcd-fdk-he-m4a-vbr-q4-st44.report.json), [decode golden](ezcd-fdk-he-m4a-vbr-q4-st44.decode.json), [provenance](ezcd-fdk-he-m4a-vbr-q4-st44.provenance.json).
 - [`ezcd-fdk-hev2-m4a-cbr32-st44.m4a`](ezcd-fdk-hev2-m4a-cbr32-st44.m4a): MP4; encoder: `ezcd Fraunhofer FDK HE-AAC v2, constant bitrate 32 kbit/s`.
   - EZ CD Audio Converter 14.1.0, encoder "Fraunhofer FDK" (HE-AAC v2, constant bitrate 32 kbit/s, stereo 44.1 kHz, M4A) on the project's 10 s stereo music signal; committed as it wrote it. Poikosoft names the encoder; EZ CD's files were not read.
-  - Alongside: [manifest](ezcd-fdk-hev2-m4a-cbr32-st44.expected.json), [report](ezcd-fdk-hev2-m4a-cbr32-st44.report.json), [decode golden](ezcd-fdk-hev2-m4a-cbr32-st44.decode.json).
+  - Alongside: [manifest](ezcd-fdk-hev2-m4a-cbr32-st44.expected.json), [report](ezcd-fdk-hev2-m4a-cbr32-st44.report.json), [decode golden](ezcd-fdk-hev2-m4a-cbr32-st44.decode.json), [provenance](ezcd-fdk-hev2-m4a-cbr32-st44.provenance.json).
 - [`ezcd-fdk-hev2-m4a-vbr-q2-st44.m4a`](ezcd-fdk-hev2-m4a-vbr-q2-st44.m4a): MP4; encoder: `ezcd Fraunhofer FDK HE-AAC v2, variable bitrate Q 2`.
   - EZ CD Audio Converter 14.1.0, encoder "Fraunhofer FDK" (HE-AAC v2, variable bitrate Q 2, stereo 44.1 kHz, M4A) on the project's 10 s stereo music signal; committed as it wrote it. Poikosoft names the encoder; EZ CD's files were not read.
-  - Alongside: [manifest](ezcd-fdk-hev2-m4a-vbr-q2-st44.expected.json), [report](ezcd-fdk-hev2-m4a-vbr-q2-st44.report.json), [decode golden](ezcd-fdk-hev2-m4a-vbr-q2-st44.decode.json).
+  - Alongside: [manifest](ezcd-fdk-hev2-m4a-vbr-q2-st44.expected.json), [report](ezcd-fdk-hev2-m4a-vbr-q2-st44.report.json), [decode golden](ezcd-fdk-hev2-m4a-vbr-q2-st44.decode.json), [provenance](ezcd-fdk-hev2-m4a-vbr-q2-st44.provenance.json).
 - [`ezcd-fdk-xhe-m4a-cbr32-st44.m4a`](ezcd-fdk-xhe-m4a-cbr32-st44.m4a): MP4; encoder: `ezcd xHE-AAC Fraunhofer FDK constant bitrate 32 kbit/s`.
   - EZ CD Audio Converter 14.1.0, encoder "xHE-AAC Fraunhofer FDK" (constant bitrate 32 kbit/s, stereo 44.1 kHz, M4A) on the project's 10 s stereo music signal; committed as it wrote it. Poikosoft names the encoder; EZ CD's files were not read.
-  - Alongside: [manifest](ezcd-fdk-xhe-m4a-cbr32-st44.expected.json), [report](ezcd-fdk-xhe-m4a-cbr32-st44.report.json), [decode golden](ezcd-fdk-xhe-m4a-cbr32-st44.decode.json).
+  - Alongside: [manifest](ezcd-fdk-xhe-m4a-cbr32-st44.expected.json), [report](ezcd-fdk-xhe-m4a-cbr32-st44.report.json), [decode golden](ezcd-fdk-xhe-m4a-cbr32-st44.decode.json), [provenance](ezcd-fdk-xhe-m4a-cbr32-st44.provenance.json).
 - [`ezcd-iis-hev2-m4a-cbr32-st44.m4a`](ezcd-iis-hev2-m4a-cbr32-st44.m4a): MP4; encoder: `ezcd Fraunhofer IIS 4.5.7 HE-AAC v2, constant bitrate 32 kbit/s`.
   - EZ CD Audio Converter 14.1.0, encoder "Fraunhofer IIS 4.5.7" (HE-AAC v2, constant bitrate 32 kbit/s, stereo 44.1 kHz, M4A) on the project's 10 s stereo music signal; committed as it wrote it. Poikosoft names the encoder; EZ CD's files were not read.
-  - Alongside: [manifest](ezcd-iis-hev2-m4a-cbr32-st44.expected.json), [report](ezcd-iis-hev2-m4a-cbr32-st44.report.json), [decode golden](ezcd-iis-hev2-m4a-cbr32-st44.decode.json).
+  - Alongside: [manifest](ezcd-iis-hev2-m4a-cbr32-st44.expected.json), [report](ezcd-iis-hev2-m4a-cbr32-st44.report.json), [decode golden](ezcd-iis-hev2-m4a-cbr32-st44.decode.json), [provenance](ezcd-iis-hev2-m4a-cbr32-st44.provenance.json).
 - [`ezcd-iis-xhe-m4a-cbr32-st44.m4a`](ezcd-iis-xhe-m4a-cbr32-st44.m4a): MP4; encoder: `ezcd xHE-AAC Fraunhofer IIS 4.5.7 constant bitrate 32 kbit/s`.
   - EZ CD Audio Converter 14.1.0, encoder "xHE-AAC Fraunhofer IIS 4.5.7" (constant bitrate 32 kbit/s, stereo 44.1 kHz, M4A) on the project's 10 s stereo music signal; committed as it wrote it. Poikosoft names the encoder; EZ CD's files were not read.
-  - Alongside: [manifest](ezcd-iis-xhe-m4a-cbr32-st44.expected.json), [report](ezcd-iis-xhe-m4a-cbr32-st44.report.json), [decode golden](ezcd-iis-xhe-m4a-cbr32-st44.decode.json).
+  - Alongside: [manifest](ezcd-iis-xhe-m4a-cbr32-st44.expected.json), [report](ezcd-iis-xhe-m4a-cbr32-st44.report.json), [decode golden](ezcd-iis-xhe-m4a-cbr32-st44.decode.json), [provenance](ezcd-iis-xhe-m4a-cbr32-st44.provenance.json).
 - [`faac.m4a`](faac.m4a): MP4; encoder: `faac -o {out} {in}`.
   - faac -o {out} {in} on 1.5 s of a 440/660 Hz tone.
   - Alongside: [manifest](faac.expected.json), [report](faac.report.json), [decode golden](faac.decode.json).

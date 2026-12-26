@@ -350,7 +350,7 @@ Encoder:
     - an ADTS target always gets Apple's headers, whatever the source;
     - an M4A or MP4 target always gets the `free` box and the audio data on a 4,096-byte boundary (all 7 copies per runner), and the stream type byte follows the source: 0x14 from an ADTS source, where the writer builds the esds, and the source's own 0x15 from an M4A source, whose esds is kept (and its ©too dropped). Among the run-4 data the padding therefore adds nothing beyond the 0x14, and an M4A copy shows no layout;
     - no copy has an sbtd box, so a copy names the writer at low confidence and the encoder not at all;
-    - ffmpeg and FAAC copies keep their version text and are named by it with high confidence, the layout then naming the writer "Apple AudioToolbox" next to the encoder, with no finding, since the two are different facts; fdkaac writes no text, so its copies show the writer "Apple AudioToolbox" at low confidence when they show the layout, and no encoder;
+    - ffmpeg and FAAC copies keep their version text and are named by it with high confidence, the layout then naming the writer "Apple AudioToolbox" next to the encoder, with no finding, since the two are different facts; fdkaac writes no text, so its copies show the writer "Apple AudioToolbox" at low confidence when they show the layout, and the encoder is named only from the [FDK traits](#fraunhofers-fdk-encoders) the copied stream holds;
   - residual risk: sbtd is the AudioFile property `kAudioFilePropertySourceBitDepth`, which an AudioFile client that writes packets might set, and "no copy gets an sbtd box" rests only on `afconvert -d 0` from ADTS and M4A sources;
   - what it does not rest on: files written by iTunes, QuickTime or Music, Logic, or Apple's hardware, which were not at hand; they use the same encoder and file writer, but may differ in the metadata they add (iTunes writes Encoding Params and ©too, which are shown; a ©too claim is a name some software wrote and outranks a layout of equal confidence as the writer, and one that names iTunes agrees with the Apple layout);
   - no trait of the stream names Apple's encoder; only the sbtd box does, and it is not in the stream. Apple's and fdkaac's streams both end many access units with a fill element of count 0, and the first access units and the SBR header fields of Apple's HE-AAC vary with the settings. fdkaac's streams are told apart by the [FDK AAC encoder's traits](#fraunhofers-fdk-encoders), which Apple's encodes of Encspect's test files do not have; a copy of an fdkaac stream keeps them and is named for FDK.
@@ -387,7 +387,7 @@ Encoder:
 
 ### Fraunhofer's FDK encoders
 
-Two rules name an encoder of Fraunhofer's FDK library from the stream, with medium confidence and without a version (`FdkEncoder`). No source of the encoders was read: they are black boxes, and the traits are what their files show. A claim of the same name ("fdkaac 1.0.0 (libfdk-aac 4.0.1)") supplies the name with its version; FFmpeg's or FAAC's text in the stream stays first, and another claim is a finding.
+Two rules name an encoder of Fraunhofer's FDK library from the stream, with medium confidence and without a version (`FdkEncoder`). No source of the encoders was read: they are black boxes, and the traits are what their files show. fdkaac's ©too text in M4A is a writer claim: the writer then holds the version, and the encoder stays without one (a claim of the encoder role with the same name would supply it). FFmpeg's or FAAC's text in the stream stays first, and another claim is a finding.
 
 - **"Fraunhofer FDK AAC encoder (fdk-aac)"** (AAC-LC, and the core of HE-AAC and HE-AAC v2), all of:
   - every only long and long stop window has the Kaiser-Bessel derived shape and every long start and eight short window the sine shape, the LFE channels left out;
@@ -401,10 +401,14 @@ Two rules name an encoder of Fraunhofer's FDK library from the stream, with medi
 
   The loudness data and the number of DRC sets are no condition: the first is the source's measurement, and one ISO/IEC 23003-3 conformance stream has the elements with four other sets.
 - **In Encspect's test files:**
-  - rule 1 names the fdkaac files (fdk-aac 2.0.2 to 3.0.0, CBR, VBR, HE-AAC, HE-AAC v2, mono), Apple's `afconvert -d 0` copies of fdkaac streams, EZ CD Audio Converter 14.1.0's "Fraunhofer FDK" AAC files (`ezcd-fdk-*`), and six files of the HydrogenAudio test packs, which state no encoder, so they are neither confirmation nor counterexample;
+  - rule 1 names the fdkaac files (fdk-aac 2.0.2; CBR, VBR, HE-AAC, HE-AAC v2, mono; encodes with 2.0.3 and 3.0.0 that are not committed are named too), Apple's `afconvert -d 0` copies of fdkaac streams, EZ CD Audio Converter 14.1.0's "Fraunhofer FDK" AAC files (`ezcd-fdk-*`), and six files of the HydrogenAudio test packs. Those six state no encoder and nothing contradicts the result: the pack's own text names fdk-aac for sister files (`01_lc-stereo_44100_128k` and the `10_timing-*` ones, not committed), of which rule 1 names `01_lc-stereo_44100_128k` and nine of eleven `10_timing-*` files (the other two have sine windows in their long blocks);
   - rule 2 names FFmpeg 9.1's `libfdk_xhe_aac` files (`xhe-fdk-*`);
   - no other committed AAC stream of `aac`, `mp4` and `matroska` is named. A sweep of the sample files that are not committed (Apple, Nero, Winamp, Windows, FAAC, FFmpeg, libxaac and EZ CD encodes, the AAC conformance and SBR sample streams and the xHE-AAC demonstration files) named only FDK's: EZ CD's FDK files, `afconvert` copies of fdkaac streams, and encodes of `libfdk_xhe_aac` and of fdk-aac 3.0.0's xHE-AAC example program.
 - **Not named, on purpose:** EZ CD's "Fraunhofer IIS 4.5.7" encoder (AAC and xHE-AAC; its AAC decisions follow those of Winamp's fhgaac, and no trait of one file separates it from Windows' encoder) and EZ CD's "xHE-AAC Fraunhofer FDK" (it turns DRC off, so it lacks the DRC element, and its remaining layout is also libxaac's).
+
+- **Limits:**
+  - Streams of two encoders joined into one are named for FDK as soon as one FDK silent element is in it and the other part has FDK's window shapes and no EXT_FILL (Nero's and FFmpeg's files can); there is no minimum length.
+  - Other builds of the FDK code (AOSP's, for one) get the same name.
 
 #### What EZ CD's encoders write
 
