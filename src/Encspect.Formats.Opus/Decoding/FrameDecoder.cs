@@ -287,6 +287,8 @@ internal sealed class FrameDecoder : IFrameDecoder
 
         if (_span.TakeRound(out int round))
         {
+            // The energies agree with the stream's now, so two frames from here on put the history of the frames before right.
+            _written.Unsettle();
             for (int t = 0; t < TwinSpan.Twins; t++)
             {
                 _twins![t].Nudge(t, round);

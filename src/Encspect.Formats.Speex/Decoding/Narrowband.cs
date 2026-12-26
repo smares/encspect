@@ -286,7 +286,7 @@ internal sealed class Narrowband
     // The disturbance of a round (TwinSpan): the size of a rounding in the excitation's history and the synthesis filter's memory.
     public void Nudge(int twin, int round)
     {
-        for (int i = FrameSize; i < _excBuffer.Length; i++)
+        for (int i = FrameSize; i < ExcBase + FrameSize; i++)
         {
             _excBuffer[i] = (short)Math.Clamp(_excBuffer[i] + TwinSpan.Step(twin, round, i, 1), short.MinValue, short.MaxValue);
         }
@@ -300,7 +300,8 @@ internal sealed class Narrowband
     // Puts a loud disturbance into every memory the next frame reads (TwinSpan).
     public void Disturb(int twin)
     {
-        for (int i = 0; i < _excBuffer.Length; i++)
+        // Not the samples after the current frame's place, which no frame writes: the enhancer reads them, and they stay zero in every decode.
+        for (int i = 0; i < ExcBase + FrameSize; i++)
         {
             _excBuffer[i] = (short)(10000 * TwinSpan.Disturbance(twin, i));
         }

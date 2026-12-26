@@ -1,0 +1,121 @@
+using System.Buffers.Binary;
+using Encspect.Core;
+using Encspect.Host;
+using Encspect.Host.Measurement;
+
+namespace Encspect.Tests.Decoding;
+
+// What Opus and Speex leave out of the measurements after a loss or a failed checksum (docs/design/measured-bound.md, "Recursive decoders"), on streams built from a fixture's
+// packets in pages of ten. A page sequence number left out is a loss; a page with a wrong CRC fails its checksum.
+public class TwinSpanDecodingTests
+{
+    private const int PerPage = 10;
+
+    // CELT's frame of silence (RFC 6716, section 4.3: the silence flag), 20 ms.
+    private static readonly byte[] Silence = [0xF8, 0xFF, 0xFE];
+
+    // The header packets and the audio packets of the first stream of an Ogg file.
+    private static (List<byte[]> Headers, List<byte[]> Audio) Packets(string name)
+    {
+        byte[] file = File.ReadAllBytes(Path.Combine(Fixtures.FixtureDirectory, "ogg", name));
+        List<byte[]> packets = [];
+        List<byte> packet = [];
+        for (int at = 0; at < file.Length;)
+        {
+            int count = file[at + 26];
+            int body = at + 27 + count;
+            for (int i = 0; i < count; i++)
+            {
+                int length = file[at + 27 + i];
+                packet.AddRange(file.AsSpan(body, length));
+                body += length;
+                if (length < 255)
+                {
+                    packets.Add([.. packet]);
+                    packet.Clear();
+                }
+            }
+
+            at = body;
+        }
+
+        return (packets[..2], packets[2..]);
+    }
+
+    // pages pages of ten packets each of samplesPerPacket samples; lostBefore names the pages that a gap precedes, failing those whose CRC is wrong.
+    private static StreamMeasurements Measure(List<byte[]> headers, Func<int, byte[]> audio, int pages, int samplesPerPacket, int[]? lostBefore = null, int[]? failing = null)
+    {
+        List<byte> file = [.. new OggBuilder().Page(1, 0, 2, headers[0]).Page(1, 0, 0, headers[1]).Bytes];
+        uint sequence = 2;
+        for (int p = 0; p < pages; p++)
+        {
+            byte[] page = new OggBuilder().Page(1, (p + 1) * PerPage * samplesPerPacket, (byte)(p == pages - 1 ? 4 : 0),
+                [.. Enumerable.Range(p * PerPage, PerPage).Select(audio)]).Bytes;
+            sequence += lostBefore?.Contains(p) == true ? 1u : 0;
+            BinaryPrimitives.WriteUInt32LittleEndian(page.AsSpan(18), sequence++);
+            page.AsSpan(22, 4).Clear();
+            BinaryPrimitives.WriteUInt32LittleEndian(page.AsSpan(22), OggBuilder.Crc(page) ^ (failing?.Contains(p) == true ? 1u : 0));
+            file.AddRange(page);
+        }
+
+        var options = new AnalysisOptions { Decoding = new DecodeOptions { Measure = new MeasureOptions() } };
+        Report report = Analyzer.CreateDefault().Analyze("built.ogg", new MemoryStream([.. file]), options);
+        Assert.DoesNotContain(report.Findings, f => f.Code is "parse.failed" or "decode.failed");
+        return report.Streams.Single().Measurements!;
+    }
+
+    // Pages of 100 ms of SILK speech, repeated.
+    private static StreamMeasurements Speech(int pages, int[]? lostBefore = null, int[]? failing = null)
+    {
+        (List<byte[]> headers, List<byte[]> audio) = Packets("external-libopus-mono-silk-wb-10ms-pitched.opus");
+        return Measure(headers, i => audio[i % audio.Count], pages, 480, lostBefore, failing);
+    }
+
+    [Fact]
+    public void QuietAudioAfterALossIsNotMeasuredAgain()
+    {
+        (List<byte[]> headers, _) = Packets("external-opusenc-speech.opus");
+        StreamMeasurements whole = Measure(headers, _ => Silence, 20, 960);
+        StreamMeasurements m = Measure(headers, _ => Silence, 20, 960, lostBefore: [2]);
+        // Everything from the third page on.
+        Assert.Equal(whole.Samples - (18 * PerPage * 960), m.Samples);
+    }
+
+    [Fact]
+    public void AStreamThatEndsInsideTheSpanIsNotMeasuredToItsEnd()
+    {
+        StreamMeasurements m = Speech(100, lostBefore: [99]);
+        Assert.Equal(PerPage * 480, m.WithheldSamples);
+    }
+
+    [Fact]
+    public void ASecondLossInsideTheSpanStartsItAgain()
+    {
+        long one = Speech(200, lostBefore: [41]).WithheldSamples;
+        long two = Speech(200, lostBefore: [40, 41]).WithheldSamples;
+        Assert.True(one > 3840, $"{one}");
+        Assert.True(two >= (PerPage * 480) + one, $"{two} {one}");
+    }
+
+    [Fact]
+    public void AFailedChecksumOpensTheSpanToo()
+    {
+        (List<byte[]> headers, List<byte[]> audio) = Packets("external-opusenc-speech.opus");
+        // Packets of 80 ms.
+        StreamMeasurements m = Measure(headers, i => audio[i % audio.Count], 100, 3840, failing: [20]);
+        Assert.Equal(m.WithheldSamples, m.WithheldByReason.ChecksumFailed);
+        // The page's own samples and more than RFC 7845's pre-roll after them, and the measurements come back.
+        Assert.True(m.WithheldSamples > (PerPage * 3840) + 3840, $"{m.WithheldSamples}");
+        Assert.True(m.Samples > 21 * PerPage * 3840, $"{m.Samples}");
+    }
+
+    [Fact]
+    public void SpeexLeavesOutMoreThanItDoesNotWrite()
+    {
+        (List<byte[]> headers, List<byte[]> audio) = Packets("external-speexenc-nb.spx");
+        StreamMeasurements m = Measure(headers, i => audio[i % audio.Count], 80, 160, lostBefore: [10]);
+        Assert.Equal(m.WithheldSamples, m.WithheldByReason.AfterGap);
+        Assert.True(m.WithheldSamples > 20 * 160, $"{m.WithheldSamples}");
+        Assert.True(m.Samples > 11 * PerPage * 160, $"{m.Samples}");
+    }
+}
