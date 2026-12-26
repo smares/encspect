@@ -16,7 +16,12 @@
     },
     {
       "decoding": "Decoded",
-      "decodedSamples": 5760,
+      "decodedSamples": 5280,
+      "withheldSamples": 480,
+      "withheldReasons": {
+        "afterGap": 480
+      },
+      "gaps": 1,
       "isVerified": null,
       "checksums": [
         {
@@ -26,7 +31,7 @@
           "failed": 0
         }
       ],
-      "pcmSha256": "9eb08d14a488845211dc7d5d874898710a2ac1eb94a8474773106b4025acde03"
+      "pcmSha256": "6f5ce50d3bb3e4548d0228d82358b05658ab526292d2e00859ca75d2a3f41c06"
     }
   ],
   "findings": []

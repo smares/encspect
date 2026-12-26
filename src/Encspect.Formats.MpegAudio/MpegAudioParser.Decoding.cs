@@ -72,7 +72,7 @@ public sealed partial class MpegAudioParser
         public void StartStream(StreamState state, int index, Node? node, MpegHeader header)
         {
             Settle(state, index);
-            bool isAfterGap = PendingGap && (Streams > 0 || state.Build.AreRecords);
+            bool isAfterGap = PendingGap && (Streams > 0 || state.Build.AreRecords) && !FollowsPadding(state, index);
             if (isAfterGap)
             {
                 _afterGap.Add(index);
@@ -93,6 +93,20 @@ public sealed partial class MpegAudioParser
             {
                 Candidates.Add((index, node));
             }
+        }
+
+        // Up to two zero bytes are padding, as between two frames of one stream, where they are no gap: no frame is lost in them.
+        private static bool FollowsPadding(StreamState state, int index)
+        {
+            if (index == 0 || state.Build.Frames[index - 1] is not { IsGap: true, Length: <= 2 } gap)
+            {
+                return false;
+            }
+
+            Span<byte> bytes = stackalloc byte[2];
+            bytes.Clear();
+            state.Blocks.ReadInto(gap.Offset, bytes[..(int)gap.Length]);
+            return !bytes.ContainsAnyExcept((byte)0);
         }
 
         // One audio frame of the current stream: the coded lines of a walked Layer III frame (-1 where the frame was not walked), the lowest line from which its right channel
