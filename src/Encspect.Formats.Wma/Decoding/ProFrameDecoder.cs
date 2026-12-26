@@ -338,7 +338,8 @@ internal sealed class ProFrameDecoder : IFrameDecoder
         }
         else if (_followsFailedUnit)
         {
-            Mark(0, span, 2);
+            // In the 32 kbit/s mode the synthesis of the two channels carries the failed frame's coded signal past the overlap, so the whole frame is left out.
+            Mark(0, _lowRate is null ? span : _frame, 2);
         }
 
         _followsFailedUnit = frame.FailsChecksum;

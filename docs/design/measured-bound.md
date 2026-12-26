@@ -98,7 +98,7 @@ No fixed span holds for a decoder that predicts from its own output: a pitch gai
 | E-AC-3 in packets, a unit that is dropped (built) | bits flipped in the header make the syncframe one of another substream, so the program loses a frame without a gap; MP4 has the same code, and AC-3 takes it | a packet that fails its container's check and starts with an independent frame of a substream the stream has not had leaves a gap | one after-gap span |
 | Layer III after a failed frame | later frames read main data out of the failed frame's bytes (ISO/IEC 11172-3, `main_data_begin`) | treat them as failed too, with the test that containers have (`RunsFailContainerCheck`) | the frames that reach back, 1 to 3 in the fixtures |
 | Layer III in free format | a lost frame reads as a frame of twice the length, and the stream goes on with it (2.4.2.3) | no change of length to a multiple of the old one while the old one still finds headers | none, less is lost |
-| WMA Professional | the unit after a failed one differs up to sample 1,473, past the 1,152 left out (1 case; the cause is not traced) | leave out that whole unit | up to 0.03 s |
+| WMA Professional (built) | in the 32 kbit/s mode the frame after a failed one differs up to sample 1,473, past the 1,152 left out: the synthesis of the two channels carries the failed frame's coded signal past the overlap (1 case; the frame's syntax and scale factors are those of the undamaged decode) | leave out that whole frame | 28 ms |
 | MP3+V | the levels of a frame without readable data are unknown, and the next frame's start from them (hand-built files) | leave out the next frame | 0.03 s |
 
 ### Open points of the plan item

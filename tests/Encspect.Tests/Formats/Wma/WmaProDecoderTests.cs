@@ -536,4 +536,14 @@ public class WmaProDecoderTests
         long covered = Enumerable.Range(0, 896).Count(i => spans.Any(s => 6144 + i >= s.First && 6144 + i < s.First + s.Length));
         Assert.Equal(896, covered);
     }
+
+    // In the 32 kbit/s mode the frame after a failed one depends on it beyond their overlap (up to 6 LSB of 16 bits to its sample 1,473), so it is left out whole.
+    [Fact]
+    public void TheFrameAfterAFailedOneIsLeftOutInThe32KbitsMode()
+    {
+        const string name = "external-windows-wma10pro-cbr-32k-iclicks.wma";
+        var bench = new DamageBench(name, File.ReadAllBytes(Path.Combine(Fixtures.FixtureDirectory, "asf", name)), "wma-pro");
+        DamageOutcome outcome = bench.Apply(new Damage(DamageKind.FailedPacket, 6, 189));
+        Assert.InRange(outcome.LargestInStep, 0, DamageRule.MaximumLsb);
+    }
 }
