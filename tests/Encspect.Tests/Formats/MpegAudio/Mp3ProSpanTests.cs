@@ -436,7 +436,9 @@ public class Mp3ProSpanTests
         {
             if (records[i].Decision == SbrDecision.Lost)
             {
-                for (int j = i; j <= Math.Max(Math.Min(i + 3, frames - 1), Math.Min(NextCoded(i + 1) + 1, frames - 1)); j++)
+                // A frame lost to its border keeps its levels as references: only it and the frame after it are left out.
+                int last = records[i].Reason == SbrReason.Border ? i + 1 : Math.Max(Math.Min(i + 3, frames - 1), Math.Min(NextCoded(i + 1) + 1, frames - 1));
+                for (int j = i; j <= last; j++)
                 {
                     inSpan[j] = true;
                 }

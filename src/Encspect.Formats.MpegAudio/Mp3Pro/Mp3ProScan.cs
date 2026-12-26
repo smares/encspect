@@ -62,7 +62,7 @@ internal struct SbrRecord
     public int Frame;
 
     // A frame lost to a level out of range or to a failure in its second channel is still given to the decoder, which keeps its state through it; every other lost frame is a gap.
-    public readonly bool KeepsDecoderState => Decision == SbrDecision.Lost && Reason is SbrReason.Range or SbrReason.SecondChannelFailed;
+    public readonly bool KeepsDecoderState => Decision == SbrDecision.Lost && Reason is SbrReason.Range or SbrReason.SecondChannelFailed or SbrReason.Border;
 
     // The segment's first byte in the stream's image, or -1 where the frame has no element.
     public long Offset;
@@ -351,7 +351,7 @@ internal sealed class Mp3ProScan(int coreRate)
             DecideWithElement(ref record, framing, segment!);
         }
 
-        if (record.Decision == SbrDecision.Lost)
+        if (record.Decision == SbrDecision.Lost && record.Reason != SbrReason.Border)
         {
             ResetAfterLost();
         }
@@ -712,6 +712,7 @@ internal sealed class Mp3ProScan(int coreRate)
         bool reBordered = false;
         var raises = new double[2];
         var leadings = new int[2];
+        bool isBorderLost = false;
         SbrCapture? capture = CapturesValues ? new SbrCapture { Header = header, Tables = _tables!, IsMono = data.Channels.Length == 1, IsCoupled = data.Coupled, PseudoStereo = data.PseudoStereo, Channels = channels } : null;
         for (int c = 0; c < channels; c++)
         {
@@ -728,8 +729,9 @@ internal sealed class Mp3ProScan(int coreRate)
             record.Flags |= SbrFlags.BorderMismatch;
             if (data.Channels[c].EnvelopeDirections[0] == 1)
             {
-                Lost(ref record, SbrReason.Border);
-                return false;
+                isBorderLost = true;
+                leadings[c] = expected;
+                continue;
             }
 
             int span = grid.Borders[1] - expected;
@@ -870,6 +872,18 @@ internal sealed class Mp3ProScan(int coreRate)
         {
             capture.IsValid = true;
             LastCapture = capture;
+        }
+
+        if (isBorderLost)
+        {
+            Lost(ref record, SbrReason.Border);
+            for (int c = 0; c < channels; c++)
+            {
+                SbrGrid grid = data.Channels[c].Grid;
+                record.NoiseSlots |= (uint)Math.Clamp(2 * (grid.Borders[grid.Envelopes] - leadings[c]), 0, 255) << (8 * c);
+            }
+
+            return false;
         }
 
         if (reBordered)

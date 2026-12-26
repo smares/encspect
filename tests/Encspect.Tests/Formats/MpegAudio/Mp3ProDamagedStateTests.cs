@@ -169,6 +169,39 @@ public class Mp3ProDamagedStateTests
         Assert.True(above > 20 * Math.Max(before, 0.01), $"above the top band: {above:F2} in frame 44, {before:F2} before the damage");
     }
 
+    private const string Musicmatch = "mpeg-audio/mp3pro/external-musicmatch10-mp3pro-44k-cbr64.mp3";
+    private const string MusicmatchPrefix = "mpeg-audio/mp3pro/derived-musicmatch10-mp3pro-44k-cbr64-";
+
+    [Fact]
+    public void A_frame_lost_to_its_border_keeps_the_noise_place_and_the_references()
+    {
+        // Frame 3 is lost (its first envelope is coded across time and its leading border differs). Musicmatch 10 decodes the file like the undamaged one; with the noise table's place
+        // restarted, or the frame's levels not kept as references, the frames from 5 to 164 differ by up to 5,375 LSB or are not written.
+        float[][] damaged = Decode(Load(MusicmatchPrefix + "border-mismatches.mp3"), 168);
+        float[][] undamaged = Decode(Load(Musicmatch), 168);
+
+        // Frame 5 follows frames that are not written: its delayed output is not written either.
+        for (int i = 5; i < 165; i++)
+        {
+            int from = i == 5 ? Mp3ProSpanTests.Delayed : 0;
+            Assert.True(Lsb(damaged, undamaged, i, from) <= 4.5, $"frame {i} differs from the undamaged decode by {Lsb(damaged, undamaged, i, from):F1} LSB");
+        }
+    }
+
+    [Fact]
+    public void The_blocks_above_the_top_band_are_not_written_after_an_unbuildable_header_that_follows_a_clear_continuity_bit()
+    {
+        // Frame 37's continuity bit is 0 and frame 38's header cannot be built: Musicmatch 10 writes no block above the top band then (with the bit set it does, as in the Nero file above).
+        // The noise table is at another place after the lost frame, which gives up to 20 LSB here; the tone of the blocks is 11,694.
+        float[][] damaged = Decode(Load(MusicmatchPrefix + "crossover-above-band-32.mp3"), 168);
+        float[][] undamaged = Decode(Load(Musicmatch), 168);
+
+        for (int i = 147; i < 155; i++)
+        {
+            Assert.True(Lsb(damaged, undamaged, i) <= 50, $"frame {i} differs from the undamaged decode by {Lsb(damaged, undamaged, i):F1} LSB");
+        }
+    }
+
     [Fact]
     public void The_blocks_above_the_top_band_are_not_written_after_a_level_out_of_range_that_no_header_follows()
     {
