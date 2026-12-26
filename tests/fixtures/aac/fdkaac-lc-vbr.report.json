@@ -138,6 +138,26 @@
                       "length": 5793,
                       "children": [
                         {
+                          "name": "Encoder",
+                          "value": "Fraunhofer FDK AAC encoder (fdk-aac)",
+                          "offset": 48,
+                          "length": 5793,
+                          "children": [
+                            {
+                              "name": "Confidence",
+                              "value": "Medium",
+                              "offset": 48,
+                              "length": 5793
+                            },
+                            {
+                              "name": "Evidence",
+                              "value": "The 134 channel streams outside LFE elements have the window shapes the FDK AAC encoder writes (Kaiser-Bessel derived in only long and long stop windows, sine in long start and eight short ones), no fill element holds an EXT_FILL payload, and 2 silent channel streams code bands 0 to 4 in codebook 0 with global gain 160",
+                              "offset": 48,
+                              "length": 5793
+                            }
+                          ]
+                        },
+                        {
                           "name": "Writer",
                           "value": "fdkaac 1.0.0 (libfdk-aac 4.0.1)",
                           "offset": 48,
@@ -28370,6 +28390,8 @@
         "averageBitrate": 29.789097481343283,
         "isVbr": true,
         "playbackGroup": 1,
+        "encoder": "Fraunhofer FDK AAC encoder (fdk-aac)",
+        "encoderConfidence": "Medium",
         "writer": "fdkaac 1.0.0 (libfdk-aac 4.0.1)",
         "writerConfidence": "Low",
         "series": [
@@ -29459,7 +29481,7 @@
           2,
           3,
           0,
-          3,
+          4,
           0,
           3,
           1

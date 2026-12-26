@@ -3195,6 +3195,92 @@
                       ],
                       "children": [
                         {
+                          "name": "Encoder",
+                          "value": "Fraunhofer FDK AAC encoder (fdk-aac)",
+                          "offset": 1663,
+                          "length": 33276,
+                          "ranges": [
+                            {
+                              "offset": 1663,
+                              "length": 2061
+                            },
+                            {
+                              "offset": 3741,
+                              "length": 3100
+                            },
+                            {
+                              "offset": 6853,
+                              "length": 4310
+                            },
+                            {
+                              "offset": 11174,
+                              "length": 4475
+                            },
+                            {
+                              "offset": 15656,
+                              "length": 19283
+                            }
+                          ],
+                          "children": [
+                            {
+                              "name": "Confidence",
+                              "value": "Medium",
+                              "offset": 1663,
+                              "length": 33276,
+                              "ranges": [
+                                {
+                                  "offset": 1663,
+                                  "length": 2061
+                                },
+                                {
+                                  "offset": 3741,
+                                  "length": 3100
+                                },
+                                {
+                                  "offset": 6853,
+                                  "length": 4310
+                                },
+                                {
+                                  "offset": 11174,
+                                  "length": 4475
+                                },
+                                {
+                                  "offset": 15656,
+                                  "length": 19283
+                                }
+                              ]
+                            },
+                            {
+                              "name": "Evidence",
+                              "value": "The 178 channel streams outside LFE elements have the window shapes the FDK AAC encoder writes (Kaiser-Bessel derived in only long and long stop windows, sine in long start and eight short ones), no fill element holds an EXT_FILL payload, and 4 silent channel streams code bands 0 to 4 in codebook 0 with global gain 160",
+                              "offset": 1663,
+                              "length": 33276,
+                              "ranges": [
+                                {
+                                  "offset": 1663,
+                                  "length": 2061
+                                },
+                                {
+                                  "offset": 3741,
+                                  "length": 3100
+                                },
+                                {
+                                  "offset": 6853,
+                                  "length": 4310
+                                },
+                                {
+                                  "offset": 11174,
+                                  "length": 4475
+                                },
+                                {
+                                  "offset": 15656,
+                                  "length": 19283
+                                }
+                              ]
+                            }
+                          ]
+                        },
+                        {
                           "name": "Statistics",
                           "kind": "Statistics",
                           "offset": 1663,
@@ -5816,6 +5902,8 @@
         "averageBitrate": 128.63403265449438,
         "isVbr": true,
         "playbackGroup": 1,
+        "encoder": "Fraunhofer FDK AAC encoder (fdk-aac)",
+        "encoderConfidence": "Medium",
         "series": [
           {
             "name": "Bitrate",

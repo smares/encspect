@@ -19,6 +19,26 @@
           "length": 9753,
           "children": [
             {
+              "name": "Encoder",
+              "value": "Fraunhofer FDK AAC encoder (fdk-aac)",
+              "offset": 0,
+              "length": 9753,
+              "children": [
+                {
+                  "name": "Confidence",
+                  "value": "Medium",
+                  "offset": 0,
+                  "length": 9753
+                },
+                {
+                  "name": "Evidence",
+                  "value": "The 70 channel streams outside LFE elements have the window shapes the FDK AAC encoder writes (Kaiser-Bessel derived in only long and long stop windows, sine in long start and eight short ones), no fill element holds an EXT_FILL payload, and 32 fill elements pad with EXT_FILL_DATA",
+                  "offset": 0,
+                  "length": 9753
+                }
+              ]
+            },
+            {
               "name": "Statistics",
               "kind": "Statistics",
               "offset": 0,
@@ -24192,6 +24212,8 @@
         "duration": 1.6253968253968254,
         "averageBitrate": 48.003046875,
         "isVbr": false,
+        "encoder": "Fraunhofer FDK AAC encoder (fdk-aac)",
+        "encoderConfidence": "Medium",
         "series": [
           {
             "name": "Bitrate",
@@ -25262,7 +25284,7 @@
         "length": 278,
         "path": [
           0,
-          1
+          2
         ],
         "count": 1
       },
@@ -25274,7 +25296,7 @@
         "length": 1,
         "path": [
           0,
-          2,
+          3,
           15,
           0,
           3,

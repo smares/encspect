@@ -29,6 +29,8 @@ PACKS = {
 AAC_WRITER = "src.hydrogenaudio.org AAC test generator"
 VORBIS_WRITER = "src.hydrogenaudio.org vorbis test generator"
 OPUS_WRITER = "src.hydrogenaudio.org opus test generator"
+# What the analyzer names from the streams of these AAC files (the FDK AAC encoder's traits); the packs state no encoder.
+FDK_AAC = {"name": "Fraunhofer FDK AAC encoder (fdk-aac)", "confidence": "Medium"}
 
 # name: (fixtures folder, pack, SHA-256, the case the file adds, what a model cannot work out)
 FILES = {}
@@ -117,27 +119,27 @@ add("aac", "aac", "01_lc-rate_escape_37800.m4a",
 add("aac", "aac", "09_channels-4_0.m4a",
     "b2f95f07cb9bc0128f22e7cd16d18b6138ea36676c08ecf1843e655f022b9876",
     "AAC with channel configuration 4 (center, left and right front, back center).",
-    rate=48000, mode="4.0", layout=["front center", "front left", "front right", "back center"], writer=AAC_WRITER)
+    rate=48000, mode="4.0", layout=["front center", "front left", "front right", "back center"], encoder=FDK_AAC, writer=AAC_WRITER)
 add("aac", "aac", "09_channels-7_1_front_wide.m4a",
     "50e50b80a3bcc04eaf73f9499bda419b74ac524526ab18a146678af1cd41dbeb",
     "AAC with channel configuration 7, whose two front pairs are front left and right of center and front left and right.",
-    rate=48000, mode="7.1", layout=["front center", "front left of center", "front right of center", "front left", "front right", "back left", "back right", "LFE"], writer=AAC_WRITER)
+    rate=48000, mode="7.1", layout=["front center", "front left of center", "front right of center", "front left", "front right", "back left", "back right", "LFE"], encoder=FDK_AAC, writer=AAC_WRITER)
 add("mp4", "aac", "11_container-no_ftyp.m4a",
     "6597493e969f9f8f85b7b5b31e3f115f4615d1ac5d48cd869adcf0dac0e3d23f",
     "An MP4 file without a file type box.",
-    rate=44100, mode="Stereo", layout=["front left", "front right"])
+    rate=44100, encoder=FDK_AAC, mode="Stereo", layout=["front left", "front right"])
 add("mp4", "aac", "11_container-chapter_text_track.m4a",
     "7dec4bb1c2b1cce9c6c5c8401e993cbafa2ab391d8defc4652704c183aa34901",
     "A chpl box whose four chapter starts are all 0, beside a QuickTime text track that holds the real times (0 to 0.75 s in steps of 0.25 s), which Encspect does not read.",
-    rate=44100, mode="Stereo", layout=["front left", "front right"])
+    rate=44100, encoder=FDK_AAC, mode="Stereo", layout=["front left", "front right"])
 add("mp4", "aac", "11_container-mp4a_rate_field_0_at_96000.m4a",
     "605f8c32ac66e4b609b74550fc90bbe28800548d75339b3b350587b49e926d30",
     "96,000 Hz, which the 16.16 rate field of the mp4a sample entry cannot hold: the field is 0.",
-    rate=96000, mode="Stereo", layout=["front left", "front right"])
+    rate=96000, encoder=FDK_AAC, mode="Stereo", layout=["front left", "front right"])
 add("mp4", "aac", "14_damaged-zero_size_frames.m4a",
     "5b639620af9594da073d1744741c089c1318876bec843ae14827cab77d97d860",
     "Two samples of the sample table have a size of 0 bytes.",
-    rate=44100, mode="Stereo", layout=["front left", "front right"], findings=[("mp4.empty-samples", "2 samples")])
+    rate=44100, encoder=FDK_AAC, mode="Stereo", layout=["front left", "front right"], findings=[("mp4.empty-samples", "2 samples")])
 
 
 # The tool each file names as what wrote it (a vendor string, an encoding tool or a version); the others state none.
@@ -214,6 +216,8 @@ def mp4_manifest(path, spec):
     rate, layout, mode = spec["rate"], spec["layout"], spec["mode"]
     stream = {"codec": "AAC LC", "sample_rate": rate, "channels": len(layout), "channel_mode": mode, "channel_layout": layout,
               "samples": spec.get("samples", len(units) * 1024), "is_vbr": True}
+    if "encoder" in spec:
+        stream["encoder"] = [spec["encoder"]["name"], spec["encoder"]["confidence"]]
     if "writer" in spec:
         stream["writer"] = [spec["writer"], "Low"]
     return {"length": len(data), "format": "MP4", "boxes": boxes(data), "streams": [stream], "units": units, "fields": {},

@@ -132,6 +132,26 @@
                       "length": 13108,
                       "children": [
                         {
+                          "name": "Encoder",
+                          "value": "Fraunhofer FDK xHE-AAC encoder (libfdk-xhe-aac)",
+                          "offset": 44,
+                          "length": 13108,
+                          "children": [
+                            {
+                              "name": "Confidence",
+                              "value": "Medium",
+                              "offset": 44,
+                              "length": 13108
+                            },
+                            {
+                              "name": "Evidence",
+                              "value": "The UsacConfig at 0x3556 has the elements libfdk-xhe-aac writes (an audio pre-roll, a DRC, one channel element and a fill element) and its uniDrcConfig, byte for byte",
+                              "offset": 44,
+                              "length": 13108
+                            }
+                          ]
+                        },
+                        {
                           "name": "Writer",
                           "value": "FFmpeg (Lavf63.16.100)",
                           "offset": 44,
@@ -16992,7 +17012,7 @@
               2,
               3,
               0,
-              1,
+              2,
               31,
               0,
               0
@@ -17015,13 +17035,15 @@
               2,
               3,
               0,
-              1,
+              2,
               31,
               0,
               1
             ]
           }
         ],
+        "encoder": "Fraunhofer FDK xHE-AAC encoder (libfdk-xhe-aac)",
+        "encoderConfidence": "Medium",
         "writer": "FFmpeg (Lavf63.16.100)",
         "writerConfidence": "Low",
         "series": [

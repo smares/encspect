@@ -61,7 +61,7 @@ def native(rate, channels, mode, extension):
 
 
 def xhe(rate, channels, mode, frame):
-    return external.stream("xHE-AAC (USAC)", rate, channels, mode, frame, True, None, writer=LAVF)
+    return external.stream("xHE-AAC (USAC)", rate, channels, mode, frame, True, ("Fraunhofer FDK xHE-AAC encoder (libfdk-xhe-aac)", "Medium"), writer=LAVF)
 
 
 def fdk(*arguments):
