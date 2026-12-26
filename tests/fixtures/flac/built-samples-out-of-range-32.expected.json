@@ -221,7 +221,7 @@
  ],
  "description": "A 32-bit stereo file of four frames: the second has a channel that leaves 32 bits under a fixed predictor and one under a linear predictor, the third a channel whose shift by its two wasted bits does, and the fourth, left/side, a right channel that leaves them where the left and side channels do not. The MD5 covers the low 32 bits and holds.",
  "crosscheck": {
-  "flac_test": false,
+  "flac_test": true,
   "decodes": true,
   "ffmpeg": true
  }

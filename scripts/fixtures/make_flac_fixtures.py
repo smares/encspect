@@ -450,7 +450,7 @@ def over_32_bits():
     frames.append(writer_frame(3, block, rate, bits, code, [first, second], [fixed, {"kind": "fixed", "order": 2, "bits": 33, "partition_order": 2, "method": 1}]))
     channels = [a + up + wasted + left, b + down + b + right]
     case("samples-out-of-range-32", "A 32-bit stereo file of four frames: the second has a channel that leaves 32 bits under a fixed predictor and one under a linear predictor, the third a channel whose shift by its two wasted bits does, "
-         "and the fourth, left/side, a right channel that leaves them where the left and side channels do not. The MD5 covers the low 32 bits and holds.", of(frames, channels), flac_test=False)
+         "and the fourth, left/side, a right channel that leaves them where the left and side channels do not. The MD5 covers the low 32 bits and holds.", of(frames, channels), flac_test=True)
 
 
 def mpeg_like():
