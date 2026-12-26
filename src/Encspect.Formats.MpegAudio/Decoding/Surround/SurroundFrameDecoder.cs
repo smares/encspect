@@ -238,6 +238,12 @@ internal sealed class SurroundFrameDecoder : IFrameDecoder
         {
             int at = set * SurroundSynthesis.SetSamples;
             ReadOnlySpan<short> levels = isApplied ? data.Indices.AsSpan(SurroundSyntax.Index(set, 0, 0), SurroundSyntax.LevelParameters * SurroundSyntax.Bands) : default;
+            // While damage still enters the averages, the margin does not fade.
+            if (_doubtfulSets > 0)
+            {
+                _synthesis.DoubtAudio();
+            }
+
             bool isCertain = _synthesis.Synthesize(core.AsSpan(at, SurroundSynthesis.SetSamples), core.AsSpan(FrameDecoder.PlanarStride + at, SurroundSynthesis.SetSamples),
                 levels, isApplied ? data.Active[set] : 0, isApplied ? data.Config!.Gain : 0, _planar.AsSpan(at), FrameSamples, isElementUnknown);
             if (Step(ref _doubtfulSets) || !isCertain)
