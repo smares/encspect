@@ -839,7 +839,10 @@ internal sealed class ProFrameReader(ProParameters parameters, ProTally tally) :
             bits.Position = at;
             tally.SuperframeHeaders += state.IsSuperframeStart && headers == 0 ? 1 : 0;
             isLayer = isCoded || (isFinal && state.HasUpper);
-            TraceLowRate(state, isCoded, isFinal, length, isRefused, headers);
+            if (!isRefused)
+            {
+                TraceLowRate(state, isCoded, isFinal, length, headers);
+            }
         }
 
         _isCodingSeen |= isCoded;
@@ -916,12 +919,12 @@ internal sealed class ProFrameReader(ProParameters parameters, ProTally tally) :
 
     private static int UpperHertz(int line) => line * ProLowRate.SampleRate / (2 * ProLowRate.TileLength);
 
-    private void TraceLowRate(ProLowRateReader state, bool isCoded, bool isFinal, int length, bool wasRefused, int headers)
+    private void TraceLowRate(ProLowRateReader state, bool isCoded, bool isFinal, int length, int headers)
     {
         _trace.Put(Tag.LowRate);
-        _trace.Put((int)(wasRefused ? LowRateRefusal.None : state.Refusal));
+        _trace.Put((int)state.Refusal);
         _trace.Put(_fill);
-        if (wasRefused || state.Refusal != LowRateRefusal.None)
+        if (state.Refusal != LowRateRefusal.None)
         {
             return;
         }
