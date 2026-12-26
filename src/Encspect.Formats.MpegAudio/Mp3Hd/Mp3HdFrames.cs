@@ -13,13 +13,16 @@ internal enum Mp3HdCheck : byte
 
 // One granule of a lossless frame. Offsets and positions are bytes and bits from the frame's start. CheckStart is the first bit of the stored check, which ends
 // with the granule's last byte; CheckValue its value, the bits inverted; CheckBits how many bits of it are stored (one less than the sum's width where one is lost to stuffing).
-internal readonly record struct Mp3HdGranule(int Offset, int CheckStart, int End, ushort CheckValue, byte CheckBits, byte StereoMode, Mp3HdCheck Check);
+// HasLines: the check was compared with MP3 lines that are not all zero, so it says something of which MP3 frame goes with the lossless one.
+internal readonly record struct Mp3HdGranule(int Offset, int CheckStart, int End, ushort CheckValue, byte CheckBits, byte StereoMode, Mp3HdCheck Check, bool HasLines);
 
 // One lossless frame: its place in the payload and its granules. The last frame may hold only the first.
 // A lost frame has no granules to read; of a run of lost frames the first holds the run's bytes and the others none.
 internal readonly record struct Mp3HdFrame(long Position, int Length, Mp3HdGranule First, Mp3HdGranule Second, int Granules, bool IsLost = false)
 {
     public Mp3HdGranule Granule(int index) => index == 0 ? First : Second;
+
+    public bool HasCheck(Mp3HdCheck check) => First.Check == check || (Granules > 1 && Second.Check == check);
 }
 
 // The MP3 lines of one frame as the checks take them: two granules of up to two channels, and whether they are all zero.
@@ -191,26 +194,28 @@ internal sealed class Mp3HdFrameReader(Mp3HdBitReader bits, int channels, int st
         uint value = ~stored & ((1u << length) - 1);
         int n = length + shift;
         Mp3HdCheck check = Mp3HdCheck.NotCompared;
+        bool hasLines = false;
         if (value == (1u << n) - 1)
         {
             check = Mp3HdCheck.Unchecked;
         }
         else if (lines is not null)
         {
-            uint sum = Sum(mode, lines.Lines[gr * 2], lines.Lines[(gr * 2) + 1], out isSilent);
+            uint sum = Sum(mode, lines.Lines[gr * 2], lines.Lines[(gr * 2) + 1], out isSilent, out hasLines);
             check = value == (sum & ((1u << n) - 1)) >> shift ? Mp3HdCheck.Holds : Mp3HdCheck.Fails;
         }
 
-        granule = new Mp3HdGranule((int)(start - frameStart), startBit, (int)(last + 1 - frameStart), (ushort)value, (byte)length, (byte)mode, check);
+        granule = new Mp3HdGranule((int)(start - frameStart), startBit, (int)(last + 1 - frameStart), (ushort)value, (byte)length, (byte)mode, check, hasLines);
         return true;
     }
 
     // The sum over all channels and lines of the MP3 line and the residual after its stereo step, wrapping at 32 bits.
     [MethodImpl(MethodImplOptions.AggressiveOptimization)]
-    private uint Sum(uint mode, int[] left, int[] right, out bool isSilent)
+    private uint Sum(uint mode, int[] left, int[] right, out bool isSilent, out bool hasLines)
     {
         uint sum = 0;
         int any = 0;
+        int anyLine = 0;
         for (int i = 0; i < Mp3HdResidual.Lines; i++)
         {
             int a = _first[i];
@@ -218,7 +223,8 @@ internal sealed class Mp3HdFrameReader(Mp3HdBitReader bits, int channels, int st
             if (channels == 1)
             {
                 sum = unchecked(sum + (uint)(a + x));
-                any |= a | x;
+                any |= a;
+                anyLine |= x;
                 continue;
             }
 
@@ -226,10 +232,12 @@ internal sealed class Mp3HdFrameReader(Mp3HdBitReader bits, int channels, int st
             int y = right[i];
             (int l, int r) = Stereo(mode, a, b);
             sum = unchecked(sum + (uint)(l + r + x + y));
-            any |= a | b | x | y;
+            any |= a | b;
+            anyLine |= x | y;
         }
 
-        isSilent = any == 0;
+        hasLines = anyLine != 0;
+        isSilent = (any | anyLine) == 0;
         return sum;
     }
 }

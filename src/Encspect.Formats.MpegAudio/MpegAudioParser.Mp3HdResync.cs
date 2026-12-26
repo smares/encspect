@@ -102,7 +102,7 @@ public sealed partial class MpegAudioParser
 
         public void Add(in Mp3HdFrame frame)
         {
-            _isSuspect |= HasCheck(frame, Mp3HdCheck.Fails) || HasCheck(frame, Mp3HdCheck.Unchecked);
+            _isSuspect |= frame.HasCheck(Mp3HdCheck.Fails) || frame.HasCheck(Mp3HdCheck.Unchecked);
             _result.Places.Add(Mp3HdPlace.Of(_payload, frame));
             _result.Frames.Add(frame);
             Granules += frame.Granules;
@@ -154,8 +154,6 @@ public sealed partial class MpegAudioParser
             }
         }
 
-        private static bool HasCheck(in Mp3HdFrame frame, Mp3HdCheck check) => frame.First.Check == check || (frame.Granules > 1 && frame.Second.Check == check);
-
         // The frames from the last known place that agreed to to - 1 are lost; the reading would be at position, and goes on at next.
         private void Lose(int to, long position, long next)
         {
@@ -163,7 +161,7 @@ public sealed partial class MpegAudioParser
             (_comparedLost, _heldLost) = (_comparedLost + Compared - _comparedAtPlace, _heldLost + Held - _heldAtPlace);
 
             // Damage that begins in the last bytes of the frame before may leave it readable, but not with both its checks.
-            if (from > 0 && from <= _result.Frames.Count && !_result.Frames[from - 1].IsLost && HasCheck(_result.Frames[from - 1], Mp3HdCheck.Unchecked))
+            if (from > 0 && from <= _result.Frames.Count && !_result.Frames[from - 1].IsLost && _result.Frames[from - 1].HasCheck(Mp3HdCheck.Unchecked))
             {
                 Mp3HdFrame before = _result.Frames[--from];
                 for (int g = 0; g < before.Granules; g++)

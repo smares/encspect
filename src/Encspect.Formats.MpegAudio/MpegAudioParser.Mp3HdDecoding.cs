@@ -1,3 +1,4 @@
+using System.Collections;
 using Encspect.Core;
 using Encspect.Formats.MpegAudio.Mp3Hd;
 
@@ -58,6 +59,7 @@ public sealed partial class MpegAudioParser
             bool isPending = false;
             long position = 0;
             int units = Math.Max(audio.Count, stream.Frames.Count + 1);
+            BitArray? proven = stream.IsMp3SizeOff ? ProvenFrames(stream.Frames) : null;
             for (int u = 0; u < units; u++)
             {
                 state.Context.CancellationToken.ThrowIfCancellationRequested();
@@ -145,8 +147,14 @@ public sealed partial class MpegAudioParser
 
                 // Without its lossless frame the core is written alone, and left out of the measurements. A wrong MP3 line reaches the five granules after its own,
                 // a residual only the next one.
-                // A wrong CRC, a Huffman code past its part, and lost sync right after the frame say that the MP3 lines may be wrong.
-                bool isSuspect = isThere && u < audio.Count && (entry.FailsCrc || mp3.IsOverrun || (audio[u] + 1 < state.Build.Frames.Count && state.Build.Frames[audio[u] + 1].IsGap));
+                // A wrong CRC, damaged Huffman data, and lost sync or main data that overlap right after the frame say that the MP3 lines may be wrong. So may
+                // the number of a frame that no later check proves, where the MP3 sizes do not fit.
+                bool isSuspect = isThere && u < audio.Count && (entry.FailsCrc || mp3.IsDamaged || IsDamagedAfter(state.Build.Frames, audio[u])
+                    || (u > 0 && u - 1 < stream.Frames.Count && proven?[u - 1] == false));
+
+                // A lossless frame without a check right before a failed one may be where the damage starts: a zeroed frame has none.
+                bool isUncheckedBeforeFailed = lossless is { } candidate && candidate.HasCheck(Mp3HdCheck.Unchecked) && u < stream.Frames.Count && stream.Frames[u].HasCheck(Mp3HdCheck.Fails);
+                isSuspect |= isUncheckedBeforeFailed;
                 int tail = fails || isSuspect ? Mp3HdLentLayout.LineReach : 0;
                 if (u > 0 && !hasResidual && sample < to)
                 {
@@ -188,6 +196,44 @@ public sealed partial class MpegAudioParser
                 isPending = false;
             }
         }
+    }
+
+    private static bool IsDamagedAfter(ChunkedList<Entry> frames, int index)
+    {
+        if (index + 1 >= frames.Count)
+        {
+            return false;
+        }
+
+        ref readonly Entry next = ref frames[index + 1];
+        return next.IsGap || (!next.HasMainData && !next.IsTruncated && !next.IsVbrHeader);
+    }
+
+    // The bits of holding checks that prove an MP3 frame's number: a wrong one passes them all by chance once in 65,536.
+    private const int ProofBits = 16;
+
+    // Per lossless frame, whether the checks at and after it that were compared with MP3 lines that are not all zero hold, without a failed one, for ProofBits
+    // bits together: a frame removed or repeated before it would make them fail. A check of silence holds beside any MP3 frame.
+    private static BitArray ProvenFrames(ChunkedList<Mp3HdFrame> frames)
+    {
+        var proven = new BitArray(frames.Count);
+        int bits = 0;
+        for (int i = frames.Count - 1; i >= 0; i--)
+        {
+            Mp3HdFrame frame = frames[i];
+            for (int g = frame.IsLost ? -1 : frame.Granules - 1; g >= 0; g--)
+            {
+                Mp3HdGranule granule = frame.Granule(g);
+                if (granule.HasLines && granule.Check is Mp3HdCheck.Holds or Mp3HdCheck.Fails)
+                {
+                    bits = granule.Check == Mp3HdCheck.Holds ? Math.Min(ProofBits, bits + granule.CheckBits) : 0;
+                }
+            }
+
+            proven[i] = bits == ProofBits;
+        }
+
+        return proven;
     }
 
     // The original's samples as far as the frames give them: the header's count less its start offset.

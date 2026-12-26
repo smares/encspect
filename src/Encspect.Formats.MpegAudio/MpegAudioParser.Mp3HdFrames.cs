@@ -51,6 +51,9 @@ public sealed partial class MpegAudioParser
         // left out: the granules there have no lines, and their samples are lost.
         public bool IsWhole { get; set; }
 
+        // The MP3 stream has not the size the data give it: frames may be missing or repeated anywhere without a break, so an MP3 frame's number must be proven.
+        public bool IsMp3SizeOff { get; init; }
+
         // The units' own bitrates, MP3 and lossless frame together, are not all the same.
         public bool IsVbr { get; set; }
 
@@ -76,8 +79,8 @@ public sealed partial class MpegAudioParser
 
         public Mp3HdFrameLines Result { get; } = new();
 
-        // The frame last computed has a granule whose values pass its part of the main data.
-        public bool IsOverrun { get; private set; }
+        // The frame last computed has Huffman data that show damage: values past their part of the main data, or a table that does not exist.
+        public bool IsDamaged { get; private set; }
 
         public int Count => frames.Count;
 
@@ -85,7 +88,7 @@ public sealed partial class MpegAudioParser
         public bool TryCompute(int index)
         {
             Result.Clear();
-            IsOverrun = false;
+            IsDamaged = false;
             if (frames[index] < 0)
             {
                 return false;
@@ -93,13 +96,13 @@ public sealed partial class MpegAudioParser
 
             ref readonly Entry entry = ref state.Build.Frames[frames[index]];
             MpegHeader header = entry.Parsed;
-            bool isOverrun = false;
-            if ((header.IsMono ? 1 : 2) != channels || !state.Feed.TryWalk(state, entry, header, _planes, _counts, _granules, out isOverrun))
+            bool isDamaged = false;
+            if ((header.IsMono ? 1 : 2) != channels || !state.Feed.TryWalk(state, entry, header, _planes, _counts, _granules, out isDamaged))
             {
                 return false;
             }
 
-            IsOverrun = isOverrun;
+            IsDamaged = isDamaged || UsesUndefinedTable(_granules.AsSpan(0, 2 * channels));
 
             Span<Mp3HdLines.Channel> pair = stackalloc Mp3HdLines.Channel[2];
             for (int gr = 0; gr < 2; gr++)
@@ -137,6 +140,19 @@ public sealed partial class MpegAudioParser
 
             return true;
         }
+    }
+
+    private static bool UsesUndefinedTable(ReadOnlySpan<GranuleSyntax> granules)
+    {
+        foreach (GranuleSyntax granule in granules)
+        {
+            if (granule.Table0 is 4 or 14 || granule.Table1 is 4 or 14 || granule.Table2 is 4 or 14)
+            {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     // The lines of short blocks come band by band, each window after window: they go to line 3 start + 3k + window of their band.
@@ -288,7 +304,7 @@ public sealed partial class MpegAudioParser
     }
 
     // Reads the lossless frames and compares their checks. hasTableMismatch is set where a table entry does not fit the frames read.
-    private static void ReadLosslessFrames(StreamState state, ParseContext context, int first, TagPayload payload, Mp3HdData data, ref bool hasTableMismatch)
+    private static void ReadLosslessFrames(StreamState state, ParseContext context, int first, TagPayload payload, Mp3HdData data, bool isMp3SizeOff, ref bool hasTableMismatch)
     {
         if (data.LayerNode is not { } layer)
         {
@@ -296,7 +312,7 @@ public sealed partial class MpegAudioParser
         }
 
         List<int> audio = AudioFramesOf(state, first, data.Table);
-        var result = new Mp3HdStream(first) { Payload = payload, Data = data, Audio = audio };
+        var result = new Mp3HdStream(first) { Payload = payload, Data = data, Audio = audio, IsMp3SizeOff = isMp3SizeOff };
         if (audio.TrueForAll(i => i < 0))
         {
             return;
@@ -362,7 +378,7 @@ public sealed partial class MpegAudioParser
             position += frame.Length;
         }
 
-        reading.Finish(position, reading.Granules < needed || result.Frames.Count < mp3.Count - 1);
+        reading.Finish(position, result.Frames.Count < mp3.Count - 1);
         long granules = reading.Granules;
         (long compared, long held) = reading.Checks;
         int firstFailed = -1;

@@ -31,8 +31,8 @@ public sealed partial class MpegAudioParser
 
         Mp3HdData data = Mp3HdReader.Read(payload, context);
         ReportSampleCount(context, data);
-        bool hasTableMismatch = CompareMp3Stream(state, context, first, data);
-        ReadLosslessFrames(state, context, first, payload, data, ref hasTableMismatch);
+        bool hasTableMismatch = CompareMp3Stream(state, context, first, data, out bool isMp3SizeOff);
+        ReadLosslessFrames(state, context, first, payload, data, isMp3SizeOff, ref hasTableMismatch);
         ReportTableAndTagSize(context, payload, data, hasTableMismatch);
     }
 
@@ -74,8 +74,9 @@ public sealed partial class MpegAudioParser
     }
 
     // The MP3 size in the header and the MP3 entries of the table, against the frames of the first stream. Both count from the information frame, so without one nothing is compared.
-    private static bool CompareMp3Stream(StreamState state, ParseContext context, int first, Mp3HdData data)
+    private static bool CompareMp3Stream(StreamState state, ParseContext context, int first, Mp3HdData data, out bool isMp3SizeOff)
     {
+        isMp3SizeOff = false;
         ChunkedList<Entry> frames = state.Build.Frames;
         if (!frames[first].IsVbrHeader)
         {
@@ -128,8 +129,10 @@ public sealed partial class MpegAudioParser
         }
 
         long size = end - frames[first].Offset;
+        isMp3SizeOff = hasTableMismatch;
         if (data.Mp3Size is { } stated and > 0 && stated != size)
         {
+            isMp3SizeOff = true;
             context.AddFinding(Severity.Warning, "mp3hd.size-mismatch",
                 $"The mp3HD header states an MP3 stream of {Counts.Of(stated, "byte", "bytes")}, but the stream has {Counts.Of(size, "byte", "bytes")} from its information frame on.", data.Mp3SizeNode);
         }

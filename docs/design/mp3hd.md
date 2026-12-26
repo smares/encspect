@@ -161,8 +161,10 @@ The unit is the MP3 frame with its lossless frame, 1,152 samples. The checks cou
 | A check fails | as decoded | the unit and the 2,880 samples after it (checksum failed) |
 | Lossless frame unreadable, missing, past the end of the data, or [without a known place](#finding-the-place-again); lines good | the core alone | the unit and the 576 samples after it (checksum failed, as WavPack's missing correction block) |
 | MP3 frame unreadable, cut or without its main data | nothing | the unit lost, and the 2,880 samples after it withheld (after a gap) |
-| The MP3 frame's own CRC-16 fails, a Huffman code runs past its part, or sync is lost right after the frame | as decoded | the unit and the 2,880 samples after it (checksum failed) |
-| A restored sample is beyond 16 bits (no encode of the encoder has one) | its low 16 bits | the unit and the 2,880 samples after it (checksum failed); what is already written stays |
+| The MP3 frame's own CRC-16 fails, its Huffman data show damage (a code past its part, a table that does not exist), or right after it sync is lost or a frame's main data overlap it | as decoded | the unit and the 2,880 samples after it (checksum failed) |
+| The MP3 size in the header or the table does not fit, and the frame's number is [not proven](#finding-the-place-again) | as decoded | the unit and the 2,880 samples after it (checksum failed) |
+| A lossless frame has a granule without a check, and the next one a failed check | as decoded | the unit and the 2,880 samples after it (checksum failed) |
+| A restored sample is beyond 16 bits (no encode of the encoder has one) | its low 16 bits | the three units before, the unit and the 2,880 samples after it (checksum failed). The decoder writes each unit three units late for this: damage can reach that far before the first such sample |
 
 - **Data that end after a frame's first granule** while MP3 frames follow: both granules are written, the second from the MP3 frame alone, so that nothing after moves.
 - **The core alone** ([decision 4](#decisions)): steps 2 and 4 with a residual of zero. This gives the lossy signal at the right position and level, from the same code. Switching to the MP3 decoder would shift the time line by 912 samples and need its start-up.
@@ -187,7 +189,7 @@ There is no sync word in the lossless data. What helps is the table, and it is c
 2. At the next known place the two are compared. If they agree, the place was never lost, and each frame in between stands by its own check.
 3. If they differ and a frame since the last place that agreed has a failed check or none, every frame since that place is lost, and reading goes on at the known place. The frame that shifted the others may have passed its own check by chance, so nothing since the last agreement is kept. A zeroed frame has no check (all ones), which is why that counts. Where all checks hold, the table is taken to be wrong.
 4. If a frame cannot be read, step 3 applies at once.
-5. Past the last entry the end of the data is the only known place, and nothing can be read backward from it. Where it is not met, or frames are missing and one since the last place that agreed has a failed check or none, every frame since that place is lost.
+5. Past the last entry the end of the data is the only known place, and nothing can be read backward from it. Where it is not met, or MP3 frames are left without a lossless frame and one since the last place that agreed has a failed check or none, every frame since that place is lost.
 6. A frame with a granule without a check right before the stretch is lost with it: damage that starts in its last bytes may leave it readable.
 
 So one flipped bit in the lossless data can cost up to a hundredth of the file, or all after the last entry (up to about 100 frames), where it changes a length, as most flips do: 2.4 s for 4 minutes at 44.1 kHz, 36 s for an hour. A change that keeps the length costs the unit and 2,880 samples. The core is still there for those frames: they are written as the core alone and left out of the measurements. The report names the frames and the time they cover.
@@ -199,6 +201,8 @@ So one flipped bit in the lossless data can cost up to a hundredth of the file, 
 - Where the table gives no number (two gaps before one known place, no MP3 sizes, frames rewritten, stream cut) and the frames have one bitrate, the distance from the last numbered frame, or from the information frame, gives it. Otherwise the units are lost. A distance that bytes inserted into a frame have stretched by half a frame or more gives a number that is too high: the checks then fail, and the frames are left out.
 - A run that gets no number is lost; the time line stays right where a later run has its number.
 - Trying one position after another until checks hold stays out: that would be guessing.
+
+**Where the MP3 size does not fit** (the header's size or an MP3 entry of the table), a frame may have been removed or repeated without a break, and every MP3 frame after it has a wrong number. A check of silence holds beside any MP3 frame, so a number counts only where it is proven: the checks at and after the unit that were compared with MP3 lines that are not all zero hold, without a failed one, for 16 bits together. The table's places prove nothing here: at a constant bitrate, frames of one length meet them with any numbering. So the last units before a failed check or the end, and quiet stretches with no such check after them, are written and left out.
 
 The parser does all this before it feeds the decoder, so nothing written has to be taken back. **Loops** end on bytes, never on a stated size. A size that does not add up is a finding.
 
@@ -332,7 +336,7 @@ All with the prefix `mp3hd.`, which the host already uses.
 - **Allowance:** the default of 2,048 units a byte. The cheapest coded value takes one bit, so a stereo frame of silence has at least 288 bytes of residual, plus its MP3 frame: about 1,700 units a byte. Step 3 confirms it on the silent fixture.
 - **Parser:** the residuals cost about what FLAC's do; the dequantizer adds a table lookup and two multiplications a line.
 - **Reading:** the file has two places of interest, the tag and the MP3 frames, so each has its own block window of 64 KiB, and the table a third. Nothing is loaded whole. A tag can have 256 MiB.
-- **Memory:** about 100 bytes a lossless frame (position, size, stereo modes, results, and where its parts lie in the file). Frames are read only as far as MP3 frames and the tail need them. The decoder holds about 40 KiB a channel, whatever the length.
+- **Memory:** about 100 bytes a lossless frame (position, size, stereo modes, results, and where its parts lie in the file). Frames are read only as far as MP3 frames and the tail need them. The decoder holds about 55 KiB a channel, the three units it has not written included, whatever the length.
 - **Limits of the entropy code:** a prefix of more than 37 one bits, or a code parameter above 2^26, makes the block unreadable (`frame-invalid`). That is as far as the description is confirmed. 16-bit audio needs at most 28 bits and 2^22. Sums are unsigned 32-bit, the product with the table value 64-bit.
 
 ### 9. Fixtures and tests
