@@ -78,8 +78,10 @@ public sealed partial class MpegAudioParser
     {
         isMp3SizeOff = false;
         ChunkedList<Entry> frames = state.Build.Frames;
+        // Without the information frame nothing says how many frames there were: it may be gone with others after it.
         if (!frames[first].IsVbrHeader)
         {
+            isMp3SizeOff = true;
             return false;
         }
 

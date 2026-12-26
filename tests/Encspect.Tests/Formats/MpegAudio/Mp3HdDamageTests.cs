@@ -1,4 +1,7 @@
+using System.Collections;
 using Encspect.Core;
+using Encspect.Formats.MpegAudio;
+using Encspect.Formats.MpegAudio.Mp3Hd;
 using Encspect.Host;
 using Encspect.Host.Measurement;
 using Xunit.Abstractions;
@@ -105,6 +108,11 @@ public class Mp3HdDamageTests(ITestOutputHelper output)
     [InlineData("external-mp3hd-one-sample-st44.mp3", "channel mode", 1, 0)]
     // The frame before the damaged one has a granule without a check.
     [InlineData("external-mp3hd-tone-st44-cbr320.mp3", "lossless start", 8, 7103)]
+    // A cut at the start takes the information frame, which alone says how many frames there were, so only proven numbers are measured: with the information
+    // frame gone, and with two audio frames gone after it.
+    [InlineData("external-mp3hd-opposite-st44.mp3", "start cut", 0, 5951)]
+    [InlineData("external-mp3hd-clicks-st44-cbr128.mp3", "start cut", 0, 8255)]
+    [InlineData("external-mp3hd-sparse-60-mo32-cbr64.mp3", "start cut", 2, 0)]
     // Data that state more samples than the MP3 frames hold are not missing frames: nothing is left out for that.
     [InlineData("external-mp3hd-sparse-250-mo32-cbr64.mp3", "sample count", 0, 8000)]
     public void Each_sign_of_damage_leaves_out_what_it_makes_doubtful(string source, string damage, int frame, int measured)
@@ -119,6 +127,7 @@ public class Mp3HdDamageTests(ITestOutputHelper output)
             // Stereo becomes joint stereo, and joint stereo stereo.
             "channel mode" => With(file, c => c[original.Mp3[frame].Offset + 3] ^= 0x40),
             "lossless start" => With(file, c => c[original.Lossless[frame].Offset] ^= 0x80),
+            "start cut" => [.. file[..(int)original.Mp3[0].Offset], .. file[(int)End(original.Mp3[frame])..]],
             "sample count" => WithSampleCount(file, original.SampleCount, 1200),
             _ => WithSideInfo(file, original.Mp3[frame], damage),
         };
@@ -128,6 +137,26 @@ public class Mp3HdDamageTests(ITestOutputHelper output)
 
         Assert.Equal(0, wrong);
         Assert.Equal(measured, kept);
+    }
+
+    // A zeroed stretch has no checks: all the frames without one before the failed check are suspect, not only the last.
+    [Fact]
+    public void The_whole_run_without_a_check_before_a_failed_one_is_suspect()
+    {
+        Mp3HdCheck[] checks =
+        [
+            Mp3HdCheck.Holds, Mp3HdCheck.Unchecked, Mp3HdCheck.Unchecked, Mp3HdCheck.Unchecked, Mp3HdCheck.Fails, Mp3HdCheck.Unchecked, Mp3HdCheck.Holds,
+        ];
+        var frames = new ChunkedList<Mp3HdFrame>();
+        foreach (Mp3HdCheck check in checks)
+        {
+            var granule = new Mp3HdGranule(0, 0, 0, 0, 0, 0, check, false);
+            frames.Add(new Mp3HdFrame(0, 0, granule, granule, 2));
+        }
+
+        BitArray marked = MpegAudioParser.UncheckedBeforeFailed(frames);
+
+        Assert.Equal([false, true, true, true, false, false, false], marked.Cast<bool>());
     }
 
     // The samples of the measured range that differ from the undamaged decode, the first of them, and the number of samples measured.

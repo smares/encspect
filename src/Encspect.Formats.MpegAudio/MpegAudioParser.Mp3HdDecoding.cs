@@ -63,6 +63,7 @@ public sealed partial class MpegAudioParser
             long position = 0;
             int units = Math.Max(audio.Count, stream.Frames.Count + 1);
             BitArray? proven = stream.IsMp3SizeOff ? ProvenFrames(stream.Frames) : null;
+            BitArray isBeforeFailed = UncheckedBeforeFailed(stream.Frames);
             for (int u = 0; u < units; u++)
             {
                 state.Context.CancellationToken.ThrowIfCancellationRequested();
@@ -160,9 +161,7 @@ public sealed partial class MpegAudioParser
                 bool isSuspect = isThere && u < audio.Count && (entry.FailsCrc || mp3.IsDamaged || isAcrossGap || IsOtherMode(u - 1) || IsOtherMode(u + 1) || IsDamagedAfter(state.Build.Frames, audio[u])
                     || (u > 0 && u - 1 < stream.Frames.Count && proven?[u - 1] == false));
 
-                // A lossless frame without a check right before a failed one may be where the damage starts: a zeroed frame has none.
-                bool isUncheckedBeforeFailed = lossless is { } candidate && candidate.HasCheck(Mp3HdCheck.Unchecked) && u < stream.Frames.Count && stream.Frames[u].HasCheck(Mp3HdCheck.Fails);
-                isSuspect |= isUncheckedBeforeFailed;
+                isSuspect |= lossless is not null && isBeforeFailed[u - 1];
                 int tail = fails || isSuspect ? Mp3HdLentLayout.LineReach : 0;
                 if (u > 0 && !hasResidual && sample < to)
                 {
@@ -246,6 +245,23 @@ public sealed partial class MpegAudioParser
         }
 
         return proven;
+    }
+
+    // Per lossless frame, whether it has a granule without a check and a failed one follows, with only such frames between: the damage may start in the first of
+    // them, as a zeroed frame has no check.
+    internal static BitArray UncheckedBeforeFailed(ChunkedList<Mp3HdFrame> frames)
+    {
+        var marked = new BitArray(frames.Count);
+        bool reaches = false;
+        for (int i = frames.Count - 1; i >= 0; i--)
+        {
+            Mp3HdFrame frame = frames[i];
+            bool isUnchecked = frame.HasCheck(Mp3HdCheck.Unchecked);
+            marked[i] = isUnchecked && reaches;
+            reaches = frame.HasCheck(Mp3HdCheck.Fails) || (isUnchecked && reaches);
+        }
+
+        return marked;
     }
 
     // The original's samples as far as the frames give them: the header's count less its start offset.
