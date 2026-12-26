@@ -1,3 +1,4 @@
+using System.Collections;
 using Encspect.Core;
 using Encspect.Formats.MpegAudio.Mp3Hd;
 
@@ -25,10 +26,10 @@ public sealed partial class MpegAudioParser
         {
             (Node? node, int start) = (Candidates.FirstOrDefault(c => c.Index == stream.FirstFrame).Node, stream.FirstFrame);
             List<int> audio = stream.Audio;
-            MpegHeader header = state.Build.Frames[audio[0]].Parsed;
+            MpegHeader header = state.Build.Frames[stream.HeadFrame].Parsed;
             int channels = header.IsMono ? 1 : 2;
             var first = new byte[4];
-            Entry head = state.Build.Frames[audio[0]];
+            Entry head = state.Build.Frames[stream.HeadFrame];
             state.Blocks.ReadInto(head.Offset, first);
             IDecodeSession session = state.Context!.StartDecoding(Mp3HdCodecId, new DecodeSetup
             {
@@ -56,19 +57,30 @@ public sealed partial class MpegAudioParser
             Span<byte> types = stackalloc byte[4];
             types.Clear();
             bool isPending = false;
+
+            // The bytes for main data since the last gap: a frame that reaches further back takes bytes from before it, which may not be the ones it was coded with.
+            long heldSinceGap = long.MaxValue / 2;
             long position = 0;
             int units = Math.Max(audio.Count, stream.Frames.Count + 1);
+            BitArray? proven = stream.IsMp3SizeOff ? ProvenFrames(stream.Frames) : null;
+            BitArray isBeforeFailed = UncheckedBeforeFailed(stream.Frames);
             for (int u = 0; u < units; u++)
             {
                 state.Context.CancellationToken.ThrowIfCancellationRequested();
-                Mp3HdFrame? lossless = u >= 1 && u - 1 < stream.Frames.Count ? stream.Frames[u - 1] : null;
+                Mp3HdFrame? lossless = u >= 1 && u - 1 < stream.Frames.Count && !stream.Frames[u - 1].IsLost ? stream.Frames[u - 1] : null;
                 Mp3HdFrameLines lines = mp3.Result;
                 bool isThere = true;
                 Entry entry = default;
-                if (u < audio.Count)
+                if (u < audio.Count && audio[u] < 0)
+                {
+                    lines.Clear();
+                    isThere = false;
+                }
+                else if (u < audio.Count)
                 {
                     entry = state.Build.Frames[audio[u]];
                     isThere = mp3.TryCompute(u);
+                    heldSinceGap = audio[u] > 0 && state.Build.Frames[audio[u] - 1].IsGap ? 0 : heldSinceGap;
                 }
                 else if (!stream.IsWhole)
                 {
@@ -96,11 +108,13 @@ public sealed partial class MpegAudioParser
                     types[2 + c] = (byte)lines.BlockTypes[2 + c];
                 }
 
-                int granules = u == 0 ? 2 : lossless?.Granules ?? 2;
+                // Only the stream's last frame may hold one granule. Where the data end after a first granule and MP3 frames follow, the unit is decoded whole, the
+                // second granule without a residual, so that nothing after it moves.
+                int granules = u == 0 || u < audio.Count - 1 ? 2 : lossless?.Granules ?? 2;
                 int samples = u == 0 ? 0 : granules * Mp3HdResidual.Lines;
                 long sample = position;
                 position += samples;
-                long file = u < audio.Count ? state.Build.Map?.FileOf(entry.Offset) ?? entry.Offset : stream.Payload.SpanOf(stream.Frames[u - 1].Position, stream.Frames[u - 1].Length).Offset;
+                long file = u < audio.Count ? state.Build.Map?.FileOf(isThere ? entry.Offset : head.Offset) ?? (isThere ? entry.Offset : head.Offset) : stream.Payload.SpanOf(stream.Frames[u - 1].Position, stream.Frames[u - 1].Length).Offset;
                 SampleBuffers lent = isThere ? session.Lend(Mp3HdLentLayout.PerChannel, channels) : default;
                 if (!isThere || lent.IsEmpty)
                 {
@@ -113,9 +127,9 @@ public sealed partial class MpegAudioParser
                 bool fails = false;
                 for (int g = 0; g < granules; g++)
                 {
-                    bool isRead = lossless is { } frame && reader.TryReadResidual(frame.Position, frame, g, residuals[0], residuals[1]);
+                    bool isRead = lossless is { } frame && g < frame.Granules && reader.TryReadResidual(frame.Position, frame, g, residuals[0], residuals[1]);
                     hasResidual &= isRead;
-                    fails |= lossless is { } checkedFrame && (!isRead || checkedFrame.Granule(g).Check == Mp3HdCheck.Fails);
+                    fails |= lossless is { } checkedFrame && g < checkedFrame.Granules && (!isRead || checkedFrame.Granule(g).Check == Mp3HdCheck.Fails);
                     for (int c = 0; c < channels; c++)
                     {
                         Span<int> to0 = lent.Channel(c).Slice(g * Mp3HdLentLayout.GranuleStride, Mp3HdLentLayout.GranuleStride);
@@ -136,8 +150,26 @@ public sealed partial class MpegAudioParser
 
                 lent.Channel(0)[Mp3HdLentLayout.IsCoreAlone] = hasResidual ? 0 : 1;
 
-                // Without its lossless frame the core is written alone, and left out of the measurements.
-                fails |= u > 0 && !hasResidual && sample < to;
+                // Without its lossless frame the core is written alone, and left out of the measurements. A wrong MP3 line reaches the five granules after its own,
+                // a residual only the next one.
+                // A wrong CRC, damaged Huffman data, a change of the channel mode beside the frame (the encoder makes none), main data from before lost sync, and
+                // lost sync or main data that overlap right after the frame say that the MP3 lines may be wrong. So may the number of a frame that no later check
+                // proves, where the MP3 sizes do not fit.
+                bool isAcrossGap = u < audio.Count && entry.MainDataBegin > heldSinceGap;
+                heldSinceGap += u < audio.Count && isThere ? entry.Length - 4 - (entry.Parsed.IsProtected ? 2 : 0) - entry.DataLength : 0;
+                bool IsOtherMode(int v) => v >= 0 && v < audio.Count && audio[v] >= 0 && state.Build.Frames[audio[v]].Parsed.ChannelModeBits != entry.Parsed.ChannelModeBits;
+                bool isSuspect = isThere && u < audio.Count && (entry.FailsCrc || mp3.IsDamaged || isAcrossGap || IsOtherMode(u - 1) || IsOtherMode(u + 1) || IsDamagedAfter(state.Build.Frames, audio[u])
+                    || (u > 0 && u - 1 < stream.Frames.Count && proven?[u - 1] == false));
+
+                isSuspect |= lossless is not null && isBeforeFailed[u - 1];
+                int tail = fails || isSuspect ? Mp3HdLentLayout.LineReach : 0;
+                if (u > 0 && !hasResidual && sample < to)
+                {
+                    fails = true;
+                    tail = Math.Max(tail, Mp3HdLentLayout.ResidualReach);
+                }
+
+                lent.Channel(0)[Mp3HdLentLayout.Tail] = tail;
                 int length = u < audio.Count ? (int)entry.Length : lossless?.Length ?? 0;
                 if (bytes.Length < length)
                 {
@@ -165,12 +197,71 @@ public sealed partial class MpegAudioParser
                 {
                     IsWalked = true,
                     Correction = correction,
-                    FailsChecksum = fails || (u < audio.Count && entry.FailsCrc),
+                    FailsChecksum = fails || isSuspect,
                     FollowsGap = isPending,
                 });
                 isPending = false;
             }
         }
+    }
+
+    private static bool IsDamagedAfter(ChunkedList<Entry> frames, int index)
+    {
+        if (index + 1 >= frames.Count)
+        {
+            return false;
+        }
+
+        ref readonly Entry next = ref frames[index + 1];
+        return next.IsGap || (!next.HasMainData && !next.IsTruncated && !next.IsVbrHeader);
+    }
+
+    // The bits of telling checks that prove an MP3 frame's number. 16 were too few for a periodic signal, whose wrong lines can meet a short check.
+    private const int ProofBits = 32;
+
+    // Per lossless frame, whether checks at and after it hold, without a failed one between, that would not hold beside the MP3 frame before, for ProofBits bits
+    // together: a frame removed or repeated before it would make such checks fail. Checks of silence and of a constant signal hold beside either frame.
+    private static BitArray ProvenFrames(ChunkedList<Mp3HdFrame> frames)
+    {
+        var proven = new BitArray(frames.Count);
+        int bits = 0;
+        for (int i = frames.Count - 1; i >= 0; i--)
+        {
+            Mp3HdFrame frame = frames[i];
+            for (int g = frame.IsLost ? -1 : frame.Granules - 1; g >= 0; g--)
+            {
+                Mp3HdGranule granule = frame.Granule(g);
+                if (granule.Check == Mp3HdCheck.Fails)
+                {
+                    bits = 0;
+                }
+                else if (granule.IsTelling)
+                {
+                    bits = Math.Min(ProofBits, bits + granule.CheckBits);
+                }
+            }
+
+            proven[i] = bits == ProofBits;
+        }
+
+        return proven;
+    }
+
+    // Per lossless frame, whether it has a granule without a check and a failed one follows, with only such frames between: the damage may start in the first of
+    // them, as a zeroed frame has no check.
+    internal static BitArray UncheckedBeforeFailed(ChunkedList<Mp3HdFrame> frames)
+    {
+        var marked = new BitArray(frames.Count);
+        bool reaches = false;
+        for (int i = frames.Count - 1; i >= 0; i--)
+        {
+            Mp3HdFrame frame = frames[i];
+            bool isUnchecked = frame.HasCheck(Mp3HdCheck.Unchecked);
+            marked[i] = isUnchecked && reaches;
+            reaches = frame.HasCheck(Mp3HdCheck.Fails) || (isUnchecked && reaches);
+        }
+
+        return marked;
     }
 
     // The original's samples as far as the frames give them: the header's count less its start offset.

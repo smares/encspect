@@ -25,6 +25,9 @@ public sealed class OutOfRangeSamples(OutOfRangeRule rule = OutOfRangeRule.LowBi
     private Node? _first;
     private string _where = "";
 
+    // The samples confined so far.
+    public long Count => _count;
+
     // Confines the planar output of one unit: n samples of each channel, channel c from c * stride, the first at sample position `position`. Where a unit holds
     // only some of the stream's channels, `firstChannel` is the stream's channel of the first; where its node is not the frame's, `unit` is that node.
     public void Confine(Span<int> planar, int stride, int channels, int n, int bits, long position, in CodedFrame frame, int firstChannel = 0, Node? unit = null)
