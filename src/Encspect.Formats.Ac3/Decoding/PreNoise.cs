@@ -30,12 +30,18 @@ internal sealed class PreNoise
     private readonly int _channels;
     private readonly Action<long, float[], int> _emit;
     private readonly Action<long> _charge;
-    private readonly Action<long, long>? _withhold;
+    private readonly Action<long, long, WithholdReason>? _withhold;
 
-    // Positions whose output is damaged (a frame whose checksum failed and the block after it; then a correction that read them), which a correction must not copy from
-    // unwithheld, and the corrections' own output that is, in the order the corrections were made, until its samples leave.
-    private readonly List<(long First, long End)> _damaged = [];
-    private readonly List<(long First, long End)> _dependent = [];
+    // Set once the stream has stated a correction: from then on a unit that is lost or fails its checksum may have held one that the decoder cannot know.
+    private bool _isUsed;
+
+    // The furthest after its frame's start that an intact frame of the stream has put a transient: how far an unknown one is taken to reach (the field allows 4,092).
+    private long _farthest;
+
+    // Positions whose output is damaged (a frame whose checksum failed and the block after it, the samples up to the first block after a gap; then a correction that read them),
+    // which a correction must not copy from unwithheld, and the corrections' own output that is, in the order the corrections were made, until its samples leave.
+    private readonly List<(long First, long End, WithholdReason Reason)> _damaged = [];
+    private readonly List<(long First, long End, WithholdReason Reason)> _dependent = [];
     private readonly List<(int Channel, long First, long End)> _silenced = [];
     private const int MaxRanges = 256;
     private readonly List<(int Channel, long Location, int Length, bool IsDamaged)> _pending = [];
@@ -46,7 +52,7 @@ internal sealed class PreNoise
 
     // emit gets the first position, the planar samples and their count per channel; charge the work of a correction, in samples it touches.
     // withhold gets the positions of the output that a correction made from damaged samples, just before the samples leave (docs/design/damaged-units.md).
-    public PreNoise(int channels, Action<long, float[], int> emit, Action<long> charge, Action<long, long>? withhold = null)
+    public PreNoise(int channels, Action<long, float[], int> emit, Action<long> charge, Action<long, long, WithholdReason>? withhold = null)
     {
         _channels = channels;
         _emit = emit;
@@ -66,31 +72,60 @@ internal sealed class PreNoise
         return window;
     }
 
-    // Output positions [first, end) that a failed frame leaves damaged. A correction that reads any of them makes its own output depend on them.
-    public void MarkDamaged(long first, long end)
+    // Output positions [first, end) that a failed or lost frame leaves damaged. A correction that reads any of them makes its own output depend on them.
+    public void MarkDamaged(long first, long end, WithholdReason reason = WithholdReason.ChecksumFailed)
     {
         if (_damaged.Count < MaxRanges)
         {
-            _damaged.Add((first, end));
+            _damaged.Add((first, end, reason));
         }
     }
 
-    private bool ReadsDamaged(long first, long end)
+    private WithholdReason? DamageRead(long first, long end)
     {
-        foreach ((long a, long b) in _damaged)
+        foreach ((long a, long b, WithholdReason reason) in _damaged)
         {
             if (a < end && first < b)
             {
-                return true;
+                return reason;
             }
         }
 
-        return false;
+        return null;
     }
 
     // A channel's transient of a frame, at the sample position location, with the time scaling length. isDamaged: the frame failed its checksum, so the transient's
     // location and length are damaged and the samples the correction writes depend on them, whatever it reads.
-    public void Add(int channel, long location, int length, bool isDamaged = false) => _pending.Add((channel, location, length, isDamaged));
+    // offset is the location from the start of the frame that states it.
+    public void Add(int channel, long location, int length, bool isDamaged = false, long offset = 0)
+    {
+        _isUsed = true;
+        _farthest = isDamaged ? _farthest : Math.Max(_farthest, offset);
+        _pending.Add((channel, location, length, isDamaged));
+    }
+
+    // The run that starts at position first follows a gap: what a correction would copy from before it, or from the first block, is not what an undamaged decode has there, and the
+    // correction, made or not, leaves its output dependent on it.
+    public void MarkResumed(long first) => MarkDamaged(0, first + BlockSamples, WithholdReason.AfterGap);
+
+    // The transient data of the frame at position first is unknown (lost, or failed its checksum): in a stream that uses the processing, its corrections could have rewritten the
+    // samples from Reach before it up to the furthest location the stream's frames state.
+    public void MarkUnknown(long first, WithholdReason reason)
+    {
+        if (_isUsed)
+        {
+            Depend(Math.Max(0, first - Reach), first + _farthest, reason);
+        }
+    }
+
+    private void Depend(long first, long end, WithholdReason reason)
+    {
+        MarkDamaged(first, end, reason);
+        if (_withhold is not null && _dependent.Count < MaxRanges)
+        {
+            _dependent.Add((first, end, reason));
+        }
+    }
 
     // The positions [first, end) of the channels (output slots) a syncframe whose own CRC failed writes as silence (Annex E 3.2): no correction writes into them, so they stay zero.
     // Its transient data is not used, so the corrections it would have made are not (always, whether or not the stream uses the processing): the earlier samples they could have
@@ -105,12 +140,7 @@ internal sealed class PreNoise
             }
         }
 
-        if (_withhold is not null && _damaged.Count < MaxRanges)
-        {
-            long start = Math.Max(0, first - Reach);
-            _damaged.Add((start, first));
-            _dependent.Add((start, first));
-        }
+        Depend(Math.Max(0, first - Reach), first, WithholdReason.ChecksumFailed);
     }
 
     // The next samples of the program (planar, count for each channel). A run that does not follow the one before it ends that one.
@@ -139,9 +169,15 @@ internal sealed class PreNoise
     }
 
     // Everything that is left leaves, the corrections that cannot be made (their transient is not there, or what they read is gone) are dropped, and the next run starts anew.
-    public void Flush()
+    // isGap: what comes next does not follow, because units were lost. The lost frame's corrections could have rewritten the last Reach samples of the run.
+    public void Flush(bool isGap = false)
     {
         Apply();
+        if (isGap && _isUsed && _length > 0)
+        {
+            Depend(Math.Max(0, _base + _length - Reach), _base + _length, WithholdReason.AfterGap);
+        }
+
         Release(force: true);
         _pending.Clear();
         _damaged.Clear();
@@ -188,17 +224,24 @@ internal sealed class PreNoise
         int total = pn + length + Tc1;
         long start = location - total;
         long source = location - ((2 * Tc1) + (2 * pn));
-        if (channel >= _channels || source < _base || start < _emitted || length >= Tc1)
+        if (channel >= _channels || length >= Tc1)
+        {
+            return;
+        }
+
+        // Also where the correction cannot be made: an undamaged decode makes it.
+        WithholdReason? damage = isDamaged ? WithholdReason.ChecksumFailed : DamageRead(source, source + (2 * Tc1) + pn);
+        if (_withhold is not null && damage is { } reason)
+        {
+            Depend(Math.Max(0, start), start + total, reason);
+        }
+
+        if (source < _base || start < _emitted)
         {
             return;
         }
 
         _charge(4L * (((2 * Tc1) + pn) + total));
-        if (_withhold is not null && (isDamaged || ReadsDamaged(source, source + (2 * Tc1) + pn)) && _damaged.Count < MaxRanges)
-        {
-            _damaged.Add((start, start + total));
-            _dependent.Add((start, start + total));
-        }
 
         float[] pcm = _buffer[channel];
         var synth = new float[(2 * Tc1) + pn];
@@ -239,8 +282,8 @@ internal sealed class PreNoise
             return;
         }
 
-        var spans = new List<(long First, long End)>();
-        foreach ((long a, long b) in _dependent.OrderBy(r => r.First))
+        var spans = new List<(long First, long End, WithholdReason Reason)>();
+        foreach ((long a, long b, WithholdReason reason) in _dependent.OrderBy(r => r.First))
         {
             long first = Math.Max(a, _emitted);
             long end = Math.Min(b, limit);
@@ -249,19 +292,19 @@ internal sealed class PreNoise
                 continue;
             }
 
-            if (spans.Count > 0 && first <= spans[^1].End)
+            if (spans.Count > 0 && first <= spans[^1].End && reason == spans[^1].Reason)
             {
-                spans[^1] = (spans[^1].First, Math.Max(spans[^1].End, end));
+                spans[^1] = (spans[^1].First, Math.Max(spans[^1].End, end), reason);
             }
             else
             {
-                spans.Add((first, end));
+                spans.Add((first, end, reason));
             }
         }
 
-        foreach ((long first, long end) in spans)
+        foreach ((long first, long end, WithholdReason reason) in spans)
         {
-            _withhold!(first, end - first);
+            _withhold!(first, end - first, reason);
         }
 
         _dependent.RemoveAll(r => r.End <= limit);

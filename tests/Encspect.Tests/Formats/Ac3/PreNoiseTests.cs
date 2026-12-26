@@ -115,7 +115,7 @@ public class PreNoiseTests
             Assert.Equal(next, first);
             next += length;
             reportedBeforeEmit = spans.Count == 0 ? -1 : spans[^1].First + spans[^1].Samples;
-        }, _ => { }, (first, samples) => spans.Add((first, samples)));
+        }, _ => { }, (first, samples, _) => spans.Add((first, samples)));
         // The damaged frame is [2304, 3840) and the block after it; the correction at 3000 reads [1608, 2560); the one at 5400 reads from 4328 on.
         pre.MarkDamaged(2304, 2304 + 1536 + 256);
         pre.Add(0, location, 50);
@@ -152,7 +152,7 @@ public class PreNoiseTests
     {
         float[] signal = Signal(6144);
         var spans = new List<(long First, long Samples)>();
-        var pre = new PreNoise(1, (_, _, _) => { }, _ => { }, (first, samples) => spans.Add((first, samples)));
+        var pre = new PreNoise(1, (_, _, _) => { }, _ => { }, (first, samples, _) => spans.Add((first, samples)));
         pre.MarkDamaged(1000, 1500);
         pre.Add(0, 2000, 50);
         pre.Add(0, 2816, 50);
@@ -179,7 +179,7 @@ public class PreNoiseTests
         float[] signal = Signal(6144);
         var output = new float[signal.Length];
         var spans = new List<(long First, long Samples)>();
-        var pre = new PreNoise(1, (first, planar, length) => Array.Copy(planar, 0, output, (int)first, length), _ => { }, (first, samples) => spans.Add((first, samples)));
+        var pre = new PreNoise(1, (first, planar, length) => Array.Copy(planar, 0, output, (int)first, length), _ => { }, (first, samples, _) => spans.Add((first, samples)));
         pre.MarkSilenced([0], 4608, 6144);
         for (int at = 0; at < signal.Length; at += 256)
         {
@@ -199,7 +199,7 @@ public class PreNoiseTests
     {
         float[] signal = Signal(2048);
         var spans = new List<(long First, long Samples)>();
-        var pre = new PreNoise(1, (first, planar, length) => { }, _ => { }, (first, samples) => spans.Add((first, samples)));
+        var pre = new PreNoise(1, (first, planar, length) => { }, _ => { }, (first, samples, _) => spans.Add((first, samples)));
         pre.MarkSilenced([0], 512, 2048);
         for (int at = 0; at < signal.Length; at += 256)
         {
@@ -243,7 +243,7 @@ public class PreNoiseTests
     {
         float[] signal = Signal(2048);
         var spans = new List<(long First, long Samples)>();
-        var pre = new PreNoise(1, (first, planar, length) => { }, _ => { }, (first, samples) => spans.Add((first, samples)));
+        var pre = new PreNoise(1, (first, planar, length) => { }, _ => { }, (first, samples, _) => spans.Add((first, samples)));
         for (int at = 0; at < 1024; at += 256)
         {
             pre.Append(at, signal.AsSpan(at, 256).ToArray(), 256);

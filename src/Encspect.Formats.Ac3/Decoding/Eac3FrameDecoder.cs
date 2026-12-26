@@ -74,15 +74,20 @@ internal sealed class Eac3FrameDecoder : IFrameDecoder
             _channels = layoutCount;
         }
 
-        if (frame.FollowsGap || _lostBefore)
+        WithholdReason? damage = frame.FollowsGap || _lostBefore ? WithholdReason.AfterGap : _followsFailedUnit ? WithholdReason.ChecksumFailed : null;
+        if (damage == WithholdReason.AfterGap)
         {
             foreach (IProgramSubstream substream in _substreams.Values)
             {
+                substream.WithholdPending(WithholdReason.AfterGap);
                 substream.FlushPending();
             }
 
             WriteReady(force: true);
-            _pre?.Flush();
+            _pre?.Flush(isGap: true);
+            _pre?.MarkResumed(frame.FirstSample);
+            // The last lost frame started a frame before this one.
+            _pre?.MarkUnknown(Math.Max(0, frame.FirstSample - frame.Samples), WithholdReason.AfterGap);
             _lostBefore = false;
             foreach (IProgramSubstream substream in _substreams.Values)
             {
@@ -93,7 +98,7 @@ internal sealed class Eac3FrameDecoder : IFrameDecoder
             _context.Withhold(frame.FirstSample, BlockSamples, WithholdReason.AfterGap);
             _withheldUntil = Math.Max(_withheldUntil, frame.FirstSample + BlockSamples);
         }
-        else if (_followsFailedUnit)
+        else if (damage == WithholdReason.ChecksumFailed)
         {
             // The first block's overlap is the failed unit's last, which the decoder kept: the span a gap withholds (docs/design/damaged-units.md).
             _context.WithholdFromMeasurements(frame.FirstSample, BlockSamples);
@@ -104,6 +109,11 @@ internal sealed class Eac3FrameDecoder : IFrameDecoder
         {
             // Pre-noise corrections of later frames copy from this frame's output and the block it taints (A/52 Annex E 3.7).
             (_pre ??= NewPreNoise()).MarkDamaged(frame.FirstSample, frame.FirstSample + frame.Samples + BlockSamples);
+            _pre.MarkUnknown(frame.FirstSample, WithholdReason.ChecksumFailed);
+            foreach (IProgramSubstream substream in _substreams.Values)
+            {
+                substream.WithholdPending(WithholdReason.ChecksumFailed);
+            }
         }
 
         int substreams = r.Next();
@@ -174,12 +184,19 @@ internal sealed class Eac3FrameDecoder : IFrameDecoder
             }
         }
 
+        // Enhanced coupling in the first block after damage takes its coefficients from the damaged block's coupling channel, and its overlap carries them into the next block.
+        if (damage is { } reason && present.Any(id => _substreams[id].StartsWithEnhancedCoupling))
+        {
+            _context.WithholdFromMeasurements(frame.FirstSample + BlockSamples, BlockSamples, reason);
+            (_pre ??= NewPreNoise()).MarkDamaged(frame.FirstSample + BlockSamples, frame.FirstSample + (2L * BlockSamples), reason);
+        }
+
         // A channel a later substream replaces takes that substream's pre-noise processing data, not the earlier one's.
         foreach ((int id, int outputSlot, long location, int length) in transients)
         {
             if (lastOwner[outputSlot] == id && !silencedIds.Contains(id))
             {
-                (_pre ??= NewPreNoise()).Add(outputSlot, location, length, frame.FailsChecksum);
+                (_pre ??= NewPreNoise()).Add(outputSlot, location, length, frame.FailsChecksum, location - frame.FirstSample);
             }
         }
 
@@ -193,6 +210,7 @@ internal sealed class Eac3FrameDecoder : IFrameDecoder
         {
             if (!present.Contains(id))
             {
+                substream.WithholdPending(WithholdReason.AfterGap);
                 substream.FlushPending();
                 substream.Reset();
             }
@@ -315,7 +333,7 @@ internal sealed class Eac3FrameDecoder : IFrameDecoder
 
     private PreNoise? _pre;
 
-    private PreNoise NewPreNoise() => new(_channels, Output, _context.AddWork, (first, samples) => _context.WithholdFromMeasurements(first, samples));
+    private PreNoise NewPreNoise() => new(_channels, Output, _context.AddWork, _context.WithholdFromMeasurements);
 
     private void Output(long first, float[] planar, int length)
     {
