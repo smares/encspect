@@ -841,7 +841,7 @@ jobs:
       - name: Install ffmpeg, madplay and mpg123
         run: |
           bash scripts/ci/apt_update.sh
-          bash scripts/ci/apt_install.sh ffmpeg madplay mpg123 php-cli mediainfo
+          bash scripts/ci/apt_install.sh ffmpeg madplay mpg123 php-cli mediainfo python3-numpy
 
       - name: Cross-check the MPEG fixtures
         run: python3 scripts/fixtures/crosscheck_mpeg_fixtures.py
@@ -878,6 +878,10 @@ jobs:
       # Layer III Coded Bandwidth per frame equals what minimp3's Huffman loop decodes, apart from the differences the script lists.
       - name: Compare the Coded Bandwidth of the MPEG fixtures
         run: python3 -I scripts/fixtures/crosscheck_mpeg_bandwidth.py
+
+      # Encspect's mp3PRO PCM against mpg123 1.34.1 with dBpoweramp's mp3PRO patch (both pinned, built and run only), within the figures of the script.
+      - name: Compare the decoded mp3PRO PCM with the patched mpg123
+        run: python3 scripts/fixtures/crosscheck_mp3pro_pcm.py
 
       # How FFmpeg and mpg123 trim a stream by a LAME tag: delay plus 529 and padding less 529, with a tag of zeros too, and which encoder strings turn it on.
       - name: Record how the decoders trim by a LAME tag

@@ -71,6 +71,7 @@ import matroska_specs
 import mctoolame_tool
 import m3e_tool
 import mctoolamed_tool
+import mp3pro_mpg123_tool
 import monkeys_audio_tool
 import musopen_tool
 import optimfrog_tool
@@ -137,6 +138,8 @@ def sources():
     tak = json.loads((ROOT / "tests" / "conformance" / "tak-samples.json").read_text(encoding="utf-8"))
     for sample in tak["samples"]:
         yield sample["file"], sample["sha256"], check_tak_samples.addresses(sample)
+    yield mp3pro_mpg123_tool.ARCHIVE, mp3pro_mpg123_tool.SHA256, mp3pro_mpg123_tool.ADDRESSES
+    yield mp3pro_mpg123_tool.PATCH, mp3pro_mpg123_tool.PATCH_SHA256, mp3pro_mpg123_tool.PATCH_ADDRESSES
     yield "mctoolamed-01a.tgz", mctoolamed_tool.SHA256, mctoolamed_tool.ADDRESSES
     yield philips_mc_tool.ARCHIVE, philips_mc_tool.SHA256, philips_mc_tool.ADDRESSES
     yield "mctoolame-01a.tgz", mctoolame_tool.SHA256, mctoolame_tool.ADDRESSES
