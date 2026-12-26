@@ -12,6 +12,9 @@ public class Mp3HdDamageTests(ITestOutputHelper output)
     private const int Bound = 4;
     private const int Unit = 1152;
 
+    // The samples of the decoder's output before the first of the original (mpeg-audio.md): the measurements start there and end with the header's count.
+    private const int Delay = 961;
+
     private static readonly string[] Sources = ["external-mp3hd-clicks-st44-cbr128.mp3", "external-mp3hd-chord-st48-vbr2.mp3", "external-mp3hd-chord-mo32-cbr64.mp3", "external-mp3hd-sparse-5s-st44.mp3"];
 
     public static TheoryData<string, string> Cases
@@ -40,6 +43,7 @@ public class Mp3HdDamageTests(ITestOutputHelper output)
         Node[] lossless = Nodes(probe.Root, "Lossless Frames").SelectMany(n => n.Children).Where(n => n.Name == "Lossless Frame").ToArray();
         Node[] mp3 = Nodes(probe.Root, "MPEG Audio").SelectMany(n => n.Children).Where(n => n.Name == "Frame").ToArray();
         (Dictionary<long, int[]> expected, _, _) = Decode(file);
+        long end = Delay + probe.Streams[0].Samples;
         bool isLossless = damage.StartsWith("lossless", StringComparison.Ordinal);
         long wrong = 0;
         var leftOut = new List<long>();
@@ -68,7 +72,7 @@ public class Mp3HdDamageTests(ITestOutputHelper output)
 
             long first = long.MaxValue;
             long off = 0;
-            foreach ((long position, int[] samples) in actual)
+            foreach ((long position, int[] samples) in actual.Where(p => p.Key >= Delay && p.Key < end))
             {
                 if (!spans.Any(s => position >= s.First && position < s.First + s.Samples)
                     && (!expected.TryGetValue(position, out int[]? want) || samples.Zip(want).Any(p => Math.Abs(p.First - p.Second) > Bound)))
