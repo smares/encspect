@@ -112,6 +112,7 @@ SIGNALS = {
     "clicks-st44-cbr320": (["-br", "320000"], 44100, 2, 11025, clicks, "0.25 s of decaying noise clicks in both channels"),
     "left-clicks-st44-cbr128": (["-br", "128000"], 44100, 2, 11025, left_clicks, "0.25 s of noise clicks in the left channel beside a tone"),
     "noise-st44-cbr128": (["-br", "128000"], 44100, 2, 8820, loud_noise, "0.2 s of loud noise (peaks of 22,000)"),
+    "noise-st32-cbr320": (["-br", "320000"], 32000, 2, 6400, loud_noise, "0.2 s of loud noise (peaks of 22,000), whose MP3 lines reach the top of the band"),
     "tone-st44-cbr320": (["-br", "320000"], 44100, 2, 11025, low_tone, "0.25 s of loud low tones"),
     "high-st32-cbr80": (["-br", "80000"], 32000, 2, 8000, high_tones, "0.25 s of high tones and noise, different in the two channels"),
     "chord-st48-vbr2": (["-mode", "2"], 48000, 2, 12000, chord, "0.25 s of a stereo chord and noise"),
