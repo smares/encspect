@@ -45,6 +45,9 @@ public enum MeasurementFigure
 
     // A line of the stated block (StatedText), which the GUI's Figures panel lists above the measured ones.
     Stated,
+
+    // The DSD to PCM conversion record, which the GUI's Figures panel lists after the header line; the text report has it in that line.
+    Conversion,
 }
 
 public sealed record MeasurementLine(MeasurementFigure Figure, string Name, string Text, string Description, string? Topic);
