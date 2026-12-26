@@ -128,7 +128,7 @@ FIXTURES = [
         (20, "a bit of the grid flipped, the CRC recomputed", lambda d, e: flip(d, e, 21, True)),
         (24, "the first byte of the element set to 0", lambda d, e: d.__setitem__(e["positions"][0], 0)),
         (28, "the length of the element raised by 1 byte", lambda d, e: raise_length(d, e)),
-    ], codes=["continuity-mismatch", "continuity-bit-clear", "crc-mismatch", "envelope-out-of-range", "data-invalid", "element-missing", "element-overlaps-main-data"], keeps_signature=False),
+    ], codes=["continuity-mismatch", "continuity-bit-clear", "crc-mismatch", "envelope-out-of-range", "data-invalid", "element-missing", "element-overlaps-main-data"]),
     dict(name="damaged-headers", edits=[
         (0, "a reserved bit of the header set, the CRC recomputed", lambda d, e: flip(d, e, 34, True)),
         (38, "the first bit of the header's field 1 flipped, the CRC recomputed", lambda d, e: flip(d, e, 20, True)),
@@ -144,15 +144,15 @@ FIXTURES = [
     ], codes=["crc-mismatch", "before-header"]),
     dict(name="gap-span", edits=[
         (10, "the first byte of the element set to 0", lambda d, e: d.__setitem__(e["positions"][0], 0)),
-    ], codes=["element-missing"], keeps_signature=False),
+    ], codes=["element-missing"]),
     dict(name="crc-in-gap-span", edits=[
         (10, "the first byte of the element set to 0", lambda d, e: d.__setitem__(e["positions"][0], 0)),
         (11, "one bit the CRC covers flipped, the CRC left as it was", lambda d, e: flip(d, e, 31, False)),
-    ], codes=["element-missing", "crc-mismatch"], keeps_signature=False),
+    ], codes=["element-missing", "crc-mismatch"]),
     dict(name="crc-at-gap-span-end", count=SPAN_END_FRAMES, edits=[
         (36, "the first byte of the element set to 0", lambda d, e: d.__setitem__(e["positions"][0], 0)),
         (39, "one bit the CRC covers flipped, the CRC left as it was, in the last frame of the span the missing element opens", lambda d, e: flip(d, e, 31, False)),
-    ], codes=["element-missing", "crc-mismatch"], keeps_signature=False),
+    ], codes=["element-missing", "crc-mismatch"]),
     dict(name="header-extra-2", grows=True, edits=[
         (10, "a header with the extra 2 fields inserted (limiter bands 2, limiter gains 0, interpolation 1, smoothing 0), the CRC recomputed", inserted(header=lambda: header_with((2, 0, 1, 0)))),
         (20, "a header with the extra 2 fields inserted (limiter bands 2, limiter gains 1, interpolation 0, smoothing 1), the CRC recomputed", inserted(header=lambda: header_with((2, 1, 0, 1)))),
@@ -172,7 +172,7 @@ FIXTURES = [
         (24, "extended data of 20 bytes (the count's escape) inserted in place of the flag of no extended data, the CRC recomputed", inserted(extended=20, extended_at=69)),
         (44, "extended data of 1 byte inserted in place of the flag of no extended data, the CRC recomputed", inserted(extended=1, extended_at=63)),
     ], codes=[]),
-    dict(name="length-escape", grows=True, keeps_signature=False, edits=[
+    dict(name="length-escape", grows=True, edits=[
         (79, "extended data of the first channel inserted in place of its flag, long enough to take the element past 257 bytes, where its length field is 255 and a second byte follows, the CRC recomputed", length_escape),
     ], codes=[]),
     dict(name="second-channel-failed", edits=[
@@ -582,7 +582,7 @@ def main():
         "of their own, and the stored header is a stereo one."
     )
     write(PREFIX + "element-type-changed", data, manifest(data, frames, description, change, "mpeg-audio.mp3pro-element-type-changed",
-                                                         ["mpeg-audio.channel-mode-changed", "mpeg-audio.mp3pro-element-missing"], False, True))
+                                                         ["mpeg-audio.mp3pro", "mpeg-audio.channel-mode-changed", "mpeg-audio.mp3pro-element-missing"], True, True))
 
     cut = CUT_AT
     source = SOURCE.read_bytes()
