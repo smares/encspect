@@ -1,6 +1,9 @@
 {
- "goldens": ["tests/fixtures/aac/", "tests/fixtures/mp4/sbr-960-crc-failed.decode.json"],
- "changed": [
-  {"scope": "decode", "fields": ["decodedSamples", "withheldSamples", "withheldReasons", "afterGap", "checksumFailed", "noSbrHeader", "pcmSha256"]}
+ "goldens": ["tests/fixtures/aac/", "tests/fixtures/mp4/hydrogenaudio/"],
+ "added": [
+  {"scope": "stream", "key": "encoder"},
+  {"scope": "stream", "key": "encoderConfidence"},
+  {"scope": "node", "parent": ["ADTS"], "name": "Encoder"},
+  {"scope": "node", "parent": ["MP4", "mdat", "Track 1 Samples", "AAC"], "name": "Encoder"}
  ]
 }
