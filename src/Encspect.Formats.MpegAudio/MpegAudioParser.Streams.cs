@@ -184,6 +184,8 @@ public sealed partial class MpegAudioParser
             Codec = $"{header.VersionName} Layer {header.LayerName}",
             SampleRate = isDoubled ? header.SampleRate * 2 : header.SampleRate,
             Channels = layout.Count,
+            CoreSampleRate = isDoubled ? header.SampleRate : 0,
+            CoreChannels = state.Feed.IsDecodedAsSurround(start) ? 2 : 0,
             ChannelMode = header.ChannelMode,
             ChannelLayout = layout,
             MultilingualChannels = multilingual,
