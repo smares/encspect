@@ -6,15 +6,15 @@ MP4 and AAC.
 
 Scripts of `scripts/fixtures` that write this folder (docs/development.md): `make_mp4_fixtures.py`, `aac_block_fixtures.py`, `make_protection_fixtures.py`, `make_external_aac_fixtures.py`, `make_external_protection_fixtures.py`, `make_external_mp4_fixtures.py`, `make_external_mpeg_in_mp4_fixtures.py`, `make_ffmpeg91_aac_fixtures.py`, `import_macos_aac_fixtures.py`, `import_windows_aac_fixtures.py`.
 
-- Fixtures: 143.
-- With a manifest: 143, of which without a description: 0.
+- Fixtures: 150.
+- With a manifest: 150, of which without a description: 0.
 - Without a manifest: 0.
 
 Subfolders: [`adts`](adts/README.md), [`apple`](apple/README.md), [`hydrogenaudio`](hydrogenaudio/README.md), [`sample-kit`](sample-kit/README.md).
 
 Back to the [index of the folders](../README.md).
 
-## Written by an encoder (143)
+## Written by an encoder (150)
 
 - [`apple-aace-m4a-cbr-mono44.m4a`](apple-aace-m4a-cbr-mono44.m4a): MP4; encoder: `afconvert -f m4af -d aace -s 0 -b 32000 pcm/mono44.wav {out}`.
   - afconvert -f m4af -d aace -s 0 -b 32000 pcm/mono44.wav {out} on the deterministic signal of wma_signals.py (pcm/mono44.wav).
@@ -67,6 +67,24 @@ Back to the [index of the folders](../README.md).
 - [`exhale-silent-lead.m4a`](exhale-silent-lead.m4a): MP4; encoder: `{exhale} 2 {silent_lead} {out}`.
   - {exhale} 2 {silent_lead} {out} on 3 s of stereo (0.3 s of digital silence, then tone bursts sweeping 9 to 17 kHz in the left channel and white noise stepping up 10 dB twice in the right, write_silent_lead): exhale writes 7-byte access units for the silence; libxaac decodes it only with the units padded (er_inputs).
   - Alongside: [manifest](exhale-silent-lead.expected.json), [report](exhale-silent-lead.report.json), [decode golden](exhale-silent-lead.decode.json).
+- [`ezcd-fdk-he-m4a-vbr-q4-st44.m4a`](ezcd-fdk-he-m4a-vbr-q4-st44.m4a): MP4; encoder: `ezcd Fraunhofer FDK HE-AAC, variable bitrate Q 4`.
+  - EZ CD Audio Converter 14.1.0, encoder "Fraunhofer FDK" (HE-AAC, variable bitrate Q 4, stereo 44.1 kHz, M4A) on the project's 10 s stereo music signal; committed as it wrote it. Poikosoft names the encoder; EZ CD's files were not read.
+  - Alongside: [manifest](ezcd-fdk-he-m4a-vbr-q4-st44.expected.json), [report](ezcd-fdk-he-m4a-vbr-q4-st44.report.json), [decode golden](ezcd-fdk-he-m4a-vbr-q4-st44.decode.json).
+- [`ezcd-fdk-hev2-m4a-cbr32-st44.m4a`](ezcd-fdk-hev2-m4a-cbr32-st44.m4a): MP4; encoder: `ezcd Fraunhofer FDK HE-AAC v2, constant bitrate 32 kbit/s`.
+  - EZ CD Audio Converter 14.1.0, encoder "Fraunhofer FDK" (HE-AAC v2, constant bitrate 32 kbit/s, stereo 44.1 kHz, M4A) on the project's 10 s stereo music signal; committed as it wrote it. Poikosoft names the encoder; EZ CD's files were not read.
+  - Alongside: [manifest](ezcd-fdk-hev2-m4a-cbr32-st44.expected.json), [report](ezcd-fdk-hev2-m4a-cbr32-st44.report.json), [decode golden](ezcd-fdk-hev2-m4a-cbr32-st44.decode.json).
+- [`ezcd-fdk-hev2-m4a-vbr-q2-st44.m4a`](ezcd-fdk-hev2-m4a-vbr-q2-st44.m4a): MP4; encoder: `ezcd Fraunhofer FDK HE-AAC v2, variable bitrate Q 2`.
+  - EZ CD Audio Converter 14.1.0, encoder "Fraunhofer FDK" (HE-AAC v2, variable bitrate Q 2, stereo 44.1 kHz, M4A) on the project's 10 s stereo music signal; committed as it wrote it. Poikosoft names the encoder; EZ CD's files were not read.
+  - Alongside: [manifest](ezcd-fdk-hev2-m4a-vbr-q2-st44.expected.json), [report](ezcd-fdk-hev2-m4a-vbr-q2-st44.report.json), [decode golden](ezcd-fdk-hev2-m4a-vbr-q2-st44.decode.json).
+- [`ezcd-fdk-xhe-m4a-cbr32-st44.m4a`](ezcd-fdk-xhe-m4a-cbr32-st44.m4a): MP4; encoder: `ezcd xHE-AAC Fraunhofer FDK constant bitrate 32 kbit/s`.
+  - EZ CD Audio Converter 14.1.0, encoder "xHE-AAC Fraunhofer FDK" (constant bitrate 32 kbit/s, stereo 44.1 kHz, M4A) on the project's 10 s stereo music signal; committed as it wrote it. Poikosoft names the encoder; EZ CD's files were not read.
+  - Alongside: [manifest](ezcd-fdk-xhe-m4a-cbr32-st44.expected.json), [report](ezcd-fdk-xhe-m4a-cbr32-st44.report.json), [decode golden](ezcd-fdk-xhe-m4a-cbr32-st44.decode.json).
+- [`ezcd-iis-hev2-m4a-cbr32-st44.m4a`](ezcd-iis-hev2-m4a-cbr32-st44.m4a): MP4; encoder: `ezcd Fraunhofer IIS 4.5.7 HE-AAC v2, constant bitrate 32 kbit/s`.
+  - EZ CD Audio Converter 14.1.0, encoder "Fraunhofer IIS 4.5.7" (HE-AAC v2, constant bitrate 32 kbit/s, stereo 44.1 kHz, M4A) on the project's 10 s stereo music signal; committed as it wrote it. Poikosoft names the encoder; EZ CD's files were not read.
+  - Alongside: [manifest](ezcd-iis-hev2-m4a-cbr32-st44.expected.json), [report](ezcd-iis-hev2-m4a-cbr32-st44.report.json), [decode golden](ezcd-iis-hev2-m4a-cbr32-st44.decode.json).
+- [`ezcd-iis-xhe-m4a-cbr32-st44.m4a`](ezcd-iis-xhe-m4a-cbr32-st44.m4a): MP4; encoder: `ezcd xHE-AAC Fraunhofer IIS 4.5.7 constant bitrate 32 kbit/s`.
+  - EZ CD Audio Converter 14.1.0, encoder "xHE-AAC Fraunhofer IIS 4.5.7" (constant bitrate 32 kbit/s, stereo 44.1 kHz, M4A) on the project's 10 s stereo music signal; committed as it wrote it. Poikosoft names the encoder; EZ CD's files were not read.
+  - Alongside: [manifest](ezcd-iis-xhe-m4a-cbr32-st44.expected.json), [report](ezcd-iis-xhe-m4a-cbr32-st44.report.json), [decode golden](ezcd-iis-xhe-m4a-cbr32-st44.decode.json).
 - [`faac.m4a`](faac.m4a): MP4; encoder: `faac -o {out} {in}`.
   - faac -o {out} {in} on 1.5 s of a 440/660 Hz tone.
   - Alongside: [manifest](faac.expected.json), [report](faac.report.json), [decode golden](faac.decode.json).
@@ -223,6 +241,9 @@ Back to the [index of the folders](../README.md).
 - [`fdkaac-lc.m4a`](fdkaac-lc.m4a): MP4; encoder: `{fdkaac} -S -p 2 -b 128000 -G 2 -o {out} {in}`.
   - {fdkaac} -S -p 2 -b 128000 -G 2 -o {out} {in} on 1.5 s of a 440/660 Hz tone.
   - Alongside: [manifest](fdkaac-lc.expected.json), [report](fdkaac-lc.report.json), [decode golden](fdkaac-lc.decode.json).
+- [`fdkaac-lc-noise.m4a`](fdkaac-lc-noise.m4a): MP4; encoder: `{fdkaac} -S -p 2 -b 64000 -o {out} {pink_equal}`.
+  - {fdkaac} -S -p 2 -b 64000 -o {out} {pink_equal} on 2 s of stereo pink noise, a mid signal and a side signal as loud (uncorrelated channels).
+  - Alongside: [manifest](fdkaac-lc-noise.expected.json), [report](fdkaac-lc-noise.report.json), [decode golden](fdkaac-lc-noise.decode.json).
 - [`fdkaac-lc-vbr.m4a`](fdkaac-lc-vbr.m4a): MP4; encoder: `{fdkaac} -S -p 2 -m 4 -o {out} {in}`.
   - {fdkaac} -S -p 2 -m 4 -o {out} {in} on 1.5 s of a 440/660 Hz tone.
   - Alongside: [manifest](fdkaac-lc-vbr.expected.json), [report](fdkaac-lc-vbr.report.json), [decode golden](fdkaac-lc-vbr.decode.json).

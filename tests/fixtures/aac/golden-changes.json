@@ -4,6 +4,10 @@
   {"scope": "stream", "key": "encoder"},
   {"scope": "stream", "key": "encoderConfidence"},
   {"scope": "node", "parent": ["ADTS"], "name": "Encoder"},
-  {"scope": "node", "parent": ["MP4", "mdat", "Track 1 Samples", "AAC"], "name": "Encoder"}
+  {"scope": "node", "parent": ["ADTS", "Encoder"], "name": "Confidence"},
+  {"scope": "node", "parent": ["ADTS", "Encoder"], "name": "Evidence"},
+  {"scope": "node", "parent": ["MP4", "mdat", "Track 1 Samples", "AAC"], "name": "Encoder"},
+  {"scope": "node", "parent": ["MP4", "mdat", "Track 1 Samples", "AAC", "Encoder"], "name": "Confidence"},
+  {"scope": "node", "parent": ["MP4", "mdat", "Track 1 Samples", "AAC", "Encoder"], "name": "Evidence"}
  ]
 }
