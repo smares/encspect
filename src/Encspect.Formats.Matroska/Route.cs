@@ -896,7 +896,10 @@ internal sealed partial class FileReader
 
             bool rateKnown = track.SamplingFrequency is { } known && Codecs.IsRate(known) || track.OutputSamplingFrequency is { } knownOutput && Codecs.IsRate(knownOutput);
             bool rateMatches = stream.SampleRate == 0 || codec == "opus" || !rateKnown
-                || stream.SampleRate == RoundedRate(track.SamplingFrequency) || stream.SampleRate == RoundedRate(track.OutputSamplingFrequency);
+                || stream.SampleRate == RoundedRate(track.SamplingFrequency) || stream.SampleRate == RoundedRate(track.OutputSamplingFrequency)
+                // The core's rate, where no other output rate is stated beside it.
+                || (stream.CoreSampleRate != 0 && stream.CoreSampleRate == RoundedRate(track.SamplingFrequency)
+                    && (track.OutputSamplingFrequency is null || RoundedRate(track.OutputSamplingFrequency) == stream.CoreSampleRate));
             if (!rateMatches)
             {
                 string stated = track.SamplingFrequency is { } rate ? rate.ToString("0.###", CultureInfo.InvariantCulture) : "none";
@@ -907,7 +910,7 @@ internal sealed partial class FileReader
 
             ulong stated2 = track.Channels ?? 1;
             bool parametric = codec == "aac" && (stated2 == 1 || stream.Channels == 1) && (stated2 == 2 || stream.Channels == 2);
-            if (stream.Channels != 0 && (ulong)stream.Channels != stated2 && !parametric)
+            if (stream.Channels != 0 && (ulong)stream.Channels != stated2 && (ulong)stream.CoreChannels != stated2 && !parametric)
             {
                 _findings.AddNow(Severity.Warning, "matroska.channels-differ",
                     $"{label} states {stated2} {(stated2 == 1 ? "channel" : "channels")}, but its {stream.Codec} frames hold {stream.Channels}.", track.ChannelsNode ?? track.AudioNode ?? track.Node);

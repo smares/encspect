@@ -557,7 +557,7 @@ public sealed class LoudnessGraph : AudioGraph
 }
 
 // What the file states about its gain and loudness, then the measured figures, as lines of text ("Track Gain: …", "Spectral Cutoff: …"), each with its description; drawn by the
-// window's list. The stated group shows before anything is measured.
+// window's list. The stated group shows before anything is measured. A converted DSD stream also has the conversion as a line of its own.
 public sealed class FiguresGraph : Graph
 {
     public FiguresGraph(StreamInfo stream, StreamMeasurements? measurements)
@@ -579,7 +579,14 @@ public sealed class FiguresGraph : Graph
         IsMeasured = measurements is not null;
         if (measurements is not null)
         {
-            lines.AddRange(MeasurementText.Lines(measurements, stream.Verification?.IsLossy == true));
+            IReadOnlyList<MeasurementLine> measured = MeasurementText.Lines(measurements, stream.Verification?.IsLossy == true);
+            lines.Add(measured[0]);
+            if (measurements.Conversion is { } conversion)
+            {
+                lines.Add(new MeasurementLine(MeasurementFigure.Conversion, "DSD Conversion", MeasurementText.ConversionText(conversion), MeasurementText.ConversionDescription, MeasurementText.ConversionTopic));
+            }
+
+            lines.AddRange(measured.Skip(1));
         }
 
         Lines = lines;

@@ -1,0 +1,325 @@
+using Encspect.Core;
+using Encspect.Formats.MpegAudio;
+using Encspect.Formats.MpegAudio.Decoding;
+using Encspect.Host;
+using Xunit.Abstractions;
+
+namespace Encspect.Tests.Formats.MpegAudio;
+
+// What MP3 Surround measures after damage (docs/design/mp3-surround.md, "Damage and withheld samples"): every measured sample is within 4 LSB of 16 bits of the
+// undamaged decode's, and measuring resumes.
+public class Mp3SurroundDamageTests(ITestOutputHelper output)
+{
+    private const string Folder = "mpeg-audio/mp3-surround/";
+    private const int Frame = 1152;
+
+    public enum Fault { Element, ElementThree, Zeroed, ZeroedThree, Start }
+
+    private sealed class Recording(IDecoder real, List<(long From, long To)> withheld) : IDecoder
+    {
+        public string Id => real.Id;
+
+        public long WorkPerInputByte => real.WorkPerInputByte;
+
+        public bool DeclaresChecksums => real.DeclaresChecksums;
+
+        public IFrameDecoder Open(DecodeContext context) => real.Open(new DecodeContext(context.Setup, context.CancellationToken, context.AddFinding, context.DeclareOutput, context.AddWork,
+            () => context.LentBuffers, context.Withhold, (position, samples, reason) =>
+            {
+                withheld.Add((position, position + samples));
+                context.WithholdFromMeasurements(position, samples, reason);
+            }));
+    }
+
+    private static (Dictionary<long, float[]> Measured, List<(long Offset, long Length)> Frames) Decode(byte[] file)
+    {
+        var sink = new VorbisStreams.RecordingSink();
+        var withheld = new List<(long From, long To)>();
+        IDecoder[] decoders = [.. DefaultParsers.Decoders.Select(d => d is SurroundDecoder ? new Recording(d, withheld) : d)];
+        var analyzer = new Analyzer(DefaultParsers.Tags, DefaultParsers.Formats, DefaultParsers.Codecs, decoders);
+        Report report = analyzer.Analyze("damaged.mp3", new MemoryStream(file), new AnalysisOptions { Decoding = new DecodeOptions { Output = _ => sink } });
+        Assert.DoesNotContain(report.Findings, f => f.Code is "decode.failed" or "parse.failed");
+        var measured = new Dictionary<long, float[]>();
+        foreach ((long position, float[][] channels) in sink.Blocks)
+        {
+            for (int n = 0; n < channels[0].Length; n++)
+            {
+                measured[position + n] = [.. channels.Select(c => c[n])];
+            }
+        }
+
+        foreach ((long from, long to) in withheld)
+        {
+            for (long at = from; at < to; at++)
+            {
+                measured.Remove(at);
+            }
+        }
+
+        Node audio = report.Root.Children.First(n => n.Name == "MPEG Audio");
+        return (measured, [.. audio.Children.Where(n => n.Name == "Frame").Select(n => (n.Offset, n.Length))]);
+    }
+
+    // The offset of the element's marker in the frame: 0xCF and 3 in the next four bits.
+    private static int Element(byte[] file, (long Offset, long Length) frame)
+    {
+        for (int at = (int)frame.Offset + 36; at < frame.Offset + frame.Length - 1; at++)
+        {
+            if (file[at] == 0xCF && file[at + 1] >> 4 == 3)
+            {
+                return at;
+            }
+        }
+
+        return -1;
+    }
+
+    [Theory]
+    [InlineData("external-fhg-moving-voices", Fault.Element)]
+    [InlineData("external-fhg-moving-voices", Fault.ElementThree)]
+    [InlineData("external-fhg-moving-voices", Fault.Zeroed)]
+    [InlineData("external-fhg-moving-voices", Fault.ZeroedThree)]
+    [InlineData("external-fhg-moving-voices", Fault.Start)]
+    [InlineData("external-fhg-channels-in-turn", Fault.Element)]
+    [InlineData("external-fhg-channels-in-turn", Fault.Zeroed)]
+    [InlineData("external-fhg-channels-in-turn", Fault.Start)]
+    [InlineData("external-fhg-noise-bursts", Fault.Element)]
+    [InlineData("external-fhg-noise-bursts", Fault.ZeroedThree)]
+    [InlineData("external-fhg-coherence-pairs", Fault.Element)]
+    [InlineData("external-fhg-coherence-pairs", Fault.Zeroed)]
+    [InlineData("external-fhg-quiet-tones", Fault.Element)]
+    [InlineData("external-fhg-quiet-tones", Fault.Zeroed)]
+    [InlineData("external-fhg-lfe-sweep", Fault.ElementThree)]
+    [InlineData("external-fhg-lfe-sweep", Fault.ZeroedThree)]
+    public void What_is_measured_after_damage_is_the_undamaged_decode(string name, Fault fault)
+    {
+        byte[] original = File.ReadAllBytes(Path.Combine(Fixtures.FixtureDirectory, Folder + name + ".mp3"));
+        (Dictionary<long, float[]> reference, List<(long Offset, long Length)> frames) = Decode(original);
+        byte[] damaged = [.. original];
+        int at = frames.Count / 3;
+        long start = 0;
+        switch (fault)
+        {
+            case Fault.Element or Fault.ElementThree:
+                for (int f = at; f < at + (fault == Fault.Element ? 1 : 3); f++)
+                {
+                    int element = Element(original, frames[f]);
+                    Assert.True(element >= 0);
+                    damaged[element + 6] ^= 0x10;
+                }
+
+                break;
+            case Fault.Zeroed or Fault.ZeroedThree:
+                for (int f = at; f < at + (fault == Fault.Zeroed ? 1 : 3); f++)
+                {
+                    damaged.AsSpan((int)frames[f].Offset, (int)frames[f].Length).Clear();
+                }
+
+                break;
+            case Fault.Start:
+                start = frames[at].Offset;
+                damaged = damaged[(int)start..];
+                break;
+        }
+
+        int lost = fault == Fault.Start ? at * Frame : 0;
+        int compared = Compare($"{name} {fault}", reference, frames, damaged, offset => offset + start);
+        Assert.True(compared > (reference.Count - lost) / (fault == Fault.Start ? 10 : 3), $"{compared} of {reference.Count - lost}");
+    }
+
+    // Short-form elements of version 1 and long-form ones of version 2: the change of form at the join restarts the synthesis, at whatever element is the first to
+    // be read again.
+    [Theory]
+    [InlineData(Fault.Element)]
+    [InlineData(Fault.Zeroed)]
+    [InlineData(Fault.ZeroedThree)]
+    public void Damage_where_the_form_of_the_elements_changes_is_left_out(Fault fault)
+    {
+        byte[] first = Read("external-fhg-moving-voices");
+        byte[] file = [.. first, .. Read("external-mp3sx-lame-cbr128-levels")];
+        (Dictionary<long, float[]> reference, List<(long Offset, long Length)> frames) = Decode(file);
+        int at = frames.FindIndex(frame => frame.Offset >= first.Length && Element(file, frame) >= 0);
+        byte[] damaged = [.. file];
+        if (fault == Fault.Element)
+        {
+            damaged[Element(file, frames[at]) + 6] ^= 0x10;
+        }
+        else
+        {
+            for (int f = at; f < at + (fault == Fault.Zeroed ? 1 : 3); f++)
+            {
+                damaged.AsSpan((int)frames[f].Offset, (int)frames[f].Length).Clear();
+            }
+        }
+
+        Assert.True(Compare($"join {fault}", reference, frames, damaged, offset => offset) > 0);
+    }
+
+    // What was lost or cut off can be far louder than what follows, here also with the core made quieter from that frame on (steps of 1.5 dB off its global_gain
+    // fields): the margin is measured against full scale.
+    [Theory]
+    [InlineData("external-fhg-channels-in-turn", Fault.Zeroed, 58, 27)]
+    [InlineData("external-fhg-lfe-sweep", Fault.Start, 98, 13)]
+    [InlineData("external-mp3sx-fhg-cbr128-gaps", Fault.Zeroed, 18, 13)]
+    [InlineData("external-mp3sx-lame-cbr128-levels", Fault.Start, 18, 0)]
+    [InlineData("external-mp3sx-lame-cbr192-info-gaps", Fault.Start, 10, 0)]
+    public void Damage_where_the_level_falls_is_left_out(string name, Fault fault, int at, int steps)
+    {
+        byte[] file = Read(name);
+        (_, List<(long Offset, long Length)> frames) = Decode(file);
+        foreach ((long Offset, long Length) frame in frames.Skip(at))
+        {
+            if (steps > 0)
+            {
+                LowerGlobalGain(file.AsSpan((int)frame.Offset), steps);
+            }
+        }
+
+        (Dictionary<long, float[]> reference, frames) = Decode(file);
+        byte[] damaged = [.. file];
+        long start = 0;
+        if (fault == Fault.Zeroed)
+        {
+            damaged.AsSpan((int)frames[at - 1].Offset, (int)frames[at - 1].Length).Clear();
+        }
+        else
+        {
+            start = frames[at].Offset;
+            damaged = damaged[(int)start..];
+        }
+
+        // The short files may end before anything is measured again.
+        Compare($"{name} quieter {fault}", reference, frames, damaged, offset => offset + start);
+    }
+
+    [Theory]
+    [InlineData("external-mp3sx-lame-cbr192-info-gaps")]
+    public void A_damaged_element_in_the_Info_frame_is_left_out(string name)
+    {
+        byte[] file = Read(name);
+        (Dictionary<long, float[]> reference, List<(long Offset, long Length)> frames) = Decode(file);
+        int element = SurroundElement.Find(file);
+        Assert.InRange(element, 0, 2000);
+        byte[] damaged = [.. file];
+        damaged[element + 6] ^= 0x10;
+
+        Assert.InRange(Compare($"{name} Info element", reference, frames, damaged, offset => offset), 1, reference.Count - 1);
+    }
+
+    // Frames dropped (1, 3) or one repeated (-1) at places where the elements show it.
+    [Theory]
+    [InlineData("external-fhg-noise-bursts", 1, 135)]
+    [InlineData("external-mp3sx-lame-cbr128-levels", 1, 35)]
+    [InlineData("external-mp3sx-lame-cbr192-info-gaps", 1, 23)]
+    [InlineData("external-mp3sx-fhg-cbr128-gaps", -1, 21)]
+    [InlineData("external-fhg-moving-voices-48k-vbr", -1, 115)]
+    public void What_is_measured_after_dropped_or_repeated_frames_is_the_undamaged_decode(string name, int dropped, int at)
+    {
+        byte[] file = Read(name);
+        (Dictionary<long, float[]> reference, List<(long Offset, long Length)> frames) = Decode(file);
+        long from = frames[at].Offset;
+        byte[] damaged;
+        Func<long, long> origin;
+        if (dropped > 0)
+        {
+            long length = frames[at + dropped].Offset - from;
+            damaged = [.. file[..(int)from], .. file[(int)(from + length)..]];
+            origin = offset => offset < from ? offset : offset + length;
+        }
+        else
+        {
+            // The frame two before this one once more, which no frame of the original is compared with.
+            byte[] again = file[(int)frames[at - 2].Offset..(int)frames[at - 1].Offset];
+            damaged = [.. file[..(int)from], .. again, .. file[(int)from..]];
+            origin = offset => offset < from ? offset : offset < from + again.Length ? -1 : offset - again.Length;
+        }
+
+        Assert.True(Compare($"{name} {dropped}", reference, frames, damaged, origin) > reference.Count / 3);
+    }
+
+    // A damaged element and damaged core data beside it: the frame's main data overwritten in places, or its global_gain fields far too high, which also enters the
+    // averages far beyond full scale, as behind a failed CRC-16.
+    [Theory]
+    [InlineData("external-fhg-channels-in-turn", false, 29)]
+    [InlineData("external-fhg-channels-in-turn", false, 77)]
+    [InlineData("external-fhg-moving-voices-48k-vbr", true, 11)]
+    [InlineData("external-fhg-moving-voices-48k-vbr", true, 71)]
+    public void Damage_to_an_element_and_the_core_is_left_out(string name, bool isLoud, int at)
+    {
+        byte[] file = Read(name);
+        (Dictionary<long, float[]> reference, List<(long Offset, long Length)> frames) = Decode(file);
+        byte[] damaged = [.. file];
+        int element = Element(file, frames[at]);
+        Assert.True(element >= 0);
+        damaged[element + 6] ^= 0x10;
+        if (isLoud)
+        {
+            LowerGlobalGain(damaged.AsSpan((int)frames[at].Offset), -40);
+        }
+        else
+        {
+            for (long a = frames[at].Offset + 60; a < frames[at].Offset + frames[at].Length - 1; a += 40)
+            {
+                if (a < element - 1 || a > element + 260)
+                {
+                    damaged[a] ^= 0x55;
+                }
+            }
+        }
+
+        Assert.True(Compare($"{name} {isLoud} {at}", reference, frames, damaged, offset => offset, (at - 2) * Frame) > 0);
+    }
+
+    private static byte[] Read(string name) => File.ReadAllBytes(Path.Combine(Fixtures.FixtureDirectory, Folder + name + ".mp3"));
+
+    // global_gain of each granule and channel of an MPEG-1 stereo Layer III frame without CRC-16, lowered (raised, where steps is negative) in place (ISO/IEC 11172-3
+    // 2.4.1.7).
+    private static void LowerGlobalGain(Span<byte> frame, int steps)
+    {
+        for (int field = 0; field < 4; field++)
+        {
+            int bit = 32 + 9 + 3 + 8 + (field * 59) + 21;
+            int value = 0;
+            for (int i = 0; i < 8; i++)
+            {
+                value = (value << 1) | ((frame[(bit + i) / 8] >> (7 - ((bit + i) % 8))) & 1);
+            }
+
+            value = Math.Clamp(value - steps, 0, 255);
+            for (int i = 0; i < 8; i++)
+            {
+                int mask = 1 << (7 - ((bit + i) % 8));
+                int set = (value >> (7 - i)) & 1;
+                frame[(bit + i) / 8] = (byte)((frame[(bit + i) / 8] & ~mask) | (set == 1 ? mask : 0));
+            }
+        }
+    }
+
+    // Each frame of the damaged file is compared with the one of the same bytes, origin giving its offset in the undamaged one: a lost frame takes no positions.
+    // Returns how many measured samples were compared, each of which must be within 4 LSB.
+    private int Compare(string what, Dictionary<long, float[]> reference, List<(long Offset, long Length)> frames, byte[] damaged, Func<long, long> origin, long? damageAt = null)
+    {
+        (Dictionary<long, float[]> measured, List<(long Offset, long Length)> found) = Decode(damaged);
+        // Nothing reveals damage before the first sample that is left out of the measurements.
+        long trace = damageAt is { } from ? reference.Keys.Where(position => position >= from && !measured.ContainsKey(position)).DefaultIfEmpty(long.MaxValue).Min() : 0;
+        float worst = 0;
+        int compared = 0;
+        foreach ((long position, float[] samples) in measured.Where(sample => sample.Key >= trace))
+        {
+            long offset = origin(found[(int)(position / Frame)].Offset);
+            int i = frames.FindIndex(frame => frame.Offset == offset);
+            if (i >= 0 && reference.TryGetValue((i * Frame) + (position % Frame), out float[]? undamaged))
+            {
+                compared++;
+                for (int c = 0; c < samples.Length; c++)
+                {
+                    worst = Math.Max(worst, Math.Abs(samples[c] - undamaged[c]));
+                }
+            }
+        }
+
+        output.WriteLine($"{what}: {compared} of {reference.Count} compared, worst {worst * 32768:F2} LSB");
+        Assert.InRange(worst, 0f, 4f / 32768);
+        return compared;
+    }
+}
