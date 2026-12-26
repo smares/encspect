@@ -1,0 +1,27 @@
+{
+ "description": "Fraunhofer's MP3 Surround encoder 1.5 (-br 128000) on noise bursts of changing levels, 5.1 at 44100 Hz: large differences, escapes and frames without refinement. The signal is the project's own.",
+ "derived": {
+  "from": "none",
+  "tool": "make_mp3_surround_encoder_fixtures.py"
+ },
+ "encoder_run": {
+  "command": [
+   "mp3sEncoder",
+   "-if",
+   "external-fhg-noise-bursts.wav",
+   "-of",
+   "external-fhg-noise-bursts.mp3",
+   "-br",
+   "128000"
+  ],
+  "tool": "Fraunhofer IIS MP3 Surround Commandline Encoder V1.5",
+  "tool_sha256": "693f27d5224bdff2520d74349b6fdd732386e81949b11996fb23ef3dbdf9fa38"
+ },
+ "sha256": "b6c7e6203a94e337b45aa62546418f6e0aac26faa29cafb3f60c644127df491f",
+ "findings": [
+  "mpeg-audio.mp3-surround"
+ ],
+ "golden_hides": [
+  "frames"
+ ]
+}

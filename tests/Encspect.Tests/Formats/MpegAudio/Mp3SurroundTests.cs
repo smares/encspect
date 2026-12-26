@@ -12,10 +12,14 @@ public class Mp3SurroundTests
 
     public static TheoryData<string> Encoded => [.. EncoderFiles];
 
+    // The files Fraunhofer's encoder 1.5 wrote from the signals of make_mp3_surround_encoder_fixtures.py.
+    public static TheoryData<string> Signals =>
+        ["external-fhg-moving-voices", "external-fhg-moving-voices-48k-vbr", "external-fhg-channels-in-turn", "external-fhg-quiet-tones", "external-fhg-noise-bursts", "external-fhg-lfe-sweep", "external-fhg-coherence-pairs"];
+
     public static TheoryData<string> Derived => ["element-crc-changed", "element-length-past-frame", "element-sync-changed", "element-cut"];
 
     public static TheoryData<string> Converted =>
-        ["external-mp3sx-fhg-cbr128-gaps", "external-mp3sx-fhg-vbr-vbri", "external-mp3sx-lame-cbr192-info-gaps", "external-mp3sx-lame-v2-xing"];
+        ["external-mp3sx-fhg-cbr128-gaps", "external-mp3sx-lame-cbr128-levels", "external-mp3sx-fhg-vbr-vbri", "external-mp3sx-lame-cbr192-info-gaps", "external-mp3sx-lame-v2-xing"];
 
     [Theory]
     [MemberData(nameof(Encoded))]
@@ -33,7 +37,7 @@ public class Mp3SurroundTests
             Assert.Contains(e.Children, c => c.Name == "Parameter Block");
         });
         Assert.DoesNotContain(report.Findings, f => f.Severity != Severity.Info);
-        Assert.Contains("Only the stereo downmix is decoded", Assert.Single(report.Findings, f => f.Code == "mpeg-audio.mp3-surround").Message);
+        Assert.Contains("They are decoded and measured here", Assert.Single(report.Findings, f => f.Code == "mpeg-audio.mp3-surround").Message);
     }
 
     [Fact]
@@ -48,6 +52,23 @@ public class Mp3SurroundTests
         Assert.Contains(stream.Series, s => s.Name == "Surround Data Size Over Time");
         Node rate = Find(report.Root, "Surround Data Rate").Single();
         Assert.StartsWith("15674 bit/s", rate.Value!.ToString());
+    }
+
+    // The levels of one converter file's first element, stated in its manifest: no golden holds them, since they are nodes of the frames, which the goldens hide.
+    [Fact]
+    public void The_first_elements_levels_of_a_converters_file_are_the_manifests()
+    {
+        const string Name = "external-mp3sx-lame-v2-xing";
+        using JsonDocument manifest = JsonDocument.Parse(File.ReadAllText(Path.Combine(Fixtures.FixtureDirectory, "mpeg-audio", "mp3-surround", $"{Name}.expected.json")));
+
+        Node first = Elements(Fixtures.AnalyzeMpeg($"mpeg-audio/mp3-surround/{Name}.mp3"))[0];
+
+        Node block = first.Children.Single(c => c.Name == "Parameter Block");
+        foreach (JsonProperty channel in manifest.RootElement.GetProperty("first_element_levels").EnumerateObject())
+        {
+            Node levels = block.Children.Single(c => c.Name == $"Level Differences, {channel.Name}");
+            Assert.Equal(channel.Value.EnumerateArray().Select(v => v.GetString()), levels.Children.Select(c => c.Value!.ToString()));
+        }
     }
 
     // The files of Fraunhofer's MP3 SX converter: version 2 with its default gain and a flag of the converter's own in every element.
@@ -70,6 +91,19 @@ public class Mp3SurroundTests
     }
 
     [Theory]
+    [MemberData(nameof(Signals))]
+    public void Every_element_of_the_encoders_files_is_read_and_applied_to_six_channels(string name)
+    {
+        Report report = Fixtures.AnalyzeMpeg($"mpeg-audio/mp3-surround/{name}.mp3");
+
+        Assert.Equal(0L, Tally(report).Failed);
+        Assert.Equal(Elements(report).Length, (int)Tally(report).Checked);
+        Assert.Equal(["mpeg-audio.mp3-surround"], report.Findings.Select(f => f.Code));
+        Assert.Equal(6, Assert.Single(report.Streams).Channels);
+    }
+
+    [Theory]
+    [MemberData(nameof(Signals))]
     [MemberData(nameof(Derived))]
     [MemberData(nameof(Converted))]
     public void The_report_matches_the_golden_file(string name)
@@ -234,6 +268,36 @@ public class Mp3SurroundTests
         byte[] data = [.. SurroundBuilder.Frames(20, SurroundBuilder.Element(hasRightCrc: false)), .. SurroundBuilder.Frames(20, [])];
 
         AssertNotNamed(Analyze(data));
+    }
+
+    // A stream too short for 8 elements is named where every frame, of at least 3, has a verified element (the encoder's frames of 626 bytes).
+    [Theory]
+    [InlineData(2, -1, false)]
+    [InlineData(3, -1, true)]
+    [InlineData(7, -1, true)]
+    [InlineData(7, 3, false)]
+    public void A_short_stream_is_named_where_every_frame_has_an_element(int frames, int broken, bool named)
+    {
+        const int FrameBytes = 626;
+        byte[] data = File.ReadAllBytes(Path.Combine(Fixtures.FixtureDirectory, "mpeg-audio", "external-fhg-surround-cbr.mp3"))[..(frames * FrameBytes)];
+        if (broken >= 0)
+        {
+            int at = broken * FrameBytes;
+            while (data[at] != 0xCF || data[at + 1] >> 4 != 3)
+            {
+                at++;
+            }
+
+            data[at] ^= 0x10;
+        }
+
+        Report report = Analyze(data);
+
+        Assert.Equal(named ? 6 : 2, Assert.Single(report.Streams).Channels);
+        if (!named)
+        {
+            AssertNotNamed(report);
+        }
     }
 
     private static Report Analyze(byte[] data) => Analyzer.CreateDefault().Analyze("surround.mp3", new MemoryStream(data));

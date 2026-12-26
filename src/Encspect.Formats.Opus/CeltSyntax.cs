@@ -31,7 +31,7 @@ internal struct CeltFacts
 }
 
 // The syntax of a CELT frame (RFC 6716, section 4.3): the range coded header, the energy, the allocation, the shape of every band and the final energy bits, read with the
-// code of celt_decoder.c, quant_bands.c, rate.c, bands.c, cwrs.c and laplace.c of libopus 1.5.2 (BSD-3-Clause, notice in THIRD-PARTY-NOTICES.md). The allocation is integer
+// code of celt_decoder.c, quant_bands.c, rate.c, bands.c, cwrs.c and laplace.c of libopus 1.6.1 (BSD-3-Clause, notice in THIRD-PARTY-NOTICES.md). The allocation is integer
 // arithmetic the syntax needs to know how many bits each band takes. The walk stores the integers the reconstruction needs (the record below) and no float.
 //
 // The record of a frame (integers, in order): flags (bit 0 silence, 1 transient, 2 intra, 3 anti-collapse, 4 dual stereo), LM, start, end, channels; postfilter pitch, gain

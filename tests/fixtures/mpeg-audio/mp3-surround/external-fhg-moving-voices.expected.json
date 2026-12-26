@@ -1,0 +1,27 @@
+{
+ "description": "Fraunhofer's MP3 Surround encoder 1.5 (-br 192000) on six voices that move between the channels and a low tone in the LFE, 5.1 at 44100 Hz: the usual case: bands, activity, both difference kinds. The signal is the project's own.",
+ "derived": {
+  "from": "none",
+  "tool": "make_mp3_surround_encoder_fixtures.py"
+ },
+ "encoder_run": {
+  "command": [
+   "mp3sEncoder",
+   "-if",
+   "external-fhg-moving-voices.wav",
+   "-of",
+   "external-fhg-moving-voices.mp3",
+   "-br",
+   "192000"
+  ],
+  "tool": "Fraunhofer IIS MP3 Surround Commandline Encoder V1.5",
+  "tool_sha256": "693f27d5224bdff2520d74349b6fdd732386e81949b11996fb23ef3dbdf9fa38"
+ },
+ "sha256": "f129eaa302793ea91da6cdf1a6b0708200bbdc9b7ea56fdf1ade3c613e32d43c",
+ "findings": [
+  "mpeg-audio.mp3-surround"
+ ],
+ "golden_hides": [
+  "frames"
+ ]
+}

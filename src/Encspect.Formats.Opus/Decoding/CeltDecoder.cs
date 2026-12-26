@@ -4,7 +4,7 @@ using Encspect.Core;
 namespace Encspect.Formats.Opus.Decoding;
 
 // The reconstruction of CELT (RFC 6716, section 4.3): the energies, the denormalization, the anti-collapse, the inverse MDCT with its overlap, the postfilter and the
-// de-emphasis, from the integers the entropy pass stored (CeltSyntax). It follows celt_decoder.c, quant_bands.c, bands.c and celt.c of libopus 1.5.2 (BSD-3-Clause,
+// de-emphasis, from the integers the entropy pass stored (CeltSyntax). It follows celt_decoder.c, quant_bands.c, bands.c and celt.c of libopus 1.6.1 (BSD-3-Clause,
 // notice in THIRD-PARTY-NOTICES.md) in single precision, in the order of the reference, so that the output is the same on every platform. The decoder holds the state that
 // crosses frames: the history of the output (the overlap and the postfilter's memory), the energies of the frames before (the coarse energy prediction and the
 // anti-collapse), the postfilter's parameters, the random state and the de-emphasis memory. Where the reference conceals a lost frame (celt_decode_lost, PlcLost) the decoder

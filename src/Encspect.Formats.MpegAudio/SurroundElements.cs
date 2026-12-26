@@ -204,6 +204,10 @@ internal sealed class SurroundScan
     // tally only.
     public List<(SurroundRecord Record, ByteRange[] Ranges)> Headers { get; } = [];
 
+    // The element of an Info frame before the stream's first audio frame, which Fraunhofer's decoder applies to that frame's silence; a Xing or VBRI frame's it drops
+    // with the frame.
+    public SurroundRecord? InfoElement { get; set; }
+
     // The frames without an element whose data are MP3+V's, which a finding of their own reports, and the first of the other ones.
     public int MissingWithPlusV { get; private set; }
 
@@ -246,6 +250,36 @@ internal sealed class SurroundScan
     public int FirstFrame { get; private set; } = -1;
 
     public int LastFrame { get; private set; } = -1;
+
+    // The record of the frame, -1 where it has none; the records are in frame order.
+    public int FindRecord(int frame)
+    {
+        int low = 0;
+        int high = Records.Count;
+        while (low < high)
+        {
+            int middle = (low + high) / 2;
+            (low, high) = Records[middle].Frame < frame ? (middle + 1, high) : (low, middle);
+        }
+
+        return low < Records.Count && Records[low].Frame == frame ? low : -1;
+    }
+
+    public bool HasDecodedRecord
+    {
+        get
+        {
+            for (int i = 0; i < Records.Count; i++)
+            {
+                if (Records[i].Decision == SurroundDecision.Decoded)
+                {
+                    return true;
+                }
+            }
+
+            return false;
+        }
+    }
 
     public void Cover(int frame)
     {

@@ -4,7 +4,7 @@ namespace Encspect.Formats.Opus.Decoding;
 
 // The state and the reconstruction of one channel of the SILK decoder (RFC 6716, section 4.2): from the quantization indices and the pulses of a frame to its samples
 // at the internal rate, with the concealment the analyzer runs at a change of mode (silk_PLC, silk_CNG). It follows decode_frame.c, decode_parameters.c, decode_core.c,
-// NLSF_decode.c, NLSF_stabilize.c, NLSF2A.c, LPC_fit.c, LPC_inv_pred_gain.c, bwexpander*.c, gain_quant.c, decode_pitch.c, PLC.c and CNG.c of libopus 1.5.2 (BSD-3-Clause,
+// NLSF_decode.c, NLSF_stabilize.c, NLSF2A.c, LPC_fit.c, LPC_inv_pred_gain.c, bwexpander*.c, gain_quant.c, decode_pitch.c, PLC.c and CNG.c of libopus 1.6.1 (BSD-3-Clause,
 // notice in THIRD-PARTY-NOTICES.md). SILK is integer code in every build of the reference, so the output is exact.
 internal sealed class SilkChannel
 {

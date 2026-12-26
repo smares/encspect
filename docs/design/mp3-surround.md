@@ -1,8 +1,8 @@
 # MP3 Surround: the study and the decoder's design
 
-**Status:** the study was written on 2026-12-24 by a Claude agent (Opus) for the 0.6 item "MP3 Surround decoding" of [plan.md](../plan.md). The frame around the data was built from it ([mpeg-audio.md](../formats/mpeg-audio.md#mp3-surround-elements)). The same day the lead decided that the decoder goes into 0.6 as well; its design, written then by another Claude agent (Opus) and not built yet, starts at [Decoder: sources](#decoder-sources). Its five decisions were taken the same day, as recommended ([Decisions](#decisions)).
+**Status:** the study was written on 2026-12-24 by a Claude agent (Opus) for the 0.6 item "MP3 Surround decoding" of [plan.md](../plan.md). The frame around the data was built from it ([mpeg-audio.md](../formats/mpeg-audio.md#mp3-surround-elements)). The same day the lead decided that the decoder goes into 0.6 as well; its design, written then by another Claude agent (Opus) and built in two steps, starts at [Decoder: sources](#decoder-sources). Its five decisions were taken the same day, as recommended ([Decisions](#decisions)).
 
-MP3 Surround codes a stereo downmix as MPEG-1 Layer III and puts a description of the 5.1 image into the ancillary bytes of every frame. Encspect detects it and decodes the downmix ([mpeg-audio.md](../formats/mpeg-audio.md#ancillary-data), [the background article](../../src/Encspect.Host/Topics/mp3-surround.md)).
+MP3 Surround codes a stereo downmix as MPEG-1 Layer III and puts a description of the 5.1 image into the ancillary bytes of every frame. Encspect detects it and decodes it to 5.1 ([mpeg-audio.md](../formats/mpeg-audio.md#ancillary-data), [the background article](../../src/Encspect.Host/Topics/mp3-surround.md)).
 
 ## Result of the study
 
@@ -143,6 +143,7 @@ The description and the detection built from the study agree on the sync pattern
    - The whole segment is read then, not 255 bytes of it. The search skips from one 0xCF to the next.
 2. **The naming rule "8 right CRCs, whatever their share"** counted one position per frame. With the search, each byte position of random ancillary data matches by chance once in 2^24, so a long file with 400 random bytes in each of 330,000 frames has about 8.
    - **Change:** at least 8 verified elements, and at least one in 1,000 segments. Chance gives at most one in 11,000 with the largest frames, and a stretch of MP3 Surround in a long joined file still counts.
+   - **Short streams** (2026-12-25, the sweep against the reference found the encoder's files of 3 to 7 frames): also named with at least 3 segments, a verified element in every one.
    - The second rule (sync pattern and fitting length in three quarters of the segments) stays, for elements at the two fixed places only.
 3. **Elements do not name the encoder of the MP3.** Today they give "Fraunhofer MP3 Surround encoder", before a LAME string in the ancillary data and beside a VBRI header. A converted file was coded by another encoder.
    - **Change:** they name it only where the 12 bits behind the CRC are 0x603, as encoder 1.5 and an older encoder of the family write them in every element (the converter's are 0x152), and no LAME or Gogo string is in the ancillary data. Otherwise they are no encoder evidence, and what follows (string, header, traits) decides.
@@ -150,7 +151,7 @@ The description and the detection built from the study agree on the sync pattern
    - **Change:** only for a stream whose first audio frame has two channels; dual channel is two. Mono frames later in such a stream keep their elements, which are checked and counted.
 5. **A header frame can have an element.** The converter gives one to the Xing, Info or VBRI frame of its input, behind that frame's own bytes (381 to 590 bytes in). LAME's and Fraunhofer's own header frames have none.
    - **Change:** search the header frame too, from the end of its side information. A verified element is a node and counts in the checksum tally, and nowhere else: not in the frames, sizes, series, naming or encoder evidence. Without one nothing is reported.
-   - **It is not applied.** Encspect gives no output for header frames. The reference drops it with a Xing or VBRI frame and applies it to an Info frame's silence. In the model that changes the output of three converter files by less than 0.001 LSB.
+   - **Applied for an Info frame.** Encspect gives no output for header frames. The reference drops the element with a Xing or VBRI frame and applies it to an Info frame's silence, and so does the decoder: its active-channel flags start the activity fade, which moved the back channels of the first frames in four of the 43 converter files, by up to 69 LSB (2026-12-25, the review of step 2).
 
 **A missing element stays a warning,** since both programs write one in every frame.
 
@@ -393,8 +394,9 @@ In `tests/fixtures/mpeg-audio/mp3-surround/`, from signals the project makes.
 `scripts/fixtures/check_mp3_surround.py`, the black-box comparison with Fraunhofer's MP3 Surround decoder 1.4: run by hand, not in CI, no PCM committed, the figures in [development.md](../development.md).
 
 - **How:** Encspect's output rounded to 16 bits, halves away from zero, and clipped, against the decoder's 16-bit output; for an `Info` header frame the decoder writes 1,152 samples more at the start, which the script skips; for a Xing or VBRI frame it does not.
-- **Bar:** 1 LSB on every sample of every encode, and at least 99% of the samples equal. The core is Encspect's own, so a sample above 1 LSB is sorted by mp3PRO's test: the core scaled by 1 ± 2^-21. If that moves it as much, it is core precision and listed; otherwise it is a defect.
+- **Bar:** 1 LSB on every sample of every encode, and at least 99% of the samples equal. The core is Encspect's own, so a sample above 1 LSB is sorted by the core's precision: noise at rounding level (up to 2^-21 of each sample) is added to the core, and where that moves it as much it is core precision and listed; otherwise it is a defect. mp3PRO's common factor on the core does not move loud material that clips enough (the sweep of 2026-12-25 found up to 4 LSB in 7 of 576 encodes with core peaks of 2.5 to 3.4 times full scale).
 - **Listed residuals by design:** the frames after damage and before the first element ([Decisions per frame](#decisions-per-frame)), and samples above full scale at 24 bits, which the program lets wrap.
+- **Found by the comparison (built, figures in [development.md](../development.md)):** the listed residuals also hold a refused configuration and one frame of a version change with sized layers, where the program's output differs from what the element states. A converted file's first audio frame reaches into the header frame's bytes; the MP3 Surround decoder keeps them for the bit reservoir, as the program does. The script also has the variants of the crafted fixtures with noise in their frames, and `--surround-core-noise` of PcmDump is the test of core precision.
 
 ## Steps
 
@@ -402,7 +404,7 @@ In `tests/fixtures/mpeg-audio/mp3-surround/`, from signals the project makes.
 |---|---|---|
 | 0. Frame reader | the five changes of [What the frame reader must change](#what-the-frame-reader-must-change), in its own pull request, before it merges | 150 lines of code, 120 of tests, 8 fixtures |
 | 1. Parser | tables, reader, decisions, nodes, statistics, series, findings, survey, format doc, article's first part, the writer script and most fixtures. The report still says stereo | 1,300 code, 900 tests, 900 scripts, about 25 fixtures |
-| 2. Decoder | feed and decision, synthesis, registration, six channels in the report, off frames, work, determinism, goldens, the cross-check. After any damage everything to the end of the stream is withheld | 900 code, 600 tests, 300 scripts |
+| 2. Decoder (built) | feed and decision, synthesis, registration, six channels in the report, off frames, work, determinism, goldens, the cross-check. After any damage everything to the end of the stream is withheld | 900 code, 600 tests, 300 scripts |
 | 3. Damage | the bounds, the spans, the damage tests, [damaged-units.md](damaged-units.md) | 300 code, 500 tests |
 
 - For scale: MP3+V's parser and decoder were about 2,600 lines of code. This one has more syntax and no detection work left.

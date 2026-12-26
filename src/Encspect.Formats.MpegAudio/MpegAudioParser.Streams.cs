@@ -234,6 +234,11 @@ public sealed partial class MpegAudioParser
     // other programs, not speakers, so they are counted apart.
     private static (IReadOnlyList<Speaker> Layout, int Multilingual) Layout(StreamState state, int start, int end, MpegHeader header)
     {
+        if (state.Feed.IsDecodedAsSurround(start))
+        {
+            return (ChannelLayouts.FromWaveMask(0x3F, 6), 0);
+        }
+
         IReadOnlyList<Speaker> layout = header.IsMono ? ChannelLayouts.Mono : header.ChannelModeBits == 2 ? ChannelLayouts.Discrete(2) : ChannelLayouts.Stereo;
         if (!state.Build.HasMultichannel)
         {

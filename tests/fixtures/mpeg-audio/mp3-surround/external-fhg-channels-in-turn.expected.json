@@ -1,0 +1,27 @@
+{
+ "description": "Fraunhofer's MP3 Surround encoder 1.5 (-br 192000) on each channel alone in turn with silence between, 5.1 at 44100 Hz: channel order, activity and silence. The signal is the project's own.",
+ "derived": {
+  "from": "none",
+  "tool": "make_mp3_surround_encoder_fixtures.py"
+ },
+ "encoder_run": {
+  "command": [
+   "mp3sEncoder",
+   "-if",
+   "external-fhg-channels-in-turn.wav",
+   "-of",
+   "external-fhg-channels-in-turn.mp3",
+   "-br",
+   "192000"
+  ],
+  "tool": "Fraunhofer IIS MP3 Surround Commandline Encoder V1.5",
+  "tool_sha256": "693f27d5224bdff2520d74349b6fdd732386e81949b11996fb23ef3dbdf9fa38"
+ },
+ "sha256": "726e88d3755a1e25cce7384f54333d86f92012aa04a1df3f8a8c89318c7a247b",
+ "findings": [
+  "mpeg-audio.mp3-surround"
+ ],
+ "golden_hides": [
+  "frames"
+ ]
+}

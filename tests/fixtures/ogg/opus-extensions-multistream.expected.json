@@ -1,0 +1,498 @@
+{
+ "description": "An Opus stream of two streams per packet (mapping family 255): the first, self-delimited, carries extension 124 in its padding, before the second stream's frames, and the second, the last, extension 32.",
+ "length": 1800,
+ "regions": [
+  {
+   "name": "Ogg",
+   "offset": 0,
+   "length": 1800
+  }
+ ],
+ "pages": [
+  {
+   "name": "Page",
+   "offset": 0,
+   "length": 51,
+   "serial": 252641361,
+   "sequence": 0,
+   "granule": 0,
+   "flags": 2,
+   "crc_ok": true
+  },
+  {
+   "name": "Page",
+   "offset": 51,
+   "length": 82,
+   "serial": 252641361,
+   "sequence": 1,
+   "granule": 0,
+   "flags": 0,
+   "crc_ok": true
+  },
+  {
+   "name": "Page",
+   "offset": 133,
+   "length": 1667,
+   "serial": 252641361,
+   "sequence": 2,
+   "granule": 19200,
+   "flags": 4,
+   "crc_ok": true
+  }
+ ],
+ "streams": [
+  {
+   "serial": "0x0F0F0051",
+   "codec": "Opus",
+   "link": 1,
+   "pages": 3,
+   "packets": 22,
+   "has_eos": true,
+   "opus": {
+    "header": {
+     "Magic Signature": "OpusHead",
+     "Version": "1",
+     "Channels": "2",
+     "Pre-skip": "312 samples",
+     "Input Sample Rate": "48000 Hz",
+     "Output Gain": "+0.00 dB",
+     "Mapping Family": "255 (no defined layout)",
+     "Stream Count": "2",
+     "Coupled Count": "0"
+    },
+    "comment": {
+     "vendor": "Encspect fixture",
+     "comments": [
+      "TITLE=Opus fixture"
+     ]
+    },
+    "packets": [
+     [
+      180,
+      81
+     ],
+     [
+      261,
+      81
+     ],
+     [
+      342,
+      81
+     ],
+     [
+      423,
+      81
+     ],
+     [
+      504,
+      81
+     ],
+     [
+      585,
+      81
+     ],
+     [
+      666,
+      81
+     ],
+     [
+      747,
+      81
+     ],
+     [
+      828,
+      81
+     ],
+     [
+      909,
+      81
+     ],
+     [
+      990,
+      81
+     ],
+     [
+      1071,
+      81
+     ],
+     [
+      1152,
+      81
+     ],
+     [
+      1233,
+      81
+     ],
+     [
+      1314,
+      81
+     ],
+     [
+      1395,
+      81
+     ],
+     [
+      1476,
+      81
+     ],
+     [
+      1557,
+      81
+     ],
+     [
+      1638,
+      81
+     ],
+     [
+      1719,
+      81
+     ]
+    ],
+    "tocs": [
+     [
+      [
+       31,
+       0,
+       3,
+       1
+      ],
+      [
+       31,
+       0,
+       3,
+       1
+      ]
+     ],
+     [
+      [
+       31,
+       0,
+       3,
+       1
+      ],
+      [
+       31,
+       0,
+       3,
+       1
+      ]
+     ],
+     [
+      [
+       31,
+       0,
+       3,
+       1
+      ],
+      [
+       31,
+       0,
+       3,
+       1
+      ]
+     ],
+     [
+      [
+       31,
+       0,
+       3,
+       1
+      ],
+      [
+       31,
+       0,
+       3,
+       1
+      ]
+     ],
+     [
+      [
+       31,
+       0,
+       3,
+       1
+      ],
+      [
+       31,
+       0,
+       3,
+       1
+      ]
+     ],
+     [
+      [
+       31,
+       0,
+       3,
+       1
+      ],
+      [
+       31,
+       0,
+       3,
+       1
+      ]
+     ],
+     [
+      [
+       31,
+       0,
+       3,
+       1
+      ],
+      [
+       31,
+       0,
+       3,
+       1
+      ]
+     ],
+     [
+      [
+       31,
+       0,
+       3,
+       1
+      ],
+      [
+       31,
+       0,
+       3,
+       1
+      ]
+     ],
+     [
+      [
+       31,
+       0,
+       3,
+       1
+      ],
+      [
+       31,
+       0,
+       3,
+       1
+      ]
+     ],
+     [
+      [
+       31,
+       0,
+       3,
+       1
+      ],
+      [
+       31,
+       0,
+       3,
+       1
+      ]
+     ],
+     [
+      [
+       31,
+       0,
+       3,
+       1
+      ],
+      [
+       31,
+       0,
+       3,
+       1
+      ]
+     ],
+     [
+      [
+       31,
+       0,
+       3,
+       1
+      ],
+      [
+       31,
+       0,
+       3,
+       1
+      ]
+     ],
+     [
+      [
+       31,
+       0,
+       3,
+       1
+      ],
+      [
+       31,
+       0,
+       3,
+       1
+      ]
+     ],
+     [
+      [
+       31,
+       0,
+       3,
+       1
+      ],
+      [
+       31,
+       0,
+       3,
+       1
+      ]
+     ],
+     [
+      [
+       31,
+       0,
+       3,
+       1
+      ],
+      [
+       31,
+       0,
+       3,
+       1
+      ]
+     ],
+     [
+      [
+       31,
+       0,
+       3,
+       1
+      ],
+      [
+       31,
+       0,
+       3,
+       1
+      ]
+     ],
+     [
+      [
+       31,
+       0,
+       3,
+       1
+      ],
+      [
+       31,
+       0,
+       3,
+       1
+      ]
+     ],
+     [
+      [
+       31,
+       0,
+       3,
+       1
+      ],
+      [
+       31,
+       0,
+       3,
+       1
+      ]
+     ],
+     [
+      [
+       31,
+       0,
+       3,
+       1
+      ],
+      [
+       31,
+       0,
+       3,
+       1
+      ]
+     ],
+     [
+      [
+       31,
+       0,
+       3,
+       1
+      ],
+      [
+       31,
+       0,
+       3,
+       1
+      ]
+     ]
+    ],
+    "statistics": {
+     "Packets": "20",
+     "Frames": "40",
+     "Coded Samples": "19200 samples",
+     "Start Trimming": "312 samples",
+     "Start Offset": "0 samples",
+     "End Trimming": "0 samples",
+     "Samples": "18888 samples",
+     "Duration": "0.394 s",
+     "Average Bitrate": "32.4 kbps",
+     "Minimum Bitrate": "32.4 kbps",
+     "Maximum Bitrate": "32.4 kbps",
+     "Bitrate Mode": "constant",
+     "Bitrate Distribution": null,
+     "Bitrate Distribution/32 to 63 kbps": "20 packets (100.0%)",
+     "Packet Sizes": "all 81 bytes, as CBR encoding writes them",
+     "Modes": "1 mode",
+     "Modes/CELT-only": "40 frames (100.0%)",
+     "Bandwidths": "1 bandwidth",
+     "Bandwidths/Fullband (20 kHz)": "40 frames (100.0%)",
+     "Coded Bandwidth": null,
+     "Coded Bandwidth/Lowest": "20000 Hz",
+     "Coded Bandwidth/Most Common": "20000 Hz",
+     "Coded Bandwidth/Highest": "20000 Hz",
+     "Frame Sizes": "1 size",
+     "Frame Sizes/20 ms": "40 frames (100.0%)",
+     "Channel Coding": "0 stereo stream packets",
+     "Channel Coding/Stereo": "0 stream packets (0.0%)",
+     "Channel Coding/Mono": "40 stream packets (100.0%)",
+     "Frame Packing": "1 code",
+     "Frame Packing/Code 3 (any number of frames)": "40 stream packets (100.0%)",
+     "Extensions": "280 bytes",
+     "Extensions/Opus HD": "20 packets, 180 bytes (11.1% of the packet bytes)",
+     "Extensions/ID 32": "20 packets, 100 bytes (6.2% of the packet bytes)"
+    }
+   }
+  }
+ ],
+ "stream_infos": [
+  {
+   "codec": "Opus",
+   "sample_rate": 48000,
+   "channels": 2,
+   "samples": 18888,
+   "lost_samples": 0,
+   "duration": 0.3935,
+   "average_bitrate": 32.4,
+   "is_vbr": false,
+   "channel_mode": "2 channels",
+   "channel_layout": [],
+   "playback_group": 1
+  }
+ ],
+ "findings": [
+  {
+   "code": "opus.hd-not-decoded",
+   "contains": "20 packets carry extension 124"
+  }
+ ],
+ "crosscheck": {
+  "valid": true,
+  "skip": {
+   "opusdec": "libopusfile 0.12, which opusdec reads with, refuses channel mapping family 255 (\"Failed to open\": info.c, opus_head_parse returns OP_EIMPL for it; checked with 0.12 and opus-tools 0.2 of Ubuntu 26.04)"
+  }
+ }
+}

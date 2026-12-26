@@ -17,8 +17,8 @@
       "rows": {
         "unit": "dB",
         "valuesPerUnit": 10,
-        "combined": "sha256:3fde819248a3b425b12ac5102d21c3fc12ace7b9c2189976b544c457268fd449",
-        "perChannel": ["sha256:9bbd8ae53841bd2a1d03bb2927a5ab535a62b0208b67c5709e22d09c14569475", "sha256:d218ff5e1689e53bae6a1c89985c1f61134a5fe423874df1914ee4dceb13c05f"]
+        "combined": "sha256:f6dc15044f81e4055fc6c4d35e8fe145be9ddc362f7ddb36d02cbc4899c7a112",
+        "perChannel": ["sha256:cfffe9753cf839205e63efca1dcfe592c3f880791a55fe1b24581893c33d9ee8", "sha256:cc199766a17be615cf34ff1d932f32ed3084fe4adf6d785cde6eda1484bc010d"]
       },
       "cutoff": {
         "isFound": true,
@@ -114,7 +114,7 @@
           "unit": "dB"
         },
         "topStep": {
-          "value": 7.5,
+          "value": 7.4,
           "unit": "dB"
         },
         "slope": {
@@ -138,7 +138,7 @@
             "unit": "dB"
           },
           "topStep": {
-            "value": 7.5,
+            "value": 7.4,
             "unit": "dB"
           },
           "slope": {
@@ -161,7 +161,7 @@
             "unit": "dB"
           },
           "topStep": {
-            "value": 7.5,
+            "value": 7.4,
             "unit": "dB"
           },
           "slope": {
@@ -206,8 +206,8 @@
         "rows": {
           "unit": "dB",
           "valuesPerUnit": 10,
-          "mid": "sha256:fe41d2e91a6eb99f96c1a75a03980a5e1d74aa0841ddbc11b29ecbeb440bd163",
-          "side": "sha256:cf7da9a47306c0d5ab53401e98f673887140a09705e2804436e7a18948484865"
+          "mid": "sha256:0f399f6be9c2ed3da03573a8379af3e1a22bc4152214fa514263ee7c87758aff",
+          "side": "sha256:6ee201a80d023cf7165a4c18449b06cf42e31a05527ab231dcf0dcf9dc671746"
         },
         "midCutoff": {
           "isFound": true,
@@ -290,7 +290,7 @@
           "rowShares": {
             "unit": "%",
             "valuesPerUnit": 10,
-            "values": "sha256:5031ab1f2a4692f3703a83e51c2c991245cc412f9a6df19e1532d6ebd875d01a"
+            "values": "sha256:15351892a826f4b9a292ab1f0f2c711e49b09e185ea2cfd0172d5e113223eff8"
           }
         }
       },
@@ -316,12 +316,12 @@
         "rows": {
           "unit": "%",
           "valuesPerUnit": 10,
-          "values": "sha256:26fd721bae21647f550bd84442c9c3b8be697b288683abdbf7d014f11d9eff1b"
+          "values": "sha256:2db4b1ebae70bca3b0fb3107ff00453d4df3466f82574be0c734085201461e35"
         },
         "shares": {
           "unit": "%",
           "valuesPerUnit": 10,
-          "values": "sha256:afbd0fd86a0f9d9bc674f196c6c18cf4bbf18a32a903be4e35d9819d952c11db"
+          "values": "sha256:a318715bd02efc05d6096da3d076e9388851659c326d401eafdd3b04625c2e28"
         },
         "stated": {
           "median": {
@@ -494,7 +494,7 @@
       "unit": "dB",
       "valueOffset": 200,
       "noData": 0,
-      "power": "sha256:65fd894e66dc6fd497c599fb996d2a634e3ca8bf15926edd1e6448de6a65418f"
+      "power": "sha256:eb1ef094f385f8c9572a0a7d4580d226fe76b4d5fc65a891406b3dbc6ce0696a"
     },
     "waveform": {
       "columns": 36,

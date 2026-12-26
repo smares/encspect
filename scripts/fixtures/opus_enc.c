@@ -15,6 +15,8 @@
  *     The tenth argument "ambisonics" writes mapping family 3 (RFC 8486) with libopus's projection encoder: the channels of the input are an ambisonic signal in ACN order and
  *     SN3D scaling, 4, 6, 9, 11, 16 or 18 of them (orders 1 to 3, the last of each pair with the non-diegetic stereo pair); the demixing matrix and its gain go into the header.
  *
+ *     The tenth argument "qext" or "dred" writes Opus HD or DRED extensions into the packet padding; it needs libopus 1.6.1 built with them.
+ *
  *     cc -O1 -ffp-contract=off -o opus_enc opus_enc.c -lopus -logg -lm
  */
 #include <ogg/ogg.h>
@@ -48,9 +50,13 @@ int main(int argc, char **argv)
     int low = 0, high = 0;
     double every = 0;
     int alternate = argc == 11 && sscanf(argv[10], "alternate:%d:%d:%lf", &low, &high, &every) == 3;
-    if (argc != 10 && !ambisonics && !dtx && !alternate)
+    int extensions = argc == 11 && (!strcmp(argv[10], "qext") || !strcmp(argv[10], "dred"));
+#if !defined(OPUS_SET_QEXT) || !defined(OPUS_SET_DRED_DURATION)
+    if (extensions) return 2;
+#endif
+    if (argc != 10 && !ambisonics && !dtx && !alternate && !extensions)
     {
-        fprintf(stderr, "usage: opus_enc INPUT.wav OUTPUT.opus SERIAL application bitrate frame_ms fec bandwidth mode [ambisonics|dtx|alternate:LOW:HIGH:SECONDS]\n");
+        fprintf(stderr, "usage: opus_enc INPUT.wav OUTPUT.opus SERIAL application bitrate frame_ms fec bandwidth mode [ambisonics|dtx|qext|dred|alternate:LOW:HIGH:SECONDS]\n");
         return 2;
     }
     FILE *in = fopen(argv[1], "rb");
@@ -98,6 +104,15 @@ int main(int argc, char **argv)
     else if (!strcmp(argv[9], "hybrid")) CTL(OPUS_SET_FORCE_MODE_REQUEST, (opus_int32)1001);
     else if (!strcmp(argv[9], "celt")) CTL(OPUS_SET_FORCE_MODE_REQUEST, (opus_int32)1002);
     if (dtx) CTL(OPUS_SET_DTX(1));
+#if defined(OPUS_SET_QEXT) && defined(OPUS_SET_DRED_DURATION)
+    /* The extensions libopus 1.6.1 writes into the packet padding (opus_tool.build_enc_extensions): Opus HD, and DRED of up to 1 s of earlier audio. */
+    if (argc == 11 && !strcmp(argv[10], "qext")) CTL(OPUS_SET_QEXT(1));
+    if (argc == 11 && !strcmp(argv[10], "dred"))
+    {
+        CTL(OPUS_SET_PACKET_LOSS_PERC(20));
+        CTL(OPUS_SET_DRED_DURATION(100));
+    }
+#endif
     opus_int32 lookahead = 0;
     CTL(OPUS_GET_LOOKAHEAD(&lookahead));
     int preskip = (int)((long)lookahead * 48000 / rate);

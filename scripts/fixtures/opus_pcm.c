@@ -1,5 +1,5 @@
 /*
- * Decodes an Opus stream with libopus 1.5.2 (BSD-3-Clause, built without OSCE, deep PLC and DRED, which are off by default) to 32-bit floats, full scale 1.0, as the reference of
+ * Decodes an Opus stream with libopus 1.6.1 (BSD-3-Clause, built without OSCE, deep PLC, DRED and QEXT, which are off by default) to 32-bit floats, full scale 1.0, as the reference of
  * the PCM and range coder cross-check of the analyzer's decoder (scripts/fixtures/crosscheck_opus_pcm.py). Two inputs:
  *
  *     opus_pcm ogg INPUT.opus OUTPUT.f32     the first Opus stream of an Ogg file; libogg splits the file into packets, each is given to

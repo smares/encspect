@@ -71,6 +71,18 @@
                   "unit": "kbps",
                   "offset": 522,
                   "length": 6286
+                },
+                {
+                  "name": "Downmix",
+                  "value": "Stereo",
+                  "offset": 522,
+                  "length": 6286
+                },
+                {
+                  "name": "Output",
+                  "value": "5.1",
+                  "offset": 522,
+                  "length": 6286
                 }
               ]
             },
@@ -7921,6 +7933,20 @@
                       "name": "Surround Configurations",
                       "value": 1,
                       "unit": "configurations",
+                      "offset": 522,
+                      "length": 6286
+                    },
+                    {
+                      "name": "Surround Delay",
+                      "value": 576,
+                      "unit": "samples",
+                      "offset": 522,
+                      "length": 6286
+                    },
+                    {
+                      "name": "Back Channel Delay",
+                      "value": 1190,
+                      "unit": "samples",
                       "offset": 522,
                       "length": 6286
                     }
@@ -21564,13 +21590,17 @@
         "codec": "MPEG-1 Layer III",
         "codingClass": "lossy",
         "sampleRate": 44100,
-        "channels": 2,
+        "channels": 6,
         "channelMode": "Joint stereo",
         "channelLayout": [
           "front left",
-          "front right"
+          "front right",
+          "front center",
+          "LFE",
+          "back left",
+          "back right"
         ],
-        "channelLayoutName": "stereo",
+        "channelLayoutName": "5.1",
         "samples": 25344,
         "duration": 0.5746938775510204,
         "averageBitrate": 87.50397727272727,
@@ -22560,7 +22590,7 @@
       {
         "severity": "Info",
         "code": "mpeg-audio.mp3-surround",
-        "message": "The stream is MP3 Surround: its 1145 bytes of ancillary data hold 22 elements of spatial data, 22 of them with a CRC-12 that holds, from which an MP3 Surround decoder restores 5.1 channels. Only the stereo downmix is decoded here, as decoders without MP3 Surround support play it; the elements are read but not applied.",
+        "message": "The stream is MP3 Surround: its 1145 bytes of ancillary data hold 22 elements of spatial data, 22 of them with a CRC-12 that holds, from which an MP3 Surround decoder restores 5.1 channels. They are decoded and measured here; decoders without MP3 Surround support play only the stereo downmix.",
         "offset": 522,
         "length": 6286,
         "path": [

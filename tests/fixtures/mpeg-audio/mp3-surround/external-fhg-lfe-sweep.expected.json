@@ -1,0 +1,27 @@
+{
+ "description": "Fraunhofer's MP3 Surround encoder 1.5 (-br 192000) on a sweep from 20 to 400 Hz in the LFE over quiet noise, 5.1 at 44100 Hz: where the LFE band ends. The signal is the project's own.",
+ "derived": {
+  "from": "none",
+  "tool": "make_mp3_surround_encoder_fixtures.py"
+ },
+ "encoder_run": {
+  "command": [
+   "mp3sEncoder",
+   "-if",
+   "external-fhg-lfe-sweep.wav",
+   "-of",
+   "external-fhg-lfe-sweep.mp3",
+   "-br",
+   "192000"
+  ],
+  "tool": "Fraunhofer IIS MP3 Surround Commandline Encoder V1.5",
+  "tool_sha256": "693f27d5224bdff2520d74349b6fdd732386e81949b11996fb23ef3dbdf9fa38"
+ },
+ "sha256": "cc55609a61b76021a02590c048ed47ff81103edce4dbfd13769d180fc6b70038",
+ "findings": [
+  "mpeg-audio.mp3-surround"
+ ],
+ "golden_hides": [
+  "frames"
+ ]
+}

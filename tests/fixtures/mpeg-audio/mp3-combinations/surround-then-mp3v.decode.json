@@ -3,6 +3,10 @@
     {
       "decoding": "Decoded",
       "decodedSamples": 57600,
+      "withheldSamples": 34560,
+      "withheldReasons": {
+        "noSurroundElement": 34560
+      },
       "isVerified": null,
       "checksums": [
         {
@@ -18,7 +22,7 @@
           "failed": 0
         }
       ],
-      "pcmSha256": "d2c473387b7336a168d3ecdc5f065ac806aeff2985c6f602f94bf676b8a42aec"
+      "pcmSha256": "39e8325393f26b5d9995f2cc1c9db24709107f9d63807e31f8cb294a9d4a7111"
     }
   ],
   "findings": []
