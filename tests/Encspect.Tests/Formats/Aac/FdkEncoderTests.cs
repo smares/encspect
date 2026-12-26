@@ -23,16 +23,22 @@ public class FdkEncoderTests
     // The encoder's window shapes: Kaiser-Bessel derived (1) in only long and long stop, sine (0) in long start and eight short.
     private static readonly Block[] Sequences = [new(Long, 1), new(Start, 0), new(Short, 0), new(Stop, 1)];
 
-    [Fact]
-    public void FillDataWithTheWindowShapesIsNamed()
-    {
-        StreamInfo stream = Analyze([.. Sequences, .. Repeat(new Block(Long, 1, Fill: FillData), 10)]);
-        Assert.Equal((Aac, Confidence.Medium), (stream.Encoder, stream.EncoderConfidence));
-    }
+    private static readonly Block Silent = new(Long, 1, Gain: 160);
 
     [Fact]
-    public void ASilentChannelCodedAsFiveZeroBandsIsNamed() =>
-        Assert.Equal(Aac, Analyze([.. Sequences, new Block(Long, 1, Gain: 160, MaxSfb: 5)]).Encoder);
+    public void ASilentElementWithTheWindowShapesIsNamed()
+    {
+        StreamInfo stream = Analyze([.. Sequences, Silent]);
+        Assert.Equal((Aac, Confidence.Medium), (stream.Encoder, stream.EncoderConfidence));
+        Assert.Equal(Aac, Analyze([.. Sequences.Select(b => b with { Partner = 100 }), Silent with { Partner = 160 }]).Encoder);
+    }
+
+    // Coding Technologies' aacPlus writes the silent partner of a sounding channel with the same gain.
+    [Theory]
+    [InlineData(160, 100)]
+    [InlineData(100, 160)]
+    public void APairWithOneSilentChannelNamesNothing(int first, int second) =>
+        Assert.Null(Analyze([.. Sequences.Select(b => b with { Partner = 100 }), Silent with { Gain = first, Partner = second }]).Encoder);
 
     [Theory]
     [InlineData(Long, 0)]
@@ -40,23 +46,24 @@ public class FdkEncoderTests
     [InlineData(Short, 1)]
     [InlineData(Stop, 0)]
     public void OneWindowOfTheOtherShapeIsEnough(int sequence, int shape) =>
-        Assert.Null(Analyze([.. Sequences, .. Repeat(new Block(Long, 1, Fill: FillData), 10), new Block(sequence, shape)]).Encoder);
+        Assert.Null(Analyze([.. Sequences, Silent, new Block(sequence, shape)]).Encoder);
 
     [Fact]
     public void TheLfeChannelIsLeftOut()
     {
-        Block[] blocks = [.. Sequences, .. Repeat(new Block(Long, 1, Fill: FillData), 10), new Block(Long, 0, IsLfe: true)];
+        Block[] blocks = [.. Sequences, Silent, new Block(Long, 0, IsLfe: true)];
         Assert.Equal(Aac, Analyze(blocks).Encoder);
     }
 
     [Fact]
     public void OneExtFillPayloadIsEnough() =>
-        Assert.Null(Analyze([.. Sequences, .. Repeat(new Block(Long, 1, Fill: FillData), 10), new Block(Long, 1, Fill: PlainFill)]).Encoder);
+        Assert.Null(Analyze([.. Sequences, Silent, new Block(Long, 1, Fill: PlainFill)]).Encoder);
 
+    // A stream cut past its first block, padded to a constant bitrate, holds no silent element.
     [Fact]
-    public void NineFillDataPayloadsAreTooFew()
+    public void FillDataWithoutASilentElementNamesNothing()
     {
-        Assert.Null(Analyze([.. Sequences, .. Repeat(new Block(Long, 1, Fill: FillData), 9)]).Encoder);
+        Assert.Null(Analyze([.. Sequences, .. Repeat(new Block(Long, 1, Fill: FillData), 20)]).Encoder);
         Assert.Null(Analyze(Sequences).Encoder);
     }
 
@@ -70,13 +77,13 @@ public class FdkEncoderTests
 
     [Fact]
     public void AnotherObjectTypeIsNotNamed() =>
-        Assert.Null(Analyze([.. Sequences, .. Repeat(new Block(Long, 1, Fill: FillData), 10)], profile: 3).Encoder);
+        Assert.Null(Analyze([.. Sequences, Silent], profile: 3).Encoder);
 
     // A block that does not read to its end is counted up to where it breaks, as for the other rules: its channel stream is not.
     [Fact]
     public void ADamagedBlocksUnreadChannelStreamIsNotCounted()
     {
-        Block[] blocks = [.. Sequences, .. Repeat(new Block(Long, 1, Fill: FillData), 10), new Block(Long, 0, Broken: true), new Block(Long, 1, Fill: FillData)];
+        Block[] blocks = [.. Sequences, Silent, new Block(Long, 0, Broken: true), new Block(Long, 1)];
         Report report = AnalyzeReport(blocks, profile: 1);
         Assert.Contains(report.Findings, f => f.Code == "aac.codebook-reserved");
         Assert.Equal(Aac, Assert.Single(report.Streams).Encoder);
@@ -84,7 +91,7 @@ public class FdkEncoderTests
 
     [Fact]
     public void ADamagedBlockBeforeAWrongShapeDoesNotHideIt() =>
-        Assert.Null(Analyze([.. Sequences, new Block(Long, 1, Broken: true), new Block(Long, 0), .. Repeat(new Block(Long, 1, Fill: FillData), 10)]).Encoder);
+        Assert.Null(Analyze([.. Sequences, new Block(Long, 1, Broken: true), new Block(Long, 0), Silent]).Encoder);
 
     public static TheoryData<string, string[]> OtherLayouts => new()
     {
@@ -178,9 +185,9 @@ public class FdkEncoderTests
 
     private const int FillData = 1;
 
-    // One raw data block of a single channel (or LFE) element whose bands are all in codebook 0, then a fill element of extension type Fill where it is 0 or 1. Broken reserves the
-    // codebook of its section, so the channel stream is not read to its end.
-    private sealed record Block(int Sequence, int Shape, int Gain = 100, int MaxSfb = 5, int Fill = -1, bool IsLfe = false, bool Broken = false);
+    // One raw data block of a single channel (or LFE) element, or with Partner (the second channel's gain) a pair without a common window, whose bands are all in codebook 0, then a
+    // fill element of extension type Fill where it is 0 or 1. Broken reserves the codebook of its section, so the channel stream is not read to its end.
+    private sealed record Block(int Sequence, int Shape, int Gain = 100, int MaxSfb = 5, int Fill = -1, bool IsLfe = false, bool Broken = false, int? Partner = null);
 
     private static Block[] Repeat(Block block, int count) => [.. Enumerable.Repeat(block, count)];
 
@@ -193,13 +200,11 @@ public class FdkEncoderTests
         return Analyzer.CreateDefault().Analyze("fdk.aac", stream);
     }
 
-    // An ADTS frame of MPEG-4 (ISO/IEC 14496-3 1.A.3) at 44100 Hz, mono, with a variable bitrate's buffer fullness, around the block.
-    private static byte[] Frame(Block block, int profile)
+    // An individual_channel_stream (4.4.2.7) with all bands in codebook 0 and no pulse, TNS or gain control data.
+    private static void ChannelStream(BitWriter bits, Block block, int gain)
     {
-        var bits = new BitWriter();
-        bits.Put(block.IsLfe ? 3 : 0, 3).Put(0, 4).Put(block.Gain, 8).Put(0, 1).Put(block.Sequence, 2).Put(block.Shape, 1);
         bool eight = block.Sequence == Short;
-        bits.Put(block.MaxSfb, eight ? 4 : 6);
+        bits.Put(gain, 8).Put(0, 1).Put(block.Sequence, 2).Put(block.Shape, 1).Put(block.MaxSfb, eight ? 4 : 6);
         if (eight)
         {
             bits.Put(127, 7);
@@ -210,6 +215,24 @@ public class FdkEncoderTests
         }
 
         bits.Put(block.Broken ? 12 : 0, 4).Put(block.MaxSfb, eight ? 3 : 5).Put(0, 3);
+    }
+
+    // An ADTS frame of MPEG-4 (ISO/IEC 14496-3 1.A.3) at 44100 Hz, mono or for a pair stereo, with a variable bitrate's buffer fullness, around the block.
+    private static byte[] Frame(Block block, int profile)
+    {
+        var bits = new BitWriter();
+        bits.Put(block.Partner is null ? block.IsLfe ? 3 : 0 : 1, 3).Put(0, 4);
+        if (block.Partner is null)
+        {
+            ChannelStream(bits, block, block.Gain);
+        }
+        else
+        {
+            bits.Put(0, 1);
+            ChannelStream(bits, block, block.Gain);
+            ChannelStream(bits, block, block.Partner.Value);
+        }
+
         if (block.Fill >= 0)
         {
             bits.Put(6, 3).Put(3, 4).Put(block.Fill, 4).Put(0, 4).Put(block.Fill == FillData ? 0xA5A5 : 0, 16);
@@ -218,7 +241,7 @@ public class FdkEncoderTests
         bits.Put(7, 3);
         byte[] payload = bits.ToArray();
         int length = payload.Length + 7;
-        var header = new BitWriter().Put(0xFFF, 12).Put(0, 1).Put(0, 2).Put(1, 1).Put(profile, 2).Put(4, 4).Put(0, 1).Put(1, 3).Put(0, 4).Put(length, 13).Put(0x7FF, 11).Put(0, 2);
+        var header = new BitWriter().Put(0xFFF, 12).Put(0, 1).Put(0, 2).Put(1, 1).Put(profile, 2).Put(4, 4).Put(0, 1).Put(block.Partner is null ? 1 : 2, 3).Put(0, 4).Put(length, 13).Put(0x7FF, 11).Put(0, 2);
         return [.. header.ToArray(), .. payload];
     }
 

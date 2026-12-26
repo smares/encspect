@@ -30,7 +30,7 @@ internal sealed class CodingTally
     public long TnsFilters { get; set; }
 
     // What the FDK AAC encoder's rule asks of the channel streams (FdkEncoder): those of AAC-LC, outside LFE elements, whose window shape is or is not the one it writes, and those
-    // without a nonzero coefficient that it codes a silent channel as.
+    // of the elements whose every channel stream has the form it codes a silent element as.
     public long FdkShapedStreams { get; set; }
 
     public long OtherShapedStreams { get; set; }

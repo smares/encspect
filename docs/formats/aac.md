@@ -392,8 +392,9 @@ Two rules name an encoder of Fraunhofer's FDK library from the stream, with medi
 - **"Fraunhofer FDK AAC encoder (fdk-aac)"** (AAC-LC, and the core of HE-AAC and HE-AAC v2), all of:
   - every only long and long stop window has the Kaiser-Bessel derived shape and every long start and eight short window the sine shape, the LFE channels left out;
   - no fill element of type EXT_FILL;
-  - at least 10 EXT_FILL_DATA payloads (the padding of a constant bitrate), or at least one channel stream coded as bands 0 to 4 in codebook 0 with a global_gain of 160 (a silent channel).
-- A variable bitrate file without silence has neither of the last two and is not named. The window shapes alone also fit other encoders' files, so neither half names anything by itself. Damaged blocks are counted up to where they break, as for the other rules.
+  - at least one silent element: a single channel or channel pair element each of whose channel streams codes bands 0 to 4 in codebook 0 with a global_gain of 160.
+- The encoder's first block, its priming, is such an element, so a whole file is named at a constant and at a variable bitrate; a stream cut past its first block is named only where it holds another silent element.
+- The window shapes alone also fit other encoders' files. A pair with only one channel in that form does not count: Coding Technologies' aacPlus 1.3 (Winamp) writes a global_gain of 160 for the silent partner of a sounding channel. Damaged blocks are counted up to where they break, as for the other rules.
 - **"Fraunhofer FDK xHE-AAC encoder (libfdk-xhe-aac)"**: the UsacConfig's elements are an audio pre-roll, a DRC, one single channel or channel pair and a fill element, the DRC element's default payload length is 2, and its uniDrcConfig() is exactly these bytes (four DRC sets, and for stereo a downmix to mono):
   - stereo, 51 bytes: `00000124b66810204060b5c880209020809080009fc0180011080055fc0180c2819080081ff200602860842002064006020000`;
   - mono, 43 bytes: `000000a4b264880209020809080009fc0100221000abf80230a064200207fc801143042100103200220000`.

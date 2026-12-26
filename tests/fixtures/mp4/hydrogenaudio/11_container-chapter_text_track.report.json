@@ -3252,7 +3252,7 @@
                             },
                             {
                               "name": "Evidence",
-                              "value": "The 178 channel streams outside LFE elements have the window shapes the FDK AAC encoder writes (Kaiser-Bessel derived in only long and long stop windows, sine in long start and eight short ones), no fill element holds an EXT_FILL payload, and 4 silent channel streams code bands 0 to 4 in codebook 0 with global gain 160",
+                              "value": "The 178 channel streams outside LFE elements have the window shapes the FDK AAC encoder writes (Kaiser-Bessel derived in only long and long stop windows, sine in long start and eight short ones), no fill element holds an EXT_FILL payload, and silent elements, every channel of which codes bands 0 to 4 in codebook 0 with global gain 160, hold 4 channel streams",
                               "offset": 1663,
                               "length": 33276,
                               "ranges": [

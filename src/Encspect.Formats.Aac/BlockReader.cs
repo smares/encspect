@@ -61,6 +61,7 @@ internal sealed partial class BlockReader
     private readonly int[]? _groupActivity;
     private bool _overdueFlagged;
     private int _lastChannelElement;
+    private bool _isElementSilent;
     private int _lastChannelTag;
     private int _elementCount;
     private int _elementIds;
@@ -889,8 +890,14 @@ internal sealed partial class BlockReader
             tally.OtherShapedStreams += fits ? 0 : 1;
         }
 
-        tally.FdkSilentStreams += gain == FdkEncoder.SilentGain && ics.MaxSfb == FdkEncoder.SilentBands && ics.Groups == 1
-            && !ics.Codebooks.AsSpan(0, FdkEncoder.SilentBands).ContainsAnyExcept((byte)0) ? 1 : 0;
+        bool silent = gain == FdkEncoder.SilentGain && ics.MaxSfb == FdkEncoder.SilentBands && ics.Groups == 1
+            && !ics.Codebooks.AsSpan(0, FdkEncoder.SilentBands).ContainsAnyExcept((byte)0);
+        _isElementSilent = silent && (channel == 0 || _isElementSilent);
+        if (_isElementSilent && channel == (_lastChannelElement == 1 ? 1 : 0))
+        {
+            tally.FdkSilentStreams += channel + 1;
+        }
+
         if (tns)
         {
             tally.Tns[ics.WindowSequence]++;
