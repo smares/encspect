@@ -141,7 +141,7 @@ internal sealed class DamageBench
             Length = Math.Max(Length, end);
         }
 
-        public void End()
+        public void End(long samples)
         {
             foreach ((long from, long to) in LeftOut)
             {
@@ -183,7 +183,7 @@ internal sealed class DamageBench
             Decoding = new DecodeOptions { Output = stream => stream.CodecId == _codec && sinks++ == 0 ? run : null },
         });
         Assert.DoesNotContain(report.Findings, f => f.Code is "parse.failed" or "decode.failed" or "decode.budget-exceeded");
-        run.End();
+        run.End(run.Length);
         return run;
     }
 
