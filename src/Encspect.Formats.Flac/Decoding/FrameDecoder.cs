@@ -352,30 +352,27 @@ internal sealed class FrameDecoder : IFrameDecoder
         int second = stride;
         bool firstIsWide = !wide.IsEmpty && narrow[n + SubframeLayout.IsWide] != 0;
         bool secondIsWide = !wide.IsEmpty && narrow[stride + n + SubframeLayout.IsWide] != 0;
-        long unfit = 0;
-        for (int i = 0; i < n; i++)
-        {
-            long a = firstIsWide ? wide[i] : narrow[i];
-            long b = secondIsWide ? wide[second + i] : narrow[second + i];
-            (long left, long right) = Undo(header.Assignment, a, b);
-            output[i] = (int)left;
-            output[n + i] = (int)right;
-            unfit |= (left ^ (int)left) | (right ^ (int)right);
-        }
-
-        if (unfit == 0 || marks.IsEmpty)
-        {
-            return false;
-        }
-
         for (int i = 0; i < n; i++)
         {
             (long left, long right) = Undo(header.Assignment, firstIsWide ? wide[i] : narrow[i], secondIsWide ? wide[second + i] : narrow[second + i]);
-            marks[i] |= left != (int)left;
-            marks[n + i] |= right != (int)right;
+            output[i] = (int)left;
+            output[n + i] = (int)right;
         }
 
-        return true;
+        // A second pass, so that the loop above costs no more for the depths that cannot leave their output.
+        bool hasOverflow = false;
+        for (int i = 0; i < n && !marks.IsEmpty; i++)
+        {
+            (long left, long right) = Undo(header.Assignment, firstIsWide ? wide[i] : narrow[i], secondIsWide ? wide[second + i] : narrow[second + i]);
+            if (left != (int)left || right != (int)right)
+            {
+                marks[i] |= left != (int)left;
+                marks[n + i] |= right != (int)right;
+                hasOverflow = true;
+            }
+        }
+
+        return hasOverflow;
     }
 
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
