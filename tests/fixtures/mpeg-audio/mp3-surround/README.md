@@ -69,7 +69,7 @@ Back to the [index of the folders](../../README.md).
   - Alongside: [manifest](external-mp3sx-fhg-vbr-vbri.expected.json), [report](external-mp3sx-fhg-vbr-vbri.report.json), [decode golden](external-mp3sx-fhg-vbr-vbri.decode.json).
 - [`external-mp3sx-lame-cbr128-levels.mp3`](external-mp3sx-lame-cbr128-levels.mp3): MPEG audio; derived from `none` by `MP3 SX converter 1.1.0 (Linux command line build)`.
   - MP3 Surround made by Fraunhofer's MP3 SX converter 1.1.0 from LAME's constant 128 kbit/s of noise whose six source channels change level and fall silent, with an Info header frame whose element switches channels off. The signals are the project's own.
-  - Alongside: [manifest](external-mp3sx-lame-cbr128-levels.expected.json).
+  - Alongside: [manifest](external-mp3sx-lame-cbr128-levels.expected.json), [report](external-mp3sx-lame-cbr128-levels.report.json), [decode golden](external-mp3sx-lame-cbr128-levels.decode.json).
 - [`external-mp3sx-lame-cbr192-info-gaps.mp3`](external-mp3sx-lame-cbr192-info-gaps.mp3): MPEG audio; derived from `none` by `MP3 SX converter 1.1.0 (Linux command line build)`.
   - MP3 Surround made by Fraunhofer's MP3 SX converter 1.1.0 from LAME's constant 192 kbit/s of noise and tones with silence at the start and in the middle. The signals are the project's own.
   - Alongside: [manifest](external-mp3sx-lame-cbr192-info-gaps.expected.json), [report](external-mp3sx-lame-cbr192-info-gaps.report.json), [decode golden](external-mp3sx-lame-cbr192-info-gaps.decode.json).
