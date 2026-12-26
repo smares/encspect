@@ -71,4 +71,15 @@ public class Ac3GapTests
             }
         }
     }
+
+    // Flipped bits can turn a syncframe into one of another substream: the packet fails the container's check, and the program's next frame follows a gap
+    // (docs/design/measured-bound.md).
+    [Fact]
+    public void AFailedPacketThatReadsAsANewSubstreamLeavesAGap()
+    {
+        string path = Path.Combine(Fixtures.FixtureDirectory, "matroska", "external-mkvmerge-eac3.mka");
+        var bench = new DamageBench(Path.GetFileName(path), File.ReadAllBytes(path), "e-ac-3");
+        DamageOutcome outcome = bench.Apply(new Damage(DamageKind.FailedPacket, 13, 413));
+        Assert.InRange(outcome.LargestInStep, 0, DamageRule.MaximumLsb);
+    }
 }

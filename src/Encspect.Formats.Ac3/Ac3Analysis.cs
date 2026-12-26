@@ -309,6 +309,16 @@ internal sealed class Ac3Analysis
     // The program in progress follows a gap: what lies between its frames is no frame.
     public void NoteGap() => _gaps++;
 
+    // A packet that fails the container's check starts with an independent frame of a substream the stream has not had: its header may be what is damaged, and then the unit of the
+    // program it stood for is missing. That program's next frame follows a gap.
+    public void NoteStray(SyncFrame header)
+    {
+        if (!header.IsDependent && _lastKeys.Count > 0 && !_lastKeys.ContainsKey(header.IsEac3 ? header.SubstreamId : 0))
+        {
+            NoteGap();
+        }
+    }
+
     // The container left something out before the next frame: the unit held ends there, and the next one follows a gap.
     public void NoteLoss()
     {
