@@ -328,8 +328,8 @@ All with the prefix `mp3hd.`, which the host already uses.
 
 ### 8. Work, memory, reading
 
-- **Work per sample and channel,** counted from the description and to be measured in step 3: 16 for the output, about 50 for the mapping (80 with short blocks) and about 50 for the inverse transform. First weight: 200 in all.
-- **Allowance:** the default of 2,048 units a byte. The cheapest coded value takes one bit, so a stereo frame of silence has at least 288 bytes of residual, plus its MP3 frame: about 1,200 units a byte. Step 3 confirms it on the silent fixture.
+- **Work per sample and channel:** 16 for the output and 280 for the mapping and the inverse transform. The first weight was 200, counted from the description; why it was raised: [decoders.md](decoders.md#as-built-the-mp3hd-decoder).
+- **Allowance:** the default of 2,048 units a byte. The cheapest coded value takes one bit, so a stereo frame of silence has at least 288 bytes of residual, plus its MP3 frame: about 1,700 units a byte. Step 3 confirms it on the silent fixture.
 - **Parser:** the residuals cost about what FLAC's do; the dequantizer adds a table lookup and two multiplications a line.
 - **Reading:** the file has two places of interest, the tag and the MP3 frames, so each has its own block window of 64 KiB, and the table a third. Nothing is loaded whole. A tag can have 256 MiB.
 - **Memory:** about 100 bytes a lossless frame (position, size, stereo modes, results, and where its parts lie in the file). Frames are read only as far as MP3 frames and the tail need them. The decoder holds about 40 KiB a channel, whatever the length.

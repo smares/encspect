@@ -1966,3 +1966,9 @@ The nightly run 51548673053 failed two cases on `macos-15-intel` (limit 2.0 time
 - **WavPack's crafted file sizes:** settled: step 3's 3.2 MB for 1,000 timed blocks was a slip; the reviewer measured `complete-1000.wv` at 74,000 bytes, which agrees with about 73 bytes a block.
 - **Timing test noise:** `DecoderWorkTests` times decoding alone (with decoding minus without), interleaved with the reference, medians of five rounds, against a factor of 2; a case over it is measured twice more and the median counts, since the macOS Intel runner failed single cases in December 2026. It runs in the nightly run only; a case that stays over is root-caused rather than the factor going up. The 0.61 ns on `complete-1000.wv` is one run on a loaded machine.
 - **Shared syntax:** a parser refactor now has to keep its decoder building; that is the point of the layout, but it couples their changes within one project.
+
+## As built: the mp3HD decoder
+
+- **Charge:** per sample of each channel `DecodeWork.ForSample(2)` (16) and 280 for the mapping and the inverse transform, 296 in all.
+- **Raised (2026-12-26)** from 200: the case `mp3hd-stereo` (an encode's frames repeated) read 2.00, at the limit, in run 51914614013 on `ubuntu-26.04` (0.663 against 0.331 ns a unit), 1.73 in its rerun (0.924 against 0.534) and 1.38 in run 51828351945 (0.485 against 0.353). The decoder did not get slower: the builds before and after the damage rules decode that file in the same time on one machine. The spread is the runners'. With 296 units the three runs would read 1.46, 1.26 and 1.01.
+

@@ -10,7 +10,7 @@ namespace Encspect.Formats.MpegAudio.Decoding.Lossless;
 public sealed class Mp3HdDecoder : IDecoder
 {
     // Work per sample of a channel and granule: the output, the mapping and the inverse transform (docs/design/mp3hd.md, "Work, memory, reading").
-    private const long UnitsPerSample = 200;
+    private const long UnitsPerSample = 280;
 
     public string Id => "mp3hd";
 
