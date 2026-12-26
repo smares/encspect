@@ -50,6 +50,6 @@ def fetch():
 
 def encode(binary, arguments, source, path):
     result = subprocess.run([str(binary), "-if", str(source), "-of", str(path), *arguments], input=ACCEPTANCE,
-                            capture_output=True, text=True)
+                            capture_output=True, text=True, errors="replace")
     if result.returncode != 0 or not path.exists():
         raise SystemExit(f"mp3sEncoder {' '.join(arguments)} failed: {result.stdout[-500:]}")

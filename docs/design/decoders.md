@@ -1949,6 +1949,11 @@ The nightly run 51548673053 failed two cases on `macos-15-intel` (limit 2.0 time
   - Local ratio after the change (as above): 0.91.
   - **Allowance:** 4,096 stands. A frame of the mode is 256 bytes (32 kbit/s, 2,048 samples at 32 kHz) and charges at most about 877,000 units, 3,424 a byte.
 
+## As built: the MP3 Surround decoder
+
+- **Charge:** per frame, before it is decoded: the Layer III core's two channels (30,000 units and 41 a core sample and channel), and for each output sample of the six channels 48 units for the synthesis (the transforms, windows, averages and gains) and 22 for the write, about 578,000 units a frame. `WorkPerInputByte` is 8,192, for the smallest frame at 48 kHz (96 bytes, 6,030 units a byte).
+- **Measured** (`DecoderWorkTests`, `mp3surround-5-1`: a converter's file repeated, Linux x64, three runs): 0.547 to 0.620 ns a unit against the FLAC reference's 0.474 to 0.503, ratios 1.11 to 1.23, at most 2 is allowed; decoding is 83% to 86% of the analysis. The weights of the [design](mp3-surround.md#cost) stay.
+
 ## Open risks and unverified claims
 
 - **Unverified:** whether Dolby patents cover TrueHD (decision 10). No legal conclusion is drawn here.

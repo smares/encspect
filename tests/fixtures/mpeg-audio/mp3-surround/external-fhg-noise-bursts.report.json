@@ -1,0 +1,6172 @@
+[
+  {
+    "schemaVersion": 1,
+    "tool": {
+      "name": "encspect",
+      "version": "(build)"
+    },
+    "source": "external-fhg-noise-bursts.mp3",
+    "root": {
+      "name": "File",
+      "value": "MPEG Audio",
+      "offset": 0,
+      "length": 65052,
+      "children": [
+        {
+          "name": "MPEG Audio",
+          "kind": "Stream",
+          "value": 156,
+          "unit": "frames",
+          "offset": 0,
+          "length": 65052,
+          "children": [
+            {
+              "name": "Encoder",
+              "value": "Fraunhofer MP3 Surround encoder",
+              "offset": 0,
+              "length": 65052,
+              "children": [
+                {
+                  "name": "Confidence",
+                  "value": "Medium",
+                  "offset": 0,
+                  "length": 65052
+                },
+                {
+                  "name": "Evidence",
+                  "value": "156 MP3 Surround elements whose CRC-12 holds",
+                  "offset": 0,
+                  "length": 65052
+                }
+              ]
+            },
+            {
+              "name": "Enhancement",
+              "value": "MP3 Surround",
+              "offset": 0,
+              "length": 65052,
+              "children": [
+                {
+                  "name": "Ancillary Data",
+                  "value": 7247,
+                  "unit": "bytes",
+                  "offset": 0,
+                  "length": 65052
+                },
+                {
+                  "name": "Data Rate",
+                  "value": 14.2,
+                  "unit": "kbps",
+                  "offset": 0,
+                  "length": 65052
+                },
+                {
+                  "name": "Downmix",
+                  "value": "Stereo",
+                  "offset": 0,
+                  "length": 65052
+                },
+                {
+                  "name": "Output",
+                  "value": "5.1",
+                  "offset": 0,
+                  "length": 65052
+                }
+              ]
+            },
+            {
+              "name": "Surround Elements",
+              "value": 156,
+              "unit": "elements",
+              "offset": 36,
+              "length": 64469
+            },
+            {
+              "name": "Statistics",
+              "kind": "Statistics",
+              "value": "156 frames, 4.075 s",
+              "offset": 0,
+              "length": 65052,
+              "children": [
+                {
+                  "name": "Frames",
+                  "value": 156,
+                  "offset": 0,
+                  "length": 65052
+                },
+                {
+                  "name": "Samples",
+                  "value": 179712,
+                  "offset": 0,
+                  "length": 65052
+                },
+                {
+                  "name": "Duration",
+                  "value": 4.075,
+                  "unit": "s",
+                  "offset": 0,
+                  "length": 65052
+                },
+                {
+                  "name": "Bitrate Mode",
+                  "value": "constant",
+                  "offset": 0,
+                  "length": 65052
+                },
+                {
+                  "name": "Average Bitrate",
+                  "value": 127.7,
+                  "unit": "kbps",
+                  "offset": 0,
+                  "length": 65052
+                },
+                {
+                  "name": "Minimum Bitrate",
+                  "value": 128,
+                  "unit": "kbps",
+                  "offset": 0,
+                  "length": 65052
+                },
+                {
+                  "name": "Maximum Bitrate",
+                  "value": 128,
+                  "unit": "kbps",
+                  "offset": 0,
+                  "length": 65052
+                },
+                {
+                  "name": "Bitrate Distribution",
+                  "value": 1,
+                  "unit": "bitrates",
+                  "offset": 0,
+                  "length": 65052,
+                  "children": [
+                    {
+                      "name": "128 kbps",
+                      "value": "156 frames (100.0%)",
+                      "offset": 0,
+                      "length": 65052,
+                      "children": [
+                        {
+                          "name": "Unpadded",
+                          "value": "156 frames of 417 bytes",
+                          "offset": 0,
+                          "length": 65052
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "name": "Maximum Reservoir Fill",
+                  "value": 511,
+                  "unit": "bytes",
+                  "offset": 0,
+                  "length": 65052
+                },
+                {
+                  "name": "Average Reservoir Fill",
+                  "value": 444,
+                  "unit": "bytes",
+                  "offset": 0,
+                  "length": 65052
+                },
+                {
+                  "name": "Channel Modes",
+                  "value": 1,
+                  "unit": "modes",
+                  "offset": 0,
+                  "length": 65052,
+                  "children": [
+                    {
+                      "name": "Joint stereo",
+                      "value": "156 frames (100.0%)",
+                      "offset": 0,
+                      "length": 65052
+                    }
+                  ]
+                },
+                {
+                  "name": "Stereo Coding",
+                  "value": 156,
+                  "unit": "frames",
+                  "offset": 0,
+                  "length": 65052,
+                  "children": [
+                    {
+                      "name": "Left/right stereo",
+                      "value": "118 frames (75.6%)",
+                      "offset": 0,
+                      "length": 65052
+                    },
+                    {
+                      "name": "Mid/side stereo",
+                      "value": "38 frames (24.4%)",
+                      "offset": 0,
+                      "length": 65052
+                    }
+                  ]
+                },
+                {
+                  "name": "Joint Stereo Modes",
+                  "value": 156,
+                  "unit": "frames",
+                  "offset": 0,
+                  "length": 65052,
+                  "children": [
+                    {
+                      "name": "Left/right stereo",
+                      "value": "118 frames (75.6%)",
+                      "offset": 0,
+                      "length": 65052
+                    },
+                    {
+                      "name": "Mid/side stereo",
+                      "value": "38 frames (24.4%)",
+                      "offset": 0,
+                      "length": 65052
+                    }
+                  ]
+                },
+                {
+                  "name": "Block Usage",
+                  "value": 624,
+                  "unit": "granules",
+                  "offset": 0,
+                  "length": 65052,
+                  "children": [
+                    {
+                      "name": "Long",
+                      "value": "518 granules (83.0%)",
+                      "offset": 0,
+                      "length": 65052
+                    },
+                    {
+                      "name": "Start",
+                      "value": "34 granules (5.4%)",
+                      "offset": 0,
+                      "length": 65052
+                    },
+                    {
+                      "name": "Short",
+                      "value": "38 granules (6.1%)",
+                      "offset": 0,
+                      "length": 65052
+                    },
+                    {
+                      "name": "Stop",
+                      "value": "34 granules (5.4%)",
+                      "offset": 0,
+                      "length": 65052
+                    }
+                  ]
+                },
+                {
+                  "name": "Block Sizes",
+                  "value": 624,
+                  "unit": "granules",
+                  "offset": 0,
+                  "length": 65052,
+                  "children": [
+                    {
+                      "name": "Long, start and stop",
+                      "value": "586 granules (93.9%)",
+                      "offset": 0,
+                      "length": 65052
+                    },
+                    {
+                      "name": "Short",
+                      "value": "38 granules (6.1%)",
+                      "offset": 0,
+                      "length": 65052
+                    }
+                  ]
+                },
+                {
+                  "name": "Global Gain",
+                  "offset": 0,
+                  "length": 65052,
+                  "children": [
+                    {
+                      "name": "Channel 0",
+                      "offset": 0,
+                      "length": 65052,
+                      "children": [
+                        {
+                          "name": "Minimum",
+                          "value": 151,
+                          "offset": 0,
+                          "length": 65052
+                        },
+                        {
+                          "name": "Maximum",
+                          "value": 192,
+                          "offset": 0,
+                          "length": 65052
+                        }
+                      ]
+                    },
+                    {
+                      "name": "Channel 1",
+                      "offset": 0,
+                      "length": 65052,
+                      "children": [
+                        {
+                          "name": "Minimum",
+                          "value": 144,
+                          "offset": 0,
+                          "length": 65052
+                        },
+                        {
+                          "name": "Maximum",
+                          "value": 192,
+                          "offset": 0,
+                          "length": 65052
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "name": "Coded Bandwidth",
+                  "offset": 0,
+                  "length": 65052,
+                  "children": [
+                    {
+                      "name": "Lowest",
+                      "value": 0,
+                      "unit": "Hz",
+                      "offset": 0,
+                      "length": 65052
+                    },
+                    {
+                      "name": "Most Common",
+                      "value": 14777,
+                      "unit": "Hz",
+                      "offset": 0,
+                      "length": 65052
+                    },
+                    {
+                      "name": "Highest",
+                      "value": 22050,
+                      "unit": "Hz",
+                      "offset": 0,
+                      "length": 65052
+                    }
+                  ]
+                },
+                {
+                  "name": "Channel Bit Share",
+                  "offset": 0,
+                  "length": 65052,
+                  "children": [
+                    {
+                      "name": "Lowest",
+                      "value": 35.3,
+                      "unit": "%",
+                      "offset": 0,
+                      "length": 65052
+                    },
+                    {
+                      "name": "Overall",
+                      "value": 54.3,
+                      "unit": "%",
+                      "offset": 0,
+                      "length": 65052
+                    },
+                    {
+                      "name": "Highest",
+                      "value": 100,
+                      "unit": "%",
+                      "offset": 0,
+                      "length": 65052
+                    }
+                  ]
+                },
+                {
+                  "name": "Ancillary Data",
+                  "value": 7247,
+                  "unit": "bytes",
+                  "offset": 0,
+                  "length": 65052,
+                  "children": [
+                    {
+                      "name": "Share",
+                      "value": 11.1,
+                      "unit": "%",
+                      "offset": 0,
+                      "length": 65052
+                    },
+                    {
+                      "name": "Data Rate",
+                      "value": 14.2,
+                      "unit": "kbps",
+                      "offset": 0,
+                      "length": 65052
+                    },
+                    {
+                      "name": "Smallest Nonzero Amount",
+                      "value": 29,
+                      "unit": "bytes",
+                      "offset": 0,
+                      "length": 65052
+                    },
+                    {
+                      "name": "Largest Amount",
+                      "value": 568,
+                      "unit": "bytes",
+                      "offset": 0,
+                      "length": 65052
+                    }
+                  ]
+                },
+                {
+                  "name": "UsesPadding",
+                  "value": false,
+                  "offset": 0,
+                  "length": 65052
+                },
+                {
+                  "name": "UsesScfsi",
+                  "value": false,
+                  "offset": 0,
+                  "length": 65052
+                },
+                {
+                  "name": "UsesScalefactorScaling",
+                  "value": true,
+                  "offset": 0,
+                  "length": 65052
+                },
+                {
+                  "name": "Scalefactor Scaling",
+                  "value": 0.8,
+                  "unit": "%",
+                  "offset": 0,
+                  "length": 65052
+                },
+                {
+                  "name": "Average Main Data Begin",
+                  "value": 402.7,
+                  "unit": "bytes",
+                  "offset": 0,
+                  "length": 65052
+                },
+                {
+                  "name": "Maximum Main Data Begin",
+                  "value": 511,
+                  "unit": "bytes",
+                  "offset": 0,
+                  "length": 65052
+                },
+                {
+                  "name": "Surround",
+                  "value": "156 frames",
+                  "offset": 0,
+                  "length": 65052,
+                  "children": [
+                    {
+                      "name": "Surround Frames",
+                      "value": 156,
+                      "unit": "frames",
+                      "offset": 0,
+                      "length": 65052
+                    },
+                    {
+                      "name": "Verified Surround Checksums",
+                      "value": 156,
+                      "unit": "elements",
+                      "offset": 0,
+                      "length": 65052
+                    },
+                    {
+                      "name": "Surround Data Rate",
+                      "value": "13224 bit/s (10.4% of the stream's bits)",
+                      "offset": 0,
+                      "length": 65052
+                    },
+                    {
+                      "name": "Surround Data Size",
+                      "offset": 0,
+                      "length": 65052,
+                      "children": [
+                        {
+                          "name": "Smallest",
+                          "value": 29,
+                          "unit": "bytes",
+                          "offset": 0,
+                          "length": 65052
+                        },
+                        {
+                          "name": "Most Common",
+                          "value": 41,
+                          "unit": "bytes",
+                          "offset": 0,
+                          "length": 65052
+                        },
+                        {
+                          "name": "Largest",
+                          "value": 58,
+                          "unit": "bytes",
+                          "offset": 0,
+                          "length": 65052
+                        }
+                      ]
+                    },
+                    {
+                      "name": "Surround Decisions",
+                      "value": "156 frames",
+                      "offset": 0,
+                      "length": 65052,
+                      "children": [
+                        {
+                          "name": "Decoded",
+                          "value": "156 frames (100.0%)",
+                          "offset": 0,
+                          "length": 65052
+                        }
+                      ]
+                    },
+                    {
+                      "name": "Independent Surround Frames",
+                      "value": "156 frames (100.0%)",
+                      "offset": 0,
+                      "length": 65052,
+                      "children": [
+                        {
+                          "name": "Independent",
+                          "value": "156 frames (100.0%)",
+                          "offset": 0,
+                          "length": 65052
+                        }
+                      ]
+                    },
+                    {
+                      "name": "Surround Delta Coding",
+                      "value": "299 of 1560 parameter sets (19.2%)",
+                      "offset": 0,
+                      "length": 65052
+                    },
+                    {
+                      "name": "Surround Level Refinement",
+                      "value": "55 of 312 sets (17.6%)",
+                      "offset": 0,
+                      "length": 65052,
+                      "children": [
+                        {
+                          "name": "Refined",
+                          "value": "55 sets (17.6%)",
+                          "offset": 0,
+                          "length": 65052
+                        },
+                        {
+                          "name": "Not refined",
+                          "value": "257 sets (82.4%)",
+                          "offset": 0,
+                          "length": 65052
+                        }
+                      ]
+                    },
+                    {
+                      "name": "Surround Channel Activity",
+                      "value": "312 sets",
+                      "offset": 0,
+                      "length": 65052,
+                      "children": [
+                        {
+                          "name": "Active",
+                          "value": "1539 sets (82.2%)",
+                          "offset": 0,
+                          "length": 65052,
+                          "children": [
+                            {
+                              "name": "Front Left",
+                              "value": "279 sets (89.4%)",
+                              "offset": 0,
+                              "length": 65052
+                            },
+                            {
+                              "name": "Front Right",
+                              "value": "255 sets (81.7%)",
+                              "offset": 0,
+                              "length": 65052
+                            },
+                            {
+                              "name": "Front Center",
+                              "value": "241 sets (77.2%)",
+                              "offset": 0,
+                              "length": 65052
+                            },
+                            {
+                              "name": "LFE",
+                              "value": "251 sets (80.4%)",
+                              "offset": 0,
+                              "length": 65052
+                            },
+                            {
+                              "name": "Back Left",
+                              "value": "232 sets (74.4%)",
+                              "offset": 0,
+                              "length": 65052
+                            },
+                            {
+                              "name": "Back Right",
+                              "value": "281 sets (90.1%)",
+                              "offset": 0,
+                              "length": 65052
+                            }
+                          ]
+                        },
+                        {
+                          "name": "Silent",
+                          "value": "333 sets (17.8%)",
+                          "offset": 0,
+                          "length": 65052
+                        }
+                      ]
+                    },
+                    {
+                      "name": "Downmix Gain",
+                      "value": "-4.01 dB",
+                      "offset": 0,
+                      "length": 65052
+                    },
+                    {
+                      "name": "Surround Layers",
+                      "value": "parameter block, coherence",
+                      "offset": 0,
+                      "length": 65052
+                    },
+                    {
+                      "name": "Surround Configurations",
+                      "value": 1,
+                      "unit": "configurations",
+                      "offset": 0,
+                      "length": 65052
+                    },
+                    {
+                      "name": "Surround Delay",
+                      "value": 576,
+                      "unit": "samples",
+                      "offset": 0,
+                      "length": 65052
+                    },
+                    {
+                      "name": "Back Channel Delay",
+                      "value": 1190,
+                      "unit": "samples",
+                      "offset": 0,
+                      "length": 65052
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "streams": [
+      {
+        "nodes": [
+          [
+            0
+          ]
+        ],
+        "codec": "MPEG-1 Layer III",
+        "codingClass": "lossy",
+        "sampleRate": 44100,
+        "channels": 6,
+        "channelMode": "Joint stereo",
+        "channelLayout": [
+          "front left",
+          "front right",
+          "front center",
+          "LFE",
+          "back left",
+          "back right"
+        ],
+        "channelLayoutName": "5.1",
+        "samples": 179712,
+        "duration": 4.0751020408163265,
+        "averageBitrate": 127.70625,
+        "isVbr": false,
+        "verification": {
+          "isLossy": true,
+          "decoding": "notRequested",
+          "decodedSamples": 0,
+          "checksums": [
+            {
+              "name": "frame CRC-16",
+              "covers": "header",
+              "coversAllAudio": false,
+              "stored": 0,
+              "checked": 0,
+              "failed": 0
+            },
+            {
+              "name": "MP3 Surround CRC-12",
+              "covers": "codedData",
+              "coversAllAudio": false,
+              "stored": 156,
+              "checked": 156,
+              "failed": 0
+            }
+          ]
+        },
+        "encoder": "Fraunhofer MP3 Surround encoder",
+        "encoderConfidence": "Medium",
+        "series": [
+          {
+            "name": "Bitrate",
+            "unit": "kbps",
+            "axis": "frameOffset",
+            "concept": "bitDistribution",
+            "quantity": "Bitrate",
+            "declaredRange": {
+              "steps": [
+                32,
+                40,
+                48,
+                56,
+                64,
+                80,
+                96,
+                112,
+                128,
+                160,
+                192,
+                224,
+                256,
+                320
+              ]
+            },
+            "x": [
+              0,
+              417,
+              834,
+              1251,
+              1668,
+              2085,
+              2502,
+              2919,
+              3336,
+              3753,
+              4170,
+              4587,
+              5004,
+              5421,
+              5838,
+              6255,
+              6672,
+              7089,
+              7506,
+              7923,
+              8340,
+              8757,
+              9174,
+              9591,
+              10008,
+              10425,
+              10842,
+              11259,
+              11676,
+              12093,
+              12510,
+              12927,
+              13344,
+              13761,
+              14178,
+              14595,
+              15012,
+              15429,
+              15846,
+              16263,
+              16680,
+              17097,
+              17514,
+              17931,
+              18348,
+              18765,
+              19182,
+              19599,
+              20016,
+              20433,
+              20850,
+              21267,
+              21684,
+              22101,
+              22518,
+              22935,
+              23352,
+              23769,
+              24186,
+              24603,
+              25020,
+              25437,
+              25854,
+              26271,
+              26688,
+              27105,
+              27522,
+              27939,
+              28356,
+              28773,
+              29190,
+              29607,
+              30024,
+              30441,
+              30858,
+              31275,
+              31692,
+              32109,
+              32526,
+              32943,
+              33360,
+              33777,
+              34194,
+              34611,
+              35028,
+              35445,
+              35862,
+              36279,
+              36696,
+              37113,
+              37530,
+              37947,
+              38364,
+              38781,
+              39198,
+              39615,
+              40032,
+              40449,
+              40866,
+              41283,
+              41700,
+              42117,
+              42534,
+              42951,
+              43368,
+              43785,
+              44202,
+              44619,
+              45036,
+              45453,
+              45870,
+              46287,
+              46704,
+              47121,
+              47538,
+              47955,
+              48372,
+              48789,
+              49206,
+              49623,
+              50040,
+              50457,
+              50874,
+              51291,
+              51708,
+              52125,
+              52542,
+              52959,
+              53376,
+              53793,
+              54210,
+              54627,
+              55044,
+              55461,
+              55878,
+              56295,
+              56712,
+              57129,
+              57546,
+              57963,
+              58380,
+              58797,
+              59214,
+              59631,
+              60048,
+              60465,
+              60882,
+              61299,
+              61716,
+              62133,
+              62550,
+              62967,
+              63384,
+              63801,
+              64218,
+              64635
+            ],
+            "values": [
+              128,
+              128,
+              128,
+              128,
+              128,
+              128,
+              128,
+              128,
+              128,
+              128,
+              128,
+              128,
+              128,
+              128,
+              128,
+              128,
+              128,
+              128,
+              128,
+              128,
+              128,
+              128,
+              128,
+              128,
+              128,
+              128,
+              128,
+              128,
+              128,
+              128,
+              128,
+              128,
+              128,
+              128,
+              128,
+              128,
+              128,
+              128,
+              128,
+              128,
+              128,
+              128,
+              128,
+              128,
+              128,
+              128,
+              128,
+              128,
+              128,
+              128,
+              128,
+              128,
+              128,
+              128,
+              128,
+              128,
+              128,
+              128,
+              128,
+              128,
+              128,
+              128,
+              128,
+              128,
+              128,
+              128,
+              128,
+              128,
+              128,
+              128,
+              128,
+              128,
+              128,
+              128,
+              128,
+              128,
+              128,
+              128,
+              128,
+              128,
+              128,
+              128,
+              128,
+              128,
+              128,
+              128,
+              128,
+              128,
+              128,
+              128,
+              128,
+              128,
+              128,
+              128,
+              128,
+              128,
+              128,
+              128,
+              128,
+              128,
+              128,
+              128,
+              128,
+              128,
+              128,
+              128,
+              128,
+              128,
+              128,
+              128,
+              128,
+              128,
+              128,
+              128,
+              128,
+              128,
+              128,
+              128,
+              128,
+              128,
+              128,
+              128,
+              128,
+              128,
+              128,
+              128,
+              128,
+              128,
+              128,
+              128,
+              128,
+              128,
+              128,
+              128,
+              128,
+              128,
+              128,
+              128,
+              128,
+              128,
+              128,
+              128,
+              128,
+              128,
+              128,
+              128,
+              128,
+              128,
+              128,
+              128,
+              128,
+              128,
+              128,
+              128,
+              128,
+              128
+            ]
+          },
+          {
+            "name": "Bitrate Over Time",
+            "unit": "kbps",
+            "axis": "seconds",
+            "concept": "bitDistribution",
+            "quantity": "Bitrate",
+            "x": [
+              0,
+              1,
+              2,
+              3,
+              4
+            ],
+            "values": [
+              128,
+              128,
+              128,
+              128,
+              128
+            ]
+          },
+          {
+            "name": "Reservoir Fill",
+            "unit": "bytes",
+            "axis": "frameOffset",
+            "concept": "bitDistribution",
+            "quantity": "Reservoir Fill",
+            "x": [
+              0,
+              417,
+              834,
+              1251,
+              1668,
+              2085,
+              2502,
+              2919,
+              3336,
+              3753,
+              4170,
+              4587,
+              5004,
+              5421,
+              5838,
+              6255,
+              6672,
+              7089,
+              7506,
+              7923,
+              8340,
+              8757,
+              9174,
+              9591,
+              10008,
+              10425,
+              10842,
+              11259,
+              11676,
+              12093,
+              12510,
+              12927,
+              13344,
+              13761,
+              14178,
+              14595,
+              15012,
+              15429,
+              15846,
+              16263,
+              16680,
+              17097,
+              17514,
+              17931,
+              18348,
+              18765,
+              19182,
+              19599,
+              20016,
+              20433,
+              20850,
+              21267,
+              21684,
+              22101,
+              22518,
+              22935,
+              23352,
+              23769,
+              24186,
+              24603,
+              25020,
+              25437,
+              25854,
+              26271,
+              26688,
+              27105,
+              27522,
+              27939,
+              28356,
+              28773,
+              29190,
+              29607,
+              30024,
+              30441,
+              30858,
+              31275,
+              31692,
+              32109,
+              32526,
+              32943,
+              33360,
+              33777,
+              34194,
+              34611,
+              35028,
+              35445,
+              35862,
+              36279,
+              36696,
+              37113,
+              37530,
+              37947,
+              38364,
+              38781,
+              39198,
+              39615,
+              40032,
+              40449,
+              40866,
+              41283,
+              41700,
+              42117,
+              42534,
+              42951,
+              43368,
+              43785,
+              44202,
+              44619,
+              45036,
+              45453,
+              45870,
+              46287,
+              46704,
+              47121,
+              47538,
+              47955,
+              48372,
+              48789,
+              49206,
+              49623,
+              50040,
+              50457,
+              50874,
+              51291,
+              51708,
+              52125,
+              52542,
+              52959,
+              53376,
+              53793,
+              54210,
+              54627,
+              55044,
+              55461,
+              55878,
+              56295,
+              56712,
+              57129,
+              57546,
+              57963,
+              58380,
+              58797,
+              59214,
+              59631,
+              60048,
+              60465,
+              60882,
+              61299,
+              61716,
+              62133,
+              62550,
+              62967,
+              63384,
+              63801,
+              64218,
+              64635
+            ],
+            "values": [
+              0,
+              381,
+              208,
+              205,
+              220,
+              222,
+              250,
+              312,
+              366,
+              398,
+              365,
+              401,
+              430,
+              330,
+              369,
+              394,
+              417,
+              443,
+              472,
+              482,
+              487,
+              345,
+              401,
+              431,
+              465,
+              482,
+              506,
+              506,
+              511,
+              431,
+              394,
+              387,
+              394,
+              433,
+              440,
+              450,
+              461,
+              484,
+              503,
+              497,
+              344,
+              360,
+              379,
+              405,
+              443,
+              448,
+              462,
+              479,
+              494,
+              501,
+              511,
+              511,
+              417,
+              432,
+              451,
+              473,
+              472,
+              474,
+              480,
+              495,
+              497,
+              511,
+              507,
+              511,
+              511,
+              511,
+              511,
+              301,
+              289,
+              312,
+              325,
+              377,
+              420,
+              444,
+              479,
+              487,
+              495,
+              486,
+              421,
+              444,
+              450,
+              452,
+              459,
+              495,
+              498,
+              492,
+              504,
+              511,
+              511,
+              511,
+              428,
+              441,
+              458,
+              462,
+              489,
+              493,
+              499,
+              501,
+              507,
+              499,
+              497,
+              459,
+              462,
+              466,
+              472,
+              458,
+              480,
+              496,
+              495,
+              511,
+              511,
+              499,
+              510,
+              510,
+              511,
+              507,
+              511,
+              496,
+              500,
+              493,
+              504,
+              498,
+              504,
+              511,
+              511,
+              449,
+              435,
+              428,
+              282,
+              341,
+              371,
+              407,
+              441,
+              470,
+              484,
+              495,
+              457,
+              475,
+              479,
+              489,
+              433,
+              450,
+              447,
+              478,
+              492,
+              511,
+              511,
+              397,
+              360,
+              361,
+              388,
+              418,
+              460,
+              470,
+              501,
+              511
+            ]
+          },
+          {
+            "name": "Reservoir Fill Over Time",
+            "unit": "bytes",
+            "axis": "seconds",
+            "concept": "bitDistribution",
+            "quantity": "Reservoir Fill",
+            "x": [
+              0,
+              1,
+              2,
+              3,
+              4
+            ],
+            "values": [
+              389,
+              448,
+              483,
+              454,
+              506
+            ]
+          },
+          {
+            "name": "Coded Bandwidth",
+            "unit": "Hz",
+            "axis": "frameOffset",
+            "concept": "codedBandwidth",
+            "quantity": "Coded Bandwidth",
+            "x": [
+              0,
+              417,
+              834,
+              1251,
+              1668,
+              2085,
+              2502,
+              2919,
+              3336,
+              3753,
+              4170,
+              4587,
+              5004,
+              5421,
+              5838,
+              6255,
+              6672,
+              7089,
+              7506,
+              7923,
+              8340,
+              8757,
+              9174,
+              9591,
+              10008,
+              10425,
+              10842,
+              11259,
+              11676,
+              12093,
+              12510,
+              12927,
+              13344,
+              13761,
+              14178,
+              14595,
+              15012,
+              15429,
+              15846,
+              16263,
+              16680,
+              17097,
+              17514,
+              17931,
+              18348,
+              18765,
+              19182,
+              19599,
+              20016,
+              20433,
+              20850,
+              21267,
+              21684,
+              22101,
+              22518,
+              22935,
+              23352,
+              23769,
+              24186,
+              24603,
+              25020,
+              25437,
+              25854,
+              26271,
+              26688,
+              27105,
+              27522,
+              27939,
+              28356,
+              28773,
+              29190,
+              29607,
+              30024,
+              30441,
+              30858,
+              31275,
+              31692,
+              32109,
+              32526,
+              32943,
+              33360,
+              33777,
+              34194,
+              34611,
+              35028,
+              35445,
+              35862,
+              36279,
+              36696,
+              37113,
+              37530,
+              37947,
+              38364,
+              38781,
+              39198,
+              39615,
+              40032,
+              40449,
+              40866,
+              41283,
+              41700,
+              42117,
+              42534,
+              42951,
+              43368,
+              43785,
+              44202,
+              44619,
+              45036,
+              45453,
+              45870,
+              46287,
+              46704,
+              47121,
+              47538,
+              47955,
+              48372,
+              48789,
+              49206,
+              49623,
+              50040,
+              50457,
+              50874,
+              51291,
+              51708,
+              52125,
+              52542,
+              52959,
+              53376,
+              53793,
+              54210,
+              54627,
+              55044,
+              55461,
+              55878,
+              56295,
+              56712,
+              57129,
+              57546,
+              57963,
+              58380,
+              58797,
+              59214,
+              59631,
+              60048,
+              60465,
+              60882,
+              61299,
+              61716,
+              62133,
+              62550,
+              62967,
+              63384,
+              63801,
+              64218,
+              64635
+            ],
+            "values": [
+              0,
+              15619,
+              14777,
+              14777,
+              14777,
+              15619,
+              14777,
+              14777,
+              14777,
+              14777,
+              14777,
+              14777,
+              15619,
+              14777,
+              14777,
+              14777,
+              14777,
+              14777,
+              14777,
+              14777,
+              15619,
+              14777,
+              14777,
+              14700,
+              14777,
+              14777,
+              14777,
+              14777,
+              14777,
+              14777,
+              14777,
+              14777,
+              14777,
+              14777,
+              14777,
+              14777,
+              14777,
+              14777,
+              14777,
+              15619,
+              14777,
+              14777,
+              14777,
+              14777,
+              14777,
+              14777,
+              14777,
+              14777,
+              14777,
+              14777,
+              14777,
+              15619,
+              14777,
+              14777,
+              14777,
+              14777,
+              14777,
+              14777,
+              14777,
+              14777,
+              14777,
+              14777,
+              14777,
+              14777,
+              14777,
+              14777,
+              15619,
+              14777,
+              14777,
+              14777,
+              14777,
+              14777,
+              14777,
+              14777,
+              14777,
+              14777,
+              14777,
+              15619,
+              14777,
+              14777,
+              14777,
+              14777,
+              14777,
+              14777,
+              14777,
+              14777,
+              14777,
+              14777,
+              21973,
+              15619,
+              14777,
+              14777,
+              14777,
+              14777,
+              14777,
+              14777,
+              14777,
+              14777,
+              14777,
+              14777,
+              15619,
+              14777,
+              14777,
+              14777,
+              14777,
+              14777,
+              14777,
+              14777,
+              14777,
+              14777,
+              14777,
+              14777,
+              15619,
+              14777,
+              14777,
+              14777,
+              15619,
+              14777,
+              14777,
+              14777,
+              15619,
+              14777,
+              14777,
+              14777,
+              14777,
+              14777,
+              14777,
+              15619,
+              14777,
+              14777,
+              14777,
+              14777,
+              14777,
+              14777,
+              14777,
+              15619,
+              14777,
+              14777,
+              14777,
+              14777,
+              14777,
+              14777,
+              15619,
+              15619,
+              14777,
+              14777,
+              15619,
+              14777,
+              14777,
+              14777,
+              14700,
+              14777,
+              14777,
+              14777,
+              14777,
+              22050
+            ]
+          },
+          {
+            "name": "Coded Bandwidth Over Time",
+            "unit": "Hz",
+            "axis": "seconds",
+            "concept": "codedBandwidth",
+            "quantity": "Coded Bandwidth",
+            "x": [
+              0,
+              1,
+              2,
+              3,
+              4
+            ],
+            "values": [
+              15619,
+              15619,
+              21973,
+              15619,
+              22050
+            ]
+          },
+          {
+            "name": "Global Gain",
+            "unit": "steps",
+            "axis": "frameOffset",
+            "quantity": "Global Gain",
+            "x": [
+              0,
+              417,
+              834,
+              1251,
+              1668,
+              2085,
+              2502,
+              2919,
+              3336,
+              3753,
+              4170,
+              4587,
+              5004,
+              5421,
+              5838,
+              6255,
+              6672,
+              7089,
+              7506,
+              7923,
+              8340,
+              8757,
+              9174,
+              9591,
+              10008,
+              10425,
+              10842,
+              11259,
+              11676,
+              12093,
+              12510,
+              12927,
+              13344,
+              13761,
+              14178,
+              14595,
+              15012,
+              15429,
+              15846,
+              16263,
+              16680,
+              17097,
+              17514,
+              17931,
+              18348,
+              18765,
+              19182,
+              19599,
+              20016,
+              20433,
+              20850,
+              21267,
+              21684,
+              22101,
+              22518,
+              22935,
+              23352,
+              23769,
+              24186,
+              24603,
+              25020,
+              25437,
+              25854,
+              26271,
+              26688,
+              27105,
+              27522,
+              27939,
+              28356,
+              28773,
+              29190,
+              29607,
+              30024,
+              30441,
+              30858,
+              31275,
+              31692,
+              32109,
+              32526,
+              32943,
+              33360,
+              33777,
+              34194,
+              34611,
+              35028,
+              35445,
+              35862,
+              36279,
+              36696,
+              37113,
+              37530,
+              37947,
+              38364,
+              38781,
+              39198,
+              39615,
+              40032,
+              40449,
+              40866,
+              41283,
+              41700,
+              42117,
+              42534,
+              42951,
+              43368,
+              43785,
+              44202,
+              44619,
+              45036,
+              45453,
+              45870,
+              46287,
+              46704,
+              47121,
+              47538,
+              47955,
+              48372,
+              48789,
+              49206,
+              49623,
+              50040,
+              50457,
+              50874,
+              51291,
+              51708,
+              52125,
+              52542,
+              52959,
+              53376,
+              53793,
+              54210,
+              54627,
+              55044,
+              55461,
+              55878,
+              56295,
+              56712,
+              57129,
+              57546,
+              57963,
+              58380,
+              58797,
+              59214,
+              59631,
+              60048,
+              60465,
+              60882,
+              61299,
+              61716,
+              62133,
+              62550,
+              62967,
+              63384,
+              63801,
+              64218,
+              64635
+            ],
+            "values": [
+              151,
+              183,
+              185,
+              184,
+              184,
+              192,
+              186,
+              184,
+              185,
+              185,
+              184,
+              183,
+              183,
+              190,
+              190,
+              191,
+              189,
+              168,
+              167,
+              168,
+              181,
+              188,
+              186,
+              188,
+              187,
+              178,
+              177,
+              178,
+              179,
+              180,
+              182,
+              182,
+              186,
+              188,
+              187,
+              187,
+              187,
+              187,
+              186,
+              185,
+              189,
+              189,
+              189,
+              189,
+              164,
+              166,
+              165,
+              167,
+              167,
+              166,
+              167,
+              186,
+              186,
+              185,
+              186,
+              188,
+              189,
+              189,
+              189,
+              173,
+              173,
+              173,
+              174,
+              174,
+              173,
+              174,
+              190,
+              192,
+              191,
+              191,
+              191,
+              188,
+              189,
+              189,
+              183,
+              174,
+              173,
+              179,
+              189,
+              188,
+              188,
+              188,
+              175,
+              176,
+              175,
+              176,
+              168,
+              168,
+              168,
+              181,
+              186,
+              183,
+              183,
+              184,
+              183,
+              184,
+              183,
+              179,
+              173,
+              173,
+              182,
+              188,
+              188,
+              188,
+              188,
+              190,
+              190,
+              189,
+              189,
+              177,
+              177,
+              178,
+              184,
+              177,
+              178,
+              179,
+              182,
+              177,
+              178,
+              178,
+              182,
+              179,
+              180,
+              185,
+              185,
+              188,
+              189,
+              188,
+              190,
+              190,
+              190,
+              189,
+              182,
+              182,
+              181,
+              186,
+              186,
+              186,
+              185,
+              183,
+              176,
+              176,
+              183,
+              190,
+              178,
+              178,
+              181,
+              190,
+              190,
+              190,
+              190,
+              188,
+              189,
+              189,
+              187,
+              151
+            ]
+          },
+          {
+            "name": "Global Gain Over Time",
+            "unit": "steps",
+            "axis": "seconds",
+            "quantity": "Global Gain",
+            "x": [
+              0,
+              1,
+              2,
+              3,
+              4
+            ],
+            "values": [
+              192,
+              192,
+              190,
+              190,
+              187
+            ]
+          },
+          {
+            "name": "Channel Bit Share",
+            "unit": "%",
+            "axis": "frameOffset",
+            "concept": "bitDistribution",
+            "quantity": "Channel Bit Share",
+            "declaredRange": {
+              "minimum": 0,
+              "maximum": 100
+            },
+            "x": [
+              417,
+              834,
+              1251,
+              1668,
+              2085,
+              2502,
+              2919,
+              3336,
+              3753,
+              4170,
+              4587,
+              5004,
+              5421,
+              5838,
+              6255,
+              6672,
+              7089,
+              7506,
+              7923,
+              8340,
+              8757,
+              9174,
+              9591,
+              10008,
+              10425,
+              10842,
+              11259,
+              11676,
+              12093,
+              12510,
+              12927,
+              13344,
+              13761,
+              14178,
+              14595,
+              15012,
+              15429,
+              15846,
+              16263,
+              16680,
+              17097,
+              17514,
+              17931,
+              18348,
+              18765,
+              19182,
+              19599,
+              20016,
+              20433,
+              20850,
+              21267,
+              21684,
+              22101,
+              22518,
+              22935,
+              23352,
+              23769,
+              24186,
+              24603,
+              25020,
+              25437,
+              25854,
+              26271,
+              26688,
+              27105,
+              27522,
+              27939,
+              28356,
+              28773,
+              29190,
+              29607,
+              30024,
+              30441,
+              30858,
+              31275,
+              31692,
+              32109,
+              32526,
+              32943,
+              33360,
+              33777,
+              34194,
+              34611,
+              35028,
+              35445,
+              35862,
+              36279,
+              36696,
+              37113,
+              37530,
+              37947,
+              38364,
+              38781,
+              39198,
+              39615,
+              40032,
+              40449,
+              40866,
+              41283,
+              41700,
+              42117,
+              42534,
+              42951,
+              43368,
+              43785,
+              44202,
+              44619,
+              45036,
+              45453,
+              45870,
+              46287,
+              46704,
+              47121,
+              47538,
+              47955,
+              48372,
+              48789,
+              49206,
+              49623,
+              50040,
+              50457,
+              50874,
+              51291,
+              51708,
+              52125,
+              52542,
+              52959,
+              53376,
+              53793,
+              54210,
+              54627,
+              55044,
+              55461,
+              55878,
+              56295,
+              56712,
+              57129,
+              57546,
+              57963,
+              58380,
+              58797,
+              59214,
+              59631,
+              60048,
+              60465,
+              60882,
+              61299,
+              61716,
+              62133,
+              62550,
+              62967,
+              63384,
+              63801,
+              64218,
+              64635
+            ],
+            "values": [
+              35.3,
+              41.9,
+              42.2,
+              41.5,
+              50.2,
+              88.6,
+              91.1,
+              83.8,
+              53,
+              47.3,
+              47.2,
+              47.3,
+              54.4,
+              53.7,
+              52.5,
+              52.8,
+              55,
+              56.2,
+              59,
+              48.8,
+              47.3,
+              47.2,
+              48.6,
+              48.6,
+              100,
+              100,
+              100,
+              56.3,
+              38.4,
+              41,
+              42.5,
+              42.1,
+              44.9,
+              43.6,
+              42.9,
+              44.8,
+              43.4,
+              42.3,
+              44.2,
+              43.5,
+              44.2,
+              45.1,
+              45.5,
+              43.6,
+              45,
+              45,
+              43.8,
+              44.2,
+              44.9,
+              44.4,
+              45.3,
+              45.9,
+              46.3,
+              44.3,
+              42.9,
+              40.7,
+              43.8,
+              44.1,
+              44,
+              42.9,
+              43.2,
+              44.8,
+              55.7,
+              59.9,
+              61.3,
+              49.5,
+              50.6,
+              50,
+              50.7,
+              50.2,
+              49.5,
+              52,
+              51.1,
+              50.4,
+              49.5,
+              50.2,
+              50.9,
+              58.1,
+              55.9,
+              56.8,
+              58.6,
+              49.7,
+              50.3,
+              50.8,
+              50.6,
+              100,
+              100,
+              100,
+              56.4,
+              40.6,
+              41.9,
+              43,
+              43.7,
+              41.9,
+              42,
+              44.1,
+              46.1,
+              76.1,
+              75.4,
+              66.1,
+              48.7,
+              48.9,
+              50.3,
+              49.2,
+              43.2,
+              43.2,
+              42.3,
+              42.4,
+              44.3,
+              41.6,
+              41.2,
+              56.3,
+              58.7,
+              60.7,
+              57.8,
+              51.6,
+              46.2,
+              45.4,
+              44.5,
+              96.4,
+              100,
+              100,
+              80.7,
+              63.1,
+              60.2,
+              58.1,
+              56.2,
+              63.4,
+              59.7,
+              63.6,
+              66.9,
+              57.7,
+              56.2,
+              57.3,
+              51.3,
+              48.9,
+              49.1,
+              50.3,
+              50.6,
+              44.3,
+              39,
+              47.2,
+              75.2,
+              95.7,
+              96,
+              69.3,
+              51.9,
+              50.4,
+              51.4,
+              50.9,
+              51.2,
+              54.1,
+              54.4,
+              55.1,
+              100
+            ]
+          },
+          {
+            "name": "Channel Bit Share Over Time",
+            "unit": "%",
+            "axis": "seconds",
+            "concept": "bitDistribution",
+            "quantity": "Channel Bit Share",
+            "declaredRange": {
+              "minimum": 0,
+              "maximum": 100
+            },
+            "x": [
+              0,
+              1,
+              2,
+              3,
+              4
+            ],
+            "values": [
+              53.9,
+              47.1,
+              54.4,
+              60.7,
+              76
+            ]
+          },
+          {
+            "name": "Surround Data Size",
+            "unit": "bytes",
+            "axis": "frameOffset",
+            "concept": "bitDistribution",
+            "quantity": "Surround Data Size",
+            "x": [
+              0,
+              417,
+              834,
+              1251,
+              1668,
+              2085,
+              2502,
+              2919,
+              3336,
+              3753,
+              4170,
+              4587,
+              5004,
+              5421,
+              5838,
+              6255,
+              6672,
+              7089,
+              7506,
+              7923,
+              8340,
+              8757,
+              9174,
+              9591,
+              10008,
+              10425,
+              10842,
+              11259,
+              11676,
+              12093,
+              12510,
+              12927,
+              13344,
+              13761,
+              14178,
+              14595,
+              15012,
+              15429,
+              15846,
+              16263,
+              16680,
+              17097,
+              17514,
+              17931,
+              18348,
+              18765,
+              19182,
+              19599,
+              20016,
+              20433,
+              20850,
+              21267,
+              21684,
+              22101,
+              22518,
+              22935,
+              23352,
+              23769,
+              24186,
+              24603,
+              25020,
+              25437,
+              25854,
+              26271,
+              26688,
+              27105,
+              27522,
+              27939,
+              28356,
+              28773,
+              29190,
+              29607,
+              30024,
+              30441,
+              30858,
+              31275,
+              31692,
+              32109,
+              32526,
+              32943,
+              33360,
+              33777,
+              34194,
+              34611,
+              35028,
+              35445,
+              35862,
+              36279,
+              36696,
+              37113,
+              37530,
+              37947,
+              38364,
+              38781,
+              39198,
+              39615,
+              40032,
+              40449,
+              40866,
+              41283,
+              41700,
+              42117,
+              42534,
+              42951,
+              43368,
+              43785,
+              44202,
+              44619,
+              45036,
+              45453,
+              45870,
+              46287,
+              46704,
+              47121,
+              47538,
+              47955,
+              48372,
+              48789,
+              49206,
+              49623,
+              50040,
+              50457,
+              50874,
+              51291,
+              51708,
+              52125,
+              52542,
+              52959,
+              53376,
+              53793,
+              54210,
+              54627,
+              55044,
+              55461,
+              55878,
+              56295,
+              56712,
+              57129,
+              57546,
+              57963,
+              58380,
+              58797,
+              59214,
+              59631,
+              60048,
+              60465,
+              60882,
+              61299,
+              61716,
+              62133,
+              62550,
+              62967,
+              63384,
+              63801,
+              64218,
+              64635
+            ],
+            "values": [
+              29,
+              41,
+              48,
+              52,
+              41,
+              47,
+              43,
+              39,
+              41,
+              48,
+              41,
+              42,
+              41,
+              43,
+              36,
+              35,
+              37,
+              37,
+              39,
+              38,
+              38,
+              49,
+              44,
+              49,
+              46,
+              46,
+              35,
+              37,
+              44,
+              38,
+              34,
+              34,
+              52,
+              43,
+              39,
+              41,
+              45,
+              53,
+              40,
+              43,
+              41,
+              36,
+              34,
+              35,
+              34,
+              40,
+              43,
+              43,
+              45,
+              43,
+              47,
+              53,
+              42,
+              41,
+              41,
+              51,
+              47,
+              46,
+              46,
+              44,
+              53,
+              46,
+              49,
+              58,
+              35,
+              33,
+              35,
+              55,
+              51,
+              47,
+              51,
+              51,
+              40,
+              45,
+              42,
+              49,
+              37,
+              32,
+              42,
+              34,
+              34,
+              34,
+              50,
+              39,
+              38,
+              42,
+              43,
+              50,
+              53,
+              41,
+              41,
+              31,
+              33,
+              45,
+              35,
+              41,
+              41,
+              43,
+              37,
+              39,
+              38,
+              47,
+              46,
+              43,
+              43,
+              44,
+              45,
+              31,
+              48,
+              47,
+              37,
+              42,
+              41,
+              38,
+              33,
+              38,
+              50,
+              49,
+              38,
+              44,
+              46,
+              37,
+              36,
+              41,
+              51,
+              57,
+              53,
+              47,
+              51,
+              40,
+              35,
+              35,
+              49,
+              44,
+              43,
+              38,
+              49,
+              43,
+              41,
+              48,
+              49,
+              34,
+              34,
+              50,
+              55,
+              50,
+              51,
+              53,
+              52,
+              54,
+              55,
+              54,
+              47,
+              50,
+              50,
+              57
+            ]
+          },
+          {
+            "name": "Surround Data Size Over Time",
+            "unit": "bytes",
+            "axis": "seconds",
+            "concept": "bitDistribution",
+            "quantity": "Surround Data Size",
+            "x": [
+              0,
+              1,
+              2,
+              3,
+              4
+            ],
+            "values": [
+              53,
+              58,
+              53,
+              57,
+              57
+            ]
+          },
+          {
+            "name": "Surround Delta Coding",
+            "unit": "%",
+            "axis": "frameOffset",
+            "quantity": "Surround Delta Coding",
+            "declaredRange": {
+              "minimum": 0,
+              "maximum": 100
+            },
+            "x": [
+              0,
+              417,
+              834,
+              1251,
+              1668,
+              2085,
+              2502,
+              2919,
+              3336,
+              3753,
+              4170,
+              4587,
+              5004,
+              5421,
+              5838,
+              6255,
+              6672,
+              7089,
+              7506,
+              7923,
+              8340,
+              8757,
+              9174,
+              9591,
+              10008,
+              10425,
+              10842,
+              11259,
+              11676,
+              12093,
+              12510,
+              12927,
+              13344,
+              13761,
+              14178,
+              14595,
+              15012,
+              15429,
+              15846,
+              16263,
+              16680,
+              17097,
+              17514,
+              17931,
+              18348,
+              18765,
+              19182,
+              19599,
+              20016,
+              20433,
+              20850,
+              21267,
+              21684,
+              22101,
+              22518,
+              22935,
+              23352,
+              23769,
+              24186,
+              24603,
+              25020,
+              25437,
+              25854,
+              26271,
+              26688,
+              27105,
+              27522,
+              27939,
+              28356,
+              28773,
+              29190,
+              29607,
+              30024,
+              30441,
+              30858,
+              31275,
+              31692,
+              32109,
+              32526,
+              32943,
+              33360,
+              33777,
+              34194,
+              34611,
+              35028,
+              35445,
+              35862,
+              36279,
+              36696,
+              37113,
+              37530,
+              37947,
+              38364,
+              38781,
+              39198,
+              39615,
+              40032,
+              40449,
+              40866,
+              41283,
+              41700,
+              42117,
+              42534,
+              42951,
+              43368,
+              43785,
+              44202,
+              44619,
+              45036,
+              45453,
+              45870,
+              46287,
+              46704,
+              47121,
+              47538,
+              47955,
+              48372,
+              48789,
+              49206,
+              49623,
+              50040,
+              50457,
+              50874,
+              51291,
+              51708,
+              52125,
+              52542,
+              52959,
+              53376,
+              53793,
+              54210,
+              54627,
+              55044,
+              55461,
+              55878,
+              56295,
+              56712,
+              57129,
+              57546,
+              57963,
+              58380,
+              58797,
+              59214,
+              59631,
+              60048,
+              60465,
+              60882,
+              61299,
+              61716,
+              62133,
+              62550,
+              62967,
+              63384,
+              63801,
+              64218,
+              64635
+            ],
+            "values": [
+              0,
+              0,
+              20,
+              20,
+              20,
+              30,
+              10,
+              30,
+              20,
+              20,
+              0,
+              10,
+              0,
+              10,
+              10,
+              10,
+              10,
+              20,
+              40,
+              40,
+              30,
+              30,
+              30,
+              40,
+              40,
+              10,
+              0,
+              10,
+              0,
+              10,
+              10,
+              10,
+              10,
+              20,
+              20,
+              20,
+              20,
+              20,
+              40,
+              20,
+              20,
+              30,
+              30,
+              20,
+              20,
+              10,
+              10,
+              10,
+              40,
+              20,
+              20,
+              0,
+              30,
+              20,
+              20,
+              0,
+              20,
+              10,
+              20,
+              20,
+              30,
+              30,
+              30,
+              0,
+              20,
+              20,
+              20,
+              10,
+              30,
+              30,
+              30,
+              20,
+              30,
+              20,
+              40,
+              10,
+              40,
+              20,
+              20,
+              20,
+              10,
+              10,
+              20,
+              40,
+              30,
+              30,
+              0,
+              10,
+              10,
+              20,
+              20,
+              0,
+              0,
+              0,
+              10,
+              10,
+              20,
+              0,
+              0,
+              10,
+              10,
+              10,
+              30,
+              20,
+              20,
+              0,
+              20,
+              20,
+              20,
+              0,
+              30,
+              30,
+              40,
+              20,
+              10,
+              10,
+              10,
+              30,
+              40,
+              40,
+              0,
+              30,
+              20,
+              30,
+              10,
+              40,
+              40,
+              40,
+              10,
+              10,
+              10,
+              10,
+              0,
+              40,
+              30,
+              40,
+              20,
+              10,
+              20,
+              30,
+              0,
+              40,
+              30,
+              0,
+              40,
+              10,
+              40,
+              0,
+              30,
+              30,
+              30,
+              10,
+              40,
+              10,
+              30,
+              0
+            ]
+          }
+        ],
+        "categorySeries": [
+          {
+            "name": "Channel Modes",
+            "valueLabel": "frame",
+            "categories": [
+              {
+                "name": "Stereo",
+                "count": 0
+              },
+              {
+                "name": "Joint stereo",
+                "count": 156
+              },
+              {
+                "name": "Dual channel",
+                "count": 0
+              },
+              {
+                "name": "Mono",
+                "count": 0
+              }
+            ],
+            "total": 156,
+            "xSeries": "Bitrate",
+            "runs": [
+              [
+                1,
+                156
+              ]
+            ],
+            "seconds": [
+              0,
+              39,
+              77,
+              115,
+              154
+            ]
+          },
+          {
+            "name": "Stereo Coding",
+            "concept": "stereoCoding",
+            "valueLabel": "frame",
+            "categories": [
+              {
+                "name": "Left/right stereo",
+                "count": 118
+              },
+              {
+                "name": "Mid/side stereo",
+                "count": 38
+              },
+              {
+                "name": "Intensity stereo",
+                "count": 0
+              },
+              {
+                "name": "Mid/side and intensity stereo",
+                "count": 0
+              },
+              {
+                "name": "Dual channel",
+                "count": 0
+              },
+              {
+                "name": "Mono",
+                "count": 0
+              }
+            ],
+            "total": 156,
+            "xSeries": "Bitrate",
+            "runs": [
+              [
+                0,
+                6
+              ],
+              [
+                1,
+                4
+              ],
+              [
+                0,
+                15
+              ],
+              [
+                1,
+                4
+              ],
+              [
+                0,
+                46
+              ],
+              [
+                1,
+                3
+              ],
+              [
+                0,
+                8
+              ],
+              [
+                1,
+                4
+              ],
+              [
+                0,
+                8
+              ],
+              [
+                1,
+                7
+              ],
+              [
+                0,
+                15
+              ],
+              [
+                1,
+                4
+              ],
+              [
+                0,
+                4
+              ],
+              [
+                1,
+                12
+              ],
+              [
+                0,
+                16
+              ]
+            ],
+            "seconds": [
+              0,
+              39,
+              77,
+              115,
+              154
+            ]
+          },
+          {
+            "name": "Joint Stereo Modes",
+            "concept": "stereoCoding",
+            "valueLabel": "frame",
+            "categories": [
+              {
+                "name": "Left/right stereo",
+                "count": 118
+              },
+              {
+                "name": "Mid/side stereo",
+                "count": 38
+              },
+              {
+                "name": "Intensity stereo",
+                "count": 0
+              },
+              {
+                "name": "Mid/side and intensity stereo",
+                "count": 0
+              }
+            ],
+            "total": 156,
+            "xSeries": "Bitrate",
+            "runs": [
+              [
+                0,
+                6
+              ],
+              [
+                1,
+                4
+              ],
+              [
+                0,
+                15
+              ],
+              [
+                1,
+                4
+              ],
+              [
+                0,
+                46
+              ],
+              [
+                1,
+                3
+              ],
+              [
+                0,
+                8
+              ],
+              [
+                1,
+                4
+              ],
+              [
+                0,
+                8
+              ],
+              [
+                1,
+                7
+              ],
+              [
+                0,
+                15
+              ],
+              [
+                1,
+                4
+              ],
+              [
+                0,
+                4
+              ],
+              [
+                1,
+                12
+              ],
+              [
+                0,
+                16
+              ]
+            ],
+            "seconds": [
+              0,
+              39,
+              77,
+              115,
+              154
+            ]
+          },
+          {
+            "name": "Block Usage",
+            "concept": "blockSwitching",
+            "valueLabel": "granule and channel",
+            "valuesPerUnit": 4,
+            "valueNames": [
+              "granule 1, channel 1",
+              "granule 1, channel 2",
+              "granule 2, channel 1",
+              "granule 2, channel 2"
+            ],
+            "categories": [
+              {
+                "name": "Long",
+                "count": 518
+              },
+              {
+                "name": "Start",
+                "count": 34
+              },
+              {
+                "name": "Short",
+                "count": 38
+              },
+              {
+                "name": "Mixed",
+                "count": 0
+              },
+              {
+                "name": "Stop",
+                "count": 34
+              },
+              {
+                "name": "Reserved",
+                "count": 0,
+                "isReserved": true
+              }
+            ],
+            "total": 624,
+            "xSeries": "Bitrate",
+            "runs": [
+              [
+                0,
+                2
+              ],
+              [
+                1,
+                2
+              ],
+              [
+                2,
+                2
+              ],
+              [
+                4,
+                2
+              ],
+              [
+                0,
+                10
+              ],
+              [
+                1,
+                2
+              ],
+              [
+                2,
+                2
+              ],
+              [
+                4,
+                2
+              ],
+              [
+                0,
+                24
+              ],
+              [
+                1,
+                2
+              ],
+              [
+                2,
+                2
+              ],
+              [
+                4,
+                2
+              ],
+              [
+                0,
+                24
+              ],
+              [
+                1,
+                2
+              ],
+              [
+                2,
+                4
+              ],
+              [
+                4,
+                2
+              ],
+              [
+                0,
+                70
+              ],
+              [
+                1,
+                2
+              ],
+              [
+                2,
+                2
+              ],
+              [
+                4,
+                2
+              ],
+              [
+                0,
+                40
+              ],
+              [
+                1,
+                2
+              ],
+              [
+                2,
+                2
+              ],
+              [
+                4,
+                2
+              ],
+              [
+                0,
+                54
+              ],
+              [
+                1,
+                2
+              ],
+              [
+                2,
+                2
+              ],
+              [
+                4,
+                2
+              ],
+              [
+                0,
+                40
+              ],
+              [
+                1,
+                2
+              ],
+              [
+                2,
+                2
+              ],
+              [
+                4,
+                2
+              ],
+              [
+                0,
+                40
+              ],
+              [
+                1,
+                2
+              ],
+              [
+                2,
+                2
+              ],
+              [
+                4,
+                2
+              ],
+              [
+                0,
+                40
+              ],
+              [
+                1,
+                2
+              ],
+              [
+                2,
+                2
+              ],
+              [
+                4,
+                2
+              ],
+              [
+                0,
+                40
+              ],
+              [
+                1,
+                2
+              ],
+              [
+                2,
+                2
+              ],
+              [
+                4,
+                2
+              ],
+              [
+                0,
+                10
+              ],
+              [
+                1,
+                2
+              ],
+              [
+                2,
+                2
+              ],
+              [
+                4,
+                2
+              ],
+              [
+                0,
+                10
+              ],
+              [
+                1,
+                2
+              ],
+              [
+                2,
+                2
+              ],
+              [
+                4,
+                2
+              ],
+              [
+                0,
+                24
+              ],
+              [
+                1,
+                2
+              ],
+              [
+                2,
+                2
+              ],
+              [
+                4,
+                2
+              ],
+              [
+                0,
+                24
+              ],
+              [
+                1,
+                2
+              ],
+              [
+                2,
+                2
+              ],
+              [
+                4,
+                2
+              ],
+              [
+                0,
+                24
+              ],
+              [
+                1,
+                2
+              ],
+              [
+                2,
+                4
+              ],
+              [
+                4,
+                2
+              ],
+              [
+                0,
+                8
+              ],
+              [
+                1,
+                2
+              ],
+              [
+                2,
+                2
+              ],
+              [
+                4,
+                2
+              ],
+              [
+                0,
+                34
+              ]
+            ],
+            "seconds": [
+              0,
+              39,
+              77,
+              115,
+              154
+            ]
+          },
+          {
+            "name": "Block Sizes",
+            "concept": "blockSwitching",
+            "valueLabel": "granule and channel",
+            "valuesPerUnit": 4,
+            "valueNames": [
+              "granule 1, channel 1",
+              "granule 1, channel 2",
+              "granule 2, channel 1",
+              "granule 2, channel 2"
+            ],
+            "categories": [
+              {
+                "name": "Long, start and stop",
+                "count": 586
+              },
+              {
+                "name": "Short",
+                "count": 38
+              },
+              {
+                "name": "Mixed",
+                "count": 0
+              },
+              {
+                "name": "Reserved",
+                "count": 0,
+                "isReserved": true
+              }
+            ],
+            "total": 624,
+            "xSeries": "Bitrate",
+            "groupOf": "Block Usage",
+            "map": [
+              0,
+              0,
+              1,
+              2,
+              0,
+              3
+            ],
+            "seconds": [
+              0,
+              39,
+              77,
+              115,
+              154
+            ]
+          },
+          {
+            "name": "Scalefactor Scaling",
+            "valueLabel": "granule and channel",
+            "valuesPerUnit": 4,
+            "valueNames": [
+              "granule 1, channel 1",
+              "granule 1, channel 2",
+              "granule 2, channel 1",
+              "granule 2, channel 2"
+            ],
+            "categories": [
+              {
+                "name": "With scalefactor scaling",
+                "count": 5
+              },
+              {
+                "name": "Without scalefactor scaling",
+                "count": 619
+              }
+            ],
+            "total": 624,
+            "xSeries": "Bitrate",
+            "runs": [
+              [
+                1,
+                259
+              ],
+              [
+                0,
+                1
+              ],
+              [
+                1,
+                3
+              ],
+              [
+                0,
+                1
+              ],
+              [
+                1,
+                1
+              ],
+              [
+                0,
+                1
+              ],
+              [
+                1,
+                199
+              ],
+              [
+                0,
+                1
+              ],
+              [
+                1,
+                98
+              ],
+              [
+                0,
+                1
+              ],
+              [
+                1,
+                59
+              ]
+            ],
+            "seconds": [
+              0,
+              39,
+              77,
+              115,
+              154
+            ]
+          },
+          {
+            "name": "Surround Decisions",
+            "valueLabel": "frame",
+            "categories": [
+              {
+                "name": "Decoded",
+                "count": 156
+              },
+              {
+                "name": "Off",
+                "count": 0
+              },
+              {
+                "name": "Lost",
+                "count": 0
+              }
+            ],
+            "total": 156,
+            "xSeries": "Bitrate",
+            "runs": [
+              [
+                0,
+                156
+              ]
+            ],
+            "seconds": [
+              0,
+              39,
+              77,
+              115,
+              154
+            ]
+          },
+          {
+            "name": "Independent Surround Frames",
+            "valueLabel": "frame",
+            "categories": [
+              {
+                "name": "Independent",
+                "count": 156
+              },
+              {
+                "name": "Dependent",
+                "count": 0
+              }
+            ],
+            "total": 156,
+            "xSeries": "Bitrate",
+            "runs": [
+              [
+                0,
+                156
+              ]
+            ],
+            "seconds": [
+              0,
+              39,
+              77,
+              115,
+              154
+            ]
+          },
+          {
+            "name": "Surround Level Refinement",
+            "valueLabel": "set",
+            "valuesPerUnit": 2,
+            "valueNames": [
+              "Set 1",
+              "Set 2"
+            ],
+            "categories": [
+              {
+                "name": "Refined",
+                "count": 55
+              },
+              {
+                "name": "Not refined",
+                "count": 257
+              }
+            ],
+            "total": 312,
+            "xSeries": "Bitrate",
+            "runs": [
+              [
+                1,
+                2
+              ],
+              [
+                0,
+                1
+              ],
+              [
+                1,
+                1
+              ],
+              [
+                0,
+                4
+              ],
+              [
+                1,
+                12
+              ],
+              [
+                0,
+                6
+              ],
+              [
+                1,
+                26
+              ],
+              [
+                0,
+                6
+              ],
+              [
+                1,
+                32
+              ],
+              [
+                0,
+                6
+              ],
+              [
+                1,
+                78
+              ],
+              [
+                0,
+                4
+              ],
+              [
+                1,
+                2
+              ],
+              [
+                0,
+                8
+              ],
+              [
+                1,
+                2
+              ],
+              [
+                0,
+                6
+              ],
+              [
+                1,
+                2
+              ],
+              [
+                0,
+                4
+              ],
+              [
+                1,
+                10
+              ],
+              [
+                0,
+                2
+              ],
+              [
+                1,
+                2
+              ],
+              [
+                0,
+                2
+              ],
+              [
+                1,
+                10
+              ],
+              [
+                0,
+                6
+              ],
+              [
+                1,
+                78
+              ]
+            ],
+            "seconds": [
+              0,
+              39,
+              77,
+              115,
+              154
+            ]
+          },
+          {
+            "name": "Surround Channel Activity",
+            "valueLabel": "set and channel",
+            "valuesPerUnit": 12,
+            "valueNames": [
+              "Set 1, Front Left",
+              "Set 1, Front Right",
+              "Set 1, Front Center",
+              "Set 1, LFE",
+              "Set 1, Back Left",
+              "Set 1, Back Right",
+              "Set 2, Front Left",
+              "Set 2, Front Right",
+              "Set 2, Front Center",
+              "Set 2, LFE",
+              "Set 2, Back Left",
+              "Set 2, Back Right"
+            ],
+            "categories": [
+              {
+                "name": "Active",
+                "count": 1539
+              },
+              {
+                "name": "Silent",
+                "count": 333
+              }
+            ],
+            "total": 1872,
+            "xSeries": "Bitrate",
+            "runs": [
+              [
+                1,
+                18
+              ],
+              [
+                0,
+                8
+              ],
+              [
+                1,
+                1
+              ],
+              [
+                0,
+                5
+              ],
+              [
+                1,
+                1
+              ],
+              [
+                0,
+                5
+              ],
+              [
+                1,
+                1
+              ],
+              [
+                0,
+                5
+              ],
+              [
+                1,
+                1
+              ],
+              [
+                0,
+                5
+              ],
+              [
+                1,
+                1
+              ],
+              [
+                0,
+                5
+              ],
+              [
+                1,
+                1
+              ],
+              [
+                0,
+                5
+              ],
+              [
+                1,
+                1
+              ],
+              [
+                0,
+                63
+              ],
+              [
+                1,
+                1
+              ],
+              [
+                0,
+                3
+              ],
+              [
+                1,
+                1
+              ],
+              [
+                0,
+                1
+              ],
+              [
+                1,
+                1
+              ],
+              [
+                0,
+                3
+              ],
+              [
+                1,
+                1
+              ],
+              [
+                0,
+                1
+              ],
+              [
+                1,
+                1
+              ],
+              [
+                0,
+                3
+              ],
+              [
+                1,
+                1
+              ],
+              [
+                0,
+                1
+              ],
+              [
+                1,
+                1
+              ],
+              [
+                0,
+                3
+              ],
+              [
+                1,
+                1
+              ],
+              [
+                0,
+                1
+              ],
+              [
+                1,
+                1
+              ],
+              [
+                0,
+                3
+              ],
+              [
+                1,
+                1
+              ],
+              [
+                0,
+                5
+              ],
+              [
+                1,
+                1
+              ],
+              [
+                0,
+                5
+              ],
+              [
+                1,
+                1
+              ],
+              [
+                0,
+                5
+              ],
+              [
+                1,
+                1
+              ],
+              [
+                0,
+                5
+              ],
+              [
+                1,
+                1
+              ],
+              [
+                0,
+                5
+              ],
+              [
+                1,
+                1
+              ],
+              [
+                0,
+                5
+              ],
+              [
+                1,
+                1
+              ],
+              [
+                0,
+                5
+              ],
+              [
+                1,
+                1
+              ],
+              [
+                0,
+                5
+              ],
+              [
+                1,
+                1
+              ],
+              [
+                0,
+                14
+              ],
+              [
+                1,
+                1
+              ],
+              [
+                0,
+                5
+              ],
+              [
+                1,
+                1
+              ],
+              [
+                0,
+                5
+              ],
+              [
+                1,
+                1
+              ],
+              [
+                0,
+                5
+              ],
+              [
+                1,
+                1
+              ],
+              [
+                0,
+                5
+              ],
+              [
+                1,
+                1
+              ],
+              [
+                0,
+                5
+              ],
+              [
+                1,
+                1
+              ],
+              [
+                0,
+                19
+              ],
+              [
+                1,
+                1
+              ],
+              [
+                0,
+                5
+              ],
+              [
+                1,
+                1
+              ],
+              [
+                0,
+                5
+              ],
+              [
+                1,
+                1
+              ],
+              [
+                0,
+                5
+              ],
+              [
+                1,
+                1
+              ],
+              [
+                0,
+                5
+              ],
+              [
+                1,
+                1
+              ],
+              [
+                0,
+                62
+              ],
+              [
+                1,
+                2
+              ],
+              [
+                0,
+                4
+              ],
+              [
+                1,
+                2
+              ],
+              [
+                0,
+                4
+              ],
+              [
+                1,
+                2
+              ],
+              [
+                0,
+                4
+              ],
+              [
+                1,
+                2
+              ],
+              [
+                0,
+                4
+              ],
+              [
+                1,
+                2
+              ],
+              [
+                0,
+                4
+              ],
+              [
+                1,
+                2
+              ],
+              [
+                0,
+                4
+              ],
+              [
+                1,
+                1
+              ],
+              [
+                0,
+                5
+              ],
+              [
+                1,
+                1
+              ],
+              [
+                0,
+                5
+              ],
+              [
+                1,
+                1
+              ],
+              [
+                0,
+                5
+              ],
+              [
+                1,
+                1
+              ],
+              [
+                0,
+                5
+              ],
+              [
+                1,
+                1
+              ],
+              [
+                0,
+                5
+              ],
+              [
+                1,
+                1
+              ],
+              [
+                0,
+                5
+              ],
+              [
+                1,
+                1
+              ],
+              [
+                0,
+                21
+              ],
+              [
+                1,
+                1
+              ],
+              [
+                0,
+                5
+              ],
+              [
+                1,
+                1
+              ],
+              [
+                0,
+                5
+              ],
+              [
+                1,
+                1
+              ],
+              [
+                0,
+                5
+              ],
+              [
+                1,
+                1
+              ],
+              [
+                0,
+                5
+              ],
+              [
+                1,
+                1
+              ],
+              [
+                0,
+                5
+              ],
+              [
+                1,
+                1
+              ],
+              [
+                0,
+                55
+              ],
+              [
+                1,
+                3
+              ],
+              [
+                0,
+                3
+              ],
+              [
+                1,
+                3
+              ],
+              [
+                0,
+                3
+              ],
+              [
+                1,
+                3
+              ],
+              [
+                0,
+                3
+              ],
+              [
+                1,
+                3
+              ],
+              [
+                0,
+                3
+              ],
+              [
+                1,
+                3
+              ],
+              [
+                0,
+                3
+              ],
+              [
+                1,
+                3
+              ],
+              [
+                0,
+                5
+              ],
+              [
+                1,
+                1
+              ],
+              [
+                0,
+                5
+              ],
+              [
+                1,
+                1
+              ],
+              [
+                0,
+                5
+              ],
+              [
+                1,
+                2
+              ],
+              [
+                0,
+                4
+              ],
+              [
+                1,
+                2
+              ],
+              [
+                0,
+                4
+              ],
+              [
+                1,
+                2
+              ],
+              [
+                0,
+                4
+              ],
+              [
+                1,
+                2
+              ],
+              [
+                0,
+                4
+              ],
+              [
+                1,
+                2
+              ],
+              [
+                0,
+                4
+              ],
+              [
+                1,
+                2
+              ],
+              [
+                0,
+                60
+              ],
+              [
+                1,
+                1
+              ],
+              [
+                0,
+                5
+              ],
+              [
+                1,
+                1
+              ],
+              [
+                0,
+                5
+              ],
+              [
+                1,
+                1
+              ],
+              [
+                0,
+                5
+              ],
+              [
+                1,
+                1
+              ],
+              [
+                0,
+                5
+              ],
+              [
+                1,
+                1
+              ],
+              [
+                0,
+                5
+              ],
+              [
+                1,
+                1
+              ],
+              [
+                0,
+                15
+              ],
+              [
+                1,
+                1
+              ],
+              [
+                0,
+                5
+              ],
+              [
+                1,
+                1
+              ],
+              [
+                0,
+                5
+              ],
+              [
+                1,
+                1
+              ],
+              [
+                0,
+                5
+              ],
+              [
+                1,
+                1
+              ],
+              [
+                0,
+                5
+              ],
+              [
+                1,
+                1
+              ],
+              [
+                0,
+                5
+              ],
+              [
+                1,
+                1
+              ],
+              [
+                0,
+                16
+              ],
+              [
+                1,
+                1
+              ],
+              [
+                0,
+                2
+              ],
+              [
+                1,
+                1
+              ],
+              [
+                0,
+                2
+              ],
+              [
+                1,
+                1
+              ],
+              [
+                0,
+                2
+              ],
+              [
+                1,
+                1
+              ],
+              [
+                0,
+                2
+              ],
+              [
+                1,
+                1
+              ],
+              [
+                0,
+                2
+              ],
+              [
+                1,
+                1
+              ],
+              [
+                0,
+                2
+              ],
+              [
+                1,
+                1
+              ],
+              [
+                0,
+                2
+              ],
+              [
+                1,
+                1
+              ],
+              [
+                0,
+                2
+              ],
+              [
+                1,
+                1
+              ],
+              [
+                0,
+                2
+              ],
+              [
+                1,
+                1
+              ],
+              [
+                0,
+                2
+              ],
+              [
+                1,
+                1
+              ],
+              [
+                0,
+                2
+              ],
+              [
+                1,
+                1
+              ],
+              [
+                0,
+                10
+              ],
+              [
+                1,
+                1
+              ],
+              [
+                0,
+                5
+              ],
+              [
+                1,
+                1
+              ],
+              [
+                0,
+                5
+              ],
+              [
+                1,
+                1
+              ],
+              [
+                0,
+                5
+              ],
+              [
+                1,
+                1
+              ],
+              [
+                0,
+                5
+              ],
+              [
+                1,
+                1
+              ],
+              [
+                0,
+                5
+              ],
+              [
+                1,
+                1
+              ],
+              [
+                0,
+                5
+              ],
+              [
+                1,
+                1
+              ],
+              [
+                0,
+                5
+              ],
+              [
+                1,
+                1
+              ],
+              [
+                0,
+                5
+              ],
+              [
+                1,
+                1
+              ],
+              [
+                0,
+                5
+              ],
+              [
+                1,
+                1
+              ],
+              [
+                0,
+                5
+              ],
+              [
+                1,
+                1
+              ],
+              [
+                0,
+                5
+              ],
+              [
+                1,
+                1
+              ],
+              [
+                0,
+                5
+              ],
+              [
+                1,
+                1
+              ],
+              [
+                0,
+                5
+              ],
+              [
+                1,
+                1
+              ],
+              [
+                0,
+                16
+              ],
+              [
+                1,
+                1
+              ],
+              [
+                0,
+                1
+              ],
+              [
+                1,
+                1
+              ],
+              [
+                0,
+                3
+              ],
+              [
+                1,
+                1
+              ],
+              [
+                0,
+                1
+              ],
+              [
+                1,
+                1
+              ],
+              [
+                0,
+                3
+              ],
+              [
+                1,
+                1
+              ],
+              [
+                0,
+                1
+              ],
+              [
+                1,
+                1
+              ],
+              [
+                0,
+                3
+              ],
+              [
+                1,
+                1
+              ],
+              [
+                0,
+                1
+              ],
+              [
+                1,
+                1
+              ],
+              [
+                0,
+                3
+              ],
+              [
+                1,
+                1
+              ],
+              [
+                0,
+                1
+              ],
+              [
+                1,
+                1
+              ],
+              [
+                0,
+                3
+              ],
+              [
+                1,
+                1
+              ],
+              [
+                0,
+                1
+              ],
+              [
+                1,
+                1
+              ],
+              [
+                0,
+                5
+              ],
+              [
+                1,
+                1
+              ],
+              [
+                0,
+                5
+              ],
+              [
+                1,
+                1
+              ],
+              [
+                0,
+                5
+              ],
+              [
+                1,
+                1
+              ],
+              [
+                0,
+                5
+              ],
+              [
+                1,
+                1
+              ],
+              [
+                0,
+                5
+              ],
+              [
+                1,
+                1
+              ],
+              [
+                0,
+                5
+              ],
+              [
+                1,
+                1
+              ],
+              [
+                0,
+                5
+              ],
+              [
+                1,
+                1
+              ],
+              [
+                0,
+                18
+              ],
+              [
+                1,
+                1
+              ],
+              [
+                0,
+                5
+              ],
+              [
+                1,
+                1
+              ],
+              [
+                0,
+                5
+              ],
+              [
+                1,
+                1
+              ],
+              [
+                0,
+                5
+              ],
+              [
+                1,
+                1
+              ],
+              [
+                0,
+                5
+              ],
+              [
+                1,
+                1
+              ],
+              [
+                0,
+                5
+              ],
+              [
+                1,
+                1
+              ],
+              [
+                0,
+                12
+              ],
+              [
+                1,
+                1
+              ],
+              [
+                0,
+                3
+              ],
+              [
+                1,
+                1
+              ],
+              [
+                0,
+                1
+              ],
+              [
+                1,
+                1
+              ],
+              [
+                0,
+                3
+              ],
+              [
+                1,
+                1
+              ],
+              [
+                0,
+                1
+              ],
+              [
+                1,
+                1
+              ],
+              [
+                0,
+                3
+              ],
+              [
+                1,
+                1
+              ],
+              [
+                0,
+                1
+              ],
+              [
+                1,
+                1
+              ],
+              [
+                0,
+                3
+              ],
+              [
+                1,
+                1
+              ],
+              [
+                0,
+                1
+              ],
+              [
+                1,
+                1
+              ],
+              [
+                0,
+                3
+              ],
+              [
+                1,
+                1
+              ],
+              [
+                0,
+                1
+              ],
+              [
+                1,
+                1
+              ],
+              [
+                0,
+                3
+              ],
+              [
+                1,
+                1
+              ],
+              [
+                0,
+                5
+              ],
+              [
+                1,
+                1
+              ],
+              [
+                0,
+                5
+              ],
+              [
+                1,
+                1
+              ],
+              [
+                0,
+                5
+              ],
+              [
+                1,
+                1
+              ],
+              [
+                0,
+                5
+              ],
+              [
+                1,
+                1
+              ],
+              [
+                0,
+                5
+              ],
+              [
+                1,
+                1
+              ],
+              [
+                0,
+                5
+              ],
+              [
+                1,
+                1
+              ],
+              [
+                0,
+                5
+              ],
+              [
+                1,
+                1
+              ],
+              [
+                0,
+                14
+              ],
+              [
+                1,
+                1
+              ],
+              [
+                0,
+                5
+              ],
+              [
+                1,
+                1
+              ],
+              [
+                0,
+                5
+              ],
+              [
+                1,
+                1
+              ],
+              [
+                0,
+                5
+              ],
+              [
+                1,
+                1
+              ],
+              [
+                0,
+                5
+              ],
+              [
+                1,
+                1
+              ],
+              [
+                0,
+                5
+              ],
+              [
+                1,
+                1
+              ],
+              [
+                0,
+                19
+              ],
+              [
+                1,
+                3
+              ],
+              [
+                0,
+                3
+              ],
+              [
+                1,
+                3
+              ],
+              [
+                0,
+                3
+              ],
+              [
+                1,
+                3
+              ],
+              [
+                0,
+                3
+              ],
+              [
+                1,
+                3
+              ],
+              [
+                0,
+                3
+              ],
+              [
+                1,
+                3
+              ],
+              [
+                0,
+                3
+              ],
+              [
+                1,
+                3
+              ],
+              [
+                0,
+                56
+              ],
+              [
+                1,
+                1
+              ],
+              [
+                0,
+                5
+              ],
+              [
+                1,
+                1
+              ],
+              [
+                0,
+                5
+              ],
+              [
+                1,
+                1
+              ],
+              [
+                0,
+                5
+              ],
+              [
+                1,
+                1
+              ],
+              [
+                0,
+                5
+              ],
+              [
+                1,
+                1
+              ],
+              [
+                0,
+                5
+              ],
+              [
+                1,
+                1
+              ],
+              [
+                0,
+                5
+              ],
+              [
+                1,
+                1
+              ],
+              [
+                0,
+                5
+              ],
+              [
+                1,
+                1
+              ],
+              [
+                0,
+                5
+              ],
+              [
+                1,
+                1
+              ],
+              [
+                0,
+                5
+              ],
+              [
+                1,
+                1
+              ],
+              [
+                0,
+                5
+              ],
+              [
+                1,
+                1
+              ],
+              [
+                0,
+                5
+              ],
+              [
+                1,
+                1
+              ],
+              [
+                0,
+                5
+              ],
+              [
+                1,
+                1
+              ],
+              [
+                0,
+                5
+              ],
+              [
+                1,
+                1
+              ],
+              [
+                0,
+                14
+              ],
+              [
+                1,
+                1
+              ],
+              [
+                0,
+                5
+              ],
+              [
+                1,
+                1
+              ],
+              [
+                0,
+                5
+              ],
+              [
+                1,
+                1
+              ],
+              [
+                0,
+                5
+              ],
+              [
+                1,
+                1
+              ],
+              [
+                0,
+                5
+              ],
+              [
+                1,
+                1
+              ],
+              [
+                0,
+                5
+              ],
+              [
+                1,
+                1
+              ],
+              [
+                0,
+                63
+              ],
+              [
+                1,
+                1
+              ],
+              [
+                0,
+                5
+              ],
+              [
+                1,
+                1
+              ],
+              [
+                0,
+                5
+              ],
+              [
+                1,
+                1
+              ],
+              [
+                0,
+                5
+              ],
+              [
+                1,
+                1
+              ],
+              [
+                0,
+                5
+              ],
+              [
+                1,
+                1
+              ],
+              [
+                0,
+                5
+              ],
+              [
+                1,
+                1
+              ],
+              [
+                0,
+                5
+              ],
+              [
+                1,
+                1
+              ],
+              [
+                0,
+                3
+              ],
+              [
+                1,
+                1
+              ],
+              [
+                0,
+                1
+              ],
+              [
+                1,
+                1
+              ],
+              [
+                0,
+                3
+              ],
+              [
+                1,
+                1
+              ],
+              [
+                0,
+                1
+              ],
+              [
+                1,
+                1
+              ],
+              [
+                0,
+                3
+              ],
+              [
+                1,
+                1
+              ],
+              [
+                0,
+                1
+              ],
+              [
+                1,
+                1
+              ],
+              [
+                0,
+                3
+              ],
+              [
+                1,
+                1
+              ],
+              [
+                0,
+                1
+              ],
+              [
+                1,
+                1
+              ],
+              [
+                0,
+                3
+              ],
+              [
+                1,
+                1
+              ],
+              [
+                0,
+                1
+              ],
+              [
+                1,
+                1
+              ],
+              [
+                0,
+                3
+              ],
+              [
+                1,
+                1
+              ],
+              [
+                0,
+                1
+              ],
+              [
+                1,
+                1
+              ],
+              [
+                0,
+                5
+              ],
+              [
+                1,
+                1
+              ],
+              [
+                0,
+                5
+              ],
+              [
+                1,
+                1
+              ],
+              [
+                0,
+                5
+              ],
+              [
+                1,
+                1
+              ],
+              [
+                0,
+                5
+              ],
+              [
+                1,
+                1
+              ],
+              [
+                0,
+                5
+              ],
+              [
+                1,
+                1
+              ],
+              [
+                0,
+                5
+              ],
+              [
+                1,
+                1
+              ],
+              [
+                0,
+                5
+              ],
+              [
+                1,
+                1
+              ],
+              [
+                0,
+                5
+              ],
+              [
+                1,
+                1
+              ],
+              [
+                0,
+                15
+              ],
+              [
+                1,
+                1
+              ],
+              [
+                0,
+                3
+              ],
+              [
+                1,
+                1
+              ],
+              [
+                0,
+                1
+              ],
+              [
+                1,
+                1
+              ],
+              [
+                0,
+                3
+              ],
+              [
+                1,
+                1
+              ],
+              [
+                0,
+                1
+              ],
+              [
+                1,
+                1
+              ],
+              [
+                0,
+                3
+              ],
+              [
+                1,
+                1
+              ],
+              [
+                0,
+                1
+              ],
+              [
+                1,
+                1
+              ],
+              [
+                0,
+                3
+              ],
+              [
+                1,
+                1
+              ],
+              [
+                0,
+                1
+              ],
+              [
+                1,
+                1
+              ],
+              [
+                0,
+                3
+              ],
+              [
+                1,
+                1
+              ],
+              [
+                0,
+                14
+              ],
+              [
+                1,
+                3
+              ],
+              [
+                0,
+                3
+              ],
+              [
+                1,
+                3
+              ],
+              [
+                0,
+                3
+              ],
+              [
+                1,
+                3
+              ],
+              [
+                0,
+                3
+              ],
+              [
+                1,
+                3
+              ],
+              [
+                0,
+                3
+              ],
+              [
+                1,
+                3
+              ],
+              [
+                0,
+                3
+              ],
+              [
+                1,
+                3
+              ],
+              [
+                0,
+                3
+              ],
+              [
+                1,
+                1
+              ],
+              [
+                0,
+                1
+              ],
+              [
+                1,
+                1
+              ],
+              [
+                0,
+                3
+              ],
+              [
+                1,
+                1
+              ],
+              [
+                0,
+                1
+              ],
+              [
+                1,
+                1
+              ],
+              [
+                0,
+                3
+              ],
+              [
+                1,
+                1
+              ],
+              [
+                0,
+                1
+              ],
+              [
+                1,
+                1
+              ],
+              [
+                0,
+                3
+              ],
+              [
+                1,
+                1
+              ],
+              [
+                0,
+                1
+              ],
+              [
+                1,
+                1
+              ],
+              [
+                0,
+                3
+              ],
+              [
+                1,
+                1
+              ],
+              [
+                0,
+                1
+              ],
+              [
+                1,
+                1
+              ],
+              [
+                0,
+                3
+              ],
+              [
+                1,
+                1
+              ],
+              [
+                0,
+                1
+              ],
+              [
+                1,
+                1
+              ],
+              [
+                0,
+                3
+              ],
+              [
+                1,
+                1
+              ],
+              [
+                0,
+                1
+              ],
+              [
+                1,
+                1
+              ],
+              [
+                0,
+                3
+              ],
+              [
+                1,
+                1
+              ],
+              [
+                0,
+                1
+              ],
+              [
+                1,
+                1
+              ],
+              [
+                0,
+                3
+              ],
+              [
+                1,
+                1
+              ],
+              [
+                0,
+                5
+              ],
+              [
+                1,
+                1
+              ],
+              [
+                0,
+                4
+              ],
+              [
+                1,
+                2
+              ],
+              [
+                0,
+                2
+              ],
+              [
+                1,
+                1
+              ],
+              [
+                0,
+                1
+              ],
+              [
+                1,
+                2
+              ],
+              [
+                0,
+                2
+              ],
+              [
+                1,
+                1
+              ],
+              [
+                0,
+                1
+              ],
+              [
+                1,
+                2
+              ],
+              [
+                0,
+                2
+              ],
+              [
+                1,
+                1
+              ],
+              [
+                0,
+                1
+              ],
+              [
+                1,
+                2
+              ],
+              [
+                0,
+                2
+              ],
+              [
+                1,
+                1
+              ],
+              [
+                0,
+                1
+              ],
+              [
+                1,
+                2
+              ],
+              [
+                0,
+                2
+              ],
+              [
+                1,
+                1
+              ],
+              [
+                0,
+                1
+              ],
+              [
+                1,
+                1
+              ],
+              [
+                0,
+                5
+              ],
+              [
+                1,
+                1
+              ],
+              [
+                0,
+                5
+              ],
+              [
+                1,
+                1
+              ],
+              [
+                0,
+                5
+              ],
+              [
+                1,
+                1
+              ],
+              [
+                0,
+                5
+              ],
+              [
+                1,
+                1
+              ],
+              [
+                0,
+                5
+              ],
+              [
+                1,
+                1
+              ],
+              [
+                0,
+                5
+              ],
+              [
+                1,
+                1
+              ],
+              [
+                0,
+                5
+              ],
+              [
+                1,
+                1
+              ],
+              [
+                0,
+                64
+              ]
+            ],
+            "seconds": [
+              0,
+              39,
+              77,
+              115,
+              154
+            ]
+          }
+        ]
+      }
+    ],
+    "findings": [
+      {
+        "severity": "Info",
+        "code": "mpeg-audio.mp3-surround",
+        "message": "The stream is MP3 Surround: its 7247 bytes of ancillary data hold 156 elements of spatial data, 156 of them with a CRC-12 that holds, from which an MP3 Surround decoder restores 5.1 channels. They are decoded and measured here; decoders without MP3 Surround support play only the stereo downmix.",
+        "offset": 0,
+        "length": 65052,
+        "path": [
+          0,
+          1
+        ],
+        "count": 1
+      }
+    ]
+  }
+]

@@ -26,6 +26,9 @@ public sealed partial class MpegAudioParser : IFormatParser, ICodecParser
     // The frames the mp3PRO scan decides are lost reach the decoder as unreadable; set, they are fed as the core's frames, for the cross-check dump that plays the core alone (tests/Encspect.PcmDump).
     public bool FeedsLostFramesAsCore { get; init; }
 
+    // Set, an MP3 Surround stream is decoded as its stereo downmix alone, by the plain decoder, for the same dump.
+    public bool DecodesSurroundAsCore { get; init; }
+
     public string Name => "MPEG Audio";
 
     public string Id => CodecId;
@@ -125,6 +128,7 @@ public sealed partial class MpegAudioParser : IFormatParser, ICodecParser
         var findings = new FindingCollector(map);
         var build = new BuildContext { Stretches = stretches, Map = map, Failing = failing, Losses = losses, IsContained = isContained, AreRecords = areRecords };
         var stream = new StreamState(blocks, findings, build, new BitReservoir(build.Runs, blocks.Hop), [], [], context.CancellationToken) { Context = context };
+        stream.Feed.IsSurroundAsCore = DecodesSurroundAsCore;
         long position = context.Reader.Start;
         if (areRecords)
         {
@@ -600,6 +604,7 @@ public sealed partial class MpegAudioParser : IFormatParser, ICodecParser
                 Earlier = placement.Value.Earlier,
                 ReservoirFill = (int)Math.Min(placement.Value.Reservoir, (1 << info.MainDataBegin.Length) - 1),
                 HasMainData = placement.Value is { Problem: MainDataProblem.None or MainDataProblem.AcrossGap, Overflows: false, IsLost: false },
+                HasMainDataInHeaderFrame = placement.Value is { Problem: MainDataProblem.InHeaderFrame, Overflows: false, IsLost: false },
             };
             if (isComplete)
             {
@@ -1609,7 +1614,9 @@ public sealed partial class MpegAudioParser : IFormatParser, ICodecParser
                 break;
             case MainDataProblem.InHeaderFrame:
                 findings.Add(Severity.Warning, "mpeg-audio.main-data-in-vbr-header-frame", frame, count =>
-                    $"{Frames(count, "has", "have")} main data that reaches back into the Xing, Info or VBRI header frame before {(count == 1 ? "it" : "them")}, the first at {findings.At(position)}. minimp3 decodes {(count == 1 ? "it" : "them")} from its bytes, mpg123 and ffmpeg skip that frame and decode {(count == 1 ? "it" : "them")} with data missing; the stream was probably cut and the header frame written afterwards.");
+                    $"{Frames(count, "has", "have")} main data that reaches back into the Xing, Info or VBRI header frame before {(count == 1 ? "it" : "them")}, the first at {findings.At(position)}. {(findings.HeaderFrameDecoded.Any(r => position >= r.From && position < r.To)
+                        ? "The bytes are used here, as an MP3 Surround decoder and minimp3 use them (a converter of stereo files writes such a file); mpg123 and ffmpeg skip that frame and decode with data missing."
+                        : "minimp3 decodes from its bytes, mpg123 and ffmpeg skip that frame and decode with data missing; a stream cut and given a header frame afterwards looks like this.")}");
                 break;
             case MainDataProblem.AcrossGap:
                 findings.Add(Severity.Warning, "mpeg-audio.reservoir-across-gap", frame, count =>
@@ -2011,6 +2018,7 @@ public sealed partial class MpegAudioParser : IFormatParser, ICodecParser
         private const byte UndefinedScalefactorFlag = 16;
         private const byte UnreadableFlag = 32;
         private const byte MainDataFlag = 64;
+        private const byte HeaderMainDataFlag = 128;
 
         private readonly ushort _crc;
         private readonly ushort _computedCrc;
@@ -2100,6 +2108,14 @@ public sealed partial class MpegAudioParser : IFormatParser, ICodecParser
         {
             get => (_flags & MainDataFlag) != 0;
             init => _flags = value ? (byte)(_flags | MainDataFlag) : _flags;
+        }
+
+        // The frame's main data begin in the VBR header frame before it. The plain decoder withholds it, as mpg123 and FFmpeg skip that frame; MP3 Surround's feeds it,
+        // as its reference decoder keeps the header frame's bytes in the reservoir.
+        public bool HasMainDataInHeaderFrame
+        {
+            get => (_flags & HeaderMainDataFlag) != 0;
+            init => _flags = value ? (byte)(_flags | HeaderMainDataFlag) : _flags;
         }
 
         public int DataLength { get => _dataLength; init => _dataLength = (ushort)value; }
@@ -2413,6 +2429,9 @@ public sealed partial class MpegAudioParser : IFormatParser, ICodecParser
 
         // "0x" and the file offset of the image position.
         public ImageMap? Map => map;
+
+        // Where the streams lie that are decoded with the bytes of their header frame, as MP3 Surround is, in image offsets.
+        public List<(long From, long To)> HeaderFrameDecoded { get; } = [];
 
         public string At(long position) => MpegAudioParser.At(map, position);
 
