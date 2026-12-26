@@ -44,8 +44,8 @@ internal sealed class FrameDecoder : IFrameDecoder
     private int _stride;
 
     // The decode whose output is written, and after a loss a second one that starts from another state.
-    private Engine _first;
-    private Engine? _second;
+    private Engine _written;
+    private Engine? _twin;
     private IPcmSink? _sink;
     private long _withheldUntil;
     private bool _lostBefore;
@@ -65,7 +65,7 @@ internal sealed class FrameDecoder : IFrameDecoder
             _streamChannels[s] = s < coupled ? 2 : 1;
         }
 
-        _first = new Engine(_streamChannels, head.OutputGain);
+        _written = new Engine(_streamChannels, head.OutputGain);
         int sources = head.Family == 3 ? streams + coupled : _channels;
         _mappingStream = new int[sources];
         _mappingChannel = new int[sources];
@@ -213,7 +213,7 @@ internal sealed class FrameDecoder : IFrameDecoder
         long withheldBefore = _withheldUntil;
         WithholdReason reasonBefore = _withheldReason;
         _stride = Math.Max(_stride, samples);
-        Packet packet = DecodePacket(_first, lent, samples);
+        Packet packet = DecodePacket(_written, lent, samples);
         if (packet.EmptyFramesEnd > 0)
         {
             RaiseWithheld(frame.FirstSample + packet.EmptyFramesEnd, WithholdReason.EmptyFrame);
@@ -224,8 +224,8 @@ internal sealed class FrameDecoder : IFrameDecoder
         WithholdReason unmeasuredReason = _spanReason;
         if (_span.IsOpen)
         {
-            DecodePacket(_second!, lent, samples);
-            unmeasured = _span.Compare<float>(frame.FirstSample, samples, !packet.Restarted, _first.Planar, _second!.Planar, _stride, _channels, 1.0 / 32768);
+            DecodePacket(_twin!, lent, samples);
+            unmeasured = _span.Compare<float>(frame.FirstSample, samples, !packet.Restarted, _written.Planar, _twin!.Planar, _stride, _channels, 1.0 / 32768);
         }
 
         // The frames before the first one of no bytes are written: the withheld span of that frame starts at it, not at the packet.
@@ -238,7 +238,7 @@ internal sealed class FrameDecoder : IFrameDecoder
         // Only the positions of decoded packets are withheld: a packet lost inside the span is lost, and the measurer counts it so from the jump.
         _context.Withhold(frame.FirstSample, skip, reasonBefore);
 
-        float[] planar = _first.Planar;
+        float[] planar = _written.Planar;
         if (count > 0)
         {
             if (unmeasured > skip)
@@ -272,8 +272,8 @@ internal sealed class FrameDecoder : IFrameDecoder
         if (frame.FailsChecksum)
         {
             // The decoder keeps its state, as after a sound packet, and the second one starts from none (docs/design/damaged-units.md).
-            _second ??= new Engine(_streamChannels, _head.OutputGain);
-            _second.Reset();
+            _twin ??= new Engine(_streamChannels, _head.OutputGain);
+            _twin.Reset();
             _span.Open(frame.FirstSample + samples, frame.FirstSample + samples);
             _spanReason = WithholdReason.ChecksumFailed;
         }
@@ -286,12 +286,12 @@ internal sealed class FrameDecoder : IFrameDecoder
     {
         if (!_span.IsOpen)
         {
-            Engine spare = _second ?? new Engine(_streamChannels, _head.OutputGain);
-            _second = _first;
-            _first = spare;
+            Engine spare = _twin ?? new Engine(_streamChannels, _head.OutputGain);
+            _twin = _written;
+            _written = spare;
         }
 
-        _first.Reset();
+        _written.Reset();
         RaiseWithheld(position + Preroll, WithholdReason.AfterGap);
         _span.Open(position, position + Preroll);
         _spanReason = WithholdReason.AfterGap;

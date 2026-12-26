@@ -25,8 +25,8 @@ public class MeasuredBoundTests(ITestOutputHelper output)
 
     private static readonly Case[] Cases =
     [
-        new("Speex", "speex", Units, ["ogg/external-speexenc-wb-vbr.spx", "ogg/external-speexenc-*.spx", "ogg/external-ffmpeg-libspeex-*.spx", "ogg/sample-kit/*.spx"], 2007),
-        new("Opus", "opus", Units, ["ogg/external-opusenc-speech.opus", "ogg/external-*.opus", "ogg/sample-kit/*.opus"], 22973),
+        new("Speex", "speex", Units, ["ogg/external-speexenc-wb-vbr.spx", "ogg/*.spx", "ogg/sample-kit/*.spx", "matroska/*.mka", "mp4/*.m4a"]),
+        new("Opus", "opus", Units, ["ogg/external-opusenc-speech.opus", "ogg/*.opus", "ogg/sample-kit/*.opus", "matroska/*.mka", "matroska/*.webm", "mp4/*.m4a", "mp4/*.mp4"]),
         new("Vorbis", "vorbis", Units, ["ogg/external-oggenc-q5.ogg", "ogg/external-*.ogg", "ogg/sample-kit/*.ogg"]),
         new("AC-3", "ac-3", OwnChecks, ["ac3/external-aften-stereo-192k-blocksw.ac3", "ac3/external-*.ac3"]),
         new("E-AC-3", "e-ac-3", OwnChecks, ["ac3/external-ffmpeg-eac3-stereo-96k.eac3", "ac3/external-*.eac3", "ac3/eac3-*.eac3"]),
