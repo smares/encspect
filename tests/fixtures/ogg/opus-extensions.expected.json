@@ -1,0 +1,433 @@
+{
+ "description": "An Opus stream whose packets carry extensions in their padding (draft-ietf-mlcodec-opus-extension-07): plain zero padding, unassigned IDs, ID 124 (Opus HD) taking the rest, DRED's marker on ID 126 and ID 126 without it, \"Repeat These Extensions\" over two frames, frame separators, a cut extension, padding that is not extension data, padding bytes before an extension and more extensions than are listed one by one. The payloads are not real coded data.",
+ "length": 1736,
+ "regions": [
+  {
+   "name": "Ogg",
+   "offset": 0,
+   "length": 1736
+  }
+ ],
+ "pages": [
+  {
+   "name": "Page",
+   "offset": 0,
+   "length": 47,
+   "serial": 252641360,
+   "sequence": 0,
+   "granule": 0,
+   "flags": 2,
+   "crc_ok": true
+  },
+  {
+   "name": "Page",
+   "offset": 47,
+   "length": 82,
+   "serial": 252641360,
+   "sequence": 1,
+   "granule": 0,
+   "flags": 0,
+   "crc_ok": true
+  },
+  {
+   "name": "Page",
+   "offset": 129,
+   "length": 1607,
+   "serial": 252641360,
+   "sequence": 2,
+   "granule": 26880,
+   "flags": 4,
+   "crc_ok": true
+  }
+ ],
+ "streams": [
+  {
+   "serial": "0x0F0F0050",
+   "codec": "Opus",
+   "link": 1,
+   "pages": 3,
+   "packets": 26,
+   "has_eos": true,
+   "opus": {
+    "header": {
+     "Magic Signature": "OpusHead",
+     "Version": "1",
+     "Channels": "1",
+     "Channel Layout": "Mono: front center",
+     "Pre-skip": "312 samples",
+     "Input Sample Rate": "48000 Hz",
+     "Output Gain": "+0.00 dB",
+     "Mapping Family": "0 (mono or stereo)"
+    },
+    "comment": {
+     "vendor": "Encspect fixture",
+     "comments": [
+      "TITLE=Opus fixture"
+     ]
+    },
+    "packets": [
+     [
+      180,
+      59
+     ],
+     [
+      239,
+      50
+     ],
+     [
+      289,
+      56
+     ],
+     [
+      345,
+      67
+     ],
+     [
+      412,
+      47
+     ],
+     [
+      459,
+      95
+     ],
+     [
+      554,
+      91
+     ],
+     [
+      645,
+      48
+     ],
+     [
+      693,
+      48
+     ],
+     [
+      741,
+      55
+     ],
+     [
+      796,
+      49
+     ],
+     [
+      845,
+      113
+     ],
+     [
+      958,
+      59
+     ],
+     [
+      1017,
+      50
+     ],
+     [
+      1067,
+      56
+     ],
+     [
+      1123,
+      67
+     ],
+     [
+      1190,
+      47
+     ],
+     [
+      1237,
+      95
+     ],
+     [
+      1332,
+      91
+     ],
+     [
+      1423,
+      48
+     ],
+     [
+      1471,
+      48
+     ],
+     [
+      1519,
+      55
+     ],
+     [
+      1574,
+      49
+     ],
+     [
+      1623,
+      113
+     ]
+    ],
+    "tocs": [
+     [
+      [
+       31,
+       0,
+       3,
+       1
+      ]
+     ],
+     [
+      [
+       31,
+       0,
+       3,
+       1
+      ]
+     ],
+     [
+      [
+       31,
+       0,
+       3,
+       1
+      ]
+     ],
+     [
+      [
+       31,
+       0,
+       3,
+       1
+      ]
+     ],
+     [
+      [
+       31,
+       0,
+       3,
+       1
+      ]
+     ],
+     [
+      [
+       31,
+       0,
+       3,
+       2
+      ]
+     ],
+     [
+      [
+       31,
+       0,
+       3,
+       2
+      ]
+     ],
+     [
+      [
+       31,
+       0,
+       3,
+       1
+      ]
+     ],
+     [
+      [
+       31,
+       0,
+       3,
+       1
+      ]
+     ],
+     [
+      [
+       31,
+       0,
+       3,
+       1
+      ]
+     ],
+     [
+      [
+       31,
+       0,
+       3,
+       1
+      ]
+     ],
+     [
+      [
+       31,
+       0,
+       3,
+       1
+      ]
+     ],
+     [
+      [
+       31,
+       0,
+       3,
+       1
+      ]
+     ],
+     [
+      [
+       31,
+       0,
+       3,
+       1
+      ]
+     ],
+     [
+      [
+       31,
+       0,
+       3,
+       1
+      ]
+     ],
+     [
+      [
+       31,
+       0,
+       3,
+       1
+      ]
+     ],
+     [
+      [
+       31,
+       0,
+       3,
+       1
+      ]
+     ],
+     [
+      [
+       31,
+       0,
+       3,
+       2
+      ]
+     ],
+     [
+      [
+       31,
+       0,
+       3,
+       2
+      ]
+     ],
+     [
+      [
+       31,
+       0,
+       3,
+       1
+      ]
+     ],
+     [
+      [
+       31,
+       0,
+       3,
+       1
+      ]
+     ],
+     [
+      [
+       31,
+       0,
+       3,
+       1
+      ]
+     ],
+     [
+      [
+       31,
+       0,
+       3,
+       1
+      ]
+     ],
+     [
+      [
+       31,
+       0,
+       3,
+       1
+      ]
+     ]
+    ],
+    "statistics": {
+     "Packets": "24",
+     "Frames": "28",
+     "Coded Samples": "26880 samples",
+     "Start Trimming": "312 samples",
+     "Start Offset": "0 samples",
+     "End Trimming": "0 samples",
+     "Samples": "26568 samples",
+     "Duration": "0.553 s",
+     "Average Bitrate": "22.2 kbps",
+     "Minimum Bitrate": "18.2 kbps",
+     "Maximum Bitrate": "45.2 kbps",
+     "Bitrate Mode": "variable",
+     "Bitrate Distribution": null,
+     "Bitrate Distribution/0 to 31 kbps": "22 packets (91.7%)",
+     "Bitrate Distribution/32 to 63 kbps": "2 packets (8.3%)",
+     "Packet Sizes": "47 to 113 bytes, 64.8 on average",
+     "Modes": "1 mode",
+     "Modes/CELT-only": "28 frames (100.0%)",
+     "Bandwidths": "1 bandwidth",
+     "Bandwidths/Fullband (20 kHz)": "28 frames (100.0%)",
+     "Coded Bandwidth": null,
+     "Coded Bandwidth/Lowest": "20000 Hz",
+     "Coded Bandwidth/Most Common": "20000 Hz",
+     "Coded Bandwidth/Highest": "20000 Hz",
+     "Frame Sizes": "1 size",
+     "Frame Sizes/20 ms": "28 frames (100.0%)",
+     "Channel Coding": "0 stereo packets",
+     "Channel Coding/Stereo": "0 packets (0.0%)",
+     "Channel Coding/Mono": "24 packets (100.0%)",
+     "Frame Packing": "1 code",
+     "Frame Packing/Code 3 (any number of frames)": "24 packets (100.0%)",
+     "Padding": "98 bytes",
+     "Extensions": "266 bytes",
+     "Extensions/ID 5": "4 packets, 6 bytes (0.4% of the packet bytes)",
+     "Extensions/ID 40": "2 packets, 10 bytes (0.6% of the packet bytes)",
+     "Extensions/Opus HD": "2 packets, 26 bytes (1.7% of the packet bytes)",
+     "Extensions/DRED": "2 packets, 48 bytes (3.1% of the packet bytes)",
+     "Extensions/ID 126": "2 packets, 8 bytes (0.5% of the packet bytes)",
+     "Extensions/ID 4": "2 packets, 6 bytes (0.4% of the packet bytes)",
+     "Extensions/ID 50": "2 packets, 16 bytes (1.0% of the packet bytes)",
+     "Extensions/ID 3": "4 packets, 142 bytes (9.1% of the packet bytes)",
+     "Extensions/ID 6": "4 packets, 4 bytes (0.3% of the packet bytes)"
+    }
+   }
+  }
+ ],
+ "stream_infos": [
+  {
+   "codec": "Opus",
+   "sample_rate": 48000,
+   "channels": 1,
+   "samples": 26568,
+   "lost_samples": 0,
+   "duration": 0.5535,
+   "average_bitrate": 22.228571428571428,
+   "is_vbr": true,
+   "channel_mode": "Mono",
+   "channel_layout": [
+    "front center"
+   ],
+   "playback_group": 1
+  }
+ ],
+ "findings": [
+  {
+   "code": "opus.hd-not-decoded",
+   "contains": "2 packets carry extension 124"
+  }
+ ],
+ "crosscheck": {
+  "valid": true
+ }
+}

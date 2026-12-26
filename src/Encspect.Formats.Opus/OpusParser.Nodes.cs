@@ -41,7 +41,7 @@ public sealed partial class OpusParser
             : ranges is null ? null : new MappedBytes(new byte[bytes], ranges));
         if (records.StreamCount == 1)
         {
-            return PartFields(records, records.Part(index, 0), at, 0);
+            return PartFields(records, index, 0, records.Part(index, 0), at, 0);
         }
 
         var nodes = new List<Node>();
@@ -56,7 +56,7 @@ public sealed partial class OpusParser
 
             Node stream = at.Bytes($"Stream {s}", start, start + part.Length, part.HasToc ? Toc.Describe(part.TocByte) : "empty",
                 s < records.StreamCount - 1 ? Explain.StreamSelfDelimited : Explain.StreamLast);
-            foreach (Node child in PartFields(records, part, at, start))
+            foreach (Node child in PartFields(records, index, s, part, at, start))
             {
                 stream.Add(child);
             }
@@ -70,7 +70,7 @@ public sealed partial class OpusParser
 
     // One stream's part as RFC 6716 lays it out (sections 3.1 and 3.2): the TOC byte, for code 3
     // the frame count byte and the padding length, the frame lengths, the frames, the padding.
-    private static List<Node> PartFields(Records records, PartRecord part, Place at, int start)
+    private static List<Node> PartFields(Records records, int index, int stream, PartRecord part, Place at, int start)
     {
         var nodes = new List<Node>();
         if (!part.HasToc)
@@ -140,7 +140,15 @@ public sealed partial class OpusParser
 
         if (position < end)
         {
-            nodes.Add(at.Bytes("Padding", position, end, NodeValue.Integer(end - position, "bytes", "byte"), Explain.Padding));
+            List<Node> extensions = ExtensionNodes(records, index, stream, part, at, position, out long extensionBytes);
+            Node padding = at.Bytes("Padding", position, end, NodeValue.Integer(end - position - extensionBytes, "bytes", "byte"),
+                extensions.Count > 0 ? Explain.PaddingWithExtensions : Explain.Padding, extensions.Count > 0 ? Topics.OpusExtensions : null);
+            foreach (Node extension in extensions)
+            {
+                padding.Add(extension);
+            }
+
+            nodes.Add(padding);
         }
 
         return nodes;
@@ -158,9 +166,9 @@ public sealed partial class OpusParser
     // through its ranges when it spans pages.
     private sealed class Place(long offset, MappedBytes? mapped)
     {
-        public Node Bytes(string name, int start, int end, NodeValue? value, string description) => mapped is null
-            ? new Node(name, offset + start, end - start, value) { Description = description }
-            : Node.FromMapped(name, mapped, start, end, value, description: description);
+        public Node Bytes(string name, int start, int end, NodeValue? value, string description, string? topic = null) => mapped is null
+            ? new Node(name, offset + start, end - start, value) { Description = description, Topic = topic }
+            : Node.FromMapped(name, mapped, start, end, value, description: description, topic: topic);
 
         public Node Bits(string name, long start, long end, NodeValue? value, string description) => mapped is null
             ? Node.FromBits(name, offset, start, end, value, description: description)
