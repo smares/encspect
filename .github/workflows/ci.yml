@@ -844,7 +844,7 @@ jobs:
       - name: Install ffmpeg, madplay and mpg123
         run: |
           bash scripts/ci/apt_update.sh
-          bash scripts/ci/apt_install.sh ffmpeg madplay mpg123 php-cli mediainfo python3-numpy
+          bash scripts/ci/apt_install.sh ffmpeg madplay mpg123 php-cli mediainfo python3-numpy autoconf automake libtool libltdl-dev
 
       - name: Cross-check the MPEG fixtures
         run: python3 scripts/fixtures/crosscheck_mpeg_fixtures.py

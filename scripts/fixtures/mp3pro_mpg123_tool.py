@@ -2,7 +2,7 @@
 
 The patched decoder is a black box: mpg123's release archive (LGPL 2.1) and the patch (the repository states the MIT license) are fetched by SHA-256
 into the download cache (the git-ignored .cache/mp3pro-mpg123, or ENCSPECT_DOWNLOAD_CACHE), the patch is applied and the result built with its
-Autotools; neither is read, nothing of them is committed, and the output of patch, configure and make goes to a log that is not shown, since a
+Autotools; neither is read, nothing of them is committed, and the output of patch, autoreconf, configure and make goes to a log that is not shown, since a
 compiler quotes source in its messages. A failed step reports its exit status and the log's path only.
 
     mpg123 1.34.1: https://mpg123.de, the release archive (SourceForge as the second address)
@@ -56,6 +56,8 @@ def build():
     log = root / "build.log"
     log.unlink(missing_ok=True)
     step(["patch", "-p1", "--no-backup-if-mismatch", "-i", str(root / PATCH)], source, log)
+    # The patch adds source files to the Automake input, so the build files are made anew; without this, make asks for the very Automake version of the release archive.
+    step(["autoreconf", "-fi"], source, log)
     step(["./configure", "--disable-shared", "--enable-static", "--with-audio=dummy"], source, log)
     step(["make", f"-j{os.cpu_count() or 2}"], source, log)
     stamp.write_text("")
