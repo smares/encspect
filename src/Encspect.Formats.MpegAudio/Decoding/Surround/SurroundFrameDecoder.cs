@@ -86,17 +86,17 @@ internal sealed class SurroundFrameDecoder : IFrameDecoder
 
         _isFresh = false;
 
-        // An element whose length does not fit, or none where elements have begun, shows that the frames may not be the stream's own, as after dropped or repeated
-        // ones: the core's output counts as lost, and what its bit reservoir reaches into as well.
-        bool isUnitLost = Record is { Status: SurroundStatus.BadLength } || (Record is null && _isStarted && !header.IsMono);
+        // A damaged element, or none where elements have begun, shows that the frame or its neighbors may be wrong, as with damaged main data or after dropped or
+        // repeated frames: the core's output counts as lost, and what its bit reservoir reaches into as well.
+        bool isElementFailed = Record is { Status: SurroundStatus.CrcFailed };
+        bool isUnitLost = isElementFailed || Record is { Status: SurroundStatus.BadLength } || (Record is null && _isStarted && !header.IsMono);
         if (frame.FailsChecksum || isUnitLost)
         {
-            _damage ??= frame.FailsChecksum ? WithholdReason.ChecksumFailed : WithholdReason.NoSurroundElement;
+            _damage ??= frame.FailsChecksum || isElementFailed ? WithholdReason.ChecksumFailed : WithholdReason.NoSurroundElement;
             _synthesis.DoubtAudio();
             _doubtfulSets = Math.Max(_doubtfulSets, isUnitLost ? 6 : 4);
         }
 
-        bool isElementFailed = Record is { Status: SurroundStatus.CrcFailed };
         (bool isApplied, long doubtfulFrom) = Synthesize(header, frame.FirstSample, isElementFailed ? WithholdReason.ChecksumFailed : WithholdReason.NoSurroundElement);
 
         bool isSkippedSecond = isTwoChannel && Step(ref _skipSecond);

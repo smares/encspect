@@ -221,7 +221,7 @@ internal sealed class SurroundSynthesis
         }
     }
 
-    // Each band's margin on its steadiness: per bin 4 times the averages' factor to the power of the sets since, times the reference energy over the present one,
+    // Each band's margin on its steadiness: per bin the averages' factor to the power of the sets since, times the reference energy over the present one,
     // weighted as the steadiness is.
     [MethodImpl(MethodImplOptions.AggressiveOptimization)]
     private void Margins(SurroundBounds bounds)
