@@ -2,8 +2,8 @@
 """Writes MPEG audio fixtures with real encoders: LAME 3.100, TwoLAME 0.4.0, Shine 3.1.1, ffmpeg 6.1 with
 libmp3lame, libshine and its own MP2 encoder, the Helix MP3 Encoder 5.2.4, its A1 re-coding fork and 5.0 r11 (helix_tool.py),
 Fraunhofer's MP3 Surround encoder 1.5 (fhg_tool.py), which also writes plain MP3, VBRI headers and
-Original File Length (OFL) blocks, Xing's tompg 3.0 under Wine (xing_tool.py), the only external
-source of Layer I here, BladeEnc 0.80 to 0.94.2 (blade_tool.py), LAME 3.90.1 to 3.94 beta 1, 3.98 beta 8, 3.99 alpha 12,
+Original File Length (OFL) blocks, Xing's tompg 3.0 under Wine (xing_tool.py), the first external
+source of Layer I here, CrO2 0.5.0 built from source (cro2_tool.py, the second), BladeEnc 0.80 to 0.94.2 (blade_tool.py), LAME 3.90.1 to 3.94 beta 1, 3.98 beta 8, 3.99 alpha 12,
 3.99.5, 3.101 and 4.0 built from source (old_lame_tool.py), the Windows builds of LAME 3.91 and HydrogenAudio's 3.90.3 under Wine
 (lame_win_tool.py) and Gogo-no-coda 3.12 under Wine (gogo_tool.py). Besides a tone, some encode two seconds of tones, noise, clicks
 and a chord, which give each encoder's habits room to show, or silence.
@@ -84,6 +84,7 @@ import tempfile
 import wave
 
 import blade_tool
+import cro2_tool
 import fhg_acm_tool
 import fhg_tool
 import gogo_tool
@@ -101,6 +102,7 @@ import old_lame_tool
 import philips_mc_tool
 import stream_stats
 import vbr_tags
+import wma_signals
 import xing_tool
 from conformance_mpeg_audio import guessenc as guessenc_multichannel
 from crosscheck_mpeg_fixtures import (decoded_onset, decoded_samples, guessenc_guess, guessenc_ofl, guessenc_stream, guessenc_summary,
@@ -127,6 +129,10 @@ def write_tone(path, rate, channels, seconds=0.5, signal="tone"):
     then noise with clicks, then a pause and a chord. "long-music": that, three times, in six seconds, with
     different content in each channel. "silence": all zeros."""
     loop = None
+    if signal == "wma-tones":
+        # wma_signals.py's "tones" for 1 s: a tone per channel with noise bursts, on which CrO2's mixed mode picks both stereo and joint stereo.
+        wma_signals.write(path, rate, channels, 16, 1.0, "tones")
+        return
     if signal == "magic-flute":
         musopen_tool.write_wav(path)
         return
@@ -353,6 +359,17 @@ FIXTURES = [
      dict(version="1", layer=2, sample_rate=44100, channel_mode="Stereo", bitrate=192, info_frame=False, signal="music")),
     ("external-xing-layer1", ".mp1", 44100, 2, ["tompg", "-L1", "-B192", "-M0"],
      dict(version="1", layer=1, sample_rate=44100, channel_mode="Stereo", bitrate=384, info_frame=False, signal="music")),
+    # CrO2 (cro2_tool.py) writes PASC: Layer I at 384 kbit/s without a CRC, the padding slot zero; -b 192 writes mono.
+    ("external-cro2-stereo", ".mp1", 44100, 2, ["cro2", "-m", "s"],
+     dict(version="1", layer=1, sample_rate=44100, channel_mode="Stereo", bitrate=384, info_frame=False, golden_hides=["frames"], signal="wma-tones")),
+    ("external-cro2-joint", ".mp1", 44100, 2, ["cro2", "-m", "j"],
+     dict(version="1", layer=1, sample_rate=44100, channel_mode="Joint stereo", bitrate=384, info_frame=False, golden_hides=["frames"], signal="wma-tones")),
+    ("external-cro2-dual", ".mp1", 48000, 2, ["cro2", "-m", "d"],
+     dict(version="1", layer=1, sample_rate=48000, channel_mode="Dual channel", bitrate=384, info_frame=False, golden_hides=["frames"])),
+    ("external-cro2-mono", ".mp1", 32000, 1, ["cro2", "-m", "m", "-b", "192"],
+     dict(version="1", layer=1, sample_rate=32000, channel_mode="Mono", bitrate=192, info_frame=False, golden_hides=["frames"])),
+    ("external-cro2-mixed", ".mp1", 44100, 2, ["cro2", "-m", "x"],
+     dict(version="1", layer=1, sample_rate=44100, channel_mode="Stereo", bitrate=384, info_frame=False, golden_hides=["frames"], channel_mode_changes=True, signal="wma-tones")),
     # BladeEnc codes plain stereo or mono, switches to short blocks, never uses scalefactor
     # scaling and leaves ancillary data at most in its last frame.
     ("external-blade-stereo", ".mp3", 44100, 2, ["bladeenc", "-128"],
@@ -1105,6 +1122,9 @@ def detected_encoder(command, tag, settings, rows, path):
     mp3guessenc finds in ancillary data where the two agree, or without a tag by that one (low). Gogo's
     "GOGO", which mp3guessenc finds, names it: with its Xing header, which holds "GOGO" as the
     quality, medium, from ancillary data alone low."""
+    if command[0] == "cro2":
+        # No trait of CrO2's frames holds against every other Layer I fixture.
+        return None
     if command[0] == "gogo":
         if guessenc_tag_lines(path).get("Encoder string") != "GOGO":
             return None
@@ -1293,6 +1313,9 @@ def encode(command, source, path, temp):
     if command[0] == "tomp3":
         helix_tool.encode_r11(HELIX_R11_ENCODER[0], command[1:], source, path)
         return
+    if command[0] == "cro2":
+        cro2_tool.encode(CRO2_ENCODER[0], command[1:], source, path)
+        return
     if command[0] == "tompg":
         xing_tool.encode(XING_ENCODER[0], command[1:], source, path)
         return
@@ -1354,7 +1377,7 @@ def encode(command, source, path, temp):
 
 def write_manifest(name, path, rate, channels, command, settings, dumper):
     signal = {"clicks": "0.5 s of a quiet 440/660 Hz tone with a click every 50 ms", "music": "2 s of tones, noise with clicks and a chord",
-              "long-music": "6 s of tones, noise with clicks and a chord, three times, different in each channel", "silence": "0.5 s of silence", "magic-flute": "Mozart's Magic Flute overture (400.8 s, 16-bit PCM from the 24-bit FLAC that Musopen released into the public domain)",
+              "long-music": "6 s of tones, noise with clicks and a chord, three times, different in each channel", "silence": "0.5 s of silence", "wma-tones": "1 s of tones with noise bursts (wma_signals.py)", "magic-flute": "Mozart's Magic Flute overture (400.8 s, 16-bit PCM from the 24-bit FLAC that Musopen released into the public domain)",
               "pink-equal": "2 s of stereo pink noise, a mid signal and a side signal as loud (uncorrelated channels)", "pink-side-12-db": "2 s of stereo pink noise, a mid signal and a side signal 12 dB lower"}.get(settings.get("signal"), "0.5 s of a 440/660 Hz tone")
     if channels == 6:
         signal = f"0.5 s of a 5.1 tone of {'/'.join(map(str, SURROUND_FREQUENCIES))} Hz"
@@ -1422,6 +1445,7 @@ HELIX_A1_ENCODER = []
 HELIX_A1_HEADS = {"hmp3-a1": {}, "hmp3-a1-keep-gain": {"HMP3_A1": "1"}}
 HELIX_HEADS = ("hmp3", *HELIX_A1_HEADS)
 XING_ENCODER = []
+CRO2_ENCODER = []
 BLADE_ENCODERS = {}
 GOGO_ENCODER = []
 MCTOOLAME_ENCODER = []
@@ -1466,6 +1490,8 @@ def main(names):
         HELIX_R11_ENCODER.append(helix_tool.build_r11())
     if "tompg" in heads:
         XING_ENCODER.append(xing_tool.fetch())
+    if "cro2" in heads:
+        CRO2_ENCODER.append(cro2_tool.build())
     for version in blade_tool.RELEASES:
         if ("bladeenc-" + version if version != "0.94.2" else "bladeenc") in heads:
             BLADE_ENCODERS[version] = blade_tool.build(version)
