@@ -23,7 +23,14 @@ must report, mostly from independent tools at the time of encoding:
 
     python3 scripts/fixtures/make_external_aac_fixtures.py --manifests-only [name ...]
 
-rewrites the manifests from the committed files without the encoders. Running the script also checks the
+rewrites the manifests from the committed files without the encoders.
+
+    python3 scripts/fixtures/make_external_aac_fixtures.py --entries-only [name ...]
+
+rewrites only what comes from the entries below and the files' lengths, without ffprobe and MP4Box: the description, command, format,
+streams, findings, cross-check settings and the fields the entries give. CI runs it and fails on a difference. It does not check the
+boxes, the units (nor the sample counts and faad's duration, which follow from their number) or the fields MP4Box reads, which it
+keeps from the committed manifest, so a field removed from an entry stays there too. Running the script also checks the
 hand-built ADTS CRC fixtures with fdk-aac's decoder, the one decoder at
 hand that verifies ADTS CRCs, and fails where its verdicts differ from what their manifests imply.
 
@@ -756,13 +763,18 @@ def description(command, name=None):
     return f"{' '.join(command)} on 1.5 s of {signal}{chapters}."
 
 
-def manifest_for(name, path, command, streams, fields, findings, check, values):
+def manifest_for(name, path, command, streams, fields, findings, check, values, committed=None):
+    """The manifest of an entry and its file. With a committed manifest, its units, boxes and fields stand in for what ffprobe and MP4Box read."""
     data = path.read_bytes()
     is_mp4 = path.suffix != ".aac"
     usac = streams[0]["codec"].startswith("xHE")
     no_ffprobe = usac or streams[0]["codec"].startswith("ER AAC ELD with SBR")
-    units = [[None, s] for s in mp4box_sample_sizes(path)] if no_ffprobe else ffprobe_packets(path)
-    boxes = [[p, None, s] for p, s in with_unlisted(path, mp4box_boxes(path))] if is_mp4 else []
+    if committed:
+        units, boxes, read_fields = committed["units"], committed["boxes"], committed["fields"]
+    else:
+        units = [[None, s] for s in mp4box_sample_sizes(path)] if no_ffprobe else ffprobe_packets(path)
+        boxes = [[p, None, s] for p, s in with_unlisted(path, mp4box_boxes(path))] if is_mp4 else []
+        read_fields = mp4box_fields(path) if is_mp4 else {}
     out = []
     for entry in streams:
         entry = dict(entry)
@@ -783,7 +795,7 @@ def manifest_for(name, path, command, streams, fields, findings, check, values):
         "boxes": boxes,
         "streams": out,
         "units": units,
-        "fields": {**(mp4box_fields(path) if is_mp4 else {}), **fields},
+        "fields": {**read_fields, **fields},
         "findings": findings,
         "crosscheck": crosscheck,
     }
@@ -805,24 +817,27 @@ def check_hand_built_crcs(checker, library):
     print("fdk-aac's decoder confirms the hand-built ADTS CRCs.")
 
 
-def rewrite_manifests(names):
+def rewrite_manifests(names, entries_only):
     """Rewrites the manifests of the committed files from their entries above and the tools that read them, without the encoders; fdk-aac's CRC
-    verdicts are kept from the manifest."""
+    verdicts are kept from the manifest. With entries_only no tool is run either: the units, boxes and fields of the committed manifest are kept
+    (CI's "fixtures are reproducible" job, which has neither the ffprobe nor the MP4Box the manifests were written with)."""
     for name, extension, command, streams, fields, findings, check in FIXTURES:
         if names and name not in names:
             continue
         path = OUT / (name + extension)
         manifest_path = OUT / (name + ".expected.json")
         old = json.loads(manifest_path.read_text(encoding="utf-8")) if manifest_path.exists() else {}
-        manifest = manifest_for(name, path, command, streams, fields, findings, check, None)
+        if entries_only and not old:
+            sys.exit(f"{name}: no committed manifest; write it with --manifests-only")
+        manifest = manifest_for(name, path, command, streams, fields, findings, check, None, old if entries_only else None)
         if "fdk_crc_errors" in old:
             manifest["fdk_crc_errors"] = old["fdk_crc_errors"]
         manifest_path.write_text(json.dumps(manifest, indent=1, ensure_ascii=False) + "\n", encoding="utf-8")
 
 
 def main(names):
-    if names[:1] == ["--manifests-only"]:
-        rewrite_manifests(names[1:])
+    if names[:1] in (["--manifests-only"], ["--entries-only"]):
+        rewrite_manifests(names[1:], names[0] == "--entries-only")
         return
     check_versions()
     selected = [f for f in FIXTURES if (not names or f[0] in names) and f[2][0] not in ("afconvert", "xaacenc", "make_usac_fixtures.py", "make_eld_mps_fixtures.py", "eld_encode")]
