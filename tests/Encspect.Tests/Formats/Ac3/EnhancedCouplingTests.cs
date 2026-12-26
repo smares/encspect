@@ -83,4 +83,16 @@ public class EnhancedCouplingTests
         double reference = Enumerable.Range(37, 72).Sum(bin => (double)current[bin] * current[bin]);
         Assert.InRange(energy / reference, 0.2, 5.0);
     }
+
+    // A lost or failed frame's coupling channel is read by the block before it, and by the first block after it, whose overlap carries it on (Annex E 3.5.5): both are left out
+    // (docs/design/measured-bound.md).
+    [Theory]
+    [InlineData("LostUnit", 4)]
+    [InlineData("FlippedUnit", 8)]
+    public void WhatIsMeasuredAroundADamagedFrameIsTheUndamagedDecode(string kind, int unit)
+    {
+        var bench = new DamageBench("eac3-signal-ecpl.eac3", File.ReadAllBytes(Path.Combine(Fixtures.FixtureDirectory, "ac3", "eac3-signal-ecpl.eac3")), "e-ac-3");
+        DamageOutcome outcome = bench.Apply(new Damage(Enum.Parse<DamageKind>(kind), unit, unit * 31));
+        Assert.InRange(outcome.LargestInStep, 0, DamageRule.MaximumLsb);
+    }
 }

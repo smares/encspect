@@ -261,4 +261,17 @@ public class PreNoiseTests
         Assert.Equal(5632, spans.Min(x => x.First));
         Assert.Equal(6144, spans.Max(x => x.First + x.Samples));
     }
+
+    // After a gap a correction copies from before it, which is not there: an undamaged decode makes it, so what it would write is left out, and so is what a correction reads
+    // of that (docs/design/measured-bound.md). The lost frame may have held a correction of its own, which reaches back Reach samples before it.
+    [Theory]
+    [InlineData("LostUnit", 2)]
+    [InlineData("LostUnit", 10)]
+    [InlineData("FlippedUnit", 8)]
+    public void WhatIsMeasuredAroundADamagedFrameIsTheUndamagedDecode(string kind, int unit)
+    {
+        var bench = new DamageBench("eac3-signal-transient.eac3", File.ReadAllBytes(Path.Combine(Fixtures.FixtureDirectory, "ac3", "eac3-signal-transient.eac3")), "e-ac-3");
+        DamageOutcome outcome = bench.Apply(new Damage(Enum.Parse<DamageKind>(kind), unit, unit * 31));
+        Assert.InRange(outcome.LargestInStep, 0, DamageRule.MaximumLsb);
+    }
 }
