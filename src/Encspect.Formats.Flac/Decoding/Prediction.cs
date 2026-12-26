@@ -161,6 +161,38 @@ internal static class Prediction
         return unfit != 0;
     }
 
+    // The narrow sums of a channel of 32 bits, with the samples that wrap marked as MarkOverflows marks them. The 32-bit sum, which gives the output as
+    // libFLAC's narrow path does, is the low 32 bits of the exact one; where the exact prediction gives another value than the one stored, the sample did
+    // not fit, the sum or the sample itself (only a stream whose samples leave their range has such a sum).
+    // Compiled optimized at the first call and not tiered (docs/development.md, "Hot loops and tiering").
+    [MethodImpl(MethodImplOptions.AggressiveOptimization)]
+    public static bool RestoreLpcAndMarkNarrow(Span<int> d, ReadOnlySpan<int> coefficients, int order, int shift, int n, Span<bool> marks)
+    {
+        CoefficientBuffer buffer = default;
+        Span<int> reversed = buffer;
+        for (int j = 0; j < order; j++)
+        {
+            reversed[j] = coefficients[order - 1 - j];
+        }
+
+        ref int c = ref MemoryMarshal.GetReference(reversed);
+        ref int origin = ref MemoryMarshal.GetReference(d);
+        bool hasAny = false;
+        for (int i = order; i < n; i++)
+        {
+            long sum = DotWide(ref Unsafe.Add(ref origin, i - order), ref c, order);
+            int residual = d[i];
+            d[i] = unchecked(residual + ((int)sum >> shift));
+            if (residual + (sum >> shift) != d[i])
+            {
+                marks[i] = true;
+                hasAny = true;
+            }
+        }
+
+        return hasAny;
+    }
+
     // The newest samples of the window were stored by the last iterations, and a vector load that overlaps them waits for the stores to
     // retire (a stall longer than the multiplications it feeds); so the vectors take the oldest taps in groups of eight, and the newest
     // four to eleven are scalar.

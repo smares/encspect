@@ -453,6 +453,31 @@ def over_32_bits():
          "and the fourth, left/side, a right channel that leaves them where the left and side channels do not. The MD5 covers the low 32 bits and holds.", of(frames, channels), flac_test=True)
 
 
+def over_32_bits_narrow():
+    """A linear predictor whose 32-bit sums, which libFLAC's rule picks here, differ from the exact ones, because the samples leave their range (RFC 9639, section 5 forbids such a stream)."""
+    block, rate, bits, wasted = 256, 44100, 32, 16
+    coefficients, precision, shift, order = [2047] * 8, 12, 14, 8
+    lpc = {"type": "lpc", "order": order, "coefficients": coefficients, "precision": precision, "shift": shift, "sample_bits": bits - wasted}
+
+    def prediction(history):
+        return sum(c * v for c, v in zip(coefficients, reversed(history)))
+
+    # The coded samples to come out: the warm-up ones keep to their 16 bits, then 16 far outside them and 16 inside them in turn. The sums over the far ones leave 32 bits, so
+    # the small samples that follow them differ from the exact prediction plus the residual, which only the exact sum tells.
+    wanted = [30_000] * order + [(1 << 20 if (n - order) % 32 < 16 else 0) + (n * 7919) % 1001 for n in range(order, block)]
+    residual = [wanted[n] - ((((prediction(wanted[n - order:n]) + (1 << 31)) & 0xFFFFFFFF) - (1 << 31)) >> shift) for n in range(order, block)]
+    assert m.restore(wanted[:order], residual, lpc, True) == wanted
+    # The writer takes the samples whose exact predictions give these residuals.
+    exact = wanted[:order]
+    for r in residual:
+        exact.append(r + (prediction(exact[-order:]) >> shift))
+    spec = {"kind": "lpc", "order": order, "coefficients": coefficients, "precision": precision, "shift": shift, "wasted": wasted, "partition_order": 0, "method": 1}
+    decoded = [((v << wasted) + (1 << 31) & 0xFFFFFFFF) - (1 << 31) for v in wanted]
+    frames = [writer_frame(0, block, rate, bits, 0, [[v << wasted for v in exact]], [spec])]
+    case("samples-out-of-range-32-narrow", "A 32-bit mono frame with 16 wasted bits and a linear predictor whose sums libFLAC takes in 32 bits, with samples far outside their 16 bits, so that the sums wrap: the output and the MD5 are those of the 32-bit sums, and the samples whose value did not fit are reported.",
+         stream_of([], frames, rate, 1, bits, block, bytes.fromhex(md5_of(bits, [decoded])), block, block), flac_test=True)
+
+
 def layout_changes():
     """Frames that change the channel count or the bit depth and change back (RFC 9639, section 9.1: each frame header states them): STREAMINFO states the first layout, and its MD5 is over every frame in its own."""
     block, rate = 256, 44100
@@ -657,6 +682,7 @@ def build():
     faults()
     out_of_range()
     over_32_bits()
+    over_32_bits_narrow()
     layout_changes()
     mpeg_like()
     metadata()

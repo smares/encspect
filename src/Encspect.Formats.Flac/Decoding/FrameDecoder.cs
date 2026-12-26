@@ -116,7 +116,8 @@ internal sealed class FrameDecoder : IFrameDecoder
             {
                 int order = meta[SubframeLayout.Order];
                 int bits = header.BitsPerSample + (header.IsSide(c) ? 1 : 0) - meta[SubframeLayout.WastedBits];
-                bool isWide = meta[SubframeLayout.IsWide] != 0 || (type == SubframeType.Lpc && !Prediction.FitsInt(bits, meta[SubframeLayout.Precision], order));
+                // A linear predictor on a channel of 32 bits takes 64-bit sums whatever it outputs, to note the samples that wrap.
+                bool isWide = meta[SubframeLayout.IsWide] != 0 || (type == SubframeType.Lpc && (header.BitsPerSample == 32 || !Prediction.FitsInt(bits, meta[SubframeLayout.Precision], order)));
                 taps += isWide ? WideTapUnits * order : order;
             }
         }
@@ -288,8 +289,12 @@ internal sealed class FrameDecoder : IFrameDecoder
                 int precision = meta[SubframeLayout.Precision];
                 Span<int> coefficients = meta.Slice(SubframeLayout.Coefficients, order);
                 int shift = meta[SubframeLayout.Shift];
-                // The 32-bit sums do not note a sample that wraps, so a channel of 32 bits takes the 64-bit ones.
-                if (Prediction.RestoreLpc(samples, coefficients, order, shift, n, marks.IsEmpty && Prediction.FitsInt(bits, precision, order)) && !marks.IsEmpty)
+                bool isNarrow = Prediction.FitsInt(bits, precision, order);
+                if (isNarrow && !marks.IsEmpty)
+                {
+                    hasOverflow = Prediction.RestoreLpcAndMarkNarrow(samples, coefficients, order, shift, n, marks);
+                }
+                else if (Prediction.RestoreLpc(samples, coefficients, order, shift, n, isNarrow) && !marks.IsEmpty)
                 {
                     hasOverflow = MarkOverflows(samples, coefficients, order, shift, n, marks);
                 }
@@ -320,7 +325,7 @@ internal sealed class FrameDecoder : IFrameDecoder
         return hasOverflow;
     }
 
-    // Sums the prediction a second time: for every fixed subframe of 32 bits, and for a linear one where a sample wrapped.
+    // Sums the prediction a second time: for every fixed subframe of 32 bits, and for a linear one of 64-bit sums where a sample wrapped.
     private bool MarkOverflows(ReadOnlySpan<int> samples, ReadOnlySpan<int> coefficients, int order, int shift, int n, Span<bool> marks)
     {
         _context.AddWork(checked(DecodeWork.PerTap * order * n));

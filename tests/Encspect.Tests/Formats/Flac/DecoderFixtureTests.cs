@@ -108,6 +108,7 @@ public class DecoderFixtureTests
     [InlineData("flac/built-samples-out-of-range-16.flac", 16, 1022, 1)]
     [InlineData("flac/built-samples-out-of-range-20.flac", 20, 1000, 1)]
     [InlineData("flac/built-samples-out-of-range-32.flac", 32, 382, 1)]
+    [InlineData("flac/built-samples-out-of-range-32-narrow.flac", 32, 192, 0)]
     [InlineData("flac/external-unextended-24-stereo-libflac-1.2.1.flac", 24, 8674, 0)]
     [InlineData("flac/external-unextended-16-stereo-libflac-1.2.1.flac", 16, 8631, 0)]
     public void SamplesOutsideTheDepthAreWrittenAsTheirLowBitsAndReported(string name, int bits, int count, int frameIndex)
