@@ -1197,6 +1197,7 @@ MP3HD_GUESS = "EncSpot guesses from the habits of the frames; the analyzer names
 # MP3+V files carry no encoder signature that either reads by; EncSpot guesses from the habits of the frames.
 PLUSV_GUESS = "EncSpot guesses from the habits of the frames; the file has no signature from which the analyzer names an encoder"
 ENCSPOT_ENCODER_DIFFERENCES = {
+    "external-mp3hd-noise-st32-cbr320": ("dist10 encoder or other encoder", MP3HD_GUESS),
     "external-mp3hd-st44-cbr128": ("Gogo (before 3.0)", MP3HD_GUESS),
     "external-mp3hd-st44-title": ("Gogo (before 3.0)", MP3HD_GUESS),
     "external-mp3hd-chord-mo32-cbr64": ("Xing (old)", MP3HD_GUESS),
