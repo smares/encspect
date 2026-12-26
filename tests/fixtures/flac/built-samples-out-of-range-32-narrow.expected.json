@@ -131,7 +131,7 @@
    "length": 765
   }
  ],
- "description": "A 32-bit mono frame with 16 wasted bits and a linear predictor whose sums libFLAC takes in 32 bits, with samples far outside their 16 bits, so that the sums wrap: the output and the MD5 are those of the 32-bit sums, and the samples whose value did not fit are reported.",
+ "description": "A 32-bit mono frame with 16 wasted bits and a linear predictor whose sums are taken in 32 bits, with samples far outside their 16 bits, so that the sums wrap: the output and the MD5 are those of the 32-bit sums, and the samples whose value did not fit are reported.",
  "crosscheck": {
   "flac_test": true,
   "decodes": true,

@@ -82,9 +82,9 @@ internal static class Prediction
         }
     }
 
-    // Whether the prediction sum of this subframe fits 32 bits: the rule libFLAC uses to pick its narrow path, with the floor of the base-2 logarithm of the
-    // order. It holds: the sum's magnitude is at most order * 2^(precision - 1) * 2^(sampleBits - 1), and order is less than 2^(floor + 1).
-    public static bool FitsInt(int sampleBits, int precision, int order) => sampleBits + precision + BitOperations.Log2((uint)order) <= 32;
+    // Whether the prediction sum of this subframe fits 32 bits, from the bit depth, the coefficient precision and the base-2 logarithm of the order rounded
+    // up. libFLAC 1.4.3 picks its narrow path by the coefficients' values instead, so on a stream whose samples leave their range the two can differ.
+    public static bool FitsInt(int sampleBits, int precision, int order) => sampleBits + precision + (32 - BitOperations.LeadingZeroCount((uint)(order - 1))) <= 32;
 
     // The fixed predictors as linear predictors with no shift (RFC 9639, section 9.2.5).
     private static readonly int[][] Fixed = [[], [1], [2, -1], [3, -3, 1], [4, -6, 4, -1]];
@@ -161,8 +161,8 @@ internal static class Prediction
         return unfit != 0;
     }
 
-    // The narrow sums of a channel of 32 bits, with the samples that wrap marked as MarkOverflows marks them. The 32-bit sum, which gives the output as
-    // libFLAC's narrow path does, is the low 32 bits of the exact one; where the exact prediction gives another value than the one stored, the sample did
+    // The narrow sums of a channel of 32 bits, with the samples that wrap marked as MarkOverflows marks them. The 32-bit sum, which gives the output,
+    // is the low 32 bits of the exact one; where the exact prediction gives another value than the one stored, the sample did
     // not fit, the sum or the sample itself (only a stream whose samples leave their range has such a sum).
     // Compiled optimized at the first call and not tiered (docs/development.md, "Hot loops and tiering").
     [MethodImpl(MethodImplOptions.AggressiveOptimization)]

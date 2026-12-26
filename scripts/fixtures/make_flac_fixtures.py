@@ -454,7 +454,7 @@ def over_32_bits():
 
 
 def over_32_bits_narrow():
-    """A linear predictor whose 32-bit sums, which libFLAC's rule picks here, differ from the exact ones, because the samples leave their range (RFC 9639, section 5 forbids such a stream)."""
+    """A linear predictor whose 32-bit sums, which the analyzer and libFLAC 1.4.3 both take here, differ from the exact ones, because the samples leave their range (RFC 9639, section 5 forbids such a stream)."""
     block, rate, bits, wasted = 256, 44100, 32, 16
     coefficients, precision, shift, order = [2047] * 8, 12, 14, 8
     lpc = {"type": "lpc", "order": order, "coefficients": coefficients, "precision": precision, "shift": shift, "sample_bits": bits - wasted}
@@ -474,7 +474,7 @@ def over_32_bits_narrow():
     spec = {"kind": "lpc", "order": order, "coefficients": coefficients, "precision": precision, "shift": shift, "wasted": wasted, "partition_order": 0, "method": 1}
     decoded = [((v << wasted) + (1 << 31) & 0xFFFFFFFF) - (1 << 31) for v in wanted]
     frames = [writer_frame(0, block, rate, bits, 0, [[v << wasted for v in exact]], [spec])]
-    case("samples-out-of-range-32-narrow", "A 32-bit mono frame with 16 wasted bits and a linear predictor whose sums libFLAC takes in 32 bits, with samples far outside their 16 bits, so that the sums wrap: the output and the MD5 are those of the 32-bit sums, and the samples whose value did not fit are reported.",
+    case("samples-out-of-range-32-narrow", "A 32-bit mono frame with 16 wasted bits and a linear predictor whose sums are taken in 32 bits, with samples far outside their 16 bits, so that the sums wrap: the output and the MD5 are those of the 32-bit sums, and the samples whose value did not fit are reported.",
          stream_of([], frames, rate, 1, bits, block, bytes.fromhex(md5_of(bits, [decoded])), block, block), flac_test=True)
 
 

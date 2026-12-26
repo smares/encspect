@@ -297,6 +297,7 @@ public sealed class FlacCodecParser : ICodecParser
         private void Trailing(MappedBytes packet, int from, string what, ref Node? first)
         {
             int rest = packet.Length - from;
+            s.UnreadBytes += rest;
             if (first is null)
             {
                 first = Node.FromMapped("Trailing Data", packet, from, packet.Length, NodeValue.Integer(rest, "bytes"), description: Explain.TrailingPacketData);

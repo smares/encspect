@@ -635,6 +635,36 @@ public class FlacFindingTests
         });
     }
 
+    // Bytes that no frame or block accounts for: with no total and no MD5 stored, the frame checks alone would otherwise vouch for the stream.
+    [Fact]
+    public void AStreamWithBytesAfterATagInsideItIsNotVerified()
+    {
+        byte[] file = File.ReadAllBytes(Path.Combine(Fixtures.FixtureDirectory, "flac", "built-seek-tag-between-frames.flac"));
+        Span<byte> info = file.AsSpan(file.AsSpan().IndexOf("fLaC"u8) + 8);
+        info[13] &= 0xF0;
+        info[14..34].Clear();
+
+        Report report = Analyze(file);
+
+        Assert.Contains(report.Findings, f => f.Code == "flac.data-after-tag");
+        StreamVerification verification = report.Streams.Single().Verification!;
+        Assert.Null(verification.IsVerified);
+        Assert.Contains("not every byte of the stream was read", VerificationText.Describe(verification));
+    }
+
+    [Fact]
+    public void AStreamWithAFrameAfterAnotherInOnePacketIsNotVerified()
+    {
+        byte[] info = FlacBuilder.Block(0, FlacBuilder.StreamInfo(256, 44100, 2, 16, 0), isLast: true);
+        byte[] first = [0x7F, .. "FLAC"u8, 1, 0, 0, 0, .. "fLaC"u8, .. info];
+
+        Report report = Analyzer.CreateDefault().Analyze("two.oga", new MemoryStream(OggFlac(first: first, frames: [FlacBuilder.Concat(Stereo(0), Stereo(1))], granule: 256)),
+            new AnalysisOptions { Decoding = new DecodeOptions() });
+
+        Assert.Contains(report.Findings, f => f.Code == "flac.ogg-packet-trailing");
+        Assert.Null(report.Streams.Single().Verification!.IsVerified);
+    }
+
     // STREAMINFO says mono, the frames are stereo and the first is damaged: the layout is that of the first frame whose checksums hold.
     [Fact]
     public void TheLayoutIsThatOfTheFirstIntactFrameAndNotOfADamagedFirstOne()

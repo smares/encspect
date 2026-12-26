@@ -200,7 +200,7 @@ Back to the [index of the folders](../README.md).
   - A 32-bit stereo file of four frames: the second has a channel that leaves 32 bits under a fixed predictor and one under a linear predictor, the third a channel whose shift by its two wasted bits does, and the fourth, left/side, a right channel that leaves them where the left and side channels do not. The MD5 covers the low 32 bits and holds.
   - Alongside: [manifest](built-samples-out-of-range-32.expected.json), [report](built-samples-out-of-range-32.report.json), [decode golden](built-samples-out-of-range-32.decode.json).
 - [`built-samples-out-of-range-32-narrow.flac`](built-samples-out-of-range-32-narrow.flac): FLAC; hand-built.
-  - A 32-bit mono frame with 16 wasted bits and a linear predictor whose sums libFLAC takes in 32 bits, with samples far outside their 16 bits, so that the sums wrap: the output and the MD5 are those of the 32-bit sums, and the samples whose value did not fit are reported.
+  - A 32-bit mono frame with 16 wasted bits and a linear predictor whose sums are taken in 32 bits, with samples far outside their 16 bits, so that the sums wrap: the output and the MD5 are those of the 32-bit sums, and the samples whose value did not fit are reported.
   - Alongside: [manifest](built-samples-out-of-range-32-narrow.expected.json), [report](built-samples-out-of-range-32-narrow.report.json), [decode golden](built-samples-out-of-range-32-narrow.decode.json).
 - [`built-seek-table-bad.flac`](built-seek-table-bad.flac): FLAC; hand-built.
   - A seek table of 40 bytes, which holds two points and 4 bytes over, whose points do not rise and one of which follows a placeholder.

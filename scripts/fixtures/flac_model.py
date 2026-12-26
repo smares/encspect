@@ -330,9 +330,9 @@ def restore(warm, residual, d, wraps):
             out.append(int32(r + p) if wraps else r + p)
     else:
         c, shift = d["coefficients"], d["shift"]
-        # Where the sample bits, the precision and the order's bits come to at most 32, libFLAC and the analyzer sum in 32 bits; only a broken stream, whose
+        # Where the sample bits, the precision and the order's bits come to at most 32, the analyzer sums in 32 bits; only a broken stream, whose
         # samples leave their range, tells the two apart (docs/formats/flac.md, "Samples outside the bit depth"). Samples are held in 32 bits either way.
-        narrow = d["sample_bits"] + d["precision"] + order.bit_length() - 1 <= 32
+        narrow = d["sample_bits"] + d["precision"] + (order - 1).bit_length() <= 32
         for r in residual:
             n = len(out)
             total = sum(c[j] * out[n - 1 - j] for j in range(order))
@@ -399,6 +399,8 @@ class Stream:
         self.blocks = []
         self.frames = []
         self.skipped = []
+        # Set where bytes after the stream's end belong to it and are not read (data after a tag inside it).
+        self.has_data_after_tag = False
         self.findings = []
         self.probed = 0
         self.budget = PROBE_ALLOWANCE + 4 * (self.end - self.start)
@@ -749,10 +751,11 @@ def verification(stream, decoded):
     crc8_failed = sum("crc8" in f["status"] for f in frames)
     crc16_failed = sum("crc16" in f["status"] for f in frames)
     md5_stored = 1 if i and i["md5"] != "00" * 16 else 0
+    is_all_read = not stream.skipped and not stream.has_data_after_tag
     tallies = [
         {"name": "frame header CRC-8", "covers": "header", "coversAllAudio": False, "stored": len(frames), "checked": len(frames), "failed": crc8_failed},
-        {"name": "frame CRC-16", "covers": "codedData", "coversAllAudio": not stream.skipped and not has_gap and matches and cut == 0 and unreadable == 0, "stored": len(frames), "checked": len(frames) - cut, "failed": crc16_failed},
-        {"name": "STREAMINFO MD5", "covers": "decodedAudio", "coversAllAudio": not stream.skipped, "stored": md5_stored, "checked": 0, "failed": 0},
+        {"name": "frame CRC-16", "covers": "codedData", "coversAllAudio": is_all_read and not has_gap and matches and cut == 0 and unreadable == 0, "stored": len(frames), "checked": len(frames) - cut, "failed": crc16_failed},
+        {"name": "STREAMINFO MD5", "covers": "decodedAudio", "coversAllAudio": is_all_read, "stored": md5_stored, "checked": 0, "failed": 0},
     ]
     status = "notRequested"
     if decoded and ((i is None and not frames) or stream.layout()[1] < 4):
@@ -794,6 +797,7 @@ def stream_info(stream):
 
 def manifest(data, start=0, end=None, extra=None):
     stream = Stream(data, start, end)
+    stream.has_data_after_tag = any(r["name"] == "Data" for r in (extra or {}).get("regions", []))
     result = {"length": len(data), "metadata": [], "frames": [], "skipped": stream.skipped}
     for b in stream.blocks:
         result["metadata"].append({"offset": b["offset"], "length": b["length"], "type": BLOCK_TYPES.get(b["type"], "Reserved"), "is_last": b["last"], "body_length": b["body"]})

@@ -49,7 +49,7 @@ internal static class RawReader
             {
                 long at = position;
                 s.Findings.Add(Severity.Warning, "flac.metadata-truncated", s.Stream, _ => $"The data ends inside the header of a metadata block at 0x{at:X}.");
-                s.SkippedBytes += end - position;
+                s.UnreadBytes += end - position;
                 position = end;
                 break;
             }

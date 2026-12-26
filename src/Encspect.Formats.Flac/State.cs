@@ -100,7 +100,9 @@ internal sealed class State
 
     public long UnreadableFrames { get; private set; }
 
-    public long SkippedBytes { get; set; }
+    // Bytes of the stream that were not read as a frame or a metadata block and so may have held audio: skipped, after a tag inside the data, or after
+    // the frame or block of an Ogg packet.
+    public long UnreadBytes { get; set; }
 
     public bool HasGap { get; private set; }
 
@@ -287,7 +289,7 @@ internal sealed class State
     {
         int index = Entries.Count;
         Entries.Add(new Entry { Kind = EntryKind.Skipped, Offset = offset, Length = length, Detail = -1 });
-        SkippedBytes += length;
+        UnreadBytes += length;
         Records records = Records;
         Findings.Add(Severity.Warning, "flac.data-skipped", () => Nodes.Skipped(records, index), count =>
             $"{Counts.Of(length, "byte", "bytes")} at 0x{offset:X} {Counts.Agree(length, "holds", "hold")} no frame{(count > 1 ? $", and {Counts.Of(count - 1, "more such stretch", "more such stretches")} {Counts.Agree(count - 1, "does", "do")}" : string.Empty)}; frames are found again after {(length == 1 ? "it" : "them")}.");
