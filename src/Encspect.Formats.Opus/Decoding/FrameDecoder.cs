@@ -171,6 +171,16 @@ internal sealed class FrameDecoder : IFrameDecoder
 
         public float[] Planar { get; private set; } = [];
 
+        public bool IsSettled => Array.TrueForAll(Streams, decoder => decoder.IsSettled);
+
+        public void Unsettle()
+        {
+            foreach (OpusStreamDecoder decoder in Streams)
+            {
+                decoder.Unsettle();
+            }
+        }
+
         public void Disturb(int twin)
         {
             foreach (OpusStreamDecoder decoder in Streams)
@@ -230,6 +240,7 @@ internal sealed class FrameDecoder : IFrameDecoder
         WithholdReason reasonBefore = _withheldReason;
         _stride = Math.Max(_stride, samples);
         _concealed.Clear();
+        bool isSettled = _written.IsSettled;
         Packet packet = DecodePacket(_written, lent, samples, _concealed);
         if (packet.EmptyFramesEnd > 0)
         {
@@ -256,11 +267,13 @@ internal sealed class FrameDecoder : IFrameDecoder
                     _twins![t].Disturb(t);
                 }
 
+                _written.Unsettle();
+
                 unmeasured = samples;
             }
             else
             {
-                unmeasured = _span.Compare(frame.FirstSample, 0, samples, !packet.Restarted, _written.Planar, _twinPlanar, _stride, _channels, 1.0 / 32768);
+                unmeasured = _span.Compare(frame.FirstSample, 0, samples, !packet.Restarted, isSettled, _written.Planar, _twinPlanar, _stride, _channels, 1.0 / 32768);
             }
         }
 

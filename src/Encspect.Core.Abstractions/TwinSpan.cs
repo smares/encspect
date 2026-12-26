@@ -42,9 +42,9 @@ public sealed class TwinSpan(int sampleRate)
     }
 
     // One block that all decodes made, planar with channel c from c * stride on, starting offset samples in. codesSignal is false for a frame that carries no signal of its
-    // own, as in discontinuous transmission; a silent block counts for nothing either, since states that have both died away agree without saying anything. Returns the number
-    // of samples at the start of the block that are not to be measured.
-    public int Compare<T>(long position, int offset, int length, bool codesSignal, T[] written, T[][] twins, int stride, int channels, double leastSignificantBit)
+    // own, as in discontinuous transmission; a silent block counts for nothing either, since states that have both died away agree without saying anything. mayEnd is false
+    // while the decoder knows of a memory that the agreement does not show yet; the span then goes on. Returns the number of samples at the start of the block that are not to be measured.
+    public int Compare<T>(long position, int offset, int length, bool codesSignal, bool mayEnd, T[] written, T[][] twins, int stride, int channels, double leastSignificantBit)
         where T : INumber<T>
     {
         if (!IsOpen)
@@ -67,7 +67,12 @@ public sealed class TwinSpan(int sampleRate)
                 {
                     _calm = 0;
                 }
-                else if (counts && ++_calm == _hold)
+                else if (counts)
+                {
+                    _calm++;
+                }
+
+                if (agree && mayEnd && _calm >= _hold)
                 {
                     _release = position + i + 1;
                     break;

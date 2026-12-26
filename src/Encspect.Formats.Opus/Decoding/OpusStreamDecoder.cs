@@ -46,6 +46,11 @@ internal sealed class OpusStreamDecoder
         _previousRedundancy = false;
     }
 
+    // Whether nothing is left that the agreement of two decodes would not show; a SILK-only stream reads no CELT history, and CELT starts anew when it returns.
+    public bool IsSettled => _previousMode == 0 || _celt.IsSettled;
+
+    public void Unsettle() => _celt.Unsettle();
+
     public void Disturb(int twin)
     {
         _silk.Disturb(twin);

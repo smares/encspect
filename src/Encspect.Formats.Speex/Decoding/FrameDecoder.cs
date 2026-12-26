@@ -110,7 +110,7 @@ internal sealed class FrameDecoder : IFrameDecoder
             if (_span.IsOpen)
             {
                 bool codesSignal = fields[SpeexLayout.NarrowbandSubmode] != 0;
-                int left = _span.Compare(frame.FirstSample + at, at, _frameSize, codesSignal, _planar, _twinPlanar, samples, _channels, 1);
+                int left = _span.Compare(frame.FirstSample + at, at, _frameSize, codesSignal, true, _planar, _twinPlanar, samples, _channels, 1);
                 if (left > 0)
                 {
                     unmeasured = at + left;

@@ -9,11 +9,11 @@ public class TwinSpanTests
     private const int Block = 40;
 
     // Compares one block: the second twin differs by 2 where apart says so and by 1 elsewhere, the first twin by nothing, and the signal is 10.
-    private static int Compare(TwinSpan span, long position, Func<long, bool>? apart = null, bool codesSignal = true, int signal = 10)
+    private static int Compare(TwinSpan span, long position, Func<long, bool>? apart = null, bool codesSignal = true, int signal = 10, bool mayEnd = true)
     {
         int[] written = [.. Enumerable.Repeat(signal, Block)];
         int[][] twins = [[.. written], [.. written.Select((value, i) => value + (apart?.Invoke(position + i) == true ? 2 : 1))]];
-        return span.Compare(position, 0, Block, codesSignal, written, twins, Block, 1, 1);
+        return span.Compare(position, 0, Block, codesSignal, mayEnd, written, twins, Block, 1, 1);
     }
 
     // The position up to which a span fed from start on leaves samples out.
@@ -63,6 +63,19 @@ public class TwinSpanTests
 
         Assert.True(span.IsOpen);
         Assert.Equal(2100, MeasuredFrom(span, 2000, 4000));
+    }
+
+    [Fact]
+    public void TheSpanGoesOnWhileTheDecoderKnowsOfAMemoryThatDoesNotShow()
+    {
+        TwinSpan span = Open();
+        for (long at = 0; at < 400; at += Block)
+        {
+            Assert.Equal(Block, Compare(span, at, mayEnd: false));
+        }
+
+        Assert.Equal(1, Compare(span, 400));
+        Assert.False(span.IsOpen);
     }
 
     [Fact]
