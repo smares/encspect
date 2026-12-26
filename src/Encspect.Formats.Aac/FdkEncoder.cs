@@ -48,10 +48,10 @@ internal static class FdkEncoder
     public static bool IsXheLayout(UsacLayout usac) =>
         usac.Elements is
         [
-            { Kind: "EXT", ExtensionType: 3 },
-            { Kind: "EXT", ExtensionType: 4, HasDefaultLength: true, DefaultLength: 2 } drc,
-            { Kind: "SCE" or "CPE" } channel,
-            { Kind: "EXT", ExtensionType: 0 },
+        { Kind: "EXT", ExtensionType: 3 },
+        { Kind: "EXT", ExtensionType: 4, HasDefaultLength: true, DefaultLength: 2 } drc,
+        { Kind: "SCE" or "CPE" } channel,
+        { Kind: "EXT", ExtensionType: 0 },
         ]
         && drc.FdkDrcChannels == channel.Channels;
 
