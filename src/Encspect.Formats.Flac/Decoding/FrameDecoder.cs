@@ -24,6 +24,8 @@ internal sealed class FrameDecoder : IFrameDecoder
     // For a frame of 32 bits per sample: the samples, planar as _output, whose value did not fit 32 bits.
     private bool[] _overflowed = [];
     private readonly OutOfRangeSamples _outOfRange = new();
+    // Frames that are not written are confined like the others, for the MD5, and reported nowhere: the finding is about samples written.
+    private readonly OutOfRangeSamples _unwrittenOutOfRange = new();
     // The frames of another layout than the output's: decoded and hashed, not written.
     private long _otherLayoutSamples;
     private long _otherLayoutFrames;
@@ -147,9 +149,9 @@ internal sealed class FrameDecoder : IFrameDecoder
         // At 32 bits a value outside the depth is one that did not fit the output, which the reconstruction has marked.
         if (!isFullWidth)
         {
-            _outOfRange.Confine(_output, n, channels, n, header.BitsPerSample, frame.FirstSample, frame);
+            (isWritten ? _outOfRange : _unwrittenOutOfRange).Confine(_output, n, channels, n, header.BitsPerSample, frame.FirstSample, frame);
         }
-        else if (hasOverflow)
+        else if (hasOverflow && isWritten)
         {
             CountMarks(marks, channels, n, frame);
         }
@@ -232,7 +234,7 @@ internal sealed class FrameDecoder : IFrameDecoder
 
     // Rebuilds one channel in place: the predictor, then the wasted bits. For a channel of 32 bits, `marks` is its samples' flags: set where the value
     // did not fit 32 bits, and returned true. A side channel of 33 bits keeps its exact value in the wide plane.
-    private static bool Restore(Span<int> narrow, Span<long> wide, int n, int sampleBits, Span<bool> marks)
+    private bool Restore(Span<int> narrow, Span<long> wide, int n, int sampleBits, Span<bool> marks)
     {
         Span<int> meta = narrow[n..];
         var type = (SubframeType)meta[SubframeLayout.Type];
@@ -278,7 +280,7 @@ internal sealed class FrameDecoder : IFrameDecoder
                 Prediction.RestoreFixed(samples, order, n);
                 if (!marks.IsEmpty)
                 {
-                    hasOverflow = Prediction.MarkOverflows(samples, Prediction.FixedCoefficients(order), order, 0, n, marks);
+                    hasOverflow = MarkOverflows(samples, Prediction.FixedCoefficients(order), order, 0, n, marks);
                 }
 
                 break;
@@ -286,9 +288,10 @@ internal sealed class FrameDecoder : IFrameDecoder
                 int precision = meta[SubframeLayout.Precision];
                 Span<int> coefficients = meta.Slice(SubframeLayout.Coefficients, order);
                 int shift = meta[SubframeLayout.Shift];
-                if (Prediction.RestoreLpc(samples, coefficients, order, shift, n, Prediction.FitsInt(bits, precision, order)) && !marks.IsEmpty)
+                // The 32-bit sums do not note a sample that wraps, so a channel of 32 bits takes the 64-bit ones.
+                if (Prediction.RestoreLpc(samples, coefficients, order, shift, n, marks.IsEmpty && Prediction.FitsInt(bits, precision, order)) && !marks.IsEmpty)
                 {
-                    hasOverflow = Prediction.MarkOverflows(samples, coefficients, order, shift, n, marks);
+                    hasOverflow = MarkOverflows(samples, coefficients, order, shift, n, marks);
                 }
 
                 break;
@@ -315,6 +318,13 @@ internal sealed class FrameDecoder : IFrameDecoder
         }
 
         return hasOverflow;
+    }
+
+    // Sums the prediction a second time: for every fixed subframe of 32 bits, and for a linear one where a sample wrapped.
+    private bool MarkOverflows(ReadOnlySpan<int> samples, ReadOnlySpan<int> coefficients, int order, int shift, int n, Span<bool> marks)
+    {
+        _context.AddWork(checked(DecodeWork.PerTap * order * n));
+        return Prediction.MarkOverflows(samples, coefficients, order, shift, n, marks);
     }
 
     private void CountMarks(ReadOnlySpan<bool> marks, int channels, int n, in CodedFrame frame)
@@ -411,8 +421,9 @@ internal sealed class FrameDecoder : IFrameDecoder
         _outOfRange.Report(_context, "flac.sample-out-of-range", streamBits, _info?.BitsPerSample == streamBits ? "STREAMINFO states" : "the frames state", "frame");
         if (_firstOtherLayout is { } first)
         {
+            string hashed = _configuration is null || StreamInfoBlock.IsMd5Unknown(_configuration.Span) ? "decoded, but not written or measured" : "decoded and in the MD5, but not written or measured";
             _context.AddFinding(Severity.Warning, "flac.layout-changed",
-                $"From the frame at 0x{first.Offset:X} on, {Counts.Of(_otherLayoutFrames, "frame has", "frames have")} another channel count or bit depth than the output's {Counts.Of(_context.Setup.Channels, "channel", "channels")} of {streamBits} bits: {Counts.Of(_otherLayoutSamples, "sample", "samples")} per channel {Counts.Agree(_otherLayoutSamples, "is", "are")} decoded and in the MD5, but not written or measured.",
+                $"From the frame at 0x{first.Offset:X} on, {Counts.Of(_otherLayoutFrames, "frame has", "frames have")} another channel count or bit depth than the output's {Counts.Of(_context.Setup.Channels, "channel", "channels")} of {streamBits} bits: {Counts.Of(_otherLayoutSamples, "sample", "samples")} per channel {Counts.Agree(_otherLayoutSamples, "is", "are")} {hashed}.",
                 first);
         }
 
