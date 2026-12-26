@@ -623,8 +623,10 @@ public sealed partial class MpegAudioParser
 
             byte[] data = Read(from, (int)Math.Min(to - from, MaximumSearchedBytes));
             int at = SurroundElement.Find(data);
+            bool isBeforeAudio = _headerIsInfo && (scan.FirstFrame < 0 || _headerIndex < scan.FirstFrame);
             if (at < 0)
             {
+                scan.IsInfoElementFailed |= isBeforeAudio && SurroundElement.HasCandidate(data);
                 return;
             }
 
@@ -634,7 +636,7 @@ public sealed partial class MpegAudioParser
             uint offset = store.Add(element);
             var record = new SurroundRecord(_headerIndex, ranges[0].Offset, element.Length, offset, element.Length, crc, crc, SurroundStatus.Verified);
             scan.Headers.Add((record, [.. ranges]));
-            if (_headerIsInfo && (scan.FirstFrame < 0 || _headerIndex < scan.FirstFrame))
+            if (isBeforeAudio)
             {
                 scan.InfoElement ??= record;
             }

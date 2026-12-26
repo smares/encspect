@@ -142,17 +142,22 @@ internal static partial class Summary
         }
     }
 
+    private const string UnreadReason = "not every byte of the stream was read";
+
     private static StreamVerification Verify(State s)
     {
         long md5 = s.Info is not null && !StreamInfoBlock.IsMd5Unknown(s.InfoBytes!.Span) ? 1 : 0;
         bool matches = s.IsStatedForPart || s.Info is not { TotalSamples: > 0 } info || info.TotalSamples == s.Samples;
-        bool coversAll = !s.HasGap && matches && s.CutFrames == 0 && s.UnreadableFrames == 0;
+        // Bytes that were not read may have held audio, so no checksum then vouches for all of it, the MD5 of the whole stream included.
+        bool isAllRead = s.UnreadBytes == 0;
+        bool coversAll = isAllRead && !s.HasGap && matches && s.CutFrames == 0 && s.UnreadableFrames == 0;
+        s.StartSession();
         IDecodeSession session = s.Session ?? s.Context.StartDecoding(FlacCodecParser.CodecId, new DecodeSetup { Stream = s.Stream, Channels = 1, BitsPerSample = 16 });
         return session.Finish(
         [
             new ChecksumTally { Name = ChecksumNames.HeaderCrc8, Covers = ChecksumCoverage.Header, Stored = s.Frames, Checked = s.Frames, Failed = s.Crc8Failures },
-            new ChecksumTally { Name = ChecksumNames.FrameCrc16, Covers = ChecksumCoverage.CodedData, CoversAllAudio = coversAll, Stored = s.Frames, Checked = s.Frames - s.CutFrames, Failed = s.Crc16Failures },
-            new ChecksumTally { Name = ChecksumNames.StreamInfoMd5, Covers = ChecksumCoverage.DecodedAudio, CoversAllAudio = true, Stored = md5, NotComparedReason = s.IsStatedForPart ? "the stored MD5 is of one part of the stream's audio" : null },
+            new ChecksumTally { Name = ChecksumNames.FrameCrc16, Covers = ChecksumCoverage.CodedData, CoversAllAudio = coversAll, PartialReason = isAllRead ? null : UnreadReason, Stored = s.Frames, Checked = s.Frames - s.CutFrames, Failed = s.Crc16Failures },
+            new ChecksumTally { Name = ChecksumNames.StreamInfoMd5, Covers = ChecksumCoverage.DecodedAudio, CoversAllAudio = isAllRead, Stored = md5, NotComparedReason = s.IsStatedForPart ? "the stored MD5 is of one part of the stream's audio" : null },
         ]);
     }
 
@@ -270,8 +275,8 @@ internal static partial class Summary
         var statistics = new Node("Statistics", stream.Offset, stream.Length) { Ranges = stream.Ranges, Kind = NodeKind.Statistics, Description = Explain.Statistics };
         StreamInfoBlock? info = s.Info;
         int rate = info?.SampleRate is > 0 ? info.Value.SampleRate : s.FirstRate;
-        int channels = info?.Channels ?? s.FirstChannels;
-        int bits = info?.BitsPerSample ?? s.FirstBits;
+        int channels = s.Channels > 0 ? s.Channels : info?.Channels ?? s.FirstChannels;
+        int bits = s.Bits > 0 ? s.Bits : info?.BitsPerSample ?? s.FirstBits;
         long samples = s.Samples;
         double duration = rate > 0 ? samples / (double)rate : 0;
         IReadOnlyList<Speaker>? layout = Layout(channels);

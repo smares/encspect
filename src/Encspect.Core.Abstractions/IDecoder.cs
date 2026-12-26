@@ -52,8 +52,8 @@ public interface IFrameDecoder
 public sealed record ChecksumResult(string Name, long Checked, long Failed);
 
 // How the stream ended, as the host knows it. IsComplete: the decoder decoded every frame the parser counted, no frame
-// followed a gap, and the samples decoded equal the count the parser stated (DecodeSetup.Samples), so a checksum of the
-// whole stream can be compared. FramesNotDecoded: the frames the decoder was handed and could not decode.
+// followed a gap, and the samples decoded, with those withheld unwritten (DecodeContext.Withhold), equal the count the parser
+// stated (DecodeSetup.Samples), so a checksum of the whole stream can be compared. FramesNotDecoded: the frames the decoder was handed and could not decode.
 public readonly record struct DecodeEnd(bool IsComplete, long FramesNotDecoded);
 
 // Implemented by the decoder of a coding that has a correction file (WavPack hybrid), next to IFrameDecoder: once Finish has returned, whether it applied the

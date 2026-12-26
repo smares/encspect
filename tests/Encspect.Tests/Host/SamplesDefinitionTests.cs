@@ -230,7 +230,8 @@ public class SamplesDefinitionTests
     private static readonly Dictionary<string, string> EqualityExceptions = new()
     {
         #region FLAC
-        ["flac/built-frame-differs-from-streaminfo.decode.json"] = Reasons.flac,
+        ["flac/built-bit-depth-changes.decode.json"] = Reasons.flac,
+        ["flac/built-channel-count-changes.decode.json"] = Reasons.flac,
         #endregion
 
         #region ADPCM and GSM 6.10
@@ -348,7 +349,7 @@ public class SamplesDefinitionTests
             "Matroska's DiscardPadding trims the stream's samples, which is all the AAC report states (it has no Coded Samples figure), while the decoder decodes the coded stage";
 
         public const string flac =
-            "the decoder refuses every frame because the frame's block size disagrees with STREAMINFO; the parser reads the frames";
+            "frames of another channel count or bit depth than the first are decoded and hashed, but the output's one layout has no place for them, so they are withheld and not written";
 
         public const string monkeysaudio =
             "the decoder stops at or refuses a frame that the parser reads without flagging it (units a decoder refuses for a reason the parser does not check show only in the measurements)";

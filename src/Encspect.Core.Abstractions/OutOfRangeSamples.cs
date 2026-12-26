@@ -66,12 +66,19 @@ public sealed class OutOfRangeSamples(OutOfRangeRule rule = OutOfRangeRule.LowBi
 
                 channel[i] = confined;
                 // The channels are scanned one after the other: the first sample is the one of the earliest unit, and within it of the lowest channel.
-                if (_count++ == 0)
-                {
-                    _first = unit ?? UnitNode(frame);
-                    _where = $"at sample position {position + i} of channel {firstChannel + c + 1}";
-                }
+                Add(position + i, firstChannel + c, frame, unit);
             }
+        }
+    }
+
+    // Counts a sample that a decoder found outside the depth itself, as one that did not fit 32 bits: the sample at `position` of the stream's channel
+    // `channel`, in the frame's node or `unit`. Calls come in the order of the stream's units.
+    public void Add(long position, int channel, in CodedFrame frame, Node? unit = null)
+    {
+        if (_count++ == 0)
+        {
+            _first = unit ?? UnitNode(frame);
+            _where = $"at sample position {position} of channel {channel + 1}";
         }
     }
 
