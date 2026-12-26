@@ -897,7 +897,9 @@ internal sealed partial class FileReader
             bool rateKnown = track.SamplingFrequency is { } known && Codecs.IsRate(known) || track.OutputSamplingFrequency is { } knownOutput && Codecs.IsRate(knownOutput);
             bool rateMatches = stream.SampleRate == 0 || codec == "opus" || !rateKnown
                 || stream.SampleRate == RoundedRate(track.SamplingFrequency) || stream.SampleRate == RoundedRate(track.OutputSamplingFrequency)
-                || (stream.CoreSampleRate != 0 && stream.CoreSampleRate == RoundedRate(track.SamplingFrequency));
+                // The core's rate, where no other output rate is stated beside it.
+                || (stream.CoreSampleRate != 0 && stream.CoreSampleRate == RoundedRate(track.SamplingFrequency)
+                    && (track.OutputSamplingFrequency is null || RoundedRate(track.OutputSamplingFrequency) == stream.CoreSampleRate));
             if (!rateMatches)
             {
                 string stated = track.SamplingFrequency is { } rate ? rate.ToString("0.###", CultureInfo.InvariantCulture) : "none";

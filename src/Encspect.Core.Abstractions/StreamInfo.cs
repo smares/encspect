@@ -25,7 +25,7 @@ public sealed record StreamInfo
     public int Channels { get; init; }
 
     // Where the output holds more than the stream's core, what the core's frames state, which a container may state in its place: the sample rate under band
-    // replication (mp3PRO, MP3+V) and the channels of the downmix (MP3 Surround). 0 where the core is the output.
+    // replication (HE-AAC, mp3PRO, MP3+V) and the channels of the base frames (MP3 Surround, MPEG-2 multichannel). 0 where the core is the output.
     public int CoreSampleRate { get; init; }
 
     public int CoreChannels { get; init; }

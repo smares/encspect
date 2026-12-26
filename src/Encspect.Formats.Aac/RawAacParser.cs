@@ -1218,6 +1218,7 @@ public sealed class RawAacParser : IFormatParser
             Nodes = regions.Select(r => r.Node!).ToList(),
             Codec = config.Codec,
             SampleRate = config.OutputSampleRate,
+            CoreSampleRate = config.ReplicatedCoreSampleRate,
             Channels = config.OutputChannels ?? 0,
             ChannelMode = config.ChannelMode,
             ChannelLayout = config.OutputLayout,

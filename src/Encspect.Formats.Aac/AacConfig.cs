@@ -104,6 +104,9 @@ internal sealed record AacConfig
 
     // With implicit SBR, FDK AAC 2.0.2 and ffmpeg output any core rate doubled; the faad CLI
     // doubles only a core rate of up to 24 kHz, which the implicit SBR finding says.
+    // The core's rate where band replication doubles it (StreamInfo.CoreSampleRate), else 0.
+    public int ReplicatedCoreSampleRate => OutputSampleRate == 2 * CoreSampleRate ? CoreSampleRate : 0;
+
     public int OutputSampleRate => UsacSampleRate ?? (Sbr == true ? ExtensionSampleRate ?? CoreSampleRate * 2
         : IsSbrImplicit ? CoreSampleRate * 2 : CoreSampleRate);
 
