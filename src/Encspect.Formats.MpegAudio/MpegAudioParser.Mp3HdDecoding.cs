@@ -152,9 +152,9 @@ public sealed partial class MpegAudioParser
 
                 // Without its lossless frame the core is written alone, and left out of the measurements. A wrong MP3 line reaches the five granules after its own,
                 // a residual only the next one.
-                // A wrong CRC, damaged Huffman data, a change of the channel mode beside the frame (the encoder makes none), main data from before lost sync, and lost sync or main data that overlap right after the
-                // frame say that the MP3 lines may be wrong. So may
-                // the number of a frame that no later check proves, where the MP3 sizes do not fit.
+                // A wrong CRC, damaged Huffman data, a change of the channel mode beside the frame (the encoder makes none), main data from before lost sync, and
+                // lost sync or main data that overlap right after the frame say that the MP3 lines may be wrong. So may the number of a frame that no later check
+                // proves, where the MP3 sizes do not fit.
                 bool isAcrossGap = u < audio.Count && entry.MainDataBegin > heldSinceGap;
                 heldSinceGap += u < audio.Count && isThere ? entry.Length - 4 - (entry.Parsed.IsProtected ? 2 : 0) - entry.DataLength : 0;
                 bool IsOtherMode(int v) => v >= 0 && v < audio.Count && audio[v] >= 0 && state.Build.Frames[audio[v]].Parsed.ChannelModeBits != entry.Parsed.ChannelModeBits;
