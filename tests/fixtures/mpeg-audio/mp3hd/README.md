@@ -6,8 +6,8 @@ MPEG audio.
 
 Scripts of `scripts/fixtures` that write this folder (docs/development.md): `import_mp3hd_encodes.py`.
 
-- Fixtures: 33.
-- With a manifest: 33, of which without a description: 0.
+- Fixtures: 34.
+- With a manifest: 34, of which without a description: 0.
 - Without a manifest: 0.
 
 Parent folder: [`mpeg-audio`](../README.md).
@@ -50,7 +50,7 @@ Back to the [index of the folders](../../README.md).
   - Crafted: short blocks, pure and mixed, with at most 8 lines, which end the mapping's collections at 9 or 10 lines. Written by the project's own script, not by an encoder, and checked by the black-box comparison with Fraunhofer's mp3HD decoder 1.5.0, whose samples the manifest names.
   - Alongside: [manifest](built-mp3hd-short-lengths-mo44.expected.json), [report](built-mp3hd-short-lengths-mo44.report.json), [decode golden](built-mp3hd-short-lengths-mo44.decode.json).
 
-## Written by an encoder (22)
+## Written by an encoder (23)
 
 - [`external-mp3hd-chord-mo32-cbr64.mp3`](external-mp3hd-chord-mo32-cbr64.mp3): MPEG audio; encoder: `mp3hdEncoder -br 64000`.
   - mp3hdEncoder 1.5.0 -br 64000 on 0.25 s of a mono chord and noise at 32000 Hz. The ID3v2.4 tag holds the lossless data in an XHD3 frame before the MP3 stream.
@@ -76,6 +76,9 @@ Back to the [index of the folders](../../README.md).
 - [`external-mp3hd-mo48-cbr64.mp3`](external-mp3hd-mo48-cbr64.mp3): MPEG audio; encoder: `mp3hdEncoder -br 64000`.
   - mp3hdEncoder 1.5.0 -br 64000 on 1 s of a mono chord and noise at 48000 Hz. The ID3v2.4 tag holds the lossless data in an XHD3 frame before the MP3 stream.
   - Alongside: [manifest](external-mp3hd-mo48-cbr64.expected.json), [report](external-mp3hd-mo48-cbr64.report.json), [decode golden](external-mp3hd-mo48-cbr64.decode.json), [provenance](external-mp3hd-mo48-cbr64.provenance.json).
+- [`external-mp3hd-noise-st32-cbr320.mp3`](external-mp3hd-noise-st32-cbr320.mp3): MPEG audio; encoder: `mp3hdEncoder -br 320000`.
+  - mp3hdEncoder 1.5.0 -br 320000 on 0.2 s of loud noise (peaks of 22,000), whose MP3 lines reach the top of the band at 32000 Hz. The ID3v2.4 tag holds the lossless data in an XHD3 frame before the MP3 stream.
+  - Alongside: [manifest](external-mp3hd-noise-st32-cbr320.expected.json), [report](external-mp3hd-noise-st32-cbr320.report.json), [decode golden](external-mp3hd-noise-st32-cbr320.decode.json), [provenance](external-mp3hd-noise-st32-cbr320.provenance.json).
 - [`external-mp3hd-noise-st44-cbr128.mp3`](external-mp3hd-noise-st44-cbr128.mp3): MPEG audio; encoder: `mp3hdEncoder -br 128000`.
   - mp3hdEncoder 1.5.0 -br 128000 on 0.2 s of loud noise (peaks of 22,000) at 44100 Hz. The ID3v2.4 tag holds the lossless data in an XHD3 frame before the MP3 stream.
   - Alongside: [manifest](external-mp3hd-noise-st44-cbr128.expected.json), [report](external-mp3hd-noise-st44-cbr128.report.json), [decode golden](external-mp3hd-noise-st44-cbr128.decode.json), [provenance](external-mp3hd-noise-st44-cbr128.provenance.json).
