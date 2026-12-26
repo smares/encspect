@@ -86,8 +86,9 @@ public class Mp3HdDamageTests(ITestOutputHelper output)
                 }
             }
 
-            // Damage that neither a check nor a finding about the data shows is outside what can be left out (docs/design/mp3hd.md, "Damage").
-            if (off > 0 && findings.Any(code => code.StartsWith("mp3hd.", StringComparison.Ordinal)))
+            // Damage that neither a check nor a finding about the data shows is outside what can be left out (docs/design/mp3hd.md, "Damage"). A sample beyond
+            // 16 bits can show it only after some of the wrong ones are written.
+            if (off > 0 && findings.Any(code => code.StartsWith("mp3hd.", StringComparison.Ordinal) && code != "mp3hd.sample-out-of-range"))
             {
                 output.WriteLine($"unit {i}: {off} samples measured wrong from {first}");
                 wrong += off;
