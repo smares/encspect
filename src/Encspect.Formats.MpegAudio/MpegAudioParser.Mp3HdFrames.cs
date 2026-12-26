@@ -26,11 +26,29 @@ public sealed partial class MpegAudioParser
 
         public Mp3HdFrameNodes Nodes { get; set; } = null!;
 
+        // What the decoder is fed from.
+        public TagPayload Payload { get; init; } = null!;
+
+        public Mp3HdData Data { get; init; } = null!;
+
+        public List<int> Audio { get; init; } = [];
+
         public Node? SizeNode { get; set; }
 
         public Node? StereoNode { get; set; }
 
         public Node? FramesNode { get; set; }
+
+        public Node? RatioNode { get; set; }
+
+        public double AverageKbps { get; set; }
+
+        // The MP3 lines past the last MP3 frame are zero, as the encoder took them. False where the MP3 stream is cut, or the header wants more than it can have
+        // left out: the granules there have no lines, and their samples are lost.
+        public bool IsWhole { get; set; }
+
+        // The units' own bitrates, MP3 and lossless frame together, are not all the same.
+        public bool IsVbr { get; set; }
 
         // The lossless frames that have an MP3 frame: those the series place, and so those the tally counts.
         public int Paired { get; set; }
@@ -76,6 +94,8 @@ public sealed partial class MpegAudioParser
                     ReadOnlySpan<int> block = _planes.AsSpan((ch * LentLayout.PerChannel) + (gr * LentLayout.GranuleStride), LentLayout.GranuleStride);
                     int n = Mp3HdLines.Dequantize(_granules[at], block[..LentLayout.Values], block.Slice(LentLayout.ScalefactorOffset, LentLayout.Scalefactors), _counts[at], Result.Lines[(gr * 2) + ch]);
                     pair[ch] = new Mp3HdLines.Channel(_granules[at], n);
+                    Result.BlockTypes[(gr * 2) + ch] = _granules[at].BlockType;
+                    Result.Counts[(gr * 2) + ch] = n;
                 }
 
                 if (channels == 2)
@@ -86,10 +106,59 @@ public sealed partial class MpegAudioParser
                     {
                         return false;
                     }
+
+                    if (header.ChannelModeBits == 1)
+                    {
+                        Result.Counts[gr * 2] = Result.Counts[(gr * 2) + 1] = Math.Max(Result.Counts[gr * 2], Result.Counts[(gr * 2) + 1]);
+                    }
+                }
+
+                for (int ch = 0; ch < channels; ch++)
+                {
+                    Reorder(_granules[(gr * channels) + ch], Result.Lines[(gr * 2) + ch]);
                 }
             }
 
             return true;
+        }
+    }
+
+    // The lines of short blocks come band by band, each window after window: they go to line 3 start + 3k + window of their band.
+    private static void Reorder(in GranuleSyntax granule, int[] lines)
+    {
+        if (granule.BlockType != Layer3Syntax.ShortBlockType)
+        {
+            return;
+        }
+
+        ReadOnlySpan<byte> widths = Layer3Syntax.BandWidths(granule);
+        int start = 0;
+        int entry = 0;
+        for (; entry < granule.LongBandCount; entry++)
+        {
+            start += widths[entry];
+        }
+
+        Span<int> band = stackalloc int[3 * 256];
+        for (; entry + 2 < widths.Length && widths[entry] != 0; entry += 3)
+        {
+            int width = widths[entry];
+            if (start + (3 * width) > lines.Length)
+            {
+                break;
+            }
+
+            Span<int> at = lines.AsSpan(start, 3 * width);
+            at.CopyTo(band);
+            for (int window = 0; window < 3; window++)
+            {
+                for (int k = 0; k < width; k++)
+                {
+                    at[(3 * k) + window] = band[(window * width) + k];
+                }
+            }
+
+            start += 3 * width;
         }
     }
 
@@ -137,7 +206,7 @@ public sealed partial class MpegAudioParser
         }
 
         int channels = state.Build.Frames[audio[0]].Parsed.IsMono ? 1 : 2;
-        var result = new Mp3HdStream(first);
+        var result = new Mp3HdStream(first) { Payload = payload, Data = data, Audio = audio };
         result.Nodes = new Mp3HdFrameNodes(result.Frames, result.Places, channels, data.StereoModeWidth);
         var mp3 = new Mp3HdMp3Frames(state, audio, channels);
         long end = data.FrameDataStart + data.FrameDataLength;
@@ -146,14 +215,16 @@ public sealed partial class MpegAudioParser
         // The granules the header's sample count needs after the delay. mp3HD encoder 1.5.0 writes exactly these: where they pass the last MP3 frame, the lines
         // of the lossless frames after it are zero, and the last may hold one granule.
         long wanted = data.SampleCount is { } samples and > 0
-            ? samples <= (long)int.MaxValue * 576 ? (Mp3HdDelay + data.StartOffset + samples + 575) / 576 : long.MaxValue
+            ? samples <= (long)int.MaxValue * 576 ? (Mp3HdDelay + samples + 575) / 576 : long.MaxValue
             : 0;
-        long cap = (2L * (mp3.Count - 1)) + MaxGranulesPastMp3;
-        long needed = Math.Min(wanted, cap);
-
-        // Past the last MP3 frame the lines are zero only where the stream is whole. In a cut stream they are not known, and nothing there can be compared.
+        // Past the last MP3 frame the lines are zero only where the stream is whole. In a cut stream they are not known: nothing there is compared or restored, and
+        // the lossless frames are read to the end of the audio, so that the samples lost are counted. In any other stream the reading stops a little past the MP3.
         Entry last = state.Build.Frames[audio[^1]];
-        bool isWhole = wanted <= cap && !last.IsTruncated && !(data.Mp3Size > last.End - state.Build.Frames[first].Offset);
+        bool isCut = last.IsTruncated || data.Mp3Size > last.End - state.Build.Frames[first].Offset;
+        long cap = isCut ? long.MaxValue : (2L * (mp3.Count - 1)) + MaxGranulesPastMp3;
+        long needed = Math.Min(wanted, cap);
+        bool isWhole = !isCut && wanted <= cap;
+        result.IsWhole = isWhole;
         FrameAccessTable? table = data.Table;
         long tableSum = 0;
         long compared = 0;
@@ -207,12 +278,13 @@ public sealed partial class MpegAudioParser
         bool isStoppedByCap = hasBytesAfter && wanted > cap && granules >= needed;
         AddFrameNodes(context, payload, data, layer, result, position, end - position);
         ReportFrames(context, data, result, mp3.Count, position < end, isUnreadable, hasBytesAfter, isStoppedByCap, audio.Count, granules);
-        bool belongs = compared > 0 ? held * 2 > compared : !hasTableMismatch && !isUnreadable && (!hasBytesAfter || isStoppedByCap) && !data.IsTruncated;
+        // With no check compared, only a whole stream whose sizes fit says that the data are its own.
+        bool belongs = compared > 0 ? held * 2 > compared : isWhole && !hasTableMismatch && !isUnreadable && !hasBytesAfter && !data.IsTruncated;
         if (!belongs)
         {
             string why = compared > 0
                 ? $"{held} of {Counts.Of(compared, "lossless granule check", "lossless granule checks")} that could be compared hold"
-                : "no lossless granule check could be compared, and the sizes do not fit";
+                : "no lossless granule check could be compared, and the MP3 stream is cut or the sizes do not fit";
             context.AddFinding(Severity.Warning, "mp3hd.data-mismatch",
                 $"The mp3HD data do not belong to these MP3 frames ({why}): they may be of another encode, or the MP3 data were changed. The file is analyzed as MP3.", result.FramesNode ?? layer);
             return;
@@ -223,6 +295,12 @@ public sealed partial class MpegAudioParser
             context.AddFinding(Severity.Warning, "mp3hd.checksum-mismatch",
                 $"{result.Failed} of {Counts.Of(result.Checked, "lossless granule check", "lossless granule checks")} {Counts.Agree(result.Failed, "fails", "fail")}, the first in lossless frame {firstFailed}: the lossless data or the MP3 frames are damaged there.",
                 result.Nodes.Frame(firstFailed), (int)Math.Min(result.Failed, int.MaxValue));
+        }
+
+        // Without one whole lossless frame nothing is restored: the stream stays the MP3 stream, and the findings tell of the data.
+        if (result.Frames.Count == 0)
+        {
+            return;
         }
 
         state.Mp3Hd = result;
@@ -319,23 +397,110 @@ public sealed partial class MpegAudioParser
                 "Bytes follow the last lossless frame that the MP3 frames and the header's sample count need.", node);
         }
 
-        // The output of the decoder: 576 samples a granule, the first MP3 frame's included, less the delay.
-        long available = (576 * Math.Max(2L * mp3Frames, 2 + granules)) - Mp3HdDelay - data.StartOffset;
-        if (data.SampleCount is { } samples && samples > Math.Max(0, available) && !data.IsTruncated && !isUnreadable && !isStoppedByCap)
+        // The header's count includes its start offset; the first MP3 frame gives no output.
+        long available = Math.Max(0, OutputSamples(mp3Frames, granules) - Mp3HdDelay);
+        if (data.SampleCount is { } samples && samples > available && !data.IsTruncated && !isUnreadable && !isStoppedByCap)
         {
             context.AddFinding(Severity.Warning, "mp3hd.size-mismatch",
-                $"The mp3HD header states {Counts.Of(samples, "sample", "samples")}, but the frames give only {Math.Max(0, available)}.", data.SampleCountNode!);
+                $"The mp3HD header states {Counts.Of(samples, "sample", "samples")}, but the frames give only {available}.", data.SampleCountNode!);
         }
     }
+
+    // The stream's statistics where its audio is the lossless data's: the original's figures first, then those of the MP3 frames as they were, under "Core".
+    private static Node StreamStatistics(StreamState state, RegionState region, Node mp3, Mp3HdStream result)
+    {
+        ChunkedList<Entry> frames = state.Build.Frames;
+        MpegHeader header = frames[result.Audio[0]].Parsed;
+        long samples = Mp3HdSamples(result);
+        long ticks = 0;
+        long core = 0;
+        long lossless = 0;
+        double lowest = double.MaxValue;
+        double highest = 0;
+        double lowestOfAll = double.MaxValue;
+        double highestOfAll = 0;
+        for (int u = 0; u < result.Audio.Count; u++)
+        {
+            state.CheckCancellation(u);
+            ref readonly Entry frame = ref frames[result.Audio[u]];
+            long bytes = u >= 1 && u - 1 < result.Frames.Count ? result.Frames[u - 1].Length : 0;
+            long duration = Ticks(frame);
+            ticks += duration;
+            core += frame.Length;
+            double kbps = (frame.Length + bytes) * 8.0 * Clock / (duration * 1000.0);
+            lowestOfAll = Math.Min(lowestOfAll, kbps);
+            highestOfAll = Math.Max(highestOfAll, kbps);
+
+            // The compression ratio's extremes are those of units with both parts.
+            if (bytes > 0)
+            {
+                lowest = Math.Min(lowest, kbps);
+                highest = Math.Max(highest, kbps);
+            }
+        }
+
+        result.IsVbr = highestOfAll > lowestOfAll;
+
+        // In a cut stream the lossless frames past the MP3 frames restore nothing and have no duration here.
+        for (int i = 0; i < (result.IsWhole ? result.Frames.Count : result.Paired); i++)
+        {
+            state.CheckCancellation(i);
+            lossless += result.Frames[i].Length;
+        }
+
+        long start = mp3.Offset;
+        long length = mp3.Length;
+        var node = new Node("Statistics", start, length, mp3.Value) { Kind = NodeKind.Statistics, Description = ExplainMp3Hd.Statistics };
+        Node Make(string name, NodeValue? value, string description) => new(name, start, length, value) { Description = description, Topic = Topics.Mp3Hd };
+        long decoded = DecodedSamples(result);
+        long coded = ticks > 0 ? ticks : 1;
+        double coreKbps = core * 8.0 * Clock / (coded * 1000.0);
+        double losslessKbps = lossless * 8.0 * Clock / (coded * 1000.0);
+        result.AverageKbps = coreKbps + losslessKbps;
+        node.Add(Make("Samples", NodeValue.Integer(samples), ExplainMp3Hd.StatSamples));
+        node.Add(Make("Coded Samples", NodeValue.Integer(decoded), ExplainMp3Hd.StatCodedSamples));
+        node.Add(Make("Duration", Duration((long)((Int128)samples * Clock / header.SampleRate)), ExplainMp3Hd.StatDuration));
+        node.Add(Make("Bitrate Mode", result.Audio.Count == 1 ? "unknown" : result.IsVbr ? "variable" : "constant", ExplainMp3Hd.StatBitrateMode));
+        node.Add(Make("Average Bitrate", Kbps(result.AverageKbps), ExplainMp3Hd.StatAverageBitrate));
+        node.Add(Make("Core Bitrate", Kbps(coreKbps), ExplainMp3Hd.StatCoreBitrate));
+        node.Add(Make("Lossless Bitrate", Kbps(losslessKbps), ExplainMp3Hd.StatLosslessBitrate));
+        long pcm = CompressionRatio.PcmBitsPerSecond(header.SampleRate, result.Nodes.Channels, 16);
+        result.RatioNode = CompressionRatio.AddTo(node, (name, value, description) => Make(name, value, name switch
+        {
+            "Lowest" => ExplainMp3Hd.StatLowestRatio,
+            "Highest" => ExplainMp3Hd.StatHighestRatio,
+            _ => description,
+        }), pcm, result.AverageKbps, highest > 0 ? lowest : 0, highest);
+        Node inner = node.Add("Core", start, length, mp3.Value, ExplainMp3Hd.StatCore, Topics.Mp3Hd);
+        foreach (Node child in mp3.Children)
+        {
+            inner.Add(child);
+        }
+
+        region.Statistics = node;
+        return node;
+    }
+
+    private static NodeValue Kbps(double value) => NodeValue.Decimal(Math.Round(value, 1, MidpointRounding.ToEven), 1, "kbps");
+
+    // The decoder's output, the delay included: 576 samples a granule, of the MP3 frames after the first or of the lossless frames, whichever go further.
+    private static long OutputSamples(int mp3Frames, long granules) => 576 * Math.Max(2L * (mp3Frames - 1), granules);
+
+    private static long Granules(Mp3HdStream stream) =>
+        stream.Frames.Count == 0 ? 0 : (2L * (stream.Frames.Count - 1)) + stream.Frames[stream.Frames.Count - 1].Granules;
+
+    private static long DecodedSamples(Mp3HdStream stream) => OutputSamples(stream.Audio.Count, Granules(stream));
 
     // The tallies of the stream's lossless frames, under its statistics; the series anchor to them.
     private static void AddLosslessStatistics(StreamState state, int first, Mp3HdStream result)
     {
         RegionState region = state.Regions[RegionOf(state, first)];
-        if (region.Statistics is not { } statistics || result.Frames.Count == 0)
+        if (region.Statistics is not { } mp3 || result.Frames.Count == 0)
         {
             return;
         }
+
+        Node statistics = StreamStatistics(state, region, mp3, result);
 
         long smallest = long.MaxValue;
         long largest = 0;
@@ -377,6 +542,22 @@ public sealed partial class MpegAudioParser
         }
     }
 
+    private static Series Described(Series series, string description) => new(series.Name, series.Unit, series.Axis, series.X, series.Values, series.Anchor)
+    {
+        Description = description,
+        Concept = series.Concept,
+        Quantity = series.Quantity,
+    };
+
+    private static Series Core(Series series) => new("Core " + series.Name, series.Unit, series.Axis, series.X, series.Values, series.Anchor)
+    {
+        Description = series.Description,
+        Concept = series.Concept,
+        Quantity = "Core " + series.Quantity,
+        DeclaredRange = series.DeclaredRange,
+        Runs = series.Runs,
+    };
+
     // The sizes per MP3 frame and per second, and the stereo coding of each frame's two granules. offsets are those of the stream's audio frames; the first
     // of the mp3HD stream has no lossless frame.
     private static void AddLosslessSeries(StreamState state, int start, int end, double[] offsets, double[] secondStarts, Series bitrate, TimeIndex time, List<Series> series, List<CategorySeries> categories)
@@ -388,6 +569,11 @@ public sealed partial class MpegAudioParser
 
         ChunkedList<Entry> frames = state.Build.Frames;
         var size = new Numeric(offsets.Length, offsets);
+        var kbps = new double[offsets.Length];
+        var seconds = new (long Bytes, long Ticks)[secondStarts.Length];
+        var ratioX = new List<double>();
+        var ratioKbps = new List<double>();
+        var ratioSeconds = new (long Bytes, long Ticks)[secondStarts.Length];
         CategorySeriesBuilder? stereo = result.Nodes.Channels == 2 ? new("Lossless Stereo Coding", LosslessCodings, "granule", 2, ["Granule 0", "Granule 1"], concept: GraphConcept.StereoCoding) : null;
         long ticks = 0;
         int unit = 0;
@@ -403,7 +589,21 @@ public sealed partial class MpegAudioParser
 
             bool has = unit >= 1 && unit - 1 < result.Frames.Count;
             Mp3HdFrame lossless = has ? result.Frames[unit - 1] : default;
-            size.Add(unit++, (int)(ticks / Clock), has ? lossless.Length : null, 0);
+            int second = (int)(ticks / Clock);
+            long bytes = frame.Length + (has ? lossless.Length : 0);
+            if (unit < kbps.Length && second < seconds.Length)
+            {
+                kbps[unit] = bytes * 8.0 * Clock / (Ticks(frame) * 1000.0);
+                seconds[second] = (seconds[second].Bytes + bytes, seconds[second].Ticks + Ticks(frame));
+                if (has)
+                {
+                    ratioX.Add(offsets[unit]);
+                    ratioKbps.Add(kbps[unit]);
+                    ratioSeconds[second] = (ratioSeconds[second].Bytes + bytes, ratioSeconds[second].Ticks + Ticks(frame));
+                }
+            }
+
+            size.Add(unit++, second, has ? lossless.Length : null, 0);
             codes[0] = has ? lossless.First.StereoMode : CategorySeries.None;
             codes[1] = has && lossless.Granules > 1 ? lossless.Second.StereoMode : CategorySeries.None;
             stereo?.Add(codes);
@@ -415,8 +615,49 @@ public sealed partial class MpegAudioParser
             return;
         }
 
+        // "Bitrate" counts both parts, as the stream's average does, so the series of the MP3 frames alone take the core's name.
+        for (int i = 0; i < series.Count; i++)
+        {
+            if (series[i].Quantity == "Bitrate")
+            {
+                series[i] = Core(series[i]);
+            }
+        }
+
+        Series[] combined =
+        [
+            new("Bitrate", "kbps", SeriesAxis.FrameOffset, offsets, kbps, anchor)
+            {
+                Description = ExplainMp3Hd.BitrateSeries,
+                Concept = GraphConcept.BitDistribution,
+                Quantity = "Bitrate",
+            },
+            new("Bitrate Over Time", "kbps", SeriesAxis.Seconds, secondStarts, seconds.Select(s => s.Ticks > 0 ? s.Bytes * 8.0 * Clock / (s.Ticks * 1000.0) : 0).ToArray())
+            {
+                Description = ExplainMp3Hd.BitrateOverTimeSeries,
+                Concept = GraphConcept.BitDistribution,
+                Quantity = "Bitrate",
+            },
+        ];
+        series.InsertRange(0, combined);
+
         series.Add(size.PerFrame("Lossless Data Size", "bytes", ExplainMp3Hd.LosslessSizeSeries, GraphConcept.BitDistribution, "Lossless Data Size", anchor, size.X));
         series.Add(size.PerSecond("Lossless Data Size Over Time", "bytes", ExplainMp3Hd.LosslessSizeSeries, GraphConcept.BitDistribution, "Lossless Data Size", secondStarts, anchor, share: false));
+        if (result.RatioNode is { } ratio)
+        {
+            // The ratio of the MP3 frame and the lossless frame together, drawn from their bitrate as that of any lossless coding is, over the units that have both.
+            int[] filled = Enumerable.Range(0, ratioSeconds.Length).Where(s => ratioSeconds[s].Ticks > 0).ToArray();
+            var ratios = new List<Series>
+            {
+                new("Bitrate", "kbps", SeriesAxis.FrameOffset, ratioX.ToArray(), ratioKbps.ToArray(), anchor),
+                new("Bitrate Over Time", "kbps", SeriesAxis.Seconds, filled.Select(s => secondStarts[s]).ToArray(),
+                    filled.Select(s => ratioSeconds[s].Bytes * 8.0 * Clock / (ratioSeconds[s].Ticks * 1000.0)).ToArray()),
+            };
+            long pcm = CompressionRatio.PcmBitsPerSecond(state.Build.Frames[result.Audio[0]].Parsed.SampleRate, result.Nodes.Channels, 16);
+            CompressionRatio.AddTo(ratios, pcm, ratio, state.Context!.CancellationToken);
+            series.AddRange(ratios.Skip(2).Select(s => Described(s, s.Axis == SeriesAxis.Seconds ? ExplainMp3Hd.RatioOverTimeSeries : ExplainMp3Hd.RatioSeries)));
+        }
+
         if (stereo is not null && result.StereoNode is { } stereoNode)
         {
             categories.Add(stereo.Build(bitrate.X, bitrate, stereoNode, ExplainMp3Hd.LosslessStereoSeries, Topics.Mp3Hd, time));

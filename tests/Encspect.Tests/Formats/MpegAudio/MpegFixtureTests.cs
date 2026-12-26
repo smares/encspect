@@ -73,9 +73,15 @@ public class MpegFixtureTests
         {
             CheckEncoded(manifest, encoder, report);
         }
-        else
+        else if (manifest.TryGetProperty("regions", out _))
         {
             CheckHandBuilt(manifest, report);
+        }
+        else
+        {
+            // mp3HD's crafted files name only the samples Fraunhofer's decoder gives, which Mp3HdDecodingTests compares; their golden reports hold the rest.
+            Assert.Equal("mp3hd", Path.GetFileName(Path.GetDirectoryName(fileName)));
+            Assert.Equal(manifest.GetProperty("length").GetInt64(), report.Root.Length);
         }
 
         // The writer a rule of the generator names on its own (ffmpeg's muxer: its TSSE text, or a LAME tag laid out as it writes it).
@@ -687,7 +693,8 @@ public class MpegFixtureTests
     // file has several regions. mp3guessenc's "switch" granules are start, stop and reserved ones.
     private static void CheckStatisticsAgainstGuessenc(JsonElement expected, Report report, int guessencFrames, bool ancillaryDiffers)
     {
-        Node[] all = Streams(report).SelectMany(r => r.Children.Where(c => c.Name == "Statistics")).ToArray();
+        Node[] all = Streams(report).SelectMany(r => r.Children.Where(c => c.Name == "Statistics"))
+            .Select(s => s.Children.SingleOrDefault(c => c.Name == "Core") ?? s).ToArray();
         if (all.Length != 1 || Value(all[0], "Frames") != guessencFrames.ToString(CultureInfo.InvariantCulture))
         {
             return;
@@ -796,6 +803,8 @@ public class MpegFixtureTests
         const long clock = 14_112_000;
         Node region = Streams(report).Single();
         Node statistics = region.Children.Single(c => c.Name == "Statistics");
+        // An mp3HD stream's statistics keep those of its MP3 frames under "Core".
+        statistics = statistics.Children.SingleOrDefault(c => c.Name == "Core") ?? statistics;
         // The statistics count complete frames only.
         HashSet<long> truncated = report.Findings.Where(f => f.Code is "mpeg-audio.frame-truncated" or "mpeg-audio.frame-cut").Select(f => f.Node!.Offset).ToHashSet();
         Node[] audio = region.Children.Where(c => c.Name == "Frame" && !IsVbrHeaderFrame(c) && !truncated.Contains(c.Offset)).ToArray();

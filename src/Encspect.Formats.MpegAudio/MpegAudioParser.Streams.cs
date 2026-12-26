@@ -178,7 +178,7 @@ public sealed partial class MpegAudioParser
             lost *= 2;
         }
 
-        return new StreamInfo
+        var info = new StreamInfo
         {
             Nodes = regions.Select(r => r.Node!).ToList(),
             Codec = $"{header.VersionName} Layer {header.LayerName}",
@@ -204,6 +204,24 @@ public sealed partial class MpegAudioParser
             Verification = state.Feed.Sessions.TryGetValue(start, out IDecodeSession? session)
                 ? session.Finish([.. Checksums(pro, surrounds, state.Mp3Hd is { } hd && hd.FirstFrame >= start && hd.FirstFrame < end ? hd.Tally : null, crcsStored, crcsChecked, crcsFailed, vbrxStored, vbrxFailed), .. ExtensionChecksums(state, start)])
                 : null,
+        };
+        if (state.Mp3Hd is not { } restored || restored.FirstFrame < start || restored.FirstFrame >= end)
+        {
+            return info;
+        }
+
+        // The audio is the lossless data's: the original's figures, and the bitrate of both parts.
+        long original = Mp3HdSamples(restored);
+        return info with
+        {
+            Codec = "mp3HD",
+            CodingClass = CodingClass.Lossless,
+            BitsPerSample = 16,
+            Samples = original,
+            LostSamples = Math.Min(original, info.LostSamples + Mp3HdSamplesPastMp3(restored)),
+            IsVbr = restored.IsVbr,
+            Duration = original / (double)header.SampleRate,
+            AverageBitrate = restored.AverageKbps > 0 ? restored.AverageKbps : info.AverageBitrate,
         };
     }
 

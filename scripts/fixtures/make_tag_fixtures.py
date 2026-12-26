@@ -2786,7 +2786,7 @@ MP3HD_DATA = bytes((i * 7 + 3) % 251 for i in range(300))
 def id3v23_xhd3():
     f = Fixture("id3v23-xhd3", "An ID3v2.3 XHD3 frame (mp3HD's lossless data) of 300 bytes, its size stored as a plain integer, before MPEG frames.")
     f.tag("ID3v2", "2.3.0", id3v2(3, [frame23("XHD3", MP3HD_DATA)], padding=3), "High",
-          {"XHD3": "mp3HD lossless data (not decoded)", "XHD3/Header/Size": "300", "XHD3/Lossless Data": "300 bytes"})
+          {"XHD3": "mp3HD lossless data", "XHD3/Header/Size": "300", "XHD3/Lossless Data": "300 bytes"})
     mpeg_frames(f)
     f.finding("mp3hd.lossless-data", "300 bytes in an ID3v2 XHD3 frame")
     f.finding("mp3hd.header-invalid", "signature")
@@ -2798,7 +2798,7 @@ def id3v23_xhd3():
 def id3v24_xhd3():
     f = Fixture("id3v24-xhd3", "An ID3v2.4 XHD3 frame (mp3HD's lossless data) of 300 bytes, its size syncsafe, before MPEG frames, as the mp3HD encoder 1.5.0 writes it.")
     f.tag("ID3v2", "2.4.0", id3v2(4, [frame24("XHD3", MP3HD_DATA, status=0x10)], padding=3), "High",
-          {"XHD3": "mp3HD lossless data (not decoded)", "XHD3/Header/Size": "300", "XHD3/Lossless Data": "300 bytes"})
+          {"XHD3": "mp3HD lossless data", "XHD3/Header/Size": "300", "XHD3/Lossless Data": "300 bytes"})
     mpeg_frames(f)
     f.finding("mp3hd.lossless-data", "300 bytes in an ID3v2 XHD3 frame")
     f.finding("mp3hd.header-invalid", "signature")

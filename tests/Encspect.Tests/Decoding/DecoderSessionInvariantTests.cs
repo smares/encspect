@@ -28,6 +28,7 @@ public class DecoderSessionInvariantTests
         [CodecNames.MpegAudioLayerIAndII] = "mpeg-audio",
         [CodecNames.MpegAudioLayerIII] = "mpeg-audio",
         ["MPEG-1 audio"] = "mpeg-audio",
+        ["mp3HD"] = "mp3hd",
         ["FLAC"] = "flac",
         ["WavPack lossless"] = "wavpack",
         ["WavPack hybrid"] = "wavpack",
