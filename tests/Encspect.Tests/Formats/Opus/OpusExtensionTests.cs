@@ -1,3 +1,5 @@
+using System.Globalization;
+using System.Text;
 using Encspect.Core;
 using Encspect.Host;
 
@@ -118,22 +120,138 @@ public class OpusExtensionTests
         Assert.Equal([67.0], Assert.Single(Assert.Single(report.Streams).Series, s => s.Name == "Extension Data Size").Values.ToArray());
     }
 
-    [Fact]
-    public void RandomPaddingIsReadWithoutFailing()
+    // A code 3 packet of CELT frames of 20 bytes, with the given padding (its length coded as section 3.2.5 of RFC 6716 does).
+    private static byte[] Coded(byte toc, int frames, byte[] padding)
     {
-        var random = new Random(8486);
+        List<byte> length = [];
+        for (int left = padding.Length; ; left -= 254)
+        {
+            if (left < 255)
+            {
+                length.Add((byte)left);
+                break;
+            }
+
+            length.Add(255);
+        }
+
+        return [toc, (byte)(0x40 | frames), .. length, .. new byte[20 * frames], .. padding];
+    }
+
+    // Examples 4, 11 and 12 of draft-ietf-mlcodec-opus-extension-07, appendix A: a packet of three 20 ms frames. The draft orders each frame's extensions as its table does.
+    [Theory]
+    [InlineData("39 61 05 62 63 3B 64", "28:a 29:d|28:b|28:c")]
+    [InlineData("39 61 05 62 63 3B 64 02 3A F1 04 45 30 65 78 3C 3F 65 04 45 30 65 78 32 66", "28:a 29:d|28:b 29: 120:E0ex 30: 31:e|28:c 29: 120:E0ex2 30: 31:f")]
+    [InlineData("39 61 05 62 63 3B 64 02 3A F1 04 45 30 65 78 3C 3F 65 05 05 45 30 65 78 32 66 02 F0 45 30 65 78 61 6D 70 6C 65",
+        "28:a 29:d|28:b 29: 120:E0ex 30: 31:e|28:c 29: 120:E0ex2 30: 31:f")]
+    [InlineData("39 61 05 62 63 3B 64 02 3A F1 04 45 30 65 78 3C 3F 65 05 05 45 30 65 78 32 66 04 F0 45 30 65 78 61 6D 70 6C 65",
+        "28:a 29:d|28:b 29: 120:E0ex 30: 31:e|28:c 29: 120:E0ex2 30: 31:f")]
+    public void TheExamplesOfTheDraftAreRead(string hex, string expected)
+    {
+        byte[] data = [.. hex.Split(' ').Select(b => Convert.ToByte(b, 16))];
+        byte[] packet = Coded(0xFB, 3, data);
+        byte[] head = [.. "OpusHead"u8, 1, 1, 0x38, 0x01, 0x80, 0xBB, 0, 0, 0, 0, 0];
+        byte[] file = new OggBuilder().Page(6, 0, 2, head).Page(6, 0, 0, [.. "OpusTags"u8, .. OggBuilder.VorbisComment("Encspect")]).Page(6, 2880, 4, packet).Bytes;
+
+        Report report = Analyzer.CreateDefault().Analyze("examples.opus", new MemoryStream(file));
+
+        var frames = new List<string>[] { [], [], [] };
+        foreach (Node extension in Named(report.Root, "Extension"))
+        {
+            long frame = long.Parse(Named(extension, "Frame").Single().Value!.ToString()!, CultureInfo.InvariantCulture);
+            Node? payload = Named(extension, "Data").SingleOrDefault();
+            string text = payload is null ? "" : Encoding.ASCII.GetString(file, (int)payload.Offset, (int)payload.Length);
+            frames[frame].Add(Named(extension, "ID").Single().Value + ":" + text);
+        }
+
+        Assert.Equal(expected, string.Join('|', frames.Select(f => string.Join(' ', f))));
+        Assert.DoesNotContain(report.Findings, f => f.Severity >= Severity.Warning);
+    }
+
+    // A length of 255 or more (two length bytes), in a packet that spans two Ogg pages, whose padding lies across the page boundary.
+    [Fact]
+    public void ALongExtensionAcrossPagesIsRead()
+    {
+        byte[] padding = [40 << 1 | 1, 255, 45, .. Enumerable.Range(0, 300).Select(i => (byte)i), 3 << 1];
+        byte[] packet = Coded(0xFB, 1, padding);
+        byte[] head = [.. "OpusHead"u8, 1, 1, 0x38, 0x01, 0x80, 0xBB, 0, 0, 0, 0, 0];
+        byte[] file = new OggBuilder().Page(6, 0, 2, head).Page(6, 0, 0, [.. "OpusTags"u8, .. OggBuilder.VorbisComment("Encspect")])
+            .Segments(6, -1, 0, [255], packet[..255])
+            .Segments(6, 960, 5, [(byte)(packet.Length - 255)], packet[255..]).Bytes;
+
+        Report report = Analyzer.CreateDefault().Analyze("pages.opus", new MemoryStream(file));
+
+        Node[] extensions = [.. Named(report.Root, "Extension")];
+        Assert.Equal(["unassigned ID 40, frame 0, 303 bytes", "unassigned ID 3, frame 0, 1 byte"], extensions.Select(e => e.Value?.ToString()));
+        Assert.Equal("300 bytes", Named(extensions[0], "Extension Length").Single().Value?.ToString());
+        Assert.NotNull(extensions[0].Ranges);
+        Assert.DoesNotContain(report.Findings, f => f.Severity >= Severity.Warning);
+    }
+
+    // A packet the file ends in is not counted in the figures.
+    [Fact]
+    public void ACutPacketsExtensionsAreNotCounted()
+    {
+        byte[] packet = Coded(0xFB, 1, Padding);
+        byte[] head = [.. "OpusHead"u8, 1, 1, 0x38, 0x01, 0x80, 0xBB, 0, 0, 0, 0, 0];
+        byte[] file = new OggBuilder().Page(6, 0, 2, head).Page(6, 0, 0, [.. "OpusTags"u8, .. OggBuilder.VorbisComment("Encspect")]).Page(6, 960, 0, packet).Page(6, 1920, 4, packet).Bytes;
+
+        Report report = Analyzer.CreateDefault().Analyze("cut.opus", new MemoryStream(file[..^3]));
+
+        Assert.Equal([(double)(Padding.Length)], Assert.Single(Assert.Single(report.Streams).Series, s => s.Name == "Extension Data Size").Values.ToArray()[..1]);
+        Assert.Equal($"{Padding.Length} bytes", Named(report.Root, "Extensions").Single().Value?.ToString());
+        Assert.DoesNotContain(report.Findings, f => f.Code is "parse.failed" or "decode.failed");
+    }
+
+    // Opus HD is a layer of CELT: in a SILK-only packet (configuration 1) ID 124 is an experimental ID like any other. DRED's marker counts with version 0 too.
+    [Fact]
+    public void TheNamesFollowWhatThePacketCanCarry()
+    {
+        Report silk = Ogg(Coded(1 << 3 | 3, 1, [124 << 1, 1, 2, 3]));
+
+        Assert.Equal("experimental ID 124, frame 0, 4 bytes", Named(silk.Root, "Extension").Single().Value?.ToString());
+        Assert.Equal(["ID 124"], Named(silk.Root, "Extensions").Single().Children.Select(c => c.Name));
+        Assert.DoesNotContain(silk.Findings, f => f.Code == "opus.hd-not-decoded");
+
+        Report dred = Ogg(Coded(0xFB, 1, [126 << 1, (byte)'D', 0, 1, 2]));
+
+        Assert.Equal("DRED (experimental ID 126), frame 0, 5 bytes", Named(dred.Root, "Extension").Single().Value?.ToString());
+        Assert.Equal(["DRED"], Named(dred.Root, "Extensions").Single().Children.Select(c => c.Name));
+    }
+
+    // Random padding of 1 to 200 bytes in packets of 1 to 5 frames: the bytes and instances found are those of the reader written apart from the analyzer
+    // (vorbis_opus_model.py's extensions, over the same generator).
+    [Fact]
+    public void RandomPaddingIsReadAsTheModelReadsIt()
+    {
+        int state = 8251;
+        int Next()
+        {
+            state = (int)((state * 1103515245L + 12345) & 0x7FFFFFFF);
+            return state >> 16;
+        }
+
+        byte[] head = [.. "OpusHead"u8, 1, 1, 0x38, 0x01, 0x80, 0xBB, 0, 0, 0, 0, 0];
+        var builder = new OggBuilder().Page(6, 0, 2, head).Page(6, 0, 0, [.. "OpusTags"u8, .. OggBuilder.VorbisComment("Encspect")]);
+        long granule = 0;
         for (int k = 0; k < 2000; k++)
         {
-            byte[] padding = new byte[random.Next(1, 200)];
-            random.NextBytes(padding);
-            byte[] packet = [0xFB, (byte)(0x40 | 1), (byte)padding.Length, .. new byte[20], .. padding];
-            packet[1] = (byte)(0x40 | random.Next(1, 6));
-            packet = [packet[0], packet[1], (byte)padding.Length, .. new byte[20 * (packet[1] & 0x3F)], .. padding];
+            int frames = 1 + (Next() % 5);
+            byte[] padding = new byte[1 + (Next() % 200)];
+            for (int i = 0; i < padding.Length; i++)
+            {
+                padding[i] = (byte)Next();
+            }
 
-            Report report = Ogg(packet);
-
-            Assert.DoesNotContain(report.Findings, f => f.Code is "parse.failed" or "decode.failed");
-            _ = Named(report.Root, "Extension").Count();
+            granule += frames * 960;
+            builder.Page(6, granule, k == 1999 ? (byte)4 : (byte)0, Coded(0xFB, frames, padding));
         }
+
+        Report report = Analyzer.CreateDefault().Analyze("random.opus", new MemoryStream(builder.Bytes));
+
+        Assert.DoesNotContain(report.Findings, f => f.Code is "parse.failed" or "decode.failed");
+        Assert.Equal("145031 bytes", Named(report.Root, "Extensions").Single().Value?.ToString());
+        Assert.Equal(2354, Named(report.Root, "Extension").Count() + Named(report.Root, "Further Extensions")
+            .Sum(n => int.Parse(n.Value!.ToString()!.Split(' ')[0], CultureInfo.InvariantCulture)));
     }
 }

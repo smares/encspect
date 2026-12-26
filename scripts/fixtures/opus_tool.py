@@ -1,18 +1,14 @@
 """The Opus tools of the cross-checks, and the sources the decoder and the notices refer to.
 
-- opus-1.5.2.tar.gz, pinned by SHA-256: libopus 1.5.2 (BSD-3-Clause, Copyright (c) 2001-2023 Xiph.Org, Skype Limited, Octasic, Jean-Marc Valin, Timothy B. Terriberry,
-  CSIRO, Gregory Maxwell, Mark Borgerding, Erik de Castro Lopo, Mozilla, Amazon). The decoder follows its decoding code (the reference
-  decoder of RFC 6716 as RFC 8251 updates it, and libopus where the RFC calls its repository current) and takes its tables as format data. The source is not
-  redistributed; its COPYING (the same text in 1.6.1) is the text scripts/release/make_notices.py puts in THIRD-PARTY-NOTICES.md (--fetch checks the hash). opus_tables.py writes the decoder's tables from it, and
-  opus_enc.c (build_enc, libopus' encoder) is built against it for the fixtures of make_external_vorbis_opus_fixtures.py that the other encoders cannot write: the
-  committed files are 1.5.2's.
-- opus-1.6.1.tar.gz, pinned by SHA-256 (the value opus-codec.org publishes for the release): libopus 1.6.1, the reference of the PCM and range coder cross-check
-  (crosscheck_opus_pcm.py), with one change (PRECISION): 1.6.1 takes pi to 17 digits where 1.5.2 took it to 10, in the float MDCT and FFT twiddles of
-  celt/static_modes_float.h and in the cosine of exp_rotation (PI of celt/mathops.h). The decoder keeps 1.5.2's values, so the reference is built with them too and stays
-  bit exact where it was; without the change its output differs by the last bits of each sample, and by more on random packets. build_libopus() builds it in a temporary
-  directory with the default configuration (float decoding; OSCE, deep PLC, DRED and QEXT (Opus HD) off, as `configure.ac` and CMakeLists.txt leave them) and without the SIMD intrinsics, so that
-  the reference is the plain C code RFC 6716's decoder is: the intrinsics sum in another order and with fused multiply-adds, which moves the concealment of a mode change (a
-  few 10^-3 of full scale in the 5 ms it covers) and nothing else.
+- opus-1.6.1.tar.gz, pinned by SHA-256 (the value opus-codec.org publishes for the release): libopus 1.6.1 (BSD-3-Clause, Copyright (c) 2001-2023 Xiph.Org, Skype Limited, Octasic,
+  Jean-Marc Valin, Timothy B. Terriberry, CSIRO, Gregory Maxwell, Mark Borgerding, Erik de Castro Lopo, Mozilla, Amazon). The decoder follows its decoding code (the reference
+  decoder of RFC 6716 as RFC 8251 updates it, and libopus where the RFC calls its repository current) and takes its tables as format data: opus_tables.py writes them from it. It is
+  also the reference of the PCM and range coder cross-check (crosscheck_opus_pcm.py), unchanged: build_libopus() builds it in a temporary directory with the default configuration
+  (float decoding; OSCE, deep PLC, DRED and QEXT (Opus HD) off, as `configure.ac` and CMakeLists.txt leave them) and without the SIMD intrinsics, so that the reference is the plain C
+  code RFC 6716's decoder is: the intrinsics sum in another order and with fused multiply-adds, which moves the concealment of a mode change (a few 10^-3 of full scale in the 5 ms it
+  covers) and nothing else. The source is not redistributed; its COPYING is the text scripts/release/make_notices.py puts in THIRD-PARTY-NOTICES.md (--fetch checks the hash).
+- opus-1.5.2.tar.gz, pinned by SHA-256: the encoder of the committed external-libopus fixtures, which opus_enc.c (build_enc) is built against for the fixtures of
+  make_external_vorbis_opus_fixtures.py that the other encoders cannot write.
 - rfc6716.txt and rfc8251.txt: the specifications, pinned (the RFC's code is Simplified BSD under its copyright notice).
 - rfc7845.txt and rfc8486.txt: the Ogg encapsulation of Opus and its ambisonics channel mapping families, pinned, which the parser's descriptions and articles cite.
 - opus_testvectors-rfc8251.tar.gz and opus_testvectors.tar.gz: the test vectors of RFC 8251 and of RFC 6716, downloaded and never committed (their license is unverified,
@@ -24,7 +20,6 @@
 import json
 import os
 import pathlib
-import shutil
 import subprocess
 import tarfile
 import tempfile
@@ -40,10 +35,10 @@ LIBOPUS_ADDRESSES = [
     downloads.archived("https://downloads.xiph.org/releases/opus/opus-1.6.1.tar.gz", "2026"),
 ]
 
-# The release the decoder's code and tables were written from, and the encoder of the committed external-libopus fixtures.
-DERIVED_NAME = "opus-1.5.2.tar.gz"
-DERIVED_SHA256 = "65c1d2f78b9f2fb20082c38cbe47c951ad5839345876e46941612ee87f9a7ce1"
-DERIVED_ADDRESSES = [
+# The encoder of the committed external-libopus fixtures.
+ENCODER_NAME = "opus-1.5.2.tar.gz"
+ENCODER_SHA256 = "65c1d2f78b9f2fb20082c38cbe47c951ad5839345876e46941612ee87f9a7ce1"
+ENCODER_ADDRESSES = [
     "https://github.com/xiph/opus/releases/download/v1.5.2/opus-1.5.2.tar.gz",
     "https://downloads.xiph.org/releases/opus/opus-1.5.2.tar.gz",
 ]
@@ -82,7 +77,7 @@ VECTORS_6716_ADDRESSES = [
 def sources():
     """(name, SHA-256, addresses) of every file this script downloads."""
     yield LIBOPUS_NAME, LIBOPUS_SHA256, LIBOPUS_ADDRESSES
-    yield DERIVED_NAME, DERIVED_SHA256, DERIVED_ADDRESSES
+    yield ENCODER_NAME, ENCODER_SHA256, ENCODER_ADDRESSES
     yield RFC6716_NAME, RFC6716_SHA256, RFC6716_ADDRESSES
     yield RFC8251_NAME, RFC8251_SHA256, RFC8251_ADDRESSES
     yield RFC7845_NAME, RFC7845_SHA256, RFC7845_ADDRESSES
@@ -98,12 +93,13 @@ def fetch(directory, name, digest, addresses):
 
 
 def fetch_libopus(directory):
-    """The release the decoder's code and tables were written from (1.5.2)."""
-    return fetch(directory, DERIVED_NAME, DERIVED_SHA256, DERIVED_ADDRESSES)
-
-
-def fetch_reference(directory):
+    """The release the decoder follows (1.6.1)."""
     return fetch(directory, LIBOPUS_NAME, LIBOPUS_SHA256, LIBOPUS_ADDRESSES)
+
+
+def fetch_encoder(directory):
+    """The release that wrote the committed external-libopus fixtures (1.5.2)."""
+    return fetch(directory, ENCODER_NAME, ENCODER_SHA256, ENCODER_ADDRESSES)
 
 
 def fetch_vectors(directory, which="8251"):
@@ -119,35 +115,23 @@ def fetch_vectors(directory, which="8251"):
     return sorted(folders)[0]
 
 
-# The change the reference build of 1.6.1 gets (see the module's docstring): 1.5.2's twiddle tables and its PI.
-PRECISION = ("#define PI 3.1415926535897931", "#define PI 3.141592653f")
-
-
-def extract_libopus(directory, reference=False):
-    """Extracts the pinned libopus (1.5.2, or with reference 1.6.1 with PRECISION applied) below directory and returns the folder of its source."""
-    archive = fetch_reference(directory) if reference else fetch_libopus(directory)
+def extract_libopus(directory, encoder=False):
+    """Extracts the pinned libopus (1.6.1, or with encoder 1.5.2) below directory and returns the folder of its source."""
+    archive = fetch_encoder(directory) if encoder else fetch_libopus(directory)
     target = pathlib.Path(directory) / archive.name.removesuffix(".tar.gz")
     if not target.exists():
         with tarfile.open(archive) as tar:
             tar.extractall(target, filter="data")
-        if reference:
-            source = next(target.iterdir())
-            shutil.copyfile(extract_libopus(directory) / "celt" / "static_modes_float.h", source / "celt" / "static_modes_float.h")
-            header = source / "celt" / "mathops.h"
-            text = header.read_text(encoding="utf-8")
-            if text.count(PRECISION[0]) != 1:
-                raise SystemExit(f"{header}: PI is not where PRECISION expects it")
-            header.write_text(text.replace(*PRECISION), encoding="utf-8", newline="\n")
     return next(target.iterdir())
 
 
 PCM_SOURCE = pathlib.Path(__file__).resolve().parent / "opus_pcm.c"
 
 
-def build_libopus(directory, reference):
-    """Builds a pinned libopus (float, default options; 1.6.1 with reference, else 1.5.2) below directory and returns the folder that holds include/ and lib/."""
-    source = extract_libopus(directory, reference)
-    suffix = "-1.6.1" if reference else "-1.5.2"
+def build_libopus(directory, encoder=False):
+    """Builds a pinned libopus (float, default options; 1.6.1, or with encoder 1.5.2) below directory and returns the folder that holds include/ and lib/."""
+    source = extract_libopus(directory, encoder)
+    suffix = "-1.5.2" if encoder else "-1.6.1"
     build = pathlib.Path(directory) / ("libopus-build" + suffix)
     prefix = pathlib.Path(directory) / ("libopus-install" + suffix)
     if not (prefix / "lib" / "libopus.a").exists():
@@ -161,7 +145,7 @@ def build_libopus(directory, reference):
 
 def build_pcm(directory):
     """Compiles opus_pcm.c against the pinned libopus 1.6.1 and returns the binary."""
-    prefix = build_libopus(directory, reference=True)
+    prefix = build_libopus(directory)
     binary = pathlib.Path(directory) / "opus_pcm"
     if not binary.exists():
         subprocess.run(["cc", "-O1", "-ffp-contract=off", f"-I{prefix / 'include'}", "-o", str(binary), str(PCM_SOURCE), str(prefix / "lib" / "libopus.a"), "-logg", "-lm"], check=True)
@@ -173,7 +157,7 @@ ENC_SOURCE = pathlib.Path(__file__).resolve().parent / "opus_enc.c"
 
 def build_enc(directory):
     """Compiles opus_enc.c (libopus 1.5.2's encoder, writing Ogg Opus files) and returns the binary."""
-    prefix = build_libopus(directory, reference=False)
+    prefix = build_libopus(directory, encoder=True)
     binary = pathlib.Path(directory) / "opus_enc"
     if not binary.exists():
         subprocess.run(["cc", "-O1", "-ffp-contract=off", f"-I{prefix / 'include'}", "-o", str(binary), str(ENC_SOURCE), str(prefix / "lib" / "libopus.a"), "-logg", "-lm"], check=True)
@@ -182,11 +166,7 @@ def build_enc(directory):
 
 def build_enc_extensions(directory):
     """Compiles opus_enc.c against libopus 1.6.1 with Opus HD (--enable-qext) and DRED (--enable-dred), which write extensions into the packet padding, and returns the binary."""
-    target = pathlib.Path(directory) / "libopus-release-1.6.1"
-    if not target.exists():
-        with tarfile.open(fetch_reference(directory)) as tar:
-            tar.extractall(target, filter="data")
-    source = next(target.iterdir())
+    source = extract_libopus(directory)
     build = pathlib.Path(directory) / "libopus-build-extensions"
     binary = pathlib.Path(directory) / "opus_enc_extensions"
     prefix = pathlib.Path(directory) / "libopus-install-extensions"

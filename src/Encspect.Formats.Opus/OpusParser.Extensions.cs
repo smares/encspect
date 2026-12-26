@@ -8,40 +8,51 @@ public sealed partial class OpusParser
     // The extensions a packet's nodes list one by one for a stream's part; the rest are one node.
     private const int MaxListedExtensions = 64;
 
-    // One extension of a packet's part, or (IsRest) the ones after the listed ones together, whose Size is their bytes and DataLength the span they lie in.
-    // Offset is relative to the part's padding.
-    private readonly record struct ExtensionEntry(int Packet, byte Stream, int Offset, int Size, int DataOffset, int DataLength, byte Id, byte Frame, byte Version, bool IsRepeated, bool IsLFlagSet, bool IsRest, int Count);
+    // A stream's part of a packet that has extensions: their bytes and the part of the padding they lie in, from which the packet's nodes read them again, so that what is kept
+    // does not grow with the number of extensions, which one repeat indicator multiplies (section 4).
+    private readonly record struct ExtensionPart(int Packet, byte Stream, int Bytes, int Length, int Position, bool IsLarge);
 
-    // The kind of an extension: its ID, DRED's 126 only with the payload's own marker ('D'; without it the key is UnmarkedDred).
+    // The kind of an extension: its ID; 124 is Opus HD only in a packet with a CELT layer, which alone can carry it, and 126 is DRED only with the payload's own marker.
+    private const int UnnamedOpusHd = 1000 + OpusExtensions.OpusHd;
     private const int UnmarkedDred = 1000 + OpusExtensions.Dred;
 
-    private static int KindOf(int id, bool hasDredMarker) => id == OpusExtensions.Dred && !hasDredMarker ? UnmarkedDred : id;
+    private static int KindOf(int id, ReadOnlySpan<byte> data, bool hasCelt) => id switch
+    {
+        OpusExtensions.OpusHd when !hasCelt => UnnamedOpusHd,
+        OpusExtensions.Dred when !OpusExtensions.IsDredData(data) => UnmarkedDred,
+        _ => id,
+    };
+
+    // TOC configurations from 12 on are hybrid and CELT-only (RFC 6716, section 3.1).
+    private static bool HasCelt(byte toc) => toc >> 3 >= 12;
 
     private static string KindName(int kind) => kind switch
     {
         OpusExtensions.OpusHd => "Opus HD",
         OpusExtensions.Dred => "DRED",
+        UnnamedOpusHd => "ID 124",
         UnmarkedDred => "ID 126",
         _ => "ID " + kind.ToString(CultureInfo.InvariantCulture),
     };
 
-    private static string ExtensionLabel(int id, bool hasDredMarker) => KindOf(id, hasDredMarker) switch
+    private static string ExtensionLabel(int kind) => kind switch
     {
         OpusExtensions.OpusHd => "Opus HD (experimental ID 124)",
         OpusExtensions.Dred => "DRED (experimental ID 126)",
-        _ => id switch
-        {
-            < 120 => $"unassigned ID {id}",
-            < 127 => $"experimental ID {id}",
-            _ => "reserved ID 127",
-        },
+        UnnamedOpusHd => "experimental ID 124",
+        UnmarkedDred => "experimental ID 126",
+        < 120 => $"unassigned ID {kind}",
+        < 127 => $"experimental ID {kind}",
+        _ => "reserved ID 127",
     };
 
-    private static string ExtensionDescription(int id, bool hasDredMarker) => KindOf(id, hasDredMarker) switch
+    private static string ExtensionDescription(int kind) => kind switch
     {
         OpusExtensions.OpusHd => Explain.ExtensionOpusHd,
         OpusExtensions.Dred => Explain.ExtensionDred,
-        _ => id is >= 120 and < 127 ? Explain.ExtensionExperimental : Explain.ExtensionOther,
+        UnnamedOpusHd or UnmarkedDred or (>= 120 and < 127) => Explain.ExtensionExperimental,
+        127 => Explain.ExtensionReserved,
+        _ => Explain.ExtensionOther,
     };
 
     private sealed class KindTally
@@ -51,31 +62,35 @@ public sealed partial class OpusParser
         public int LastPacket = -1;
     }
 
-    // Collects the extensions of one part for the packet's nodes and the stream's figures.
-    private struct PartExtensions(StreamState state, ReadOnlyMemory<byte> padding, int packet, byte stream, bool isCounted) : IExtensionVisitor
+    // The figures of one part's extensions, and how far into the padding they reach.
+    private struct PartExtensions(StreamState state, int packet, bool hasCelt, bool isCounted) : IExtensionVisitor
     {
-        public long Bytes;
+        public int Bytes;
+        public int Length;
 
-        private int _listed;
-        private int _restSize;
-        private int _restSpan;
-        private int _restCount;
-        private int _restOffset;
-
-        public void Visit(in ExtensionItem item)
+        public void Visit(ReadOnlySpan<byte> padding, in ExtensionItem item)
         {
-            bool marked = item.Id == OpusExtensions.Dred && OpusExtensions.IsDredData(padding.Span.Slice(item.DataOffset, item.DataLength));
             Bytes += item.Size;
+            Length = Math.Max(Length, item.Offset + item.Size);
             if (isCounted)
             {
-                state.TallyExtension(KindOf(item.Id, marked), packet, item.Size);
+                state.TallyExtension(KindOf(item.Id, padding.Slice(item.DataOffset, item.DataLength), hasCelt), packet, item.Size);
             }
+        }
+    }
 
-            if (_listed < MaxListedExtensions)
+    // The nodes of one part's extensions: the first ones one by one, the rest as one node that covers their span.
+    private struct ExtensionNodeBuilder(List<Node> nodes, Place at, int start, bool hasCelt) : IExtensionVisitor
+    {
+        private int _restOffset;
+        private int _restEnd;
+        private int _restCount;
+
+        public void Visit(ReadOnlySpan<byte> padding, in ExtensionItem item)
+        {
+            if (nodes.Count < MaxListedExtensions)
             {
-                _listed++;
-                state.Records.Extensions.Add(new ExtensionEntry(packet, stream, item.Offset, item.Size, item.DataOffset, item.DataLength, (byte)item.Id, (byte)item.Frame,
-                    marked ? padding.Span[item.DataOffset + 1] : (byte)0, item.IsRepeated, !item.IsRepeated && (padding.Span[item.Offset] & 1) != 0, false, 1));
+                nodes.Add(ExtensionNode(at, start, padding, item, hasCelt));
                 return;
             }
 
@@ -85,15 +100,14 @@ public sealed partial class OpusParser
             }
 
             _restCount++;
-            _restSize += item.Size;
-            _restSpan = Math.Max(_restSpan, item.Offset + item.Size - _restOffset);
+            _restEnd = Math.Max(_restEnd, item.Offset + item.Size);
         }
 
         public readonly void Finish()
         {
             if (_restCount > 0)
             {
-                state.Records.Extensions.Add(new ExtensionEntry(packet, stream, _restOffset, _restSize, 0, _restSpan, 0, 0, 0, false, false, true, _restCount));
+                nodes.Add(at.Bytes("Further Extensions", start + _restOffset, start + _restEnd, Count(_restCount, "instance", "instances"), Explain.ExtensionRest));
             }
         }
     }
@@ -103,6 +117,8 @@ public sealed partial class OpusParser
         private readonly SortedDictionary<int, KindTally> _extensionKinds = [];
         private long _extensionBytes;
         private Node? _extensionsNode;
+        private int _lastKind = -1;
+        private KindTally? _lastTally;
         private int _lastHdPacket = -1;
 
         internal Records Records => _records;
@@ -115,12 +131,16 @@ public sealed partial class OpusParser
                 return 0;
             }
 
-            ReadOnlyMemory<byte> padding = packet.Data.Slice(start + part.Length - part.Padding, part.Padding);
-            var visitor = new PartExtensions(this, padding, index, (byte)stream, !packet.IsCut);
-            int before = _records.Extensions.Count;
-            OpusExtensions.Walk(padding.Span, part.Frames, ref visitor, context.CancellationToken);
-            visitor.Finish();
-            if (!packet.IsCut && _records.Extensions.Count > before)
+            ReadOnlySpan<byte> padding = packet.Span.Slice(start + part.Length - part.Padding, part.Padding);
+            var visitor = new PartExtensions(this, index, HasCelt(part.TocByte), !packet.IsCut);
+            OpusExtensions.Walk(padding, part.Frames, ref visitor, context.CancellationToken);
+            if (visitor.Length == 0)
+            {
+                return 0;
+            }
+
+            _records.AddExtensions(index, (byte)stream, visitor.Bytes, padding[..visitor.Length]);
+            if (!packet.IsCut)
             {
                 _extensionBytes += visitor.Bytes;
             }
@@ -143,11 +163,17 @@ public sealed partial class OpusParser
 
         internal void TallyExtension(int kind, int packet, int size)
         {
-            if (!_extensionKinds.TryGetValue(kind, out KindTally? tally))
+            // Repeats bring the same kind many times in a row, for which the tally is kept.
+            if (kind != _lastKind)
             {
-                _extensionKinds[kind] = tally = new KindTally();
+                _lastKind = kind;
+                if (!_extensionKinds.TryGetValue(kind, out _lastTally))
+                {
+                    _extensionKinds[kind] = _lastTally = new KindTally();
+                }
             }
 
+            KindTally tally = _lastTally!;
             if (tally.LastPacket != packet)
             {
                 tally.LastPacket = packet;
@@ -161,32 +187,32 @@ public sealed partial class OpusParser
         private int[] ExtensionBytesPerPacket()
         {
             var sizes = new int[_records.Count];
-            ChunkedList<ExtensionEntry> entries = _records.Extensions;
-            for (int i = 0; i < entries.Count; i++)
+            ChunkedList<ExtensionPart> parts = _records.Extensions;
+            for (int i = 0; i < parts.Count; i++)
             {
                 if (i % 65536 == 0)
                 {
                     context.CancellationToken.ThrowIfCancellationRequested();
                 }
 
-                sizes[entries[i].Packet] += entries[i].Size;
+                sizes[parts[i].Packet] += parts[i].Bytes;
             }
 
             return sizes;
         }
     }
 
-    private static List<Node> ExtensionNodes(Records records, int packet, int stream, Place at, int start, out long bytes)
+    private static List<Node> ExtensionNodes(Records records, int packet, int stream, PartRecord part, Place at, int start, out long bytes)
     {
         var nodes = new List<Node>();
         bytes = 0;
-        ChunkedList<ExtensionEntry> entries = records.Extensions;
+        ChunkedList<ExtensionPart> parts = records.Extensions;
         int low = 0;
-        int high = entries.Count;
+        int high = parts.Count;
         while (low < high)
         {
             int middle = (low + high) / 2;
-            if (entries[middle].Packet < packet)
+            if (parts[middle].Packet < packet)
             {
                 low = middle + 1;
             }
@@ -196,58 +222,59 @@ public sealed partial class OpusParser
             }
         }
 
-        for (int i = low; i < entries.Count && entries[i].Packet == packet; i++)
+        for (int i = low; i < parts.Count && parts[i].Packet == packet; i++)
         {
-            ExtensionEntry entry = entries[i];
+            ExtensionPart entry = parts[i];
             if (entry.Stream != stream)
             {
                 continue;
             }
 
-            bytes += entry.Size;
-            int first = start + entry.Offset;
-            if (entry.IsRest)
-            {
-                nodes.Add(at.Bytes("Further Extensions", first, first + entry.DataLength, Count(entry.Count, "instance", "instances"), Explain.ExtensionRest));
-                continue;
-            }
-
-            bool marked = entry.Id == OpusExtensions.Dred && entry.Version != 0;
-            string label = ExtensionLabel(entry.Id, marked);
-            Node node = at.Bytes("Extension", first, first + entry.Size, $"{label}, frame {entry.Frame}, {Count(entry.Size, "byte", "bytes")}", ExtensionDescription(entry.Id, marked),
-                Topics.OpusExtensions);
-            if (entry.IsRepeated)
-            {
-                node.Add(at.Bytes("ID", first, first + entry.Size, NodeValue.Integer(entry.Id), Explain.ExtensionRepeatedId));
-            }
-            else
-            {
-                long bit = first * 8L;
-                node.Add(at.Bits("ID", bit, bit + 7, NodeValue.Integer(entry.Id), Explain.ExtensionId));
-                node.Add(at.Bits("IsLengthFlagSet", bit + 7, bit + 8, NodeValue.Boolean(entry.IsLFlagSet), Explain.ExtensionLengthFlag));
-            }
-
-            node.Add(at.Bytes("Frame", first, first + entry.Size, NodeValue.Integer(entry.Frame), Explain.ExtensionFrame));
-            int data = start + entry.DataOffset;
-            int header = entry.IsRepeated ? first : first + 1;
-            if (data > header)
-            {
-                node.Add(at.Bytes("Extension Length", header, data, NodeValue.Integer(entry.DataLength, "bytes", "byte"), Explain.ExtensionLength));
-            }
-
-            if (entry.Version != 0)
-            {
-                node.Add(at.Bytes("DRED Marker", data, data + 2, $"D, version {entry.Version}", Explain.ExtensionDredMarker));
-            }
-
-            if (entry.DataLength > 0)
-            {
-                node.Add(at.Bytes("Data", data, data + entry.DataLength, NodeValue.Integer(entry.DataLength, "bytes", "byte"), Explain.ExtensionData));
-            }
-
-            nodes.Add(node);
+            bytes = entry.Bytes;
+            var builder = new ExtensionNodeBuilder(nodes, at, start, HasCelt(part.TocByte));
+            OpusExtensions.Walk(records.PaddingOf(entry), part.Frames, ref builder, CancellationToken.None);
+            builder.Finish();
         }
 
         return nodes;
+    }
+
+    private static Node ExtensionNode(Place at, int start, ReadOnlySpan<byte> padding, in ExtensionItem item, bool hasCelt)
+    {
+        ReadOnlySpan<byte> payload = padding.Slice(item.DataOffset, item.DataLength);
+        int kind = KindOf(item.Id, payload, hasCelt);
+        int first = start + item.Offset;
+        int end = first + item.Size;
+        Node node = at.Bytes("Extension", first, end, $"{ExtensionLabel(kind)}, frame {item.Frame}, {Count(item.Size, "byte", "bytes")}", ExtensionDescription(kind), Topics.OpusExtensions);
+        if (item.IsRepeated)
+        {
+            node.Add(at.Bytes("ID", first, end, NodeValue.Integer(item.Id), Explain.ExtensionRepeatedId));
+        }
+        else
+        {
+            long bit = first * 8L;
+            node.Add(at.Bits("ID", bit, bit + 7, NodeValue.Integer(item.Id), Explain.ExtensionId));
+            node.Add(at.Bits("IsLengthFlagSet", bit + 7, bit + 8, NodeValue.Boolean((padding[item.Offset] & 1) != 0), Explain.ExtensionLengthFlag));
+        }
+
+        node.Add(at.Bytes("Frame", first, end, NodeValue.Integer(item.Frame), Explain.ExtensionFrame));
+        int data = start + item.DataOffset;
+        int header = item.IsRepeated ? first : first + 1;
+        if (data > header)
+        {
+            node.Add(at.Bytes("Extension Length", header, data, NodeValue.Integer(item.DataLength, "bytes", "byte"), Explain.ExtensionLength));
+        }
+
+        if (kind == OpusExtensions.Dred)
+        {
+            node.Add(at.Bytes("DRED Marker", data, data + 2, $"D, version {payload[1]}", Explain.ExtensionDredMarker));
+        }
+
+        if (item.DataLength > 0)
+        {
+            node.Add(at.Bytes("Data", data, data + item.DataLength, NodeValue.Integer(item.DataLength, "bytes", "byte"), Explain.ExtensionData));
+        }
+
+        return node;
     }
 }

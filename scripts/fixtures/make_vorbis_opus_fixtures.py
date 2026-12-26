@@ -1501,8 +1501,8 @@ def opus_extensions_multistream():
     audio = [multistream_packet([(31, 0, [30], {"code": 3, "vbr": False, "padding_data": first}), (31, 0, [30], {"code": 3, "vbr": False, "padding_data": second})]) for _ in range(20)]
     packets, granules = opus_stream(head, audio)
     f = single("opus-extensions-multistream", packets, granules, opus_cuts(len(audio)), serial=0x0F0F0051, extension=".opus", codec="Opus")
-    f.description = ("An Opus stream of two streams per packet (mapping family 255): the first, self-delimited, carries extension 124 in its padding and the second extension 32, "
-                     "both before the next stream's frames.")
+    f.description = ("An Opus stream of two streams per packet (mapping family 255): the first, self-delimited, carries extension 124 in its padding, before the second "
+                     "stream's frames, and the second, the last, extension 32.")
     f.finding("opus.hd-not-decoded", "20 packets carry extension 124")
     f.crosscheck = {"valid": True, "skip": {"opusdec": "libopusfile 0.12, which opusdec reads with, refuses channel mapping family 255 (\"Failed to open\": info.c, opus_head_parse returns OP_EIMPL for it; checked with 0.12 and opus-tools 0.2 of Ubuntu 26.04)"}}
     f.write()

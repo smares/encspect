@@ -140,7 +140,7 @@ public sealed partial class OpusParser
 
         if (position < end)
         {
-            List<Node> extensions = ExtensionNodes(records, index, stream, at, position, out long extensionBytes);
+            List<Node> extensions = ExtensionNodes(records, index, stream, part, at, position, out long extensionBytes);
             Node padding = at.Bytes("Padding", position, end, NodeValue.Integer(end - position - extensionBytes, "bytes", "byte"),
                 extensions.Count > 0 ? Explain.PaddingWithExtensions : Explain.Padding, extensions.Count > 0 ? Topics.OpusExtensions : null);
             foreach (Node extension in extensions)

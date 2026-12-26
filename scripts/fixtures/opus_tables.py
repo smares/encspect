@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Writes and checks the numeric tables of the Opus decoder (src/Encspect.Formats.Opus/OpusTables.cs) from libopus 1.5.2's source.
+"""Writes and checks the numeric tables of the Opus decoder (src/Encspect.Formats.Opus/OpusTables.cs) from libopus 1.6.1's source.
 
     opus_tables.py --write   writes OpusTables.cs from the pinned release (opus_tool.py)
     opus_tables.py --check   reads the pinned release again and fails where OpusTables.cs differs from what --write would produce

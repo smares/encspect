@@ -124,6 +124,7 @@ internal static class Explain
     public const string ExtensionDred = "An extension with ID 126 whose data begins with 'D' and a version number, the marker of DRED's experimental payload (draft-ietf-mlcodec-opus-dred-07, section 5): redundant coding of earlier audio for lost packets. Not decoded.";
     public const string ExtensionExperimental = "An extension with an ID of 120 to 126, which the extension draft reserves for experiments (draft-ietf-mlcodec-opus-extension-07, section 2.5), without a payload marker this analyzer knows.";
     public const string ExtensionOther = "An extension whose ID this analyzer does not know (draft-ietf-mlcodec-opus-extension-07, section 2.4); decoders skip it.";
+    public const string ExtensionReserved = "An extension with ID 127, which the extension draft reserves (draft-ietf-mlcodec-opus-extension-07, section 2.6).";
     public const string ExtensionRest = "The extensions of this part after the 64 listed one by one; the figures count them.";
     public const string ExtensionId = "The extension ID, the upper 7 bits of the extension's first byte (draft-ietf-mlcodec-opus-extension-07, section 2).";
     public const string ExtensionRepeatedId = "The ID of the extension that a Repeat These Extensions indicator repeats here, which is not coded again (draft-ietf-mlcodec-opus-extension-07, section 2.3).";

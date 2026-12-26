@@ -400,9 +400,9 @@ internal sealed class CeltBands
         int factor = spread == 1 ? 15 : spread == 2 ? 10 : 5;
         float gain = (1.0f * len) / (len + (factor * k));
         float theta = 0.5f * (gain * gain);
-        const float pi = 3.141592653f;
-        float c = (float)DetMath.Cos((0.5f * pi) * theta);
-        float s = (float)DetMath.Cos((0.5f * pi) * (1.0f - theta));
+        // celt_cos_norm of libopus 1.6.1 (celt/mathops.h): pi is a double, so the product is taken in double.
+        float c = (float)DetMath.Cos(0.5 * Math.PI * theta);
+        float s = (float)DetMath.Cos(0.5 * Math.PI * (1.0f - theta));
         int stride2 = 0;
         if (len >= 8 * stride)
         {

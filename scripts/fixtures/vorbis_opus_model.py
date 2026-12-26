@@ -949,8 +949,8 @@ def extensions(padding, frames):
     return out
 
 
-def extension_kind(ident, data):
-    if ident == 124:
+def extension_kind(ident, data, celt):
+    if ident == 124 and celt:
         return "Opus HD"
     if ident == 126 and len(data) > 2 and data[:1] == b"D":
         return "DRED"
@@ -1064,10 +1064,10 @@ def opus_expectations(head, packets, positions, gaps=(), cuts=()):
             padding_total += taken - header - sum(lengths)
             if not rule and padding:
                 for ident, _, size, payload in extensions(part_data[len(part_data) - padding:], len(lengths)):
-                    kind = kinds.setdefault(extension_kind(ident, payload), [0, 0, None])
+                    kind = kinds.setdefault(extension_kind(ident, payload, toc >> 3 >= 12), [0, 0, None])
                     if kind[2] != index:
                         kind[0], kind[2] = kind[0] + 1, index
-                        if ident == 124:
+                        if ident == 124 and toc >> 3 >= 12:
                             findings.append("opus.hd-not-decoded")
                     kind[1] += size
                     padding_total -= size

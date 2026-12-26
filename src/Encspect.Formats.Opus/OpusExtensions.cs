@@ -6,7 +6,7 @@ internal readonly record struct ExtensionItem(int Id, int Frame, int Offset, int
 
 internal interface IExtensionVisitor
 {
-    void Visit(in ExtensionItem item);
+    void Visit(ReadOnlySpan<byte> padding, in ExtensionItem item);
 }
 
 // The extensions of Opus packet padding (draft-ietf-mlcodec-opus-extension-07, section 2): an ID byte of 7 bits of ID and a length
@@ -114,7 +114,7 @@ internal static class OpusExtensions
                 return;
             }
 
-            visitor.Visit(new ExtensionItem(id, frame, position, dataStart + dataLength - position, dataStart, dataLength, false));
+            visitor.Visit(padding, new ExtensionItem(id, frame, position, dataStart + dataLength - position, dataStart, dataLength, false));
             position = dataStart + dataLength;
             if (id >= 32)
             {
@@ -212,7 +212,7 @@ internal static class OpusExtensions
                     return false;
                 }
 
-                visitor.Visit(new ExtensionItem(id, target, position, dataStart + dataLength - position, dataStart, dataLength, true));
+                visitor.Visit(padding, new ExtensionItem(id, target, position, dataStart + dataLength - position, dataStart, dataLength, true));
                 position = dataStart + dataLength;
             }
         }

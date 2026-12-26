@@ -26,7 +26,30 @@ public sealed partial class OpusParser
         public ChunkedList<ushort> FrameLengths { get; } = new();
 
         // The extensions of the packets that have them, in packet order.
-        public ChunkedList<ExtensionEntry> Extensions { get; } = new();
+        public ChunkedList<ExtensionPart> Extensions { get; } = new();
+
+        // The padding up to the end of each part's extensions; one too long for the store is kept by itself.
+        private readonly ByteStore _paddings = new();
+        private readonly List<byte[]> _longPaddings = [];
+
+        public void AddExtensions(int packet, byte stream, int bytes, ReadOnlySpan<byte> padding)
+        {
+            bool isLarge = padding.Length > 1 << 16;
+            int position;
+            if (isLarge)
+            {
+                position = _longPaddings.Count;
+                _longPaddings.Add(padding.ToArray());
+            }
+            else
+            {
+                position = (int)_paddings.Add(padding);
+            }
+
+            Extensions.Add(new ExtensionPart(packet, stream, bytes, padding.Length, position, isLarge));
+        }
+
+        public ReadOnlySpan<byte> PaddingOf(ExtensionPart part) => part.IsLarge ? _longPaddings[part.Position] : _paddings.Span((uint)part.Position, part.Length);
 
         // Packets that span pages, by index: their file ranges.
         public Dictionary<int, ByteRange[]> Ranges { get; } = [];
