@@ -1,6 +1,7 @@
 // Reading derived from libspeex 1.2.1 (sb_celp.c: sb_decoder_init, sb_decode, sb_decode_lost; modes_wb.c: the wideband submodes), Copyright (c) 2002-2008 Jean-Marc Valin and
 // Xiph.org Foundation and the other holders named in its COPYING, under the BSD 3-clause license. The license text is in THIRD-PARTY-NOTICES.md.
 
+using Encspect.Core;
 using static Encspect.Formats.Speex.Decoding.Fixed;
 
 namespace Encspect.Formats.Speex.Decoding;
@@ -206,6 +207,44 @@ internal sealed class Subband
     {
         _seed = other._seed;
         _narrowband?.TakeNoise(other._narrowband!);
+        _low?.TakeNoise(other._low!);
+    }
+
+    // Puts a loud disturbance into every memory the next frame reads (TwinSpan).
+    public void Disturb(int twin)
+    {
+        _narrowband?.Disturb(twin);
+        _low?.Disturb(twin);
+        for (int i = 0; i < QmfOrder; i++)
+        {
+            _g0Memory[i] = (short)(10000 * TwinSpan.Disturbance(twin, i));
+            _g1Memory[i] = (short)(10000 * TwinSpan.Disturbance(twin, i + 1));
+        }
+
+        for (int i = 0; i < _excBuffer.Length; i++)
+        {
+            _excBuffer[i] = (short)(10000 * TwinSpan.Disturbance(twin, i));
+        }
+
+        for (int i = 0; i < LpcSize; i++)
+        {
+            _oldQlsp[i] = (short)(((i + 1) * 25736 / (LpcSize + 1)) + (int)(600 * TwinSpan.Disturbance(twin, i)));
+            _interpQlpc[i] = (short)(1000 * TwinSpan.Disturbance(twin, i + 1));
+        }
+
+        for (int i = 0; i < _memSp.Length; i++)
+        {
+            _memSp[i] = (int)(10000 * TwinSpan.Disturbance(twin, i)) << 13;
+        }
+
+        for (int i = 0; i < Subframes; i++)
+        {
+            _piGain[i] = 8192 + (int)(4000 * TwinSpan.Disturbance(twin, i));
+            _excRms[i] = 10000;
+        }
+
+        _isFirst = false;
+        _lastEnergy = 10000;
     }
 
     public void Reset()

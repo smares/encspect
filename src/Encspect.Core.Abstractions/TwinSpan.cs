@@ -2,34 +2,49 @@ using System.Numerics;
 
 namespace Encspect.Core;
 
-// The stretch after a loss in a decoder that predicts from its own output, during which it runs twice from different states (docs/design/measured-bound.md, "Recursive
-// decoders"): the audio is measured again once both decodes have agreed within 1 least significant bit of 16 for 100 ms of audio that codes a signal, and half as much
-// time again as that took since the loss has passed. Positions are the stream's, in samples per channel. It is a test, not a proof: two wrong states can agree.
+// The stretch after a loss in a decoder that predicts from its own output, during which it runs more than once (docs/design/measured-bound.md, "Recursive decoders"):
+// beside the decode that is written, twin decodes start as it did and then get a loud disturbance in their memories, one of random signs and one a slow sine. The audio is
+// measured again once every twin has agreed with the written decode within 1 least significant bit of 16 for 100 ms of audio that codes a signal. A twin from the state before
+// the loss would not do: it lacks what the lost unit put into the memories, as the written decode does, and agrees by construction where that state was small or reset. It is
+// a test, not a proof: wrong states can agree. Positions are the stream's, in samples per channel.
 public sealed class TwinSpan(int sampleRate)
 {
+    public const int Twins = 2;
+
+    // The period of the slow sine, in samples of a memory.
+    private const double Period = 160;
+
     private readonly long _hold = sampleRate / 10;
-    private long _start;
-    private long _countFrom;
     private long _calm;
     private long _release = -1;
 
-    // Whether the second decode is still needed.
+    // Whether the twin decodes are still needed.
     public bool IsOpen { get; private set; }
 
-    // A loss that ends at start, or a second one inside the span, which starts it again in full. Agreement counts from countFrom on: what a decoder does not write counts for nothing.
-    public void Open(long start, long countFrom)
+    // The disturbance of a twin at one place of its memories, from -1 to 1: random signs for the first, a slow sine for the second.
+    public static double Disturbance(int twin, int at)
+    {
+        if (twin != 0)
+        {
+            return DetMath.Sin((at % Period) * (2 * Math.PI / Period));
+        }
+
+        uint hash = unchecked(((uint)at + 1) * 2654435761u);
+        return (hash & 0x80000000) != 0 ? -1 : 1;
+    }
+
+    // A loss, or a second one inside the span, which starts it again in full.
+    public void Open()
     {
         IsOpen = true;
-        _start = start;
-        _countFrom = countFrom;
         _calm = 0;
         _release = -1;
     }
 
-    // One block both decodes made, planar with channel c from c * stride on. codesSignal is false for a frame that carries no signal of its own, as in discontinuous
-    // transmission; a silent block counts for nothing either, since two states that have both died away agree without saying anything. Returns the number of samples at
-    // the start of the block that are not to be measured.
-    public int Compare<T>(long position, int length, bool codesSignal, ReadOnlySpan<T> first, ReadOnlySpan<T> second, int stride, int channels, double leastSignificantBit)
+    // One block that all decodes made, planar with channel c from c * stride on, starting offset samples in. codesSignal is false for a frame that carries no signal of its
+    // own, as in discontinuous transmission; a silent block counts for nothing either, since states that have both died away agree without saying anything. Returns the number
+    // of samples at the start of the block that are not to be measured.
+    public int Compare<T>(long position, int offset, int length, bool codesSignal, T[] written, T[][] twins, int stride, int channels, double leastSignificantBit)
         where T : INumber<T>
     {
         if (!IsOpen)
@@ -39,17 +54,22 @@ public sealed class TwinSpan(int sampleRate)
 
         if (_release < 0)
         {
-            bool counts = codesSignal && !IsSilent(first, stride, channels, length, leastSignificantBit);
-            for (int i = (int)Math.Clamp(_countFrom - position, 0, length); i < length; i++)
+            bool counts = codesSignal && !IsSilent<T>(written.AsSpan(offset), stride, channels, length, leastSignificantBit);
+            for (int i = 0; i < length; i++)
             {
-                if (!Agree(first, second, stride, channels, i, leastSignificantBit))
+                bool agree = true;
+                foreach (T[] twin in twins)
+                {
+                    agree = agree && Agree<T>(written.AsSpan(offset), twin.AsSpan(offset), stride, channels, i, leastSignificantBit);
+                }
+
+                if (!agree)
                 {
                     _calm = 0;
                 }
                 else if (counts && ++_calm == _hold)
                 {
-                    long taken = position + i + 1 - _start;
-                    _release = _start + taken + ((taken + 1) / 2);
+                    _release = position + i + 1;
                     break;
                 }
             }

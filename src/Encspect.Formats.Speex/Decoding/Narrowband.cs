@@ -2,6 +2,7 @@
 // noise_codebook_unquant; modes.c: the narrowband submodes), Copyright (c) 2002-2008 Jean-Marc Valin and Xiph.org Foundation and the other holders named in its COPYING, under
 // the BSD 3-clause license. The license text is in THIRD-PARTY-NOTICES.md.
 
+using Encspect.Core;
 using static Encspect.Formats.Speex.Decoding.Fixed;
 
 namespace Encspect.Formats.Speex.Decoding;
@@ -276,7 +277,44 @@ internal sealed class Narrowband
     }
 
     // Starts over as at the beginning of the stream, as after a gap (SPEEX_RESET_STATE of the library, and the state it does not reset).
-    public void TakeNoise(Narrowband other) => _seed = other._seed;
+    public void TakeNoise(Narrowband other)
+    {
+        _seed = other._seed;
+        _vocOffset = other._vocOffset;
+    }
+
+    // Puts a loud disturbance into every memory the next frame reads (TwinSpan).
+    public void Disturb(int twin)
+    {
+        for (int i = 0; i < _excBuffer.Length; i++)
+        {
+            _excBuffer[i] = (short)(10000 * TwinSpan.Disturbance(twin, i));
+        }
+
+        for (int i = 0; i < Order; i++)
+        {
+            // Other line spectral pairs, still in order, over 0 to pi in Q13.
+            _oldQlsp[i] = (short)(((i + 1) * 25736 / (Order + 1)) + (int)(600 * TwinSpan.Disturbance(twin, i)));
+            _interpQlpc[i] = (short)(1000 * TwinSpan.Disturbance(twin, i + 1));
+            _memSp[i] = (int)(10000 * TwinSpan.Disturbance(twin, i)) << 13;
+        }
+
+        for (int i = 0; i < _memHp.Length; i++)
+        {
+            _memHp[i] = (int)(10000 * TwinSpan.Disturbance(twin, i)) << 14;
+        }
+
+        for (int i = 0; i < _piGain.Length; i++)
+        {
+            _piGain[i] = 8192 + (int)(4000 * TwinSpan.Disturbance(twin, i));
+        }
+
+        _isFirst = false;
+        _vocM1 = 10000;
+        _vocM2 = -10000;
+        _vocMean = 10000;
+        IsDtx = !IsDtx;
+    }
 
     public void Reset()
     {

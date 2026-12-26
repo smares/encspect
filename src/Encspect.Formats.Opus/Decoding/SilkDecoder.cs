@@ -1,3 +1,4 @@
+using Encspect.Core;
 using static Encspect.Formats.Opus.SilkMath;
 
 namespace Encspect.Formats.Opus.Decoding;
@@ -25,6 +26,17 @@ internal sealed class SilkDecoder(int channelsApi)
         Array.Clear(_sMid);
         Array.Clear(_sSide);
         _prevDecodeOnlyMiddle = 0;
+    }
+
+    public void Disturb(int twin)
+    {
+        _channels[0].Disturb(twin);
+        _channels[1].Disturb(twin);
+        for (int i = 0; i < _sMid.Length; i++)
+        {
+            _sMid[i] = (short)(10000 * TwinSpan.Disturbance(twin, i));
+            _sSide[i] = (short)(10000 * TwinSpan.Disturbance(twin, i + 1));
+        }
     }
 
     // Decodes the frames of the SILK part at r's position; the samples at 48 kHz go to pcm[c] from at, and the return is how many per channel.

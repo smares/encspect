@@ -35,11 +35,11 @@ internal sealed class FrameDecoder : IFrameDecoder
     private State _state = State.Fresh;
     private int _withheldLeft;
 
-    // The decoder whose output is written, and after a loss a second one that starts from another state (TwinSpan).
-    private Synthesis _written;
-    private Synthesis? _twin;
+    // The decode whose output is written, and after a loss the twins (TwinSpan).
+    private readonly Synthesis _written;
+    private Synthesis[]? _twins;
     private int[] _planar = [];
-    private int[] _twinPlanar = [];
+    private int[][] _twinPlanar = [];
     private IPcmSink? _sink;
 
     public FrameDecoder(DecodeContext context, SpeexHeader header)
@@ -67,7 +67,7 @@ internal sealed class FrameDecoder : IFrameDecoder
         _context.AddWork(work);
         if (_state == State.Lost || (frame.FollowsGap && _state == State.Valid))
         {
-            StartOver(frame.FirstSample);
+            StartOver();
         }
 
         // A packet that cannot be decoded leaves the decoder in a state libspeex would not have: it starts over at the next packet.
@@ -80,10 +80,13 @@ internal sealed class FrameDecoder : IFrameDecoder
 
         if (_span.IsOpen)
         {
-            _context.AddWork(work);
-            if (_twinPlanar.Length < _channels * samples)
+            _context.AddWork(checked(TwinSpan.Twins * work));
+            for (int t = 0; t < TwinSpan.Twins; t++)
             {
-                _twinPlanar = new int[_channels * samples];
+                if (_twinPlanar[t].Length < _channels * samples)
+                {
+                    _twinPlanar[t] = new int[_channels * samples];
+                }
             }
         }
 
@@ -96,15 +99,18 @@ internal sealed class FrameDecoder : IFrameDecoder
             int at = f * _frameSize;
             if (_span.IsOpen)
             {
-                _twin!.TakeNoise(_written);
-                _twin.Decode(fields, _twinPlanar.AsSpan(at), samples);
+                for (int t = 0; t < TwinSpan.Twins; t++)
+                {
+                    _twins![t].TakeNoise(_written);
+                    _twins[t].Decode(fields, _twinPlanar[t].AsSpan(at), samples);
+                }
             }
 
             _written.Decode(fields, _planar.AsSpan(at), samples);
             if (_span.IsOpen)
             {
                 bool codesSignal = fields[SpeexLayout.NarrowbandSubmode] != 0;
-                int left = _span.Compare<int>(frame.FirstSample + at, _frameSize, codesSignal, _planar.AsSpan(at), _twinPlanar.AsSpan(at), samples, _channels, 1);
+                int left = _span.Compare(frame.FirstSample + at, at, _frameSize, codesSignal, _planar, _twinPlanar, samples, _channels, 1);
                 if (left > 0)
                 {
                     unmeasured = at + left;
@@ -116,11 +122,8 @@ internal sealed class FrameDecoder : IFrameDecoder
         int written = Write(frame, samples, unmeasured);
         if (frame.FailsChecksum)
         {
-            // The decoder keeps its state, as after a sound packet, and the second one starts from none (docs/design/damaged-units.md).
-            _twin ??= new Synthesis(_mode, _channels);
-            _twin.Reset();
-            _span.Open(frame.FirstSample + samples, frame.FirstSample + samples);
-            _spanReason = WithholdReason.ChecksumFailed;
+            // The decoder keeps its state, as after a sound packet (docs/design/damaged-units.md), and the twins start.
+            OpenSpan(WithholdReason.ChecksumFailed);
         }
 
         return written;
@@ -128,20 +131,36 @@ internal sealed class FrameDecoder : IFrameDecoder
 
     public IReadOnlyList<ChecksumResult> Finish(DecodeEnd end) => [];
 
-    // Starts over as at the beginning of the stream. The second decode keeps the state from before the loss; where one already runs, it keeps running.
-    private void StartOver(long position)
+    // Starts over as at the beginning of the stream.
+    private void StartOver()
     {
-        if (!_span.IsOpen)
-        {
-            Synthesis spare = _twin ?? new Synthesis(_mode, _channels);
-            _twin = _written;
-            _written = spare;
-        }
-
         _written.Reset();
         _withheldLeft = WithheldFrames * _frameSize;
-        _span.Open(position, position + _withheldLeft);
-        _spanReason = WithholdReason.AfterGap;
+        OpenSpan(WithholdReason.AfterGap);
+    }
+
+    // Starts the twins, from a reset state with a disturbance in it.
+    private void OpenSpan(WithholdReason reason)
+    {
+        if (_twins is null)
+        {
+            _twins = new Synthesis[TwinSpan.Twins];
+            _twinPlanar = new int[TwinSpan.Twins][];
+            for (int t = 0; t < TwinSpan.Twins; t++)
+            {
+                _twins[t] = new Synthesis(_mode, _channels);
+                _twinPlanar[t] = [];
+            }
+        }
+
+        for (int t = 0; t < TwinSpan.Twins; t++)
+        {
+            _twins[t].Reset();
+            _twins[t].Disturb(t);
+        }
+
+        _span.Open();
+        _spanReason = reason;
     }
 
     // Writes the packet's samples to the sink as planar integers, leaving out the span after a gap (Withhold). Returns the samples written.
@@ -219,7 +238,17 @@ internal sealed class FrameDecoder : IFrameDecoder
             _smoothRight = 16384;
         }
 
-        // Takes the noise generators' states from the other decode, so that the noise the two make does not set them apart.
+        public void Disturb(int twin)
+        {
+            _narrowband?.Disturb(twin);
+            _subband?.Disturb(twin);
+            _balance = twin == 0 ? 131072 : 32768;
+            _energyRatio = twin == 0 ? 8192 : 13009;
+            _smoothLeft = twin == 0 ? 24000 : 8000;
+            _smoothRight = twin == 0 ? 8000 : 24000;
+        }
+
+        // Takes the noise generators' states from the written decode, so that the noise they make does not set them apart.
         public void TakeNoise(Synthesis other)
         {
             _narrowband?.TakeNoise(other._narrowband!);

@@ -46,6 +46,12 @@ internal sealed class OpusStreamDecoder
         _previousRedundancy = false;
     }
 
+    public void Disturb(int twin)
+    {
+        _silk.Disturb(twin);
+        _celt.Disturb(twin);
+    }
+
     private static int BandsEnd(int bandwidth) => bandwidth switch { 0 => 13, 1 or 2 => 17, 3 => 19, _ => 21 };
 
     // Decodes the frame whose record starts at r (after its kind): mode, bandwidth, samples at 48 kHz and the stream's channels are the record's first four integers.

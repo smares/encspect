@@ -4,7 +4,7 @@ using Encspect.Core;
 namespace Encspect.Formats.Opus.Decoding;
 
 // The decoding state of one Opus file: a decoder for each stream of its packets, the channel mapping that turns the streams' channels into the output's, the span of output a
-// gap or an empty frame withholds, and after a loss the second decode that says when the audio is measured again (TwinSpan).
+// gap or an empty frame withholds, and after a loss the twin decodes that say when the audio is measured again (TwinSpan).
 internal sealed class FrameDecoder : IFrameDecoder
 {
     // The 80 ms the decoder does not write after a gap or an empty frame: the pre-roll RFC 7845 gives decoders "sufficient history ... that it will have converged" (sections 4.2
@@ -27,6 +27,10 @@ internal sealed class FrameDecoder : IFrameDecoder
     // sample to charge (docs/design/decoders.md, "Opus").
     private const int CeltFrameUnits = 12000;
 
+    // The samples of the concealment at a change of mode without redundancy (flags & 8), 5 ms at most: it draws on comfort noise and background levels that states never
+    // converge to, so after a loss it is not measured for the rest of the stream.
+    private const int Concealed = 240;
+
     private readonly DecodeContext _context;
     private readonly int _channels;
     private readonly int[] _streamChannels;
@@ -43,9 +47,13 @@ internal sealed class FrameDecoder : IFrameDecoder
     private WithholdReason _spanReason;
     private int _stride;
 
-    // The decode whose output is written, and after a loss a second one that starts from another state.
-    private Engine _written;
-    private Engine? _twin;
+    // The decode whose output is written, and after a loss the twins.
+    private readonly Engine _written;
+    private Engine[]? _twins;
+    private float[][] _twinPlanar = [];
+    private bool _isDisturbancePending;
+    private bool _hasLost;
+    private readonly List<(int At, int Length)> _concealed = [];
     private IPcmSink? _sink;
     private long _withheldUntil;
     private bool _lostBefore;
@@ -163,6 +171,14 @@ internal sealed class FrameDecoder : IFrameDecoder
 
         public float[] Planar { get; private set; } = [];
 
+        public void Disturb(int twin)
+        {
+            foreach (OpusStreamDecoder decoder in Streams)
+            {
+                decoder.Disturb(twin);
+            }
+        }
+
         public void Reset()
         {
             foreach (OpusStreamDecoder decoder in Streams)
@@ -213,7 +229,8 @@ internal sealed class FrameDecoder : IFrameDecoder
         long withheldBefore = _withheldUntil;
         WithholdReason reasonBefore = _withheldReason;
         _stride = Math.Max(_stride, samples);
-        Packet packet = DecodePacket(_written, lent, samples);
+        _concealed.Clear();
+        Packet packet = DecodePacket(_written, lent, samples, _concealed);
         if (packet.EmptyFramesEnd > 0)
         {
             RaiseWithheld(frame.FirstSample + packet.EmptyFramesEnd, WithholdReason.EmptyFrame);
@@ -224,8 +241,35 @@ internal sealed class FrameDecoder : IFrameDecoder
         WithholdReason unmeasuredReason = _spanReason;
         if (_span.IsOpen)
         {
-            DecodePacket(_twin!, lent, samples);
-            unmeasured = _span.Compare<float>(frame.FirstSample, samples, !packet.Restarted, _written.Planar, _twin!.Planar, _stride, _channels, 1.0 / 32768);
+            for (int t = 0; t < TwinSpan.Twins; t++)
+            {
+                DecodePacket(_twins![t], lent, samples, null);
+                _twinPlanar[t] = _twins[t].Planar;
+            }
+
+            if (_isDisturbancePending)
+            {
+                // The twins' first packet after the loss left them as the written decode; only now do they differ from it, and agreement from here on says something.
+                _isDisturbancePending = false;
+                for (int t = 0; t < TwinSpan.Twins; t++)
+                {
+                    _twins![t].Disturb(t);
+                }
+
+                unmeasured = samples;
+            }
+            else
+            {
+                unmeasured = _span.Compare(frame.FirstSample, 0, samples, !packet.Restarted, _written.Planar, _twinPlanar, _stride, _channels, 1.0 / 32768);
+            }
+        }
+
+        if (_hasLost)
+        {
+            foreach ((int at, int length) in _concealed)
+            {
+                _context.WithholdFromMeasurements(frame.FirstSample + at, length, WithholdReason.AfterGap);
+            }
         }
 
         // The frames before the first one of no bytes are written: the withheld span of that frame starts at it, not at the packet.
@@ -271,36 +315,49 @@ internal sealed class FrameDecoder : IFrameDecoder
 
         if (frame.FailsChecksum)
         {
-            // The decoder keeps its state, as after a sound packet, and the second one starts from none (docs/design/damaged-units.md).
-            _twin ??= new Engine(_streamChannels, _head.OutputGain);
-            _twin.Reset();
-            _span.Open(frame.FirstSample + samples, frame.FirstSample + samples);
-            _spanReason = WithholdReason.ChecksumFailed;
+            // The decoder keeps its state, as after a sound packet (docs/design/damaged-units.md), and the twins start.
+            OpenSpan(WithholdReason.ChecksumFailed);
         }
 
         return Math.Max(count, 0) + tail;
     }
 
-    // Starts over as at the beginning of the stream. The second decode keeps the state from before the loss; where one already runs, it keeps running.
+    // Starts over as at the beginning of the stream.
     private void StartOver(long position)
     {
-        if (!_span.IsOpen)
-        {
-            Engine spare = _twin ?? new Engine(_streamChannels, _head.OutputGain);
-            _twin = _written;
-            _written = spare;
-        }
-
         _written.Reset();
         RaiseWithheld(position + Preroll, WithholdReason.AfterGap);
-        _span.Open(position, position + Preroll);
-        _spanReason = WithholdReason.AfterGap;
+        OpenSpan(WithholdReason.AfterGap);
+    }
+
+    // Starts the twins, from a reset state; the disturbance follows their first packet.
+    private void OpenSpan(WithholdReason reason)
+    {
+        if (_twins is null)
+        {
+            _twins = new Engine[TwinSpan.Twins];
+            _twinPlanar = new float[TwinSpan.Twins][];
+            for (int t = 0; t < TwinSpan.Twins; t++)
+            {
+                _twins[t] = new Engine(_streamChannels, _head.OutputGain);
+            }
+        }
+
+        foreach (Engine twin in _twins)
+        {
+            twin.Reset();
+        }
+
+        _isDisturbancePending = true;
+        _hasLost = true;
+        _span.Open();
+        _spanReason = reason;
     }
 
     // What a packet's frames of no data make of it: whether it has one, where the first one starts, and where the span the last one withholds ends.
     private readonly record struct Packet(bool Restarted, int ValidEnd, long EmptyFramesEnd);
 
-    private Packet DecodePacket(Engine decode, SampleBuffers lent, int samples)
+    private Packet DecodePacket(Engine decode, SampleBuffers lent, int samples, List<(int At, int Length)>? concealed)
     {
         var r = new IntReader(lent.Narrow);
         int streams = r.Next();
@@ -341,6 +398,12 @@ internal sealed class FrameDecoder : IFrameDecoder
                 }
                 else
                 {
+                    var flags = r;
+                    if (concealed is not null && (flags.Next() & 8) != 0)
+                    {
+                        concealed.Add((position, Math.Min(Concealed, size)));
+                    }
+
                     _context.AddWork(((long)size * _streamChannels[s] * (mode == 0 ? SilkOnlyUnits : mode == 1 ? SilkUnits + CeltUnits : CeltUnits)) + (mode == 0 ? 0 : CeltFrameUnits));
                     decoder.DecodeFrame(ref r, pcm, position, mode, bandwidth, size);
                 }

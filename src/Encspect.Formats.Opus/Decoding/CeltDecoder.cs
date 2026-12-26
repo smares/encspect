@@ -55,6 +55,27 @@ internal sealed partial class CeltDecoder(int channels)
 
     public uint Rng => _rng;
 
+    public void Disturb(int twin)
+    {
+        for (int c = 0; c < 2; c++)
+        {
+            for (int i = 0; i < _decodeMem[c].Length; i++)
+            {
+                _decodeMem[c][i] = (float)(10000 * TwinSpan.Disturbance(twin, i + c));
+            }
+
+            _preemphMemD[c] = (float)(10000 * TwinSpan.Disturbance(twin, c));
+        }
+
+        for (int i = 0; i < _oldBandE.Length; i++)
+        {
+            float shift = (float)(3 * TwinSpan.Disturbance(twin, i));
+            _oldBandE[i] += shift;
+            _oldLogE[i] += shift;
+            _oldLogE2[i] += shift;
+        }
+    }
+
     // OPUS_RESET_STATE: everything from the random state on starts at zero, the logs of the energies at -28.
     public void Reset()
     {
