@@ -5,6 +5,7 @@ What each format parser reads, checks and reports. Tags have their own pages und
 | Format | Page |
 |---|---|
 | MPEG audio (MP1, MP2, MP3) | [mpeg-audio.md](mpeg-audio.md) |
+| DCC-Studio (`.mpp`: PASC, the MPEG-1 Layer I of the Digital Compact Cassette, in records) | [dcc-studio.md](dcc-studio.md) |
 | MP4, M4A, M4B, 3GP and QuickTime | [mp4.md](mp4.md) |
 | AAC (in MP4, ADTS, ADIF) | [aac.md](aac.md) |
 | Ogg | [ogg.md](ogg.md) |

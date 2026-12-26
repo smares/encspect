@@ -1,0 +1,569 @@
+[
+  {
+    "schemaVersion": 1,
+    "tool": {
+      "name": "encspect",
+      "version": "(build)"
+    },
+    "source": "built-first-record-lost.mpp",
+    "root": {
+      "name": "File",
+      "value": "DCC-Studio",
+      "offset": 0,
+      "length": 3362,
+      "children": [
+        {
+          "name": "Sample Rate Field",
+          "value": 44,
+          "unit": "kHz",
+          "offset": 0,
+          "length": 2
+        },
+        {
+          "name": "MPEG Audio",
+          "kind": "Stream",
+          "value": 7,
+          "unit": "frames",
+          "offset": 2,
+          "length": 3360,
+          "children": [
+            {
+              "name": "Statistics",
+              "kind": "Statistics",
+              "value": "7 frames, 0.061 s",
+              "offset": 422,
+              "length": 2936,
+              "children": [
+                {
+                  "name": "Frames",
+                  "value": 7,
+                  "offset": 422,
+                  "length": 2936
+                },
+                {
+                  "name": "Samples",
+                  "value": 2688,
+                  "offset": 422,
+                  "length": 2936
+                },
+                {
+                  "name": "Duration",
+                  "value": 0.061,
+                  "unit": "s",
+                  "offset": 422,
+                  "length": 2936
+                },
+                {
+                  "name": "Bitrate Mode",
+                  "value": "constant",
+                  "offset": 422,
+                  "length": 2936
+                },
+                {
+                  "name": "Average Bitrate",
+                  "value": 384,
+                  "unit": "kbps",
+                  "offset": 422,
+                  "length": 2936
+                },
+                {
+                  "name": "Minimum Bitrate",
+                  "value": 384,
+                  "unit": "kbps",
+                  "offset": 422,
+                  "length": 2936
+                },
+                {
+                  "name": "Maximum Bitrate",
+                  "value": 384,
+                  "unit": "kbps",
+                  "offset": 422,
+                  "length": 2936
+                },
+                {
+                  "name": "Bitrate Distribution",
+                  "value": 1,
+                  "unit": "bitrates",
+                  "offset": 422,
+                  "length": 2936,
+                  "children": [
+                    {
+                      "name": "384 kbps",
+                      "value": "7 frames (100.0%)",
+                      "offset": 422,
+                      "length": 2936,
+                      "children": [
+                        {
+                          "name": "Unpadded",
+                          "value": "7 frames of 416 bytes",
+                          "offset": 422,
+                          "length": 2936
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "name": "Channel Modes",
+                  "value": 1,
+                  "unit": "modes",
+                  "offset": 422,
+                  "length": 2936,
+                  "children": [
+                    {
+                      "name": "Stereo",
+                      "value": "7 frames (100.0%)",
+                      "offset": 422,
+                      "length": 2936
+                    }
+                  ]
+                },
+                {
+                  "name": "Stereo Coding",
+                  "value": 7,
+                  "unit": "frames",
+                  "offset": 422,
+                  "length": 2936,
+                  "children": [
+                    {
+                      "name": "Left/right stereo",
+                      "value": "7 frames (100.0%)",
+                      "offset": 422,
+                      "length": 2936
+                    }
+                  ]
+                },
+                {
+                  "name": "Coded Bandwidth",
+                  "offset": 422,
+                  "length": 2936,
+                  "children": [
+                    {
+                      "name": "Lowest",
+                      "value": 18605,
+                      "unit": "Hz",
+                      "offset": 422,
+                      "length": 2936
+                    },
+                    {
+                      "name": "Most Common",
+                      "value": 22050,
+                      "unit": "Hz",
+                      "offset": 422,
+                      "length": 2936
+                    },
+                    {
+                      "name": "Highest",
+                      "value": 22050,
+                      "unit": "Hz",
+                      "offset": 422,
+                      "length": 2936
+                    }
+                  ]
+                },
+                {
+                  "name": "Channel Bit Share",
+                  "offset": 422,
+                  "length": 2936,
+                  "children": [
+                    {
+                      "name": "Lowest",
+                      "value": 41.5,
+                      "unit": "%",
+                      "offset": 422,
+                      "length": 2936
+                    },
+                    {
+                      "name": "Overall",
+                      "value": 55.3,
+                      "unit": "%",
+                      "offset": 422,
+                      "length": 2936
+                    },
+                    {
+                      "name": "Highest",
+                      "value": 90.6,
+                      "unit": "%",
+                      "offset": 422,
+                      "length": 2936
+                    }
+                  ]
+                },
+                {
+                  "name": "Ancillary Data",
+                  "value": 2,
+                  "unit": "bytes",
+                  "offset": 422,
+                  "length": 2936,
+                  "children": [
+                    {
+                      "name": "Share",
+                      "value": 0.1,
+                      "unit": "%",
+                      "offset": 422,
+                      "length": 2936
+                    },
+                    {
+                      "name": "Data Rate",
+                      "value": 0.3,
+                      "unit": "kbps",
+                      "offset": 422,
+                      "length": 2936
+                    },
+                    {
+                      "name": "Smallest Nonzero Amount",
+                      "value": 1,
+                      "unit": "bytes",
+                      "offset": 422,
+                      "length": 2936
+                    },
+                    {
+                      "name": "Largest Amount",
+                      "value": 1,
+                      "unit": "bytes",
+                      "offset": 422,
+                      "length": 2936
+                    }
+                  ]
+                },
+                {
+                  "name": "UsesPadding",
+                  "value": false,
+                  "offset": 422,
+                  "length": 2936
+                }
+              ]
+            },
+            {
+              "name": "Gap",
+              "value": 420,
+              "unit": "bytes",
+              "offset": 2,
+              "length": 420
+            },
+            {
+              "name": "Record Filling",
+              "value": 4,
+              "unit": "bytes",
+              "offset": 838,
+              "length": 4
+            },
+            {
+              "name": "Record Filling",
+              "value": 4,
+              "unit": "bytes",
+              "offset": 1258,
+              "length": 4
+            },
+            {
+              "name": "Record Filling",
+              "value": 4,
+              "unit": "bytes",
+              "offset": 1678,
+              "length": 4
+            },
+            {
+              "name": "Record Filling",
+              "value": 4,
+              "unit": "bytes",
+              "offset": 2098,
+              "length": 4
+            },
+            {
+              "name": "Record Filling",
+              "value": 4,
+              "unit": "bytes",
+              "offset": 2518,
+              "length": 4
+            },
+            {
+              "name": "Record Filling",
+              "value": 4,
+              "unit": "bytes",
+              "offset": 2938,
+              "length": 4
+            },
+            {
+              "name": "Record Filling",
+              "value": 4,
+              "unit": "bytes",
+              "offset": 3358,
+              "length": 4
+            }
+          ]
+        }
+      ]
+    },
+    "streams": [
+      {
+        "nodes": [
+          [
+            1
+          ]
+        ],
+        "codec": "MPEG-1 Layer I",
+        "codingClass": "lossy",
+        "sampleRate": 44100,
+        "channels": 2,
+        "channelMode": "Stereo",
+        "channelLayout": [
+          "front left",
+          "front right"
+        ],
+        "channelLayoutName": "stereo",
+        "samples": 2688,
+        "duration": 0.06095238095238095,
+        "averageBitrate": 384,
+        "isVbr": false,
+        "verification": {
+          "isLossy": true,
+          "decoding": "notRequested",
+          "decodedSamples": 0,
+          "checksums": [
+            {
+              "name": "frame CRC-16",
+              "covers": "header",
+              "coversAllAudio": false,
+              "stored": 0,
+              "checked": 0,
+              "failed": 0
+            }
+          ]
+        },
+        "series": [
+          {
+            "name": "Bitrate",
+            "unit": "kbps",
+            "axis": "frameOffset",
+            "concept": "bitDistribution",
+            "quantity": "Bitrate",
+            "declaredRange": {
+              "steps": [
+                32,
+                64,
+                96,
+                128,
+                160,
+                192,
+                224,
+                256,
+                288,
+                320,
+                352,
+                384,
+                416,
+                448
+              ]
+            },
+            "x": [
+              422,
+              842,
+              1262,
+              1682,
+              2102,
+              2522,
+              2942
+            ],
+            "values": [
+              384,
+              384,
+              384,
+              384,
+              384,
+              384,
+              384
+            ]
+          },
+          {
+            "name": "Bitrate Over Time",
+            "unit": "kbps",
+            "axis": "seconds",
+            "concept": "bitDistribution",
+            "quantity": "Bitrate",
+            "x": [
+              0
+            ],
+            "values": [
+              384
+            ]
+          },
+          {
+            "name": "Coded Bandwidth",
+            "unit": "Hz",
+            "axis": "frameOffset",
+            "concept": "codedBandwidth",
+            "quantity": "Coded Bandwidth",
+            "x": [
+              422,
+              842,
+              1262,
+              1682,
+              2102,
+              2522,
+              2942
+            ],
+            "values": [
+              22050,
+              22050,
+              22050,
+              21361,
+              19983,
+              18605,
+              18605
+            ]
+          },
+          {
+            "name": "Coded Bandwidth Over Time",
+            "unit": "Hz",
+            "axis": "seconds",
+            "concept": "codedBandwidth",
+            "quantity": "Coded Bandwidth",
+            "x": [
+              0
+            ],
+            "values": [
+              22050
+            ]
+          },
+          {
+            "name": "Channel Bit Share",
+            "unit": "%",
+            "axis": "frameOffset",
+            "concept": "bitDistribution",
+            "quantity": "Channel Bit Share",
+            "declaredRange": {
+              "minimum": 0,
+              "maximum": 100
+            },
+            "x": [
+              422,
+              842,
+              1262,
+              1682,
+              2102,
+              2522,
+              2942
+            ],
+            "values": [
+              61.1,
+              90.6,
+              45.7,
+              41.5,
+              47.3,
+              50.9,
+              49.8
+            ]
+          },
+          {
+            "name": "Channel Bit Share Over Time",
+            "unit": "%",
+            "axis": "seconds",
+            "concept": "bitDistribution",
+            "quantity": "Channel Bit Share",
+            "declaredRange": {
+              "minimum": 0,
+              "maximum": 100
+            },
+            "x": [
+              0
+            ],
+            "values": [
+              55.3
+            ]
+          }
+        ],
+        "categorySeries": [
+          {
+            "name": "Channel Modes",
+            "valueLabel": "frame",
+            "categories": [
+              {
+                "name": "Stereo",
+                "count": 7
+              },
+              {
+                "name": "Joint stereo",
+                "count": 0
+              },
+              {
+                "name": "Dual channel",
+                "count": 0
+              },
+              {
+                "name": "Mono",
+                "count": 0
+              }
+            ],
+            "total": 7,
+            "xSeries": "Bitrate",
+            "runs": [
+              [
+                0,
+                7
+              ]
+            ],
+            "seconds": [
+              0
+            ]
+          },
+          {
+            "name": "Stereo Coding",
+            "concept": "stereoCoding",
+            "valueLabel": "frame",
+            "categories": [
+              {
+                "name": "Left/right stereo",
+                "count": 7
+              },
+              {
+                "name": "Mid/side stereo",
+                "count": 0
+              },
+              {
+                "name": "Intensity stereo",
+                "count": 0
+              },
+              {
+                "name": "Mid/side and intensity stereo",
+                "count": 0
+              },
+              {
+                "name": "Dual channel",
+                "count": 0
+              },
+              {
+                "name": "Mono",
+                "count": 0
+              }
+            ],
+            "total": 7,
+            "xSeries": "Bitrate",
+            "runs": [
+              [
+                0,
+                7
+              ]
+            ],
+            "seconds": [
+              0
+            ]
+          }
+        ]
+      }
+    ],
+    "findings": [
+      {
+        "severity": "Warning",
+        "code": "dcc-studio.records-lost",
+        "message": "No frame can be read in the first record of the file: its audio is lost.",
+        "offset": 2,
+        "length": 420,
+        "path": [
+          1,
+          1
+        ],
+        "count": 1
+      }
+    ]
+  }
+]

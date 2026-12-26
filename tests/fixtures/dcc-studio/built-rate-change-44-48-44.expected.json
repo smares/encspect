@@ -1,0 +1,47 @@
+{
+ "description": "A .mpp with three records at 44.1 kHz, three at 48 kHz and three at 44.1 kHz again.",
+ "rate_field": 44,
+ "sample_rate": 44100,
+ "record_bytes": 420,
+ "frames": [
+  [
+   2,
+   416
+  ],
+  [
+   422,
+   416
+  ],
+  [
+   842,
+   416
+  ],
+  [
+   1262,
+   384
+  ],
+  [
+   1646,
+   384
+  ],
+  [
+   2030,
+   384
+  ],
+  [
+   2414,
+   416
+  ],
+  [
+   2834,
+   416
+  ],
+  [
+   3254,
+   416
+  ]
+ ],
+ "findings": [
+  "mpeg-audio.stream-changed"
+ ]
+}
