@@ -39,6 +39,12 @@ internal sealed class SilkDecoder(int channelsApi)
         }
     }
 
+    public void Nudge(int twin, int round)
+    {
+        _channels[0].Nudge(twin, round);
+        _channels[1].Nudge(twin, round);
+    }
+
     // Decodes the frames of the SILK part at r's position; the samples at 48 kHz go to pcm[c] from at, and the return is how many per channel.
     public int DecodeFrames(ref IntReader r, short[][] pcm, int at)
     {

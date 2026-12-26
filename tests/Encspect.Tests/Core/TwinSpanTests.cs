@@ -3,26 +3,27 @@ using Encspect.Core;
 namespace Encspect.Tests.Core;
 
 // The test the decodes of a span must pass before the audio is measured again (docs/design/measured-bound.md, "Recursive decoders"), at 1,000 samples per second: 100 ms are
-// 100 samples.
+// 100 samples. In blocks of 40, each of the rounds before the last takes 120 samples and the last 100.
 public class TwinSpanTests
 {
     private const int Block = 40;
+    private const int AllRounds = (120 * TwinSpan.Rounds) + 100;
 
     // Compares one block: the second twin differs by 2 where apart says so and by 1 elsewhere, the first twin by nothing, and the signal is 10.
-    private static int Compare(TwinSpan span, long position, Func<long, bool>? apart = null, bool codesSignal = true, int signal = 10, bool mayEnd = true)
+    private static int Compare(TwinSpan span, long position, Func<long, bool>? apart = null, int signal = 1000, bool mayEnd = true)
     {
         int[] written = [.. Enumerable.Repeat(signal, Block)];
         int[][] twins = [[.. written], [.. written.Select((value, i) => value + (apart?.Invoke(position + i) == true ? 2 : 1))]];
-        return span.Compare(position, 0, Block, codesSignal, mayEnd, written, twins, Block, 1, 1);
+        return span.Compare(position, 0, Block, mayEnd, written, twins, Block, 1, 1);
     }
 
     // The position up to which a span fed from start on leaves samples out.
-    private static long MeasuredFrom(TwinSpan span, long start, long end, Func<long, bool>? apart = null, bool codesSignal = true)
+    private static long MeasuredFrom(TwinSpan span, long start, long end, Func<long, bool>? apart = null, int signal = 1000)
     {
         long measuredFrom = start;
         for (long at = start; at < end && span.IsOpen; at += Block)
         {
-            int left = Compare(span, at, apart, codesSignal);
+            int left = Compare(span, at, apart, signal);
             if (left > 0)
             {
                 measuredFrom = at + left;
@@ -40,29 +41,43 @@ public class TwinSpanTests
     }
 
     [Fact]
-    public void AHundredMillisecondsOfAgreementEndTheSpan()
+    public void AHundredMillisecondsOfAgreementInEveryRoundEndTheSpan()
     {
         TwinSpan span = Open();
-        Assert.Equal(1100, MeasuredFrom(span, 1000, 2000));
+        Assert.Equal(1000 + AllRounds, MeasuredFrom(span, 1000, 2000));
         Assert.False(span.IsOpen);
     }
 
     // Apart at sample 90: the 100 ms run from 91 to 190.
     [Fact]
-    public void ADifferenceOfAnyTwinStartsTheHundredMillisecondsAgain() => Assert.Equal(191, MeasuredFrom(Open(), 0, 1000, position => position == 90));
+    public void ADifferenceOfAnyTwinStartsTheHundredMillisecondsAgain() => Assert.Equal(AllRounds + 80, MeasuredFrom(Open(), 0, 1000, position => position == 90));
 
     [Fact]
-    public void FramesWithoutASignalAndSilenceDoNotCount()
+    public void QuietBlocksDoNotCount()
     {
         TwinSpan span = Open();
-        Assert.Equal(1000, MeasuredFrom(span, 0, 1000, codesSignal: false));
-        for (long at = 1000; at < 2000; at += Block)
-        {
-            Assert.Equal(Block, Compare(span, at, signal: 0));
-        }
-
+        Assert.Equal(1000, MeasuredFrom(span, 0, 1000, signal: 255));
         Assert.True(span.IsOpen);
-        Assert.Equal(2100, MeasuredFrom(span, 2000, 4000));
+        Assert.Equal(1000 + AllRounds, MeasuredFrom(span, 1000, 3000, signal: 256));
+    }
+
+    // 80 samples count, the quiet pause keeps them, and 20 more make the first round's 100.
+    [Fact]
+    public void AQuietPauseKeepsWhatAgreedBeforeIt()
+    {
+        TwinSpan span = Open();
+        Assert.Equal(80, MeasuredFrom(span, 0, 80));
+        Assert.Equal(480, MeasuredFrom(span, 80, 480, signal: 0));
+        Assert.Equal(480 + AllRounds - 80, MeasuredFrom(span, 480, 1000));
+    }
+
+    [Fact]
+    public void ADifferenceInAQuietPauseStartsAgain()
+    {
+        TwinSpan span = Open();
+        Assert.Equal(80, MeasuredFrom(span, 0, 80));
+        Assert.Equal(480, MeasuredFrom(span, 80, 480, position => position == 90, signal: 0));
+        Assert.Equal(480 + AllRounds, MeasuredFrom(span, 480, 1000));
     }
 
     [Fact]
@@ -74,8 +89,7 @@ public class TwinSpanTests
             Assert.Equal(Block, Compare(span, at, mayEnd: false));
         }
 
-        Assert.Equal(1, Compare(span, 400));
-        Assert.False(span.IsOpen);
+        Assert.Equal(400 + AllRounds - 80, MeasuredFrom(span, 400, 1000));
     }
 
     [Fact]
@@ -84,7 +98,7 @@ public class TwinSpanTests
         TwinSpan span = Open();
         Assert.Equal(80, MeasuredFrom(span, 0, 80));
         span.Open();
-        Assert.Equal(180, MeasuredFrom(span, 80, 1000));
+        Assert.Equal(80 + AllRounds, MeasuredFrom(span, 80, 1000));
     }
 
     [Fact]
@@ -93,6 +107,26 @@ public class TwinSpanTests
         TwinSpan span = Open();
         Assert.Equal(80, MeasuredFrom(span, 0, 80));
         Assert.True(span.IsOpen);
+    }
+
+    [Fact]
+    public void EachRoundIsAskedForOnceAndItsStepsDiffer()
+    {
+        TwinSpan span = Open();
+        var rounds = new List<int>();
+        for (long at = 0; at < 1000 && span.IsOpen; at += Block)
+        {
+            Compare(span, at);
+            if (span.TakeRound(out int round))
+            {
+                rounds.Add(round);
+            }
+        }
+
+        Assert.Equal(Enumerable.Range(1, TwinSpan.Rounds), rounds);
+        int[][] steps = [.. Enumerable.Range(1, 2).Select(round => Enumerable.Range(0, 100).Select(i => TwinSpan.Step(0, round, i, 8)).ToArray())];
+        Assert.All(steps, one => Assert.True(one.Min() == -8 && one.Max() == 8));
+        Assert.NotEqual(steps[0], steps[1]);
     }
 
     [Fact]

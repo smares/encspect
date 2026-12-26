@@ -137,6 +137,20 @@ internal sealed class SilkChannel
         Resampler.Disturb(twin);
     }
 
+    // The disturbance of a round (TwinSpan): the size of a rounding in the history the long-term predictor reads and in the synthesis filter's memory.
+    public void Nudge(int twin, int round)
+    {
+        for (int i = 0; i < LtpMemLength; i++)
+        {
+            _outBuf[i] = (short)Math.Clamp(_outBuf[i] + TwinSpan.Step(twin, round, i, 1), short.MinValue, short.MaxValue);
+        }
+
+        for (int i = 0; i < _sLpcQ14Buf.Length; i++)
+        {
+            _sLpcQ14Buf[i] += 16 * TwinSpan.Step(twin, round, i, 8);
+        }
+    }
+
     // The side channel starts over where it is coded again after frames that coded the mid channel only (dec_API.c).
     public void RestartAfterMidOnly()
     {

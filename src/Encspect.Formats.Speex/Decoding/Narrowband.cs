@@ -283,6 +283,20 @@ internal sealed class Narrowband
         _vocOffset = other._vocOffset;
     }
 
+    // The disturbance of a round (TwinSpan): the size of a rounding in the excitation's history and the synthesis filter's memory.
+    public void Nudge(int twin, int round)
+    {
+        for (int i = FrameSize; i < _excBuffer.Length; i++)
+        {
+            _excBuffer[i] = (short)Math.Clamp(_excBuffer[i] + TwinSpan.Step(twin, round, i, 1), short.MinValue, short.MaxValue);
+        }
+
+        for (int i = 0; i < Order; i++)
+        {
+            _memSp[i] += TwinSpan.Step(twin, round, i, 8192);
+        }
+    }
+
     // Puts a loud disturbance into every memory the next frame reads (TwinSpan).
     public void Disturb(int twin)
     {

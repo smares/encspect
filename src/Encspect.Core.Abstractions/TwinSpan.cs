@@ -5,11 +5,17 @@ namespace Encspect.Core;
 // The stretch after a loss in a decoder that predicts from its own output, during which it runs more than once (docs/design/measured-bound.md, "Recursive decoders"):
 // beside the decode that is written, twin decodes start as it did and then get a loud disturbance in their memories, one of random signs and one a slow sine. The audio is
 // measured again once every twin has agreed with the written decode within 1 least significant bit of 16 for 100 ms of audio that codes a signal. A twin from the state before
-// the loss would not do: it lacks what the lost unit put into the memories, as the written decode does, and agrees by construction where that state was small or reset. It is
-// a test, not a proof: wrong states can agree. Positions are the stream's, in samples per channel.
+// the loss would not do: it lacks what the lost unit put into the memories, as the written decode does, and agrees by construction where that state was small or reset. Once
+// they agree, the twins are disturbed again, at the size of a rounding, and have to agree once more, Rounds times over: in steady voiced signal a small difference settles on
+// one of several courses instead of dying out, and the twins can have fallen onto the written decode's. It is a test, not a proof: wrong states can agree. Positions are the stream's, in samples per channel.
 public sealed class TwinSpan(int sampleRate)
 {
     public const int Twins = 2;
+    public const int Rounds = 1;
+
+    // A block whose written output peaks below this, in least significant bits of 16, adds nothing to the 100 ms: in a quiet pause every decode is within 1 of the others,
+    // and the next onset raises what is left. A difference still starts the 100 ms again, quiet or not.
+    private const int Quiet = 256;
 
     // The period of the slow sine, in samples of a memory.
     private const double Period = 160;
@@ -17,6 +23,8 @@ public sealed class TwinSpan(int sampleRate)
     private readonly long _hold = sampleRate / 10;
     private long _calm;
     private long _release = -1;
+    private int _round;
+    private bool _isRoundDue;
 
     // Whether the twin decodes are still needed.
     public bool IsOpen { get; private set; }
@@ -33,18 +41,38 @@ public sealed class TwinSpan(int sampleRate)
         return (hash & 0x80000000) != 0 ? -1 : 1;
     }
 
+    // The disturbance of a round at one place of a memory, a whole number from -most to most with a fixed seed.
+    public static int Step(int twin, int round, int at, int most)
+    {
+        uint hash = unchecked((((uint)at + 1) * 2654435761u) ^ (((uint)((round * Twins) + twin) + 1) * 0x85EBCA6Bu));
+        hash ^= hash >> 16;
+        hash = unchecked(hash * 0x7FEB352Du);
+        hash ^= hash >> 15;
+        return (int)(hash % (uint)((2 * most) + 1)) - most;
+    }
+
+    // Whether the twins have just agreed and are to be disturbed again (round counts from 1), which the decoder does before the next block.
+    public bool TakeRound(out int round)
+    {
+        round = _round;
+        bool due = _isRoundDue;
+        _isRoundDue = false;
+        return due;
+    }
+
     // A loss, or a second one inside the span, which starts it again in full.
     public void Open()
     {
         IsOpen = true;
         _calm = 0;
         _release = -1;
+        _round = 0;
+        _isRoundDue = false;
     }
 
-    // One block that all decodes made, planar with channel c from c * stride on, starting offset samples in. codesSignal is false for a frame that carries no signal of its
-    // own, as in discontinuous transmission; a silent block counts for nothing either, since states that have both died away agree without saying anything. mayEnd is false
-    // while the decoder knows of a memory that the agreement does not show yet; the span then goes on. Returns the number of samples at the start of the block that are not to be measured.
-    public int Compare<T>(long position, int offset, int length, bool codesSignal, bool mayEnd, T[] written, T[][] twins, int stride, int channels, double leastSignificantBit)
+    // One block that all decodes made, planar with channel c from c * stride on, starting offset samples in. mayEnd is false while the decoder knows of a memory that the
+    // agreement does not show yet; the span then goes on. Returns the number of samples at the start of the block that are not to be measured.
+    public int Compare<T>(long position, int offset, int length, bool mayEnd, T[] written, T[][] twins, int stride, int channels, double leastSignificantBit)
         where T : INumber<T>
     {
         if (!IsOpen)
@@ -54,7 +82,7 @@ public sealed class TwinSpan(int sampleRate)
 
         if (_release < 0)
         {
-            bool counts = codesSignal && !IsSilent<T>(written.AsSpan(offset), stride, channels, length, leastSignificantBit);
+            bool counts = !IsQuiet<T>(written.AsSpan(offset), stride, channels, length, Quiet * leastSignificantBit);
             for (int i = 0; i < length; i++)
             {
                 bool agree = true;
@@ -74,7 +102,17 @@ public sealed class TwinSpan(int sampleRate)
 
                 if (agree && mayEnd && _calm >= _hold)
                 {
-                    _release = position + i + 1;
+                    if (_round < Rounds)
+                    {
+                        _round++;
+                        _isRoundDue = true;
+                        _calm = 0;
+                    }
+                    else
+                    {
+                        _release = position + i + 1;
+                    }
+
                     break;
                 }
             }
@@ -104,14 +142,14 @@ public sealed class TwinSpan(int sampleRate)
         return true;
     }
 
-    private static bool IsSilent<T>(ReadOnlySpan<T> samples, int stride, int channels, int length, double limit)
+    private static bool IsQuiet<T>(ReadOnlySpan<T> samples, int stride, int channels, int length, double below)
         where T : INumber<T>
     {
         for (int c = 0; c < channels; c++)
         {
             foreach (T sample in samples.Slice(c * stride, length))
             {
-                if (Math.Abs(double.CreateTruncating(sample)) > limit)
+                if (Math.Abs(double.CreateTruncating(sample)) >= below)
                 {
                     return false;
                 }

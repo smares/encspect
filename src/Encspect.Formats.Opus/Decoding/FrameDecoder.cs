@@ -181,6 +181,14 @@ internal sealed class FrameDecoder : IFrameDecoder
             }
         }
 
+        public void Nudge(int twin, int round)
+        {
+            foreach (OpusStreamDecoder decoder in Streams)
+            {
+                decoder.Nudge(twin, round);
+            }
+        }
+
         public void Disturb(int twin)
         {
             foreach (OpusStreamDecoder decoder in Streams)
@@ -273,7 +281,15 @@ internal sealed class FrameDecoder : IFrameDecoder
             }
             else
             {
-                unmeasured = _span.Compare(frame.FirstSample, 0, samples, !packet.Restarted, isSettled, _written.Planar, _twinPlanar, _stride, _channels, 1.0 / 32768);
+                unmeasured = _span.Compare(frame.FirstSample, 0, samples, isSettled, _written.Planar, _twinPlanar, _stride, _channels, 1.0 / 32768);
+            }
+        }
+
+        if (_span.TakeRound(out int round))
+        {
+            for (int t = 0; t < TwinSpan.Twins; t++)
+            {
+                _twins![t].Nudge(t, round);
             }
         }
 

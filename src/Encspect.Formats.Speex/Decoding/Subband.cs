@@ -210,6 +210,16 @@ internal sealed class Subband
         _low?.TakeNoise(other._low!);
     }
 
+    public void Nudge(int twin, int round)
+    {
+        _narrowband?.Nudge(twin, round);
+        _low?.Nudge(twin, round);
+        for (int i = 0; i < _memSp.Length; i++)
+        {
+            _memSp[i] += TwinSpan.Step(twin, round, i, 8192);
+        }
+    }
+
     // Puts a loud disturbance into every memory the next frame reads (TwinSpan).
     public void Disturb(int twin)
     {

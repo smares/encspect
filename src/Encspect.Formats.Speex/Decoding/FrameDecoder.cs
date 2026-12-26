@@ -109,11 +109,18 @@ internal sealed class FrameDecoder : IFrameDecoder
             _written.Decode(fields, _planar.AsSpan(at), samples);
             if (_span.IsOpen)
             {
-                bool codesSignal = fields[SpeexLayout.NarrowbandSubmode] != 0;
-                int left = _span.Compare(frame.FirstSample + at, at, _frameSize, codesSignal, true, _planar, _twinPlanar, samples, _channels, 1);
+                int left = _span.Compare(frame.FirstSample + at, at, _frameSize, true, _planar, _twinPlanar, samples, _channels, 1);
                 if (left > 0)
                 {
                     unmeasured = at + left;
+                }
+
+                if (_span.TakeRound(out int round))
+                {
+                    for (int t = 0; t < TwinSpan.Twins; t++)
+                    {
+                        _twins![t].Nudge(t, round);
+                    }
                 }
             }
         }
@@ -236,6 +243,12 @@ internal sealed class FrameDecoder : IFrameDecoder
             _energyRatio = 16384;
             _smoothLeft = 16384;
             _smoothRight = 16384;
+        }
+
+        public void Nudge(int twin, int round)
+        {
+            _narrowband?.Nudge(twin, round);
+            _subband?.Nudge(twin, round);
         }
 
         public void Disturb(int twin)

@@ -57,6 +57,9 @@ internal sealed class OpusStreamDecoder
         _celt.Disturb(twin);
     }
 
+    // Only SILK needs more than one round: CELT's memories die away.
+    public void Nudge(int twin, int round) => _silk.Nudge(twin, round);
+
     private static int BandsEnd(int bandwidth) => bandwidth switch { 0 => 13, 1 or 2 => 17, 3 => 19, _ => 21 };
 
     // Decodes the frame whose record starts at r (after its kind): mode, bandwidth, samples at 48 kHz and the stream's channels are the record's first four integers.
