@@ -15,7 +15,7 @@ in every file as well. The difference's RMS is also given below and above the st
 The bounds: every sample agrees within 1 LSB and at least 99.3 % of them are equal, except in the frames EXPECTED names. A frame is the position
 divided by 1,152, both counted from Encspect's start. In the frames of a range the largest difference and the largest RMS of one frame are bounded
 just beyond the figures observed on 2026-12-26 (the difference plus 1 or 1 %, the RMS plus 5 % and 0.1 LSB); outside the ranges the bounds above
-hold (OUTSIDE_EQUAL lowers the share for three files). A range of one frame holds both figures on both sides (the difference
+hold (OUTSIDE_EQUAL lowers the share for four files). A range of one frame holds both figures on both sides (the difference
 within 1 LSB, the RMS within 0.2 % and 0.1 LSB), so that a change there is noticed although the difference is large. A file also fails where mpg123 has more samples that Encspect does not have than MISSING names (none by default), where one of Encspect's has
 no counterpart, and where it changes between mp3PRO and the core alone.
 Exit status: 0 where all hold.
