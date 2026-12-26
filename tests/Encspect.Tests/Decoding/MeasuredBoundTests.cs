@@ -43,8 +43,8 @@ public class MeasuredBoundTests(ITestOutputHelper output)
         new("WMA Standard", "wma", Packets, ["asf/external-windows-wma92-cbr-stereo-44k-128.wma", "asf/external-windows-wma92-*.wma", "asf/external-msaudio-*.wma", "asf/external-ffmpeg-wma*.wma"]),
         new("WMA Professional", "wma-pro", Packets, ["asf/external-windows-wma10pro-cbr-stereo-44k-128.wma", "asf/external-windows-wma10pro-*.wma"]),
         new("WMA Voice", "wma-voice", Packets, ["asf/external-windows-wmavoice-cbr-mono-8k-8-speech.wma", "asf/external-windows-wmavoice-*.wma"]),
-        new("ADPCM", "adpcm", [DamageKind.LostUnit], ["wav/external-adpcm-ms.wav", "wav/external-adpcm-*.wav", "aiff/external-ima4-*.aifc"]),
-        new("GSM 6.10", "gsm610", [DamageKind.LostUnit], ["wav/external-gsm-ms.wav", "wav/external-gsm-*.wav", "wav/built-gsm-610-random.wav", "aiff/built-aifc-gsm*.aifc"]),
+        new("ADPCM", "adpcm", Packets, ["matroska/external-ffmpeg-acm-adpcm-*.mka"]),
+        new("GSM 6.10", "gsm610", [DamageKind.ZeroedGsmBlock], ["wav/external-gsm-ms.wav", "wav/external-gsm-*.wav", "aiff/built-aifc-gsm.aifc"]),
         new("mp3PRO", "mp3pro", OwnChecks, ["mpeg-audio/mp3pro/external-lamex-mp3pro-vbr-v2-stereo.mp3", "mpeg-audio/mp3pro/external-*.mp3"]),
         new("MP3+V", "mp3v", OwnChecks, ["mpeg-audio/mp3v/*.mp3"]),
         new("MP3 Surround", "mp3surround", OwnChecks, ["mpeg-audio/mp3-surround/*.mp3"]),
@@ -73,7 +73,7 @@ public class MeasuredBoundTests(ITestOutputHelper output)
         {
             string file = Path.GetRelativePath(Fixtures.FixtureDirectory, path);
             var bench = new DamageBench(Path.GetFileName(path), File.ReadAllBytes(path), one.Codec);
-            if (bench.Units < 8 || bench.SampleRate <= 0)
+            if (Math.Max(bench.Units, bench.GsmBlocks) < 8 || bench.SampleRate <= 0)
             {
                 continue;
             }
@@ -83,7 +83,7 @@ public class MeasuredBoundTests(ITestOutputHelper output)
                 // The first packets of an Ogg stream are its headers; a unit lost before the format is recognized makes a stream that starts later.
                 bool isPacket = kind is DamageKind.LostPacket or DamageKind.FailedPacket;
                 int from = isPacket ? 3 : kind == DamageKind.LostUnit ? 1 : 4;
-                int units = isPacket ? bench.Packets : bench.Units;
+                int units = isPacket ? bench.Packets : kind == DamageKind.ZeroedGsmBlock ? bench.GsmBlocks : bench.Units;
                 int count = Math.Min(isSweep ? places : CommittedPlaces, units - from - 1);
                 for (int i = 0; i < count; i++)
                 {

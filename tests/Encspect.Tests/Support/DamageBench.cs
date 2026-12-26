@@ -1,6 +1,7 @@
 using System.Collections;
 using System.Reflection;
 using Encspect.Core;
+using Encspect.Formats.MpegAudio.Decoding;
 using Encspect.Host;
 
 namespace Encspect.Tests.Support;
@@ -22,6 +23,9 @@ internal enum DamageKind
 
     // Bits of the unit are flipped in the file, which the format's own checksums show, or nothing does.
     FlippedUnit,
+
+    // One frame or pair of frames of GSM 6.10 is zeros, which have no magic nibble; the stream's units are slices of many.
+    ZeroedGsmBlock,
 }
 
 internal readonly record struct Damage(DamageKind Kind, int Unit, int Seed);
@@ -41,7 +45,7 @@ internal sealed class DamageBench
     private static readonly HashSet<string> GeneratorFields =
     [
         "Narrowband._seed", "Subband._seed", "FrameDecoder._noise", "Eac3Substream._noise", "Eac3Substream._spxNoise", "EnhancedCoupling._noise", "FrameDecoder._first", "FrameDecoder._second", "FrameDecoder._seed",
-        "UsacFrameDecoder._seed", "SbrChannel._phaseIndex", "SbrChannel._harmonicIndex", "CeltDecoder._rng", "StdFrameDecoder._noiseState", "StdFrameDecoder._noisePrevious", "Mp3ProChannel._noiseIndex",
+        "UsacFrameDecoder._seed", "SbrChannel._phaseIndex", "SbrChannel._harmonicIndex", "CeltDecoder._rng", "StdFrameDecoder._noiseState", "StdFrameDecoder._noisePrevious", "Mp3ProChannel._noiseIndex", "PlusVSynthesis._phase",
     ];
 
     private readonly string _name;
@@ -61,6 +65,11 @@ internal sealed class DamageBench
     }
 
     public int Units => _intact.Frames.Count;
+
+    // A WAV file holds pairs of GSM 6.10 frames in 65 bytes, an AIFF-C file single ones in 33.
+    private int GsmBlock => _name.EndsWith(".wav", StringComparison.Ordinal) ? 65 : 33;
+
+    public int GsmBlocks => _codec == "gsm610" ? (int)(_intact.Frames.Sum(f => f.Ranges.Sum(r => r.Length)) / GsmBlock) : 0;
 
     public int SampleRate => _intact.SampleRate;
 
@@ -147,10 +156,25 @@ internal sealed class DamageBench
     // Generator state for the units of an undamaged decode, by the unit's position in it.
     private sealed record Steps(Dictionary<long, Dictionary<string, object>> Before);
 
+    // MP3+V's noise follows from a sample's position in the stream, which a lost frame moves: here it repeats with every frame.
+    private static readonly PlusVDecoder RepeatingNoise = new()
+    {
+        NoiseSource = (position, into) =>
+        {
+            for (int b = 0; b < into.Length; b++)
+            {
+                for (int i = 0; i < into[b].Length; i++)
+                {
+                    into[b][i] = 0.25 * PlusVKernels.Noise((((position + i) % PlusVSynthesis.FrameSamples) * into.Length) + b);
+                }
+            }
+        },
+    };
+
     private Run Decode(byte[] file, Damage? damage, Steps? steps, bool keepsState = false)
     {
         var run = new Run();
-        IDecoder[] decoders = [.. DefaultParsers.Decoders.Select(d => d.Id == _codec ? new Watched(d, run, damage is { Kind: DamageKind.LostUnit } lost ? lost.Unit : -1, steps, keepsState) : d)];
+        IDecoder[] decoders = [.. DefaultParsers.Decoders.Select(d => d.Id == _codec ? new Watched(d is PlusVDecoder ? RepeatingNoise : d is Mp3ProDecoder ? new Mp3ProDecoder { ForComparison = true } : d, run, damage is { Kind: DamageKind.LostUnit } lost ? lost.Unit : -1, steps, keepsState) : d)];
         ICodecParser[] codecs = [.. DefaultParsers.Codecs.Select(c => new DamagedPackets(c, run, damage))];
         var analyzer = new Analyzer(DefaultParsers.Tags, DefaultParsers.Formats, codecs, decoders);
         int sinks = 0;
@@ -178,6 +202,15 @@ internal sealed class DamageBench
             {
                 Flip(file, bytes, damage.Seed);
             }
+        }
+
+        if (damage.Kind == DamageKind.ZeroedGsmBlock)
+        {
+            int samples = GsmBlock == 65 ? 320 : 160;
+            file = [.. _file];
+            Array.Clear(file, (int)_intact.Frames[0].Start + (damage.Unit * GsmBlock), GsmBlock);
+            Run broken = Decode(file, null, null);
+            return Compare(damage, broken, _intact, new Match([.. broken.Frames], (long)damage.Unit * samples, (damage.Unit + 1L) * samples));
         }
 
         Run damaged = Decode(file, damage, null, keepsState: true);
@@ -308,7 +341,7 @@ internal sealed class DamageBench
 
                 long at = other is null ? -1 : i - unit.First + other.First;
                 byte mark = at < 0 || at >= damaged.Length ? (byte)0 : damaged.Marks[at];
-                leftOut += mark != 1 && intact.Marks[i] == 1 && !isDamaged ? 1 : 0;
+                leftOut += mark != 1 && intact.Marks[i] == 1 && (i < match.From || i >= match.End) ? 1 : 0;
                 if (mark == 0)
                 {
                     continue;
@@ -326,7 +359,8 @@ internal sealed class DamageBench
                 written++;
                 measured += mark == 1 ? 1 : 0;
                 need = apart > Bound ? Math.Max(need, i + 1) : need;
-                if (mark == 1)
+                // Flipped bits that nothing shows are the unit's own; what they do to the units after it counts.
+                if (mark == 1 && !(isDamaged && damage.Kind == DamageKind.FlippedUnit))
                 {
                     past = apart > Bound ? Math.Max(past, i + 1) : past;
                     largest = Math.Max(largest, apart);
@@ -552,6 +586,6 @@ internal sealed class DamageBench
         private static bool IsWalked(Type type) =>
             type.IsArray ? IsWalked(type.GetElementType()!)
             : type.IsGenericType && (type.GetGenericTypeDefinition() == typeof(List<>) || type.GetGenericTypeDefinition() == typeof(Dictionary<,>)) ? IsWalked(type.GetGenericArguments()[^1])
-            : (type.IsClass || type.IsInterface) && type.Namespace?.EndsWith(".Decoding", StringComparison.Ordinal) == true;
+            : (type.IsClass || type.IsInterface) && type.Namespace?.Contains(".Decoding", StringComparison.Ordinal) == true;
     }
 }
