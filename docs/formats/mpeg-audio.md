@@ -520,10 +520,11 @@ mp3HD keeps the data that restores the original samples in the ID3v2 frame `XHD3
 - A count larger than the frames give is capped at what they give; a start offset is taken off the count.
 - In a cut MP3 stream nothing is decoded past the last MP3 frame, and the samples there are counted as lost. The lossless frames are still read to count them.
 - **Damage** (the unit is an MP3 frame with its lossless frame, 1,152 samples):
-  - A failed check, or a failed CRC-16 of the MP3 frame: the unit is written as decoded, and it and the 2,880 samples after it are left out of the measurements.
+  - A failed check, a failed CRC-16 of the MP3 frame, a Huffman code that runs past its part, or lost sync right after the MP3 frame: the unit is written as decoded, and it and the 2,880 samples after it are left out of the measurements.
+  - A restored sample beyond 16 bits, which no encode of mp3HD encoder 1.5.0 has: the same, from the unit where it appears. Damage can reach samples before that unit, which are written by then and measured.
   - A lost or unreadable lossless frame: the unit is written from the MP3 frame alone, and it and the 576 samples after it are left out.
   - A lost or unreadable MP3 frame: nothing is written, the unit is lost, and the 2,880 samples after it are left out.
-- **Finding the place again:** the lossless data have no sync word, so only the frame access table tells where a frame starts. Where the reading does not arrive there, or cannot go on, every lossless frame from the last place that agreed is lost, and reading goes on at the next one. A table holds at most 100 places, so one changed bit can cost up to a hundredth of the file. MP3 frames after a gap are numbered back from such a place, or by the distance where the stream has one bitrate.
+- **Finding the place again:** the lossless data have no sync word, so only the frame access table tells where a frame starts. Where the reading does not arrive there, cannot go on, or ends away from the end of the data, every lossless frame from the last place that agreed is lost, and reading goes on at the next one. A table holds at most 100 places, so one changed bit can cost up to a hundredth of the file, or all after the last place. MP3 frames after a gap are numbered back from such a place, or by the distance where the stream has one bitrate. Bytes inserted into an MP3 frame can make the distance give a number that is too high, and an MP3 frame removed or repeated without lost sync renumbers nothing: the checks then fail, and in the worst case the data are reported as not belonging.
 - The sample rate, channels and lines come from the MP3 frames; no field states a bit depth, and the format as described has no other than 16.
 - The MP3 frames' own emphasis bits are not applied, and the MP3's delay and padding (the LAME tag's figures) trim nothing: they describe what an MP3 decoder gives.
 
@@ -541,7 +542,8 @@ mp3HD keeps the data that restores the original samples in the ID3v2 frame `XHD3
 | `mp3hd.data-mismatch` | warning | the data do not belong to these MP3 frames |
 | `mp3hd.checksum-mismatch` | warning | checks of some granules fail in data that belong: the lossless data or the MP3 frames are damaged there |
 | `mp3hd.frame-invalid` | warning | a lossless frame cannot be read and the table gives no place after it; it and those after it are not read |
-| `mp3hd.position-lost` | warning | the reading left its place and found it again at a table entry, or could not where most later checks fail; the frames between are lost |
+| `mp3hd.position-lost` | warning | the reading left its place: the frames from the last table entry that agreed are lost, to the next one or to the end |
+| `mp3hd.sample-out-of-range` | warning | restored samples beyond 16 bits, written as their low bits: the lines or the residual are wrong there |
 | `mp3hd.frame-size-mismatch` | warning | a group of frames does not start where the table says |
 | `mp3hd.frames-missing` | warning | the lossless frames end before the MP3 stream does |
 | `mp3hd.data-after-frames` | warning | bytes follow the last frame that the MP3 stream and the sample count need, or the reading stopped 16 granules past the MP3 stream |
@@ -781,4 +783,4 @@ MP4 (one sample per frame or several), Matroska (`A_MPEG/L1`, `L2`, `L3`, also w
 - **mp3PRO's band replication** is decoded where the stream passes the evidence test and the first-frame gate ([mp3PRO decoding](#mp3pro-decoding)); a stream the gate refuses decodes as its MP3 core. Out of scope for the reading: the meaning of the 2-bit "Frame Field" and the values of the slot-coded block, which the report shows without a meaning.
 - **MP3+V's high band** is read but not yet decoded.
 - **MP3 Surround's coherence values** are read and shown but not applied, as Fraunhofer's decoder does not apply them ([mp3-surround.md](../design/mp3-surround.md)).
-- **mp3HD's extra layers** (high resolution, surround, extension) are sized and not read. Before audio the encoder does not write mp3HD for (Layer I or II, MPEG-2 or 2.5), and before MP3 Surround or MP3+V, the host adds the warning `mp3hd.unexpected-stream`. Spans after a damaged frame that depend on it are not left out of the measurements yet.
+- **mp3HD's extra layers** (high resolution, surround, extension) are sized and not read. Before audio the encoder does not write mp3HD for (Layer I or II, MPEG-2 or 2.5), and before MP3 Surround or MP3+V, the host adds the warning `mp3hd.unexpected-stream`.

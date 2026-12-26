@@ -15,7 +15,11 @@ public class Mp3HdDamageTests(ITestOutputHelper output)
     // The samples of the decoder's output before the first of the original (mpeg-audio.md): the measurements start there and end with the header's count.
     private const int Delay = 961;
 
-    private static readonly string[] Sources = ["external-mp3hd-clicks-st44-cbr128.mp3", "external-mp3hd-chord-st48-vbr2.mp3", "external-mp3hd-chord-mo32-cbr64.mp3", "external-mp3hd-sparse-5s-st44.mp3"];
+    private static readonly string[] Sources =
+    [
+        "external-mp3hd-clicks-st44-cbr128.mp3", "external-mp3hd-chord-st48-vbr2.mp3", "external-mp3hd-chord-mo32-cbr64.mp3", "external-mp3hd-sparse-5s-st44.mp3",
+        "external-mp3hd-tone-st44-cbr320.mp3", "external-mp3hd-noise-st44-cbr128.mp3",
+    ];
 
     public static TheoryData<string, string> Cases
     {
