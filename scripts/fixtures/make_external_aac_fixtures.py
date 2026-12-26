@@ -29,8 +29,8 @@ rewrites the manifests from the committed files without the encoders.
 
 rewrites only what comes from the entries below and the files' lengths, without ffprobe and MP4Box: the description, command, format,
 streams, findings, cross-check settings and the fields the entries give. CI runs it and fails on a difference. It does not check the
-boxes, the units (nor the sample counts and faad's duration, which follow from their number) or the fields MP4Box reads, which it
-keeps from the committed manifest, so a field removed from an entry stays there too. Running the script also checks the
+boxes, the units (nor the sample counts and faad's duration, which follow from their number), the fields MP4Box reads or fdk-aac's CRC
+verdicts (fdk_crc_errors), which it keeps from the committed manifest, so a field removed from an entry stays there too. Running the script also checks the
 hand-built ADTS CRC fixtures with fdk-aac's decoder, the one decoder at
 hand that verifies ADTS CRCs, and fails where its verdicts differ from what their manifests imply.
 

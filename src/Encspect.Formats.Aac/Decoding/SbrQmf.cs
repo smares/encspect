@@ -13,7 +13,7 @@ internal sealed class SbrQmf
     private const int AnalysisBands = 32;
     private const int SynthesisBands = 64;
 
-    // The bound on the analysis input, about 300,000 times full scale at the scale of 16-bit samples, which only crafted spectra pass: the core holds its spectrum to 1e30, and the stages
+    // The bound on the analysis input, about 300,000 times full scale at the scale of 16-bit samples, which only crafted spectra pass: the AAC core holds its spectrum to 1e30, and the stages
     // after the analysis square the subbands (parametric stereo's band powers overflow to infinity and its ratios to NaN). With it a subband stays near 1e12 and its square far inside a float.
     private const float MaxInput = 1e10f;
 

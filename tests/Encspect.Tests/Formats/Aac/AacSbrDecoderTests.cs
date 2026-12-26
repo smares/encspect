@@ -200,7 +200,7 @@ public class AacSbrDecoderTests
     }
 
     // The largest the core can give: six mono ADTS frames at 22050 Hz with SBR, written with the bitstream model (scripts/fixtures/aac_model.py): global gain and scalefactors 255 and
-    // quantized values 8191 in the lowest eight bands; in the second stream a TNS filter of order 12 with coefficients of 0.998 as well, which drives the spectrum far up (FrameDecoder.SpectrumLimit holds it to 1e30).
+    // quantized values 8191 in the lowest eight bands; in the second stream a TNS filter of order 12 with coefficients of 0.998 as well, which drives the spectrum far up (FrameDecoder.SpectrumLimit holds it to 1e30): the one stream here that gave NaN without the bound on the analysis input.
     // Mono HE-AAC goes through parametric stereo, whose band powers are squares of the analysis output.
     private const string LargestValues =
         "//FcQA9//AH+JC0AAIf7///f/kP9///v/yH+///3/5D/f//7/8h/v//9/+Q/3//+//If7///f/kP9///v/yH+///3/5D/f//7/8h/v//9/+Q/3//+//If7///f/kP9///v/yH+///3/5D/f//7//XusgAQBQAAAAAoAH//FcQA9//AH+JC0A" +
