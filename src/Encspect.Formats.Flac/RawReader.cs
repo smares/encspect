@@ -245,6 +245,11 @@ internal static class RawReader
 
                 var bytes = new MappedBytes(source.Slice(position, (int)length)[..(int)length], position);
                 s.AddFrame(bytes, attempt.Header, attempt.Walk, scanner.Facts, status, scanner.Logs);
+                if (attempt.Fault == HeaderFault.None && attempt.Walk.Crc16Holds)
+                {
+                    scanner.Proven = (attempt.Header.Channels, attempt.Header.BitsPerSample);
+                }
+
                 position += length;
                 continue;
             }

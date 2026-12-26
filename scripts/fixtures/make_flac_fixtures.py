@@ -453,6 +453,26 @@ def over_32_bits():
          "and the fourth, left/side, a right channel that leaves them where the left and side channels do not. The MD5 covers the low 32 bits and holds.", of(frames, channels), flac_test=True)
 
 
+def layout_changes():
+    """Frames that change the channel count or the bit depth and change back (RFC 9639, section 9.1: each frame header states them): STREAMINFO states the first layout, and its MD5 is over every frame in its own."""
+    block, rate = 256, 44100
+
+    def of(layouts):
+        frames, hashed = [], bytearray()
+        for number, (channels, bits) in enumerate(layouts):
+            samples = signal_channels("music", rate, channels, block, bits, number)
+            frames.append(writer_frame(number, block, rate, bits, channels - 1, samples, [{"kind": "fixed", "order": 2}] * channels))
+            for values in zip(*samples):
+                for v in values:
+                    hashed += (v & ((1 << bits) - 1)).to_bytes(bits // 8, "little")
+        return stream_of([], frames, rate, layouts[0][0], layouts[0][1], block * len(layouts), bytes.fromhex(m.md5_of_pcm(bytes(hashed))), block, block)
+
+    case("channel-count-changes", "A 16-bit file of five frames of which the third and fourth are mono and the others stereo, as STREAMINFO states; its MD5 is over every frame in its own layout. The mono frames are decoded and hashed but not written.",
+         of([(2, 16), (2, 16), (1, 16), (1, 16), (2, 16)]), flac_test=False)
+    case("bit-depth-changes", "A stereo file of five frames of which the third and fourth code 24 bits and the others 16, as STREAMINFO states; its MD5 is over every frame in its own depth. The 24-bit frames are decoded and hashed but not written.",
+         of([(2, 16), (2, 16), (2, 24), (2, 24), (2, 16)]), flac_test=False)
+
+
 def mpeg_like():
     """A stream whose verbatim samples are a chain of valid MPEG Layer III frame headers: the bytes of each frame of 417 (MPEG-1, 128 kbps, 44.1 kHz, stereo, zero side information and data)
     are the big-endian samples."""
@@ -637,6 +657,7 @@ def build():
     faults()
     out_of_range()
     over_32_bits()
+    layout_changes()
     mpeg_like()
     metadata()
     return CASES

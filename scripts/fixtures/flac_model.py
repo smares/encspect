@@ -699,23 +699,31 @@ class Stream:
         channels, bits = self.layout()
         return [f for f in self.frames if "channels" in f and (f["header"]["channels"], f["header"]["bits"]) == (channels, bits)]
 
-    # The decoded audio.
-    def pcm(self):
-        """Interleaved little-endian bytes of the decoded samples of the frames that decode, in the layout of STREAMINFO's MD5, and the
-        number of samples per channel."""
-        if not self.frames and not self.info:
-            return b"", 0
-        bits = self.layout()[1]
-        width = (bits + 7) // 8
+    @staticmethod
+    def canonical(frames):
+        """Interleaved little-endian bytes of the samples of the frames, each in its own layout, as STREAMINFO's MD5 reads them."""
         out = bytearray()
-        total = 0
-        for f in self.decoded_frames():
+        for f in frames:
+            bits = f["header"]["bits"]
+            width = (bits + 7) // 8
             for k in range(f["header"]["block_size"]):
                 for ch in f["channels"]:
                     v = ((ch[k] + (1 << (bits - 1))) & ((1 << bits) - 1)) - (1 << (bits - 1))  # the decoder confines each sample to its depth
                     out += (v & ((1 << width * 8) - 1)).to_bytes(width, "little")
-            total += f["header"]["block_size"]
-        return bytes(out), total
+        return bytes(out)
+
+    # The decoded audio.
+    def pcm(self):
+        """The bytes of the frames the decoder writes and their number of samples per channel."""
+        if not self.frames and not self.info:
+            return b"", 0
+        written = self.decoded_frames()
+        return self.canonical(written), sum(f["header"]["block_size"] for f in written)
+
+    def withheld_samples(self):
+        """The samples per channel of the frames of another layout, which are decoded and hashed and not written."""
+        written = self.decoded_frames()
+        return sum(f["header"]["block_size"] for f in self.frames if "channels" in f and f not in written)
 
     def is_clean(self):
         return not self.skipped and all(not f["status"] for f in self.frames)
@@ -752,11 +760,11 @@ def verification(stream, decoded):
     elif decoded:
         status = "decoded"
         pcm, samples = stream.pcm()
-        not_decoded = len(frames) - len(stream.decoded_frames())
-        complete = not_decoded == 0 and not has_gap and (i is None or i["total"] == 0 or i["total"] == samples)
+        read = [f for f in frames if "channels" in f]
+        complete = len(read) == len(frames) and not has_gap and (i is None or i["total"] == 0 or i["total"] == samples + stream.withheld_samples())
         if md5_stored and complete:
             tallies[2]["checked"] = 1
-            tallies[2]["failed"] = 0 if md5_of_pcm(pcm) == i["md5"] else 1
+            tallies[2]["failed"] = 0 if md5_of_pcm(stream.canonical(read)) == i["md5"] else 1
     if any(t["failed"] for t in tallies):
         verified = False
     elif any(t["stored"] - t["checked"] > 0 for t in tallies):

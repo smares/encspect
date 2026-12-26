@@ -550,4 +550,18 @@ public class FlacFindingTests
         Finding finding = Assert.Single(report.Findings, f => f.Code == "flac.subframe-invalid");
         Assert.Contains("before the CRC-16", finding.Message, StringComparison.Ordinal);
     }
+
+    // STREAMINFO states mono while the frames are stereo: after a damaged frame the search goes on with the layout of the last intact frame.
+    [Fact]
+    public void AFrameIsFoundAgainAfterDamageWhereStreamInfoStatesOtherChannelsThanTheFrames()
+    {
+        byte[][] frames = [.. Enumerable.Range(0, 4).Select(i => FlacBuilder.ConstantFrame(i, 256, 44100, 2, 16, i))];
+        frames[2][0] = 0;
+        byte[] file = FlacBuilder.Concat([FlacBuilder.Marker, FlacBuilder.Block(0, FlacBuilder.StreamInfo(256, 44100, 1, 16, 1024), isLast: true), .. frames]);
+
+        Report report = Analyzer.CreateDefault().Analyze("damaged.flac", new MemoryStream(file));
+
+        Assert.Single(report.Findings, f => f.Code == "flac.data-skipped");
+        Assert.Equal(3, report.Streams.Single().Verification!.Checksums.Single(c => c.Name == "frame CRC-16").Stored);
+    }
 }

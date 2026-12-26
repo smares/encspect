@@ -24,6 +24,10 @@ internal sealed class FrameDecoder : IFrameDecoder
     // For a frame of 32 bits per sample: the samples, planar as _output, whose value did not fit 32 bits.
     private bool[] _overflowed = [];
     private readonly OutOfRangeSamples _outOfRange = new();
+    // The frames of another layout than the output's: decoded and hashed, not written.
+    private long _otherLayoutSamples;
+    private long _otherLayoutFrames;
+    private Node? _firstOtherLayout;
 
     public FrameDecoder(DecodeContext context, StreamInfoBlock? info, MappedBytes? configuration)
     {
@@ -48,18 +52,12 @@ internal sealed class FrameDecoder : IFrameDecoder
         }
 
         header = header.Resolve(_info?.SampleRate ?? 0, _info?.BitsPerSample ?? 0);
-        // The output has one layout for the whole stream (the setup's), so a frame of another one cannot be written into it.
+        // The output has one layout for the whole stream (the setup's), so a frame of another one is not written into it. It is still
+        // decoded, since STREAMINFO's MD5 covers every frame, each in its own layout.
         int channels = header.Channels;
-        int streamBits = _context.Setup.BitsPerSample;
-        if (channels != _context.Setup.Channels)
-        {
-            throw new InvalidDataException($"The frame has {Counts.Of(channels, "channel", "channels")}, but the stream is decoded with {_context.Setup.Channels}");
-        }
-
-        if (header.BitsPerSample != streamBits)
-        {
-            throw new InvalidDataException($"The frame has {Counts.Of(header.BitsPerSample, "bit", "bits")} per sample, but the stream is decoded with {streamBits}");
-        }
+        int bits = header.BitsPerSample;
+        bool isWritten = channels == _context.Setup.Channels && bits == _context.Setup.BitsPerSample;
+        int bytesPerSample = CanonicalPcm.BytesPerSample(bits);
 
         int n = header.BlockSize;
         if ((long)Math.Max(n, frame.Samples) * channels > FlacDecoder.MaxSamplesPerFrame)
@@ -71,7 +69,7 @@ internal sealed class FrameDecoder : IFrameDecoder
 
         // The work is charged before it is done (docs/design/decoders.md, "Work instead of samples"): the fixed work of each sample
         // of each channel, and 16 a byte for a frame this decoder reads itself (a walked frame's reading is the parser's).
-        long perSample = DecodeWork.ForSample(_bytesPerSample);
+        long perSample = DecodeWork.ForSample(bytesPerSample);
         _context.AddWork(checked(perSample * channels * n));
         if (!frame.IsWalked)
         {
@@ -157,22 +155,39 @@ internal sealed class FrameDecoder : IFrameDecoder
         }
 
         var block = new PcmBlock(frame.FirstSample, n, channels, n, _output.AsSpan(0, channels * n));
-        _sink ??= _context.DeclareOutput(new PcmFormat(_info?.SampleRate ?? header.SampleRate, channels, streamBits, SampleFormat.Integer) { ChannelLayout = Summary.Layout(channels) });
+        int size = channels * n * bytesPerSample;
+        if (_bytes.Length < size)
+        {
+            _bytes = new byte[size];
+        }
+
+        CanonicalPcm.Write(block, bits, _bytes);
+        _md5.AppendData(_bytes.AsSpan(0, size));
+        if (!isWritten)
+        {
+            WithholdOtherLayout(frame, n);
+            return 0;
+        }
+
+        _sink ??= _context.DeclareOutput(new PcmFormat(_info?.SampleRate ?? header.SampleRate, channels, bits, SampleFormat.Integer) { ChannelLayout = Summary.Layout(channels) });
         if (frame.FollowsGap)
         {
             _context.BreakMeasurements(frame.FirstSample);
         }
 
         _sink.Write(block);
-        int size = channels * n * _bytesPerSample;
-        if (_bytes.Length < size)
-        {
-            _bytes = new byte[size];
-        }
-
-        CanonicalPcm.Write(block, streamBits, _bytes);
-        _md5.AppendData(_bytes.AsSpan(0, size));
         return n;
+    }
+
+    private void WithholdOtherLayout(in CodedFrame frame, int samples)
+    {
+        _firstOtherLayout ??= FrameNode(frame);
+        _otherLayoutFrames++;
+        _otherLayoutSamples += samples;
+        if (frame.FirstSample >= 0)
+        {
+            _context.Withhold(frame.FirstSample, samples, WithholdReason.ModeTransition);
+        }
     }
 
     // Equal in name, offset and length to the parser's node of the frame.
@@ -382,6 +397,12 @@ internal sealed class FrameDecoder : IFrameDecoder
     {
         int streamBits = _context.Setup.BitsPerSample;
         _outOfRange.Report(_context, "flac.sample-out-of-range", streamBits, _info?.BitsPerSample == streamBits ? "STREAMINFO states" : "the frames state", "frame");
+        if (_firstOtherLayout is { } first)
+        {
+            _context.AddFinding(Severity.Warning, "flac.layout-changed",
+                $"From the frame at 0x{first.Offset:X} on, {Counts.Of(_otherLayoutFrames, "frame has", "frames have")} another channel count or bit depth than the output's {Counts.Of(_context.Setup.Channels, "channel", "channels")} of {streamBits} bits: {Counts.Of(_otherLayoutSamples, "sample", "samples")} per channel {Counts.Agree(_otherLayoutSamples, "is", "are")} decoded and in the MD5, but not written or measured.",
+                first);
+        }
 
         if (!end.IsComplete || _isIncomplete || _configuration is null || StreamInfoBlock.IsMd5Unknown(_configuration.Span))
         {
