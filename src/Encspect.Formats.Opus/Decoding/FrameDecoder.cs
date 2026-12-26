@@ -3,12 +3,12 @@ using Encspect.Core;
 
 namespace Encspect.Formats.Opus.Decoding;
 
-// The decoding state of one Opus file: a decoder for each stream of its packets, the channel mapping that turns the streams' channels into the output's, and the span of
-// output a gap or an empty frame withholds.
+// The decoding state of one Opus file: a decoder for each stream of its packets, the channel mapping that turns the streams' channels into the output's, the span of output a
+// gap or an empty frame withholds, and after a loss the second decode that says when the audio is measured again (TwinSpan).
 internal sealed class FrameDecoder : IFrameDecoder
 {
-    // The 80 ms the decoder withholds after a gap or an empty frame: the pre-roll RFC 7845 gives decoders "sufficient history ... that it will have converged" (sections 4.2 and
-    // 4.6), 3,840 samples at 48 kHz.
+    // The 80 ms the decoder does not write after a gap or an empty frame: the pre-roll RFC 7845 gives decoders "sufficient history ... that it will have converged" (sections 4.2
+    // and 4.6), 3,840 samples at 48 kHz. That is what sounds right, not a bound on what is measured: see TwinSpan.
     private const int Preroll = 3840;
     private const int Rate = 48000;
 
@@ -30,7 +30,7 @@ internal sealed class FrameDecoder : IFrameDecoder
     private readonly DecodeContext _context;
     private readonly int _channels;
     private readonly int[] _streamChannels;
-    private readonly OpusStreamDecoder[] _decoders;
+    private readonly OpusHead _head;
     private readonly int[] _mappingStream;
     private readonly int[] _mappingChannel;
     private readonly bool[] _isSilent;
@@ -39,16 +39,17 @@ internal sealed class FrameDecoder : IFrameDecoder
     // left then right); null for the other families.
     private readonly float[]? _demix;
     private readonly int _decodedChannels;
-    private float[][][] _streamPcm;
-    private float[] _planar = [];
+    private readonly TwinSpan _span = new(Rate);
+    private WithholdReason _spanReason;
     private int _stride;
+
+    // The decode whose output is written, and after a loss a second one that starts from another state.
+    private Engine _first;
+    private Engine? _second;
     private IPcmSink? _sink;
     private long _withheldUntil;
     private bool _lostBefore;
 
-    // After a packet that failed its checksum (CodedFrame.FailsChecksum) the decoder keeps its state, and the Preroll samples after the packet, the span a gap's reset withholds
-    // too, depend on it: the samples still to withhold from the measurements (docs/design/damaged-units.md).
-    private int _dependentLeft;
     private WithholdReason _withheldReason;
 
     public FrameDecoder(DecodeContext context, OpusHead head)
@@ -57,15 +58,14 @@ internal sealed class FrameDecoder : IFrameDecoder
         _channels = head.Channels;
         int streams = head.StreamCount;
         int coupled = head.Family == 0 ? (head.Channels == 2 ? 1 : 0) : head.Coupled;
+        _head = head;
         _streamChannels = new int[streams];
-        _decoders = new OpusStreamDecoder[streams];
         for (int s = 0; s < streams; s++)
         {
             _streamChannels[s] = s < coupled ? 2 : 1;
-            _decoders[s] = new OpusStreamDecoder(_streamChannels[s], head.OutputGain);
         }
 
-        _streamPcm = new float[streams][][];
+        _first = new Engine(_streamChannels, head.OutputGain);
         int sources = head.Family == 3 ? streams + coupled : _channels;
         _mappingStream = new int[sources];
         _mappingChannel = new int[sources];
@@ -103,18 +103,18 @@ internal sealed class FrameDecoder : IFrameDecoder
     }
 
     // The output channels from the streams'.
-    private void MapChannels(int samples)
+    private void MapChannels(Engine decode, int samples)
     {
         for (int c = 0; c < _channels; c++)
         {
-            Span<float> target = _planar.AsSpan(c * _stride, samples);
+            Span<float> target = decode.Planar.AsSpan(c * _stride, samples);
             if (_isSilent[c])
             {
                 target.Clear();
             }
             else
             {
-                _streamPcm[_mappingStream[c]][_mappingChannel[c]].AsSpan(0, samples).CopyTo(target);
+                decode.StreamPcm[_mappingStream[c]][_mappingChannel[c]].AsSpan(0, samples).CopyTo(target);
             }
         }
     }
@@ -122,17 +122,17 @@ internal sealed class FrameDecoder : IFrameDecoder
     // Each output channel is the sum over the decoded channels in order of the coefficient times the channel, as libopus's mapping_matrix_multiply_channel_out_float adds
     // them: the coefficient's Q15 scale is applied to it first, then the product is added to the running sum of that output channel.
     [MethodImpl(MethodImplOptions.AggressiveOptimization)]
-    private void Demix(int samples)
+    private void Demix(Engine decode, int samples)
     {
         float[] matrix = _demix!;
         for (int row = 0; row < _channels; row++)
         {
-            Span<float> target = _planar.AsSpan(row * _stride, samples);
+            Span<float> target = decode.Planar.AsSpan(row * _stride, samples);
             target.Clear();
             for (int col = 0; col < _decodedChannels; col++)
             {
                 float coefficient = matrix[(col * _channels) + row];
-                ReadOnlySpan<float> source = _streamPcm[_mappingStream[col]][_mappingChannel[col]].AsSpan(0, samples);
+                ReadOnlySpan<float> source = decode.StreamPcm[_mappingStream[col]][_mappingChannel[col]].AsSpan(0, samples);
                 for (int i = 0; i < samples; i++)
                 {
                     float product = coefficient * source[i];
@@ -142,11 +142,52 @@ internal sealed class FrameDecoder : IFrameDecoder
         }
     }
 
-    private void ResetAll()
+    // One decode's state and output: a decoder for each stream, their channels and the output channels.
+    private sealed class Engine
     {
-        foreach (OpusStreamDecoder decoder in _decoders)
+        private int _stride;
+
+        public Engine(int[] streamChannels, int outputGain)
         {
-            decoder.Reset();
+            Streams = new OpusStreamDecoder[streamChannels.Length];
+            StreamPcm = new float[streamChannels.Length][][];
+            for (int s = 0; s < streamChannels.Length; s++)
+            {
+                Streams[s] = new OpusStreamDecoder(streamChannels[s], outputGain);
+            }
+        }
+
+        public OpusStreamDecoder[] Streams { get; }
+
+        public float[][][] StreamPcm { get; }
+
+        public float[] Planar { get; private set; } = [];
+
+        public void Reset()
+        {
+            foreach (OpusStreamDecoder decoder in Streams)
+            {
+                decoder.Reset();
+            }
+        }
+
+        public void Ensure(int samples, int channels)
+        {
+            if (samples <= _stride)
+            {
+                return;
+            }
+
+            _stride = samples;
+            Planar = new float[channels * samples];
+            for (int s = 0; s < Streams.Length; s++)
+            {
+                StreamPcm[s] = new float[Streams[s].Channels][];
+                for (int c = 0; c < Streams[s].Channels; c++)
+                {
+                    StreamPcm[s][c] = new float[samples];
+                }
+            }
         }
     }
 
@@ -158,7 +199,6 @@ internal sealed class FrameDecoder : IFrameDecoder
             // The host lends at most 2^24 ints and this packet's records could need more: it is not decoded, and the one after it follows a loss.
             _context.AddFinding(Severity.Info, "decode.frame-too-large", $"The packet at 0x{frame.Bytes.FileStart:X} could hold more values than the host lends buffers for, so it is not decoded.");
             _lostBefore = true;
-            _dependentLeft = 0;
             return 0;
         }
 
@@ -166,32 +206,120 @@ internal sealed class FrameDecoder : IFrameDecoder
         if (frame.FollowsGap || _lostBefore)
         {
             _lostBefore = false;
-            _dependentLeft = 0;
-            ResetAll();
-            RaiseWithheld(frame.FirstSample + Preroll, WithholdReason.AfterGap);
-        }
-
-        var r = new IntReader(lent.Narrow);
-        int streams = r.Next();
-        if (streams != _decoders.Length)
-        {
-            throw new InvalidDataException("The entropy pass stored another number of streams than the decoder has");
+            StartOver(frame.FirstSample);
         }
 
         int samples = frame.Samples;
         long withheldBefore = _withheldUntil;
-        int dependentBefore = _dependentLeft;
+        WithholdReason reasonBefore = _withheldReason;
+        _stride = Math.Max(_stride, samples);
+        Packet packet = DecodePacket(_first, lent, samples);
+        if (packet.EmptyFramesEnd > 0)
+        {
+            RaiseWithheld(frame.FirstSample + packet.EmptyFramesEnd, WithholdReason.EmptyFrame);
+        }
+
+        // The samples at the packet's start that are not to be measured.
+        int unmeasured = 0;
+        WithholdReason unmeasuredReason = _spanReason;
+        if (_span.IsOpen)
+        {
+            DecodePacket(_second!, lent, samples);
+            unmeasured = _span.Compare<float>(frame.FirstSample, samples, !packet.Restarted, _first.Planar, _second!.Planar, _stride, _channels, 1.0 / 32768);
+        }
+
+        // The frames before the first one of no bytes are written: the withheld span of that frame starts at it, not at the packet.
+        bool restarted = packet.Restarted;
+        int validEnd = packet.ValidEnd;
+        long first = Math.Max(frame.FirstSample, withheldBefore);
+        int skip = (int)Math.Min(validEnd, first - frame.FirstSample);
+        int count = validEnd - skip;
+
+        // Only the positions of decoded packets are withheld: a packet lost inside the span is lost, and the measurer counts it so from the jump.
+        _context.Withhold(frame.FirstSample, skip, reasonBefore);
+
+        float[] planar = _first.Planar;
+        if (count > 0)
+        {
+            if (unmeasured > skip)
+            {
+                _context.WithholdFromMeasurements(first, unmeasured - skip, unmeasuredReason);
+            }
+
+            _sink ??= _context.DeclareOutput(new PcmFormat(Rate, _channels, 32, SampleFormat.Float32));
+            _sink.Write(new PcmBlock(first, count, _channels, _stride, planar.AsSpan(skip)));
+        }
+
+        // The frames after the last withheld span in the same packet, on the state the empty frame left, are written.
+        int tailSkip = restarted ? (int)Math.Min(samples, Math.Max(_withheldUntil - frame.FirstSample, validEnd)) : samples;
+        int tail = samples - tailSkip;
+        if (restarted)
+        {
+            _context.Withhold(frame.FirstSample + validEnd, tailSkip - validEnd, WithholdReason.EmptyFrame);
+        }
+
+        if (tail > 0)
+        {
+            if (unmeasured > tailSkip)
+            {
+                _context.WithholdFromMeasurements(frame.FirstSample + tailSkip, unmeasured - tailSkip, unmeasuredReason);
+            }
+
+            _sink ??= _context.DeclareOutput(new PcmFormat(Rate, _channels, 32, SampleFormat.Float32));
+            _sink.Write(new PcmBlock(frame.FirstSample + tailSkip, tail, _channels, _stride, planar.AsSpan(tailSkip)));
+        }
+
+        if (frame.FailsChecksum)
+        {
+            // The decoder keeps its state, as after a sound packet, and the second one starts from none (docs/design/damaged-units.md).
+            _second ??= new Engine(_streamChannels, _head.OutputGain);
+            _second.Reset();
+            _span.Open(frame.FirstSample + samples, frame.FirstSample + samples);
+            _spanReason = WithholdReason.ChecksumFailed;
+        }
+
+        return Math.Max(count, 0) + tail;
+    }
+
+    // Starts over as at the beginning of the stream. The second decode keeps the state from before the loss; where one already runs, it keeps running.
+    private void StartOver(long position)
+    {
+        if (!_span.IsOpen)
+        {
+            Engine spare = _second ?? new Engine(_streamChannels, _head.OutputGain);
+            _second = _first;
+            _first = spare;
+        }
+
+        _first.Reset();
+        RaiseWithheld(position + Preroll, WithholdReason.AfterGap);
+        _span.Open(position, position + Preroll);
+        _spanReason = WithholdReason.AfterGap;
+    }
+
+    // What a packet's frames of no data make of it: whether it has one, where the first one starts, and where the span the last one withholds ends.
+    private readonly record struct Packet(bool Restarted, int ValidEnd, long EmptyFramesEnd);
+
+    private Packet DecodePacket(Engine decode, SampleBuffers lent, int samples)
+    {
+        var r = new IntReader(lent.Narrow);
+        int streams = r.Next();
+        if (streams != decode.Streams.Length)
+        {
+            throw new InvalidDataException("The entropy pass stored another number of streams than the decoder has");
+        }
+
         bool restarted = false;
         int validEnd = samples;
-        WithholdReason reasonBefore = _withheldReason;
-        EnsureBuffers(samples);
+        long emptyEnd = 0;
+        decode.Ensure(_stride, _channels);
         _context.AddWork(DecodeWork.ForSample(4) * samples * _channels);
         for (int s = 0; s < streams; s++)
         {
             int frames = r.Next();
             int position = 0;
-            OpusStreamDecoder decoder = _decoders[s];
-            float[][] pcm = _streamPcm[s];
+            OpusStreamDecoder decoder = decode.Streams[s];
+            float[][] pcm = decode.StreamPcm[s];
             for (int f = 0; f < frames; f++)
             {
                 int kind = r.Next();
@@ -203,10 +331,9 @@ internal sealed class FrameDecoder : IFrameDecoder
                 {
                     // No data: the stream starts over, and the frame and the 80 ms after it are withheld.
                     decoder.Reset();
-                    _dependentLeft = 0;
                     restarted = true;
                     validEnd = Math.Min(validEnd, position);
-                    RaiseWithheld(frame.FirstSample + position + size + Preroll, WithholdReason.EmptyFrame);
+                    emptyEnd = Math.Max(emptyEnd, position + size + Preroll);
                     for (int c = 0; c < _streamChannels[s]; c++)
                     {
                         Array.Clear(pcm[c], position, size);
@@ -225,55 +352,14 @@ internal sealed class FrameDecoder : IFrameDecoder
         if (_demix is not null)
         {
             _context.AddWork(DemixUnits * samples * _channels * _decodedChannels);
-            Demix(samples);
+            Demix(decode, samples);
         }
         else
         {
-            MapChannels(samples);
+            MapChannels(decode, samples);
         }
 
-        // The frames before the first one of no bytes are written: the withheld span of that frame starts at it, not at the packet.
-        long first = Math.Max(frame.FirstSample, withheldBefore);
-        int skip = (int)Math.Min(validEnd, first - frame.FirstSample);
-        int count = validEnd - skip;
-
-        // Both spans count from the packet's start, so where they overlap the larger one is withheld, not their sum.
-        int dependent = Math.Min(dependentBefore, validEnd);
-        _dependentLeft = restarted ? 0 : dependentBefore - Math.Min(dependentBefore, samples);
-        if (frame.FailsChecksum)
-        {
-            _dependentLeft = Preroll;
-        }
-
-        // Only the positions of decoded packets are withheld: a packet lost inside the span is lost, and the measurer counts it so from the jump.
-        _context.Withhold(frame.FirstSample, skip, reasonBefore);
-
-        if (count > 0)
-        {
-            if (dependent > skip)
-            {
-                _context.WithholdFromMeasurements(first, dependent - skip);
-            }
-
-            _sink ??= _context.DeclareOutput(new PcmFormat(Rate, _channels, 32, SampleFormat.Float32));
-            _sink.Write(new PcmBlock(first, count, _channels, _stride, _planar.AsSpan(skip)));
-        }
-
-        // The frames after the last withheld span in the same packet, on the state the empty frame left, are written.
-        int tailSkip = restarted ? (int)Math.Min(samples, Math.Max(_withheldUntil - frame.FirstSample, validEnd)) : samples;
-        int tail = samples - tailSkip;
-        if (restarted)
-        {
-            _context.Withhold(frame.FirstSample + validEnd, tailSkip - validEnd, WithholdReason.EmptyFrame);
-        }
-
-        if (tail > 0)
-        {
-            _sink ??= _context.DeclareOutput(new PcmFormat(Rate, _channels, 32, SampleFormat.Float32));
-            _sink.Write(new PcmBlock(frame.FirstSample + tailSkip, tail, _channels, _stride, _planar.AsSpan(tailSkip)));
-        }
-
-        return Math.Max(count, 0) + tail;
+        return new Packet(restarted, validEnd, emptyEnd);
     }
 
     private void RaiseWithheld(long end, WithholdReason reason)
@@ -286,23 +372,4 @@ internal sealed class FrameDecoder : IFrameDecoder
     }
 
     public IReadOnlyList<ChecksumResult> Finish(DecodeEnd end) => [];
-
-    private void EnsureBuffers(int samples)
-    {
-        if (samples <= _stride)
-        {
-            return;
-        }
-
-        _stride = samples;
-        _planar = new float[_channels * _stride];
-        for (int s = 0; s < _decoders.Length; s++)
-        {
-            _streamPcm[s] = new float[_streamChannels[s]][];
-            for (int c = 0; c < _streamChannels[s]; c++)
-            {
-                _streamPcm[s][c] = new float[_stride];
-            }
-        }
-    }
 }

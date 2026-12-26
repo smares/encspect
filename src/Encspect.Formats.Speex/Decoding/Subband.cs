@@ -202,6 +202,12 @@ internal sealed class Subband
     }
 
     // Starts over as at the beginning of the stream, as after a gap.
+    public void TakeNoise(Subband other)
+    {
+        _seed = other._seed;
+        _narrowband?.TakeNoise(other._narrowband!);
+    }
+
     public void Reset()
     {
         _narrowband?.Reset();

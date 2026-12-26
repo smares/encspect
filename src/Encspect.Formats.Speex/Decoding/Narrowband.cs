@@ -276,6 +276,8 @@ internal sealed class Narrowband
     }
 
     // Starts over as at the beginning of the stream, as after a gap (SPEEX_RESET_STATE of the library, and the state it does not reset).
+    public void TakeNoise(Narrowband other) => _seed = other._seed;
+
     public void Reset()
     {
         Array.Clear(_excBuffer);

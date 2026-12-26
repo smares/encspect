@@ -12,9 +12,10 @@ internal sealed class FrameDecoder : IFrameDecoder
     // (docs/design/decoders.md, "As built: the Speex decoder's work weights").
     internal static ReadOnlySpan<long> SynthesisUnits => [133, 139, 121];
 
-    // After a gap the output that depends on the lost frames' state is withheld: the excitation history of the pitch predictor and the synthesis filters settle slowly. A decoder
-    // that starts over, cut at every packet of the fixtures' speech, is within 16 least significant bits of the one that went on from the 21st frame of 20 ms in 90 % of the cuts
-    // (narrowband 18, wideband and ultra-wideband 21), and from the 25th in 99 % (scripts/fixtures/speex_convergence.py, docs/design/lossy-decoders.md, "As built: Speex").
+    // After a gap the first 0.4 s are not written: the excitation history of the pitch predictor and the synthesis filters settle slowly. A decoder that starts over, cut at
+    // every packet of the fixtures' speech, is within 16 least significant bits of the one that went on from the 21st frame of 20 ms in 90 % of the cuts (narrowband 18,
+    // wideband and ultra-wideband 21), and from the 25th in 99 % (scripts/fixtures/speex_convergence.py, docs/design/lossy-decoders.md, "As built: Speex"). From when the
+    // audio is measured again is what TwinSpan says.
     internal const int WithheldFrames = 20;
 
     private enum State
@@ -24,30 +25,22 @@ internal sealed class FrameDecoder : IFrameDecoder
         Lost,
     }
 
-    private static readonly short[] RatioQuant = [8192, 10332, 13009, 16384];
-
     private readonly DecodeContext _context;
     private readonly int _rate;
     private readonly int _mode;
     private readonly int _frameSize;
     private readonly int _channels;
-    private readonly Narrowband? _narrowband;
-    private readonly Subband? _subband;
-    private readonly short[] _output;
+    private readonly TwinSpan _span;
+    private WithholdReason _spanReason;
     private State _state = State.Fresh;
     private int _withheldLeft;
 
-    // After a packet that failed its checksum (CodedFrame.FailsChecksum) the decoder keeps its state, and the samples after the packet that the same recursive state estimate
-    // gives after a gap depend on it: the samples still to withhold from the measurements (docs/design/damaged-units.md).
-    private int _dependentLeft;
+    // The decoder whose output is written, and after a loss a second one that starts from another state (TwinSpan).
+    private Synthesis _first;
+    private Synthesis? _second;
     private int[] _planar = [];
+    private int[] _secondPlanar = [];
     private IPcmSink? _sink;
-
-    // The stereo state of speex_stereo.h (RealSpeexStereoState): balance and energy ratio from the last request, the smoothed gains of the channels.
-    private int _balance = 65536;
-    private int _energyRatio = 16384;
-    private int _smoothLeft = 16384;
-    private int _smoothRight = 16384;
 
     public FrameDecoder(DecodeContext context, SpeexHeader header)
     {
@@ -56,9 +49,8 @@ internal sealed class FrameDecoder : IFrameDecoder
         _mode = header.Mode;
         _frameSize = 160 << _mode;
         _channels = header.DecodedChannels;
-        _narrowband = _mode == 0 ? new Narrowband(false) : null;
-        _subband = _mode == 0 ? null : new Subband(_mode == 2);
-        _output = new short[2 * _frameSize];
+        _span = new TwinSpan(header.Rate);
+        _first = new Synthesis(_mode, _channels);
     }
 
     public int Decode(in CodedFrame frame)
@@ -71,11 +63,11 @@ internal sealed class FrameDecoder : IFrameDecoder
 
         _context.CancellationToken.ThrowIfCancellationRequested();
         int frames = frame.Samples / _frameSize;
-        _context.AddWork(checked(((DecodeWork.ForSample(2) * _channels) + SynthesisUnits[_mode]) * frame.Samples));
+        long work = checked(((DecodeWork.ForSample(2) * _channels) + SynthesisUnits[_mode]) * frame.Samples);
+        _context.AddWork(work);
         if (_state == State.Lost || (frame.FollowsGap && _state == State.Valid))
         {
-            Reset();
-            _withheldLeft = WithheldFrames * _frameSize;
+            StartOver(frame.FirstSample);
         }
 
         // A packet that cannot be decoded leaves the decoder in a state libspeex would not have: it starts over at the next packet.
@@ -86,10 +78,157 @@ internal sealed class FrameDecoder : IFrameDecoder
             _planar = new int[_channels * samples];
         }
 
+        if (_span.IsOpen)
+        {
+            _context.AddWork(work);
+            if (_secondPlanar.Length < _channels * samples)
+            {
+                _secondPlanar = new int[_channels * samples];
+            }
+        }
+
+        // The samples at the packet's start that are not to be measured.
+        int unmeasured = 0;
         for (int f = 0; f < frames; f++)
         {
             _context.CancellationToken.ThrowIfCancellationRequested();
             ReadOnlySpan<int> fields = lent.Narrow.Slice(f * SpeexLayout.FrameInts, SpeexLayout.FrameInts);
+            int at = f * _frameSize;
+            if (_span.IsOpen)
+            {
+                _second!.TakeNoise(_first);
+                _second.Decode(fields, _secondPlanar.AsSpan(at), samples);
+            }
+
+            _first.Decode(fields, _planar.AsSpan(at), samples);
+            if (_span.IsOpen)
+            {
+                bool codesSignal = fields[SpeexLayout.NarrowbandSubmode] != 0;
+                int left = _span.Compare<int>(frame.FirstSample + at, _frameSize, codesSignal, _planar.AsSpan(at), _secondPlanar.AsSpan(at), samples, _channels, 1);
+                if (left > 0)
+                {
+                    unmeasured = at + left;
+                }
+            }
+        }
+
+        _state = State.Valid;
+        int written = Write(frame, samples, unmeasured);
+        if (frame.FailsChecksum)
+        {
+            // The decoder keeps its state, as after a sound packet, and the second one starts from none (docs/design/damaged-units.md).
+            _second ??= new Synthesis(_mode, _channels);
+            _second.Reset();
+            _span.Open(frame.FirstSample + samples, frame.FirstSample + samples);
+            _spanReason = WithholdReason.ChecksumFailed;
+        }
+
+        return written;
+    }
+
+    public IReadOnlyList<ChecksumResult> Finish(DecodeEnd end) => [];
+
+    // Starts over as at the beginning of the stream. The second decode keeps the state from before the loss; where one already runs, it keeps running.
+    private void StartOver(long position)
+    {
+        if (!_span.IsOpen)
+        {
+            Synthesis spare = _second ?? new Synthesis(_mode, _channels);
+            _second = _first;
+            _first = spare;
+        }
+
+        _first.Reset();
+        _withheldLeft = WithheldFrames * _frameSize;
+        _span.Open(position, position + _withheldLeft);
+        _spanReason = WithholdReason.AfterGap;
+    }
+
+    // Writes the packet's samples to the sink as planar integers, leaving out the span after a gap (Withhold). Returns the samples written.
+    private int Write(in CodedFrame frame, int samples, int unmeasured)
+    {
+        int withheld = Math.Min(_withheldLeft, samples);
+        if (withheld > 0)
+        {
+            _context.Withhold(frame.FirstSample, withheld, WithholdReason.AfterGap);
+            _withheldLeft -= withheld;
+        }
+
+        int count = samples - withheld;
+        if (count == 0)
+        {
+            return 0;
+        }
+
+        if (unmeasured > withheld)
+        {
+            _context.WithholdFromMeasurements(frame.FirstSample + withheld, unmeasured - withheld, _spanReason);
+        }
+
+        _sink ??= _context.DeclareOutput(new PcmFormat(_rate, _channels, 16, SampleFormat.Integer)
+        {
+            ChannelLayout = _channels == 1 ? ChannelLayouts.Mono : ChannelLayouts.Stereo,
+        });
+        if (withheld > 0)
+        {
+            for (int channel = 0; channel < _channels; channel++)
+            {
+                _planar.AsSpan((channel * samples) + withheld, count).CopyTo(_planar.AsSpan(channel * samples, count));
+            }
+        }
+
+        _sink.Write(new PcmBlock(frame.FirstSample + withheld, count, _channels, samples, _planar));
+        return count;
+    }
+
+    // The state one decode of the stream carries from frame to frame.
+    private sealed class Synthesis
+    {
+        private static readonly short[] RatioQuant = [8192, 10332, 13009, 16384];
+
+        private readonly int _frameSize;
+        private readonly int _channels;
+        private readonly Narrowband? _narrowband;
+        private readonly Subband? _subband;
+        private readonly short[] _output;
+
+        // The stereo state of speex_stereo.h (RealSpeexStereoState): balance and energy ratio from the last request, the smoothed gains of the channels.
+        private int _balance = 65536;
+        private int _energyRatio = 16384;
+        private int _smoothLeft = 16384;
+        private int _smoothRight = 16384;
+
+        public Synthesis(int mode, int channels)
+        {
+            _frameSize = 160 << mode;
+            _channels = channels;
+            _narrowband = mode == 0 ? new Narrowband(false) : null;
+            _subband = mode == 0 ? null : new Subband(mode == 2);
+            _output = new short[2 * _frameSize];
+        }
+
+        // Starts over as at the beginning of the stream.
+        public void Reset()
+        {
+            _narrowband?.Reset();
+            _subband?.Reset();
+            Array.Clear(_output);
+            _balance = 65536;
+            _energyRatio = 16384;
+            _smoothLeft = 16384;
+            _smoothRight = 16384;
+        }
+
+        // Takes the noise generators' states from the other decode, so that the noise the two make does not set them apart.
+        public void TakeNoise(Synthesis other)
+        {
+            _narrowband?.TakeNoise(other._narrowband!);
+            _subband?.TakeNoise(other._subband!);
+        }
+
+        // One frame into planes that are stride apart.
+        public void Decode(ReadOnlySpan<int> fields, Span<int> planes, int stride)
+        {
             if (_channels == 2 && (fields[SpeexLayout.Stereo] & 1) != 0)
             {
                 int request = fields[SpeexLayout.Stereo];
@@ -112,97 +251,32 @@ internal sealed class FrameDecoder : IFrameDecoder
                 DecodeStereo(_output, _frameSize);
                 for (int i = 0; i < _frameSize; i++)
                 {
-                    _planar[(f * _frameSize) + i] = _output[2 * i];
-                    _planar[samples + (f * _frameSize) + i] = _output[(2 * i) + 1];
+                    planes[i] = _output[2 * i];
+                    planes[stride + i] = _output[(2 * i) + 1];
                 }
             }
             else
             {
                 for (int i = 0; i < _frameSize; i++)
                 {
-                    _planar[(f * _frameSize) + i] = _output[i];
+                    planes[i] = _output[i];
                 }
             }
         }
 
-        _state = State.Valid;
-        int written = Write(frame, samples);
-        if (frame.FailsChecksum)
+        // speex_decode_stereo_int: the mono frame becomes interleaved left and right, in place, from the last end.
+        private void DecodeStereo(Span<short> data, int frameSize)
         {
-            _dependentLeft = WithheldFrames * _frameSize;
-        }
-
-        return written;
-    }
-
-    public IReadOnlyList<ChecksumResult> Finish(DecodeEnd end) => [];
-
-    // Starts over as at the beginning of the stream.
-    private void Reset()
-    {
-        _narrowband?.Reset();
-        _subband?.Reset();
-        Array.Clear(_output);
-        _balance = 65536;
-        _energyRatio = 16384;
-        _smoothLeft = 16384;
-        _smoothRight = 16384;
-        _withheldLeft = 0;
-        _dependentLeft = 0;
-    }
-
-    // Writes the packet's samples to the sink as planar integers, leaving out the span after a gap (Withhold). Returns the samples written.
-    private int Write(in CodedFrame frame, int samples)
-    {
-        int withheld = Math.Min(_withheldLeft, samples);
-        if (withheld > 0)
-        {
-            _context.Withhold(frame.FirstSample, withheld, WithholdReason.AfterGap);
-            _withheldLeft -= withheld;
-        }
-
-        // Both spans count from the packet's start, so where they overlap the larger one is withheld, not their sum.
-        int dependent = Math.Min(_dependentLeft, samples);
-        _dependentLeft -= dependent;
-        int count = samples - withheld;
-        if (count == 0)
-        {
-            return 0;
-        }
-
-        if (dependent > withheld)
-        {
-            _context.WithholdFromMeasurements(frame.FirstSample + withheld, dependent - withheld);
-        }
-
-        _sink ??= _context.DeclareOutput(new PcmFormat(_rate, _channels, 16, SampleFormat.Integer)
-        {
-            ChannelLayout = _channels == 1 ? ChannelLayouts.Mono : ChannelLayouts.Stereo,
-        });
-        if (withheld > 0)
-        {
-            for (int channel = 0; channel < _channels; channel++)
+            int eRight = (short)Divide(4194304, Sqrt(Mult16_32_Q15(_energyRatio, 65536 + _balance)));
+            int eLeft = (short)(Mult16_16(Sqrt(_balance), eRight) >> 8);
+            for (int i = frameSize - 1; i >= 0; i--)
             {
-                _planar.AsSpan((channel * samples) + withheld, count).CopyTo(_planar.AsSpan(channel * samples, count));
+                int tmp = data[i];
+                _smoothLeft = (short)Pshr(Mult16_16(_smoothLeft, 32113) + Mult16_16(eLeft, 655), 15);
+                _smoothRight = (short)Pshr(Mult16_16(_smoothRight, 32113) + Mult16_16(eRight, 655), 15);
+                data[2 * i] = (short)Mult16_16_P14(_smoothLeft, tmp);
+                data[(2 * i) + 1] = (short)Mult16_16_P14(_smoothRight, tmp);
             }
-        }
-
-        _sink.Write(new PcmBlock(frame.FirstSample + withheld, count, _channels, samples, _planar));
-        return count;
-    }
-
-    // speex_decode_stereo_int: the mono frame becomes interleaved left and right, in place, from the last end.
-    private void DecodeStereo(Span<short> data, int frameSize)
-    {
-        int eRight = (short)Divide(4194304, Sqrt(Mult16_32_Q15(_energyRatio, 65536 + _balance)));
-        int eLeft = (short)(Mult16_16(Sqrt(_balance), eRight) >> 8);
-        for (int i = frameSize - 1; i >= 0; i--)
-        {
-            int tmp = data[i];
-            _smoothLeft = (short)Pshr(Mult16_16(_smoothLeft, 32113) + Mult16_16(eLeft, 655), 15);
-            _smoothRight = (short)Pshr(Mult16_16(_smoothRight, 32113) + Mult16_16(eRight, 655), 15);
-            data[2 * i] = (short)Mult16_16_P14(_smoothLeft, tmp);
-            data[(2 * i) + 1] = (short)Mult16_16_P14(_smoothRight, tmp);
         }
     }
 }
