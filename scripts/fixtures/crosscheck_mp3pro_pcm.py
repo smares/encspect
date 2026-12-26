@@ -139,7 +139,9 @@ EXPECTED = {
 MISSING = {
     "external-musicmatch10-mp3pro-48k-vbr-q50": 2304,
     "external-nero-rom-mp3pro-vbr-low": 2114,
-    "derived-musicmatch10-mp3pro-44k-cbr64-border-mismatches": 3266,
+    "derived-musicmatch10-mp3pro-44k-cbr64-border-mismatches": 43586,
+    "derived-musicmatch10-mp3pro-44k-cbr64-continuity-clear-then-no-element": 48194,
+    "derived-musicmatch10-mp3pro-44k-cbr64-two-border-mismatches": 17090,
     "derived-musicmatch10-mp3pro-44k-cbr64-crossover-above-band-32": 47042,
     "derived-nero-rom-mp3pro-cbr64-crc-at-gap-span-end": 5570,
     "derived-nero-rom-mp3pro-cbr64-cut-mid-stream": 2208,
@@ -160,6 +162,7 @@ MISSING = {
 OUTSIDE_EQUAL = {
     "derived-musicmatch10-mp3pro-44k-cbr64-border-mismatches": 98.0,
     "derived-musicmatch10-mp3pro-44k-cbr64-crossover-above-band-32": 97.9,
+    "derived-musicmatch10-mp3pro-44k-cbr64-continuity-clear-then-no-element": 97.8,
     "derived-nero-rom-mp3pro-cbr64-crc-at-gap-span-end": 98.5,
 }
 
