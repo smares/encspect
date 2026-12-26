@@ -212,8 +212,8 @@ public sealed partial class MpegAudioParser
     // The bits of holding checks that prove an MP3 frame's number: a wrong one passes them all by chance once in 65,536.
     private const int ProofBits = 16;
 
-    // Per lossless frame, whether the checks at and after it that were compared with MP3 lines that are not all zero hold, without a failed one, for ProofBits
-    // bits together: a frame removed or repeated before it would make them fail. A check of silence holds beside any MP3 frame.
+    // Per lossless frame, whether checks at and after it hold, without a failed one between, that would not hold beside the MP3 frame before, for ProofBits bits
+    // together: a frame removed or repeated before it would make such checks fail. Checks of silence and of a constant signal hold beside either frame.
     private static BitArray ProvenFrames(ChunkedList<Mp3HdFrame> frames)
     {
         var proven = new BitArray(frames.Count);
@@ -224,9 +224,13 @@ public sealed partial class MpegAudioParser
             for (int g = frame.IsLost ? -1 : frame.Granules - 1; g >= 0; g--)
             {
                 Mp3HdGranule granule = frame.Granule(g);
-                if (granule.HasLines && granule.Check is Mp3HdCheck.Holds or Mp3HdCheck.Fails)
+                if (granule.Check == Mp3HdCheck.Fails)
                 {
-                    bits = granule.Check == Mp3HdCheck.Holds ? Math.Min(ProofBits, bits + granule.CheckBits) : 0;
+                    bits = 0;
+                }
+                else if (granule.IsTelling)
+                {
+                    bits = Math.Min(ProofBits, bits + granule.CheckBits);
                 }
             }
 

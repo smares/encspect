@@ -135,6 +135,10 @@ public sealed partial class MpegAudioParser
                 for (int ch = 0; ch < channels; ch++)
                 {
                     Reorder(_granules[(gr * channels) + ch], Result.Lines[(gr * 2) + ch]);
+                    foreach (int line in Result.Lines[(gr * 2) + ch])
+                    {
+                        Result.Sums[gr] = unchecked(Result.Sums[gr] + (uint)line);
+                    }
                 }
             }
 
