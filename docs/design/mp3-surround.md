@@ -305,11 +305,11 @@ The rule ([plan.md](../plan.md), "One bound for measured audio after damage"): a
   - An Info frame's element with a failed CRC-12: the undamaged decode applies it, so levels and activity start unknown.
   - A change of version or form (which restarts the synthesis) where something is unknown: the undamaged decode may have restarted at an earlier element, so everything is unknown again.
 - **What the built decoder leaves out** (2026-12-26):
-  - One damage at a time in encoder 1.5's and the converter's output at 44.1 and 48 kHz: 3 to 6 s files, 30 s files and 60 s steady files (tones, chords, noise, a signal of a few LSB). No measured sample differed from the undamaged decode's: 2,200 lost MP3 frames and 2,100 elements with a failed CRC.
-  - 30 s files: a lost frame median 1.7 s, average 2.2 s, largest 4.2 s; an element 0.8, 0.8 and 3.0 s.
-  - 60 s steady files: a lost frame 2.3, 2.4 and 4.4 s; an element 0.9, 0.9 and 2.6 s. A few LSB of signal and steady tones take longest (3 to 4 s after a lost frame), noise shortest (1.6 s, and 0.07 s after an element).
-  - 3 to 6 s files: a lost frame 1.7, 2.0 and 5.6 s; an element 0.3, 0.7 and 3.2 s. 23 % of the lost frames and 5 % of the elements left out everything to the end, so these are lower bounds.
-  - The long spans come from steady material: where every band stays steady, the bounds close only by the smoothing's 2.6 % a set from a width of 48 dB, and a level near the half between two decibels keeps them open longer. After a lost frame the full-scale reference adds its own time, about 1.5 s on noise.
+  - One damage at a time, in encoder 1.5's and the converter's output at 44.1 and 48 kHz. The span runs from the first left-out sample to the last (audio between can be measured again for a while). No measured sample after the first left-out one differed by more than 4 LSB.
+  - 30 s files (14: moving voices, channels in turn, LFE sweep, quiet and steady tones, noise bursts, coherence pairs; 12 places each): a lost frame median 1.6 s, average 2.4 s, largest 5.7 s; a failed element 1.6, 2.3 and 6.0 s.
+  - 60 s steady files (10: tones, chords, noise, noise common to all channels, a few LSB of signal with dither, each at both rates; 12 places each): a lost frame 2.3, 2.9 and 6.9 s; a failed element 2.3, 2.8 and 7.0 s. A few LSB of signal and tones take longest, noise shortest (1.5 to 1.7 s).
+  - 187 files of 3 to 6 s, 2 places each: a lost frame 0.8, 1.0 and 7.1 s, a failed element 0.8, 1.0 and 4.5 s. Many leave out everything to the end, so these are lower bounds.
+  - The long spans come from steady material: where every band stays steady, the bounds close only by the smoothing's 2.6 % a set from a width of 48 dB, and a level near the half between two decibels keeps them open longer. The full-scale reference adds its own time, about 1.5 s on noise.
 - **What it cannot promise:**
   - An element that says "same configuration" after a lost element with a new one is read with the old gain. Fraunhofer's encoder 1.5 and the converter write no such element; only crafted files do.
   - Samples before the first trace of the damage: main data damaged in a frame whose element still holds are found at the next frame whose element fails, and the transform's overlap reaches about 500 samples back from a damaged frame.
