@@ -219,7 +219,7 @@ public class DecoderFixtureTests
             }
 
             writer.WriteStartArray("findings");
-            foreach (Finding finding in report.Findings.Where(f => f.Code.StartsWith("decode.", StringComparison.Ordinal) || f.Code is "flac.md5-mismatch" or "flac.sample-out-of-range" or "wav.adpcm-delta-capped"))
+            foreach (Finding finding in report.Findings.Where(f => f.Code.StartsWith("decode.", StringComparison.Ordinal) || f.Code is "flac.md5-mismatch" or "flac.sample-out-of-range" or "flac.layout-changed" or "wav.adpcm-delta-capped"))
             {
                 writer.WriteStartObject();
                 writer.WriteString("code", finding.Code);

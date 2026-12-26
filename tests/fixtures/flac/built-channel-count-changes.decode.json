@@ -24,5 +24,12 @@
       }
     ]
   },
-  "findings": []
+  "findings": [
+    {
+      "code": "flac.layout-changed",
+      "severity": "Warning",
+      "count": 1,
+      "message": "From the frame at 0x748 on, 2 frames have another channel count or bit depth than the output\u0027s 2 channels of 16 bits: 512 samples per channel are decoded and in the MD5, but not written or measured."
+    }
+  ]
 }
