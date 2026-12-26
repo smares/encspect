@@ -797,7 +797,7 @@ public sealed partial class MpegAudioParser
             state.Blocks.ReadInto(entry.Offset, frame);
             ReadOnlySpan<byte> mainData = GatherMainData(state, entry.RunsBefore, entry.RunsAfter, entry.Offset, length, out int claimed);
             WalkFacts facts = _walker.Walk(header, frame, mainData, planes, LentLayout.PerChannel, claimed, counts);
-            isDamaged = (facts.Problems & WalkProblems.HuffmanOverrun) != 0;
+            isDamaged = (facts.Problems & (WalkProblems.HuffmanOverrun | WalkProblems.ScalefactorsExceed)) != 0;
             if ((facts.Problems & (WalkProblems.Unreadable | WalkProblems.PartsExceedData)) != 0)
             {
                 return false;

@@ -209,8 +209,8 @@ public sealed partial class MpegAudioParser
         return next.IsGap || (!next.HasMainData && !next.IsTruncated && !next.IsVbrHeader);
     }
 
-    // The bits of holding checks that prove an MP3 frame's number: a wrong one passes them all by chance once in 65,536.
-    private const int ProofBits = 16;
+    // The bits of telling checks that prove an MP3 frame's number. 16 were too few for a periodic signal, whose wrong lines can meet a short check.
+    private const int ProofBits = 32;
 
     // Per lossless frame, whether checks at and after it hold, without a failed one between, that would not hold beside the MP3 frame before, for ProofBits bits
     // together: a frame removed or repeated before it would make such checks fail. Checks of silence and of a constant signal hold beside either frame.

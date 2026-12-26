@@ -176,6 +176,9 @@ internal enum WalkProblems
 
     // A granule's Huffman-coded values run past its part2_3_length.
     HuffmanOverrun = 4,
+
+    // A granule's scalefactors alone are longer than its part2_3_length.
+    ScalefactorsExceed = 8,
 }
 
 // The facts of one walked frame.
