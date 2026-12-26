@@ -14,6 +14,7 @@ public class AppleEncoderTests
     // The writer, named from a layout; the encoder, named when an sbtd box records the PCM source of an encode.
     private const string Apple = "Apple AudioToolbox";
     private const string Encoder = "Apple AAC encoder (AudioToolbox)";
+    private const string Fdk = "Fraunhofer FDK AAC encoder (fdk-aac)";
 
     private static byte[] Read(string name) => File.ReadAllBytes(Path.Combine(Fixtures.FixtureDirectory, name));
 
@@ -392,18 +393,18 @@ public class AppleEncoderTests
 
     // afconvert -d 0 copies packets. An ADTS target gets Apple's headers whatever the source; an M4A target always gets the padding and gets the
     // stream type byte 0x14 when the source is ADTS. A copy of an fdkaac stream, which writes no text, is therefore named for the writer, with low
-    // confidence; an M4A copied into M4A keeps its esds (stream type byte 0x15) and shows no layout.
+    // confidence, and for the encoder by the FDK traits of the stream it holds; an M4A copied into M4A keeps its esds (stream type byte 0x15) and shows no layout.
     [Theory]
     [InlineData("aac/apple/apple-passthru-m4a-from-fdkaac-he-adts.m4a")]
     [InlineData("aac/apple/apple-passthru-adts-from-fdkaac-m4a.aac")]
     [InlineData("aac/apple/apple-intel-passthru-m4a-from-fdkaac-he-adts.m4a")]
     [InlineData("aac/apple/apple-intel-passthru-adts-from-fdkaac-m4a.aac")]
-    public void CopiedStreamsWithoutASignatureNameOnlyTheWriterWithLowConfidence(string name)
+    public void CopiedStreamsNameTheLayoutsWriterAndTheStreamsEncoder(string name)
     {
         Report report = Analyze(name, Read(name));
         StreamInfo stream = Assert.Single(report.Streams);
         Assert.Equal((Apple, Confidence.Low), (stream.Writer, stream.WriterConfidence));
-        Assert.Null(stream.Encoder);
+        Assert.Equal((Fdk, Confidence.Medium), (stream.Encoder, stream.EncoderConfidence));
     }
 
     [Theory]
@@ -411,7 +412,9 @@ public class AppleEncoderTests
     [InlineData("aac/apple/apple-intel-passthru-m4a-from-fdkaac-m4a.m4a")]
     public void ACopyOfAnM4aKeepsItsEsdsAndShowsNoLayout(string name)
     {
-        AssertNothingNamed(Analyze(name, Read(name)));
+        StreamInfo stream = Assert.Single(Analyze(name, Read(name)).Streams);
+        Assert.Equal(Fdk, stream.Encoder);
+        Assert.Null(stream.Writer);
     }
 
     // A signature in the stream names the encoder and the writer's layout names the writer; they are different facts, so no finding: through the

@@ -65,6 +65,8 @@ DIFFERENCES = {
                               "them (from block 6 the difference is 6 to 18 %, 76 % in the right channel of block 6; docs/formats/aac.md, Decoding)",
     "sbr-after-first-frame-failing-crc.aac": "the first frame fails its CRC and holds no SBR data: the analyzer takes no evidence from it and decodes the stream as HE-AAC at twice the core rate, "
                                               "where FFmpeg checks no CRC, finds no SBR data in its first block and decodes the core alone, at 22,050 Hz (docs/formats/aac.md, Reference for sample counts)",
+    "ezcd-iis-hev2-m4a-cbr32-st44.m4a": "the core codes noise substitution in 10 of its 219 blocks, and each decoder draws its own noise: the difference passes the bound only around two of them (output "
+                                        "blocks 126 to 128 and 178 to 180 of 2,048 samples). libxaac, which draws its noise as the analyzer does, equals the analyzer in blocks 178 to 180",
 }
 
 # Samples of a file that are left out of the comparison, with the reason: all the others are held to the bound, and these must differ (an entry that no longer differs fails the run). ADTS, so the shift is 0.
@@ -399,7 +401,7 @@ NOT_COMPARED = {
 
 # The number of files of the default set whose stream the analyzer does not read as HE-AAC (AAC LC, Main, LTP, ER AAC, xHE-AAC and others), which are counted and left out. Pinned: a change fails
 # the run until the number is checked and changed here.
-FILES_NOT_HE_AAC = 239
+FILES_NOT_HE_AAC = 242
 
 
 def main():
