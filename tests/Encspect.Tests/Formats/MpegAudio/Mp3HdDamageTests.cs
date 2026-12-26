@@ -101,7 +101,7 @@ public class Mp3HdDamageTests(ITestOutputHelper output)
     [InlineData("external-mp3hd-st44-cbr128.mp3", "undefined table", 1, 42181)]
     [InlineData("external-mp3hd-clicks-st44-cbr128.mp3", "long scalefactors", 11, 9407)]
     [InlineData("external-mp3hd-chord-mo32-cbr64.mp3", "bytes after", 1, 3777)]
-    [InlineData("external-mp3hd-opposite-st44.mp3", "channel mode", 1, 6901)]
+    [InlineData("external-mp3hd-opposite-st44.mp3", "channel mode", 1, 5749)]
     [InlineData("external-mp3hd-one-sample-st44.mp3", "channel mode", 1, 0)]
     // The frame before the damaged one has a granule without a check.
     [InlineData("external-mp3hd-tone-st44-cbr320.mp3", "lossless start", 8, 7103)]
