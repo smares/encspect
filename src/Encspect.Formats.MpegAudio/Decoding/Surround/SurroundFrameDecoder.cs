@@ -86,14 +86,14 @@ internal sealed class SurroundFrameDecoder : IFrameDecoder
 
         _isFresh = false;
 
-        // An element whose length does not fit shows that the frames are not the stream's own, as after dropped or repeated ones: the core's output counts as lost,
-        // and what its bit reservoir reaches into as well.
-        bool isLengthWrong = Record is { Status: SurroundStatus.BadLength };
-        if (frame.FailsChecksum || isLengthWrong)
+        // An element whose length does not fit, or none where elements have begun, shows that the frames may not be the stream's own, as after dropped or repeated
+        // ones: the core's output counts as lost, and what its bit reservoir reaches into as well.
+        bool isUnitLost = Record is { Status: SurroundStatus.BadLength } || (Record is null && _isStarted && !header.IsMono);
+        if (frame.FailsChecksum || isUnitLost)
         {
-            _damage ??= frame.FailsChecksum ? WithholdReason.ChecksumFailed : WithholdReason.AfterGap;
+            _damage ??= frame.FailsChecksum ? WithholdReason.ChecksumFailed : WithholdReason.NoSurroundElement;
             _synthesis.DoubtAudio();
-            _doubtfulSets = Math.Max(_doubtfulSets, isLengthWrong ? 6 : 4);
+            _doubtfulSets = Math.Max(_doubtfulSets, isUnitLost ? 6 : 4);
         }
 
         bool isElementFailed = Record is { Status: SurroundStatus.CrcFailed };
