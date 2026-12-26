@@ -18,6 +18,9 @@ public sealed class MeasurementWorkTests(ITestOutputHelper output)
 {
     private const int Rounds = 5;
 
+    // The most rounds of a test that goes on while its figure is over the limit.
+    private const int MaxRounds = 15;
+
     // The measurements of steps 1 and 2, which the tests of their weights time without the loudness and the true peak of step 5.
     private const MeasurementKinds SpectrumAndLevels = MeasurementKinds.Spectrum | MeasurementKinds.Levels;
 
@@ -179,6 +182,8 @@ public sealed class MeasurementWorkTests(ITestOutputHelper output)
     }
 
     // The levels beside the spectrum at the rates and channel counts where the spectrum alone is slowest per sample.
+    // The figure is a small difference of two long times, so a spell in which the machine is slow for one of them can decide it (macos-15-intel read
+    // 19 ns, with the runs with the levels slowed): more rounds follow while it is over the limit. A clear slowdown stays over it.
     [Theory]
     [InlineData(22050, 1)]
     [InlineData(22050, 2)]
@@ -186,6 +191,7 @@ public sealed class MeasurementWorkTests(ITestOutputHelper output)
     [InlineData(44100, 1)]
     public void TheLevelsAddAboutTwoNanosecondsToTheSpectrumAtAnyRate(int rate, int channels)
     {
+        const double Limit = 8;
         int[][] data = Data(channels, Signal.Noise);
         for (int warm = 0; warm < 3; warm++)
         {
@@ -195,15 +201,16 @@ public sealed class MeasurementWorkTests(ITestOutputHelper output)
 
         double spectrum = double.MaxValue;
         double both = double.MaxValue;
-        for (int round = 0; round < Rounds; round++)
+        double perSample = double.MaxValue;
+        for (int round = 0; round < Rounds || (perSample >= Limit && round < MaxRounds); round++)
         {
             spectrum = Math.Min(spectrum, RunOnce(rate, channels, data, MeasurementKinds.Spectrum).Seconds);
             both = Math.Min(both, RunOnce(rate, channels, data, SpectrumAndLevels).Seconds);
+            perSample = (both - spectrum) * 1e9 / ((long)Length * channels);
         }
 
-        double perSample = (both - spectrum) * 1e9 / ((long)Length * channels);
         output.WriteLine($"{rate} Hz, {channels} channel(s): the spectrum alone {spectrum * 1e9 / ((long)Length * channels):F2} ns a sample, with the levels {both * 1e9 / ((long)Length * channels):F2}: the levels add {perSample:F2} ns");
-        Assert.True(perSample < 8, $"The levels add {perSample:F2} ns a sample to the spectrum.");
+        Assert.True(perSample < Limit, $"The levels add {perSample:F2} ns a sample to the spectrum.");
     }
 
     // The levels alone, with the Int128 accumulators: one and two channels at 16, 24 and 32 bits, noise, a full-scale square wave (every piece
