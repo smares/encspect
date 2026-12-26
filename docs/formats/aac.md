@@ -353,7 +353,7 @@ Encoder:
     - ffmpeg and FAAC copies keep their version text and are named by it with high confidence, the layout then naming the writer "Apple AudioToolbox" next to the encoder, with no finding, since the two are different facts; fdkaac writes no text, so its copies show the writer "Apple AudioToolbox" at low confidence when they show the layout, and no encoder;
   - residual risk: sbtd is the AudioFile property `kAudioFilePropertySourceBitDepth`, which an AudioFile client that writes packets might set, and "no copy gets an sbtd box" rests only on `afconvert -d 0` from ADTS and M4A sources;
   - what it does not rest on: files written by iTunes, QuickTime or Music, Logic, or Apple's hardware, which were not at hand; they use the same encoder and file writer, but may differ in the metadata they add (iTunes writes Encoding Params and ©too, which are shown; a ©too claim is a name some software wrote and outranks a layout of equal confidence as the writer, and one that names iTunes agrees with the Apple layout);
-  - no stream trait separates Apple's encodes from fdkaac's or from the copies; only the sbtd box does, and it is not in the stream. Apple's and fdkaac's streams both end many access units with a fill element of count 0, the first access units and the SBR header fields of Apple's HE-AAC vary with the settings, and the ADTS headers are the writer's.
+  - no trait of the stream names Apple's encoder; only the sbtd box does, and it is not in the stream. Apple's and fdkaac's streams both end many access units with a fill element of count 0, and the first access units and the SBR header fields of Apple's HE-AAC vary with the settings. fdkaac's streams are told apart by the [FDK AAC encoder's traits](#fraunhofers-fdk-encoders), which Apple's encodes of Encspect's test files do not have; a copy of an fdkaac stream keeps them and is named for FDK.
   - window shape is no evidence either way, and the analyzer does not use it:
     - the `win-*` run (workflow run 38691802940, both runners, 8 s of twelve varied signals; 159 of 171 encodes worked per runner, 81,094 channel streams, 96.0% sine on both) found sine windows only in every encode except `-q 127` (afconvert's maximum quality, `kAudioConverterQuality_Max`): AAC-LC at constant 64, 128 and 256 kbps, variable quality 0, 64 and 127, constrained variable at 128, `-q 0`, HE-AAC and HE-AAC v2, in M4A and ADTS, for speech, plucks, clicks, chords, noise, tones, sweeps, transients, wide and narrow stereo and mono;
     - at `-q 127` it writes KBD, up to every channel stream and in every window sequence: `win-lc-m4a-q127-cbr64-{clicks,pluck,transient,white}` 100% KBD, `-cbr128-sweep` 79%, `-cbr128-tones` 84%, while `-cbr128` and `-cbr256` transient and chords and the ADTS transient have 4% to 5% (long windows only); the q127 CBR file of the first signal (33.3% KBD) was the same effect;
@@ -375,6 +375,7 @@ Encoder:
   - libxaac's encoder does both (checked by hand, not in CI);
   - the eight ISO/IEC 23003-3 conformance streams checked have a fill element and no pre-roll element.
 - `check_usac_samples.py` checks the downloaded files in CI (see [development](../development.md)).
+- Fraunhofer's [FDK encoders](#fraunhofers-fdk-encoders), from traits of their streams, with medium confidence.
 - Other encoders from the metadata, with low confidence.
 - FAAC 2.x in low complexity cannot be named by the stream:
   - it writes no text, and no fill element at all unless `--cbr` stuffs frames with zero bytes;
@@ -382,7 +383,37 @@ Encoder:
   - tool use (mid/side, intensity stereo, noise substitution, window sequences) depends on the signal and on the release's tuning, not on a layout that every file shows;
   - an ADTS file of 2.x LC, or a 1.x file cut after its first access units, shows no signature, so only the ©too claim in MP4 names its writer, and the encoder is not named.
 - FAAC 3.0 cannot be named by the stream in Encspect's test files: its HE-AAC and HE-AAC v2 files (`faac-3.0-he*`) do not match the SBR layout rule of 2.x and are not named, and what its LC streams write (KBD long windows, `--drc` in fill elements as dynamic range payloads, intensity stereo and noise substitution as the signal and the stereo mode lead to) is not a signature that the analyzer applies. Only the ©too claim in MP4 names the writer.
-- Noise substitution by encoder (an observation without a fixture check of encoder versions and settings, moved here from the article `pns`): FFmpeg's native encoder has the tool on by default (visible in `ffmpeg -h encoder=aac`), the FAAC files of the test files use it and the fdk-aac files show none. It is not a detection rule.
+- Noise substitution by encoder (an observation without a fixture check of encoder versions and settings, moved here from the article `pns`): FFmpeg's native encoder has the tool on by default (visible in `ffmpeg -h encoder=aac`), the FAAC files of the test files use it, and of the fdkaac files `fdkaac-lc-noise` (LC at 64 kbit/s on pink noise) does while the ones on tones do not. It is not a detection rule.
+
+### Fraunhofer's FDK encoders
+
+Two rules name an encoder of Fraunhofer's FDK library from the stream, with medium confidence and without a version (`FdkEncoder`). No source of the encoders was read: they are black boxes, and the traits are what their files show. A claim of the same name ("fdkaac 1.0.0 (libfdk-aac 4.0.1)") supplies the name with its version; FFmpeg's or FAAC's text in the stream stays first, and another claim is a finding.
+
+- **"Fraunhofer FDK AAC encoder (fdk-aac)"** (AAC-LC, and the core of HE-AAC and HE-AAC v2), all of:
+  - every only long and long stop window has the Kaiser-Bessel derived shape and every long start and eight short window the sine shape, the LFE channels left out;
+  - no fill element of type EXT_FILL;
+  - at least 10 EXT_FILL_DATA payloads (the padding of a constant bitrate), or at least one channel stream coded as bands 0 to 4 in codebook 0 with a global_gain of 160 (a silent channel).
+- A variable bitrate file without silence has neither of the last two and is not named. The window shapes alone also fit other encoders' files, so neither half names anything by itself. Damaged blocks are counted up to where they break, as for the other rules.
+- **"Fraunhofer FDK xHE-AAC encoder (libfdk-xhe-aac)"**: the UsacConfig's elements are an audio pre-roll, a DRC, one single channel or channel pair and a fill element, the DRC element's default payload length is 2, and its uniDrcConfig() is exactly these bytes (four DRC sets, and for stereo a downmix to mono):
+  - stereo, 51 bytes: `00000124b66810204060b5c880209020809080009fc0180011080055fc0180c2819080081ff200602860842002064006020000`;
+  - mono, 43 bytes: `000000a4b264880209020809080009fc0100221000abf80230a064200207fc801143042100103200220000`.
+
+  The loudness data and the number of DRC sets are no condition: the first is the source's measurement, and one ISO/IEC 23003-3 conformance stream has the elements with four other sets.
+- **In Encspect's test files:**
+  - rule 1 names the fdkaac files (fdk-aac 2.0.2 to 3.0.0, CBR, VBR, HE-AAC, HE-AAC v2, mono), Apple's `afconvert -d 0` copies of fdkaac streams, EZ CD Audio Converter 14.1.0's "Fraunhofer FDK" AAC files (`ezcd-fdk-*`), and six files of the HydrogenAudio test packs, which state no encoder, so they are neither confirmation nor counterexample;
+  - rule 2 names FFmpeg 9.1's `libfdk_xhe_aac` files (`xhe-fdk-*`);
+  - no other committed AAC stream of `aac`, `mp4` and `matroska` is named. A sweep of the sample files that are not committed (Apple, Nero, Winamp, Windows, FAAC, FFmpeg, libxaac and EZ CD encodes, the AAC conformance and SBR sample streams and the xHE-AAC demonstration files) named only FDK's: EZ CD's FDK files, `afconvert` copies of fdkaac streams, and encodes of `libfdk_xhe_aac` and of fdk-aac 3.0.0's xHE-AAC example program.
+- **Not named, on purpose:** EZ CD's "Fraunhofer IIS 4.5.7" encoder (AAC and xHE-AAC; its AAC decisions follow those of Winamp's fhgaac, and no trait of one file separates it from Windows' encoder) and EZ CD's "xHE-AAC Fraunhofer FDK" (it turns DRC off, so it lacks the DRC element, and its remaining layout is also libxaac's).
+
+#### What EZ CD's encoders write
+
+Observed in EZ CD Audio Converter 14.1.0's files (encoder names as its user interface gives them; EZ CD's program files were not read). The `ezcd-*` fixtures are six of them.
+
+- **FDK AAC:** at the constant bitrates compared, its window sequences, shapes and SBR grids are those of fdk-aac unit by unit, TNS 95 to 99.7% and stereo coding 86 to 89.5%, but the bytes differ. It gives the encoder version 4.0.1 that fdk-aac 2.0.2, 2.0.3 and 3.0.0 and AOSP's `main` report too.
+- **IIS AAC** (AAC-LC, HE-AAC, HE-AAC v2): its block switching and stereo coding follow fhgaac 1.0.8's on the same source; EXT_FILL padding, both window shapes in every sequence, SBR headers at access units 0, 1, 23, 45. An edit list states 1,600 (LC), 3,266 (HE-AAC) and 5,119 (HE-AAC v2) samples of delay, the FDK files 2,048, 4,096 and 6,144.
+- **xHE-AAC, both:** an audio pre-roll element, one single channel or channel pair element and a fill element, no DRC element; a loudness information extension; no delay. The two differ at every setting compared but 32 kbit/s, where their configurations are identical. EZ CD's FDK makes the window, TNS and stereo decisions of fdk-aac 3.0.0 with a longer pre-roll interval.
+- **exhale:** named by the exhale rule, as the command-line tool's files are.
+- **MP4 writer:** the same for all of them (brands `mp42` and `isom`, an `iods` box, a 1,080-byte `free` box before `mdat`); it is the container's, and no rule uses it.
 
 ## What FFmpeg 9.1's encoders write
 
