@@ -274,13 +274,13 @@ public sealed partial class AsfParser
                 continue;
             }
 
-            if (stream.SampleRate != 0 && format.SamplesPerSecond != 0 && stream.SampleRate != format.SamplesPerSecond)
+            if (stream.SampleRate != 0 && format.SamplesPerSecond != 0 && stream.SampleRate != format.SamplesPerSecond && stream.CoreSampleRate != format.SamplesPerSecond)
             {
                 state.Findings.AddNow(Severity.Warning, "asf.sample-rate-differs",
                     $"Stream {entry.Number} states a sampling rate of {format.SamplesPerSecond} Hz in its WAVEFORMATEX, but its {stream.Codec} frames are coded at {stream.SampleRate} Hz.", anchor);
             }
 
-            if (stream.Channels != 0 && format.Channels != 0 && stream.Channels != format.Channels)
+            if (stream.Channels != 0 && format.Channels != 0 && stream.Channels != format.Channels && stream.CoreChannels != format.Channels)
             {
                 state.Findings.AddNow(Severity.Warning, "asf.channels-differ",
                     $"Stream {entry.Number} states {Counts.Of(format.Channels, "channel", "channels")} in its WAVEFORMATEX, but its {stream.Codec} frames hold {stream.Channels}.", anchor);
