@@ -538,7 +538,7 @@ As the study weighed them. The way taken, a clean-room description, is not in th
 
 ### What "named and sized" can report
 
-This is built and holds until step 3 of the design replaces it.
+This was built first; step 3 of the design has replaced it (#614).
 
 **Reliable once a fixture confirms the frame ID:**
 
