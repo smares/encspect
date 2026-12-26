@@ -207,6 +207,12 @@ public sealed partial class Mp4Parser
                 continue;
             }
 
+            // A box that states the layout of the core's frames is right as well (StreamInfo.CoreChannels).
+            if (stream.CoreChannels != 0 && ChannelLayouts.HaveSameSpeakers(stated, stream.CoreChannels == 1 ? ChannelLayouts.Mono : ChannelLayouts.Stereo))
+            {
+                continue;
+            }
+
             string codedText = coded is null ? $"{Counts.Of(stream.Channels, "channel", "channels")}" : ChannelLayouts.Describe(coded);
             state.Findings.AddNow(Severity.Warning, "mp4.channel-layout-differs",
                 $"The {entry.LayoutBox} box of {label} states {ChannelLayouts.Describe(stated)}, but the {stream.Codec} stream states {codedText}"

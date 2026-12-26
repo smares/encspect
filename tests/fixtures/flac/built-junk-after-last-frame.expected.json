@@ -251,7 +251,7 @@
     {
      "name": "frame CRC-16",
      "covers": "codedData",
-     "coversAllAudio": true,
+     "coversAllAudio": false,
      "stored": 6,
      "checked": 6,
      "failed": 0
@@ -259,7 +259,7 @@
     {
      "name": "STREAMINFO MD5",
      "covers": "decodedAudio",
-     "coversAllAudio": true,
+     "coversAllAudio": false,
      "stored": 1,
      "checked": 0,
      "failed": 0
@@ -267,7 +267,7 @@
    ]
   },
   "verify": {
-   "isVerified": true,
+   "isVerified": null,
    "decoding": "decoded",
    "checksums": [
     {
@@ -281,7 +281,7 @@
     {
      "name": "frame CRC-16",
      "covers": "codedData",
-     "coversAllAudio": true,
+     "coversAllAudio": false,
      "stored": 6,
      "checked": 6,
      "failed": 0
@@ -289,7 +289,7 @@
     {
      "name": "STREAMINFO MD5",
      "covers": "decodedAudio",
-     "coversAllAudio": true,
+     "coversAllAudio": false,
      "stored": 1,
      "checked": 1,
      "failed": 0

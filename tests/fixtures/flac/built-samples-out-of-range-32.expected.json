@@ -1,0 +1,228 @@
+{
+ "length": 3624,
+ "metadata": [
+  {
+   "offset": 4,
+   "length": 38,
+   "type": "STREAMINFO",
+   "is_last": true,
+   "body_length": 34
+  }
+ ],
+ "frames": [
+  {
+   "offset": 42,
+   "length": 1746,
+   "variable": false,
+   "block_size": 256,
+   "sample_rate": 44100,
+   "channel_code": 1,
+   "bits": 32,
+   "number": 0,
+   "crc8": "3a",
+   "status": [],
+   "crc16": "be15",
+   "subframes": [
+    [
+     "fixed",
+     2,
+     0,
+     2
+    ],
+    [
+     "fixed",
+     2,
+     0,
+     2
+    ]
+   ]
+  },
+  {
+   "offset": 1788,
+   "length": 342,
+   "variable": false,
+   "block_size": 256,
+   "sample_rate": 44100,
+   "channel_code": 1,
+   "bits": 32,
+   "number": 1,
+   "crc8": "3d",
+   "status": [],
+   "crc16": "9851",
+   "subframes": [
+    [
+     "fixed",
+     2,
+     0,
+     2
+    ],
+    [
+     "lpc",
+     2,
+     0,
+     2
+    ]
+   ]
+  },
+  {
+   "offset": 2130,
+   "length": 1275,
+   "variable": false,
+   "block_size": 256,
+   "sample_rate": 44100,
+   "channel_code": 1,
+   "bits": 32,
+   "number": 2,
+   "crc8": "34",
+   "status": [],
+   "crc16": "3597",
+   "subframes": [
+    [
+     "fixed",
+     1,
+     2,
+     2
+    ],
+    [
+     "fixed",
+     2,
+     0,
+     2
+    ]
+   ]
+  },
+  {
+   "offset": 3405,
+   "length": 219,
+   "variable": false,
+   "block_size": 256,
+   "sample_rate": 44100,
+   "channel_code": 8,
+   "bits": 32,
+   "number": 3,
+   "crc8": "d2",
+   "status": [],
+   "crc16": "aaa4",
+   "subframes": [
+    [
+     "fixed",
+     2,
+     0,
+     2
+    ],
+    [
+     "fixed",
+     2,
+     0,
+     2
+    ]
+   ]
+  }
+ ],
+ "skipped": [],
+ "stream_info": {
+  "min_block": 256,
+  "max_block": 256,
+  "min_frame": 219,
+  "max_frame": 1746,
+  "sample_rate": 44100,
+  "channels": 2,
+  "bits": 32,
+  "total": 1024,
+  "md5": "bdb6cc0c7118d4595dfa37d750725b29"
+ },
+ "stream_infos": [
+  {
+   "codec": "FLAC",
+   "sample_rate": 44100,
+   "channels": 2,
+   "samples": 1024,
+   "duration": 0.023219954648526078,
+   "bits_per_sample": 32,
+   "average_bitrate": 1234.1109375,
+   "lost_samples": 0,
+   "layout": [
+    "front left",
+    "front right"
+   ]
+  }
+ ],
+ "findings": [],
+ "decoded_samples": 1024,
+ "decoded_pcm_md5": "bdb6cc0c7118d4595dfa37d750725b29",
+ "verification": {
+  "default": {
+   "isVerified": null,
+   "decoding": "notRequested",
+   "checksums": [
+    {
+     "name": "frame header CRC-8",
+     "covers": "header",
+     "coversAllAudio": false,
+     "stored": 4,
+     "checked": 4,
+     "failed": 0
+    },
+    {
+     "name": "frame CRC-16",
+     "covers": "codedData",
+     "coversAllAudio": true,
+     "stored": 4,
+     "checked": 4,
+     "failed": 0
+    },
+    {
+     "name": "STREAMINFO MD5",
+     "covers": "decodedAudio",
+     "coversAllAudio": true,
+     "stored": 1,
+     "checked": 0,
+     "failed": 0
+    }
+   ]
+  },
+  "verify": {
+   "isVerified": true,
+   "decoding": "decoded",
+   "checksums": [
+    {
+     "name": "frame header CRC-8",
+     "covers": "header",
+     "coversAllAudio": false,
+     "stored": 4,
+     "checked": 4,
+     "failed": 0
+    },
+    {
+     "name": "frame CRC-16",
+     "covers": "codedData",
+     "coversAllAudio": true,
+     "stored": 4,
+     "checked": 4,
+     "failed": 0
+    },
+    {
+     "name": "STREAMINFO MD5",
+     "covers": "decodedAudio",
+     "coversAllAudio": true,
+     "stored": 1,
+     "checked": 1,
+     "failed": 0
+    }
+   ]
+  }
+ },
+ "regions": [
+  {
+   "name": "FLAC",
+   "offset": 0,
+   "length": 3624
+  }
+ ],
+ "description": "A 32-bit stereo file of four frames: the second has a channel that leaves 32 bits under a fixed predictor and one under a linear predictor, the third a channel whose shift by its two wasted bits does, and the fourth, left/side, a right channel that leaves them where the left and side channels do not. The MD5 covers the low 32 bits and holds.",
+ "crosscheck": {
+  "flac_test": true,
+  "decodes": true,
+  "ffmpeg": true
+ }
+}

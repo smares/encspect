@@ -26,7 +26,7 @@ Written by `scripts/fixtures/make_fixture_readmes.py`; do not edit it. Every fol
 - [`asf/sample-kit`](asf/sample-kit/README.md): 12 fixtures. A selection of the files of a private sample kit, imported without running an encoder.
 - [`dcc-studio`](dcc-studio/README.md): 20 fixtures. MPEG audio.
 - [`dts`](dts/README.md): 239 fixtures. DTS and DTS-HD files.
-- [`flac`](flac/README.md): 277 fixtures, 173 without a description. FLAC.
+- [`flac`](flac/README.md): 281 fixtures, 173 without a description. FLAC.
 - [`flac/damaged-units`](flac/damaged-units/README.md): 1 fixture. Files whose stored checksum of one unit was changed, so that unit fails its check while its data stays intact (docs/design/damaged-units.md).
 - [`flac/hydrogenaudio`](flac/hydrogenaudio/README.md): 3 fixtures. Files of the HydrogenAudio decoder test packs (MIT; copyright HydrogenAudio) whose cases no other fixture covers.
 - [`flac/sample-kit`](flac/sample-kit/README.md): 1 fixture. A selection of the files of a private sample kit, imported without running an encoder.

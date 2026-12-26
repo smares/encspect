@@ -1,3 +1,4 @@
+using System.Buffers.Binary;
 using System.Text;
 using Encspect.Core;
 using Encspect.Formats.Flac;
@@ -549,5 +550,137 @@ public class FlacFindingTests
         Assert.DoesNotContain(report.Findings, f => f.Code is "flac.frame-cut" or "parse.failed");
         Finding finding = Assert.Single(report.Findings, f => f.Code == "flac.subframe-invalid");
         Assert.Contains("before the CRC-16", finding.Message, StringComparison.Ordinal);
+    }
+
+    // STREAMINFO states mono while the frames are stereo: after a damaged frame the search goes on with the layout of the last intact frame.
+    [Fact]
+    public void AFrameIsFoundAgainAfterDamageWhereStreamInfoStatesOtherChannelsThanTheFrames()
+    {
+        byte[][] frames = [.. Enumerable.Range(0, 4).Select(i => FlacBuilder.ConstantFrame(i, 256, 44100, 2, 16, i))];
+        frames[2][0] = 0;
+        byte[] file = FlacBuilder.Concat([FlacBuilder.Marker, FlacBuilder.Block(0, FlacBuilder.StreamInfo(256, 44100, 1, 16, 1024), isLast: true), .. frames]);
+
+        Report report = Analyzer.CreateDefault().Analyze("damaged.flac", new MemoryStream(file));
+
+        Assert.Single(report.Findings, f => f.Code == "flac.data-skipped");
+        Assert.Equal(3, report.Streams.Single().Verification!.Checksums.Single(c => c.Name == "frame CRC-16").Stored);
+    }
+
+    private static byte[] Stereo(int number) => FlacBuilder.ConstantFrame(number, 256, 44100, 2, 16, number);
+
+    private static byte[] Mono(int number) => FlacBuilder.ConstantFrame(number, 256, 44100, 1, 16, number);
+
+    // A frame whose first subframe has a reserved type: the header reads, the frame does not.
+    private static byte[] Unreadable(byte[] frame)
+    {
+        frame[10] = 0x04;
+        return frame;
+    }
+
+    private static byte[] Damaged(byte[] frame)
+    {
+        frame[^1] ^= 1;
+        return frame;
+    }
+
+    private static Report Analyze(params byte[][] parts) =>
+        Analyzer.CreateDefault().Analyze("stream.flac", new MemoryStream(FlacBuilder.Concat(parts)), new AnalysisOptions { Decoding = new DecodeOptions() });
+
+    // STREAMINFO is right and two frames in the middle are mono, the second of them damaged: the stereo frames after it are found again.
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public void StreamInfosLayoutIsStillFoundAfterADamagedFrameOfAnotherOne(bool isUnreadable)
+    {
+        Func<byte[], byte[]> damage = isUnreadable ? Unreadable : Damaged;
+        byte[] info = FlacBuilder.Block(0, FlacBuilder.StreamInfo(256, 44100, 2, 16, 2048), isLast: true);
+
+        Report report = Analyze(FlacBuilder.Marker, info, Stereo(0), Stereo(1), Mono(2), damage(Mono(3)), Stereo(4), Stereo(5), Stereo(6), Stereo(7));
+
+        Assert.Equal(8, report.Streams.Single().Verification!.Checksums.Single(c => c.Name == "frame CRC-16").Stored);
+        Assert.DoesNotContain(report.Findings, f => f.Code == "flac.data-skipped");
+    }
+
+    [Fact]
+    public void AMarkerlessStreamWhoseEveryByteIsReadIsVerifiedByItsFrameChecks()
+    {
+        Report report = Analyze(Stereo(0), Stereo(1), Stereo(2));
+
+        Assert.True(report.Streams.Single().Verification!.IsVerified);
+    }
+
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public void AStreamWithASkippedLastFrameIsNotVerified(bool isUnreadable)
+    {
+        byte[] last = Stereo(5);
+        if (isUnreadable)
+        {
+            Unreadable(last);
+        }
+        else
+        {
+            last[0] = 0;
+            last[1] = 0;
+        }
+
+        Report marker = Analyze(Stereo(0), Stereo(1), Stereo(2), Stereo(3), Stereo(4), last);
+        Report unstated = Analyze(FlacBuilder.Marker, FlacBuilder.Block(0, FlacBuilder.StreamInfo(256, 44100, 2, 16, 0), isLast: true), Stereo(0), Stereo(1), last);
+
+        Assert.All([marker, unstated], report =>
+        {
+            Assert.Contains(report.Findings, f => f.Code == "flac.data-skipped");
+            Assert.Null(report.Streams.Single().Verification!.IsVerified);
+        });
+    }
+
+    // Bytes that no frame or block accounts for: with no total and no MD5 stored, the frame checks alone would otherwise vouch for the stream.
+    [Fact]
+    public void AStreamWithBytesAfterATagInsideItIsNotVerified()
+    {
+        byte[] file = File.ReadAllBytes(Path.Combine(Fixtures.FixtureDirectory, "flac", "built-seek-tag-between-frames.flac"));
+        Span<byte> info = file.AsSpan(file.AsSpan().IndexOf("fLaC"u8) + 8);
+        info[13] &= 0xF0;
+        info[14..34].Clear();
+
+        Report report = Analyze(file);
+
+        Assert.Contains(report.Findings, f => f.Code == "flac.data-after-tag");
+        StreamVerification verification = report.Streams.Single().Verification!;
+        Assert.Null(verification.IsVerified);
+        Assert.Contains("not every byte of the stream was read", VerificationText.Describe(verification));
+    }
+
+    [Fact]
+    public void AStreamWithAFrameAfterAnotherInOnePacketIsNotVerified()
+    {
+        byte[] info = FlacBuilder.Block(0, FlacBuilder.StreamInfo(256, 44100, 2, 16, 0), isLast: true);
+        byte[] first = [0x7F, .. "FLAC"u8, 1, 0, 0, 0, .. "fLaC"u8, .. info];
+
+        Report report = Analyzer.CreateDefault().Analyze("two.oga", new MemoryStream(OggFlac(first: first, frames: [FlacBuilder.Concat(Stereo(0), Stereo(1))], granule: 256)),
+            new AnalysisOptions { Decoding = new DecodeOptions() });
+
+        Assert.Contains(report.Findings, f => f.Code == "flac.ogg-packet-trailing");
+        Assert.Null(report.Streams.Single().Verification!.IsVerified);
+    }
+
+    // STREAMINFO says mono, the frames are stereo and the first is damaged: the layout is that of the first frame whose checksums hold.
+    [Fact]
+    public void TheLayoutIsThatOfTheFirstIntactFrameAndNotOfADamagedFirstOne()
+    {
+        byte[] info = [.. "fLaC"u8, .. FlacBuilder.Block(0, FlacBuilder.StreamInfo(256, 44100, 1, 16, 1024), isLast: true)];
+        byte[] rate = new byte[8];
+        BinaryPrimitives.WriteDoubleBigEndian(rate, 44100);
+        byte[] track = MatroskaBuilder.Element(0xAE, MatroskaBuilder.Unsigned(0xD7, 1), MatroskaBuilder.Unsigned(0x73C5, 1), MatroskaBuilder.Unsigned(0x83, 2), MatroskaBuilder.Text(0x86, "A_FLAC"),
+            MatroskaBuilder.Element(0x63A2, info), MatroskaBuilder.Element(0xE1, MatroskaBuilder.Element(0xB5, rate), MatroskaBuilder.Unsigned(0x9F, 2)));
+        byte[][] blocks = [.. new[] { Damaged(Stereo(0)), Stereo(1), Stereo(2), Stereo(3) }.Select((frame, i) => MatroskaBuilder.SimpleBlock(1, i * 6, frame))];
+        byte[] file = MatroskaBuilder.File(MatroskaBuilder.Info(), MatroskaBuilder.Element(0x1654AE6B, track), MatroskaBuilder.Cluster(0, blocks));
+
+        Report report = Analyzer.CreateDefault().Analyze("stream.mka", new MemoryStream(file), new AnalysisOptions { Decoding = new DecodeOptions() });
+
+        Assert.Equal(2, report.Streams.Single().Channels);
+        Assert.Equal(1024, report.Streams.Single().Verification!.DecodedSamples);
+        Assert.DoesNotContain(report.Findings, f => f.Code is "matroska.channels-differ" or "flac.layout-changed");
     }
 }

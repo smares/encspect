@@ -312,6 +312,7 @@ public sealed class AacCodecParser : ICodecParser
             Nodes = [stream],
             Codec = config.Codec,
             SampleRate = rate,
+            CoreSampleRate = config.ReplicatedCoreSampleRate,
             Channels = config.OutputChannels ?? 0,
             ChannelMode = config.ChannelMode,
             ChannelLayout = config.OutputLayout,

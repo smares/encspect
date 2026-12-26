@@ -249,14 +249,14 @@ internal static class DataChunks
     // What the container states against what the codec parser found in the audio: the channels and, where the stream has one rate, the rate.
     private static void CompareWithStream(State s, WaveFormat format, StreamInfo stream)
     {
-        if (stream.Channels > 0 && format.Channels > 0 && stream.Channels != format.Channels && !format.IsExtensible)
+        if (stream.Channels > 0 && format.Channels > 0 && stream.Channels != format.Channels && stream.CoreChannels != format.Channels && !format.IsExtensible)
         {
             int stated = format.Channels;
             int found = stream.Channels;
             s.Findings.Add(Severity.Warning, "wav.format-differs-from-stream", s.FormatChunkNode ?? s.Container, _ =>
                 $"The fmt chunk states {Counts.Of(stated, "channel", "channels")}, but the {stream.Codec} stream has {found}.");
         }
-        else if (stream.SampleRate > 0 && format.SampleRate > 0 && stream.SampleRate != format.SampleRate)
+        else if (stream.SampleRate > 0 && format.SampleRate > 0 && stream.SampleRate != format.SampleRate && stream.CoreSampleRate != format.SampleRate)
         {
             long stated = format.SampleRate;
             int found = stream.SampleRate;
