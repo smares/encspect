@@ -291,7 +291,20 @@ public sealed partial class OpusParser
 
             if (_padding > 0)
             {
-                Add(node, "Padding", NodeValue.Integer(_padding, "bytes", "byte"), Explain.PaddingTotal);
+                Add(node, "Padding", NodeValue.Integer(_padding, "bytes", "byte"), _extensionBytes > 0 ? Explain.PaddingTotalBesideExtensions : Explain.PaddingTotal);
+            }
+
+            if (_extensionKinds.Count > 0)
+            {
+                Node extensions = Add(node, "Extensions", NodeValue.Integer(_extensionBytes, "bytes", "byte"), Explain.ExtensionsTotal, Topics.OpusExtensions);
+                foreach ((int kind, KindTally tally) in _extensionKinds)
+                {
+                    Add(extensions, KindName(kind),
+                        $"{Count(tally.Packets, "packet", "packets")}, {Count(tally.Bytes, "byte", "bytes")} ({Math.Round(tally.Bytes * 100.0 / _bytes, 1, MidpointRounding.ToEven).ToString("F1", CultureInfo.InvariantCulture)}% of the packet bytes)",
+                        Explain.ExtensionKindShare, Topics.OpusExtensions);
+                }
+
+                _extensionsNode = extensions;
             }
 
             return sizes;
@@ -571,6 +584,7 @@ public sealed partial class OpusParser
             }
 
             double[] starts = Enumerable.Range(0, seconds.Count).Select(s => (double)s).ToArray();
+            int[]? extensionSizes = _extensionsNode is not null ? ExtensionBytesPerPacket() : null;
             double[] rates = seconds
                 .Select(s => s.Samples > 0 ? Math.Round(s.Bits * (double)Rate / s.Samples / 1000, 1, MidpointRounding.ToEven) : 0)
                 .ToArray();
@@ -631,6 +645,43 @@ public sealed partial class OpusParser
                     Description = SeriesText.Pitch,
                     Quantity = "Pitch",
                     DeclaredRange = ValueRange.Between(96, 864),
+                });
+            }
+
+            if (extensionSizes is not null)
+            {
+                var sizes = new double[count];
+                var perSecond = new double[seconds.Count];
+                long at = 0;
+                for (int i = 0; i < count; i++)
+                {
+                    if (i % 4096 == 0)
+                    {
+                        context.CancellationToken.ThrowIfCancellationRequested();
+                    }
+
+                    int samples = _records.SamplesOf(i);
+                    if (samples == 0 || _cutPackets.Contains(i))
+                    {
+                        continue;
+                    }
+
+                    sizes[i] = extensionSizes[i];
+                    perSecond[(int)(at / Rate)] += extensionSizes[i];
+                    at += samples;
+                }
+
+                series.Add(new Series("Extension Data Size", "bytes", SeriesAxis.FrameOffset, offsets, sizes, _extensionsNode)
+                {
+                    Description = SeriesText.ExtensionDataSize,
+                    Concept = GraphConcept.BitDistribution,
+                    Quantity = "Extension Data Size",
+                });
+                series.Add(new Series("Extension Data Size Over Time", "bytes", SeriesAxis.Seconds, starts, perSecond, _extensionsNode)
+                {
+                    Description = SeriesText.ExtensionDataSizeOverTime,
+                    Concept = GraphConcept.BitDistribution,
+                    Quantity = "Extension Data Size",
                 });
             }
 

@@ -15,7 +15,7 @@ internal struct SilkFacts
 }
 
 // The syntax of the SILK layer (RFC 6716, section 4.2): the header bits, the stereo prediction weights, and for every frame and channel the quantization indices and
-// the pulses, read with the code of dec_API.c, decode_indices.c, decode_pulses.c, shell_coder.c, code_signs.c, NLSF_unpack.c and stereo_decode_pred.c of libopus 1.5.2
+// the pulses, read with the code of dec_API.c, decode_indices.c, decode_pulses.c, shell_coder.c, code_signs.c, NLSF_unpack.c and stereo_decode_pred.c of libopus 1.6.1
 // (BSD-3-Clause, notice in THIRD-PARTY-NOTICES.md). SILK's integers are exact in any port, so the decoder shares the tables and the macros (SilkMath) with the walk.
 //
 // The record of a SILK part (integers, in order): channels, sample rate in kHz (8, 12 or 16), subframes of a frame (2 or 4), frames; then for each frame: for two

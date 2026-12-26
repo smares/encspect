@@ -725,10 +725,11 @@ def frame_length(length):
     return bytes([252 + (length & 3), (length - 252) >> 2])
 
 
-def opus_packet(config, stereo, frames, code=None, vbr=None, padding=0, self_delimited=False, fill=0):
+def opus_packet(config, stereo, frames, code=None, vbr=None, padding=0, self_delimited=False, fill=0, padding_data=b""):
     """An Opus packet of the given frame lengths (frames filled with fill bytes), packed with the
-    smallest code that holds them unless code says otherwise; padding adds code 3 padding."""
+    smallest code that holds them unless code says otherwise; padding adds code 3 padding, of zeros or of padding_data."""
     lengths = list(frames)
+    padding = len(padding_data) or padding
     if code is None:
         code = 0 if len(lengths) == 1 and not padding else 1 if len(lengths) == 2 and lengths[0] == lengths[1] and not padding else 2 if len(lengths) == 2 and not padding else 3
     toc = bytes([(config << 3) | (4 if stereo else 0) | code])
@@ -756,7 +757,7 @@ def opus_packet(config, stereo, frames, code=None, vbr=None, padding=0, self_del
         sizes = b"".join(frame_length(l) for l in lengths[:-1]) + (frame_length(lengths[-1]) if self_delimited else b"")
     elif self_delimited:
         sizes = frame_length(lengths[0])
-    return toc + count + pad + sizes + body + bytes(padding)
+    return toc + count + pad + sizes + body + (padding_data or bytes(padding))
 
 
 def opus_head(channels, pre_skip=312, rate=48000, gain=0, family=None, streams=None, coupled=None, mapping=None, version=1, extra=b""):
@@ -880,6 +881,82 @@ def read_part(data, self_delimited):
     return (total if self_delimited else len(data)), toc, lengths, None, position, padding
 
 
+def extensions(padding, frames):
+    """The extensions in the padding of a packet of the given frame count (draft-ietf-mlcodec-opus-extension-07, section 2), written from the draft apart from the analyzer: (ID, frame,
+    bytes taken, data) each, ended by plain padding or by the first one that does not fit."""
+    out, group, position, frame = [], [], 0, 0
+
+    def take(ident, flag, at, end):
+        """The data of an extension at at, whose length, if it has none coded, runs to end: (data, next position) or None."""
+        if ident < 32:
+            length = flag
+        elif not flag:
+            length = end - at
+        else:
+            length = 0
+            while True:
+                if at >= len(padding):
+                    return None
+                length += padding[at]
+                at += 1
+                if padding[at - 1] != 255:
+                    break
+        return None if length < 0 or at + length > len(padding) else (padding[at:at + length], at + length)
+
+    while position < len(padding) and frames:
+        ident, flag = padding[position] >> 1, padding[position] & 1
+        if ident == 0:
+            if not flag:
+                break
+            position += 1
+        elif ident == 1:
+            if flag and position + 1 >= len(padding):
+                break
+            step = padding[position + 1] if flag else 1
+            position += 1 + flag
+            if step:
+                frame, group = frame + step, []
+                if frame >= frames:
+                    break
+        elif ident == 2:
+            position += 1
+            longs = [i for i, (g, _) in enumerate(group) if g >= 32]
+            for target in range(frame + 1, frames):
+                for i, (g, short_flag) in enumerate(group):
+                    g_flag, end = short_flag, len(padding)
+                    if g >= 32:
+                        g_flag = 1
+                        if not flag and target == frames - 1 and i == longs[-1]:
+                            g_flag = 0
+                            end = len(padding) - sum(f for x, f in group[i + 1:] if x < 32)
+                    found = take(g, g_flag, position, end)
+                    if found is None:
+                        return out
+                    out.append((g, target, found[1] - position, found[0]))
+                    position = found[1]
+            group = []
+            if not flag:
+                frame += 1
+                if frame >= frames:
+                    break
+        else:
+            found = take(ident, flag, position + 1, len(padding))
+            if found is None:
+                break
+            out.append((ident, frame, found[1] - position, found[0]))
+            group.append((ident, flag))
+            position = found[1]
+    return out
+
+
+def extension_kind(ident, data, celt):
+    if ident == 124 and celt:
+        return "Opus HD"
+    if ident == 126 and len(data) > 2 and data[:1] == b"D":
+        return "DRED"
+    return f"ID {ident}"
+
+
 def declared_samples(data):
     """The samples opus_packet_get_nb_samples gives from the TOC and frame count byte."""
     if not data:
@@ -939,6 +1016,7 @@ def opus_expectations(head, packets, positions, gaps=(), cuts=()):
     codes = [0, 0, 0, 0]
     modes, bandwidths, frame_sizes = [0, 0, 0], [0] * 5, {}
     frames = empty = padding_total = parts = 0
+    kinds = {}  # extension kind: [packets, bytes, the last packet]
     decoded = total_lost = whole_decoded = 0
     sizes = [len(d) for i, (_, d, _) in enumerate(packets) if i not in cuts]  # the sizes and bitrates cover the packets handed over whole
     first_offset = offset = page_offset = last = None
@@ -984,6 +1062,15 @@ def opus_expectations(head, packets, positions, gaps=(), cuts=()):
             frame_sizes[size] = frame_sizes.get(size, 0) + len(lengths)
             empty += sum(1 for l in lengths if l == 0)
             padding_total += taken - header - sum(lengths)
+            if not rule and padding:
+                for ident, _, size, payload in extensions(part_data[len(part_data) - padding:], len(lengths)):
+                    kind = kinds.setdefault(extension_kind(ident, payload, toc >> 3 >= 12), [0, 0, None])
+                    if kind[2] != index:
+                        kind[0], kind[2] = kind[0] + 1, index
+                        if ident == 124 and toc >> 3 >= 12:
+                            findings.append("opus.hd-not-decoded")
+                    kind[1] += size
+                    padding_total -= size
         tocs.append(entry)
         samples = first_samples or 0
         last_samples = samples
@@ -1080,6 +1167,10 @@ def opus_expectations(head, packets, positions, gaps=(), cuts=()):
             statistics["Frames Without Data"] = str(empty)
         if padding_total:
             statistics["Padding"] = plural(padding_total, "byte", "bytes")
+        if kinds:
+            statistics["Extensions"] = plural(sum(k[1] for k in kinds.values()), "byte", "bytes")
+            for name, (count, total, _) in kinds.items():
+                statistics[f"Extensions/{name}"] = f"{plural(count, 'packet', 'packets')}, {plural(total, 'byte', 'bytes')} ({total * 100 / sum(sizes):.1f}% of the packet bytes)"
 
     info = None if len(head) < 19 or not has_head else {
         "codec": "Opus", "sample_rate": 48000, "channels": head[9], "samples": samples, "lost_samples": total_lost, "duration": samples / 48000,

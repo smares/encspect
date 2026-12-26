@@ -2,7 +2,7 @@ using static Encspect.Formats.Opus.SilkMath;
 
 namespace Encspect.Formats.Opus.Decoding;
 
-// The SILK decoder of one Opus stream (silk_Decode of dec_API.c, stereo_MS_to_LR.c of libopus 1.5.2: BSD-3-Clause, notice in THIRD-PARTY-NOTICES.md): the frames of a SILK
+// The SILK decoder of one Opus stream (silk_Decode of dec_API.c, stereo_MS_to_LR.c of libopus 1.6.1: BSD-3-Clause, notice in THIRD-PARTY-NOTICES.md): the frames of a SILK
 // part from the record of the entropy pass, the mid/side to left/right conversion, and the resampling to 48 kHz. The output is 16 bits, exact.
 internal sealed class SilkDecoder(int channelsApi)
 {

@@ -6,15 +6,15 @@ Ogg, Speex, Vorbis, Opus.
 
 Scripts of `scripts/fixtures` that write this folder (docs/development.md): `make_ogg_fixtures.py`, `make_vorbis_opus_fixtures.py`, `make_external_ogg_fixtures.py`, `make_external_vorbis_opus_fixtures.py`.
 
-- Fixtures: 192.
-- With a manifest: 192, of which without a description: 151.
+- Fixtures: 196.
+- With a manifest: 196, of which without a description: 151.
 - Without a manifest: 0.
 
 Subfolders: [`damaged-units`](damaged-units/README.md), [`fuzz`](fuzz/README.md), [`hydrogenaudio`](hydrogenaudio/README.md), [`sample-kit`](sample-kit/README.md).
 
 Back to the [index of the folders](../README.md).
 
-## Written by an encoder (89)
+## Written by an encoder (91)
 
 - [`external-aotuv-b5.7-q5.ogg`](external-aotuv-b5.7-q5.ogg): Ogg; encoder: oggenc from vorbis-tools 1.4.2 with aoTuV b5.7's libvorbis (aotuv_tool.py).
   - No description yet.
@@ -88,6 +88,9 @@ Back to the [index of the folders](../README.md).
 - [`external-libopus-ambisonics-o3-stereo.opus`](external-libopus-ambisonics-o3-stereo.opus): Ogg Opus; encoder: opus_enc.c (opus_tool.py) with libopus 1.5.2.
   - The same encoder on a third-order scene with a non-diegetic stereo pair (18 channels).
   - Alongside: [manifest](external-libopus-ambisonics-o3-stereo.expected.json), [report](external-libopus-ambisonics-o3-stereo.report.json), [decode golden](external-libopus-ambisonics-o3-stereo.decode.json).
+- [`external-libopus-dred.opus`](external-libopus-dred.opus): Ogg Opus; encoder: opus_enc.c (opus_tool.py) with libopus 1.6.1, configured with --enable-qext and --enable-dred.
+  - Mono speech-mode audio (1.5 s, 32 kbit/s) coded by libopus 1.6.1 with DRED (--enable-dred, 20% expected packet loss, up to 100 frames of 10 ms of redundancy): extension 126 with DRED's marker in the padding of its packets.
+  - Alongside: [manifest](external-libopus-dred.expected.json), [report](external-libopus-dred.report.json), [decode golden](external-libopus-dred.decode.json).
 - [`external-libopus-mono-mode-switches.opus`](external-libopus-mono-mode-switches.opus): Ogg Opus; encoder: opus_enc.c (opus_tool.py) with libopus 1.5.2.
   - libopus 1.5.2's encoder (opus_enc.c), voip, CBR, complexity 10, mono at 48 kHz on 2.3 s of synthetic music, the bitrate changing between 12 and 32 kbit/s every second: SILK-only, one hybrid frame with a redundant CELT frame, CELT-only, and then directly SILK-only again without one, where the SILK decoder is reset (RFC 6716, section 4.5.2).
   - Alongside: [manifest](external-libopus-mono-mode-switches.expected.json), [report](external-libopus-mono-mode-switches.report.json), [decode golden](external-libopus-mono-mode-switches.decode.json).
@@ -106,6 +109,9 @@ Back to the [index of the folders](../README.md).
 - [`external-libopus-mono-silk-wb-10ms-pitched.opus`](external-libopus-mono-silk-wb-10ms-pitched.opus): Ogg Opus; encoder: opus_enc.c (opus_tool.py) with libopus 1.5.2.
   - libopus 1.5.2's encoder (opus_enc.c), voip, wideband SILK frames of 10 ms at 24 kbit/s, mono at 48 kHz on 0.8 s of harmonics of a 140 Hz pitch with vibrato (dtx_signal): voiced frames of two subframes at SILK's 16 kHz rate.
   - Alongside: [manifest](external-libopus-mono-silk-wb-10ms-pitched.expected.json), [report](external-libopus-mono-silk-wb-10ms-pitched.report.json), [decode golden](external-libopus-mono-silk-wb-10ms-pitched.decode.json).
+- [`external-libopus-qext.opus`](external-libopus-qext.opus): Ogg Opus; encoder: opus_enc.c (opus_tool.py) with libopus 1.6.1, configured with --enable-qext and --enable-dred.
+  - Stereo at 96 kHz (0.3 s, 320 kbit/s), coded by libopus 1.6.1 with Opus HD (--enable-qext, OPUS_SET_QEXT): extension 124 in the padding of its packets.
+  - Alongside: [manifest](external-libopus-qext.expected.json), [report](external-libopus-qext.report.json), [decode golden](external-libopus-qext.decode.json).
 - [`external-libopus-stereo-celt-lowdelay.opus`](external-libopus-stereo-celt-lowdelay.opus): Ogg Opus; encoder: opus_enc.c (opus_tool.py) with libopus 1.5.2.
   - No description yet.
   - Alongside: [manifest](external-libopus-stereo-celt-lowdelay.expected.json), [report](external-libopus-stereo-celt-lowdelay.report.json), [decode golden](external-libopus-stereo-celt-lowdelay.decode.json).
@@ -284,7 +290,7 @@ Back to the [index of the folders](../README.md).
   - No description yet.
   - Alongside: [manifest](external-speexenc-wb-vbr.expected.json), [report](external-speexenc-wb-vbr.report.json), [decode golden](external-speexenc-wb-vbr.decode.json).
 
-## Origin not recorded (103)
+## Origin not recorded (105)
 
 - [`bad-crc.spx`](bad-crc.spx): Ogg Speex; origin not recorded.
   - No description yet.
@@ -400,6 +406,12 @@ Back to the [index of the folders](../README.md).
 - [`opus-encoder-vendor-wins.opus`](opus-encoder-vendor-wins.opus): Ogg Opus; origin not recorded.
   - No description yet.
   - Alongside: [manifest](opus-encoder-vendor-wins.expected.json), [report](opus-encoder-vendor-wins.report.json), [decode golden](opus-encoder-vendor-wins.decode.json).
+- [`opus-extensions.opus`](opus-extensions.opus): Ogg Opus; origin not recorded.
+  - An Opus stream whose packets carry extensions in their padding (draft-ietf-mlcodec-opus-extension-07): plain zero padding, unassigned IDs, ID 124 (Opus HD) taking the rest, DRED's marker on ID 126 and ID 126 without it, "Repeat These Extensions" over two frames, frame separators, a cut extension, padding that is not extension data, padding bytes before an extension and more extensions than are listed one by one. The payloads are not real coded data.
+  - Alongside: [manifest](opus-extensions.expected.json), [report](opus-extensions.report.json), [decode golden](opus-extensions.decode.json).
+- [`opus-extensions-multistream.opus`](opus-extensions-multistream.opus): Ogg Opus; origin not recorded.
+  - An Opus stream of two streams per packet (mapping family 255): the first, self-delimited, carries extension 124 in its padding, before the second stream's frames, and the second, the last, extension 32.
+  - Alongside: [manifest](opus-extensions-multistream.expected.json), [report](opus-extensions-multistream.report.json), [decode golden](opus-extensions-multistream.decode.json).
 - [`opus-family-255.opus`](opus-family-255.opus): Ogg Opus; origin not recorded.
   - No description yet.
   - Alongside: [manifest](opus-family-255.expected.json), [report](opus-family-255.report.json), [decode golden](opus-family-255.decode.json).
