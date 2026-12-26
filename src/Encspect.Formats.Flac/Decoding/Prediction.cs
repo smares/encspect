@@ -8,7 +8,7 @@ using System.Runtime.Intrinsics.X86;
 namespace Encspect.Formats.Flac.Decoding;
 
 // Turns the warm-up samples and residual a walk stored back into samples (RFC 9639, section 9.2). Arithmetic wraps, so a stream that breaks
-// the bounds of its bit depth decodes to something and its MD5 says it differs.
+// the bounds of its bit depth decodes to something; a wrap at 32 bits is noted (flac.sample-out-of-range).
 internal static class Prediction
 {
     // d[0, order) are the warm-up samples and d[order, n) the residual; on return all of d[0, n) are samples.
@@ -82,8 +82,39 @@ internal static class Prediction
         }
     }
 
-    // Whether the prediction sum of this subframe fits 32 bits: the rule libFLAC uses to pick its narrow path.
-    public static bool FitsInt(int sampleBits, int precision, int order) => sampleBits + precision + (32 - BitOperations.LeadingZeroCount((uint)(order - 1))) <= 32;
+    // Whether the prediction sum of this subframe fits 32 bits: the rule libFLAC uses to pick its narrow path, with the floor of the base-2 logarithm of the
+    // order. It holds: the sum's magnitude is at most order * 2^(precision - 1) * 2^(sampleBits - 1), and order is less than 2^(floor + 1).
+    public static bool FitsInt(int sampleBits, int precision, int order) => sampleBits + precision + BitOperations.Log2((uint)order) <= 32;
+
+    // The fixed predictors as linear predictors with no shift (RFC 9639, section 9.2.5).
+    private static readonly int[][] Fixed = [[], [1], [2, -1], [3, -3, 1], [4, -6, 4, -1]];
+
+    public static ReadOnlySpan<int> FixedCoefficients(int order) => Fixed[order];
+
+    // After a restore of samples of 32 bits: marks the samples whose value, the residual plus the prediction from the samples before it, did not fit
+    // 32 bits, so that the restore wrapped it, and says whether any did. The residual is what the wrapped sample and the prediction leave.
+    public static bool MarkOverflows(ReadOnlySpan<int> d, ReadOnlySpan<int> coefficients, int order, int shift, int n, Span<bool> marks)
+    {
+        bool hasAny = false;
+        for (int i = order; i < n; i++)
+        {
+            long sum = 0;
+            for (int j = 0; j < order; j++)
+            {
+                sum += (long)coefficients[j] * d[i - 1 - j];
+            }
+
+            long prediction = sum >> shift;
+            int residual = unchecked(d[i] - (int)prediction);
+            if (residual + prediction != d[i])
+            {
+                marks[i] = true;
+                hasAny = true;
+            }
+        }
+
+        return hasAny;
+    }
 
     // The coefficients of a FLAC subframe number at most this many (RFC 9639, section 9.2.8).
     private const int MaxOrder = 32;
@@ -93,12 +124,11 @@ internal static class Prediction
     // bits otherwise, in either order of summation.
     // Compiled optimized at the first call and not tiered (docs/development.md, "Hot loops and tiering").
     [MethodImpl(MethodImplOptions.AggressiveOptimization)]
-    public static void RestoreLpc(Span<int> d, ReadOnlySpan<int> coefficients, int order, int shift, int n, bool isNarrow)
+    public static bool RestoreLpc(Span<int> d, ReadOnlySpan<int> coefficients, int order, int shift, int n, bool isNarrow)
     {
         if (order is < 1 or > MaxOrder || coefficients.Length < order || n > d.Length)
         {
-            RestoreLpcPlain(d, coefficients, order, shift, n, isNarrow);
-            return;
+            return RestoreLpcPlain(d, coefficients, order, shift, n, isNarrow);
         }
 
         CoefficientBuffer buffer = default;
@@ -117,13 +147,18 @@ internal static class Prediction
                 Unsafe.Add(ref origin, i) += DotNarrow(ref Unsafe.Add(ref origin, i - order), ref c, order) >> shift;
             }
 
-            return;
+            return false;
         }
 
+        long unfit = 0;
         for (int i = order; i < n; i++)
         {
-            Unsafe.Add(ref origin, i) += (int)(DotWide(ref Unsafe.Add(ref origin, i - order), ref c, order) >> shift);
+            long value = Unsafe.Add(ref origin, i) + (DotWide(ref Unsafe.Add(ref origin, i - order), ref c, order) >> shift);
+            Unsafe.Add(ref origin, i) = (int)value;
+            unfit |= value ^ (int)value;
         }
+
+        return unfit != 0;
     }
 
     // The newest samples of the window were stored by the last iterations, and a vector load that overlaps them waits for the stores to
@@ -205,7 +240,7 @@ internal static class Prediction
 
     // Compiled optimized at the first call and not tiered (docs/development.md, "Hot loops and tiering").
     [MethodImpl(MethodImplOptions.AggressiveOptimization)]
-    private static void RestoreLpcPlain(Span<int> d, ReadOnlySpan<int> coefficients, int order, int shift, int n, bool isNarrow)
+    private static bool RestoreLpcPlain(Span<int> d, ReadOnlySpan<int> coefficients, int order, int shift, int n, bool isNarrow)
     {
         if (isNarrow)
         {
@@ -220,9 +255,10 @@ internal static class Prediction
                 d[i] += sum >> shift;
             }
 
-            return;
+            return false;
         }
 
+        long unfit = 0;
         for (int i = order; i < n; i++)
         {
             long sum = 0;
@@ -231,8 +267,12 @@ internal static class Prediction
                 sum += (long)coefficients[j] * d[i - 1 - j];
             }
 
-            d[i] += (int)(sum >> shift);
+            long value = d[i] + (sum >> shift);
+            d[i] = (int)value;
+            unfit |= value ^ (int)value;
         }
+
+        return unfit != 0;
     }
 
     // Compiled optimized at the first call and not tiered (docs/development.md, "Hot loops and tiering").

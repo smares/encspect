@@ -213,17 +213,24 @@ internal sealed class State
         Records.StreamBits = info.BitsPerSample;
     }
 
-    // Starts the decoding of the stream: with STREAMINFO's figures once known, or the first frame's where the stream has none, which the
-    // decoder cannot take.
-    public void StartSession(in FrameHeader first)
+    // The channels and bit depth the audio has: those of the first frame whose checksums hold, where it differs from STREAMINFO (which is then wrong
+    // about the frames, flac.frame-differs-from-streaminfo), else STREAMINFO's; the first frame's where the stream has no STREAMINFO.
+    public int Channels { get; private set; }
+
+    public int Bits { get; private set; }
+
+    // Starts the decoding of the stream, at its first frame: `isIntact` says whether the frame's header CRC-8 and CRC-16 hold.
+    public void StartSession(in FrameHeader first, bool isIntact)
     {
         if (Session is not null)
         {
             return;
         }
 
-        int channels = Info?.Channels ?? first.Channels;
-        int bits = Info?.BitsPerSample ?? first.BitsPerSample;
+        int channels = isIntact || Info is null ? first.Channels : Info.Value.Channels;
+        int bits = isIntact || Info is null ? first.BitsPerSample : Info.Value.BitsPerSample;
+        Channels = channels;
+        Bits = bits;
         Session = Context.StartDecoding(FlacCodecParser.CodecId, new DecodeSetup
         {
             Stream = Stream,
@@ -242,11 +249,12 @@ internal sealed class State
         return new MappedBytes(bytes, info.FileStart);
     }
 
+    // A stream without a frame has STREAMINFO's figures; it gets its session when its end is reached.
     public void StartSession()
     {
         if (Info is { } info)
         {
-            StartSession(new FrameHeader { ChannelCode = info.Channels - 1, BitsPerSample = info.BitsPerSample });
+            StartSession(new FrameHeader { ChannelCode = info.Channels - 1, BitsPerSample = info.BitsPerSample }, isIntact: false);
         }
     }
 
@@ -413,7 +421,7 @@ internal sealed class State
         bool isWalked = walk.IsComplete && (status & (EntryStatus.Unreadable | EntryStatus.ExtentFound)) == 0;
         if (Session is null)
         {
-            StartSession(header);
+            StartSession(header, header.StoredCrc8 == header.ComputedCrc8 && walk.IsComplete && walk.Crc16Holds);
         }
 
         if (!_hasFrame)

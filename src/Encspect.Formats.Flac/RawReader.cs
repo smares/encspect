@@ -14,7 +14,6 @@ internal static class RawReader
         var scanner = new FrameScanner(source, null, probeAllowance + (4 * (source.End - source.Start)));
         long position = Metadata(s, scanner, source, start);
         scanner.Info = s.Info;
-        s.StartSession();
         Frames(s, scanner, source, position, lends);
         if (scanner.IsProbeLimitReached)
         {

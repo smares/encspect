@@ -17,19 +17,19 @@ public sealed class FlacDecoder : IDecoder
     {
         ArgumentNullException.ThrowIfNull(context);
 
-        MappedBytes configuration = context.Setup.Configuration
-            ?? throw new InvalidDataException("The stream has no STREAMINFO block, so the sample rate, channels and bit depth of its frames are not known");
-        if (configuration.Length < StreamInfoBlock.Length)
+        // A stream without the "fLaC" marker or without STREAMINFO has no configuration; its frame headers say what the setup needs.
+        MappedBytes? configuration = context.Setup.Configuration;
+        if (configuration is { Length: < StreamInfoBlock.Length })
         {
             throw new InvalidDataException("The STREAMINFO block is shorter than the 34 bytes it needs");
         }
 
-        StreamInfoBlock info = StreamInfoBlock.Parse(configuration.Span);
-        if (info.BitsPerSample < 4)
+        if (context.Setup.BitsPerSample < 4)
         {
-            throw new InvalidDataException($"STREAMINFO states {info.BitsPerSample} bits per sample; the specification allows 4 to 32");
+            throw new InvalidDataException($"The stream has {context.Setup.BitsPerSample} bits per sample; the specification allows 4 to 32");
         }
 
+        StreamInfoBlock? info = configuration is null ? null : StreamInfoBlock.Parse(configuration.Span);
         return new FrameDecoder(context, info, configuration);
     }
 }

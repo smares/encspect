@@ -126,7 +126,6 @@ public sealed class FlacCodecParser : ICodecParser
                     s.Findings.Add(Severity.Warning, "flac.metadata-no-last-block", s.Stream, _ => $"A frame begins at 0x{packet.FileStart:X} but no metadata block has the last-block flag; the metadata ends there.");
                     _inHeaders = false;
                     AddFurther();
-                    s.StartSession();
                     Frame(packet);
                 }
                 else
@@ -277,8 +276,6 @@ public sealed class FlacCodecParser : ICodecParser
                 {
                     s.Findings.Add(Severity.Warning, "flac.no-streaminfo", s.Stream, _ => "The stream has no STREAMINFO block as its first metadata block, so the sample rate, bit depth and the MD5 of the audio are not known.");
                 }
-
-                s.StartSession();
             }
         }
 
