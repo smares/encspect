@@ -10,7 +10,7 @@ namespace Encspect.Formats.MpegAudio.Decoding.Lossless;
 public sealed class Mp3HdDecoder : IDecoder
 {
     // Work per sample of a channel and granule: the output, the mapping and the inverse transform (docs/design/mp3hd.md, "Work, memory, reading").
-    private const long UnitsPerSample = 200;
+    private const long UnitsPerSample = 280;
 
     public string Id => "mp3hd";
 
@@ -24,6 +24,18 @@ public sealed class Mp3HdDecoder : IDecoder
 
         var parsed = new MpegHeader(System.Buffers.Binary.BinaryPrimitives.ReadUInt32BigEndian(header));
         return new Frames(context, parsed.SampleRate);
+    }
+
+    // The wrong samples that damage leaves before the first one beyond 16 bits start less than this many units before it.
+    private const int HeldUnits = 3;
+
+    private sealed class Held(int[] output)
+    {
+        public int[] Output => output;
+
+        public long Position { get; set; }
+
+        public int Samples { get; set; }
     }
 
     private sealed class Channel
@@ -59,6 +71,11 @@ public sealed class Mp3HdDecoder : IDecoder
         private readonly OutOfRangeSamples _coreAlone = new();
         private IPcmSink? _sink;
 
+        // The last units' output, written late: a sample beyond 16 bits shows that lines or residuals were wrong already a few units before it.
+        private readonly Held[] _held = Enumerable.Range(0, HeldUnits).Select(_ => new Held(new int[2 * Lines * context.Setup.Channels])).ToArray();
+        private int _oldest;
+        private int _heldCount;
+
         [MethodImpl(MethodImplOptions.AggressiveOptimization)]
         public int Decode(in CodedFrame frame)
         {
@@ -74,6 +91,20 @@ public sealed class Mp3HdDecoder : IDecoder
                 ChannelLayout = _channels == 1 ? [Speaker.FrontCenter] : [Speaker.FrontLeft, Speaker.FrontRight],
             });
             context.AddWork((DecodeWork.ForSample(2) + UnitsPerSample) * _channels * Lines * granules);
+
+            // What depends on a unit that was lost or failed is written and left out of the measurements. The first MP3 frame gives no output, and what depends on
+            // it starts with the next unit's.
+            if (frame.FollowsGap)
+            {
+                context.WithholdFromMeasurements(frame.FirstSample, Mp3HdLentLayout.LineReach, WithholdReason.AfterGap);
+            }
+
+            int tail = lent.Channel(0)[Mp3HdLentLayout.Tail];
+            if (tail > 0)
+            {
+                context.WithholdFromMeasurements(frame.FirstSample, frame.Samples + (long)tail);
+            }
+
             for (int g = 0; g < granules; g++)
             {
                 for (int c = 0; c < _channels; c++)
@@ -88,9 +119,38 @@ public sealed class Mp3HdDecoder : IDecoder
             }
 
             int samples = granules * Lines;
-            (lent.Channel(0)[Mp3HdLentLayout.IsCoreAlone] != 0 ? _coreAlone : _outOfRange).Confine(_output, 2 * Lines, _channels, samples, 16, frame.FirstSample, frame);
-            _sink.Write(new PcmBlock(frame.FirstSample, samples, _channels, 2 * Lines, _output));
+            OutOfRangeSamples outside = lent.Channel(0)[Mp3HdLentLayout.IsCoreAlone] != 0 ? _coreAlone : _outOfRange;
+            long outsideBefore = outside.Count;
+            outside.Confine(_output, 2 * Lines, _channels, samples, 16, frame.FirstSample, frame);
+
+            // A restored sample beyond 16 bits shows that a line or a residual is wrong, also where the check holds: docs/design/mp3hd.md, "Damage".
+            if (outside == _outOfRange && outside.Count > outsideBefore)
+            {
+                long first = Math.Max(0, frame.FirstSample - (long)(HeldUnits * Mp3HdLentLayout.Lines * 2));
+                context.WithholdFromMeasurements(first, frame.FirstSample - first + samples + Mp3HdLentLayout.LineReach);
+            }
+
+            Hold(frame.FirstSample, samples);
             return samples;
+        }
+
+        private void Hold(long position, int samples)
+        {
+            if (_heldCount == HeldUnits)
+            {
+                WriteOldest();
+            }
+
+            Held held = _held[(_oldest + _heldCount++) % HeldUnits];
+            (held.Position, held.Samples) = (position, samples);
+            _output.CopyTo(held.Output.AsSpan());
+        }
+
+        private void WriteOldest()
+        {
+            Held held = _held[_oldest];
+            _sink!.Write(new PcmBlock(held.Position, held.Samples, _channels, 2 * Lines, held.Output));
+            (_oldest, _heldCount) = ((_oldest + 1) % HeldUnits, _heldCount - 1);
         }
 
         private void Granule(ReadOnlySpan<int> stored, Channel state, bool isMappedOnly, int channel, int granule)
@@ -128,6 +188,11 @@ public sealed class Mp3HdDecoder : IDecoder
 
         public IReadOnlyList<ChecksumResult> Finish(DecodeEnd end)
         {
+            while (_heldCount > 0)
+            {
+                WriteOldest();
+            }
+
             _outOfRange.Report(context, "mp3hd.sample-out-of-range", 16, "the format has", "frame");
             return [];
         }

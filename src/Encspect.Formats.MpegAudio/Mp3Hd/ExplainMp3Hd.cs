@@ -48,6 +48,7 @@ internal static class ExplainMp3Hd
     public const string LosslessEntries = "The sizes of the lossless frames: entry j is the sum of g sizes of the list 0, size of frame 0, size of frame 1 and so on.";
     public const string FrameData = "The coded lossless frames. They are not read, since the lossless layer's header cannot be followed.";
     public const string LosslessFrames = "The coded lossless frames, one after the other with nothing between them. Each belongs to one MP3 frame, from the second frame of audio on.";
+    public const string LostFrame = "One of a run of lossless frames that cannot be told apart or read; each of them covers the bytes of the whole run.";
     public const string LosslessFrame = "One lossless frame: what two granules of the MP3 frame it belongs to leave of the original samples, after their lines.";
     public const string LosslessGranule = "One granule of a lossless frame: the stereo coding of its residual, a coded block for each channel and a check.";
     public const string ResidualStereo = "How the two coded blocks of the granule give the residuals of the left and right channel.";
