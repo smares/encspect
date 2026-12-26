@@ -18,7 +18,7 @@ public class DsdPanelTests
     [AvaloniaFact]
     public void A_converted_DSD_stream_has_the_conversion_and_the_ultrasonic_band_power_in_the_figures()
     {
-        DetailWindow window = AudioPanelTests.Open(Fixtures.WavPack("external-dsd-64-modulator-2s.wv"));
+        DetailWindow window = AudioPanelTests.Open(Fixtures.WavPack("external-dsd-64-modulator-2s.wv"), height: 1200);
 
         IReadOnlyList<MeasurementLine> lines = FigureLines(window);
 
