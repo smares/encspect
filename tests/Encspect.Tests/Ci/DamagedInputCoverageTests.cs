@@ -50,6 +50,7 @@ public sealed class DamagedInputCoverageTests
         ["mpeg-multilingual"] = "mpeg-audio/extension/",
         ["mp3pro"] = "mpeg-audio/mp3pro/",
         ["mp3v"] = "mpeg-audio/mp3v/",
+        ["mp3hd"] = "mpeg-audio/mp3hd/",
         ["musepack"] = "musepack/",
         ["dts"] = "dts/",
         ["aac"] = "aac/",

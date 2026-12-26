@@ -785,6 +785,10 @@ def main(argv=None):
                     continue
                 failed += 1 if found else 0
                 print(f"FAIL {path.name}: " + "; ".join(found) if found else f"ok   {path.name} (mctoolamed, {stream['channels']} multilingual channels)")
+            if streams[0].get("codec") == "mp3hd":
+                # The PCM is that of mp3HD's lossless decoder, which these decoders do not have: Mp3HdDecodingTests compares it with the encodes' source samples.
+                print(f"skip {path.name}: decoded as mp3HD (compared with the source samples by Mp3HdDecodingTests)")
+                continue
             work = base / f"work{number}"
             work.mkdir(exist_ok=True)
             problems = []
