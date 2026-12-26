@@ -403,20 +403,20 @@
                 },
                 {
                   "name": "Channels",
-                  "value": 1,
+                  "value": 2,
                   "unit": "channels",
                   "offset": 0,
                   "length": 51950
                 },
                 {
                   "name": "Channel Layout",
-                  "value": "mono (front center)",
+                  "value": "stereo (front left, front right)",
                   "offset": 0,
                   "length": 51950
                 },
                 {
                   "name": "Bits Per Sample",
-                  "value": 24,
+                  "value": 16,
                   "unit": "bits",
                   "offset": 0,
                   "length": 51950
@@ -674,21 +674,21 @@
                   "children": [
                     {
                       "name": "Lowest",
-                      "value": 23.9,
+                      "value": 17.9,
                       "unit": "%",
                       "offset": 0,
                       "length": 51950
                     },
                     {
                       "name": "Overall",
-                      "value": 60.6,
+                      "value": 45.5,
                       "unit": "%",
                       "offset": 0,
                       "length": 51950
                     },
                     {
                       "name": "Highest",
-                      "value": 113.2,
+                      "value": 84.9,
                       "unit": "%",
                       "offset": 0,
                       "length": 51950
@@ -4248,13 +4248,14 @@
         "codec": "FLAC",
         "codingClass": "lossless",
         "sampleRate": 48000,
-        "channels": 1,
-        "channelMode": "Mono",
+        "channels": 2,
+        "channelMode": "Stereo, joint in some frames",
         "channelLayout": [
-          "front center"
+          "front left",
+          "front right"
         ],
-        "channelLayoutName": "mono",
-        "bitsPerSample": 24,
+        "channelLayoutName": "stereo",
+        "bitsPerSample": 16,
         "samples": 24000,
         "duration": 0.5,
         "averageBitrate": 698.336,
@@ -4343,12 +4344,12 @@
               39996
             ],
             "values": [
-              26,
-              25.4,
-              23.9,
-              69.8,
-              112.8,
-              113.2
+              19.5,
+              19.1,
+              17.9,
+              52.4,
+              84.6,
+              84.9
             ]
           },
           {
@@ -4361,7 +4362,7 @@
               0
             ],
             "values": [
-              60.6
+              45.5
             ]
           },
           {

@@ -14,7 +14,8 @@ public enum WithholdReason
     // A Layer III frame whose main data begin in bytes that are not available (before the stream, or in a lost frame).
     MainDataUnavailable,
 
-    // The span a change of coding mode affects, where a decoder withholds it instead of smoothing it.
+    // The span a change of coding mode affects, where a decoder withholds it instead of smoothing it, and FLAC's frames of another channel count or bit
+    // depth than the stream's output, which has no place for them.
     ModeTransition,
 
     // Output of a unit whose checksum failed (docs/design/damaged-units.md): the one reason whose audio is still decoded and written to

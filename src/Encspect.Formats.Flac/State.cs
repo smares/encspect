@@ -100,7 +100,9 @@ internal sealed class State
 
     public long UnreadableFrames { get; private set; }
 
-    public long SkippedBytes { get; set; }
+    // Bytes of the stream that were not read as a frame or a metadata block and so may have held audio: skipped, after a tag inside the data, or after
+    // the frame or block of an Ogg packet.
+    public long UnreadBytes { get; set; }
 
     public bool HasGap { get; private set; }
 
@@ -213,17 +215,29 @@ internal sealed class State
         Records.StreamBits = info.BitsPerSample;
     }
 
-    // Starts the decoding of the stream: with STREAMINFO's figures once known, or the first frame's where the stream has none, which the
-    // decoder cannot take.
-    public void StartSession(in FrameHeader first)
+    // The frames that wait for the session: damaged ones that state another layout than STREAMINFO, before any frame could decide which of the two is right.
+    private const int MaxHeldFrames = 64;
+    private readonly List<CodedFrame> _held = [];
+    private long _heldBytes;
+
+    // The channels and bit depth the audio has: those of the first frame whose checksums hold, where it differs from STREAMINFO (which is then wrong
+    // about the frames, flac.frame-differs-from-streaminfo), else STREAMINFO's; the first frame's where the stream has no STREAMINFO.
+    public int Channels { get; private set; }
+
+    public int Bits { get; private set; }
+
+    // Starts the decoding of the stream: `isIntact` says whether the header CRC-8 and CRC-16 of the frame `first` hold. The frames held until now are decoded.
+    public void StartSession(in FrameHeader first, bool isIntact)
     {
         if (Session is not null)
         {
             return;
         }
 
-        int channels = Info?.Channels ?? first.Channels;
-        int bits = Info?.BitsPerSample ?? first.BitsPerSample;
+        int channels = isIntact || Info is null ? first.Channels : Info.Value.Channels;
+        int bits = isIntact || Info is null ? first.BitsPerSample : Info.Value.BitsPerSample;
+        Channels = channels;
+        Bits = bits;
         Session = Context.StartDecoding(FlacCodecParser.CodecId, new DecodeSetup
         {
             Stream = Stream,
@@ -232,7 +246,27 @@ internal sealed class State
             Samples = !IsStatedForPart && Info is { TotalSamples: > 0 } info ? info.TotalSamples : null,
             Configuration = IsStatedForPart && InfoBytes is { } stated ? WithoutMd5(stated) : InfoBytes,
         });
+        foreach (CodedFrame frame in _held)
+        {
+            if (Session.IsDecoding)
+            {
+                Session.Decode(frame);
+            }
+        }
+
+        _held.Clear();
     }
+
+    public bool IsHoldingFrames => _held.Count > 0;
+
+    // Whether the frame, damaged, leaves the layout undecided: it states another one than STREAMINFO, or follows one that did.
+    private bool IsLayoutOpen(in FrameHeader header, int length) =>
+        Info is { } info && (_held.Count > 0 || header.Channels != info.Channels || header.BitsPerSample != info.BitsPerSample)
+        && _held.Count < MaxHeldFrames && _heldBytes + length <= FrameWalker.MaxFrameBytes;
+
+    // The frame's bytes lie in a window that moves on, so a held frame needs its own copy.
+    private static MappedBytes Copy(MappedBytes bytes) =>
+        bytes.IsOpaque ? MappedBytes.Opaque(bytes.Span.ToArray(), bytes.FileStart, bytes.FileEnd) : new MappedBytes(bytes.Span.ToArray(), bytes.FileRanges(), bytes.FileEnd);
 
     // The decoder compares the MD5 it is handed; an MD5 of 0 is one that was not stored.
     private static MappedBytes WithoutMd5(MappedBytes info)
@@ -242,11 +276,12 @@ internal sealed class State
         return new MappedBytes(bytes, info.FileStart);
     }
 
+    // A stream without a frame has STREAMINFO's figures; it gets its session when its end is reached.
     public void StartSession()
     {
         if (Info is { } info)
         {
-            StartSession(new FrameHeader { ChannelCode = info.Channels - 1, BitsPerSample = info.BitsPerSample });
+            StartSession(new FrameHeader { ChannelCode = info.Channels - 1, BitsPerSample = info.BitsPerSample }, isIntact: false);
         }
     }
 
@@ -254,7 +289,7 @@ internal sealed class State
     {
         int index = Entries.Count;
         Entries.Add(new Entry { Kind = EntryKind.Skipped, Offset = offset, Length = length, Detail = -1 });
-        SkippedBytes += length;
+        UnreadBytes += length;
         Records records = Records;
         Findings.Add(Severity.Warning, "flac.data-skipped", () => Nodes.Skipped(records, index), count =>
             $"{Counts.Of(length, "byte", "bytes")} at 0x{offset:X} {Counts.Agree(length, "holds", "hold")} no frame{(count > 1 ? $", and {Counts.Of(count - 1, "more such stretch", "more such stretches")} {Counts.Agree(count - 1, "does", "do")}" : string.Empty)}; frames are found again after {(length == 1 ? "it" : "them")}.");
@@ -413,7 +448,11 @@ internal sealed class State
         bool isWalked = walk.IsComplete && (status & (EntryStatus.Unreadable | EntryStatus.ExtentFound)) == 0;
         if (Session is null)
         {
-            StartSession(header);
+            bool isIntact = header.StoredCrc8 == header.ComputedCrc8 && walk.IsComplete && walk.Crc16Holds;
+            if (isIntact || !IsLayoutOpen(header, bytes.Length))
+            {
+                StartSession(header, isIntact);
+            }
         }
 
         if (!_hasFrame)
@@ -649,9 +688,9 @@ internal sealed class State
             Detail = detail,
         });
 
-        if (Session is { IsDecoding: true } session)
+        if (Session is null or { IsDecoding: true })
         {
-            var codedFrame = new CodedFrame(bytes, "Frame", first, header.BlockSize)
+            var codedFrame = new CodedFrame(Session is null ? Copy(bytes) : bytes, "Frame", first, header.BlockSize)
             {
                 IsDamaged = (status & (EntryStatus.Crc16Fails | EntryStatus.Cut | EntryStatus.Unreadable | EntryStatus.ExtentFound | EntryStatus.Crc8Fails)) != 0,
                 FailsChecksum = (status & EntryStatus.Crc16Fails) != 0 || failsContainerChecksum,
@@ -659,7 +698,15 @@ internal sealed class State
                 IsWalked = walk.IsStored && isWalked,
                 IsUnreadable = (status & EntryStatus.Unreadable) != 0,
             };
-            session.Decode(codedFrame);
+            if (Session is null)
+            {
+                _held.Add(codedFrame);
+                _heldBytes += codedFrame.Bytes.Length;
+            }
+            else
+            {
+                Session.Decode(codedFrame);
+            }
         }
     }
 

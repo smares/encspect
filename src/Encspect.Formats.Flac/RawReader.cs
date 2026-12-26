@@ -14,7 +14,6 @@ internal static class RawReader
         var scanner = new FrameScanner(source, null, probeAllowance + (4 * (source.End - source.Start)));
         long position = Metadata(s, scanner, source, start);
         scanner.Info = s.Info;
-        s.StartSession();
         Frames(s, scanner, source, position, lends);
         if (scanner.IsProbeLimitReached)
         {
@@ -50,7 +49,7 @@ internal static class RawReader
             {
                 long at = position;
                 s.Findings.Add(Severity.Warning, "flac.metadata-truncated", s.Stream, _ => $"The data ends inside the header of a metadata block at 0x{at:X}.");
-                s.SkippedBytes += end - position;
+                s.UnreadBytes += end - position;
                 position = end;
                 break;
             }
@@ -179,6 +178,14 @@ internal static class RawReader
         long end = source.End;
         long skipFrom = -1;
         int step = 0;
+
+        // Started before the first walk, so that it stores its samples in the session's buffers. A header that agrees with STREAMINFO gives
+        // the stream's layout whether its frame turns out intact or not; otherwise the first frame's checksums decide (State.AddFrame).
+        if (lends && scanner.IsHeaderAt(position))
+        {
+            s.StartSession();
+        }
+
         while (position < end)
         {
             if (++step % 64 == 0)
@@ -238,6 +245,11 @@ internal static class RawReader
 
                 var bytes = new MappedBytes(source.Slice(position, (int)length)[..(int)length], position);
                 s.AddFrame(bytes, attempt.Header, attempt.Walk, scanner.Facts, status, scanner.Logs);
+                if (attempt.Fault == HeaderFault.None && attempt.Walk.Crc16Holds)
+                {
+                    scanner.Proven = (attempt.Header.Channels, attempt.Header.BitsPerSample);
+                }
+
                 position += length;
                 continue;
             }
