@@ -506,7 +506,11 @@ mp3HD keeps the data that restores the original samples in the ID3v2 frame `XHD3
 - The first 961 samples are the transforms' delay. The original's samples follow, then padding; the decoder's output keeps all of it, and the measurements count the delay and the padding as trimmed samples.
 - A count larger than the frames give is capped at what they give; a start offset is taken off the count.
 - In a cut MP3 stream nothing is decoded past the last MP3 frame, and the samples there are counted as lost. The lossless frames are still read to count them.
-- A frame whose check fails is written and left out of the measurements. So is a frame without a readable lossless frame, which is written from the MP3 frame alone. What a damaged frame reaches beyond itself is not yet left out.
+- **Damage** (the unit is an MP3 frame with its lossless frame, 1,152 samples):
+  - A failed check, or a failed CRC-16 of the MP3 frame: the unit is written as decoded, and it and the 2,880 samples after it are left out of the measurements.
+  - A lost or unreadable lossless frame: the unit is written from the MP3 frame alone, and it and the 576 samples after it are left out.
+  - A lost or unreadable MP3 frame: nothing is written, the unit is lost, and the 2,880 samples after it are left out.
+- **Finding the place again:** the lossless data have no sync word, so only the frame access table tells where a frame starts. Where the reading does not arrive there, or cannot go on, every lossless frame from the last place that agreed is lost, and reading goes on at the next one. A table holds at most 100 places, so one changed bit can cost up to a hundredth of the file. MP3 frames after a gap are numbered back from such a place, or by the distance where the stream has one bitrate.
 - The sample rate, channels and lines come from the MP3 frames; no field states a bit depth, and the format as described has no other than 16.
 - The MP3 frames' own emphasis bits are not applied, and the MP3's delay and padding (the LAME tag's figures) trim nothing: they describe what an MP3 decoder gives.
 
@@ -523,7 +527,8 @@ mp3HD keeps the data that restores the original samples in the ID3v2 frame `XHD3
 | `mp3hd.size-mismatch` | warning | the samples, the MP3 size, the layer sizes or the table do not fit, once for each |
 | `mp3hd.data-mismatch` | warning | the data do not belong to these MP3 frames |
 | `mp3hd.checksum-mismatch` | warning | checks of some granules fail in data that belong: the lossless data or the MP3 frames are damaged there |
-| `mp3hd.frame-invalid` | warning | a lossless frame cannot be read; it and those after it are not read |
+| `mp3hd.frame-invalid` | warning | a lossless frame cannot be read and the table gives no place after it; it and those after it are not read |
+| `mp3hd.position-lost` | warning | the reading left its place and found it again at a table entry, or could not where most later checks fail; the frames between are lost |
 | `mp3hd.frame-size-mismatch` | warning | a group of frames does not start where the table says |
 | `mp3hd.frames-missing` | warning | the lossless frames end before the MP3 stream does |
 | `mp3hd.data-after-frames` | warning | bytes follow the last frame that the MP3 stream and the sample count need, or the reading stopped 16 granules past the MP3 stream |
@@ -541,7 +546,7 @@ mp3HD keeps the data that restores the original samples in the ID3v2 frame `XHD3
 
 A group size too large in a full table of a tag below that is a `mp3hd.size-mismatch`. The rule rests on 11 cut and 110 complete encodes of generated signals.
 
-**Not covered:** reading on after a frame that cannot be read; the content of extra layers; the data of a second file appended to the first; an intensity stereo position above 7 (MP3 does not define it, so the check is not compared). At most 16 granules past the MP3 stream's are read.
+**Not covered:** damage that no check and no size shows, such as a changed bit that a check passes by chance (a check keeps 4 to 12 bits) or a removed or repeated MP3 frame where the checks of silence hold; the content of extra layers; the data of a second file appended to the first; an intensity stereo position above 7 (MP3 does not define it, so the check is not compared). At most 16 granules past the MP3 stream's are read.
 
 ## Stated gain and loudness
 

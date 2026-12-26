@@ -9,6 +9,10 @@ public sealed partial class MpegAudioParser
 {
     internal const string Mp3HdCodecId = "mp3hd";
 
+    // The samples after a unit that depend on its MP3 lines (the mapping's five granules) and on its residual alone (the transform's overlap): docs/design/mp3hd.md, "Units and spans".
+    private const int LineReach = 5 * Mp3HdResidual.Lines;
+    private const int ResidualReach = Mp3HdResidual.Lines;
+
     private static void DecodeMp3Hd(StreamState state)
     {
         if (state.Mp3Hd is not { } stream)
@@ -61,11 +65,16 @@ public sealed partial class MpegAudioParser
             for (int u = 0; u < units; u++)
             {
                 state.Context.CancellationToken.ThrowIfCancellationRequested();
-                Mp3HdFrame? lossless = u >= 1 && u - 1 < stream.Frames.Count ? stream.Frames[u - 1] : null;
+                Mp3HdFrame? lossless = u >= 1 && u - 1 < stream.Frames.Count && !stream.Frames[u - 1].IsLost ? stream.Frames[u - 1] : null;
                 Mp3HdFrameLines lines = mp3.Result;
                 bool isThere = true;
                 Entry entry = default;
-                if (u < audio.Count)
+                if (u < audio.Count && audio[u] < 0)
+                {
+                    lines.Clear();
+                    isThere = false;
+                }
+                else if (u < audio.Count)
                 {
                     entry = state.Build.Frames[audio[u]];
                     isThere = mp3.TryCompute(u);
@@ -100,7 +109,7 @@ public sealed partial class MpegAudioParser
                 int samples = u == 0 ? 0 : granules * Mp3HdResidual.Lines;
                 long sample = position;
                 position += samples;
-                long file = u < audio.Count ? state.Build.Map?.FileOf(entry.Offset) ?? entry.Offset : stream.Payload.SpanOf(stream.Frames[u - 1].Position, stream.Frames[u - 1].Length).Offset;
+                long file = u < audio.Count ? state.Build.Map?.FileOf(isThere ? entry.Offset : head.Offset) ?? (isThere ? entry.Offset : head.Offset) : stream.Payload.SpanOf(stream.Frames[u - 1].Position, stream.Frames[u - 1].Length).Offset;
                 SampleBuffers lent = isThere ? session.Lend(Mp3HdLentLayout.PerChannel, channels) : default;
                 if (!isThere || lent.IsEmpty)
                 {
@@ -136,8 +145,17 @@ public sealed partial class MpegAudioParser
 
                 lent.Channel(0)[Mp3HdLentLayout.IsCoreAlone] = hasResidual ? 0 : 1;
 
-                // Without its lossless frame the core is written alone, and left out of the measurements.
-                fails |= u > 0 && !hasResidual && sample < to;
+                // Without its lossless frame the core is written alone, and left out of the measurements. A wrong MP3 line reaches the five granules after its own,
+                // a residual only the next one.
+                bool isCrcWrong = u < audio.Count && entry.FailsCrc;
+                int tail = fails || isCrcWrong ? LineReach : 0;
+                if (u > 0 && !hasResidual && sample < to)
+                {
+                    fails = true;
+                    tail = Math.Max(tail, ResidualReach);
+                }
+
+                lent.Channel(0)[Mp3HdLentLayout.Tail] = tail;
                 int length = u < audio.Count ? (int)entry.Length : lossless?.Length ?? 0;
                 if (bytes.Length < length)
                 {
@@ -165,7 +183,7 @@ public sealed partial class MpegAudioParser
                 {
                     IsWalked = true,
                     Correction = correction,
-                    FailsChecksum = fails || (u < audio.Count && entry.FailsCrc),
+                    FailsChecksum = fails || isCrcWrong,
                     FollowsGap = isPending,
                 });
                 isPending = false;

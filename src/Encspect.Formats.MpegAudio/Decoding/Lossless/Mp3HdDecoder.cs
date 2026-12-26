@@ -12,6 +12,9 @@ public sealed class Mp3HdDecoder : IDecoder
     // Work per sample of a channel and granule: the output, the mapping and the inverse transform (docs/design/mp3hd.md, "Work, memory, reading").
     private const long UnitsPerSample = 200;
 
+    // The samples that depend on the lines of a unit that was lost: the mapping's five granules.
+    private const int LineReach = 5 * Mp3HdLentLayout.Lines;
+
     public string Id => "mp3hd";
 
     public IFrameDecoder Open(DecodeContext context)
@@ -74,6 +77,20 @@ public sealed class Mp3HdDecoder : IDecoder
                 ChannelLayout = _channels == 1 ? [Speaker.FrontCenter] : [Speaker.FrontLeft, Speaker.FrontRight],
             });
             context.AddWork((DecodeWork.ForSample(2) + UnitsPerSample) * _channels * Lines * granules);
+
+            // What depends on a unit that was lost or failed is written and left out of the measurements. The first MP3 frame gives no output, and what depends on
+            // it starts with the next unit's.
+            if (frame.FollowsGap)
+            {
+                context.WithholdFromMeasurements(frame.FirstSample, LineReach, WithholdReason.AfterGap);
+            }
+
+            int tail = lent.Channel(0)[Mp3HdLentLayout.Tail];
+            if (tail > 0)
+            {
+                context.WithholdFromMeasurements(frame.FirstSample, frame.Samples + (long)tail);
+            }
+
             for (int g = 0; g < granules; g++)
             {
                 for (int c = 0; c < _channels; c++)

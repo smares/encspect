@@ -183,12 +183,11 @@ There is no sync word in the lossless data. What helps is the table, and it is c
 
 1. If it could be read to its end, reading goes on from there. This is the usual case, since damage to an MP3 frame leaves the lossless data whole.
 2. At the next known place the two are compared. If they agree, the place was never lost, and each frame in between stands by its own check.
-3. If they differ, or a frame in between cannot be read, the frames from the first bad one to that known place are lost, also those whose check held by chance. Reading goes on at the known place.
-4. If the bad frame could not be read to its end, step 3 applies at once.
-5. Past the last entry the end of the data is the only known place, and nothing can be read backward from it. Where it is not met, the frames read count if more than half of their checks hold, eight at least; otherwise everything from the first bad frame on is lost (`mp3hd.position-lost`).
-6. The same test by checks applies to the first frames after a jump where no entry has been compared before, so a damaged table does no harm.
+3. If they differ and a frame since the last place that agreed has a failed check or none, every frame since that place is lost, and reading goes on at the known place. The frame that shifted the others may have passed its own check by chance, so nothing since the last agreement is kept. A zeroed frame has no check (all ones), which is why that counts. Where all checks hold, the table is taken to be wrong.
+4. If a frame cannot be read, step 3 applies at once.
+5. Past the last entry the end of the data is the only known place, and nothing can be read backward from it. Where it is not met, the frames count if more than half of the checks from the first bad one hold, eight at least; otherwise everything since the last place that agreed is lost.
 
-So one flipped bit in the lossless data can cost up to a hundredth of the file, half of that on average. The core is still there for those frames: they are written as the core alone and left out of the measurements. The report names the frames and the time they cover.
+So one flipped bit in the lossless data can cost up to a hundredth of the file, where it changes a length (about all of them: 2.4 s for 4 minutes at 44.1 kHz, 36 s for an hour); a change that keeps the length costs the unit and 2,880 samples. The core is still there for those frames: they are written as the core alone and left out of the measurements. The report names the frames and the time they cover.
 
 **After lost MP3 frames** the number of the next good frame is needed, since it says which lossless frame goes with it:
 

@@ -644,6 +644,7 @@ internal sealed class DecodeSession : IDecodeSession
     // front end's sink still gets the output. Spans before the declaration of the output wait for it, as the withheld ones do.
     private void WithholdWrittenFromDecoder(long first, long samples, WithholdReason reason = WithholdReason.ChecksumFailed)
     {
+        _run!.Options.Measure?.LeftOut?.Invoke(first, samples);
         if (_sink is not null)
         {
             _sink.Measurer?.WithholdWritten(first, samples, reason);

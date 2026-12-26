@@ -1,0 +1,168 @@
+using Encspect.Core;
+using Encspect.Host;
+using Encspect.Host.Measurement;
+using Xunit.Abstractions;
+
+namespace Encspect.Tests.Formats.MpegAudio;
+
+// Damage at every unit of mp3HD encodes (docs/design/mp3hd.md, "Damage"): every sample that the measurements keep equals that of the undamaged decode within
+// 4 LSB of 16 bits, and the samples left out are counted. A unit is one MP3 frame with its lossless frame.
+public class Mp3HdDamageTests(ITestOutputHelper output)
+{
+    private const int Bound = 4;
+    private const int Unit = 1152;
+
+    private static readonly string[] Sources = ["external-mp3hd-clicks-st44-cbr128.mp3", "external-mp3hd-chord-st48-vbr2.mp3", "external-mp3hd-chord-mo32-cbr64.mp3", "external-mp3hd-sparse-5s-st44.mp3"];
+
+    public static TheoryData<string, string> Cases
+    {
+        get
+        {
+            var data = new TheoryData<string, string>();
+            foreach (string source in Sources)
+            {
+                foreach (string damage in new[] { "lossless flipped", "lossless zeroed", "main data flipped", "frame zeroed", "frame removed", "frame doubled", "cut" })
+                {
+                    data.Add(source, damage);
+                }
+            }
+
+            return data;
+        }
+    }
+
+    [Theory]
+    [MemberData(nameof(Cases))]
+    public void Only_samples_close_to_the_undamaged_decode_are_measured(string source, string damage)
+    {
+        byte[] file = File.ReadAllBytes(Path.Combine(Fixtures.FixtureDirectory, "mpeg-audio/mp3hd", source));
+        Report probe = Analyzer.CreateDefault().Analyze("probe.mp3", new MemoryStream(file));
+        Node[] lossless = Nodes(probe.Root, "Lossless Frames").SelectMany(n => n.Children).Where(n => n.Name == "Lossless Frame").ToArray();
+        Node[] mp3 = Nodes(probe.Root, "MPEG Audio").SelectMany(n => n.Children).Where(n => n.Name == "Frame").ToArray();
+        (Dictionary<long, int[]> expected, _) = Decode(file);
+        long wrong = 0;
+        var leftOut = new List<long>();
+        int units = damage.StartsWith("lossless", StringComparison.Ordinal) ? lossless.Length : mp3.Length;
+
+        // The first frame of the list is the information frame. The long source is damaged at every seventh unit, which keeps the test's time down.
+        for (int i = damage.StartsWith("lossless", StringComparison.Ordinal) ? 0 : 1; i < units; i += units > 100 ? 7 : 1)
+        {
+            byte[] damaged = Damage(file, damage, damage.StartsWith("lossless", StringComparison.Ordinal) ? lossless[i] : mp3[i]);
+            (Dictionary<long, int[]> actual, List<(long First, long Samples)> spans) = Decode(damaged);
+            if (actual.Count == 0)
+            {
+                output.WriteLine($"unit {i}: not decoded as mp3HD");
+                continue;
+            }
+
+            long first = long.MaxValue;
+            long off = 0;
+            foreach ((long position, int[] samples) in actual)
+            {
+                if (!spans.Any(s => position >= s.First && position < s.First + s.Samples)
+                    && (!expected.TryGetValue(position, out int[]? want) || samples.Zip(want).Any(p => Math.Abs(p.First - p.Second) > Bound)))
+                {
+                    off++;
+                    first = Math.Min(first, position);
+                }
+            }
+
+            // Damage that neither a check nor a finding about the data shows is outside what can be left out (docs/design/mp3hd.md, "Damage").
+            if (off > 0 && Findings(damaged).Any(code => code.StartsWith("mp3hd.", StringComparison.Ordinal)))
+            {
+                output.WriteLine($"unit {i}: {off} samples measured wrong from {first}");
+                wrong += off;
+            }
+
+            leftOut.Add(expected.Keys.LongCount(p => !actual.ContainsKey(p) || spans.Any(s => p >= s.First && p < s.First + s.Samples)));
+        }
+
+        output.WriteLine($"left out of {expected.Count}: least {leftOut.Min()}, average {leftOut.Average():F0}, most {leftOut.Max()}");
+        Assert.Equal(0, wrong);
+    }
+
+    private static IEnumerable<string> Findings(byte[] file) =>
+        Analyzer.CreateDefault().Analyze("damaged.mp3", new MemoryStream(file), new AnalysisOptions { Decoding = new DecodeOptions() }).Findings.Select(f => f.Code);
+
+    private static byte[] Damage(byte[] file, string damage, Node frame)
+    {
+        int at = (int)frame.Offset, length = (int)frame.Length;
+        byte[] copy = [.. file];
+        switch (damage)
+        {
+            case "lossless flipped":
+                copy[at + (length / 2)] ^= 0x10;
+                return copy;
+            case "lossless zeroed":
+                copy.AsSpan(at, length).Clear();
+                return copy;
+            case "main data flipped":
+                copy[at + length - 8] ^= 0x10;
+                return copy;
+            case "frame zeroed":
+                copy.AsSpan(at, length).Clear();
+                return copy;
+            case "frame removed":
+                return [.. file[..at], .. file[(at + length)..]];
+            case "frame doubled":
+                return [.. file[..(at + length)], .. file[at..]];
+            default:
+                return file[..(at + (length / 2))];
+        }
+    }
+
+    private static IEnumerable<Node> Nodes(Node node, string name) =>
+        (node.Name == name ? [node] : Enumerable.Empty<Node>()).Concat(node.Children.SelectMany(c => Nodes(c, name)));
+
+    // The decoded samples by position, and the spans that the measurements leave out.
+    private static (Dictionary<long, int[]> Samples, List<(long First, long Samples)> LeftOut) Decode(byte[] file)
+    {
+        var sink = new PositionSink();
+        var spans = new List<(long, long)>();
+        Analyzer.CreateDefault().Analyze("damaged.mp3", new MemoryStream(file), new AnalysisOptions
+        {
+            Decoding = new DecodeOptions { Output = sink.Declare, Measure = new MeasureOptions { LeftOut = (first, samples) => spans.Add((first, samples)) } },
+        });
+        return (sink.Samples, spans);
+    }
+
+    private sealed class PositionSink : IPcmSink
+    {
+        private int _bits;
+
+        public Dictionary<long, int[]> Samples { get; } = [];
+
+        public IPcmSink Declare(DecodedStream stream)
+        {
+            _bits = stream.Format.BitsPerSample;
+            return this;
+        }
+
+        public void Write(PcmBlock block)
+        {
+            // Analyzed as MP3: nothing is restored.
+            if (_bits != 16)
+            {
+                return;
+            }
+
+            var bytes = new byte[CanonicalPcm.ByteCount(block, _bits)];
+            CanonicalPcm.Write(block, _bits, bytes);
+            int channels = bytes.Length / (2 * block.Length);
+            for (int i = 0; i < block.Length; i++)
+            {
+                var values = new int[channels];
+                for (int c = 0; c < channels; c++)
+                {
+                    values[c] = BitConverter.ToInt16(bytes, 2 * ((i * channels) + c));
+                }
+
+                Samples[block.Position + i] = values;
+            }
+        }
+
+        public void End(long samples)
+        {
+        }
+    }
+}

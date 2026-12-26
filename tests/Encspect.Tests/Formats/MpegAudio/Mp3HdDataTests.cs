@@ -196,6 +196,21 @@ public class Mp3HdDataTests
         Assert.Equal(1, report.Streams[0].Verification!.Checksums.Single(c => c.Name == "lossless granule check").Failed);
     }
 
+    // A zeroed frame says nothing about its check; the table's entry for the frames after it shows that the reading has left its place, and finds it again.
+    [Fact]
+    public void A_lost_place_is_found_again_at_the_next_table_entry()
+    {
+        byte[] frames = [.. Mp3HdBuilder.FixtureFrames];
+        frames.AsSpan((int)Mp3HdBuilder.FixtureFrameSizes.Take(5).Sum(), (int)Mp3HdBuilder.FixtureFrameSizes[5]).Clear();
+
+        Report report = new Mp3HdBuilder { FrameData = frames }.Analyze();
+
+        Finding finding = Assert.Single(report.Findings, f => f.Code == "mp3hd.position-lost");
+        Assert.True(finding.Message.Contains("the first stretch from lossless frame 5 to 6", StringComparison.Ordinal), finding.Message);
+        Assert.DoesNotContain(report.Findings, f => f.Code is "mp3hd.data-mismatch" or "mp3hd.frame-invalid" or "mp3hd.frames-missing" or "parse.failed");
+        Assert.Equal(("mp3HD", 0), (report.Streams[0].Codec, report.Streams[0].LostSamples));
+    }
+
     // Frames of another stream: most checks fail, so the data are said not to belong, and nothing is verified.
     [Fact]
     public void Frames_of_another_encode_do_not_belong()

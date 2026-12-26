@@ -16,6 +16,9 @@ public sealed class MeasureOptions
     // For tests: called with "open" when a stream's measurer is made, "block" before each block is measured and "result" before the figures are
     // made, so a test can raise the exception a bug in a measurement would (measure.failed) at each of the three.
     internal Action<string>? Probe { get; init; }
+
+    // For tests: called with every span of written positions that the measurements leave out, so a test can hold the spans, which the report only counts.
+    internal Action<long, long>? LeftOut { get; init; }
 }
 
 [Flags]

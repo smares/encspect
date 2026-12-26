@@ -10,7 +10,9 @@ internal static class Mp3HdLentLayout
     public const int Count = BlockType + 1;
     public const int GranuleStride = Count + 1;
 
-    // In the first channel's buffer: whether the unit is written from the MP3 frame alone.
+    // In the first channel's buffer: whether the unit is written from the MP3 frame alone, and the samples after the unit that depend on what failed in it and
+    // are left out of the measurements with it.
     public const int IsCoreAlone = 2 * GranuleStride;
-    public const int PerChannel = IsCoreAlone + 1;
+    public const int Tail = IsCoreAlone + 1;
+    public const int PerChannel = Tail + 1;
 }

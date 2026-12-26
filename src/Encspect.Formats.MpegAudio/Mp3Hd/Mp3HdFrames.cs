@@ -16,7 +16,8 @@ internal enum Mp3HdCheck : byte
 internal readonly record struct Mp3HdGranule(int Offset, int CheckStart, int End, ushort CheckValue, byte CheckBits, byte StereoMode, Mp3HdCheck Check);
 
 // One lossless frame: its place in the payload and its granules. The last frame may hold only the first.
-internal readonly record struct Mp3HdFrame(long Position, int Length, Mp3HdGranule First, Mp3HdGranule Second, int Granules)
+// A lost frame has no granules to read; of a run of lost frames the first holds the run's bytes and the others none.
+internal readonly record struct Mp3HdFrame(long Position, int Length, Mp3HdGranule First, Mp3HdGranule Second, int Granules, bool IsLost = false)
 {
     public Mp3HdGranule Granule(int index) => index == 0 ? First : Second;
 }
