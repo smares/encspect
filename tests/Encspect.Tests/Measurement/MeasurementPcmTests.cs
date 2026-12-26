@@ -235,11 +235,10 @@ public class MeasurementPcmTests
         Assert.DoesNotContain(report.Findings, f => f.Code.StartsWith("measure.", StringComparison.Ordinal) || f.Code.StartsWith("decode.", StringComparison.Ordinal));
     }
 
-    // Streams that decode no frame but whose parser states samples (a frame that differs from STREAMINFO, a bad first block, a cut seek table, a header
+    // Streams that decode no frame but whose parser states samples (a bad first block, a cut seek table, a header
     // that states too much data) or hold none in a FLAC or Monkey's Audio file are `Stopped`, as before the PCM route: only a stream whose setup states
     // 0 samples and which was handed no frame says "holds no samples" (a PCM stream with no sample frame).
     [Theory]
-    [InlineData("flac/built-frame-differs-from-streaminfo.flac")]
     [InlineData("flac/built-metadata-truncated.flac")]
     [InlineData("fuzz/flac-findings-on-unlisted-metadata-blocks.bin")]
     [InlineData("wavpack/built-channel-info-after-bad-block.wv")]

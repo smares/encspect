@@ -178,6 +178,14 @@ internal static class RawReader
         long end = source.End;
         long skipFrom = -1;
         int step = 0;
+
+        // Started before the first walk, so that it stores its samples in the session's buffers. A header that agrees with STREAMINFO gives
+        // the stream's layout whether its frame turns out intact or not; otherwise the first frame's checksums decide (State.AddFrame).
+        if (lends && scanner.IsHeaderAt(position))
+        {
+            s.StartSession();
+        }
+
         while (position < end)
         {
             if (++step % 64 == 0)

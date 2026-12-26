@@ -326,6 +326,12 @@ public sealed class FlacCodecParser : ICodecParser
                 return;
             }
 
+            // As in RawReader: started before the walk where the header and STREAMINFO give the same layout.
+            if (s.Info is { } info && header.Channels == info.Channels && header.BitsPerSample == info.BitsPerSample)
+            {
+                s.StartSession();
+            }
+
             IDecodeSession? session = s.Session is { IsDecoding: true } active ? active : null;
             FrameWalk walk = FrameWalker.Walk(data, header, _facts, session, _logs);
             EntryStatus status = EntryStatus.None;

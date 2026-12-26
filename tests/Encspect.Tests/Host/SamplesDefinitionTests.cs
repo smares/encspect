@@ -229,10 +229,6 @@ public class SamplesDefinitionTests
     // The per-format owners keep their group: a listed file that comes to equal fails the test, so the list never keeps a stale entry.
     private static readonly Dictionary<string, string> EqualityExceptions = new()
     {
-        #region FLAC
-        ["flac/built-frame-differs-from-streaminfo.decode.json"] = Reasons.flac,
-        #endregion
-
         #region ADPCM and GSM 6.10
         ["aiff/built-aifc-gsm-bad-magic.decode.json"] = Reasons.gsmInvalidFrame,
         #endregion
@@ -346,9 +342,6 @@ public class SamplesDefinitionTests
 
         public const string aacdiscardpadding =
             "Matroska's DiscardPadding trims the stream's samples, which is all the AAC report states (it has no Coded Samples figure), while the decoder decodes the coded stage";
-
-        public const string flac =
-            "the decoder refuses every frame because the frame's block size disagrees with STREAMINFO; the parser reads the frames";
 
         public const string monkeysaudio =
             "the decoder stops at or refuses a frame that the parser reads without flagging it (units a decoder refuses for a reason the parser does not check show only in the measurements)";
