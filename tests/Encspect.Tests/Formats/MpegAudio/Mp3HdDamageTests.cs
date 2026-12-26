@@ -53,9 +53,9 @@ public class Mp3HdDamageTests(ITestOutputHelper output)
             (Dictionary<long, int[]> actual, List<(long First, long Samples)> spans, string[] findings) = Decode(damaged);
             Assert.DoesNotContain(findings, code => code is "parse.failed" or "decode.failed" or "measure.failed");
 
-            // One damaged place does not make the data another encode's. A frame removed or doubled without lost sync renumbers nothing, and a cut stream has
-            // nothing past the cut: there they can.
-            if (damage is not ("frame removed" or "frame doubled" or "cut"))
+            // One damaged place does not make the data another encode's. A frame removed or doubled without lost sync renumbers nothing, bytes inserted before
+            // most of the stream move the numbers after them, and a cut stream has nothing past the cut: there they can.
+            if (damage is not ("frame removed" or "frame doubled" or "bytes inserted" or "cut"))
             {
                 Assert.DoesNotContain("mp3hd.data-mismatch", findings);
             }
