@@ -210,14 +210,15 @@
   {
    "codec": "FLAC",
    "sample_rate": 48000,
-   "channels": 1,
+   "channels": 2,
    "samples": 24000,
    "duration": 0.5,
-   "bits_per_sample": 24,
+   "bits_per_sample": 16,
    "average_bitrate": 698.336,
    "lost_samples": 0,
    "layout": [
-    "front center"
+    "front left",
+    "front right"
    ]
   }
  ],
@@ -295,8 +296,8 @@
    "problem": "channels"
   }
  ],
- "decoded_samples": 0,
- "decoded_pcm_md5": "d41d8cd98f00b204e9800998ecf8427e",
+ "decoded_samples": 24000,
+ "decoded_pcm_md5": "6339e0d8d1e5dc3bc3b480ecfe393edb",
  "verification": {
   "default": {
    "isVerified": null,
@@ -329,7 +330,7 @@
    ]
   },
   "verify": {
-   "isVerified": null,
+   "isVerified": true,
    "decoding": "decoded",
    "checksums": [
     {
@@ -353,7 +354,7 @@
      "covers": "decodedAudio",
      "coversAllAudio": true,
      "stored": 1,
-     "checked": 0,
+     "checked": 1,
      "failed": 0
     }
    ]
@@ -366,10 +367,10 @@
    "length": 51950
   }
  ],
- "description": "The frames code 44,100 Hz, 16 bits and two channels in their headers; STREAMINFO says 48,000 Hz, 24 bits and one channel.",
+ "description": "The frames code 44,100 Hz, 16 bits and two channels in their headers; STREAMINFO says 48,000 Hz, 24 bits and one channel. The audio is decoded with the headers' channels and bit depth, and the MD5, computed over those samples, holds.",
  "crosscheck": {
   "flac_test": false,
-  "decodes": false,
+  "decodes": true,
   "ffmpeg": true
  }
 }

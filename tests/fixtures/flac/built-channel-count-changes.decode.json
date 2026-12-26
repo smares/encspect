@@ -1,0 +1,35 @@
+{
+  "verification": {
+    "decoding": "Decoded",
+    "decodedSamples": 768,
+    "isVerified": true,
+    "checksums": [
+      {
+        "name": "frame header CRC-8",
+        "stored": 5,
+        "checked": 5,
+        "failed": 0
+      },
+      {
+        "name": "frame CRC-16",
+        "stored": 5,
+        "checked": 5,
+        "failed": 0
+      },
+      {
+        "name": "STREAMINFO MD5",
+        "stored": 1,
+        "checked": 1,
+        "failed": 0
+      }
+    ]
+  },
+  "findings": [
+    {
+      "code": "flac.layout-changed",
+      "severity": "Warning",
+      "count": 1,
+      "message": "From the frame at 0x748 on, 2 frames have another channel count or bit depth than the output\u0027s 2 channels of 16 bits: 512 samples per channel are decoded and in the MD5, but not written or measured."
+    }
+  ]
+}

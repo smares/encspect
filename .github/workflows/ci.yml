@@ -1484,6 +1484,22 @@ jobs:
     steps:
       - uses: actions/checkout@v5
 
+      - name: Name the week
+        id: week
+        run: echo "name=$(date -u +%G-W%V)" >> "$GITHUB_OUTPUT"
+
+      # The decoder test bench's files, about 300 MB: kept between runs as the other jobs keep their pinned downloads (see the mpeg-crosscheck job).
+      - name: Cache the pinned downloads
+        id: downloads-cache
+        uses: actions/cache/restore@v6
+        with:
+          path: .cache/downloads
+          key: downloads-${{ github.job }}-${{ steps.week.outputs.name }}-${{ hashFiles('tests/conformance/*.json') }}
+          restore-keys: downloads-${{ github.job }}-
+
+      - name: Drop downloads nobody has used for a month
+        run: find .cache/downloads -type f -mtime +30 -delete 2>/dev/null || true
+
       # flac 1.5.0, ffmpeg 8.0.1 and MediaInfo 26.01 from Ubuntu 26.04, the versions the scripts assert (the
       # manifests were checked with 1.4.3, 6.1.1 and 24.01).
       - name: Install flac, ffmpeg and mediainfo
@@ -1513,19 +1529,35 @@ jobs:
           fi
 
       - uses: ./.github/actions/setup-dotnet
-        if: steps.ebu.outputs.pinned == 'true'
         with:
           dotnet-version: 10.0.x
 
       - name: Build the CLI
-        if: steps.ebu.outputs.pinned == 'true'
         run: dotnet build --configuration Release src/Encspect.Cli
+
+      # The FLAC decoder test bench (CC0), downloaded at pinned SHA-256s: what the analyzer does with each of its 86 files is as recorded.
+      - name: Check the FLAC decoder test bench
+        run: python3 scripts/fixtures/check_flac_test_bench.py
 
       - name: Check the analyzer against the EBU loudness test set
         if: steps.ebu.outputs.pinned == 'true'
         env:
           ENCSPECT_PRIVATE_TOKEN: ${{ secrets.ENCSPECT_PRIVATE_TOKEN }}
         run: python3 scripts/fixtures/check_ebu_loudness_set.py
+
+      - name: Save the pinned downloads
+        if: success() && steps.downloads-cache.outputs.cache-hit != 'true' && hashFiles('.cache/downloads/**') != ''
+        uses: actions/cache/save@v6
+        with:
+          path: .cache/downloads
+          key: downloads-${{ github.job }}-${{ steps.week.outputs.name }}-${{ hashFiles('tests/conformance/*.json') }}
+
+      - name: Save the pinned downloads of a failed job
+        if: (failure() || cancelled()) && hashFiles('.cache/downloads/**') != ''
+        uses: actions/cache/save@v6
+        with:
+          path: .cache/downloads
+          key: downloads-${{ github.job }}-${{ steps.week.outputs.name }}-${{ hashFiles('tests/conformance/*.json') }}-failed-${{ github.run_id }}-${{ github.run_attempt }}
 
   tta-crosscheck:
     name: TTA fixtures agree with FFmpeg, MediaInfo and libtta-c's tta

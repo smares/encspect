@@ -39,6 +39,9 @@ public sealed record ChecksumTally
     // of the reason read from the decoding's status.
     public string? NotComparedReason { get; init; }
 
+    // Why a compared checksum does not cover all of the audio, where the parser knows it: the text output gives it where nothing covers all.
+    public string? PartialReason { get; init; }
+
     // Not compared: decoding off or stopped, a frame not decoded, a frame the data cuts short.
     public long NotChecked => Stored - Checked;
 }

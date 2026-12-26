@@ -10,8 +10,9 @@ internal sealed class FrameDecoder : IFrameDecoder
     internal const long VerbatimSampleUnits = 8;
 
     private readonly DecodeContext _context;
-    private readonly StreamInfoBlock _info;
-    private readonly MappedBytes _configuration;
+    // STREAMINFO, where the stream has one.
+    private readonly StreamInfoBlock? _info;
+    private readonly MappedBytes? _configuration;
     private readonly Md5 _md5 = new();
     private readonly int _bytesPerSample;
     private IPcmSink? _sink;
@@ -20,14 +21,22 @@ internal sealed class FrameDecoder : IFrameDecoder
     private int[] _output = [];
     private byte[] _bytes = [];
     private bool _isIncomplete;
+    // For a frame of 32 bits per sample: the samples, planar as _output, whose value did not fit 32 bits.
+    private bool[] _overflowed = [];
     private readonly OutOfRangeSamples _outOfRange = new();
+    // Frames that are not written are confined like the others, for the MD5, and reported nowhere: the finding is about samples written.
+    private readonly OutOfRangeSamples _unwrittenOutOfRange = new();
+    // The frames of another layout than the output's: decoded and hashed, not written.
+    private long _otherLayoutSamples;
+    private long _otherLayoutFrames;
+    private Node? _firstOtherLayout;
 
-    public FrameDecoder(DecodeContext context, StreamInfoBlock info, MappedBytes configuration)
+    public FrameDecoder(DecodeContext context, StreamInfoBlock? info, MappedBytes? configuration)
     {
         _context = context;
         _info = info;
         _configuration = configuration;
-        _bytesPerSample = CanonicalPcm.BytesPerSample(info.BitsPerSample);
+        _bytesPerSample = CanonicalPcm.BytesPerSample(context.Setup.BitsPerSample);
     }
 
     public int Decode(in CodedFrame frame)
@@ -44,17 +53,13 @@ internal sealed class FrameDecoder : IFrameDecoder
             throw new InvalidDataException("The frame does not start with a header that reads");
         }
 
-        header = header.Resolve(_info.SampleRate, _info.BitsPerSample);
+        header = header.Resolve(_info?.SampleRate ?? 0, _info?.BitsPerSample ?? 0);
+        // The output has one layout for the whole stream (the setup's), so a frame of another one is not written into it. It is still
+        // decoded, since STREAMINFO's MD5 covers every frame, each in its own layout.
         int channels = header.Channels;
-        if (channels != _info.Channels)
-        {
-            throw new InvalidDataException($"The frame has {Counts.Of(channels, "channel", "channels")}, but STREAMINFO says {_info.Channels}");
-        }
-
-        if (header.BitsPerSample != _info.BitsPerSample)
-        {
-            throw new InvalidDataException($"The frame has {Counts.Of(header.BitsPerSample, "bit", "bits")} per sample, but STREAMINFO says {_info.BitsPerSample}");
-        }
+        int frameBits = header.BitsPerSample;
+        bool isWritten = channels == _context.Setup.Channels && frameBits == _context.Setup.BitsPerSample;
+        int bytesPerSample = CanonicalPcm.BytesPerSample(frameBits);
 
         int n = header.BlockSize;
         if ((long)Math.Max(n, frame.Samples) * channels > FlacDecoder.MaxSamplesPerFrame)
@@ -66,7 +71,7 @@ internal sealed class FrameDecoder : IFrameDecoder
 
         // The work is charged before it is done (docs/design/decoders.md, "Work instead of samples"): the fixed work of each sample
         // of each channel, and 16 a byte for a frame this decoder reads itself (a walked frame's reading is the parser's).
-        long perSample = DecodeWork.ForSample(_bytesPerSample);
+        long perSample = DecodeWork.ForSample(bytesPerSample);
         _context.AddWork(checked(perSample * channels * n));
         if (!frame.IsWalked)
         {
@@ -117,36 +122,74 @@ internal sealed class FrameDecoder : IFrameDecoder
         }
 
         _context.AddWork(checked(((DecodeWork.PerTap * taps) + (VerbatimSampleUnits * verbatim)) * n));
-        for (int c = 0; c < channels; c++)
+        bool isFullWidth = header.BitsPerSample == 32;
+        Span<bool> marks = default;
+        if (isFullWidth)
         {
-            Restore(narrow.Slice(c * stride, stride), needsWide ? wide.Slice(c * stride, stride) : default, n, header.BitsPerSample + (header.IsSide(c) ? 1 : 0));
+            if (_overflowed.Length < channels * n)
+            {
+                _overflowed = new bool[channels * n];
+            }
+
+            marks = _overflowed.AsSpan(0, channels * n);
+            marks.Clear();
         }
 
-        Combine(header, narrow, wide, stride, n);
-        if (header.BitsPerSample < 32)
+        bool hasOverflow = false;
+        for (int c = 0; c < channels; c++)
         {
-            // The decoded samples must lie within the stream's bit depth (RFC 9639, section 5); a client can pass libFLAC's encoder samples that were not sign-extended (stream_encoder.h).
-            // For depths of whole bytes the stored MD5 covers the low bytes (section 8.2); for others the specification hashes the sign-extended sample, which this output is.
-            _outOfRange.Confine(_output, n, channels, n, header.BitsPerSample, frame.FirstSample, frame);
+            hasOverflow |= Restore(narrow.Slice(c * stride, stride), needsWide ? wide.Slice(c * stride, stride) : default, n, header.BitsPerSample + (header.IsSide(c) ? 1 : 0),
+                isFullWidth ? marks.Slice(c * n, n) : default);
+        }
+
+        hasOverflow |= Combine(header, narrow, wide, stride, n, marks);
+
+        // The decoded samples must lie within the stream's bit depth (RFC 9639, section 5); a client can pass libFLAC's encoder samples that were not sign-extended (stream_encoder.h).
+        // For depths of whole bytes the stored MD5 covers the low bytes (section 8.2); for others the specification hashes the sign-extended sample, which this output is.
+        // At 32 bits a value outside the depth is one that did not fit the output, which the reconstruction has marked.
+        if (!isFullWidth)
+        {
+            (isWritten ? _outOfRange : _unwrittenOutOfRange).Confine(_output, n, channels, n, header.BitsPerSample, frame.FirstSample, frame);
+        }
+        else if (hasOverflow && isWritten)
+        {
+            CountMarks(marks, channels, n, frame);
         }
 
         var block = new PcmBlock(frame.FirstSample, n, channels, n, _output.AsSpan(0, channels * n));
-        _sink ??= _context.DeclareOutput(new PcmFormat(_info.SampleRate, channels, _info.BitsPerSample, SampleFormat.Integer) { ChannelLayout = Summary.Layout(channels) });
+        int size = channels * n * bytesPerSample;
+        if (_bytes.Length < size)
+        {
+            _bytes = new byte[size];
+        }
+
+        CanonicalPcm.Write(block, frameBits, _bytes);
+        _md5.AppendData(_bytes.AsSpan(0, size));
+        if (!isWritten)
+        {
+            WithholdOtherLayout(frame, n);
+            return 0;
+        }
+
+        _sink ??= _context.DeclareOutput(new PcmFormat(_info?.SampleRate ?? header.SampleRate, channels, frameBits, SampleFormat.Integer) { ChannelLayout = Summary.Layout(channels) });
         if (frame.FollowsGap)
         {
             _context.BreakMeasurements(frame.FirstSample);
         }
 
         _sink.Write(block);
-        int size = channels * n * _bytesPerSample;
-        if (_bytes.Length < size)
-        {
-            _bytes = new byte[size];
-        }
-
-        CanonicalPcm.Write(block, _info.BitsPerSample, _bytes);
-        _md5.AppendData(_bytes.AsSpan(0, size));
         return n;
+    }
+
+    private void WithholdOtherLayout(in CodedFrame frame, int samples)
+    {
+        _firstOtherLayout ??= FrameNode(frame);
+        _otherLayoutFrames++;
+        _otherLayoutSamples += samples;
+        if (frame.FirstSample >= 0)
+        {
+            _context.Withhold(frame.FirstSample, samples, WithholdReason.ModeTransition);
+        }
     }
 
     // Equal in name, offset and length to the parser's node of the frame.
@@ -189,8 +232,9 @@ internal sealed class FrameDecoder : IFrameDecoder
         }
     }
 
-    // Rebuilds one channel in place: the predictor, then the wasted bits.
-    private static void Restore(Span<int> narrow, Span<long> wide, int n, int sampleBits)
+    // Rebuilds one channel in place: the predictor, then the wasted bits. For a channel of 32 bits, `marks` is its samples' flags: set where the value
+    // did not fit 32 bits, and returned true. A side channel of 33 bits keeps its exact value in the wide plane.
+    private bool Restore(Span<int> narrow, Span<long> wide, int n, int sampleBits, Span<bool> marks)
     {
         Span<int> meta = narrow[n..];
         var type = (SubframeType)meta[SubframeLayout.Type];
@@ -222,10 +266,11 @@ internal sealed class FrameDecoder : IFrameDecoder
                 }
             }
 
-            return;
+            return false;
         }
 
         Span<int> samples = narrow[..n];
+        bool hasOverflow = false;
         switch (type)
         {
             case SubframeType.Constant:
@@ -233,26 +278,80 @@ internal sealed class FrameDecoder : IFrameDecoder
                 break;
             case SubframeType.Fixed:
                 Prediction.RestoreFixed(samples, order, n);
+                if (!marks.IsEmpty)
+                {
+                    hasOverflow = MarkOverflows(samples, Prediction.FixedCoefficients(order), order, 0, n, false, marks);
+                }
+
                 break;
             case SubframeType.Lpc:
                 int precision = meta[SubframeLayout.Precision];
-                Prediction.RestoreLpc(samples, meta.Slice(SubframeLayout.Coefficients, order), order, meta[SubframeLayout.Shift], n, Prediction.FitsInt(bits, precision, order));
+                Span<int> coefficients = meta.Slice(SubframeLayout.Coefficients, order);
+                int shift = meta[SubframeLayout.Shift];
+                bool isNarrow = Prediction.FitsInt(bits, precision, order);
+                bool hasWrapped = Prediction.RestoreLpc(samples, coefficients, order, shift, n, isNarrow);
+                // A 32-bit sum does not tell that it wrapped. None did where every sample keeps to its bits (fewer than 32 here): each sum is then below
+                // 2^31 and each prediction too small for a value that wrapped to come back inside them.
+                if (!marks.IsEmpty && (hasWrapped || (isNarrow && !KeepsToBits(samples, bits))))
+                {
+                    hasOverflow = MarkOverflows(samples, coefficients, order, shift, n, isNarrow, marks);
+                }
+
                 break;
         }
 
         if (wasted > 0)
         {
+            if (!marks.IsEmpty && !KeepsToBits(samples, bits))
+            {
+                for (int i = 0; i < n; i++)
+                {
+                    if ((samples[i] << wasted) >> wasted != samples[i])
+                    {
+                        marks[i] = true;
+                        hasOverflow = true;
+                    }
+                }
+            }
+
             for (int i = 0; i < n; i++)
             {
                 samples[i] <<= wasted;
             }
         }
+
+        return hasOverflow;
     }
 
-    // Undoes the channel assignment and writes the planar output (RFC 9639, section 9.2.3 for the side channel's extra bit).
+    // Whether every sample, before the shift by the wasted bits, is a value of `bits` bits (fewer than 32).
+    private static bool KeepsToBits(ReadOnlySpan<int> samples, int bits) => samples.IndexOfAnyExceptInRange(-(1 << (bits - 1)), (1 << (bits - 1)) - 1) < 0;
+
+    // Sums the prediction a second time: for every fixed subframe of 32 bits, and for a linear one where a sample wrapped or may have.
+    private bool MarkOverflows(ReadOnlySpan<int> samples, ReadOnlySpan<int> coefficients, int order, int shift, int n, bool isNarrow, Span<bool> marks)
+    {
+        _context.AddWork(checked(DecodeWork.PerTap * order * n));
+        return Prediction.MarkOverflows(samples, coefficients, order, shift, n, isNarrow, marks);
+    }
+
+    private void CountMarks(ReadOnlySpan<bool> marks, int channels, int n, in CodedFrame frame)
+    {
+        for (int c = 0; c < channels; c++)
+        {
+            for (int i = 0; i < n; i++)
+            {
+                if (marks[(c * n) + i])
+                {
+                    _outOfRange.Add(frame.FirstSample + i, c, frame);
+                }
+            }
+        }
+    }
+
+    // Undoes the channel assignment and writes the planar output (RFC 9639, section 9.2.3 for the side channel's extra bit). With `marks` (32 bits per
+    // sample), an output that did not fit 32 bits is marked, and the answer is true.
     // Compiled optimized at the first call and not tiered (docs/development.md, "Hot loops and tiering").
     [MethodImpl(MethodImplOptions.AggressiveOptimization)]
-    private void Combine(in FrameHeader header, Span<int> narrow, Span<long> wide, int stride, int n)
+    private bool Combine(in FrameHeader header, Span<int> narrow, Span<long> wide, int stride, int n, Span<bool> marks)
     {
         int channels = header.Channels;
         Span<int> output = _output;
@@ -263,16 +362,15 @@ internal sealed class FrameDecoder : IFrameDecoder
                 narrow.Slice(c * stride, n).CopyTo(output.Slice(c * n, n));
             }
 
-            return;
+            return false;
         }
 
-        int first = 0;
         int second = stride;
         bool firstIsWide = !wide.IsEmpty && narrow[n + SubframeLayout.IsWide] != 0;
         bool secondIsWide = !wide.IsEmpty && narrow[stride + n + SubframeLayout.IsWide] != 0;
         for (int i = 0; i < n; i++)
         {
-            long a = firstIsWide ? wide[first + i] : narrow[first + i];
+            long a = firstIsWide ? wide[i] : narrow[i];
             long b = secondIsWide ? wide[second + i] : narrow[second + i];
             switch (header.Assignment)
             {
@@ -291,13 +389,51 @@ internal sealed class FrameDecoder : IFrameDecoder
                     break;
             }
         }
+
+        // A second pass, so that the loop above costs no more for the depths that cannot leave their output.
+        bool hasOverflow = false;
+        for (int i = 0; i < n && !marks.IsEmpty; i++)
+        {
+            (long left, long right) = Undo(header.Assignment, firstIsWide ? wide[i] : narrow[i], secondIsWide ? wide[second + i] : narrow[second + i]);
+            if (left != (int)left || right != (int)right)
+            {
+                marks[i] |= left != (int)left;
+                marks[n + i] |= right != (int)right;
+                hasOverflow = true;
+            }
+        }
+
+        return hasOverflow;
+    }
+
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    private static (long Left, long Right) Undo(ChannelAssignment assignment, long a, long b)
+    {
+        switch (assignment)
+        {
+            case ChannelAssignment.LeftSide:
+                return (a, a - b);
+            case ChannelAssignment.SideRight:
+                return (a + b, b);
+            default:
+                long mid = (a << 1) | (b & 1);
+                return ((mid + b) >> 1, (mid - b) >> 1);
+        }
     }
 
     public IReadOnlyList<ChecksumResult> Finish(DecodeEnd end)
     {
-        _outOfRange.Report(_context, "flac.sample-out-of-range", _info.BitsPerSample, "STREAMINFO states", "frame");
+        int streamBits = _context.Setup.BitsPerSample;
+        _outOfRange.Report(_context, "flac.sample-out-of-range", streamBits, _info?.BitsPerSample == streamBits ? "STREAMINFO states" : "the frames state", "frame");
+        if (_firstOtherLayout is { } first)
+        {
+            string hashed = _configuration is null || StreamInfoBlock.IsMd5Unknown(_configuration.Span) ? "decoded, but not written or measured" : "decoded and in the MD5, but not written or measured";
+            _context.AddFinding(Severity.Warning, "flac.layout-changed",
+                $"From the frame at 0x{first.Offset:X} on, {Counts.Of(_otherLayoutFrames, "frame has", "frames have")} another channel count or bit depth than the output's {Counts.Of(_context.Setup.Channels, "channel", "channels")} of {streamBits} bits: {Counts.Of(_otherLayoutSamples, "sample", "samples")} per channel {Counts.Agree(_otherLayoutSamples, "is", "are")} {hashed}.",
+                first);
+        }
 
-        if (!end.IsComplete || _isIncomplete || StreamInfoBlock.IsMd5Unknown(_configuration.Span))
+        if (!end.IsComplete || _isIncomplete || _configuration is null || StreamInfoBlock.IsMd5Unknown(_configuration.Span))
         {
             return [];
         }

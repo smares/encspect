@@ -32,6 +32,7 @@ import aac_specs
 import asf_specs
 import blade_tool
 import check_eac3_samples
+import check_flac_test_bench
 import check_monkeys_audio_samples
 import check_mp3pro_samples
 import check_mpeg_sample_sets
@@ -187,6 +188,7 @@ def sources():
     yield from tak_tool.sources()
     yield from flac_tool.sources()
     yield from flac_encoders_tool.sources()
+    yield from check_flac_test_bench.sources()
     yield from ffmpeg_tool.sources()
     yield from ffmpeg91_tool.sources()
     yield from make_lossywav_fixtures.sources()

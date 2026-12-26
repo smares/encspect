@@ -100,6 +100,8 @@ public sealed class FlacParser : IFormatParser
         state.Stream = stream;
         context.Root.Add(stream);
         RawReader.Run(state, new Source(reader), ProbeAllowance, LendsBuffers);
+        // Nothing after a tag inside the data is read (reported below), which the verification has to know.
+        state.UnreadBytes += window.End - reader.End - tags.Sum(t => Math.Min(t.End, window.End) - t.Offset);
         Summary.Finish(state, reader.Start, reader.End);
 
         long position = reader.End;

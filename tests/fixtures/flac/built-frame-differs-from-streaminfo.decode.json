@@ -1,8 +1,8 @@
 {
   "verification": {
     "decoding": "Decoded",
-    "decodedSamples": 0,
-    "isVerified": null,
+    "decodedSamples": 24000,
+    "isVerified": true,
     "checksums": [
       {
         "name": "frame header CRC-8",
@@ -19,17 +19,10 @@
       {
         "name": "STREAMINFO MD5",
         "stored": 1,
-        "checked": 0,
+        "checked": 1,
         "failed": 0
       }
     ]
   },
-  "findings": [
-    {
-      "code": "decode.frame-invalid",
-      "severity": "Warning",
-      "count": 6,
-      "message": "The flac decoder could not decode the frame at 0x2070: The frame has 2 channels, but STREAMINFO says 1."
-    }
-  ]
+  "findings": []
 }
