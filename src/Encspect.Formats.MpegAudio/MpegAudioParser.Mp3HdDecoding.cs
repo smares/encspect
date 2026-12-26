@@ -105,7 +105,9 @@ public sealed partial class MpegAudioParser
                     types[2 + c] = (byte)lines.BlockTypes[2 + c];
                 }
 
-                int granules = u == 0 ? 2 : lossless?.Granules ?? 2;
+                // Only the stream's last frame may hold one granule. Where the data end after a first granule and MP3 frames follow, the unit is decoded whole, the
+                // second granule without a residual, so that nothing after it moves.
+                int granules = u == 0 || u < audio.Count - 1 ? 2 : lossless?.Granules ?? 2;
                 int samples = u == 0 ? 0 : granules * Mp3HdResidual.Lines;
                 long sample = position;
                 position += samples;
@@ -122,9 +124,9 @@ public sealed partial class MpegAudioParser
                 bool fails = false;
                 for (int g = 0; g < granules; g++)
                 {
-                    bool isRead = lossless is { } frame && reader.TryReadResidual(frame.Position, frame, g, residuals[0], residuals[1]);
+                    bool isRead = lossless is { } frame && g < frame.Granules && reader.TryReadResidual(frame.Position, frame, g, residuals[0], residuals[1]);
                     hasResidual &= isRead;
-                    fails |= lossless is { } checkedFrame && (!isRead || checkedFrame.Granule(g).Check == Mp3HdCheck.Fails);
+                    fails |= lossless is { } checkedFrame && g < checkedFrame.Granules && (!isRead || checkedFrame.Granule(g).Check == Mp3HdCheck.Fails);
                     for (int c = 0; c < channels; c++)
                     {
                         Span<int> to0 = lent.Channel(c).Slice(g * Mp3HdLentLayout.GranuleStride, Mp3HdLentLayout.GranuleStride);

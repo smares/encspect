@@ -1,4 +1,5 @@
 using Encspect.Core;
+using Encspect.Host;
 
 namespace Encspect.Tests.Formats.MpegAudio;
 
@@ -209,6 +210,31 @@ public class Mp3HdDataTests
         Assert.True(finding.Message.Contains("the first stretch from lossless frame 5 to 6", StringComparison.Ordinal), finding.Message);
         Assert.DoesNotContain(report.Findings, f => f.Code is "mp3hd.data-mismatch" or "mp3hd.frame-invalid" or "mp3hd.frames-missing" or "parse.failed");
         Assert.Equal(("mp3HD", 0), (report.Streams[0].Codec, report.Streams[0].LostSamples));
+    }
+
+    // The data end after the first granule of a frame while the MP3 stream goes on: the unit is written whole, so that nothing after it moves.
+    [Fact]
+    public void Data_that_end_after_a_first_granule_move_nothing()
+    {
+        Node frame = Walk(new Mp3HdBuilder().Analyze().Root).First(n => n.Name == "Lossless Frames").Children.ElementAt(13);
+        Node first = frame.Children.First(n => n.Name == "Granule 0");
+        int upToFrame = (int)Mp3HdBuilder.FixtureFrameSizes.Take(13).Sum();
+        var sink = new LengthSink();
+
+        var builder = new Mp3HdBuilder { FrameData = Mp3HdBuilder.FixtureFrames[..(upToFrame + (int)first.Length)], LayerFlags = 0x48 };
+        byte[] file = [.. Mp3HdBuilder.Tag(Mp3HdBuilder.Frame(builder.Payload())), .. Mp3HdBuilder.Audio];
+        Report report = Analyzer.CreateDefault().Analyze("built.mp3", new MemoryStream(file), new AnalysisOptions { Decoding = new DecodeOptions { Output = _ => sink } });
+
+        Assert.Contains(report.Findings, f => f.Code == "mp3hd.frames-missing");
+        long position = 0;
+        foreach ((long at, int length) in sink.Blocks)
+        {
+            Assert.Equal(position, at);
+            position += length;
+        }
+
+        // 40 MP3 audio frames, the first of which gives no output.
+        Assert.Equal(39 * 1152, position);
     }
 
     // Frames of another stream: most checks fail, so the data are said not to belong, and nothing is verified.
@@ -738,5 +764,16 @@ public class Mp3HdDataTests
         }
 
         return [.. output];
+    }
+
+    private sealed class LengthSink : IPcmSink
+    {
+        public List<(long Position, int Length)> Blocks { get; } = [];
+
+        public void Write(PcmBlock block) => Blocks.Add((block.Position, block.Length));
+
+        public void End(long samples)
+        {
+        }
     }
 }

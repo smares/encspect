@@ -163,6 +163,7 @@ The unit is the MP3 frame with its lossless frame, 1,152 samples. The checks cou
 | MP3 frame unreadable, cut or without its main data | nothing | the unit lost, and the 2,880 samples after it withheld (after a gap) |
 | The MP3 frame's own CRC-16 fails | as decoded | the unit and the 2,880 samples after it (checksum failed) |
 
+- **Data that end after a frame's first granule** while MP3 frames follow: both granules are written, the second from the MP3 frame alone, so that nothing after moves.
 - **The core alone** ([decision 4](#decisions)): steps 2 and 4 with a residual of zero. This gives the lossy signal at the right position and level, from the same code. Switching to the MP3 decoder would shift the time line by 912 samples and need its start-up.
 - **Not seen:** damage that passes every check, as in an MP3 without CRC. It is outside the bound ("damage that nothing in the file reveals", [plan.md](../plan.md)) and listed under "not covered".
 - **Lost samples** are the units of rows 2 and 3.
@@ -377,7 +378,7 @@ Each one pull request, sizes without fixtures and goldens.
 1. **Route, header and table** (about 900 lines): `TagPayload` with unsynchronization, header, layers and table as nodes, their findings, the changed `Mp3Hd` in the host. The stream stays MP3.
 2. **Residuals, lines and checks** (about 1,300 lines): the bit reader, the Golomb code, dequantizer and joint stereo, the pairing of frames, the decision whether the data belong, lossless frames as nodes, the tally, two series; the Python model; the encodes.
 3. **The decoder** (about 1,200 lines and 60 KB of tables): generator, mapping, transform, trims; the stream becomes "mp3HD"; bitrate and compression ratio; both articles; work weights. Done when every encode is bit-exact.
-4. **Damage** (about 700 lines): first, data that end after the first granule of a frame while the MP3 stream goes on (the unit is written with 576 samples today, so that all that follows is 576 samples early; both granules are to be decoded, the second without a residual, and the unit withheld); spans, the core alone, finding the place again, changed files, crafted fixtures, the test over every unit, the table audit.
+4. **Damage** (about 700 lines): spans, the core alone, finding the place again, changed files, crafted fixtures, the test over every unit, the table audit.
 
 Steps 1 and 2 do not touch `--measure`. If 0.6 has to close early, they stand on their own.
 
