@@ -351,9 +351,10 @@ internal sealed class Mp3ProScan(int coreRate)
             DecideWithElement(ref record, framing, segment!);
         }
 
-        if (record.Decision == SbrDecision.Lost && record.Reason != SbrReason.Border)
+        if (record.Decision == SbrDecision.Lost)
         {
-            ResetAfterLost();
+            // A frame lost to its border has read its grid, so the next frame's border is still checked against where it ended.
+            ResetAfterLost(keepsBorder: record.Reason == SbrReason.Border);
         }
 
         if (KeepsRecords)
@@ -453,14 +454,18 @@ internal sealed class Mp3ProScan(int coreRate)
         record.Fault = fault;
     }
 
-    private void ResetAfterLost()
+    private void ResetAfterLost(bool keepsBorder)
     {
         Array.Clear(_references[0]);
         Array.Clear(_references[1]);
         Array.Clear(_noiseReferences[0]);
         Array.Clear(_noiseReferences[1]);
-        _lastBorder[0] = _lastBorder[1] = 0;
-        _skipBorder = true;
+        if (!keepsBorder)
+        {
+            _lastBorder[0] = _lastBorder[1] = 0;
+            _skipBorder = true;
+        }
+
         _skipRange[0] = _skipRange[1] = true;
     }
 

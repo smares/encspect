@@ -172,21 +172,31 @@ public class Mp3ProDamagedStateTests
     private const string Musicmatch = "mpeg-audio/mp3pro/external-musicmatch10-mp3pro-44k-cbr64.mp3";
     private const string MusicmatchPrefix = "mpeg-audio/mp3pro/derived-musicmatch10-mp3pro-44k-cbr64-";
 
-    [Fact]
-    public void A_frame_lost_to_its_border_keeps_the_noise_place_and_the_references()
+    // A border that differs across time costs the frames up to the next one coded across frequency (frame 3 to 39, and 117 to 130, both high bands of which Musicmatch 10 writes near silent), and
+    // the noise table's place goes on, so that what is written afterwards equals the undamaged decode. With two such frames in a row, the second one's border must still be checked, or the noise
+    // is at another place from frame 131 on (up to 62 LSB); written from the damaged frame on, the loud passage differs by up to 10,800 LSB.
+    [Theory]
+    [InlineData("border-mismatches.mp3", 3, 40)]
+    [InlineData("two-border-mismatches.mp3", 117, 131)]
+    public void A_frame_lost_to_its_border_is_waited_out_and_keeps_the_noise_place(string fixture, int lost, int resumes)
     {
-        // Frame 3 is lost (its first envelope is coded across time and its leading border differs). Musicmatch 10 decodes the file like the undamaged one; with the noise table's place
-        // restarted, or the frame's levels not kept as references, the frames from 5 to 164 differ by up to 5,375 LSB or are not written.
-        float[][] damaged = Decode(Load(MusicmatchPrefix + "border-mismatches.mp3"), 168);
+        float[][] damaged = Decode(Load(MusicmatchPrefix + fixture), 168);
         float[][] undamaged = Decode(Load(Musicmatch), 168);
 
-        // Frame 5 follows frames that are not written: its delayed output is not written either.
-        for (int i = 5; i < 165; i++)
+        for (int i = lost; i < resumes; i++)
         {
-            int from = i == 5 ? Mp3ProSpanTests.Delayed : 0;
+            Assert.True(IsSilent(damaged, i), $"frame {i} is written");
+        }
+
+        // The first frame written follows frames that are not: its delayed output is not written either. Frame 165 of the first file has a second damaged border.
+        for (int i = resumes; i < 165; i++)
+        {
+            int from = i == resumes ? Mp3ProSpanTests.Delayed : 0;
             Assert.True(Lsb(damaged, undamaged, i, from) <= 4.5, $"frame {i} differs from the undamaged decode by {Lsb(damaged, undamaged, i, from):F1} LSB");
         }
     }
+
+    private static bool IsSilent(float[][] samples, int frame) => samples.All(channel => channel.AsSpan(frame * Frame, Frame).IndexOfAnyExcept(0f) < 0);
 
     [Fact]
     public void The_blocks_above_the_top_band_are_not_written_after_an_unbuildable_header_that_follows_a_clear_continuity_bit()
@@ -201,6 +211,34 @@ public class Mp3ProDamagedStateTests
             Assert.True(Lsb(damaged, undamaged, i) <= 50, $"frame {i} differs from the undamaged decode by {Lsb(damaged, undamaged, i):F1} LSB");
         }
     }
+
+    [Fact]
+    public void The_continuity_bit_of_the_last_element_read_counts_across_a_frame_without_one()
+    {
+        // Frame 36's continuity bit is 0, frame 37 has no element and frame 38's header cannot be built: Musicmatch 10 writes no block above the top band.
+        float[][] damaged = Decode(Load(MusicmatchPrefix + "continuity-clear-then-no-element.mp3"), 168);
+        float[][] undamaged = Decode(Load(Musicmatch), 168);
+
+        for (int i = 147; i < 155; i++)
+        {
+            Assert.True(Lsb(damaged, undamaged, i) <= 50, $"frame {i} differs from the undamaged decode by {Lsb(damaged, undamaged, i):F1} LSB");
+        }
+    }
+
+    [Fact]
+    public void The_continuity_bit_of_an_element_that_fails_its_checksum_does_not_count()
+    {
+        // As the file above with the clear bit in frame 37, whose checksum is made wrong: Musicmatch 10 writes the blocks again, as where the bit is set.
+        byte[] data = Load(MusicmatchPrefix + "crossover-above-band-32.mp3");
+        Node checksum = Descendants(Analyzer.CreateDefault().Analyze("state.mp3", new MemoryStream(data)).Root).Where(node => node.Name == "SBR CRC").ElementAt(37);
+        data[(int)checksum.Offset] ^= (byte)(0x80 >> checksum.BitOffset!.Value);
+        float[][] damaged = Decode(data, 168);
+        float[][] undamaged = Decode(Load(Musicmatch), 168);
+
+        Assert.True(Lsb(damaged, undamaged, 148) > 5000, $"frame 148 differs from the undamaged decode by only {Lsb(damaged, undamaged, 148):F1} LSB");
+    }
+
+    private static IEnumerable<Node> Descendants(Node node) => node.Children.SelectMany(child => Descendants(child).Prepend(child));
 
     [Fact]
     public void The_blocks_above_the_top_band_are_not_written_after_a_level_out_of_range_that_no_header_follows()

@@ -140,8 +140,9 @@ internal sealed class Mp3ProFrameDecoder : IFrameDecoder
         int previous = _plan.Current - 1;
         // The tables stay unbuilt after a header whose tables cannot be built, as before a first header, so the slot-coded blocks above the top band that follow the previous header again are written, as Musicmatch 10 writes them.
         _keepsWide = frame.FollowsGap && previous >= 0 && previous < _plan.Scan.Records.Count && _plan.Scan.Records[previous].Reason == SbrReason.TablesNotBuilt;
-        // After an element with a continuity bit of 0, Musicmatch 10 does not widen the range at an unbuildable header (black box, docs/development.md): the next frame with tables is narrow again.
-        _isNarrowDue |= _keepsWide && previous > 0 && (_plan.Scan.Records[previous - 1].Flags & SbrFlags.ContinuityClear) != 0;
+        // Where the last element read carries a continuity bit of 0, Musicmatch 10 does not widen the range at an unbuildable header (black box, docs/development.md): the next frame with tables is
+        // narrow again. An element that fails its checksum does not count.
+        _isNarrowDue |= _keepsWide && LastReadClearsContinuity(previous);
         if (gap)
         {
             _lostSecond = CoreDependentFrames;
@@ -206,13 +207,7 @@ internal sealed class Mp3ProFrameDecoder : IFrameDecoder
             }
 
             // The core is not restarted, so only the lost frame's QMF tail reaches the next frame; the frame after a second channel's failure waits for the channel's values coded across frequency as after a gap.
-            (_gap.Minimum, _gap.Tight) = (Math.Max(1, left), record.Reason == SbrReason.Range);
-            if (record.Reason == SbrReason.Border)
-            {
-                // Only the border is wrong: the scan keeps the frame's levels as references, so the frames after it need no frame coded across frequency.
-                (_gap.Found, _gap.At) = (true, -1);
-            }
-
+            (_gap.Minimum, _gap.Tight) = (Math.Max(1, left), record.Reason is SbrReason.Range or SbrReason.Border);
             _gapSecond = _gap;
             _gapSecond.Minimum = Math.Max(1, leftSecond);
             Mp3ProBands lostTables = _plan.Scan.Tables[record.Header];
@@ -573,6 +568,20 @@ internal sealed class Mp3ProFrameDecoder : IFrameDecoder
         }
 
         return withheld;
+    }
+
+    private bool LastReadClearsContinuity(int before)
+    {
+        for (int i = before - 1; i >= 0; i--)
+        {
+            SbrFlags flags = _plan.Scan.Records[i].Flags;
+            if ((flags & (SbrFlags.Readable | SbrFlags.CrcFailed)) == SbrFlags.Readable)
+            {
+                return (flags & SbrFlags.ContinuityClear) != 0;
+            }
+        }
+
+        return false;
     }
 
     private Mp3ProBands FieldOne(SbrCapture capture)

@@ -342,10 +342,19 @@ def musicmatch_edits():
             (3, "the leading border of the first envelope, coded across time (class VARFIX), raised by 1 slot, the CRC recomputed", lambda d, e: put_field(d, e, 24, 3, 1)),
             (165, "the leading border of the first envelope, coded across frequency (class VARVAR), set to 0 where the frame before ended at 1, the CRC recomputed", lambda d, e: put_field(d, e, 24, 3, 0)),
         ], codes=["border-mismatch"]),
+        dict(name="two-border-mismatches", edits=[
+            (117, "the leading border of the first envelope, coded across time (class VARFIX), raised by 1 slot, the CRC recomputed", lambda d, e: put_field(d, e, 24, 3, 2)),
+            (118, "the leading border of the first envelope, coded across time, raised by 1 slot, the CRC recomputed", lambda d, e: put_field(d, e, 24, 3, 1)),
+        ], codes=["border-mismatch"]),
         dict(name="crossover-above-band-32", edits=[
             (second - 1, "the continuity bit cleared, the CRC recomputed", lambda d, e: put_field(d, e, 20, 1, 0)),
             (second, "the header's crossover band set to 6, which puts the crossover at band 36, the CRC recomputed", lambda d, e: put_field(d, e, 31, 3, 6)),
         ], codes=["header-invalid", "continuity-mismatch", "continuity-bit-clear"]),
+        dict(name="continuity-clear-then-no-element", edits=[
+            (second - 2, "the continuity bit cleared, the CRC recomputed", lambda d, e: put_field(d, e, 20, 1, 0)),
+            (second - 1, "the first 2 bits of its ancillary data cleared, so that the frame carries no element", lambda d, e: pro.set_segment_bits(d, e["positions"], 0, 2, 0)),
+            (second, "the header's crossover band set to 6, which puts the crossover at band 36, the CRC recomputed", lambda d, e: put_field(d, e, 31, 3, 6)),
+        ], codes=["header-invalid", "continuity-mismatch", "continuity-bit-clear", "element-missing"]),
     ]
 
 
@@ -391,7 +400,7 @@ def make_musicmatch():
         data = bytearray(cut)
         for frame, _, edit in fixture["edits"]:
             element = pro.element_of(cut, segments[frame])
-            assert element is not None and not element["has_header"] or fixture["name"] == "crossover-above-band-32", (fixture["name"], frame)
+            assert element is not None and not element["has_header"] or not fixture["name"].endswith("-mismatches"), (fixture["name"], frame)
             edit(data, element)
         changes = [f"frame {frame} (counting from 0): {text}" for frame, text, _ in fixture["edits"]]
         description = (f"The first {MUSICMATCH_FRAMES} frames of Musicmatch's mp3PRO 64 kbps encode (MPEG-2 Layer III, 22,050 Hz, joint stereo) with the mp3PRO element of these frames changed: "
