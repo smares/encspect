@@ -81,16 +81,6 @@ EXPECTED = {
     "external-musicmatch10-mp3pro-48k-vbr-q50": [
         (126, 127, 2, 0.5),
     ],
-    # After the lost frame 3: 2 LSB from frame 40 on, more from 114 to 158 (most in 156 and 157), up to 13 LSB in 159 to 167.
-    "derived-musicmatch10-mp3pro-44k-cbr64-border-mismatches": [
-        (40, 113, 2, 0.7), (114, 124, 14, 5.1), (125, 127, 13, 4.3), (128, 128, 82, 20.7), (129, 130, 47, 9.2), (131, 131, 91, 22.8),
-        (132, 132, 58, 13.2), (133, 133, 91, 20.8), (134, 140, 19, 4.6), (141, 154, 7, 2.0), (155, 155, 19, 3.6), (156, 156, 4269, 713.4),
-        (157, 157, 5375, 586.2), (158, 158, 81, 12.0), (159, 163, 2, 0.6), (165, 167, 13, 2.4),
-    ],
-    # Encspect writes the slot-coded blocks above the top band (as Musicmatch 10 does after an unbuildable header), mpg123 does not.
-    "derived-musicmatch10-mp3pro-44k-cbr64-crossover-above-band-32": [
-        (147, 147, 1793, 309.9), (148, 148, 11694, 5247.0), (149, 154, 10791, 7076.8), (155, 155, 10807, 5634.6), (156, 156, 5192, 781.0),
-    ],
     # Where the stereo frames come back after mono ones, and frames 101 to 103.
     "derived-nero-rom-mp3pro-cbr64-channels-changed": [
         (80, 80, 6807, 1765.4), (81, 81, 7542, 1964.3), (82, 82, 2, 0.4), (101, 101, 3, 0.6), (102, 102, 10, 1.7), (103, 103, 27, 4.9),
@@ -149,7 +139,7 @@ EXPECTED = {
 MISSING = {
     "external-musicmatch10-mp3pro-48k-vbr-q50": 2304,
     "external-nero-rom-mp3pro-vbr-low": 2114,
-    "derived-musicmatch10-mp3pro-44k-cbr64-border-mismatches": 43586,
+    "derived-musicmatch10-mp3pro-44k-cbr64-border-mismatches": 3266,
     "derived-musicmatch10-mp3pro-44k-cbr64-crossover-above-band-32": 47042,
     "derived-nero-rom-mp3pro-cbr64-crc-at-gap-span-end": 5570,
     "derived-nero-rom-mp3pro-cbr64-cut-mid-stream": 2208,
@@ -168,8 +158,8 @@ MISSING = {
 
 # The share of equal samples outside the listed frames where it is under the default: files whose listed frames leave only a short stretch.
 OUTSIDE_EQUAL = {
-    "derived-musicmatch10-mp3pro-44k-cbr64-border-mismatches": 97.0,
-    "derived-musicmatch10-mp3pro-44k-cbr64-crossover-above-band-32": 97.2,
+    "derived-musicmatch10-mp3pro-44k-cbr64-border-mismatches": 98.0,
+    "derived-musicmatch10-mp3pro-44k-cbr64-crossover-above-band-32": 97.9,
     "derived-nero-rom-mp3pro-cbr64-crc-at-gap-span-end": 98.5,
 }
 
