@@ -128,7 +128,9 @@
    "fields": [
     "bitsPerSample",
     "channelLayout",
-    "channelLayoutName"
+    "channelLayoutName",
+    "channels",
+    "channelMode"
    ],
    "goldens": [
     "tests/fixtures/flac/built-frame-differs-from-streaminfo.report.json",
@@ -143,6 +145,7 @@
     "values"
    ],
    "goldens": [
+    "tests/fixtures/flac/built-frame-differs-from-streaminfo.report.json",
     "tests/fixtures/flac/built-streaminfo-invalid.report.json"
    ]
   },
@@ -154,6 +157,7 @@
     "values"
    ],
    "goldens": [
+    "tests/fixtures/flac/built-frame-differs-from-streaminfo.report.json",
     "tests/fixtures/flac/built-streaminfo-invalid.report.json"
    ]
   }
