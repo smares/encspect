@@ -75,6 +75,7 @@ internal sealed class Layer3Walker
 
             // Scalefactors that already exceed part2_3_length are the side information's fault (mpeg-audio.scalefactors-exceed-granule), not the Huffman data's.
             bool scalefactorsFit = bits.Position <= limit;
+            facts.Problems |= scalefactorsFit ? WalkProblems.None : WalkProblems.ScalefactorsExceed;
             for (int i = 0; i < LentLayout.Scalefactors; i++)
             {
                 block[LentLayout.ScalefactorOffset + i] = _scalefactors[channel][i];
