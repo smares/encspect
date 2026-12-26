@@ -26,8 +26,15 @@ internal sealed class Mp3HdFrameLines
 {
     public int[][] Lines { get; } = [new int[Mp3HdResidual.Lines], new int[Mp3HdResidual.Lines], new int[Mp3HdResidual.Lines], new int[Mp3HdResidual.Lines]];
 
+    // Per granule and channel, as the lines' index: the block type (mixed blocks are type 2) and the number of coded lines, in joint stereo the larger of the two.
+    public int[] BlockTypes { get; } = new int[4];
+
+    public int[] Counts { get; } = new int[4];
+
     public void Clear()
     {
+        BlockTypes.AsSpan().Clear();
+        Counts.AsSpan().Clear();
         foreach (int[] lines in Lines)
         {
             lines.AsSpan().Clear();
@@ -79,6 +86,49 @@ internal sealed class Mp3HdFrameReader(Mp3HdBitReader bits, int channels, int st
         frame = new Mp3HdFrame(position, (int)(at - position), first, second, granules);
         return true;
     }
+
+    // The residual of one granule of a frame read before, after the lossless stereo step, for the decoder. False where it cannot be read.
+    public bool TryReadResidual(long position, in Mp3HdFrame frame, int granule, Span<int> left, Span<int> right)
+    {
+        bits.Start(position + frame.Granule(granule).Offset);
+        uint mode = 0;
+        if (channels == 2 && stereoModeWidth > 0)
+        {
+            if (!bits.TryRead(stereoModeWidth, out mode))
+            {
+                return false;
+            }
+
+            mode = ~mode & ((1u << stereoModeWidth) - 1);
+        }
+
+        if (!Mp3HdResidual.TryRead(bits, _first) || (channels == 2 && !Mp3HdResidual.TryRead(bits, _second)))
+        {
+            return false;
+        }
+
+        for (int i = 0; i < Mp3HdResidual.Lines; i++)
+        {
+            if (channels == 1)
+            {
+                left[i] = _first[i];
+                continue;
+            }
+
+            (left[i], right[i]) = Stereo(mode, _first[i], _second[i]);
+        }
+
+        return true;
+    }
+
+    // The stereo modes of the residual, a and b the first and second block.
+    private static (int Left, int Right) Stereo(uint mode, int a, int b) => unchecked(mode switch
+    {
+        1 => (a - (b / 2) + b, a - (b / 2)),
+        2 => (a, a - b),
+        3 => (a + b, a),
+        _ => (a, b),
+    });
 
     private bool TryReadGranule(long frameStart, long start, int gr, Mp3HdFrameLines? lines, out Mp3HdGranule granule, out bool isSilent)
     {
@@ -173,13 +223,7 @@ internal sealed class Mp3HdFrameReader(Mp3HdBitReader bits, int channels, int st
 
             int b = _second[i];
             int y = right[i];
-            (int l, int r) = unchecked(mode switch
-            {
-                1 => (a - (b / 2) + b, a - (b / 2)),
-                2 => (a, a - b),
-                3 => (a + b, a),
-                _ => (a, b),
-            });
+            (int l, int r) = Stereo(mode, a, b);
             sum = unchecked(sum + (uint)(l + r + x + y));
             any |= a | b | x | y;
         }

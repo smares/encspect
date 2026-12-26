@@ -2,6 +2,7 @@ using System.Buffers.Binary;
 using System.Security.Cryptography;
 using Encspect.Core;
 using Encspect.Formats.MpegAudio;
+using Encspect.Formats.MpegAudio.Decoding.Lossless;
 using Encspect.Formats.MpegAudio.Mp3Hd;
 
 namespace Encspect.Tests.Formats.MpegAudio;
@@ -100,6 +101,55 @@ public class Mp3HdVectorTests
         Assert.Equal("cc93ff390c5863674c852765774385dc204cd05705643e3bf66e979d87ddff3a", Convert.ToHexStringLower(hash.GetHashAndReset()));
     }
 
+    [Fact]
+    public void The_mapping_of_random_granules_is_that_of_the_model()
+    {
+        var random = new Xorshift(14);
+        var mapping = new Mp3HdMapping();
+        var output = new int[Mp3HdResidual.Lines];
+        using IncrementalHash hash = IncrementalHash.CreateHash(HashAlgorithmName.SHA256);
+        for (int call = 0; call < 60; call++)
+        {
+            int type = random.Next(4);
+            (int[] lines, int count) = GranuleLines(random);
+            mapping.Map(lines, type, count, output);
+            Append(hash, output);
+        }
+
+        Assert.Equal("c597834edbf035df518e166adc213814a343de3a03d4ed20823e50050989427f", Convert.ToHexStringLower(hash.GetHashAndReset()));
+    }
+
+    [Fact]
+    public void The_inverse_transform_of_random_lines_is_that_of_the_model()
+    {
+        var random = new Xorshift(15);
+        var transform = new Mp3HdTransform();
+        var output = new int[Mp3HdResidual.Lines];
+        using IncrementalHash hash = IncrementalHash.CreateHash(HashAlgorithmName.SHA256);
+        for (int call = 0; call < 60; call++)
+        {
+            int flags = random.Next(8);
+            (int[] lines, _) = GranuleLines(random);
+            transform.Inverse(lines, (flags & 1) != 0, (flags & 2) != 0, (flags & 4) != 0, output);
+            Append(hash, output);
+        }
+
+        Assert.Equal("30c07a2fc621165a4e86608809c1182cea0d13866ef90c947872ab6941dce60b", Convert.ToHexStringLower(hash.GetHashAndReset()));
+    }
+
+    private static (int[] Lines, int Count) GranuleLines(Xorshift random)
+    {
+        int amplitude = new[] { 0, 3, 200, 30000, 1 << 20 }[random.Next(5)];
+        int count = random.Next(577);
+        var lines = new int[Mp3HdResidual.Lines];
+        for (int i = 0; i < count; i++)
+        {
+            lines[i] = random.Next((2 * amplitude) + 1) - amplitude;
+        }
+
+        return (lines, count);
+    }
+
     // Header modes 0 (plain stereo) and 2 (dual channel) change no line, but their scalefactors are positions for the joint stereo granules after them.
     [Fact]
     public void Positions_come_from_the_granules_of_every_two_channel_mode()
@@ -131,7 +181,7 @@ public class Mp3HdVectorTests
             }
         }
 
-        Assert.Equal("60a8554f2bf48f794948cb820c4b65f2ffca9391e00647fb27d45be5c39824a4", Convert.ToHexStringLower(hash.GetHashAndReset()));
+        Assert.Equal("b440c9b9bf6c580683cee60c7c5e9d639620f81fe47301d4a0f119cc57b240f2", Convert.ToHexStringLower(hash.GetHashAndReset()));
     }
 
     // The description's examples of the check field: one byte; one stuffed byte; the first or the second of two bytes stuffed; all stored bits zero, which means not

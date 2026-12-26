@@ -16,7 +16,7 @@ public partial class CrossFormatNamingTests
     ];
 
     // Codec names that do not start with a capital letter or a digit in their own spelling.
-    private static readonly string[] LowercaseStarts = ["xHE-AAC (USAC)"];
+    private static readonly string[] LowercaseStarts = ["xHE-AAC (USAC)", "mp3HD"];
 
     [GeneratedRegex(@"[^a-z0-9]")]
     private static partial Regex NotAlphanumeric();
