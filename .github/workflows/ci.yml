@@ -1513,13 +1513,15 @@ jobs:
           fi
 
       - uses: ./.github/actions/setup-dotnet
-        if: steps.ebu.outputs.pinned == 'true'
         with:
           dotnet-version: 10.0.x
 
       - name: Build the CLI
-        if: steps.ebu.outputs.pinned == 'true'
         run: dotnet build --configuration Release src/Encspect.Cli
+
+      # The FLAC decoder test bench (CC0), downloaded at pinned SHA-256s: what the analyzer does with each of its 86 files is as recorded.
+      - name: Check the FLAC decoder test bench
+        run: python3 scripts/fixtures/check_flac_test_bench.py
 
       - name: Check the analyzer against the EBU loudness test set
         if: steps.ebu.outputs.pinned == 'true'

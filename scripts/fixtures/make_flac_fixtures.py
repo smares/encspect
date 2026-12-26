@@ -140,8 +140,7 @@ def damage():
          join(*frames[:2], decoy, *frames[2:]), flac_test=False)
     case("junk-before-first-frame", "50 junk bytes between the last metadata block and the first frame.", join(junk(50), *frames), flac_test=False)
     case("junk-after-last-frame", "40 junk bytes after the last frame.", join(*frames) + junk(40), flac_test=False)
-    case("no-marker", "A stream cut out of a longer one: it starts at a frame, with no marker and no metadata.", b"".join(frames), flac_test=None, decodes=False,
-         extra=[{"code": "flac.no-streaminfo"}] if False else [])
+    case("no-marker", "A stream cut out of a longer one: it starts at a frame, with no marker and no metadata. It is decoded from the frame headers.", b"".join(frames), flac_test=None)
     leading = id3v2()
     case("leading-id3v2", "An ID3v2 tag before the marker.", leading + base, flac_test=None,
          top=[("ID3v2", 0, len(leading)), ("FLAC", len(leading), len(base))])
@@ -152,8 +151,8 @@ def damage():
     case("total-samples-unknown", "STREAMINFO counts no samples (0); the frames are intact and the MD5 is the audio's.", set_info(base, total=0), flac_test=True)
     case("frame-size-out-of-range", "STREAMINFO gives a maximum frame size smaller than the frames.", set_info(base, min_frame=100, max_frame=1000), flac_test=True)
     case("block-size-out-of-range", "STREAMINFO gives a block size of 2048, below the frames' 4096; FFmpeg refuses the frames.", set_info(base, min_block=2048, max_block=2048), flac_test=True, ffmpeg=False)
-    case("frame-differs-from-streaminfo", "The frames code 44,100 Hz, 16 bits and two channels in their headers; STREAMINFO says 48,000 Hz, 24 bits and one channel.",
-         set_info(base, sample_rate=48000, bits=24, channels=1), flac_test=False, decodes=False)
+    case("frame-differs-from-streaminfo", "The frames code 44,100 Hz, 16 bits and two channels in their headers; STREAMINFO says 48,000 Hz, 24 bits and one channel. The audio is decoded with the headers' channels and bit depth, and the MD5, computed over those samples, holds.",
+         set_info(base, sample_rate=48000, bits=24, channels=1), flac_test=False)
 
     from make_wavpack_fixtures import id3v2_seek, id3v2_title
     seek = id3v2_seek(len(head) + len(frames[0]) + len(frames[1]))
@@ -423,6 +422,37 @@ def out_of_range():
          "(20 bits hold 524,287); 20 bits are no whole number of bytes, so the MD5 hashes each sample sign-extended to 3 bytes, which is the confined sample.", of(frames, [a[0] + left, a[1] + right], rate, bits), flac_test=False)
 
 
+def over_32_bits():
+    """32-bit subframes whose reconstruction leaves 32 bits, which a decoder wraps (RFC 9639, section 5 forbids such a stream): STREAMINFO's MD5 is over the low 32 bits of the intended
+    samples, which the fixed predictors and the linear predictors without a shift reach, since their arithmetic is modular."""
+    block, rate, bits = 256, 44100, 32
+
+    def ramp(start, step, unit=1):
+        return [(start + step * i) // unit * unit + (i * 7919) % 13 * unit for i in range(block)]
+
+    def of(frames, channels):
+        low = [[((v + (1 << 31)) & 0xFFFFFFFF) - (1 << 31) for v in ch] for ch in channels]
+        return stream_of([], frames, rate, 2, bits, len(channels[0]), bytes.fromhex(md5_of(bits, low)), block, block)
+
+    a, b = signal_channels("music", rate, 2, block, bits)
+    fixed = {"kind": "fixed", "order": 2, "partition_order": 2, "method": 1}
+    lpc = {"kind": "lpc", "order": 2, "coefficients": [2, -1], "precision": 3, "shift": 0, "partition_order": 2, "method": 1}
+    frames = [writer_frame(0, block, rate, bits, 1, [a, b], [fixed, fixed])]
+    # The left channel crosses the top of the range in a fixed predictor, the right one the bottom in a linear predictor.
+    up, down = ramp((1 << 31) - 40_000, 1_000), ramp(-(1 << 31) + 30_000, -900)
+    frames.append(writer_frame(1, block, rate, bits, 1, [up, down], [fixed, lpc]))
+    # Two wasted bits: the coded samples keep to 30 bits of history, and their shift leaves 32 bits.
+    wasted = ramp((1 << 31) - 80_000, 4_000, 4)
+    frames.append(writer_frame(2, block, rate, bits, 1, [wasted, b], [{"kind": "fixed", "order": 1, "wasted": 2, "partition_order": 2, "method": 1}, fixed]))
+    # Left/side: the left channel and the 33-bit side channel fit, and the right channel they give does not.
+    left, right = ramp((1 << 31) - 20_000, 100), ramp((1 << 31) - 60_000, 1_000)
+    code, first, second = stereo_pair("left-side", left, right)
+    frames.append(writer_frame(3, block, rate, bits, code, [first, second], [fixed, {"kind": "fixed", "order": 2, "bits": 33, "partition_order": 2, "method": 1}]))
+    channels = [a + up + wasted + left, b + down + b + right]
+    case("samples-out-of-range-32", "A 32-bit stereo file of four frames: the second has a channel that leaves 32 bits under a fixed predictor and one under a linear predictor, the third a channel whose shift by its two wasted bits does, "
+         "and the fourth, left/side, a right channel that leaves them where the left and side channels do not. The MD5 covers the low 32 bits and holds.", of(frames, channels), flac_test=False)
+
+
 def mpeg_like():
     """A stream whose verbatim samples are a chain of valid MPEG Layer III frame headers: the bytes of each frame of 417 (MPEG-1, 128 kbps, 44.1 kHz, stereo, zero side information and data)
     are the big-endian samples."""
@@ -565,11 +595,11 @@ def metadata():
                  (5, cuesheet([(0, 1, b"USABC1234567", 0, [(0, 1), (128, 2)]), (256, 2, b"", 0, [(0, 1)]), (512, 170, b"", 0, [])], b"1234567890123")), (6, picture()), (99, b"reserved")]),
          flac_test=True)
     case("streaminfo-invalid", "A STREAMINFO block with a block size below 16, a sample rate of 0 Hz and 3 bits per sample.",
-         stream([], m.streaminfo_body(8, 8, 3, 2, 0, 1, 3, block * 2, md5)), extra=[{"code": "flac.streaminfo-invalid"}] * 4, flac_test=None, decodes=False)
+         stream([], m.streaminfo_body(8, 8, 3, 2, 0, 1, 3, block * 2, md5)), extra=[{"code": "flac.streaminfo-invalid"}] * 4, flac_test=None)
     case("streaminfo-length", "A STREAMINFO block of 40 bytes.", stream([], info + bytes(6)), extra=[{"code": "flac.streaminfo-length"}], flac_test=None)
     case("streaminfo-misplaced", "A padding block first and STREAMINFO second.", stream([], None) if False else b"fLaC" + m.metadata_block(1, bytes(4)) + m.metadata_block(0, info, last=True) + b"".join(frames),
-         extra=[{"code": "flac.streaminfo-misplaced"}], flac_test=None, decodes=False)
-    case("no-streaminfo", "The only metadata block is a padding block.", b"fLaC" + m.metadata_block(1, bytes(4), last=True) + b"".join(frames), flac_test=None, decodes=False)
+         extra=[{"code": "flac.streaminfo-misplaced"}], flac_test=None)
+    case("no-streaminfo", "The only metadata block is a padding block. The stream is decoded from the frame headers.", b"fLaC" + m.metadata_block(1, bytes(4), last=True) + b"".join(frames), flac_test=None)
     case("metadata-no-last-block", "No metadata block has the last-block flag; the first frame follows STREAMINFO.", b"fLaC" + m.metadata_block(0, info) + b"".join(frames), flac_test=None)
     case("metadata-forbidden-type", "A block header with the forbidden type 127 after STREAMINFO.", b"fLaC" + m.metadata_block(0, info) + bytes([127]) + b"\0\0\0" + b"".join(frames), flac_test=None)
     case("metadata-truncated", "A block states 1,000 bytes and the file ends after 20.", b"fLaC" + m.metadata_block(0, info) + bytes([2]) + (1000).to_bytes(3, "big") + bytes(20), flac_test=None)
@@ -606,6 +636,7 @@ def build():
     corners()
     faults()
     out_of_range()
+    over_32_bits()
     mpeg_like()
     metadata()
     return CASES

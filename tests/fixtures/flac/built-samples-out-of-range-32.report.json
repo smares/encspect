@@ -1,0 +1,2762 @@
+[
+  {
+    "schemaVersion": 1,
+    "tool": {
+      "name": "encspect",
+      "version": "(build)"
+    },
+    "source": "built-samples-out-of-range-32.flac",
+    "root": {
+      "name": "File",
+      "value": "FLAC",
+      "offset": 0,
+      "length": 3624,
+      "children": [
+        {
+          "name": "FLAC",
+          "kind": "Stream",
+          "offset": 0,
+          "length": 3624,
+          "children": [
+            {
+              "name": "Stream Marker",
+              "value": "fLaC",
+              "offset": 0,
+              "length": 4
+            },
+            {
+              "name": "Metadata Block",
+              "value": "STREAMINFO",
+              "offset": 4,
+              "length": 38,
+              "children": [
+                {
+                  "name": "Block Header",
+                  "offset": 4,
+                  "length": 4,
+                  "children": [
+                    {
+                      "name": "IsLastBlock",
+                      "value": true,
+                      "offset": 4,
+                      "length": 1,
+                      "bitOffset": 0,
+                      "bitLength": 1
+                    },
+                    {
+                      "name": "Block Type",
+                      "value": "STREAMINFO (0)",
+                      "offset": 4,
+                      "length": 1,
+                      "bitOffset": 1,
+                      "bitLength": 7
+                    },
+                    {
+                      "name": "Block Length",
+                      "value": 34,
+                      "unit": "bytes",
+                      "offset": 5,
+                      "length": 3
+                    }
+                  ]
+                },
+                {
+                  "name": "Minimum Block Size",
+                  "value": 256,
+                  "unit": "samples",
+                  "offset": 8,
+                  "length": 2
+                },
+                {
+                  "name": "Maximum Block Size",
+                  "value": 256,
+                  "unit": "samples",
+                  "offset": 10,
+                  "length": 2
+                },
+                {
+                  "name": "Minimum Frame Size",
+                  "value": 219,
+                  "unit": "bytes",
+                  "offset": 12,
+                  "length": 3
+                },
+                {
+                  "name": "Maximum Frame Size",
+                  "value": 1746,
+                  "unit": "bytes",
+                  "offset": 15,
+                  "length": 3
+                },
+                {
+                  "name": "Sample Rate",
+                  "value": 44100,
+                  "unit": "Hz",
+                  "offset": 18,
+                  "length": 3,
+                  "bitOffset": 0,
+                  "bitLength": 20
+                },
+                {
+                  "name": "Channels",
+                  "value": 2,
+                  "unit": "channels",
+                  "offset": 20,
+                  "length": 1,
+                  "bitOffset": 4,
+                  "bitLength": 3
+                },
+                {
+                  "name": "Bits Per Sample",
+                  "value": 32,
+                  "unit": "bits",
+                  "offset": 20,
+                  "length": 2,
+                  "bitOffset": 7,
+                  "bitLength": 5
+                },
+                {
+                  "name": "Total Samples",
+                  "value": 1024,
+                  "unit": "samples",
+                  "offset": 21,
+                  "length": 5,
+                  "bitOffset": 4,
+                  "bitLength": 36
+                },
+                {
+                  "name": "MD5 Signature",
+                  "value": "bdb6cc0c7118d4595dfa37d750725b29",
+                  "offset": 26,
+                  "length": 16
+                }
+              ]
+            },
+            {
+              "name": "Statistics",
+              "kind": "Statistics",
+              "offset": 0,
+              "length": 3624,
+              "children": [
+                {
+                  "name": "Frames",
+                  "value": 4,
+                  "unit": "frames",
+                  "offset": 0,
+                  "length": 3624
+                },
+                {
+                  "name": "Samples",
+                  "value": 1024,
+                  "unit": "samples",
+                  "offset": 0,
+                  "length": 3624
+                },
+                {
+                  "name": "Duration",
+                  "value": 0.023219954648526078,
+                  "unit": "s",
+                  "offset": 0,
+                  "length": 3624
+                },
+                {
+                  "name": "Container Duration",
+                  "value": 0.023219954648526078,
+                  "unit": "s",
+                  "offset": 0,
+                  "length": 3624
+                },
+                {
+                  "name": "Container Samples",
+                  "value": 1024,
+                  "unit": "samples",
+                  "offset": 0,
+                  "length": 3624
+                },
+                {
+                  "name": "Sample Rate",
+                  "value": 44100,
+                  "unit": "Hz",
+                  "offset": 0,
+                  "length": 3624
+                },
+                {
+                  "name": "Channels",
+                  "value": 2,
+                  "unit": "channels",
+                  "offset": 0,
+                  "length": 3624
+                },
+                {
+                  "name": "Channel Layout",
+                  "value": "stereo (front left, front right)",
+                  "offset": 0,
+                  "length": 3624
+                },
+                {
+                  "name": "Bits Per Sample",
+                  "value": 32,
+                  "unit": "bits",
+                  "offset": 0,
+                  "length": 3624
+                },
+                {
+                  "name": "Blocking Strategy",
+                  "value": "fixed",
+                  "offset": 0,
+                  "length": 3624
+                },
+                {
+                  "name": "Smallest Block Size",
+                  "value": 256,
+                  "unit": "samples",
+                  "offset": 0,
+                  "length": 3624
+                },
+                {
+                  "name": "Largest Block Size",
+                  "value": 256,
+                  "unit": "samples",
+                  "offset": 0,
+                  "length": 3624
+                },
+                {
+                  "name": "Stereo Coding",
+                  "value": 4,
+                  "unit": "frames",
+                  "offset": 0,
+                  "length": 3624,
+                  "children": [
+                    {
+                      "name": "Left/right stereo",
+                      "value": "3 frames (75.0%)",
+                      "offset": 0,
+                      "length": 3624
+                    },
+                    {
+                      "name": "Left/side stereo",
+                      "value": "1 frame (25.0%)",
+                      "offset": 0,
+                      "length": 3624
+                    }
+                  ]
+                },
+                {
+                  "name": "Subframe Types",
+                  "value": 8,
+                  "unit": "subframes",
+                  "offset": 0,
+                  "length": 3624,
+                  "children": [
+                    {
+                      "name": "Constant",
+                      "value": "0 subframes (0.0%)",
+                      "offset": 0,
+                      "length": 3624
+                    },
+                    {
+                      "name": "Verbatim",
+                      "value": "0 subframes (0.0%)",
+                      "offset": 0,
+                      "length": 3624
+                    },
+                    {
+                      "name": "Fixed Predictor",
+                      "value": "7 subframes (87.5%)",
+                      "offset": 0,
+                      "length": 3624
+                    },
+                    {
+                      "name": "Linear Predictor",
+                      "value": "1 subframe (12.5%)",
+                      "offset": 0,
+                      "length": 3624
+                    }
+                  ]
+                },
+                {
+                  "name": "Fixed Predictor Orders",
+                  "value": 7,
+                  "unit": "subframes",
+                  "offset": 0,
+                  "length": 3624,
+                  "children": [
+                    {
+                      "name": "Order 1",
+                      "value": "1 subframe (14.3%)",
+                      "offset": 0,
+                      "length": 3624
+                    },
+                    {
+                      "name": "Order 2",
+                      "value": "6 subframes (85.7%)",
+                      "offset": 0,
+                      "length": 3624
+                    }
+                  ]
+                },
+                {
+                  "name": "Average Predictor Order",
+                  "value": 2,
+                  "offset": 0,
+                  "length": 3624
+                },
+                {
+                  "name": "Highest Predictor Order",
+                  "value": 2,
+                  "offset": 0,
+                  "length": 3624
+                },
+                {
+                  "name": "Coefficient Precision",
+                  "value": 3,
+                  "unit": "bits",
+                  "offset": 0,
+                  "length": 3624
+                },
+                {
+                  "name": "Subframes With Wasted Bits",
+                  "value": "1 subframe (12.5%)",
+                  "offset": 0,
+                  "length": 3624
+                },
+                {
+                  "name": "Wasted Bits",
+                  "value": 8,
+                  "unit": "subframes",
+                  "offset": 0,
+                  "length": 3624,
+                  "children": [
+                    {
+                      "name": "0 Bits",
+                      "value": "7 subframes (87.5%)",
+                      "offset": 0,
+                      "length": 3624
+                    },
+                    {
+                      "name": "2 Bits",
+                      "value": "1 subframe (12.5%)",
+                      "offset": 0,
+                      "length": 3624
+                    },
+                    {
+                      "name": "Changes",
+                      "value": 2,
+                      "unit": "changes",
+                      "offset": 0,
+                      "length": 3624
+                    }
+                  ]
+                },
+                {
+                  "name": "Partition Orders",
+                  "value": 8,
+                  "unit": "residuals",
+                  "offset": 0,
+                  "length": 3624,
+                  "children": [
+                    {
+                      "name": "Order 2",
+                      "value": "8 subframes (100.0%)",
+                      "offset": 0,
+                      "length": 3624
+                    }
+                  ]
+                },
+                {
+                  "name": "Rice With 5-Bit Parameters",
+                  "value": "8 subframes (100.0%)",
+                  "offset": 0,
+                  "length": 3624
+                },
+                {
+                  "name": "Escaped Partitions",
+                  "value": 0,
+                  "unit": "partitions",
+                  "offset": 0,
+                  "length": 3624
+                },
+                {
+                  "name": "Verified Header Checksums",
+                  "value": 4,
+                  "unit": "frames",
+                  "offset": 0,
+                  "length": 3624
+                },
+                {
+                  "name": "Verified Frame Checksums",
+                  "value": 4,
+                  "unit": "frames",
+                  "offset": 0,
+                  "length": 3624
+                },
+                {
+                  "name": "MD5 Signature",
+                  "value": "bdb6cc0c7118d4595dfa37d750725b29",
+                  "offset": 0,
+                  "length": 3624
+                },
+                {
+                  "name": "Average Bitrate",
+                  "value": 1234.1109375,
+                  "unit": "kbps",
+                  "offset": 0,
+                  "length": 3624
+                },
+                {
+                  "name": "Bitrate Mode",
+                  "value": "variable",
+                  "offset": 0,
+                  "length": 3624
+                },
+                {
+                  "name": "Smallest Frame",
+                  "value": 219,
+                  "unit": "bytes",
+                  "offset": 0,
+                  "length": 3624
+                },
+                {
+                  "name": "Largest Frame",
+                  "value": 1746,
+                  "unit": "bytes",
+                  "offset": 0,
+                  "length": 3624
+                },
+                {
+                  "name": "Minimum Bitrate",
+                  "value": 301.809375,
+                  "unit": "kbps",
+                  "offset": 0,
+                  "length": 3624
+                },
+                {
+                  "name": "Maximum Bitrate",
+                  "value": 2406.20625,
+                  "unit": "kbps",
+                  "offset": 0,
+                  "length": 3624
+                },
+                {
+                  "name": "Bitrate Distribution",
+                  "offset": 0,
+                  "length": 3624,
+                  "children": [
+                    {
+                      "name": "288 to 319 kbps",
+                      "value": "1 frame (25.0%)",
+                      "offset": 0,
+                      "length": 3624
+                    },
+                    {
+                      "name": "448 to 479 kbps",
+                      "value": "1 frame (25.0%)",
+                      "offset": 0,
+                      "length": 3624
+                    },
+                    {
+                      "name": "1728 to 1759 kbps",
+                      "value": "1 frame (25.0%)",
+                      "offset": 0,
+                      "length": 3624
+                    },
+                    {
+                      "name": "2400 to 2431 kbps",
+                      "value": "1 frame (25.0%)",
+                      "offset": 0,
+                      "length": 3624
+                    }
+                  ]
+                },
+                {
+                  "name": "Compression Ratio",
+                  "offset": 0,
+                  "length": 3624,
+                  "children": [
+                    {
+                      "name": "Lowest",
+                      "value": 10.7,
+                      "unit": "%",
+                      "offset": 0,
+                      "length": 3624
+                    },
+                    {
+                      "name": "Overall",
+                      "value": 43.7,
+                      "unit": "%",
+                      "offset": 0,
+                      "length": 3624
+                    },
+                    {
+                      "name": "Highest",
+                      "value": 85.3,
+                      "unit": "%",
+                      "offset": 0,
+                      "length": 3624
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "name": "Frame",
+              "kind": "Frame",
+              "value": 256,
+              "unit": "samples",
+              "offset": 42,
+              "length": 1746,
+              "children": [
+                {
+                  "name": "Frame Header",
+                  "offset": 42,
+                  "length": 6,
+                  "children": [
+                    {
+                      "name": "Sync Code",
+                      "value": 32764,
+                      "offset": 42,
+                      "length": 2,
+                      "bitOffset": 0,
+                      "bitLength": 15
+                    },
+                    {
+                      "name": "Blocking Strategy",
+                      "value": "fixed",
+                      "offset": 43,
+                      "length": 1,
+                      "bitOffset": 7,
+                      "bitLength": 1
+                    },
+                    {
+                      "name": "Block Size",
+                      "value": 256,
+                      "unit": "samples",
+                      "offset": 44,
+                      "length": 1,
+                      "bitOffset": 0,
+                      "bitLength": 4
+                    },
+                    {
+                      "name": "Sample Rate",
+                      "value": 44100,
+                      "unit": "Hz",
+                      "offset": 44,
+                      "length": 1,
+                      "bitOffset": 4,
+                      "bitLength": 4
+                    },
+                    {
+                      "name": "Channel Assignment",
+                      "value": "stereo",
+                      "offset": 45,
+                      "length": 1,
+                      "bitOffset": 0,
+                      "bitLength": 4
+                    },
+                    {
+                      "name": "Sample Size",
+                      "value": 32,
+                      "unit": "bits",
+                      "offset": 45,
+                      "length": 1,
+                      "bitOffset": 4,
+                      "bitLength": 3
+                    },
+                    {
+                      "name": "Reserved Bit",
+                      "value": 0,
+                      "offset": 45,
+                      "length": 1,
+                      "bitOffset": 7,
+                      "bitLength": 1
+                    },
+                    {
+                      "name": "Frame Number",
+                      "value": 0,
+                      "offset": 46,
+                      "length": 1
+                    },
+                    {
+                      "name": "CRC-8",
+                      "value": 58,
+                      "offset": 47,
+                      "length": 1
+                    }
+                  ]
+                },
+                {
+                  "name": "Subframe",
+                  "value": "fixed predictor, order 2",
+                  "offset": 48,
+                  "length": 863,
+                  "bitOffset": 0,
+                  "bitLength": 6898,
+                  "children": [
+                    {
+                      "name": "Reserved Bit",
+                      "value": 0,
+                      "offset": 48,
+                      "length": 1,
+                      "bitOffset": 0,
+                      "bitLength": 1
+                    },
+                    {
+                      "name": "Subframe Type",
+                      "value": "fixed predictor",
+                      "offset": 48,
+                      "length": 1,
+                      "bitOffset": 1,
+                      "bitLength": 6
+                    },
+                    {
+                      "name": "Predictor Order",
+                      "value": 2,
+                      "offset": 48,
+                      "length": 1,
+                      "bitOffset": 1,
+                      "bitLength": 6
+                    },
+                    {
+                      "name": "Wasted Bits",
+                      "value": 0,
+                      "unit": "bits",
+                      "offset": 48,
+                      "length": 1,
+                      "bitOffset": 7,
+                      "bitLength": 1
+                    },
+                    {
+                      "name": "Warm-up Samples",
+                      "value": 2,
+                      "unit": "samples",
+                      "offset": 49,
+                      "length": 8
+                    },
+                    {
+                      "name": "Residual",
+                      "offset": 57,
+                      "length": 854,
+                      "bitOffset": 0,
+                      "bitLength": 6826,
+                      "children": [
+                        {
+                          "name": "Residual Coding Method",
+                          "value": "Rice with 5-bit parameters",
+                          "offset": 57,
+                          "length": 1,
+                          "bitOffset": 0,
+                          "bitLength": 2
+                        },
+                        {
+                          "name": "Partition Order",
+                          "value": 2,
+                          "offset": 57,
+                          "length": 1,
+                          "bitOffset": 2,
+                          "bitLength": 4
+                        },
+                        {
+                          "name": "Partitions",
+                          "value": 4,
+                          "unit": "partitions",
+                          "offset": 57,
+                          "length": 854,
+                          "bitOffset": 6,
+                          "bitLength": 6820,
+                          "children": [
+                            {
+                              "name": "Partition",
+                              "value": "Rice parameter 21",
+                              "offset": 57,
+                              "length": 178,
+                              "bitOffset": 6,
+                              "bitLength": 1417,
+                              "children": [
+                                {
+                                  "name": "Rice Parameter",
+                                  "value": 21,
+                                  "offset": 57,
+                                  "length": 2,
+                                  "bitOffset": 6,
+                                  "bitLength": 5
+                                }
+                              ]
+                            },
+                            {
+                              "name": "Partition",
+                              "value": "Rice parameter 21",
+                              "offset": 234,
+                              "length": 184,
+                              "bitOffset": 7,
+                              "bitLength": 1463,
+                              "children": [
+                                {
+                                  "name": "Rice Parameter",
+                                  "value": 21,
+                                  "offset": 234,
+                                  "length": 2,
+                                  "bitOffset": 7,
+                                  "bitLength": 5
+                                }
+                              ]
+                            },
+                            {
+                              "name": "Partition",
+                              "value": "Rice parameter 28",
+                              "offset": 417,
+                              "length": 245,
+                              "bitOffset": 6,
+                              "bitLength": 1950,
+                              "children": [
+                                {
+                                  "name": "Rice Parameter",
+                                  "value": 28,
+                                  "offset": 417,
+                                  "length": 2,
+                                  "bitOffset": 6,
+                                  "bitLength": 5
+                                }
+                              ]
+                            },
+                            {
+                              "name": "Partition",
+                              "value": "Rice parameter 29",
+                              "offset": 661,
+                              "length": 250,
+                              "bitOffset": 4,
+                              "bitLength": 1990,
+                              "children": [
+                                {
+                                  "name": "Rice Parameter",
+                                  "value": 29,
+                                  "offset": 661,
+                                  "length": 2,
+                                  "bitOffset": 4,
+                                  "bitLength": 5
+                                }
+                              ]
+                            }
+                          ]
+                        },
+                        {
+                          "name": "Rice Parameter Range",
+                          "value": "21 to 29",
+                          "offset": 57,
+                          "length": 854,
+                          "bitOffset": 6,
+                          "bitLength": 6820
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "name": "Subframe",
+                  "value": "fixed predictor, order 2",
+                  "offset": 910,
+                  "length": 876,
+                  "bitOffset": 2,
+                  "bitLength": 7006,
+                  "children": [
+                    {
+                      "name": "Reserved Bit",
+                      "value": 0,
+                      "offset": 910,
+                      "length": 1,
+                      "bitOffset": 2,
+                      "bitLength": 1
+                    },
+                    {
+                      "name": "Subframe Type",
+                      "value": "fixed predictor",
+                      "offset": 910,
+                      "length": 2,
+                      "bitOffset": 3,
+                      "bitLength": 6
+                    },
+                    {
+                      "name": "Predictor Order",
+                      "value": 2,
+                      "offset": 910,
+                      "length": 2,
+                      "bitOffset": 3,
+                      "bitLength": 6
+                    },
+                    {
+                      "name": "Wasted Bits",
+                      "value": 0,
+                      "unit": "bits",
+                      "offset": 911,
+                      "length": 1,
+                      "bitOffset": 1,
+                      "bitLength": 1
+                    },
+                    {
+                      "name": "Warm-up Samples",
+                      "value": 2,
+                      "unit": "samples",
+                      "offset": 911,
+                      "length": 9,
+                      "bitOffset": 2,
+                      "bitLength": 64
+                    },
+                    {
+                      "name": "Residual",
+                      "offset": 919,
+                      "length": 867,
+                      "bitOffset": 2,
+                      "bitLength": 6934,
+                      "children": [
+                        {
+                          "name": "Residual Coding Method",
+                          "value": "Rice with 5-bit parameters",
+                          "offset": 919,
+                          "length": 1,
+                          "bitOffset": 2,
+                          "bitLength": 2
+                        },
+                        {
+                          "name": "Partition Order",
+                          "value": 2,
+                          "offset": 919,
+                          "length": 1,
+                          "bitOffset": 4,
+                          "bitLength": 4
+                        },
+                        {
+                          "name": "Partitions",
+                          "value": 4,
+                          "unit": "partitions",
+                          "offset": 920,
+                          "length": 866,
+                          "children": [
+                            {
+                              "name": "Partition",
+                              "value": "Rice parameter 21",
+                              "offset": 920,
+                              "length": 183,
+                              "bitOffset": 0,
+                              "bitLength": 1462,
+                              "children": [
+                                {
+                                  "name": "Rice Parameter",
+                                  "value": 21,
+                                  "offset": 920,
+                                  "length": 1,
+                                  "bitOffset": 0,
+                                  "bitLength": 5
+                                }
+                              ]
+                            },
+                            {
+                              "name": "Partition",
+                              "value": "Rice parameter 22",
+                              "offset": 1102,
+                              "length": 190,
+                              "bitOffset": 6,
+                              "bitLength": 1513,
+                              "children": [
+                                {
+                                  "name": "Rice Parameter",
+                                  "value": 22,
+                                  "offset": 1102,
+                                  "length": 2,
+                                  "bitOffset": 6,
+                                  "bitLength": 5
+                                }
+                              ]
+                            },
+                            {
+                              "name": "Partition",
+                              "value": "Rice parameter 28",
+                              "offset": 1291,
+                              "length": 247,
+                              "bitOffset": 7,
+                              "bitLength": 1963,
+                              "children": [
+                                {
+                                  "name": "Rice Parameter",
+                                  "value": 28,
+                                  "offset": 1291,
+                                  "length": 2,
+                                  "bitOffset": 7,
+                                  "bitLength": 5
+                                }
+                              ]
+                            },
+                            {
+                              "name": "Partition",
+                              "value": "Rice parameter 29",
+                              "offset": 1537,
+                              "length": 249,
+                              "bitOffset": 2,
+                              "bitLength": 1990,
+                              "children": [
+                                {
+                                  "name": "Rice Parameter",
+                                  "value": 29,
+                                  "offset": 1537,
+                                  "length": 1,
+                                  "bitOffset": 2,
+                                  "bitLength": 5
+                                }
+                              ]
+                            }
+                          ]
+                        },
+                        {
+                          "name": "Rice Parameter Range",
+                          "value": "21 to 29",
+                          "offset": 920,
+                          "length": 866
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "name": "CRC-16",
+                  "value": 48661,
+                  "offset": 1786,
+                  "length": 2
+                },
+                {
+                  "name": "Computed CRC-16",
+                  "value": 48661,
+                  "offset": 1786,
+                  "length": 2
+                },
+                {
+                  "name": "IsCrc16Valid",
+                  "value": true,
+                  "offset": 1786,
+                  "length": 2
+                }
+              ]
+            },
+            {
+              "name": "Frame",
+              "kind": "Frame",
+              "value": 256,
+              "unit": "samples",
+              "offset": 1788,
+              "length": 342,
+              "children": [
+                {
+                  "name": "Frame Header",
+                  "offset": 1788,
+                  "length": 6,
+                  "children": [
+                    {
+                      "name": "Sync Code",
+                      "value": 32764,
+                      "offset": 1788,
+                      "length": 2,
+                      "bitOffset": 0,
+                      "bitLength": 15
+                    },
+                    {
+                      "name": "Blocking Strategy",
+                      "value": "fixed",
+                      "offset": 1789,
+                      "length": 1,
+                      "bitOffset": 7,
+                      "bitLength": 1
+                    },
+                    {
+                      "name": "Block Size",
+                      "value": 256,
+                      "unit": "samples",
+                      "offset": 1790,
+                      "length": 1,
+                      "bitOffset": 0,
+                      "bitLength": 4
+                    },
+                    {
+                      "name": "Sample Rate",
+                      "value": 44100,
+                      "unit": "Hz",
+                      "offset": 1790,
+                      "length": 1,
+                      "bitOffset": 4,
+                      "bitLength": 4
+                    },
+                    {
+                      "name": "Channel Assignment",
+                      "value": "stereo",
+                      "offset": 1791,
+                      "length": 1,
+                      "bitOffset": 0,
+                      "bitLength": 4
+                    },
+                    {
+                      "name": "Sample Size",
+                      "value": 32,
+                      "unit": "bits",
+                      "offset": 1791,
+                      "length": 1,
+                      "bitOffset": 4,
+                      "bitLength": 3
+                    },
+                    {
+                      "name": "Reserved Bit",
+                      "value": 0,
+                      "offset": 1791,
+                      "length": 1,
+                      "bitOffset": 7,
+                      "bitLength": 1
+                    },
+                    {
+                      "name": "Frame Number",
+                      "value": 1,
+                      "offset": 1792,
+                      "length": 1
+                    },
+                    {
+                      "name": "CRC-8",
+                      "value": 61,
+                      "offset": 1793,
+                      "length": 1
+                    }
+                  ]
+                },
+                {
+                  "name": "Subframe",
+                  "value": "fixed predictor, order 2",
+                  "offset": 1794,
+                  "length": 166,
+                  "children": [
+                    {
+                      "name": "Reserved Bit",
+                      "value": 0,
+                      "offset": 1794,
+                      "length": 1,
+                      "bitOffset": 0,
+                      "bitLength": 1
+                    },
+                    {
+                      "name": "Subframe Type",
+                      "value": "fixed predictor",
+                      "offset": 1794,
+                      "length": 1,
+                      "bitOffset": 1,
+                      "bitLength": 6
+                    },
+                    {
+                      "name": "Predictor Order",
+                      "value": 2,
+                      "offset": 1794,
+                      "length": 1,
+                      "bitOffset": 1,
+                      "bitLength": 6
+                    },
+                    {
+                      "name": "Wasted Bits",
+                      "value": 0,
+                      "unit": "bits",
+                      "offset": 1794,
+                      "length": 1,
+                      "bitOffset": 7,
+                      "bitLength": 1
+                    },
+                    {
+                      "name": "Warm-up Samples",
+                      "value": 2,
+                      "unit": "samples",
+                      "offset": 1795,
+                      "length": 8
+                    },
+                    {
+                      "name": "Residual",
+                      "offset": 1803,
+                      "length": 157,
+                      "children": [
+                        {
+                          "name": "Residual Coding Method",
+                          "value": "Rice with 5-bit parameters",
+                          "offset": 1803,
+                          "length": 1,
+                          "bitOffset": 0,
+                          "bitLength": 2
+                        },
+                        {
+                          "name": "Partition Order",
+                          "value": 2,
+                          "offset": 1803,
+                          "length": 1,
+                          "bitOffset": 2,
+                          "bitLength": 4
+                        },
+                        {
+                          "name": "Partitions",
+                          "value": 4,
+                          "unit": "partitions",
+                          "offset": 1803,
+                          "length": 157,
+                          "bitOffset": 6,
+                          "bitLength": 1250,
+                          "children": [
+                            {
+                              "name": "Partition",
+                              "value": "Rice parameter 2",
+                              "offset": 1803,
+                              "length": 39,
+                              "bitOffset": 6,
+                              "bitLength": 299,
+                              "children": [
+                                {
+                                  "name": "Rice Parameter",
+                                  "value": 2,
+                                  "offset": 1803,
+                                  "length": 2,
+                                  "bitOffset": 6,
+                                  "bitLength": 5
+                                }
+                              ]
+                            },
+                            {
+                              "name": "Partition",
+                              "value": "Rice parameter 2",
+                              "offset": 1841,
+                              "length": 40,
+                              "bitOffset": 1,
+                              "bitLength": 317,
+                              "children": [
+                                {
+                                  "name": "Rice Parameter",
+                                  "value": 2,
+                                  "offset": 1841,
+                                  "length": 1,
+                                  "bitOffset": 1,
+                                  "bitLength": 5
+                                }
+                              ]
+                            },
+                            {
+                              "name": "Partition",
+                              "value": "Rice parameter 2",
+                              "offset": 1880,
+                              "length": 41,
+                              "bitOffset": 6,
+                              "bitLength": 317,
+                              "children": [
+                                {
+                                  "name": "Rice Parameter",
+                                  "value": 2,
+                                  "offset": 1880,
+                                  "length": 2,
+                                  "bitOffset": 6,
+                                  "bitLength": 5
+                                }
+                              ]
+                            },
+                            {
+                              "name": "Partition",
+                              "value": "Rice parameter 2",
+                              "offset": 1920,
+                              "length": 40,
+                              "bitOffset": 3,
+                              "bitLength": 317,
+                              "children": [
+                                {
+                                  "name": "Rice Parameter",
+                                  "value": 2,
+                                  "offset": 1920,
+                                  "length": 1,
+                                  "bitOffset": 3,
+                                  "bitLength": 5
+                                }
+                              ]
+                            }
+                          ]
+                        },
+                        {
+                          "name": "Rice Parameter Range",
+                          "value": "2",
+                          "offset": 1803,
+                          "length": 157,
+                          "bitOffset": 6,
+                          "bitLength": 1250
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "name": "Subframe",
+                  "value": "linear predictor, order 2",
+                  "offset": 1960,
+                  "length": 168,
+                  "bitOffset": 0,
+                  "bitLength": 1343,
+                  "children": [
+                    {
+                      "name": "Reserved Bit",
+                      "value": 0,
+                      "offset": 1960,
+                      "length": 1,
+                      "bitOffset": 0,
+                      "bitLength": 1
+                    },
+                    {
+                      "name": "Subframe Type",
+                      "value": "linear predictor",
+                      "offset": 1960,
+                      "length": 1,
+                      "bitOffset": 1,
+                      "bitLength": 6
+                    },
+                    {
+                      "name": "Predictor Order",
+                      "value": 2,
+                      "offset": 1960,
+                      "length": 1,
+                      "bitOffset": 1,
+                      "bitLength": 6
+                    },
+                    {
+                      "name": "Wasted Bits",
+                      "value": 0,
+                      "unit": "bits",
+                      "offset": 1960,
+                      "length": 1,
+                      "bitOffset": 7,
+                      "bitLength": 1
+                    },
+                    {
+                      "name": "Warm-up Samples",
+                      "value": 2,
+                      "unit": "samples",
+                      "offset": 1961,
+                      "length": 8
+                    },
+                    {
+                      "name": "Coefficient Precision",
+                      "value": 3,
+                      "unit": "bits",
+                      "offset": 1969,
+                      "length": 1,
+                      "bitOffset": 0,
+                      "bitLength": 4
+                    },
+                    {
+                      "name": "Coefficient Shift",
+                      "value": 0,
+                      "unit": "bits",
+                      "offset": 1969,
+                      "length": 2,
+                      "bitOffset": 4,
+                      "bitLength": 5
+                    },
+                    {
+                      "name": "Coefficients",
+                      "value": "2, -1",
+                      "offset": 1970,
+                      "length": 1,
+                      "bitOffset": 1,
+                      "bitLength": 6
+                    },
+                    {
+                      "name": "Residual",
+                      "offset": 1970,
+                      "length": 158,
+                      "bitOffset": 7,
+                      "bitLength": 1256,
+                      "children": [
+                        {
+                          "name": "Residual Coding Method",
+                          "value": "Rice with 5-bit parameters",
+                          "offset": 1970,
+                          "length": 2,
+                          "bitOffset": 7,
+                          "bitLength": 2
+                        },
+                        {
+                          "name": "Partition Order",
+                          "value": 2,
+                          "offset": 1971,
+                          "length": 1,
+                          "bitOffset": 1,
+                          "bitLength": 4
+                        },
+                        {
+                          "name": "Partitions",
+                          "value": 4,
+                          "unit": "partitions",
+                          "offset": 1971,
+                          "length": 157,
+                          "bitOffset": 5,
+                          "bitLength": 1250,
+                          "children": [
+                            {
+                              "name": "Partition",
+                              "value": "Rice parameter 2",
+                              "offset": 1971,
+                              "length": 38,
+                              "bitOffset": 5,
+                              "bitLength": 299,
+                              "children": [
+                                {
+                                  "name": "Rice Parameter",
+                                  "value": 2,
+                                  "offset": 1971,
+                                  "length": 2,
+                                  "bitOffset": 5,
+                                  "bitLength": 5
+                                }
+                              ]
+                            },
+                            {
+                              "name": "Partition",
+                              "value": "Rice parameter 2",
+                              "offset": 2009,
+                              "length": 40,
+                              "bitOffset": 0,
+                              "bitLength": 317,
+                              "children": [
+                                {
+                                  "name": "Rice Parameter",
+                                  "value": 2,
+                                  "offset": 2009,
+                                  "length": 1,
+                                  "bitOffset": 0,
+                                  "bitLength": 5
+                                }
+                              ]
+                            },
+                            {
+                              "name": "Partition",
+                              "value": "Rice parameter 2",
+                              "offset": 2048,
+                              "length": 41,
+                              "bitOffset": 5,
+                              "bitLength": 317,
+                              "children": [
+                                {
+                                  "name": "Rice Parameter",
+                                  "value": 2,
+                                  "offset": 2048,
+                                  "length": 2,
+                                  "bitOffset": 5,
+                                  "bitLength": 5
+                                }
+                              ]
+                            },
+                            {
+                              "name": "Partition",
+                              "value": "Rice parameter 2",
+                              "offset": 2088,
+                              "length": 40,
+                              "bitOffset": 2,
+                              "bitLength": 317,
+                              "children": [
+                                {
+                                  "name": "Rice Parameter",
+                                  "value": 2,
+                                  "offset": 2088,
+                                  "length": 1,
+                                  "bitOffset": 2,
+                                  "bitLength": 5
+                                }
+                              ]
+                            }
+                          ]
+                        },
+                        {
+                          "name": "Rice Parameter Range",
+                          "value": "2",
+                          "offset": 1971,
+                          "length": 157,
+                          "bitOffset": 5,
+                          "bitLength": 1250
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "name": "CRC-16",
+                  "value": 38993,
+                  "offset": 2128,
+                  "length": 2
+                },
+                {
+                  "name": "Computed CRC-16",
+                  "value": 38993,
+                  "offset": 2128,
+                  "length": 2
+                },
+                {
+                  "name": "IsCrc16Valid",
+                  "value": true,
+                  "offset": 2128,
+                  "length": 2
+                }
+              ]
+            },
+            {
+              "name": "Frame",
+              "kind": "Frame",
+              "value": 256,
+              "unit": "samples",
+              "offset": 2130,
+              "length": 1275,
+              "children": [
+                {
+                  "name": "Frame Header",
+                  "offset": 2130,
+                  "length": 6,
+                  "children": [
+                    {
+                      "name": "Sync Code",
+                      "value": 32764,
+                      "offset": 2130,
+                      "length": 2,
+                      "bitOffset": 0,
+                      "bitLength": 15
+                    },
+                    {
+                      "name": "Blocking Strategy",
+                      "value": "fixed",
+                      "offset": 2131,
+                      "length": 1,
+                      "bitOffset": 7,
+                      "bitLength": 1
+                    },
+                    {
+                      "name": "Block Size",
+                      "value": 256,
+                      "unit": "samples",
+                      "offset": 2132,
+                      "length": 1,
+                      "bitOffset": 0,
+                      "bitLength": 4
+                    },
+                    {
+                      "name": "Sample Rate",
+                      "value": 44100,
+                      "unit": "Hz",
+                      "offset": 2132,
+                      "length": 1,
+                      "bitOffset": 4,
+                      "bitLength": 4
+                    },
+                    {
+                      "name": "Channel Assignment",
+                      "value": "stereo",
+                      "offset": 2133,
+                      "length": 1,
+                      "bitOffset": 0,
+                      "bitLength": 4
+                    },
+                    {
+                      "name": "Sample Size",
+                      "value": 32,
+                      "unit": "bits",
+                      "offset": 2133,
+                      "length": 1,
+                      "bitOffset": 4,
+                      "bitLength": 3
+                    },
+                    {
+                      "name": "Reserved Bit",
+                      "value": 0,
+                      "offset": 2133,
+                      "length": 1,
+                      "bitOffset": 7,
+                      "bitLength": 1
+                    },
+                    {
+                      "name": "Frame Number",
+                      "value": 2,
+                      "offset": 2134,
+                      "length": 1
+                    },
+                    {
+                      "name": "CRC-8",
+                      "value": 52,
+                      "offset": 2135,
+                      "length": 1
+                    }
+                  ]
+                },
+                {
+                  "name": "Subframe",
+                  "value": "fixed predictor, order 1",
+                  "offset": 2136,
+                  "length": 391,
+                  "bitOffset": 0,
+                  "bitLength": 3126,
+                  "children": [
+                    {
+                      "name": "Reserved Bit",
+                      "value": 0,
+                      "offset": 2136,
+                      "length": 1,
+                      "bitOffset": 0,
+                      "bitLength": 1
+                    },
+                    {
+                      "name": "Subframe Type",
+                      "value": "fixed predictor",
+                      "offset": 2136,
+                      "length": 1,
+                      "bitOffset": 1,
+                      "bitLength": 6
+                    },
+                    {
+                      "name": "Predictor Order",
+                      "value": 1,
+                      "offset": 2136,
+                      "length": 1,
+                      "bitOffset": 1,
+                      "bitLength": 6
+                    },
+                    {
+                      "name": "Wasted Bits",
+                      "value": 2,
+                      "unit": "bits",
+                      "offset": 2136,
+                      "length": 2,
+                      "bitOffset": 7,
+                      "bitLength": 3
+                    },
+                    {
+                      "name": "Warm-up Samples",
+                      "value": 1,
+                      "unit": "samples",
+                      "offset": 2137,
+                      "length": 4,
+                      "bitOffset": 2,
+                      "bitLength": 30
+                    },
+                    {
+                      "name": "Residual",
+                      "offset": 2141,
+                      "length": 386,
+                      "bitOffset": 0,
+                      "bitLength": 3086,
+                      "children": [
+                        {
+                          "name": "Residual Coding Method",
+                          "value": "Rice with 5-bit parameters",
+                          "offset": 2141,
+                          "length": 1,
+                          "bitOffset": 0,
+                          "bitLength": 2
+                        },
+                        {
+                          "name": "Partition Order",
+                          "value": 2,
+                          "offset": 2141,
+                          "length": 1,
+                          "bitOffset": 2,
+                          "bitLength": 4
+                        },
+                        {
+                          "name": "Partitions",
+                          "value": 4,
+                          "unit": "partitions",
+                          "offset": 2141,
+                          "length": 386,
+                          "bitOffset": 6,
+                          "bitLength": 3080,
+                          "children": [
+                            {
+                              "name": "Partition",
+                              "value": "Rice parameter 10",
+                              "offset": 2141,
+                              "length": 96,
+                              "bitOffset": 6,
+                              "bitLength": 761,
+                              "children": [
+                                {
+                                  "name": "Rice Parameter",
+                                  "value": 10,
+                                  "offset": 2141,
+                                  "length": 2,
+                                  "bitOffset": 6,
+                                  "bitLength": 5
+                                }
+                              ]
+                            },
+                            {
+                              "name": "Partition",
+                              "value": "Rice parameter 10",
+                              "offset": 2236,
+                              "length": 98,
+                              "bitOffset": 7,
+                              "bitLength": 773,
+                              "children": [
+                                {
+                                  "name": "Rice Parameter",
+                                  "value": 10,
+                                  "offset": 2236,
+                                  "length": 2,
+                                  "bitOffset": 7,
+                                  "bitLength": 5
+                                }
+                              ]
+                            },
+                            {
+                              "name": "Partition",
+                              "value": "Rice parameter 10",
+                              "offset": 2333,
+                              "length": 98,
+                              "bitOffset": 4,
+                              "bitLength": 773,
+                              "children": [
+                                {
+                                  "name": "Rice Parameter",
+                                  "value": 10,
+                                  "offset": 2333,
+                                  "length": 2,
+                                  "bitOffset": 4,
+                                  "bitLength": 5
+                                }
+                              ]
+                            },
+                            {
+                              "name": "Partition",
+                              "value": "Rice parameter 10",
+                              "offset": 2430,
+                              "length": 97,
+                              "bitOffset": 1,
+                              "bitLength": 773,
+                              "children": [
+                                {
+                                  "name": "Rice Parameter",
+                                  "value": 10,
+                                  "offset": 2430,
+                                  "length": 1,
+                                  "bitOffset": 1,
+                                  "bitLength": 5
+                                }
+                              ]
+                            }
+                          ]
+                        },
+                        {
+                          "name": "Rice Parameter Range",
+                          "value": "10",
+                          "offset": 2141,
+                          "length": 386,
+                          "bitOffset": 6,
+                          "bitLength": 3080
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "name": "Subframe",
+                  "value": "fixed predictor, order 2",
+                  "offset": 2526,
+                  "length": 877,
+                  "bitOffset": 6,
+                  "bitLength": 7006,
+                  "children": [
+                    {
+                      "name": "Reserved Bit",
+                      "value": 0,
+                      "offset": 2526,
+                      "length": 1,
+                      "bitOffset": 6,
+                      "bitLength": 1
+                    },
+                    {
+                      "name": "Subframe Type",
+                      "value": "fixed predictor",
+                      "offset": 2526,
+                      "length": 2,
+                      "bitOffset": 7,
+                      "bitLength": 6
+                    },
+                    {
+                      "name": "Predictor Order",
+                      "value": 2,
+                      "offset": 2526,
+                      "length": 2,
+                      "bitOffset": 7,
+                      "bitLength": 6
+                    },
+                    {
+                      "name": "Wasted Bits",
+                      "value": 0,
+                      "unit": "bits",
+                      "offset": 2527,
+                      "length": 1,
+                      "bitOffset": 5,
+                      "bitLength": 1
+                    },
+                    {
+                      "name": "Warm-up Samples",
+                      "value": 2,
+                      "unit": "samples",
+                      "offset": 2527,
+                      "length": 9,
+                      "bitOffset": 6,
+                      "bitLength": 64
+                    },
+                    {
+                      "name": "Residual",
+                      "offset": 2535,
+                      "length": 868,
+                      "bitOffset": 6,
+                      "bitLength": 6934,
+                      "children": [
+                        {
+                          "name": "Residual Coding Method",
+                          "value": "Rice with 5-bit parameters",
+                          "offset": 2535,
+                          "length": 1,
+                          "bitOffset": 6,
+                          "bitLength": 2
+                        },
+                        {
+                          "name": "Partition Order",
+                          "value": 2,
+                          "offset": 2536,
+                          "length": 1,
+                          "bitOffset": 0,
+                          "bitLength": 4
+                        },
+                        {
+                          "name": "Partitions",
+                          "value": 4,
+                          "unit": "partitions",
+                          "offset": 2536,
+                          "length": 867,
+                          "bitOffset": 4,
+                          "bitLength": 6928,
+                          "children": [
+                            {
+                              "name": "Partition",
+                              "value": "Rice parameter 21",
+                              "offset": 2536,
+                              "length": 184,
+                              "bitOffset": 4,
+                              "bitLength": 1462,
+                              "children": [
+                                {
+                                  "name": "Rice Parameter",
+                                  "value": 21,
+                                  "offset": 2536,
+                                  "length": 2,
+                                  "bitOffset": 4,
+                                  "bitLength": 5
+                                }
+                              ]
+                            },
+                            {
+                              "name": "Partition",
+                              "value": "Rice parameter 22",
+                              "offset": 2719,
+                              "length": 190,
+                              "bitOffset": 2,
+                              "bitLength": 1513,
+                              "children": [
+                                {
+                                  "name": "Rice Parameter",
+                                  "value": 22,
+                                  "offset": 2719,
+                                  "length": 1,
+                                  "bitOffset": 2,
+                                  "bitLength": 5
+                                }
+                              ]
+                            },
+                            {
+                              "name": "Partition",
+                              "value": "Rice parameter 28",
+                              "offset": 2908,
+                              "length": 246,
+                              "bitOffset": 3,
+                              "bitLength": 1963,
+                              "children": [
+                                {
+                                  "name": "Rice Parameter",
+                                  "value": 28,
+                                  "offset": 2908,
+                                  "length": 1,
+                                  "bitOffset": 3,
+                                  "bitLength": 5
+                                }
+                              ]
+                            },
+                            {
+                              "name": "Partition",
+                              "value": "Rice parameter 29",
+                              "offset": 3153,
+                              "length": 250,
+                              "bitOffset": 6,
+                              "bitLength": 1990,
+                              "children": [
+                                {
+                                  "name": "Rice Parameter",
+                                  "value": 29,
+                                  "offset": 3153,
+                                  "length": 2,
+                                  "bitOffset": 6,
+                                  "bitLength": 5
+                                }
+                              ]
+                            }
+                          ]
+                        },
+                        {
+                          "name": "Rice Parameter Range",
+                          "value": "21 to 29",
+                          "offset": 2536,
+                          "length": 867,
+                          "bitOffset": 4,
+                          "bitLength": 6928
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "name": "CRC-16",
+                  "value": 13719,
+                  "offset": 3403,
+                  "length": 2
+                },
+                {
+                  "name": "Computed CRC-16",
+                  "value": 13719,
+                  "offset": 3403,
+                  "length": 2
+                },
+                {
+                  "name": "IsCrc16Valid",
+                  "value": true,
+                  "offset": 3403,
+                  "length": 2
+                }
+              ]
+            },
+            {
+              "name": "Frame",
+              "kind": "Frame",
+              "value": 256,
+              "unit": "samples",
+              "offset": 3405,
+              "length": 219,
+              "children": [
+                {
+                  "name": "Frame Header",
+                  "offset": 3405,
+                  "length": 6,
+                  "children": [
+                    {
+                      "name": "Sync Code",
+                      "value": 32764,
+                      "offset": 3405,
+                      "length": 2,
+                      "bitOffset": 0,
+                      "bitLength": 15
+                    },
+                    {
+                      "name": "Blocking Strategy",
+                      "value": "fixed",
+                      "offset": 3406,
+                      "length": 1,
+                      "bitOffset": 7,
+                      "bitLength": 1
+                    },
+                    {
+                      "name": "Block Size",
+                      "value": 256,
+                      "unit": "samples",
+                      "offset": 3407,
+                      "length": 1,
+                      "bitOffset": 0,
+                      "bitLength": 4
+                    },
+                    {
+                      "name": "Sample Rate",
+                      "value": 44100,
+                      "unit": "Hz",
+                      "offset": 3407,
+                      "length": 1,
+                      "bitOffset": 4,
+                      "bitLength": 4
+                    },
+                    {
+                      "name": "Channel Assignment",
+                      "value": "left/side stereo",
+                      "offset": 3408,
+                      "length": 1,
+                      "bitOffset": 0,
+                      "bitLength": 4
+                    },
+                    {
+                      "name": "Sample Size",
+                      "value": 32,
+                      "unit": "bits",
+                      "offset": 3408,
+                      "length": 1,
+                      "bitOffset": 4,
+                      "bitLength": 3
+                    },
+                    {
+                      "name": "Reserved Bit",
+                      "value": 0,
+                      "offset": 3408,
+                      "length": 1,
+                      "bitOffset": 7,
+                      "bitLength": 1
+                    },
+                    {
+                      "name": "Frame Number",
+                      "value": 3,
+                      "offset": 3409,
+                      "length": 1
+                    },
+                    {
+                      "name": "CRC-8",
+                      "value": 210,
+                      "offset": 3410,
+                      "length": 1
+                    }
+                  ]
+                },
+                {
+                  "name": "Subframe",
+                  "value": "fixed predictor, order 2",
+                  "offset": 3411,
+                  "length": 166,
+                  "children": [
+                    {
+                      "name": "Reserved Bit",
+                      "value": 0,
+                      "offset": 3411,
+                      "length": 1,
+                      "bitOffset": 0,
+                      "bitLength": 1
+                    },
+                    {
+                      "name": "Subframe Type",
+                      "value": "fixed predictor",
+                      "offset": 3411,
+                      "length": 1,
+                      "bitOffset": 1,
+                      "bitLength": 6
+                    },
+                    {
+                      "name": "Predictor Order",
+                      "value": 2,
+                      "offset": 3411,
+                      "length": 1,
+                      "bitOffset": 1,
+                      "bitLength": 6
+                    },
+                    {
+                      "name": "Wasted Bits",
+                      "value": 0,
+                      "unit": "bits",
+                      "offset": 3411,
+                      "length": 1,
+                      "bitOffset": 7,
+                      "bitLength": 1
+                    },
+                    {
+                      "name": "Warm-up Samples",
+                      "value": 2,
+                      "unit": "samples",
+                      "offset": 3412,
+                      "length": 8
+                    },
+                    {
+                      "name": "Residual",
+                      "offset": 3420,
+                      "length": 157,
+                      "children": [
+                        {
+                          "name": "Residual Coding Method",
+                          "value": "Rice with 5-bit parameters",
+                          "offset": 3420,
+                          "length": 1,
+                          "bitOffset": 0,
+                          "bitLength": 2
+                        },
+                        {
+                          "name": "Partition Order",
+                          "value": 2,
+                          "offset": 3420,
+                          "length": 1,
+                          "bitOffset": 2,
+                          "bitLength": 4
+                        },
+                        {
+                          "name": "Partitions",
+                          "value": 4,
+                          "unit": "partitions",
+                          "offset": 3420,
+                          "length": 157,
+                          "bitOffset": 6,
+                          "bitLength": 1250,
+                          "children": [
+                            {
+                              "name": "Partition",
+                              "value": "Rice parameter 2",
+                              "offset": 3420,
+                              "length": 39,
+                              "bitOffset": 6,
+                              "bitLength": 299,
+                              "children": [
+                                {
+                                  "name": "Rice Parameter",
+                                  "value": 2,
+                                  "offset": 3420,
+                                  "length": 2,
+                                  "bitOffset": 6,
+                                  "bitLength": 5
+                                }
+                              ]
+                            },
+                            {
+                              "name": "Partition",
+                              "value": "Rice parameter 2",
+                              "offset": 3458,
+                              "length": 40,
+                              "bitOffset": 1,
+                              "bitLength": 317,
+                              "children": [
+                                {
+                                  "name": "Rice Parameter",
+                                  "value": 2,
+                                  "offset": 3458,
+                                  "length": 1,
+                                  "bitOffset": 1,
+                                  "bitLength": 5
+                                }
+                              ]
+                            },
+                            {
+                              "name": "Partition",
+                              "value": "Rice parameter 2",
+                              "offset": 3497,
+                              "length": 41,
+                              "bitOffset": 6,
+                              "bitLength": 317,
+                              "children": [
+                                {
+                                  "name": "Rice Parameter",
+                                  "value": 2,
+                                  "offset": 3497,
+                                  "length": 2,
+                                  "bitOffset": 6,
+                                  "bitLength": 5
+                                }
+                              ]
+                            },
+                            {
+                              "name": "Partition",
+                              "value": "Rice parameter 2",
+                              "offset": 3537,
+                              "length": 40,
+                              "bitOffset": 3,
+                              "bitLength": 317,
+                              "children": [
+                                {
+                                  "name": "Rice Parameter",
+                                  "value": 2,
+                                  "offset": 3537,
+                                  "length": 1,
+                                  "bitOffset": 3,
+                                  "bitLength": 5
+                                }
+                              ]
+                            }
+                          ]
+                        },
+                        {
+                          "name": "Rice Parameter Range",
+                          "value": "2",
+                          "offset": 3420,
+                          "length": 157,
+                          "bitOffset": 6,
+                          "bitLength": 1250
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "name": "Subframe",
+                  "value": "fixed predictor, order 2",
+                  "offset": 3577,
+                  "length": 45,
+                  "bitOffset": 0,
+                  "bitLength": 354,
+                  "children": [
+                    {
+                      "name": "Reserved Bit",
+                      "value": 0,
+                      "offset": 3577,
+                      "length": 1,
+                      "bitOffset": 0,
+                      "bitLength": 1
+                    },
+                    {
+                      "name": "Subframe Type",
+                      "value": "fixed predictor",
+                      "offset": 3577,
+                      "length": 1,
+                      "bitOffset": 1,
+                      "bitLength": 6
+                    },
+                    {
+                      "name": "Predictor Order",
+                      "value": 2,
+                      "offset": 3577,
+                      "length": 1,
+                      "bitOffset": 1,
+                      "bitLength": 6
+                    },
+                    {
+                      "name": "Wasted Bits",
+                      "value": 0,
+                      "unit": "bits",
+                      "offset": 3577,
+                      "length": 1,
+                      "bitOffset": 7,
+                      "bitLength": 1
+                    },
+                    {
+                      "name": "Warm-up Samples",
+                      "value": 2,
+                      "unit": "samples",
+                      "offset": 3578,
+                      "length": 9,
+                      "bitOffset": 0,
+                      "bitLength": 66
+                    },
+                    {
+                      "name": "Residual",
+                      "offset": 3586,
+                      "length": 36,
+                      "bitOffset": 2,
+                      "bitLength": 280,
+                      "children": [
+                        {
+                          "name": "Residual Coding Method",
+                          "value": "Rice with 5-bit parameters",
+                          "offset": 3586,
+                          "length": 1,
+                          "bitOffset": 2,
+                          "bitLength": 2
+                        },
+                        {
+                          "name": "Partition Order",
+                          "value": 2,
+                          "offset": 3586,
+                          "length": 1,
+                          "bitOffset": 4,
+                          "bitLength": 4
+                        },
+                        {
+                          "name": "Partitions",
+                          "value": 4,
+                          "unit": "partitions",
+                          "offset": 3587,
+                          "length": 35,
+                          "bitOffset": 0,
+                          "bitLength": 274,
+                          "children": [
+                            {
+                              "name": "Partition",
+                              "value": "Rice parameter 0",
+                              "offset": 3587,
+                              "length": 9,
+                              "bitOffset": 0,
+                              "bitLength": 67,
+                              "children": [
+                                {
+                                  "name": "Rice Parameter",
+                                  "value": 0,
+                                  "offset": 3587,
+                                  "length": 1,
+                                  "bitOffset": 0,
+                                  "bitLength": 5
+                                }
+                              ]
+                            },
+                            {
+                              "name": "Partition",
+                              "value": "Rice parameter 0",
+                              "offset": 3595,
+                              "length": 9,
+                              "bitOffset": 3,
+                              "bitLength": 69,
+                              "children": [
+                                {
+                                  "name": "Rice Parameter",
+                                  "value": 0,
+                                  "offset": 3595,
+                                  "length": 1,
+                                  "bitOffset": 3,
+                                  "bitLength": 5
+                                }
+                              ]
+                            },
+                            {
+                              "name": "Partition",
+                              "value": "Rice parameter 0",
+                              "offset": 3604,
+                              "length": 9,
+                              "bitOffset": 0,
+                              "bitLength": 69,
+                              "children": [
+                                {
+                                  "name": "Rice Parameter",
+                                  "value": 0,
+                                  "offset": 3604,
+                                  "length": 1,
+                                  "bitOffset": 0,
+                                  "bitLength": 5
+                                }
+                              ]
+                            },
+                            {
+                              "name": "Partition",
+                              "value": "Rice parameter 0",
+                              "offset": 3612,
+                              "length": 10,
+                              "bitOffset": 5,
+                              "bitLength": 69,
+                              "children": [
+                                {
+                                  "name": "Rice Parameter",
+                                  "value": 0,
+                                  "offset": 3612,
+                                  "length": 2,
+                                  "bitOffset": 5,
+                                  "bitLength": 5
+                                }
+                              ]
+                            }
+                          ]
+                        },
+                        {
+                          "name": "Rice Parameter Range",
+                          "value": "0",
+                          "offset": 3587,
+                          "length": 35,
+                          "bitOffset": 0,
+                          "bitLength": 274
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "name": "CRC-16",
+                  "value": 43684,
+                  "offset": 3622,
+                  "length": 2
+                },
+                {
+                  "name": "Computed CRC-16",
+                  "value": 43684,
+                  "offset": 3622,
+                  "length": 2
+                },
+                {
+                  "name": "IsCrc16Valid",
+                  "value": true,
+                  "offset": 3622,
+                  "length": 2
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "streams": [
+      {
+        "nodes": [
+          [
+            0
+          ]
+        ],
+        "codec": "FLAC",
+        "codingClass": "lossless",
+        "sampleRate": 44100,
+        "channels": 2,
+        "channelMode": "Stereo, joint in some frames",
+        "channelLayout": [
+          "front left",
+          "front right"
+        ],
+        "channelLayoutName": "stereo",
+        "bitsPerSample": 32,
+        "samples": 1024,
+        "duration": 0.023219954648526078,
+        "averageBitrate": 1234.1109375,
+        "isVbr": true,
+        "verification": {
+          "decoding": "notRequested",
+          "decodedSamples": 0,
+          "checksums": [
+            {
+              "name": "frame header CRC-8",
+              "covers": "header",
+              "coversAllAudio": false,
+              "stored": 4,
+              "checked": 4,
+              "failed": 0
+            },
+            {
+              "name": "frame CRC-16",
+              "covers": "codedData",
+              "coversAllAudio": true,
+              "stored": 4,
+              "checked": 4,
+              "failed": 0
+            },
+            {
+              "name": "STREAMINFO MD5",
+              "covers": "decodedAudio",
+              "coversAllAudio": true,
+              "stored": 1,
+              "checked": 0,
+              "failed": 0
+            }
+          ]
+        },
+        "series": [
+          {
+            "name": "Bitrate",
+            "unit": "kbps",
+            "axis": "frameOffset",
+            "concept": "bitDistribution",
+            "quantity": "Bitrate",
+            "x": [
+              42,
+              1788,
+              2130,
+              3405
+            ],
+            "values": [
+              2406.20625,
+              471.31875,
+              1757.109375,
+              301.809375
+            ]
+          },
+          {
+            "name": "Bitrate Over Time",
+            "unit": "kbps",
+            "axis": "seconds",
+            "concept": "bitDistribution",
+            "quantity": "Bitrate",
+            "x": [
+              0
+            ],
+            "values": [
+              1234
+            ]
+          },
+          {
+            "name": "Compression Ratio",
+            "unit": "%",
+            "axis": "frameOffset",
+            "concept": "bitDistribution",
+            "quantity": "Compression Ratio",
+            "x": [
+              42,
+              1788,
+              2130,
+              3405
+            ],
+            "values": [
+              85.3,
+              16.7,
+              62.3,
+              10.7
+            ]
+          },
+          {
+            "name": "Compression Ratio Over Time",
+            "unit": "%",
+            "axis": "seconds",
+            "concept": "bitDistribution",
+            "quantity": "Compression Ratio",
+            "x": [
+              0
+            ],
+            "values": [
+              43.7
+            ]
+          },
+          {
+            "name": "Highest Predictor Order",
+            "unit": "order",
+            "axis": "frameOffset",
+            "concept": "prediction",
+            "quantity": "Highest Predictor Order",
+            "x": [
+              1788
+            ],
+            "values": [
+              2
+            ]
+          },
+          {
+            "name": "Highest Predictor Order Over Time",
+            "unit": "order",
+            "axis": "seconds",
+            "concept": "prediction",
+            "quantity": "Highest Predictor Order",
+            "x": [
+              0
+            ],
+            "values": [
+              2
+            ]
+          },
+          {
+            "name": "Coefficient Precision",
+            "unit": "bits",
+            "axis": "frameOffset",
+            "concept": "prediction",
+            "quantity": "Coefficient Precision",
+            "x": [
+              1788
+            ],
+            "values": [
+              3
+            ]
+          },
+          {
+            "name": "Coefficient Precision Over Time",
+            "unit": "bits",
+            "axis": "seconds",
+            "concept": "prediction",
+            "quantity": "Coefficient Precision",
+            "x": [
+              0
+            ],
+            "values": [
+              3
+            ]
+          },
+          {
+            "name": "Escaped Partitions",
+            "unit": "%",
+            "axis": "frameOffset",
+            "quantity": "Escaped Partitions",
+            "declaredRange": {
+              "minimum": 0,
+              "maximum": 100
+            },
+            "x": [
+              42,
+              1788,
+              2130,
+              3405
+            ],
+            "values": [
+              0,
+              0,
+              0,
+              0
+            ]
+          }
+        ],
+        "categorySeries": [
+          {
+            "name": "Stereo Coding",
+            "concept": "stereoCoding",
+            "valueLabel": "frame",
+            "categories": [
+              {
+                "name": "Left/right stereo",
+                "count": 3
+              },
+              {
+                "name": "Left/side stereo",
+                "count": 1
+              },
+              {
+                "name": "Side/right stereo",
+                "count": 0
+              },
+              {
+                "name": "Mid/side stereo",
+                "count": 0
+              }
+            ],
+            "total": 4,
+            "xSeries": "Bitrate",
+            "runs": [
+              [
+                0,
+                3
+              ],
+              [
+                1,
+                1
+              ]
+            ]
+          },
+          {
+            "name": "Subframe Types",
+            "concept": "prediction",
+            "valueLabel": "subframe",
+            "categories": [
+              {
+                "name": "Constant",
+                "count": 0
+              },
+              {
+                "name": "Verbatim",
+                "count": 0
+              },
+              {
+                "name": "Fixed Predictor",
+                "count": 7
+              },
+              {
+                "name": "Linear Predictor",
+                "count": 1
+              }
+            ],
+            "total": 8,
+            "xSeries": "Bitrate",
+            "valueCounts": [
+              [
+                2,
+                4
+              ]
+            ],
+            "runs": [
+              [
+                2,
+                3
+              ],
+              [
+                3,
+                1
+              ],
+              [
+                2,
+                4
+              ]
+            ]
+          },
+          {
+            "name": "Fixed Predictor Orders",
+            "concept": "prediction",
+            "valueLabel": "subframe",
+            "categories": [
+              {
+                "name": "Order 0",
+                "count": 0
+              },
+              {
+                "name": "Order 1",
+                "count": 1
+              },
+              {
+                "name": "Order 2",
+                "count": 6
+              },
+              {
+                "name": "Order 3",
+                "count": 0
+              },
+              {
+                "name": "Order 4",
+                "count": 0
+              }
+            ],
+            "total": 7,
+            "xSeries": "Bitrate",
+            "valueCounts": [
+              [
+                2,
+                1
+              ],
+              [
+                1,
+                1
+              ],
+              [
+                2,
+                2
+              ]
+            ],
+            "runs": [
+              [
+                2,
+                3
+              ],
+              [
+                1,
+                1
+              ],
+              [
+                2,
+                3
+              ]
+            ]
+          },
+          {
+            "name": "Partition Orders",
+            "valueLabel": "subframe",
+            "categories": [
+              {
+                "name": "Order 0",
+                "count": 0
+              },
+              {
+                "name": "Order 1",
+                "count": 0
+              },
+              {
+                "name": "Order 2",
+                "count": 8
+              },
+              {
+                "name": "Order 3",
+                "count": 0
+              },
+              {
+                "name": "Order 4",
+                "count": 0
+              },
+              {
+                "name": "Order 5",
+                "count": 0
+              },
+              {
+                "name": "Order 6",
+                "count": 0
+              },
+              {
+                "name": "Order 7",
+                "count": 0
+              },
+              {
+                "name": "Order 8",
+                "count": 0
+              },
+              {
+                "name": "Order 9",
+                "count": 0
+              },
+              {
+                "name": "Order 10",
+                "count": 0
+              },
+              {
+                "name": "Order 11",
+                "count": 0
+              },
+              {
+                "name": "Order 12",
+                "count": 0
+              },
+              {
+                "name": "Order 13",
+                "count": 0
+              },
+              {
+                "name": "Order 14",
+                "count": 0
+              },
+              {
+                "name": "Order 15",
+                "count": 0
+              }
+            ],
+            "total": 8,
+            "xSeries": "Bitrate",
+            "valueCounts": [
+              [
+                2,
+                4
+              ]
+            ],
+            "runs": [
+              [
+                2,
+                8
+              ]
+            ]
+          },
+          {
+            "name": "Rice With 5-Bit Parameters",
+            "valueLabel": "subframe",
+            "categories": [
+              {
+                "name": "Rice with 5-bit parameters",
+                "count": 8
+              },
+              {
+                "name": "Rice",
+                "count": 0
+              }
+            ],
+            "total": 8,
+            "xSeries": "Bitrate",
+            "valueCounts": [
+              [
+                2,
+                4
+              ]
+            ],
+            "runs": [
+              [
+                0,
+                8
+              ]
+            ]
+          },
+          {
+            "name": "Subframes With Wasted Bits",
+            "valueLabel": "subframe",
+            "categories": [
+              {
+                "name": "With wasted bits",
+                "count": 1
+              },
+              {
+                "name": "Without wasted bits",
+                "count": 7
+              }
+            ],
+            "total": 8,
+            "xSeries": "Bitrate",
+            "valueCounts": [
+              [
+                2,
+                4
+              ]
+            ],
+            "runs": [
+              [
+                1,
+                4
+              ],
+              [
+                0,
+                1
+              ],
+              [
+                1,
+                3
+              ]
+            ]
+          }
+        ]
+      }
+    ],
+    "findings": []
+  }
+]

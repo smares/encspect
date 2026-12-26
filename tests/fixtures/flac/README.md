@@ -6,15 +6,15 @@ FLAC.
 
 Scripts of `scripts/fixtures` that write this folder (docs/development.md): `make_flac_fixtures.py`, `make_external_flac_encoder_fixtures.py`, `make_external_flac_fixtures.py`.
 
-- Fixtures: 277.
-- With a manifest: 277, of which without a description: 173.
+- Fixtures: 278.
+- With a manifest: 278, of which without a description: 173.
 - Without a manifest: 0.
 
 Subfolders: [`damaged-units`](damaged-units/README.md), [`hydrogenaudio`](hydrogenaudio/README.md), [`sample-kit`](sample-kit/README.md).
 
 Back to the [index of the folders](../README.md).
 
-## Hand-built (73)
+## Hand-built (74)
 
 - [`built-block-size-out-of-range.flac`](built-block-size-out-of-range.flac): FLAC; hand-built.
   - STREAMINFO gives a block size of 2048, below the frames' 4096; FFmpeg refuses the frames.
@@ -74,7 +74,7 @@ Back to the [index of the folders](../README.md).
   - Fixed block sizes of 32 samples with a STREAMINFO smallest size of 16, and frames 1 to 31 missing without a trace: the one step of 32 from frame 0 to frame 32 does not make the numbers sample numbers.
   - Alongside: [manifest](built-fixed-unequal-sizes-gap.expected.json), [report](built-fixed-unequal-sizes-gap.report.json), [decode golden](built-fixed-unequal-sizes-gap.decode.json).
 - [`built-frame-differs-from-streaminfo.flac`](built-frame-differs-from-streaminfo.flac): FLAC; hand-built.
-  - The frames code 44,100 Hz, 16 bits and two channels in their headers; STREAMINFO says 48,000 Hz, 24 bits and one channel.
+  - The frames code 44,100 Hz, 16 bits and two channels in their headers; STREAMINFO says 48,000 Hz, 24 bits and one channel. The audio is decoded with the headers' channels and bit depth, and the MD5, computed over those samples, holds.
   - Alongside: [manifest](built-frame-differs-from-streaminfo.expected.json), [report](built-frame-differs-from-streaminfo.report.json), [decode golden](built-frame-differs-from-streaminfo.decode.json).
 - [`built-frame-repeated.flac`](built-frame-repeated.flac): FLAC; hand-built.
   - The second frame appears twice in a row.
@@ -143,10 +143,10 @@ Back to the [index of the folders](../README.md).
   - A mono 16-bit frame coded verbatim whose samples are, byte for byte, a chain of valid MPEG-1 Layer III frame headers: the file starts with fLaC and STREAMINFO, so it is FLAC.
   - Alongside: [manifest](built-mpeg-frames-in-verbatim.expected.json), [report](built-mpeg-frames-in-verbatim.report.json), [decode golden](built-mpeg-frames-in-verbatim.decode.json).
 - [`built-no-marker.flac`](built-no-marker.flac): FLAC; hand-built.
-  - A stream cut out of a longer one: it starts at a frame, with no marker and no metadata.
+  - A stream cut out of a longer one: it starts at a frame, with no marker and no metadata. It is decoded from the frame headers.
   - Alongside: [manifest](built-no-marker.expected.json), [report](built-no-marker.report.json), [decode golden](built-no-marker.decode.json).
 - [`built-no-streaminfo.flac`](built-no-streaminfo.flac): FLAC; hand-built.
-  - The only metadata block is a padding block.
+  - The only metadata block is a padding block. The stream is decoded from the frame headers.
   - Alongside: [manifest](built-no-streaminfo.expected.json), [report](built-no-streaminfo.report.json), [decode golden](built-no-streaminfo.decode.json).
 - [`built-old-variable-first-damaged.flac`](built-old-variable-first-damaged.flac): FLAC; hand-built.
   - Flake 0.11's variable block sizes of before July 2007 (external-flake-vbr1) with one bit of the first frame's sync code flipped: the numbers are still read as sample numbers.
@@ -190,6 +190,9 @@ Back to the [index of the folders](../README.md).
 - [`built-samples-out-of-range-20.flac`](built-samples-out-of-range-20.flac): FLAC; hand-built.
   - A 20-bit stereo file of two frames with fixed predictors: the second, coded as right/side with two wasted bits in both channels, has a left channel that decodes to samples up to about 20 million (20 bits hold 524,287); 20 bits are no whole number of bytes, so the MD5 hashes each sample sign-extended to 3 bytes, which is the confined sample.
   - Alongside: [manifest](built-samples-out-of-range-20.expected.json), [report](built-samples-out-of-range-20.report.json), [decode golden](built-samples-out-of-range-20.decode.json).
+- [`built-samples-out-of-range-32.flac`](built-samples-out-of-range-32.flac): FLAC; hand-built.
+  - A 32-bit stereo file of four frames: the second has a channel that leaves 32 bits under a fixed predictor and one under a linear predictor, the third a channel whose shift by its two wasted bits does, and the fourth, left/side, a right channel that leaves them where the left and side channels do not. The MD5 covers the low 32 bits and holds.
+  - Alongside: [manifest](built-samples-out-of-range-32.expected.json), [report](built-samples-out-of-range-32.report.json), [decode golden](built-samples-out-of-range-32.decode.json).
 - [`built-seek-table-bad.flac`](built-seek-table-bad.flac): FLAC; hand-built.
   - A seek table of 40 bytes, which holds two points and 4 bytes over, whose points do not rise and one of which follows a placeholder.
   - Alongside: [manifest](built-seek-table-bad.expected.json), [report](built-seek-table-bad.report.json), [decode golden](built-seek-table-bad.decode.json).
