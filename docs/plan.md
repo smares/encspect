@@ -228,12 +228,12 @@ Each milestone is something a user can do that they could not do before.
 
   Faulty files 03 and 04 state a wrong bit depth or number of channels in STREAMINFO, and nothing is decoded, although their frame headers state the right ones.
 
-  Built: the bench's download and cross-check (`check_flac_test_bench.py`, [development.md](development.md#flac)); the decoding of streams without the marker (uncommon 10 and 11) or without STREAMINFO (faulty 06 and 07, without an MD5 to check); and the decoding of frames whose channels or bit depth differ from a wrong STREAMINFO (faulty 03 and 04, their MD5 matching). Open: the channel count and bit depth changes mid-stream (uncommon 02 to 04), since a stream's output has one PCM layout.
+  Built: the bench's download and cross-check (`check_flac_test_bench.py`, [development.md](development.md#flac)); the decoding of streams without the marker (uncommon 10 and 11) or without STREAMINFO (faulty 06 and 07, without an MD5 to check); and the decoding of frames whose channels or bit depth differ from a wrong STREAMINFO (faulty 03 and 04, their MD5 matching). Also built: the channel count and bit depth changes mid-stream (uncommon 02 to 04): the first layout stays the stream's output and measurements, every frame is decoded and hashed in its own layout, and `flac.layout-changed` states the samples not written. Not built: writing those frames too, which needs a sink contract with a format change mid-stream (output, writers and measurer); it comes back if their audio has to be written or measured.
 
   The item:
   - the bench downloaded by a script, each file pinned by SHA-256 through `scripts/fixtures/downloads.py`, never committed in bulk;
   - a cross-check that records each file's expected outcome (decoded and verified, or the findings it draws) and fails on any change, run in CI;
-  - the decoder following changes of the number of channels and the bit depth between frames, as it already follows changes of the sample rate (the same change as the next point): open, a decision on the output of such a stream is needed;
+  - the decoder following changes of the number of channels and the bit depth between frames: built as decoding and hashing them in their own layout, without writing them (see above);
   - streams without the marker decoded from their frame headers: built;
   - frames whose header states a number of channels or a bit depth other than STREAMINFO's decoded with the header's, the warning `flac.frame-differs-from-streaminfo` kept and the MD5 checked as stored; a frame whose header takes its bit depth from STREAMINFO keeps STREAMINFO's: built, for a stream whose frames agree with each other;
   - the old variable block size format recognized, with its frames placed by their block sizes and the MD5 checked: built (#583);

@@ -55,9 +55,9 @@ internal sealed class FrameDecoder : IFrameDecoder
         // The output has one layout for the whole stream (the setup's), so a frame of another one is not written into it. It is still
         // decoded, since STREAMINFO's MD5 covers every frame, each in its own layout.
         int channels = header.Channels;
-        int bits = header.BitsPerSample;
-        bool isWritten = channels == _context.Setup.Channels && bits == _context.Setup.BitsPerSample;
-        int bytesPerSample = CanonicalPcm.BytesPerSample(bits);
+        int frameBits = header.BitsPerSample;
+        bool isWritten = channels == _context.Setup.Channels && frameBits == _context.Setup.BitsPerSample;
+        int bytesPerSample = CanonicalPcm.BytesPerSample(frameBits);
 
         int n = header.BlockSize;
         if ((long)Math.Max(n, frame.Samples) * channels > FlacDecoder.MaxSamplesPerFrame)
@@ -161,7 +161,7 @@ internal sealed class FrameDecoder : IFrameDecoder
             _bytes = new byte[size];
         }
 
-        CanonicalPcm.Write(block, bits, _bytes);
+        CanonicalPcm.Write(block, frameBits, _bytes);
         _md5.AppendData(_bytes.AsSpan(0, size));
         if (!isWritten)
         {
@@ -169,7 +169,7 @@ internal sealed class FrameDecoder : IFrameDecoder
             return 0;
         }
 
-        _sink ??= _context.DeclareOutput(new PcmFormat(_info?.SampleRate ?? header.SampleRate, channels, bits, SampleFormat.Integer) { ChannelLayout = Summary.Layout(channels) });
+        _sink ??= _context.DeclareOutput(new PcmFormat(_info?.SampleRate ?? header.SampleRate, channels, frameBits, SampleFormat.Integer) { ChannelLayout = Summary.Layout(channels) });
         if (frame.FollowsGap)
         {
             _context.BreakMeasurements(frame.FirstSample);
