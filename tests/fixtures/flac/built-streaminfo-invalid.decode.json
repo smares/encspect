@@ -1,7 +1,7 @@
 {
   "verification": {
-    "decoding": "NotPossible",
-    "decodedSamples": 0,
+    "decoding": "Decoded",
+    "decodedSamples": 512,
     "isVerified": null,
     "checksums": [
       {
@@ -24,12 +24,5 @@
       }
     ]
   },
-  "findings": [
-    {
-      "code": "decode.not-possible",
-      "severity": "Info",
-      "count": 1,
-      "message": "The stream was not decoded: STREAMINFO states 3 bits per sample; the specification allows 4 to 32."
-    }
-  ]
+  "findings": []
 }

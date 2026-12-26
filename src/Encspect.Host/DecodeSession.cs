@@ -41,6 +41,8 @@ internal sealed class DecodeSession : IDecodeSession
     private long _framesUnreadable;
     private bool _isAfterUnreadable;
     private long _decodedSamples;
+    // Decoded but not written (DecodeContext.Withhold): they count for a whole-stream checksum being over every sample.
+    private long _withheldSamples;
     private bool _hasCodedRange;
     private long _codedStart;
     private long _codedEnd;
@@ -355,7 +357,7 @@ internal sealed class DecodeSession : IDecodeSession
         _decoder = null;
         if (decoder is not null && !_isFailed)
         {
-            bool isComplete = isFinishing && !_isEnded && !_sawGap && _framesNotDecoded == 0 && (_setup.Samples is not { } expected || expected == _decodedSamples);
+            bool isComplete = isFinishing && !_isEnded && !_sawGap && _framesNotDecoded == 0 && (_setup.Samples is not { } expected || expected == _decodedSamples + _withheldSamples);
             try
             {
                 results = decoder.Finish(new DecodeEnd(isComplete, _framesNotDecoded));
@@ -608,6 +610,7 @@ internal sealed class DecodeSession : IDecodeSession
     // Spans withheld before the decoder declared its output (a first unit withheld whole) wait for the sink, which forwards them to the measurer.
     private void WithholdFromDecoder(long first, long samples, WithholdReason reason)
     {
+        _withheldSamples += samples;
         if (_sink is null)
         {
             List<(long First, long Samples, WithholdReason Reason)> early = _earlyWithheld ??= [];

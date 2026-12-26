@@ -41,7 +41,11 @@ internal sealed class FrameScanner(Source source, StreamInfoBlock? info, long pr
     // STREAMINFO's block sizes differ, so a header that says fixed block sizes may still number samples (before July 2007), with up to 36 bits.
     public static bool MayCountSamples(StreamInfoBlock? info) => info is { } stream && stream.MinBlockSize != stream.MaxBlockSize;
 
-    // Whether a header agrees with STREAMINFO where it states the same things; without STREAMINFO any header does.
+    // The channels and bit depth of the last frame whose CRC-8 and CRC-16 held, which a candidate may have where STREAMINFO states others.
+    public (int Channels, int Bits)? Proven { get; set; }
+
+    // Whether a header agrees with STREAMINFO where it states the same things; its channels and bit depth may also be those of the last intact frame.
+    // Without STREAMINFO any header does.
     public bool IsConsistent(in FrameHeader header)
     {
         if (Info is not { } stream)
@@ -49,10 +53,11 @@ internal sealed class FrameScanner(Source source, StreamInfoBlock? info, long pr
             return true;
         }
 
-        return header.Channels == stream.Channels
-            && (header.SampleRateCode == 0 || header.SampleRate == 0 || header.SampleRate == stream.SampleRate)
-            && (header.SampleSizeCode == 0 || header.BitsPerSample == stream.BitsPerSample);
+        return (header.SampleRateCode == 0 || header.SampleRate == 0 || header.SampleRate == stream.SampleRate)
+            && (HasLayout(header, stream.Channels, stream.BitsPerSample) || (Proven is { } proven && HasLayout(header, proven.Channels, proven.Bits)));
     }
+
+    private static bool HasLayout(in FrameHeader header, int channels, int bits) => header.Channels == channels && (header.SampleSizeCode == 0 || header.BitsPerSample == bits);
 
     // Reads the frame at position. With a session the walk stores the samples in the buffers it lends.
     public Attempt Read(long position, IDecodeSession? session, PartitionLog[]? logs = null)

@@ -254,10 +254,12 @@ def subframe(bits, block, frame_bits, is_side):
             d.update({"precision": precision, "shift": shift, "coefficients": coefficients})
         d["residual_start"] = bits.pos
         residual = read_residual(bits, d, block, order)
-        samples = restore(samples, residual, d)
+        samples = restore(samples, residual, d, frame_bits + (1 if is_side else 0) <= 32)
     d["end"] = bits.pos
     if wasted:
         samples = [s << wasted for s in samples]
+        if frame_bits + (1 if is_side else 0) <= 32:
+            samples = [int32(s) for s in samples]
     return d, samples
 
 
@@ -307,7 +309,9 @@ def int32(v):
     return (v + 0x80000000 & 0xFFFFFFFF) - 0x80000000
 
 
-def restore(warm, residual, d):
+def restore(warm, residual, d, wraps):
+    """The samples of a predicted subframe. wraps: the samples are held in 32 bits (every channel but a side channel of 33 bits), so a value outside them
+    wraps."""
     out = list(warm)
     order = d["order"]
     if d["type"] == "fixed":
@@ -323,16 +327,17 @@ def restore(warm, residual, d):
                 p = 3 * out[n - 1] - 3 * out[n - 2] + out[n - 3]
             else:
                 p = 4 * out[n - 1] - 6 * out[n - 2] + 4 * out[n - 3] - out[n - 4]
-            out.append(r + p)
+            out.append(int32(r + p) if wraps else r + p)
     else:
         c, shift = d["coefficients"], d["shift"]
-        # Where the sample bits, the precision and the order's bits come to at most 32, libFLAC and the analyzer sum in 32 bits; only a broken stream, whose
+        # Where the sample bits, the precision and the order's bits come to at most 32, the analyzer sums in 32 bits; only a broken stream, whose
         # samples leave their range, tells the two apart (docs/formats/flac.md, "Samples outside the bit depth"). Samples are held in 32 bits either way.
         narrow = d["sample_bits"] + d["precision"] + (order - 1).bit_length() <= 32
         for r in residual:
             n = len(out)
             total = sum(c[j] * out[n - 1 - j] for j in range(order))
-            out.append(int32(r + ((int32(total) if narrow else total) >> shift)))
+            value = r + ((int32(total) if narrow else total) >> shift)
+            out.append(int32(value) if wraps else value)
     return out
 
 
@@ -394,6 +399,8 @@ class Stream:
         self.blocks = []
         self.frames = []
         self.skipped = []
+        # Set where bytes after the stream's end belong to it and are not read (data after a tag inside it).
+        self.has_data_after_tag = False
         self.findings = []
         self.probed = 0
         self.budget = PROBE_ALLOWANCE + 4 * (self.end - self.start)
@@ -603,9 +610,7 @@ class Stream:
             self.finding("flac.frame-cut")
         if walk and walk["complete"] and "unreadable" not in status:
             frame["subframes"] = walk["subframes"]
-            # The decoder refuses a frame whose channels or bits differ from STREAMINFO's: the samples would not fit the output it declared.
-            if not i or (h["channels"] == i["channels"] and h["bits"] == i["bits"]):
-                frame["channels"] = walk["channels"]
+            frame["channels"] = walk["channels"]
         if walk and walk["complete"] and not ({"extent", "unreadable"} & status):
             if walk["padding_set"]:
                 self.finding("flac.padding-bits-set")
@@ -684,23 +689,43 @@ class Stream:
         if i["md5"] == "00" * 16:
             self.finding("flac.md5-not-stored")
 
-    # The decoded audio.
-    def pcm(self):
-        """Interleaved little-endian bytes of the decoded samples of the frames that decode, in the layout of STREAMINFO's MD5, and the
-        number of samples per channel."""
-        i = self.info
-        width = (i["bits"] + 7) // 8
+    def layout(self):
+        """The channels and bit depth of the audio: the first frame's where its header CRC-8 and CRC-16 hold, else STREAMINFO's, else the first frame's."""
+        first = self.frames[0] if self.frames else None
+        intact = first and "subframes" in first and "crc16" in first and not {"crc8", "crc16"} & set(first["status"])
+        source = first["header"] if intact or not self.info else self.info
+        return source["channels"], source["bits"]
+
+    def decoded_frames(self):
+        """The frames the decoder writes: those read whole whose channels and bit depth are the audio's."""
+        channels, bits = self.layout()
+        return [f for f in self.frames if "channels" in f and (f["header"]["channels"], f["header"]["bits"]) == (channels, bits)]
+
+    @staticmethod
+    def canonical(frames):
+        """Interleaved little-endian bytes of the samples of the frames, each in its own layout, as STREAMINFO's MD5 reads them."""
         out = bytearray()
-        total = 0
-        for f in self.frames:
-            if "channels" not in f:
-                continue
+        for f in frames:
+            bits = f["header"]["bits"]
+            width = (bits + 7) // 8
             for k in range(f["header"]["block_size"]):
                 for ch in f["channels"]:
-                    v = ((ch[k] + (1 << (i["bits"] - 1))) & ((1 << i["bits"]) - 1)) - (1 << (i["bits"] - 1))  # the decoder confines each sample to its depth
+                    v = ((ch[k] + (1 << (bits - 1))) & ((1 << bits) - 1)) - (1 << (bits - 1))  # the decoder confines each sample to its depth
                     out += (v & ((1 << width * 8) - 1)).to_bytes(width, "little")
-            total += f["header"]["block_size"]
-        return bytes(out), total
+        return bytes(out)
+
+    # The decoded audio.
+    def pcm(self):
+        """The bytes of the frames the decoder writes and their number of samples per channel."""
+        if not self.frames and not self.info:
+            return b"", 0
+        written = self.decoded_frames()
+        return self.canonical(written), sum(f["header"]["block_size"] for f in written)
+
+    def withheld_samples(self):
+        """The samples per channel of the frames of another layout, which are decoded and hashed and not written."""
+        written = self.decoded_frames()
+        return sum(f["header"]["block_size"] for f in self.frames if "channels" in f and f not in written)
 
     def is_clean(self):
         return not self.skipped and all(not f["status"] for f in self.frames)
@@ -726,22 +751,23 @@ def verification(stream, decoded):
     crc8_failed = sum("crc8" in f["status"] for f in frames)
     crc16_failed = sum("crc16" in f["status"] for f in frames)
     md5_stored = 1 if i and i["md5"] != "00" * 16 else 0
+    is_all_read = not stream.skipped and not stream.has_data_after_tag
     tallies = [
         {"name": "frame header CRC-8", "covers": "header", "coversAllAudio": False, "stored": len(frames), "checked": len(frames), "failed": crc8_failed},
-        {"name": "frame CRC-16", "covers": "codedData", "coversAllAudio": not has_gap and matches and cut == 0 and unreadable == 0, "stored": len(frames), "checked": len(frames) - cut, "failed": crc16_failed},
-        {"name": "STREAMINFO MD5", "covers": "decodedAudio", "coversAllAudio": True, "stored": md5_stored, "checked": 0, "failed": 0},
+        {"name": "frame CRC-16", "covers": "codedData", "coversAllAudio": is_all_read and not has_gap and matches and cut == 0 and unreadable == 0, "stored": len(frames), "checked": len(frames) - cut, "failed": crc16_failed},
+        {"name": "STREAMINFO MD5", "covers": "decodedAudio", "coversAllAudio": is_all_read, "stored": md5_stored, "checked": 0, "failed": 0},
     ]
     status = "notRequested"
-    if decoded and (i is None or i["bits"] < 4):
+    if decoded and ((i is None and not frames) or stream.layout()[1] < 4):
         status = "notPossible"
     elif decoded:
         status = "decoded"
         pcm, samples = stream.pcm()
-        not_decoded = sum(1 for f in frames if "channels" not in f)
-        complete = not_decoded == 0 and not has_gap and (i is None or i["total"] == 0 or i["total"] == samples)
+        read = [f for f in frames if "channels" in f]
+        complete = len(read) == len(frames) and not has_gap and (i is None or i["total"] == 0 or i["total"] == samples + stream.withheld_samples())
         if md5_stored and complete:
             tallies[2]["checked"] = 1
-            tallies[2]["failed"] = 0 if md5_of_pcm(pcm) == i["md5"] else 1
+            tallies[2]["failed"] = 0 if md5_of_pcm(stream.canonical(read)) == i["md5"] else 1
     if any(t["failed"] for t in tallies):
         verified = False
     elif any(t["stored"] - t["checked"] > 0 for t in tallies):
@@ -761,8 +787,7 @@ def stream_info(stream):
         return None
     first = stream.frames[0]["header"] if stream.frames else None
     rate = i["sample_rate"] if i and i["sample_rate"] else first["sample_rate"]
-    channels = i["channels"] if i else first["channels"]
-    bits = i["bits"] if i else first["bits"]
+    channels, bits = stream.layout()
     samples = stream.samples
     bits_total = sum(f["length"] * 8 for f in frames)
     whole_samples = sum(f["header"]["block_size"] for f in frames)  # the bitrate covers the frames the data holds whole
@@ -772,6 +797,7 @@ def stream_info(stream):
 
 def manifest(data, start=0, end=None, extra=None):
     stream = Stream(data, start, end)
+    stream.has_data_after_tag = any(r["name"] == "Data" for r in (extra or {}).get("regions", []))
     result = {"length": len(data), "metadata": [], "frames": [], "skipped": stream.skipped}
     for b in stream.blocks:
         result["metadata"].append({"offset": b["offset"], "length": b["length"], "type": BLOCK_TYPES.get(b["type"], "Reserved"), "is_last": b["last"], "body_length": b["body"]})
@@ -787,7 +813,7 @@ def manifest(data, start=0, end=None, extra=None):
         result["frames"].append(entry)
     result["stream_infos"] = [stream_info(stream)] if stream_info(stream) else []
     result["findings"] = [{k: v for k, v in item.items()} for item in stream.findings]
-    result.update(decode_md5(stream) if stream.info and stream.info["bits"] >= 4 else {})
+    result.update(decode_md5(stream) if (stream.info or stream.frames) and stream.layout()[1] >= 4 else {})
     result["verification"] = {"default": verification(stream, False), "verify": verification(stream, True)}
     result.update(extra or {})
     return result

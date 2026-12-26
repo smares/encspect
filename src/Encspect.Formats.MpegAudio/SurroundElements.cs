@@ -69,6 +69,20 @@ internal static class SurroundElement
         return length >= HeaderBytes && length <= data.Length && Crc(data[HeaderBytes..length]) == StoredCrc(data);
     }
 
+    // Whether the sync pattern and a length that fits the data appear anywhere in it.
+    public static bool HasCandidate(ReadOnlySpan<byte> data)
+    {
+        for (int from = 0; from + HeaderBytes <= data.Length; from++)
+        {
+            if (HasSync(data[from..]) && Length(data[from..]) is var length && length >= HeaderBytes && from + length <= data.Length)
+            {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
     // The first place in the data where an element with a right CRC starts, -1 where none does.
     public static int Find(ReadOnlySpan<byte> data)
     {
@@ -207,6 +221,9 @@ internal sealed class SurroundScan
     // The element of an Info frame before the stream's first audio frame, which Fraunhofer's decoder applies to that frame's silence; a Xing or VBRI frame's it drops
     // with the frame.
     public SurroundRecord? InfoElement { get; set; }
+
+    // Set where an Info frame holds an element's sync pattern and a fitting length but no element with a right CRC-12.
+    public bool IsInfoElementFailed { get; set; }
 
     // The frames without an element whose data are MP3+V's, which a finding of their own reports, and the first of the other ones.
     public int MissingWithPlusV { get; private set; }

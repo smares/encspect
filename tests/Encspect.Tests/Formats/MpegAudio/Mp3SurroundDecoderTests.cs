@@ -55,7 +55,7 @@ public class Mp3SurroundDecoderTests
 
     // Every frame after a failed element CRC-12 is written and left out of the measurements.
     [Fact]
-    public void A_failed_element_CRC_withholds_the_rest_of_the_stream()
+    public void A_failed_element_CRC_leaves_out_what_depends_on_it()
     {
         StreamMeasurements m = Measure("element-crc-changed");
         (_, VorbisStreams.RecordingSink sink) = Decode("element-crc-changed");
@@ -65,9 +65,10 @@ public class Mp3SurroundDecoderTests
         Assert.True(m.Samples > 0);
     }
 
-    // A stream that starts without its main data, as one cut out of a longer file: nothing of it is measured, since the smoothing misses the lost frames.
+    // A stream that starts without its main data, as one cut out of a longer file: it is measured only once nothing can differ
+    // from the whole file's decode.
     [Fact]
-    public void A_start_without_main_data_leaves_the_stream_out_of_the_measurements()
+    public void A_start_without_main_data_is_left_out_until_the_bounds_agree()
     {
         const int FrameBytes = 626;
         byte[] whole = File.ReadAllBytes(Path.Combine(Fixtures.FixtureDirectory, Folder + "external-fhg-moving-voices.mp3"));
@@ -78,7 +79,7 @@ public class Mp3SurroundDecoderTests
         });
 
         StreamMeasurements m = report.Streams[0].Measurements!;
-        Assert.Equal(0, m.Samples);
+        Assert.True(m.Samples > 0);
         Assert.True(m.WithheldByReason[WithholdReason.MainDataUnavailable] > 0);
         Assert.True(m.WithheldByReason[WithholdReason.AfterGap] > 0);
     }

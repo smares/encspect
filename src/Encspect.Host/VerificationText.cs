@@ -37,7 +37,9 @@ public static class VerificationText
 
         if (verification.IsVerified is null && !anyProblem && verification.Checksums.All(t => t.Failed == 0))
         {
-            parts.Add(verification.Checksums.Any(t => t.Stored > 0) ? "no checksum that was compared covers all of the audio" : "the stream stores no checksum");
+            string? why = verification.Checksums.Select(t => t.PartialReason).FirstOrDefault(r => r is not null);
+            string uncovered = why is null ? "no checksum that was compared covers all of the audio" : $"no checksum that was compared covers all of the audio: {why}";
+            parts.Add(verification.Checksums.Any(t => t.Stored > 0) ? uncovered : "the stream stores no checksum");
         }
 
         // What a "yes" rests on, from the checksums that were compared and cover all of the audio: it vouches for the audio they cover and for nothing about where it came from.
