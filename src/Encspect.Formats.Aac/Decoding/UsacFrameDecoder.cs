@@ -10,7 +10,9 @@ namespace Encspect.Formats.Aac.Decoding;
 internal sealed class UsacFrameDecoder : IFrameDecoder
 {
     private const int StopStart = 4;
-    private const float SpectrumLimit = 1e30f;
+    // TNS holds its output to this, far above any real spectrum. A linear prediction unit takes this core's output and sums products of it, which overflow to infinity (and give NaN) on a
+    // spectrum held at 1e30; a product of two values at 1e18 is 1e36, inside a float.
+    private const float SpectrumLimit = 1e18f;
     private const int DequantizeUnits = 2;
     private const int OverlapUnits = 2;
     private const int NoiseUnits = 3;
