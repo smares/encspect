@@ -13,6 +13,10 @@ internal sealed class SbrQmf
     private const int AnalysisBands = 32;
     private const int SynthesisBands = 64;
 
+    // The bound on the analysis input, about 300,000 times full scale at the scale of 16-bit samples, which only crafted spectra pass: the core holds its spectrum to 1e30, and the stages
+    // after the analysis square the subbands (parametric stereo's band powers overflow to infinity and its ratios to NaN). With it a subband stays near 1e12 and its square far inside a float.
+    private const float MaxInput = 1e10f;
+
     // The analysis banks of the ratios 4:1 (16 bands), 8:3 (24) and 2:1 (32): for N bands, X[k] = sum over n < 2N of u[n] 2 exp(i pi (2k + 1)(4n - N/32) / (8N)), where u[n] sums the window
     // times the newest samples at n + 2N j for j < 5 (the window is (32/N) times the prototype's every (64/N)th value; for 24 bands the table Qmf24 has its own values).
     // The shapes were measured on libxaac's banks with a probe, as black boxes.
@@ -219,7 +223,7 @@ internal sealed class SbrQmf
         _analysisAt = (_analysisAt + ring - bands) % ring;
         for (int n = 0; n < bands; n++)
         {
-            _analysis[(_analysisAt + n) % ring] = samples[bands - 1 - n];
+            _analysis[(_analysisAt + n) % ring] = Math.Clamp(samples[bands - 1 - n], -MaxInput, MaxInput);
         }
 
         if (_isMps)

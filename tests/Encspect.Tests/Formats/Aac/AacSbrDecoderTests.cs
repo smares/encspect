@@ -1,3 +1,5 @@
+using Encspect.Core;
+using Encspect.Host;
 using Encspect.Formats.Aac;
 using Encspect.Formats.Aac.Decoding;
 
@@ -160,5 +162,76 @@ public class AacSbrDecoderTests
             Assert.Equal(1.4119827747f * input, ps.LeftRe[(20 * 64) + band], 1e-4f);
             Assert.Equal(0.0794016272f * input, ps.RightRe[(20 * 64) + band], 1e-4f);
         }
+    }
+
+    // The loudest input the core can hand the QMF analysis from scalefactors: every global gain of a hand-built HE-AAC stream (with escape values up to 8191) set to the largest.
+    [Theory]
+    [InlineData("implicit-sbr.aac")]
+    [InlineData("ps-phase.aac")]
+    public void TheLargestGlobalGainDecodesToFiniteSamples(string name)
+    {
+        byte[] file = File.ReadAllBytes(Path.Combine(Fixtures.FixtureDirectory, "aac", "adts", name));
+        var gains = new List<Node>();
+        void Collect(Node node)
+        {
+            if (node.Name == "Global Gain")
+            {
+                gains.Add(node);
+            }
+
+            foreach (Node child in node.Children)
+            {
+                Collect(child);
+            }
+        }
+
+        Collect(Analyzer.CreateDefault().Analyze(name, new MemoryStream(file, writable: false), new AnalysisOptions()).Root);
+        Assert.NotEmpty(gains);
+        foreach (Node gain in gains)
+        {
+            long first = (gain.Offset * 8) + (gain.BitOffset ?? 0);
+            for (long bit = first; bit < first + 8; bit++)
+            {
+                file[bit / 8] |= (byte)(0x80 >> (int)(bit % 8));
+            }
+        }
+
+        AssertLoudAndFinite(file, name);
+    }
+
+    // The largest the core can give: six mono ADTS frames at 22050 Hz with SBR, written with the bitstream model (scripts/fixtures/aac_model.py): global gain and scalefactors 255 and
+    // quantized values 8191 in the lowest eight bands; in the second stream a TNS filter of order 12 with coefficients of 0.998 as well, which drives the spectrum far up (FrameDecoder.SpectrumLimit holds it to 1e30).
+    // Mono HE-AAC goes through parametric stereo, whose band powers are squares of the analysis output.
+    private const string LargestValues =
+        "//FcQA9//AH+JC0AAIf7///f/kP9///v/yH+///3/5D/f//7/8h/v//9/+Q/3//+//If7///f/kP9///v/yH+///3/5D/f//7/8h/v//9/+Q/3//+//If7///f/kP9///v/yH+///3/5D/f//7//XusgAQBQAAAAAoAH//FcQA9//AH+JC0A" +
+        "AIf7///f/kP9///v/yH+///3/5D/f//7/8h/v//9/+Q/3//+//If7///f/kP9///v/yH+///3/5D/f//7/8h/v//9/+Q/3//+//If7///f/kP9///v/yH+///3/5D/f//7//XusgAQBQAAAAAoAH//FcQA9//AH+JC0AAIf7///f/kP9///v" +
+        "/yH+///3/5D/f//7/8h/v//9/+Q/3//+//If7///f/kP9///v/yH+///3/5D/f//7/8h/v//9/+Q/3//+//If7///f/kP9///v/yH+///3/5D/f//7//XusgAQBQAAAAAoAH//FcQA9//AH+JC0AAIf7///f/kP9///v/yH+///3/5D/f//7" +
+        "/8h/v//9/+Q/3//+//If7///f/kP9///v/yH+///3/5D/f//7/8h/v//9/+Q/3//+//If7///f/kP9///v/yH+///3/5D/f//7//XusgAQBQAAAAAoAH//FcQA9//AH+JC0AAIf7///f/kP9///v/yH+///3/5D/f//7/8h/v//9/+Q/3//+" +
+        "//If7///f/kP9///v/yH+///3/5D/f//7/8h/v//9/+Q/3//+//If7///f/kP9///v/yH+///3/5D/f//7//XusgAQBQAAAAAoAH//FcQA9//AH+JC0AAIf7///f/kP9///v/yH+///3/5D/f//7/8h/v//9/+Q/3//+//If7///f/kP9///" +
+        "v/yH+///3/5D/f//7/8h/v//9/+Q/3//+//If7///f/kP9///v/yH+///3/5D/f//7//XusgAQBQAAAAAoAH";
+
+    private const string SaturatedSpectrum =
+        "//FcQBB//AH+JC0AC72Dw8PDw8PAh/v//9/+Q/3//+//If7///f/kP9///v/yH+///3/5D/f//7/8h/v//9/+Q/3//+//If7///f/kP9///v/yH+///3/5D/f//7/8h/v//9/+Q/3//+//If7///f/kP9///v/9e6yABAFAAAAACgAf/8VxA" +
+        "EH/8Af4kLQALvYPDw8PDw8CH+///3/5D/f//7/8h/v//9/+Q/3//+//If7///f/kP9///v/yH+///3/5D/f//7/8h/v//9/+Q/3//+//If7///f/kP9///v/yH+///3/5D/f//7/8h/v//9/+Q/3//+//17rIAEAUAAAAAKAB//xXEAQf/wB" +
+        "/iQtAAu9g8PDw8PDwIf7///f/kP9///v/yH+///3/5D/f//7/8h/v//9/+Q/3//+//If7///f/kP9///v/yH+///3/5D/f//7/8h/v//9/+Q/3//+//If7///f/kP9///v/yH+///3/5D/f//7//XusgAQBQAAAAAoAH//FcQBB//AH+JC0A" +
+        "C72Dw8PDw8PAh/v//9/+Q/3//+//If7///f/kP9///v/yH+///3/5D/f//7/8h/v//9/+Q/3//+//If7///f/kP9///v/yH+///3/5D/f//7/8h/v//9/+Q/3//+//If7///f/kP9///v/9e6yABAFAAAAACgAf/8VxAEH/8Af4kLQALvYPD" +
+        "w8PDw8CH+///3/5D/f//7/8h/v//9/+Q/3//+//If7///f/kP9///v/yH+///3/5D/f//7/8h/v//9/+Q/3//+//If7///f/kP9///v/yH+///3/5D/f//7/8h/v//9/+Q/3//+//17rIAEAUAAAAAKAB//xXEAQf/wB/iQtAAu9g8PDw8PD" +
+        "wIf7///f/kP9///v/yH+///3/5D/f//7/8h/v//9/+Q/3//+//If7///f/kP9///v/yH+///3/5D/f//7/8h/v//9/+Q/3//+//If7///f/kP9///v/yH+///3/5D/f//7//XusgAQBQAAAAAoAH";
+
+    [Theory]
+    [InlineData(LargestValues)]
+    [InlineData(SaturatedSpectrum)]
+    public void TheLargestSpectrumDecodesToFiniteSamples(string stream) => AssertLoudAndFinite(Convert.FromBase64String(stream), "largest.aac");
+
+    private static void AssertLoudAndFinite(byte[] file, string name)
+    {
+        var sink = new VorbisStreams.RecordingSink();
+        Report report = Analyzer.CreateDefault().Analyze(name, new MemoryStream(file, writable: false), new AnalysisOptions { Decoding = new DecodeOptions { Output = _ => sink } });
+
+        Assert.DoesNotContain(report.Findings, f => f.Code is "parse.failed" or "decode.failed" or "decode.frame-invalid");
+        Assert.Equal("HE-AAC", report.Streams.Single().Codec[..6]);
+        float[] samples = [.. sink.Blocks.SelectMany(b => b.Channels).SelectMany(c => c)];
+        Assert.All(samples, x => Assert.True(float.IsFinite(x)));
+        Assert.True(samples.Max(Math.Abs) > 1e3f, $"The gain did not reach the output (peak {samples.Max(Math.Abs):G3}).");
     }
 }
