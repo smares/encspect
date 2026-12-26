@@ -42,12 +42,8 @@ public class Mp3HdDamageTests(ITestOutputHelper output)
     [MemberData(nameof(Cases))]
     public void Only_samples_close_to_the_undamaged_decode_are_measured(string source, string damage)
     {
-        byte[] file = File.ReadAllBytes(Path.Combine(Fixtures.FixtureDirectory, "mpeg-audio/mp3hd", source));
-        Report probe = Analyzer.CreateDefault().Analyze("probe.mp3", new MemoryStream(file));
-        Node[] lossless = Nodes(probe.Root, "Lossless Frames").SelectMany(n => n.Children).Where(n => n.Name == "Lossless Frame").ToArray();
-        Node[] mp3 = Nodes(probe.Root, "MPEG Audio").SelectMany(n => n.Children).Where(n => n.Name == "Frame").ToArray();
-        (Dictionary<long, int[]> expected, _, _) = Decode(file);
-        long end = Delay + probe.Streams[0].Samples;
+        Original original = Original.Read(source);
+        (byte[] file, Node[] lossless, Node[] mp3, _, Dictionary<long, int[]> expected, _) = original;
         bool isLossless = damage.StartsWith("lossless", StringComparison.Ordinal);
         long wrong = 0;
         var leftOut = new List<long>();
@@ -74,17 +70,7 @@ public class Mp3HdDamageTests(ITestOutputHelper output)
                 continue;
             }
 
-            long first = long.MaxValue;
-            long off = 0;
-            foreach ((long position, int[] samples) in actual.Where(p => p.Key >= Delay && p.Key < end))
-            {
-                if (!spans.Any(s => position >= s.First && position < s.First + s.Samples)
-                    && (!expected.TryGetValue(position, out int[]? want) || samples.Zip(want).Any(p => Math.Abs(p.First - p.Second) > Bound)))
-                {
-                    off++;
-                    first = Math.Min(first, position);
-                }
-            }
+            (long off, long first, _) = Compare(original, actual, spans);
 
             // Damage that neither a check nor a finding about the data shows is outside what can be left out (docs/design/mp3hd.md, "Damage"). A sample beyond
             // 16 bits can show it only after some of the wrong ones are written.
@@ -99,6 +85,133 @@ public class Mp3HdDamageTests(ITestOutputHelper output)
 
         output.WriteLine($"left out of {expected.Count}: least {leftOut.Min()}, average {leftOut.Average():F0}, most {leftOut.Max()}");
         Assert.Equal(0, wrong);
+    }
+
+    // One crafted damage for each rule that only damage reaches (docs/design/mp3hd.md, "Damage"): the frame is an MP3 frame, the information frame being
+    // frame 0, but for "lossless start". Without its rule each case measures another number of samples, and some of them measure wrong ones.
+    [Theory]
+    // Where the MP3 size does not fit, checks that also hold beside the frame before do not prove a number: a removed and a repeated frame of quiet streams.
+    [InlineData("external-mp3hd-sparse-5s-st44.mp3", "removed", 42, 42815)]
+    [InlineData("external-mp3hd-silence-st44.mp3", "doubled", 1, 0)]
+    // Nor do 16 bits of checks, which a periodic signal meets under a wrong number.
+    [InlineData("external-mp3hd-chord-mo32-cbr64.mp3", "removed", 5, 191)]
+    // A sample beyond 16 bits shows damage only after it: the output is held back.
+    [InlineData("built-mp3hd-block-types-st48.mp3", "global gain", 5, 7679)]
+    [InlineData("external-mp3hd-clicks-st44-cbr128.mp3", "main data begin", 3, 6802)]
+    [InlineData("external-mp3hd-st44-cbr128.mp3", "undefined table", 1, 42181)]
+    [InlineData("external-mp3hd-clicks-st44-cbr128.mp3", "long scalefactors", 11, 9407)]
+    [InlineData("external-mp3hd-chord-mo32-cbr64.mp3", "bytes after", 1, 3777)]
+    [InlineData("external-mp3hd-opposite-st44.mp3", "channel mode", 1, 6901)]
+    [InlineData("external-mp3hd-one-sample-st44.mp3", "channel mode", 1, 0)]
+    // The frame before the damaged one has a granule without a check.
+    [InlineData("external-mp3hd-tone-st44-cbr320.mp3", "lossless start", 8, 7103)]
+    // Data that state more samples than the MP3 frames hold are not missing frames: nothing is left out for that.
+    [InlineData("external-mp3hd-sparse-250-mo32-cbr64.mp3", "sample count", 0, 8000)]
+    public void Each_sign_of_damage_leaves_out_what_it_makes_doubtful(string source, string damage, int frame, int measured)
+    {
+        Original original = Original.Read(source);
+        byte[] file = original.File;
+        byte[] damaged = damage switch
+        {
+            "removed" => Damage(file, "frame removed", original.Mp3, frame),
+            "doubled" => Damage(file, "frame doubled", original.Mp3, frame),
+            "bytes after" => [.. file[..(int)End(original.Mp3[frame])], .. new byte[47], .. file[(int)End(original.Mp3[frame])..]],
+            // Stereo becomes joint stereo, and joint stereo stereo.
+            "channel mode" => With(file, c => c[original.Mp3[frame].Offset + 3] ^= 0x40),
+            "lossless start" => With(file, c => c[original.Lossless[frame].Offset] ^= 0x80),
+            "sample count" => WithSampleCount(file, original.SampleCount, 1200),
+            _ => WithSideInfo(file, original.Mp3[frame], damage),
+        };
+        (Dictionary<long, int[]> actual, List<(long First, long Samples)> spans, _) = Decode(damaged);
+
+        (long wrong, _, long kept) = Compare(original, actual, spans);
+
+        Assert.Equal(0, wrong);
+        Assert.Equal(measured, kept);
+    }
+
+    // The samples of the measured range that differ from the undamaged decode, the first of them, and the number of samples measured.
+    private static (long Wrong, long First, long Kept) Compare(Original original, Dictionary<long, int[]> actual, List<(long First, long Samples)> spans)
+    {
+        long wrong = 0;
+        long first = long.MaxValue;
+        long kept = 0;
+        foreach ((long position, int[] samples) in actual.Where(p => p.Key >= Delay && p.Key < original.End))
+        {
+            if (!spans.Any(s => position >= s.First && position < s.First + s.Samples))
+            {
+                kept++;
+                if (!original.Samples.TryGetValue(position, out int[]? want) || samples.Zip(want).Any(p => Math.Abs(p.First - p.Second) > Bound))
+                {
+                    wrong++;
+                    first = Math.Min(first, position);
+                }
+            }
+        }
+
+        return (wrong, first, kept);
+    }
+
+    private static long End(Node node) => node.Offset + node.Length;
+
+    private static byte[] With(byte[] file, Action<byte[]> change)
+    {
+        byte[] copy = [.. file];
+        change(copy);
+        return copy;
+    }
+
+    private static byte[] WithSampleCount(byte[] file, Node count, long more) =>
+        With(file, c => Mp3HdBuilder.Integer(count.Value!.AsInteger()!.Value + more, (int)count.Length).CopyTo(c, (int)count.Offset));
+
+    // One field of the side information of an MPEG-1 frame without CRC, in every granule and channel but where one granule is enough.
+    private static byte[] WithSideInfo(byte[] file, Node frame, string field) => With(file, copy =>
+    {
+        int side = (int)frame.Offset + 4;
+        bool isMono = (copy[frame.Offset + 3] >> 6) == 3;
+
+        // main_data_begin, private bits and scfsi come first; a granule of one channel has 59 bits (ISO/IEC 11172-3 2.4.1.7).
+        int granules = 9 + (isMono ? 5 + 4 : 3 + 8);
+        switch (field)
+        {
+            case "main data begin":
+                SetBits(copy, side, 0, 9, 511);
+                break;
+            case "global gain":
+                SetBits(copy, side, granules + (59 * 1) + 21, 8, 235);
+                break;
+            case "long scalefactors":
+                SetBits(copy, side, granules + (59 * 2) + 29, 4, 15);
+                break;
+            default:
+                // The first table_select, after block_type and mixed_block_flag where the windows switch: table 4 is not defined.
+                bool isSwitched = (copy[side + ((granules + 33) / 8)] & (0x80 >> ((granules + 33) % 8))) != 0;
+                SetBits(copy, side, granules + 34 + (isSwitched ? 3 : 0), 5, 4);
+                break;
+        }
+    });
+
+    private static void SetBits(byte[] data, int at, int bit, int width, int value)
+    {
+        for (int i = 0; i < width; i++)
+        {
+            int position = (at * 8) + bit + i;
+            int mask = 0x80 >> (position % 8);
+            data[position / 8] = (byte)(((value >> (width - 1 - i)) & 1) != 0 ? data[position / 8] | mask : data[position / 8] & ~mask);
+        }
+    }
+
+    // An undamaged fixture: its bytes, its frames and its decode.
+    private sealed record Original(byte[] File, Node[] Lossless, Node[] Mp3, Node SampleCount, Dictionary<long, int[]> Samples, long End)
+    {
+        public static Original Read(string source)
+        {
+            byte[] file = System.IO.File.ReadAllBytes(Path.Combine(Fixtures.FixtureDirectory, "mpeg-audio/mp3hd", source));
+            Report probe = Analyzer.CreateDefault().Analyze("probe.mp3", new MemoryStream(file));
+            Node[] lossless = Nodes(probe.Root, "Lossless Frames").SelectMany(n => n.Children).Where(n => n.Name == "Lossless Frame").ToArray();
+            Node[] mp3 = Nodes(probe.Root, "MPEG Audio").SelectMany(n => n.Children).Where(n => n.Name == "Frame").ToArray();
+            return new(file, lossless, mp3, Nodes(probe.Root, "Sample Count").First(), Decode(file).Samples, Delay + probe.Streams[0].Samples);
+        }
     }
 
     private static byte[] Damage(byte[] file, string damage, Node[] frames, int unit)
