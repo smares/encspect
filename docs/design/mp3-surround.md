@@ -295,13 +295,13 @@ The rule ([plan.md](../plan.md), "One bound for measured audio after damage"): a
 
 **Decided: the decoder carries the bounds of what it does not know.**
 
-- After a loss it keeps, beside the smoothed level, a lowest and a highest possible one per channel and band. A missing element sets the level of its sets to anything from -24 to +24 dB; each later set moves both bounds by the same formula, and a band that is not steady sets both to the read level.
-- The steadiness itself is known after a missing element, since the downmix is intact. After lost or doubtful MP3 frames it has a margin: per bin (1 - a)^n times the ratio of a reference energy to the present average, weighted as the steadiness is (n sets since the core is right again, a the constant of the 50 ms averages). The reference is the energy of full-scale input, or what the averages hold where that is more, so no lost audio within full scale exceeds it. A band within the margin of 0.8 takes the wider result of both cases.
+- After a loss it keeps, beside the smoothed level, a lowest and a highest possible one per channel and band. A set without a known element sets its level to anything from -24 to +24 dB; each later set moves both bounds by the same formula, and a band that is not steady sets both to the read level.
+- The steadiness itself is known where only levels are, as at an Info frame's element, since the downmix is intact. After lost or doubtful MP3 frames it has a margin: per bin (1 - a)^n times the ratio of a reference energy to the present average, weighted as the steadiness is (n sets since the core is right again, a the constant of the 50 ms averages). The reference is the energy of full-scale input, or what the averages hold where that is more, so no lost audio within full scale exceeds it. A band within the margin of 0.8 takes the wider result of both cases.
 - Samples count as good once both bounds round to the same decibels in every channel and band, and the overlap and the back channels' delay hold nothing older: 1,152 samples from the start of the last doubtful set for the front, 1,190 or 1,296 more for the back pair. Positions cannot be withheld for one channel, so the later end counts.
 - **What it gives** in the model: in 18 cases of a missing element and 24 of one or three lost MP3 frames, no sample past the span differs by more than 4 LSB; in the 24, where this was checked, every sample past it is identical. The spans are 0 to 259 sets (3.4 s), about 110 on average (1.4 s).
 - **What counts as lost or doubtful:**
   - A failed CRC-16, lost main data, a gap, and a stream that begins after its first frames.
-  - An element of a wrong length, or a stereo frame without one once elements have begun: after dropped or repeated frames the core reads wrong main data, and this is often the only trace.
+  - An element with a failed CRC-12 or of a wrong length, or a stereo frame without one once elements have begun: what damaged it may have damaged the main data around it, and after dropped or repeated frames the core reads wrong main data, which this is often the only trace of. The 5.1 output can stay wrong long after the core's is right again, so the levels alone are not enough to leave out.
   - An Info frame's element with a failed CRC-12: the undamaged decode applies it, so levels and activity start unknown.
   - A change of version or form (which restarts the synthesis) where something is unknown: the undamaged decode may have restarted at an earlier element, so everything is unknown again.
 - **What the built decoder leaves out** (2026-12-26):
@@ -312,13 +312,14 @@ The rule ([plan.md](../plan.md), "One bound for measured audio after damage"): a
   - The long spans come from steady material: where every band stays steady, the bounds close only by the smoothing's 2.6 % a set from a width of 48 dB, and a level near the half between two decibels keeps them open longer. After a lost frame the full-scale reference adds its own time, about 1.5 s on noise.
 - **What it cannot promise:**
   - An element that says "same configuration" after a lost element with a new one is read with the old gain. Fraunhofer's encoder 1.5 and the converter write no such element; only crafted files do.
-  - Damage that leaves no trace in the elements or the reservoir: whole frames dropped or repeated whose neighbors still parse (a Huffman overrun may be all the core reports), a stream cut at a frame whose main data begin in itself, and corrupted core data without a CRC-16, as in plain stereo.
+  - Samples before the first trace of the damage: main data damaged in a frame whose element still holds are found at the next frame whose element fails, and the transform's overlap reaches about 500 samples back from a damaged frame.
+  - Damage that leaves no trace in the elements or the reservoir: whole frames dropped or repeated whose neighbors still parse (a Huffman overrun may be all the core reports), a stream cut at a frame whose main data begin in itself, and corrupted core data without a CRC-16 that damages no element.
 - **Cost:** two more levels per channel and band. They are dropped once equal, which single precision never reaches in some steady bands, so there they are held to the end of the stream.
 
 | Case | Written | Measured |
 |---|---|---|
-| Frame off, core intact | the downmix in left and right | no, nor the frames after it until the bounds agree |
-| The same, because of the CRC-12 | the same | the same, as "checksum failed" |
+| Frame off before the first element, mono, or with data that cannot be applied | the downmix in left and right | no, nor the frames after it until the bounds agree |
+| A failed CRC-12 (as "checksum failed"), a wrong length, or no element once they have begun | the same | no, as a lost unit: with the margin and the doubtful sets as after a lost frame |
 | Frames before the first usable element | the downmix | no; from the first usable element on yes, as soon as the overlap and the back channels' delay hold nothing older |
 | Lost MP3 frame, main data not available | nothing | no |
 | The frames after it (the core is right again after 1,056 samples) | not until the bounds agree ("after a gap") | from there on |

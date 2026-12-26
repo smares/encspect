@@ -237,9 +237,43 @@ public class Mp3SurroundDamageTests(ITestOutputHelper output)
         Assert.True(Compare($"{name} {dropped}", reference, frames, damaged, origin) > reference.Count / 3);
     }
 
+    // A damaged element and damaged core data beside it: the frame's main data overwritten in places, or its global_gain fields far too high, which also enters the
+    // averages far beyond full scale, as behind a failed CRC-16.
+    [Theory]
+    [InlineData("external-fhg-channels-in-turn", false, 29)]
+    [InlineData("external-fhg-channels-in-turn", false, 77)]
+    [InlineData("external-fhg-moving-voices-48k-vbr", true, 11)]
+    [InlineData("external-fhg-moving-voices-48k-vbr", true, 71)]
+    public void Damage_to_an_element_and_the_core_is_left_out(string name, bool isLoud, int at)
+    {
+        byte[] file = Read(name);
+        (Dictionary<long, float[]> reference, List<(long Offset, long Length)> frames) = Decode(file);
+        byte[] damaged = [.. file];
+        int element = Element(file, frames[at]);
+        Assert.True(element >= 0);
+        damaged[element + 6] ^= 0x10;
+        if (isLoud)
+        {
+            LowerGlobalGain(damaged.AsSpan((int)frames[at].Offset), -40);
+        }
+        else
+        {
+            for (long a = frames[at].Offset + 60; a < frames[at].Offset + frames[at].Length - 1; a += 40)
+            {
+                if (a < element - 1 || a > element + 260)
+                {
+                    damaged[a] ^= 0x55;
+                }
+            }
+        }
+
+        Assert.True(Compare($"{name} {isLoud} {at}", reference, frames, damaged, offset => offset, (at - 2) * Frame) > 0);
+    }
+
     private static byte[] Read(string name) => File.ReadAllBytes(Path.Combine(Fixtures.FixtureDirectory, Folder + name + ".mp3"));
 
-    // global_gain of each granule and channel of an MPEG-1 stereo Layer III frame without CRC-16, lowered in place (ISO/IEC 11172-3 2.4.1.7).
+    // global_gain of each granule and channel of an MPEG-1 stereo Layer III frame without CRC-16, lowered (raised, where steps is negative) in place (ISO/IEC 11172-3
+    // 2.4.1.7).
     private static void LowerGlobalGain(Span<byte> frame, int steps)
     {
         for (int field = 0; field < 4; field++)
@@ -251,7 +285,7 @@ public class Mp3SurroundDamageTests(ITestOutputHelper output)
                 value = (value << 1) | ((frame[(bit + i) / 8] >> (7 - ((bit + i) % 8))) & 1);
             }
 
-            value = Math.Max(0, value - steps);
+            value = Math.Clamp(value - steps, 0, 255);
             for (int i = 0; i < 8; i++)
             {
                 int mask = 1 << (7 - ((bit + i) % 8));
@@ -263,12 +297,14 @@ public class Mp3SurroundDamageTests(ITestOutputHelper output)
 
     // Each frame of the damaged file is compared with the one of the same bytes, origin giving its offset in the undamaged one: a lost frame takes no positions.
     // Returns how many measured samples were compared, each of which must be within 4 LSB.
-    private int Compare(string what, Dictionary<long, float[]> reference, List<(long Offset, long Length)> frames, byte[] damaged, Func<long, long> origin)
+    private int Compare(string what, Dictionary<long, float[]> reference, List<(long Offset, long Length)> frames, byte[] damaged, Func<long, long> origin, long? damageAt = null)
     {
         (Dictionary<long, float[]> measured, List<(long Offset, long Length)> found) = Decode(damaged);
+        // Nothing reveals damage before the first sample that is left out of the measurements.
+        long trace = damageAt is { } from ? reference.Keys.Where(position => position >= from && !measured.ContainsKey(position)).DefaultIfEmpty(long.MaxValue).Min() : 0;
         float worst = 0;
         int compared = 0;
-        foreach ((long position, float[] samples) in measured)
+        foreach ((long position, float[] samples) in measured.Where(sample => sample.Key >= trace))
         {
             long offset = origin(found[(int)(position / Frame)].Offset);
             int i = frames.FindIndex(frame => frame.Offset == offset);
