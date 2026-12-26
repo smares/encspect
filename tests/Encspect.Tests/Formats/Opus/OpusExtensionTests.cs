@@ -139,13 +139,14 @@ public class OpusExtensionTests
     }
 
     // Examples 4, 11 and 12 of draft-ietf-mlcodec-opus-extension-07, appendix A: a packet of three 20 ms frames. The draft orders each frame's extensions as its table does.
+    // Its table puts the extension that example 12 adds in frame 1; the example's bytes and text put it in the last frame, as libopus 1.6.1 reads them.
     [Theory]
     [InlineData("39 61 05 62 63 3B 64", "28:a 29:d|28:b|28:c")]
     [InlineData("39 61 05 62 63 3B 64 02 3A F1 04 45 30 65 78 3C 3F 65 04 45 30 65 78 32 66", "28:a 29:d|28:b 29: 120:E0ex 30: 31:e|28:c 29: 120:E0ex2 30: 31:f")]
     [InlineData("39 61 05 62 63 3B 64 02 3A F1 04 45 30 65 78 3C 3F 65 05 05 45 30 65 78 32 66 02 F0 45 30 65 78 61 6D 70 6C 65",
-        "28:a 29:d|28:b 29: 120:E0ex 30: 31:e|28:c 29: 120:E0ex2 30: 31:f")]
+        "28:a 29:d|28:b 29: 120:E0ex 30: 31:e|28:c 29: 120:E0ex2 30: 31:f 120:E0example")]
     [InlineData("39 61 05 62 63 3B 64 02 3A F1 04 45 30 65 78 3C 3F 65 05 05 45 30 65 78 32 66 04 F0 45 30 65 78 61 6D 70 6C 65",
-        "28:a 29:d|28:b 29: 120:E0ex 30: 31:e|28:c 29: 120:E0ex2 30: 31:f")]
+        "28:a 29:d|28:b 29: 120:E0ex 30: 31:e|28:c 29: 120:E0ex2 30: 31:f 120:E0example")]
     public void TheExamplesOfTheDraftAreRead(string hex, string expected)
     {
         byte[] data = [.. hex.Split(' ').Select(b => Convert.ToByte(b, 16))];
