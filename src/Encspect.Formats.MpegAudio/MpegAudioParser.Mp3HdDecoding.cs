@@ -57,6 +57,9 @@ public sealed partial class MpegAudioParser
             Span<byte> types = stackalloc byte[4];
             types.Clear();
             bool isPending = false;
+
+            // The bytes for main data since the last gap: a frame that reaches further back takes bytes from before it, which may not be the ones it was coded with.
+            long heldSinceGap = long.MaxValue / 2;
             long position = 0;
             int units = Math.Max(audio.Count, stream.Frames.Count + 1);
             BitArray? proven = stream.IsMp3SizeOff ? ProvenFrames(stream.Frames) : null;
@@ -76,6 +79,7 @@ public sealed partial class MpegAudioParser
                 {
                     entry = state.Build.Frames[audio[u]];
                     isThere = mp3.TryCompute(u);
+                    heldSinceGap = audio[u] > 0 && state.Build.Frames[audio[u] - 1].IsGap ? 0 : heldSinceGap;
                 }
                 else if (!stream.IsWhole)
                 {
@@ -149,7 +153,9 @@ public sealed partial class MpegAudioParser
                 // a residual only the next one.
                 // A wrong CRC, damaged Huffman data, and lost sync or main data that overlap right after the frame say that the MP3 lines may be wrong. So may
                 // the number of a frame that no later check proves, where the MP3 sizes do not fit.
-                bool isSuspect = isThere && u < audio.Count && (entry.FailsCrc || mp3.IsDamaged || IsDamagedAfter(state.Build.Frames, audio[u])
+                bool isAcrossGap = u < audio.Count && entry.MainDataBegin > heldSinceGap;
+                heldSinceGap += u < audio.Count && isThere ? entry.Length - 4 - (entry.Parsed.IsProtected ? 2 : 0) - entry.DataLength : 0;
+                bool isSuspect = isThere && u < audio.Count && (entry.FailsCrc || mp3.IsDamaged || isAcrossGap || IsDamagedAfter(state.Build.Frames, audio[u])
                     || (u > 0 && u - 1 < stream.Frames.Count && proven?[u - 1] == false));
 
                 // A lossless frame without a check right before a failed one may be where the damage starts: a zeroed frame has none.
