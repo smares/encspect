@@ -9,5 +9,8 @@
   {"scope": "node", "parent": ["MP4", "mdat", "Track 1 Samples", "AAC"], "name": "Encoder"},
   {"scope": "node", "parent": ["MP4", "mdat", "Track 1 Samples", "AAC", "Encoder"], "name": "Confidence"},
   {"scope": "node", "parent": ["MP4", "mdat", "Track 1 Samples", "AAC", "Encoder"], "name": "Evidence"}
+ ],
+ "changed": [
+  {"scope": "stream", "fields": ["statedLevels"], "goldens": ["tests/fixtures/aac/xhe-fdk-lead-24k.report.json", "tests/fixtures/aac/xhe-fdk-loudness-10.report.json", "tests/fixtures/aac/xhe-fdk-mono-rap1.report.json", "tests/fixtures/aac/xhe-fdk-stereo-16k.report.json", "tests/fixtures/aac/xhe-fdk-stream-id.report.json", "tests/fixtures/aac/xhe-fdk-tones-24k.report.json"]}
  ]
 }
