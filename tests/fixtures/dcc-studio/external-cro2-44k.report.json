@@ -1,0 +1,1238 @@
+[
+  {
+    "schemaVersion": 1,
+    "tool": {
+      "name": "encspect",
+      "version": "(build)"
+    },
+    "source": "external-cro2-44k.mpp",
+    "root": {
+      "name": "File",
+      "value": "DCC-Studio",
+      "offset": 0,
+      "length": 25202,
+      "children": [
+        {
+          "name": "Sample Rate Field",
+          "value": 44,
+          "unit": "kHz",
+          "offset": 0,
+          "length": 2
+        },
+        {
+          "name": "MPEG Audio",
+          "kind": "Stream",
+          "value": 60,
+          "unit": "frames",
+          "offset": 2,
+          "length": 25200,
+          "children": [
+            {
+              "name": "Statistics",
+              "kind": "Statistics",
+              "value": "60 frames, 0.522 s",
+              "offset": 2,
+              "length": 25196,
+              "children": [
+                {
+                  "name": "Frames",
+                  "value": 60,
+                  "offset": 2,
+                  "length": 25196
+                },
+                {
+                  "name": "Samples",
+                  "value": 23040,
+                  "offset": 2,
+                  "length": 25196
+                },
+                {
+                  "name": "Duration",
+                  "value": 0.522,
+                  "unit": "s",
+                  "offset": 2,
+                  "length": 25196
+                },
+                {
+                  "name": "Bitrate Mode",
+                  "value": "constant",
+                  "offset": 2,
+                  "length": 25196
+                },
+                {
+                  "name": "Average Bitrate",
+                  "value": 384,
+                  "unit": "kbps",
+                  "offset": 2,
+                  "length": 25196
+                },
+                {
+                  "name": "Minimum Bitrate",
+                  "value": 384,
+                  "unit": "kbps",
+                  "offset": 2,
+                  "length": 25196
+                },
+                {
+                  "name": "Maximum Bitrate",
+                  "value": 384,
+                  "unit": "kbps",
+                  "offset": 2,
+                  "length": 25196
+                },
+                {
+                  "name": "Bitrate Distribution",
+                  "value": 1,
+                  "unit": "bitrates",
+                  "offset": 2,
+                  "length": 25196,
+                  "children": [
+                    {
+                      "name": "384 kbps",
+                      "value": "60 frames (100.0%)",
+                      "offset": 2,
+                      "length": 25196,
+                      "children": [
+                        {
+                          "name": "Unpadded",
+                          "value": "60 frames of 416 bytes",
+                          "offset": 2,
+                          "length": 25196
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "name": "Channel Modes",
+                  "value": 1,
+                  "unit": "modes",
+                  "offset": 2,
+                  "length": 25196,
+                  "children": [
+                    {
+                      "name": "Stereo",
+                      "value": "60 frames (100.0%)",
+                      "offset": 2,
+                      "length": 25196
+                    }
+                  ]
+                },
+                {
+                  "name": "Stereo Coding",
+                  "value": 60,
+                  "unit": "frames",
+                  "offset": 2,
+                  "length": 25196,
+                  "children": [
+                    {
+                      "name": "Left/right stereo",
+                      "value": "60 frames (100.0%)",
+                      "offset": 2,
+                      "length": 25196
+                    }
+                  ]
+                },
+                {
+                  "name": "Coded Bandwidth",
+                  "offset": 2,
+                  "length": 25196,
+                  "children": [
+                    {
+                      "name": "Lowest",
+                      "value": 15848,
+                      "unit": "Hz",
+                      "offset": 2,
+                      "length": 25196
+                    },
+                    {
+                      "name": "Most Common",
+                      "value": 19294,
+                      "unit": "Hz",
+                      "offset": 2,
+                      "length": 25196
+                    },
+                    {
+                      "name": "Highest",
+                      "value": 22050,
+                      "unit": "Hz",
+                      "offset": 2,
+                      "length": 25196
+                    }
+                  ]
+                },
+                {
+                  "name": "Channel Bit Share",
+                  "offset": 2,
+                  "length": 25196,
+                  "children": [
+                    {
+                      "name": "Lowest",
+                      "value": 32.2,
+                      "unit": "%",
+                      "offset": 2,
+                      "length": 25196
+                    },
+                    {
+                      "name": "Overall",
+                      "value": 50.9,
+                      "unit": "%",
+                      "offset": 2,
+                      "length": 25196
+                    },
+                    {
+                      "name": "Highest",
+                      "value": 90.6,
+                      "unit": "%",
+                      "offset": 2,
+                      "length": 25196
+                    }
+                  ]
+                },
+                {
+                  "name": "Ancillary Data",
+                  "value": 34,
+                  "unit": "bytes",
+                  "offset": 2,
+                  "length": 25196,
+                  "children": [
+                    {
+                      "name": "Share",
+                      "value": 0.1,
+                      "unit": "%",
+                      "offset": 2,
+                      "length": 25196
+                    },
+                    {
+                      "name": "Data Rate",
+                      "value": 0.5,
+                      "unit": "kbps",
+                      "offset": 2,
+                      "length": 25196
+                    },
+                    {
+                      "name": "Smallest Nonzero Amount",
+                      "value": 1,
+                      "unit": "bytes",
+                      "offset": 2,
+                      "length": 25196
+                    },
+                    {
+                      "name": "Largest Amount",
+                      "value": 1,
+                      "unit": "bytes",
+                      "offset": 2,
+                      "length": 25196
+                    }
+                  ]
+                },
+                {
+                  "name": "UsesPadding",
+                  "value": false,
+                  "offset": 2,
+                  "length": 25196
+                }
+              ]
+            },
+            {
+              "name": "Record Filling",
+              "value": 4,
+              "unit": "bytes",
+              "offset": 418,
+              "length": 4
+            },
+            {
+              "name": "Record Filling",
+              "value": 4,
+              "unit": "bytes",
+              "offset": 838,
+              "length": 4
+            },
+            {
+              "name": "Record Filling",
+              "value": 4,
+              "unit": "bytes",
+              "offset": 1258,
+              "length": 4
+            },
+            {
+              "name": "Record Filling",
+              "value": 4,
+              "unit": "bytes",
+              "offset": 1678,
+              "length": 4
+            },
+            {
+              "name": "Record Filling",
+              "value": 4,
+              "unit": "bytes",
+              "offset": 2098,
+              "length": 4
+            },
+            {
+              "name": "Record Filling",
+              "value": 4,
+              "unit": "bytes",
+              "offset": 2518,
+              "length": 4
+            },
+            {
+              "name": "Record Filling",
+              "value": 4,
+              "unit": "bytes",
+              "offset": 2938,
+              "length": 4
+            },
+            {
+              "name": "Record Filling",
+              "value": 4,
+              "unit": "bytes",
+              "offset": 3358,
+              "length": 4
+            },
+            {
+              "name": "Record Filling",
+              "value": 4,
+              "unit": "bytes",
+              "offset": 3778,
+              "length": 4
+            },
+            {
+              "name": "Record Filling",
+              "value": 4,
+              "unit": "bytes",
+              "offset": 4198,
+              "length": 4
+            },
+            {
+              "name": "Record Filling",
+              "value": 4,
+              "unit": "bytes",
+              "offset": 4618,
+              "length": 4
+            },
+            {
+              "name": "Record Filling",
+              "value": 4,
+              "unit": "bytes",
+              "offset": 5038,
+              "length": 4
+            },
+            {
+              "name": "Record Filling",
+              "value": 4,
+              "unit": "bytes",
+              "offset": 5458,
+              "length": 4
+            },
+            {
+              "name": "Record Filling",
+              "value": 4,
+              "unit": "bytes",
+              "offset": 5878,
+              "length": 4
+            },
+            {
+              "name": "Record Filling",
+              "value": 4,
+              "unit": "bytes",
+              "offset": 6298,
+              "length": 4
+            },
+            {
+              "name": "Record Filling",
+              "value": 4,
+              "unit": "bytes",
+              "offset": 6718,
+              "length": 4
+            },
+            {
+              "name": "Record Filling",
+              "value": 4,
+              "unit": "bytes",
+              "offset": 7138,
+              "length": 4
+            },
+            {
+              "name": "Record Filling",
+              "value": 4,
+              "unit": "bytes",
+              "offset": 7558,
+              "length": 4
+            },
+            {
+              "name": "Record Filling",
+              "value": 4,
+              "unit": "bytes",
+              "offset": 7978,
+              "length": 4
+            },
+            {
+              "name": "Record Filling",
+              "value": 4,
+              "unit": "bytes",
+              "offset": 8398,
+              "length": 4
+            },
+            {
+              "name": "Record Filling",
+              "value": 4,
+              "unit": "bytes",
+              "offset": 8818,
+              "length": 4
+            },
+            {
+              "name": "Record Filling",
+              "value": 4,
+              "unit": "bytes",
+              "offset": 9238,
+              "length": 4
+            },
+            {
+              "name": "Record Filling",
+              "value": 4,
+              "unit": "bytes",
+              "offset": 9658,
+              "length": 4
+            },
+            {
+              "name": "Record Filling",
+              "value": 4,
+              "unit": "bytes",
+              "offset": 10078,
+              "length": 4
+            },
+            {
+              "name": "Record Filling",
+              "value": 4,
+              "unit": "bytes",
+              "offset": 10498,
+              "length": 4
+            },
+            {
+              "name": "Record Filling",
+              "value": 4,
+              "unit": "bytes",
+              "offset": 10918,
+              "length": 4
+            },
+            {
+              "name": "Record Filling",
+              "value": 4,
+              "unit": "bytes",
+              "offset": 11338,
+              "length": 4
+            },
+            {
+              "name": "Record Filling",
+              "value": 4,
+              "unit": "bytes",
+              "offset": 11758,
+              "length": 4
+            },
+            {
+              "name": "Record Filling",
+              "value": 4,
+              "unit": "bytes",
+              "offset": 12178,
+              "length": 4
+            },
+            {
+              "name": "Record Filling",
+              "value": 4,
+              "unit": "bytes",
+              "offset": 12598,
+              "length": 4
+            },
+            {
+              "name": "Record Filling",
+              "value": 4,
+              "unit": "bytes",
+              "offset": 13018,
+              "length": 4
+            },
+            {
+              "name": "Record Filling",
+              "value": 4,
+              "unit": "bytes",
+              "offset": 13438,
+              "length": 4
+            },
+            {
+              "name": "Record Filling",
+              "value": 4,
+              "unit": "bytes",
+              "offset": 13858,
+              "length": 4
+            },
+            {
+              "name": "Record Filling",
+              "value": 4,
+              "unit": "bytes",
+              "offset": 14278,
+              "length": 4
+            },
+            {
+              "name": "Record Filling",
+              "value": 4,
+              "unit": "bytes",
+              "offset": 14698,
+              "length": 4
+            },
+            {
+              "name": "Record Filling",
+              "value": 4,
+              "unit": "bytes",
+              "offset": 15118,
+              "length": 4
+            },
+            {
+              "name": "Record Filling",
+              "value": 4,
+              "unit": "bytes",
+              "offset": 15538,
+              "length": 4
+            },
+            {
+              "name": "Record Filling",
+              "value": 4,
+              "unit": "bytes",
+              "offset": 15958,
+              "length": 4
+            },
+            {
+              "name": "Record Filling",
+              "value": 4,
+              "unit": "bytes",
+              "offset": 16378,
+              "length": 4
+            },
+            {
+              "name": "Record Filling",
+              "value": 4,
+              "unit": "bytes",
+              "offset": 16798,
+              "length": 4
+            },
+            {
+              "name": "Record Filling",
+              "value": 4,
+              "unit": "bytes",
+              "offset": 17218,
+              "length": 4
+            },
+            {
+              "name": "Record Filling",
+              "value": 4,
+              "unit": "bytes",
+              "offset": 17638,
+              "length": 4
+            },
+            {
+              "name": "Record Filling",
+              "value": 4,
+              "unit": "bytes",
+              "offset": 18058,
+              "length": 4
+            },
+            {
+              "name": "Record Filling",
+              "value": 4,
+              "unit": "bytes",
+              "offset": 18478,
+              "length": 4
+            },
+            {
+              "name": "Record Filling",
+              "value": 4,
+              "unit": "bytes",
+              "offset": 18898,
+              "length": 4
+            },
+            {
+              "name": "Record Filling",
+              "value": 4,
+              "unit": "bytes",
+              "offset": 19318,
+              "length": 4
+            },
+            {
+              "name": "Record Filling",
+              "value": 4,
+              "unit": "bytes",
+              "offset": 19738,
+              "length": 4
+            },
+            {
+              "name": "Record Filling",
+              "value": 4,
+              "unit": "bytes",
+              "offset": 20158,
+              "length": 4
+            },
+            {
+              "name": "Record Filling",
+              "value": 4,
+              "unit": "bytes",
+              "offset": 20578,
+              "length": 4
+            },
+            {
+              "name": "Record Filling",
+              "value": 4,
+              "unit": "bytes",
+              "offset": 20998,
+              "length": 4
+            },
+            {
+              "name": "Record Filling",
+              "value": 4,
+              "unit": "bytes",
+              "offset": 21418,
+              "length": 4
+            },
+            {
+              "name": "Record Filling",
+              "value": 4,
+              "unit": "bytes",
+              "offset": 21838,
+              "length": 4
+            },
+            {
+              "name": "Record Filling",
+              "value": 4,
+              "unit": "bytes",
+              "offset": 22258,
+              "length": 4
+            },
+            {
+              "name": "Record Filling",
+              "value": 4,
+              "unit": "bytes",
+              "offset": 22678,
+              "length": 4
+            },
+            {
+              "name": "Record Filling",
+              "value": 4,
+              "unit": "bytes",
+              "offset": 23098,
+              "length": 4
+            },
+            {
+              "name": "Record Filling",
+              "value": 4,
+              "unit": "bytes",
+              "offset": 23518,
+              "length": 4
+            },
+            {
+              "name": "Record Filling",
+              "value": 4,
+              "unit": "bytes",
+              "offset": 23938,
+              "length": 4
+            },
+            {
+              "name": "Record Filling",
+              "value": 4,
+              "unit": "bytes",
+              "offset": 24358,
+              "length": 4
+            },
+            {
+              "name": "Record Filling",
+              "value": 4,
+              "unit": "bytes",
+              "offset": 24778,
+              "length": 4
+            },
+            {
+              "name": "Record Filling",
+              "value": 4,
+              "unit": "bytes",
+              "offset": 25198,
+              "length": 4
+            }
+          ]
+        }
+      ]
+    },
+    "streams": [
+      {
+        "nodes": [
+          [
+            1
+          ]
+        ],
+        "codec": "MPEG-1 Layer I",
+        "codingClass": "lossy",
+        "sampleRate": 44100,
+        "channels": 2,
+        "channelMode": "Stereo",
+        "channelLayout": [
+          "front left",
+          "front right"
+        ],
+        "channelLayoutName": "stereo",
+        "samples": 23040,
+        "duration": 0.5224489795918368,
+        "averageBitrate": 384,
+        "isVbr": false,
+        "verification": {
+          "isLossy": true,
+          "decoding": "notRequested",
+          "decodedSamples": 0,
+          "checksums": [
+            {
+              "name": "frame CRC-16",
+              "covers": "header",
+              "coversAllAudio": false,
+              "stored": 0,
+              "checked": 0,
+              "failed": 0
+            }
+          ]
+        },
+        "series": [
+          {
+            "name": "Bitrate",
+            "unit": "kbps",
+            "axis": "frameOffset",
+            "concept": "bitDistribution",
+            "quantity": "Bitrate",
+            "declaredRange": {
+              "steps": [
+                32,
+                64,
+                96,
+                128,
+                160,
+                192,
+                224,
+                256,
+                288,
+                320,
+                352,
+                384,
+                416,
+                448
+              ]
+            },
+            "x": [
+              2,
+              422,
+              842,
+              1262,
+              1682,
+              2102,
+              2522,
+              2942,
+              3362,
+              3782,
+              4202,
+              4622,
+              5042,
+              5462,
+              5882,
+              6302,
+              6722,
+              7142,
+              7562,
+              7982,
+              8402,
+              8822,
+              9242,
+              9662,
+              10082,
+              10502,
+              10922,
+              11342,
+              11762,
+              12182,
+              12602,
+              13022,
+              13442,
+              13862,
+              14282,
+              14702,
+              15122,
+              15542,
+              15962,
+              16382,
+              16802,
+              17222,
+              17642,
+              18062,
+              18482,
+              18902,
+              19322,
+              19742,
+              20162,
+              20582,
+              21002,
+              21422,
+              21842,
+              22262,
+              22682,
+              23102,
+              23522,
+              23942,
+              24362,
+              24782
+            ],
+            "values": [
+              384,
+              384,
+              384,
+              384,
+              384,
+              384,
+              384,
+              384,
+              384,
+              384,
+              384,
+              384,
+              384,
+              384,
+              384,
+              384,
+              384,
+              384,
+              384,
+              384,
+              384,
+              384,
+              384,
+              384,
+              384,
+              384,
+              384,
+              384,
+              384,
+              384,
+              384,
+              384,
+              384,
+              384,
+              384,
+              384,
+              384,
+              384,
+              384,
+              384,
+              384,
+              384,
+              384,
+              384,
+              384,
+              384,
+              384,
+              384,
+              384,
+              384,
+              384,
+              384,
+              384,
+              384,
+              384,
+              384,
+              384,
+              384,
+              384,
+              384
+            ]
+          },
+          {
+            "name": "Bitrate Over Time",
+            "unit": "kbps",
+            "axis": "seconds",
+            "concept": "bitDistribution",
+            "quantity": "Bitrate",
+            "x": [
+              0
+            ],
+            "values": [
+              384
+            ]
+          },
+          {
+            "name": "Coded Bandwidth",
+            "unit": "Hz",
+            "axis": "frameOffset",
+            "concept": "codedBandwidth",
+            "quantity": "Coded Bandwidth",
+            "x": [
+              2,
+              422,
+              842,
+              1262,
+              1682,
+              2102,
+              2522,
+              2942,
+              3362,
+              3782,
+              4202,
+              4622,
+              5042,
+              5462,
+              5882,
+              6302,
+              6722,
+              7142,
+              7562,
+              7982,
+              8402,
+              8822,
+              9242,
+              9662,
+              10082,
+              10502,
+              10922,
+              11342,
+              11762,
+              12182,
+              12602,
+              13022,
+              13442,
+              13862,
+              14282,
+              14702,
+              15122,
+              15542,
+              15962,
+              16382,
+              16802,
+              17222,
+              17642,
+              18062,
+              18482,
+              18902,
+              19322,
+              19742,
+              20162,
+              20582,
+              21002,
+              21422,
+              21842,
+              22262,
+              22682,
+              23102,
+              23522,
+              23942,
+              24362,
+              24782
+            ],
+            "values": [
+              22050,
+              22050,
+              22050,
+              22050,
+              21361,
+              19983,
+              18605,
+              18605,
+              18605,
+              18605,
+              18605,
+              18605,
+              18605,
+              18605,
+              18605,
+              18605,
+              18605,
+              18605,
+              18605,
+              20672,
+              22050,
+              22050,
+              19983,
+              19983,
+              22050,
+              22050,
+              22050,
+              19983,
+              19983,
+              19294,
+              19294,
+              19294,
+              19294,
+              19294,
+              19294,
+              19294,
+              19294,
+              19294,
+              19294,
+              19294,
+              19294,
+              19294,
+              19294,
+              22050,
+              22050,
+              19983,
+              19983,
+              21361,
+              21361,
+              22050,
+              19983,
+              21361,
+              19294,
+              19294,
+              19294,
+              19294,
+              19294,
+              19294,
+              15848,
+              15848
+            ]
+          },
+          {
+            "name": "Coded Bandwidth Over Time",
+            "unit": "Hz",
+            "axis": "seconds",
+            "concept": "codedBandwidth",
+            "quantity": "Coded Bandwidth",
+            "x": [
+              0
+            ],
+            "values": [
+              22050
+            ]
+          },
+          {
+            "name": "Channel Bit Share",
+            "unit": "%",
+            "axis": "frameOffset",
+            "concept": "bitDistribution",
+            "quantity": "Channel Bit Share",
+            "declaredRange": {
+              "minimum": 0,
+              "maximum": 100
+            },
+            "x": [
+              2,
+              422,
+              842,
+              1262,
+              1682,
+              2102,
+              2522,
+              2942,
+              3362,
+              3782,
+              4202,
+              4622,
+              5042,
+              5462,
+              5882,
+              6302,
+              6722,
+              7142,
+              7562,
+              7982,
+              8402,
+              8822,
+              9242,
+              9662,
+              10082,
+              10502,
+              10922,
+              11342,
+              11762,
+              12182,
+              12602,
+              13022,
+              13442,
+              13862,
+              14282,
+              14702,
+              15122,
+              15542,
+              15962,
+              16382,
+              16802,
+              17222,
+              17642,
+              18062,
+              18482,
+              18902,
+              19322,
+              19742,
+              20162,
+              20582,
+              21002,
+              21422,
+              21842,
+              22262,
+              22682,
+              23102,
+              23522,
+              23942,
+              24362,
+              24782
+            ],
+            "values": [
+              83.1,
+              61.1,
+              90.6,
+              45.7,
+              41.5,
+              47.3,
+              50.9,
+              49.8,
+              49.1,
+              50.5,
+              50.5,
+              49.7,
+              49.7,
+              49.7,
+              48.6,
+              49,
+              49.4,
+              49,
+              49,
+              49,
+              32.6,
+              33.6,
+              59.8,
+              58.7,
+              68,
+              66,
+              60.1,
+              39.5,
+              42.4,
+              51.6,
+              50.5,
+              49.1,
+              49.5,
+              50.9,
+              49.1,
+              50.2,
+              49.8,
+              49.7,
+              49.3,
+              48.6,
+              48.6,
+              49,
+              49.4,
+              33.3,
+              32.2,
+              44.9,
+              59.4,
+              56,
+              66,
+              65.2,
+              37.4,
+              40.5,
+              46.5,
+              50.8,
+              49.7,
+              50.5,
+              51.2,
+              49.8,
+              50.6,
+              48.8
+            ]
+          },
+          {
+            "name": "Channel Bit Share Over Time",
+            "unit": "%",
+            "axis": "seconds",
+            "concept": "bitDistribution",
+            "quantity": "Channel Bit Share",
+            "declaredRange": {
+              "minimum": 0,
+              "maximum": 100
+            },
+            "x": [
+              0
+            ],
+            "values": [
+              50.9
+            ]
+          }
+        ],
+        "categorySeries": [
+          {
+            "name": "Channel Modes",
+            "valueLabel": "frame",
+            "categories": [
+              {
+                "name": "Stereo",
+                "count": 60
+              },
+              {
+                "name": "Joint stereo",
+                "count": 0
+              },
+              {
+                "name": "Dual channel",
+                "count": 0
+              },
+              {
+                "name": "Mono",
+                "count": 0
+              }
+            ],
+            "total": 60,
+            "xSeries": "Bitrate",
+            "runs": [
+              [
+                0,
+                60
+              ]
+            ],
+            "seconds": [
+              0
+            ]
+          },
+          {
+            "name": "Stereo Coding",
+            "concept": "stereoCoding",
+            "valueLabel": "frame",
+            "categories": [
+              {
+                "name": "Left/right stereo",
+                "count": 60
+              },
+              {
+                "name": "Mid/side stereo",
+                "count": 0
+              },
+              {
+                "name": "Intensity stereo",
+                "count": 0
+              },
+              {
+                "name": "Mid/side and intensity stereo",
+                "count": 0
+              },
+              {
+                "name": "Dual channel",
+                "count": 0
+              },
+              {
+                "name": "Mono",
+                "count": 0
+              }
+            ],
+            "total": 60,
+            "xSeries": "Bitrate",
+            "runs": [
+              [
+                0,
+                60
+              ]
+            ],
+            "seconds": [
+              0
+            ]
+          }
+        ]
+      }
+    ],
+    "findings": []
+  }
+]

@@ -51,6 +51,7 @@ internal static class Topics
     public const string ReplicatedBands = "replicated-bands";
     public const string SlotCodedBlock = "mp3pro-slot-coded-block";
     public const string PseudoStereo = "pseudo-stereo";
+    public const string DccStudio = "dcc-studio";
 }
 
 // What each MPEG node is, in the words the report shows next to it. Constants only: frame nodes
@@ -60,6 +61,10 @@ internal static class Explain
     public const string Region = "A stretch of MPEG audio between tags: its frames, the gaps between them, and what the analyzer concludes about them.";
     public const string Frame = "One MPEG audio frame: a 4-byte header, an optional CRC, then the coded audio of 384 samples per channel in Layer I, 1152 in Layers II and III, or 576 in Layer III of MPEG-2 and 2.5.";
     public const string ZeroBytes = "One or two zero bytes between two frames that follow each other. They are not audio and not a frame, and the stream goes on past them.";
+
+    public const string RateField = "The first two bytes of a DCC-Studio file: the sampling rate in kHz as a little-endian number, 32, 44 (for 44.1 kHz) or 48. The frames' headers state the rate again.";
+    public const string RecordFilling = "The bytes of a record after its frame. At 44.1 kHz a DCC-Studio record is 420 bytes, which keeps every frame at a fixed place: a frame with its padding slot fills it, and one of 416 bytes is followed by four bytes, which are zero.";
+    public const string DccAverageBitrate = "The bitrate the frame headers state. At 44.1 kHz some writers put frames without their padding slot in every record, so the frames' own bytes can give less.";
 
     public const string Gap = "Bytes between frames that are not a frame: data before the first frame, where sync was lost, or after the last frame.";
 

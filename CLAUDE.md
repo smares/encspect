@@ -60,6 +60,17 @@ C# on .NET, Avalonia UI (GUI), console app (CLI), one shared core library, one p
 - CSV columns are grouped by meaning: a new column goes next to the columns it belongs with (a figure beside its related figures, a confidence beside its claim), never appended at the end for convenience.
 - American English everywhere, including comments, docs and prose (-ize, not -ise). Write "ID" capitalized in comments when it means the word.
 
+## Simplicity and reuse
+
+- Prefer the simplest solution that fits the existing structure. Boring, explicit code over clever or dense code; clear over short.
+- Before writing a helper, search the code for one that exists; extend it rather than add a second way of doing the same thing.
+- Merge code only where the responsibility is the same, not where it only looks alike. An interface, base class, wrapper or layer needs two real uses.
+- One job per method and class; return early instead of nesting; no dead code, unused parameters or options nobody sets.
+- Change only what the task needs. Something worth tidying elsewhere is reported, not changed along the way.
+- Behavior stays the same unless the task is to change it: goldens and PCM hashes move only for a reason the change states.
+- **Exceptions that stay:** own math and written-out kernels (the determinism rules above); similar code in two parsers, which never reference each other; test models and scripts that calculate a format independently of the code they check; checks that only damaged input fails; methods that follow a specification's syntax table; comments that cite a source.
+- The full list for reviews is [`docs/design/code-review-checklist.md`](docs/design/code-review-checklist.md).
+
 ## Documentation
 
 - [`README.md`](README.md) stays a short overview: what Encspect is, a one-line entry per supported format and tag, status, quick start and links. Details go to `docs/`.

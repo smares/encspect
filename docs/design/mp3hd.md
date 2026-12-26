@@ -378,7 +378,7 @@ Each one pull request, sizes without fixtures and goldens.
 1. **Route, header and table** (about 900 lines): `TagPayload` with unsynchronization, header, layers and table as nodes, their findings, the changed `Mp3Hd` in the host. The stream stays MP3.
 2. **Residuals, lines and checks** (about 1,300 lines): the bit reader, the Golomb code, dequantizer and joint stereo, the pairing of frames, the decision whether the data belong, lossless frames as nodes, the tally, two series; the Python model; the encodes.
 3. **The decoder** (about 1,200 lines and 60 KB of tables): generator, mapping, transform, trims; the stream becomes "mp3HD"; bitrate and compression ratio; both articles; work weights. Done when every encode is bit-exact.
-4. **Damage** (about 700 lines): spans, the core alone, finding the place again, changed files, crafted fixtures, the test over every unit, the table audit.
+4. **Damage** (about 700 lines): first, data that end after the first granule of a frame while the MP3 stream goes on (the unit is written with 576 samples today, so that all that follows is 576 samples early; both granules are to be decoded, the second without a residual, and the unit withheld); spans, the core alone, finding the place again, changed files, crafted fixtures, the test over every unit, the table audit.
 
 Steps 1 and 2 do not touch `--measure`. If 0.6 has to close early, they stand on their own.
 

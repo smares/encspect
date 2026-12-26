@@ -1,0 +1,43 @@
+{
+ "description": "A .mpp with 3 bytes missing from its third record, which the next record cuts short.",
+ "rate_field": 44,
+ "sample_rate": 44100,
+ "record_bytes": 420,
+ "frames": [
+  [
+   2,
+   416
+  ],
+  [
+   422,
+   416
+  ],
+  [
+   842,
+   416
+  ],
+  [
+   1259,
+   416
+  ],
+  [
+   1679,
+   416
+  ],
+  [
+   2099,
+   416
+  ],
+  [
+   2519,
+   416
+  ],
+  [
+   2939,
+   416
+  ]
+ ],
+ "findings": [
+  "dcc-studio.record-short"
+ ]
+}
