@@ -76,6 +76,7 @@ IMPLICIT_PS_35 = ["aac.implicit-sbr", "35 of 35 raw data blocks hold SBR data, a
 LAVF = "FFmpeg (Lavf60.16.100)"
 APPLE = "Apple AudioToolbox"
 APPLE_ENCODER = "Apple AAC encoder (AudioToolbox)"
+FDK_ENCODER = "Fraunhofer FDK AAC encoder (fdk-aac)"
 STREAM_TYPE = "MP4/moov/trak/mdia/minf/stbl/stsd/mp4a/esds/ES_Descriptor/DecoderConfigDescriptor/Stream Type"
 GAPLESS = "MP4/moov/trak/Gapless/"
 FAAD_ADTS_RATE = "faad -i prints twice the rate of any ADTS stream at 24 kHz or less, whatever its frames hold; the trace check reads the SBR data instead."
@@ -122,6 +123,8 @@ WINDOWS_BROKEN = {
 
 # name, extension, command (with {in}, {mono}, {out}, {fdkaac}, {exhale}), streams, fields, findings, crosscheck
 FIXTURES = [
+    ("fdkaac-lc-noise", ".m4a", ["{fdkaac}", "-S", "-p", "2", "-b", "64000", "-o", "{out}", "{pink_equal}"],
+     [stream("AAC LC", 44100, 2, "Stereo", 1024, True, (FDK_ENCODER, "Medium"), "LC", writer=(FDKAAC, "Low"))], {}, [MOOV_AFTER, WINDOW_SEQUENCE], {"faad": {"label": "LC AAC", "channels": 2, "rate": 44100}}),
     ("ffmpeg-lc", ".m4a", ["ffmpeg", "-v", "error", "-y", "-i", "{in}", "-c:a", "aac", "-b:a", "128k", "{out}"],
      [stream("AAC LC", 44100, 2, "Stereo", 1024, True, (LAVC, "High"), "LC", writer=(LAVF, "Low"))],
      {ASC + "/Sync Extension": "SBR absent"}, [MOOV_AFTER], {"faad": {"label": "LC AAC", "channels": 2, "rate": 44100}}),
@@ -140,38 +143,38 @@ FIXTURES = [
     ("ffmpeg-mp3", ".mp4", ["ffmpeg", "-v", "error", "-y", "-i", "{in}", "-c:a", "libmp3lame", "-b:a", "128k", "{out}"],
      [stream("MPEG-1 Layer III", 44100, 2, "Joint stereo", 1152, False, ("LAME 3.100", "Low"), writer=(LAVF, "Low"))], {}, [MOOV_AFTER], {"skip": {"faad": "faad2 reads AAC only."}}),
     ("fdkaac-lc", ".m4a", ["{fdkaac}", "-S", "-p", "2", "-b", "128000", "-G", "2", "-o", "{out}", "{in}"],
-     [stream("AAC LC", 44100, 2, "Stereo", 1024, True, None, "LC", writer=(FDKAAC, "Low"))], {"MP4/moov/trak/Gapless/Encoder Delay (Edit List)": "2048 samples"},
+     [stream("AAC LC", 44100, 2, "Stereo", 1024, True, (FDK_ENCODER, "Medium"), "LC", writer=(FDKAAC, "Low"))], {"MP4/moov/trak/Gapless/Encoder Delay (Edit List)": "2048 samples"},
      [MOOV_AFTER, ["mp4.duration-mismatch", "tkhd box of track 1 gives a duration of 68608"], WINDOW_SEQUENCE],
      {"faad": {"label": "LC AAC", "channels": 2, "rate": 44100}}),
     ("fdkaac-lc-vbr", ".m4a", ["{fdkaac}", "-S", "-p", "2", "-m", "4", "-o", "{out}", "{in}"],
-     [stream("AAC LC", 44100, 2, "Stereo", 1024, True, None, "LC", writer=(FDKAAC, "Low"))], {}, [MOOV_AFTER, WINDOW_SEQUENCE],
+     [stream("AAC LC", 44100, 2, "Stereo", 1024, True, (FDK_ENCODER, "Medium"), "LC", writer=(FDKAAC, "Low"))], {}, [MOOV_AFTER, WINDOW_SEQUENCE],
      {"faad": {"label": "LC AAC", "channels": 2, "rate": 44100}}),
     ("fdkaac-he", ".m4a", ["{fdkaac}", "-S", "-p", "5", "-b", "48000", "-o", "{out}", "{in}"],
-     [stream("HE-AAC", 44100, 2, "Stereo", 2048, True, None, "HE-AAC", writer=(FDKAAC, "Low"))], {ASC + "/Sync Extension": "SBR present"}, [MOOV_AFTER, WINDOW_SEQUENCE],
+     [stream("HE-AAC", 44100, 2, "Stereo", 2048, True, (FDK_ENCODER, "Medium"), "HE-AAC", writer=(FDKAAC, "Low"))], {ASC + "/Sync Extension": "SBR present"}, [MOOV_AFTER, WINDOW_SEQUENCE],
      {"faad": {"label": "HE AAC", "channels": 2, "rate": 44100}}),
     ("fdkaac-he-v2", ".m4a", ["{fdkaac}", "-S", "-p", "29", "-b", "32000", "-o", "{out}", "{in}"],
-     [stream("HE-AAC v2", 44100, 2, "Parametric stereo", 2048, True, None, "HE-AACv2", writer=(FDKAAC, "Low"))], {ASC + "/Sync Extension": "SBR and PS present"}, [MOOV_AFTER],
+     [stream("HE-AAC v2", 44100, 2, "Parametric stereo", 2048, True, (FDK_ENCODER, "Medium"), "HE-AACv2", writer=(FDKAAC, "Low"))], {ASC + "/Sync Extension": "SBR and PS present"}, [MOOV_AFTER],
      {"faad": {"label": "HE AAC", "channels": 2, "rate": 44100}}),
     ("fdkaac-he-hierarchical", ".m4a", ["FDKAAC_SBR_SIGNALING=2", "{fdkaac}", "-S", "-p", "5", "-b", "48000", "-o", "{out}", "{in}"],
-     [stream("HE-AAC", 44100, 2, "Stereo", 2048, True, None, "HE-AAC", writer=(FDKAAC, "Low"))], {ASC + "/Audio Object Type": "5 (SBR)"}, [MOOV_AFTER, WINDOW_SEQUENCE],
+     [stream("HE-AAC", 44100, 2, "Stereo", 2048, True, (FDK_ENCODER, "Medium"), "HE-AAC", writer=(FDKAAC, "Low"))], {ASC + "/Audio Object Type": "5 (SBR)"}, [MOOV_AFTER, WINDOW_SEQUENCE],
      {"faad": {"label": "LC AAC", "channels": 2, "rate": 44100}}),
     ("fdkaac-he-v2-hierarchical", ".m4a", ["FDKAAC_SBR_SIGNALING=2", "{fdkaac}", "-S", "-p", "29", "-b", "32000", "-o", "{out}", "{in}"],
-     [stream("HE-AAC v2", 44100, 2, "Parametric stereo", 2048, True, None, "HE-AACv2", writer=(FDKAAC, "Low"))], {ASC + "/Audio Object Type": "29 (PS)"}, [MOOV_AFTER],
+     [stream("HE-AAC v2", 44100, 2, "Parametric stereo", 2048, True, (FDK_ENCODER, "Medium"), "HE-AACv2", writer=(FDKAAC, "Low"))], {ASC + "/Audio Object Type": "29 (PS)"}, [MOOV_AFTER],
      {"faad": {"label": "LC AAC", "channels": 2, "rate": 44100}}),
     ("fdkaac-crc-mono", ".aac", ["{fdkaac}", "-S", "-p", "2", "-b", "64000", "-f", "2", "-C", "-o", "{out}", "{mono}"],
-     [stream("AAC LC", 44100, 1, "Mono", 1024, False, None, "LC")], {"ADTS/Frame[1]/CRC/Check": "verified", "ADTS/Frame[40]/CRC/Check": "verified"},
+     [stream("AAC LC", 44100, 1, "Mono", 1024, False, (FDK_ENCODER, "Medium"), "LC")], {"ADTS/Frame[1]/CRC/Check": "verified", "ADTS/Frame[40]/CRC/Check": "verified"},
      [WINDOW_SEQUENCE], {"faad": "adts"}),
     ("fdkaac-he-adts", ".aac", ["{fdkaac}", "-S", "-p", "5", "-b", "48000", "-f", "2", "-o", "{out}", "{in}"],
-     [stream("HE-AAC", 44100, 2, "Stereo", 2048, False, None, "LC")], {STATS + "/SBR": "35 access units (100.0%)"},
+     [stream("HE-AAC", 44100, 2, "Stereo", 2048, False, (FDK_ENCODER, "Medium"), "LC")], {STATS + "/SBR": "35 access units (100.0%)"},
      [IMPLICIT_SBR, WINDOW_SEQUENCE], {"skip": {"faad": FAAD_ADTS_RATE}}),
     ("fdkaac-he-v2-adts", ".aac", ["{fdkaac}", "-S", "-p", "29", "-b", "32000", "-f", "2", "-o", "{out}", "{in}"],
-     [stream("HE-AAC v2", 44100, 2, "Parametric stereo", 2048, False, None, "LC")], {STATS + "/SBR/Parametric Stereo": "36 access units (100.0%)"},
+     [stream("HE-AAC v2", 44100, 2, "Parametric stereo", 2048, False, (FDK_ENCODER, "Medium"), "LC")], {STATS + "/SBR/Parametric Stereo": "36 access units (100.0%)"},
      [IMPLICIT_PS], {"skip": {"faad": FAAD_ADTS_RATE}}),
     ("fdkaac-he-implicit", ".m4a", ["FDKAAC_SBR_SIGNALING=0", "{fdkaac}", "-S", "-p", "5", "-b", "48000", "-o", "{out}", "{in}"],
-     [stream("HE-AAC", 44100, 2, "Stereo", 2048, True, None, "HE-AAC", writer=(FDKAAC, "Low"))], {ASC + "/Audio Object Type": "2 (AAC LC)"}, [MOOV_AFTER, IMPLICIT_SBR, WINDOW_SEQUENCE],
+     [stream("HE-AAC", 44100, 2, "Stereo", 2048, True, (FDK_ENCODER, "Medium"), "HE-AAC", writer=(FDKAAC, "Low"))], {ASC + "/Audio Object Type": "2 (AAC LC)"}, [MOOV_AFTER, IMPLICIT_SBR, WINDOW_SEQUENCE],
      {"faad": {"label": "LC AAC", "channels": 2, "rate": 44100}}),
     ("fdkaac-he-v2-implicit", ".m4a", ["FDKAAC_SBR_SIGNALING=0", "{fdkaac}", "-S", "-p", "29", "-b", "32000", "-o", "{out}", "{in}"],
-     [stream("HE-AAC v2", 44100, 2, "Parametric stereo", 2048, True, None, "HE-AACv2", writer=(FDKAAC, "Low"))], {ASC + "/Audio Object Type": "2 (AAC LC)"},
+     [stream("HE-AAC v2", 44100, 2, "Parametric stereo", 2048, True, (FDK_ENCODER, "Medium"), "HE-AACv2", writer=(FDKAAC, "Low"))], {ASC + "/Audio Object Type": "2 (AAC LC)"},
      [MOOV_AFTER, IMPLICIT_PS], {"faad": {"label": "LC AAC", "channels": 2, "rate": 44100}}),
     ("faac", ".m4a", ["faac", "-o", "{out}", "{in}"],
      [stream("AAC LC", 44100, 2, "Stereo", 1024, True, ("FAAC 1.30", "High"), "LC", writer=("FAAC 1.30", "Low"))], {}, [MOOV_AFTER, ["mp4.duration-mismatch", "mdhd box of track 1"]],
@@ -556,6 +559,23 @@ FIXTURES = [
      [stream("HE-AAC", 88200, 2, "Stereo", 2048, False, None, lost_samples=57344)], {}, WRONG_RATE_HE, {**SMALL_GOLDEN, "skip": WINDOWS_BROKEN}),
     ("windows-hev2-adts-sinkwriter-st44", ".aac", ["aac-fixtures", "windows-hev2-adts-sinkwriter-st44"],
      [stream("AAC LC", 44100, 2, "Stereo", 1024, False, None, lost_samples=27648)], {}, WRONG_RATE_HEV2, {**SMALL_GOLDEN, "skip": WINDOWS_BROKEN}),
+    # EZ CD Audio Converter's encoders, a black box: the files are committed once and these entries only write the manifests.
+    ("ezcd-fdk-hev2-m4a-cbr32-st44", ".m4a", ["ezcd", "Fraunhofer FDK", "HE-AAC v2, constant bitrate 32 kbit/s"],
+     [stream("HE-AAC v2", 44100, 2, "Parametric stereo", 2048, False, (FDK_ENCODER, "Medium"), "HE-AACv2")], {}, [], {**SMALL_GOLDEN, "faad": {"label": "HE AAC", "channels": 2, "rate": 44100}}),
+    ("ezcd-fdk-he-m4a-vbr-q4-st44", ".m4a", ["ezcd", "Fraunhofer FDK", "HE-AAC, variable bitrate Q 4"],
+     [stream("HE-AAC", 44100, 2, "Stereo", 2048, True, (FDK_ENCODER, "Medium"), "HE-AAC")], {}, [], {**SMALL_GOLDEN, "faad": {"label": "HE AAC", "channels": 2, "rate": 44100}}),
+    ("ezcd-fdk-hev2-m4a-vbr-q2-st44", ".m4a", ["ezcd", "Fraunhofer FDK", "HE-AAC v2, variable bitrate Q 2"],
+     [stream("HE-AAC v2", 44100, 2, "Parametric stereo", 2048, True, (FDK_ENCODER, "Medium"), "HE-AACv2")], {}, [], {**SMALL_GOLDEN, "faad": {"label": "HE AAC", "channels": 2, "rate": 44100}}),
+    ("ezcd-iis-hev2-m4a-cbr32-st44", ".m4a", ["ezcd", "Fraunhofer IIS 4.5.7", "HE-AAC v2, constant bitrate 32 kbit/s"],
+     [stream("HE-AAC v2", 44100, 2, "Parametric stereo", 2048, False, None, "HE-AACv2")], {}, [], {**SMALL_GOLDEN, "faad": {"label": "HE AAC", "channels": 2, "rate": 44100}}),
+    ("ezcd-fdk-xhe-m4a-cbr32-st44", ".m4a", ["ezcd", "xHE-AAC Fraunhofer FDK", "constant bitrate 32 kbit/s"],
+     [stream("xHE-AAC (USAC)", 44100, 2, "Stereo", 2048, True, None)], {ASC + "/Audio Object Type": "42 (USAC)"}, [],
+     {**SMALL_GOLDEN, "skip": {"ffprobe": "ffmpeg 6.1 does not implement audio object type 42 and lists no stream; MP4Box lists the samples instead.",
+               "faad": "faad2 2.11 does not read USAC configurations."}}),
+    ("ezcd-iis-xhe-m4a-cbr32-st44", ".m4a", ["ezcd", "xHE-AAC Fraunhofer IIS 4.5.7", "constant bitrate 32 kbit/s"],
+     [stream("xHE-AAC (USAC)", 44100, 2, "Stereo", 2048, True, None)], {ASC + "/Audio Object Type": "42 (USAC)"}, [],
+     {**SMALL_GOLDEN, "skip": {"ffprobe": "ffmpeg 6.1 does not implement audio object type 42 and lists no stream; MP4Box lists the samples instead.",
+               "faad": "faad2 2.11 does not read USAC configurations."}}),
 ]
 
 
@@ -724,6 +744,9 @@ def description(command, name=None):
     if command[0] == "make_usac_fixtures.py":
         return (f"{command[-1]}.m4a with bs_sbr_preprocessing set in the sbr_info of its first access unit and inter-TES (bs_temp_shape and bs_inter_temp_shape_mode) inserted in up to two envelopes of each other "
                 "access unit, by make_usac_fixtures.py --derive: the encoder writes neither tool.")
+    if command[0] == "ezcd":
+        return (f"EZ CD Audio Converter 14.1.0, encoder \"{command[1]}\" ({command[2]}, stereo 44.1 kHz, M4A) on the project's 10 s stereo music signal; committed as it wrote it. "
+                "Poikosoft names the encoder; EZ CD's files were not read.")
     if command[0] == "aac-fixtures":
         return WINDOWS_ENCODES[command[1]] + " Written by mfAACEnc.dll 6.2.26100.7309 (windows-2025 image) with scripts/fixtures/windows/AacFixtures."
     if command[0] == "make_eld_mps_fixtures.py" and command[1] == "--encoder":
@@ -840,7 +863,7 @@ def main(names):
         rewrite_manifests(names[1:], names[0] == "--entries-only")
         return
     check_versions()
-    selected = [f for f in FIXTURES if (not names or f[0] in names) and f[2][0] not in ("afconvert", "xaacenc", "make_usac_fixtures.py", "make_eld_mps_fixtures.py", "eld_encode")]
+    selected = [f for f in FIXTURES if (not names or f[0] in names) and f[2][0] not in ("afconvert", "xaacenc", "make_usac_fixtures.py", "make_eld_mps_fixtures.py", "eld_encode", "ezcd")]
     commands = [" ".join(f[2]) for f in selected]
     # FAAC's releases and the other encoders are built only for the fixtures that use them.
     versions = sorted({m for c in commands for m in re.findall(r"\{faa[cm] ([^}]+)\}", c)})

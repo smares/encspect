@@ -711,6 +711,7 @@ internal static class AudioSpecificConfig
                     bool hasDefaultLength = f.Flag(element, "HasDefaultLength", Explain.HasDefaultLength);
                     long defaultLength = 0;
                     MpegDrcConfig? drc = null;
+                    int fdkDrc = 0;
                     if (hasDefaultLength)
                     {
                         defaultLength = f.Escaped(element, "Default Length", Explain.DefaultLength, 8, 16, 0, add: 1);
@@ -732,6 +733,11 @@ internal static class AudioSpecificConfig
                     {
                         // The UsacExtElementConfig of ID_EXT_ELE_UNI_DRC is a uniDrcConfig() (ISO/IEC 23003-4:2025 Annex C.5.1, Table C.3).
                         int configStart = f.Position;
+                        if (length * 8 <= f.Remaining)
+                        {
+                            fdkDrc = FdkEncoder.DrcChannels(f.Copy(configStart, configStart + (int)(length * 8)).AsSpan(4));
+                        }
+
                         drc = MpegDrcReader.ReadConfig(f, (int)Math.Min(configStart + (length * 8), f.Length), element, defer);
                         f.Skip(configStart + (length * 8) - f.Position);
                     }
@@ -740,7 +746,7 @@ internal static class AudioSpecificConfig
                         f.Skip(length * 8);
                     }
 
-                    layout = layout with { ExtensionType = extensionType, ConfigLength = length, HasDefaultLength = hasDefaultLength, DefaultLength = defaultLength, Fragmented = fragmented, Drc = drc };
+                    layout = layout with { ExtensionType = extensionType, ConfigLength = length, HasDefaultLength = hasDefaultLength, DefaultLength = defaultLength, Fragmented = fragmented, Drc = drc, FdkDrcChannels = fdkDrc };
                 }
 
                 layouts.Add(layout);

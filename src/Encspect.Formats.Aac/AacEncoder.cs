@@ -45,6 +45,9 @@ namespace Encspect.Formats.Aac;
 // the encoder role that names the encoder at medium confidence. A signature in the stream (ffmpeg's, FAAC's) wins over
 // a claim.
 //
+// Fraunhofer's FDK encoders write no text either; FdkEncoder names them by traits of their streams, with
+// medium confidence and without a version, which an agreeing claim supplies.
+//
 // FAAC 1.30, 1.31.1, 1.40 and 1.50 sign their streams with text (FaacVersion). FAAC 2.0, 2.1 and 2.2
 // write none, and their HE-AAC encoder lays out its SBR data in ways of its own (FaacSbr): the layout
 // names FAAC with medium confidence, without a version, which an agreeing claim supplies. 2.2 writes
@@ -132,6 +135,15 @@ internal static partial class AacEncoder
                 Explain.Evidence));
             versionless = true;
         }
+        else if (usac is not null && FdkEncoder.IsXheLayout(usac))
+        {
+            encoder = cover("Encoder", FdkEncoder.XheName, Explain.Encoder);
+            encoder.Add(cover("Confidence", "Medium", Explain.Confidence));
+            encoder.Add(cover("Evidence",
+                $"The UsacConfig at 0x{usac.Config.Offset:X} has the elements libfdk-xhe-aac writes (an audio pre-roll, a DRC, one channel element and a fill element) "
+                + "and its uniDrcConfig, byte for byte", Explain.Evidence));
+            versionless = true;
+        }
         else if (tally is not null && FaacSbr.IsLayout(tally))
         {
             encoder = cover("Encoder", "FAAC", Explain.Encoder);
@@ -142,6 +154,13 @@ internal static partial class AacEncoder
                 $"The {tally.SbrHeaders} SBR headers and {tally.SbrPayloads} SBR payloads have the layout FAAC 2.x writes: headers that send bs_header_extra_1 and not bs_header_extra_2, with start frequency 15, crossover band 0, bs_noise_bands 0 (one noise floor band) and stop frequency {header.StopFrequency}{period}, "
                 + "and data that codes every envelope and noise floor across frequency, with no coupling, sinusoids or extended data",
                 Explain.Evidence));
+            versionless = true;
+        }
+        else if (tally is not null && FdkEncoder.IsAacLayout(tally))
+        {
+            encoder = cover("Encoder", FdkEncoder.AacName, Explain.Encoder);
+            encoder.Add(cover("Confidence", "Medium", Explain.Confidence));
+            encoder.Add(cover("Evidence", FdkEncoder.AacEvidence(tally), Explain.Evidence));
             versionless = true;
         }
 

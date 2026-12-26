@@ -882,6 +882,15 @@ internal sealed partial class BlockReader
         // The low delay codec's window_shape 1 is its low-overlap window, a category of its own.
         int shapeCode = ics.WindowShape == 1 && _setup.ObjectType == 23 ? 2 : ics.WindowShape;
         tally.WindowShapes[shapeCode]++;
+        if (_lastChannelElement != 3)
+        {
+            bool fits = _setup.ObjectType == 2 && FdkEncoder.IsShape(ics.WindowSequence, ics.WindowShape);
+            tally.FdkShapedStreams += fits ? 1 : 0;
+            tally.OtherShapedStreams += fits ? 0 : 1;
+        }
+
+        tally.FdkSilentStreams += gain == FdkEncoder.SilentGain && ics.MaxSfb == FdkEncoder.SilentBands && ics.Groups == 1
+            && !ics.Codebooks.AsSpan(0, FdkEncoder.SilentBands).ContainsAnyExcept((byte)0) ? 1 : 0;
         if (tns)
         {
             tally.Tns[ics.WindowSequence]++;
