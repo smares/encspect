@@ -34,6 +34,9 @@ public sealed partial class MpegAudioParser
 
         public List<int> Audio { get; init; } = [];
 
+        // The first of them that is there.
+        public int HeadFrame => Audio.Find(i => i >= 0);
+
         public Node? SizeNode { get; set; }
 
         public Node? StereoNode { get; set; }
@@ -73,12 +76,16 @@ public sealed partial class MpegAudioParser
 
         public Mp3HdFrameLines Result { get; } = new();
 
+        // The frame last computed has a granule whose values pass its part of the main data.
+        public bool IsOverrun { get; private set; }
+
         public int Count => frames.Count;
 
         // Computes the lines of the frame, which must be asked for in order, since intensity stereo positions carry over. False where they are not there.
         public bool TryCompute(int index)
         {
             Result.Clear();
+            IsOverrun = false;
             if (frames[index] < 0)
             {
                 return false;
@@ -86,10 +93,13 @@ public sealed partial class MpegAudioParser
 
             ref readonly Entry entry = ref state.Build.Frames[frames[index]];
             MpegHeader header = entry.Parsed;
-            if ((header.IsMono ? 1 : 2) != channels || !state.Feed.TryWalk(state, entry, header, _planes, _counts, _granules))
+            bool isOverrun = false;
+            if ((header.IsMono ? 1 : 2) != channels || !state.Feed.TryWalk(state, entry, header, _planes, _counts, _granules, out isOverrun))
             {
                 return false;
             }
+
+            IsOverrun = isOverrun;
 
             Span<Mp3HdLines.Channel> pair = stackalloc Mp3HdLines.Channel[2];
             for (int gr = 0; gr < 2; gr++)
@@ -187,9 +197,10 @@ public sealed partial class MpegAudioParser
                 {
                     PlaceRun(state, first, table, audio, run, isAfterGap);
                     run.Clear();
-                    isAfterGap = true;
                 }
 
+                // Also a gap before the first run, after the information frame: the frames lost there have their numbers.
+                isAfterGap = true;
                 continue;
             }
 
@@ -243,19 +254,22 @@ public sealed partial class MpegAudioParser
             }
         }
 
+        // Counted from the last frame that has a number, or else from the information frame.
+        int known = audio.FindLastIndex(i => i >= 0) + 1;
+        ref readonly Entry before = ref frames[known > 0 ? audio[known - 1] : first];
+        long distance = frames[run[0]].Offset - before.End;
         if (number < 0)
         {
-            MpegHeader header = frames[audio[^1]].Parsed;
-            MpegHeader next = frames[run[0]].Parsed;
-            if (header.Bitrate > 0 && header.Bitrate == next.Bitrate)
+            MpegHeader header = before.Parsed;
+            if (header.Bitrate > 0 && header.Bitrate == frames[run[0]].Parsed.Bitrate)
             {
                 double length = 144.0 * header.Bitrate * 1000 / header.SampleRate;
-                number = audio.Count + (long)Math.Floor(((frames[run[0]].Offset - frames[audio[^1]].End) / length) + 0.5);
+                number = known + (long)Math.Floor((distance / length) + 0.5);
             }
         }
 
         // A number that does not fit the frames before, or lies further on than the gap's bytes could hold, is none.
-        if (number < audio.Count || number - audio.Count > (frames[run[0]].Offset - frames[audio[^1]].End) / 24)
+        if (number < audio.Count || number - known > distance / 24)
         {
             for (int i = 0; i < run.Count; i++)
             {
@@ -282,13 +296,14 @@ public sealed partial class MpegAudioParser
         }
 
         List<int> audio = AudioFramesOf(state, first, data.Table);
-        if (audio.Count == 0)
+        var result = new Mp3HdStream(first) { Payload = payload, Data = data, Audio = audio };
+        if (audio.TrueForAll(i => i < 0))
         {
             return;
         }
 
-        int channels = state.Build.Frames[audio[0]].Parsed.IsMono ? 1 : 2;
-        var result = new Mp3HdStream(first) { Payload = payload, Data = data, Audio = audio };
+        MpegHeader head = state.Build.Frames[result.HeadFrame].Parsed;
+        int channels = head.IsMono ? 1 : 2;
         result.Nodes = new Mp3HdFrameNodes(result.Frames, result.Places, channels, data.StereoModeWidth);
         var mp3 = new Mp3HdMp3Frames(state, audio, channels);
         long end = data.FrameDataStart + data.FrameDataLength;
@@ -301,7 +316,7 @@ public sealed partial class MpegAudioParser
             : 0;
         // Past the last MP3 frame the lines are zero only where the stream is whole. In a cut stream they are not known: nothing there is compared or restored, and
         // the lossless frames are read to the end of the audio, so that the samples lost are counted. In any other stream the reading stops a little past the MP3.
-        Entry last = state.Build.Frames[audio[^1]];
+        Entry last = state.Build.Frames[audio.FindLast(i => i >= 0)];
         bool isCut = last.IsTruncated || data.Mp3Size > last.End - state.Build.Frames[first].Offset;
         long cap = isCut ? long.MaxValue : (2L * (mp3.Count - 1)) + MaxGranulesPastMp3;
         long needed = Math.Min(wanted, cap);
@@ -342,15 +357,14 @@ public sealed partial class MpegAudioParser
                 break;
             }
 
-            CheckGroup(context, data, table, index, position - data.FrameDataStart, reading.Places, ref hasTableMismatch);
-            reading.Add(frame, comparedBefore, heldBefore);
+            CheckGroup(context, data, reading, index, position - data.FrameDataStart, ref hasTableMismatch);
+            reading.Add(frame);
             position += frame.Length;
         }
 
-        reading.Finish(position);
+        reading.Finish(position, reading.Granules < needed || result.Frames.Count < mp3.Count - 1);
         long granules = reading.Granules;
-        long compared = reading.Compared;
-        long held = reading.Held;
+        (long compared, long held) = reading.Checks;
         int firstFailed = -1;
         for (int i = 0; i < result.Frames.Count; i++)
         {
@@ -374,7 +388,7 @@ public sealed partial class MpegAudioParser
         AddFrameNodes(context, payload, data, layer, result, position, end - position);
         ReportFrames(context, data, result, mp3.Count, position < end, isUnreadable, hasBytesAfter, isStoppedByCap, audio.Count, granules);
         // With no check compared, only a whole stream whose sizes fit says that the data are its own.
-        bool belongs = compared > 0 ? held * 2 > compared : isWhole && !hasTableMismatch && !isUnreadable && !hasBytesAfter && !data.IsTruncated;
+        bool belongs = reading.IsMostlyHeld ?? (isWhole && !hasTableMismatch && !isUnreadable && !hasBytesAfter && !data.IsTruncated);
         if (!belongs)
         {
             string why = compared > 0
@@ -389,9 +403,9 @@ public sealed partial class MpegAudioParser
         {
             (int from, int to) = reading.Lost[0];
             long frames = reading.Lost.Sum(r => (long)(r.To - r.From));
-            double seconds = frames * 1152.0 / state.Build.Frames[audio[0]].Parsed.SampleRate;
+            double seconds = frames * 1152.0 / head.SampleRate;
             context.AddFinding(Severity.Warning, "mp3hd.position-lost",
-                $"The reading of the lossless frames lost its place in {Counts.Of(reading.Lost.Count, "stretch", "stretches")} of the data: {Counts.Of(frames, "frame", "frames")} ({seconds.ToString("0.0", CultureInfo.InvariantCulture)} s) cannot be read, the first stretch from lossless frame {from} to {to - 1}. Reading goes on where the frame access table gives the place again.",
+                $"The reading of the lossless frames lost its place in {Counts.Of(reading.Lost.Count, "stretch", "stretches")} of the data: {Counts.Of(frames, "frame", "frames")} ({seconds.ToString("0.0", CultureInfo.InvariantCulture)} s) cannot be read, the first stretch from lossless frame {from} to {to - 1}.{(reading.Lost[0].To < result.Frames.Count ? " Reading goes on where the frame access table gives the place again." : "")}",
                 result.Nodes.Frame(from), reading.Lost.Count);
         }
 
@@ -413,27 +427,16 @@ public sealed partial class MpegAudioParser
         AddLosslessStatistics(state, first, result);
     }
 
-    // The table's lossless entry j is the sum of the sizes of g frames of the list 0, frame 0, frame 1, ..., so the first j entries give where frame gj-1 starts.
-    private static void CheckGroup(ParseContext context, Mp3HdData data, FrameAccessTable? table, int index, long relative, long[] places, ref bool hasMismatch)
+    private static void CheckGroup(ParseContext context, Mp3HdData data, Mp3HdReading reading, int index, long relative, ref bool hasMismatch)
     {
-        if (table is null || table.FramesPerEntry <= 0 || (index + 1) % table.FramesPerEntry != 0)
+        if (reading.PlaceOf(index) is not var (entry, sum) || sum == relative || hasMismatch || data.IsTruncated)
         {
             return;
         }
 
-        long entry = ((index + 1) / table.FramesPerEntry) - 1;
-        if (entry >= table.LosslessEntries.Count)
-        {
-            return;
-        }
-
-        long sum = places[entry];
-        if (sum != relative && !hasMismatch && !data.IsTruncated)
-        {
-            hasMismatch = true;
-            context.AddFinding(Severity.Warning, "mp3hd.frame-size-mismatch",
-                $"The frame access table's first {Counts.Of(entry + 1, "lossless entry", "lossless entries")} put lossless frame {index} at byte {sum} of the frames, but the frames before it have {Counts.Of(relative, "byte", "bytes")}.", table.Node);
-        }
+        hasMismatch = true;
+        context.AddFinding(Severity.Warning, "mp3hd.frame-size-mismatch",
+            $"The frame access table's first {Counts.Of(entry + 1, "lossless entry", "lossless entries")} put lossless frame {index} at byte {sum} of the frames, but the frames before it have {Counts.Of(relative, "byte", "bytes")}.", data.Table!.Node);
     }
 
     private static void AddFrameNodes(ParseContext context, TagPayload payload, Mp3HdData data, Node layer, Mp3HdStream result, long rest, long restLength)
@@ -515,7 +518,7 @@ public sealed partial class MpegAudioParser
     private static Node StreamStatistics(StreamState state, RegionState region, Node mp3, Mp3HdStream result)
     {
         ChunkedList<Entry> frames = state.Build.Frames;
-        MpegHeader header = frames[result.Audio[0]].Parsed;
+        MpegHeader header = frames[result.HeadFrame].Parsed;
         long samples = Mp3HdSamples(result);
         long ticks = 0;
         long core = 0;
@@ -632,6 +635,12 @@ public sealed partial class MpegAudioParser
             {
                 codings[frame.Granule(g).StereoMode]++;
             }
+        }
+
+        // Every frame can be lost: then there is no size to name.
+        if (sizes.Count == 0)
+        {
+            return;
         }
 
         long start = statistics.Offset;
@@ -777,7 +786,7 @@ public sealed partial class MpegAudioParser
                 new("Bitrate Over Time", "kbps", SeriesAxis.Seconds, filled.Select(s => secondStarts[s]).ToArray(),
                     filled.Select(s => ratioSeconds[s].Bytes * 8.0 * Clock / (ratioSeconds[s].Ticks * 1000.0)).ToArray()),
             };
-            long pcm = CompressionRatio.PcmBitsPerSecond(state.Build.Frames[result.Audio[0]].Parsed.SampleRate, result.Nodes.Channels, 16);
+            long pcm = CompressionRatio.PcmBitsPerSecond(state.Build.Frames[result.HeadFrame].Parsed.SampleRate, result.Nodes.Channels, 16);
             CompressionRatio.AddTo(ratios, pcm, ratio, state.Context!.CancellationToken);
             series.AddRange(ratios.Skip(2).Select(s => Described(s, s.Axis == SeriesAxis.Seconds ? ExplainMp3Hd.RatioOverTimeSeries : ExplainMp3Hd.RatioSeries)));
         }

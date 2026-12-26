@@ -15,4 +15,9 @@ internal static class Mp3HdLentLayout
     public const int IsCoreAlone = 2 * GranuleStride;
     public const int Tail = IsCoreAlone + 1;
     public const int PerChannel = Tail + 1;
+
+    // The samples after a unit that depend on its MP3 lines (the mapping's five granules) and on its residual alone (the transform's overlap): docs/design/mp3hd.md,
+    // "Units and spans".
+    public const int LineReach = 5 * Lines;
+    public const int ResidualReach = Lines;
 }

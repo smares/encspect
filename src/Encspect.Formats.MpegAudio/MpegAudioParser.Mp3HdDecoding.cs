@@ -9,10 +9,6 @@ public sealed partial class MpegAudioParser
 {
     internal const string Mp3HdCodecId = "mp3hd";
 
-    // The samples after a unit that depend on its MP3 lines (the mapping's five granules) and on its residual alone (the transform's overlap): docs/design/mp3hd.md, "Units and spans".
-    private const int LineReach = 5 * Mp3HdResidual.Lines;
-    private const int ResidualReach = Mp3HdResidual.Lines;
-
     private static void DecodeMp3Hd(StreamState state)
     {
         if (state.Mp3Hd is not { } stream)
@@ -29,10 +25,10 @@ public sealed partial class MpegAudioParser
         {
             (Node? node, int start) = (Candidates.FirstOrDefault(c => c.Index == stream.FirstFrame).Node, stream.FirstFrame);
             List<int> audio = stream.Audio;
-            MpegHeader header = state.Build.Frames[audio[0]].Parsed;
+            MpegHeader header = state.Build.Frames[stream.HeadFrame].Parsed;
             int channels = header.IsMono ? 1 : 2;
             var first = new byte[4];
-            Entry head = state.Build.Frames[audio[0]];
+            Entry head = state.Build.Frames[stream.HeadFrame];
             state.Blocks.ReadInto(head.Offset, first);
             IDecodeSession session = state.Context!.StartDecoding(Mp3HdCodecId, new DecodeSetup
             {
@@ -149,12 +145,13 @@ public sealed partial class MpegAudioParser
 
                 // Without its lossless frame the core is written alone, and left out of the measurements. A wrong MP3 line reaches the five granules after its own,
                 // a residual only the next one.
-                bool isCrcWrong = u < audio.Count && entry.FailsCrc;
-                int tail = fails || isCrcWrong ? LineReach : 0;
+                // A wrong CRC, a Huffman code past its part, and lost sync right after the frame say that the MP3 lines may be wrong.
+                bool isSuspect = isThere && u < audio.Count && (entry.FailsCrc || mp3.IsOverrun || (audio[u] + 1 < state.Build.Frames.Count && state.Build.Frames[audio[u] + 1].IsGap));
+                int tail = fails || isSuspect ? Mp3HdLentLayout.LineReach : 0;
                 if (u > 0 && !hasResidual && sample < to)
                 {
                     fails = true;
-                    tail = Math.Max(tail, ResidualReach);
+                    tail = Math.Max(tail, Mp3HdLentLayout.ResidualReach);
                 }
 
                 lent.Channel(0)[Mp3HdLentLayout.Tail] = tail;
@@ -185,7 +182,7 @@ public sealed partial class MpegAudioParser
                 {
                     IsWalked = true,
                     Correction = correction,
-                    FailsChecksum = fails || isCrcWrong,
+                    FailsChecksum = fails || isSuspect,
                     FollowsGap = isPending,
                 });
                 isPending = false;

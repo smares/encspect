@@ -734,8 +734,9 @@ public sealed partial class MpegAudioParser
 
         // The walk of one frame for mp3HD, outside the feeding of the decoder: planes and counts receive what Layer3Walker stores (LentLayout). False where the
         // frame cannot be walked: cut, without its main data, or broken.
-        public bool TryWalk(StreamState state, in Entry entry, MpegHeader header, Span<int> planes, Span<int> counts, Span<GranuleSyntax> granules)
+        public bool TryWalk(StreamState state, in Entry entry, MpegHeader header, Span<int> planes, Span<int> counts, Span<GranuleSyntax> granules, out bool isOverrun)
         {
+            isOverrun = false;
             int length = (int)entry.Length;
             if (entry.IsTruncated || !entry.HasMainData || length > _frame.Length)
             {
@@ -746,6 +747,7 @@ public sealed partial class MpegAudioParser
             state.Blocks.ReadInto(entry.Offset, frame);
             ReadOnlySpan<byte> mainData = GatherMainData(state, entry.RunsBefore, entry.RunsAfter, entry.Offset, length, out int claimed);
             WalkFacts facts = _walker.Walk(header, frame, mainData, planes, LentLayout.PerChannel, claimed, counts);
+            isOverrun = (facts.Problems & WalkProblems.HuffmanOverrun) != 0;
             if ((facts.Problems & (WalkProblems.Unreadable | WalkProblems.PartsExceedData)) != 0)
             {
                 return false;

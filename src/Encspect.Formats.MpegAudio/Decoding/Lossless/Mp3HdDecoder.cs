@@ -12,9 +12,6 @@ public sealed class Mp3HdDecoder : IDecoder
     // Work per sample of a channel and granule: the output, the mapping and the inverse transform (docs/design/mp3hd.md, "Work, memory, reading").
     private const long UnitsPerSample = 200;
 
-    // The samples that depend on the lines of a unit that was lost: the mapping's five granules.
-    private const int LineReach = 5 * Mp3HdLentLayout.Lines;
-
     public string Id => "mp3hd";
 
     public IFrameDecoder Open(DecodeContext context)
@@ -82,7 +79,7 @@ public sealed class Mp3HdDecoder : IDecoder
             // it starts with the next unit's.
             if (frame.FollowsGap)
             {
-                context.WithholdFromMeasurements(frame.FirstSample, LineReach, WithholdReason.AfterGap);
+                context.WithholdFromMeasurements(frame.FirstSample, Mp3HdLentLayout.LineReach, WithholdReason.AfterGap);
             }
 
             int tail = lent.Channel(0)[Mp3HdLentLayout.Tail];
@@ -105,7 +102,16 @@ public sealed class Mp3HdDecoder : IDecoder
             }
 
             int samples = granules * Lines;
-            (lent.Channel(0)[Mp3HdLentLayout.IsCoreAlone] != 0 ? _coreAlone : _outOfRange).Confine(_output, 2 * Lines, _channels, samples, 16, frame.FirstSample, frame);
+            OutOfRangeSamples outside = lent.Channel(0)[Mp3HdLentLayout.IsCoreAlone] != 0 ? _coreAlone : _outOfRange;
+            long outsideBefore = outside.Count;
+            outside.Confine(_output, 2 * Lines, _channels, samples, 16, frame.FirstSample, frame);
+
+            // A restored sample beyond 16 bits shows that a line or a residual is wrong, also where the check holds: docs/design/mp3hd.md, "Damage".
+            if (outside == _outOfRange && outside.Count > outsideBefore)
+            {
+                context.WithholdFromMeasurements(frame.FirstSample, samples + (long)Mp3HdLentLayout.LineReach);
+            }
+
             _sink.Write(new PcmBlock(frame.FirstSample, samples, _channels, 2 * Lines, _output));
             return samples;
         }

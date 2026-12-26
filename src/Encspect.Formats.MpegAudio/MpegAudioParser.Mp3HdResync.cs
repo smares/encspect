@@ -9,9 +9,6 @@ public sealed partial class MpegAudioParser
     // so only the frame access table tells where every g-th frame starts.
     private sealed class Mp3HdReading
     {
-        // The checks that must have been compared, more than half of them holding, for frames after a failed one to stand where no known place follows.
-        private const int MajorityChecks = 8;
-
         private readonly TagPayload _payload;
         private readonly Mp3HdMp3Frames _mp3;
         private readonly Mp3HdStream _result;
@@ -22,14 +19,9 @@ public sealed partial class MpegAudioParser
         private readonly long _maxFrames;
 
         private bool _isTrusted = true;
-        private int _badFrom = -1;
-        private long _comparedAtBad;
-        private long _heldAtBad;
 
-        // The first frame since the last known place that agreed whose check says nothing, which a zeroed frame's does.
-        private int _uncheckedFrom = -1;
-        private long _comparedAtUnchecked;
-        private long _heldAtUnchecked;
+        // A frame since the last known place has a check that fails or says nothing, which a zeroed frame's does.
+        private bool _isSuspect;
 
         // The frame at the last known place that agreed. Where the reading turns out to have lost its place, everything from there on is lost: a frame that
         // shifted the ones after it may have passed its own check by chance.
@@ -39,6 +31,13 @@ public sealed partial class MpegAudioParser
 
         public long Compared;
         public long Held;
+
+        // Those of them in frames that are lost.
+        private long _comparedLost;
+        private long _heldLost;
+
+        // Entry j is the sum of the sizes of g frames of the list 0, frame 0, frame 1, ..., so the first j entries give where frame gj-1 starts.
+        private readonly long[] _places;
 
         public Mp3HdReading(TagPayload payload, Mp3HdData data, Mp3HdMp3Frames mp3, Mp3HdStream result, long end)
         {
@@ -50,46 +49,47 @@ public sealed partial class MpegAudioParser
             _maxFrames = mp3.Count - 1 + MaxGranulesPastMp3;
             FrameAccessTable? table = data.Table;
             _framesPerEntry = table?.FramesPerEntry ?? 0;
-
-            // Entry j is the sum of the sizes of g frames of the list 0, frame 0, frame 1, ..., so the first j entries give where frame gj-1 starts.
-            Places = new long[table is null || _framesPerEntry <= 0 ? 0 : table.LosslessEntries.Count];
+            _places = new long[table is null || _framesPerEntry <= 0 ? 0 : table.LosslessEntries.Count];
             long sum = 0;
-            for (int i = 0; i < Places.Length; i++)
+            for (int i = 0; i < _places.Length; i++)
             {
                 sum += table!.LosslessEntries[i];
-                Places[i] = sum;
+                _places[i] = sum;
             }
         }
-
-        // Where frame g(j+1)-1 starts, from the first frame, as the table has it.
-        public long[] Places { get; }
 
         public long Granules { get; private set; }
 
         public List<(int From, int To)> Lost { get; } = [];
 
+        // The table's entry, from 0, that gives where frame index starts, and that place in bytes from the first frame. Null where none does.
+        public (long Entry, long Place)? PlaceOf(int index)
+        {
+            if (_places.Length == 0 || (index + 1) % _framesPerEntry != 0)
+            {
+                return null;
+            }
+
+            long entry = ((index + 1) / _framesPerEntry) - 1;
+            return entry < _places.Length ? (entry, _places[entry]) : null;
+        }
+
         // Before frame index is read at position.
         public void CheckPlace(ref long position, int index)
         {
-            if (Places.Length == 0 || (index + 1) % _framesPerEntry != 0 || ((index + 1) / _framesPerEntry) - 1 is var entry && entry >= Places.Length)
+            if (PlaceOf(index) is not var (_, place))
             {
                 return;
             }
 
-            long expected = _start + Places[((index + 1) / _framesPerEntry) - 1];
+            long expected = _start + place;
             if (position == expected)
             {
-                (_badFrom, _uncheckedFrom) = (-1, -1);
+                _isSuspect = false;
                 (_placeFrom, _comparedAtPlace, _heldAtPlace) = (index, Compared, Held);
-                return;
             }
-
-            // Frames of the wrong lengths with no failed check: where one has no check, it is taken for the damage, else the table is taken to be wrong.
-            if (_badFrom < 0 && _uncheckedFrom >= 0)
-            {
-                (_badFrom, _comparedAtBad, _heldAtBad) = (_uncheckedFrom, _comparedAtUnchecked, _heldAtUnchecked);
-            }
-            else if (_badFrom >= 0 && _isTrusted && expected < _end && expected > _result.Frames[_badFrom].Position && index <= _maxFrames)
+            // Frames of the wrong lengths are damaged where one of them is suspect, else the table is taken to be wrong.
+            else if (_isSuspect && _isTrusted && expected < _end && expected > _result.Frames[_placeFrom].Position && index <= _maxFrames)
             {
                 Lose(index, position, expected);
                 position = expected;
@@ -100,18 +100,9 @@ public sealed partial class MpegAudioParser
             }
         }
 
-        public void Add(in Mp3HdFrame frame, long comparedBefore, long heldBefore)
+        public void Add(in Mp3HdFrame frame)
         {
-            if (_badFrom < 0 && (frame.First.Check == Mp3HdCheck.Fails || (frame.Granules > 1 && frame.Second.Check == Mp3HdCheck.Fails)))
-            {
-                (_badFrom, _comparedAtBad, _heldAtBad) = (_result.Frames.Count, comparedBefore, heldBefore);
-            }
-
-            if (_uncheckedFrom < 0 && (frame.First.Check == Mp3HdCheck.Unchecked || (frame.Granules > 1 && frame.Second.Check == Mp3HdCheck.Unchecked)))
-            {
-                (_uncheckedFrom, _comparedAtUnchecked, _heldAtUnchecked) = (_result.Frames.Count, comparedBefore, heldBefore);
-            }
-
+            _isSuspect |= HasCheck(frame, Mp3HdCheck.Fails) || HasCheck(frame, Mp3HdCheck.Unchecked);
             _result.Places.Add(Mp3HdPlace.Of(_payload, frame));
             _result.Frames.Add(frame);
             Granules += frame.Granules;
@@ -120,13 +111,13 @@ public sealed partial class MpegAudioParser
         // Frame index cannot be read: go on at the next known place. False where there is none.
         public bool TrySkip(ref long position, int index)
         {
-            if (_isTrusted && Places.Length > 0)
+            if (_isTrusted && _places.Length > 0)
             {
                 // The first entry whose frame lies past this one.
-                for (long entry = (index + 1) / _framesPerEntry; entry < Places.Length; entry++)
+                for (long entry = (index + 1) / _framesPerEntry; entry < _places.Length; entry++)
                 {
                     long target = ((entry + 1) * _framesPerEntry) - 1;
-                    long expected = _start + Places[entry];
+                    long expected = _start + _places[entry];
                     if (target > index && expected > position && expected < _end && target <= _maxFrames)
                     {
                         Lose((int)target, position, expected);
@@ -136,51 +127,63 @@ public sealed partial class MpegAudioParser
                 }
             }
 
-            LoseUnlessMostHold(position);
+            Lose(_result.Frames.Count, position, position);
             return false;
         }
 
-        // At the end of the reading: past the last known place the end of the data is the only one left.
-        public void Finish(long position)
+        // Whether most checks that could be compared hold, those of lost frames left out unless no other is there. Null where none could.
+        public bool? IsMostlyHeld
         {
-            if (position == _end)
+            get
             {
-                return;
+                (long compared, long held) = Compared > _comparedLost ? (Compared - _comparedLost, Held - _heldLost) : (Compared, Held);
+                return compared > 0 ? held * 2 > compared : null;
             }
-
-            // As at a known place: where no check fails, a frame without one is taken for the damage.
-            if (_badFrom < 0 && _uncheckedFrom >= 0)
-            {
-                (_badFrom, _comparedAtBad, _heldAtBad) = (_uncheckedFrom, _comparedAtUnchecked, _heldAtUnchecked);
-            }
-
-            LoseUnlessMostHold(position);
         }
 
-        private void LoseUnlessMostHold(long position)
-        {
-            if (_badFrom < 0)
-            {
-                return;
-            }
+        // The checks of the frames that are not lost.
+        public (long Compared, long Held) Checks => (Compared - _comparedLost, Held - _heldLost);
 
-            long compared = Compared - _comparedAtBad;
-            if (compared < MajorityChecks || (Held - _heldAtBad) * 2 <= compared)
+        // At the end of the reading the end of the data is the only known place left: where the reading does not end there, the stretch past the last place that
+        // agreed is lost. So it is where frames are missing and one of the stretch is suspect: a frame read too long took others with it.
+        public void Finish(long position, bool isMissing)
+        {
+            if (position != _end || (isMissing && _isSuspect))
             {
                 Lose(_result.Frames.Count, position, position);
             }
         }
 
+        private static bool HasCheck(in Mp3HdFrame frame, Mp3HdCheck check) => frame.First.Check == check || (frame.Granules > 1 && frame.Second.Check == check);
+
         // The frames from the last known place that agreed to to - 1 are lost; the reading would be at position, and goes on at next.
         private void Lose(int to, long position, long next)
         {
             int from = _placeFrom;
-            long first = from < _result.Frames.Count ? _result.Frames[from].Position : position;
-            (Compared, Held) = (_comparedAtPlace, _heldAtPlace);
+            (_comparedLost, _heldLost) = (_comparedLost + Compared - _comparedAtPlace, _heldLost + Held - _heldAtPlace);
 
+            // Damage that begins in the last bytes of the frame before may leave it readable, but not with both its checks.
+            if (from > 0 && from <= _result.Frames.Count && !_result.Frames[from - 1].IsLost && HasCheck(_result.Frames[from - 1], Mp3HdCheck.Unchecked))
+            {
+                Mp3HdFrame before = _result.Frames[--from];
+                for (int g = 0; g < before.Granules; g++)
+                {
+                    _comparedLost += before.Granule(g).Check == Mp3HdCheck.Holds ? 1 : 0;
+                    _heldLost += before.Granule(g).Check == Mp3HdCheck.Holds ? 1 : 0;
+                }
+            }
+
+            _isSuspect = false;
+            (_placeFrom, _comparedAtPlace, _heldAtPlace) = (to, Compared, Held);
+            if (to <= from)
+            {
+                return;
+            }
+
+            long first = from < _result.Frames.Count ? _result.Frames[from].Position : position;
             long last = Math.Min(Math.Max(next, first + 1), _end) - 1;
-            long at = _payload.RangesOf(first, 1)[0].Offset;
-            long atLast = _payload.RangesOf(Math.Max(first, last), 1)[0].Offset;
+            long at = _payload.RangesOf(Math.Min(first, _end - 1), 1)[0].Offset;
+            long atLast = _payload.RangesOf(Math.Max(Math.Min(first, _end - 1), last), 1)[0].Offset;
             var place = new Mp3HdPlace(at, at, atLast, at, at, atLast);
             for (int i = from; i < to; i++)
             {
@@ -206,13 +209,7 @@ public sealed partial class MpegAudioParser
                 Granules += 2;
             }
 
-            if (to > from)
-            {
-                Lost.Add((from, to));
-            }
-
-            (_badFrom, _uncheckedFrom) = (-1, -1);
-            (_placeFrom, _comparedAtPlace, _heldAtPlace) = (to, Compared, Held);
+            Lost.Add((from, to));
         }
     }
 }

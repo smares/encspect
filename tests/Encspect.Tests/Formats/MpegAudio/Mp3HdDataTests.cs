@@ -207,7 +207,7 @@ public class Mp3HdDataTests
         Report report = new Mp3HdBuilder { FrameData = frames }.Analyze();
 
         Finding finding = Assert.Single(report.Findings, f => f.Code == "mp3hd.position-lost");
-        Assert.True(finding.Message.Contains("the first stretch from lossless frame 5 to 6", StringComparison.Ordinal), finding.Message);
+        Assert.True(finding.Message.Contains("the first stretch from lossless frame 5 to 5", StringComparison.Ordinal), finding.Message);
         Assert.DoesNotContain(report.Findings, f => f.Code is "mp3hd.data-mismatch" or "mp3hd.frame-invalid" or "mp3hd.frames-missing" or "parse.failed");
         Assert.Equal(("mp3HD", 0), (report.Streams[0].Codec, report.Streams[0].LostSamples));
     }
