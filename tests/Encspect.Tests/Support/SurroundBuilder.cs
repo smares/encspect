@@ -13,6 +13,21 @@ public static class SurroundBuilder
     public static byte[] Element(int length = 30, bool hasRightCrc = true, int configuration = 0x603)
     {
         byte[] data = [(byte)(configuration >> 4), (byte)(configuration << 4), .. Enumerable.Range(2, length - 6).Select(i => (byte)i)];
+        int crc = Crc(data) ^ (hasRightCrc ? 0 : 1);
+        return [0xCF, (byte)(0x30 | (length >> 4)), (byte)(((length & 15) << 4) | (crc >> 8)), (byte)crc, .. data];
+    }
+
+    // Cuts the element that begins at the offset to the given length, with a right CRC-12: its data end early. What was behind stays as other ancillary data.
+    public static void Cut(byte[] file, int at, int length = 8)
+    {
+        int crc = Crc(file.AsSpan(at + 4, length - 4));
+        file[at + 1] = (byte)(0x30 | (length >> 4));
+        file[at + 2] = (byte)(((length & 15) << 4) | (crc >> 8));
+        file[at + 3] = (byte)crc;
+    }
+
+    private static int Crc(ReadOnlySpan<byte> data)
+    {
         int crc = 0xFFF;
         foreach (byte b in data)
         {
@@ -24,8 +39,7 @@ public static class SurroundBuilder
             }
         }
 
-        crc ^= hasRightCrc ? 0 : 1;
-        return [0xCF, (byte)(0x30 | (length >> 4)), (byte)(((length & 15) << 4) | (crc >> 8)), (byte)crc, .. data];
+        return crc;
     }
 
     // 104 bytes at 44,100 Hz, 96 at 48,000 Hz.

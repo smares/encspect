@@ -33,6 +33,12 @@ public class Mp3SurroundDamageTests(ITestOutputHelper output)
 
     private static (Dictionary<long, float[]> Measured, List<(long Offset, long Length)> Frames) Decode(byte[] file)
     {
+        (Dictionary<long, float[]> measured, List<(long Offset, long Length)> frames, _) = DecodeAll(file);
+        return (measured, frames);
+    }
+
+    private static (Dictionary<long, float[]> Measured, List<(long Offset, long Length)> Frames, Dictionary<long, float[]> Written) DecodeAll(byte[] file)
+    {
         var sink = new VorbisStreams.RecordingSink();
         var withheld = new List<(long From, long To)>();
         IDecoder[] decoders = [.. DefaultParsers.Decoders.Select(d => d is SurroundDecoder ? new Recording(d, withheld) : d)];
@@ -48,6 +54,7 @@ public class Mp3SurroundDamageTests(ITestOutputHelper output)
             }
         }
 
+        var written = new Dictionary<long, float[]>(measured);
         foreach ((long from, long to) in withheld)
         {
             for (long at = from; at < to; at++)
@@ -57,7 +64,7 @@ public class Mp3SurroundDamageTests(ITestOutputHelper output)
         }
 
         Node audio = report.Root.Children.First(n => n.Name == "MPEG Audio");
-        return (measured, [.. audio.Children.Where(n => n.Name == "Frame").Select(n => (n.Offset, n.Length))]);
+        return (measured, [.. audio.Children.Where(n => n.Name == "Frame").Select(n => (n.Offset, n.Length))], written);
     }
 
     // The offset of the element's marker in the frame: 0xCF and 3 in the next four bits.
@@ -235,6 +242,45 @@ public class Mp3SurroundDamageTests(ITestOutputHelper output)
         }
 
         Assert.True(Compare($"{name} {dropped}", reference, frames, damaged, origin) > reference.Count / 3);
+    }
+
+    // Frames lost without a trace in the bit reservoir: only the element behind them shows it, whose data are invalid where its differences over time build on the
+    // wrong elements (here cut short, with a right CRC-12). A frame of a stream without a reservoir, the first audio frame behind the Info frame, and the frames
+    // before the start of a cut file.
+    [Theory]
+    [InlineData("external-fhg-noise-bursts", 60, 2)]
+    [InlineData("external-mp3sx-lame-cbr192-info-gaps", 1, 2)]
+    [InlineData("external-fhg-moving-voices", 0, 40)]
+    public void An_invalid_element_shows_lost_frames(string name, int at, int lost)
+    {
+        byte[] file = Read(name);
+        (Dictionary<long, float[]> reference, List<(long Offset, long Length)> frames) = Decode(file);
+        long from = frames[at].Offset;
+        long length = frames[at + lost].Offset - from;
+        byte[] damaged = [.. file[..(int)from], .. file[(int)(from + length)..]];
+        int next = frames.FindIndex(at + lost, frame => Element(file, frame) >= 0);
+        SurroundBuilder.Cut(damaged, Element(file, frames[next]) - (int)length);
+
+        Assert.True(Compare($"{name} {at} {lost}", reference, frames, damaged, offset => offset < from ? offset : offset + length) > 0);
+    }
+
+    // A change of version or form restarts the synthesis, judged against the last configuration received: a refused one and one of an element whose data are
+    // invalid included. The fresh synthesis has nothing for the back channels to lag behind with.
+    [Theory]
+    [InlineData(0x1C0)] // long form, version 3: refused
+    [InlineData(0x140)] // long form, version 2, and no data behind the configuration
+    public void The_synthesis_restarts_behind_a_configuration_of_another_version(int configuration)
+    {
+        const int at = 60;
+        byte[] file = Read("external-fhg-moving-voices");
+        (_, List<(long Offset, long Length)> frames, Dictionary<long, float[]> reference) = DecodeAll(file);
+        byte[] changed = [.. file];
+        SurroundBuilder.Element(8, configuration: configuration).CopyTo(changed, Element(file, frames[at]));
+        (_, _, Dictionary<long, float[]> written) = DecodeAll(changed);
+
+        long start = (at + 1) * Frame;
+        Assert.Contains(Enumerable.Range(0, 1000), n => reference[start + n][4] != 0);
+        Assert.All(Enumerable.Range(0, 1000), n => Assert.Equal((0f, 0f), (written[start + n][4], written[start + n][5])));
     }
 
     // A damaged element and damaged core data beside it: the frame's main data overwritten in places, or its global_gain fields far too high, which also enters the
