@@ -21,5 +21,151 @@
   "tests/fixtures/flac/built-streaminfo-invalid.decode.json",
   "tests/fixtures/flac/built-streaminfo-invalid.report.json",
   "tests/fixtures/flac/built-streaminfo-misplaced.decode.json"
+ ],
+ "changed": [
+  {
+   "scope": "decode",
+   "fields": [
+    "isVerified",
+    "checked",
+    "decodedSamples",
+    "decoding"
+   ]
+  },
+  {
+   "scope": "stream",
+   "fields": [
+    "verification"
+   ]
+  },
+  {
+   "path": [
+    "FLAC",
+    "Statistics",
+    "Channels"
+   ],
+   "fields": [
+    "value"
+   ],
+   "goldens": [
+    "tests/fixtures/flac/built-frame-differs-from-streaminfo.report.json"
+   ]
+  },
+  {
+   "path": [
+    "FLAC",
+    "Statistics",
+    "Channel Layout"
+   ],
+   "fields": [
+    "value"
+   ],
+   "goldens": [
+    "tests/fixtures/flac/built-frame-differs-from-streaminfo.report.json"
+   ]
+  },
+  {
+   "path": [
+    "FLAC",
+    "Statistics",
+    "Bits Per Sample"
+   ],
+   "fields": [
+    "value"
+   ],
+   "goldens": [
+    "tests/fixtures/flac/built-frame-differs-from-streaminfo.report.json",
+    "tests/fixtures/flac/built-streaminfo-invalid.report.json"
+   ]
+  },
+  {
+   "path": [
+    "FLAC",
+    "Statistics",
+    "Compression Ratio",
+    "Lowest"
+   ],
+   "fields": [
+    "value"
+   ],
+   "goldens": [
+    "tests/fixtures/flac/built-frame-differs-from-streaminfo.report.json",
+    "tests/fixtures/flac/built-streaminfo-invalid.report.json"
+   ]
+  },
+  {
+   "path": [
+    "FLAC",
+    "Statistics",
+    "Compression Ratio",
+    "Overall"
+   ],
+   "fields": [
+    "value"
+   ],
+   "goldens": [
+    "tests/fixtures/flac/built-frame-differs-from-streaminfo.report.json",
+    "tests/fixtures/flac/built-streaminfo-invalid.report.json"
+   ]
+  },
+  {
+   "path": [
+    "FLAC",
+    "Statistics",
+    "Compression Ratio",
+    "Highest"
+   ],
+   "fields": [
+    "value"
+   ],
+   "goldens": [
+    "tests/fixtures/flac/built-frame-differs-from-streaminfo.report.json",
+    "tests/fixtures/flac/built-streaminfo-invalid.report.json"
+   ]
+  },
+  {
+   "scope": "stream",
+   "fields": [
+    "bitsPerSample",
+    "channelLayout",
+    "channelLayoutName"
+   ],
+   "goldens": [
+    "tests/fixtures/flac/built-frame-differs-from-streaminfo.report.json",
+    "tests/fixtures/flac/built-streaminfo-invalid.report.json"
+   ]
+  },
+  {
+   "scope": "stream",
+   "array": "series",
+   "name": "Compression Ratio",
+   "fields": [
+    "values"
+   ],
+   "goldens": [
+    "tests/fixtures/flac/built-streaminfo-invalid.report.json"
+   ]
+  },
+  {
+   "scope": "stream",
+   "array": "series",
+   "name": "Compression Ratio Over Time",
+   "fields": [
+    "values"
+   ],
+   "goldens": [
+    "tests/fixtures/flac/built-streaminfo-invalid.report.json"
+   ]
+  }
+ ],
+ "removed": [
+  {
+   "scope": "finding",
+   "code": "decode.frame-invalid"
+  },
+  {
+   "scope": "finding",
+   "code": "decode.not-possible"
+  }
  ]
 }
