@@ -1,5 +1,5 @@
 {
- "description": "An Opus stream of two streams per packet (mapping family 255): the first, self-delimited, carries extension 124 in its padding and the second extension 32, both before the next stream's frames.",
+ "description": "An Opus stream of two streams per packet (mapping family 255): the first, self-delimited, carries extension 124 in its padding, before the second stream's frames, and the second, the last, extension 32.",
  "length": 1800,
  "regions": [
   {

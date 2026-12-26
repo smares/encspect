@@ -410,7 +410,7 @@ Back to the [index of the folders](../README.md).
   - An Opus stream whose packets carry extensions in their padding (draft-ietf-mlcodec-opus-extension-07): plain zero padding, unassigned IDs, ID 124 (Opus HD) taking the rest, DRED's marker on ID 126 and ID 126 without it, "Repeat These Extensions" over two frames, frame separators, a cut extension, padding that is not extension data, padding bytes before an extension and more extensions than are listed one by one. The payloads are not real coded data.
   - Alongside: [manifest](opus-extensions.expected.json), [report](opus-extensions.report.json), [decode golden](opus-extensions.decode.json).
 - [`opus-extensions-multistream.opus`](opus-extensions-multistream.opus): Ogg Opus; origin not recorded.
-  - An Opus stream of two streams per packet (mapping family 255): the first, self-delimited, carries extension 124 in its padding and the second extension 32, both before the next stream's frames.
+  - An Opus stream of two streams per packet (mapping family 255): the first, self-delimited, carries extension 124 in its padding, before the second stream's frames, and the second, the last, extension 32.
   - Alongside: [manifest](opus-extensions-multistream.expected.json), [report](opus-extensions-multistream.report.json), [decode golden](opus-extensions-multistream.decode.json).
 - [`opus-family-255.opus`](opus-family-255.opus): Ogg Opus; origin not recorded.
   - No description yet.
