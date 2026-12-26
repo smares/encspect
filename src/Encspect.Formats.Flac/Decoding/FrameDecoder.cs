@@ -116,8 +116,7 @@ internal sealed class FrameDecoder : IFrameDecoder
             {
                 int order = meta[SubframeLayout.Order];
                 int bits = header.BitsPerSample + (header.IsSide(c) ? 1 : 0) - meta[SubframeLayout.WastedBits];
-                // A linear predictor on a channel of 32 bits takes 64-bit sums whatever it outputs, to note the samples that wrap.
-                bool isWide = meta[SubframeLayout.IsWide] != 0 || (type == SubframeType.Lpc && (header.BitsPerSample == 32 || !Prediction.FitsInt(bits, meta[SubframeLayout.Precision], order)));
+                bool isWide = meta[SubframeLayout.IsWide] != 0 || (type == SubframeType.Lpc && !Prediction.FitsInt(bits, meta[SubframeLayout.Precision], order));
                 taps += isWide ? WideTapUnits * order : order;
             }
         }
@@ -281,7 +280,7 @@ internal sealed class FrameDecoder : IFrameDecoder
                 Prediction.RestoreFixed(samples, order, n);
                 if (!marks.IsEmpty)
                 {
-                    hasOverflow = MarkOverflows(samples, Prediction.FixedCoefficients(order), order, 0, n, marks);
+                    hasOverflow = MarkOverflows(samples, Prediction.FixedCoefficients(order), order, 0, n, false, marks);
                 }
 
                 break;
@@ -290,13 +289,12 @@ internal sealed class FrameDecoder : IFrameDecoder
                 Span<int> coefficients = meta.Slice(SubframeLayout.Coefficients, order);
                 int shift = meta[SubframeLayout.Shift];
                 bool isNarrow = Prediction.FitsInt(bits, precision, order);
-                if (isNarrow && !marks.IsEmpty)
+                bool hasWrapped = Prediction.RestoreLpc(samples, coefficients, order, shift, n, isNarrow);
+                // A 32-bit sum does not tell that it wrapped. None did where every sample keeps to its bits (fewer than 32 here): each sum is then below
+                // 2^31 and each prediction too small for a value that wrapped to come back inside them.
+                if (!marks.IsEmpty && (hasWrapped || (isNarrow && !KeepsToBits(samples, bits))))
                 {
-                    hasOverflow = Prediction.RestoreLpcAndMarkNarrow(samples, coefficients, order, shift, n, marks);
-                }
-                else if (Prediction.RestoreLpc(samples, coefficients, order, shift, n, isNarrow) && !marks.IsEmpty)
-                {
-                    hasOverflow = MarkOverflows(samples, coefficients, order, shift, n, marks);
+                    hasOverflow = MarkOverflows(samples, coefficients, order, shift, n, isNarrow, marks);
                 }
 
                 break;
@@ -304,7 +302,7 @@ internal sealed class FrameDecoder : IFrameDecoder
 
         if (wasted > 0)
         {
-            if (!marks.IsEmpty)
+            if (!marks.IsEmpty && !KeepsToBits(samples, bits))
             {
                 for (int i = 0; i < n; i++)
                 {
@@ -325,11 +323,14 @@ internal sealed class FrameDecoder : IFrameDecoder
         return hasOverflow;
     }
 
-    // Sums the prediction a second time: for every fixed subframe of 32 bits, and for a linear one of 64-bit sums where a sample wrapped.
-    private bool MarkOverflows(ReadOnlySpan<int> samples, ReadOnlySpan<int> coefficients, int order, int shift, int n, Span<bool> marks)
+    // Whether every sample, before the shift by the wasted bits, is a value of `bits` bits (fewer than 32).
+    private static bool KeepsToBits(ReadOnlySpan<int> samples, int bits) => samples.IndexOfAnyExceptInRange(-(1 << (bits - 1)), (1 << (bits - 1)) - 1) < 0;
+
+    // Sums the prediction a second time: for every fixed subframe of 32 bits, and for a linear one where a sample wrapped or may have.
+    private bool MarkOverflows(ReadOnlySpan<int> samples, ReadOnlySpan<int> coefficients, int order, int shift, int n, bool isNarrow, Span<bool> marks)
     {
         _context.AddWork(checked(DecodeWork.PerTap * order * n));
-        return Prediction.MarkOverflows(samples, coefficients, order, shift, n, marks);
+        return Prediction.MarkOverflows(samples, coefficients, order, shift, n, isNarrow, marks);
     }
 
     private void CountMarks(ReadOnlySpan<bool> marks, int channels, int n, in CodedFrame frame)
