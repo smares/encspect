@@ -141,7 +141,7 @@ internal sealed class DamageBench
             Length = Math.Max(Length, end);
         }
 
-        public void End(long samples)
+        public void End()
         {
             foreach ((long from, long to) in LeftOut)
             {
@@ -183,7 +183,7 @@ internal sealed class DamageBench
             Decoding = new DecodeOptions { Output = stream => stream.CodecId == _codec && sinks++ == 0 ? run : null },
         });
         Assert.DoesNotContain(report.Findings, f => f.Code is "parse.failed" or "decode.failed" or "decode.budget-exceeded");
-        run.End(0);
+        run.End();
         return run;
     }
 
@@ -339,8 +339,9 @@ internal sealed class DamageBench
                     continue;
                 }
 
-                long at = other is null ? -1 : i - unit.First + other.First;
-                byte mark = at < 0 || at >= damaged.Length ? (byte)0 : damaged.Marks[at];
+                // A unit read with another length after a damaged one (a Vorbis packet after another block size) ends where it did.
+                long at = other is null ? -1 : i - unit.First - unit.Samples + other.First + other.Samples;
+                byte mark = at < (other?.First ?? 0) || at >= damaged.Length ? (byte)0 : damaged.Marks[at];
                 leftOut += mark != 1 && intact.Marks[i] == 1 && (i < match.From || i >= match.End) ? 1 : 0;
                 if (mark == 0)
                 {

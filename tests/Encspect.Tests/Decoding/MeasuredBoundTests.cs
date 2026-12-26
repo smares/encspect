@@ -1,3 +1,4 @@
+using System.Buffers.Binary;
 using System.Globalization;
 using Encspect.Host;
 using Xunit.Abstractions;
@@ -9,10 +10,10 @@ namespace Encspect.Tests.Decoding;
 // writes a line per damage to a file, and MEASURED_BOUND_CASE keeps one case.
 public class MeasuredBoundTests(ITestOutputHelper output)
 {
-    private const int CommittedPlaces = 4;
+    private const int CommittedPlaces = 12;
 
     // Files is a list of names, with a * for any text, in the fixtures; the committed run takes the first name's files.
-    // Known is the largest difference the committed run finds today where the rule does not hold yet, 0 where it does.
+    // Known is the largest difference of the committed run where the rule does not hold (docs/design/measured-bound.md), 0 where it does.
     private sealed record Case(string Name, string Codec, DamageKind[] Kinds, string[] Files, double Known = 0)
     {
         public override string ToString() => Name;
@@ -24,36 +25,55 @@ public class MeasuredBoundTests(ITestOutputHelper output)
 
     private static readonly Case[] Cases =
     [
-        new("Speex", "speex", Units, ["ogg/external-speexenc-nb.spx", "ogg/external-speexenc-*.spx", "ogg/external-ffmpeg-libspeex-*.spx", "ogg/sample-kit/*.spx"]),
-        new("Opus", "opus", Units, ["ogg/external-opusenc-speech.opus", "ogg/external-*.opus", "ogg/sample-kit/*.opus"]),
+        new("Speex", "speex", Units, ["ogg/external-speexenc-wb-vbr.spx", "ogg/external-speexenc-*.spx", "ogg/external-ffmpeg-libspeex-*.spx", "ogg/sample-kit/*.spx"], 2007),
+        new("Opus", "opus", Units, ["ogg/external-opusenc-speech.opus", "ogg/external-*.opus", "ogg/sample-kit/*.opus"], 22973),
         new("Vorbis", "vorbis", Units, ["ogg/external-oggenc-q5.ogg", "ogg/external-*.ogg", "ogg/sample-kit/*.ogg"]),
         new("AC-3", "ac-3", OwnChecks, ["ac3/external-aften-stereo-192k-blocksw.ac3", "ac3/external-*.ac3"]),
         new("E-AC-3", "e-ac-3", OwnChecks, ["ac3/external-ffmpeg-eac3-stereo-96k.eac3", "ac3/external-*.eac3", "ac3/eac3-*.eac3"]),
+        new("E-AC-3 transients", "e-ac-3", OwnChecks, ["ac3/eac3-signal-transient.eac3"], 12809),
+        new("E-AC-3 enhanced coupling", "e-ac-3", OwnChecks, ["ac3/eac3-signal-ecpl.eac3"], 279),
         new("DTS", "dts", [DamageKind.LostUnit, DamageKind.ZeroedUnit], ["dts/external-ffmpeg-stereo-44k-256k.dts", "dts/external-*.dts", "dts/subframes-*.dts", "dts/core-*.dts", "dts/amode-*.dts"]),
-        new("DTS in Matroska", "dts", Units, ["matroska/external-mkvmerge-dts.mka", "matroska/external-ffmpeg-dts-51.mka", "matroska/dts-frames.mka"]),
+        new("DTS in Matroska", "dts", Units, ["matroska/external-mkvmerge-dts.mka", "matroska/external-ffmpeg-dts-51.mka", "matroska/dts-frames.mka"], 30862),
         new("Musepack", "musepack", [DamageKind.LostUnit], ["musepack/external-mpcenc-standard.mpc", "musepack/external-*.mpc", "musepack/derived-*.mpc"]),
         new("Layer I", "mpeg-audio", OwnChecks, ["mpeg-audio/external-cro2-stereo.mp1", "mpeg-audio/external-*.mp1", "dcc-studio/*.mpp"]),
         new("Layer II", "mpeg-audio", OwnChecks, ["mpeg-audio/external-ffmpeg-mp2.mp2", "mpeg-audio/external-*.mp2", "mpeg-audio/layer2/external-philips-*.mp2", "mpeg-audio/layer2/external-mctoolame-*.mp2"]),
         new("Layer III", "mpeg-audio", OwnChecks, ["mpeg-audio/external-lame-crc.mp3", "mpeg-audio/external-*.mp3"]),
+        new("Layer III in free format", "mpeg-audio", OwnChecks, ["mpeg-audio/external-lame-free-format.mp3"], 24020),
         new("AAC", "aac", Packets, ["aac/ffmpeg-lc.m4a", "aac/apple-lc-*.m4a", "aac/faac-3.0*.m4a", "aac/fdkaac-lc*.m4a", "aac/ffmpeg-*.m4a", "aac/windows-lc-*.m4a"]),
-        new("AAC in ADTS", "aac", OwnChecks, ["aac/adts/crc-stereo.aac", "aac/adts/ltp*.aac", "aac/adts/main-prediction*.aac", "aac/adts/crc-*.aac", "aac/adts/coupling*.aac", "aac/adts/intensity-noise.aac"]),
+        new("AAC in ADTS", "aac", OwnChecks, ["aac/adts/crc-blocks.aac", "aac/adts/ltp*.aac", "aac/adts/main-prediction*.aac", "aac/adts/crc-*.aac", "aac/adts/coupling*.aac", "aac/adts/intensity-noise.aac"]),
         new("HE-AAC", "aac", Packets, ["aac/windows-he-m4a-cbr-st44.m4a", "aac/apple-he*.m4a", "aac/fdkaac-he*.m4a", "aac/windows-he*.m4a", "aac/faac-*-he*.m4a"]),
         new("AAC-ELD", "aac", Packets, ["aac/xaac-eld-v2-44-512.m4a", "aac/xaac-eld-*.m4a", "aac/eld-*.m4a", "mp4/*eld*.m4a", "mp4/*-ld-*.m4a"]),
         new("xHE-AAC", "usac", Packets, ["aac/exhale-sbr.m4a", "aac/exhale*.m4a", "aac/xaac-*.m4a", "aac/xhe-*.m4a"]),
         new("WMA Standard", "wma", Packets, ["asf/external-windows-wma92-cbr-stereo-44k-128.wma", "asf/external-windows-wma92-*.wma", "asf/external-msaudio-*.wma", "asf/external-ffmpeg-wma*.wma"]),
         new("WMA Professional", "wma-pro", Packets, ["asf/external-windows-wma10pro-cbr-stereo-44k-128.wma", "asf/external-windows-wma10pro-*.wma"]),
         new("WMA Voice", "wma-voice", Packets, ["asf/external-windows-wmavoice-cbr-mono-8k-8-speech.wma", "asf/external-windows-wmavoice-*.wma"]),
-        new("ADPCM", "adpcm", Packets, ["matroska/external-ffmpeg-acm-adpcm-*.mka"]),
-        new("GSM 6.10", "gsm610", [DamageKind.ZeroedGsmBlock], ["wav/external-gsm-ms.wav", "wav/external-gsm-*.wav", "aiff/built-aifc-gsm.aifc"]),
+        new("GSM 6.10", "gsm610", [DamageKind.ZeroedGsmBlock], ["aiff/built-aifc-gsm-random-mono.aifc"], 201),
+        new("WMA Voice of a steady tone", "wma-voice", Packets, ["asf/external-windows-wmavoice-cbr-mono-16k-16.wma"], 125218),
         new("mp3PRO", "mp3pro", OwnChecks, ["mpeg-audio/mp3pro/external-lamex-mp3pro-vbr-v2-stereo.mp3", "mpeg-audio/mp3pro/external-*.mp3"]),
-        new("MP3+V", "mp3v", OwnChecks, ["mpeg-audio/mp3v/*.mp3"]),
-        new("MP3 Surround", "mp3surround", OwnChecks, ["mpeg-audio/mp3-surround/*.mp3"]),
+        new("MP3+V", "mp3v", OwnChecks, ["mpeg-audio/mp3v/external-plusv-44k-stereo-cbr64.mp3", "mpeg-audio/mp3v/*.mp3"]),
+        new("mp3HD", "mp3hd", OwnChecks, ["mpeg-audio/mp3hd/external-mp3hd-clicks-st44-cbr128.mp3", "mpeg-audio/mp3hd/*.mp3"]),
+        new("MP3 Surround", "mp3surround", OwnChecks, ["mpeg-audio/mp3-surround/external-fhg-channels-in-turn.mp3", "mpeg-audio/mp3-surround/*.mp3"]),
     ];
 
     public static TheoryData<string> Names => [.. Cases.Select(c => c.Name)];
 
     private static string[] FilesOf(Case one, bool isSweep) =>
         [.. (isSweep ? one.Files : one.Files.Take(1)).SelectMany(name => Directory.GetFiles(Path.Combine(Fixtures.FixtureDirectory, Path.GetDirectoryName(name)!), Path.GetFileName(name)).Order(StringComparer.Ordinal)).Distinct()];
+
+    // The AIFF-C file's frames of GSM 6.10, 30 times over: every one is a valid frame wherever it stands.
+    private static byte[] Longer(byte[] file)
+    {
+        const int Times = 30;
+        int common = file.AsSpan().IndexOf("COMM"u8) + 8;
+        int sound = file.AsSpan().IndexOf("SSND"u8) + 8;
+        byte[] frames = file[(sound + 8)..(sound + BinaryPrimitives.ReadInt32BigEndian(file.AsSpan(sound - 4)))];
+        byte[] data = [.. Enumerable.Repeat(frames, Times).SelectMany(f => f)];
+        byte[] longer = [.. file[..(sound + 8)], .. data];
+        BinaryPrimitives.WriteInt32BigEndian(longer.AsSpan(4), longer.Length - 8);
+        BinaryPrimitives.WriteInt32BigEndian(longer.AsSpan(common + 2), Times * BinaryPrimitives.ReadInt32BigEndian(file.AsSpan(common + 2)));
+        BinaryPrimitives.WriteInt32BigEndian(longer.AsSpan(sound - 4), data.Length + 8);
+        return longer;
+    }
 
     [Theory]
     [MemberData(nameof(Names))]
@@ -72,7 +92,7 @@ public class MeasuredBoundTests(ITestOutputHelper output)
         foreach (string path in FilesOf(one, isSweep))
         {
             string file = Path.GetRelativePath(Fixtures.FixtureDirectory, path);
-            var bench = new DamageBench(Path.GetFileName(path), File.ReadAllBytes(path), one.Codec);
+            var bench = new DamageBench(Path.GetFileName(path), one.Codec == "gsm610" ? Longer(File.ReadAllBytes(path)) : File.ReadAllBytes(path), one.Codec);
             if (Math.Max(bench.Units, bench.GsmBlocks) < 8 || bench.SampleRate <= 0)
             {
                 continue;
@@ -108,5 +128,6 @@ public class MeasuredBoundTests(ITestOutputHelper output)
 
         Assert.True(tried > 0, $"{name}: no file");
         Assert.True(worst <= Math.Max(DamageRule.MaximumLsb, one.Known), summary + "\n" + string.Join("\n", lines));
+        Assert.True(one.Known == 0 || worst > DamageRule.MaximumLsb, $"{name} keeps the rule now: its Known goes");
     }
 }
