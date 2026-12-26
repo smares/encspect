@@ -89,18 +89,57 @@ public class Mp3SurroundDecoderTests
     [InlineData(false)]
     public void The_decision_on_the_first_frames_holds_for_the_report_and_the_decoder(bool surroundFirst)
     {
-        byte[] surround = File.ReadAllBytes(Path.Combine(Fixtures.FixtureDirectory, "mpeg-audio/external-fhg-surround-cbr.mp3"))[..(12 * 626)];
+        byte[] surround = File.ReadAllBytes(Path.Combine(Fixtures.FixtureDirectory, "mpeg-audio/external-fhg-surround-cbr.mp3"))[..(8 * 626)];
         byte[] plain = File.ReadAllBytes(Path.Combine(Fixtures.FixtureDirectory, "mpeg-audio/external-lame-stereo-music.mp3"));
-        byte[] tail = [.. Enumerable.Repeat(plain, 13_000 / 40).SelectMany(b => b)];
-        byte[] file = surroundFirst ? [.. surround, .. tail] : [.. tail, .. surround];
 
-        (Report report, VorbisStreams.RecordingSink sink) = VorbisStreams.Decode(file, "joined.mp3");
+        // 35 times 231 frames: the 8 elements are fewer than one in 1,000 of all frames.
+        byte[] tail = [.. Enumerable.Repeat(plain, 35).SelectMany(b => b)];
+        byte[] file = surroundFirst ? [.. surround, .. tail] : [.. tail, .. surround];
+        var sink = new ChannelSink();
+
+        Report report = Analyzer.CreateDefault().Analyze("joined.mp3", new MemoryStream(file), new AnalysisOptions { Decoding = new DecodeOptions { Output = _ => sink } });
 
         int channels = surroundFirst ? 6 : 2;
         Assert.Equal(channels, report.Streams[0].Channels);
-        Assert.All(sink.Blocks, b => Assert.Equal(channels, b.Channels.Length));
+        Assert.Equal([channels], sink.Channels);
         Assert.Equal(surroundFirst, report.Findings.Any(f => f.Code == "mpeg-audio.mp3-surround"));
         Assert.DoesNotContain(report.Findings, f => f.Code.StartsWith("decode.", StringComparison.Ordinal));
+    }
+
+    // The element of the converter's Info frame switches channels off, which the decoder applies before the first audio frame; a Xing frame's element is dropped with it,
+    // and then the activity starts to fade two sets later: the back channels differ in the first frames (the review's files, up to 69 LSB in frames 2 to 7), and nothing
+    // differs after the fade.
+    [Fact]
+    public void The_element_of_an_Info_frame_is_applied()
+    {
+        byte[] info = File.ReadAllBytes(Path.Combine(Fixtures.FixtureDirectory, Folder + "external-mp3sx-lame-cbr128-levels.mp3"));
+        byte[] xing = [.. info];
+        "Xing"u8.CopyTo(xing.AsSpan(info.AsSpan().IndexOf("Info"u8)));
+
+        float[][] applied = Back(info);
+        float[][] dropped = Back(xing);
+
+        Assert.Equal(applied[0].Length, dropped[0].Length);
+        double Largest(int from, int to) => Enumerable.Range(0, 2).Max(c => Enumerable.Range(from, to - from).Max(n => Math.Abs(applied[c][n] - dropped[c][n]))) * 32768.0;
+        Assert.True(Largest(0, 8 * Frame) > 10, $"{Largest(0, 8 * Frame)}");
+        Assert.True(Largest(30 * Frame, applied[0].Length) < 1, $"{Largest(30 * Frame, applied[0].Length)}");
+
+        static float[][] Back(byte[] file)
+        {
+            (_, VorbisStreams.RecordingSink sink) = VorbisStreams.Decode(file, "header.mp3");
+            return [.. Enumerable.Range(4, 2).Select(c => sink.Blocks.SelectMany(b => b.Channels[c]).ToArray())];
+        }
+    }
+
+    private sealed class ChannelSink : IPcmSink
+    {
+        public HashSet<int> Channels { get; } = [];
+
+        public void Write(PcmBlock block) => Channels.Add(block.Channels);
+
+        public void End(long samples)
+        {
+        }
     }
 
     // The decoder's channels are fixed on the first 106 frames: elements that begin later leave the stream as its stereo downmix, and a finding says so.

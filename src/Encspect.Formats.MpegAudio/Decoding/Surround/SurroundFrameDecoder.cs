@@ -136,7 +136,7 @@ internal sealed class SurroundFrameDecoder : IFrameDecoder
     }
 
     // Before the first audio frame: the element of an Info frame goes through the synthesis with the two silent sets the frame codes, whose output is dropped, as
-    // Fraunhofer's decoder gives a second of silence that is no audio of the stream. Its parameters, such as the active channels, hold on from there.
+    // Fraunhofer's decoder gives a frame of silence (1,152 samples) that is no audio of the stream. Its parameters, such as the active channels, hold on from there.
     private void ApplyInfoElement(MpegHeader header)
     {
         if (_isPrimed)

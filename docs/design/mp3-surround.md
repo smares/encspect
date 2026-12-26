@@ -151,7 +151,7 @@ The description and the detection built from the study agree on the sync pattern
    - **Change:** only for a stream whose first audio frame has two channels; dual channel is two. Mono frames later in such a stream keep their elements, which are checked and counted.
 5. **A header frame can have an element.** The converter gives one to the Xing, Info or VBRI frame of its input, behind that frame's own bytes (381 to 590 bytes in). LAME's and Fraunhofer's own header frames have none.
    - **Change:** search the header frame too, from the end of its side information. A verified element is a node and counts in the checksum tally, and nowhere else: not in the frames, sizes, series, naming or encoder evidence. Without one nothing is reported.
-   - **Applied for an Info frame.** Encspect gives no output for header frames. The reference drops the element with a Xing or VBRI frame and applies it to an Info frame's silence, and so does the decoder: its active-channel flags start the activity fade, which moved up to 69 LSB in the back channels of the first frames of one of the converter files (2026-12-25, the review of step 2).
+   - **Applied for an Info frame.** Encspect gives no output for header frames. The reference drops the element with a Xing or VBRI frame and applies it to an Info frame's silence, and so does the decoder: its active-channel flags start the activity fade, which moved the back channels of the first frames in four of the 43 converter files, by up to 69 LSB (2026-12-25, the review of step 2).
 
 **A missing element stays a warning,** since both programs write one in every frame.
 

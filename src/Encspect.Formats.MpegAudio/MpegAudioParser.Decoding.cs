@@ -81,6 +81,15 @@ public sealed partial class MpegAudioParser
             return at >= 0 && _surroundStarts.Contains(_starts[at]);
         }
 
+        // Where the stream that the frame belongs to lies.
+        public (long From, long To) OffsetsOfStream(StreamState state, int frame)
+        {
+            int at = _starts.BinarySearch(frame);
+            at = at >= 0 ? at : ~at - 1;
+            ChunkedList<Entry> frames = state.Build.Frames;
+            return (frames[_starts[at]].Offset, at + 1 < _starts.Count ? frames[_starts[at + 1]].Offset : long.MaxValue);
+        }
+
         // Whether the frame belongs to one of the streams that are decoded at all.
         public bool IsWithinStreamLimit(int frame)
         {

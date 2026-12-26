@@ -190,7 +190,7 @@ public sealed partial class MpegAudioParser
             bool isDecodedAsSurround = isSurround && IsDecidedSurround(state, surround!);
             if (isDecodedAsSurround)
             {
-                state.Findings.IsHeaderFrameDecoded = true;
+                state.Findings.HeaderFrameDecoded.Add(state.Feed.OffsetsOfStream(state, surround!.Records[0].Frame));
                 node.Add("Downmix", start, length, "Stereo", Explain.SurroundDownmix, Topics.Mp3Surround);
                 node.Add("Output", start, length, "5.1", Explain.SurroundOutput, Topics.Mp3Surround);
             }
