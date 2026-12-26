@@ -1,0 +1,109 @@
+using System.Globalization;
+using Encspect.Host;
+using Xunit.Abstractions;
+
+namespace Encspect.Tests.Decoding;
+
+// One unit lost, or failing its checksum, at places spread over the fixtures of every lossy decoder: what is measured after it is within 4 LSB of 16 bits of the undamaged decode
+// (docs/design/measured-bound.md). The committed run tries a few places of a few files; MEASURED_BOUND_PLACES tries that many places of each kind in every file the case names, MEASURED_BOUND_REPORT
+// writes a line per damage to a file, and MEASURED_BOUND_CASE keeps one case.
+public class MeasuredBoundTests(ITestOutputHelper output)
+{
+    private const int CommittedPlaces = 4;
+
+    // Files is a list of names, with a * for any text, in the fixtures; the committed run takes the first name's files.
+    // Known is the largest difference the committed run finds today where the rule does not hold yet, 0 where it does.
+    public sealed record Case(string Name, string Codec, DamageKind[] Kinds, string[] Files, double Known = 0)
+    {
+        public override string ToString() => Name;
+    }
+
+    private static readonly DamageKind[] Packets = [DamageKind.LostPacket, DamageKind.FailedPacket];
+    private static readonly DamageKind[] Units = [DamageKind.LostUnit, DamageKind.FailedPacket];
+    private static readonly DamageKind[] OwnChecks = [DamageKind.LostUnit, DamageKind.ZeroedUnit, DamageKind.FlippedUnit];
+
+    private static readonly Case[] Cases =
+    [
+        new("Speex", "speex", Units, ["ogg/external-speexenc-nb.spx", "ogg/external-speexenc-*.spx", "ogg/external-ffmpeg-libspeex-*.spx", "ogg/sample-kit/*.spx"]),
+        new("Opus", "opus", Units, ["ogg/external-opusenc-speech.opus", "ogg/external-*.opus", "ogg/sample-kit/*.opus"]),
+        new("Vorbis", "vorbis", Units, ["ogg/external-oggenc-q5.ogg", "ogg/external-*.ogg", "ogg/sample-kit/*.ogg"]),
+        new("AC-3", "ac-3", OwnChecks, ["ac3/external-aften-stereo-192k-blocksw.ac3", "ac3/external-*.ac3"]),
+        new("E-AC-3", "e-ac-3", OwnChecks, ["ac3/external-ffmpeg-eac3-stereo-96k.eac3", "ac3/external-*.eac3", "ac3/eac3-*.eac3"]),
+        new("DTS", "dts", [DamageKind.LostUnit, DamageKind.ZeroedUnit], ["dts/external-ffmpeg-stereo-44k-256k.dts", "dts/external-*.dts", "dts/subframes-*.dts", "dts/core-*.dts", "dts/amode-*.dts"]),
+        new("DTS in Matroska", "dts", Units, ["matroska/external-mkvmerge-dts.mka", "matroska/external-ffmpeg-dts-51.mka", "matroska/dts-frames.mka"]),
+        new("Musepack", "musepack", [DamageKind.LostUnit], ["musepack/external-mpcenc-standard.mpc", "musepack/external-*.mpc", "musepack/derived-*.mpc"]),
+        new("Layer I", "mpeg-audio", OwnChecks, ["mpeg-audio/external-cro2-stereo.mp1", "mpeg-audio/external-*.mp1", "mpeg-audio/layer1/*.mp1", "dcc-studio/*.mpp"]),
+        new("Layer II", "mpeg-audio", OwnChecks, ["mpeg-audio/external-ffmpeg-mp2.mp2", "mpeg-audio/external-*.mp2", "mpeg-audio/layer2/external-philips-*.mp2", "mpeg-audio/layer2/external-mctoolame-*.mp2"]),
+        new("Layer III", "mpeg-audio", OwnChecks, ["mpeg-audio/external-lame-crc.mp3", "mpeg-audio/external-*.mp3"]),
+        new("AAC", "aac", Packets, ["aac/ffmpeg-lc.m4a", "aac/apple-lc-*.m4a", "aac/faac-3.0*.m4a", "aac/fdkaac-lc*.m4a", "aac/ffmpeg-*.m4a", "aac/windows-lc-*.m4a"]),
+        new("AAC in ADTS", "aac", OwnChecks, ["aac/adts/crc-stereo.aac", "aac/adts/ltp*.aac", "aac/adts/main-prediction*.aac", "aac/adts/crc-*.aac", "aac/adts/coupling*.aac", "aac/adts/intensity-noise.aac"]),
+        new("HE-AAC", "aac", Packets, ["aac/windows-he-m4a-cbr-st44.m4a", "aac/apple-he*.m4a", "aac/fdkaac-he*.m4a", "aac/windows-he*.m4a", "aac/faac-*-he*.m4a"]),
+        new("AAC-ELD", "aac", Packets, ["aac/xaac-eld-v2-44-512.m4a", "aac/xaac-eld-*.m4a", "aac/eld-*.m4a", "mp4/*eld*.m4a", "mp4/*-ld-*.m4a"]),
+        new("xHE-AAC", "usac", Packets, ["aac/exhale-sbr.m4a", "aac/exhale*.m4a", "aac/xaac-*.m4a", "aac/xhe-*.m4a"]),
+        new("WMA Standard", "wma", Packets, ["asf/external-windows-wma92-cbr-stereo-44k-128.wma", "asf/external-windows-wma92-*.wma", "asf/external-msaudio-*.wma", "asf/external-ffmpeg-wma*.wma"]),
+        new("WMA Professional", "wma-pro", Packets, ["asf/external-windows-wma10pro-cbr-stereo-44k-128.wma", "asf/external-windows-wma10pro-*.wma"]),
+        new("WMA Voice", "wma-voice", Packets, ["asf/external-windows-wmavoice-cbr-mono-8k-8-speech.wma", "asf/external-windows-wmavoice-*.wma"]),
+        new("ADPCM", "adpcm", [DamageKind.LostUnit], ["wav/external-adpcm-ms.wav", "wav/external-adpcm-*.wav", "aiff/external-ima4-*.aifc"]),
+        new("GSM 6.10", "gsm610", [DamageKind.LostUnit], ["wav/external-gsm-ms.wav", "wav/external-gsm-*.wav", "wav/built-gsm-610-random.wav", "aiff/built-aifc-gsm*.aifc"]),
+        new("mp3PRO", "mp3pro", OwnChecks, ["mpeg-audio/mp3pro/external-lamex-mp3pro-vbr-v2-stereo.mp3", "mpeg-audio/mp3pro/external-*.mp3"]),
+        new("MP3+V", "mp3v", OwnChecks, ["mpeg-audio/mp3v/*.mp3"]),
+        new("MP3 Surround", "mp3surround", OwnChecks, ["mpeg-audio/mp3-surround/*.mp3"]),
+    ];
+
+    public static TheoryData<string> Names => [.. Cases.Select(c => c.Name)];
+
+    private static string[] FilesOf(Case one, bool isSweep) =>
+        [.. (isSweep ? one.Files : one.Files.Take(1)).SelectMany(name => Directory.GetFiles(Path.Combine(Fixtures.FixtureDirectory, Path.GetDirectoryName(name)!), Path.GetFileName(name)).Order(StringComparer.Ordinal)).Distinct()];
+
+    [Theory]
+    [MemberData(nameof(Names))]
+    public void WhatIsMeasuredAfterADamagedUnitIsTheUndamagedDecode(string name)
+    {
+        bool isSweep = int.TryParse(Environment.GetEnvironmentVariable("MEASURED_BOUND_PLACES"), out int places);
+        if (isSweep && Environment.GetEnvironmentVariable("MEASURED_BOUND_CASE") is { } only && only != name)
+        {
+            return;
+        }
+
+        Case one = Cases.Single(c => c.Name == name);
+        var lines = new List<string>();
+        double worst = 0;
+        int tried = 0;
+        foreach (string path in FilesOf(one, isSweep))
+        {
+            string file = Path.GetRelativePath(Fixtures.FixtureDirectory, path);
+            var bench = new DamageBench(Path.GetFileName(path), File.ReadAllBytes(path), one.Codec);
+            if (bench.Units < 4 || bench.SampleRate <= 0)
+            {
+                continue;
+            }
+
+            foreach (DamageKind kind in one.Kinds)
+            {
+                int units = kind is DamageKind.LostPacket or DamageKind.FailedPacket ? bench.Packets : bench.Units;
+                int count = Math.Min(isSweep ? places : CommittedPlaces, units - 3);
+                for (int i = 0; i < count; i++)
+                {
+                    // Spread over the stream, the first units included, the last left out: nothing follows it.
+                    int unit = 1 + (int)((long)i * (units - 2) / count);
+                    DamageOutcome o = bench.Apply(new Damage(kind, unit, (unit * 31) + i));
+                    tried++;
+                    worst = o.IsRevealed ? Math.Max(worst, o.LargestInStep) : worst;
+                    lines.Add(string.Create(CultureInfo.InvariantCulture,
+                        $"{name}\t{file}\t{kind}\t{unit}\t{(o.IsRevealed ? 1 : 0)}\t{o.Largest:F2}\t{o.LargestInStep:F2}\t{o.LastPast}\t{o.Need}\t{o.LeftOut}\t{bench.SampleRate}\t{bench.Samples}"));
+                }
+            }
+        }
+
+        string summary = string.Create(CultureInfo.InvariantCulture, $"{name}: {tried} damages, at most {worst:F1} LSB off");
+        output.WriteLine(summary);
+        if (Environment.GetEnvironmentVariable("MEASURED_BOUND_REPORT") is { } report)
+        {
+            File.AppendAllLines(report, lines);
+            return;
+        }
+
+        Assert.True(tried > 0, $"{name}: no file");
+        Assert.True(worst <= Math.Max(DamageRule.MaximumLsb, one.Known), summary + "\n" + string.Join("\n", lines));
+    }
+}
