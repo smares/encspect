@@ -12,9 +12,13 @@ for a VBR header frame, and both have the same delay otherwise. Where one of the
 core rate (PcmDump --core, mpg123 --no-mp3pro). Where one side has one channel and the other two, the one is compared with both. The two cores are compared
 in every file as well. The difference's RMS is also given below and above the stream's start frequency of band replication (from the report golden).
 
-The bounds: a file not listed in EXPECTED agrees within 1 LSB with at least 99.3 % of the samples equal. A listed file has bounds just
-beyond the figures observed on 2026-12-26 (the largest difference plus 1 or 1 %, the share of equal samples minus 0.5 points) and what differs; a
-larger difference or a smaller share fails, and so does a file that changes between mp3PRO and the core alone. Exit status: 0 where all hold.
+The bounds: every sample agrees within 1 LSB and at least 99.3 % of them are equal, except in the frames EXPECTED names. A frame is the position
+divided by 1,152, both counted from Encspect's start. In the frames of a range the largest difference and the largest RMS of one frame are bounded
+just beyond the figures observed on 2026-12-26 (the difference plus 1 or 1 %, the RMS plus 5 % and 0.1 LSB); outside the ranges the bounds above
+hold (OUTSIDE_EQUAL lowers the share for three files). A range of one frame holds both figures on both sides (the difference
+within 1 LSB, the RMS within 0.2 % and 0.1 LSB), so that a change there is noticed although the difference is large. A file also fails where mpg123 has more samples that Encspect does not have than MISSING names (none by default), where one of Encspect's has
+no counterpart, and where it changes between mp3PRO and the core alone.
+Exit status: 0 where all hold.
 """
 
 import argparse
@@ -55,29 +59,124 @@ MODES = {
     "derived-nero-rom-mp3pro-cbr64-header-crc-fails": "its core",
 }
 
-# name: (largest difference in LSB, smallest share of equal samples in percent, why)
+# name: ranges of frames that differ by more than the default, as (first frame, last frame, largest difference in LSB, largest RMS of one frame in LSB)
 EXPECTED = {
-    "external-impload-mp3pro-44kmono-cbr40": (3, 99.1, "2 LSB, above the start frequency"),
-    "external-impload-mp3pro-48k-cbr40": (10, 98.8, "frames 103 (5 LSB, at 6.1 kHz) and 156 (9 LSB, at 14 kHz), the frames of two Musicmatch 10 residuals"),
-    "external-musicmatch10-mp3pro-44k-cbr40": (3, 99.2, "2 LSB, above the start frequency"),
-    "external-musicmatch10-mp3pro-48k-cbr64": (4, 99.2, "frame 126 (3 LSB, at 9.3 kHz), the frame of a Musicmatch 10 residual"),
-    "external-musicmatch10-mp3pro-48k-vbr-q50": (3, 99.1, "2 LSB, above the start frequency"),
-    "derived-musicmatch10-mp3pro-44k-cbr64-border-mismatches": (5450, 56.7, "frames 114 to 158 after a lost frame, 156 and 157 by far the most; mpg123 writes there what it writes for the source file"),
-    "derived-musicmatch10-mp3pro-44k-cbr64-crossover-above-band-32": (11850, 90.4, "frames 147 to 156: Encspect writes the slot-coded blocks above the top band (as Musicmatch 10 does after an unbuildable header), mpg123 does not"),
-    "derived-nero-rom-mp3pro-cbr64-channels-changed": (7650, 96.1, "frames 80 and 81, where the stereo frames come back after mono ones, and 101 to 103"),
-    "derived-nero-rom-mp3pro-cbr64-crc-at-gap-span-end": (65, 51.2, "every frame after the lost ones, about 10 LSB RMS above the start frequency"),
-    "derived-nero-rom-mp3pro-cbr64-crc-in-gap-span": (46, 23.7, "as crc-at-gap-span-end"),
-    "derived-nero-rom-mp3pro-cbr64-damaged-elements": (46, 34.5, "as crc-at-gap-span-end"),
-    "derived-nero-rom-mp3pro-cbr64-gap-span": (46, 23.7, "as crc-at-gap-span-end"),
-    "derived-nero-rom-mp3pro-cbr64-damaged-headers": (10, 97.9, "frames 78 and 79"),
-    "derived-nero-rom-mp3pro-cbr64-element-crc-fails": (62, 55.7, "frames 40 to 76: mpg123 differs from the undamaged file's decode there, Encspect by 1 LSB RMS"),
-    "derived-nero-rom-mp3pro-cbr64-frame-dropped": (11, 79.8, "frames 77, 78 and 102"),
-    "derived-nero-rom-mp3pro-cbr64-header-crc-fails-mid-stream": (37, 65.7, "from the frame of the failed header on, decaying"),
-    "derived-nero-rom-mp3pro-cbr64-stereo-after-mono": (234, 44.4, "frames 24 and 25 and from frame 46 on, where the channel count changed"),
-    "derived-nero-rom-mp3pro-cbr64-stop-band-down-later-leading-border": (43, 98.8, "the two frames that change the tables (38 and 76)"),
-    "derived-nero-rom-mp3pro-cbr64-stop-band-one-step-down": (45, 97.0, "the frames that change the tables (38, 39, 76, 77)"),
-    "derived-nero-rom-mp3pro-cbr64-unbuildable-header-then-previous": (969, 95.9, "frames 42 to 46: the slot-coded blocks above the top band, which mpg123 does not write"),
+    # Above the start frequency.
+    "external-impload-mp3pro-44kmono-cbr40": [
+        (103, 103, 2, 0.5),
+    ],
+    # Frames 103 (at 6.1 kHz) and 156 (at 14 kHz) are those of two Musicmatch 10 residuals.
+    "external-impload-mp3pro-48k-cbr40": [
+        (101, 102, 2, 0.6), (103, 103, 5, 1.0), (156, 156, 9, 0.6),
+    ],
+    # Above the start frequency.
+    "external-musicmatch10-mp3pro-44k-cbr40": [
+        (101, 102, 2, 0.4),
+    ],
+    # Frame 126 (at 9.3 kHz) is that of a Musicmatch 10 residual.
+    "external-musicmatch10-mp3pro-48k-cbr64": [
+        (126, 126, 3, 0.7), (127, 127, 2, 0.3),
+    ],
+    # Above the start frequency.
+    "external-musicmatch10-mp3pro-48k-vbr-q50": [
+        (126, 127, 2, 0.5),
+    ],
+    # After the lost frame 3: 2 LSB from frame 40 on, more from 114 to 158 (most in 156 and 157), up to 13 LSB in 159 to 167.
+    "derived-musicmatch10-mp3pro-44k-cbr64-border-mismatches": [
+        (40, 113, 2, 0.7), (114, 124, 14, 5.1), (125, 127, 13, 4.3), (128, 128, 82, 20.7), (129, 130, 47, 9.2), (131, 131, 91, 22.8),
+        (132, 132, 58, 13.2), (133, 133, 91, 20.8), (134, 140, 19, 4.6), (141, 154, 7, 2.0), (155, 155, 19, 3.6), (156, 156, 4269, 713.4),
+        (157, 157, 5375, 586.2), (158, 158, 81, 12.0), (159, 163, 2, 0.6), (165, 167, 13, 2.4),
+    ],
+    # Encspect writes the slot-coded blocks above the top band (as Musicmatch 10 does after an unbuildable header), mpg123 does not.
+    "derived-musicmatch10-mp3pro-44k-cbr64-crossover-above-band-32": [
+        (147, 147, 1793, 309.9), (148, 148, 11694, 5247.0), (149, 154, 10791, 7076.8), (155, 155, 10807, 5634.6), (156, 156, 5192, 781.0),
+    ],
+    # Where the stereo frames come back after mono ones, and frames 101 to 103.
+    "derived-nero-rom-mp3pro-cbr64-channels-changed": [
+        (80, 80, 6807, 1765.4), (81, 81, 7542, 1964.3), (82, 82, 2, 0.4), (101, 101, 3, 0.6), (102, 102, 10, 1.7), (103, 103, 27, 4.9),
+    ],
+    # Every frame after the lost ones, decaying from frame 76 on.
+    "derived-nero-rom-mp3pro-cbr64-crc-at-gap-span-end": [
+        (40, 75, 63, 15.6), (76, 76, 38, 9.6), (77, 77, 23, 6.4), (78, 78, 17, 3.8), (79, 79, 8, 1.7), (81, 89, 2, 0.6),
+    ],
+    # As crc-at-gap-span-end.
+    "derived-nero-rom-mp3pro-cbr64-crc-in-gap-span": [
+        (40, 75, 45, 12.4), (76, 76, 36, 9.1), (77, 77, 20, 6.2), (78, 78, 18, 4.1), (79, 79, 10, 1.5),
+    ],
+    # As crc-at-gap-span-end.
+    "derived-nero-rom-mp3pro-cbr64-damaged-elements": [
+        (40, 75, 45, 12.4), (76, 76, 34, 8.8), (77, 77, 23, 6.2), (78, 78, 14, 3.8), (79, 79, 10, 1.6),
+    ],
+    # As crc-at-gap-span-end.
+    "derived-nero-rom-mp3pro-cbr64-gap-span": [
+        (40, 75, 45, 12.4), (76, 76, 36, 9.1), (77, 77, 20, 6.2), (78, 78, 18, 4.1), (79, 79, 10, 1.5),
+    ],
+    # The last two frames mpg123 and Encspect both have.
+    "derived-nero-rom-mp3pro-cbr64-damaged-headers": [
+        (78, 79, 9, 2.9),
+    ],
+    # mpg123 differs from the source file's decode there, Encspect by 1 LSB RMS.
+    "derived-nero-rom-mp3pro-cbr64-element-crc-fails": [
+        (40, 76, 61, 15.6),
+    ],
+    # Frames 77 and 78 by more, 79 to 119 by 2 or 3 LSB.
+    "derived-nero-rom-mp3pro-cbr64-frame-dropped": [
+        (77, 77, 9, 3.1), (78, 78, 10, 1.7), (79, 101, 2, 0.7), (102, 102, 3, 0.6), (103, 119, 2, 0.6),
+    ],
+    # From the failed header on, decaying, and a second burst in frames 76 to 79.
+    "derived-nero-rom-mp3pro-cbr64-header-crc-fails-mid-stream": [
+        (38, 39, 36, 9.6), (40, 44, 27, 6.2), (45, 75, 5, 1.3), (76, 77, 30, 7.0), (78, 79, 17, 3.8),
+    ],
+    # Where the channel count changed, and every frame from 46 to the end.
+    "derived-nero-rom-mp3pro-cbr64-stereo-after-mono": [
+        (24, 24, 170, 33.9), (25, 25, 231, 62.8), (26, 26, 2, 0.3), (45, 45, 2, 0.5), (46, 49, 43, 14.0), (50, 100, 64, 16.5), (101, 103, 24, 8.3),
+    ],
+    # The two frames that change the tables.
+    "derived-nero-rom-mp3pro-cbr64-stop-band-down-later-leading-border": [
+        (38, 38, 33, 5.8), (76, 76, 42, 6.0),
+    ],
+    # The frames that change the tables.
+    "derived-nero-rom-mp3pro-cbr64-stop-band-one-step-down": [
+        (38, 38, 44, 7.8), (39, 39, 8, 1.5), (76, 76, 34, 6.3), (77, 77, 6, 1.1),
+    ],
+    # The slot-coded blocks above the top band, which mpg123 does not write.
+    "derived-nero-rom-mp3pro-cbr64-unbuildable-header-then-previous": [
+        (42, 46, 959, 260.6),
+    ],
 }
+
+# The samples (per channel) mpg123 has that Encspect does not write: the frames Encspect loses, and the end of two variable bit rate files.
+MISSING = {
+    "external-musicmatch10-mp3pro-48k-vbr-q50": 2304,
+    "external-nero-rom-mp3pro-vbr-low": 2114,
+    "derived-musicmatch10-mp3pro-44k-cbr64-border-mismatches": 43586,
+    "derived-musicmatch10-mp3pro-44k-cbr64-crossover-above-band-32": 47042,
+    "derived-nero-rom-mp3pro-cbr64-crc-at-gap-span-end": 5570,
+    "derived-nero-rom-mp3pro-cbr64-cut-mid-stream": 2208,
+    "derived-nero-rom-mp3pro-cbr64-crc-in-gap-span": 35522,
+    "derived-nero-rom-mp3pro-cbr64-damaged-elements": 26306,
+    "derived-nero-rom-mp3pro-cbr64-damaged-headers": 47042,
+    "derived-nero-rom-mp3pro-cbr64-element-type-changed": 16128,
+    "derived-nero-rom-mp3pro-cbr64-frame-dropped": 43586,
+    "derived-nero-rom-mp3pro-cbr64-gap-span": 35522,
+    "derived-nero-rom-mp3pro-cbr64-level-out-of-range-first-channel": 26306,
+    "derived-nero-rom-mp3pro-cbr64-level-out-of-range-then-blocks": 4418,
+    "derived-nero-rom-mp3pro-cbr64-second-channel-failed": 21698,
+    "derived-nero-rom-mp3pro-cbr64-unbuildable-header-then-previous": 5570,
+}
+
+
+# The share of equal samples outside the listed frames where it is under the default: files whose listed frames leave only a short stretch.
+OUTSIDE_EQUAL = {
+    "derived-musicmatch10-mp3pro-44k-cbr64-border-mismatches": 97.0,
+    "derived-musicmatch10-mp3pro-44k-cbr64-crossover-above-band-32": 97.2,
+    "derived-nero-rom-mp3pro-cbr64-crc-at-gap-span-end": 98.5,
+}
+
+
+# The margin of the RMS of a range of one frame, whose two figures are held on both sides: a muted band in a frame whose difference is large moves them
+# by little.
+SINGLE_FRAME_MARGIN = 0.002
 
 
 def fixtures():
@@ -150,7 +249,7 @@ def split_rms(difference, rate, frequency):
 
 
 def compare(ours, theirs, shift):
-    """(samples compared, samples left out, share equal in percent, largest difference, the differences) of Encspect's samples against mpg123's."""
+    """(the differences of Encspect's samples against mpg123's, their positions, Encspect's samples without a counterpart, mpg123's without one)."""
     _, samples, positions, _ = ours
     reference = theirs[1]
     if samples.shape[1] == 1 and reference.shape[1] == 2:
@@ -164,7 +263,37 @@ def compare(ours, theirs, shift):
     difference = samples[kept] - reference[at[kept]]
     if difference.size == 0:
         raise SystemExit("no sample to compare")
-    return int(kept.sum()), int((~kept).sum()), float((difference == 0).mean() * 100), int(np.abs(difference).max()), difference
+    return difference, positions[kept], int((~kept).sum()), max(0, len(reference) - shift - int(kept.sum()))
+
+
+def bound_failures(name, difference, positions, left, missing):
+    """What one file's differences break: the default outside the ranges of EXPECTED, their figures inside them, and the samples without a counterpart."""
+    failures = []
+    frames = positions // 1152
+    outside = np.ones(len(positions), bool)
+    for first, last, largest, rms in EXPECTED.get(name, []):
+        inside = (frames >= first) & (frames <= last)
+        outside &= ~inside
+        for frame in np.unique(frames[inside]):
+            part = difference[frames == frame]
+            found, found_rms = int(np.abs(part).max()), float(np.sqrt((part ** 2).mean()))
+            if first == last:
+                broken = abs(found - largest) > 1 or abs(found_rms - rms) > rms * SINGLE_FRAME_MARGIN + 0.1
+            else:
+                broken = found > largest + max(1, largest // 100) or found_rms > rms * 1.05 + 0.1
+            if broken:
+                failures.append(f"{name}: frame {frame}: {found} LSB, {found_rms:.1f} RMS (observed for frames {first} to {last}: {largest}, {rms})")
+    if outside.any():
+        largest, equal = int(np.abs(difference[outside]).max()), float((difference[outside] == 0).mean() * 100)
+        floor = OUTSIDE_EQUAL.get(name, DEFAULT_EQUAL)
+        if largest > DEFAULT_MAX or equal < floor:
+            frame = frames[outside][np.abs(difference[outside]).max(axis=1).argmax()]
+            failures.append(f"{name}: outside the listed frames, {largest} LSB (frame {frame}) and {equal:.2f} % equal (bounds {DEFAULT_MAX} LSB, {floor} %)")
+    if left:
+        failures.append(f"{name}: {left} of Encspect's samples have no counterpart")
+    if missing > MISSING.get(name, 0):
+        failures.append(f"{name}: Encspect does not have {missing} of mpg123's samples (bound {MISSING.get(name, 0)})")
+    return failures
 
 
 def main(argv=None):
@@ -182,7 +311,7 @@ def main(argv=None):
         decoded = dump(args.pcmdump, work / "pro", paths, core=False)
         cores = dump(args.pcmdump, work / "core", paths, core=True)
         wav = work / "mpg123.wav"
-        print(f"{'file':70} {'mode':8} {'samples':>8} {'left':>6} {'equal':>7} {'max':>6} {'rms':>8} {'below':>7} {'above':>7}")
+        print(f"{'file':70} {'mode':8} {'samples':>8} {'missing':>7} {'equal':>7} {'max':>6} {'rms':>8} {'below':>7} {'above':>7}")
         for path in paths:
             name = path.stem
             ours, core = decoded[name], cores[name]
@@ -196,22 +325,19 @@ def main(argv=None):
                 else:
                     mode, ours = "its core", core
             shift = frame if ours[0] > their_core[0] else frame // 2
-            compared, left, equal, largest, difference = compare(ours, theirs, shift)
+            difference, positions, left, missing = compare(ours, theirs, shift)
+            equal, largest = float((difference == 0).mean() * 100), int(np.abs(difference).max())
             rms = float(np.sqrt((difference ** 2).mean()))
             frequency = start_frequency(path)
             split = split_rms(difference, ours[0], frequency) if frequency and mode == "mp3PRO" else None
-            print(f"{name[:70]:70} {mode:8} {compared:8} {left:6} {equal:7.2f} {largest:6} {rms:8.2f} "
+            print(f"{name[:70]:70} {mode:8} {len(difference):8} {missing:7} {equal:7.2f} {largest:6} {rms:8.2f} "
                   + (f"{split[0]:7.2f} {split[1]:7.2f}" if split else f"{'-':>7} {'-':>7}"))
-            limit, floor, why = EXPECTED.get(name, (DEFAULT_MAX, DEFAULT_EQUAL, ""))
-            if largest > limit or equal < floor:
-                failures.append(f"{name}: largest difference {largest} LSB (bound {limit}), {equal:.2f} % equal (bound {floor} %)")
             if mode != MODES.get(name, "mp3PRO"):
                 failures.append(f"{name}: compared as {mode}, expected {MODES.get(name, 'mp3PRO')}")
-            if left:
-                failures.append(f"{name}: {left} of Encspect's samples have no counterpart")
+            failures += bound_failures(name, difference, positions, left, missing)
             core_bound = CORE_BOUNDS.get(name, CORE_MAX)
             if core_bound is not None:
-                core_largest = compare(core, their_core, frame // 2)[3]
+                core_largest = int(np.abs(compare(core, their_core, frame // 2)[0]).max())
                 if core_largest > core_bound:
                     failures.append(f"{name}: the cores differ by up to {core_largest} LSB (bound {core_bound})")
     for failure in failures:
