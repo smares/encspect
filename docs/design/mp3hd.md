@@ -2,7 +2,7 @@
 
 **Status:** two parts, both written on 2026-12-24 by Claude agents (Opus).
 
-- **The design** ([below](#the-decoder-design)) of the decoder that the lead put into 0.6 on 2026-12-24. [Steps 1 and 2](#10-steps) (route, header and table; residuals, lines and checks) are built ([mpeg-audio.md](../formats/mpeg-audio.md#mp3hd)); the [decisions](#decisions) are made.
+- **The design** ([below](#the-decoder-design)) of the decoder that the lead put into 0.6 on 2026-12-24. [Steps 1 to 3](#10-steps) (route, header and table; residuals, lines and checks; the decoder) are built ([mpeg-audio.md](../formats/mpeg-audio.md#mp3hd)); the [decisions](#decisions) are made.
 - **The study** ([after it](#the-study)) that came first and asked whether the lossless part can be decoded. Its first answer, "named and sized", is built. Its findings on sources, patents and license stand as written; where later work settled a question, the text says so.
 
 mp3HD is Thomson's (later Technicolor's) and Fraunhofer's lossless extension of MP3, released in March 2009: an ordinary MP3 stream, and the data that restores the original samples in an ID3v2 frame.
@@ -34,6 +34,12 @@ mp3HD is Thomson's (later Technicolor's) and Fraunhofer's lossless extension of 
 2. The lines of the present and the four earlier granules are mapped to an MDCT over the whole band and rounded.
 3. The residual, coded with an adaptive Golomb code, is added.
 4. An inverse integer MDCT gives 576 samples a channel. Its overlap is one granule.
+
+Three rules of the clean-room description matter for few granules only. Each is held to Fraunhofer's mp3HD decoder by fixtures:
+
+- **Mixed blocks in joint stereo:** a mixed block of the right channel counts the short bands 0 to 2 (in the window counts, and in the band count where its lines pass the start of long band 7, so that the left channel's short bands 0 to 2 are treated, intensity or mid/side, also above its own last line). Those bands are at position 0 where the right channel had no pure short block before. Held by crafted files only; no encode reaches the rule.
+- **Very short collections:** a short block with at most 8 lines, then two granules of other types that are as short (the middle one up to 10 lines if long), give the mapping a collection that ends at 9 or 10 lines, and its last line takes part in the middle step only. Held by a crafted file only; on the encodes the rule changes no sample.
+- **Quiet audio and the transform:** lines of only 0 and -1 are not shifted before the transform or after its FFT. The block scale falls to -6 then, the shifts that follow take their counts mod 32, and the result restores the samples. Held by encodes of very quiet signals and by crafted files.
 
 Two properties carry the design:
 
@@ -68,6 +74,7 @@ In `src/Encspect.Formats.MpegAudio/Mp3Hd`, and `MpegAudioParser.Mp3Hd.cs` for th
 
 - **The parser reads all residuals and compares all checks in every analysis,** as FLAC's parser walks its residuals. The check is a sum of lines and residual before any transform, so it covers coded values and is the parser's to compare. That puts the dequantizer and joint stereo in parser code, not in the decoder ([decision 6](#decisions)). Gain: whether the data belong to the MP3 frames is known without `--measure`, and the report does not depend on it.
 - **Shared with the MP3 parser:** `MpegHeader`, the reservoir's main data placement, `Layer3Syntax` (side information, scalefactors, Huffman values, band widths) through `Layer3Walker`. The walker gives one more fact per granule and channel: how many lines were coded, by the description's rule. That rule drops the last quadruple when a granule runs past its length, where the walker reads on. The MPEG decoder's behavior does not change.
+- **Where a granule's big values run past its part2_3_length** (damaged or crafted streams only; no encode does it), nothing we have says what a decoder of mp3HD reads there. Encspect reads on into the frame's following main data, as its MP3 decoder does (following minimp3), counts 4 lines fewer by the rule above, and leaves it to the granule's check. This is deterministic and needs no code of its own; the MP3 finding `mpeg-audio.huffman-overrun` names the frame.
 - **Not shared:** the dequantizer and joint stereo of `Layer3Kernels`. They are floating point, and their bounds for intensity stereo differ in cases the description lists. A second, integer version is needed; merging the two would endanger both.
 
 #### Decoder
@@ -125,7 +132,10 @@ The first frames alone are not enough: many recordings start with silence. Sizes
 - The parser states the range with `IDecodeSession.Trim`: from 961, plus the start offset where the header has one, for the original's count less that offset. So "Samples" is the original's count, with "Coded Samples" beside it.
 - The MP3's own delay (1,201 samples in the fixtures' Original File Length block) stays among the MP3 figures. It describes what an MP3 decoder gives, and trims nothing here.
 - The core ends before the restored signal does. The last lossless frames are decoded with lines of zero, and the last one may hold only one granule.
-- A count larger than the frames can give is `mp3hd.size-mismatch`, and "Samples" is what the frames give. A count of 0 beside coded frames is the same finding.
+- A count larger than the frames can give is `mp3hd.size-mismatch`, and "Samples" is what the frames give. A count of 0 beside coded frames is the same finding, and "Samples" is 0: the count is taken as stated.
+- The first MP3 frame gives no output, so the frames give 576 samples for each granule of the MP3 frames after it, or of the lossless frames where those go further, less the delay and the start offset.
+- **A cut MP3 stream** (its last frame cut, or shorter than the header's MP3 size): the lines past the cut are unknown, not zero. Nothing is decoded there and the samples are lost, also where lossless frames are there; those frames are read, to count the samples. Without one check to compare, such data do not count as belonging.
+- A stream is "mp3HD" only with at least one whole lossless frame.
 
 ### 3. What "verified" may claim
 
@@ -254,6 +264,14 @@ A group size too large in a tag well below the limit is a `size-mismatch` of the
 
 MP3 Surround and full-rate MP3+V exclude mp3HD: no known encoder writes both. A file that holds both all the same gets the warning `mp3hd.unexpected-stream`. It is still decoded as mp3HD where [the checks hold](#deciding-to-decode), and the other data are read and reported.
 
+**Where Fraunhofer's decoder 1.5.0 decodes and Encspect calls a frame unreadable.** Only damaged or crafted data reach these; no encode was seen to. The program was run as a black box on crafted files.
+
+- **The transform without headroom** (a block scale r below 1 from large values, DCT results near 2^28): the program goes on with every shift count taken mod 32. That gives no meaningful audio.
+- **Codes beyond the limits** (a prefix above 37 one bits, or a code parameter above 2^26): the program still reads some of them. The description is not confirmed there.
+- **Intensity positions above 7:** the program reads on past the table's positions. MP3 does not define them.
+
+The other way round, a header whose MP3 size is smaller than the stream: the program takes the stream to end there, Encspect reports `mp3hd.size-mismatch` and reads the frames that are there, whose lines are known.
+
 ### 6. Findings, figures, articles
 
 #### Findings
@@ -264,7 +282,7 @@ All with the prefix `mp3hd.`, which the host already uses.
 - `frame-size-mismatch` compares at the start of each group, so with several frames per entry it names the group, not the frame.
 - `frames-missing` names the frames lost, their time and where reading went on, once per run.
 - **Info:** `not-decoded`, `extra-layer`, `unknown-value`.
-- `mp3hd.lossless-data`, which says that the data are not decoded, goes in step 3. Its size and bitrate become statistics.
+- `mp3hd.lossless-data` (info) says that the data are not decoded. From step 3 it is added only where that is so (data that do not belong, cannot be read, or hold no whole lossless frame); for a decoded stream the sizes and bitrates are statistics.
 
 #### Figures, graphs and the survey
 
@@ -297,7 +315,7 @@ All with the prefix `mp3hd.`, which the host already uses.
 | Sines and tangents of the integer MDCT, twiddles | 1,449 | 32 bits | computed |
 | Matrices and filters of the mapping (49 tables) | 12,874 | 16 bits | data only, see below |
 
-- **The computed tables are exact by formula.** This design found it: the value in single precision (the integer MDCT's tangents with their argument in single precision too) times 2^31 - 1, rounded to the nearest; the twiddles the same in double precision with halves toward zero. Every value agrees but one, the last power, which is higher by 1 and is stated as an exception. The intensity ratios are computed differently, since a single precision argument gives two of the 14 wrong: the tangent and the ratio tan / (1 + tan) in double precision, rounded once to single precision, then scaled and rounded as the others. (The description has one more table of 32 values, for intensity positions above 7, which the decoder does not need.)
+- **The computed tables are exact by formula.** This design found it: the value in single precision (the integer MDCT's tangents with their argument in single precision too) times 2^31 - 1, rounded to the nearest; the twiddles the same in double precision with halves toward zero, at the angle (k m) (pi / 72) formed in that order. Every value agrees but one, the last power, which is higher by 1 and is stated as an exception. The intensity ratios are computed differently, since a single precision argument gives two of the 14 wrong: the tangent and the ratio tan / (1 + tan) in double precision, rounded once to single precision, then scaled and rounded as the others. (The description has one more table of 32 values, for intensity positions above 7, which the decoder does not need.)
 - **Generator:** `scripts/fixtures/mp3hd_tables.py` writes the C# files from a committed JSON file of the 49 data tables and from the formulas. `--check` runs in CI and recomputes the first two groups.
 - **The 49 data tables have no formula.** They approximate a known chain: MP3's synthesis (ISO/IEC 11172-3) followed by an MDCT of 576 lines. Their checks:
   - a test runs that chain in floating point and holds the mapping to it, per block type and line, within bounds measured in step 3;
@@ -360,7 +378,7 @@ Each one pull request, sizes without fixtures and goldens.
 1. **Route, header and table** (about 900 lines): `TagPayload` with unsynchronization, header, layers and table as nodes, their findings, the changed `Mp3Hd` in the host. The stream stays MP3.
 2. **Residuals, lines and checks** (about 1,300 lines): the bit reader, the Golomb code, dequantizer and joint stereo, the pairing of frames, the decision whether the data belong, lossless frames as nodes, the tally, two series; the Python model; the encodes.
 3. **The decoder** (about 1,200 lines and 60 KB of tables): generator, mapping, transform, trims; the stream becomes "mp3HD"; bitrate and compression ratio; both articles; work weights. Done when every encode is bit-exact.
-4. **Damage** (about 700 lines): spans, the core alone, finding the place again, changed files, crafted fixtures, the test over every unit, the table audit.
+4. **Damage** (about 700 lines): first, data that end after the first granule of a frame while the MP3 stream goes on (the unit is written with 576 samples today, so that all that follows is 576 samples early; both granules are to be decoded, the second without a residual, and the unit withheld); spans, the core alone, finding the place again, changed files, crafted fixtures, the test over every unit, the table audit.
 
 Steps 1 and 2 do not touch `--measure`. If 0.6 has to close early, they stand on their own.
 
@@ -520,7 +538,7 @@ As the study weighed them. The way taken, a clean-room description, is not in th
 
 ### What "named and sized" can report
 
-This is built and holds until step 3 of the design replaces it.
+This was built first; step 3 of the design has replaced it (#614).
 
 **Reliable once a fixture confirms the frame ID:**
 

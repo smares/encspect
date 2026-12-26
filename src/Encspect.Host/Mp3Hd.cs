@@ -3,7 +3,7 @@ using Encspect.Core;
 namespace Encspect.Host;
 
 // mp3HD (docs/design/mp3hd.md): an ordinary MP3 stream with the data that restores the original samples in an ID3v2 frame XHD3 before it. The MPEG audio parser
-// reads the data where MPEG-1 Layer III follows; this states what no parser sees (mp3hd.unexpected-stream) and, while the data are not decoded,
+// reads the data where MPEG-1 Layer III follows; this states what no parser sees (mp3hd.unexpected-stream) and
 // their share of the file and average bitrate, known only where the frame, the stream's duration and the file's length are together.
 internal static class Mp3Hd
 {
@@ -43,7 +43,8 @@ internal static class Mp3Hd
         StreamInfo audio = streams[0];
         string where = count == 1 ? $"an ID3v2 {FrameId} frame" : $"{count} ID3v2 {FrameId} frames";
         // The encoder takes MPEG-1's three sample rates, mono or stereo; no public source says what the format allows.
-        if (format != "MPEG Audio" || audio.Codec != "MPEG-1 Layer III")
+        bool isDecoded = audio.Codec == "mp3HD";
+        if (format != "MPEG Audio" || (!isDecoded && audio.Codec != "MPEG-1 Layer III"))
         {
             // mp3PRO and half-rate MP3+V state twice the core's rate, above what MPEG-2 Layer III goes to.
             int coreRate = audio.Codec == "MPEG-2 Layer III" && audio.SampleRate > 24000 ? audio.SampleRate / 2 : audio.SampleRate;
@@ -63,8 +64,9 @@ internal static class Mp3Hd
             return;
         }
 
+        // A decoded stream's statistics give the two parts' bitrates.
         double duration = streams.Where(IsLayerIII).Sum(s => s.Duration);
-        if (duration <= 0)
+        if (isDecoded || duration <= 0)
         {
             return;
         }
@@ -92,5 +94,5 @@ internal static class Mp3Hd
     // A region's own nodes, which come before its frames: the frames' nodes are not all built for them.
     private static IEnumerable<Node> Leading(Node region) => region.Children.TakeWhile(c => c.Name != "Frame");
 
-    private static bool IsLayerIII(StreamInfo s) => s.Codec.StartsWith("MPEG-", StringComparison.Ordinal) && s.Codec.EndsWith("Layer III", StringComparison.Ordinal);
+    private static bool IsLayerIII(StreamInfo s) => s.Codec == "mp3HD" || (s.Codec.StartsWith("MPEG-", StringComparison.Ordinal) && s.Codec.EndsWith("Layer III", StringComparison.Ordinal));
 }

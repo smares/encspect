@@ -1,9 +1,10 @@
+// Written by scripts/fixtures/mp3hd_tables.py, which --check compares this file with.
 namespace Encspect.Formats.MpegAudio.Mp3Hd;
 
-// The integer tables of mp3HD's inverse quantizer and intensity stereo, as the clean-room description gives them (docs/development.md, "mp3HD's tables").
+// The tables of the inverse quantizer and joint stereo whose lines mp3HD's lossless data were coded against (the clean-room description), all in 32 bits:
+// i^(4/3) in units of 2^-11 times 2^31 - 1 (the last entry is one more than that formula gives), 2^(-i/4) and the intensity stereo ratios.
 internal static class Mp3HdTables
 {
-    // Entry i is about i^(4/3) * 2^20.
     public static ReadOnlySpan<int> Power43 =>
     [
         0, 1048576, 2642246, 4536925, 6658042, 8965199, 11432334, 14040976,
@@ -41,17 +42,14 @@ internal static class Mp3HdTables
         1704458880,
     ];
 
-    // Entry k is about 2^(31 - k / 4), the first one int.MaxValue.
     public static ReadOnlySpan<int> Gain =>
     [
-        2147483647, 1805811327, 1518500223, 1276901375,
-        1073741824, 902905664, 759250112, 638450688,
-        536870912, 451452832, 379625056, 319225344,
-        268435456, 225726416, 189812528, 159612672,
+        2147483647, 1805811327, 1518500223, 1276901375, 1073741824, 902905664, 759250112, 638450688,
+        536870912, 451452832, 379625056, 319225344, 268435456, 225726416, 189812528, 159612672,
     ];
 
-    // The intensity stereo factor of the left channel is entry p, that of the right channel entry p + 7 (p: the position, 0 to 7). Position 7 is illegal but in short
-    // band 12 where the right channel's window 2 ends in band 11, so entry 7 (the right channel's first) and entry 14 (0) are read there.
+    // The left channel's factor at entry p, the right channel's at p + 7 (p: the position, 0 to 7). Position 7 is illegal but in short band 12 where the
+    // right channel's window 2 ends in band 11, so entries 7 (the right channel's first) and 14 (0) are read there.
     public static ReadOnlySpan<int> Intensity =>
     [
         0, 453816704, 786033600, 1073741824, 1361450111, 1693666943, 2147483647,
