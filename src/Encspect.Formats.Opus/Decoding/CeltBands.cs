@@ -5,7 +5,7 @@ namespace Encspect.Formats.Opus.Decoding;
 
 // The shape of the bands of a CELT frame: the folding, the pulse vectors with their rotation, the angles, the stereo merge and the time-frequency changes, replayed from
 // the integers the entropy pass stored (CeltSyntax) in the order it read them. The control flow is that of quant_all_bands, quant_band, quant_band_stereo and
-// quant_partition (celt/bands.c) and exp_rotation and renormalise_vector (celt/vq.c) of libopus 1.5.2 (BSD-3-Clause, notice in THIRD-PARTY-NOTICES.md); the float work is
+// quant_partition (celt/bands.c) and exp_rotation and renormalise_vector (celt/vq.c) of libopus 1.6.1 (BSD-3-Clause, notice in THIRD-PARTY-NOTICES.md); the float work is
 // the reference's, single precision, in its order.
 internal sealed class CeltBands
 {

@@ -10,7 +10,11 @@ public sealed partial class OpusParser
 
     // A stream's part of a packet that has extensions: their bytes and the part of the padding they lie in, from which the packet's nodes read them again, so that what is kept
     // does not grow with the number of extensions, which one repeat indicator multiplies (section 4).
-    private readonly record struct ExtensionPart(int Packet, byte Stream, int Bytes, int Length, int Position, bool IsLarge);
+    private readonly record struct ExtensionPart(int Packet, byte Stream, int Bytes, int Length, int Position, bool IsLarge, int FirstLeftOut, int LeftOutCount);
+
+    // Data longer than this is not kept past its first bytes, the DRED marker's.
+    private const int LongData = 16;
+    private const int KeptData = 2;
 
     // The kind of an extension: its ID; 124 is Opus HD only in a packet with a CELT layer, which alone can carry it, and 126 is DRED only with the payload's own marker.
     private const int UnnamedOpusHd = 1000 + OpusExtensions.OpusHd;
@@ -63,7 +67,7 @@ public sealed partial class OpusParser
     }
 
     // The figures of one part's extensions, and how far into the padding they reach.
-    private struct PartExtensions(StreamState state, int packet, bool hasCelt, bool isCounted) : IExtensionVisitor
+    private struct PartExtensions(StreamState state, int packet, bool hasCelt, bool isCounted, List<(int Offset, int Count)> leftOut) : IExtensionVisitor
     {
         public int Bytes;
         public int Length;
@@ -72,6 +76,11 @@ public sealed partial class OpusParser
         {
             Bytes += item.Size;
             Length = Math.Max(Length, item.Offset + item.Size);
+            if (item.DataLength > LongData)
+            {
+                leftOut.Add((item.DataOffset + KeptData, item.DataLength - KeptData));
+            }
+
             if (isCounted)
             {
                 state.TallyExtension(KindOf(item.Id, padding.Slice(item.DataOffset, item.DataLength), hasCelt), packet, item.Size);
@@ -120,6 +129,7 @@ public sealed partial class OpusParser
         private int _lastKind = -1;
         private KindTally? _lastTally;
         private int _lastHdPacket = -1;
+        private readonly List<(int Offset, int Count)> _leftOutData = [];
 
         internal Records Records => _records;
 
@@ -132,14 +142,15 @@ public sealed partial class OpusParser
             }
 
             ReadOnlySpan<byte> padding = packet.Span.Slice(start + part.Length - part.Padding, part.Padding);
-            var visitor = new PartExtensions(this, index, HasCelt(part.TocByte), !packet.IsCut);
+            _leftOutData.Clear();
+            var visitor = new PartExtensions(this, index, HasCelt(part.TocByte), !packet.IsCut, _leftOutData);
             OpusExtensions.Walk(padding, part.Frames, ref visitor, context.CancellationToken);
             if (visitor.Length == 0)
             {
                 return 0;
             }
 
-            _records.AddExtensions(index, (byte)stream, visitor.Bytes, padding[..visitor.Length]);
+            _records.AddExtensions(index, (byte)stream, visitor.Bytes, padding[..visitor.Length], _leftOutData);
             if (!packet.IsCut)
             {
                 _extensionBytes += visitor.Bytes;

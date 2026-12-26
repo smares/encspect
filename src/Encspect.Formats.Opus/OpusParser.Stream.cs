@@ -1,4 +1,5 @@
 using System.Globalization;
+using System.Runtime.InteropServices;
 using Encspect.Core;
 
 namespace Encspect.Formats.Opus;
@@ -28,28 +29,79 @@ public sealed partial class OpusParser
         // The extensions of the packets that have them, in packet order.
         public ChunkedList<ExtensionPart> Extensions { get; } = new();
 
-        // The padding up to the end of each part's extensions; one too long for the store is kept by itself.
+        // The padding up to the end of each part's extensions, without their data past its first bytes, which reading them again does not need: what was left out of each, by its
+        // place in the padding. What is too long for the store is kept by itself.
         private readonly ByteStore _paddings = new();
         private readonly List<byte[]> _longPaddings = [];
+        private readonly ChunkedList<(int Offset, int Count)> _leftOut = new();
+        private readonly List<byte> _kept = [];
 
-        public void AddExtensions(int packet, byte stream, int bytes, ReadOnlySpan<byte> padding)
+        // leftOut is in the order of the padding.
+        public void AddExtensions(int packet, byte stream, int bytes, ReadOnlySpan<byte> padding, List<(int Offset, int Count)> leftOut)
         {
-            bool isLarge = padding.Length > 1 << 16;
+            int length = padding.Length;
+            if (leftOut.Count > 0)
+            {
+                _kept.Clear();
+                int from = 0;
+                foreach ((int offset, int count) in leftOut)
+                {
+                    _kept.AddRange(padding[from..offset]);
+                    from = offset + count;
+                }
+
+                _kept.AddRange(padding[from..]);
+            }
+
+            ReadOnlySpan<byte> kept = leftOut.Count > 0 ? CollectionsMarshal.AsSpan(_kept) : padding;
+            bool isLarge = kept.Length > 1 << 16;
             int position;
             if (isLarge)
             {
                 position = _longPaddings.Count;
-                _longPaddings.Add(padding.ToArray());
+                _longPaddings.Add(kept.ToArray());
             }
             else
             {
-                position = (int)_paddings.Add(padding);
+                position = (int)_paddings.Add(kept);
             }
 
-            Extensions.Add(new ExtensionPart(packet, stream, bytes, padding.Length, position, isLarge));
+            Extensions.Add(new ExtensionPart(packet, stream, bytes, length, position, isLarge, _leftOut.Count, leftOut.Count));
+            foreach ((int Offset, int Count) range in leftOut)
+            {
+                _leftOut.Add(range);
+            }
         }
 
-        public ReadOnlySpan<byte> PaddingOf(ExtensionPart part) => part.IsLarge ? _longPaddings[part.Position] : _paddings.Span((uint)part.Position, part.Length);
+        // The padding as the walk read it, with zeros where data was left out.
+        public ReadOnlySpan<byte> PaddingOf(ExtensionPart part)
+        {
+            int length = part.Length;
+            for (int i = 0; i < part.LeftOutCount; i++)
+            {
+                length -= _leftOut[part.FirstLeftOut + i].Count;
+            }
+
+            ReadOnlySpan<byte> kept = part.IsLarge ? _longPaddings[part.Position] : _paddings.Span((uint)part.Position, length);
+            if (part.LeftOutCount == 0)
+            {
+                return kept;
+            }
+
+            byte[] padding = new byte[part.Length];
+            int from = 0;
+            int to = 0;
+            for (int i = 0; i < part.LeftOutCount; i++)
+            {
+                (int offset, int count) = _leftOut[part.FirstLeftOut + i];
+                kept.Slice(from, offset - to).CopyTo(padding.AsSpan(to));
+                from += offset - to;
+                to = offset + count;
+            }
+
+            kept[from..].CopyTo(padding.AsSpan(to));
+            return padding;
+        }
 
         // Packets that span pages, by index: their file ranges.
         public Dictionary<int, ByteRange[]> Ranges { get; } = [];

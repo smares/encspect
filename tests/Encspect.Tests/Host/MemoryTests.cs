@@ -2459,6 +2459,32 @@ public sealed class MemoryTests(ITestOutputHelper output) : MemoryTestBase(outpu
         GC.KeepAlive(report);
     }
 
+    // An extension's data is not kept: 20,000 packets whose padding is one Opus HD extension of 1,000 bytes, a file of 20 MB.
+    [Fact]
+    public void OpusExtensionDataIsNotKept()
+    {
+        const int packets = 20_000;
+        byte[] head = [.. "OpusHead"u8, 1, 1, 0x38, 0x01, 0x80, 0xBB, 0, 0, 0, 0, 0];
+        var builder = new OggBuilder()
+            .Page(6, 0, 2, head)
+            .Page(6, 0, 0, [.. "OpusTags"u8, .. OggBuilder.VorbisComment("Encspect")]);
+
+        // Code 3, one CELT frame of 20 bytes, 1,001 bytes of padding (254 * 3 + 239): ID 124 to the padding's end.
+        byte[] packet = [0xFB, 0x41, 255, 255, 255, 239, .. new byte[20], 124 << 1, .. Enumerable.Repeat((byte)0x5A, 1000)];
+        for (int done = 0; done < packets; done += 50)
+        {
+            builder.Page(6, (done + 50) * 960L, done + 50 == packets ? (byte)4 : (byte)0, [.. Enumerable.Repeat(packet, 50)]);
+        }
+
+        (Report report, long kept, long peak) = Measure("opus-extension-data.opus", builder.Bytes);
+
+        Assert.Equal(1001, report.Streams.Single().Series.Single(s => s.Name == "Extension Data Size").Values.ToArray()[0]);
+        Output.WriteLine($"{kept / packets} bytes kept and {peak / packets} bytes peak per packet");
+        Assert.True(kept < packets * 400L, $"The report keeps {kept / packets} bytes per packet.");
+        Assert.True(peak < packets * 600L, $"The live heap grew by {peak / packets} bytes per packet.");
+        GC.KeepAlive(report);
+    }
+
     // A voiced SILK packet keeps the lags of its subframes besides: four points of 16 bytes in the "Pitch" series of a 20 ms mono packet (a narrowband packet of
     // external-libopus-mono-silk-nb-20ms-pitched, repeated; each packet starts its lags anew, so every copy is voiced): 128 bytes a packet in all on linux-x64, and a peak of 160
     // (measured 2026-12-23).

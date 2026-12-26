@@ -189,6 +189,21 @@ public class OpusExtensionTests
         Assert.DoesNotContain(report.Findings, f => f.Severity >= Severity.Warning);
     }
 
+    // Long data is not kept; what follows it is still read at its place, and DRED keeps its marker.
+    [Fact]
+    public void WhatFollowsLongDataIsReadAtItsPlace()
+    {
+        byte[] data = [(byte)'D', 1, .. Enumerable.Repeat((byte)7, 40)];
+        byte[] padding = [126 << 1 | 1, (byte)data.Length, .. data, 40 << 1 | 1, 20, .. Enumerable.Repeat((byte)9, 20), 3 << 1 | 1, 5];
+
+        Report report = Ogg(Coded(0xFB, 1, padding));
+
+        Node[] extensions = [.. Named(report.Root, "Extension")];
+        Assert.Equal(["DRED (experimental ID 126), frame 0, 44 bytes", "unassigned ID 40, frame 0, 22 bytes", "unassigned ID 3, frame 0, 2 bytes"], extensions.Select(e => e.Value?.ToString()));
+        Assert.Equal("D, version 1", Named(extensions[0], "DRED Marker").Single().Value?.ToString());
+        Assert.Equal(extensions[0].Offset + 44 + 22 + 1, Named(extensions[2], "Data").Single().Offset);
+    }
+
     // A packet the file ends in is not counted in the figures.
     [Fact]
     public void ACutPacketsExtensionsAreNotCounted()
