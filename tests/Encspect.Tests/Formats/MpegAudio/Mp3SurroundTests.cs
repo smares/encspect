@@ -19,7 +19,7 @@ public class Mp3SurroundTests
     public static TheoryData<string> Derived => ["element-crc-changed", "element-length-past-frame", "element-sync-changed", "element-cut"];
 
     public static TheoryData<string> Converted =>
-        ["external-mp3sx-fhg-cbr128-gaps", "external-mp3sx-fhg-vbr-vbri", "external-mp3sx-lame-cbr192-info-gaps", "external-mp3sx-lame-v2-xing"];
+        ["external-mp3sx-fhg-cbr128-gaps", "external-mp3sx-lame-cbr128-levels", "external-mp3sx-fhg-vbr-vbri", "external-mp3sx-lame-cbr192-info-gaps", "external-mp3sx-lame-v2-xing"];
 
     [Theory]
     [MemberData(nameof(Encoded))]

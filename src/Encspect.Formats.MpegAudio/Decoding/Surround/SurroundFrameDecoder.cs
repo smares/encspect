@@ -37,6 +37,7 @@ internal sealed class SurroundFrameDecoder : IFrameDecoder
     private int _skip;
     private int _skipSecond;
     private bool _isFresh = true;
+    private bool _isPrimed;
     private uint _noise;
 
     public int CoreNoiseSeed
@@ -62,6 +63,7 @@ internal sealed class SurroundFrameDecoder : IFrameDecoder
         bool isTwoChannel = !header.IsMono;
         _context.AddWork((CoreUnits * FrameSamples * (isTwoChannel ? 2 : 1)) + ((SynthesisUnits + DecodeWork.ForSample(4)) * FrameSamples * Channels));
 
+        ApplyInfoElement(header);
         if (!_core.DecodeCore(frame, out _))
         {
             _context.Withhold(frame.FirstSample, FrameSamples, WithholdReason.MainDataUnavailable);
@@ -130,6 +132,39 @@ internal sealed class SurroundFrameDecoder : IFrameDecoder
         else if (firstSample < _cleanFrom)
         {
             _context.WithholdFromMeasurements(firstSample, Math.Min(FrameSamples, _cleanFrom - firstSample), WithholdReason.NoSurroundElement);
+        }
+    }
+
+    // Before the first audio frame: the element of an Info frame goes through the synthesis with the two silent sets the frame codes, whose output is dropped, as
+    // Fraunhofer's decoder gives a second of silence that is no audio of the stream. Its parameters, such as the active channels, hold on from there.
+    private void ApplyInfoElement(MpegHeader header)
+    {
+        if (_isPrimed)
+        {
+            return;
+        }
+
+        _isPrimed = true;
+        if (header.IsMono || _plan.Scan.InfoElement is not { } record)
+        {
+            return;
+        }
+
+        SurroundData data = _data;
+        _basis.Known = 0;
+        SurroundSyntax.Read(_plan.Store.Span(record.Data, record.Bytes), null, _basis, data);
+        if (data is not { Error: SurroundError.None, HasLevels: true, Config.IsAccepted: true })
+        {
+            return;
+        }
+
+        _context.AddWork(SynthesisUnits * FrameSamples * Channels);
+        _config = data.Config;
+        ReadOnlySpan<float> silence = stackalloc float[SurroundSynthesis.SetSamples];
+        for (int set = 0; set < 2; set++)
+        {
+            _synthesis.Synthesize(silence, silence, data.Indices.AsSpan(SurroundSyntax.Index(set, 0, 0), SurroundSyntax.LevelParameters * SurroundSyntax.Bands),
+                data.Active[set], data.Config!.Gain, _planar, FrameSamples);
         }
     }
 

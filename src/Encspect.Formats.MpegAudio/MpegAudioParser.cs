@@ -1570,7 +1570,9 @@ public sealed partial class MpegAudioParser : IFormatParser, ICodecParser
                 break;
             case MainDataProblem.InHeaderFrame:
                 findings.Add(Severity.Warning, "mpeg-audio.main-data-in-vbr-header-frame", frame, count =>
-                    $"{Frames(count, "has", "have")} main data that reaches back into the Xing, Info or VBRI header frame before {(count == 1 ? "it" : "them")}, the first at {findings.At(position)}. minimp3 decodes {(count == 1 ? "it" : "them")} from its bytes, mpg123 and ffmpeg skip that frame and decode {(count == 1 ? "it" : "them")} with data missing; the stream was probably cut and the header frame written afterwards.");
+                    $"{Frames(count, "has", "have")} main data that reaches back into the Xing, Info or VBRI header frame before {(count == 1 ? "it" : "them")}, the first at {findings.At(position)}. {(findings.IsHeaderFrameDecoded
+                        ? "The bytes are used here, as an MP3 Surround decoder and minimp3 use them (a converter of stereo files writes such a file); mpg123 and ffmpeg skip that frame and decode with data missing."
+                        : "minimp3 decodes from its bytes, mpg123 and ffmpeg skip that frame and decode with data missing; a stream cut and given a header frame afterwards looks like this.")}");
                 break;
             case MainDataProblem.AcrossGap:
                 findings.Add(Severity.Warning, "mpeg-audio.reservoir-across-gap", frame, count =>
@@ -2366,6 +2368,9 @@ public sealed partial class MpegAudioParser : IFormatParser, ICodecParser
 
         // "0x" and the file offset of the image position.
         public ImageMap? Map => map;
+
+        // Whether a stream is decoded with the bytes of its header frame, as MP3 Surround is.
+        public bool IsHeaderFrameDecoded { get; set; }
 
         public string At(long position) => MpegAudioParser.At(map, position);
 

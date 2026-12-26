@@ -1,8 +1,8 @@
 # MP3 Surround: the study and the decoder's design
 
-**Status:** the study was written on 2026-12-24 by a Claude agent (Opus) for the 0.6 item "MP3 Surround decoding" of [plan.md](../plan.md). The frame around the data was built from it ([mpeg-audio.md](../formats/mpeg-audio.md#mp3-surround-elements)). The same day the lead decided that the decoder goes into 0.6 as well; its design, written then by another Claude agent (Opus) and not built yet, starts at [Decoder: sources](#decoder-sources). Its five decisions were taken the same day, as recommended ([Decisions](#decisions)).
+**Status:** the study was written on 2026-12-24 by a Claude agent (Opus) for the 0.6 item "MP3 Surround decoding" of [plan.md](../plan.md). The frame around the data was built from it ([mpeg-audio.md](../formats/mpeg-audio.md#mp3-surround-elements)). The same day the lead decided that the decoder goes into 0.6 as well; its design, written then by another Claude agent (Opus) and built in two steps, starts at [Decoder: sources](#decoder-sources). Its five decisions were taken the same day, as recommended ([Decisions](#decisions)).
 
-MP3 Surround codes a stereo downmix as MPEG-1 Layer III and puts a description of the 5.1 image into the ancillary bytes of every frame. Encspect detects it and decodes the downmix ([mpeg-audio.md](../formats/mpeg-audio.md#ancillary-data), [the background article](../../src/Encspect.Host/Topics/mp3-surround.md)).
+MP3 Surround codes a stereo downmix as MPEG-1 Layer III and puts a description of the 5.1 image into the ancillary bytes of every frame. Encspect detects it and decodes it to 5.1 ([mpeg-audio.md](../formats/mpeg-audio.md#ancillary-data), [the background article](../../src/Encspect.Host/Topics/mp3-surround.md)).
 
 ## Result of the study
 
@@ -151,7 +151,7 @@ The description and the detection built from the study agree on the sync pattern
    - **Change:** only for a stream whose first audio frame has two channels; dual channel is two. Mono frames later in such a stream keep their elements, which are checked and counted.
 5. **A header frame can have an element.** The converter gives one to the Xing, Info or VBRI frame of its input, behind that frame's own bytes (381 to 590 bytes in). LAME's and Fraunhofer's own header frames have none.
    - **Change:** search the header frame too, from the end of its side information. A verified element is a node and counts in the checksum tally, and nowhere else: not in the frames, sizes, series, naming or encoder evidence. Without one nothing is reported.
-   - **It is not applied.** Encspect gives no output for header frames. The reference drops it with a Xing or VBRI frame and applies it to an Info frame's silence. In the model that changes the output of three converter files by less than 0.001 LSB.
+   - **Applied for an Info frame.** Encspect gives no output for header frames. The reference drops the element with a Xing or VBRI frame and applies it to an Info frame's silence, and so does the decoder: its active-channel flags start the activity fade, which moved up to 69 LSB in the back channels of the first frames of one of the converter files (2026-12-25, the review of step 2).
 
 **A missing element stays a warning,** since both programs write one in every frame.
 

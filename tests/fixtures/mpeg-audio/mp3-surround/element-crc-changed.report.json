@@ -1732,7 +1732,7 @@
       {
         "severity": "Warning",
         "code": "mpeg-audio.mp3-surround-crc-mismatch",
-        "message": "1 frame has an MP3 Surround element whose CRC-12 differs from the one computed over its data, the first at 0xABA; the spatial data are damaged, which are written as the downmix.",
+        "message": "1 frame has an MP3 Surround element whose CRC-12 differs from the one computed over its data, the first at 0xABA; the spatial data are damaged. The frame is written as the downmix.",
         "offset": 2746,
         "length": 50,
         "count": 1

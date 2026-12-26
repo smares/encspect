@@ -112,6 +112,76 @@ public class Mp3SurroundSynthesisTests
         }
     }
 
+    // Levels of 0 dB in every channel: the channels' gains are normalized and scaled to the power of the two downmix channels, so the six channels together carry it.
+    [Theory]
+    [InlineData(44100)]
+    [InlineData(48000)]
+    public void Equal_levels_keep_the_total_power(int rate)
+    {
+        const int Sets = 100;
+        float[] left = [.. Noise(Sets * Set, 4).Select(v => (float)v)];
+        float[] right = [.. Noise(Sets * Set, 5).Select(v => (float)v)];
+        double[] power = Powers(rate, left, right, Levels(8), 0x3F);
+
+        double input = left.AsSpan(20 * Set).ToArray().Sum(v => (double)v * v) + right.AsSpan(20 * Set).ToArray().Sum(v => (double)v * v);
+        Assert.Equal(1.0, power.Sum() / input, 0.05);
+    }
+
+    // A channel whose flag is off fades with the factor 576 / (0.01865 s) a set and is silent from the set where it has fallen below 0.001.
+    [Fact]
+    public void One_active_channel_leaves_the_others_silent()
+    {
+        const int Sets = 60;
+        float[] left = [.. Noise(Sets * Set, 6).Select(v => (float)v)];
+        float[] right = [.. Noise(Sets * Set, 7).Select(v => (float)v)];
+        double[] power = Powers(44100, left, right, Levels(8), 0x20, from: 30);
+
+        Assert.True(power[0] > 0);
+        Assert.All(power.Skip(1), p => Assert.Equal(0.0, p));
+    }
+
+    // Index 12 of a level is (12 - 8) * 3 = 12 dB over front left, and back left, which takes the left downmix as front left does, is front left 10^(12 / 20) times as loud.
+    [Fact]
+    public void A_level_of_12_is_12_dB_over_front_left()
+    {
+        const int Sets = 60;
+        const int Parameter = 3;
+        float[] left = [.. Noise(Sets * Set, 8).Select(v => (float)v)];
+        short[] levels = Levels(8);
+        levels.AsSpan(Parameter * SurroundSyntax.Bands, SurroundSyntax.Bands).Fill(12);
+        double[] power = Powers(44100, left, left, levels, 0x3F, from: 30);
+
+        Assert.Equal(Math.Pow(10, 12.0 / 20), Math.Sqrt(power[4] / power[0]), 0.05);
+    }
+
+    private static short[] Levels(short index)
+    {
+        var levels = new short[SurroundSyntax.LevelParameters * SurroundSyntax.Bands];
+        Array.Fill(levels, index);
+        return levels;
+    }
+
+    // Each channel's power over the sets from the given one on; the back channels' delay moves a little of a stationary signal across the ends.
+    private static double[] Powers(int rate, float[] left, float[] right, short[] levels, int active, int from = 20)
+    {
+        var synthesis = new SurroundSynthesis(rate);
+        var output = new float[SurroundSynthesis.Channels * Set];
+        var power = new double[SurroundSynthesis.Channels];
+        for (int s = 0; s < left.Length / Set; s++)
+        {
+            synthesis.Synthesize(left.AsSpan(s * Set, Set), right.AsSpan(s * Set, Set), levels, active, 1.0, output, Set);
+            for (int c = 0; s >= from && c < SurroundSynthesis.Channels; c++)
+            {
+                for (int n = 0; n < Set; n++)
+                {
+                    power[c] += (double)output[(c * Set) + n] * output[(c * Set) + n];
+                }
+            }
+        }
+
+        return power;
+    }
+
     // The back channels lag 27 ms behind the front ones: an impulse in the downmix, with every channel at the same level, comes out of the back channels that much later.
     [Theory]
     [InlineData(44100, 1190)]

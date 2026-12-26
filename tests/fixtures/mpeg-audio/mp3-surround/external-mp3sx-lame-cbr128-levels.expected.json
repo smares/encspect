@@ -1,0 +1,42 @@
+{
+ "description": "MP3 Surround made by Fraunhofer's MP3 SX converter 1.1.0 from LAME's constant 128 kbit/s of noise whose six source channels change level and fall silent, with an Info header frame whose element switches channels off. The signals are the project's own.",
+ "derived": {
+  "from": "none",
+  "tool": "MP3 SX converter 1.1.0 (Linux command line build)"
+ },
+ "converter": {
+  "command": [
+   "MP3SXconv_CMDL",
+   "-if",
+   "lame-cbr128-levels.input.mp3",
+   "-of",
+   "lame-cbr128-levels.sx.mp3"
+  ],
+  "sha256": "de68a3e9e6af9aa0800745a3b08ed46c986140a2deecd57ebfd9135d6158a382",
+  "input": {
+   "command": [
+    "lame",
+    "--quiet",
+    "-b",
+    "128",
+    "source-levels.wav",
+    "lame-cbr128-levels.input.mp3"
+   ],
+   "tool": "LAME 3.100 (64 bits)",
+   "sha256": "13add54f2686234580c311a5771039efa7dadbaac0ed6cd95297e9167299400d"
+  }
+ },
+ "sha256": "8a0378e833171c5c3c6d731a7b25ad6de2abcb1ea4d02a30c013ec7dfebdd7e2",
+ "findings": [
+  "mpeg-audio.lame-tag-crc-mismatch",
+  "mpeg-audio.main-data-in-vbr-header-frame",
+  "mpeg-audio.mp3-surround",
+  "mpeg-audio.music-crc-mismatch",
+  "mpeg-audio.vbr-byte-count-mismatch",
+  "mpeg-audio.vbr-frame-count-mismatch"
+ ],
+ "elements": 56,
+ "golden_hides": [
+  "frames"
+ ]
+}

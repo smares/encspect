@@ -123,7 +123,7 @@ public sealed partial class MpegAudioParser
                 // With fewer right CRCs than name a stream by themselves, damage is not the only explanation.
                 string cause = scan.Verified >= MinEnhancedSegments ? "the spatial data are damaged" : "the spatial data are damaged, or laid out in a way the analyzer does not know";
                 state.Findings.Add(Severity.Warning, "mpeg-audio.mp3-surround-crc-mismatch", SurroundFindingNode(scan, index), count =>
-                    $"{Frames(count, "has", "have")} an MP3 Surround element whose CRC-12 differs from the one computed over its data, the first at {state.Findings.At(where)}; {cause}, which are written as the downmix.");
+                    $"{Frames(count, "has", "have")} an MP3 Surround element whose CRC-12 differs from the one computed over its data, the first at {state.Findings.At(where)}; {cause}. {(count == 1 ? "The frame is" : "The frames are")} written as the downmix.");
             }
             else
             {

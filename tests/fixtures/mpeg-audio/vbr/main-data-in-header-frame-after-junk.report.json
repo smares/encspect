@@ -4930,7 +4930,7 @@
       {
         "severity": "Warning",
         "code": "mpeg-audio.main-data-in-vbr-header-frame",
-        "message": "1 frame has main data that reaches back into the Xing, Info or VBRI header frame before it, the first at 0x205. minimp3 decodes it from its bytes, mpg123 and ffmpeg skip that frame and decode it with data missing; the stream was probably cut and the header frame written afterwards.",
+        "message": "1 frame has main data that reaches back into the Xing, Info or VBRI header frame before it, the first at 0x205. minimp3 decodes from its bytes, mpg123 and ffmpeg skip that frame and decode with data missing; a stream cut and given a header frame afterwards looks like this.",
         "offset": 517,
         "length": 418,
         "path": [

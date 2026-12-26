@@ -24,6 +24,7 @@ public class Mp3SurroundDecoderTests
 
     // A converter's file with a header frame has a first audio frame whose main data begin in that frame, which the decoder keeps for the bit reservoir.
     [Theory]
+    [InlineData("external-mp3sx-lame-cbr128-levels", 64512)]
     [InlineData("external-mp3sx-fhg-cbr128-gaps", 41472)]
     [InlineData("external-mp3sx-fhg-vbr-vbri", 42624)]
     [InlineData("external-mp3sx-lame-cbr192-info-gaps", 42624)]
@@ -80,6 +81,26 @@ public class Mp3SurroundDecoderTests
         Assert.Equal(0, m.Samples);
         Assert.True(m.WithheldByReason[WithholdReason.MainDataUnavailable] > 0);
         Assert.True(m.WithheldByReason[WithholdReason.AfterGap] > 0);
+    }
+
+    // Named on its first frames, the stream stays MP3 Surround and 5.1 however long the plain stereo that follows is; a few frames of it after plain ones are not named.
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public void The_decision_on_the_first_frames_holds_for_the_report_and_the_decoder(bool surroundFirst)
+    {
+        byte[] surround = File.ReadAllBytes(Path.Combine(Fixtures.FixtureDirectory, "mpeg-audio/external-fhg-surround-cbr.mp3"))[..(12 * 626)];
+        byte[] plain = File.ReadAllBytes(Path.Combine(Fixtures.FixtureDirectory, "mpeg-audio/external-lame-stereo-music.mp3"));
+        byte[] tail = [.. Enumerable.Repeat(plain, 13_000 / 40).SelectMany(b => b)];
+        byte[] file = surroundFirst ? [.. surround, .. tail] : [.. tail, .. surround];
+
+        (Report report, VorbisStreams.RecordingSink sink) = VorbisStreams.Decode(file, "joined.mp3");
+
+        int channels = surroundFirst ? 6 : 2;
+        Assert.Equal(channels, report.Streams[0].Channels);
+        Assert.All(sink.Blocks, b => Assert.Equal(channels, b.Channels.Length));
+        Assert.Equal(surroundFirst, report.Findings.Any(f => f.Code == "mpeg-audio.mp3-surround"));
+        Assert.DoesNotContain(report.Findings, f => f.Code.StartsWith("decode.", StringComparison.Ordinal));
     }
 
     // The decoder's channels are fixed on the first 106 frames: elements that begin later leave the stream as its stereo downmix, and a finding says so.

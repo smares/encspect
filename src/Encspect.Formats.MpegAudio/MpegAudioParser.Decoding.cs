@@ -81,6 +81,13 @@ public sealed partial class MpegAudioParser
             return at >= 0 && _surroundStarts.Contains(_starts[at]);
         }
 
+        // Whether the frame belongs to one of the streams that are decoded at all.
+        public bool IsWithinStreamLimit(int frame)
+        {
+            int at = _starts.BinarySearch(frame);
+            return (at >= 0 ? at : ~at - 1) < MaxStreams;
+        }
+
         // The scan of the stream among the frames start to end where it is decoded as MP3 Surround.
         public SurroundScan? SurroundOf(StreamState state, int start, int end) =>
             _surroundStarts.Contains(start) ? state.Build.SurroundScans.FirstOrDefault(s => s.Records[0].Frame >= start && s.Records[0].Frame < end) : null;

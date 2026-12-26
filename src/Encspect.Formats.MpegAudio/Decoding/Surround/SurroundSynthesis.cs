@@ -191,7 +191,7 @@ internal sealed class SurroundSynthesis
                     level = kept + read;
                 }
 
-                _memory[c, b] = (float)level;
+                _memory[c, b] = (float)Flush(level);
                 double linear = c == 3 && b > 0 ? 0 : DetMath.Pow(10, Math.Floor(level + 0.5) / 20);
                 gain[(c * SurroundSyntax.Bands) + b] = linear;
                 squares += linear * linear;

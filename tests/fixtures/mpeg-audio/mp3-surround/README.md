@@ -6,15 +6,15 @@ MPEG audio.
 
 Scripts of `scripts/fixtures` that write this folder (docs/development.md): `make_mp3_surround_encoder_fixtures.py`, `make_mp3_surround_fixtures.py`.
 
-- Fixtures: 19.
-- With a manifest: 19, of which without a description: 0.
+- Fixtures: 20.
+- With a manifest: 20, of which without a description: 0.
 - Without a manifest: 0.
 
 Parent folder: [`mpeg-audio`](../README.md).
 
 Back to the [index of the folders](../../README.md).
 
-## Derived from other files (19)
+## Derived from other files (20)
 
 - [`element-crc-changed.mp3`](element-crc-changed.mp3): MPEG audio; derived from `mpeg-audio/external-fhg-surround-cbr.mp3` by `make_mp3_surround_fixtures.py`.
   - One byte of the fifth MP3 Surround element's data changed, so its CRC-12 fails; the stereo downmix is intact.
@@ -67,6 +67,9 @@ Back to the [index of the folders](../../README.md).
 - [`external-mp3sx-fhg-vbr-vbri.mp3`](external-mp3sx-fhg-vbr-vbri.mp3): MPEG audio; derived from `none` by `MP3 SX converter 1.1.0 (Linux command line build)`.
   - MP3 Surround made by Fraunhofer's MP3 SX converter 1.1.0 from the variable bit rate of Fraunhofer's encoder for stereo, with a VBRI header frame. The signals are the project's own.
   - Alongside: [manifest](external-mp3sx-fhg-vbr-vbri.expected.json), [report](external-mp3sx-fhg-vbr-vbri.report.json), [decode golden](external-mp3sx-fhg-vbr-vbri.decode.json).
+- [`external-mp3sx-lame-cbr128-levels.mp3`](external-mp3sx-lame-cbr128-levels.mp3): MPEG audio; derived from `none` by `MP3 SX converter 1.1.0 (Linux command line build)`.
+  - MP3 Surround made by Fraunhofer's MP3 SX converter 1.1.0 from LAME's constant 128 kbit/s of noise whose six source channels change level and fall silent, with an Info header frame whose element switches channels off. The signals are the project's own.
+  - Alongside: [manifest](external-mp3sx-lame-cbr128-levels.expected.json).
 - [`external-mp3sx-lame-cbr192-info-gaps.mp3`](external-mp3sx-lame-cbr192-info-gaps.mp3): MPEG audio; derived from `none` by `MP3 SX converter 1.1.0 (Linux command line build)`.
   - MP3 Surround made by Fraunhofer's MP3 SX converter 1.1.0 from LAME's constant 192 kbit/s of noise and tones with silence at the start and in the middle. The signals are the project's own.
   - Alongside: [manifest](external-mp3sx-lame-cbr192-info-gaps.expected.json), [report](external-mp3sx-lame-cbr192-info-gaps.report.json), [decode golden](external-mp3sx-lame-cbr192-info-gaps.decode.json).

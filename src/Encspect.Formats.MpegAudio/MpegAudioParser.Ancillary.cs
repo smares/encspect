@@ -57,7 +57,7 @@ public sealed partial class MpegAudioParser
         foreach (StreamAncillary stream in scan.Streams)
         {
             // Verified MP3 Surround elements win over MP3+V where both would match (docs/design/mp3-combinations.md).
-            if (stream.Surround is { } verified && IsNamedByElements(verified, stream.Segments) && stream.PlusV is { } other)
+            if (stream.Surround is { } verified && (IsNamedByElements(verified, stream.Segments) || IsDecidedSurround(state, verified)) && stream.PlusV is { } other)
             {
                 if (other.HasEvidence)
                 {
@@ -97,6 +97,9 @@ public sealed partial class MpegAudioParser
     private static bool IsNamedByElements(SurroundScan surround, int segments) =>
         (surround.Verified >= MinEnhancedSegments && (long)surround.Verified * MinVerifiedShare >= segments)
         || (surround.Verified >= MinSegmentsAllVerified && surround.Verified >= segments);
+
+    private static bool IsDecidedSurround(StreamState state, SurroundScan surround) =>
+        surround.Records.Count > 0 && state.Feed.IsDecodedAsSurround(surround.Records[0].Frame);
 
     // Whether the frames a held stream's decision is made on name it MP3 Surround with an element to apply: two channels, and, where MP3+V's data are there as well,
     // elements enough with a right CRC-12 to win over them.
@@ -148,7 +151,9 @@ public sealed partial class MpegAudioParser
         long start = stream.AudioStart;
         long length = stream.AudioEnd - start;
         byte[] signature = stream.Signature;
-        string? name = stream.PlusV is { HasEvidence: true } ? PlusVName : null;
+        // A stream that the decision on its first frames decodes as MP3 Surround (DecodeFeed.Settle) is named so whatever follows: the one decision, from which the
+        // report, the channel count and the decoder all go.
+        string? name = stream.Surround is { } held && IsDecidedSurround(state, held) ? "MP3 Surround" : stream.PlusV is { HasEvidence: true } ? PlusVName : null;
         // MP3 Surround is named by its elements alone: a marker of 16 bits or two fits filler too. Eight with a right CRC-12 (24 matching bits each) and at
         // least one in a thousand segments; without them, the marker and a length that fits, at the encoder's places, in three quarters of the segments.
         SurroundScan? surround = stream.Surround;
@@ -182,9 +187,10 @@ public sealed partial class MpegAudioParser
 
             node.Add("Ancillary Data", start, length, Bytes(stream.Bytes), isSurround ? Explain.SurroundEnhancementBytes : isMixedPro ? Explain.MixedEnhancementBytes : Explain.EnhancementBytes);
             node.Add("Data Rate", start, length, NodeValue.Decimal(RoundHalfEven((Int128)stream.Bytes * 8 * Clock * 10, (Int128)stream.Ticks * 1000) / 10.0, 1, "kbps"), Explain.EnhancementRate);
-            bool isDecodedAsSurround = isSurround && surround!.Records.Count > 0 && state.Feed.IsDecodedAsSurround(surround.Records[0].Frame);
+            bool isDecodedAsSurround = isSurround && IsDecidedSurround(state, surround!);
             if (isDecodedAsSurround)
             {
+                state.Findings.IsHeaderFrameDecoded = true;
                 node.Add("Downmix", start, length, "Stereo", Explain.SurroundDownmix, Topics.Mp3Surround);
                 node.Add("Output", start, length, "5.1", Explain.SurroundOutput, Topics.Mp3Surround);
             }
@@ -227,7 +233,7 @@ public sealed partial class MpegAudioParser
                         region.MoreAncillary.Add(SurroundElementNode(state.Build, inHeader.Record, inHeader.Ranges, Explain.SurroundHeaderElement, null, null));
                     }
 
-                    if (!isDecodedAsSurround && surround.HasDecodedRecord)
+                    if (!isDecodedAsSurround && surround.HasDecodedRecord && state.Feed.IsWithinStreamLimit(surround.Records[0].Frame))
                     {
                         state.Findings.AddNow(Severity.Info, "mpeg-audio.mp3-surround-decoded-as-core",
                             $"No MP3 Surround element can be applied within the first {DecodeFeed.HeldFrames} frames, where the decoder's channels are decided, so the stream is decoded as the stereo downmix, although elements that can be applied follow.", node);
@@ -379,6 +385,7 @@ public sealed partial class MpegAudioParser
         private long _headerFrom = -1;
         private long _headerTo;
         private int _headerIndex;
+        private bool _headerIsInfo;
 
         // Where a header frame's data begin that lie in the segment of the audio frame before it, or -1: its element is not that frame's.
         private long _surroundLimit = -1;
@@ -487,6 +494,7 @@ public sealed partial class MpegAudioParser
                     _headerFrom = start;
                     _headerTo = _position;
                     _headerIndex = index;
+                    _headerIsInfo = IsInfoFrame(entry, header);
                     _surroundLimit = _surroundLimit < 0 ? start : _surroundLimit;
                 }
 
@@ -589,6 +597,20 @@ public sealed partial class MpegAudioParser
             _areas.RemoveAll(a => a.Stream + a.Length <= start - 511);
         }
 
+        // LAME's tag lies behind the side information, or two bytes further in a frame with a CRC-16.
+        private bool IsInfoFrame(in Entry entry, MpegHeader header)
+        {
+            int at = 4 + Layer3SideInfo.Size(header);
+            var bytes = new byte[at + 6];
+            if (entry.Length < bytes.Length)
+            {
+                return false;
+            }
+
+            blocks.ReadInto(entry.Offset, bytes);
+            return bytes.AsSpan(at, 4).SequenceEqual("Info"u8) || (header.IsProtected && bytes.AsSpan(at + 2, 4).SequenceEqual("Info"u8));
+        }
+
         // The header frame's bytes up to where the next frame's main data begin: only a right CRC makes an element of what is there.
         private void ProcessHeaderElement(long to)
         {
@@ -612,6 +634,10 @@ public sealed partial class MpegAudioParser
             uint offset = store.Add(element);
             var record = new SurroundRecord(_headerIndex, ranges[0].Offset, element.Length, offset, element.Length, crc, crc, SurroundStatus.Verified);
             scan.Headers.Add((record, [.. ranges]));
+            if (_headerIsInfo && (scan.FirstFrame < 0 || _headerIndex < scan.FirstFrame))
+            {
+                scan.InfoElement ??= record;
+            }
         }
 
         private void Await(in Entry entry, int index, bool isAfterGap)
