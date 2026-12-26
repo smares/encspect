@@ -12,7 +12,7 @@ For each file:
 
 - PcmDump writes the samples of the decoded stream (floats at full scale 1.0, interleaved) with the runs of positions they cover. Positions are untrimmed, at the coded
   stage.
-- libopus 1.5.2 (opus_tool.py builds the pinned release without SIMD intrinsics, so that it is the plain C code that RFC 6716's decoder is; opus_pcm.c) is given each
+- libopus 1.6.1 (opus_tool.py builds the pinned release, without SIMD intrinsics, so that it is the plain C code that RFC 6716's decoder is; opus_pcm.c) is given each
   packet alone, with the header's output gain, and writes floats at the same stage. A file whose headers libopus refuses must not be decoded by the analyzer either.
 - FFmpeg's native Opus decoder is a second reference for mono and stereo files; it trims by the pre-skip and the end, which leaves positions only the analyzer has.
 - compare_pcm.py compares by position within the bounds of the design (per channel the RMS of the difference at most 2^-15 / sqrt(12) of full scale, its largest
@@ -147,7 +147,7 @@ ANALYZER_REFUSES = {
 }
 
 
-# The files whose frames of no data (discontinuous transmission) the analyzer's decoder is also compared on against libopus 1.5.2 reset at each such packet (OPUS_PCM_RESET_EMPTY of opus_pcm.c),
+# The files whose frames of no data (discontinuous transmission) the analyzer's decoder is also compared on against libopus 1.6.1 reset at each such packet (OPUS_PCM_RESET_EMPTY of opus_pcm.c),
 # which is what the analyzer does at a frame of no data (decision 5 of docs/design/lossy-decoders.md): the positions only libopus has are the spans the analyzer withholds, and every other
 # sample, those after the withheld 80 ms included, is held to the general bound. Where the comparison with libopus's concealed state differs for longer, EXPECTED excludes that stretch.
 RESET_COMPARED = {

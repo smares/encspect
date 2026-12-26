@@ -1,7 +1,7 @@
 ---
 id: opus-toc
 title: The Opus TOC byte and frame packing
-related: opus-modes, opus-pre-skip, bitrate-modes
+related: opus-modes, opus-pre-skip, opus-extensions, bitrate-modes
 references: RFC 6716, sections 3.1 to 3.4 and appendix B; RFC 7845, section 3; libopus 1.5.2, src/opus_encoder.c
 ---
 

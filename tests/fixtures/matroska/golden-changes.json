@@ -1,257 +1,356 @@
 {
-  "goldens": [
-    "tests/fixtures/matroska/"
-  ],
-  "added": [
-    {
-      "scope": "stream",
-      "key": "statedLevels"
-    },
-    {
-      "scope": "node",
-      "parent": [
-        "Matroska",
-        "Track 1 Frames",
-        "Dolby TrueHD",
-        "Access Unit",
-        "Major Sync",
-        "Flags"
-      ],
-      "name": "HasConstantFifoDelay"
-    },
-    {
-      "scope": "node",
-      "parent": [
-        "Matroska",
-        "Track 1 Frames",
-        "Dolby TrueHD",
-        "Access Unit",
-        "Major Sync",
-        "Flags"
-      ],
-      "name": "UsesAlternateEightChannelAssignment"
-    },
-    {
-      "scope": "node",
-      "parent": [
-        "Matroska",
-        "Track 1 Frames",
-        "Dolby TrueHD",
-        "Access Unit",
-        "Major Sync",
-        "Substream Info"
-      ],
-      "name": "6-Channel Presentation In"
-    },
-    {
-      "scope": "node",
-      "parent": [
-        "Matroska",
-        "Track 1 Frames",
-        "Dolby TrueHD",
-        "Access Unit",
-        "Major Sync",
-        "Substream Info"
-      ],
-      "name": "8-Channel Presentation In"
-    },
-    {
-      "scope": "node",
-      "parent": [
-        "Matroska",
-        "Track 1 Frames",
-        "Dolby TrueHD",
-        "Access Unit",
-        "Major Sync",
-        "Substream Info"
-      ],
-      "name": "Has16ChannelPresentation"
-    },
-    {
-      "scope": "node",
-      "parent": [
-        "Matroska",
-        "Track 1 Frames",
-        "Dolby TrueHD",
-        "Access Unit",
-        "Major Sync",
-        "Channel Meaning"
-      ],
-      "name": "2-Channel Dialogue Normalization"
-    },
-    {
-      "scope": "node",
-      "parent": [
-        "Matroska",
-        "Track 1 Frames",
-        "Dolby TrueHD",
-        "Access Unit",
-        "Major Sync",
-        "Channel Meaning"
-      ],
-      "name": "2-Channel Mixing Level"
-    },
-    {
-      "scope": "node",
-      "parent": [
-        "Matroska",
-        "Track 1 Frames",
-        "Dolby TrueHD",
-        "Access Unit",
-        "Major Sync",
-        "Channel Meaning"
-      ],
-      "name": "6-Channel Dialogue Normalization"
-    },
-    {
-      "scope": "node",
-      "parent": [
-        "Matroska",
-        "Track 1 Frames",
-        "Dolby TrueHD",
-        "Access Unit",
-        "Major Sync",
-        "Channel Meaning"
-      ],
-      "name": "6-Channel Mixing Level"
-    },
-    {
-      "scope": "node",
-      "parent": [
-        "Matroska",
-        "Track 1 Frames",
-        "Dolby TrueHD",
-        "Access Unit",
-        "Major Sync",
-        "Channel Meaning"
-      ],
-      "name": "6-Channel Source Format"
-    },
-    {
-      "scope": "node",
-      "parent": [
-        "Matroska",
-        "Track 1 Frames",
-        "Dolby TrueHD",
-        "Access Unit",
-        "Major Sync",
-        "Channel Meaning"
-      ],
-      "name": "8-Channel Dialogue Normalization"
-    },
-    {
-      "scope": "node",
-      "parent": [
-        "Matroska",
-        "Track 1 Frames",
-        "Dolby TrueHD",
-        "Access Unit",
-        "Major Sync",
-        "Channel Meaning"
-      ],
-      "name": "8-Channel Mixing Level"
-    },
-    {
-      "scope": "node",
-      "parent": [
-        "Matroska",
-        "Track 1 Frames",
-        "Dolby TrueHD",
-        "Access Unit",
-        "Major Sync",
-        "Channel Meaning"
-      ],
-      "name": "8-Channel Source Format"
-    },
-    {
-      "scope": "node",
-      "parent": [
-        "Matroska",
-        "Track 1 Frames",
-        "Dolby TrueHD",
-        "Access Unit",
-        "Major Sync",
-        "Channel Meaning"
-      ],
-      "name": "DRC Start-Up Gain"
-    },
-    {
-      "scope": "node",
-      "parent": [
-        "Matroska",
-        "Track 1 Frames",
-        "Dolby TrueHD",
-        "Access Unit",
-        "Major Sync",
-        "Channel Meaning"
-      ],
-      "name": "HasExtraChannelMeaning"
-    },
-    {
-      "scope": "node",
-      "parent": [
-        "Matroska",
-        "Track 1 Frames",
-        "Dolby TrueHD",
-        "Access Unit",
-        "Major Sync",
-        "Channel Meaning"
-      ],
-      "name": "Is2ChannelControlEnabled"
-    },
-    {
-      "scope": "node",
-      "parent": [
-        "Matroska",
-        "Track 1 Frames",
-        "Dolby TrueHD",
-        "Access Unit",
-        "Major Sync",
-        "Channel Meaning"
-      ],
-      "name": "Is6ChannelControlEnabled"
-    },
-    {
-      "scope": "node",
-      "parent": [
-        "Matroska",
-        "Track 1 Frames",
-        "Dolby TrueHD",
-        "Access Unit",
-        "Major Sync",
-        "Channel Meaning"
-      ],
-      "name": "Is8ChannelControlEnabled"
-    },
-    {
-      "scope": "node",
-      "parent": [
-        "Matroska",
-        "Track 1 Frames",
-        "Dolby TrueHD",
-        "Statistics"
-      ],
-      "name": "2-Channel Dialogue Normalization"
-    },
-    {
-      "scope": "node",
-      "parent": [
-        "Matroska",
-        "Track 1 Frames",
-        "Dolby TrueHD",
-        "Statistics"
-      ],
-      "name": "6-Channel Dialogue Normalization"
-    },
-    {
-      "scope": "node",
-      "parent": [
-        "Matroska",
-        "Track 1 Frames",
-        "Dolby TrueHD",
-        "Statistics"
-      ],
-      "name": "8-Channel Dialogue Normalization"
-    }
-  ]
+ "goldens": [
+  "tests/fixtures/matroska/absurd-sizes.decode.json",
+  "tests/fixtures/matroska/audio-differs.decode.json",
+  "tests/fixtures/matroska/block-group-damaged.decode.json",
+  "tests/fixtures/matroska/block-groups.decode.json",
+  "tests/fixtures/matroska/cluster-timestamps.decode.json",
+  "tests/fixtures/matroska/crc-cut-at-end.decode.json",
+  "tests/fixtures/matroska/crc-cut-by-parent.decode.json",
+  "tests/fixtures/matroska/crc-damaged.decode.json",
+  "tests/fixtures/matroska/crc-misplaced.decode.json",
+  "tests/fixtures/matroska/crc-valid.decode.json",
+  "tests/fixtures/matroska/cut-at-segment-seeks.decode.json",
+  "tests/fixtures/matroska/cut-at-segment.decode.json",
+  "tests/fixtures/matroska/damaged-units/external-ffmpeg-small-clusters-cluster-crc-changed.decode.json",
+  "tests/fixtures/matroska/damaged-units/external-ffmpeg-small-clusters-cluster-crc-changed.measure.json",
+  "tests/fixtures/matroska/deep-nesting.decode.json",
+  "tests/fixtures/matroska/eight-octet-id.decode.json",
+  "tests/fixtures/matroska/elements-unknown-void.decode.json",
+  "tests/fixtures/matroska/empty-elements.decode.json",
+  "tests/fixtures/matroska/encryption-algorithm-default.decode.json",
+  "tests/fixtures/matroska/encryption-algorithm-none.decode.json",
+  "tests/fixtures/matroska/encryption-covers-nothing.decode.json",
+  "tests/fixtures/matroska/encryption-ignored.decode.json",
+  "tests/fixtures/matroska/external-ffmpeg-encoding-tool.decode.json",
+  "tests/fixtures/matroska/external-ffmpeg-live.decode.json",
+  "tests/fixtures/matroska/external-ffmpeg-metadata.decode.json",
+  "tests/fixtures/matroska/external-ffmpeg-no-crc.decode.json",
+  "tests/fixtures/matroska/external-ffmpeg-opus-ambisonics.decode.json",
+  "tests/fixtures/matroska/external-ffmpeg-opus-webm.decode.json",
+  "tests/fixtures/matroska/external-ffmpeg-opus.decode.json",
+  "tests/fixtures/matroska/external-ffmpeg-small-clusters.decode.json",
+  "tests/fixtures/matroska/external-ffmpeg-video.decode.json",
+  "tests/fixtures/matroska/external-mkvmerge-metadata.decode.json",
+  "tests/fixtures/matroska/external-mkvmerge-no-cues.decode.json",
+  "tests/fixtures/matroska/external-mkvmerge-opus-webm.decode.json",
+  "tests/fixtures/matroska/external-mkvmerge-opus.decode.json",
+  "tests/fixtures/matroska/external-mkvmerge-two-tracks.decode.json",
+  "tests/fixtures/matroska/five-byte-id-in-block-group.decode.json",
+  "tests/fixtures/matroska/header-fields.decode.json",
+  "tests/fixtures/matroska/header-limits-large.decode.json",
+  "tests/fixtures/matroska/header-max-id-length-2.decode.json",
+  "tests/fixtures/matroska/header-no-doctype.decode.json",
+  "tests/fixtures/matroska/header-stripping.decode.json",
+  "tests/fixtures/matroska/hidden-encryption-covers-nothing.decode.json",
+  "tests/fixtures/matroska/invalid-headers.decode.json",
+  "tests/fixtures/matroska/lacing-invalid.decode.json",
+  "tests/fixtures/matroska/lacing-modes.decode.json",
+  "tests/fixtures/matroska/lacing-not-allowed.decode.json",
+  "tests/fixtures/matroska/lacing-single.decode.json",
+  "tests/fixtures/matroska/lacing-zero-size-frame.decode.json",
+  "tests/fixtures/matroska/live-ape-binary.decode.json",
+  "tests/fixtures/matroska/live-ape-footer-damaged-key.decode.json",
+  "tests/fixtures/matroska/live-ape-footer-only.decode.json",
+  "tests/fixtures/matroska/live-ape-id3v1.decode.json",
+  "tests/fixtures/matroska/live-ape-large.decode.json",
+  "tests/fixtures/matroska/live-false-ape-footer-block.decode.json",
+  "tests/fixtures/matroska/live-false-ape-footer-info.decode.json",
+  "tests/fixtures/matroska/live-id3v1.decode.json",
+  "tests/fixtures/matroska/live-truncated-unknown-element.decode.json",
+  "tests/fixtures/matroska/live-unknown-element.decode.json",
+  "tests/fixtures/matroska/live-unknown-tag-signature.decode.json",
+  "tests/fixtures/matroska/misplaced-elements.decode.json",
+  "tests/fixtures/matroska/opus-minimal.decode.json",
+  "tests/fixtures/matroska/opus-stereo-clusters.decode.json",
+  "tests/fixtures/matroska/private-stripped.decode.json",
+  "tests/fixtures/matroska/registry-elements.decode.json",
+  "tests/fixtures/matroska/seek-and-cues-wrong.decode.json",
+  "tests/fixtures/matroska/seek-and-cues.decode.json",
+  "tests/fixtures/matroska/segment-crc-truncated.decode.json",
+  "tests/fixtures/matroska/segment-info.decode.json",
+  "tests/fixtures/matroska/short-blocks.decode.json",
+  "tests/fixtures/matroska/size-length.decode.json",
+  "tests/fixtures/matroska/size-past-parent.decode.json",
+  "tests/fixtures/matroska/string-null.decode.json",
+  "tests/fixtures/matroska/tags-chapters-attachments.decode.json",
+  "tests/fixtures/matroska/tags-stated-gain-invalid.decode.json",
+  "tests/fixtures/matroska/tags-stated-gain-targets.decode.json",
+  "tests/fixtures/matroska/tags-stated-gain.decode.json",
+  "tests/fixtures/matroska/text-and-values.decode.json",
+  "tests/fixtures/matroska/timestamp-scale-zero.decode.json",
+  "tests/fixtures/matroska/timestamps-backwards.decode.json",
+  "tests/fixtures/matroska/trailing-data.decode.json",
+  "tests/fixtures/matroska/truncated-cluster.decode.json",
+  "tests/fixtures/matroska/truncated-header.decode.json",
+  "tests/fixtures/matroska/truncated-seek-cues.decode.json",
+  "tests/fixtures/matroska/two-audio-tracks.decode.json",
+  "tests/fixtures/matroska/two-segments.decode.json",
+  "tests/fixtures/matroska/unknown-size-clusters.decode.json",
+  "tests/fixtures/matroska/unknown-size-live.decode.json",
+  "tests/fixtures/matroska/unknown-size-then-segment.decode.json",
+  "tests/fixtures/matroska/unknown-track.decode.json",
+  "tests/fixtures/matroska/video-and-audio.decode.json",
+  "tests/fixtures/matroska/webm.decode.json",
+  "tests/fixtures/matroska/writer-apps-differ.decode.json",
+  "tests/fixtures/matroska/writer-lavf-under-application.decode.json",
+  "tests/fixtures/matroska/writer-lavf.decode.json",
+  "tests/fixtures/matroska/writer-mkvmerge.decode.json",
+  "tests/fixtures/matroska/writer-two-segments.decode.json",
+  "tests/fixtures/matroska/zlib-compressed.decode.json",
+  "tests/fixtures/matroska/zlib-frames-damaged.decode.json"
+ ],
+ "changed": [
+  {
+   "scope": "decode",
+   "fields": [
+    "pcmSha256"
+   ],
+   "goldens": [
+    "tests/fixtures/matroska/absurd-sizes.decode.json",
+    "tests/fixtures/matroska/audio-differs.decode.json",
+    "tests/fixtures/matroska/block-group-damaged.decode.json",
+    "tests/fixtures/matroska/block-groups.decode.json",
+    "tests/fixtures/matroska/cluster-timestamps.decode.json",
+    "tests/fixtures/matroska/crc-cut-at-end.decode.json",
+    "tests/fixtures/matroska/crc-cut-by-parent.decode.json",
+    "tests/fixtures/matroska/crc-damaged.decode.json",
+    "tests/fixtures/matroska/crc-misplaced.decode.json",
+    "tests/fixtures/matroska/crc-valid.decode.json",
+    "tests/fixtures/matroska/cut-at-segment-seeks.decode.json",
+    "tests/fixtures/matroska/cut-at-segment.decode.json",
+    "tests/fixtures/matroska/damaged-units/external-ffmpeg-small-clusters-cluster-crc-changed.decode.json",
+    "tests/fixtures/matroska/deep-nesting.decode.json",
+    "tests/fixtures/matroska/eight-octet-id.decode.json",
+    "tests/fixtures/matroska/elements-unknown-void.decode.json",
+    "tests/fixtures/matroska/empty-elements.decode.json",
+    "tests/fixtures/matroska/encryption-algorithm-default.decode.json",
+    "tests/fixtures/matroska/encryption-algorithm-none.decode.json",
+    "tests/fixtures/matroska/encryption-covers-nothing.decode.json",
+    "tests/fixtures/matroska/encryption-ignored.decode.json",
+    "tests/fixtures/matroska/external-ffmpeg-encoding-tool.decode.json",
+    "tests/fixtures/matroska/external-ffmpeg-live.decode.json",
+    "tests/fixtures/matroska/external-ffmpeg-metadata.decode.json",
+    "tests/fixtures/matroska/external-ffmpeg-no-crc.decode.json",
+    "tests/fixtures/matroska/external-ffmpeg-opus-ambisonics.decode.json",
+    "tests/fixtures/matroska/external-ffmpeg-opus-webm.decode.json",
+    "tests/fixtures/matroska/external-ffmpeg-opus.decode.json",
+    "tests/fixtures/matroska/external-ffmpeg-small-clusters.decode.json",
+    "tests/fixtures/matroska/external-ffmpeg-video.decode.json",
+    "tests/fixtures/matroska/external-mkvmerge-metadata.decode.json",
+    "tests/fixtures/matroska/external-mkvmerge-no-cues.decode.json",
+    "tests/fixtures/matroska/external-mkvmerge-opus-webm.decode.json",
+    "tests/fixtures/matroska/external-mkvmerge-opus.decode.json",
+    "tests/fixtures/matroska/external-mkvmerge-two-tracks.decode.json",
+    "tests/fixtures/matroska/five-byte-id-in-block-group.decode.json",
+    "tests/fixtures/matroska/header-fields.decode.json",
+    "tests/fixtures/matroska/header-limits-large.decode.json",
+    "tests/fixtures/matroska/header-max-id-length-2.decode.json",
+    "tests/fixtures/matroska/header-no-doctype.decode.json",
+    "tests/fixtures/matroska/header-stripping.decode.json",
+    "tests/fixtures/matroska/hidden-encryption-covers-nothing.decode.json",
+    "tests/fixtures/matroska/invalid-headers.decode.json",
+    "tests/fixtures/matroska/lacing-invalid.decode.json",
+    "tests/fixtures/matroska/lacing-modes.decode.json",
+    "tests/fixtures/matroska/lacing-not-allowed.decode.json",
+    "tests/fixtures/matroska/lacing-single.decode.json",
+    "tests/fixtures/matroska/lacing-zero-size-frame.decode.json",
+    "tests/fixtures/matroska/live-ape-binary.decode.json",
+    "tests/fixtures/matroska/live-ape-footer-damaged-key.decode.json",
+    "tests/fixtures/matroska/live-ape-footer-only.decode.json",
+    "tests/fixtures/matroska/live-ape-id3v1.decode.json",
+    "tests/fixtures/matroska/live-ape-large.decode.json",
+    "tests/fixtures/matroska/live-false-ape-footer-block.decode.json",
+    "tests/fixtures/matroska/live-false-ape-footer-info.decode.json",
+    "tests/fixtures/matroska/live-id3v1.decode.json",
+    "tests/fixtures/matroska/live-truncated-unknown-element.decode.json",
+    "tests/fixtures/matroska/live-unknown-element.decode.json",
+    "tests/fixtures/matroska/live-unknown-tag-signature.decode.json",
+    "tests/fixtures/matroska/misplaced-elements.decode.json",
+    "tests/fixtures/matroska/opus-minimal.decode.json",
+    "tests/fixtures/matroska/opus-stereo-clusters.decode.json",
+    "tests/fixtures/matroska/private-stripped.decode.json",
+    "tests/fixtures/matroska/registry-elements.decode.json",
+    "tests/fixtures/matroska/seek-and-cues-wrong.decode.json",
+    "tests/fixtures/matroska/seek-and-cues.decode.json",
+    "tests/fixtures/matroska/segment-crc-truncated.decode.json",
+    "tests/fixtures/matroska/segment-info.decode.json",
+    "tests/fixtures/matroska/short-blocks.decode.json",
+    "tests/fixtures/matroska/size-length.decode.json",
+    "tests/fixtures/matroska/size-past-parent.decode.json",
+    "tests/fixtures/matroska/string-null.decode.json",
+    "tests/fixtures/matroska/tags-chapters-attachments.decode.json",
+    "tests/fixtures/matroska/tags-stated-gain-invalid.decode.json",
+    "tests/fixtures/matroska/tags-stated-gain-targets.decode.json",
+    "tests/fixtures/matroska/tags-stated-gain.decode.json",
+    "tests/fixtures/matroska/text-and-values.decode.json",
+    "tests/fixtures/matroska/timestamp-scale-zero.decode.json",
+    "tests/fixtures/matroska/timestamps-backwards.decode.json",
+    "tests/fixtures/matroska/trailing-data.decode.json",
+    "tests/fixtures/matroska/truncated-cluster.decode.json",
+    "tests/fixtures/matroska/truncated-header.decode.json",
+    "tests/fixtures/matroska/truncated-seek-cues.decode.json",
+    "tests/fixtures/matroska/two-audio-tracks.decode.json",
+    "tests/fixtures/matroska/two-segments.decode.json",
+    "tests/fixtures/matroska/unknown-size-clusters.decode.json",
+    "tests/fixtures/matroska/unknown-size-live.decode.json",
+    "tests/fixtures/matroska/unknown-size-then-segment.decode.json",
+    "tests/fixtures/matroska/unknown-track.decode.json",
+    "tests/fixtures/matroska/video-and-audio.decode.json",
+    "tests/fixtures/matroska/webm.decode.json",
+    "tests/fixtures/matroska/writer-apps-differ.decode.json",
+    "tests/fixtures/matroska/writer-lavf-under-application.decode.json",
+    "tests/fixtures/matroska/writer-lavf.decode.json",
+    "tests/fixtures/matroska/writer-mkvmerge.decode.json",
+    "tests/fixtures/matroska/writer-two-segments.decode.json",
+    "tests/fixtures/matroska/zlib-compressed.decode.json",
+    "tests/fixtures/matroska/zlib-frames-damaged.decode.json"
+   ],
+   "reason": "The Opus decoder follows libopus 1.6.1, whose pi is a double where 1.5.2's is a float, in the MDCT and FFT twiddles and in exp_rotation: the decoded samples of CELT move by up to 0.57 of a 16-bit step (at a concealed mode change), less than 0.02 elsewhere."
+  },
+  {
+   "scope": "measurement",
+   "path": [
+    "spectrum",
+    "rows"
+   ],
+   "fields": [
+    "combined"
+   ],
+   "to": "sha256:49cc90010c8a0bd3e54658b2fbdcb175a6f099cf57d268b1e5b5d87cccd295c0",
+   "goldens": [
+    "tests/fixtures/matroska/damaged-units/external-ffmpeg-small-clusters-cluster-crc-changed.measure.json"
+   ],
+   "reason": "The Opus decoder follows libopus 1.6.1, whose pi is a double where 1.5.2's is a float, in the MDCT and FFT twiddles and in exp_rotation: the decoded samples of CELT move by up to 0.57 of a 16-bit step (at a concealed mode change), less than 0.02 elsewhere."
+  },
+  {
+   "scope": "measurement",
+   "path": [
+    "spectrum",
+    "rows"
+   ],
+   "fields": [
+    "perChannel"
+   ],
+   "to": [
+    "sha256:5e8418a9601d3c71ee234da6bdb28392b8444760f5fe3a6b32765c50271fa9af",
+    "sha256:93ae9e8d1c4050870d90bada9a5ebebd86bf5316856c67032549314c8dfeee21"
+   ],
+   "goldens": [
+    "tests/fixtures/matroska/damaged-units/external-ffmpeg-small-clusters-cluster-crc-changed.measure.json"
+   ],
+   "reason": "The Opus decoder follows libopus 1.6.1, whose pi is a double where 1.5.2's is a float, in the MDCT and FFT twiddles and in exp_rotation: the decoded samples of CELT move by up to 0.57 of a 16-bit step (at a concealed mode change), less than 0.02 elsewhere."
+  },
+  {
+   "scope": "measurement",
+   "path": [
+    "spectrum",
+    "channelSlopes",
+    "topStep"
+   ],
+   "fields": [
+    "value"
+   ],
+   "to": 7.9,
+   "goldens": [
+    "tests/fixtures/matroska/damaged-units/external-ffmpeg-small-clusters-cluster-crc-changed.measure.json"
+   ],
+   "reason": "The Opus decoder follows libopus 1.6.1, whose pi is a double where 1.5.2's is a float, in the MDCT and FFT twiddles and in exp_rotation: the decoded samples of CELT move by up to 0.57 of a 16-bit step (at a concealed mode change), less than 0.02 elsewhere."
+  },
+  {
+   "scope": "measurement",
+   "path": [
+    "spectrum",
+    "midSide",
+    "rows"
+   ],
+   "fields": [
+    "mid"
+   ],
+   "to": "sha256:14b5723e073b0280928b5668bb77402c0755b4f0aae1d3a87ba4ef93536b9bd1",
+   "goldens": [
+    "tests/fixtures/matroska/damaged-units/external-ffmpeg-small-clusters-cluster-crc-changed.measure.json"
+   ],
+   "reason": "The Opus decoder follows libopus 1.6.1, whose pi is a double where 1.5.2's is a float, in the MDCT and FFT twiddles and in exp_rotation: the decoded samples of CELT move by up to 0.57 of a 16-bit step (at a concealed mode change), less than 0.02 elsewhere."
+  },
+  {
+   "scope": "measurement",
+   "path": [
+    "spectrum",
+    "midSide",
+    "rows"
+   ],
+   "fields": [
+    "side"
+   ],
+   "to": "sha256:20940647fac36f88550c2ae2ea73d8b1c1d684f138705a60beb343809139b0f5",
+   "goldens": [
+    "tests/fixtures/matroska/damaged-units/external-ffmpeg-small-clusters-cluster-crc-changed.measure.json"
+   ],
+   "reason": "The Opus decoder follows libopus 1.6.1, whose pi is a double where 1.5.2's is a float, in the MDCT and FFT twiddles and in exp_rotation: the decoded samples of CELT move by up to 0.57 of a 16-bit step (at a concealed mode change), less than 0.02 elsewhere."
+  },
+  {
+   "scope": "measurement",
+   "path": [
+    "spectrum",
+    "midSide",
+    "sideHoles",
+    "rowShares"
+   ],
+   "fields": [
+    "values"
+   ],
+   "to": "sha256:dc6614f2b8b4e405720b7a979aed77fa484a91a94e51974ee0434b7fa4b7b319",
+   "goldens": [
+    "tests/fixtures/matroska/damaged-units/external-ffmpeg-small-clusters-cluster-crc-changed.measure.json"
+   ],
+   "reason": "The Opus decoder follows libopus 1.6.1, whose pi is a double where 1.5.2's is a float, in the MDCT and FFT twiddles and in exp_rotation: the decoded samples of CELT move by up to 0.57 of a 16-bit step (at a concealed mode change), less than 0.02 elsewhere."
+  },
+  {
+   "scope": "measurement",
+   "path": [
+    "spectrum",
+    "coherence",
+    "rows"
+   ],
+   "fields": [
+    "values"
+   ],
+   "to": "sha256:fa3fd12e208c80782af9b0e841b72a1b29caa8915e1cae43378c99a6e2c58bfb",
+   "goldens": [
+    "tests/fixtures/matroska/damaged-units/external-ffmpeg-small-clusters-cluster-crc-changed.measure.json"
+   ],
+   "reason": "The Opus decoder follows libopus 1.6.1, whose pi is a double where 1.5.2's is a float, in the MDCT and FFT twiddles and in exp_rotation: the decoded samples of CELT move by up to 0.57 of a 16-bit step (at a concealed mode change), less than 0.02 elsewhere."
+  },
+  {
+   "scope": "measurement",
+   "path": [
+    "spectrum",
+    "coherence",
+    "shares"
+   ],
+   "fields": [
+    "values"
+   ],
+   "to": "sha256:793259bc0a03074a635955ffa9d1e300f7d1993dc34ff0a522b2ca00d3a04034",
+   "goldens": [
+    "tests/fixtures/matroska/damaged-units/external-ffmpeg-small-clusters-cluster-crc-changed.measure.json"
+   ],
+   "reason": "The Opus decoder follows libopus 1.6.1, whose pi is a double where 1.5.2's is a float, in the MDCT and FFT twiddles and in exp_rotation: the decoded samples of CELT move by up to 0.57 of a 16-bit step (at a concealed mode change), less than 0.02 elsewhere."
+  },
+  {
+   "scope": "measurement",
+   "path": [
+    "spectrogram"
+   ],
+   "fields": [
+    "power"
+   ],
+   "to": "sha256:5bf9a3ddfedb10c66f2a46b20ee044759333ed6aa0dfe392eb82e2f952a92b48",
+   "goldens": [
+    "tests/fixtures/matroska/damaged-units/external-ffmpeg-small-clusters-cluster-crc-changed.measure.json"
+   ],
+   "reason": "The Opus decoder follows libopus 1.6.1, whose pi is a double where 1.5.2's is a float, in the MDCT and FFT twiddles and in exp_rotation: the decoded samples of CELT move by up to 0.57 of a 16-bit step (at a concealed mode change), less than 0.02 elsewhere."
+  }
+ ]
 }

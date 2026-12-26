@@ -2,7 +2,7 @@ using System.Numerics;
 
 namespace Encspect.Formats.Opus;
 
-// The range decoder of RFC 6716, section 4.1 (entdec.c and entcode.c of libopus 1.5.2, BSD-3-Clause, notice in THIRD-PARTY-NOTICES.md). The entropy pass (SILK and CELT syntax)
+// The range decoder of RFC 6716, section 4.1 (entdec.c and entcode.c of libopus 1.6.1, BSD-3-Clause, notice in THIRD-PARTY-NOTICES.md). The entropy pass (SILK and CELT syntax)
 // reads every symbol through it; the decoder reads none. The state after a frame, Rng, is the final range coder state that a conforming decoder shares with the encoder
 // (RFC 6716, section 6).
 internal ref struct RangeDecoder

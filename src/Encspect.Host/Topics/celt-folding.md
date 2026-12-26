@@ -2,7 +2,7 @@
 id: celt-folding
 title: Folding in CELT
 related: opus-celt, replicated-bands, sbr
-references: RFC 6716 4.3.4, 5.3.4.3; libopus 1.5.2 celt/bands.c (quant_partition, quant_band)
+references: RFC 6716 4.3.4, 5.3.4.3; libopus 1.6.1 celt/bands.c (quant_partition, quant_band)
 ---
 **The problem.** A CELT band with too few bits for even one pulse would decode as silence, a hole in the spectrum. CELT codes each band's energy separately, so the band can still be given the right level; what it lacks is a shape.
 

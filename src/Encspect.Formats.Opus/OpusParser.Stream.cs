@@ -1,4 +1,5 @@
 using System.Globalization;
+using System.Runtime.InteropServices;
 using Encspect.Core;
 
 namespace Encspect.Formats.Opus;
@@ -24,6 +25,83 @@ public sealed partial class OpusParser
         private readonly ChunkedList<int> _firstParts = new();
 
         public ChunkedList<ushort> FrameLengths { get; } = new();
+
+        // The extensions of the packets that have them, in packet order.
+        public ChunkedList<ExtensionPart> Extensions { get; } = new();
+
+        // The padding up to the end of each part's extensions, without their data past its first bytes, which reading them again does not need: what was left out of each, by its
+        // place in the padding. What is too long for the store is kept by itself.
+        private readonly ByteStore _paddings = new();
+        private readonly List<byte[]> _longPaddings = [];
+        private readonly ChunkedList<(int Offset, int Count)> _leftOut = new();
+        private readonly List<byte> _kept = [];
+
+        // leftOut is in the order of the padding.
+        public void AddExtensions(int packet, byte stream, int bytes, ReadOnlySpan<byte> padding, List<(int Offset, int Count)> leftOut)
+        {
+            int length = padding.Length;
+            if (leftOut.Count > 0)
+            {
+                _kept.Clear();
+                int from = 0;
+                foreach ((int offset, int count) in leftOut)
+                {
+                    _kept.AddRange(padding[from..offset]);
+                    from = offset + count;
+                }
+
+                _kept.AddRange(padding[from..]);
+            }
+
+            ReadOnlySpan<byte> kept = leftOut.Count > 0 ? CollectionsMarshal.AsSpan(_kept) : padding;
+            bool isLarge = kept.Length > 1 << 16;
+            int position;
+            if (isLarge)
+            {
+                position = _longPaddings.Count;
+                _longPaddings.Add(kept.ToArray());
+            }
+            else
+            {
+                position = (int)_paddings.Add(kept);
+            }
+
+            Extensions.Add(new ExtensionPart(packet, stream, bytes, length, position, isLarge, _leftOut.Count, leftOut.Count));
+            foreach ((int Offset, int Count) range in leftOut)
+            {
+                _leftOut.Add(range);
+            }
+        }
+
+        // The padding as the walk read it, with zeros where data was left out.
+        public ReadOnlySpan<byte> PaddingOf(ExtensionPart part)
+        {
+            int length = part.Length;
+            for (int i = 0; i < part.LeftOutCount; i++)
+            {
+                length -= _leftOut[part.FirstLeftOut + i].Count;
+            }
+
+            ReadOnlySpan<byte> kept = part.IsLarge ? _longPaddings[part.Position] : _paddings.Span((uint)part.Position, length);
+            if (part.LeftOutCount == 0)
+            {
+                return kept;
+            }
+
+            byte[] padding = new byte[part.Length];
+            int from = 0;
+            int to = 0;
+            for (int i = 0; i < part.LeftOutCount; i++)
+            {
+                (int offset, int count) = _leftOut[part.FirstLeftOut + i];
+                kept.Slice(from, offset - to).CopyTo(padding.AsSpan(to));
+                from += offset - to;
+                to = offset + count;
+            }
+
+            kept[from..].CopyTo(padding.AsSpan(to));
+            return padding;
+        }
 
         // Packets that span pages, by index: their file ranges.
         public Dictionary<int, ByteRange[]> Ranges { get; } = [];
@@ -549,6 +627,7 @@ public sealed partial class OpusParser
             {
                 PartRecord part = Framing.Read(data[position..], s < streams - 1, _records.FrameLengths, out string? error);
                 _records.Parts.Add(part);
+                long extensionBytes = ReadExtensions(packet, index, s, position, part);
                 position += part.Length;
                 if (part.Status != PartStatus.Valid)
                 {
@@ -558,7 +637,7 @@ public sealed partial class OpusParser
 
                 if (!packet.IsCut)
                 {
-                    Tally(part);
+                    Tally(part, extensionBytes);
                 }
                 if (part.HasToc)
                 {
@@ -578,6 +657,8 @@ public sealed partial class OpusParser
             {
                 Report(index, b.Stream, b.Status, b.Error);
             }
+
+            ReportOpusHd(index);
 
             if (differs is { } d && !packet.IsCut)
             {
@@ -603,7 +684,7 @@ public sealed partial class OpusParser
                 $"{Count(count, "packet breaks", "packets break")} rule R{rule} of RFC 6716, section 3.4: in {where}, {error}; decoders refuse such a packet.");
         }
 
-        private void Tally(PartRecord part)
+        private void Tally(PartRecord part, long extensionBytes)
         {
             if (!part.HasToc)
             {
@@ -632,7 +713,7 @@ public sealed partial class OpusParser
                 _emptyFrames += length == 0 ? 1 : 0;
             }
 
-            _padding += part.Length - part.Header - data;
+            _padding += part.Length - part.Header - data - extensionBytes;
         }
 
         private void TrackPosition(MappedBytes packet)

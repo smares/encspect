@@ -18,7 +18,7 @@ internal struct FrameFacts
     public uint FinalRange;
 }
 
-// The entropy pass of one Opus stream: the frame by frame control flow of opus_decode_frame (opus_decoder.c of libopus 1.5.2, BSD-3-Clause, notice in
+// The entropy pass of one Opus stream: the frame by frame control flow of opus_decode_frame (opus_decoder.c of libopus 1.6.1, BSD-3-Clause, notice in
 // THIRD-PARTY-NOTICES.md) that depends on the coded syntax alone, the SILK syntax (SilkSyntax) and the CELT syntax (CeltSyntax). It is the state a decoder
 // carries between frames as far as it decides how the next frame is read: the mode and the redundancy of the frame before, and SILK's coding contexts.
 //

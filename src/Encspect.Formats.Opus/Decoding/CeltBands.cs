@@ -5,7 +5,7 @@ namespace Encspect.Formats.Opus.Decoding;
 
 // The shape of the bands of a CELT frame: the folding, the pulse vectors with their rotation, the angles, the stereo merge and the time-frequency changes, replayed from
 // the integers the entropy pass stored (CeltSyntax) in the order it read them. The control flow is that of quant_all_bands, quant_band, quant_band_stereo and
-// quant_partition (celt/bands.c) and exp_rotation and renormalise_vector (celt/vq.c) of libopus 1.5.2 (BSD-3-Clause, notice in THIRD-PARTY-NOTICES.md); the float work is
+// quant_partition (celt/bands.c) and exp_rotation and renormalise_vector (celt/vq.c) of libopus 1.6.1 (BSD-3-Clause, notice in THIRD-PARTY-NOTICES.md); the float work is
 // the reference's, single precision, in its order.
 internal sealed class CeltBands
 {
@@ -400,9 +400,9 @@ internal sealed class CeltBands
         int factor = spread == 1 ? 15 : spread == 2 ? 10 : 5;
         float gain = (1.0f * len) / (len + (factor * k));
         float theta = 0.5f * (gain * gain);
-        const float pi = 3.141592653f;
-        float c = (float)DetMath.Cos((0.5f * pi) * theta);
-        float s = (float)DetMath.Cos((0.5f * pi) * (1.0f - theta));
+        // celt_cos_norm of libopus 1.6.1 (celt/mathops.h): pi is a double, so the product is taken in double.
+        float c = (float)DetMath.Cos(0.5 * Math.PI * theta);
+        float s = (float)DetMath.Cos(0.5 * Math.PI * (1.0f - theta));
         int stride2 = 0;
         if (len >= 8 * stride)
         {
