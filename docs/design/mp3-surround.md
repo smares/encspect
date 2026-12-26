@@ -295,17 +295,31 @@ The rule ([plan.md](../plan.md), "One bound for measured audio after damage"): a
 
 **Decided: the decoder carries the bounds of what it does not know.**
 
-- After a loss it keeps, beside the smoothed level, a lowest and a highest possible one per channel and band. A missing element sets the level of its sets to anything from -24 to +24 dB; each later set moves both bounds by the same formula, and a band that is not steady sets both to the read level.
-- The steadiness itself is known after a missing element, since the downmix is intact. After lost or doubtful MP3 frames it has a margin: per bin 4 × (1 - a)^n times the ratio of the largest energy before and shortly after the loss to the present average, weighted as the steadiness is (n sets since the core is right again, a the constant of the 50 ms averages). A band within the margin of 0.8 takes the wider result of both cases.
+- After a loss it keeps, beside the smoothed level, a lowest and a highest possible one per channel and band. A set without a known element sets its level to anything from -24 to +24 dB; each later set moves both bounds by the same formula, and a band that is not steady sets both to the read level.
+- The steadiness itself is known where only levels are, as at an Info frame's element, since the downmix is intact. After lost or doubtful MP3 frames it has a margin: per bin (1 - a)^n times the ratio of a reference energy to the present average, weighted as the steadiness is (n sets since the core is right again, a the constant of the 50 ms averages). The reference is the energy of full-scale input, or what the averages hold where that is more, so no lost audio within full scale exceeds it. A band within the margin of 0.8 takes the wider result of both cases.
 - Samples count as good once both bounds round to the same decibels in every channel and band, and the overlap and the back channels' delay hold nothing older: 1,152 samples from the start of the last doubtful set for the front, 1,190 or 1,296 more for the back pair. Positions cannot be withheld for one channel, so the later end counts.
 - **What it gives** in the model: in 18 cases of a missing element and 24 of one or three lost MP3 frames, no sample past the span differs by more than 4 LSB; in the 24, where this was checked, every sample past it is identical. The spans are 0 to 259 sets (3.4 s), about 110 on average (1.4 s).
-- **What it cannot promise:** the margin's factor 4 is a choice, not a proof. A lost frame far louder than everything around it could defeat it; the damage tests look for that.
-- **Cost:** two more levels per channel and band, and only while something is unknown.
+- **What counts as lost or doubtful:**
+  - A failed CRC-16, lost main data, a gap, and a stream that begins after its first frames.
+  - An element with a failed CRC-12 or of a wrong length, or a stereo frame without one once elements have begun: what damaged it may have damaged the main data around it, and after dropped or repeated frames the core reads wrong main data, which this is often the only trace of. The 5.1 output can stay wrong long after the core's is right again, so the levels alone are not enough to leave out.
+  - An Info frame's element with a failed CRC-12: the undamaged decode applies it, so levels and activity start unknown.
+  - A change of version or form (which restarts the synthesis) where something is unknown: the undamaged decode may have restarted at an earlier element, so everything is unknown again.
+- **What the built decoder leaves out** (2026-12-26):
+  - One damage at a time, in encoder 1.5's and the converter's output at 44.1 and 48 kHz. The span runs from the first left-out sample to the last (audio between can be measured again for a while). No measured sample after the first left-out one differed by more than 4 LSB.
+  - 30 s files (14: moving voices, channels in turn, LFE sweep, quiet and steady tones, noise bursts, coherence pairs; 12 places each): a lost frame median 1.6 s, average 2.4 s, largest 5.7 s; a failed element 1.6, 2.3 and 6.0 s.
+  - 60 s steady files (10: tones, chords, noise, noise common to all channels, a few LSB of signal with dither, each at both rates; 12 places each): a lost frame 2.3, 2.9 and 6.9 s; a failed element 2.3, 2.8 and 7.0 s. A few LSB of signal and tones take longest, noise shortest (1.5 to 1.7 s).
+  - 187 files of 3 to 6 s, 2 places each: a lost frame 0.8, 1.0 and 7.1 s, a failed element 0.8, 1.0 and 4.5 s. Many leave out everything to the end, so these are lower bounds.
+  - The long spans come from steady material: where every band stays steady, the bounds close only by the smoothing's 2.6 % a set from a width of 48 dB, and a level near the half between two decibels keeps them open longer. The full-scale reference adds its own time, about 1.5 s on noise.
+- **What it cannot promise:**
+  - An element that says "same configuration" after a lost element with a new one is read with the old gain. Fraunhofer's encoder 1.5 and the converter write no such element; only crafted files do.
+  - Samples before the first trace of the damage: main data damaged in a frame whose element still holds are found at the next frame whose element fails, and the transform's overlap reaches about 500 samples back from a damaged frame.
+  - Damage that leaves no trace in the elements or the reservoir: whole frames dropped or repeated whose neighbors still parse (a Huffman overrun may be all the core reports), a stream cut at a frame whose main data begin in itself, and corrupted core data without a CRC-16 that damages no element.
+- **Cost:** two more levels per channel and band. They are dropped once equal, which single precision never reaches in some steady bands, so there they are held to the end of the stream.
 
 | Case | Written | Measured |
 |---|---|---|
-| Frame off, core intact | the downmix in left and right | no, nor the frames after it until the bounds agree |
-| The same, because of the CRC-12 | the same | the same, as "checksum failed" |
+| Frame off before the first element, mono, or with data that cannot be applied | the downmix in left and right | no, nor the frames after it until the bounds agree |
+| A failed CRC-12 (as "checksum failed"), a wrong length, or no element once they have begun | the same | no, as a lost unit: with the margin and the doubtful sets as after a lost frame |
 | Frames before the first usable element | the downmix | no; from the first usable element on yes, as soon as the overlap and the back channels' delay hold nothing older |
 | Lost MP3 frame, main data not available | nothing | no |
 | The frames after it (the core is right again after 1,056 samples) | not until the bounds agree ("after a gap") | from there on |
@@ -316,7 +330,6 @@ The rule ([plan.md](../plan.md), "One bound for measured audio after damage"): a
 - **A new reason,** `NoSurroundElement`, "no Surround element", beside "no SBR header" and "no fat block", for frames that are off without a failed checksum, and their span.
 - **An element whose CRC fails is not applied.** The project's rule decodes a failed unit as read; the unit here is the frame, whose downmix is decoded and written. Its levels would only enter the smoothing and make the span longer, and the reference does not apply them either.
 - **The core alone:** the downmix is written wherever the spatial data cannot be used, and never measured in a 5.1 stream. Its two full and four silent channels would mix another program into the figures.
-- **What nothing reveals** stays outside the bound: whole frames cut out without a trace in the reservoir.
 - **Second channel:** the core's spans are counted again over two-channel frames, as in mp3PRO and MP3+V.
 - The row of [damaged-units.md](damaged-units.md) is replaced in step 2.
 
@@ -405,7 +418,7 @@ In `tests/fixtures/mpeg-audio/mp3-surround/`, from signals the project makes.
 | 0. Frame reader | the five changes of [What the frame reader must change](#what-the-frame-reader-must-change), in its own pull request, before it merges | 150 lines of code, 120 of tests, 8 fixtures |
 | 1. Parser | tables, reader, decisions, nodes, statistics, series, findings, survey, format doc, article's first part, the writer script and most fixtures. The report still says stereo | 1,300 code, 900 tests, 900 scripts, about 25 fixtures |
 | 2. Decoder (built) | feed and decision, synthesis, registration, six channels in the report, off frames, work, determinism, goldens, the cross-check. After any damage everything to the end of the stream is withheld | 900 code, 600 tests, 300 scripts |
-| 3. Damage | the bounds, the spans, the damage tests, [damaged-units.md](damaged-units.md) | 300 code, 500 tests |
+| 3. Damage (built) | the bounds, the spans, the damage tests, [damaged-units.md](damaged-units.md) | 300 code, 500 tests |
 
 - For scale: MP3+V's parser and decoder were about 2,600 lines of code. This one has more syntax and no detection work left.
 - Step 2's simple rule for damage is right but wasteful; it keeps the two hard parts in separate reviews. Both steps go into 0.6.

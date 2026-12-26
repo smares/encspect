@@ -187,6 +187,8 @@
    "code": "flac.no-marker"
   }
  ],
+ "decoded_samples": 24000,
+ "decoded_pcm_md5": "6339e0d8d1e5dc3bc3b480ecfe393edb",
  "verification": {
   "default": {
    "isVerified": true,
@@ -220,7 +222,7 @@
   },
   "verify": {
    "isVerified": true,
-   "decoding": "notPossible",
+   "decoding": "decoded",
    "checksums": [
     {
      "name": "frame header CRC-8",
@@ -256,10 +258,10 @@
    "length": 43646
   }
  ],
- "description": "A stream cut out of a longer one: it starts at a frame, with no marker and no metadata.",
+ "description": "A stream cut out of a longer one: it starts at a frame, with no marker and no metadata. It is decoded from the frame headers.",
  "crosscheck": {
   "flac_test": null,
-  "decodes": false,
+  "decodes": true,
   "ffmpeg": true
  }
 }
