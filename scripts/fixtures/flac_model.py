@@ -751,8 +751,8 @@ def verification(stream, decoded):
     md5_stored = 1 if i and i["md5"] != "00" * 16 else 0
     tallies = [
         {"name": "frame header CRC-8", "covers": "header", "coversAllAudio": False, "stored": len(frames), "checked": len(frames), "failed": crc8_failed},
-        {"name": "frame CRC-16", "covers": "codedData", "coversAllAudio": not has_gap and matches and cut == 0 and unreadable == 0, "stored": len(frames), "checked": len(frames) - cut, "failed": crc16_failed},
-        {"name": "STREAMINFO MD5", "covers": "decodedAudio", "coversAllAudio": True, "stored": md5_stored, "checked": 0, "failed": 0},
+        {"name": "frame CRC-16", "covers": "codedData", "coversAllAudio": not stream.skipped and not has_gap and matches and cut == 0 and unreadable == 0, "stored": len(frames), "checked": len(frames) - cut, "failed": crc16_failed},
+        {"name": "STREAMINFO MD5", "covers": "decodedAudio", "coversAllAudio": not stream.skipped, "stored": md5_stored, "checked": 0, "failed": 0},
     ]
     status = "notRequested"
     if decoded and ((i is None and not frames) or stream.layout()[1] < 4):
