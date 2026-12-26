@@ -24,8 +24,11 @@ internal sealed class SurroundFrameDecoder : IFrameDecoder
     private SurroundConfig? _config;
     private IPcmSink? _sink;
 
-    // After any damage the measurements leave out everything to the end of the stream, under the first reason.
+    // Why the measurements leave the output out until nothing in it can differ from the undamaged decode: the first cause since it was last clean.
     private WithholdReason? _damage;
+
+    // The sets ahead that are doubtful whatever the synthesis says: its input and the core's overlap still hold what was lost or wrong.
+    private int _doubtfulSets;
 
     // Whether an element has been applied, and, where frames without one came before it, the position from which the output holds nothing of theirs.
     private bool _isStarted;
@@ -82,12 +85,19 @@ internal sealed class SurroundFrameDecoder : IFrameDecoder
         }
 
         _isFresh = false;
-        bool isApplied = Synthesize(header);
+
+        // A damaged element, or none where elements have begun, shows that the frame or its neighbors may be wrong, as with damaged main data or after dropped or
+        // repeated frames: the core's output counts as lost, and what its bit reservoir reaches into as well.
         bool isElementFailed = Record is { Status: SurroundStatus.CrcFailed };
-        if (frame.FailsChecksum || (isElementFailed && _isStarted))
+        bool isUnitLost = isElementFailed || Record is { Status: SurroundStatus.BadLength } || (Record is null && _isStarted && !header.IsMono);
+        if (frame.FailsChecksum || isUnitLost)
         {
-            _damage ??= WithholdReason.ChecksumFailed;
+            _damage ??= frame.FailsChecksum || isElementFailed ? WithholdReason.ChecksumFailed : WithholdReason.NoSurroundElement;
+            _synthesis.DoubtAudio();
+            _doubtfulSets = Math.Max(_doubtfulSets, isUnitLost ? 6 : 4);
         }
+
+        (bool isApplied, long doubtfulFrom) = Synthesize(header, frame.FirstSample, isElementFailed ? WithholdReason.ChecksumFailed : WithholdReason.NoSurroundElement);
 
         bool isSkippedSecond = isTwoChannel && Step(ref _skipSecond);
         if (Step(ref _skip) | isSkippedSecond)
@@ -96,42 +106,43 @@ internal sealed class SurroundFrameDecoder : IFrameDecoder
             return 0;
         }
 
-        Measure(frame.FirstSample, isApplied, isElementFailed ? WithholdReason.ChecksumFailed : WithholdReason.NoSurroundElement);
+        Measure(frame.FirstSample, isApplied, isElementFailed ? WithholdReason.ChecksumFailed : WithholdReason.NoSurroundElement, doubtfulFrom);
         _sink ??= _context.DeclareOutput(new PcmFormat(_stream.SampleRate, Channels, 32, SampleFormat.Float32) { ChannelLayout = ChannelLayouts.FromWaveMask(0x3F, Channels) });
         _sink.Write(new PcmBlock(frame.FirstSample, FrameSamples, Channels, FrameSamples, _planar));
         return FrameSamples;
     }
 
-    // Leaves out of the measurements what is not the stream's six channels: everything after damage, the downmix of the frames without a usable element, and the samples after
-    // those that still hold some of it (the overlap of a set and the delay of the back channels).
-    private void Measure(long firstSample, bool isApplied, WithholdReason off)
+    // Leaves out of the measurements what is not the stream's six channels: the frames without a usable element, the samples that may differ from the undamaged decode
+    // after damage (from doubtfulFrom, the start of the frame's last doubtful set: the overlap of a set and the delay of the back channels hold it on), and the
+    // samples after the first element that still hold some of the downmix before it.
+    private void Measure(long firstSample, bool isApplied, WithholdReason off, long doubtfulFrom)
     {
         if (!isApplied)
         {
-            if (_isStarted)
-            {
-                _damage ??= off;
-            }
-
             _hadOff = true;
         }
         else if (!_isStarted)
         {
             _isStarted = true;
-            _cleanFrom = _hadOff ? firstSample + FrameSamples + _synthesis.BackDelay : 0;
+            _cleanFrom = Math.Max(_cleanFrom, _hadOff ? firstSample + FrameSamples + _synthesis.BackDelay : 0);
         }
 
-        if (_damage is { } reason)
+        if (doubtfulFrom >= 0)
         {
-            _context.WithholdFromMeasurements(firstSample, FrameSamples, reason);
+            _cleanFrom = Math.Max(_cleanFrom, doubtfulFrom + (2 * SurroundSynthesis.SetSamples) + _synthesis.BackDelay);
         }
-        else if (!isApplied)
+
+        if (!isApplied)
         {
-            _context.WithholdFromMeasurements(firstSample, FrameSamples, off);
+            _context.WithholdFromMeasurements(firstSample, FrameSamples, _damage ?? off);
         }
         else if (firstSample < _cleanFrom)
         {
-            _context.WithholdFromMeasurements(firstSample, Math.Min(FrameSamples, _cleanFrom - firstSample), WithholdReason.NoSurroundElement);
+            _context.WithholdFromMeasurements(firstSample, Math.Min(FrameSamples, _cleanFrom - firstSample), _damage ?? WithholdReason.NoSurroundElement);
+        }
+        else
+        {
+            _damage = null;
         }
     }
 
@@ -145,6 +156,21 @@ internal sealed class SurroundFrameDecoder : IFrameDecoder
         }
 
         _isPrimed = true;
+        ReadOnlySpan<float> silence = stackalloc float[SurroundSynthesis.SetSamples];
+
+        // An element that failed its CRC-12 leaves what the undamaged decode applies here unknown.
+        if (!header.IsMono && _plan.Scan.IsInfoElementFailed)
+        {
+            _damage = WithholdReason.ChecksumFailed;
+            _context.AddWork(SynthesisUnits * FrameSamples * Channels);
+            for (int set = 0; set < 2; set++)
+            {
+                _synthesis.Synthesize(silence, silence, default, 0, 0, _planar, FrameSamples, true);
+            }
+
+            return;
+        }
+
         if (header.IsMono || _plan.Scan.InfoElement is not { } record)
         {
             return;
@@ -160,7 +186,6 @@ internal sealed class SurroundFrameDecoder : IFrameDecoder
 
         _context.AddWork(SynthesisUnits * FrameSamples * Channels);
         _config = data.Config;
-        ReadOnlySpan<float> silence = stackalloc float[SurroundSynthesis.SetSamples];
         for (int set = 0; set < 2; set++)
         {
             _synthesis.Synthesize(silence, silence, data.Indices.AsSpan(SurroundSyntax.Index(set, 0, 0), SurroundSyntax.LevelParameters * SurroundSyntax.Bands),
@@ -171,7 +196,7 @@ internal sealed class SurroundFrameDecoder : IFrameDecoder
     private SurroundRecord? Record => _plan.Current >= 0 && _plan.Current < _plan.Scan.Records.Count ? _plan.Scan.Records[_plan.Current] : null;
 
     // The frame's two sets through the synthesis: with the element's levels where the parser decided it applies, else as the downmix. Returns whether it was applied.
-    private bool Synthesize(MpegHeader header)
+    private (bool IsApplied, long DoubtfulFrom) Synthesize(MpegHeader header, long firstSample, WithholdReason off)
     {
         bool isApplied = false;
         SurroundData data = _data;
@@ -190,26 +215,58 @@ internal sealed class SurroundFrameDecoder : IFrameDecoder
             isApplied = data is { Error: SurroundError.None, HasLevels: true, Config: not null };
         }
 
+        // The undamaged decode read an element where this one is broken, or missing once elements have begun; a mono frame has none in either.
+        bool isElementUnknown = !isApplied && !header.IsMono && (_isStarted || Record is { Status: SurroundStatus.CrcFailed or SurroundStatus.BadLength });
+        if (isElementUnknown)
+        {
+            _damage ??= off;
+        }
+
         if (isApplied)
         {
             if (_config is { } before && data.Config!.Restarts(before))
             {
-                _synthesis = new SurroundSynthesis(_stream.SampleRate);
+                Restart();
             }
 
             _config = data.Config;
         }
 
         float[] core = _core.Planar;
+        long doubtfulFrom = -1;
         for (int set = 0; set < 2; set++)
         {
             int at = set * SurroundSynthesis.SetSamples;
             ReadOnlySpan<short> levels = isApplied ? data.Indices.AsSpan(SurroundSyntax.Index(set, 0, 0), SurroundSyntax.LevelParameters * SurroundSyntax.Bands) : default;
-            _synthesis.Synthesize(core.AsSpan(at, SurroundSynthesis.SetSamples), core.AsSpan(FrameDecoder.PlanarStride + at, SurroundSynthesis.SetSamples), levels,
-                isApplied ? data.Active[set] : 0, isApplied ? data.Config!.Gain : 0, _planar.AsSpan(at), FrameSamples);
+            // While damage still enters the averages, the margin does not fade.
+            if (_doubtfulSets > 0)
+            {
+                _synthesis.DoubtAudio();
+            }
+
+            bool isCertain = _synthesis.Synthesize(core.AsSpan(at, SurroundSynthesis.SetSamples), core.AsSpan(FrameDecoder.PlanarStride + at, SurroundSynthesis.SetSamples),
+                levels, isApplied ? data.Active[set] : 0, isApplied ? data.Config!.Gain : 0, _planar.AsSpan(at), FrameSamples, isElementUnknown);
+            if (Step(ref _doubtfulSets) || !isCertain)
+            {
+                doubtfulFrom = firstSample + at;
+            }
         }
 
-        return isApplied;
+        return (isApplied, doubtfulFrom);
+    }
+
+    // A change of version or form restarts the synthesis. Where the output is not certain, the undamaged decode may have restarted at an earlier element than
+    // this one, so nothing is known.
+    private void Restart()
+    {
+        if (_damage is null)
+        {
+            _synthesis = new SurroundSynthesis(_stream.SampleRate);
+            return;
+        }
+
+        _synthesis = SurroundSynthesis.AfterLoss(_stream.SampleRate, _synthesis);
+        _doubtfulSets = Math.Max(_doubtfulSets, 3);
     }
 
     // Each sample times 1 plus up to 2^-21 either way, from a linear congruential generator that runs through the stream.
@@ -229,7 +286,9 @@ internal sealed class SurroundFrameDecoder : IFrameDecoder
 
         _skip = 1;
         _skipSecond = 1;
-        _synthesis = new SurroundSynthesis(_stream.SampleRate);
+        // The frame that is skipped and the next one's first set, whose input reaches back into it.
+        _doubtfulSets = Math.Max(_doubtfulSets, 3);
+        _synthesis = SurroundSynthesis.AfterLoss(_stream.SampleRate, _synthesis);
     }
 
     private static bool Step(ref int left)

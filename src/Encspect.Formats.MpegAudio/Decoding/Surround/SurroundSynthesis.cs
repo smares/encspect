@@ -35,7 +35,13 @@ internal sealed class SurroundSynthesis
     private readonly double[] _crossIm = new double[SurroundKernels.Bins];
     private readonly double _averageFactor;
     private readonly float _smoothingFactor;
+
+    // The power of a bin of the sum of the two channels at full scale, which no lost audio within full scale exceeds.
+    private readonly double _fullScalePower;
     private readonly double _activityFactor;
+
+    // What is not known after damage, null where nothing is.
+    private SurroundBounds? _bounds;
 
     private readonly float[,] _memory = new float[Channels, SurroundSyntax.Bands];
     private readonly double[] _activity = new double[Channels];
@@ -60,6 +66,13 @@ internal sealed class SurroundSynthesis
             _window[n] = n < Flat || n >= SetSamples ? DetMath.Sin(Math.PI * at / 896) : 1.0;
         }
 
+        double windowSum = 0;
+        foreach (double weight in _window)
+        {
+            windowSum += weight;
+        }
+
+        _fullScalePower = 4 * windowSum * windowSum;
         _averageFactor = SetSamples / (0.050 * sampleRate);
         _smoothingFactor = (float)(SetSamples / (0.500 * sampleRate));
         _activityFactor = SetSamples / (0.01865 * sampleRate);
@@ -74,33 +87,76 @@ internal sealed class SurroundSynthesis
         Array.Fill(_activity, 1.0);
     }
 
+    // The synthesis after audio of the stream was lost, or at a start that misses what came before, or at a restart that damage may have moved: it starts afresh and
+    // knows no level or activity.
+    public static SurroundSynthesis AfterLoss(int sampleRate, SurroundSynthesis before)
+    {
+        var synthesis = new SurroundSynthesis(sampleRate);
+        var bounds = new SurroundBounds(synthesis._memory, synthesis._activity);
+        bounds.Lose();
+        before.Reference(bounds);
+        synthesis._bounds = bounds;
+        return synthesis;
+    }
+
+    // The core's output is wrong from here on though the levels are read: the steadiness has a margin.
+    public void DoubtAudio()
+    {
+        _bounds ??= new SurroundBounds(_memory, _activity);
+        Reference(_bounds);
+        _bounds.StartMargin();
+    }
+
+    // The energy the margin is measured against: full scale, and what the averages hold where that is more.
+    private void Reference(SurroundBounds bounds)
+    {
+        for (int k = 0; k < SurroundKernels.Bins; k++)
+        {
+            bounds.Reference[k] = Math.Max(bounds.Reference[k], Math.Max(_fullScalePower, Math.Max(_previousPower[k], _sumPower[k])));
+        }
+    }
+
     // The samples the back channels lag behind the front ones.
     public int BackDelay => _delay[0].Length;
 
     // Synthesizes one set of the two downmix channels into the six channels' 576 samples at output, channel c from c * stride on. levels is null for a set that is off;
     // otherwise it holds the set's level indices 0 to 16 (parameter, band) and active its channels' flags, channel 0 in bit 5.
     [MethodImpl(MethodImplOptions.AggressiveOptimization)]
-    public void Synthesize(ReadOnlySpan<float> left, ReadOnlySpan<float> right, ReadOnlySpan<short> levels, int active, double downmixGain, Span<float> output, int stride)
+    public bool Synthesize(ReadOnlySpan<float> left, ReadOnlySpan<float> right, ReadOnlySpan<short> levels, int active, double downmixGain, Span<float> output, int stride,
+        bool isElementUnknown = false)
     {
         Analyze(0, left);
         Analyze(1, right);
         Steadiness();
         if (levels.IsEmpty)
         {
+            if (isElementUnknown)
+            {
+                _bounds ??= new SurroundBounds(_memory, _activity);
+                _bounds.Unknown(_steadiness, _smoothingFactor, _activityFactor);
+            }
+
             for (int c = 0; c < Channels; c++)
             {
                 Apply(c, c < 2 ? c : -1, null, output.Slice(c * stride, SetSamples));
             }
 
-            return;
+            return _bounds is null;
         }
 
-        Gains(levels, active, downmixGain);
+        bool isCertain = Gains(levels, active, downmixGain);
         for (int c = 0; c < Channels; c++)
         {
             // Left and back left come from the left downmix, right and back right from the right, center and LFE from their sum.
             Apply(c, c is 0 or 4 ? 0 : c is 1 or 5 ? 1 : 2, _gain, output.Slice(c * stride, SetSamples));
         }
+
+        if (isCertain && _bounds?.IsDone() == true)
+        {
+            _bounds = null;
+        }
+
+        return isCertain;
     }
 
     [MethodImpl(MethodImplOptions.AggressiveOptimization)]
@@ -158,14 +214,49 @@ internal sealed class SurroundSynthesis
 
             _steadiness[b] = (weighted + 1e-20) / (weights + 1e-20);
         }
+
+        if (_bounds is { } bounds)
+        {
+            Margins(bounds);
+        }
+    }
+
+    // Each band's margin on its steadiness: per bin the averages' factor to the power of the sets since, times the reference energy over the present one,
+    // weighted as the steadiness is.
+    [MethodImpl(MethodImplOptions.AggressiveOptimization)]
+    private void Margins(SurroundBounds bounds)
+    {
+        ReadOnlySpan<int> ends = _bandEnds.Span;
+        bool isEarly = bounds.MarginLeft > 0.1;
+        bounds.Fade(1 - _averageFactor);
+        for (int b = 0, k = 0; b < SurroundSyntax.Bands; b++)
+        {
+            double weighted = 0;
+            double weights = 0;
+            for (; k < ends[b]; k++)
+            {
+                double present = Math.Max(_previousPower[k], _sumPower[k]);
+                if (isEarly)
+                {
+                    bounds.Reference[k] = Math.Max(bounds.Reference[k], present);
+                }
+
+                double weight = (_previousRe[k] * _previousRe[k]) + (_previousIm[k] * _previousIm[k]) + _previousPower[k];
+                weighted += weight * bounds.MarginLeft * bounds.Reference[k] / (present + 1e-20);
+                weights += weight;
+            }
+
+            bounds.Margin[b] = weighted / (weights + 1e-20);
+        }
     }
 
     private static double Flush(double value) => Math.Abs(value) < 1e-30 ? 0 : value;
 
     // The six channels' gains per band (docs/design/mp3-surround.md, "Synthesis", steps 3 to 5).
     [MethodImpl(MethodImplOptions.AggressiveOptimization)]
-    private void Gains(ReadOnlySpan<short> levels, int active, double downmixGain)
+    private bool Gains(ReadOnlySpan<short> levels, int active, double downmixGain)
     {
+        bool isCertain = true;
         ReadOnlySpan<int> ends = _bandEnds.Span;
         Span<double> gain = _gain;
         Span<double> powers = stackalloc double[3];
@@ -181,6 +272,15 @@ internal sealed class SurroundSynthesis
                     level = parameter == SurroundSyntax.LfeParameter && b > 0 ? 25 : (levels[(parameter * SurroundSyntax.Bands) + (parameter == SurroundSyntax.LfeParameter ? 0 : b)] - 8) * 3;
                 }
 
+                float undamaged = 0;
+                bool isBounded = _bounds is not null && c > 0 && !(c == 3 && b > 0);
+                if (isBounded)
+                {
+                    bool isOne = _bounds!.Level(c, b, (float)level, _steadiness[b], _smoothingFactor, out undamaged);
+                    isCertain &= isOne;
+                    isBounded = isOne;
+                }
+
                 if (_steadiness[b] > 0.8)
                 {
                     // The smoothing is in single precision: its result is rounded to whole decibels and can lie on an exact half.
@@ -189,6 +289,12 @@ internal sealed class SurroundSynthesis
                     float kept = one * _memory[c, b];
                     float read = factor * (float)level;
                     level = kept + read;
+                }
+
+                // Where the bounds round to one decibel, the undamaged decode's level is one of them.
+                if (isBounded)
+                {
+                    level = undamaged;
                 }
 
                 _memory[c, b] = (float)Flush(level);
@@ -232,12 +338,21 @@ internal sealed class SurroundSynthesis
             double on = (active >> (5 - c)) & 1;
             double kept = ((1 - _activityFactor) * on) + (_activityFactor * _activity[c]);
             _activity[c] = Flush(Math.Max(on, kept));
+            if (_bounds is not null)
+            {
+                bool isOne = _bounds.Activity(c, on, _activityFactor, out double activity);
+                isCertain &= isOne;
+                _activity[c] = isOne ? activity : _activity[c];
+            }
+
             double fade = _activity[c] < 0.001 ? 0 : _activity[c];
             for (int b = 0; b < SurroundSyntax.Bands; b++)
             {
                 gain[(c * SurroundSyntax.Bands) + b] *= fade * sqrtSix;
             }
         }
+
+        return isCertain;
     }
 
     // The channel's set from its base spectrum (0 left, 1 right, 2 their sum, -1 none) times its gains over the bins: inverse transform, window and overlap-add, and the delay of
