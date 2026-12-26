@@ -3,7 +3,7 @@ using static Encspect.Formats.Opus.SilkMath;
 namespace Encspect.Formats.Opus.Decoding;
 
 // The resampler that takes SILK's output from its internal rate (8, 12 or 16 kHz) to 48 kHz (silk/resampler.c, resampler_private_IIR_FIR.c, resampler_private_up2_HQ.c and
-// resampler_rom.c of libopus 1.5.2, BSD-3-Clause, notice in THIRD-PARTY-NOTICES.md): a 2x upsampler of two all-pass chains, then an interpolating FIR with 12 phases. Integer
+// resampler_rom.c of libopus 1.6.1, BSD-3-Clause, notice in THIRD-PARTY-NOTICES.md): a 2x upsampler of two all-pass chains, then an interpolating FIR with 12 phases. Integer
 // code, exact in every port.
 internal sealed class Resampler
 {

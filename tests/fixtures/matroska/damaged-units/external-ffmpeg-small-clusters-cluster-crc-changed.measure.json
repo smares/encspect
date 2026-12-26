@@ -21,8 +21,8 @@
       "rows": {
         "unit": "dB",
         "valuesPerUnit": 10,
-        "combined": "sha256:d31d8e5a84ca3d718765248b0a5e3beedbd4d338dc2c641d481630a866f0aa01",
-        "perChannel": ["sha256:33a37598fdf90b41ad3fa60bfe25fa95b06a0adb1a40cbbf13d58f9b8439b390", "sha256:8cc28f31e1670f9dea2c6dc3253e20ee727d53db5a28dd08fb8a65e08923e7ab"]
+        "combined": "sha256:49cc90010c8a0bd3e54658b2fbdcb175a6f099cf57d268b1e5b5d87cccd295c0",
+        "perChannel": ["sha256:5e8418a9601d3c71ee234da6bdb28392b8444760f5fe3a6b32765c50271fa9af", "sha256:93ae9e8d1c4050870d90bada9a5ebebd86bf5316856c67032549314c8dfeee21"]
       },
       "cutoff": {
         "isFound": true,
@@ -165,7 +165,7 @@
             "unit": "dB"
           },
           "topStep": {
-            "value": 7.8,
+            "value": 7.9,
             "unit": "dB"
           },
           "slope": {
@@ -210,8 +210,8 @@
         "rows": {
           "unit": "dB",
           "valuesPerUnit": 10,
-          "mid": "sha256:de379647c397361d4c0c7b71ae7c57b4e62d9762e7503a7d78615127f5aa1116",
-          "side": "sha256:569ed30ba4eb473b143aea2abfaeb3686e1845012fe288d5b8d56ea38639088c"
+          "mid": "sha256:14b5723e073b0280928b5668bb77402c0755b4f0aae1d3a87ba4ef93536b9bd1",
+          "side": "sha256:20940647fac36f88550c2ae2ea73d8b1c1d684f138705a60beb343809139b0f5"
         },
         "midCutoff": {
           "isFound": true,
@@ -294,7 +294,7 @@
           "rowShares": {
             "unit": "%",
             "valuesPerUnit": 10,
-            "values": "sha256:6357e3a790153b7c354e8bbc8a28ebb1d2b5867900daf6d459f02e1f0198e061"
+            "values": "sha256:dc6614f2b8b4e405720b7a979aed77fa484a91a94e51974ee0434b7fa4b7b319"
           }
         }
       },
@@ -320,12 +320,12 @@
         "rows": {
           "unit": "%",
           "valuesPerUnit": 10,
-          "values": "sha256:8b4de6cffbd93eaa18990b86b08c891decd7a3b5cd273d5ffb2d713a749ddf53"
+          "values": "sha256:fa3fd12e208c80782af9b0e841b72a1b29caa8915e1cae43378c99a6e2c58bfb"
         },
         "shares": {
           "unit": "%",
           "valuesPerUnit": 10,
-          "values": "sha256:dc42d7f8cfdd281e93b41c95632012374923da4f7423c27b3754ab8ae050e8be"
+          "values": "sha256:793259bc0a03074a635955ffa9d1e300f7d1993dc34ff0a522b2ca00d3a04034"
         },
         "stated": {
           "median": {
@@ -498,7 +498,7 @@
       "unit": "dB",
       "valueOffset": 200,
       "noData": 0,
-      "power": "sha256:43b478400650f3b21f1fe49354fc25d8f6680195dcd026cfa11de134d90fe0ef"
+      "power": "sha256:5bf9a3ddfedb10c66f2a46b20ee044759333ed6aa0dfe392eb82e2f952a92b48"
     },
     "waveform": {
       "columns": 36,

@@ -2,7 +2,7 @@ using System.Runtime.CompilerServices;
 
 namespace Encspect.Formats.Opus.Decoding;
 
-// The complex FFT and the inverse MDCT of CELT (celt/kiss_fft.c, mdct.c and _kiss_fft_guts.h of libopus 1.5.2, derived from KISS FFT: BSD-3-Clause, Copyright (c) 2003-2010
+// The complex FFT and the inverse MDCT of CELT (celt/kiss_fft.c, mdct.c and _kiss_fft_guts.h of libopus 1.6.1, derived from KISS FFT: BSD-3-Clause, Copyright (c) 2003-2010
 // Mark Borgerding, and libopus's own BSD-3-Clause, notices in THIRD-PARTY-NOTICES.md). Single precision, every butterfly in the order of the reference, so that the output
 // is the same on every platform; the twiddles and the bit reversal tables are the reference's own (OpusTables.cs).
 internal sealed class KissFft

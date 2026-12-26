@@ -1,49 +1,751 @@
 {
  "goldens": [
-  "tests/fixtures/ogg/external-libopus-ambisonics-o1-stereo.report.json",
-  "tests/fixtures/ogg/external-libopus-ambisonics-o1.report.json",
-  "tests/fixtures/ogg/external-libopus-ambisonics-o2-stereo.report.json",
-  "tests/fixtures/ogg/external-libopus-ambisonics-o2.report.json",
-  "tests/fixtures/ogg/external-libopus-ambisonics-o3-stereo.report.json",
-  "tests/fixtures/ogg/external-libopus-ambisonics-o3.report.json",
-  "tests/fixtures/ogg/external-libopus-mono-mode-switches.report.json",
-  "tests/fixtures/ogg/external-libopus-mono-silk-60ms-fec.report.json",
-  "tests/fixtures/ogg/external-libopus-mono-silk-dtx.report.json",
-  "tests/fixtures/ogg/external-libopus-stereo-hybrid-20ms.report.json",
-  "tests/fixtures/ogg/external-libopus-stereo-silk-20ms-fec.report.json",
-  "tests/fixtures/ogg/external-libopus-stereo-silk-40ms-fec.report.json",
-  "tests/fixtures/ogg/external-libopus-stereo-silk-60ms-fec.report.json",
-  "tests/fixtures/ogg/external-opusenc-bandlimited-speech-24-4-hard-cbr.report.json",
-  "tests/fixtures/ogg/external-opusenc-hard-cbr-celt-to-silk.report.json",
-  "tests/fixtures/ogg/external-opusenc-speech.report.json",
-  "tests/fixtures/ogg/external-opusenc-varied-24-4-hard-cbr.report.json",
-  "tests/fixtures/ogg/external-opusenc-wideband-celt-to-silk.report.json",
-  "tests/fixtures/ogg/external-opusenc-wideband-silk-to-celt.report.json",
-  "tests/fixtures/ogg/hydrogenaudio/07_channels-7_1.report.json"
+  "tests/fixtures/ogg/damaged-units/external-libopus-stereo-hybrid-20ms-repaged-page-crc-changed.decode.json",
+  "tests/fixtures/ogg/external-ffmpeg-libopus-ambisonics.decode.json",
+  "tests/fixtures/ogg/external-ffmpeg-libopus-bitexact.decode.json",
+  "tests/fixtures/ogg/external-ffmpeg-libopus.decode.json",
+  "tests/fixtures/ogg/external-ffmpeg-opus.decode.json",
+  "tests/fixtures/ogg/external-ffmpeg-opus.measure.json",
+  "tests/fixtures/ogg/external-libopus-ambisonics-o1-stereo.decode.json",
+  "tests/fixtures/ogg/external-libopus-ambisonics-o1.decode.json",
+  "tests/fixtures/ogg/external-libopus-ambisonics-o2-stereo.decode.json",
+  "tests/fixtures/ogg/external-libopus-ambisonics-o2.decode.json",
+  "tests/fixtures/ogg/external-libopus-ambisonics-o3-stereo.decode.json",
+  "tests/fixtures/ogg/external-libopus-ambisonics-o3.decode.json",
+  "tests/fixtures/ogg/external-libopus-mono-mode-switches.decode.json",
+  "tests/fixtures/ogg/external-libopus-mono-silk-60ms-fec.decode.json",
+  "tests/fixtures/ogg/external-libopus-stereo-celt-lowdelay.decode.json",
+  "tests/fixtures/ogg/external-libopus-stereo-hybrid-20ms.decode.json",
+  "tests/fixtures/ogg/external-opusenc-16-harmonic.decode.json",
+  "tests/fixtures/ogg/external-opusenc-16-pink-side-12-db.decode.json",
+  "tests/fixtures/ogg/external-opusenc-24-mono.decode.json",
+  "tests/fixtures/ogg/external-opusenc-24-pink-equal.decode.json",
+  "tests/fixtures/ogg/external-opusenc-24-pink-equal.measure.json",
+  "tests/fixtures/ogg/external-opusenc-24-pink-side-12-db.decode.json",
+  "tests/fixtures/ogg/external-opusenc-24-pink-side-12-db.measure.json",
+  "tests/fixtures/ogg/external-opusenc-32-harmonic.decode.json",
+  "tests/fixtures/ogg/external-opusenc-32-pink-side-12-db.decode.json",
+  "tests/fixtures/ogg/external-opusenc-51.decode.json",
+  "tests/fixtures/ogg/external-opusenc-96.decode.json",
+  "tests/fixtures/ogg/external-opusenc-bandlimited-speech-24-4-hard-cbr.decode.json",
+  "tests/fixtures/ogg/external-opusenc-cvbr.decode.json",
+  "tests/fixtures/ogg/external-opusenc-cvbr.measure.json",
+  "tests/fixtures/ogg/external-opusenc-hard-cbr-celt-to-silk.decode.json",
+  "tests/fixtures/ogg/external-opusenc-hard-cbr.decode.json",
+  "tests/fixtures/ogg/external-opusenc-hard-cbr.measure.json",
+  "tests/fixtures/ogg/external-opusenc-music-5ms.decode.json",
+  "tests/fixtures/ogg/external-opusenc-music-5ms.measure.json",
+  "tests/fixtures/ogg/external-opusenc-replaygain.decode.json",
+  "tests/fixtures/ogg/external-opusenc-varied-24-4-hard-cbr.decode.json",
+  "tests/fixtures/ogg/external-opusenc-wideband-celt-to-silk.decode.json",
+  "tests/fixtures/ogg/external-opusenc-wideband-silk-to-celt.decode.json",
+  "tests/fixtures/ogg/hydrogenaudio/07_channels-4_0_quad.decode.json",
+  "tests/fixtures/ogg/hydrogenaudio/07_channels-7_1.decode.json",
+  "tests/fixtures/ogg/opus-ambisonics-family-2.decode.json",
+  "tests/fixtures/ogg/opus-ambisonics-family-3-dense.decode.json",
+  "tests/fixtures/ogg/opus-ambisonics-family-3-fewer-decoded.decode.json",
+  "tests/fixtures/ogg/opus-ambisonics-family-3-more-decoded.decode.json",
+  "tests/fixtures/ogg/opus-ambisonics-family-3.decode.json",
+  "tests/fixtures/ogg/opus-cut-last-packet.decode.json",
+  "tests/fixtures/ogg/opus-cut-mid-page.decode.json",
+  "tests/fixtures/ogg/opus-empty-first-frame.decode.json",
+  "tests/fixtures/ogg/opus-empty-page-bad-crc.decode.json",
+  "tests/fixtures/ogg/opus-empty-pages-between.decode.json",
+  "tests/fixtures/ogg/opus-encoder-fields.decode.json",
+  "tests/fixtures/ogg/opus-encoder-other-format.decode.json",
+  "tests/fixtures/ogg/opus-encoder-vendor-wins.decode.json",
+  "tests/fixtures/ogg/opus-family-255.decode.json",
+  "tests/fixtures/ogg/opus-gap-then-end-page.decode.json",
+  "tests/fixtures/ogg/opus-granule-edges.decode.json",
+  "tests/fixtures/ogg/opus-head-invalid.decode.json",
+  "tests/fixtures/ogg/opus-multistream-51.decode.json",
+  "tests/fixtures/ogg/opus-multistream-empty-frames.decode.json",
+  "tests/fixtures/ogg/opus-packets-corrupt.decode.json",
+  "tests/fixtures/ogg/opus-r128-gains.decode.json",
+  "tests/fixtures/ogg/opus-r128-invalid.decode.json",
+  "tests/fixtures/ogg/opus-start-negative-crc-failed.decode.json",
+  "tests/fixtures/ogg/opus-stereo-cbr.decode.json",
+  "tests/fixtures/ogg/opus-tags-variants.decode.json",
+  "tests/fixtures/ogg/opus-toc-configs.decode.json",
+  "tests/fixtures/ogg/opus-writer-claims-differ.decode.json",
+  "tests/fixtures/ogg/opus-zero-frames-packet.decode.json"
  ],
- "added": [
+ "changed": [
   {
-   "scope": "stream",
-   "array": "series",
-   "name": "Pitch"
+   "scope": "decode",
+   "fields": [
+    "pcmSha256"
+   ],
+   "goldens": [
+    "tests/fixtures/ogg/damaged-units/external-libopus-stereo-hybrid-20ms-repaged-page-crc-changed.decode.json",
+    "tests/fixtures/ogg/external-ffmpeg-libopus-ambisonics.decode.json",
+    "tests/fixtures/ogg/external-ffmpeg-libopus-bitexact.decode.json",
+    "tests/fixtures/ogg/external-ffmpeg-libopus.decode.json",
+    "tests/fixtures/ogg/external-ffmpeg-opus.decode.json",
+    "tests/fixtures/ogg/external-libopus-ambisonics-o1-stereo.decode.json",
+    "tests/fixtures/ogg/external-libopus-ambisonics-o1.decode.json",
+    "tests/fixtures/ogg/external-libopus-ambisonics-o2-stereo.decode.json",
+    "tests/fixtures/ogg/external-libopus-ambisonics-o2.decode.json",
+    "tests/fixtures/ogg/external-libopus-ambisonics-o3-stereo.decode.json",
+    "tests/fixtures/ogg/external-libopus-ambisonics-o3.decode.json",
+    "tests/fixtures/ogg/external-libopus-mono-mode-switches.decode.json",
+    "tests/fixtures/ogg/external-libopus-mono-silk-60ms-fec.decode.json",
+    "tests/fixtures/ogg/external-libopus-stereo-celt-lowdelay.decode.json",
+    "tests/fixtures/ogg/external-libopus-stereo-hybrid-20ms.decode.json",
+    "tests/fixtures/ogg/external-opusenc-16-harmonic.decode.json",
+    "tests/fixtures/ogg/external-opusenc-16-pink-side-12-db.decode.json",
+    "tests/fixtures/ogg/external-opusenc-24-mono.decode.json",
+    "tests/fixtures/ogg/external-opusenc-24-pink-equal.decode.json",
+    "tests/fixtures/ogg/external-opusenc-24-pink-side-12-db.decode.json",
+    "tests/fixtures/ogg/external-opusenc-32-harmonic.decode.json",
+    "tests/fixtures/ogg/external-opusenc-32-pink-side-12-db.decode.json",
+    "tests/fixtures/ogg/external-opusenc-51.decode.json",
+    "tests/fixtures/ogg/external-opusenc-96.decode.json",
+    "tests/fixtures/ogg/external-opusenc-bandlimited-speech-24-4-hard-cbr.decode.json",
+    "tests/fixtures/ogg/external-opusenc-cvbr.decode.json",
+    "tests/fixtures/ogg/external-opusenc-hard-cbr-celt-to-silk.decode.json",
+    "tests/fixtures/ogg/external-opusenc-hard-cbr.decode.json",
+    "tests/fixtures/ogg/external-opusenc-music-5ms.decode.json",
+    "tests/fixtures/ogg/external-opusenc-replaygain.decode.json",
+    "tests/fixtures/ogg/external-opusenc-varied-24-4-hard-cbr.decode.json",
+    "tests/fixtures/ogg/external-opusenc-wideband-celt-to-silk.decode.json",
+    "tests/fixtures/ogg/external-opusenc-wideband-silk-to-celt.decode.json",
+    "tests/fixtures/ogg/hydrogenaudio/07_channels-4_0_quad.decode.json",
+    "tests/fixtures/ogg/hydrogenaudio/07_channels-7_1.decode.json",
+    "tests/fixtures/ogg/opus-ambisonics-family-2.decode.json",
+    "tests/fixtures/ogg/opus-ambisonics-family-3-dense.decode.json",
+    "tests/fixtures/ogg/opus-ambisonics-family-3-fewer-decoded.decode.json",
+    "tests/fixtures/ogg/opus-ambisonics-family-3-more-decoded.decode.json",
+    "tests/fixtures/ogg/opus-ambisonics-family-3.decode.json",
+    "tests/fixtures/ogg/opus-cut-last-packet.decode.json",
+    "tests/fixtures/ogg/opus-cut-mid-page.decode.json",
+    "tests/fixtures/ogg/opus-empty-first-frame.decode.json",
+    "tests/fixtures/ogg/opus-empty-page-bad-crc.decode.json",
+    "tests/fixtures/ogg/opus-empty-pages-between.decode.json",
+    "tests/fixtures/ogg/opus-encoder-fields.decode.json",
+    "tests/fixtures/ogg/opus-encoder-other-format.decode.json",
+    "tests/fixtures/ogg/opus-encoder-vendor-wins.decode.json",
+    "tests/fixtures/ogg/opus-family-255.decode.json",
+    "tests/fixtures/ogg/opus-gap-then-end-page.decode.json",
+    "tests/fixtures/ogg/opus-granule-edges.decode.json",
+    "tests/fixtures/ogg/opus-head-invalid.decode.json",
+    "tests/fixtures/ogg/opus-multistream-51.decode.json",
+    "tests/fixtures/ogg/opus-multistream-empty-frames.decode.json",
+    "tests/fixtures/ogg/opus-packets-corrupt.decode.json",
+    "tests/fixtures/ogg/opus-r128-gains.decode.json",
+    "tests/fixtures/ogg/opus-r128-invalid.decode.json",
+    "tests/fixtures/ogg/opus-start-negative-crc-failed.decode.json",
+    "tests/fixtures/ogg/opus-stereo-cbr.decode.json",
+    "tests/fixtures/ogg/opus-tags-variants.decode.json",
+    "tests/fixtures/ogg/opus-toc-configs.decode.json",
+    "tests/fixtures/ogg/opus-writer-claims-differ.decode.json",
+    "tests/fixtures/ogg/opus-zero-frames-packet.decode.json"
+   ],
+   "reason": "The Opus decoder follows libopus 1.6.1, whose pi is a double where 1.5.2's is a float, in the MDCT and FFT twiddles and in exp_rotation: the decoded samples of CELT move by up to 0.57 of a 16-bit step (at a concealed mode change), less than 0.02 elsewhere."
   },
   {
-   "scope": "node",
-   "parent": [
-    "Ogg",
-    "Logical Stream",
-    "Statistics"
+   "scope": "measurement",
+   "path": [
+    "spectrum",
+    "rows"
    ],
-   "name": "Shortest Pitch"
+   "fields": [
+    "combined"
+   ],
+   "to": "sha256:89633058c57f7b34ce259740078b032b02adc46509a8571b67f5e4e57ded01f0",
+   "goldens": [
+    "tests/fixtures/ogg/external-ffmpeg-opus.measure.json"
+   ],
+   "reason": "The Opus decoder follows libopus 1.6.1, whose pi is a double where 1.5.2's is a float, in the MDCT and FFT twiddles and in exp_rotation: the decoded samples of CELT move by up to 0.57 of a 16-bit step (at a concealed mode change), less than 0.02 elsewhere."
   },
   {
-   "scope": "node",
-   "parent": [
-    "Ogg",
-    "Logical Stream",
-    "Statistics"
+   "scope": "measurement",
+   "path": [
+    "spectrum",
+    "rows"
    ],
-   "name": "Longest Pitch"
+   "fields": [
+    "perChannel"
+   ],
+   "to": [
+    "sha256:4a7529292b743dfffe3c3b95eb3b38e2106274a7350724fd07147a1c40c50213",
+    "sha256:226f97cca36b58d38a6d1f6201b1dd690a8a824f0470e9232205ec957499b210"
+   ],
+   "goldens": [
+    "tests/fixtures/ogg/external-ffmpeg-opus.measure.json"
+   ],
+   "reason": "The Opus decoder follows libopus 1.6.1, whose pi is a double where 1.5.2's is a float, in the MDCT and FFT twiddles and in exp_rotation: the decoded samples of CELT move by up to 0.57 of a 16-bit step (at a concealed mode change), less than 0.02 elsewhere."
+  },
+  {
+   "scope": "measurement",
+   "path": [
+    "spectrum",
+    "midSide",
+    "rows"
+   ],
+   "fields": [
+    "mid"
+   ],
+   "to": "sha256:e0d0b3559f94af7d3067a6f24095a755210efae5413a6849bc877d9231d9f2cc",
+   "goldens": [
+    "tests/fixtures/ogg/external-ffmpeg-opus.measure.json"
+   ],
+   "reason": "The Opus decoder follows libopus 1.6.1, whose pi is a double where 1.5.2's is a float, in the MDCT and FFT twiddles and in exp_rotation: the decoded samples of CELT move by up to 0.57 of a 16-bit step (at a concealed mode change), less than 0.02 elsewhere."
+  },
+  {
+   "scope": "measurement",
+   "path": [
+    "spectrum",
+    "midSide",
+    "rows"
+   ],
+   "fields": [
+    "side"
+   ],
+   "to": "sha256:520905d8888e61983d40605dbbcbd649ecdf832f002fa6f57cca1b559d602254",
+   "goldens": [
+    "tests/fixtures/ogg/external-ffmpeg-opus.measure.json"
+   ],
+   "reason": "The Opus decoder follows libopus 1.6.1, whose pi is a double where 1.5.2's is a float, in the MDCT and FFT twiddles and in exp_rotation: the decoded samples of CELT move by up to 0.57 of a 16-bit step (at a concealed mode change), less than 0.02 elsewhere."
+  },
+  {
+   "scope": "measurement",
+   "path": [
+    "spectrum",
+    "coherence",
+    "rows"
+   ],
+   "fields": [
+    "values"
+   ],
+   "to": "sha256:0cac05a7fc9e2aa756a7f0b35d02754ab5e5364a2fd93e8e1571f6007f556327",
+   "goldens": [
+    "tests/fixtures/ogg/external-ffmpeg-opus.measure.json"
+   ],
+   "reason": "The Opus decoder follows libopus 1.6.1, whose pi is a double where 1.5.2's is a float, in the MDCT and FFT twiddles and in exp_rotation: the decoded samples of CELT move by up to 0.57 of a 16-bit step (at a concealed mode change), less than 0.02 elsewhere."
+  },
+  {
+   "scope": "measurement",
+   "path": [
+    "spectrogram"
+   ],
+   "fields": [
+    "power"
+   ],
+   "to": "sha256:6bfb8d576dc573890aef5afb49dfcdcb8cb6b916a3ec62978349c294edc93af3",
+   "goldens": [
+    "tests/fixtures/ogg/external-ffmpeg-opus.measure.json"
+   ],
+   "reason": "The Opus decoder follows libopus 1.6.1, whose pi is a double where 1.5.2's is a float, in the MDCT and FFT twiddles and in exp_rotation: the decoded samples of CELT move by up to 0.57 of a 16-bit step (at a concealed mode change), less than 0.02 elsewhere."
+  },
+  {
+   "scope": "measurement",
+   "path": [
+    "spectrum",
+    "rows"
+   ],
+   "fields": [
+    "perChannel"
+   ],
+   "to": [
+    "sha256:05b26085d78bcbe14c393423f79af6cc2f2591fccddc58d7d761f105112f73b0",
+    "sha256:ba5989efd908fe15635015f9aa37cf373f2d59d1f0e3c2dc3aa37ba7747c0ad0"
+   ],
+   "goldens": [
+    "tests/fixtures/ogg/external-opusenc-24-pink-equal.measure.json"
+   ],
+   "reason": "The Opus decoder follows libopus 1.6.1, whose pi is a double where 1.5.2's is a float, in the MDCT and FFT twiddles and in exp_rotation: the decoded samples of CELT move by up to 0.57 of a 16-bit step (at a concealed mode change), less than 0.02 elsewhere."
+  },
+  {
+   "scope": "measurement",
+   "path": [
+    "spectrogram"
+   ],
+   "fields": [
+    "power"
+   ],
+   "to": "sha256:74e0c5f8d2184dd8ddca69ab56fee9f0650a5b9c6c8e31884cbd9c332dfb01a8",
+   "goldens": [
+    "tests/fixtures/ogg/external-opusenc-24-pink-equal.measure.json"
+   ],
+   "reason": "The Opus decoder follows libopus 1.6.1, whose pi is a double where 1.5.2's is a float, in the MDCT and FFT twiddles and in exp_rotation: the decoded samples of CELT move by up to 0.57 of a 16-bit step (at a concealed mode change), less than 0.02 elsewhere."
+  },
+  {
+   "scope": "measurement",
+   "path": [
+    "spectrum",
+    "rows"
+   ],
+   "fields": [
+    "combined"
+   ],
+   "to": "sha256:e8808f35627395537ebebb47d90c71fad8acc0c642e7e404737c1801169082c5",
+   "goldens": [
+    "tests/fixtures/ogg/external-opusenc-24-pink-side-12-db.measure.json"
+   ],
+   "reason": "The Opus decoder follows libopus 1.6.1, whose pi is a double where 1.5.2's is a float, in the MDCT and FFT twiddles and in exp_rotation: the decoded samples of CELT move by up to 0.57 of a 16-bit step (at a concealed mode change), less than 0.02 elsewhere."
+  },
+  {
+   "scope": "measurement",
+   "path": [
+    "spectrum",
+    "coherence",
+    "rows"
+   ],
+   "fields": [
+    "values"
+   ],
+   "to": "sha256:7906775c06fef9cebadb12d51d8591139132bd38c990aabfd7af4dde5fea178c",
+   "goldens": [
+    "tests/fixtures/ogg/external-opusenc-24-pink-side-12-db.measure.json"
+   ],
+   "reason": "The Opus decoder follows libopus 1.6.1, whose pi is a double where 1.5.2's is a float, in the MDCT and FFT twiddles and in exp_rotation: the decoded samples of CELT move by up to 0.57 of a 16-bit step (at a concealed mode change), less than 0.02 elsewhere."
+  },
+  {
+   "scope": "measurement",
+   "path": [
+    "spectrogram"
+   ],
+   "fields": [
+    "power"
+   ],
+   "to": "sha256:37ca2f2843e087fef2dc5249e8b7f893c99f08671c6542736e7cf9bb9d566980",
+   "goldens": [
+    "tests/fixtures/ogg/external-opusenc-24-pink-side-12-db.measure.json"
+   ],
+   "reason": "The Opus decoder follows libopus 1.6.1, whose pi is a double where 1.5.2's is a float, in the MDCT and FFT twiddles and in exp_rotation: the decoded samples of CELT move by up to 0.57 of a 16-bit step (at a concealed mode change), less than 0.02 elsewhere."
+  },
+  {
+   "scope": "measurement",
+   "path": [
+    "spectrum",
+    "rows"
+   ],
+   "fields": [
+    "combined"
+   ],
+   "to": "sha256:f6dc15044f81e4055fc6c4d35e8fe145be9ddc362f7ddb36d02cbc4899c7a112",
+   "goldens": [
+    "tests/fixtures/ogg/external-opusenc-cvbr.measure.json"
+   ],
+   "reason": "The Opus decoder follows libopus 1.6.1, whose pi is a double where 1.5.2's is a float, in the MDCT and FFT twiddles and in exp_rotation: the decoded samples of CELT move by up to 0.57 of a 16-bit step (at a concealed mode change), less than 0.02 elsewhere."
+  },
+  {
+   "scope": "measurement",
+   "path": [
+    "spectrum",
+    "rows"
+   ],
+   "fields": [
+    "perChannel"
+   ],
+   "to": [
+    "sha256:cfffe9753cf839205e63efca1dcfe592c3f880791a55fe1b24581893c33d9ee8",
+    "sha256:cc199766a17be615cf34ff1d932f32ed3084fe4adf6d785cde6eda1484bc010d"
+   ],
+   "goldens": [
+    "tests/fixtures/ogg/external-opusenc-cvbr.measure.json"
+   ],
+   "reason": "The Opus decoder follows libopus 1.6.1, whose pi is a double where 1.5.2's is a float, in the MDCT and FFT twiddles and in exp_rotation: the decoded samples of CELT move by up to 0.57 of a 16-bit step (at a concealed mode change), less than 0.02 elsewhere."
+  },
+  {
+   "scope": "measurement",
+   "path": [
+    "spectrum",
+    "slope",
+    "topStep"
+   ],
+   "fields": [
+    "value"
+   ],
+   "to": 7.4,
+   "goldens": [
+    "tests/fixtures/ogg/external-opusenc-cvbr.measure.json"
+   ],
+   "reason": "The Opus decoder follows libopus 1.6.1, whose pi is a double where 1.5.2's is a float, in the MDCT and FFT twiddles and in exp_rotation: the decoded samples of CELT move by up to 0.57 of a 16-bit step (at a concealed mode change), less than 0.02 elsewhere."
+  },
+  {
+   "scope": "measurement",
+   "path": [
+    "spectrum",
+    "channelSlopes",
+    "topStep"
+   ],
+   "fields": [
+    "value"
+   ],
+   "to": 7.4,
+   "goldens": [
+    "tests/fixtures/ogg/external-opusenc-cvbr.measure.json"
+   ],
+   "reason": "The Opus decoder follows libopus 1.6.1, whose pi is a double where 1.5.2's is a float, in the MDCT and FFT twiddles and in exp_rotation: the decoded samples of CELT move by up to 0.57 of a 16-bit step (at a concealed mode change), less than 0.02 elsewhere."
+  },
+  {
+   "scope": "measurement",
+   "path": [
+    "spectrum",
+    "channelSlopes",
+    "topStep"
+   ],
+   "fields": [
+    "value"
+   ],
+   "to": 7.4,
+   "goldens": [
+    "tests/fixtures/ogg/external-opusenc-cvbr.measure.json"
+   ],
+   "reason": "The Opus decoder follows libopus 1.6.1, whose pi is a double where 1.5.2's is a float, in the MDCT and FFT twiddles and in exp_rotation: the decoded samples of CELT move by up to 0.57 of a 16-bit step (at a concealed mode change), less than 0.02 elsewhere."
+  },
+  {
+   "scope": "measurement",
+   "path": [
+    "spectrum",
+    "midSide",
+    "rows"
+   ],
+   "fields": [
+    "mid"
+   ],
+   "to": "sha256:0f399f6be9c2ed3da03573a8379af3e1a22bc4152214fa514263ee7c87758aff",
+   "goldens": [
+    "tests/fixtures/ogg/external-opusenc-cvbr.measure.json"
+   ],
+   "reason": "The Opus decoder follows libopus 1.6.1, whose pi is a double where 1.5.2's is a float, in the MDCT and FFT twiddles and in exp_rotation: the decoded samples of CELT move by up to 0.57 of a 16-bit step (at a concealed mode change), less than 0.02 elsewhere."
+  },
+  {
+   "scope": "measurement",
+   "path": [
+    "spectrum",
+    "midSide",
+    "rows"
+   ],
+   "fields": [
+    "side"
+   ],
+   "to": "sha256:6ee201a80d023cf7165a4c18449b06cf42e31a05527ab231dcf0dcf9dc671746",
+   "goldens": [
+    "tests/fixtures/ogg/external-opusenc-cvbr.measure.json"
+   ],
+   "reason": "The Opus decoder follows libopus 1.6.1, whose pi is a double where 1.5.2's is a float, in the MDCT and FFT twiddles and in exp_rotation: the decoded samples of CELT move by up to 0.57 of a 16-bit step (at a concealed mode change), less than 0.02 elsewhere."
+  },
+  {
+   "scope": "measurement",
+   "path": [
+    "spectrum",
+    "midSide",
+    "sideHoles",
+    "rowShares"
+   ],
+   "fields": [
+    "values"
+   ],
+   "to": "sha256:15351892a826f4b9a292ab1f0f2c711e49b09e185ea2cfd0172d5e113223eff8",
+   "goldens": [
+    "tests/fixtures/ogg/external-opusenc-cvbr.measure.json"
+   ],
+   "reason": "The Opus decoder follows libopus 1.6.1, whose pi is a double where 1.5.2's is a float, in the MDCT and FFT twiddles and in exp_rotation: the decoded samples of CELT move by up to 0.57 of a 16-bit step (at a concealed mode change), less than 0.02 elsewhere."
+  },
+  {
+   "scope": "measurement",
+   "path": [
+    "spectrum",
+    "coherence",
+    "rows"
+   ],
+   "fields": [
+    "values"
+   ],
+   "to": "sha256:2db4b1ebae70bca3b0fb3107ff00453d4df3466f82574be0c734085201461e35",
+   "goldens": [
+    "tests/fixtures/ogg/external-opusenc-cvbr.measure.json"
+   ],
+   "reason": "The Opus decoder follows libopus 1.6.1, whose pi is a double where 1.5.2's is a float, in the MDCT and FFT twiddles and in exp_rotation: the decoded samples of CELT move by up to 0.57 of a 16-bit step (at a concealed mode change), less than 0.02 elsewhere."
+  },
+  {
+   "scope": "measurement",
+   "path": [
+    "spectrum",
+    "coherence",
+    "shares"
+   ],
+   "fields": [
+    "values"
+   ],
+   "to": "sha256:a318715bd02efc05d6096da3d076e9388851659c326d401eafdd3b04625c2e28",
+   "goldens": [
+    "tests/fixtures/ogg/external-opusenc-cvbr.measure.json"
+   ],
+   "reason": "The Opus decoder follows libopus 1.6.1, whose pi is a double where 1.5.2's is a float, in the MDCT and FFT twiddles and in exp_rotation: the decoded samples of CELT move by up to 0.57 of a 16-bit step (at a concealed mode change), less than 0.02 elsewhere."
+  },
+  {
+   "scope": "measurement",
+   "path": [
+    "spectrogram"
+   ],
+   "fields": [
+    "power"
+   ],
+   "to": "sha256:eb1ef094f385f8c9572a0a7d4580d226fe76b4d5fc65a891406b3dbc6ce0696a",
+   "goldens": [
+    "tests/fixtures/ogg/external-opusenc-cvbr.measure.json"
+   ],
+   "reason": "The Opus decoder follows libopus 1.6.1, whose pi is a double where 1.5.2's is a float, in the MDCT and FFT twiddles and in exp_rotation: the decoded samples of CELT move by up to 0.57 of a 16-bit step (at a concealed mode change), less than 0.02 elsewhere."
+  },
+  {
+   "scope": "measurement",
+   "path": [
+    "spectrum",
+    "rows"
+   ],
+   "fields": [
+    "combined"
+   ],
+   "to": "sha256:3602efbbe9c78121c40a2ff1d7e3405d4bb801ce25142f881e1ed844d85283cf",
+   "goldens": [
+    "tests/fixtures/ogg/external-opusenc-hard-cbr.measure.json"
+   ],
+   "reason": "The Opus decoder follows libopus 1.6.1, whose pi is a double where 1.5.2's is a float, in the MDCT and FFT twiddles and in exp_rotation: the decoded samples of CELT move by up to 0.57 of a 16-bit step (at a concealed mode change), less than 0.02 elsewhere."
+  },
+  {
+   "scope": "measurement",
+   "path": [
+    "spectrum",
+    "rows"
+   ],
+   "fields": [
+    "perChannel"
+   ],
+   "to": [
+    "sha256:0c6bf70381d9a3a6225ee9fbe54e0f7636ec8bc1964e94ca92466cc32bf07896",
+    "sha256:f25f2aea059238feff922cc74f1845d413182aed35e4e8646b09f3038ee095a9"
+   ],
+   "goldens": [
+    "tests/fixtures/ogg/external-opusenc-hard-cbr.measure.json"
+   ],
+   "reason": "The Opus decoder follows libopus 1.6.1, whose pi is a double where 1.5.2's is a float, in the MDCT and FFT twiddles and in exp_rotation: the decoded samples of CELT move by up to 0.57 of a 16-bit step (at a concealed mode change), less than 0.02 elsewhere."
+  },
+  {
+   "scope": "measurement",
+   "path": [
+    "spectrum",
+    "slope",
+    "topStep"
+   ],
+   "fields": [
+    "value"
+   ],
+   "to": 10.6,
+   "goldens": [
+    "tests/fixtures/ogg/external-opusenc-hard-cbr.measure.json"
+   ],
+   "reason": "The Opus decoder follows libopus 1.6.1, whose pi is a double where 1.5.2's is a float, in the MDCT and FFT twiddles and in exp_rotation: the decoded samples of CELT move by up to 0.57 of a 16-bit step (at a concealed mode change), less than 0.02 elsewhere."
+  },
+  {
+   "scope": "measurement",
+   "path": [
+    "spectrum",
+    "midSide",
+    "rows"
+   ],
+   "fields": [
+    "mid"
+   ],
+   "to": "sha256:4ee6f408a5c1652bb746548096448ca333107804cf41cfcfddce859b57b7244f",
+   "goldens": [
+    "tests/fixtures/ogg/external-opusenc-hard-cbr.measure.json"
+   ],
+   "reason": "The Opus decoder follows libopus 1.6.1, whose pi is a double where 1.5.2's is a float, in the MDCT and FFT twiddles and in exp_rotation: the decoded samples of CELT move by up to 0.57 of a 16-bit step (at a concealed mode change), less than 0.02 elsewhere."
+  },
+  {
+   "scope": "measurement",
+   "path": [
+    "spectrum",
+    "midSide",
+    "rows"
+   ],
+   "fields": [
+    "side"
+   ],
+   "to": "sha256:fbfdddc8c37b2ae6bef6d1e82742d1cef998a6eeb5c87e025dbe563c4cace9b7",
+   "goldens": [
+    "tests/fixtures/ogg/external-opusenc-hard-cbr.measure.json"
+   ],
+   "reason": "The Opus decoder follows libopus 1.6.1, whose pi is a double where 1.5.2's is a float, in the MDCT and FFT twiddles and in exp_rotation: the decoded samples of CELT move by up to 0.57 of a 16-bit step (at a concealed mode change), less than 0.02 elsewhere."
+  },
+  {
+   "scope": "measurement",
+   "path": [
+    "spectrum",
+    "midSide",
+    "sideHoles",
+    "rowShares"
+   ],
+   "fields": [
+    "values"
+   ],
+   "to": "sha256:96dd6636896c5b8fff69bc99d17830c7e69ccc39b074d4f5b7fd4915c2d02c5c",
+   "goldens": [
+    "tests/fixtures/ogg/external-opusenc-hard-cbr.measure.json"
+   ],
+   "reason": "The Opus decoder follows libopus 1.6.1, whose pi is a double where 1.5.2's is a float, in the MDCT and FFT twiddles and in exp_rotation: the decoded samples of CELT move by up to 0.57 of a 16-bit step (at a concealed mode change), less than 0.02 elsewhere."
+  },
+  {
+   "scope": "measurement",
+   "path": [
+    "spectrum",
+    "coherence",
+    "rows"
+   ],
+   "fields": [
+    "values"
+   ],
+   "to": "sha256:12aa3c3d70d1930b7f3a39690b3d992b718ff69738856c5a6adf73665f844f83",
+   "goldens": [
+    "tests/fixtures/ogg/external-opusenc-hard-cbr.measure.json"
+   ],
+   "reason": "The Opus decoder follows libopus 1.6.1, whose pi is a double where 1.5.2's is a float, in the MDCT and FFT twiddles and in exp_rotation: the decoded samples of CELT move by up to 0.57 of a 16-bit step (at a concealed mode change), less than 0.02 elsewhere."
+  },
+  {
+   "scope": "measurement",
+   "path": [
+    "spectrogram"
+   ],
+   "fields": [
+    "power"
+   ],
+   "to": "sha256:61e116aa9caa2809ea5700ee99adec891aee0cff68a14f9aa14a3c59c9da1a64",
+   "goldens": [
+    "tests/fixtures/ogg/external-opusenc-hard-cbr.measure.json"
+   ],
+   "reason": "The Opus decoder follows libopus 1.6.1, whose pi is a double where 1.5.2's is a float, in the MDCT and FFT twiddles and in exp_rotation: the decoded samples of CELT move by up to 0.57 of a 16-bit step (at a concealed mode change), less than 0.02 elsewhere."
+  },
+  {
+   "scope": "measurement",
+   "path": [
+    "spectrum",
+    "rows"
+   ],
+   "fields": [
+    "combined"
+   ],
+   "to": "sha256:34c2a91d92cb4a9161512fd4452cf674c8fa263800dd36f237d32ee8a80f3e63",
+   "goldens": [
+    "tests/fixtures/ogg/external-opusenc-music-5ms.measure.json"
+   ],
+   "reason": "The Opus decoder follows libopus 1.6.1, whose pi is a double where 1.5.2's is a float, in the MDCT and FFT twiddles and in exp_rotation: the decoded samples of CELT move by up to 0.57 of a 16-bit step (at a concealed mode change), less than 0.02 elsewhere."
+  },
+  {
+   "scope": "measurement",
+   "path": [
+    "spectrum",
+    "rows"
+   ],
+   "fields": [
+    "perChannel"
+   ],
+   "to": [
+    "sha256:361894eaa65e5c7de2f543adc188f289a8c17ddadef517043a4eafb2ae78d1e9",
+    "sha256:75ed06020896dbcf286a0c95ea32dde4d992d37904c88fa87eb042db54a7ad8e"
+   ],
+   "goldens": [
+    "tests/fixtures/ogg/external-opusenc-music-5ms.measure.json"
+   ],
+   "reason": "The Opus decoder follows libopus 1.6.1, whose pi is a double where 1.5.2's is a float, in the MDCT and FFT twiddles and in exp_rotation: the decoded samples of CELT move by up to 0.57 of a 16-bit step (at a concealed mode change), less than 0.02 elsewhere."
+  },
+  {
+   "scope": "measurement",
+   "path": [
+    "spectrum",
+    "midSide",
+    "rows"
+   ],
+   "fields": [
+    "mid"
+   ],
+   "to": "sha256:bfd803e1f427df500af1bf77990755f4a4a8b18bc59545bf6cbd98b6a9b483e3",
+   "goldens": [
+    "tests/fixtures/ogg/external-opusenc-music-5ms.measure.json"
+   ],
+   "reason": "The Opus decoder follows libopus 1.6.1, whose pi is a double where 1.5.2's is a float, in the MDCT and FFT twiddles and in exp_rotation: the decoded samples of CELT move by up to 0.57 of a 16-bit step (at a concealed mode change), less than 0.02 elsewhere."
+  },
+  {
+   "scope": "measurement",
+   "path": [
+    "spectrum",
+    "midSide",
+    "rows"
+   ],
+   "fields": [
+    "side"
+   ],
+   "to": "sha256:85596b9353995fd186a53b3fee49d49c488d7c774d78962ed6deb116694ea3de",
+   "goldens": [
+    "tests/fixtures/ogg/external-opusenc-music-5ms.measure.json"
+   ],
+   "reason": "The Opus decoder follows libopus 1.6.1, whose pi is a double where 1.5.2's is a float, in the MDCT and FFT twiddles and in exp_rotation: the decoded samples of CELT move by up to 0.57 of a 16-bit step (at a concealed mode change), less than 0.02 elsewhere."
+  },
+  {
+   "scope": "measurement",
+   "path": [
+    "spectrum",
+    "midSide",
+    "sideHoles",
+    "rowShares"
+   ],
+   "fields": [
+    "values"
+   ],
+   "to": "sha256:71cbbace4802e62796dfa0aa9274d0a36802bdcaab9c367297516f05f51fa316",
+   "goldens": [
+    "tests/fixtures/ogg/external-opusenc-music-5ms.measure.json"
+   ],
+   "reason": "The Opus decoder follows libopus 1.6.1, whose pi is a double where 1.5.2's is a float, in the MDCT and FFT twiddles and in exp_rotation: the decoded samples of CELT move by up to 0.57 of a 16-bit step (at a concealed mode change), less than 0.02 elsewhere."
+  },
+  {
+   "scope": "measurement",
+   "path": [
+    "spectrum",
+    "coherence",
+    "rows"
+   ],
+   "fields": [
+    "values"
+   ],
+   "to": "sha256:8dc195329e41336c767ddc4a5f4145c8b9f50c1f6c97c9eeae7358ffd792dfd2",
+   "goldens": [
+    "tests/fixtures/ogg/external-opusenc-music-5ms.measure.json"
+   ],
+   "reason": "The Opus decoder follows libopus 1.6.1, whose pi is a double where 1.5.2's is a float, in the MDCT and FFT twiddles and in exp_rotation: the decoded samples of CELT move by up to 0.57 of a 16-bit step (at a concealed mode change), less than 0.02 elsewhere."
+  },
+  {
+   "scope": "measurement",
+   "path": [
+    "spectrum",
+    "coherence",
+    "shares"
+   ],
+   "fields": [
+    "values"
+   ],
+   "to": "sha256:6b1b2c943cc3b0a709dbdf88916d1abbd27c62e38258592e6ab563860a0e49a9",
+   "goldens": [
+    "tests/fixtures/ogg/external-opusenc-music-5ms.measure.json"
+   ],
+   "reason": "The Opus decoder follows libopus 1.6.1, whose pi is a double where 1.5.2's is a float, in the MDCT and FFT twiddles and in exp_rotation: the decoded samples of CELT move by up to 0.57 of a 16-bit step (at a concealed mode change), less than 0.02 elsewhere."
+  },
+  {
+   "scope": "measurement",
+   "path": [
+    "spectrogram"
+   ],
+   "fields": [
+    "power"
+   ],
+   "to": "sha256:8f5b5b2e4606e1bf09a15aff07572fe7afaf07fd291e85548967c01d12b04697",
+   "goldens": [
+    "tests/fixtures/ogg/external-opusenc-music-5ms.measure.json"
+   ],
+   "reason": "The Opus decoder follows libopus 1.6.1, whose pi is a double where 1.5.2's is a float, in the MDCT and FFT twiddles and in exp_rotation: the decoded samples of CELT move by up to 0.57 of a 16-bit step (at a concealed mode change), less than 0.02 elsewhere."
   }
  ]
 }

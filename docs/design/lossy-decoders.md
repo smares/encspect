@@ -89,7 +89,7 @@ Each license was read from its own text on 2026-11-07, as noted. This is a readi
 | --- | --- | --- | --- | --- |
 | MPEG audio | ISO/IEC 11172-3 and 13818-3: not free; at hand since 2026-11-14 (item 8 of 0.3 in [plan.md](../plan.md#03-lossy-formats-measured)) | minimp3 at `ea99364f`, vendored in `third_party/minimp3` (Layers I to III, float) | CC0 1.0 (`third_party/minimp3/LICENSE`) | follow minimp3 closely; the Layer III Huffman tables (Annex B) and the band tables come from it as format data |
 | Vorbis | the Vorbis I specification, free | libvorbis 1.3.7 | BSD-3-Clause (Ubuntu's `libvorbis0a` copyright file) | the specification first, libvorbis for what it leaves open |
-| Opus | RFC 6716, whose normative part is the reference decoder of Appendix A, updated by RFC 8251 | the RFC's code; libopus 1.5.2 | the RFC's code: Simplified BSD (the RFC's copyright notice); libopus 1.5.2's `COPYING`: BSD-3-Clause (release tarball, SHA-256 `65c1d2f7…`) | follow the RFC's decoder as RFC 8251 updates it, with libopus 1.5.2 where the RFC calls its repository current |
+| Opus | RFC 6716, whose normative part is the reference decoder of Appendix A, updated by RFC 8251 | the RFC's code; libopus 1.6.1 | the RFC's code: Simplified BSD (the RFC's copyright notice); libopus 1.6.1's `COPYING`: BSD-3-Clause (release tarball, SHA-256 `6ffcb593…`) | follow the RFC's decoder as RFC 8251 updates it, with libopus 1.6.1 where the RFC calls its repository current |
 | AC-3, E-AC-3 | ATSC A/52:2018 and ETSI TS 102 366, both free | none needed; liba52 (GPL-2+, Ubuntu's copyright file) is not read | | the specifications alone |
 | Musepack | none for the decoding (musepack.net specifies the SV8 container) | libmpcdec r495 (SV7, SV8) and 1.2.6 (SV4 to SV7), the archives the project pins | 1.2.6: every file BSD-3-Clause. r495: `libmpcdec/*` BSD-3-Clause (`COPYING`, each file's header), **but** `include/mpc/minimax.h`, `mpcmath.h`, `datatypes.h` and `common/fastmath.c` are LGPL 2.1 | follow `libmpcdec/*`; the LGPL files are neither read further nor ported. `mpc_decoder.c` and `mpc_demux.c` include `minimax.h`, which holds only minimum, maximum and clip macros, so nothing of it is needed |
 | DTS core | ETSI TS 102 114 V1.6.1, free: the core's syntax and decoding in pseudo-code, with Huffman, VQ and 512-tap QMF tables in Annex D | none needed; libdca (GPL-2+ with LGPL parts) and FFmpeg (LGPL) are not read | | the specification alone, but for the vector tables of D.10, which the PDF omits: format data generated from FFmpeg 6.1.1 ([As built: DTS core](#as-built-dts-core)) |
@@ -651,7 +651,7 @@ The steps follow [Order](#order); each is one pull request for the decoder, with
 3. **Opus:**
    - the parser: the range decoder and the SILK and CELT syntax, with CELT's block switching and stereo coding;
    - the decoder;
-   - the checks: RFC 8251's vectors with `opus_compare` and the range state; libopus 1.5.2 built without OSCE, deep PLC and DRED (all off by default in its `configure.ac`); FFmpeg.
+   - the checks: RFC 8251's vectors with `opus_compare` and the range state; libopus 1.6.1 built without OSCE, deep PLC and DRED (all off by default in its `configure.ac`); FFmpeg.
 4. **AC-3**, and 5. **E-AC-3:** the walk of the tools the parser stops at, then their reconstruction; Core Audio and FFmpeg; Dolby's E-AC-3 kit as downloaded input.
 6. **Musepack:** the SV7 tables and the SV8 frames in the parser first, then the decoder.
 7. **DTS core:** the subframes in the parser, with Coded Bandwidth and block switching, then the decoder.

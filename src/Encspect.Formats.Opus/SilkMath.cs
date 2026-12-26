@@ -3,7 +3,7 @@ using System.Runtime.CompilerServices;
 
 namespace Encspect.Formats.Opus;
 
-// The fixed-point operations of SILK (silk/macros.h, SigProc_FIX.h and Inlines.h of libopus 1.5.2, BSD-3-Clause, notice in THIRD-PARTY-NOTICES.md), with the 64-bit
+// The fixed-point operations of SILK (silk/macros.h, SigProc_FIX.h and Inlines.h of libopus 1.6.1, BSD-3-Clause, notice in THIRD-PARTY-NOTICES.md), with the 64-bit
 // definitions the reference uses on 64-bit machines. Integers wrap as C's do where the reference does not saturate.
 internal static class SilkMath
 {
