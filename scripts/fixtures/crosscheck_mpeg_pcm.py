@@ -526,6 +526,7 @@ ONLY_IN_MINIMP3 = {
     # as in main-data-in-header-frame.mp3.
     "external-mp3sx-fhg-vbr-vbri.mp3": [[0, 2208]],
     "external-mp3sx-lame-cbr192-info-gaps.mp3": [[0, 2208]],
+    "external-mp3sx-lame-cbr128-levels.mp3": [[0, 2208]],
     "external-mp3sx-lame-v2-xing.mp3": [[0, 2208]],
     "main-data-before-header-frame.mp3": [[0, 2208]],
     "main-data-in-header-frame.mp3": [[0, 2208]],

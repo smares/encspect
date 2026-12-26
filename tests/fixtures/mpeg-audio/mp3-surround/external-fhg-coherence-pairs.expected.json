@@ -1,0 +1,27 @@
+{
+ "description": "Fraunhofer's MP3 Surround encoder 1.5 (-br 192000) on front and back pairs from equal to independent and opposed noise, 5.1 at 44100 Hz: the coherence values. The signal is the project's own.",
+ "derived": {
+  "from": "none",
+  "tool": "make_mp3_surround_encoder_fixtures.py"
+ },
+ "encoder_run": {
+  "command": [
+   "mp3sEncoder",
+   "-if",
+   "external-fhg-coherence-pairs.wav",
+   "-of",
+   "external-fhg-coherence-pairs.mp3",
+   "-br",
+   "192000"
+  ],
+  "tool": "Fraunhofer IIS MP3 Surround Commandline Encoder V1.5",
+  "tool_sha256": "693f27d5224bdff2520d74349b6fdd732386e81949b11996fb23ef3dbdf9fa38"
+ },
+ "sha256": "1dd80a64c017d0f8a5e2b2891e82c64706c8729f0d24ec654508d87a5dd9bb3f",
+ "findings": [
+  "mpeg-audio.mp3-surround"
+ ],
+ "golden_hides": [
+  "frames"
+ ]
+}

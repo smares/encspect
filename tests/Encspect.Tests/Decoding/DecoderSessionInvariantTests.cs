@@ -201,6 +201,9 @@ public class DecoderSessionInvariantTests
         // The same holds for MP3+V.
         Assert.Contains("mp3v", registered);
         registered.Remove("mp3v");
+        // And for MP3 Surround.
+        Assert.Contains("mp3surround", registered);
+        registered.Remove("mp3surround");
         Assert.All(DecoderOfCodec.Values, id => Assert.Contains(id, registered));
         Assert.Equal(registered.Order(StringComparer.Ordinal), DecoderOfCodec.Values.Distinct().Order(StringComparer.Ordinal));
 
