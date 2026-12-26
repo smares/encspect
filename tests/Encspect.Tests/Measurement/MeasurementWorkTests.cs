@@ -183,7 +183,7 @@ public sealed class MeasurementWorkTests(ITestOutputHelper output)
 
     // The levels beside the spectrum at the rates and channel counts where the spectrum alone is slowest per sample.
     // The figure is a small difference of two long times, so a spell in which the machine is slow for one of them can decide it (macos-15-intel read
-    // 19 ns, with the spectrum alone at up to twice its usual time): more rounds follow while it is over the limit. A real slowdown stays over it.
+    // 19 ns, with the runs with the levels slowed): more rounds follow while it is over the limit. A clear slowdown stays over it.
     [Theory]
     [InlineData(22050, 1)]
     [InlineData(22050, 2)]
