@@ -8,13 +8,13 @@ namespace Encspect.Formats.MpegAudio.Decoding;
 // factor of the averages a set. Its updates are the synthesis's own, on both bounds.
 internal sealed class SurroundBounds
 {
-    // The levels an element can give, in dB, and the margin's factor.
+    // The levels an element can give, in dB.
     private const float LeastLevel = -24;
     private const float MostLevel = 24;
-    private const double MarginFactor = 4;
 
-    // Activities closer than this are one value; a margin below the last is none. Levels have no such width: a smoothed level can lie on the half where it is
-    // rounded, so the bounds are kept until they are equal.
+    // Activities closer than this are one value, and a band's margin below the last is none. Levels have no such width: a smoothed level can lie on the half where
+    // it is rounded, so their bounds are kept until they are equal, which the single precision of some steady bands never reaches. A set is certain all the same
+    // once both bounds round to the same decibels.
     private const double ActivityWidth = 1e-9;
     private const double MarginGone = 1e-9;
 
@@ -60,12 +60,12 @@ internal sealed class SurroundBounds
     }
 
     // The audio is doubtful: the steadiness has a margin again.
-    public void StartMargin() => _margin = MarginFactor;
+    public void StartMargin() => _margin = 1;
 
     public void Fade(double factor)
     {
         _margin *= factor;
-        if (_margin < MarginGone)
+        if (_margin < 1e-30)
         {
             _margin = 0;
         }
@@ -92,6 +92,7 @@ internal sealed class SurroundBounds
 
     // One band of one channel with the read level (or any of the two bounds): smoothed where the band is steady, as the synthesis does it, both where the margin
     // cannot tell. Returns whether the bounds round to one whole decibel, and then that level.
+    [MethodImpl(MethodImplOptions.AggressiveOptimization)]
     public bool Level(int channel, int band, float read, double steadiness, float smoothing, out float level)
     {
         Update(channel, band, read, read, steadiness, smoothing);
@@ -100,6 +101,7 @@ internal sealed class SurroundBounds
     }
 
     // The activity of a channel with its flag, as the synthesis fades it. Returns whether both bounds give one fade, and then the activity.
+    [MethodImpl(MethodImplOptions.AggressiveOptimization)]
     public bool Activity(int channel, double on, double factor, out double activity)
     {
         double keep = (1 - factor) * on;
@@ -114,9 +116,12 @@ internal sealed class SurroundBounds
     // Whether nothing is left that could differ from the undamaged decode.
     public bool IsDone()
     {
-        if (_margin > 0)
+        foreach (double margin in Margin)
         {
-            return false;
+            if (margin >= MarginGone)
+            {
+                return false;
+            }
         }
 
         for (int c = 0; c < SurroundSynthesis.Channels; c++)
@@ -138,6 +143,7 @@ internal sealed class SurroundBounds
         return true;
     }
 
+    [MethodImpl(MethodImplOptions.AggressiveOptimization)]
     private void Update(int c, int b, float low, float high, double steadiness, float smoothing)
     {
         // The LFE above band 0 is silent whatever its level.

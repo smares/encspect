@@ -85,11 +85,15 @@ internal sealed class SurroundFrameDecoder : IFrameDecoder
         }
 
         _isFresh = false;
-        if (frame.FailsChecksum)
+
+        // An element whose length does not fit shows that the frames are not the stream's own, as after dropped or repeated ones: the core's output counts as lost,
+        // and what its bit reservoir reaches into as well.
+        bool isLengthWrong = Record is { Status: SurroundStatus.BadLength };
+        if (frame.FailsChecksum || isLengthWrong)
         {
-            _damage ??= WithholdReason.ChecksumFailed;
+            _damage ??= frame.FailsChecksum ? WithholdReason.ChecksumFailed : WithholdReason.AfterGap;
             _synthesis.DoubtAudio();
-            _doubtfulSets = Math.Max(_doubtfulSets, 4);
+            _doubtfulSets = Math.Max(_doubtfulSets, isLengthWrong ? 6 : 4);
         }
 
         bool isElementFailed = Record is { Status: SurroundStatus.CrcFailed };
@@ -152,6 +156,21 @@ internal sealed class SurroundFrameDecoder : IFrameDecoder
         }
 
         _isPrimed = true;
+        ReadOnlySpan<float> silence = stackalloc float[SurroundSynthesis.SetSamples];
+
+        // An element that failed its CRC-12 leaves what the undamaged decode applies here unknown.
+        if (!header.IsMono && _plan.Scan.IsInfoElementFailed)
+        {
+            _damage = WithholdReason.ChecksumFailed;
+            _context.AddWork(SynthesisUnits * FrameSamples * Channels);
+            for (int set = 0; set < 2; set++)
+            {
+                _synthesis.Synthesize(silence, silence, default, 0, 0, _planar, FrameSamples, true);
+            }
+
+            return;
+        }
+
         if (header.IsMono || _plan.Scan.InfoElement is not { } record)
         {
             return;
@@ -167,7 +186,6 @@ internal sealed class SurroundFrameDecoder : IFrameDecoder
 
         _context.AddWork(SynthesisUnits * FrameSamples * Channels);
         _config = data.Config;
-        ReadOnlySpan<float> silence = stackalloc float[SurroundSynthesis.SetSamples];
         for (int set = 0; set < 2; set++)
         {
             _synthesis.Synthesize(silence, silence, data.Indices.AsSpan(SurroundSyntax.Index(set, 0, 0), SurroundSyntax.LevelParameters * SurroundSyntax.Bands),
@@ -208,7 +226,7 @@ internal sealed class SurroundFrameDecoder : IFrameDecoder
         {
             if (_config is { } before && data.Config!.Restarts(before))
             {
-                _synthesis = new SurroundSynthesis(_stream.SampleRate);
+                Restart();
             }
 
             _config = data.Config;
@@ -229,6 +247,20 @@ internal sealed class SurroundFrameDecoder : IFrameDecoder
         }
 
         return (isApplied, doubtfulFrom);
+    }
+
+    // A change of version or form restarts the synthesis. Where the output is not certain, the undamaged decode may have restarted at an earlier element than
+    // this one, so nothing is known.
+    private void Restart()
+    {
+        if (_damage is null)
+        {
+            _synthesis = new SurroundSynthesis(_stream.SampleRate);
+            return;
+        }
+
+        _synthesis = SurroundSynthesis.AfterLoss(_stream.SampleRate, _synthesis);
+        _doubtfulSets = Math.Max(_doubtfulSets, 3);
     }
 
     // Each sample times 1 plus up to 2^-21 either way, from a linear congruential generator that runs through the stream.

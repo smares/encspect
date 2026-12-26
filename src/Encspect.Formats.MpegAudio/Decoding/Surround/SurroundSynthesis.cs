@@ -35,6 +35,9 @@ internal sealed class SurroundSynthesis
     private readonly double[] _crossIm = new double[SurroundKernels.Bins];
     private readonly double _averageFactor;
     private readonly float _smoothingFactor;
+
+    // The power of a bin of the sum of the two channels at full scale, which no lost audio within full scale exceeds.
+    private readonly double _fullScalePower;
     private readonly double _activityFactor;
 
     // What is not known after damage, null where nothing is.
@@ -63,6 +66,13 @@ internal sealed class SurroundSynthesis
             _window[n] = n < Flat || n >= SetSamples ? DetMath.Sin(Math.PI * at / 896) : 1.0;
         }
 
+        double windowSum = 0;
+        foreach (double weight in _window)
+        {
+            windowSum += weight;
+        }
+
+        _fullScalePower = 4 * windowSum * windowSum;
         _averageFactor = SetSamples / (0.050 * sampleRate);
         _smoothingFactor = (float)(SetSamples / (0.500 * sampleRate));
         _activityFactor = SetSamples / (0.01865 * sampleRate);
@@ -77,32 +87,33 @@ internal sealed class SurroundSynthesis
         Array.Fill(_activity, 1.0);
     }
 
-    // The synthesis after audio of the stream was lost, or at a start that misses what came before: it starts afresh, knows no level or activity, and measures its
-    // margin against the energy before the loss.
+    // The synthesis after audio of the stream was lost, or at a start that misses what came before, or at a restart that damage may have moved: it starts afresh and
+    // knows no level or activity.
     public static SurroundSynthesis AfterLoss(int sampleRate, SurroundSynthesis before)
     {
         var synthesis = new SurroundSynthesis(sampleRate);
         var bounds = new SurroundBounds(synthesis._memory, synthesis._activity);
         bounds.Lose();
-        for (int k = 0; k < SurroundKernels.Bins; k++)
-        {
-            bounds.Reference[k] = Math.Max(before._previousPower[k], before._sumPower[k]);
-        }
-
+        before.Reference(bounds);
         synthesis._bounds = bounds;
         return synthesis;
     }
 
-    // The core's output was wrong (a failed CRC-16) though the elements were read: the steadiness has a margin from here on.
+    // The core's output is wrong from here on though the levels are read: the steadiness has a margin.
     public void DoubtAudio()
     {
         _bounds ??= new SurroundBounds(_memory, _activity);
+        Reference(_bounds);
+        _bounds.StartMargin();
+    }
+
+    // The energy the margin is measured against: full scale, and what the averages hold where that is more.
+    private void Reference(SurroundBounds bounds)
+    {
         for (int k = 0; k < SurroundKernels.Bins; k++)
         {
-            _bounds.Reference[k] = Math.Max(_bounds.Reference[k], Math.Max(_previousPower[k], _sumPower[k]));
+            bounds.Reference[k] = Math.Max(bounds.Reference[k], Math.Max(_fullScalePower, Math.Max(_previousPower[k], _sumPower[k])));
         }
-
-        _bounds.StartMargin();
     }
 
     // The samples the back channels lag behind the front ones.
