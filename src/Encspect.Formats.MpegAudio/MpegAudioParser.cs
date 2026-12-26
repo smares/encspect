@@ -157,9 +157,10 @@ public sealed partial class MpegAudioParser : IFormatParser, ICodecParser
             ClaimRoles.CompleteVersion(region.Encoder, context.EncoderClaims);
         }
 
-        stream.Feed.DecodeCandidates(stream, FeedsLostFramesAsCore);
         AddStatistics(stream);
         ReadMp3Hd(stream, context);
+        DecodeMp3Hd(stream);
+        stream.Feed.DecodeCandidates(stream, FeedsLostFramesAsCore);
         if (map is not null)
         {
             foreach (RegionState region in stream.Regions)

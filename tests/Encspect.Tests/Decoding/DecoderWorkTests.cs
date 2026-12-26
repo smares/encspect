@@ -216,6 +216,7 @@ public sealed class DecoderWorkTests(ITestOutputHelper output, DecoderWorkTests.
         _ when name.StartsWith("mpeg", StringComparison.Ordinal) => new MpegDecoder(),
         _ when name.StartsWith("mp3pro", StringComparison.Ordinal) => new Mp3ProDecoder(),
         _ when name.StartsWith("mp3v", StringComparison.Ordinal) => new PlusVDecoder(),
+        _ when name.StartsWith("mp3hd", StringComparison.Ordinal) => new Encspect.Formats.MpegAudio.Decoding.Lossless.Mp3HdDecoder(),
         _ when name.StartsWith("mp3surround", StringComparison.Ordinal) => new SurroundDecoder(),
         _ when name.StartsWith("vorbis", StringComparison.Ordinal) => new VorbisDecoder(),
         _ when name.StartsWith("opus", StringComparison.Ordinal) => new OpusDecoder(),
@@ -450,6 +451,10 @@ public sealed class DecoderWorkTests(ITestOutputHelper output, DecoderWorkTests.
         {
             Add("mp3pro-" + label, () => new Case("mp3pro-" + label, MpegCases.Repeated(file, decoder: () => new Mp3ProDecoder()), Decoder: () => new Mp3ProDecoder()));
         }
+
+        // mp3HD: the frames of one encode many times over, behind one tag.
+        Add("mp3hd-stereo", () => new Case("mp3hd-stereo", Mp3HdBuilder.Repeated(16),
+            Decoder: () => new Encspect.Formats.MpegAudio.Decoding.Lossless.Mp3HdDecoder()));
 
         // MP3+V: a half-rate stereo stream, which the decoder upsamples, and a full-rate one.
         foreach ((string label, string file) in new[]

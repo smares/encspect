@@ -167,7 +167,7 @@ public class MpegDecoderFixtureTests
         {
             StreamVerification verification = stream.Verification!;
             Assert.Equal(DecodeStatus.Decoded, verification.Decoding);
-            Assert.True(verification.IsLossy);
+            Assert.Equal(stream.Codec != "mp3HD", verification.IsLossy);
             // No CRC covers the multilingual data, so their stream declares none.
             if (stream.Codec == "MPEG-2 multilingual Layer II")
             {

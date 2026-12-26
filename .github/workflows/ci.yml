@@ -167,6 +167,9 @@ jobs:
       - name: Check the constants of the mp3HD vector test against the model
         run: python3 scripts/fixtures/mp3hd_model.py --check
 
+      - name: Check mp3HD's table files against their formulas and data
+        run: python3 scripts/fixtures/mp3hd_tables.py --check
+
       - name: Test the change filter and the verdict
         run: |
           python3 scripts/ci/test_check_docs.py

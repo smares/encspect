@@ -157,7 +157,7 @@ internal sealed class Id3v2FrameDecoder
     private string DecodeMp3Hd()
     {
         AddBinary(LosslessData, 0, Explain.Mp3HdData);
-        return "mp3HD lossless data (not decoded)";
+        return "mp3HD lossless data";
     }
 
     private string DecodeText()

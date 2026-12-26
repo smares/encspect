@@ -492,7 +492,7 @@ The decoder (`PlusVDecoder`, codec `mp3v`) takes the streams that [MP3+V](#mp3v-
 
 ## mp3HD
 
-mp3HD keeps the data that restores the original samples in the ID3v2 frame `XHD3` before an ordinary MP3 stream ([ID3v2](../tags/id3.md#mp3hd)). No specification of it is published; the layout read here is that of the clean-room description, checked against Encspect's encodes (mp3HD encoder 1.5.0) and the black-box comparison with Fraunhofer's mp3HD decoder ([design](../design/mp3hd.md)). The lossless data are read and checked but not decoded yet: the stream is reported and decoded as MP3.
+mp3HD keeps the data that restores the original samples in the ID3v2 frame `XHD3` before an ordinary MP3 stream ([ID3v2](../tags/id3.md#mp3hd)). No specification of it is published; the layout read here is that of the clean-room description, checked against Encspect's encodes (mp3HD encoder 1.5.0) and the black-box comparison with Fraunhofer's mp3HD decoder ([design](../design/mp3hd.md)). Where the data belong to the stream, the stream is reported as "mp3HD", lossless, and decoded to the original 16-bit audio.
 
 **When it is read:** the first stream after the tag is MPEG-1 Layer III. Where a tag holds several `XHD3` frames, the first that can be read is the one. The data of a later tag before the stream are not read. In joined files the second file's tag lies inside the stream, where it shows as lost sync only, and the first file's data are held against the stream up to the next information frame.
 
@@ -511,9 +511,20 @@ mp3HD keeps the data that restores the original samples in the ID3v2 frame `XHD3
 - **the check of each lossless granule**: the sum, over all channels and lines, of the line of the MP3 frame (from an integer inverse quantizer and joint stereo) and the coded difference, of which a few low bits are stored. Lossless frame k belongs to the MP3 audio frame k+2, counting the information frame as frame 0; frames past the last MP3 frame go with lines of zero. A granule whose stored bits are all zero is not checked;
 - the table's lossless entries against where the frames start, at the start of each group.
 
-**Do the data belong?** Among the compared checks of granules that are not silence, more than half must hold. Where none is left to compare, the sizes must fit. If they do not belong (another encode, or changed MP3 data), the file is analyzed as MP3 with a warning, and the checks are not counted.
+**Do the data belong?** Among the compared checks of granules that are not silence, more than half must hold. Where none is left to compare, the sizes must fit and the MP3 stream must be whole. If they do not belong (another encode, or changed MP3 data), the file is analyzed as MP3 with a warning, and the checks are not counted. So it is where not one lossless frame can be read whole.
 
-**Verification and figures:** the checks are tallied as "lossless granule check" (they cover the coded data, never the audio). "Lossless Data Size" (with its form over time) and "Lossless Stereo Coding" are graphs, and both have statistics. "Lossless Stereo Coding" counts the granules of the lossless frames that have an MP3 frame; the sizes count every frame read. Past the last MP3 frame the checks are compared only where the MP3 stream is whole, and no more than 16 granules are read there.
+**Decoding:** the decoder maps the lines of the MP3 frames to the lines of an MDCT over the whole band, adds the coded difference and runs an inverse integer MDCT. All of it is integer arithmetic, so the output is the same on every platform. Each unit is one MP3 frame with its lossless frame.
+
+- The first 961 samples are the transforms' delay. The original's samples follow, then padding; the decoder's output keeps all of it, and the measurements count the delay and the padding as trimmed samples.
+- A count larger than the frames give is capped at what they give; a start offset is taken off the count.
+- In a cut MP3 stream nothing is decoded past the last MP3 frame, and the samples there are counted as lost. The lossless frames are still read to count them.
+- A frame whose check fails is written and left out of the measurements. So is a frame without a readable lossless frame, which is written from the MP3 frame alone. What a damaged frame reaches beyond itself is not yet left out.
+- The sample rate, channels and lines come from the MP3 frames; no field states a bit depth, and the format as described has no other than 16.
+- The MP3 frames' own emphasis bits are not applied, and the MP3's delay and padding (the LAME tag's figures) trim nothing: they describe what an MP3 decoder gives.
+
+**The report:** the stream is one, named "mp3HD", with the original's sample count and duration and the bitrate of both parts together. Its statistics give "Samples", "Coded Samples", "Duration", "Average Bitrate", "Core Bitrate", "Lossless Bitrate" and "Compression Ratio", and the MP3 frames' figures under "Core". The lowest and highest compression ratio, and the ratio's graphs, leave out the MP3 frames that have no lossless frame.
+
+**Verification and figures:** the checks are tallied as "lossless granule check" (they cover the coded data, never the audio). "Bitrate" (both parts) and "Core Bitrate" (the MP3 frames), each with its form over time, "Lossless Data Size" (with its form over time), "Compression Ratio" (with its form over time) and "Lossless Stereo Coding" are graphs; "Lossless Data Size" and "Lossless Stereo Coding" have statistics. "Lossless Stereo Coding" counts the granules of the lossless frames that have an MP3 frame; the sizes count every frame read. Past the last MP3 frame the checks are compared only where the MP3 stream is whole; in a whole stream no more than 16 granules are read there.
 
 **Findings:**
 
@@ -527,7 +538,7 @@ mp3HD keeps the data that restores the original samples in the ID3v2 frame `XHD3
 | `mp3hd.frame-invalid` | warning | a lossless frame cannot be read; it and those after it are not read |
 | `mp3hd.frame-size-mismatch` | warning | a group of frames does not start where the table says |
 | `mp3hd.frames-missing` | warning | the lossless frames end before the MP3 stream does |
-| `mp3hd.data-after-frames` | warning | bytes follow the last frame that the MP3 stream and the sample count need, or the reading stopped 16 granules past a cut MP3 stream |
+| `mp3hd.data-after-frames` | warning | bytes follow the last frame that the MP3 stream and the sample count need, or the reading stopped 16 granules past the MP3 stream |
 | `mp3hd.duplicate-data` | warning | more than one `XHD3` frame in a tag |
 | `mp3hd.tag-size-limit` | warning or info | below |
 | `mp3hd.extra-layer` | info | a layer beyond the lossless one (high resolution, surround, extension or one without a name), whose content is unknown |
@@ -542,7 +553,7 @@ mp3HD keeps the data that restores the original samples in the ID3v2 frame `XHD3
 
 A group size too large in a full table of a tag below that is a `mp3hd.size-mismatch`. The rule rests on 11 cut and 110 complete encodes of generated signals.
 
-**Not covered:** decoding to samples; reading on after a frame that cannot be read; the content of extra layers; the data of a second file appended to the first; an intensity stereo position above 7 (MP3 does not define it, so the check is not compared). At most 16 granules past the MP3 stream's are read.
+**Not covered:** reading on after a frame that cannot be read; the content of extra layers; the data of a second file appended to the first; an intensity stereo position above 7 (MP3 does not define it, so the check is not compared). At most 16 granules past the MP3 stream's are read.
 
 ## Stated gain and loudness
 
@@ -763,4 +774,4 @@ MP4 (one sample per frame or several), Matroska (`A_MPEG/L1`, `L2`, `L3`, also w
 - **mp3PRO's band replication** is decoded where the stream passes the evidence test and the first-frame gate ([mp3PRO decoding](#mp3pro-decoding)); a stream the gate refuses decodes as its MP3 core. Out of scope for the reading: the meaning of the 2-bit "Frame Field" and the values of the slot-coded block, which the report shows without a meaning.
 - **MP3+V's high band** is read but not yet decoded.
 - **MP3 Surround's coherence values** are read and shown but not applied, as Fraunhofer's decoder does not apply them ([mp3-surround.md](../design/mp3-surround.md)).
-- **mp3HD's lossless data** (the ID3v2 frame `XHD3` before the MP3 stream) are sized, and their header and table read ([mp3HD](#mp3hd)), not decoded. The host adds the info finding `mp3hd.lossless-data` with their share of the file and average bitrate; the format, figures and measurements stay the MP3 stream's. Before audio the encoder does not write them for (Layer I or II, MPEG-2 or 2.5), and before MP3 Surround or MP3+V, it adds the warning `mp3hd.unexpected-stream` instead.
+- **mp3HD's extra layers** (high resolution, surround, extension) are sized and not read. Before audio the encoder does not write mp3HD for (Layer I or II, MPEG-2 or 2.5), and before MP3 Surround or MP3+V, the host adds the warning `mp3hd.unexpected-stream`. Spans after a damaged frame that depend on it are not left out of the measurements yet.

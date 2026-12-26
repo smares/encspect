@@ -10,7 +10,7 @@ public class Mp3HdDataTests
     {
         Report report = new Mp3HdBuilder().Analyze();
 
-        Assert.Equal(["mp3hd.lossless-data"], Codes(report));
+        Assert.Empty(Codes(report));
         Node data = Data(report);
         Assert.Equal(["Header", "Lossless Layer"], data.Children.Select(c => c.Name));
         Assert.Equal(44100, Value(data, "Header", "Sample Count"));
@@ -54,7 +54,7 @@ public class Mp3HdDataTests
         Node block = Walk(report.Root).First(n => n.Name == "mp3HD");
         Assert.Equal("XHD3", block.Children.Single(c => c.Name == "Frame ID").Value!.ToString());
         Assert.Equal(1, block.Children.Single(c => c.Name == "Frame ID Count").Value!.AsInteger());
-        Assert.Equal(["mp3hd.lossless-data"], Codes(report));
+        Assert.Empty(Codes(report));
     }
 
     public static TheoryData<string> Encodes => [.. Directory.GetFiles(Path.Combine(Fixtures.FixtureDirectory, "mpeg-audio/mp3hd"), "*.mp3").Select(p => Path.GetFileName(p)).Order(StringComparer.Ordinal)];
@@ -66,31 +66,55 @@ public class Mp3HdDataTests
     {
         Report report = Fixtures.AnalyzeMpeg($"mpeg-audio/mp3hd/{name}");
 
-        Assert.DoesNotContain(report.Findings, f => f.Code.StartsWith("mp3hd.", StringComparison.Ordinal) && f.Code != "mp3hd.lossless-data");
+        Assert.DoesNotContain(report.Findings, f => f.Code.StartsWith("mp3hd.", StringComparison.Ordinal));
         ChecksumTally tally = report.Streams[0].Verification!.Checksums.Single(c => c.Name == "lossless granule check");
         Assert.True(tally.Checked > 0 && tally.Failed == 0, $"{tally.Failed} of {tally.Checked} failed");
     }
 
     // The tag comes first, so a cut download cuts the MP3 frames. 417 bytes a frame, the information frame included.
     [Theory]
-    [InlineData(3 * 417, true)]
-    [InlineData(6 * 417, true)]
-    [InlineData(12 * 417, true)]
-    [InlineData(20 * 417, true)]
-    [InlineData(30 * 417, true)]
-    [InlineData((20 * 417) + 200, true)]
-    [InlineData(39 * 417, false)]
-    [InlineData((39 * 417) + 200, false)]
-    public void A_cut_mp3_stream_is_not_compared_past_its_end(int bytes, bool isStopped)
+    [InlineData(3 * 417)]
+    [InlineData(6 * 417)]
+    [InlineData(12 * 417)]
+    [InlineData(20 * 417)]
+    [InlineData(30 * 417)]
+    [InlineData((20 * 417) + 200)]
+    [InlineData(39 * 417)]
+    [InlineData((39 * 417) + 200)]
+    public void A_cut_mp3_stream_is_not_compared_past_its_end(int bytes)
     {
         var builder = new Mp3HdBuilder();
 
         Report report = Mp3HdBuilder.Analyze([.. Mp3HdBuilder.Tag(Mp3HdBuilder.Frame(builder.Payload())), .. Mp3HdBuilder.Audio[..bytes]]);
 
-        Assert.DoesNotContain(report.Findings, f => f.Code is "mp3hd.checksum-mismatch" or "mp3hd.data-mismatch" or "mp3hd.frames-missing");
-        Assert.Equal(isStopped, report.Findings.Any(f => f.Code == "mp3hd.data-after-frames" && f.Message.Contains("cut", StringComparison.Ordinal)));
+        Assert.DoesNotContain(report.Findings, f => f.Code is "mp3hd.checksum-mismatch" or "mp3hd.data-mismatch" or "mp3hd.frames-missing" or "mp3hd.data-after-frames");
         Assert.Contains(report.Findings, f => f.Code == "mp3hd.size-mismatch" && f.Message.Contains("MP3 stream of", StringComparison.Ordinal));
         Assert.DoesNotContain(report.Findings, f => f.Code == "mp3hd.size-mismatch" && f.Message.Contains("frames give", StringComparison.Ordinal));
+        StreamInfo info = Assert.Single(report.Streams);
+        Assert.Equal(44100, info.Samples);
+        Assert.True(info.LostSamples > 0);
+    }
+
+    // One audio frame after the information frame: no lossless frame has its MP3 frame, so no check is compared, and a cut stream says nothing else for the data.
+    [Fact]
+    public void With_nothing_compared_a_cut_stream_does_not_belong()
+    {
+        var builder = new Mp3HdBuilder();
+
+        Report report = Mp3HdBuilder.Analyze([.. Mp3HdBuilder.Tag(Mp3HdBuilder.Frame(builder.Payload())), .. Mp3HdBuilder.Audio[..(2 * 417)]]);
+
+        Assert.Contains(report.Findings, f => f.Code == "mp3hd.data-mismatch" && f.Message.Contains("no lossless granule check could be compared", StringComparison.Ordinal));
+        Assert.NotEqual("mp3HD", Assert.Single(report.Streams).Codec);
+    }
+
+    [Fact]
+    public void The_lowest_and_highest_compression_ratio_are_those_of_the_units()
+    {
+        Report report = Fixtures.AnalyzeMpeg("mpeg-audio/mp3hd/external-mp3hd-clicks-st44-cbr128.mp3");
+
+        Node ratio = Walk(report.Root).First(n => n.Name == "Compression Ratio");
+        double[] values = [.. new[] { "Lowest", "Overall", "Highest" }.Select(name => double.Parse(ratio.Children.Single(c => c.Name == name).Value!.ToString()!.TrimEnd('%', ' '), System.Globalization.CultureInfo.InvariantCulture))];
+        Assert.True(values[0] < values[1] && values[1] < values[2], string.Join(" ", values));
     }
 
     // Short band 12 takes the right channel's position 7, legal there where window 2 ends in band 11. The MP3 frame and the lossless granule are the model's
@@ -116,7 +140,7 @@ public class Mp3HdDataTests
 
         Report report = Mp3HdBuilder.Analyze([.. Mp3HdBuilder.Tag(Mp3HdBuilder.Frame(builder.Payload())), .. mp3]);
 
-        Assert.DoesNotContain(report.Findings, f => (f.Code.StartsWith("mp3hd.", StringComparison.Ordinal) && f.Code != "mp3hd.lossless-data") || f.Code == "parse.failed");
+        Assert.DoesNotContain(report.Findings, f => (f.Code.StartsWith("mp3hd.", StringComparison.Ordinal)) || f.Code == "parse.failed");
         ChecksumTally tally = Assert.Single(report.Streams[0].Verification!.Checksums, t => t.Name == "lossless granule check");
         Assert.Equal((16, 16, 0), (tally.Stored, tally.Checked, tally.Failed));
     }
