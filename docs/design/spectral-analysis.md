@@ -2167,6 +2167,117 @@ Built on `feat/replicated-bands`, 2026-11-27, with the lead's decisions on S30 a
 - **Counterparts without replication** read none: the AAC LC and MP3 files (best band 26.2 and 21.4 %), `lossy-lame-*` (best 40.0 %), `lossy-oggenc-*`, the Opus files at 48 kbit/s and white noise at 96 and 192 kHz.
 - **Not done:** FDK AAC and FAAC HE encodes of the 4 s sources (no encoder here that writes them; `fdk_tool.py` and `faac_tool.py` build them elsewhere), and a trace in the streams of why the Nero files' first 1.4 kHz of SBR band do not pass and of how libopus decides folding (the **unverified** of the design stand).
 
+## Step 9, continued: CELT folding
+
+Status: draft for the lead's decisions (S45 to S48), 2026-12-27. It designs the plan's item "CELT folding detection" ([plan.md](../plan.md#06-stated-loudness-and-the-mp3-extensions)): whether decoded audio alone shows where CELT filled bands by folding.
+
+**The answer:** not from band energies, as the plan assumed, but yes from the lines of CELT's own transform. In a trial the detector found 24 of 30 Opus encodes of music and none of 682 files without Opus. It is worth building only for audio that is no longer an Opus stream: in an Opus stream, the coded figures of decision S32 say the same exactly.
+
+### What folding leaves in the audio
+
+- **Not the energy.** CELT codes the energy of every band, folded or not (RFC 6716 4.3.2), and scales the filled shape to it. The copy is normalized, so a folded band's energy over time says nothing about its source's.
+- **The lines, almost exactly.** `quant_partition` (libopus 1.5.2 `celt/bands.c`, BSD) copies the source's normalized lines, adds or subtracts 1/256 and normalizes again. No rotation follows: `spread` only chooses between folding and noise (aggressive, long block, no time-frequency change: noise).
+- **So the reason in [the amendments](#amendments-after-the-review-2026-11-27) is wrong** where it says that spreading weakens the copy. The copy is strong, but on CELT's frames and lines only. Step 9's spectrum spans several CELT frames, whose sources and signs differ (**inference**).
+- **The distances are few.** The source is the band's own width of lines just under the start of an earlier band (`lowband_offset`), so at 20 ms the 13 bands of 16 lines or more have 120 possible pairs of band and source in all.
+- **What weakens it:**
+  - the pitch post-filter (median correlation 0.93 with it, 0.99 without, music, joint stereo);
+  - a coded side signal in stereo bands below the intensity band;
+  - noise over the band: 16-bit dither hides folds of quiet bands.
+- **What the others leave:** noise filling and coded bands have no such copy. SBR and spectral extension copy at other distances and on other frames.
+
+### The statistics compared
+
+Truth per frame and band came from libopus 1.5.2 with a dump added, on its float output. Both columns are long 20 ms frames and bands of 32 lines or more. Folded bands are compared with coded ones at the source the allocation names for both. AUC is the chance that a folded band reads higher than a coded one; 0.5 separates nothing.
+
+| Statistic | Opus fixtures: 835 folded, 2,157 coded | Music: 12,569 folded, 16,576 coded |
+|---|---|---|
+| A. band energies over 9 frames, band against source | 0.27 | 0.39 |
+| B. envelope inside the frame, the frame known | 0.80 | 0.98 |
+| B, half a frame off | 0.74 | 0.94 |
+| C. lines, the frame known | 0.98 | 1.00 |
+| C, half a frame off (complex lines) | 0.92 | 0.97 |
+
+- **A fails:** under 0.5, so folded bands follow their source less than coded ones do.
+- **B is weaker than C,** though it needs the frame less exactly: at 1 % false it finds 6 % of the fixtures' folded bands, against C's 93 %.
+- **C is the statistic.** A correlation of 0.7 or more holds for 87 to 99.5 % of the music's folded bands (joint and mono, both with the post-filter) and for 0.5 to 1.8 % of the coded ones.
+
+### The detector tried
+
+1. **Input:** 48 kHz only, up to two channels, 8 s. The de-emphasis is undone (x[n] = y[n] - 0.85 y[n-1]).
+2. **Lines:** the frame's MDCT with CELT's window (120 samples of overlap), and its sine part for the search. Each channel's bands are scaled to equal energy and the channels added, which gives the mid that CELT folds.
+3. **Match:** a band of 16 lines or more matches where it correlates at 0.7 or more with one of its possible sources, both spread over at least 6 lines' worth of energy ((Σx²)² > 6 Σx⁴, which drops single tones), and the band is 10 dB over the 16-bit dither.
+4. **The frame grid:** 60 frames at 16 positions 60 samples apart. The complex correlation's phase, π d δ / N for a distance of d lines, gives the offset δ between them; the real lines then choose among the grids 120 samples apart, which the phase cannot tell apart.
+5. **Found** where the matches H on that grid, over all frames, exceed the median C of seven other grids by 50 and are at least three times it. The other grids are the measure of chance in the same file: tones match on every grid.
+
+### Results
+
+16-bit decodes (opusdec; the test vectors by the libopus of the truth, with TPDF dither), the first 1,234 samples cut so that the grid was unknown. The committed music is one recording, `mpeg-audio/music/external-lame-magic-flute-v4.mp3` (48 kHz), in 9 s passages.
+
+| Files | Found, 20 ms grid only | Found, also 10 and 5 ms |
+|---|---|---|
+| Music in Opus, 16 to 128 kbit/s, 2 passages | 14 of 18 | 15 of 18 |
+| **Hold-out:** 3 other passages, 20 to 80 kbit/s | 10 of 12 | 11 of 12 |
+| Opus test vectors with CELT (RFC 8251) | 4 of 9 | 5 of 9 |
+| Committed Opus fixtures with CELT, from encoders | 2 of 26 | 2 of 26 |
+| Committed FLAC decodes of Opus (`measurement/lossy-opus*`, `lossy-stereo-*opus*`) | 0 of 9 | 0 of 9 |
+| Without Opus: `measurement` | 0 of 186 | 0 of 186 |
+| Without Opus: lossy formats, containers | 0 of 318 | 2 of 318 |
+| **Hold-out:** other files of these formats | 0 of 138 | 1 of 138 |
+| **Hold-out:** 8 music passages, WAV and four lossy coders | 0 of 40 | 0 of 40 |
+
+- **The hold-out sets** were run after the rule was fixed. Leaving out 10 and 5 ms was decided after them.
+- **Files without Opus were read as if at 48 kHz;** 160 of the 682 are. None of 160 bounds the false rate at 48 kHz only to about 2 % (95 %), and many share a source. The largest H - C at 48 kHz was 36 (Musepack), and 9 in the music passages.
+- **Per band, the grid known,** in the two music sets: 18,695 of 29,481 folded bands match at their true source (63 %), and 35 of 106,372 others match anywhere (0.03 %).
+- **By bitrate** (20 ms rule): all 17 up to 56 kbit/s, 4 of 6 at 64 (three frame sizes) and 3 of 7 from 80 up. The misses have few folds (3, 4) or folds under the dither.
+- **Why the fixtures fail:** many are 1.5 s of tones. Of those traced, five have folds whose median lies 5 to 9 dB under the dither, `external-opusenc-16-harmonic` codes 184 of 201 frames as short blocks, and tones raise its C (422 against 161). Pink noise is filled with noise, not folded (85 % of the lines at 24 kbit/s).
+- **It survives** (24 and 48 kbit/s, one passage) a gain of -3.7 dB, a 6 dB equalizer, LAME at 192 kbit/s, and 48 to 44.1 to 48 kHz. **It does not** survive staying at 44.1 kHz.
+- **The three false finds of the 10 and 5 ms grids** are WMA Voice at 16 kHz (one encode in two containers) and a Nero HE-AAC file at 44.1 kHz, which the 48 kHz condition leaves out too.
+
+### Beside the coded figures
+
+| | S32's coded figures | The detector |
+|---|---|---|
+| Opus stream | every band of every frame, exact, noise and folding apart | some of them, nothing new |
+| WAV, FLAC or other file made from Opus | nothing | that folds are there, and in which bands |
+| Cost | integers `CeltSyntax` already stores | a transform, a search and a fixed second or so per stream |
+
+- S32's CELT figures stay in 0.6 whatever is decided here, and come first: they give the detector's tests their truth.
+- For Opus streams the detector should not run (decision S46).
+
+### If built
+
+- **Where:** `CeltFoldingFinder` in `src/Encspect.Host/Measurement`, a kind of its own (`--measure folded-bands`), run at the end of the stream; streams at 48 kHz that are not Opus.
+- **Samples kept:** eight stretches of 1 s at stream positions chosen by doubling the spacing as the stream grows, 3 MB for two channels in single precision. The trial read the first 8 s instead, so the build repeats it on the stretches (**unverified**).
+- **Cost, fixed per stream** (**estimate**, operations counted from the trial's sizes): 1,440 transforms for the search and 3,200 for the eight grids, per channel, and about 0.2 billion operations for the products; for stereo about 1.2 billion, 0.4 to 0.6 s. No work grows with the length but the copying. The Python trial took 2.5 s of processor time a file for all three frame sizes.
+- **Transform:** 1,920 points, which needs a factor of 15 that the measurement's radix-2 FFT may lack; own code under the determinism rules, twiddles from `DetMath`.
+- **Thresholds:** 0.7, 6 lines, 10 dB, 50 matches and three times C, from the tables above; between the largest file without Opus (36) and the smallest found (52, `flute150-128`) the margin is narrow, so the gate of S47 may move them.
+- **Report wording,** a figure with its basis and no origin:
+  - (the counts are `flute150-48`'s, the range is made up) `Folded Bands: found, 7,800 to 20,000 Hz, 602 matches in 399 frames (98 on other frame positions)`;
+  - `Folded Bands: none found (12 matches in 399 frames, 9 on other frame positions)`; `not searched (44,100 Hz)`.
+  - The article says that CELT's decoder leaves such copies, that none found is no sign that a file was never Opus, and what defeats the search.
+- **Fixtures:** three music passages through opusenc at 24, 48 and 96 kbit/s decoded to FLAC, the same passages without Opus and through LAME, one at 44.1 kHz, a synthetic fold by construction, and a sawtooth.
+- **Tests:** the model in Python written from this section, each reason, block sizes, `MeasurementDeterminismTests`, `MeasurementWorkTests`, `MemoryTests`; and the match per band against S32's figures on the Opus stream.
+- **Text to correct with it, or without it:** "normalizes and spreads" in [opus.md](../formats/opus.md) (Not covered) and in the amendments above.
+
+### If not built
+
+For [Not planned](../plan.md#not-planned):
+
+> **CELT folding detected in decoded audio** ([spectral-analysis.md](spectral-analysis.md#step-9-continued-celt-folding)): possible on CELT's own transform (24 of 30 music encodes found, none of 682 files without Opus), but an Opus stream states its folded bands exactly, so it would only serve files made from Opus, at 48 kHz and mostly up to 64 kbit/s. **Trigger:** a user asks what a 48 kHz lossless file was made from, or another measurement needs a codec's frame grid.
+
+### Decisions for the lead
+
+- **S45. Build it?** (a) Recommended: yes, in 0.6, after S32's CELT figures and as its own pull request, since the only files it serves are those no parser can explain. (b) S32's figures only, and the text above under Not planned: no new code, and Opus streams lose nothing. (c) After 0.6.
+- **S46. Which streams?** (a) Recommended: 48 kHz, not Opus itself. (b) Opus too, as a check of the figure in the report; the tests do that without the cost to users.
+- **S47. A gate before the code?** (a) Recommended: the trial's script on at least ten more recordings of different kinds, at 48 kHz, with and without Opus and with HE-AAC at 48 kHz (three such files here), on the stretches above; build only if no file without Opus is found. One recording is too little to fix thresholds. (b) Build on these figures.
+- **S48. Frame sizes?** (a) Recommended: 20 ms only, opusenc's default: no false find at any rate, and it still found the 5 ms encodes and one of the two at 10 ms. (b) 10 and 5 ms too: two more of 30 music files, three false finds at other rates, over three times the work.
+
+### Sources and limits of this step
+
+- RFC 6716 4.3.2, 4.3.4 and 5.3.4.3; libopus 1.5.2 `celt/bands.c` (`quant_all_bands`, `quant_band`, `quant_partition`) and `celt/celt_decoder.c`; `CeltSyntax` for the same integers.
+- Scripts and outputs: `notes/celt-folding/` of the private repository (`truth.py`, `envelopes.py`, `aligned.py`, `blind.py`, `rule.py`). Tools: opus-tools and FFmpeg of Ubuntu, numpy.
+- **Not tried:** short blocks (skipped), 2.5 ms frames, speech, other music, more than two channels, Opus decoded at another rate, and files joined from parts with different frame grids.
+
 ## Step 10: an edge at a lower rate's Nyquist frequency
 
 Status: signed off by the lead, 2026-11-27, every decision as recommended (S36 to S44, numbered after step 9's S27 to S35). It designs item 14 of [plan.md, 0.5](../plan.md#05-aac-and-wma) (the lead, 2026-11-26, from HydrogenAudio's sample rate conversion comparison): a figure beside the spectral cutoff that says when the content ends in a steep edge at the Nyquist frequency of a lower common sample rate, and the level of the band above that edge against the band it mirrors. Host code at the end of the stream, in `CutoffFinder`, on the combined spectrum's rows and the cutoff's frame counters, which every searched stream already has; no parser, decoder or session change, and no finding (decision 6).
