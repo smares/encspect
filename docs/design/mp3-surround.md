@@ -190,7 +190,7 @@ The format doc states the full syntax when the parser is built.
 - **Elements that begin later** (a joined file): the stream is named, decoded as stereo, and says so (`mpeg-audio.mp3-surround-decoded-as-core`). Waiting for the whole file would make every MP3 be read twice. The reference decides by the first audio frame alone.
 - **A first frame without an element** does not turn the file into stereo, unlike in the reference. The frames before the first usable element are written as the downmix and not measured; an info finding says that programs which decide by the first frame play the file as stereo.
 - **Dual channel** decodes as stereo does, to 5.1, with the first channel as left. The channel mode of the header still says dual channel.
-- **Frames of the stream that are mono** are off: written as the core in left and right. The reference mistakes their samples for pairs, which is not copied. A stream that starts in mono is not MP3 Surround.
+- **Frames of the stream that are mono** are off: written as the core in left and right, their elements unused. The reference takes their samples for pairs, applies their elements to these and writes half a frame, which is not copied. A stream that starts in mono is not MP3 Surround.
 
 ### Decisions per frame
 
@@ -199,16 +199,21 @@ The format doc states the full syntax when the parser is built.
 | The element reads whole | decoded | |
 | No element | off | no element |
 | CRC fails, or a wrong length | off | checksum failed, or length |
-| Data end early, a level outside its 17 steps, filling bits not 0 | off | data invalid |
+| Data end early, a level outside its 17 steps, filling bits not 0 | off, a lost unit ([Damage](#damage-and-withheld-samples)) | data invalid |
 | "Same configuration" before any | off | no configuration |
 | Version other than 1 or 2, or the bit that must be 1 is 0 | off | configuration not supported |
-| Differences over time that refer to an element that is missing | off, until every parameter is known again | waits for an independent element |
+| Differences over time that refer to an element that is missing or invalid | off, until every parameter is known again | waits for an independent element |
 | A mono frame | off | one channel |
 | The core's main data are missing | lost | |
 | The frame is cut | none, as the frame is left out of the statistics | |
 
-- **Two departures from the reference,** both only on damaged or crafted streams. It decodes differences against a base it no longer has, which gives wrong levels unnoticed; and after a refused configuration it stays off until one with another version comes, while here any accepted one switches back on. Both are listed residuals.
-- **A change of version** between elements (joined files) restarts the synthesis, as in the reference.
+- **Departures from the reference,** only on damaged or crafted streams, listed residuals:
+  - It decodes differences against a base it no longer has, which gives wrong levels unnoticed.
+  - After a refused configuration it stays off until one with another version comes, while here any accepted one switches back on.
+  - It accepts some cut elements by chance, while here data that end early are always invalid.
+- **A change of version or form** between elements (joined files) restarts the synthesis, as in the reference. It is judged against the last configuration received, a refused one and one of an invalid element included, and takes place with an accepted one, also where the rest of its element is invalid.
+- **A number too large for its group** of plain values or escaped pairs counts modulo the group's range; the element stays valid.
+- **Elements far before their frame's end.** The reference does not apply an element whose first byte lies more than 2,048 bytes, less the main data bytes of the next frame, before the end of its frame (1,040 bytes where a 320 kbit/s frame follows at 44.1 kHz). Encspect applies it.
 - **An error in the coherence block or in a layer that is skipped** changes nothing in the decoding. It is a finding.
 
 ## Synthesis
@@ -225,7 +230,7 @@ In the order of the work, per set of 576 samples:
 
 There is no decorrelator and no use of the coherence. The LFE is what its single band leaves: half the amplitude at about 195 Hz, nothing above 300 Hz (44.1 kHz).
 
-**A frame that is off** goes through the same filter bank with the gain 1 for left and right and 0 for the others. The result is the delayed downmix, as the reference writes it, and the change to and from 5.1 is the window's own cross-fade. Steps 1 and 2 go on during it, since they need the downmix only; the reference stands still there and skips one more frame.
+**A frame that is off** goes through the same filter bank with the gain 1 for left and right and 0 for the others. The result is the delayed downmix, as the reference writes it, and the change to and from 5.1 is the window's own cross-fade. Steps 1 and 2 go on during it, since they need the downmix only. The reference's synthesis stands still instead, and its first frame with a good element after such a stretch is still the delayed downmix, also before the first element of a file. Its recursive averages then hold other values than here, so the two outputs differ for up to about a second (up to about 3,200 LSB of 16 bits measured); the frames concerned are not measured here.
 
 ## What the report shows
 
@@ -301,8 +306,9 @@ The rule ([plan.md](../plan.md), "One bound for measured audio after damage"): a
 - **What it gives** in the model: in 18 cases of a missing element and 24 of one or three lost MP3 frames, no sample past the span differs by more than 4 LSB; in the 24, where this was checked, every sample past it is identical. The spans are 0 to 259 sets (3.4 s), about 110 on average (1.4 s).
 - **What counts as lost or doubtful:**
   - A failed CRC-16, lost main data, a gap, and a stream that begins after its first frames.
-  - An element with a failed CRC-12 or of a wrong length, or a stereo frame without one once elements have begun: what damaged it may have damaged the main data around it, and after dropped or repeated frames the core reads wrong main data, which this is often the only trace of. The 5.1 output can stay wrong long after the core's is right again, so the levels alone are not enough to leave out.
-  - An Info frame's element with a failed CRC-12: the undamaged decode applies it, so levels and activity start unknown.
+  - An element with a failed CRC-12, of a wrong length or with invalid data, or a stereo frame without one once elements have begun: what damaged it may have damaged the main data around it, and after dropped or repeated frames the core reads wrong main data, which this is often the only trace of. The 5.1 output can stay wrong long after the core's is right again, so the levels alone are not enough to leave out.
+  - An invalid element is often the only trace of frames lost without one in the bit reservoir: its differences over time build on the wrong elements. Nothing builds on an invalid element either.
+  - An Info frame's element with a failed CRC-12 or invalid data: the undamaged decode applies it, so levels and activity start unknown.
   - A change of version or form (which restarts the synthesis) where something is unknown: the undamaged decode may have restarted at an earlier element, so everything is unknown again.
 - **What the built decoder leaves out** (2026-12-26):
   - One damage at a time, in encoder 1.5's and the converter's output at 44.1 and 48 kHz. The span runs from the first left-out sample to the last (audio between can be measured again for a while). No measured sample after the first left-out one differed by more than 4 LSB.
@@ -319,7 +325,7 @@ The rule ([plan.md](../plan.md), "One bound for measured audio after damage"): a
 | Case | Written | Measured |
 |---|---|---|
 | Frame off before the first element, mono, or with data that cannot be applied | the downmix in left and right | no, nor the frames after it until the bounds agree |
-| A failed CRC-12 (as "checksum failed"), a wrong length, or no element once they have begun | the same | no, as a lost unit: with the margin and the doubtful sets as after a lost frame |
+| A failed CRC-12 (as "checksum failed"), a wrong length, invalid data, or no element once they have begun | the same | no, as a lost unit: with the margin and the doubtful sets as after a lost frame |
 | Frames before the first usable element | the downmix | no; from the first usable element on yes, as soon as the overlap and the back channels' delay hold nothing older |
 | Lost MP3 frame, main data not available | nothing | no |
 | The frames after it (the core is right again after 1,056 samples) | not until the bounds agree ("after a gap") | from there on |

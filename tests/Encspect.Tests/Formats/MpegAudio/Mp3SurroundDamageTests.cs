@@ -245,12 +245,10 @@ public class Mp3SurroundDamageTests(ITestOutputHelper output)
     }
 
     // Frames lost without a trace in the bit reservoir: only the element behind them shows it, whose data are invalid where its differences over time build on the
-    // wrong elements (here cut short, with a right CRC-12). A frame of a stream without a reservoir, the first audio frame behind the Info frame, and the frames
-    // before the start of a cut file.
+    // wrong elements (here cut short, with a right CRC-12). The second file begins with a VBR header frame, behind which the first audio frame is lost.
     [Theory]
-    [InlineData("external-fhg-noise-bursts", 60, 2)]
-    [InlineData("external-mp3sx-lame-cbr192-info-gaps", 1, 2)]
-    [InlineData("external-fhg-moving-voices", 0, 40)]
+    [InlineData("external-fhg-lfe-sweep", 10, 1)]
+    [InlineData("external-fhg-moving-voices-48k-vbr", 1, 1)]
     public void An_invalid_element_shows_lost_frames(string name, int at, int lost)
     {
         byte[] file = Read(name);
@@ -261,7 +259,22 @@ public class Mp3SurroundDamageTests(ITestOutputHelper output)
         int next = frames.FindIndex(at + lost, frame => Element(file, frame) >= 0);
         SurroundBuilder.Cut(damaged, Element(file, frames[next]) - (int)length);
 
-        Assert.True(Compare($"{name} {at} {lost}", reference, frames, damaged, offset => offset < from ? offset : offset + length) > 0);
+        Assert.True(Compare($"{name} {at} {lost}", reference, frames, damaged, offset => offset < from ? offset : offset + length, Math.Max(0, at - 2) * Frame) > 0);
+    }
+
+    // Before any element is applied, an invalid one leaves the synthesis as unknown as a lost unit does: its frame and the three behind it are not measured.
+    [Fact]
+    public void An_invalid_element_at_the_start_is_left_out()
+    {
+        byte[] file = Read("external-fhg-moving-voices");
+        (Dictionary<long, float[]> reference, List<(long Offset, long Length)> frames) = Decode(file);
+        byte[] damaged = [.. file];
+        SurroundBuilder.Cut(damaged, Element(file, frames[0]));
+        (Dictionary<long, float[]> measured, _) = Decode(damaged);
+
+        Assert.True(reference.ContainsKey(2 * Frame));
+        Assert.True(measured.Keys.Min() >= 4 * Frame, $"measured from {measured.Keys.Min()}");
+        Assert.True(Compare("invalid start", reference, frames, damaged, offset => offset) > 0);
     }
 
     // A change of version or form restarts the synthesis, judged against the last configuration received: a refused one and one of an element whose data are
