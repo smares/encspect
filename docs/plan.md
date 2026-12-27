@@ -465,6 +465,11 @@ In this order; the work beside the formats finds its place when 0.8 is done.
   - MP3 streams in a row: a VBR header frame (Xing, Info or VBRI) in the middle of a stream starts a new stream, so that each part has its own length, bitrate, encoder and gapless figures. Two streams joined without one can't be told from one stream, nor stray bytes between them from damage.
   - Afterwards: each find analyzed in full and shown as a file of its own.
   - A short design comes first.
+- **A closer look at the decoded audio in the GUI:** Planned, after 0.8 (the lead, 2026-12-27). Figures and pictures only, never a verdict; a short design comes first.
+  - Zooming into the waveform down to single samples: the samples as points, the oversampled curve the true peak is read from between them, drawn with room above full scale, and marks where samples clip or the true peak exceeds full scale. The analysis keeps the smallest and largest sample of up to 1,024 columns, so the part in view is decoded again; the design says how a decoder starts in the middle of a stream and what stays in memory.
+  - The spectrum of a selected range, beside the one of the whole stream.
+  - Phase correlation of the two channels over time.
+  - To be weighed in the design: clicks and dropouts marked in the waveform, if a definition can be cited and holds on test signals.
 - **One page of the reference tools' differences:** Planned. A generated page of where reference tools read or decode otherwise than the analyzer ([planned.md](formats/planned.md#one-page-of-the-reference-tools-differences)).
 - **The GUI closer to each desktop platform:** Planned. Places, Windows' own navigation tree, the system's file-type icons and each platform's window look ([planned.md](formats/planned.md#the-gui-closer-to-each-desktop-platform)).
 - **Descriptions for the fixtures that have none:** Planned. The 1,474 manifests without a `description` (on the list in `scripts/fixtures/fixtures_without_description.json`, which only shrinks) get one each, written from the fixture's generator or the docs and never guessed, one format family per pull request; the fixture READMEs then list what each tests ([development.md](development.md#fixture-readmes)).
