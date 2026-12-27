@@ -328,7 +328,7 @@ All with the prefix `mp3hd.`, which the host already uses.
   - a test runs that chain in floating point and holds the mapping to it, per block type and line, within bounds measured in step 3;
   - the SHA-256 of the JSON file is pinned;
   - an audit, run once by hand: each value is changed by its smallest step, and some fixture must fail. A value no fixture notices gets a crafted fixture or is listed in [development.md](../development.md).
-- **Origin:** [development.md](../development.md) names the clean-room description as the source, with the fixtures and the black-box comparison with Fraunhofer's mp3HD decoder as the checks, as it does for mp3PRO with Musicmatch 10.
+- **Origin:** [development.md](../development.md) names the clean-room description as the source, with the fixtures and the black-box comparison with Fraunhofer's mp3HD decoder as the checks, as it does for mp3PRO with MusicMatch Jukebox 10.
 
 ### 8. Work, memory, reading
 

@@ -412,7 +412,7 @@ public class Mp3ProSpanTests
     }
 
     // A border mismatch that the parser re-borders, not loses, and a continuity bit flipped, which is decoded as read: both frames are written and measured, and no span follows them.
-    // Both are Musicmatch 10 files of the mp3PRO fixtures, whose first lost frame (frame 3 of the border file, frame 38 of the crossover file) has a span of its own earlier on.
+    // Both are MusicMatch Jukebox 10 files of the mp3PRO fixtures, whose first lost frame (frame 3 of the border file, frame 38 of the crossover file) has a span of its own earlier on.
     [Theory]
     [InlineData("derived-musicmatch10-mp3pro-44k-cbr64-border-mismatches", 165, "ReBordered", 3)]
     [InlineData("derived-musicmatch10-mp3pro-44k-cbr64-crossover-above-band-32", 37, "Decoded", -1)]

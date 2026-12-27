@@ -1,5 +1,5 @@
 {
- "description": "The first 80 frames of Musicmatch's mp3PRO encode (stereo, 64 kbps, MPEG-2 Layer III, 22,050 Hz) with the header of frame 0 removed from the element (the first header is in frame 38). Observed as a black box: Musicmatch 10 writes the core upsampled to 44,100 Hz before the first accepted header, with band replication off.",
+ "description": "The first 80 frames of MusicMatch's mp3PRO encode (stereo, 64 kbps, MPEG-2 Layer III, 22,050 Hz) with the header of frame 0 removed from the element (the first header is in frame 38). Observed as a black box: MusicMatch Jukebox 10 writes the core upsampled to 44,100 Hz before the first accepted header, with band replication off.",
  "crosscheck": false,
  "derived": {
   "from": "mp3pro/external-musicmatch10-mp3pro-44k-cbr64.mp3",
@@ -10,7 +10,7 @@
   ]
  },
  "encoder": {
-  "tool": "Musicmatch Jukebox 10 encoder plug-in (MP3Pro.out 10.0.4033)",
+  "tool": "MusicMatch Jukebox 10 encoder plug-in (MP3Pro.out 10.0.4033)",
   "info_frame": false,
   "version": "2",
   "layer": 3,

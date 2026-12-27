@@ -20,8 +20,8 @@ internal sealed class Eac3FrameDecoder : IFrameDecoder
     private long _withheldUntil;
     private bool _lostBefore;
 
-    // No frame decoded yet: a session that starts after a loss writes its first block, which the measurements leave out.
-    private bool _isFresh = true;
+    // Set until the first frame of a session that starts somewhere else than at the stream's beginning: its first block is written and left out of the measurements.
+    private bool _startsLate;
 
     // The unit before this one failed its checksum: the first block after it depends on the state it left, so it is left out of the measurements.
     private bool _followsFailedUnit;
@@ -41,6 +41,7 @@ internal sealed class Eac3FrameDecoder : IFrameDecoder
     public Eac3FrameDecoder(DecodeContext context, SyncFrame header)
     {
         _context = context;
+        _startsLate = context.Setup.StartsLate;
         _rate = header.SampleRate;
     }
 
@@ -99,15 +100,15 @@ internal sealed class Eac3FrameDecoder : IFrameDecoder
             }
 
             _followsFailedUnit = false;
-            if (_isFresh)
-            {
-                _context.WithholdFromMeasurements(frame.FirstSample, BlockSamples, WithholdReason.AfterGap);
-            }
-            else
-            {
-                _context.Withhold(frame.FirstSample, BlockSamples, WithholdReason.AfterGap);
-                _withheldUntil = Math.Max(_withheldUntil, frame.FirstSample + BlockSamples);
-            }
+            _context.Withhold(frame.FirstSample, BlockSamples, WithholdReason.AfterGap);
+            _withheldUntil = Math.Max(_withheldUntil, frame.FirstSample + BlockSamples);
+        }
+        else if (_startsLate)
+        {
+            // What the first frames' corrections would read, and what an unknown frame before could have rewritten, is not there.
+            (_pre ??= NewPreNoise()).MarkResumed(frame.FirstSample);
+            _pre.MarkUnknown(Math.Max(0, frame.FirstSample - frame.Samples), WithholdReason.AfterGap);
+            _context.WithholdFromMeasurements(frame.FirstSample, BlockSamples, WithholdReason.AfterGap);
         }
         else if (damage == WithholdReason.ChecksumFailed)
         {
@@ -116,7 +117,7 @@ internal sealed class Eac3FrameDecoder : IFrameDecoder
         }
 
         _followsFailedUnit = frame.FailsChecksum;
-        _isFresh = false;
+        _startsLate = false;
         if (frame.FailsChecksum)
         {
             // Pre-noise corrections of later frames copy from this frame's output and the block it taints (A/52 Annex E 3.7).

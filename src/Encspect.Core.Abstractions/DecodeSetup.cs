@@ -6,6 +6,10 @@ public sealed record DecodeSetup
     // The parser's node of the stream, the first of StreamInfo.Nodes: findings about the whole stream point to it.
     public required Node Stream { get; init; }
 
+    // The session starts somewhere else than at the stream's beginning (after bytes that are no audio, a lost unit or a stream of another configuration), though no frame of its
+    // own is missing before its first: a decoder whose first output depends on what was before leaves it out of the measurements, and writes it.
+    public bool StartsLate { get; init; }
+
     public required int Channels { get; init; }
 
     // State the parser built and its decoder needs again (the Vorbis setup model), which the host passes on unread: an analysis's own object, so that the parser and its decoder
