@@ -386,6 +386,24 @@ public class MpegAudioDamagedUnitsTests
         Assert.Equal(frames.Select(f => f.Offset), left.Select(f => f.Offset));
     }
 
+    // The same in the records of a DCC-Studio file: bytes inserted, so that the next record is not where this one ends, and mode bits damaged to one channel.
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public void ADamagedRecordWithoutACrcIsLeftOut(bool isInsertion)
+    {
+        const string name = "dcc-studio/external-cro2-44k.mpp";
+        byte[] data = File.ReadAllBytes(Path.Combine(Fixtures.FixtureDirectory, name));
+        using var undamaged = new MemoryStream(data);
+        Node frame = Analyzer.CreateDefault().Analyze(name, undamaged, new AnalysisOptions()).Streams[0].Nodes.SelectMany(n => n.Children).Where(n => n.Kind == NodeKind.Frame).ElementAt(8);
+        int offset = (int)frame.Offset;
+        byte[] damaged = isInsertion ? [.. data[..(offset + 100)], 0x55, 0x55, 0x55, .. data[(offset + 100)..]] : [.. data[..(offset + 3)], (byte)(data[offset + 3] | 0xC0), .. data[(offset + 4)..]];
+
+        (Report report, _) = Analyze(name, damaged);
+
+        Assert.True(report.Streams[0].Measurements!.WithheldByReason[WithholdReason.DamagedFrame] >= 384);
+    }
+
     // A frame the parser hands over as in doubt (main data from a frame that cannot be read or across lost sync): the decoders that build on the core leave out what
     // depends on it as "damaged frame", not as "checksum failed".
     [Theory]
