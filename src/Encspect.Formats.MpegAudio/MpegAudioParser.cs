@@ -328,6 +328,9 @@ public sealed partial class MpegAudioParser : IFormatParser, ICodecParser
         // Whether the entry before position is a frame, which zero bytes may follow without breaking the chain.
         bool followsFrame = false;
 
+        // Frames of an odd channel mode still to leave out (OddModeRun).
+        int oddMode = 0;
+
         while (position < end)
         {
             state.CheckCancellation(frames);
@@ -353,8 +356,11 @@ public sealed partial class MpegAudioParser : IFormatParser, ICodecParser
                     long frameEnd = at + header.FrameLength(freeLength);
                     long frameLimit = end;
                     int? previous = null;
+                    // Without a CRC-16 a Layer I frame shows damage of its own only here: its end is not where the next header stands, or its mode is not its neighbors'.
+                    bool isInDoubt = false;
                     if (blocks.Hop(frameEnd) < end && !StartsFrame(blocks, blocks.Hop(frameEnd), header, end))
                     {
+                        isInDoubt = header is { Layer: 1, IsProtected: false };
                         if (header.IsFreeFormat && FindStreamStart(blocks, at, at + 1, end, out int changed) == at && changed != freeLength && !IsLostFreeFrame(blocks, at, header, freeLength, changed, end))
                         {
                             previous = freeLength;
@@ -388,7 +394,21 @@ public sealed partial class MpegAudioParser : IFormatParser, ICodecParser
                             $"The free-format frame length changes {Times(count)}, first from {from} to {to} bytes plus padding at {findings.At(at)}; ISO/IEC 11172-3 requires a fixed bitrate.");
                     }
 
-                    Entry frame = AddFrame(state, regionState, at, frameLimit, header, freeLength, frameLimit < Math.Min(end, frameEnd));
+                    if (header is { Layer: 1, IsProtected: false })
+                    {
+                        if (oddMode == 0 && audio is { } earlier && earlier.IsMono != header.IsMono)
+                        {
+                            oddMode = OddModeRun(blocks, at, header, earlier.IsMono, end, p => blocks.Hop(p + header.FrameLength(freeLength)));
+                        }
+
+                        if (oddMode > 0)
+                        {
+                            oddMode--;
+                            isInDoubt = true;
+                        }
+                    }
+
+                    Entry frame = AddFrame(state, regionState, at, frameLimit, header, freeLength, frameLimit < Math.Min(end, frameEnd), isInDoubt: isInDoubt);
                     if (frames == 0 && frame.IsVbrHeader)
                     {
                         headerFrameType = VbrHeader.TryRead(blocks.Read(at, (int)frame.Length), header)?.Type;
@@ -548,7 +568,7 @@ public sealed partial class MpegAudioParser : IFormatParser, ICodecParser
     // Records the frame at position, with the bytes its nodes are built from, and reports its
     // problems. Its nodes are built from the record when the report is read.
     // A cut frame ends where the next frame starts, before the length its header gives.
-    private static Entry AddFrame(StreamState state, RegionState region, long position, long end, MpegHeader header, int freeLength, bool isCut = false, bool isDamaged = false)
+    private static Entry AddFrame(StreamState state, RegionState region, long position, long end, MpegHeader header, int freeLength, bool isCut = false, bool isDamaged = false, bool isInDoubt = false)
     {
         (BlockReader blocks, FindingCollector findings, BuildContext build) = (state.Blocks, state.Findings, state.Build);
         int index = build.Frames.Count;
@@ -670,7 +690,7 @@ public sealed partial class MpegAudioParser : IFormatParser, ICodecParser
         frame = frame with { RunsAfter = build.Runs.Count };
         if (vbr is null && !feed.IsLimited)
         {
-            (int codedLines, int overruns, int intensityLine, bool isUnreadable) = feed.Feed(state, index, position, available, length, isComplete, header, placement, runsBefore, frame.FailsCrc || build.FailsContainerCheck(position, available) || build.ReadsFailedBytes(runsBefore, build.Runs.Count, position) || build.ReadsAcrossGap(position));
+            (int codedLines, int overruns, int intensityLine, bool isUnreadable) = feed.Feed(state, index, position, available, length, isComplete, header, placement, runsBefore, frame.FailsCrc || build.FailsContainerCheck(position, available) || build.ReadsFailedBytes(runsBefore, build.Runs.Count, position) || build.ReadsAcrossGap(position) || isInDoubt);
             if (codedLines >= 0)
             {
                 frame = frame with { CodedLines = codedLines, IntensityLine = intensityLine };
@@ -1671,6 +1691,27 @@ public sealed partial class MpegAudioParser : IFormatParser, ICodecParser
         }
 
         return -1;
+    }
+
+    // How many frames from position on, 1 or 2, have a channel count that the frame before them did not (wasMono) and the one after them returns from: a header damaged from two
+    // channels to one or back reads like that. 0 where more follow with this count, or the stream ends first. next gives the place of the frame after one.
+    private static int OddModeRun(BlockReader blocks, long position, MpegHeader header, bool wasMono, long end, Func<long, long> next)
+    {
+        for (int frames = 1; frames <= 2; frames++)
+        {
+            position = next(position);
+            if (position + 4 > end || !blocks.TryReadUInt32(position, out uint raw) || new MpegHeader(raw) is not { IsValid: true } after || !after.IsSameStream(header))
+            {
+                break;
+            }
+
+            if (after.IsMono == wasMono)
+            {
+                return frames;
+            }
+        }
+
+        return 0;
     }
 
     // Whether a free-format length measured at position is that of a frame and of the lost ones after it, not a change (ISO/IEC 11172-3 2.4.2.3 requires a fixed bitrate): it is a

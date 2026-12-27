@@ -252,6 +252,37 @@ public class MpegAudioDamagedUnitsTests
         Assert.Equal(384 + 480 + 480, report.Streams[0].Measurements!.WithheldSamples);
     }
 
+    // Damage of Layer I frames without a CRC-16 that nothing else shows: bytes inserted, so that the frame's end is not where the next header stands; two neighbors that each
+    // lost bytes; and a header damaged from two channels to one. Each leaves out at least the frame and the 480 samples after it.
+    [Theory]
+    [InlineData("inserted")]
+    [InlineData("two-short")]
+    [InlineData("mode")]
+    public void ADamagedLayer1FrameWithoutACrcIsWithheld(string damage)
+    {
+        (byte[][] frames, int failed) = SwitchFrames();
+        byte[][] stereo = frames[..(failed + 1)];
+        const int at = 2;
+        switch (damage)
+        {
+            case "inserted":
+                stereo[at] = [.. stereo[at][..100], 0, 0, 0, 0, 0, .. stereo[at][100..]];
+                break;
+            case "two-short":
+                stereo[at] = [.. stereo[at][..100], .. stereo[at][103..]];
+                stereo[at + 1] = [.. stereo[at + 1][..100], .. stereo[at + 1][103..]];
+                break;
+            default:
+                stereo[at] = [.. stereo[at]];
+                stereo[at][3] |= 0xC0;
+                break;
+        }
+
+        (Report report, _) = Analyze("switch.mp1", [.. stereo.SelectMany(f => f)]);
+
+        Assert.Equal(384 + 480, report.Streams[0].Measurements!.WithheldSamples);
+    }
+
     // A Layer I frame with protection_bit 0 and the CRC-16 of ISO/IEC 11172-3 2.4.3.1 over the header's last two bytes and the bit allocations (16 bytes a channel).
     private static byte[] WithCrc(byte[] frame)
     {
