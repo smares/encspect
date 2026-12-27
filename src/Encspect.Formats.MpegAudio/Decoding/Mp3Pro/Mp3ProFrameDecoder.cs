@@ -41,7 +41,6 @@ internal sealed class Mp3ProFrameDecoder : IFrameDecoder
     private IPcmSink? _sink;
     // Why the frame before was left out, if it was: its delayed output is left out of this one the same way.
     private WithholdReason? _leftOut;
-    private bool _isFresh = true;
     // The span a gap or a lost frame opens (its frames are not written) and the span a failed checksum opens (its frames are written and left out of the measurements); they end
     // independently, so a checksum that fails in the last frames of the first still withholds the frames that depend on it.
     private Tracker _gap;
@@ -152,13 +151,13 @@ internal sealed class Mp3ProFrameDecoder : IFrameDecoder
             _lostSecond = CoreDependentFrames;
         }
 
-        if (gap && !_isFresh)
+        // Also for the first frame decoded, where an undamaged decode's factors and width may differ from a decoder's that has seen nothing.
+        if (gap)
         {
             // The core stage reset itself before it decoded this frame, so only the band replication starts again; a second reset would drop this frame's own state.
             RestartReplication();
         }
 
-        _isFresh = false;
         if (!decoded)
         {
             // Also for a stream's first frame, which restarts nothing: the second channel's core has no state either.
