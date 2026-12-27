@@ -536,4 +536,28 @@ public class WmaProDecoderTests
         long covered = Enumerable.Range(0, 896).Count(i => spans.Any(s => 6144 + i >= s.First && 6144 + i < s.First + s.Length));
         Assert.Equal(896, covered);
     }
+
+    // In the 32 kbit/s mode the stereo part's recursive filters carry a failed frame's signal on, so the measurements leave out as many frames after it as after a lost one.
+    [Theory]
+    [InlineData("external-windows-wma10pro-cbr-32k-iclicks.wma", 6, 189)]
+    [InlineData("external-windows-wma10pro-cbr-32k-sangle.wma", 7, 1_078_803_250)]
+    [InlineData("external-windows-wma10pro-cbr-32k-iclicks.wma", 2, 953_303_622)]
+    public void TheFramesAfterAFailedOneAreLeftOutInThe32KbitsMode(string name, int packet, int seed)
+    {
+        var bench = new DamageBench(name, File.ReadAllBytes(Path.Combine(Fixtures.FixtureDirectory, "asf", name)), "wma-pro");
+        DamageOutcome outcome = bench.Apply(new Damage(DamageKind.FailedPacket, packet, seed));
+        Assert.InRange(outcome.LargestInStep, 0, DamageRule.MaximumLsb);
+    }
+
+    // A gap that no frame follows: what waits is not finished as at the end of the stream (22,164 LSB off in the 32 kbit/s mode without that).
+    [Fact]
+    public void AGapThatNoFrameFollowsIsNotTheStreamsEnd()
+    {
+        const string name = "external-windows-wma10pro-cbr-32k-vdrums.wma";
+        var bench = new DamageBench(name, File.ReadAllBytes(Path.Combine(Fixtures.FixtureDirectory, "asf", name)), "wma-pro") { AlsoLost = 2 };
+
+        DamageOutcome outcome = bench.Apply(new Damage(DamageKind.FailedPacket, 3, 1_965_236_499));
+
+        Assert.InRange(outcome.LargestInStep, 0, DamageRule.MaximumLsb);
+    }
 }

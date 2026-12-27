@@ -257,6 +257,9 @@ internal sealed class SegmentState
     // Where the Segment ends by its own size, past End when the file is cut short.
     public long DeclaredEnd { get; set; }
 
+    // The file is cut short in or after a Cluster, so audio is missing at the end: a cut in the Cues or Tags behind the Clusters has lost none.
+    public bool IsAudioMissingAtEnd { get; set; }
+
     public bool IsSizeUnknown { get; set; }
 
     public bool IsHeaderMissing { get; set; }

@@ -96,7 +96,9 @@ public sealed class DecoderWorkTests(ITestOutputHelper output, DecoderWorkTests.
         }
 
         Assert.True(result.Case.Units > Target / 8, $"The case charged only {result.Case.Units:N0} units.");
-        Assert.True(result.Case.Share >= MinimumDecodingShare, $"Decoding is only {result.Case.Share:P0} of the analysis with decoding on, so the parse dominates the figure.");
+        // A case whose whole analysis, the parse included, stays within the factor needs no share: clearing the output of muted blocks takes
+        // about 3 ms on some machines, less than the parse's own noise.
+        Assert.True(result.Case.Share >= MinimumDecodingShare || result.Case.AnalysisNanosecondsPerUnit <= Factor * result.Reference.NanosecondsPerUnit, $"Decoding is only {result.Case.Share:P0} of the analysis with decoding on, so the parse dominates the figure.");
         Assert.True(result.Ratio <= Factor, $"The case takes {result.Case.NanosecondsPerUnit:F3} ns a unit against the reference's {result.Reference.NanosecondsPerUnit:F3}: {result.Ratio:F2} times, at most {Factor} are allowed. A weight is too low.");
     }
 
@@ -140,7 +142,12 @@ public sealed class DecoderWorkTests(ITestOutputHelper output, DecoderWorkTests.
     {
         public double NanosecondsPerUnit => Seconds * 1e9 / Units;
 
-        public double Share { get; init; }
+        // The whole analysis with decoding on, the parse included.
+        public double AnalysisSeconds { get; init; }
+
+        public double AnalysisNanosecondsPerUnit => AnalysisSeconds * 1e9 / Units;
+
+        public double Share => Seconds / AnalysisSeconds;
     }
 
     private sealed record Measurement(Figures Case, Figures Reference)
@@ -302,7 +309,7 @@ public sealed class DecoderWorkTests(ITestOutputHelper output, DecoderWorkTests.
 
         double caseDiff = Median(caseDiffs);
         return new Measurement(
-            new Figures(caseDiff, caseUnits) { Share = caseDiff / Median(caseOns) },
+            new Figures(caseDiff, caseUnits) { AnalysisSeconds = Median(caseOns) },
             new Figures(Median(referenceDiffs), referenceUnits));
     }
 
