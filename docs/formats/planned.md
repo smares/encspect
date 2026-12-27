@@ -171,6 +171,13 @@ Under the same condition as the formats above ([the rule](../plan.md#after-08)).
 - **Reuse:** its DSD part uses the DSD-to-PCM conversion that DSF and DSDIFF need.
 - **Fixtures:** files written by the release's own encoder from Encspect's signals.
 
+### OAC
+
+- **What:** the Open Audio Codec of the Alliance for Open Media, meant as the successor to Opus.
+- **Source:** the reference implementation liboac (github.com/AOMediaCodec/oac), built from libopus, under the BSD 3-Clause Clear license.
+- **Starts once** its bitstream is stated frozen and a file format for it is defined (added by the lead, 2026-12-27). As of that day the project has no release, calls codec and specification works in progress, and its demo program writes only a framing of its own that is not meant for distribution.
+- **Expected scope:** the Opus parser and decoder extended where the two still agree; how far they do can only be told from the final format.
+
 ## Other work
 
 The details of the plan's items that are not formats and have no design of their own yet.
