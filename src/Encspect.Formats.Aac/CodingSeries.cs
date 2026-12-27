@@ -865,7 +865,7 @@ internal sealed class CodingRecorder(StreamSetup setup)
         if (_pairs.Count > 0 && _pairSeries is null)
         {
             // The first pair: the units before it have no pair and get empty units, so that a stream without pairs keeps nothing.
-            _pairSeries = setup.LdMps is not null
+            _pairSeries = setup.HasReadableLdMps
                 ? new("Stereo Coding", CodingCategories.LdMpsStereoCodings, "access unit", concept: GraphConcept.StereoCoding)
                 : new("Stereo Coding", setup.IsUsac ? CodingCategories.UsacStereoCodings : CodingCategories.StereoCodings, "channel pair", concept: GraphConcept.StereoCoding);
             for (; _pairUnits < Count; _pairUnits++)
