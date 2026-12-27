@@ -320,7 +320,8 @@ public class Mp3SurroundDamageTests(ITestOutputHelper output)
         Assert.True(Compare($"{configuration} {fault}", reference, frames, damaged, offset => offset) > 0);
     }
 
-    // The frame with the new configuration dropped: the invalid element behind it, which repeats the configuration, is the only trace.
+    // The frame with the new configuration dropped: the invalid element behind it, which repeats the configuration, is the only trace. The
+    // stretch is long enough for the synthesis to settle in it.
     [Theory]
     [InlineData("000101100010100")]
     [InlineData("00010100")]
@@ -328,7 +329,7 @@ public class Mp3SurroundDamageTests(ITestOutputHelper output)
     {
         const int from = 40;
         const int to = 150;
-        byte[] once = Read("external-fhg-moving-voices");
+        byte[] once = Read("external-fhg-coherence-pairs");
         byte[] file = [.. once, .. once];
         (_, List<(long Offset, long Length)> frames) = Decode(file);
         file = Reconfigured(file, frames, from, to, configuration);
