@@ -1491,7 +1491,7 @@ internal static class Sv8Parser
             ChannelMode = channels switch
             {
                 1 => "Mono",
-                2 => header!.MidSide ? "Stereo, mid/side per subband" : "Stereo",
+                2 => Sv7Parser.ChannelModeOf(header!.MidSide, state.Stereo),
                 _ => null,
             },
             ChannelLayout = channels switch

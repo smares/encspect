@@ -211,9 +211,9 @@ def decoded(path, options, samples, name=None):
 
 def flac_mode(frames):
     """The channel mode of FLAC frames of two channels from the channel assignment in each frame header (RFC 9639, section 9.1.3: 0 to 7 are independent channels, 8 to 10
-    are left/side, side/right and mid/side): "Stereo" where all are independent, "Joint stereo" where none is, else "Stereo, joint in some frames"."""
+    are left/side, side/right and mid/side): "Stereo" where all are independent, else "Joint stereo"."""
     independent = sum(1 for f in frames if f[3] >> 4 < 8)
-    return "Stereo" if independent == len(frames) else "Joint stereo" if independent == 0 else "Stereo, joint in some frames"
+    return "Stereo" if independent == len(frames) else "Joint stereo"
 
 
 def make(name, extension, source, rate, seconds, codec_options, path):

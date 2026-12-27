@@ -172,6 +172,13 @@ Under the same condition as the formats above ([the rule](../plan.md#after-08)).
 - **Reuse:** its DSD part uses the DSD-to-PCM conversion that DSF and DSDIFF need.
 - **Fixtures:** files written by the release's own encoder from Encspect's signals.
 
+### TOLA
+
+- **What:** a lossless codec by Studio Nodoka (2026) for PCM (integer and floating point) and DSD, in a `.tola` file of its own with tags, cover art, cue sheets and a seek index.
+- **Source:** the project's repository (github.com/studio-nodoka/tola-codec, MIT): a written description of the container (`docs/TOLA-v1.md`, version 1) and the source, which alone defines the prediction and the coding.
+- **Verification:** each packet carries a CRC-32 over its decoded audio, and the recording a digest, so a decoder can be checked against the files themselves; the encoder makes fixtures (Windows x64, macOS on Apple Silicon).
+- **Starts once** the format is stated stable and files of it are in use (added by the lead, 2026-12-27). As of that day the description does not say whether the format can still change.
+
 ### OAC
 
 - **What:** the Open Audio Codec of the Alliance for Open Media, meant as the successor to Opus.

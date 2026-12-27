@@ -1,25 +1,6 @@
 {
- "goldens": [
-  "tests/fixtures/musepack/sv5-band-overrun.decode.json",
-  "tests/fixtures/musepack/sv6-band-overrun.decode.json",
-  "tests/fixtures/musepack/sv7-damaged-length.decode.json",
-  "tests/fixtures/musepack/sv7-data-after-tag.decode.json",
-  "tests/fixtures/musepack/sv7-resolution-invalid.decode.json",
-  "tests/fixtures/musepack/sv7-truncated.decode.json",
-  "tests/fixtures/musepack/sv8-packet-damaged.decode.json",
-  "tests/fixtures/musepack/sv8-sample-count-large.decode.json",
-  "tests/fixtures/musepack/sv8-samples-beyond-packets.decode.json",
-  "tests/fixtures/musepack/sv8-truncated.decode.json"
- ],
+ "goldens": ["tests/fixtures/musepack/"],
  "changed": [
-  {
-   "scope": "decode",
-   "fields": [
-    "lostSamples",
-    "withheldSamples",
-    "withheldReasons",
-    "gaps"
-   ]
-  }
+  {"scope": "stream", "fields": ["channelMode"], "reason": "The channel mode of two channels is Stereo or Joint stereo."}
  ]
 }

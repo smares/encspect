@@ -63,7 +63,7 @@ Native FLAC files (`.flac`, RFC 9639) and FLAC in Ogg (`.oga` and `.ogg`, throug
 ## Channel layout
 
 - One to eight channels in FLAC's order (RFC 9639, section 9.1): mono is front center; two channels are front left and right; three add front center; four are front left, front right, back left, back right; five add front center before the back pair; six add the low-frequency channel before the back pair; seven and eight follow the layouts of the specification's table.
-- The channel mode is Mono, Stereo, Joint stereo, "Stereo, joint in some frames" or Multichannel (three or more channels) from the share of left/side, side/right and mid/side frames.
+- The channel mode is Mono, Stereo, Joint stereo or Multichannel (three or more channels): "Joint stereo" where any frame "Stereo Coding" counts is left/side, side/right or mid/side (a cut frame counts only where no whole frame is there).
 - Left/side, side/right and mid/side are shown as such; the side channel of a 32-bit stream has 33 bits.
 
 ## Encoder detection
