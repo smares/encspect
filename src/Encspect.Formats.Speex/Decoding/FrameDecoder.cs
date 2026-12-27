@@ -319,7 +319,7 @@ internal sealed class FrameDecoder : IFrameDecoder
         // The frame has been decoded (isAgreeing: no trial decode differs from this one at its end).
         public void Confirm(ReadOnlySpan<int> fields, bool isAgreeing)
         {
-            _narrowband?.Confirm(fields[SpeexLayout.NarrowbandSubmode]);
+            _narrowband?.Confirm(fields[SpeexLayout.NarrowbandSubmode], isAgreeing);
             _subband?.Confirm(fields, isAgreeing);
         }
 

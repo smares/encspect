@@ -95,8 +95,8 @@ A block is an Opus packet (up to 120 ms) or a Speex frame (20 ms), all channels 
 | Excitation history, synthesis filter memory, previous filter (`_interpQlpc`) of the narrowband | every frame reads them, so the agreement that closed the span showed them |
 | Previous line spectral pairs (`_oldQlsp`), `_isFirst` of every band | a frame that does not write them sets `_isFirst`, which makes the next one take its own |
 | Filter memories of the layers and of the quadrature mirror filter | every frame reads and writes them |
-| High-pass filter memory, gain at pi and discontinuous transmission flag of the narrowband | written only by frames with a submode. Until one has come since the loss: values of their own, and no span ends in a frame that reads them |
-| Excitation delay, gain at pi and excitation level of a layer | written only by frames with the layer. Until one has come since the loss: the same |
+| High-pass filter memory, gain at pi and discontinuous transmission flag of the narrowband | written only by frames with a submode. Until one has been decoded since the loss where the trial decoders agree: values of their own, and no span ends in a frame that reads them |
+| Excitation delay, gain at pi and excitation level of a layer | written only by frames with the layer, and made of the band below. Until one has been decoded where the trial decoders agree: the same |
 | Level and filter of a layer's high band (`_lastEnergy`, `_interpQlpc`), read by discontinuous transmission | the level is made of the band below. Until a frame with the layer has been decoded where the trial decoders agree: 0 and 32,767 for the level, filters of their own |
 | Stereo balance, energy ratio and smoothed gains | the bounds above. The gains' rounding stops 24 steps short of the target from either side, so trial decoders with gains of their own would never agree; they take the written decode's every frame |
 | Mean of submode 1 and the two excitation values before it | the bounds above: one end each |

@@ -40,8 +40,8 @@ internal sealed class Subband
     private uint _seed = 1000;
     private int _lastEnergy;
     // Two memories of this layer that no frame may have written since a loss. A frame of discontinuous transmission reads _lastEnergy and _interpQlpc without writing
-    // them, and _lastEnergy is made of the band below, so a layer frame vouches for it only where the decodes agree. The excitation's delay and the figures the
-    // layer above reads are written by any frame with this layer.
+    // them; a frame with the layer writes them, the excitation's delay and the figures the layer above reads. All are made of the band below, so a frame with the
+    // layer vouches for them only where the decodes agree.
     private bool _isEnergyUnknown;
     private bool _isLayerUnknown;
 
@@ -244,17 +244,17 @@ internal sealed class Subband
         return here || (_low?.ReadsUnwritten(frame, hasLayer) ?? _narrowband!.ReadsUnwritten(frame[SpeexLayout.NarrowbandSubmode], hasLayer));
     }
 
-    // The frame has been decoded: what it wrote is the stream's, the level of the high band only where the decodes agree on the band below (isAgreeing).
+    // The frame has been decoded: what it wrote is the stream's only where the decodes agree (isAgreeing).
     public void Confirm(ReadOnlySpan<int> frame, bool isAgreeing)
     {
         if (HasLayer(frame))
         {
-            _isLayerUnknown = false;
+            _isLayerUnknown &= !isAgreeing;
             _isEnergyUnknown &= !isAgreeing;
         }
 
         _low?.Confirm(frame, isAgreeing);
-        _narrowband?.Confirm(frame[SpeexLayout.NarrowbandSubmode]);
+        _narrowband?.Confirm(frame[SpeexLayout.NarrowbandSubmode], isAgreeing);
     }
 
     // A twin takes values of its own for what the written decode has not written since a loss: the two ends for the level of the high band.
