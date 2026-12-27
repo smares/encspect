@@ -256,6 +256,8 @@ internal sealed class Mp3ProFrameDecoder : IFrameDecoder
         }
 
         _keepsWide &= !isActive;
+        // A header that rebuilds the tables in a frame without band replication never reaches the channels: the next frame with it is narrow, as after that rebuild.
+        _isNarrowDue |= !isActive && !_keepsWide && (record.Flags & SbrFlags.Rebuilt) != 0;
         if (isActive && _isNarrowDue)
         {
             _isNarrowDue = false;
