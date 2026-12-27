@@ -1,0 +1,26 @@
+{
+ "description": "A file of an encoder in EZ CD Audio Converter, encoded by hand (CI cannot run it) and committed as written; EZ CD's program files were not read.",
+ "encoder": {
+  "tool": "EZ CD Audio Converter 14.1.0, \"AAC | Fraunhofer FDK\"",
+  "version": "4.0.1",
+  "settings": {
+   "container": "M4A",
+   "channels": "Stereo",
+   "sampleRate": "Auto",
+   "profile": "HE-AAC v2",
+   "mode": "VBR",
+   "quality": "Q 2"
+  }
+ },
+ "encoded": "2026-12-22T22:49:01",
+ "operatingSystem": "Windows, 64 bit",
+ "input": {
+  "signal": "the project's 10 s stereo music signal, 44.1 kHz",
+  "sha256": "5272121c7f1c5b652f3f94287cd87cdbe5e2351a299a276d973557974166aa27"
+ },
+ "file": {
+  "bytes": 32411,
+  "sha256": "c3546e4532f6676265495cb87aed624053d46ce85efe76045550981d20a76305"
+ },
+ "reproducible": false
+}

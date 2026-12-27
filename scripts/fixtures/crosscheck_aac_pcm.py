@@ -87,6 +87,7 @@ NOISE = {
     "faac-3.0-vbr.m4a": "codes noise substitution",
     "faac-3.0-vbr-adts.aac": "codes noise substitution",
     "faac-adts.aac": "codes noise substitution",
+    "fdkaac-lc-noise.m4a": "codes noise substitution",
     "faac.m4a": "codes noise substitution",
     "ffmpeg-adts.aac": "codes noise substitution",
     "ffmpeg91-nmr-mono.m4a": "codes noise substitution",
