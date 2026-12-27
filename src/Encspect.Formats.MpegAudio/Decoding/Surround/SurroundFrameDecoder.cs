@@ -21,7 +21,16 @@ internal sealed class SurroundFrameDecoder : IFrameDecoder
     private readonly SurroundData _data = new();
     private readonly SurroundBase _basis = new();
     private SurroundSynthesis _synthesis;
-    private SurroundConfig? _config;
+
+    // The configuration of the Info frame's element, which the first audio element's is judged against.
+    private SurroundConfig? _infoConfiguration;
+
+    // Whether a unit was lost whose configuration was not read, so that an element that repeats "the last one" may be read under another than the undamaged decode's.
+    private bool _isConfigurationUnknown;
+
+    // Whether an element has been applied while it was.
+    private bool _isAppliedUnknown;
+
     private IPcmSink? _sink;
 
     // Why the measurements leave the output out until nothing in it can differ from the undamaged decode: the first cause since it was last clean.
@@ -92,6 +101,11 @@ internal sealed class SurroundFrameDecoder : IFrameDecoder
         bool isElementFailed = isCrcFailed || Record is { Status: SurroundStatus.BadLength } or { Decision: SurroundDecision.DataInvalid };
         bool isUnitLost = isElementFailed || (Record is null && _isStarted && !header.IsMono);
         WithholdReason off = isCrcFailed ? WithholdReason.ChecksumFailed : WithholdReason.NoSurroundElement;
+        if (isUnitLost && !header.IsMono && Record is null or { Status: not SurroundStatus.Verified })
+        {
+            _isConfigurationUnknown = true;
+        }
+
         if (frame.FailsChecksum || isUnitLost)
         {
             _damage ??= frame.FailsChecksum ? WithholdReason.ChecksumFailed : off;
@@ -173,11 +187,12 @@ internal sealed class SurroundFrameDecoder : IFrameDecoder
             SurroundSyntax.Read(_plan.Store.Span(record.Data, record.Bytes), null, _basis, data);
         }
 
+        _infoConfiguration = data.Config;
+
         // An element that failed its CRC-12 or whose data are invalid leaves what the undamaged decode applies here unknown.
         if (_plan.Scan.IsInfoElementFailed || data.Error != SurroundError.None)
         {
             _damage = _plan.Scan.IsInfoElementFailed ? WithholdReason.ChecksumFailed : WithholdReason.NoSurroundElement;
-            _config = data.Config is { IsAccepted: true } received ? received : _config;
             _context.AddWork(SynthesisUnits * FrameSamples * Channels);
             for (int set = 0; set < 2; set++)
             {
@@ -187,13 +202,13 @@ internal sealed class SurroundFrameDecoder : IFrameDecoder
             return;
         }
 
-        if (data is not { HasLevels: true, Config.IsAccepted: true })
+        // Differences over time have nothing to build on here, so levels that rest on them are not applied.
+        if (data is not { HasLevels: true, IsBaseMissing: false, Config.IsAccepted: true })
         {
             return;
         }
 
         _context.AddWork(SynthesisUnits * FrameSamples * Channels);
-        _config = data.Config;
         for (int set = 0; set < 2; set++)
         {
             _synthesis.Synthesize(silence, silence, data.Indices.AsSpan(SurroundSyntax.Index(set, 0, 0), SurroundSyntax.LevelParameters * SurroundSyntax.Bands),
@@ -221,13 +236,28 @@ internal sealed class SurroundFrameDecoder : IFrameDecoder
 
             SurroundConfig? received = record.Configuration < 0 ? null : _plan.Scan.Configurations[record.Configuration];
             SurroundSyntax.Read(_plan.Store.Span(record.Data, record.Bytes), received, _basis, data);
+            bool isDoubtEnded = _isAppliedUnknown && data is { Config: not null, IsRepeated: false };
+            if (data.Config is null || !data.IsRepeated)
+            {
+                _isConfigurationUnknown = data.Config is null;
+                _isAppliedUnknown &= _isConfigurationUnknown;
+            }
+
             isApplied = record.Decision == SurroundDecision.Decoded && data is { Error: SurroundError.None, HasLevels: true, Config: not null };
 
             // A change of version or form restarts the synthesis, judged against the last configuration received, a refused or invalid element's included (before the
             // first audio element that is the Info frame's). It takes place with an accepted configuration, also where the rest of the element is invalid.
-            if (data.Config is { IsAccepted: true } own && (received ?? _config) is { } before && own.Restarts(before))
+            if (data.Config is { IsAccepted: true } own && (received ?? _infoConfiguration) is { } before && own.Restarts(before))
             {
                 Restart();
+            }
+
+            // The configuration that was lost may have been of another version or form than this one, at which the undamaged decode then restarted.
+            if (isDoubtEnded)
+            {
+                _damage ??= off;
+                _synthesis.Doubt();
+                _doubtfulSets = Math.Max(_doubtfulSets, 3);
             }
         }
 
@@ -236,11 +266,6 @@ internal sealed class SurroundFrameDecoder : IFrameDecoder
         if (isElementUnknown)
         {
             _damage ??= off;
-        }
-
-        if (isApplied)
-        {
-            _config = data.Config;
         }
 
         float[] core = _core.Planar;
@@ -261,6 +286,13 @@ internal sealed class SurroundFrameDecoder : IFrameDecoder
             {
                 doubtfulFrom = firstSample + at;
             }
+        }
+
+        // Applied under a configuration that may not be the one meant: the output, gain and layout included, is doubtful.
+        if (isApplied && _isConfigurationUnknown)
+        {
+            _isAppliedUnknown = true;
+            doubtfulFrom = firstSample + SurroundSynthesis.SetSamples;
         }
 
         return (isApplied, doubtfulFrom);
@@ -294,6 +326,7 @@ internal sealed class SurroundFrameDecoder : IFrameDecoder
     {
         // Also before the first element is applied, as at the start of a stream cut out of a longer one: the smoothing and the averages miss the lost frames.
         _damage ??= WithholdReason.AfterGap;
+        _isConfigurationUnknown = true;
 
         _skip = 1;
         _skipSecond = 1;

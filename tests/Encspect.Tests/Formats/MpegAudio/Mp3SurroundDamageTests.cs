@@ -1,6 +1,7 @@
 using Encspect.Core;
 using Encspect.Formats.MpegAudio;
 using Encspect.Formats.MpegAudio.Decoding;
+using Encspect.Formats.MpegAudio.Surround;
 using Encspect.Host;
 using Xunit.Abstractions;
 
@@ -68,11 +69,12 @@ public class Mp3SurroundDamageTests(ITestOutputHelper output)
     }
 
     // The offset of the element's marker in the frame: 0xCF and 3 in the next four bits.
-    private static int Element(byte[] file, (long Offset, long Length) frame)
+    // With verified, only one whose CRC-12 holds, so that no chance marker is taken for it.
+    private static int Element(byte[] file, (long Offset, long Length) frame, bool verified = false)
     {
         for (int at = (int)frame.Offset + 36; at < frame.Offset + frame.Length - 1; at++)
         {
-            if (file[at] == 0xCF && file[at + 1] >> 4 == 3)
+            if (file[at] == 0xCF && file[at + 1] >> 4 == 3 && (!verified || SurroundElement.IsVerified(file.AsSpan(at, (int)(frame.Offset + frame.Length) - at))))
             {
                 return at;
             }
@@ -275,6 +277,110 @@ public class Mp3SurroundDamageTests(ITestOutputHelper output)
         Assert.True(reference.ContainsKey(2 * Frame));
         Assert.True(measured.Keys.Min() >= 4 * Frame, $"measured from {measured.Keys.Min()}");
         Assert.True(Compare("invalid start", reference, frames, damaged, offset => offset) > 0);
+    }
+
+    // An element that brings another gain code or version 2 is damaged and those behind it repeat "the last configuration", which is then not the one they were written
+    // under: they are not measured until an element brings its own again (here the file's from frame 150 on, the file twice).
+    [Theory]
+    [InlineData("000101100010100", "crc")] // long form, version 2, gain code 10
+    [InlineData("000101100010100", "missing")]
+    [InlineData("000101100010100", "cut")]
+    [InlineData("00010100", "crc")] // long form, version 2
+    [InlineData("00010100", "missing")]
+    [InlineData("00010100", "cut")]
+    public void A_repeated_configuration_is_left_out_behind_a_lost_one(string configuration, string fault)
+    {
+        const int from = 40;
+        const int to = 150;
+        byte[] once = Read("external-fhg-moving-voices");
+        byte[] file = [.. once, .. once];
+        (_, List<(long Offset, long Length)> frames) = Decode(file);
+        file = Reconfigured(file, frames, from, to, configuration);
+        (Dictionary<long, float[]> reference, frames) = Decode(file);
+        byte[] damaged = [.. file];
+        int element = Element(file, frames[from], verified: true);
+        switch (fault)
+        {
+            case "crc":
+                damaged[element + 6] ^= 0x10;
+                break;
+            case "missing":
+                damaged[element] = 0;
+                break;
+            default:
+                // Cut short inside the configuration: the data byte of five does not hold 15 bits, and four bytes leave none for 8.
+                SurroundBuilder.Cut(damaged, element, configuration.Length > 8 ? 5 : 4);
+                break;
+        }
+
+        (Dictionary<long, float[]> measured, _) = Decode(damaged);
+
+        Assert.DoesNotContain(measured.Keys, position => position >= from * Frame && position < to * Frame);
+        Assert.Contains(measured.Keys, position => position >= to * Frame);
+        Assert.True(Compare($"{configuration} {fault}", reference, frames, damaged, offset => offset) > 0);
+    }
+
+    // An Info frame's element whose levels are differences over time has nothing to build on: the output is that of a file without it. This one, written by
+    // scripts/fixtures/surround_elements.py's writer, switches every channel off. The audio behind the Info frame is another file's, which sounds from the start.
+    [Fact]
+    public void An_Info_element_with_differences_over_time_is_not_applied()
+    {
+        byte[] converted = Read("external-mp3sx-lame-cbr192-info-gaps");
+        (_, List<(long Offset, long Length)> frames) = Decode(converted);
+        int element = SurroundElement.Find(converted);
+        Assert.InRange(element, 0, (int)frames[1].Offset - 25);
+        byte[] overTime = [.. converted[..(int)frames[1].Offset], .. Read("external-fhg-moving-voices")];
+        ((byte[])[0xCF, 0x31, 0x9C, 0x42, 0x40, 0x00, 0x02, 0x00, 0x05, 0x55, 0x55, 0x40, 0x00, 0xAA, 0xAA, 0xA8, 0x40, 0x00, 0xAA, 0xAA, 0xA8, 0x00, 0x15, 0x55, 0x54]).CopyTo(overTime, element);
+        byte[] without = [.. overTime];
+        without[element] = 0;
+
+        (_, _, Dictionary<long, float[]> expected) = DecodeAll(without);
+        (_, _, Dictionary<long, float[]> written) = DecodeAll(overTime);
+
+        Assert.Equal(expected.Count, written.Count);
+        Assert.All(expected, sample => Assert.Equal(sample.Value, written[sample.Key]));
+    }
+
+    // Rewrites the elements of frames [from, to) of a short-form file in place: the first with the configuration of these bits, the others repeating it, each with
+    // its parameter block as it was and no coherence.
+    private static byte[] Reconfigured(byte[] file, List<(long Offset, long Length)> frames, int from, int to, string configuration)
+    {
+        byte[] result = [.. file];
+        var basis = new SurroundBase();
+        var data = new SurroundData();
+        SurroundConfig? last = null;
+        for (int i = 0; i < to; i++)
+        {
+            int at = Element(file, frames[i], verified: true);
+            Assert.True(at >= 0, $"no element in frame {i}");
+
+            int length = ((file[at + 1] & 15) << 4) | (file[at + 2] >> 4);
+            SurroundSyntax.Read(file.AsSpan(at, length), last, basis, data);
+            last = data.Config;
+            if (i < from)
+            {
+                continue;
+            }
+
+            List<int> bits = [.. (i == from ? configuration : "1").Select(c => c - '0')];
+            for (int b = data.BlockFrom; b < data.BlockTo; b++)
+            {
+                bits.Add((file[at + (b >> 3)] >> (7 - (b & 7))) & 1);
+            }
+
+            int now = 4 + ((bits.Count + 7) / 8);
+            Assert.False(now > length && file.AsSpan(at + length, now - length).IndexOfAnyExcept((byte)0) >= 0, $"no room in frame {i}");
+            result.AsSpan(at, Math.Max(length, now)).Clear();
+            result[at] = 0xCF;
+            for (int b = 0; b < bits.Count; b++)
+            {
+                result[at + 4 + (b >> 3)] |= (byte)(bits[b] << (7 - (b & 7)));
+            }
+
+            SurroundBuilder.Cut(result, at, now);
+        }
+
+        return result;
     }
 
     // A change of version or form restarts the synthesis, judged against the last configuration received: a refused one and one of an element whose data are

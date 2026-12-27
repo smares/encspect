@@ -107,6 +107,13 @@ internal sealed class SurroundSynthesis
         _bounds.StartMargin();
     }
 
+    // The undamaged decode may have restarted the synthesis where this one goes on: no level or activity is known, and the averages have a margin.
+    public void Doubt()
+    {
+        DoubtAudio();
+        _bounds!.Lose();
+    }
+
     // The energy the margin is measured against: full scale, and what the averages hold where that is more.
     private void Reference(SurroundBounds bounds)
     {
