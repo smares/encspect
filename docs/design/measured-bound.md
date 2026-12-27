@@ -155,6 +155,25 @@ So the test rests on 7,352 of 13,181 Opus cuts and 2,885 of 6,648 Speex cuts. Th
 
 WMA Voice keeps the older rule of the design (two decoders, one from the state before the gap, measured again once they have agreed for 100 ms and half as much again has passed): 200 cuts, none off, largest 2 LSB, left out 0.76 / 2.82 / 2.91 s; GSM 6.10 with it was off in 23 of 470 cuts. Its helper is `TwinSpan`, whose disturbances are the part each decoder writes for itself.
 
+**How many times the trial decodes are disturbed again** (`TwinSpan.Rounds`), measured for the user's decision, with 1 as built. Signals of 20 s made by libspeex and libopus: decaying notes, tones, speech-like pulses and music; Speex in three qualities and narrowband to ultra-wideband, Opus at 16, 32 and 64 kb/s for voice and audio; each in mono and stereo. One lost unit per cut. The last row of Speex is the set on which the review found cuts off (decaying notes, quality 8, every unit). Off: a measured sample more than 4 LSB from the undamaged decode. The times are of the cuts with at least 10 s left, where one that is never measured again counts as the time left (so the 99 % and the mean are lower than in a longer file).
+
+| Signals | Rounds | Cuts | Measured again | Off | Largest, LSB | Left out, s: mean | median | 99 % | Never measured again |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| Speex | 1 | 7,200 | 5,743 | 0 | 4 | 3.8 | 2.6 | 15.5 | 3 % |
+| Speex | 2 | 7,200 | 5,189 | 0 | 4 | 5.2 | 3.5 | 16.9 | 6 % |
+| Speex | 3 | 7,200 | 4,736 | 0 | 4 | 6.4 | 4.4 | 18.5 | 12 % |
+| Speex, mono alone | 1 | 3,600 | 3,189 | 0 | 3 | 2.2 | 1.9 | 8.1 | 0 % |
+| Speex, mono alone | 2 | 3,600 | 3,061 | 0 | 3 | 2.9 | 2.8 | 9.3 | 0 % |
+| Speex, mono alone | 3 | 3,600 | 2,948 | 0 | 3 | 3.7 | 3.6 | 10.4 | 0 % |
+| Speex, stereo alone | 1 | 3,600 | 2,554 | 0 | 4 | 5.5 | 4.7 | 17.4 | 6 % |
+| Speex, stereo alone | 2 | 3,600 | 2,128 | 0 | 4 | 7.4 | 7.3 | 18.3 | 12 % |
+| Speex, stereo alone | 3 | 3,600 | 1,788 | 0 | 4 | 9.2 | 10.1 | 19.1 | 24 % |
+| Speex, the review's notes | 1 | 3,930 | 432 | 8 | 44 | 5.6 | 5.5 | 7.9 | 79 % |
+| Speex, the review's notes | 2 | 3,930 | 254 | 0 | 2 | 5.7 | 5.6 | 7.9 | 87 % |
+| Speex, the review's notes | 3 | 3,930 | 183 | 0 | 1 | 5.8 | 5.8 | 7.9 | 91 % |
+| Opus | 1 | 3,696 | 3,092 | 0 | 0.01 | 2.5 | 0.5 | 19.1 | 12 % |
+| Opus | 2 | 3,696 | 3,055 | 0 | 0.01 | 2.8 | 0.6 | 19.1 | 12 % |
+
 ### The other formats
 
 | Format | Reason | Change | Cost |
