@@ -111,7 +111,7 @@ Status: signed off by the lead, 2026-11-20 (every decision as recommended, the [
 
 ### Units with no check
 
-- A unit of a stream or format that stores no per-unit check (WavPack 1 to 3, ALAC, PCM, DTS core, Musepack, an MP3 frame without the protection bit, Vorbis outside a checked container) is measured as today. Nothing is withheld on suspicion.
+- A unit of a stream or format that stores no per-unit check (WavPack 1 to 3, ALAC, PCM, DTS core, Musepack, an MP3 frame without the protection bit, Vorbis outside a checked container) is measured as today. Nothing is withheld on suspicion. One case is measured from other audio: a WavPack 3 pair whose second CRC, of the whole stream, fails or whose correction file ends early is measured without the correction file ([measured-bound.md](measured-bound.md#wavpack-3-with-a-correction-file-as-built)).
 - Damage that the parser finds without a checksum (an MPEG Huffman overrun, a FLAC frame cut after its audio) keeps today's rules: a unit the decoder cannot decode is lost, and one it decodes is measured. `IsDamaged` keeps that meaning.
 - A check that is not compared because the data ends inside the unit counts as not checked, not as failed, as in the tallies: the cut-unit rules of [samples-definition.md](samples-definition.md) apply.
 - Each format doc says, under what is not covered, which of its units no per-unit check protects.
@@ -278,7 +278,7 @@ Decided by the lead, 2026-11-20: every recommendation below.
   - The host reports the flagged block's own span first; the measurer clips the repeat, so the set is withheld once.
   - A set that is never written (an unreadable block, more samples than the set holds at once) is lost or not measured, not withheld.
   - With and without a correction file the main file's own failures behave the same. Since the correction is applied ([correction-files.md](correction-files.md#pull-requests-in-order), item 5), a block of a pair whose correction block is missing, cut or fails its checksum is decoded as the lossy part and counts as a failed block, so its set is withheld (`WavPackDamagedUnitsTests`). The first block libwavpack opens the file with is refused when its checksum fails, so a failed first block is lost, not withheld.
-  - WavPack 1 to 3 is unchanged.
+  - WavPack 1 to 3 is unchanged. (Since [measured-bound.md](measured-bound.md#wavpack-3-with-a-correction-file-as-built), a version 3 pair whose second CRC fails is measured without its correction file.)
 - **Monkey's Audio:**
   - Every frame of every width is held until its CRC is known: `DecodeHeld` for the 24-bit retry (which reports before it releases the final attempt), the new `DecodeHeldOnce` for the other widths and for 24-bit audio in interim mode, `DecodeTwice` and the new `DecodeTwiceOnce` above `DefaultMaxHeldSamples`. `Release` converts floats, since 32-bit float files now go through it.
   - A frame whose coded data breaks the syntax writes the chunks decoded before the break, as it did, and fails with `decode.frame-invalid`; its CRC is unknown, so nothing is withheld.

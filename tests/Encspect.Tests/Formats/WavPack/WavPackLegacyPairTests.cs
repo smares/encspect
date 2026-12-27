@@ -261,6 +261,9 @@ public class WavPackLegacyPairTests
     [InlineData("external-wv397-hybrid-320-correction", true)]
     [InlineData("external-wv397-hybrid-6-correction", false)]
     [InlineData("external-wv340-hybrid-320-24-correction", false)]
+    [InlineData("external-wv340-hybrid-320-mono-correction", false)]
+    [InlineData("external-wv340-hybrid-320-joint-stereo-correction", false)]
+    [InlineData("external-wv340-hybrid-320-shaping-correction", false)]
     public void APairWhoseSecondCrcFailsOrWhoseCorrectionFileIsCutIsMeasuredWithoutTheCorrection(string stem, bool isCut)
     {
         byte[] main = File.ReadAllBytes(Fixture(stem + ".wv"));

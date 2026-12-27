@@ -122,6 +122,19 @@ No fixed span holds for a decoder that predicts from its own output: a pitch gai
 | Cut Matroska file with Windows Media Audio | build | if the Segment's stated size runs past the end of the file and the cut lies in a Cluster, the codec parser is told that audio is missing at the end. A cut in the Cues or Tags has lost none |
 | Matroska cut right after the Cues with more data stated behind | open | the Segment's stated size says more would follow, but not whether audio; the last frames are measured as at the end of the stream |
 
+### WavPack 3 with a correction file, as built
+
+- **When:** the second CRC fails, or the correction bitstream ends before the samples do. Both are known only after the last sample.
+- **The second decode:** the parser then starts a second session and feeds it the stream again without the correction file (`DecodeSetup.ReplacesMeasurementsOf`). Its figures take the place of the first session's. An intact pair, and an analysis that does not measure, decode once.
+    - It has no verification, no tallies, no findings of its own (an error's stays) and writes nothing to the front end's sink, which keeps the corrected audio.
+    - A session is replaced once at most.
+    - Where it is stopped, fails or is left unfinished, the stream has no figures and the record says why. The figures of the corrected audio never come back.
+- **The lossy CRC:** the first pass computes the CRC of the lossy audio too (a sample before its correction is added). Where that fails as well, the second session leaves all samples out ("checksum failed").
+- **The report:** `wavpack.legacy-correction-not-measured` (info) says which of the two it is.
+- **Work:** the second decode earns its allowance from the bytes it is fed, as any session does. Its measurements have a budget of their own, of the size of the analysis's, which all replacing sessions share, so measuring costs at most twice.
+- **Cost:** a failing pair is decoded twice. One measurer is held at a time.
+- **Open:** a main file that ends early. No CRC is compared, so the correction is as unproven, but the pair is measured with it. With the last third of `external-wv397-hybrid-320-correction.wv` cut off (16,153 of 24,000 samples decoded) and 64 bytes of its `.wvc` overwritten, the measured audio is up to 2,756 LSB off, in 661 sample values; one byte removed gives 5 LSB, in 3. With the intact `.wvc` it is exact.
+
 ## Parts and order
 
 Each part takes its cases' `Known` out of the test. All but the last are independent.
@@ -133,7 +146,7 @@ Each part takes its cases' `Known` out of the test. All but the last are indepen
 5. **WMA Professional, GSM 6.10 and the cut Matroska file.** Built.
     - Left out after one damaged frame in WMA. Medians at 200 places for each fixture, lost and failed frame: WMA Standard 46 ms and 46 ms; WMA Professional 43 ms and 43 ms, and in its 32 kbit/s mode 0.66 s after a failed one. At most: WMA Standard 151 ms (its first packet lost) and 64 ms; WMA Professional 0.12 s and 0.09 s, but in its 32 kbit/s mode 1.11 s and 1.17 s.
 6. **mp3HD's numbering.**
-7. **WavPack 3.**
+7. **WavPack 3.** Built.
 8. **WMA Voice and xHE-AAC's ACELP,** after part 1, with its helper.
 
 At the end [damaged-units.md](damaged-units.md) and the table in [lossy-decoders.md](lossy-decoders.md#withheld-output) get the figure of each format.
