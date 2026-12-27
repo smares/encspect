@@ -145,7 +145,7 @@ public class Mp3ProElementTests
     [InlineData("44k-vbr-q25", 22050, 195)]
     [InlineData("48k-cbr32", 24000, 212)]
     [InlineData("48k-cbr64", 24000, 212)]
-    public void Musicmatchs_encodes_state_twice_their_core_rate_and_every_frame_decodes(string name, int coreRate, int frames)
+    public void MusicMatchs_encodes_state_twice_their_core_rate_and_every_frame_decodes(string name, int coreRate, int frames)
     {
         Report report = Fixtures.AnalyzeMpeg($"mpeg-audio/mp3pro/external-musicmatch10-mp3pro-{name}.mp3");
 

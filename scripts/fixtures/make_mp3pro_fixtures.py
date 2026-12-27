@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Writes the mp3PRO fixtures of tests/fixtures/mpeg-audio/mp3pro that are derived from Nero's and Musicmatch's mp3PRO files by changing a few bits of one element.
+"""Writes the mp3PRO fixtures of tests/fixtures/mpeg-audio/mp3pro that are derived from Nero's and MusicMatch's mp3PRO files by changing a few bits of one element.
 
     python3 scripts/fixtures/make_mp3pro_fixtures.py
 
@@ -29,7 +29,7 @@ SPAN_END_FRAMES = 90
 CUT_AT = 43
 MUSICMATCH = FIXTURES / "mp3pro" / "external-musicmatch10-mp3pro-44k-cbr64.mp3"
 MUSICMATCH_PREFIX = "derived-musicmatch10-mp3pro-44k-cbr64-"
-# The frames the Musicmatch-based fixtures keep: the border edits are in frames 3 and 165.
+# The frames the MusicMatch-based fixtures keep: the border edits are in frames 3 and 165.
 MUSICMATCH_FRAMES = 168
 MONO = KIT / "external-nero-rom-mp3pro-mono-cbr32.mp3"
 OUT = FIXTURES / "mp3pro"
@@ -330,7 +330,7 @@ def write(name, data, result):
 
 
 def musicmatch_edits():
-    """The Musicmatch-based fixtures: name, description, edits, findings. Bit numbers count from the first bit of the element's segment."""
+    """The MusicMatch-based fixtures: name, description, edits, findings. Bit numbers count from the first bit of the element's segment."""
     data = MUSICMATCH.read_bytes()
     frames = pro.frames_of(data)
     segments = pro.segments_of(data, frames)
@@ -372,7 +372,7 @@ def musicmatch_manifest(data, frames, description, change, codes):
         bitrate = stream_stats.BITRATES[("1" if coding["version"] == "MPEG-1" else "2", coding["layer"])][coding["bitrate_index"]]
         infos.append(stream_stats.FrameInfo(offset, length, coding["version"], "III", coding["rate"], bitrate, coding=coding))
     encoder = dict(source["encoder"])
-    encoder["tool"] = "Musicmatch Jukebox 10 encoder plug-in (the source file's encoder)"
+    encoder["tool"] = "MusicMatch Jukebox 10 encoder plug-in (the source file's encoder)"
     return {
         "description": description,
         "crosscheck": False,
@@ -403,27 +403,27 @@ def make_musicmatch():
             assert element is not None and not element["has_header"] or not fixture["name"].endswith("-mismatches"), (fixture["name"], frame)
             edit(data, element)
         changes = [f"frame {frame} (counting from 0): {text}" for frame, text, _ in fixture["edits"]]
-        description = (f"The first {MUSICMATCH_FRAMES} frames of Musicmatch's mp3PRO 64 kbps encode (MPEG-2 Layer III, 22,050 Hz, joint stereo) with the mp3PRO element of these frames changed: "
+        description = (f"The first {MUSICMATCH_FRAMES} frames of MusicMatch's mp3PRO 64 kbps encode (MPEG-2 Layer III, 22,050 Hz, joint stereo) with the mp3PRO element of these frames changed: "
                        + "; ".join(f"frame {frame}, {text}" for frame, text, _ in fixture["edits"]) + ".")
         codes = [f"mpeg-audio.mp3pro-{c}" for c in fixture["codes"]]
         write(MUSICMATCH_PREFIX + fixture["name"], bytes(data), musicmatch_manifest(bytes(data), frames, description, changes, codes))
 
 
-# The frames before the first accepted header (docs/design/mp3pro.md, "What is withheld"): Musicmatch 10's encodes with the headers of their first frames removed, or the first header rejected.
+# The frames before the first accepted header (docs/design/mp3pro.md, "What is withheld"): MusicMatch Jukebox 10's encodes with the headers of their first frames removed, or the first header rejected.
 HEADER_FRAMES = 80
 HEADER_SOURCES = [
     dict(name="cbr64-before-header", source="external-musicmatch10-mp3pro-44k-cbr64", strips=[0], rejects=[], codes=["before-header"], kind="stereo, 64 kbps",
          what="the header of frame 0 removed from the element (the first header is in frame 38)",
-         seen="Musicmatch 10 writes the core upsampled to 44,100 Hz before the first accepted header, with band replication off."),
+         seen="MusicMatch Jukebox 10 writes the core upsampled to 44,100 Hz before the first accepted header, with band replication off."),
     dict(name="cbr32-before-header", source="external-musicmatch10-mp3pro-44k-cbr32", strips=[0, 3], rejects=[], codes=["before-header"], kind="mono, 32 kbps, with pseudo-stereo", frames=160,
          what="the headers of frames 0 and 3 removed from their elements (the first header is in frame 36)",
-         seen="Musicmatch 10 writes the core upsampled to 44,100 Hz before the first accepted header, with band replication off, to both channels alike (a mono core); the pseudo-stereo starts with the header."),
+         seen="MusicMatch Jukebox 10 writes the core upsampled to 44,100 Hz before the first accepted header, with band replication off, to both channels alike (a mono core); the pseudo-stereo starts with the header."),
     dict(name="vbr-q25-before-header", source="external-musicmatch10-mp3pro-44k-vbr-q25", strips=[1], rejects=[], codes=["before-header"], kind="stereo, variable bit rate with a VBRI header frame",
          what="the header of frame 1, the first frame with an element, removed from its element (the first header is in frame 39)",
-         seen="Musicmatch 10 writes the core upsampled to 44,100 Hz before the first accepted header, with band replication off, after the 1,152 samples it writes for the VBRI header frame."),
+         seen="MusicMatch Jukebox 10 writes the core upsampled to 44,100 Hz before the first accepted header, with band replication off, after the 1,152 samples it writes for the VBRI header frame."),
     dict(name="vbr-q25-first-header-rejected", source="external-musicmatch10-mp3pro-44k-vbr-q25", strips=[], rejects=[1], codes=["header-rejected", "decoded-as-core"], kind="stereo, variable bit rate with a VBRI header frame",
          what="the first bit of the header's field 1 set in frame 1, the first frame with an element, so that its header is rejected",
-         seen="Musicmatch 10 plays the file as the core alone at 22,050 Hz, under a 44,100 Hz header."),
+         seen="MusicMatch Jukebox 10 plays the file as the core alone at 22,050 Hz, under a 44,100 Hz header."),
 ]
 
 
@@ -461,7 +461,7 @@ def make_before_header():
         numbers = [str(n) for n in case["strips"] or case["rejects"]]
         change = f"frame{'s' if len(numbers) > 1 else ''} {' and '.join(numbers)} (counting from 0): " + case["what"]
         manifest = {
-            "description": f"The first {count} frames of Musicmatch's mp3PRO encode ({case['kind']}, MPEG-2 Layer III, 22,050 Hz) with {case['what']}. "
+            "description": f"The first {count} frames of MusicMatch's mp3PRO encode ({case['kind']}, MPEG-2 Layer III, 22,050 Hz) with {case['what']}. "
                            "Observed as a black box: " + case["seen"],
             "crosscheck": False,
             "derived": {
@@ -496,20 +496,20 @@ def make_synthetic():
     cases = [
         ("unbuildable-header-then-previous", ["frame 38: the header's stop band set to 15, a range of 39 bands, which cannot be built", "frame 39: the source's header again"],
          "frame 38's header has a stop band whose range cannot be built, frame 39 carries the source's header again, and frames 39 to 45 carry a slot-coded block on bands 50 to 53, above the range's top band. "
-         "Musicmatch 10 writes the block's bands from the frame after the unbuildable header; the decoder writes them too (the replicated range stays unbuilt until a header rebuilds it).",
+         "MusicMatch Jukebox 10 writes the block's bands from the frame after the unbuildable header; the decoder writes them too (the replicated range stays unbuilt until a header rebuilds it).",
          "mpeg-audio.mp3pro-header-invalid"),
         ("level-out-of-range-then-blocks", ["frame 30: the second channel's envelope level below 0 (out of range), the CRC valid"],
-         "frame 30 has an envelope level below 0 in the second channel, and frames 39 to 45 carry a slot-coded block on bands 50 to 53, above the range's top band. Musicmatch 10 does not write the block's bands "
+         "frame 30 has an envelope level below 0 in the second channel, and frames 39 to 45 carry a slot-coded block on bands 50 to 53, above the range's top band. MusicMatch Jukebox 10 does not write the block's bands "
          "(no header rebuilt the range), and the decoder must not either: the lost frame leaves nothing set in its state.",
          "mpeg-audio.mp3pro-envelope-out-of-range"),
     ]
     cases.append(("stop-band-one-step-down", ["frame 38: the header's stop band one step lower (the range one band narrower at the top); the source's header again in frame 76 (frames 0 to 79 kept)"],
-                  "frame 38's header has its stop band one step lower than the source's and frame 76 carries the source's header again, so the replicated range changes at both frames. Musicmatch 10 and the decoder agree within 1 LSB there "
+                  "frame 38's header has its stop band one step lower than the source's and frame 76 carries the source's header again, so the replicated range changes at both frames. MusicMatch Jukebox 10 and the decoder agree within 1 LSB there "
                   "(the first frame with new tables keeps the old tables' generation in its first six slots and adds only the rising half of the new prediction).",
                   None))
     cases.append(("stop-band-down-later-leading-border", ["frame 38: the header's stop band one step lower, after a frame 37 whose last border leaves slots to the next frame, so that the frame's leading border is at slot 4; the source's header again in frame 76"],
                   "frame 38's header has its stop band one step lower than the source's and its leading border at slot 4 (the frame before it ends after its last slot), and frame 76 carries the source's header again. "
-                  "A decoder whose first six slots from the border are the new tables' alone (the low band copy from the new layout plus the rising half of the new prediction) agrees with Musicmatch 10 within 1 LSB there.",
+                  "A decoder whose first six slots from the border are the new tables' alone (the low band copy from the new layout plus the rising half of the new prediction) agrees with MusicMatch Jukebox 10 within 1 LSB there.",
                   "mpeg-audio.mp3pro-border-mismatch"))
     for stem, own, text, code in cases:
         name = PREFIX + stem
@@ -574,7 +574,7 @@ def main():
     frames = pro.frames_of(data)
     description = (f"The first {DROPPED_FRAMES + 1} frames of Nero's mp3PRO 64 kbps file (MPEG-2 Layer III, 22,050 Hz, joint stereo) with the whole of frame {DROPPED_FRAME} removed, and the main-data pointer of the next frame (now frame {DROPPED_FRAME}) set to 10 bytes, "
                    f"so that it decodes the last 10 bytes of the frame before it and bits that are not its own, and its mp3PRO element is missing (the frame is lost); the frame after it (now frame {DROPPED_FRAME + 1}) points back further than the reservoir holds, so its "
-                   f"main data are not available, in the middle of a stream, and the span of a gap follows. {DROPPED_FRAMES} frames remain. Observed as a black box: Musicmatch 10 decodes the file to {DROPPED_FRAMES * 1152:,} samples per channel, one frame of output for every frame of the file, where the analyzer writes none for the lost frame and the frames of its span.")
+                   f"main data are not available, in the middle of a stream, and the span of a gap follows. {DROPPED_FRAMES} frames remain. Observed as a black box: MusicMatch Jukebox 10 decodes the file to {DROPPED_FRAMES * 1152:,} samples per channel, one frame of output for every frame of the file, where the analyzer writes none for the lost frame and the frames of its span.")
     write(PREFIX + "frame-dropped", data, manifest(data, frames, description, [f"frame {DROPPED_FRAME} (counting from 0): the whole frame removed", f"frame {DROPPED_FRAME + 1}, now frame {DROPPED_FRAME}: the main-data pointer set to 10 bytes"], DROPPED_CODES[0], list(DROPPED_CODES[1:]), True, note="Not an encoder's output: a frame of the source file removed.", confidence="Low"))
     data, frames = joined_to_stereo(24)
     change = "frames 24 on (counting from 0): the audio of Nero's mp3PRO 64 kbps file (external-nero-rom-mp3pro-cbr64.mp3) after the mono file's 24 frames"
@@ -598,7 +598,7 @@ def main():
     all_frames = pro.frames_of(source)
     data = source[all_frames[cut][0] : all_frames[cut + FRAMES][0]]
     description = (f"Nero's mp3PRO 64 kbps file (MPEG-2 Layer III, 22,050 Hz, joint stereo) cut from its frame {cut} (counting from 0) for {FRAMES} frames, as a stream cut mid-way: the first frame's main data begin before the cut and its element lies before the cut too, "
-                   "so it cannot be located and gets no band replication; the first-frame gate judges the first element inside the stream, which it passes (Musicmatch 10 decodes the same where it opens such a file).")
+                   "so it cannot be located and gets no band replication; the first-frame gate judges the first element inside the stream, which it passes (MusicMatch Jukebox 10 decodes the same where it opens such a file).")
     note = f"Not an encoder's output: {FRAMES} frames of the source file from its frame {cut} on, with no tag and no change to a frame."
     write(PREFIX + "cut-mid-stream", data, manifest(data, pro.frames_of(data), description, f"frames 0 to {cut - 1} and from {cut + FRAMES} on removed", "mpeg-audio.mp3pro", ["mpeg-audio.main-data-before-stream"], True, False, False, note, confidence="Low"))
 

@@ -5,7 +5,7 @@ using Encspect.Host;
 
 namespace Encspect.Tests.Formats.MpegAudio;
 
-// What the decoder keeps and what it drops around damage (docs/design/mp3pro.md, "Damaged input"), as the black-box comparison with Musicmatch 10 shows it: a frame lost to a level out of
+// What the decoder keeps and what it drops around damage (docs/design/mp3pro.md, "Damaged input"), as the black-box comparison with MusicMatch Jukebox 10 shows it: a frame lost to a level out of
 // range keeps the decoder's state, a header whose element fails its checksum is not applied, the elements that code across time after a failed checksum are decoded as read, and a header
 // whose tables cannot be built leaves the replicated range unbuilt for the frames after it.
 public class Mp3ProDamagedStateTests
@@ -110,7 +110,7 @@ public class Mp3ProDamagedStateTests
     [Fact]
     public void The_slot_coded_blocks_above_the_top_band_are_kept_while_the_replicated_range_is_unbuilt()
     {
-        // A block on bands above the range's top, in a channel that has not been rebuilt (the state after a header whose tables cannot be built): the bands stay, as Musicmatch 10 writes them.
+        // A block on bands above the range's top, in a channel that has not been rebuilt (the state after a header whose tables cannot be built): the bands stay, as MusicMatch Jukebox 10 writes them.
         var header = new SbrHeader(0, 0, 0, 0, 0, 0, false, false, false, 0, 2, 1, 2, 2, 2, 1, 1, 0, 0);
         Mp3ProBands tables = Mp3ProBands.Build(header, 44100, 0, out _)!;
         double[] Output(bool wide)
@@ -169,10 +169,10 @@ public class Mp3ProDamagedStateTests
         Assert.True(above > 20 * Math.Max(before, 0.01), $"above the top band: {above:F2} in frame 44, {before:F2} before the damage");
     }
 
-    private const string Musicmatch = "mpeg-audio/mp3pro/external-musicmatch10-mp3pro-44k-cbr64.mp3";
-    private const string MusicmatchPrefix = "mpeg-audio/mp3pro/derived-musicmatch10-mp3pro-44k-cbr64-";
+    private const string MusicMatch = "mpeg-audio/mp3pro/external-musicmatch10-mp3pro-44k-cbr64.mp3";
+    private const string MusicMatchPrefix = "mpeg-audio/mp3pro/derived-musicmatch10-mp3pro-44k-cbr64-";
 
-    // A border that differs across time costs the frames up to the next one coded across frequency (frame 3 to 39, and 117 to 130, both high bands of which Musicmatch 10 writes near silent), and
+    // A border that differs across time costs the frames up to the next one coded across frequency (frame 3 to 39, and 117 to 130, both high bands of which MusicMatch Jukebox 10 writes near silent), and
     // the noise table's place goes on, so that what is written afterwards equals the undamaged decode. With two such frames in a row, the second one's border must still be checked, or the noise
     // is at another place from frame 131 on (up to 62 LSB); written from the damaged frame on, the loud passage differs by up to 10,800 LSB.
     [Theory]
@@ -180,8 +180,8 @@ public class Mp3ProDamagedStateTests
     [InlineData("two-border-mismatches.mp3", 117, 131)]
     public void A_frame_lost_to_its_border_is_waited_out_and_keeps_the_noise_place(string fixture, int lost, int resumes)
     {
-        float[][] damaged = Decode(Load(MusicmatchPrefix + fixture), 168);
-        float[][] undamaged = Decode(Load(Musicmatch), 168);
+        float[][] damaged = Decode(Load(MusicMatchPrefix + fixture), 168);
+        float[][] undamaged = Decode(Load(MusicMatch), 168);
 
         for (int i = lost; i < resumes; i++)
         {
@@ -201,10 +201,10 @@ public class Mp3ProDamagedStateTests
     [Fact]
     public void The_blocks_above_the_top_band_are_not_written_after_an_unbuildable_header_that_follows_a_clear_continuity_bit()
     {
-        // Frame 37's continuity bit is 0 and frame 38's header cannot be built: Musicmatch 10 writes no block above the top band then (with the bit set it does, as in the Nero file above).
+        // Frame 37's continuity bit is 0 and frame 38's header cannot be built: MusicMatch Jukebox 10 writes no block above the top band then (with the bit set it does, as in the Nero file above).
         // The noise table is at another place after the lost frame, which gives up to 20 LSB here; the tone of the blocks is 11,694.
-        float[][] damaged = Decode(Load(MusicmatchPrefix + "crossover-above-band-32.mp3"), 168);
-        float[][] undamaged = Decode(Load(Musicmatch), 168);
+        float[][] damaged = Decode(Load(MusicMatchPrefix + "crossover-above-band-32.mp3"), 168);
+        float[][] undamaged = Decode(Load(MusicMatch), 168);
 
         for (int i = 147; i < 155; i++)
         {
@@ -215,9 +215,9 @@ public class Mp3ProDamagedStateTests
     [Fact]
     public void The_continuity_bit_of_the_last_element_read_counts_across_a_frame_without_one()
     {
-        // Frame 36's continuity bit is 0, frame 37 has no element and frame 38's header cannot be built: Musicmatch 10 writes no block above the top band.
-        float[][] damaged = Decode(Load(MusicmatchPrefix + "continuity-clear-then-no-element.mp3"), 168);
-        float[][] undamaged = Decode(Load(Musicmatch), 168);
+        // Frame 36's continuity bit is 0, frame 37 has no element and frame 38's header cannot be built: MusicMatch Jukebox 10 writes no block above the top band.
+        float[][] damaged = Decode(Load(MusicMatchPrefix + "continuity-clear-then-no-element.mp3"), 168);
+        float[][] undamaged = Decode(Load(MusicMatch), 168);
 
         for (int i = 147; i < 155; i++)
         {
@@ -228,12 +228,12 @@ public class Mp3ProDamagedStateTests
     [Fact]
     public void The_continuity_bit_of_an_element_that_fails_its_checksum_does_not_count()
     {
-        // As the file above with the clear bit in frame 37, whose checksum is made wrong: Musicmatch 10 writes the blocks again, as where the bit is set.
-        byte[] data = Load(MusicmatchPrefix + "crossover-above-band-32.mp3");
+        // As the file above with the clear bit in frame 37, whose checksum is made wrong: MusicMatch Jukebox 10 writes the blocks again, as where the bit is set.
+        byte[] data = Load(MusicMatchPrefix + "crossover-above-band-32.mp3");
         Node checksum = Descendants(Analyzer.CreateDefault().Analyze("state.mp3", new MemoryStream(data)).Root).Where(node => node.Name == "SBR CRC").ElementAt(37);
         data[(int)checksum.Offset] ^= (byte)(0x80 >> checksum.BitOffset!.Value);
         float[][] damaged = Decode(data, 168);
-        float[][] undamaged = Decode(Load(Musicmatch), 168);
+        float[][] undamaged = Decode(Load(MusicMatch), 168);
 
         Assert.True(Lsb(damaged, undamaged, 148) > 5000, $"frame 148 differs from the undamaged decode by only {Lsb(damaged, undamaged, 148):F1} LSB");
     }
@@ -243,7 +243,7 @@ public class Mp3ProDamagedStateTests
     [Fact]
     public void The_blocks_above_the_top_band_are_not_written_after_a_level_out_of_range_that_no_header_follows()
     {
-        // Frame 30's second channel has a level below 0; no header rebuilds the range afterwards, so the block of frames 39 to 45 stays unwritten as in an undamaged stream and in Musicmatch 10.
+        // Frame 30's second channel has a level below 0; no header rebuilds the range afterwards, so the block of frames 39 to 45 stays unwritten as in an undamaged stream and in MusicMatch Jukebox 10.
         float[][] samples = Decode(Load(Prefix + "level-out-of-range-then-blocks.mp3"), 50);
         double above = HighLevel(samples, 44);
         double before = HighLevel(samples, 36);
@@ -274,14 +274,14 @@ public class Mp3ProDamagedStateTests
     [Fact]
     public void The_first_frame_with_new_tables_keeps_the_old_generation_in_the_slots_ahead()
     {
-        // Frame 38's header lowers the stop band by one step. Musicmatch 10's frame there agrees with the decoder to 1 LSB when the six slots the last frame generated ahead are kept with their old
+        // Frame 38's header lowers the stop band by one step. MusicMatch Jukebox 10's frame there agrees with the decoder to 1 LSB when the six slots the last frame generated ahead are kept with their old
         // layout and only the rising half of the new prediction is added (75.9 to 76.4 dB between 9 and 13 kHz); regenerated from the new layout it is 74.5 dB.
         float[][] samples = Decode(Load(Prefix + "stop-band-one-step-down.mp3"), 80);
         double power = BandPower(samples, 38, 9000, 13000);
         Assert.InRange(power, 75.7, 76.6);
     }
 
-    // FNV-1a over the frames' samples at 16-bit scale, both channels interleaved: pins a frame's output exactly, as the black-box comparison with Musicmatch 10 fixes it (within 1 LSB for the rules below).
+    // FNV-1a over the frames' samples at 16-bit scale, both channels interleaved: pins a frame's output exactly, as the black-box comparison with MusicMatch Jukebox 10 fixes it (within 1 LSB for the rules below).
     private static ulong Hash(float[][] samples, int first, int count)
     {
         ulong hash = 14695981039346656037UL;
@@ -318,7 +318,7 @@ public class Mp3ProDamagedStateTests
     public void A_header_that_builds_the_tables_in_force_after_an_off_run_is_no_rebuild()
     {
         // Frame 38's header fails its checksum and the frames to frame 76 wait for a header; frame 76 builds the tables that were in force before them, so the rebuild rules do not apply
-        // (applied regardless, the frame differs from Musicmatch 10's by 68 LSB instead of 25).
+        // (applied regardless, the frame differs from MusicMatch Jukebox 10's by 68 LSB instead of 25).
         float[][] samples = Decode(Load(Prefix + "header-crc-fails-mid-stream.mp3"), 80);
         Assert.Equal(0xa47b19bf2319edbUL, Hash(samples, 76, 2));
     }
