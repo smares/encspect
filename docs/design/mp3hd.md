@@ -391,7 +391,7 @@ Steps 1 and 2 do not touch `--measure`. If 0.6 has to close early, they stand on
 
 ### 11. Numbering after lost or repeated MP3 frames
 
-Status: design for 0.6 (part 6 of [measured-bound.md](measured-bound.md#parts-and-order)), not built. The [decisions](#to-decide-on-the-numbering) at the end are open.
+Status: design for 0.6 (part 6 of [measured-bound.md](measured-bound.md#parts-and-order)), decided on 2026-12-27, not built yet. The [decisions](#decisions-on-the-numbering) stand at the end.
 
 **The problem:** a number too low or too high pairs every later MP3 frame with the wrong lossless frame. The checks then fail to the end of the stream, or most of them do and the data "do not belong".
 
@@ -433,7 +433,7 @@ A check is the low bits of the lines' sum plus the residual's sum. With both sum
 
 Today's rule looks only forward, which is enough while a number, once wrong, stays wrong. The rivals here are the 64 offsets on either side (1.7 s at 44.1 kHz), those of the stretches before and after, and the last one: a signal that repeats within that time proves nothing.
 
-**Digital silence** needs no proof: where the residual and the lines of both granules are all zero and the check is 0, the unit is the same with every MP3 frame that is silent ([to decide](#to-decide-on-the-numbering)).
+**Digital silence** needs no proof: where the residual and the lines of both granules are all zero and the check is 0, the unit is the same with every MP3 frame that is silent ([decision 3](#decisions-on-the-numbering)).
 
 **Work and memory**
 
@@ -512,13 +512,15 @@ One pull request, about 350 new lines and 80 fewer, without tests.
 - It also changes which frames the parser finds after damage (free format, a frame that holds the next one's header). The numbering takes the frames as found, but its pinned sample counts must be taken after the merge.
 - Both touch the damage table of this document and the mp3HD part of [mpeg-audio.md](../formats/mpeg-audio.md#mp3hd).
 
-#### To decide on the numbering
+#### Decisions on the numbering
 
-1. **Build it?** A: as designed. B: leave today's rule, which measures nothing wrong but loses a third to a half of a file, or all of its lossless audio, after one lost MP3 frame. Recommended: A. The gain is large for every file longer than a second.
-2. **The number of MP3 frames from the sample count,** which is a habit of the encoder 1.5.0 and not a rule of the format. A: use it. B: only the sizes. B leaves out one to three units more at the end of a damaged file, and where only the information frame is gone 5 to 26 % in place of 0 % in the first two groups above. If another encoder counted differently, A would mostly cost the same units. Recommended: A.
-3. **Digital silence without a proof.** A: measure it. B: leave it out. With B the mostly silent encode loses 29 % after a removed frame, as against 7 %. Recommended: A; a wrong unit would need a residual of only zeros beside lines that are not.
-4. **The new finding.** A: `mp3hd.frames-renumbered`. B: only `size-mismatch`, which does not say where. Recommended: A.
-5. **How strict the proof is.** A: 32 bits, against 64 offsets on either side. B: 32 bits, against 8: up to one unit less lost at a change and much more kept of periodic signals, but 88 wrong cases above in place of 3. C: 16 bits: about one unit less again, but 16 bits were seen to agree by chance. Recommended: A.
+Option A was chosen in all five.
+
+1. **Build it?** A: as designed. B: leave today's rule, which measures nothing wrong but loses a third to a half of a file, or all of its lossless audio, after one lost MP3 frame. Chosen: A. The gain is large for every file longer than a second.
+2. **The number of MP3 frames from the sample count,** which is a habit of the encoder 1.5.0 and not a rule of the format. A: use it. B: only the sizes. B leaves out one to three units more at the end of a damaged file, and where only the information frame is gone 5 to 26 % in place of 0 % in the first two groups above. If another encoder counted differently, A would mostly cost the same units. Chosen: A.
+3. **Digital silence without a proof.** A: measure it. B: leave it out. With B the mostly silent encode loses 29 % after a removed frame, as against 7 %. Chosen: A; a wrong unit would need a residual of only zeros beside lines that are not.
+4. **The new finding.** A: `mp3hd.frames-renumbered`. B: only `size-mismatch`, which does not say where. Chosen: A.
+5. **How strict the proof is.** A: 32 bits, against 64 offsets on either side. B: 32 bits, against 8: up to one unit less lost at a change and much more kept of periodic signals, but 88 wrong cases above in place of 3. C: 16 bits: about one unit less again, but 16 bits were seen to agree by chance. Chosen: A.
 
 ### Decisions
 
