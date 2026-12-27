@@ -64,6 +64,9 @@ internal sealed class DamageBench
         _intact = Decode(file, null, null);
     }
 
+    // Where set, a packet before the damaged one that is lost as well.
+    public int? AlsoLost { get; init; }
+
     // Where set, the bits (from the unit's or packet's first, the most significant of each byte first) that FlippedUnit and FailedPacket flip, instead of seeded ones.
     public long[]? Bits { get; init; }
 
@@ -196,7 +199,7 @@ internal sealed class DamageBench
     {
         var run = new Run();
         IDecoder[] decoders = [.. DefaultParsers.Decoders.Select(d => d.Id == _codec ? new Watched(d is PlusVDecoder ? RepeatingNoise : d is Mp3ProDecoder ? new Mp3ProDecoder { ForComparison = true } : d, run, damage is { Kind: DamageKind.LostUnit } lost ? lost.Unit : -1, steps, keepsState) : d)];
-        ICodecParser[] codecs = [.. DefaultParsers.Codecs.Select(c => new DamagedPackets(c, run, damage, Flip))];
+        ICodecParser[] codecs = [.. DefaultParsers.Codecs.Select(c => new DamagedPackets(c, run, damage, damage is null ? null : AlsoLost, Flip))];
         var analyzer = new Analyzer(DefaultParsers.Tags, DefaultParsers.Formats, codecs, decoders);
         Report report = analyzer.Analyze(_name, new MemoryStream(file), new AnalysisOptions
         {
@@ -450,11 +453,6 @@ internal sealed class DamageBench
             }
 
             double apart = Apart(at, i);
-            if (apart > Bound && at < intact.Length)
-            {
-                apart = Math.Min(apart, Apart(at, at));
-            }
-
             need = apart > Bound ? Math.Max(need, i + 1) : need;
             past = apart > Bound ? Math.Max(past, i + 1) : past;
             largest = Math.Max(largest, apart);
@@ -464,7 +462,7 @@ internal sealed class DamageBench
     }
 
     // Hands the packets of the damaged stream on without the one lost, or with the bits of the one that fails flipped.
-    private sealed class DamagedPackets(ICodecParser real, Run run, Damage? damage, Action<byte[], long[], int> flip) : ICodecParser
+    private sealed class DamagedPackets(ICodecParser real, Run run, Damage? damage, int? alsoLost, Action<byte[], long[], int> flip) : ICodecParser
     {
         private static readonly FieldInfo Packets = typeof(CodecContext).GetField("<Packets>k__BackingField", BindingFlags.Instance | BindingFlags.NonPublic)!;
 
@@ -488,17 +486,18 @@ internal sealed class DamageBench
             foreach (MappedBytes packet in packets)
             {
                 int index = run.Packets++;
-                if (damage is { } d && index == d.Unit && d.Kind == DamageKind.LostPacket)
+                if (index == alsoLost || (damage is { } d && index == d.Unit && d.Kind == DamageKind.LostPacket))
                 {
                     isLost = true;
-                    run.DamagedAt = packet.FileStart;
+                    run.DamagedAt = run.DamagedAt == 0 ? packet.FileStart : run.DamagedAt;
                 }
                 else if (damage is { Kind: DamageKind.FailedPacket } f && index == f.Unit)
                 {
-                    run.DamagedAt = packet.FileStart;
+                    run.DamagedAt = run.DamagedAt == 0 ? packet.FileStart : run.DamagedAt;
                     byte[] data = packet.Data.ToArray();
                     flip(data, [.. Enumerable.Range(0, data.Length).Select(i => (long)i)], f.Seed);
-                    yield return Copy(packet, data, followsGap: packet.FollowsGap, fails: true);
+                    yield return Copy(packet, data, followsGap: isLost || packet.FollowsGap, fails: true);
+                    isLost = false;
                 }
                 else
                 {
