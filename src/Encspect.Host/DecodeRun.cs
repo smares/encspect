@@ -119,6 +119,8 @@ internal sealed class DecodeRun : IDisposable
     }
 
     // The trial decodes after a loss (DecodeContext.AddTrialWork), counted apart: at most TwinSpan.Twins times the decoding budget.
+    // Each trial decoder charges at most what the written decode was already charged for the same unit, so this half cannot be crossed before the decoding one
+    // and never ends a written decode early.
     public void AddTrialWork(long units)
     {
         _trialWork = units > long.MaxValue - _trialWork ? long.MaxValue : _trialWork + units;
