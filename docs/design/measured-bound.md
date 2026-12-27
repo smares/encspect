@@ -86,7 +86,7 @@ A block is an Opus packet (up to 120 ms) or a Speex frame (20 ms), all channels 
 | Memory | Read by | Until it is certain |
 | --- | --- | --- |
 | Running mean of submode 1 (`_vocMean`), with the two excitation values before it | submode 1 | a frame of submode 1 opens trial decoders that take one end each. Where the ends are at most 4 apart, only the blocks that differ are left out; wider, the first difference opens the span in full. No span ends in such a frame |
-| Smoothed stereo gains | every stereo frame, at a size that depends on the audio | a block is left out where the two ends would differ by more than 2 LSB in some sample. No trial decoders are needed |
+| Smoothed stereo gains | every stereo frame, at a size that depends on the audio | a block is left out where the two ends would differ by more than 2 LSB in some sample. The ends stay 48 of 16,384 steps apart for good after a loss (each rounds to within 24 of the target), which is 2 LSB at a sample of 682 and 96 at full scale: with a fixed balance, only quiet blocks are measured again |
 
 **Memories of Speex that a trial decoder takes over from the written decode.** When a frame reads something the written decode cannot vouch for after the span has closed, the trial decoders are copies of it. A copied memory never disagrees, so each needs a reason, or values of the trial decoders' own:
 
@@ -98,7 +98,7 @@ A block is an Opus packet (up to 120 ms) or a Speex frame (20 ms), all channels 
 | High-pass filter memory, gain at pi and discontinuous transmission flag of the narrowband | written only by frames with a submode. Until one has come since the loss: values of their own, and no span ends in a frame that reads them |
 | Excitation delay, gain at pi and excitation level of a layer | written only by frames with the layer. Until one has come since the loss: the same |
 | Level and filter of a layer's high band (`_lastEnergy`, `_interpQlpc`), read by discontinuous transmission | the level is made of the band below. Until a frame with the layer has been decoded where the trial decoders agree: 0 and 32,767 for the level, filters of their own |
-| Stereo balance, energy ratio and smoothed gains | the bounds above, without trial decoders |
+| Stereo balance, energy ratio and smoothed gains | the bounds above. The gains' rounding stops 24 steps short of the target from either side, so trial decoders with gains of their own would never agree; they take the written decode's every frame |
 | Mean of submode 1 and the two excitation values before it | the bounds above: one end each |
 | Noise generator seed, pulse phase of submode 1 (`_seed`, `_vocOffset`) | the stream does not code them; they decide where generated noise and pulses fall, not their level, so both are taken from the written decode every frame |
 
@@ -117,7 +117,7 @@ The trial decoders of Opus take nothing from the written decode: they start from
 | Redundant CELT frame's state | a frame with redundancy | written by the CELT frames before it, or reset first |
 | CELT's bands outside the coded range and the second channel's energies in mono | wider bandwidth or stereo later | every frame writes them |
 
-**Tested, not proved:** everything else. SILK keeps its history in 16 bits and its synthesis filter in 1/16384, so a small difference need not die out: in voiced signal it can settle on another track and stay there. No finite test of agreement rules that out; only a reset clears it.
+**Tested, not proved:** everything else. SILK keeps its history in 16 bits and its synthesis filter in 1/16384, so a small difference need not die out: in voiced signal it can settle on another track and stay there. No finite test of agreement rules that out; only a reset clears it. The 256 LSB are of all channels together, so a silent stream beside a loud one in one block counts (3.1 LSB seen).
 
 **Cuts found on the way**, each a sample measured while still off, and what closed it:
 

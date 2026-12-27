@@ -156,6 +156,30 @@ public class TwinSpanDecodingTests
         Assert.True(m.Samples > 20 * PerPage * 160, $"{m.Samples}");
     }
 
+    // A packet with a request of intensity stereo in front of its frame (the in-band request 9: a sign, the balance in 5 bits and the energy ratio in 2).
+    private static byte[] WithStereo(byte[] packet, int balance)
+    {
+        string bits = "01110" + "1001" + "0" + Convert.ToString(balance, 2).PadLeft(5, '0') + "01" + string.Concat(packet.Select(x => Convert.ToString(x, 2).PadLeft(8, '0')));
+        bits = bits.PadRight((bits.Length + 7) / 8 * 8, '1');
+        return [.. Enumerable.Range(0, bits.Length / 8).Select(i => Convert.ToByte(bits.Substring(8 * i, 8), 2))];
+    }
+
+    // Speex's stereo gains move toward their targets and stop 24 steps short on the side they came from. A decoder that started over comes from the other side than the
+    // stream's after the balance has moved down, and the difference stays: the trial decodes take the written decode's gains, and only the gains' bounds leave such audio out.
+    [Fact]
+    public void SpeexsStereoGainsAreBoundedWithoutTheTrialDecodes()
+    {
+        (List<byte[]> headers, List<byte[]> audio) = Packets("external-speexenc-nb.spx");
+        byte[] stereo = [.. headers[0]];
+        stereo[48] = 2;
+        var bench = new DamageBench("built.spx", Build([stereo, headers[1]], i => WithStereo(audio[i % audio.Count], i < 100 ? 8 : 4), 30, 160), "speex");
+        for (int unit = 103; unit < 290; unit += 9)
+        {
+            DamageOutcome outcome = bench.Apply(new Damage(DamageKind.LostUnit, unit, (unit * 7) + 3));
+            Assert.True(outcome.LargestInStep <= DamageRule.MaximumLsb, $"unit {unit}: {outcome.LargestInStep} LSB");
+        }
+    }
+
     // Submode 1's running mean is read by that submode alone, and in quiet passages a difference of one stays in it for good: without the bounds that the decoder carries,
     // some of these flips leave a later frame of submode 1 5 LSB off in measured audio.
     [Fact]

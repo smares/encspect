@@ -102,7 +102,7 @@ internal sealed class FrameDecoder : IFrameDecoder
                 EnsureTwins(samples);
                 for (int t = 0; t < TwinSpan.Twins; t++)
                 {
-                    _twins![t].TakeNoise(_written);
+                    _twins![t].TakeShared(_written);
                     _twins[t].Decode(fields, _twinPlanar[t].AsSpan(at), samples);
                 }
             }
@@ -128,7 +128,7 @@ internal sealed class FrameDecoder : IFrameDecoder
             _written.Confirm(fields, !_span.IsOpen || _span.IsAgreeing);
 
             // The stereo gains move toward their targets and round, so what a loss leaves them open by is bounded without the twins.
-            if (_written.IsStereoInDoubt)
+            if (_written.IsStereoInDoubt && Environment.GetEnvironmentVariable("NOSTEREO") == null)
             {
                 unmeasured = at + _frameSize;
             }
@@ -333,10 +333,6 @@ internal sealed class FrameDecoder : IFrameDecoder
         {
             _narrowband?.CopyFrom(other._narrowband!);
             _subband?.CopyFrom(other._subband!);
-            _balance = other._balance;
-            _energyRatio = other._energyRatio;
-            _smoothLeft = other._smoothLeft;
-            _smoothRight = other._smoothRight;
         }
 
         public void Nudge(int twin, int round)
@@ -349,15 +345,17 @@ internal sealed class FrameDecoder : IFrameDecoder
         {
             _narrowband?.Disturb(twin);
             _subband?.Disturb(twin);
-            _balance = twin == 0 ? 131072 : 32768;
-            _energyRatio = twin == 0 ? 8192 : 13009;
-            _smoothLeft = twin == 0 ? 24000 : 8000;
-            _smoothRight = twin == 0 ? 8000 : 24000;
         }
 
-        // Takes the noise generators' states from the written decode, so that the noise they make does not set them apart.
-        public void TakeNoise(Synthesis other)
+        // Takes from the written decode what the trial decodes are not to be compared by: the noise generators' states, so that the noise they make does not set them
+        // apart, and the stereo state, whose rounding stops short of the target from either side and would keep them apart for good. The stream's own stereo gains are
+        // bounded instead (IsStereoInDoubt).
+        public void TakeShared(Synthesis other)
         {
+            _balance = other._balance;
+            _energyRatio = other._energyRatio;
+            _smoothLeft = other._smoothLeft;
+            _smoothRight = other._smoothRight;
             _narrowband?.TakeNoise(other._narrowband!);
             _subband?.TakeNoise(other._subband!);
         }

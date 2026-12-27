@@ -157,7 +157,8 @@ internal sealed class SilkChannel
         Array.Clear(_outBuf);
         Array.Clear(_sLpcQ14Buf);
         LagPrev = 100;
-        LastGainIndex = 10;
+        // The ends of the gain index, which limits the next frame's first gain from below.
+        LastGainIndex = twin == 0 ? 63 : 0;
         PrevSignalType = 0;
         FirstFrameAfterReset = true;
     }
