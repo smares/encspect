@@ -519,15 +519,15 @@ internal sealed class DamageBench
             {
                 CodedFrame handed = _isAfterLoss ? frame with { FollowsGap = true } : frame;
                 _isAfterLoss = run.Frames.Count == lost;
-                run.Frames.Add(new Frame(frame.Bytes.FileStart, frame.FirstSample + offset, frame.Samples, frame.Bytes.FileRanges(), frame.FailsChecksum, handed.FollowsGap));
+                run.Frames.Add(new Frame(frame.Bytes.FileStart, frame.FirstSample + offset, frame.Samples, frame.Bytes.FileRanges(), frame.Doubt is not null, handed.FollowsGap));
                 _isWaiting = !_isAfterLoss;
                 if (_isAfterLoss)
                 {
                     return 0;
                 }
 
-                // The host leaves out a unit that fails its checksum itself.
-                if (frame.FailsChecksum)
+                // The host leaves out a unit that fails its checksum or is in doubt itself.
+                if (frame.Doubt is not null)
                 {
                     run.LeftOut.Add((frame.FirstSample + offset, frame.FirstSample + offset + frame.Samples));
                 }

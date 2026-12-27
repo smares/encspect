@@ -76,6 +76,7 @@ internal sealed class FrameDecoder : IFrameDecoder
     // mono frames do not use them up. Positions cannot be withheld for one channel alone, so both channels are.
     private int _withheldSecondLeft;
     private int _dependentSecondLeft;
+    private WithholdReason _dependentReason;
     private IPcmSink? _sink;
 
     public FrameDecoder(DecodeContext context, MpegHeader stream, int channels, MultichannelPlan? plan)
@@ -171,8 +172,9 @@ internal sealed class FrameDecoder : IFrameDecoder
         }
 
         int written = Write(frame, samples, frameChannels);
-        if (frame.FailsChecksum)
+        if (frame.Doubt is { } doubt)
         {
+            _dependentReason = doubt;
             _dependentLeft = isLayer3 ? Layer3WithheldAfterGap : _plan is null ? Layer12WithheldAfterGap : MultichannelWithheldAfterGap;
             // Whatever channels the frame reads: its header may be what is wrong, and in a stream of mono and stereo frames the second channel's state is from before it then.
             _dependentSecondLeft = _dependentLeft;
@@ -465,7 +467,7 @@ internal sealed class FrameDecoder : IFrameDecoder
 
         if (dependent > withheld)
         {
-            _context.WithholdFromMeasurements(frame.FirstSample + withheld, dependent - withheld);
+            _context.WithholdFromMeasurements(frame.FirstSample + withheld, dependent - withheld, _dependentReason);
         }
 
         if (withheld > 0)

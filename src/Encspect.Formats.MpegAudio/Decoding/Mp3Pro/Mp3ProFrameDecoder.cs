@@ -57,6 +57,8 @@ internal sealed class Mp3ProFrameDecoder : IFrameDecoder
     private bool _isHeaderDoubted;
     private int _nextHeader = -1;
     private int _coreSpan;
+    // Why the last frame that failed a check or was in doubt is: what the core's span, the second channel's core span and the chirp factors' it left are withheld for.
+    private WithholdReason _doubtReason;
     // Whether the frames are without band replication since a header that failed its CRC.
     private bool _isHeaderFailed;
     // The same spans for the second channel of the core's frames. Mono frames feed the band replication of the second channel with their signal, but leave its core state (overlap and
@@ -176,7 +178,13 @@ internal sealed class Mp3ProFrameDecoder : IFrameDecoder
         int index = _plan.Current;
         SbrRecord record = index >= 0 && index < _plan.Scan.Records.Count ? _plan.Scan.Records[index] : default;
         SbrCapture? capture = Replay(index);
-        bool failsCrc = frame.FailsChecksum || (record.Flags & SbrFlags.CrcFailed) != 0;
+        bool failsElement = (record.Flags & SbrFlags.CrcFailed) != 0;
+        bool failsCrc = frame.Doubt is not null || failsElement;
+        if (failsCrc)
+        {
+            _doubtReason = failsElement ? WithholdReason.ChecksumFailed : frame.Doubt!.Value;
+        }
+
         bool isActive = record.Decision is SbrDecision.Decoded or SbrDecision.ReBordered && capture is { IsValid: true };
         // A frame the first pass decided to decode whose values the replay cannot give is treated as lost, never written as an off frame.
         bool isRangeLost = record.KeepsDecoderState;
@@ -199,11 +207,11 @@ internal sealed class Mp3ProFrameDecoder : IFrameDecoder
             int left = _gap.Active ? _gap.Minimum - _gap.Count - 1 : 0;
             int leftSecond = _gapSecond.Active ? _gapSecond.Minimum - _gapSecond.Count - (header.IsMono ? 0 : 1) : 0;
             BeginSpan();
-            _coreSpan = frame.FailsChecksum ? CoreDependentFrames : Math.Max(0, coreSpan - 1);
+            _coreSpan = frame.Doubt is not null ? CoreDependentFrames : Math.Max(0, coreSpan - 1);
             SecondCore(ref _lostSecond, ref _lostTail, !header.IsMono);
             SecondCore(ref _failedSecond, ref _failedTail, !header.IsMono);
             _gapTail = _crcTail = _headTail = false;
-            if (frame.FailsChecksum)
+            if (frame.Doubt is not null)
             {
                 _failedSecond = CoreDependentFrames;
             }
@@ -323,7 +331,7 @@ internal sealed class Mp3ProFrameDecoder : IFrameDecoder
             _coreSpan--;
         }
 
-        if (frame.FailsChecksum)
+        if (frame.Doubt is not null)
         {
             // A failed core CRC-16 gives the core's dependent span, which reaches 770 samples into the third frame after it: the frame and the three after it, and nothing more, since
             // the band replication's coded values are intact.
@@ -349,7 +357,7 @@ internal sealed class Mp3ProFrameDecoder : IFrameDecoder
         _gapTail = _crcTail = _headTail = false;
 
         isCoreSpan |= SecondCore(ref _failedSecond, ref _failedTail, isTwoChannel);
-        if (frame.FailsChecksum)
+        if (frame.Doubt is not null)
         {
             _failedSecond = CoreDependentFrames;
         }
@@ -418,7 +426,9 @@ internal sealed class Mp3ProFrameDecoder : IFrameDecoder
         bool isUnheaded = isBeforeHeader || isHeadSpan;
         // A frame of another extension says so; the frames after its stretch that wait for a header say that.
         WithholdReason unheaded = isBeforeHeader && record.Reason == SbrReason.OtherExtension ? WithholdReason.OtherExtension : WithholdReason.NoSbrHeader;
-        _leftOut = isGapSpan ? WithholdReason.AfterGap : isChecksum ? WithholdReason.ChecksumFailed : isUnheaded ? unheaded : null;
+        // An element's CRC says "checksum failed" whatever else the frame is.
+        WithholdReason failure = isCrcSpan || failsElement ? WithholdReason.ChecksumFailed : _doubtReason;
+        _leftOut = isGapSpan ? WithholdReason.AfterGap : isChecksum ? failure : isUnheaded ? unheaded : null;
         if (isGapSpan)
         {
             _context.Withhold(frame.FirstSample, samples, WithholdReason.AfterGap);
@@ -436,10 +446,10 @@ internal sealed class Mp3ProFrameDecoder : IFrameDecoder
             }
         }
 
-        // A failed checksum comes first, so that the output it spoils is counted as "checksum failed", with the gap after it.
-        if (isChecksum || before == WithholdReason.ChecksumFailed)
+        // A failed checksum or a damaged frame comes first, so that the output it spoils is counted with its reason, with the gap after it.
+        if (isChecksum || before is WithholdReason.ChecksumFailed or WithholdReason.DamagedFrame)
         {
-            _context.WithholdFromMeasurements(frame.FirstSample + skipped, isChecksum ? samples - skipped : DelaySamples);
+            _context.WithholdFromMeasurements(frame.FirstSample + skipped, isChecksum ? samples - skipped : DelaySamples, isChecksum ? failure : before!.Value);
         }
 
         if (isUnheaded || before is WithholdReason.NoSbrHeader or WithholdReason.OtherExtension)
@@ -449,7 +459,7 @@ internal sealed class Mp3ProFrameDecoder : IFrameDecoder
 
         if ((isWidthSettling || isChirpSettling || isHeaderStale) && !isChecksum && !isUnheaded)
         {
-            _context.WithholdFromMeasurements(frame.FirstSample + skipped, samples - skipped, isChirpSettling && _isChirpSpanByFailure ? WithholdReason.ChecksumFailed : WithholdReason.AfterGap);
+            _context.WithholdFromMeasurements(frame.FirstSample + skipped, samples - skipped, isChirpSettling && _isChirpSpanByFailure ? _doubtReason : WithholdReason.AfterGap);
         }
 
         _sink ??= _context.DeclareOutput(new PcmFormat(_outputRate, _channels, 32, SampleFormat.Float32)

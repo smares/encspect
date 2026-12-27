@@ -210,9 +210,9 @@ internal sealed class DecodeSession : IDecodeSession
             return IsDecoding;
         }
 
-        if (frame.FailsChecksum && frame.Samples > 0 && frame.FirstSample >= 0)
+        if (frame.Doubt is { } doubt && frame.Samples > 0 && frame.FirstSample >= 0)
         {
-            WithholdWrittenFromDecoder(frame.FirstSample, frame.Samples);
+            WithholdWrittenFromDecoder(frame.FirstSample, frame.Samples, doubt);
         }
 
         try

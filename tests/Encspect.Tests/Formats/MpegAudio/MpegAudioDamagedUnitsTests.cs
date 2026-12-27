@@ -280,7 +280,52 @@ public class MpegAudioDamagedUnitsTests
 
         (Report report, _) = Analyze("switch.mp1", [.. stereo.SelectMany(f => f)]);
 
-        Assert.Equal(384 + 480, report.Streams[0].Measurements!.WithheldSamples);
+        // The 480 samples after the frame are "after a gap" instead where sync is lost there too.
+        StreamMeasurements m = report.Streams[0].Measurements!;
+        Assert.Equal(384 + 480, m.WithheldSamples);
+        Assert.Equal(m.WithheldSamples, m.WithheldByReason[WithholdReason.DamagedFrame] + m.WithheldByReason[WithholdReason.AfterGap]);
+        Assert.True(m.WithheldByReason[WithholdReason.DamagedFrame] >= 384);
+    }
+
+    // A frame the parser hands over as in doubt (main data from a frame that cannot be read or across lost sync): the decoders that build on the core leave out what
+    // depends on it as "damaged frame", not as "checksum failed".
+    [Theory]
+    [InlineData("mpeg-audio/external-lame-nogap-second.mp3")]
+    [InlineData("mpeg-audio/sample-kit/external-nero-rom-mp3pro-cbr64.mp3")]
+    [InlineData("mpeg-audio/mp3v/external-plusv-44k-stereo-cbr64.mp3")]
+    [InlineData("mpeg-audio/mp3-surround/external-fhg-channels-in-turn.mp3")]
+    public void WhatDependsOnAFrameInDoubtIsLeftOutAsADamagedFrame(string name)
+    {
+        IDecoder[] decoders = [.. DefaultParsers.Decoders.Select(d => new Doubting(d, 8))];
+        var analyzer = new Analyzer(DefaultParsers.Tags, DefaultParsers.Formats, DefaultParsers.Codecs, decoders);
+        using Stream stream = File.OpenRead(Path.Combine(Fixtures.FixtureDirectory, name));
+
+        Report report = analyzer.Analyze(Path.GetFileName(name), stream, new AnalysisOptions { Decoding = new DecodeOptions { Measure = new MeasureOptions() } });
+
+        StreamMeasurements m = report.Streams[0].Measurements!;
+        Assert.True(m.WithheldByReason[WithholdReason.DamagedFrame] > 0);
+        Assert.Equal(0, m.WithheldByReason[WithholdReason.ChecksumFailed]);
+    }
+
+    // A decoder handed one frame as in doubt. The host has not seen it, so only what the decoder itself leaves out counts.
+    private sealed class Doubting(IDecoder real, int frame) : IDecoder
+    {
+        public string Id => real.Id;
+
+        public long WorkPerInputByte => real.WorkPerInputByte;
+
+        public bool DeclaresChecksums => real.DeclaresChecksums;
+
+        public IFrameDecoder Open(DecodeContext context) => new Frames(real.Open(context), frame);
+
+        private sealed class Frames(IFrameDecoder frames, int doubtful) : IFrameDecoder
+        {
+            private int _index;
+
+            public int Decode(in CodedFrame frame) => frames.Decode(_index++ == doubtful ? frame with { IsInDoubt = true } : frame);
+
+            public IReadOnlyList<ChecksumResult> Finish(DecodeEnd end) => frames.Finish(end);
+        }
     }
 
     // A Layer I frame with protection_bit 0 and the CRC-16 of ISO/IEC 11172-3 2.4.3.1 over the header's last two bytes and the bit allocations (16 bytes a channel).

@@ -691,7 +691,7 @@ public sealed partial class MpegAudioParser : IFormatParser, ICodecParser
         frame = frame with { RunsAfter = build.Runs.Count };
         if (vbr is null && !feed.IsLimited)
         {
-            (int codedLines, int overruns, int intensityLine, bool isUnreadable) = feed.Feed(state, index, position, available, length, isComplete, header, placement, runsBefore, frame.FailsCrc || build.FailsContainerCheck(position, available) || build.ReadsFailedBytes(runsBefore, build.Runs.Count, position) || build.ReadsAcrossGap(position) || isInDoubt);
+            (int codedLines, int overruns, int intensityLine, bool isUnreadable) = feed.Feed(state, index, position, available, length, isComplete, header, placement, runsBefore, build.DoubtOfMainData(runsBefore, build.Runs.Count, position, frame.FailsCrc || build.FailsContainerCheck(position, available), isInDoubt));
             if (codedLines >= 0)
             {
                 frame = frame with { CodedLines = codedLines, IntensityLine = intensityLine };
@@ -2384,7 +2384,7 @@ public sealed partial class MpegAudioParser : IFormatParser, ICodecParser
         // cannot tell how many bytes of main data are missing, so what these frames read is in doubt as if it failed a checksum.
         public ChunkedList<long> AcrossGap { get; } = new();
 
-        public bool ReadsAcrossGap(long position)
+        private bool ReadsAcrossGap(long position)
         {
             int low = 0;
             int high = AcrossGap.Count;
@@ -2445,20 +2445,21 @@ public sealed partial class MpegAudioParser : IFormatParser, ICodecParser
 
         public bool FollowsLoss(long offset) => Losses is { } losses && losses.BinarySearch(offset) >= 0;
 
-        // Whether any main-data byte a frame reads (its runs from index first to end, which reach back into earlier frames through the reservoir) comes from such a packet, from a frame whose own CRC
-        // fails (it covers no main data, so what is wrong there may be anywhere in the frame) or from one that could not be read (docs/design/measured-bound.md). Only earlier frames count: the
-        // frame's own failures are flagged by the caller.
-        public bool ReadsFailedBytes(int first, int end, long position)
+        // Why a frame's output is in doubt: "checksum failed" where the frame fails a check of its own (failsCheck) or any main-data byte it reads (its runs from index first to end, which
+        // reach back into earlier frames through the reservoir) comes from a packet that fails the container's checksum or from a frame whose own CRC fails (it covers no main data, so what
+        // is wrong there may be anywhere in the frame); otherwise "damaged frame" where it reads out of a frame that could not be read or back over bytes that are no frame's, or where the
+        // caller found it in doubt (docs/design/measured-bound.md). Only earlier frames count among those read: the frame's own failures are the caller's.
+        public WithholdReason? DoubtOfMainData(int first, int end, long position, bool failsCheck, bool isInDoubt = false)
         {
-            for (int i = first; i < end; i++)
+            bool isDamaged = isInDoubt || ReadsAcrossGap(position);
+            for (int i = first; i < end && !failsCheck; i++)
             {
-                if (FailsContainerCheck(Runs[i].Offset, Runs[i].Length) || (Runs[i].Offset < position && (IsInFrameThatFailsItsCrc(Runs[i].Offset) || IsInUnreadableFrame(Runs[i].Offset))))
-                {
-                    return true;
-                }
+                bool isEarlier = Runs[i].Offset < position;
+                failsCheck = FailsContainerCheck(Runs[i].Offset, Runs[i].Length) || (isEarlier && IsInFrameThatFailsItsCrc(Runs[i].Offset));
+                isDamaged |= isEarlier && IsInUnreadableFrame(Runs[i].Offset);
             }
 
-            return false;
+            return failsCheck ? WithholdReason.ChecksumFailed : isDamaged ? WithholdReason.DamagedFrame : null;
         }
 
         // Frames lie in the order of their offsets; a run is of one frame's bytes.

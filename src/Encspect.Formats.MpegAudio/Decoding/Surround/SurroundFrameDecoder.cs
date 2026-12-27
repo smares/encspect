@@ -106,9 +106,9 @@ internal sealed class SurroundFrameDecoder : IFrameDecoder
             _isConfigurationUnknown = true;
         }
 
-        if (frame.FailsChecksum || isUnitLost)
+        if (frame.Doubt is not null || isUnitLost)
         {
-            _damage ??= frame.FailsChecksum ? WithholdReason.ChecksumFailed : off;
+            _damage ??= frame.FailsChecksum || isCrcFailed ? WithholdReason.ChecksumFailed : frame.Doubt ?? off;
             _synthesis.DoubtAudio();
             _doubtfulSets = Math.Max(_doubtfulSets, isUnitLost ? 6 : 4);
         }

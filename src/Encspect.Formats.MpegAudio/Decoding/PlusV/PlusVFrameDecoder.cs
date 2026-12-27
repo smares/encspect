@@ -38,6 +38,7 @@ internal sealed class PlusVFrameDecoder : IFrameDecoder
     // The same spans counted over two-channel frames, for the second channel's core state, which mono frames leave as it was (as the MPEG decoder counts them).
     private int _skipSecond;
     private int _failedSecond;
+    private WithholdReason _failedReason;
     // Why the frame before was left out for the second channel's state: the upsampler still holds that channel's samples of it.
     private WithholdReason? _secondTail;
     private bool _wasSilent;
@@ -109,8 +110,9 @@ internal sealed class PlusVFrameDecoder : IFrameDecoder
         _followsUnknownLevels = !isSilent && isRising && _isLevelsUnknown && !_followsUnknownLevels;
         _isLevelsUnknown &= isSilent;
         bool isTwoChannel = !header.IsMono;
-        if (frame.FailsChecksum)
+        if (frame.Doubt is { } doubt)
         {
+            _failedReason = doubt;
             _failed = SkippedFrames + 1;
             _failedSecond = _failed;
         }
@@ -121,7 +123,7 @@ internal sealed class PlusVFrameDecoder : IFrameDecoder
         // The first output samples after a frame that was left out for the second channel are filtered from its samples. That frame's end is right where its span is over; where
         // it is not, only a mono frame is written next without being left out itself.
         WithholdReason? tail = _secondTail;
-        _secondTail = isSkippedSecond && _skipSecond > 0 ? WithholdReason.AfterGap : isFailedSecond && _failedSecond > 0 ? WithholdReason.ChecksumFailed : null;
+        _secondTail = isSkippedSecond && _skipSecond > 0 ? WithholdReason.AfterGap : isFailedSecond && _failedSecond > 0 ? _failedReason : null;
         if (Step(ref _skip) | isSkippedSecond)
         {
             _context.Withhold(frame.FirstSample, OutputSamples, WithholdReason.AfterGap);
@@ -141,16 +143,16 @@ internal sealed class PlusVFrameDecoder : IFrameDecoder
 
         long first = frame.FirstSample + skipped;
         int samples = OutputSamples - skipped;
-        // A failed checksum comes first, so that the output it spoils is counted as "checksum failed".
+        // A failed checksum or a damaged frame comes first, so that the output it spoils is counted with its reason.
         if (isFailed)
         {
-            _context.WithholdFromMeasurements(first, samples);
+            _context.WithholdFromMeasurements(first, samples, _failedReason);
         }
         else
         {
-            if (tail == WithholdReason.ChecksumFailed)
+            if (tail is WithholdReason.ChecksumFailed or WithholdReason.DamagedFrame)
             {
-                _context.WithholdFromMeasurements(first, PlusVKernels.FilterTail);
+                _context.WithholdFromMeasurements(first, PlusVKernels.FilterTail, tail.Value);
             }
 
             if (isSilent || isRising)

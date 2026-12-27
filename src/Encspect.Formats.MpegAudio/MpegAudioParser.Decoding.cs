@@ -150,7 +150,7 @@ public sealed partial class MpegAudioParser
 
         // One audio frame of the current stream: the coded lines of a walked Layer III frame (-1 where the frame was not walked), the lowest line from which its right channel
         // codes intensity positions (-1 where none does) and the granules and channels whose Huffman data ran past their part2_3_length.
-        public (int CodedLines, int Overruns, int IntensityLine, bool IsUnreadable) Feed(StreamState state, int index, long position, long available, int length, bool isComplete, MpegHeader header, MainDataPlacement? placement, int runsBefore, bool failsChecksum)
+        public (int CodedLines, int Overruns, int IntensityLine, bool IsUnreadable) Feed(StreamState state, int index, long position, long available, int length, bool isComplete, MpegHeader header, MainDataPlacement? placement, int runsBefore, WithholdReason? doubt)
         {
             if (IsDeferred)
             {
@@ -259,7 +259,8 @@ public sealed partial class MpegAudioParser
                         IsWalked = !lent.IsEmpty && !isUnreadable,
                         IsUnreadable = isUnreadable || lent.IsEmpty,
                         IsDamaged = (facts.Problems & WalkProblems.HuffmanOverrun) != 0,
-                        FailsChecksum = failsChecksum,
+                        FailsChecksum = doubt == WithholdReason.ChecksumFailed,
+                        IsInDoubt = doubt == WithholdReason.DamagedFrame,
                         FollowsGap = FollowsGapAt(StreamStart, PendingGap, first0),
                     });
                 }
@@ -283,7 +284,8 @@ public sealed partial class MpegAudioParser
                     {
                         IsWalked = isReadable && !lent.IsEmpty,
                         IsUnreadable = !isReadable || lent.IsEmpty,
-                        FailsChecksum = failsChecksum,
+                        FailsChecksum = doubt == WithholdReason.ChecksumFailed,
+                        IsInDoubt = doubt == WithholdReason.DamagedFrame,
                         FollowsGap = FollowsGapAt(StreamStart, PendingGap, first0),
                     });
                 }
@@ -701,12 +703,14 @@ public sealed partial class MpegAudioParser
                 state.Build.Unreadable.Add(new ByteRange(entry.Offset, entry.Length));
             }
 
+            WithholdReason? doubt = state.Build.DoubtOfMainData(entry.RunsBefore, entry.RunsAfter, entry.Offset, entry.FailsCrc || state.Build.FailsContainerCheck(entry.Offset, entry.Length));
             session.Decode(new CodedFrame(new MappedBytes(_frame.AsMemory(0, length), file), "Frame", firstSample, samples)
             {
                 IsWalked = !lent.IsEmpty && !isUnreadable,
                 IsUnreadable = isUnreadable || lent.IsEmpty,
                 IsDamaged = (facts.Problems & WalkProblems.HuffmanOverrun) != 0,
-                FailsChecksum = entry.FailsCrc || state.Build.FailsContainerCheck(entry.Offset, entry.Length) || state.Build.ReadsFailedBytes(entry.RunsBefore, entry.RunsAfter, entry.Offset) || state.Build.ReadsAcrossGap(entry.Offset),
+                FailsChecksum = doubt == WithholdReason.ChecksumFailed,
+                IsInDoubt = doubt == WithholdReason.DamagedFrame,
                 FollowsGap = followsGap,
             });
         }
