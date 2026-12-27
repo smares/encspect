@@ -1050,7 +1050,7 @@ Back to the [index of the folders](../README.md).
   - Alongside: [manifest](usac-sbr-envelope-borders.expected.json), [report](usac-sbr-envelope-borders.report.json), [decode golden](usac-sbr-envelope-borders.decode.json).
 - [`usac-sbr-pvc-switch.m4a`](usac-sbr-pvc-switch.m4a): MP4; origin not recorded.
   - xHE-AAC whose eSBR switches from envelopes coded along time to predictive vector coding and back.
-  - Alongside: [manifest](usac-sbr-pvc-switch.expected.json).
+  - Alongside: [manifest](usac-sbr-pvc-switch.expected.json), [report](usac-sbr-pvc-switch.report.json), [decode golden](usac-sbr-pvc-switch.decode.json).
 - [`usac-spectral-value-invalid.m4a`](usac-spectral-value-invalid.m4a): MP4; origin not recorded.
   - xHE-AAC whose arithmetic-coded spectrum escapes beyond the largest value decoders take.
   - Alongside: [manifest](usac-spectral-value-invalid.expected.json), [report](usac-spectral-value-invalid.report.json), [decode golden](usac-spectral-value-invalid.decode.json).
