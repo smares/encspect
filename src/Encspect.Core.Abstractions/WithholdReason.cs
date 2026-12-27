@@ -48,7 +48,7 @@ public enum WithholdReason
 
     // Output of a unit that is damaged although no checksum failed, and what depends on it: the parser's finding (CodedFrame.IsInDoubt) or the decoder's. Written like the checksum
     // failed output, with the measurements leaving it out; a unit for which both hold is "checksum failed". Reported with DecodeContext.WithholdFromMeasurements only.
-    DamagedFrame,
+    DamagedData,
 }
 
 public static class WithholdReasons
@@ -69,7 +69,7 @@ public static class WithholdReasons
         WithholdReason.NoFatBlock => "no fat block",
         WithholdReason.OtherExtension => "another extension's data",
         WithholdReason.NoSurroundElement => "no Surround element",
-        WithholdReason.DamagedFrame => "damaged frame",
+        WithholdReason.DamagedData => "damaged data",
         _ => throw new ArgumentOutOfRangeException(nameof(reason)),
     };
 
@@ -87,13 +87,13 @@ public static class WithholdReasons
         WithholdReason.NoFatBlock => "noFatBlock",
         WithholdReason.OtherExtension => "otherExtension",
         WithholdReason.NoSurroundElement => "noSurroundElement",
-        WithholdReason.DamagedFrame => "damagedFrame",
+        WithholdReason.DamagedData => "damagedData",
         _ => throw new ArgumentOutOfRangeException(nameof(reason)),
     };
 }
 
 // The withheld samples of a stream by reason; a struct, so that records holding it compare by value.
-public readonly record struct WithheldCounts(long AfterGap, long EmptyFrame, long MainDataUnavailable, long ModeTransition, long ChecksumFailed = 0, long FilterEdge = 0, long NoSbrHeader = 0, long StartUpFilter = 0, long NoFatBlock = 0, long OtherExtension = 0, long NoSurroundElement = 0, long DamagedFrame = 0)
+public readonly record struct WithheldCounts(long AfterGap, long EmptyFrame, long MainDataUnavailable, long ModeTransition, long ChecksumFailed = 0, long FilterEdge = 0, long NoSbrHeader = 0, long StartUpFilter = 0, long NoFatBlock = 0, long OtherExtension = 0, long NoSurroundElement = 0, long DamagedData = 0)
 {
     public long this[WithholdReason reason] => reason switch
     {
@@ -108,11 +108,11 @@ public readonly record struct WithheldCounts(long AfterGap, long EmptyFrame, lon
         WithholdReason.NoFatBlock => NoFatBlock,
         WithholdReason.OtherExtension => OtherExtension,
         WithholdReason.NoSurroundElement => NoSurroundElement,
-        WithholdReason.DamagedFrame => DamagedFrame,
+        WithholdReason.DamagedData => DamagedData,
         _ => throw new ArgumentOutOfRangeException(nameof(reason)),
     };
 
-    public long Total => AfterGap + EmptyFrame + MainDataUnavailable + ModeTransition + ChecksumFailed + FilterEdge + NoSbrHeader + StartUpFilter + NoFatBlock + OtherExtension + NoSurroundElement + DamagedFrame;
+    public long Total => AfterGap + EmptyFrame + MainDataUnavailable + ModeTransition + ChecksumFailed + FilterEdge + NoSbrHeader + StartUpFilter + NoFatBlock + OtherExtension + NoSurroundElement + DamagedData;
 
     public static WithheldCounts From(ReadOnlySpan<long> byReason) => new(byReason[0], byReason[1], byReason[2], byReason[3], byReason[4], byReason[5], byReason[6], byReason[7], byReason[8], byReason[9], byReason[10], byReason[11]);
 }

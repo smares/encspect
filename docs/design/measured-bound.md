@@ -125,7 +125,7 @@ No fixed span holds for a decoder that predicts from its own output: a pitch gai
 
 ## MPEG audio, as built
 
-- **Reasons:** what a failed checksum spoils is left out as "checksum failed", also main data read from a failed frame. What is in doubt without one is left out as "damaged frame" (`damagedFrame`): main data from a frame that cannot be read or across lost sync, a frame whose end no header follows or whose channel mode is in doubt, and what depends on them, in mp3PRO, MP3+V, MP3 Surround and mp3HD too.
+- **Reasons:** what a failed checksum spoils is left out as "checksum failed", also main data read from a failed frame. What is in doubt without one is left out as "damaged data" (`damagedData`): main data from a frame that cannot be read or across lost sync, a frame whose end no header follows or whose channel mode is in doubt, and what depends on them, in mp3PRO, MP3+V, MP3 Surround and mp3HD too.
 
 The sweep (12 places per kind of damage in every file of a case, damages that something reveals), left out of the measurements in seconds as median, 99 % and largest:
 

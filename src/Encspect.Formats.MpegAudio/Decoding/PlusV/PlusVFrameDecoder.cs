@@ -150,7 +150,7 @@ internal sealed class PlusVFrameDecoder : IFrameDecoder
         }
         else
         {
-            if (tail is WithholdReason.ChecksumFailed or WithholdReason.DamagedFrame)
+            if (tail is WithholdReason.ChecksumFailed or WithholdReason.DamagedData)
             {
                 _context.WithholdFromMeasurements(first, PlusVKernels.FilterTail, tail.Value);
             }

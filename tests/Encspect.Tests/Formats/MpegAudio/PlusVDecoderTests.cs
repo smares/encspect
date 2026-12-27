@@ -174,7 +174,7 @@ public class PlusVDecoderTests
         // out with the one after it, whose levels start from its own. The frame before the lost one, whose end no header follows, is written and left out, so three are measured.
         Assert.Equal(2 * Frame, m.WithheldByReason[WithholdReason.AfterGap]);
         Assert.Equal(2 * Frame, m.WithheldByReason[WithholdReason.NoFatBlock]);
-        Assert.Equal(Frame, m.WithheldByReason[WithholdReason.DamagedFrame]);
+        Assert.Equal(Frame, m.WithheldByReason[WithholdReason.DamagedData]);
         Assert.Equal(3 * Frame, m.Samples);
     }
 

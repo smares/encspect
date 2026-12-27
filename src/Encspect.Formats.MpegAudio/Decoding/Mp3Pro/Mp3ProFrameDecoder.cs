@@ -447,7 +447,7 @@ internal sealed class Mp3ProFrameDecoder : IFrameDecoder
         }
 
         // A failed checksum or a damaged frame comes first, so that the output it spoils is counted with its reason, with the gap after it.
-        if (isChecksum || before is WithholdReason.ChecksumFailed or WithholdReason.DamagedFrame)
+        if (isChecksum || before is WithholdReason.ChecksumFailed or WithholdReason.DamagedData)
         {
             _context.WithholdFromMeasurements(frame.FirstSample + skipped, isChecksum ? samples - skipped : DelaySamples, isChecksum ? failure : before!.Value);
         }

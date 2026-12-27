@@ -121,7 +121,7 @@ public class MpegAudioDamagedUnitsTests
 
         Assert.Equal(384 + 384 + 480, m.WithheldSamples);
         Assert.Equal(480, m.WithheldByReason.AfterGap);
-        Assert.Equal(384, m.WithheldByReason[WithholdReason.DamagedFrame]);
+        Assert.Equal(384, m.WithheldByReason[WithholdReason.DamagedData]);
         Assert.Equal(384, m.WithheldByReason[WithholdReason.ChecksumFailed]);
     }
 
@@ -285,8 +285,8 @@ public class MpegAudioDamagedUnitsTests
         // The 480 samples after the frame are "after a gap" instead where sync is lost there too.
         StreamMeasurements m = report.Streams[0].Measurements!;
         Assert.Equal(384 + 480, m.WithheldSamples);
-        Assert.Equal(m.WithheldSamples, m.WithheldByReason[WithholdReason.DamagedFrame] + m.WithheldByReason[WithholdReason.AfterGap]);
-        Assert.True(m.WithheldByReason[WithholdReason.DamagedFrame] >= 384);
+        Assert.Equal(m.WithheldSamples, m.WithheldByReason[WithholdReason.DamagedData] + m.WithheldByReason[WithholdReason.AfterGap]);
+        Assert.True(m.WithheldByReason[WithholdReason.DamagedData] >= 384);
     }
 
     // A byte inserted into a frame of a later layer or with a CRC-16, which covers neither the samples nor the main data: no header follows where the frame ends, so the frame
@@ -305,7 +305,7 @@ public class MpegAudioDamagedUnitsTests
         (Report report, _) = Analyze(name, [.. data[..offset], 0x55, .. data[offset..]]);
 
         Assert.Contains(report.Findings, f => f.Code == "mpeg-audio.sync-lost");
-        Assert.Equal(left, report.Streams[0].Measurements!.WithheldByReason[WithholdReason.DamagedFrame]);
+        Assert.Equal(left, report.Streams[0].Measurements!.WithheldByReason[WithholdReason.DamagedData]);
     }
 
     // Lost headers of a free-format stream: two with a frame between them, the third frame's at the start of the stream, and several in a row. The frame length stays.
@@ -351,7 +351,7 @@ public class MpegAudioDamagedUnitsTests
 
         (Report report, _) = Analyze(name, data);
 
-        Assert.True(report.Streams[0].Measurements!.WithheldByReason[WithholdReason.DamagedFrame] >= count * samples);
+        Assert.True(report.Streams[0].Measurements!.WithheldByReason[WithholdReason.DamagedData] >= count * samples);
     }
 
     // The first frames' headers lost: what starts behind them starts late, and its start is left out as after a gap.
@@ -401,17 +401,17 @@ public class MpegAudioDamagedUnitsTests
 
         (Report report, _) = Analyze(name, damaged);
 
-        Assert.True(report.Streams[0].Measurements!.WithheldByReason[WithholdReason.DamagedFrame] >= 384);
+        Assert.True(report.Streams[0].Measurements!.WithheldByReason[WithholdReason.DamagedData] >= 384);
     }
 
     // A frame the parser hands over as in doubt (main data from a frame that cannot be read or across lost sync): the decoders that build on the core leave out what
-    // depends on it as "damaged frame", not as "checksum failed".
+    // depends on it as "damaged data", not as "checksum failed".
     [Theory]
     [InlineData("mpeg-audio/external-lame-nogap-second.mp3")]
     [InlineData("mpeg-audio/sample-kit/external-nero-rom-mp3pro-cbr64.mp3")]
     [InlineData("mpeg-audio/mp3v/external-plusv-44k-stereo-cbr64.mp3")]
     [InlineData("mpeg-audio/mp3-surround/external-fhg-channels-in-turn.mp3")]
-    public void WhatDependsOnAFrameInDoubtIsLeftOutAsADamagedFrame(string name)
+    public void WhatDependsOnAFrameInDoubtIsLeftOutAsDamagedData(string name)
     {
         IDecoder[] decoders = [.. DefaultParsers.Decoders.Select(d => new Doubting(d, 8))];
         var analyzer = new Analyzer(DefaultParsers.Tags, DefaultParsers.Formats, DefaultParsers.Codecs, decoders);
@@ -420,7 +420,7 @@ public class MpegAudioDamagedUnitsTests
         Report report = analyzer.Analyze(Path.GetFileName(name), stream, new AnalysisOptions { Decoding = new DecodeOptions { Measure = new MeasureOptions() } });
 
         StreamMeasurements m = report.Streams[0].Measurements!;
-        Assert.True(m.WithheldByReason[WithholdReason.DamagedFrame] > 0);
+        Assert.True(m.WithheldByReason[WithholdReason.DamagedData] > 0);
         Assert.Equal(0, m.WithheldByReason[WithholdReason.ChecksumFailed]);
     }
 

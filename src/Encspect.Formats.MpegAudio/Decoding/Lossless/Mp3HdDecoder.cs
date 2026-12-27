@@ -102,7 +102,7 @@ public sealed class Mp3HdDecoder : IDecoder
             int tail = lent.Channel(0)[Mp3HdLentLayout.Tail];
             if (tail > 0)
             {
-                context.WithholdFromMeasurements(frame.FirstSample, frame.Samples + (long)tail, frame.Doubt ?? WithholdReason.DamagedFrame);
+                context.WithholdFromMeasurements(frame.FirstSample, frame.Samples + (long)tail, frame.Doubt ?? WithholdReason.DamagedData);
             }
 
             for (int g = 0; g < granules; g++)
@@ -127,7 +127,7 @@ public sealed class Mp3HdDecoder : IDecoder
             if (outside == _outOfRange && outside.Count > outsideBefore)
             {
                 long first = Math.Max(0, frame.FirstSample - (long)(HeldUnits * Mp3HdLentLayout.Lines * 2));
-                context.WithholdFromMeasurements(first, frame.FirstSample - first + samples + Mp3HdLentLayout.LineReach, WithholdReason.DamagedFrame);
+                context.WithholdFromMeasurements(first, frame.FirstSample - first + samples + Mp3HdLentLayout.LineReach, WithholdReason.DamagedData);
             }
 
             Hold(frame.FirstSample, samples);

@@ -256,7 +256,7 @@ public sealed partial class MpegAudioParser
                         IsUnreadable = isUnreadable || lent.IsEmpty,
                         IsDamaged = (facts.Problems & WalkProblems.HuffmanOverrun) != 0,
                         FailsChecksum = doubt == WithholdReason.ChecksumFailed,
-                        IsInDoubt = doubt == WithholdReason.DamagedFrame,
+                        IsInDoubt = doubt == WithholdReason.DamagedData,
                         FollowsGap = PendingGap,
                     });
                 }
@@ -281,7 +281,7 @@ public sealed partial class MpegAudioParser
                         IsWalked = isReadable && !lent.IsEmpty,
                         IsUnreadable = !isReadable || lent.IsEmpty,
                         FailsChecksum = doubt == WithholdReason.ChecksumFailed,
-                        IsInDoubt = doubt == WithholdReason.DamagedFrame,
+                        IsInDoubt = doubt == WithholdReason.DamagedData,
                         FollowsGap = PendingGap,
                     });
                 }
@@ -706,7 +706,7 @@ public sealed partial class MpegAudioParser
                 IsUnreadable = isUnreadable || lent.IsEmpty,
                 IsDamaged = (facts.Problems & WalkProblems.HuffmanOverrun) != 0,
                 FailsChecksum = doubt == WithholdReason.ChecksumFailed,
-                IsInDoubt = doubt == WithholdReason.DamagedFrame,
+                IsInDoubt = doubt == WithholdReason.DamagedData,
                 FollowsGap = followsGap,
             });
             return isUnreadable;

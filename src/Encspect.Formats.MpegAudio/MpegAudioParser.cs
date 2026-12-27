@@ -2540,7 +2540,7 @@ public sealed partial class MpegAudioParser : IFormatParser, ICodecParser
 
         // Why a frame's output is in doubt: "checksum failed" where the frame fails a check of its own (failsCheck) or any main-data byte it reads (its runs from index first to end, which
         // reach back into earlier frames through the reservoir) comes from a packet that fails the container's checksum or from a frame whose own CRC fails (it covers no main data, so what
-        // is wrong there may be anywhere in the frame); otherwise "damaged frame" where it reads out of a frame that could not be read or whose end is in doubt, or back over bytes that are no frame's, or where the
+        // is wrong there may be anywhere in the frame); otherwise "damaged data" where it reads out of a frame that could not be read or whose end is in doubt, or back over bytes that are no frame's, or where the
         // caller found it in doubt (docs/design/measured-bound.md). Only earlier frames count among those read: the frame's own failures are the caller's.
         public WithholdReason? DoubtOfMainData(int first, int end, long position, bool failsCheck, bool isInDoubt = false)
         {
@@ -2553,7 +2553,7 @@ public sealed partial class MpegAudioParser : IFormatParser, ICodecParser
                 isDamaged |= earlier.IsInDoubt;
             }
 
-            return failsCheck ? WithholdReason.ChecksumFailed : isDamaged ? WithholdReason.DamagedFrame : null;
+            return failsCheck ? WithholdReason.ChecksumFailed : isDamaged ? WithholdReason.DamagedData : null;
         }
 
         // The frame that holds the byte at offset, or the default entry. Frames lie in the order of their offsets.
