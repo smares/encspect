@@ -2228,7 +2228,7 @@ Truth per frame and band came from libopus 1.5.2 with a dump added, on its float
 - **The hold-out sets** were run after the rule was fixed. Leaving out 10 and 5 ms was decided after them.
 - **Files without Opus were read as if at 48 kHz;** 160 of the 682 are. None of 160 bounds the false rate at 48 kHz only to about 2 % (95 %), and many share a source. The largest H - C at 48 kHz was 36 (Musepack), and 9 in the music passages.
 - **Per band, the grid known,** in the two music sets: 18,695 of 29,481 folded bands match at their true source (63 %), and 35 of 106,372 others match anywhere (0.03 %).
-- **By bitrate** (20 ms rule): all 17 up to 56 kbit/s, 4 of 6 at 64 (three frame sizes) and 3 of 7 from 80 up. The misses have few folds (3, 4) or folds under the dither.
+- **By bitrate** (20 ms rule): all 17 up to 56 kbit/s, 4 of 6 at 64 (three frame sizes) and 3 of 7 from 80 up. The six misses have few folds (3, 4 and 41), folds mostly under the dither (two), or a C just too high (269 against 94).
 - **Why the fixtures fail:** many are 1.5 s of tones. Of those traced, five have folds whose median lies 5 to 9 dB under the dither, `external-opusenc-16-harmonic` codes 184 of 201 frames as short blocks, and tones raise its C (422 against 161). Pink noise is filled with noise, not folded (85 % of the lines at 24 kbit/s).
 - **It survives** (24 and 48 kbit/s, one passage) a gain of -3.7 dB, a 6 dB equalizer, LAME at 192 kbit/s, and 48 to 44.1 to 48 kHz. **It does not** survive staying at 44.1 kHz.
 - **The three false finds of the 10 and 5 ms grids** are WMA Voice at 16 kHz (one encode in two containers) and a Nero HE-AAC file at 44.1 kHz, which the 48 kHz condition leaves out too.
