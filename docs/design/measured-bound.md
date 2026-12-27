@@ -139,7 +139,7 @@ The trial decoders of Opus take nothing from the written decode: they start from
 | Signals | Cuts | Measured again | Off | Largest, LSB | Left out, s (median, 99 %, largest) |
 | --- | ---: | ---: | ---: | ---: | --- |
 | Opus, fixtures | 11,549 | 6,009 | 0 | 0.04 | 0.46 / 3.40 / 6.50 |
-| Opus, repeated | 1,632 | 1,343 | 0 | 0.01 | 2.08 / 4.90 / 6.54 |
+| Opus, repeated | 1,632 | 1,343 | 0 | 0.01 | 2.02 / 4.90 / 6.54 |
 | Speex, fixtures | 4,729 | 959 | 0 | 2 | 0.60 / 1.48 / 2.84 |
 | Speex, repeated | 1,919 | 1,919 | 0 | 4 | 1.42 / 4.62 / 5.84 |
 
@@ -156,7 +156,7 @@ So the test rests on 7,352 of 13,181 Opus cuts and 2,878 of 6,648 Speex cuts. Th
 
 WMA Voice keeps the older rule of the design (two decoders, one from the state before the gap, measured again once they have agreed for 100 ms and half as much again has passed): 200 cuts, none off, largest 2 LSB, left out 0.76 / 2.82 / 2.91 s; GSM 6.10 with it was off in 23 of 470 cuts. Its helper is `TwinSpan`, whose disturbances are the part each decoder writes for itself.
 
-**Left out in long files:** 62 Ogg fixtures looped to 210 s, a loss about every 20 s (so a figure ends at about 20 s): Opus 42 files, median of the files' means 0.61 s, mean 4.27 s, 7 files never measured again between losses (3 pitched SILK, 4 ambisonics); Speex 20 files, 1.25 s and 1.60 s, largest 4.9 s.
+**Left out in long files:** 62 Ogg fixtures looped to 210 s, a loss about every 20 s (so a figure ends at about 20 s): Opus 42 files, median of the files' means 0.61 s, mean 4.26 s, 7 files never measured again between losses (3 pitched SILK, 4 ambisonics); Speex 20 files, 1.25 s and 1.60 s, largest 4.9 s.
 
 **How many times the trial decodes are disturbed again** (`TrialRounds`), measured for the user's decision, with 1 as built. Signals of 20 s made by libspeex and libopus: decaying notes, tones, speech-like pulses and music; Speex in three qualities and narrowband to ultra-wideband, Opus at 16, 32 and 64 kb/s for voice and audio; each in mono and stereo. One lost unit per cut. The last row of Speex is the set on which the review found cuts off (decaying notes, quality 8, every unit; 10 of the 12 files of its script, without `rv-m2-notes` and `rv-m2-n2`). Off: a measured sample more than 4 LSB from the undamaged decode. The times are of the cuts with at least 10 s left, where one that is never measured again counts as the time left (so the 99 % and the mean are lower than in a longer file).
 
