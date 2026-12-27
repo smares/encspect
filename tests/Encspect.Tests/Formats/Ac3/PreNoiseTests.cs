@@ -99,6 +99,15 @@ public class PreNoiseTests
         Assert.Equal(signal, output);
     }
 
+    // The last frame states a transient just past the end: its correction would rewrite samples that are written, and cannot be made.
+    [Fact]
+    public void A_correction_of_a_transient_past_the_end_holds_no_samples_back()
+    {
+        float[] signal = Signal(8192);
+        float[] output = Run(signal, 256, [(8192 + 64, 40)], out _);
+        Assert.Equal(signal, output);
+    }
+
     // A frame that failed its checksum leaves its output damaged: a correction of a later transient that copies from it makes the corrected samples depend on it, which are
     // reported before they leave, and one that reads only undamaged samples reports nothing.
     [Theory]
@@ -115,7 +124,7 @@ public class PreNoiseTests
             Assert.Equal(next, first);
             next += length;
             reportedBeforeEmit = spans.Count == 0 ? -1 : spans[^1].First + spans[^1].Samples;
-        }, _ => { }, (first, samples) => spans.Add((first, samples)));
+        }, _ => { }, (first, samples, _) => spans.Add((first, samples)));
         // The damaged frame is [2304, 3840) and the block after it; the correction at 3000 reads [1608, 2560); the one at 5400 reads from 4328 on.
         pre.MarkDamaged(2304, 2304 + 1536 + 256);
         pre.Add(0, location, 50);
@@ -152,7 +161,7 @@ public class PreNoiseTests
     {
         float[] signal = Signal(6144);
         var spans = new List<(long First, long Samples)>();
-        var pre = new PreNoise(1, (_, _, _) => { }, _ => { }, (first, samples) => spans.Add((first, samples)));
+        var pre = new PreNoise(1, (_, _, _) => { }, _ => { }, (first, samples, _) => spans.Add((first, samples)));
         pre.MarkDamaged(1000, 1500);
         pre.Add(0, 2000, 50);
         pre.Add(0, 2816, 50);
@@ -179,7 +188,7 @@ public class PreNoiseTests
         float[] signal = Signal(6144);
         var output = new float[signal.Length];
         var spans = new List<(long First, long Samples)>();
-        var pre = new PreNoise(1, (first, planar, length) => Array.Copy(planar, 0, output, (int)first, length), _ => { }, (first, samples) => spans.Add((first, samples)));
+        var pre = new PreNoise(1, (first, planar, length) => Array.Copy(planar, 0, output, (int)first, length), _ => { }, (first, samples, _) => spans.Add((first, samples)));
         pre.MarkSilenced([0], 4608, 6144);
         for (int at = 0; at < signal.Length; at += 256)
         {
@@ -199,7 +208,7 @@ public class PreNoiseTests
     {
         float[] signal = Signal(2048);
         var spans = new List<(long First, long Samples)>();
-        var pre = new PreNoise(1, (first, planar, length) => { }, _ => { }, (first, samples) => spans.Add((first, samples)));
+        var pre = new PreNoise(1, (first, planar, length) => { }, _ => { }, (first, samples, _) => spans.Add((first, samples)));
         pre.MarkSilenced([0], 512, 2048);
         for (int at = 0; at < signal.Length; at += 256)
         {
@@ -243,7 +252,7 @@ public class PreNoiseTests
     {
         float[] signal = Signal(2048);
         var spans = new List<(long First, long Samples)>();
-        var pre = new PreNoise(1, (first, planar, length) => { }, _ => { }, (first, samples) => spans.Add((first, samples)));
+        var pre = new PreNoise(1, (first, planar, length) => { }, _ => { }, (first, samples, _) => spans.Add((first, samples)));
         for (int at = 0; at < 1024; at += 256)
         {
             pre.Append(at, signal.AsSpan(at, 256).ToArray(), 256);
@@ -260,5 +269,18 @@ public class PreNoiseTests
         Assert.Equal(512, spans.Sum(x => x.Samples));
         Assert.Equal(5632, spans.Min(x => x.First));
         Assert.Equal(6144, spans.Max(x => x.First + x.Samples));
+    }
+
+    // After a gap a correction copies from before it, which is not there: an undamaged decode makes it, so what it would write is left out, and so is what a correction reads
+    // of that (docs/design/measured-bound.md). The lost frame may have held a correction of its own, which reaches back Reach samples before it.
+    [Theory]
+    [InlineData("LostUnit", 2)]
+    [InlineData("LostUnit", 10)]
+    [InlineData("FlippedUnit", 8)]
+    public void WhatIsMeasuredAroundADamagedFrameIsTheUndamagedDecode(string kind, int unit)
+    {
+        var bench = new DamageBench("eac3-signal-transient.eac3", File.ReadAllBytes(Path.Combine(Fixtures.FixtureDirectory, "ac3", "eac3-signal-transient.eac3")), "e-ac-3");
+        DamageOutcome outcome = bench.Apply(new Damage(Enum.Parse<DamageKind>(kind), unit, unit * 31));
+        Assert.InRange(outcome.LargestInStep, 0, DamageRule.MaximumLsb);
     }
 }

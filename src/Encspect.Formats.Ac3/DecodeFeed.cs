@@ -24,12 +24,14 @@ internal sealed class DecodeFeed
     private long _crc2Checked;
     private long _crc2Failed;
 
-    public DecodeFeed(AnalysisContext context, Node stream, SyncFrame first, ReadOnlySpan<byte> firstBytes, long offset)
+    // startsLate: the session starts somewhere else than at the stream's beginning (DecodeSetup.StartsLate).
+    public DecodeFeed(AnalysisContext context, Node stream, SyncFrame first, ReadOnlySpan<byte> firstBytes, long offset, bool startsLate)
     {
         _isEac3 = first.IsEac3;
         Session = context.StartDecoding(first.IsEac3 ? Ac3CodecParser.Eac3 : Ac3CodecParser.Ac3, new DecodeSetup
         {
             Stream = stream,
+            StartsLate = startsLate,
             Channels = ChannelCount(first),
             BitsPerSample = 32,
             Configuration = new MappedBytes(firstBytes[..SyncFrame.Length].ToArray(), offset),
@@ -84,8 +86,8 @@ internal sealed class DecodeFeed
         }
 
         bool followsGap = PendingGap;
-        PendingGap = false;
         HadGap |= followsGap;
+        PendingGap = false;
         if (!Session.IsDecoding)
         {
             return;
@@ -122,7 +124,9 @@ internal sealed class DecodeFeed
 
         if (unit.Substreams.Any(s => s.Id == 1 + header.SubstreamId))
         {
-            // A repeated substream ID is left out of the figures and of the decoding (Annex E 2.3.1.2 gives each ID one frame in a program frame).
+            // A repeated substream ID is left out of the figures and of the decoding (Annex E 2.3.1.2 gives each ID one frame in a program frame). Where a check fails beside it, one of
+            // the two may be an independent frame whose damaged header reads as dependent: its program frame is missing.
+            PendingGap |= unit.FailsChecksum || failsContainerCheck || crc2 == Ac3Analysis.CrcState.Mismatch;
             return;
         }
 
@@ -228,9 +232,15 @@ internal sealed class DecodeFeed
     }
 
     // Ends the session with the checksums the program stores. crc2 covers the whole frame, so with every frame there and none lost it vouches for all of the program's audio.
-    public StreamVerification Finish(long lostSamples)
+    // endsAtLoss: units are missing after the last one (bytes that are no frame end the data).
+    public StreamVerification Finish(long lostSamples, bool endsAtLoss)
     {
         FlushUnit();
+        if (endsAtLoss)
+        {
+            Session.NoteEndAtLoss();
+        }
+
         bool coversAll = lostSamples == 0 && !HadGap;
         if (_isEac3)
         {

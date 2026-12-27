@@ -13,8 +13,11 @@ internal sealed class FrameDecoder : IFrameDecoder
     internal const long LfeUnits = 8;
     internal const long SubbandSampleUnits = 5;
 
-    // After a gap the output that depends on the lost frames is withheld: the filter bank's history of 15 vectors of 32 (480 samples), and the subband prediction, which converges within
-    // it (docs/design/lossy-decoders.md, "Gaps, withheld output and priming").
+    // Per subband sample that PredictionBound follows: the four taps for each of the four unknown values.
+    internal const long BoundUnits = 16;
+
+    // After a gap the output that depends on the lost frames is withheld: the filter bank's history of 15 vectors of 32 (480 samples). The subband prediction feeds its error on
+    // for as long as PredictionBound says, and the measurements leave that out too (docs/design/lossy-decoders.md, "Gaps, withheld output and priming").
     internal const int WithheldAfterGap = 480;
 
     private const int MaxBlocks = 128;
@@ -42,9 +45,11 @@ internal sealed class FrameDecoder : IFrameDecoder
     private bool _isFresh = true;
     private int _withheldLeft;
 
-    // After a frame that failed the container's checksum (CodedFrame.FailsChecksum) the decoder keeps its state, and the samples that the synthesis history and the subband
-    // prediction carry on from it (the span after a gap) depend on it: the samples still to withhold from the measurements (docs/design/damaged-units.md).
+    // The samples still to leave out of the measurements: after a gap what the prediction carries on, and after a frame that failed the container's checksum
+    // (CodedFrame.FailsChecksum), whose state the decoder keeps, the synthesis history too (docs/design/damaged-units.md).
     private int _dependentLeft;
+    private WithholdReason _dependentReason;
+    private readonly PredictionBound _prediction;
     private IPcmSink? _sink;
 
     public FrameDecoder(DecodeContext context, DecodeShared shared)
@@ -57,6 +62,7 @@ internal sealed class FrameDecoder : IFrameDecoder
         _subbands = [.. Enumerable.Range(0, primary).Select(_ => new float[32 * MaxBlocks])];
         _history = [.. Enumerable.Range(0, primary).Select(_ => new float[32 * History])];
         _planar = new float[_channels * MaxBlocks * 32];
+        _prediction = new PredictionBound(primary);
     }
 
     public IReadOnlyList<ChecksumResult> Finish(DecodeEnd end) => [];
@@ -96,22 +102,27 @@ internal sealed class FrameDecoder : IFrameDecoder
             throw new InvalidDataException($"The channel arrangement {amode} is not decoded");
         }
 
-        if (frame.FollowsGap && !_isFresh)
+        if (frame.FollowsGap)
         {
             Reset();
-            _withheldLeft = WithheldAfterGap;
+            _prediction.Forget();
+            // A session that starts after a loss has written nothing before it: its first samples are written and left out of the measurements.
+            (_withheldLeft, _dependentLeft) = _isFresh ? (0, WithheldAfterGap) : (WithheldAfterGap, 0);
+            _dependentReason = WithholdReason.AfterGap;
         }
 
         _isFresh = false;
         FlushHistory();
         int samples = blocks * 32;
         _context.AddWork(checked(((DecodeWork.ForSample(4) + SynthesisUnits) * samples * primary) + (hasLfe ? (DecodeWork.ForSample(4) + LfeUnits) * samples : 0) + (SubbandSampleUnits * blocks * 32 * primary)));
+        _prediction.StartFrame();
         for (int channel = 0; channel < primary; channel++)
         {
             Reconstruct(lent, channel, subframes, header[10] != 0);
         }
 
         JointIntensity(lent, primary, subframes);
+        LeaveOutPredicted(lent, subframes);
         SumDifference(header, primary, blocks);
         for (int channel = 0; channel < primary; channel++)
         {
@@ -130,10 +141,26 @@ internal sealed class FrameDecoder : IFrameDecoder
         int written = Write(frame, samples);
         if (frame.FailsChecksum)
         {
-            _dependentLeft = WithheldAfterGap;
+            _dependentLeft = Math.Max(_dependentLeft, WithheldAfterGap);
+            _dependentReason = WithholdReason.ChecksumFailed;
+            _prediction.Forget();
         }
 
         return written;
+    }
+
+    // What the prediction's error reaches in this frame: up to the end of the last subframe that may still be off, and the filter bank's history after it.
+    private void LeaveOutPredicted(SampleBuffers lent, int subframes)
+    {
+        int end = 0;
+        for (int sf = 0; sf < subframes; sf++)
+        {
+            end += lent.Channel(0)[LentLayout.Subframe(sf)] * 8 * 32;
+            if (_prediction.IsOff(sf))
+            {
+                _dependentLeft = Math.Max(_dependentLeft, end + WithheldAfterGap);
+            }
+        }
     }
 
     // The subband prediction feeds back into itself across subframes and frames; its history is cut below 1e-30 at the start of each frame (docs/design/lossy-decoders.md, "Determinism").
@@ -179,6 +206,10 @@ internal sealed class FrameDecoder : IFrameDecoder
         if (!hasHistory)
         {
             Array.Clear(history);
+            for (int n = 0; n < 32; n++)
+            {
+                _prediction.Know(channel, n);
+            }
         }
 
         Span<float> coefficients = stackalloc float[History];
@@ -226,9 +257,20 @@ internal sealed class FrameDecoder : IFrameDecoder
                 Span<float> past = history.AsSpan(n * History, History);
                 // Table 5-29 (5.6) places InverseADPCM() in the loop over the subbands below nVQSUB, so a prediction mode on a vector quantized subband is read and not applied. The text is not explicit
                 // (the loop's brace closes before it, C.3.3 gives no exception, X96's Table 6-10 does predict there); libdca decodes it this way and FFmpeg does not.
-                if (plane[meta + 1] != 0 && abits != LentLayout.Vq)
+                bool isPredicted = plane[meta + 1] != 0 && abits != LentLayout.Vq;
+                if (!isPredicted)
+                {
+                    _prediction.Know(channel, n);
+                }
+                else
                 {
                     VectorTables.Coefficients(plane[meta + 2], coefficients);
+                    if (_prediction.IsUnknown(channel, n))
+                    {
+                        _context.AddWork(BoundUnits * count);
+                        _prediction.Predict(channel, n, sf, count, coefficients);
+                    }
+
                     for (int m = 0; m < count; m++)
                     {
                         float prediction = 0f;
@@ -291,6 +333,7 @@ internal sealed class FrameDecoder : IFrameDecoder
                     }
 
                     float scale = BitConverter.Int32BitsToSingle(plane[meta + 6]);
+                    _prediction.Copy(channel, source, n, sf, scale);
                     for (int m = 0; m < count; m++)
                     {
                         _subbands[channel][(n * MaxBlocks) + start + m] = scale * _subbands[source][(n * MaxBlocks) + start + m];
@@ -404,7 +447,7 @@ internal sealed class FrameDecoder : IFrameDecoder
 
         if (dependent > withheld)
         {
-            _context.WithholdFromMeasurements(frame.FirstSample + withheld, dependent - withheld);
+            _context.WithholdFromMeasurements(frame.FirstSample + withheld, dependent - withheld, _dependentReason);
         }
 
         _sink ??= _context.DeclareOutput(new PcmFormat(_shared.SampleRate, _channels, 32, SampleFormat.Float32)

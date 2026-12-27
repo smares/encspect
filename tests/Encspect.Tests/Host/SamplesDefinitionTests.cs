@@ -339,6 +339,9 @@ public class SamplesDefinitionTests
         public const string musepackSv6Overrun =
             "correct behavior, Musepack SV6: libmpcdec synthesizes one more frame after the last (the extra frame of `Reasons.musepacksv6`), and after a band overrun its output meets the end trim, so the sum is 481 over the coded stage; not modeled";
 
+        public const string ac3LeftOutAsAfterAGap =
+            "AC-3 and E-AC-3 write samples that the measurements leave out as after a gap (the first block of a session that starts late, the reach of a transient that is unknown after a loss or a late start), so they count both as written and as withheld, under the reason of the blocks that are not written";
+
         public const string writtenAfterGap =
             "the decoder writes blocks while SBR's chirp factors may still differ from an undamaged decode's and leaves them out of the measurements as after a gap, so they count both as written and as withheld";
 
@@ -434,6 +437,23 @@ public class SamplesDefinitionTests
     // passes both, fails, so the list never keeps a stale entry. Goldens without a report and files whose report has other streams than the golden are counted and pinned.
     private static readonly Dictionary<string, string> LossyEqualityExceptions = new()
     {
+        ["ac3/coding-ac3-core-dependent.decode.json"] = Reasons.ac3LeftOutAsAfterAGap,
+        ["ac3/coding-eac3-dependent.decode.json"] = Reasons.ac3LeftOutAsAfterAGap,
+        ["ac3/coding-eac3-nine-frames.decode.json"] = Reasons.ac3LeftOutAsAfterAGap,
+        ["ac3/eac3-dependent-blocks.decode.json"] = Reasons.ac3LeftOutAsAfterAGap,
+        ["ac3/eac3-dependent-cut.decode.json"] = Reasons.ac3LeftOutAsAfterAGap,
+        ["ac3/eac3-dependent-lost.decode.json"] = Reasons.ac3LeftOutAsAfterAGap,
+        ["ac3/eac3-independent-lost.decode.json"] = Reasons.ac3LeftOutAsAfterAGap,
+        ["ac3/junk-adts-in-frames-cut.decode.json"] = Reasons.ac3LeftOutAsAfterAGap,
+        ["ac3/junk-adts-in-frames.decode.json"] = Reasons.ac3LeftOutAsAfterAGap,
+        ["ac3/junk-around.decode.json"] = Reasons.ac3LeftOutAsAfterAGap,
+        ["ac3/junk-mpeg-in-frames.decode.json"] = Reasons.ac3LeftOutAsAfterAGap,
+        ["ac3/stream-changes.decode.json"] = Reasons.ac3LeftOutAsAfterAGap,
+        ["ac3/substreams-dependent-crc.decode.json"] = Reasons.ac3LeftOutAsAfterAGap,
+        ["ac3/truncated-in-skip.decode.json"] = Reasons.ac3LeftOutAsAfterAGap,
+        ["ac3/zero-bytes-before-configuration-change.decode.json"] = Reasons.ac3LeftOutAsAfterAGap,
+        ["ac3/zero-bytes-before-stream-change.decode.json"] = Reasons.ac3LeftOutAsAfterAGap,
+        ["wav/built-extensible-ac3-core-dependent.decode.json"] = Reasons.ac3LeftOutAsAfterAGap,
         ["aac/adts/sbr-data-invalid.decode.json"] = Reasons.writtenAfterGap,
         ["aac/adts/sbr-header-recovered.decode.json"] = Reasons.writtenAfterGap,
         ["aac/adts/sbr-header-repeated-unbuildable.decode.json"] = Reasons.writtenAfterGap,
@@ -461,6 +481,23 @@ public class SamplesDefinitionTests
     // counts as lost beyond the report's; a listed file whose figures change fails, so a fix that moves them is noticed.
     private static readonly Dictionary<string, string> LossyDifferences = new()
     {
+        ["ac3/coding-ac3-core-dependent.decode.json"] = "1:256/0 2:3072/0",
+        ["ac3/coding-eac3-dependent.decode.json"] = "1:768/0 2:256/0 3:1536/0",
+        ["ac3/coding-eac3-nine-frames.decode.json"] = "1:768/0 2:256/0",
+        ["ac3/eac3-dependent-blocks.decode.json"] = "0:3324/0",
+        ["ac3/eac3-dependent-cut.decode.json"] = "0:1024/0",
+        ["ac3/eac3-dependent-lost.decode.json"] = "0:3324/0",
+        ["ac3/eac3-independent-lost.decode.json"] = "0:3324/0",
+        ["ac3/junk-adts-in-frames-cut.decode.json"] = "0:4092/0",
+        ["ac3/junk-adts-in-frames.decode.json"] = "0:4092/0",
+        ["ac3/junk-around.decode.json"] = "0:256/0",
+        ["ac3/junk-mpeg-in-frames.decode.json"] = "0:256/0",
+        ["ac3/stream-changes.decode.json"] = "1:256/0 2:256/0",
+        ["ac3/substreams-dependent-crc.decode.json"] = "1:4092/0",
+        ["ac3/truncated-in-skip.decode.json"] = "0:1024/0",
+        ["ac3/zero-bytes-before-configuration-change.decode.json"] = "1:256/0",
+        ["ac3/zero-bytes-before-stream-change.decode.json"] = "1:256/0",
+        ["wav/built-extensible-ac3-core-dependent.decode.json"] = "1:256/0 2:3072/0",
         ["asf/writer-stamp-last.decode.json"] = "0:4096/0",
         ["asf/writer-stamp-not-last.decode.json"] = "0:4096/0",
         ["asf/fragments-in-two-streams.decode.json"] = "0:4096/0 1:4096/0",

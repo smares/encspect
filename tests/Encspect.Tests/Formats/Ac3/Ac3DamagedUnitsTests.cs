@@ -1,3 +1,4 @@
+using System.Buffers.Binary;
 using Encspect.Core;
 using Encspect.Host;
 
@@ -12,9 +13,9 @@ public class Ac3DamagedUnitsTests
     public static TheoryData<string, int, long> Names => new()
     {
         { "ac3/crc-damaged.ac3", 2, 2 * (1536 + 256) },
-        { "ac3/substreams-dependent-crc.eac3", 1, 1536 + 256 },
+        { "ac3/substreams-dependent-crc.eac3", 1, 4092 },
         { "ac3/damaged-units/external-ffmpeg-stereo-192k-crc1-crc2-changed.ac3", 2, 2 * (1536 + 256) },
-        { "ac3/damaged-units/external-ffmpeg-eac3-stereo-96k-crc-changed.eac3", 1, 1024 + 1536 + 256 },
+        { "ac3/damaged-units/external-ffmpeg-eac3-stereo-96k-crc-changed.eac3", 1, 1024 + 4092 },
     };
 
     private static (Report Report, string Pcm) Analyze(string name, bool measure = true)
@@ -134,11 +135,11 @@ public class Ac3DamagedUnitsTests
     // frame's blocks are written as silence, Annex E 3.2): the frame's samples are exactly zero in both channels, also where a correction of the frame before, with data that is intact,
     // reaches into it (frame 4's left transient lies 1,616 samples in, inside frame 5, and its correction would write 7,078 to 7,760); the frame's own transient data is not used, and
     // the 1,024 samples before the frame, which it could have rewritten, are withheld whatever its damaged fields state; the corrections that copy from the frame are withheld too. The
-    // same file without the data (eac3-signal-transient-off) withholds exactly the frame, the block after it and the reach before it. The counts are pins; their floor is derived from the layout (the reach before
+    // same file without the data (eac3-signal-transient-off) withholds exactly the reach before the frame and the reach a frame can state ahead (4,092 samples, past the frame and the block after it). The counts are pins; their floor is derived from the layout (the reach before
     // the frame, the frame, the block after it).
     [Theory]
-    [InlineData(5, 4603)]
-    [InlineData(8, 5471)]
+    [InlineData(5, 5116)]
+    [InlineData(8, 6099)]
     public void CorrectionsThatCopyFromAFailedFrameAreWithheldBeyondItsBlock(int frame, long expected)
     {
         byte[] Change(string name)
@@ -162,7 +163,7 @@ public class Ac3DamagedUnitsTests
         (_, string undamagedPcm) = Run(File.ReadAllBytes(Path.Combine(Fixtures.FixtureDirectory, "ac3/eac3-signal-transient.eac3")), measure: false);
 
         Assert.Equal(1, measured.Streams[0].Verification!.Checksums.Single().Failed);
-        Assert.Equal(1024 + 1536 + 256, off.Streams[0].Measurements!.WithheldSamples);
+        Assert.Equal(1024 + 4092, off.Streams[0].Measurements!.WithheldSamples);
         long withheld = measured.Streams[0].Measurements!.WithheldSamples;
         Assert.True(withheld > 1536 + 256, $"{withheld} samples withheld");
         Assert.True(withheld >= 1024 + 1536 + 256, $"{withheld} samples withheld");
@@ -233,12 +234,46 @@ public class Ac3DamagedUnitsTests
         Assert.Equal([6, 7], silenced);
     }
 
+    // A second program that starts in the middle of an undamaged stream is no sign of damage: the first one keeps every sample and every measurement. The frames of the second are
+    // those of the first from the ninth on, as independent substream 1, with their CRC recomputed.
+    [Fact]
+    public void ASecondProgramThatStartsLaterLeavesTheFirstOneWhole()
+    {
+        byte[] source = File.ReadAllBytes(Path.Combine(Fixtures.FixtureDirectory, "ac3/external-ffmpeg-eac3-stereo-96k.eac3"));
+        var both = new List<byte>();
+        int index = 0;
+        for (int at = 0; at < source.Length; index++)
+        {
+            int length = Encspect.Formats.Ac3.SyncFrame.Read(source.AsSpan(at)).FrameLength;
+            byte[] frame = source[at..(at + length)];
+            both.AddRange(frame);
+            if (index >= 8)
+            {
+                frame[2] = (byte)((frame[2] & 0xC7) | (1 << 3));
+                BinaryPrimitives.WriteUInt16BigEndian(frame.AsSpan(length - 2), FlacBuilder.Crc16(frame.AsSpan(2, length - 4)));
+                both.AddRange(frame);
+            }
+
+            at += length;
+        }
+
+        StreamInfo alone = Measured(source);
+        Report report = Analyzer.CreateDefault().Analyze("x.eac3", new MemoryStream([.. both]), new AnalysisOptions { Decoding = new DecodeOptions { Output = new PcmHashingSink().Declare, Measure = new MeasureOptions() } });
+
+        Assert.Equal(2, report.Streams.Count);
+        Assert.Equal(alone.Measurements!.Samples, report.Streams[0].Measurements!.Samples);
+        Assert.Equal(alone.Measurements.WithheldSamples, report.Streams[0].Measurements!.WithheldSamples);
+
+        static StreamInfo Measured(byte[] file) =>
+            Assert.Single(Analyzer.CreateDefault().Analyze("x.eac3", new MemoryStream(file), new AnalysisOptions { Decoding = new DecodeOptions { Output = new PcmHashingSink().Declare, Measure = new MeasureOptions() } }).Streams);
+    }
+
     // The E-AC-3 frames of eac3-signal-transient.eac3 in a Matroska file, one frame to a Cluster, the Cluster of the last frame (11, from sample 16896) with a CRC-32 that fails; the frames'
     // own CRCs hold, so nothing is silenced and the transient data is used. Frame 11's right channel states a transient 692 samples into the frame with length 71: its block starts at
-    // 17152, so the pre-noise is 436, the correction covers 436 + 71 + 256 = 763 samples before 17588 and starts at 16825, 71 samples before the frame. No frame follows, so the withheld
-    // range is [16825, 18432): the frame's own 1,536 samples and the 71 before it, which the frame's data rewrites.
+    // 17152, so the pre-noise is 436, the correction covers 436 + 71 + 256 = 763 samples before 17588 and starts at 16825, 71 samples before the frame. The failed packet's data may be
+    // damaged, so the whole reach of a correction before the frame, 1,024 samples, is left out: [15872, 18432), with no frame after it.
     [Fact]
-    public void AFrameThatFailsOnlyItsContainersCheckWithholdsTheEarlierSamplesItsTransientDataRewrites()
+    public void AFrameThatFailsOnlyItsContainersCheckWithholdsTheWholeReachBeforeIt()
     {
         byte[] source = File.ReadAllBytes(Path.Combine(Fixtures.FixtureDirectory, "ac3/eac3-signal-transient.eac3"));
         const int failing = 11;
@@ -258,7 +293,7 @@ public class Ac3DamagedUnitsTests
 
         Assert.Contains(report.Findings, f => f.Code == "matroska.crc-mismatch");
         Assert.Equal(0, report.Streams[0].Verification!.Checksums.Sum(c => c.Failed));
-        Assert.Equal(18432 - 16825, report.Streams[0].Measurements!.WithheldSamples);
+        Assert.Equal(18432 - (16896 - 1024), report.Streams[0].Measurements!.WithheldSamples);
         Assert.DoesNotContain(report.Findings, f => f.Code is "decode.failed" or "measure.failed");
     }
 

@@ -1,356 +1,52 @@
 {
  "goldens": [
-  "tests/fixtures/matroska/absurd-sizes.decode.json",
-  "tests/fixtures/matroska/audio-differs.decode.json",
-  "tests/fixtures/matroska/block-group-damaged.decode.json",
-  "tests/fixtures/matroska/block-groups.decode.json",
-  "tests/fixtures/matroska/cluster-timestamps.decode.json",
-  "tests/fixtures/matroska/crc-cut-at-end.decode.json",
-  "tests/fixtures/matroska/crc-cut-by-parent.decode.json",
-  "tests/fixtures/matroska/crc-damaged.decode.json",
-  "tests/fixtures/matroska/crc-misplaced.decode.json",
-  "tests/fixtures/matroska/crc-valid.decode.json",
-  "tests/fixtures/matroska/cut-at-segment-seeks.decode.json",
-  "tests/fixtures/matroska/cut-at-segment.decode.json",
-  "tests/fixtures/matroska/damaged-units/external-ffmpeg-small-clusters-cluster-crc-changed.decode.json",
-  "tests/fixtures/matroska/damaged-units/external-ffmpeg-small-clusters-cluster-crc-changed.measure.json",
-  "tests/fixtures/matroska/deep-nesting.decode.json",
-  "tests/fixtures/matroska/eight-octet-id.decode.json",
-  "tests/fixtures/matroska/elements-unknown-void.decode.json",
-  "tests/fixtures/matroska/empty-elements.decode.json",
-  "tests/fixtures/matroska/encryption-algorithm-default.decode.json",
-  "tests/fixtures/matroska/encryption-algorithm-none.decode.json",
-  "tests/fixtures/matroska/encryption-covers-nothing.decode.json",
-  "tests/fixtures/matroska/encryption-ignored.decode.json",
-  "tests/fixtures/matroska/external-ffmpeg-encoding-tool.decode.json",
-  "tests/fixtures/matroska/external-ffmpeg-live.decode.json",
-  "tests/fixtures/matroska/external-ffmpeg-metadata.decode.json",
-  "tests/fixtures/matroska/external-ffmpeg-no-crc.decode.json",
-  "tests/fixtures/matroska/external-ffmpeg-opus-ambisonics.decode.json",
-  "tests/fixtures/matroska/external-ffmpeg-opus-webm.decode.json",
-  "tests/fixtures/matroska/external-ffmpeg-opus.decode.json",
-  "tests/fixtures/matroska/external-ffmpeg-small-clusters.decode.json",
-  "tests/fixtures/matroska/external-ffmpeg-video.decode.json",
-  "tests/fixtures/matroska/external-mkvmerge-metadata.decode.json",
-  "tests/fixtures/matroska/external-mkvmerge-no-cues.decode.json",
-  "tests/fixtures/matroska/external-mkvmerge-opus-webm.decode.json",
-  "tests/fixtures/matroska/external-mkvmerge-opus.decode.json",
-  "tests/fixtures/matroska/external-mkvmerge-two-tracks.decode.json",
-  "tests/fixtures/matroska/five-byte-id-in-block-group.decode.json",
-  "tests/fixtures/matroska/header-fields.decode.json",
-  "tests/fixtures/matroska/header-limits-large.decode.json",
-  "tests/fixtures/matroska/header-max-id-length-2.decode.json",
-  "tests/fixtures/matroska/header-no-doctype.decode.json",
-  "tests/fixtures/matroska/header-stripping.decode.json",
-  "tests/fixtures/matroska/hidden-encryption-covers-nothing.decode.json",
-  "tests/fixtures/matroska/invalid-headers.decode.json",
-  "tests/fixtures/matroska/lacing-invalid.decode.json",
-  "tests/fixtures/matroska/lacing-modes.decode.json",
-  "tests/fixtures/matroska/lacing-not-allowed.decode.json",
-  "tests/fixtures/matroska/lacing-single.decode.json",
-  "tests/fixtures/matroska/lacing-zero-size-frame.decode.json",
-  "tests/fixtures/matroska/live-ape-binary.decode.json",
-  "tests/fixtures/matroska/live-ape-footer-damaged-key.decode.json",
-  "tests/fixtures/matroska/live-ape-footer-only.decode.json",
-  "tests/fixtures/matroska/live-ape-id3v1.decode.json",
-  "tests/fixtures/matroska/live-ape-large.decode.json",
-  "tests/fixtures/matroska/live-false-ape-footer-block.decode.json",
-  "tests/fixtures/matroska/live-false-ape-footer-info.decode.json",
-  "tests/fixtures/matroska/live-id3v1.decode.json",
-  "tests/fixtures/matroska/live-truncated-unknown-element.decode.json",
-  "tests/fixtures/matroska/live-unknown-element.decode.json",
-  "tests/fixtures/matroska/live-unknown-tag-signature.decode.json",
-  "tests/fixtures/matroska/misplaced-elements.decode.json",
-  "tests/fixtures/matroska/opus-minimal.decode.json",
-  "tests/fixtures/matroska/opus-stereo-clusters.decode.json",
-  "tests/fixtures/matroska/private-stripped.decode.json",
-  "tests/fixtures/matroska/registry-elements.decode.json",
-  "tests/fixtures/matroska/seek-and-cues-wrong.decode.json",
-  "tests/fixtures/matroska/seek-and-cues.decode.json",
-  "tests/fixtures/matroska/segment-crc-truncated.decode.json",
-  "tests/fixtures/matroska/segment-info.decode.json",
-  "tests/fixtures/matroska/short-blocks.decode.json",
-  "tests/fixtures/matroska/size-length.decode.json",
-  "tests/fixtures/matroska/size-past-parent.decode.json",
-  "tests/fixtures/matroska/string-null.decode.json",
-  "tests/fixtures/matroska/tags-chapters-attachments.decode.json",
-  "tests/fixtures/matroska/tags-stated-gain-invalid.decode.json",
-  "tests/fixtures/matroska/tags-stated-gain-targets.decode.json",
-  "tests/fixtures/matroska/tags-stated-gain.decode.json",
-  "tests/fixtures/matroska/text-and-values.decode.json",
-  "tests/fixtures/matroska/timestamp-scale-zero.decode.json",
-  "tests/fixtures/matroska/timestamps-backwards.decode.json",
-  "tests/fixtures/matroska/trailing-data.decode.json",
-  "tests/fixtures/matroska/truncated-cluster.decode.json",
-  "tests/fixtures/matroska/truncated-header.decode.json",
-  "tests/fixtures/matroska/truncated-seek-cues.decode.json",
-  "tests/fixtures/matroska/two-audio-tracks.decode.json",
-  "tests/fixtures/matroska/two-segments.decode.json",
-  "tests/fixtures/matroska/unknown-size-clusters.decode.json",
-  "tests/fixtures/matroska/unknown-size-live.decode.json",
-  "tests/fixtures/matroska/unknown-size-then-segment.decode.json",
-  "tests/fixtures/matroska/unknown-track.decode.json",
-  "tests/fixtures/matroska/video-and-audio.decode.json",
-  "tests/fixtures/matroska/webm.decode.json",
-  "tests/fixtures/matroska/writer-apps-differ.decode.json",
-  "tests/fixtures/matroska/writer-lavf-under-application.decode.json",
-  "tests/fixtures/matroska/writer-lavf.decode.json",
-  "tests/fixtures/matroska/writer-mkvmerge.decode.json",
-  "tests/fixtures/matroska/writer-two-segments.decode.json",
-  "tests/fixtures/matroska/zlib-compressed.decode.json",
-  "tests/fixtures/matroska/zlib-frames-damaged.decode.json"
+  "tests/fixtures/matroska/damaged-units/external-ffmpeg-eac3-51-small-clusters-cluster-crc-changed.decode.json",
+  "tests/fixtures/matroska/damaged-units/external-ffmpeg-eac3-51-small-clusters-cluster-crc-changed.measure.json"
  ],
  "changed": [
-  {
-   "scope": "decode",
-   "fields": [
-    "pcmSha256"
-   ],
-   "goldens": [
-    "tests/fixtures/matroska/absurd-sizes.decode.json",
-    "tests/fixtures/matroska/audio-differs.decode.json",
-    "tests/fixtures/matroska/block-group-damaged.decode.json",
-    "tests/fixtures/matroska/block-groups.decode.json",
-    "tests/fixtures/matroska/cluster-timestamps.decode.json",
-    "tests/fixtures/matroska/crc-cut-at-end.decode.json",
-    "tests/fixtures/matroska/crc-cut-by-parent.decode.json",
-    "tests/fixtures/matroska/crc-damaged.decode.json",
-    "tests/fixtures/matroska/crc-misplaced.decode.json",
-    "tests/fixtures/matroska/crc-valid.decode.json",
-    "tests/fixtures/matroska/cut-at-segment-seeks.decode.json",
-    "tests/fixtures/matroska/cut-at-segment.decode.json",
-    "tests/fixtures/matroska/damaged-units/external-ffmpeg-small-clusters-cluster-crc-changed.decode.json",
-    "tests/fixtures/matroska/deep-nesting.decode.json",
-    "tests/fixtures/matroska/eight-octet-id.decode.json",
-    "tests/fixtures/matroska/elements-unknown-void.decode.json",
-    "tests/fixtures/matroska/empty-elements.decode.json",
-    "tests/fixtures/matroska/encryption-algorithm-default.decode.json",
-    "tests/fixtures/matroska/encryption-algorithm-none.decode.json",
-    "tests/fixtures/matroska/encryption-covers-nothing.decode.json",
-    "tests/fixtures/matroska/encryption-ignored.decode.json",
-    "tests/fixtures/matroska/external-ffmpeg-encoding-tool.decode.json",
-    "tests/fixtures/matroska/external-ffmpeg-live.decode.json",
-    "tests/fixtures/matroska/external-ffmpeg-metadata.decode.json",
-    "tests/fixtures/matroska/external-ffmpeg-no-crc.decode.json",
-    "tests/fixtures/matroska/external-ffmpeg-opus-ambisonics.decode.json",
-    "tests/fixtures/matroska/external-ffmpeg-opus-webm.decode.json",
-    "tests/fixtures/matroska/external-ffmpeg-opus.decode.json",
-    "tests/fixtures/matroska/external-ffmpeg-small-clusters.decode.json",
-    "tests/fixtures/matroska/external-ffmpeg-video.decode.json",
-    "tests/fixtures/matroska/external-mkvmerge-metadata.decode.json",
-    "tests/fixtures/matroska/external-mkvmerge-no-cues.decode.json",
-    "tests/fixtures/matroska/external-mkvmerge-opus-webm.decode.json",
-    "tests/fixtures/matroska/external-mkvmerge-opus.decode.json",
-    "tests/fixtures/matroska/external-mkvmerge-two-tracks.decode.json",
-    "tests/fixtures/matroska/five-byte-id-in-block-group.decode.json",
-    "tests/fixtures/matroska/header-fields.decode.json",
-    "tests/fixtures/matroska/header-limits-large.decode.json",
-    "tests/fixtures/matroska/header-max-id-length-2.decode.json",
-    "tests/fixtures/matroska/header-no-doctype.decode.json",
-    "tests/fixtures/matroska/header-stripping.decode.json",
-    "tests/fixtures/matroska/hidden-encryption-covers-nothing.decode.json",
-    "tests/fixtures/matroska/invalid-headers.decode.json",
-    "tests/fixtures/matroska/lacing-invalid.decode.json",
-    "tests/fixtures/matroska/lacing-modes.decode.json",
-    "tests/fixtures/matroska/lacing-not-allowed.decode.json",
-    "tests/fixtures/matroska/lacing-single.decode.json",
-    "tests/fixtures/matroska/lacing-zero-size-frame.decode.json",
-    "tests/fixtures/matroska/live-ape-binary.decode.json",
-    "tests/fixtures/matroska/live-ape-footer-damaged-key.decode.json",
-    "tests/fixtures/matroska/live-ape-footer-only.decode.json",
-    "tests/fixtures/matroska/live-ape-id3v1.decode.json",
-    "tests/fixtures/matroska/live-ape-large.decode.json",
-    "tests/fixtures/matroska/live-false-ape-footer-block.decode.json",
-    "tests/fixtures/matroska/live-false-ape-footer-info.decode.json",
-    "tests/fixtures/matroska/live-id3v1.decode.json",
-    "tests/fixtures/matroska/live-truncated-unknown-element.decode.json",
-    "tests/fixtures/matroska/live-unknown-element.decode.json",
-    "tests/fixtures/matroska/live-unknown-tag-signature.decode.json",
-    "tests/fixtures/matroska/misplaced-elements.decode.json",
-    "tests/fixtures/matroska/opus-minimal.decode.json",
-    "tests/fixtures/matroska/opus-stereo-clusters.decode.json",
-    "tests/fixtures/matroska/private-stripped.decode.json",
-    "tests/fixtures/matroska/registry-elements.decode.json",
-    "tests/fixtures/matroska/seek-and-cues-wrong.decode.json",
-    "tests/fixtures/matroska/seek-and-cues.decode.json",
-    "tests/fixtures/matroska/segment-crc-truncated.decode.json",
-    "tests/fixtures/matroska/segment-info.decode.json",
-    "tests/fixtures/matroska/short-blocks.decode.json",
-    "tests/fixtures/matroska/size-length.decode.json",
-    "tests/fixtures/matroska/size-past-parent.decode.json",
-    "tests/fixtures/matroska/string-null.decode.json",
-    "tests/fixtures/matroska/tags-chapters-attachments.decode.json",
-    "tests/fixtures/matroska/tags-stated-gain-invalid.decode.json",
-    "tests/fixtures/matroska/tags-stated-gain-targets.decode.json",
-    "tests/fixtures/matroska/tags-stated-gain.decode.json",
-    "tests/fixtures/matroska/text-and-values.decode.json",
-    "tests/fixtures/matroska/timestamp-scale-zero.decode.json",
-    "tests/fixtures/matroska/timestamps-backwards.decode.json",
-    "tests/fixtures/matroska/trailing-data.decode.json",
-    "tests/fixtures/matroska/truncated-cluster.decode.json",
-    "tests/fixtures/matroska/truncated-header.decode.json",
-    "tests/fixtures/matroska/truncated-seek-cues.decode.json",
-    "tests/fixtures/matroska/two-audio-tracks.decode.json",
-    "tests/fixtures/matroska/two-segments.decode.json",
-    "tests/fixtures/matroska/unknown-size-clusters.decode.json",
-    "tests/fixtures/matroska/unknown-size-live.decode.json",
-    "tests/fixtures/matroska/unknown-size-then-segment.decode.json",
-    "tests/fixtures/matroska/unknown-track.decode.json",
-    "tests/fixtures/matroska/video-and-audio.decode.json",
-    "tests/fixtures/matroska/webm.decode.json",
-    "tests/fixtures/matroska/writer-apps-differ.decode.json",
-    "tests/fixtures/matroska/writer-lavf-under-application.decode.json",
-    "tests/fixtures/matroska/writer-lavf.decode.json",
-    "tests/fixtures/matroska/writer-mkvmerge.decode.json",
-    "tests/fixtures/matroska/writer-two-segments.decode.json",
-    "tests/fixtures/matroska/zlib-compressed.decode.json",
-    "tests/fixtures/matroska/zlib-frames-damaged.decode.json"
-   ],
-   "reason": "The Opus decoder follows libopus 1.6.1, whose pi is a double where 1.5.2's is a float, in the MDCT and FFT twiddles and in exp_rotation: the decoded samples of CELT move by up to 0.57 of a 16-bit step (at a concealed mode change), less than 0.02 elsewhere."
-  },
-  {
-   "scope": "measurement",
-   "path": [
-    "spectrum",
-    "rows"
-   ],
-   "fields": [
-    "combined"
-   ],
-   "to": "sha256:49cc90010c8a0bd3e54658b2fbdcb175a6f099cf57d268b1e5b5d87cccd295c0",
-   "goldens": [
-    "tests/fixtures/matroska/damaged-units/external-ffmpeg-small-clusters-cluster-crc-changed.measure.json"
-   ],
-   "reason": "The Opus decoder follows libopus 1.6.1, whose pi is a double where 1.5.2's is a float, in the MDCT and FFT twiddles and in exp_rotation: the decoded samples of CELT move by up to 0.57 of a 16-bit step (at a concealed mode change), less than 0.02 elsewhere."
-  },
-  {
-   "scope": "measurement",
-   "path": [
-    "spectrum",
-    "rows"
-   ],
-   "fields": [
-    "perChannel"
-   ],
-   "to": [
-    "sha256:5e8418a9601d3c71ee234da6bdb28392b8444760f5fe3a6b32765c50271fa9af",
-    "sha256:93ae9e8d1c4050870d90bada9a5ebebd86bf5316856c67032549314c8dfeee21"
-   ],
-   "goldens": [
-    "tests/fixtures/matroska/damaged-units/external-ffmpeg-small-clusters-cluster-crc-changed.measure.json"
-   ],
-   "reason": "The Opus decoder follows libopus 1.6.1, whose pi is a double where 1.5.2's is a float, in the MDCT and FFT twiddles and in exp_rotation: the decoded samples of CELT move by up to 0.57 of a 16-bit step (at a concealed mode change), less than 0.02 elsewhere."
-  },
-  {
-   "scope": "measurement",
-   "path": [
-    "spectrum",
-    "channelSlopes",
-    "topStep"
-   ],
-   "fields": [
-    "value"
-   ],
-   "to": 7.9,
-   "goldens": [
-    "tests/fixtures/matroska/damaged-units/external-ffmpeg-small-clusters-cluster-crc-changed.measure.json"
-   ],
-   "reason": "The Opus decoder follows libopus 1.6.1, whose pi is a double where 1.5.2's is a float, in the MDCT and FFT twiddles and in exp_rotation: the decoded samples of CELT move by up to 0.57 of a 16-bit step (at a concealed mode change), less than 0.02 elsewhere."
-  },
-  {
-   "scope": "measurement",
-   "path": [
-    "spectrum",
-    "midSide",
-    "rows"
-   ],
-   "fields": [
-    "mid"
-   ],
-   "to": "sha256:14b5723e073b0280928b5668bb77402c0755b4f0aae1d3a87ba4ef93536b9bd1",
-   "goldens": [
-    "tests/fixtures/matroska/damaged-units/external-ffmpeg-small-clusters-cluster-crc-changed.measure.json"
-   ],
-   "reason": "The Opus decoder follows libopus 1.6.1, whose pi is a double where 1.5.2's is a float, in the MDCT and FFT twiddles and in exp_rotation: the decoded samples of CELT move by up to 0.57 of a 16-bit step (at a concealed mode change), less than 0.02 elsewhere."
-  },
-  {
-   "scope": "measurement",
-   "path": [
-    "spectrum",
-    "midSide",
-    "rows"
-   ],
-   "fields": [
-    "side"
-   ],
-   "to": "sha256:20940647fac36f88550c2ae2ea73d8b1c1d684f138705a60beb343809139b0f5",
-   "goldens": [
-    "tests/fixtures/matroska/damaged-units/external-ffmpeg-small-clusters-cluster-crc-changed.measure.json"
-   ],
-   "reason": "The Opus decoder follows libopus 1.6.1, whose pi is a double where 1.5.2's is a float, in the MDCT and FFT twiddles and in exp_rotation: the decoded samples of CELT move by up to 0.57 of a 16-bit step (at a concealed mode change), less than 0.02 elsewhere."
-  },
-  {
-   "scope": "measurement",
-   "path": [
-    "spectrum",
-    "midSide",
-    "sideHoles",
-    "rowShares"
-   ],
-   "fields": [
-    "values"
-   ],
-   "to": "sha256:dc6614f2b8b4e405720b7a979aed77fa484a91a94e51974ee0434b7fa4b7b319",
-   "goldens": [
-    "tests/fixtures/matroska/damaged-units/external-ffmpeg-small-clusters-cluster-crc-changed.measure.json"
-   ],
-   "reason": "The Opus decoder follows libopus 1.6.1, whose pi is a double where 1.5.2's is a float, in the MDCT and FFT twiddles and in exp_rotation: the decoded samples of CELT move by up to 0.57 of a 16-bit step (at a concealed mode change), less than 0.02 elsewhere."
-  },
-  {
-   "scope": "measurement",
-   "path": [
-    "spectrum",
-    "coherence",
-    "rows"
-   ],
-   "fields": [
-    "values"
-   ],
-   "to": "sha256:fa3fd12e208c80782af9b0e841b72a1b29caa8915e1cae43378c99a6e2c58bfb",
-   "goldens": [
-    "tests/fixtures/matroska/damaged-units/external-ffmpeg-small-clusters-cluster-crc-changed.measure.json"
-   ],
-   "reason": "The Opus decoder follows libopus 1.6.1, whose pi is a double where 1.5.2's is a float, in the MDCT and FFT twiddles and in exp_rotation: the decoded samples of CELT move by up to 0.57 of a 16-bit step (at a concealed mode change), less than 0.02 elsewhere."
-  },
-  {
-   "scope": "measurement",
-   "path": [
-    "spectrum",
-    "coherence",
-    "shares"
-   ],
-   "fields": [
-    "values"
-   ],
-   "to": "sha256:793259bc0a03074a635955ffa9d1e300f7d1993dc34ff0a522b2ca00d3a04034",
-   "goldens": [
-    "tests/fixtures/matroska/damaged-units/external-ffmpeg-small-clusters-cluster-crc-changed.measure.json"
-   ],
-   "reason": "The Opus decoder follows libopus 1.6.1, whose pi is a double where 1.5.2's is a float, in the MDCT and FFT twiddles and in exp_rotation: the decoded samples of CELT move by up to 0.57 of a 16-bit step (at a concealed mode change), less than 0.02 elsewhere."
-  },
-  {
-   "scope": "measurement",
-   "path": [
-    "spectrogram"
-   ],
-   "fields": [
-    "power"
-   ],
-   "to": "sha256:5bf9a3ddfedb10c66f2a46b20ee044759333ed6aa0dfe392eb82e2f952a92b48",
-   "goldens": [
-    "tests/fixtures/matroska/damaged-units/external-ffmpeg-small-clusters-cluster-crc-changed.measure.json"
-   ],
-   "reason": "The Opus decoder follows libopus 1.6.1, whose pi is a double where 1.5.2's is a float, in the MDCT and FFT twiddles and in exp_rotation: the decoded samples of CELT move by up to 0.57 of a 16-bit step (at a concealed mode change), less than 0.02 elsewhere."
-  }
+  {"scope": "decode", "fields": ["checksumFailed", "withheldSamples"], "reason": "More is left out of the measurements after a lost or failed unit, at a decoding that starts late and at a cut end (docs/design/measured-bound.md, part 3)."},
+  {"scope": "measurement", "path": [], "fields": ["samples"], "to": 17924, "goldens": ["tests/fixtures/matroska/damaged-units/external-ffmpeg-eac3-51-small-clusters-cluster-crc-changed.measure.json"], "reason": "More is left out of the measurements after a lost or failed unit, at a decoding that starts late and at a cut end (docs/design/measured-bound.md, part 3)."},
+  {"scope": "measurement", "path": [], "fields": ["withheldSamples"], "to": 6652, "goldens": ["tests/fixtures/matroska/damaged-units/external-ffmpeg-eac3-51-small-clusters-cluster-crc-changed.measure.json"], "reason": "More is left out of the measurements after a lost or failed unit, at a decoding that starts late and at a cut end (docs/design/measured-bound.md, part 3)."},
+  {"scope": "measurement", "path": ["withheldReasons"], "fields": ["checksumFailed"], "to": 6652, "goldens": ["tests/fixtures/matroska/damaged-units/external-ffmpeg-eac3-51-small-clusters-cluster-crc-changed.measure.json"], "reason": "More is left out of the measurements after a lost or failed unit, at a decoding that starts late and at a cut end (docs/design/measured-bound.md, part 3)."},
+  {"scope": "measurement", "path": ["spectrum"], "fields": ["frames"], "to": 6, "goldens": ["tests/fixtures/matroska/damaged-units/external-ffmpeg-eac3-51-small-clusters-cluster-crc-changed.measure.json"], "reason": "More is left out of the measurements after a lost or failed unit, at a decoding that starts late and at a cut end (docs/design/measured-bound.md, part 3)."},
+  {"scope": "measurement", "path": ["spectrum", "rows"], "fields": ["combined"], "to": "sha256:e98fdb0fae8e2e4a726abf74750c4fcd724f6372f4afc7151f4b611c882f34c4", "goldens": ["tests/fixtures/matroska/damaged-units/external-ffmpeg-eac3-51-small-clusters-cluster-crc-changed.measure.json"], "reason": "More is left out of the measurements after a lost or failed unit, at a decoding that starts late and at a cut end (docs/design/measured-bound.md, part 3)."},
+  {"scope": "measurement", "path": ["spectrum", "rows"], "fields": ["perChannel"], "to": ["sha256:56ce21b8bf5fb771ca4171212b1aeedc110215ae503e2d2249290537dbe08b56", "sha256:9b5328a84c40ad4eae3dbeed7786acf63fb080b0903d8ffbbdb962e017ef2b28", "sha256:b8cc6d55765c2ad783d7499ea253de7e7c0b78a1b8a686f70fd999a14840098b", "sha256:5d79534083f4056ed24ecd4c23daa517d02cbeba056a08de98096fea3ff9cc5f", "sha256:24a4d88dc4f0f51ffa9c17c350b37ac5912965a0faa27074a4d5e8b318a541f2", "sha256:89a1c67617b9a7e343d3919e20f7521089a7120b98b90bc38154d748c0763f89"], "goldens": ["tests/fixtures/matroska/damaged-units/external-ffmpeg-eac3-51-small-clusters-cluster-crc-changed.measure.json"], "reason": "More is left out of the measurements after a lost or failed unit, at a decoding that starts late and at a cut end (docs/design/measured-bound.md, part 3)."},
+  {"scope": "measurement", "path": ["spectrum", "cutoff", "stepFrequency"], "fields": ["value"], "to": 12891, "goldens": ["tests/fixtures/matroska/damaged-units/external-ffmpeg-eac3-51-small-clusters-cluster-crc-changed.measure.json"], "reason": "More is left out of the measurements after a lost or failed unit, at a decoding that starts late and at a cut end (docs/design/measured-bound.md, part 3)."},
+  {"scope": "measurement", "path": ["spectrum", "cutoff", "step"], "fields": ["value"], "to": 74.2, "goldens": ["tests/fixtures/matroska/damaged-units/external-ffmpeg-eac3-51-small-clusters-cluster-crc-changed.measure.json"], "reason": "More is left out of the measurements after a lost or failed unit, at a decoding that starts late and at a cut end (docs/design/measured-bound.md, part 3)."},
+  {"scope": "measurement", "path": ["spectrum", "cutoff"], "fields": ["framesShowing"], "to": 6, "goldens": ["tests/fixtures/matroska/damaged-units/external-ffmpeg-eac3-51-small-clusters-cluster-crc-changed.measure.json"], "reason": "More is left out of the measurements after a lost or failed unit, at a decoding that starts late and at a cut end (docs/design/measured-bound.md, part 3)."},
+  {"scope": "measurement", "path": ["spectrum", "cutoff"], "fields": ["framesWithSignal"], "to": 6, "goldens": ["tests/fixtures/matroska/damaged-units/external-ffmpeg-eac3-51-small-clusters-cluster-crc-changed.measure.json"], "reason": "More is left out of the measurements after a lost or failed unit, at a decoding that starts late and at a cut end (docs/design/measured-bound.md, part 3)."},
+  {"scope": "measurement", "path": ["spectrum", "channelCutoffs", "step"], "fields": ["value"], "to": 74.8, "goldens": ["tests/fixtures/matroska/damaged-units/external-ffmpeg-eac3-51-small-clusters-cluster-crc-changed.measure.json"], "reason": "More is left out of the measurements after a lost or failed unit, at a decoding that starts late and at a cut end (docs/design/measured-bound.md, part 3)."},
+  {"scope": "measurement", "path": ["spectrum", "channelCutoffs", "frequency"], "fields": ["value"], "to": 12844, "goldens": ["tests/fixtures/matroska/damaged-units/external-ffmpeg-eac3-51-small-clusters-cluster-crc-changed.measure.json"], "reason": "More is left out of the measurements after a lost or failed unit, at a decoding that starts late and at a cut end (docs/design/measured-bound.md, part 3)."},
+  {"scope": "measurement", "path": ["spectrum", "channelCutoffs", "step"], "fields": ["value"], "to": 73, "goldens": ["tests/fixtures/matroska/damaged-units/external-ffmpeg-eac3-51-small-clusters-cluster-crc-changed.measure.json"], "reason": "More is left out of the measurements after a lost or failed unit, at a decoding that starts late and at a cut end (docs/design/measured-bound.md, part 3)."},
+  {"scope": "measurement", "path": ["spectrum", "channelCutoffs"], "fields": ["framesShowing"], "to": 3, "goldens": ["tests/fixtures/matroska/damaged-units/external-ffmpeg-eac3-51-small-clusters-cluster-crc-changed.measure.json"], "reason": "More is left out of the measurements after a lost or failed unit, at a decoding that starts late and at a cut end (docs/design/measured-bound.md, part 3)."},
+  {"scope": "measurement", "path": ["spectrum", "channelCutoffs"], "fields": ["framesWithSignal"], "to": 3, "goldens": ["tests/fixtures/matroska/damaged-units/external-ffmpeg-eac3-51-small-clusters-cluster-crc-changed.measure.json"], "reason": "More is left out of the measurements after a lost or failed unit, at a decoding that starts late and at a cut end (docs/design/measured-bound.md, part 3)."},
+  {"scope": "measurement", "path": ["spectrum", "channelCutoffs", "step"], "fields": ["value"], "to": 74.5, "goldens": ["tests/fixtures/matroska/damaged-units/external-ffmpeg-eac3-51-small-clusters-cluster-crc-changed.measure.json"], "reason": "More is left out of the measurements after a lost or failed unit, at a decoding that starts late and at a cut end (docs/design/measured-bound.md, part 3)."},
+  {"scope": "measurement", "path": ["spectrum", "channelCutoffs", "step"], "fields": ["value"], "to": 75.4, "goldens": ["tests/fixtures/matroska/damaged-units/external-ffmpeg-eac3-51-small-clusters-cluster-crc-changed.measure.json"], "reason": "More is left out of the measurements after a lost or failed unit, at a decoding that starts late and at a cut end (docs/design/measured-bound.md, part 3)."},
+  {"scope": "measurement", "path": ["spectrum", "channelCutoffs"], "fields": ["framesShowing"], "to": 6, "goldens": ["tests/fixtures/matroska/damaged-units/external-ffmpeg-eac3-51-small-clusters-cluster-crc-changed.measure.json"], "reason": "More is left out of the measurements after a lost or failed unit, at a decoding that starts late and at a cut end (docs/design/measured-bound.md, part 3)."},
+  {"scope": "measurement", "path": ["spectrum", "channelCutoffs"], "fields": ["framesWithSignal"], "to": 6, "goldens": ["tests/fixtures/matroska/damaged-units/external-ffmpeg-eac3-51-small-clusters-cluster-crc-changed.measure.json"], "reason": "More is left out of the measurements after a lost or failed unit, at a decoding that starts late and at a cut end (docs/design/measured-bound.md, part 3)."},
+  {"scope": "measurement", "path": ["spectrum", "channelSlopes", "topStep"], "fields": ["value"], "to": -0.1, "goldens": ["tests/fixtures/matroska/damaged-units/external-ffmpeg-eac3-51-small-clusters-cluster-crc-changed.measure.json"], "reason": "More is left out of the measurements after a lost or failed unit, at a decoding that starts late and at a cut end (docs/design/measured-bound.md, part 3)."},
+  {"scope": "measurement", "path": ["spectrum", "channelSlopes", "topStep"], "fields": ["value"], "to": 0.4, "goldens": ["tests/fixtures/matroska/damaged-units/external-ffmpeg-eac3-51-small-clusters-cluster-crc-changed.measure.json"], "reason": "More is left out of the measurements after a lost or failed unit, at a decoding that starts late and at a cut end (docs/design/measured-bound.md, part 3)."},
+  {"scope": "measurement", "path": ["spectrum", "partialCutoff"], "fields": ["framesShowing"], "to": 6, "goldens": ["tests/fixtures/matroska/damaged-units/external-ffmpeg-eac3-51-small-clusters-cluster-crc-changed.measure.json"], "reason": "More is left out of the measurements after a lost or failed unit, at a decoding that starts late and at a cut end (docs/design/measured-bound.md, part 3)."},
+  {"scope": "measurement", "path": ["spectrum", "partialCutoff"], "fields": ["framesWithSignal"], "to": 6, "goldens": ["tests/fixtures/matroska/damaged-units/external-ffmpeg-eac3-51-small-clusters-cluster-crc-changed.measure.json"], "reason": "More is left out of the measurements after a lost or failed unit, at a decoding that starts late and at a cut end (docs/design/measured-bound.md, part 3)."},
+  {"scope": "measurement", "path": ["spectrum", "holes"], "fields": ["cellsWithSignal"], "to": 1398, "goldens": ["tests/fixtures/matroska/damaged-units/external-ffmpeg-eac3-51-small-clusters-cluster-crc-changed.measure.json"], "reason": "More is left out of the measurements after a lost or failed unit, at a decoding that starts late and at a cut end (docs/design/measured-bound.md, part 3)."},
+  {"scope": "measurement", "path": ["spectrum", "midSide", "rows"], "fields": ["mid"], "to": "sha256:8167baba5641a744475ed41cf4b7a6b6369d872aabcb8f9eeeb86996b5cea77a", "goldens": ["tests/fixtures/matroska/damaged-units/external-ffmpeg-eac3-51-small-clusters-cluster-crc-changed.measure.json"], "reason": "More is left out of the measurements after a lost or failed unit, at a decoding that starts late and at a cut end (docs/design/measured-bound.md, part 3)."},
+  {"scope": "measurement", "path": ["spectrum", "midSide", "rows"], "fields": ["side"], "to": "sha256:960843cda3475b295bb6d0985fe3501998debbab3c38cc7b910f2893af27e66d", "goldens": ["tests/fixtures/matroska/damaged-units/external-ffmpeg-eac3-51-small-clusters-cluster-crc-changed.measure.json"], "reason": "More is left out of the measurements after a lost or failed unit, at a decoding that starts late and at a cut end (docs/design/measured-bound.md, part 3)."},
+  {"scope": "measurement", "path": ["spectrum", "midSide", "midCutoff", "step"], "fields": ["value"], "to": 74.7, "goldens": ["tests/fixtures/matroska/damaged-units/external-ffmpeg-eac3-51-small-clusters-cluster-crc-changed.measure.json"], "reason": "More is left out of the measurements after a lost or failed unit, at a decoding that starts late and at a cut end (docs/design/measured-bound.md, part 3)."},
+  {"scope": "measurement", "path": ["spectrum", "midSide", "sideCutoff", "step"], "fields": ["value"], "to": 75.1, "goldens": ["tests/fixtures/matroska/damaged-units/external-ffmpeg-eac3-51-small-clusters-cluster-crc-changed.measure.json"], "reason": "More is left out of the measurements after a lost or failed unit, at a decoding that starts late and at a cut end (docs/design/measured-bound.md, part 3)."},
+  {"scope": "measurement", "path": ["spectrum", "midSide", "midHoles", "rowShares"], "fields": ["values"], "to": "sha256:375920c1cc333a58129f1b18cf7362a86b2c652f80193339f292a2d7810f6117", "goldens": ["tests/fixtures/matroska/damaged-units/external-ffmpeg-eac3-51-small-clusters-cluster-crc-changed.measure.json"], "reason": "More is left out of the measurements after a lost or failed unit, at a decoding that starts late and at a cut end (docs/design/measured-bound.md, part 3)."},
+  {"scope": "measurement", "path": ["spectrum", "midSide", "sideHoles", "rowShares"], "fields": ["values"], "to": "sha256:d12a5cea3522d9cf2a878ccdb2d6d7dacaddccc8c905ed0591ed6acb7ff673fc", "goldens": ["tests/fixtures/matroska/damaged-units/external-ffmpeg-eac3-51-small-clusters-cluster-crc-changed.measure.json"], "reason": "More is left out of the measurements after a lost or failed unit, at a decoding that starts late and at a cut end (docs/design/measured-bound.md, part 3)."},
+  {"scope": "measurement", "path": ["spectrum", "coherence"], "fields": ["frames"], "to": 6, "goldens": ["tests/fixtures/matroska/damaged-units/external-ffmpeg-eac3-51-small-clusters-cluster-crc-changed.measure.json"], "reason": "More is left out of the measurements after a lost or failed unit, at a decoding that starts late and at a cut end (docs/design/measured-bound.md, part 3)."},
+  {"scope": "measurement", "path": ["spectrum", "coherence", "rows"], "fields": ["values"], "to": "sha256:1268da334728cfd388c583cda1d6d155899825619db9cbb5ede62c86c8006cad", "goldens": ["tests/fixtures/matroska/damaged-units/external-ffmpeg-eac3-51-small-clusters-cluster-crc-changed.measure.json"], "reason": "More is left out of the measurements after a lost or failed unit, at a decoding that starts late and at a cut end (docs/design/measured-bound.md, part 3)."},
+  {"scope": "measurement", "path": ["spectrum", "replicatedBands"], "fields": ["framesUsed"], "to": 3, "goldens": ["tests/fixtures/matroska/damaged-units/external-ffmpeg-eac3-51-small-clusters-cluster-crc-changed.measure.json"], "reason": "More is left out of the measurements after a lost or failed unit, at a decoding that starts late and at a cut end (docs/design/measured-bound.md, part 3)."},
+  {"scope": "measurement", "path": ["spectrum", "replicatedBands", "bands", "offsets"], "fields": ["values"], "to": [0, 984, 984, 1172, 984, 984, 1547, 1547, 984, 984, 1172, 3328, 1172, 1125, 3234, 1688, 1031, 3797, 1313, 2484, 1500, 984, 5156, 1172, 984, 1406, 2250, 5203, 1688, 1688, 2625, 1547, 1547, 1031, 1641, 1594, 984, 984, 4547, 4547, 1031, 10547, 7781, 7781, 7031, 1406, 1641, 1453, 1500, 1500, 6234, 984, 984, 984, 984, 984, 984, 984, 984, 984, 984, 984, 984, 984, 984, 984, 984, 984, 984, 984, 984, 984, 984, 984, 984, 984, 984, 984, 984, 984, 984, 984, 984, 984, 984, 984, 984, 984, 984, 984, 984, 984, 984], "goldens": ["tests/fixtures/matroska/damaged-units/external-ffmpeg-eac3-51-small-clusters-cluster-crc-changed.measure.json"], "reason": "More is left out of the measurements after a lost or failed unit, at a decoding that starts late and at a cut end (docs/design/measured-bound.md, part 3)."},
+  {"scope": "measurement", "path": ["spectrum", "replicatedBands", "bands", "shares"], "fields": ["values"], "to": [null, 333, 333, 333, 0, 0, 333, 333, 333, 333, 333, 667, 333, 333, 667, 667, 333, 667, 667, 1000, 333, 333, 667, 333, 667, 333, 333, 667, 667, 667, 667, 500, 500, 500, 667, 667, 333, 333, 667, 667, 333, 667, 667, 667, 667, 333, 333, 500, 333, 1000, 1000, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null], "goldens": ["tests/fixtures/matroska/damaged-units/external-ffmpeg-eac3-51-small-clusters-cluster-crc-changed.measure.json"], "reason": "More is left out of the measurements after a lost or failed unit, at a decoding that starts late and at a cut end (docs/design/measured-bound.md, part 3)."},
+  {"scope": "measurement", "path": ["spectrum", "replicatedBands", "bands"], "fields": ["framesWithSignal"], "to": [0, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 2, 2, 2, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 2, 3, 1, 2, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], "goldens": ["tests/fixtures/matroska/damaged-units/external-ffmpeg-eac3-51-small-clusters-cluster-crc-changed.measure.json"], "reason": "More is left out of the measurements after a lost or failed unit, at a decoding that starts late and at a cut end (docs/design/measured-bound.md, part 3)."},
+  {"scope": "measurement", "path": ["levels", "dcOffset"], "fields": ["value"], "to": 0.120032, "goldens": ["tests/fixtures/matroska/damaged-units/external-ffmpeg-eac3-51-small-clusters-cluster-crc-changed.measure.json"], "reason": "More is left out of the measurements after a lost or failed unit, at a decoding that starts late and at a cut end (docs/design/measured-bound.md, part 3)."},
+  {"scope": "measurement", "path": ["levels", "dcOffset"], "fields": ["perChannel"], "to": [0.079573, -0.033316, 0.120032, -0.018303, -0.02562, 0.021314], "goldens": ["tests/fixtures/matroska/damaged-units/external-ffmpeg-eac3-51-small-clusters-cluster-crc-changed.measure.json"], "reason": "More is left out of the measurements after a lost or failed unit, at a decoding that starts late and at a cut end (docs/design/measured-bound.md, part 3)."},
+  {"scope": "measurement", "path": ["levels", "dcOffsetLevel"], "fields": ["value"], "to": -58.4, "goldens": ["tests/fixtures/matroska/damaged-units/external-ffmpeg-eac3-51-small-clusters-cluster-crc-changed.measure.json"], "reason": "More is left out of the measurements after a lost or failed unit, at a decoding that starts late and at a cut end (docs/design/measured-bound.md, part 3)."},
+  {"scope": "measurement", "path": ["levels", "dcOffsetLevel"], "fields": ["perChannel"], "to": [-62, -69.5, -58.4, -74.7, -71.8, -73.4], "goldens": ["tests/fixtures/matroska/damaged-units/external-ffmpeg-eac3-51-small-clusters-cluster-crc-changed.measure.json"], "reason": "More is left out of the measurements after a lost or failed unit, at a decoding that starts late and at a cut end (docs/design/measured-bound.md, part 3)."},
+  {"scope": "measurement", "path": ["spectrogram"], "fields": ["power"], "to": "sha256:ff66e0b42430ee877b440bac19f9503045d51e4d9994f269f042f161e92c30ca", "goldens": ["tests/fixtures/matroska/damaged-units/external-ffmpeg-eac3-51-small-clusters-cluster-crc-changed.measure.json"], "reason": "More is left out of the measurements after a lost or failed unit, at a decoding that starts late and at a cut end (docs/design/measured-bound.md, part 3)."},
+  {"scope": "measurement", "path": ["waveform"], "fields": ["minimum"], "to": "sha256:424c181e2ee481decbf7fae530952c60f93a449685ae3f6bab3de6665df0265c", "goldens": ["tests/fixtures/matroska/damaged-units/external-ffmpeg-eac3-51-small-clusters-cluster-crc-changed.measure.json"], "reason": "More is left out of the measurements after a lost or failed unit, at a decoding that starts late and at a cut end (docs/design/measured-bound.md, part 3)."},
+  {"scope": "measurement", "path": ["waveform"], "fields": ["maximum"], "to": "sha256:ba3f6be2035a6925f436ca4859f9271933c59290f7e5d96bdc80ed886398ecd2", "goldens": ["tests/fixtures/matroska/damaged-units/external-ffmpeg-eac3-51-small-clusters-cluster-crc-changed.measure.json"], "reason": "More is left out of the measurements after a lost or failed unit, at a decoding that starts late and at a cut end (docs/design/measured-bound.md, part 3)."}
  ]
 }

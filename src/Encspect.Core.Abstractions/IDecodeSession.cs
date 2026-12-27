@@ -33,6 +33,9 @@ public interface IDecodeSession
     // ranges that wait for blocks, and measures a range past that. Throws ArgumentOutOfRangeException for a negative argument.
     void TrimInner(long firstPosition, long samples);
 
+    // The stream's last units are missing: the data after the last frame is lost or cut, which no frame shows. The decoder's Finish is told (DecodeEnd.EndsAtLoss).
+    void NoteEndAtLoss();
+
     // Ends the session, once. stored lists every checksum the stream stores, of either kind, with Stored set, and for
     // those over coded data what the parser compared. The host fills in the decoder's results for those over decoded
     // audio and returns the verification the parser puts on its StreamInfo. Further calls return the same verification.

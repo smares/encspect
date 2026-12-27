@@ -235,6 +235,10 @@ public abstract class AnalysisContext
             ArgumentOutOfRangeException.ThrowIfNegative(samples);
         }
 
+        public void NoteEndAtLoss()
+        {
+        }
+
         public StreamVerification Finish(IReadOnlyList<ChecksumTally> stored)
         {
             ArgumentNullException.ThrowIfNull(stored);
