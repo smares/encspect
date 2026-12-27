@@ -546,6 +546,8 @@ internal sealed class Mp3ProFrameDecoder : IFrameDecoder
 
         _pseudo?.Reset();
         SetWide();
+        // The header that built the tables may have been in a lost frame: an undamaged decode is then narrow from the first frame with band replication.
+        _isNarrowDue |= !_keepsWide;
     }
 
     private void SetWide()
