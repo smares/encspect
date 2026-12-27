@@ -77,9 +77,9 @@ public class Mp3ProChannelSpanTests
             }
         }
 
-        // Not written: the three mono frames after the gap, and the first three stereo frames after them.
-        Assert.Equal(Enumerable.Range(damaged, Mono + 3), Enumerable.Range(0, frames.Length - 1).Where(i => !written[i]));
-        Assert.Equal(((Mono + 3) * Frame) + Mp3ProSpanTests.Delayed, measurements.WithheldByReason[WithholdReason.AfterGap]);
+        // Not written: the three mono frames after the gap, and the first four stereo frames after them, one more than without mono frames between.
+        Assert.Equal(Enumerable.Range(damaged, Mono + 4), Enumerable.Range(0, frames.Length - 1).Where(i => !written[i]));
+        Assert.Equal(((Mono + 4) * Frame) + Mp3ProSpanTests.Delayed, measurements.WithheldByReason[WithholdReason.AfterGap]);
     }
 
     [Fact]
@@ -279,7 +279,7 @@ public class Mp3ProChannelSpanTests
         frames[9] = new byte[frames[9].Length];
         (_, _, bool[] written) = Decode(frames);
 
-        Assert.Equal(Enumerable.Range(9, Mono + 3), Enumerable.Range(0, frames.Length - 1).Where(i => !written[i]));
+        Assert.Equal(Enumerable.Range(9, Mono + 4), Enumerable.Range(0, frames.Length - 1).Where(i => !written[i]));
     }
 
     // The frames that settle after the first accepted header are counted for the second channel on stereo frames: a header in a mono frame leaves the first stereo frames to them.

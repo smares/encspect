@@ -57,6 +57,8 @@ internal sealed class Mp3ProFrameDecoder : IFrameDecoder
     private bool _isHeaderDoubted;
     private int _nextHeader = -1;
     private int _coreSpan;
+    // Whether the frames are without band replication since a header that failed its CRC.
+    private bool _isHeaderFailed;
     // The same spans for the second channel of the core's frames. Mono frames feed the band replication of the second channel with their signal, but leave its core state (overlap and
     // synthesis history) and its coded references alone, so what a loss or a failed checksum did to those is still there at the next two-channel frame: these count two-channel frames only.
     // Positions cannot be withheld for one channel alone, so both channels are (docs/design/mp3pro.md, "What is withheld").
@@ -352,6 +354,12 @@ internal sealed class Mp3ProFrameDecoder : IFrameDecoder
             _failedSecond = CoreDependentFrames;
         }
 
+        // Mono frames between a loss and the second channel's next two-channel frames: that channel needs one more of them than the first one did.
+        if (!isTwoChannel && _gapSecond is { Active: true, Minimum: MinimumSpan })
+        {
+            _gapSecond.Minimum++;
+        }
+
         if (isTwoChannel)
         {
             if (Span(ref _gapSecond, record, isActive))
@@ -383,6 +391,21 @@ internal sealed class Mp3ProFrameDecoder : IFrameDecoder
             {
                 _crcSecond.Begin(0);
             }
+        }
+
+        // A second fault inside a span: a header that fails its CRC here leaves the frames without band replication until a later one, which starts it again, so a gap's span starts
+        // again in full with each of them (docs/design/measured-bound.md). A failed core CRC-16 before it is followed two frames further.
+        bool isFailedHeader = isNoHeader && (record.Flags & SbrFlags.CrcFailed) != 0;
+        _isHeaderFailed = isNoHeader && (_isHeaderFailed || isFailedHeader);
+        if (_isHeaderFailed && _gap.Active)
+        {
+            _gap.Begin(MinimumSpan);
+            _gapSecond = _gap;
+        }
+
+        if (isFailedHeader && _coreSpan > 0)
+        {
+            _coreSpan = CoreDependentFrames + 2;
         }
 
         bool isWidthSettling = _pseudo is not null
