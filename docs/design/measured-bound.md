@@ -130,6 +130,7 @@ The trial decoders of Opus take nothing from the written decode: they start from
 | The same, where the two frames came right after the loss, while the energies were still off | they count anew from the first agreement |
 | Speex's running mean of submode 1 | the bounds |
 | Speex's high band after the layer stops: the copies took the written decode's level and filter and agreed with it (up to 12,641 LSB) | values of their own, until a layer frame where the decodes agree |
+| A coded or layer frame right after a loss counted as writing memories that it made of wrong ones (up to 29,920 LSB in crafted streams) | it counts only where the trial decoders agree |
 | A Speex stream that lost its first packet was measured from the start | the trial decoders start there too |
 | Trial decoders that never agreed on Speex, because the disturbance wrote 6 excitation samples that no frame writes (left out more, not less) | the disturbance stops at the frame's end |
 

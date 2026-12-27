@@ -180,6 +180,41 @@ public class TwinSpanDecodingTests
         }
     }
 
+    // A wideband packet with every bit after its layer's line spectral pairs set: the loudest gains and shapes, so that the high band carries weight.
+    private static byte[] WithALoudLayer(byte[] packet)
+    {
+        byte[] loud = [.. packet];
+        for (int bit = new[] { 5, 43, 119, 160, 220, 300, 364, 492, 79 }[(packet[0] >> 3) & 15] + 16; bit < (loud.Length - 1) * 8; bit++)
+        {
+            loud[bit / 8] |= (byte)(0x80 >> (bit % 8));
+        }
+
+        return loud;
+    }
+
+    // The layer's excitation delay is made of the band below, so a layer frame right after a loss leaves a wrong one. Where the layer then pauses for longer than the
+    // span, its return reads it: it counts as written only where the trial decodes agree. Without that, this cut is 29,920 LSB off in measured audio.
+    [Fact]
+    public void ALayerFrameWhereTheDecodesDifferDoesNotVouchForTheLayersMemories()
+    {
+        (List<byte[]> headers, List<byte[]> audio) = Packets("external-speexenc-wb.spx");
+        Func<int, byte[]> packets = i => i % 90 < 2 ? WithALoudLayer(audio[(i * 11) % audio.Count]) : WithoutLayer(audio[(i * 11) % audio.Count]);
+        var bench = new DamageBench("built.spx", Build(headers, packets, 30, 320), "speex");
+        double largest = bench.Apply(new Damage(DamageKind.LostPacket, 92, (92 * 7) + 3)).LargestInStep;
+        Assert.True(largest <= DamageRule.MaximumLsb, $"{largest} LSB");
+    }
+
+    // The same for the narrowband's high-pass filter, which frames without a submode (a packet of the one byte 0x07) do not pass: the trial decodes agree in them
+    // whatever a coded frame before them left there. Without the wait for that agreement, this cut is 2,732 LSB off.
+    [Fact]
+    public void ACodedFrameWhereTheDecodesDifferDoesNotVouchForTheNarrowbandsMemories()
+    {
+        (List<byte[]> headers, List<byte[]> audio) = Packets("external-speexenc-nb.spx");
+        var bench = new DamageBench("built.spx", Build(headers, i => i % 40 < 3 ? audio[i % audio.Count] : [0x07], 30, 160), "speex");
+        double largest = bench.Apply(new Damage(DamageKind.LostPacket, 203, (203 * 7) + 3)).LargestInStep;
+        Assert.True(largest <= DamageRule.MaximumLsb, $"{largest} LSB");
+    }
+
     // Submode 1's running mean is read by that submode alone, and in quiet passages a difference of one stays in it for good: without the bounds that the decoder carries,
     // some of these flips leave a later frame of submode 1 5 LSB off in measured audio.
     [Fact]
