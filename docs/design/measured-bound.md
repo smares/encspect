@@ -1,6 +1,6 @@
 # One bound for measured audio after damage
 
-Status: survey and design, for the 0.6 item of the [plan](../plan.md). The rule is stated in [damaged-units.md](damaged-units.md): after a lost unit or a failed checksum, a sample is measured again only once it is within 4 LSB of 16 bits of the undamaged decode. The survey below is the state before the parts; part 3 is built.
+Status: survey and design, for the 0.6 item of the [plan](../plan.md). The rule is stated in [damaged-units.md](damaged-units.md): after a lost unit or a failed checksum, a sample is measured again only once it is within 4 LSB of 16 bits of the undamaged decode. The survey below is the state before the parts; parts 2 and 3 are built ([MPEG audio, as built](#mpeg-audio-as-built)).
 
 Four points are [to be decided](#to-decide).
 
@@ -99,33 +99,53 @@ No fixed span holds for a decoder that predicts from its own output: a pitch gai
 | The last unit lost or cut (built: E-AC-3) | no unit after it follows a gap | the parser tells the decoder at the end (`DecodeEnd.EndsAtLoss`), which leaves out what waits and the reach before | up to 0.03 s |
 | DTS in packets, a unit that is dropped (built) | bits flipped in the header leave no access unit, and the next one is not told of a gap; MP4 has the same code | the parser marks the gap | one after-gap span |
 | E-AC-3 in packets, a unit that is dropped (built) | bits flipped in the header make the syncframe one of another substream, so the program loses a frame without a gap; MP4 has the same code, and AC-3 takes it | a packet that fails its container's check and starts with an independent frame of a substream the stream has not had leaves a gap | one after-gap span |
-| Layer III after a failed frame | later frames read main data out of the failed frame's bytes (ISO/IEC 11172-3, `main_data_begin`) | treat them as failed too, with the test that containers have (`RunsFailContainerCheck`) | the frames that reach back, 1 to 3 in the fixtures |
-| Layer III in free format | a lost frame reads as a frame of twice the length, and the stream goes on with it (2.4.2.3) | no change of length to a multiple of the old one while the old one still finds headers | none, less is lost |
+| Layer III after a failed frame (built) | later frames read main data out of the failed frame's bytes (ISO/IEC 11172-3, `main_data_begin`) | treat them as failed too, with the test that containers have (`ReadsFailedBytes`), for frames with a failed CRC-16, frames that cannot be read, and main data that reach back across lost sync | the frames that reach back, 1 to 3 in the fixtures |
+| Layer III in free format (built) | a lost frame reads as a frame of twice the length, and the stream goes on with it (2.4.2.3) | no change of length to a multiple of the old one while the old one still finds headers | none, less is lost |
 | WMA Professional | the unit after a failed one differs up to sample 1,473, past the 1,152 left out (1 case; the cause is not traced) | leave out that whole unit | up to 0.03 s |
-| MP3+V | the levels of a frame without readable data are unknown, and the next frame's start from them (hand-built files) | leave out the next frame | 0.03 s |
+| MP3+V (built) | the levels of a frame without readable data are unknown, and the next frame's start from them (hand-built files) | leave out the next frame | 0.03 s |
 
 ### Open points of the plan item
 
 | Point | Decision | How, or why not |
 | --- | --- | --- |
 | A failed unit's header (AAC-ELD v2, 7 of 60 flips, 27.7 s) | build | read the units after it with the last trusted header; if they end cleanly under it, keep it and drop the failed unit's. If both headers read cleanly, the doubt stays |
-| Failed CRC-16 in streams of mono and stereo frames | build | the frame starts the second channel's span whatever mode it reads, in the MPEG decoder, mp3PRO and MP3+V |
+| Failed CRC-16 in streams of mono and stereo frames | built | the frame starts the second channel's span whatever mode it reads, in the MPEG decoder, mp3PRO and MP3+V |
 | ACELP with an unknown gain (26.6 LSB) and the endless taint (61 s where 0.3 s differ) | build | the two decodes above, in place of the taint. `xhe-fdk-mono-rap1` (608 LSB) is probably the same cause. Not tried on xHE-AAC yet |
 | MPEG Surround parameters (29 s where 1.1 s differ) | build | trust each parameter band once it is coded across frequency, not all at once |
 | PVC units (11 s where 0.3 s differ) | build | wait only for the noise floor; PVC codes the envelope in each unit |
-| mp3PRO, 6 of 300 sequences up to 8.8 LSB | build | a second fault inside a span starts it again in full, and a level out of range adds the two frames that differ. Checked with `Mp3ProFaultSequenceTests`, whose list has to become empty |
-| Layer I: bytes inserted, or two neighbors that lost bytes | build | a frame without a CRC-16 whose end is not where the next header (or the `.mpp` record) stands is left out with the 480 samples after it |
-| Layer I: header damaged to one channel | build | a run of one or two frames without a CRC-16 whose mode differs from both sides is left out |
+| mp3PRO, 6 of 300 sequences up to 8.8 LSB | built | see [MPEG audio, as built](#mpeg-audio-as-built) |
+| Layer I: bytes inserted, or two neighbors that lost bytes | built | a frame without a CRC-16 whose end is not where the next header (or the `.mpp` record) stands is left out with the 480 samples after it, unless no later frame follows at all |
+| Layer I: header damaged to one channel | built | a run of one or two frames without a CRC-16 whose mode differs from both sides is left out |
 | mp3HD's numbering | build | try the numbers in a small window and at the table's MP3 places, and take the one whose checks agree; if several do, measure only proven units, as today |
 | WavPack 3 with a correction file | build | if `crc2` fails or the correction file ends early, decode again without it, measure that audio by its own `crc`, and report it |
 | Cut Matroska file with Windows Media Audio | build | if the Segment's stated size runs past the end of the file and the cut lies in a Cluster, the codec parser is told that audio is missing at the end. A cut in the Cues or Tags has lost none |
+
+## MPEG audio, as built
+
+The sweep (12 places per kind of damage in every file of a case, damages that something reveals), left out of the measurements in seconds as median, 99 % and largest:
+
+| Case | Off, before | Off | Left out before | Left out |
+| --- | ---: | ---: | --- | --- |
+| Layer I | 0 | 0 | 0.01 / 0.02 / 0.03 | 0.01 / 0.03 / 0.04 |
+| Layer II | 0 | 0 | 0.02 / 0.02 / 0.02 | the same |
+| Layer III | 35 | 2 | 0.03 / 0.14 / 0.29 | the same |
+| Layer III in free format | 9 | 0 | 0.02 / 0.21 / 0.21 | 0.02 / 0.02 / 0.02 |
+| MP3+V | 6 | 4 | 0.05 / 0.78 / 0.84 | 0.05 / 0.81 / 0.86 |
+| mp3PRO | 3 | 3 | 0.31 / 2.14 / 2.25 | 0.31 / 2.16 / 2.25 |
+| MP3 Surround and mp3HD | 0 | 0 | unchanged | |
+
+- **What is left:** nothing reveals these damages where they are.
+  - Layer III, 2: a flipped bitrate bit makes a frame swallow the next one.
+  - MP3+V, 4: flipped bytes inside frames that were already lost or without a CRC-16, a removed frame that leaves no trace, and a sine that starts again with another phase.
+  - mp3PRO, 3: flipped bits in a frame's core data, which only later frames show.
+- **mp3PRO's fault sequences:** none of the 300 committed ones differs by more than the bound (6 before). Two rules did it: an element header that fails its CRC inside a gap's span starts the span again with each frame up to the next header, and after mono frames the second channel's span waits for one more two-channel frame. A failed core CRC-16 before such a header is followed two frames further. Of 3,000 sequences 39 still have a miss (98 before), the largest 170 LSB, the same sequence as before.
 
 ## Parts and order
 
 Each part takes its cases' `Known` out of the test. All but the last are independent.
 
 1. **Opus and Speex:** the two decodes as a shared helper of the decoders. First, because it changes the most files.
-2. **MPEG audio:** the bit reservoir, free format, the failed CRC-16, Layer I, MP3+V's next frame, mp3PRO's sequences. One part, since they share the frame loop.
+2. **MPEG audio:** the bit reservoir, free format, the failed CRC-16, Layer I, MP3+V's next frame, mp3PRO's sequences. One part, since they share the frame loop. Built.
 3. **E-AC-3 and DTS:** pre-noise, enhanced coupling, dropped units. Built.
 4. **AAC:** failed header, MPEG Surround parameters, PVC. These only shorten spans.
 5. **WMA Professional, GSM 6.10 and the cut Matroska file.**
@@ -140,4 +160,4 @@ At the end [damaged-units.md](damaged-units.md) and the table in [lossy-decoders
 1. **Opus and Speex leave out more:** about 0.4 s and 0.75 s after a lost packet (0.08 s and 0.40 s today). It goes over 2 s in 6 of 503 cuts of the Opus fixtures, up to 7.7 s in a band-limited 24 kbit/s file, and to 6 s in steady tones. Recommended: accept it.
 2. **The rule is tested, not proved, for these decoders.** The strict alternative measures nothing more after the first loss. Recommended: the two decodes.
 3. **GSM 6.10:** nothing measured after a lost frame. Recommended.
-4. **Layer III frames that read from a failed frame's bytes** are measured on purpose today, since the CRC-16 covers only the side information ([damaged-units.md](damaged-units.md)). Recommended: leave them out.
+4. **Layer III frames that read from a failed frame's bytes** are measured on purpose today, since the CRC-16 covers only the side information ([damaged-units.md](damaged-units.md)). Recommended: leave them out. Built.
