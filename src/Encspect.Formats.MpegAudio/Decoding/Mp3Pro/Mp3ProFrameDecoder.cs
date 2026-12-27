@@ -138,9 +138,9 @@ internal sealed class Mp3ProFrameDecoder : IFrameDecoder
         bool decoded = _core.DecodeCore(frame, out _);
         bool gap = frame.FollowsGap || !decoded;
         int previous = _plan.Current - 1;
-        // The tables stay unbuilt after a header whose tables cannot be built, as before a first header, so the slot-coded blocks above the top band that follow the previous header again are written, as Musicmatch 10 writes them.
+        // The tables stay unbuilt after a header whose tables cannot be built, as before a first header, so the slot-coded blocks above the top band that follow the previous header again are written, as MusicMatch Jukebox 10 writes them.
         _keepsWide = frame.FollowsGap && previous >= 0 && previous < _plan.Scan.Records.Count && _plan.Scan.Records[previous].Reason == SbrReason.TablesNotBuilt;
-        // Where the last element read carries a continuity bit of 0, Musicmatch 10 does not widen the range at an unbuildable header (black box, docs/development.md): the next frame with tables is
+        // Where the last element read carries a continuity bit of 0, MusicMatch Jukebox 10 does not widen the range at an unbuildable header (black box, docs/development.md): the next frame with tables is
         // narrow again. An element that fails its checksum does not count.
         _isNarrowDue |= _keepsWide && LastReadClearsContinuity(previous);
         if (gap)
@@ -189,7 +189,7 @@ internal sealed class Mp3ProFrameDecoder : IFrameDecoder
 
         if (isRangeLost)
         {
-            // The element's levels are out of range, so the frame is lost and band replication is off in it, but nothing else of the decoder's state is: the black-box comparison with Musicmatch 10 shows the
+            // The element's levels are out of range, so the frame is lost and band replication is off in it, but nothing else of the decoder's state is: the black-box comparison with MusicMatch Jukebox 10 shows the
             // frames after the span (to the first frame that codes across frequency, since the scan clears the references) equal to the undamaged decode, with the noise table's place advanced by the slots the element's grid covers.
             // The core is not restarted, so a failed core CRC-16's span runs on through this frame.
             int coreSpan = _coreSpan;
@@ -217,7 +217,7 @@ internal sealed class Mp3ProFrameDecoder : IFrameDecoder
             }
         }
 
-        // A frame before the first accepted header is the core upsampled with band replication off, written as the black-box comparison with Musicmatch 10 shows (docs/design/mp3pro.md, "What is withheld"); it opens no
+        // A frame before the first accepted header is the core upsampled with band replication off, written as the black-box comparison with MusicMatch Jukebox 10 shows (docs/design/mp3pro.md, "What is withheld"); it opens no
         // span, and the measurements leave it out. A span a gap opened before the header ends after its minimum of frames, and the frames after it are written like any other before the header.
         bool isNoHeader = !isActive && record.Decision == SbrDecision.Off && record.Reason is SbrReason.BeforeHeader or SbrReason.OtherExtension;
         bool isBeforeHeader = isNoHeader && (!_gap.Active || _gap.Count >= _gap.Minimum);

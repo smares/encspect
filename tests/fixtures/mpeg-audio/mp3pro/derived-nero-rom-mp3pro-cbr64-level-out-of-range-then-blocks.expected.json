@@ -1,5 +1,5 @@
 {
- "description": "The first 50 frames of a rewrite of Nero's mp3PRO 64 kbps file (remuxed at 160 kbps, without its ID3v2 tag; MPEG-2 Layer III, 22,050 Hz, joint stereo) whose elements a private generator wrote afresh: frame 30 has an envelope level below 0 in the second channel, and frames 39 to 45 carry a slot-coded block on bands 50 to 53, above the range's top band. Musicmatch 10 does not write the block's bands (no header rebuilt the range), and the decoder must not either: the lost frame leaves nothing set in its state.",
+ "description": "The first 50 frames of a rewrite of Nero's mp3PRO 64 kbps file (remuxed at 160 kbps, without its ID3v2 tag; MPEG-2 Layer III, 22,050 Hz, joint stereo) whose elements a private generator wrote afresh: frame 30 has an envelope level below 0 in the second channel, and frames 39 to 45 carry a slot-coded block on bands 50 to 53, above the range's top band. MusicMatch Jukebox 10 does not write the block's bands (no header rebuilt the range), and the decoder must not either: the lost frame leaves nothing set in its state.",
  "crosscheck": false,
  "derived": {
   "from": "sample-kit/external-nero-rom-mp3pro-cbr64.mp3",

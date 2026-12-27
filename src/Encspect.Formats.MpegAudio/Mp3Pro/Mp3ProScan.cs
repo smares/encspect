@@ -304,7 +304,7 @@ internal sealed class Mp3ProScan(int coreRate)
         }
         else if (_isAfterVbrHeader && !isVbrHeader && !isBefore && framing.HasElement && framing.Reason != SbrNoElement.TooShort)
         {
-            // A rejected header in the first frame with an element behind a VBR header frame gates the stream, as one in the first frame does (the black-box comparison with Musicmatch 10).
+            // A rejected header in the first frame with an element behind a VBR header frame gates the stream, as one in the first frame does (the black-box comparison with MusicMatch Jukebox 10).
             _isAfterVbrHeader = false;
             if (RejectsHeader(framing, segment))
             {

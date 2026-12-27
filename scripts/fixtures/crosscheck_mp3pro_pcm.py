@@ -52,7 +52,7 @@ CORE_BOUNDS = {
 MODES = {
     # Fewer frames than the evidence the decision to decode as mp3PRO asks for (docs/design/mp3pro.md); mpg123 has no such test.
     "external-lamex-mp3pro-cbr64-short": "our core",
-    # A rejected header in the second frame gates in Encspect, as in Musicmatch 10.
+    # A rejected header in the second frame gates in Encspect, as in MusicMatch Jukebox 10.
     "derived-musicmatch10-mp3pro-44k-vbr-q25-first-header-rejected": "our core",
     # A stream cut mid-way, and a failed header CRC in the first frame: mpg123 plays the core for the whole file.
     "derived-nero-rom-mp3pro-cbr64-cut-mid-stream": "its core",
@@ -65,7 +65,7 @@ EXPECTED = {
     "external-impload-mp3pro-44kmono-cbr40": [
         (103, 103, 2, 0.5),
     ],
-    # Frames 103 (at 6.1 kHz) and 156 (at 14 kHz) are those of two Musicmatch 10 residuals.
+    # Frames 103 (at 6.1 kHz) and 156 (at 14 kHz) are those of two MusicMatch Jukebox 10 residuals.
     "external-impload-mp3pro-48k-cbr40": [
         (101, 102, 2, 0.6), (103, 103, 5, 1.0), (156, 156, 9, 0.6),
     ],
@@ -73,7 +73,7 @@ EXPECTED = {
     "external-musicmatch10-mp3pro-44k-cbr40": [
         (101, 102, 2, 0.4),
     ],
-    # Frame 126 (at 9.3 kHz) is that of a Musicmatch 10 residual.
+    # Frame 126 (at 9.3 kHz) is that of a MusicMatch Jukebox 10 residual.
     "external-musicmatch10-mp3pro-48k-cbr64": [
         (126, 126, 3, 0.7), (127, 127, 2, 0.3),
     ],
