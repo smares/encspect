@@ -1147,6 +1147,19 @@ internal sealed class UsacFrameDecoder : IFrameDecoder
         {
             _chirpSettle = 2;
         }
+
+        // High band samples of before the damage, which the crossover has uncovered again (PVC).
+        if (!failsChecksum && element.IsTailDoubtful)
+        {
+            if (element.IsTailDoubtfulByFailure)
+            {
+                _headerSettle = Math.Max(_headerSettle, 2);
+            }
+            else
+            {
+                _chirpSettle = 2;
+            }
+        }
     }
 
     private bool IsSbrHeaderDoubtful(int e, ReadOnlySpan<int> slot, bool failsChecksum)

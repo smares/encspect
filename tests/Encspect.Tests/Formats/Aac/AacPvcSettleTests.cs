@@ -37,7 +37,10 @@ public class AacPvcSettleTests
             {
                 DamageOutcome outcome = bench.Apply(new Damage(kind, unit, unit));
 
-                if (outcome.LargestInStep > 4) { Assert.Fail($"{kind} {unit}: {outcome.LargestInStep} LSB, need {outcome.Need}, left {outcome.LeftOut}"); }
+                if (outcome.LargestInStep > 4)
+                {
+                    Assert.Fail($"{kind} {unit}: {outcome.LargestInStep} LSB, need {outcome.Need}, left {outcome.LeftOut}");
+                }
             }
         }
     }

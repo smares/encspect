@@ -123,6 +123,11 @@ internal sealed class SbrElement
 
     public bool IsChirpUnsettledByFailure => _channel.Take(_channels).Where(static x => x.IsChirpUnsettled).All(static x => x.IsChirpUnsettledByFailure);
 
+    // SbrChannel.IsTailDoubtful of the last frame, of any channel (one with PVC has one).
+    public bool IsTailDoubtful => _channel.Take(_channels).Any(static x => x.IsTailDoubtful);
+
+    public bool IsTailDoubtfulByFailure => _channel.Take(_channels).Where(static x => x.IsTailDoubtful).All(static x => x.IsTailDoubtfulByFailure);
+
     public void ForgetChirp(bool failed)
     {
         foreach (SbrChannel channel in _channel)

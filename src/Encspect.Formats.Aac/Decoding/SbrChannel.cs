@@ -162,7 +162,18 @@ internal sealed class SbrChannel
 
     public bool IsChirpUnsettledByFailure { get; private set; }
 
-    public void ClearChirpUnsettled() => IsChirpUnsettled = false;
+    // Per time slot beyond a frame's end (up to 3, the variable borders): the QMF bands of the high band written there since the last loss or failed checksum. A PVC frame after a PVC frame
+    // adjusts its first bs_var_len' slots, which the frame before generated with its crossover (ISO/IEC 23003-3 7.5.1.4): where the crossover has fallen since, the bands it uncovers hold
+    // what an earlier frame wrote there.
+    private readonly ulong[] _tailBands = [ulong.MaxValue, ulong.MaxValue, ulong.MaxValue, ulong.MaxValue];
+    private bool _isTailByFailure;
+
+    // Whether the last frame read high band samples that an undamaged decode may have otherwise, and whether a failed unit is why.
+    public bool IsTailDoubtful { get; private set; }
+
+    public bool IsTailDoubtfulByFailure => _isTailByFailure;
+
+    public void ClearChirpUnsettled() => IsChirpUnsettled = IsTailDoubtful = false;
 
     // The frames before are lost or failed their checksum, so the factors an undamaged decode would smooth from are unknown.
     public void ForgetChirp(bool failed)
@@ -170,6 +181,8 @@ internal sealed class SbrChannel
         _unknownChirps = AllChirps;
         _unknownModes = AllChirps;
         IsChirpUnsettledByFailure = failed;
+        _isTailByFailure = failed;
+        Array.Clear(_tailBands);
         Array.Clear(_chirpLow);
         Array.Fill(_chirpHigh, 1f);
     }
@@ -420,6 +433,20 @@ internal sealed class SbrChannel
         if (end > _slots + _delay - Offset || start < 0 || start > end)
         {
             throw new UnreachableException("The SBR envelope borders lie outside the frame's time slots");
+        }
+
+        ulong generated = (ulong.MaxValue >> (64 - k2)) & (ulong.MaxValue << kx);
+        if (frame[SbrRecord.IsPvc] != 0 && _previousMode == 2)
+        {
+            for (int t = 0; t < frame[SbrRecord.Borders]; t++)
+            {
+                IsTailDoubtful |= (generated & ~_tailBands[t]) != 0;
+            }
+        }
+
+        for (int t = 0; t < frame[SbrRecord.Borders + envelopes] - _timeSlots; t++)
+        {
+            _tailBands[t] |= generated;
         }
 
         int[] noise = layout.Tables.Noise;
