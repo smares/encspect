@@ -128,23 +128,51 @@ No fixed span holds for a decoder that predicts from its own output: a pitch gai
 
 - **Reasons:** what a failed checksum spoils is left out as "checksum failed", also main data read from a failed frame. What is in doubt without one is left out as "damaged data" (`damagedData`): main data from a frame that cannot be read or across lost sync, a frame whose end no header follows or whose channel mode is in doubt, and what depends on them, in mp3PRO, MP3+V, MP3 Surround and mp3HD too.
 
-The sweep (12 places per kind of damage in every file of a case, damages that something reveals), left out of the measurements in seconds as median, 99 % and largest:
+The sweep (12 places per kind of damage in every file of a case, damages that something reveals), left out of the measurements in seconds as median, 99 % and largest. "Before" is the code before this part, without the damages of the first units, which the sweep did not cover yet:
 
-| Case | Off, before | Off | Left out before | Left out |
-| --- | ---: | ---: | --- | --- |
-| Layer I | 0 | 0 | 0.01 / 0.02 / 0.03 | 0.01 / 0.03 / 0.04 |
-| Layer II | 0 | 0 | 0.02 / 0.02 / 0.02 | the same |
-| Layer III | 35 | 2 | 0.03 / 0.14 / 0.29 | the same |
-| Layer III in free format | 9 | 0 | 0.02 / 0.21 / 0.21 | 0.02 / 0.02 / 0.02 |
-| MP3+V | 6 | 4 | 0.05 / 0.78 / 0.84 | 0.05 / 0.81 / 0.86 |
-| mp3PRO | 3 | 3 | 0.31 / 2.14 / 2.25 | 0.31 / 2.16 / 2.25 |
-| MP3 Surround and mp3HD | 0 | 0 | unchanged | |
+| Case | Off, before | Off | Left out before | Left out | After a lost unit |
+| --- | ---: | ---: | --- | --- | --- |
+| Layer I | 0 | 0 | 0.01 / 0.02 / 0.03 | 0.01 / 0.06 / 0.06 | 0.01 / 0.02 / 0.02 |
+| Layer II | 0 | 0 | 0.02 / 0.02 / 0.02 | 0.02 / 0.06 / 0.12 | 0.02 / 0.02 / 0.02 |
+| Layer III | 35 | 0 | 0.03 / 0.14 / 0.29 | 0.05 / 0.20 / 0.36 | 0.02 / 0.13 / 0.13 |
+| Layer III in free format | 9 | 0 | 0.02 / 0.21 / 0.21 | 0.03 / 0.08 / 0.08 | 0.02 / 0.02 / 0.02 |
+| MP3+V | 6 | 1 | 0.05 / 0.78 / 0.84 | 0.05 / 0.89 / 0.97 | 0.05 / 0.10 / 0.10 |
+| mp3PRO | 3 | 5 | 0.31 / 2.14 / 2.25 | 0.31 / 1.91 / 2.38 | 0.34 / 1.86 / 1.87 |
+| MP3 Surround | 0 | 0 | not measured again | 0.52 / 3.89 / 4.70 | 0.60 / 3.87 / 4.70 |
+| mp3HD | 0 | 1 | not measured again | 0.07 / 0.25 / 0.34 | 0.07 / 0.17 / 0.20 |
 
-- **What is left:** nothing reveals these damages where they are.
-  - Layer III, 2: a flipped bitrate bit makes a frame swallow the next one.
-  - MP3+V, 4: flipped bytes inside frames that were already lost or without a CRC-16, a removed frame that leaves no trace, and a sine that starts again with another phase.
-  - mp3PRO, 3: flipped bits in a frame's core data, which only later frames show.
+- **What is left:**
+  - MP3+V, 1: after a zeroed frame of a 32 kHz file the output differs 2,363 samples further than what is left out; the cause is not traced.
+  - mp3PRO, 4: after a zeroed frame (in two files the first) the replicated band differs further than what is left out, up to 123,004 samples after it; the cause is not traced.
+  - mp3PRO, 1: a flipped bit in core data: the damaged frame itself is measured, since only later frames show the damage.
+  - mp3HD, 1: one flipped bit, 8 LSB.
+  - A first MP3 Surround frame that is lost leaves out up to 3.4 s of a 4 s fixture, the frames until the decoder knows the Surround configuration again: what a lost frame inside the file costs too.
+- **A mp3PRO element that fails its CRC or is invalid** does not take its frame's core out (point 5 of the review): one undamaged fixture (a MusicMatch Jukebox 10 VBR file) has such a frame at its end.
+- **Zero bytes** of up to 2 between frames are the padding encoders write, so they do not show that a frame's end is wrong.
 - **mp3PRO's fault sequences:** none of the 300 committed ones differs by more than the bound (6 before). Two rules did it: an element header that fails its CRC inside a gap's span starts the span again with each frame up to the next header, and after mono frames the second channel's span waits for one more two-channel frame. A failed core CRC-16 before such a header is followed two frames further. Of 3,000 sequences 39 still have a miss (98 before), the largest 170 LSB, the same sequence as before.
+
+### WavPack 1 to 3, as built
+
+These versions have no per-unit check, so a stream that shows damage cannot be trusted anywhere. One flipped bit is enough to make the data end early, with up to 44,912 LSB off (a lossy stream alone as much as a pair), and nothing tells that from a file that was cut.
+
+- **Nothing is measured** where either shows, in lossless, lossy and hybrid streams alike:
+    - the CRC of version 3 fails;
+    - the data end before the stated samples: a code the bitstream no longer holds, or one read from the fill after it;
+    - in versions 1 and 2, which state no CRC, a decoded sample lies outside the bit depth.
+- **The report:** the record is "not measured", with the reason and the count of the decoded samples, all withheld: as "checksum failed" where the CRC fails, else as "damaged data". The rest of the stated samples are lost. The host does it on `IDecodeSession.LeaveOutMeasurements`, with no second decode. Verification, findings and the sink's audio stay.
+- **No sample count:** a count of all ones (the header's in version 3, the data chunk's size in versions 1 and 2) says the length is unknown, and the data's end says nothing. Such a stream is measured as before.
+- **No CRC:** versions 1 and 2 state none. Their lossless words are not clamped, so a decoded sample outside the bit depth (`wavpack.sample-out-of-range`) reveals damage, and nothing of such a stream is measured either: no intact legacy fixture has one, 268 of 380 flipped bits give one. Damage that nothing reveals is measured.
+
+### WavPack 3 with a correction file, as built
+
+- **When:** the second CRC fails, or the correction bitstream ends before the samples do, while the first CRC, of the lossy audio, holds. The first pass computes that CRC too (a sample before its correction is added). Where it fails as well, or the data end early, nothing is measured, as above.
+- **The second decode:** the parser starts a second session and feeds it the stream again without the correction file (`DecodeSetup.ReplacesMeasurementsOf`). Its figures take the place of the first session's. An intact pair, and an analysis that does not measure, decode once.
+    - It has no verification, no tallies, no findings of its own (an error's stays) and writes nothing to the front end's sink, which keeps the corrected audio.
+    - A session is replaced once at most.
+    - Where it is stopped, fails or is left unfinished, the stream has no figures and the record says why. The figures of the corrected audio never come back.
+- **The report:** `wavpack.legacy-correction-not-measured` (info); the "Measured" line reads "(lossy stream)".
+- **Work:** the second decode earns its allowance from the bytes it is fed, as any session does. Its measurements have a budget of their own, of the size of the analysis's, which all replacing sessions share, so measuring costs at most twice.
+- **Cost:** a failing pair is decoded twice. One measurer is held at a time.
 
 ## Parts and order
 
@@ -157,7 +185,7 @@ Each part takes its cases' `Known` out of the test. All but the last are indepen
 5. **WMA Professional, GSM 6.10 and the cut Matroska file.** Built.
     - Left out after one damaged frame in WMA. Medians at 200 places for each fixture, lost and failed frame: WMA Standard 46 ms and 46 ms; WMA Professional 43 ms and 43 ms, and in its 32 kbit/s mode 0.66 s after a failed one. At most: WMA Standard 151 ms (its first packet lost) and 64 ms; WMA Professional 0.12 s and 0.09 s, but in its 32 kbit/s mode 1.11 s and 1.17 s.
 6. **mp3HD's numbering.**
-7. **WavPack 3.**
+7. **WavPack 3.** Built.
 8. **WMA Voice and xHE-AAC's ACELP,** after part 1, with its helper.
 
 At the end [damaged-units.md](damaged-units.md) and the table in [lossy-decoders.md](lossy-decoders.md#withheld-output) get the figure of each format.

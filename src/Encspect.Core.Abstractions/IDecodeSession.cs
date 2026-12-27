@@ -40,4 +40,9 @@ public interface IDecodeSession
     // those over coded data what the parser compared. The host fills in the decoder's results for those over decoded
     // audio and returns the verification the parser puts on its StreamInfo. Further calls return the same verification.
     StreamVerification Finish(IReadOnlyList<ChecksumTally> stored);
+
+    // After Finish: a check of the whole stream says that none of its decoded audio can be trusted, so the stream has no figures. The record keeps every decoded sample as
+    // withheld under withheldAs ("checksum failed" where a checksum
+    // was compared and failed, else "damaged data") with the reason, a clause without a full stop. Verification, findings and the sink's audio stay. Nothing where nothing is measured.
+    void LeaveOutMeasurements(string reason, WithholdReason withheldAs);
 }

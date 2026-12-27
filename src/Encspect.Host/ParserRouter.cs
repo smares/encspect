@@ -164,6 +164,11 @@ internal sealed class ParserRouter(IReadOnlyList<ICodecParser> codecs, IReadOnly
             return new DecodeSession(this, caller, null, codecId, setup, DecodeStatus.NotRequested);
         }
 
+        if (setup.ReplacesMeasurementsOf is { } earlier && (!run.IsMeasuring || earlier is not DecodeSession replaced || !replaced.TryDropMeasurements()))
+        {
+            return new DecodeSession(this, caller, null, codecId, setup, DecodeStatus.NotRequested);
+        }
+
         // Figures a crafted file can state are not a bug of the parser: a stream that cannot be decoded is a finding.
         var session = new DecodeSession(this, caller, run, codecId, setup, DecodeStatus.Decoded);
         _open.Add(session);

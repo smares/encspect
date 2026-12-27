@@ -235,6 +235,10 @@ public abstract class AnalysisContext
             ArgumentOutOfRangeException.ThrowIfNegative(samples);
         }
 
+        public void LeaveOutMeasurements(string reason, WithholdReason withheldAs)
+        {
+        }
+
         public void NoteEndAtLoss()
         {
         }

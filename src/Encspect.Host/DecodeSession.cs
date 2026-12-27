@@ -50,6 +50,10 @@ internal sealed class DecodeSession : IDecodeSession
     private long _work;
     private StreamVerification? _verification;
     private StreamMeasurements? _record;
+
+    // The record's share of the measurements' memory bound, and whether another session has taken the record's place.
+    private long _recordBytes;
+    private bool _isReplaced;
     private string? _notPossible;
     private bool _hasTrim;
     private long _trimFirst;
@@ -81,10 +85,56 @@ internal sealed class DecodeSession : IDecodeSession
         _codecId = codecId;
         _setup = setup;
         _status = status;
+        Replaces = setup.ReplacesMeasurementsOf as DecodeSession;
         _bytesPerSample = setup.BitsPerSample is >= 1 and <= 64 ? CanonicalPcm.BytesPerSample(setup.BitsPerSample) : 0;
     }
 
     public AnalysisContext Owner { get; }
+
+    // The session whose measurements this one's take the place of (DecodeSetup.ReplacesMeasurementsOf), or null.
+    private DecodeSession? Replaces { get; }
+
+    // Drops the figures of a finished, measured session, once; until the replacing session has ended with others, the stream has none.
+    public bool TryDropMeasurements()
+    {
+        if (_isReplaced || _record is null || _verification is null)
+        {
+            return false;
+        }
+
+        _isReplaced = true;
+        _run!.ReleaseMeasureMemory(_recordBytes);
+        Replace(new StreamMeasurements { Status = MeasurementStatus.NotPossible, Reason = "the decode that was to replace the measurements did not finish" });
+        return true;
+    }
+
+    public void LeaveOutMeasurements(string reason, WithholdReason withheldAs)
+    {
+        ArgumentException.ThrowIfNullOrEmpty(reason);
+        if (!TryDropMeasurements())
+        {
+            return;
+        }
+
+        long withheld = _decodedSamples + _withheldSamples;
+        var byReason = new long[WithholdReasons.Count];
+        byReason[(int)withheldAs] = withheld;
+        Replace(new StreamMeasurements
+        {
+            Status = MeasurementStatus.NotPossible,
+            Reason = withheld == 0 ? reason : $"{reason}; all {withheld.ToString("N0", CultureInfo.InvariantCulture)} decoded samples are withheld ({WithholdReasons.Text(withheldAs)})",
+            WithheldSamples = withheld,
+            WithheldByReason = WithheldCounts.From(byReason),
+            LostSamples = Math.Max(0, (_setup.Samples ?? 0) - withheld),
+            Channels = _setup.Channels,
+        });
+    }
+
+    private void Replace(StreamMeasurements record)
+    {
+        _run!.ReplaceRecord(_setup.Stream, _verification!, _record!, record);
+        _record = record;
+    }
 
     public bool IsDecoding => _decoder is not null && !_isEnded;
 
@@ -366,7 +416,8 @@ internal sealed class DecodeSession : IDecodeSession
                 results = decoder.Finish(new DecodeEnd(isComplete, _framesNotDecoded, _isEndAtLoss || _isAfterUnreadable));
                 if (isFinishing)
                 {
-                    results = Validated(results, stored);
+                    // A session that only measures declares no checksum: what its decoder compared is not wanted.
+                    results = Replaces is null ? Validated(results, stored) : [];
                     if (decoder is ICorrectionDecoder correction)
                     {
                         _appliedCorrection = correction.AppliedCorrection;
@@ -392,9 +443,9 @@ internal sealed class DecodeSession : IDecodeSession
         }
 
         _sink?.EndByHost(_decodedSamples);
-        Measure();
+        Measure(isFinishing);
 
-        foreach (Pending finding in _findings)
+        foreach (Pending finding in _findings.Where(f => Replaces is null || f.Severity == Severity.Error))
         {
             Owner.AddFinding(finding.Severity, finding.Code, finding.Message, finding.Node ?? _setup.Stream, finding.Count);
         }
@@ -430,7 +481,7 @@ internal sealed class DecodeSession : IDecodeSession
 
     // The measurements of the stream, attached to its StreamInfo by the host when the analysis ends (docs/design/spectral-analysis.md,
     // "Attaching the result"): the measurer's figures, or why there are none.
-    private void Measure()
+    private void Measure(bool isFinishing)
     {
         if (_run is not { IsMeasuring: true } run)
         {
@@ -465,7 +516,8 @@ internal sealed class DecodeSession : IDecodeSession
                 kept = StreamMeasurer.RecordBytes(record);
             }
 
-            run.ReleaseMeasureMemory(_sink.Reserved - Math.Min(_sink.Reserved, kept));
+            _recordBytes = Math.Min(_sink.Reserved, kept);
+            run.ReleaseMeasureMemory(_sink.Reserved - _recordBytes);
             _sink.DropMeasurer();
         }
         else if (_sink?.OpenFailure is { } failure)
@@ -537,8 +589,24 @@ internal sealed class DecodeSession : IDecodeSession
             record = new StreamMeasurements { Status = MeasurementStatus.Stopped };
         }
 
-        _record = record;
-        run.AddRecord(_setup.Stream, record);
+        if (Replaces is null)
+        {
+            _record = record;
+            run.AddRecord(_setup.Stream, record);
+        }
+        else
+        {
+            Replaces.Replace(isFinishing && record.Status is MeasurementStatus.Complete or MeasurementStatus.Incomplete ? record with { IsOfLossyAudio = _setup.IsLossy } : NotReplaced(record));
+        }
+    }
+
+    // A replacing decode that was stopped, failed or left unfinished gives the stream no figures.
+    private StreamMeasurements NotReplaced(StreamMeasurements record)
+    {
+        string why = record.Reason
+            ?? _findings.Find(f => f.Code is "decode.stopped" or "decode.limit" or "decode.failed" or "measure.limit" or "measure.failed")?.Message
+            ?? "the decode that was to replace the measurements did not finish";
+        return new StreamMeasurements { Status = MeasurementStatus.NotPossible, Reason = why.TrimEnd('.') };
     }
 
     private bool EndIfAsked()
@@ -714,7 +782,7 @@ internal sealed class DecodeSession : IDecodeSession
             throw new InvalidOperationException("DeclareOutput is called once per stream.");
         }
 
-        _sink = _run!.OpenSink(new DecodedStream(_codecId, _setup.Stream, format));
+        _sink = _run!.OpenSink(new DecodedStream(_codecId, _setup.Stream, format), isMeasureOnly: Replaces is not null);
         if (_sink.Measurer is { } measurer)
         {
             if (_hasTrim)
