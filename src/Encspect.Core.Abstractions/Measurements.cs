@@ -12,6 +12,9 @@ public sealed record StreamMeasurements
     // where everything asked was measured.
     public string? Reason { get; init; }
 
+    // True where the figures are of lossy audio though the stream's verification is of other audio: those of a session that replaced them (DecodeSetup.ReplacesMeasurementsOf).
+    public bool IsOfLossyAudio { get; init; }
+
     // Samples per channel measured (not counting gaps), the position of the first one (untrimmed, as PcmBlock.Position), and
     // what the gaps skipped: the positions they covered, and their number. The positions of a lost first or last unit are among them.
     public long Samples { get; init; }
