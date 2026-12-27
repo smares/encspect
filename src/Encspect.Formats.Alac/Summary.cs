@@ -246,7 +246,8 @@ internal static class Summary
             Codec = CodecName,
             SampleRate = (int)Math.Min(rate, int.MaxValue),
             Channels = channels,
-            ChannelMode = channels switch { 1 => "Mono", 2 => "Stereo", > 2 => "Multichannel", _ => null },
+            // Follows "Stereo Coding", whose first category is left/right.
+            ChannelMode = channels switch { 1 => "Mono", 2 => s.Tally.PairCodings[0] < s.Tally.Pairs ? "Joint stereo" : "Stereo", > 2 => "Multichannel", _ => null },
             ChannelLayout = cookie?.Layout,
             BitsPerSample = cookie is { BitDepth: > 0 } ? cookie.BitDepth : null,
             Samples = samples,
