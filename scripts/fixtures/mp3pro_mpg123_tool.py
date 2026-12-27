@@ -22,6 +22,8 @@ ADDRESSES = (f"https://mpg123.de/download/{ARCHIVE}", f"https://downloads.source
 SHA256 = "e96ff1978a60511fa2e23c06bcd056d81f57e2a11de7d3dcbbaca71975fcb0ad"
 PATCH = "mpg123-1.34.1-mp3pro.patch"
 PATCH_ADDRESSES = (f"https://raw.githubusercontent.com/dbpoweramp/mp3prosurpass/6fde7f8889037316027ad52e16d892e19c3a4d14/{PATCH}",)
+# mpg123 allows inexact math by default, and its samples then depend on the compiler (GCC 13 and 15 differ).
+FLAGS = "-O2 -ffp-contract=off"
 PATCH_SHA256 = "52b210b18fb59a7226e07248e32c002646e12edc98b3f3f905d4912ea78f2030"
 
 
@@ -43,7 +45,7 @@ def build():
     root = cache_directory()
     source = root / "mpg123-1.34.1"
     binary = source / "src" / "mpg123"
-    stamp = root / f"built-{PATCH_SHA256[:16]}"
+    stamp = root / f"built-{PATCH_SHA256[:16]}-strict-math"
     if binary.exists() and stamp.exists():
         return binary
     root.mkdir(parents=True, exist_ok=True)
@@ -58,7 +60,7 @@ def build():
     step(["patch", "-p1", "--no-backup-if-mismatch", "-i", str(root / PATCH)], source, log)
     # The patch adds source files to the Automake input, so the build files are made anew; without this, make asks for the very Automake version of the release archive.
     step(["autoreconf", "-fi"], source, log)
-    step(["./configure", "--disable-shared", "--enable-static", "--with-audio=dummy"], source, log)
+    step(["./configure", "--disable-shared", "--enable-static", "--with-audio=dummy", f"CFLAGS={FLAGS}"], source, log)
     step(["make", f"-j{os.cpu_count() or 2}"], source, log)
     stamp.write_text("")
     return binary

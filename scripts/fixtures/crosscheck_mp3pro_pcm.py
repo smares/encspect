@@ -203,7 +203,7 @@ def to_16_bits(samples):
 def mpg123(binary, path, wav, core):
     """(rate, samples as [n, channels] at 16 bits). The rate and channel count are those of the WAV of the first frames; the samples are the raw
     output (-s), since mpg123 starts a WAV anew where the format changes, as it does at bytes after the audio that look like frames."""
-    options = ["-q", "--no-gapless", *(["--no-mp3pro"] if core else []), "-e", "f32"]
+    options = ["-q", "--no-gapless", "--cpu", "avx", *(["--no-mp3pro"] if core else []), "-e", "f32"]
     run([str(binary), *options, "-n", "10", "-w", str(wav), str(path)])
     channels, rate = struct.unpack_from("<HI", wav.read_bytes(), 22)
     result = subprocess.run([str(binary), *options, "-s", str(path)], capture_output=True)
