@@ -364,7 +364,7 @@ public class SamplesDefinitionTests
             "the decoder refuses units that the parser reads without flagging them (a change of the stream's parameters, an odd-length end trimmed from the samples)";
 
         public const string gsmInvalidFrame =
-            "the five frames after an invalid GSM 6.10 frame (one without the magic nibble, which the report counts as lost samples) are decoded, withheld from the measurements and not written (decode.frame-invalid), which the equality of the decoded samples to the coded stage less the lost samples does not count; the invariant that adds the withheld samples holds";
+            "the five frames after an invalid GSM 6.10 frame (one without the magic nibble, which the report counts as lost samples) are decoded, withheld from the measurements and not written, and those after them are written and withheld (decode.frame-invalid), which the equality of the decoded samples to the coded stage less the lost samples does not count; the invariant that adds the withheld samples holds";
 
         public const string musepacksv6 =
             "after the last frame of an SV6 stream whose last frame gives no samples (0) or more than 670, libmpcdec 1.2.6 synthesizes one more frame of no coded subband, the synthesis filter's decay (mpc_decoder_decode_internal), and outputs the samples the stream states from it; the decoder decodes that frame too, so its decoded samples at the coded stage, before the trimming, are one frame more than the frames the stream codes (the cross-check finds the output of libmpcdec and of the decoder equal)";

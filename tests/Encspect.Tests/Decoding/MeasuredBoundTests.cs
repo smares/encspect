@@ -50,7 +50,7 @@ public class MeasuredBoundTests(ITestOutputHelper output)
         new("WMA Standard", "wma", Packets, ["asf/external-windows-wma92-cbr-stereo-44k-128.wma", "asf/external-windows-wma92-*.wma", "asf/external-msaudio-*.wma", "asf/external-ffmpeg-wma*.wma"], 20230),
         new("WMA Professional", "wma-pro", Packets, ["asf/external-windows-wma10pro-cbr-stereo-44k-128.wma", "asf/external-windows-wma10pro-*.wma"]),
         new("WMA Voice", "wma-voice", Packets, ["asf/external-windows-wmavoice-cbr-mono-8k-8-speech.wma", "asf/external-windows-wmavoice-*.wma"]),
-        new("GSM 6.10", "gsm610", [DamageKind.ZeroedGsmBlock], ["aiff/built-aifc-gsm-random-mono.aifc"], 201),
+        new("GSM 6.10", "gsm610", [DamageKind.ZeroedGsmBlock], ["aiff/built-aifc-gsm-random-mono.aifc"]),
         // Open: above full scale.
         new("WMA Voice of a steady tone", "wma-voice", Packets, ["asf/external-windows-wmavoice-cbr-mono-16k-16.wma"], 125218),
         new("mp3PRO", "mp3pro", OwnChecks, ["mpeg-audio/mp3pro/external-lamex-mp3pro-vbr-v2-stereo.mp3", "mpeg-audio/mp3pro/external-*.mp3"]),

@@ -84,12 +84,13 @@ public sealed class Gsm610Decoder : IDecoder
             _format = new PcmFormat(coding.SampleRate, 1, 16, SampleFormat.Integer);
         }
 
-        // The frames after a lost one whose output the decoder withholds: the long-term predictor reaches back 120 samples, with a gain that can be 1, and the short-term filter has no
-        // finite memory, so the state a lost frame leaves cannot be rebuilt. Measured on the fixtures (the decoder reset at a lost frame against the decoder that kept the state), the
-        // largest difference of a frame falls under 1 % of full scale (about 330 of 32,768) from the fifth frame on (docs/design/lossy-decoders.md, "As built: ADPCM and GSM 6.10").
+        // The long-term predictor reaches back 120 samples with a gain that can be 1, and the short-term filter has no finite memory, so the state a lost frame leaves cannot be rebuilt:
+        // nothing after it is measured (docs/design/measured-bound.md). The first frames after it are not written either: from the fifth on the difference stays under 1 % of full
+        // scale on the fixtures (docs/design/lossy-decoders.md, "As built: ADPCM and GSM 6.10").
         private const int WithheldFrames = 5;
 
         private int _withheldFrames;
+        private bool _isAfterLoss;
 
         private void Reset()
         {
@@ -100,6 +101,7 @@ public sealed class Gsm610Decoder : IDecoder
             _lag = 40;
             _emphasis = 0;
             _withheldFrames = WithheldFrames;
+            _isAfterLoss = true;
         }
 
         public int Decode(in CodedFrame frame)
@@ -183,6 +185,10 @@ public sealed class Gsm610Decoder : IDecoder
                         }
 
                         filled += 160;
+                        if (_isAfterLoss)
+                        {
+                            _context.WithholdFromMeasurements(position, 160, WithholdReason.AfterGap);
+                        }
                     }
 
                     position += 160;
@@ -197,7 +203,7 @@ public sealed class Gsm610Decoder : IDecoder
             Flush(ref filled, runPosition, ref written);
             if (invalid > 0)
             {
-                _context.AddFinding(Severity.Warning, "decode.frame-invalid", $"A frame of GSM 6.10 did not start with the magic nibble 0xD, so it was not decoded; the {WithheldFrames} frames after it are withheld from the measurements.", frame.Node, invalid);
+                _context.AddFinding(Severity.Warning, "decode.frame-invalid", $"A frame of GSM 6.10 did not start with the magic nibble 0xD, so it was not decoded; the {WithheldFrames} frames after it are not written, and nothing after it is measured.", frame.Node, invalid);
             }
 
             return written;

@@ -128,7 +128,7 @@ Each part takes its cases' `Known` out of the test. All but the last are indepen
 2. **MPEG audio:** the bit reservoir, free format, the failed CRC-16, Layer I, MP3+V's next frame, mp3PRO's sequences. One part, since they share the frame loop.
 3. **E-AC-3 and DTS:** pre-noise, enhanced coupling, dropped units. Built.
 4. **AAC:** failed header, MPEG Surround parameters, PVC. These only shorten spans.
-5. **WMA Professional, GSM 6.10 and the cut Matroska file.**
+5. **WMA Professional, GSM 6.10 and the cut Matroska file.** Built.
 6. **mp3HD's numbering.**
 7. **WavPack 3.**
 8. **WMA Voice and xHE-AAC's ACELP,** after part 1, with its helper.
@@ -139,5 +139,5 @@ At the end [damaged-units.md](damaged-units.md) and the table in [lossy-decoders
 
 1. **Opus and Speex leave out more:** about 0.4 s and 0.75 s after a lost packet (0.08 s and 0.40 s today). It goes over 2 s in 6 of 503 cuts of the Opus fixtures, up to 7.7 s in a band-limited 24 kbit/s file, and to 6 s in steady tones. Recommended: accept it.
 2. **The rule is tested, not proved, for these decoders.** The strict alternative measures nothing more after the first loss. Recommended: the two decodes.
-3. **GSM 6.10:** nothing measured after a lost frame. Recommended.
+3. **GSM 6.10:** nothing measured after a lost frame. Decided (the lead, 2026-12-26) and built.
 4. **Layer III frames that read from a failed frame's bytes** are measured on purpose today, since the CRC-16 covers only the side information ([damaged-units.md](damaged-units.md)). Recommended: leave them out.
