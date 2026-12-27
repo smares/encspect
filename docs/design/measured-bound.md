@@ -1,6 +1,6 @@
 # One bound for measured audio after damage
 
-Status: survey and design, for the 0.6 item of the [plan](../plan.md). The rule is stated in [damaged-units.md](damaged-units.md): after a lost unit or a failed checksum, a sample is measured again only once it is within 4 LSB of 16 bits of the undamaged decode. The survey below is the state before the parts; built so far: Opus, Speex and part 3 ([parts](#parts-and-order)).
+Status: survey and design, for the 0.6 item of the [plan](../plan.md). The rule is stated in [damaged-units.md](damaged-units.md): after a lost unit or a failed checksum, a sample is measured again only once it is within 4 LSB of 16 bits of the undamaged decode. The survey below is the state before the parts; built so far: Opus and Speex (#634) and parts 3, 5 and 7 ([parts](#parts-and-order)).
 
 Two of the four points [to decide](#to-decide) are decided.
 
@@ -240,7 +240,7 @@ These versions have no per-unit check, so a stream that shows damage cannot be t
 
 Each part takes its cases' `Known` out of the test. All but the last are independent.
 
-1. **Opus and Speex:** the trial decodes, with a shared helper of the decoders (built). First, because it changes the most files.
+1. **Opus and Speex:** the trial decodes, with a shared helper of the decoders. Done (#634). First, because it changes the most files.
 2. **MPEG audio:** the bit reservoir, free format, the failed CRC-16, Layer I, MP3+V's next frame, mp3PRO's sequences. One part, since they share the frame loop.
 3. **E-AC-3 and DTS:** pre-noise, enhanced coupling, dropped units. Built.
 4. **AAC:** failed header, MPEG Surround parameters, PVC. These only shorten spans.
