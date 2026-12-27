@@ -85,6 +85,8 @@ The files win. Each departure holds in every file Takc wrote, and a test asserts
   - `tak.no-frames`: no frame whose header CRC-24 holds follows the metadata (not raised where `tak.audio-cut` already says the file is cut);
   - `tak.frames-limit`: more than 1,048,576 frames.
 
+- The channel mode of two channels is "Joint stereo" where "Stereo Coding" counts a frame that is not left/right, else "Stereo". Where no frame is read it is "Stereo".
+
 ## Verification
 
 Four checksums are declared. The three CRC-24s are compared by the parser; the MD5 is compared by the decoder, so it is checked where the front end decodes: with `--verify` (the decoder declares a checksum over decoded audio, so the host decodes without being asked for samples), `--measure` or an output sink.
