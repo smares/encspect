@@ -244,13 +244,13 @@ internal sealed class Subband
         return here || (_low?.ReadsUnwritten(frame, hasLayer) ?? _narrowband!.ReadsUnwritten(frame[SpeexLayout.NarrowbandSubmode], hasLayer));
     }
 
-    // The frame has been decoded: what it wrote is the stream's only where the decodes agree (isAgreeing).
+    // The frame has been decoded: what it wrote is the stream's only where the decodes agree (isAgreeing). Every frame that writes says anew.
     public void Confirm(ReadOnlySpan<int> frame, bool isAgreeing)
     {
         if (HasLayer(frame))
         {
-            _isLayerUnknown &= !isAgreeing;
-            _isEnergyUnknown &= !isAgreeing;
+            _isLayerUnknown = !isAgreeing;
+            _isEnergyUnknown = !isAgreeing;
         }
 
         _low?.Confirm(frame, isAgreeing);

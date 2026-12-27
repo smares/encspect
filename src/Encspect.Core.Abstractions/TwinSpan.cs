@@ -85,9 +85,10 @@ public sealed class TwinSpan(int sampleRate, int rounds)
         _isNarrow = isNarrow;
     }
 
-    // One block that all decodes made, planar with channel c from c * stride on, starting offset samples in. mayEnd is false while the decoder knows of a memory that the
+    // One block that all decodes made, planar with channel c from c * stride on, starting offset samples in. codesSignal is false for a block whose samples the stream
+    // does not code, such as generated noise at one rounded level: its agreement adds nothing to the 100 ms, as that of a quiet block. mayEnd is false while the decoder knows of a memory that the
     // agreement does not show yet; the span then goes on. Returns the number of samples at the start of the block that are not to be measured.
-    public int Compare<T>(long position, int offset, int length, bool mayEnd, T[] written, T[][] twins, int stride, int channels, double leastSignificantBit)
+    public int Compare<T>(long position, int offset, int length, bool codesSignal, bool mayEnd, T[] written, T[][] twins, int stride, int channels, double leastSignificantBit)
         where T : INumber<T>
     {
         if (!IsOpen)
@@ -97,12 +98,12 @@ public sealed class TwinSpan(int sampleRate, int rounds)
 
         if (_isWatching)
         {
-            return CompareWatching(offset, length, mayEnd, written, twins, stride, channels, leastSignificantBit);
+            return CompareWatching(offset, length, codesSignal, mayEnd, written, twins, stride, channels, leastSignificantBit);
         }
 
         if (_release < 0)
         {
-            bool counts = !IsQuiet<T>(written.AsSpan(offset), stride, channels, length, Quiet * leastSignificantBit);
+            bool counts = codesSignal && !IsQuiet<T>(written.AsSpan(offset), stride, channels, length, Quiet * leastSignificantBit);
             for (int i = 0; i < length; i++)
             {
                 bool agree = true;
@@ -147,7 +148,7 @@ public sealed class TwinSpan(int sampleRate, int rounds)
         return (int)Math.Max(0, _release - position);
     }
 
-    private int CompareWatching<T>(int offset, int length, bool mayEnd, T[] written, T[][] twins, int stride, int channels, double leastSignificantBit)
+    private int CompareWatching<T>(int offset, int length, bool codesSignal, bool mayEnd, T[] written, T[][] twins, int stride, int channels, double leastSignificantBit)
         where T : INumber<T>
     {
         for (int i = 0; i < length; i++)
@@ -168,7 +169,7 @@ public sealed class TwinSpan(int sampleRate, int rounds)
         {
             _calm = 0;
         }
-        else if (!IsQuiet<T>(written.AsSpan(offset), stride, channels, length, Quiet * leastSignificantBit))
+        else if (codesSignal && !IsQuiet<T>(written.AsSpan(offset), stride, channels, length, Quiet * leastSignificantBit))
         {
             _calm += length;
         }

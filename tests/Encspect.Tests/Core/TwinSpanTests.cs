@@ -13,20 +13,20 @@ public class TwinSpanTests
     private const int AllRounds = (120 * Rounds) + 100;
 
     // Compares one block: the second twin differs by 2 where apart says so and by 1 elsewhere, the first twin by nothing, and the signal is 10.
-    private static int Compare(TwinSpan span, long position, Func<long, bool>? apart = null, int signal = 1000, bool mayEnd = true)
+    private static int Compare(TwinSpan span, long position, Func<long, bool>? apart = null, int signal = 1000, bool mayEnd = true, bool codesSignal = true)
     {
         int[] written = [.. Enumerable.Repeat(signal, Block)];
         int[][] twins = [[.. written], [.. written.Select((value, i) => value + (apart?.Invoke(position + i) == true ? 2 : 1))]];
-        return span.Compare(position, 0, Block, mayEnd, written, twins, Block, 1, 1);
+        return span.Compare(position, 0, Block, codesSignal, mayEnd, written, twins, Block, 1, 1);
     }
 
     // The position up to which a span fed from start on leaves samples out.
-    private static long MeasuredFrom(TwinSpan span, long start, long end, Func<long, bool>? apart = null, int signal = 1000)
+    private static long MeasuredFrom(TwinSpan span, long start, long end, Func<long, bool>? apart = null, int signal = 1000, bool codesSignal = true)
     {
         long measuredFrom = start;
         for (long at = start; at < end && span.IsOpen; at += Block)
         {
-            int left = Compare(span, at, apart, signal);
+            int left = Compare(span, at, apart, signal, codesSignal: codesSignal);
             if (left > 0)
             {
                 measuredFrom = at + left;
@@ -54,6 +54,16 @@ public class TwinSpanTests
     // Apart at sample 90: the 100 ms run from 91 to 190.
     [Fact]
     public void ADifferenceOfAnyTwinStartsTheHundredMillisecondsAgain() => Assert.Equal(AllRounds + 80, MeasuredFrom(Open(), 0, 1000, position => position == 90));
+
+    // Loud or not: noise at one rounded level, which decoders in different states can make alike.
+    [Fact]
+    public void BlocksThatCodeNoSignalDoNotCount()
+    {
+        TwinSpan span = Open();
+        Assert.Equal(1000, MeasuredFrom(span, 0, 1000, codesSignal: false));
+        Assert.True(span.IsOpen);
+        Assert.Equal(1000 + AllRounds, MeasuredFrom(span, 1000, 3000));
+    }
 
     [Fact]
     public void QuietBlocksDoNotCount()

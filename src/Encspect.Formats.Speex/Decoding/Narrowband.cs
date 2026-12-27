@@ -90,8 +90,15 @@ internal sealed class Narrowband
     // Whether the frame reads a memory that no frame has written since a loss (hasLayerAbove: a wideband layer reads this band).
     public bool ReadsUnwritten(int submode, bool hasLayerAbove) => _isActiveUnknown && (submode != 0 || hasLayerAbove);
 
-    // The frame has been decoded: what it wrote is the stream's only where the decodes agree (isAgreeing), since it is made of memories that may still be off.
-    public void Confirm(int submode, bool isAgreeing) => _isActiveUnknown &= submode == 0 || !isAgreeing;
+    // The frame has been decoded: what it wrote is the stream's only where the decodes agree (isAgreeing), since it is made of memories that may still be off. Decodes
+    // that agreed once can part again, so every frame that writes says anew.
+    public void Confirm(int submode, bool isAgreeing)
+    {
+        if (submode != 0)
+        {
+            _isActiveUnknown = !isAgreeing;
+        }
+    }
 
     // A twin takes one end of what the written decode's bounds leave open, so that the two keep the stream's own between them.
     public void TakeBound(int twin, Narrowband written)

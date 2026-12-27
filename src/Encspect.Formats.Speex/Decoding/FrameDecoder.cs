@@ -113,7 +113,9 @@ internal sealed class FrameDecoder : IFrameDecoder
             _written.Decode(fields, _planar.AsSpan(at), samples);
             if (_span.IsOpen)
             {
-                int left = _span.Compare(frame.FirstSample + at, at, _frameSize, !readsUnknown, _planar, _twinPlanar, samples, _channels, 1);
+                // A frame without a submode is noise at one rounded level, which decoders in different states can make alike.
+                bool codesSignal = fields[SpeexLayout.NarrowbandSubmode] != 0;
+                int left = _span.Compare(frame.FirstSample + at, at, _frameSize, codesSignal, !readsUnknown, _planar, _twinPlanar, samples, _channels, 1);
                 if (left > 0)
                 {
                     unmeasured = at + left;

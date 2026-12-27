@@ -226,6 +226,41 @@ public class TwinSpanDecodingTests
         Assert.True(m.Samples > 5 * PerPage * 160, $"{m.Samples} measured, {m.WithheldSamples} withheld");
     }
 
+    // Frames without a submode are noise at one rounded level, which decoders in different states can make alike: their agreement says nothing. Where they counted
+    // toward the 100 ms, this cut was 18 LSB off.
+    [Fact]
+    public void FramesWithoutASubmodeDoNotCountTowardTheAgreement()
+    {
+        (List<byte[]> headers, List<byte[]> audio) = Packets("external-speexenc-nb-decaying-notes.spx");
+        var bench = new DamageBench("built.spx", Build(headers, i => i % 53 < 12 ? audio[(208 + (i * 5)) % audio.Count] : [0x07], 30, 160), "speex");
+        double largest = bench.Apply(new Damage(DamageKind.LostPacket, 43, (43 * 7) + 3)).LargestInStep;
+        Assert.True(largest <= DamageRule.MaximumLsb, $"{largest} LSB");
+    }
+
+    // A frame without the layer reads the high band's level. Where one layer frame had vouched for it without the trial decodes agreeing, this cut was 6,261 LSB off.
+    [Fact]
+    public void AHighBandsLevelIsNotTrustedBeforeTheDecodesAgree()
+    {
+        (List<byte[]> headers, List<byte[]> audio) = Packets("external-speexenc-wb-vad-dtx.spx");
+        Func<int, byte[]> packets = i => i % 60 < 1 ? WithALoudLayer(audio[(i * 7) % audio.Count]) : WithoutLayer(audio[(i * 7) % audio.Count]);
+        var bench = new DamageBench("built.spx", Build(headers, packets, 30, 320), "speex");
+        double largest = bench.Apply(new Damage(DamageKind.LostPacket, 120, (120 * 7) + 3)).LargestInStep;
+        Assert.True(largest <= DamageRule.MaximumLsb, $"{largest} LSB");
+    }
+
+    // After a failed check the written decode keeps its smoothed stereo gains, which round toward their targets from where they were; a trial decoder starts them
+    // from a reset. They take the written decode's, or a change of balance could keep them apart. Without that, 27,669 samples of this cut are left out, not 10,880.
+    [Fact]
+    public void TrialDecodersTakeTheWrittenDecodesStereoState()
+    {
+        (List<byte[]> headers, List<byte[]> audio) = Packets("external-speexenc-nb.spx");
+        headers[0][48] = 2;
+        Func<int, byte[]> packets = i => WithStereo(audio[i % audio.Count], (i / 100) % 2 == 0 ? 16 : 2);
+        var bench = new DamageBench("built.spx", Build(headers, packets, 30, 160), "speex");
+        DamageOutcome outcome = bench.Apply(new Damage(DamageKind.FailedPacket, 111, (111 * 7) + 3));
+        Assert.True(outcome.LeftOut < 20000, $"{outcome.LeftOut} samples left out");
+    }
+
     // Submode 1's running mean is read by that submode alone, and in quiet passages a difference of one stays in it for good: without the bounds that the decoder carries,
     // some of these flips leave a later frame of submode 1 5 LSB off in measured audio.
     [Fact]
