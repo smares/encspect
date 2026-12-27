@@ -199,8 +199,9 @@ internal sealed class UsacFrameDecoder : IFrameDecoder
     // Per element and channel: the SBR envelope or noise floor values are still wrong after a gap, until a frame codes the channel's first envelope and first noise floor across frequency.
     private readonly bool[][] _sbrPending;
 
-    // Per element: whether the stream was in PVC mode when none of its values were in doubt.
-    private readonly bool[] _wasPvc;
+    // Per element and channel: the envelope values may differ from an undamaged decode's though no frame is waited for: a PVC frame, which codes none, ended the wait, or a frame of a PVC
+    // stream failed its checksum. A frame that codes its first envelope across frequency ends that; one that codes it along time starts the wait again.
+    private readonly bool[][] _isEnvelopeUnknown;
 
     // Per element, after a unit that failed its checksum: the SBR header in force, and apart from it the two fields that sbrInfo() states again without a header.
     private readonly HeaderTrust[] _sbrHeader;
@@ -302,7 +303,7 @@ internal sealed class UsacFrameDecoder : IFrameDecoder
         int elements = setup.Elements.Count;
         _sbrElements = new SbrElement?[elements];
         _sbrPending = new bool[elements][];
-        _wasPvc = new bool[elements];
+        _isEnvelopeUnknown = new bool[elements][];
         _xover = new int[elements];
         Array.Fill(_xover, -1);
         _sbrHeader = [.. Enumerable.Range(0, elements).Select(static _ => new HeaderTrust())];
@@ -315,6 +316,7 @@ internal sealed class UsacFrameDecoder : IFrameDecoder
         for (int e = 0; e < elements; e++)
         {
             _sbrPending[e] = new bool[2];
+            _isEnvelopeUnknown[e] = new bool[2];
         }
         _chargedTables = new int[]?[elements];
         _elementFirst = new int[elements];
@@ -510,14 +512,6 @@ internal sealed class UsacFrameDecoder : IFrameDecoder
             _sbrStartLeak = 0;
         }
 
-        for (int e = 0; e < _wasPvc.Length; e++)
-        {
-            if (!_sbrPending[e][0] && !_sbrPending[e][1])
-            {
-                _wasPvc[e] = _sbrElements[e]?.IsPvc ?? false;
-            }
-        }
-
         if (follows)
         {
             Array.Fill(_isThresholdLost, true);
@@ -551,6 +545,7 @@ internal sealed class UsacFrameDecoder : IFrameDecoder
         _isFirst = false;
         _context.CancellationToken.ThrowIfCancellationRequested();
         Charge(record, slots, primes);
+        WaitForEnvelopes(record);
         bool sbrPending = _sbrPending.Any(static x => x[0] || x[1]);
         if (follows)
         {
@@ -1108,13 +1103,13 @@ internal sealed class UsacFrameDecoder : IFrameDecoder
             if (isUpmixFirst)
             {
                 RunUpmixFirst(record, unit, e, element, slot, failsChecksum);
-                SettleEnvelope(e, element, slot, sbrChannels);
+                SettleEnvelope(e, element, slot, sbrChannels, failsChecksum);
                 continue;
             }
 
             element.Process(_planar, _elementFirst[e], _lines, slot);
             SettleChirp(element, failsChecksum);
-            SettleEnvelope(e, element, slot, sbrChannels);
+            SettleEnvelope(e, element, slot, sbrChannels, failsChecksum);
             if (isMps)
             {
                 RunMps(record, unit, e, element, width == 2);
@@ -1174,16 +1169,38 @@ internal sealed class UsacFrameDecoder : IFrameDecoder
         return _sbrInfo[e].Read(info, stated != 0, failsChecksum) || headerDoubt;
     }
 
-    private void SettleEnvelope(int e, SbrElement element, ReadOnlySpan<int> slot, int channels)
+    // Before the frame's samples are taken or left out: a frame that adds to envelope values in doubt is waited out, as after a gap.
+    private void WaitForEnvelopes(ReadOnlySpan<int> record)
+    {
+        for (int s = 0; s < record[BlockRecord.SbrSlots]; s++)
+        {
+            ReadOnlySpan<int> slot = record.Slice((record[BlockRecord.Slots] + s) * BlockRecord.Stride, BlockRecord.Stride);
+            int e = slot[SbrRecord.Element];
+            for (int c = 0; slot[SbrRecord.Unit] == 0 && c < (slot[SbrRecord.Pair] == 1 ? 2 : 1); c++)
+            {
+                if (_isEnvelopeUnknown[e][c] && SbrElement.CodesEnvelopeAlongTime(slot, c) is { } isAlongTime)
+                {
+                    _isEnvelopeUnknown[e][c] = false;
+                    _sbrPending[e][c] |= isAlongTime;
+                }
+            }
+        }
+    }
+
+    private void SettleEnvelope(int e, SbrElement element, ReadOnlySpan<int> slot, int channels, bool failsChecksum)
     {
         for (int c = 0; c < channels && c < 2; c++)
         {
-            if (_sbrPending[e][c] && SbrElement.CodesAcrossFrequency(element.IsActive, slot, c, true, _wasPvc[e]))
+            bool isPvc = !slot.IsEmpty && slot[SbrRecord.Valid] == 1 && slot[SbrRecord.FirstChannel + (c * SbrRecord.ChannelStride) + SbrRecord.IsPvc] != 0;
+            if (_sbrPending[e][c] && SbrElement.CodesAcrossFrequency(element.IsActive, slot, c, true))
             {
                 _sbrPending[e][c] = false;
+                _isEnvelopeUnknown[e][c] = isPvc;
                 // The banks' and the generator's histories still hold the wrong units, from the unit that states the values again, not from the gap.
                 _sbrSettle = SettleUnits + 1;
             }
+
+            _isEnvelopeUnknown[e][c] |= failsChecksum && _setup.Elements[e].Pvc;
         }
     }
 

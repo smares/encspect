@@ -1,26 +1,44 @@
 using Encspect.Formats.Aac;
 using Encspect.Formats.Aac.Decoding;
+using Encspect.Tests.Decoding;
 
 namespace Encspect.Tests.Formats.Aac;
 
-// When a PVC frame (which codes no envelope) ends the wait for the SBR values after a loss. No committed fixture codes PVC, so the rule is tested on the record.
+// Envelope values after a damaged unit in streams that code predictive vector coding (PVC) frames, which hold no envelope.
 public class AacPvcSettleTests
 {
     [Theory]
-    [InlineData(true, 5, 0, true)]
-    [InlineData(false, 5, 0, false)] // The stream was not in PVC mode before the loss.
-    [InlineData(true, -1, 0, false)] // The prediction filter id is that of the frame before.
-    [InlineData(true, 5, 1, false)] // The noise floor adds to that of the frame before.
-    public void APvcFrameEndsTheWaitWhereItStatesAllItUses(bool wasPvc, int firstId, int noiseTime, bool expected)
+    [InlineData(20, 0, true)]
+    [InlineData(-1, 0, false)]
+    [InlineData(20, 1, false)]
+    public void APvcFrameEndsTheWaitWhereItStatesAllItUses(int firstId, int noiseTime, bool expected)
     {
         int[] slot = new int[SbrRecord.FirstChannel + SbrRecord.ChannelStride];
         slot[SbrRecord.Valid] = 1;
-        Span<int> frame = slot.AsSpan(SbrRecord.FirstChannel);
-        frame[SbrRecord.IsPvc] = 1;
-        frame[SbrRecord.PvcIds] = firstId;
-        frame[SbrRecord.NoiseCount] = 1;
-        frame[SbrRecord.NoiseTime] = noiseTime;
+        slot[SbrRecord.FirstChannel + SbrRecord.IsPvc] = 1;
+        slot[SbrRecord.FirstChannel + SbrRecord.PvcIds] = firstId;
+        slot[SbrRecord.FirstChannel + SbrRecord.NoiseCount] = 1;
+        slot[SbrRecord.FirstChannel + SbrRecord.NoiseTime] = noiseTime;
 
-        Assert.Equal(expected, SbrElement.CodesAcrossFrequency(true, slot, 0, true, wasPvc));
+        Assert.Equal(expected, SbrElement.CodesAcrossFrequency(true, slot, 0, true));
+    }
+
+    // Envelopes coded along time, PVC frames, then envelopes coded along time again: these add to the values from before the PVC frames, which a gap among the PVC frames leaves unknown
+    // although a PVC frame states all that it uses itself.
+    [Fact]
+    public void AnEnvelopeCodedAlongTimeAfterPvcFramesIsWaitedOut()
+    {
+        byte[] file = File.ReadAllBytes(Path.Combine(Fixtures.FixtureDirectory, "mp4", "usac-sbr-pvc-switch.m4a"));
+        var bench = new DamageBench("pvc.mp4", file, "usac");
+
+        for (int unit = 1; unit < bench.Packets; unit++)
+        {
+            foreach (DamageKind kind in new[] { DamageKind.LostPacket, DamageKind.FailedPacket })
+            {
+                DamageOutcome outcome = bench.Apply(new Damage(kind, unit, unit));
+
+                if (outcome.LargestInStep > 4) { Assert.Fail($"{kind} {unit}: {outcome.LargestInStep} LSB, need {outcome.Need}, left {outcome.LeftOut}"); }
+            }
+        }
     }
 }

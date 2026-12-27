@@ -6,8 +6,8 @@ MP4 and AAC.
 
 Scripts of `scripts/fixtures` that write this folder (docs/development.md): `make_mp4_fixtures.py`, `aac_block_fixtures.py`, `make_protection_fixtures.py`, `make_external_aac_fixtures.py`, `make_external_protection_fixtures.py`, `make_external_mp4_fixtures.py`, `make_external_mpeg_in_mp4_fixtures.py`, `make_ffmpeg91_aac_fixtures.py`, `import_macos_aac_fixtures.py`, `import_windows_aac_fixtures.py`.
 
-- Fixtures: 360.
-- With a manifest: 360, of which without a description: 0.
+- Fixtures: 361.
+- With a manifest: 361, of which without a description: 0.
 - Without a manifest: 0.
 
 Subfolders: [`hydrogenaudio`](hydrogenaudio/README.md).
@@ -119,7 +119,7 @@ Back to the [index of the folders](../README.md).
   - MP4Box -quiet -crypt {crypt} {clear} -out {out} on 1.5 s of a 440/660 Hz tone, with the test key and key ID of this script.
   - Alongside: [manifest](mp4box-cens-aac.expected.json), [report](mp4box-cens-aac.report.json), [decode golden](mp4box-cens-aac.decode.json).
 
-## Origin not recorded (326)
+## Origin not recorded (327)
 
 - [`aac-too-lavc.m4a`](aac-too-lavc.m4a): MP4; origin not recorded.
   - AAC LC with ffmpeg's signature in a fill element of its first access unit, laid out as the first access unit of tests/fixtures/aac/ffmpeg-adts.aac shows it, and a tool atom set to a libavcodec encoder ID: the atom adds to the encoder's evidence and names no writer.
@@ -1048,6 +1048,9 @@ Back to the [index of the folders](../README.md).
 - [`usac-sbr-envelope-borders.m4a`](usac-sbr-envelope-borders.m4a): MP4; origin not recorded.
   - xHE-AAC whose eSBR frame is of class VARVAR with a lead border of 3 and three relative borders after it of 8 slots each: its envelopes start at 3, 11, 19 and 27 and end at 16, borders that do not rise.
   - Alongside: [manifest](usac-sbr-envelope-borders.expected.json), [report](usac-sbr-envelope-borders.report.json), [decode golden](usac-sbr-envelope-borders.decode.json).
+- [`usac-sbr-pvc-switch.m4a`](usac-sbr-pvc-switch.m4a): MP4; origin not recorded.
+  - xHE-AAC whose eSBR switches from envelopes coded along time to predictive vector coding and back.
+  - Alongside: [manifest](usac-sbr-pvc-switch.expected.json).
 - [`usac-spectral-value-invalid.m4a`](usac-spectral-value-invalid.m4a): MP4; origin not recorded.
   - xHE-AAC whose arithmetic-coded spectrum escapes beyond the largest value decoders take.
   - Alongside: [manifest](usac-spectral-value-invalid.expected.json), [report](usac-spectral-value-invalid.report.json), [decode golden](usac-spectral-value-invalid.decode.json).
