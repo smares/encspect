@@ -28,6 +28,9 @@ public sealed class TwinSpan(int sampleRate)
     private bool _isWatching;
     private bool _isNarrow;
 
+    // Whether the twins agreed with the written decode over the end of the last block, in audio that counts toward the 100 ms.
+    public bool IsAgreeing => _calm > 0;
+
     // Whether the twin decodes are still needed.
     public bool IsOpen { get; private set; }
 

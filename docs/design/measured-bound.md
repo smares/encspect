@@ -79,15 +79,31 @@ No fixed span holds for a decoder that predicts from its own output: a pitch gai
 - CELT has decoded two frames that are not transient, or was reset, or the stream is SILK only.
 - Both were then disturbed once more, by about 1 LSB, and have again stayed within 1 LSB for 100 ms.
 
-The 20 frames that Speex and the 80 ms that Opus do not measure at the start of the stream, and after a frame of 0 bytes, are as before.
+A block is an Opus packet (up to 120 ms) or a Speex frame (20 ms), all channels together. A Speex stream that begins with a gap is measured only once the trial decoders agree. The 20 frames that Speex and the 80 ms that Opus do not write after a gap (Opus also after a frame of 0 bytes) are as before; an undamaged stream has nothing left out at its start.
 
-**Proven: memories of Speex that only some frames read.** Agreement says nothing about them, so the decoder carries along the least and the greatest value the stream's own can have. Each update is monotone, so the stream's value stays between the two, and once they are equal it is certain.
+**Proven: two memories of Speex.** Agreement says nothing about them, so the decoder carries along the least and the greatest value the stream's own can have. Each update is monotone, so the stream's value stays between the two, and once they are equal it is certain.
 
 | Memory | Read by | Until it is certain |
 | --- | --- | --- |
 | Running mean of submode 1 (`_vocMean`), with the two excitation values before it | submode 1 | a frame of submode 1 opens trial decoders that take one end each. Where the ends are at most 4 apart, only the blocks that differ are left out; wider, the first difference opens the span in full. No span ends in such a frame |
-| Smoothed stereo gains | every stereo frame, at a size that depends on the audio | a block is left out where the two ends would differ by more than 1 LSB in some sample. No trial decoders are needed |
-| High band's energy and filter (`_lastEnergy`, `_interpQlpc`) | a frame of discontinuous transmission before any frame with that layer | as the mean's wide case. From reading the code: no cut showed it |
+| Smoothed stereo gains | every stereo frame, at a size that depends on the audio | a block is left out where the two ends would differ by more than 2 LSB in some sample. No trial decoders are needed |
+
+**Memories of Speex that a trial decoder takes over from the written decode.** When a frame reads something the written decode cannot vouch for after the span has closed, the trial decoders are copies of it. A copied memory never disagrees, so each needs a reason, or values of the trial decoders' own:
+
+| Memory | Why the copy is right, or what the trial decoders take instead |
+| --- | --- |
+| Excitation history, synthesis filter memory, previous filter (`_interpQlpc`) of the narrowband | every frame reads them, so the agreement that closed the span showed them |
+| Previous line spectral pairs (`_oldQlsp`), `_isFirst` of every band | a frame that does not write them sets `_isFirst`, which makes the next one take its own |
+| Filter memories of the layers and of the quadrature mirror filter | every frame reads and writes them |
+| High-pass filter memory, gain at pi and discontinuous transmission flag of the narrowband | written only by frames with a submode. Until one has come since the loss: values of their own, and no span ends in a frame that reads them |
+| Excitation delay, gain at pi and excitation level of a layer | written only by frames with the layer. Until one has come since the loss: the same |
+| Level and filter of a layer's high band (`_lastEnergy`, `_interpQlpc`), read by discontinuous transmission | the level is made of the band below. Until a frame with the layer has been decoded where the trial decoders agree: 0 and 32,767 for the level, filters of their own |
+| Stereo balance, energy ratio and smoothed gains | the bounds above, without trial decoders |
+| Mean of submode 1 and the two excitation values before it | the bounds above: one end each |
+| Noise generator seed, pulse phase of submode 1 (`_seed`, `_vocOffset`) | the stream does not code them; they decide where generated noise and pulses fall, not their level, so both are taken from the written decode every frame |
+
+The trial decoders of Opus take nothing from the written decode: they start from a reset decoder with the disturbance.
+
 
 **Memories of Opus that only some frames read or write.** None needs more than what the rule above has:
 
@@ -113,6 +129,8 @@ The 20 frames that Speex and the 80 ms that Opus do not measure at the start of 
 | CELT's energies, read by the next transient frame | the two frames that are not transient |
 | The same, where the two frames came right after the loss, while the energies were still off | they count anew from the first agreement |
 | Speex's running mean of submode 1 | the bounds |
+| Speex's high band after the layer stops: the copies took the written decode's level and filter and agreed with it (up to 12,641 LSB) | values of their own, until a layer frame where the decodes agree |
+| A Speex stream that lost its first packet was measured from the start | the trial decoders start there too |
 | Trial decoders that never agreed on Speex, because the disturbance wrote 6 excitation samples that no frame writes (left out more, not less) | the disturbance stops at the frame's end |
 
 **Measured in the decoders as built,** by a sweep over every Opus and Speex fixture in Ogg, Matroska and MP4, as it is and with its packets repeated (6 times for Opus, 12 for Speex), so that more cuts have audio left to be measured in. One or two units or packets are lost, failed, zeroed or flipped, at random places, at the start, after a seek and at changes of mode or channels. Only cuts after which something is measured again say something:

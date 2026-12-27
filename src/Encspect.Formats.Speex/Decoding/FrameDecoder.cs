@@ -69,6 +69,11 @@ internal sealed class FrameDecoder : IFrameDecoder
         {
             StartOver();
         }
+        else if (frame.FollowsGap)
+        {
+            // A stream that begins with a gap has a decoder that starts as the trial decoders do: nothing is left unwritten, but it is measured only once they agree.
+            OpenSpan(WithholdReason.AfterGap);
+        }
 
         // A packet that cannot be decoded leaves the decoder in a state libspeex would not have: it starts over at the next packet.
         _state = State.Lost;
@@ -119,6 +124,8 @@ internal sealed class FrameDecoder : IFrameDecoder
                     }
                 }
             }
+
+            _written.Confirm(fields, !_span.IsOpen || _span.IsAgreeing);
 
             // The stereo gains move toward their targets and round, so what a loss leaves them open by is bounded without the twins.
             if (_written.IsStereoInDoubt)
@@ -263,7 +270,7 @@ internal sealed class FrameDecoder : IFrameDecoder
         private int _greatestRight = 16384;
         private bool _isBalanceUnknown;
 
-        // Whether a sample of the last frame could differ by more than 1 least significant bit between the two ends of the gains.
+        // Whether a sample of the last frame could differ by more than 2 least significant bits between the two ends of the gains.
         public bool IsStereoInDoubt { get; private set; }
 
         public Synthesis(int mode, int channels)
@@ -301,12 +308,26 @@ internal sealed class FrameDecoder : IFrameDecoder
 
         // Whether the frame reads a memory that may not be the stream's.
         public bool ReadsUnknown(ReadOnlySpan<int> fields) =>
-            (fields[SpeexLayout.NarrowbandSubmode] == 1 && !(_narrowband ?? _subband!.Lowest).IsVocCertain) || (_subband?.ReadsUnknownHigh(fields) ?? false);
+            (fields[SpeexLayout.NarrowbandSubmode] == 1 && !(_narrowband ?? _subband!.Lowest).IsVocCertain) || ReadsUnwritten(fields);
 
-        // Whether what such a frame reads is off by little: the mean within 4, and no high band.
-        public bool IsNearlyCertain(ReadOnlySpan<int> fields) => (_narrowband ?? _subband!.Lowest).VocWidth <= 4 && !(_subband?.ReadsUnknownHigh(fields) ?? false);
+        // Whether what such a frame reads is off by little: the mean within 4, and nothing unwritten.
+        public bool IsNearlyCertain(ReadOnlySpan<int> fields) => (_narrowband ?? _subband!.Lowest).VocWidth <= 4 && !ReadsUnwritten(fields);
 
-        public void TakeBound(int twin, Synthesis written) => (_narrowband ?? _subband!.Lowest).TakeBound(twin, written._narrowband ?? written._subband!.Lowest);
+        private bool ReadsUnwritten(ReadOnlySpan<int> fields) =>
+            _subband?.ReadsUnwritten(fields, false) ?? _narrowband!.ReadsUnwritten(fields[SpeexLayout.NarrowbandSubmode], false);
+
+        // The frame has been decoded (isAgreeing: no trial decode differs from this one at its end).
+        public void Confirm(ReadOnlySpan<int> fields, bool isAgreeing)
+        {
+            _narrowband?.Confirm(fields[SpeexLayout.NarrowbandSubmode]);
+            _subband?.Confirm(fields, isAgreeing);
+        }
+
+        public void TakeBound(int twin, Synthesis written)
+        {
+            (_narrowband ?? _subband!.Lowest).TakeBound(twin, written._narrowband ?? written._subband!.Lowest);
+            _subband?.TakeBound(twin, written._subband!);
+        }
 
         public void CopyFrom(Synthesis other)
         {

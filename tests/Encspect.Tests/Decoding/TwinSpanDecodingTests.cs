@@ -124,6 +124,16 @@ public class TwinSpanDecodingTests
         Assert.True(m.Samples > 11 * PerPage * 160, $"{m.Samples}");
     }
 
+    // A gap before the first packet: the frames are all written, as before, and measured once the trial decodes agree.
+    [Fact]
+    public void SpeexLeavesOutTheStartOfAStreamThatBeginsWithAGap()
+    {
+        (List<byte[]> headers, List<byte[]> audio) = Packets("external-speexenc-nb.spx");
+        StreamMeasurements m = Measure(headers, i => audio[i % audio.Count], 30, 160, lostBefore: [0]);
+        Assert.True(m.WithheldByReason.AfterGap > 0, $"{m.WithheldByReason.AfterGap}");
+        Assert.True(m.Samples > 20 * PerPage * 160, $"{m.Samples}");
+    }
+
     // Submode 1's running mean is read by that submode alone, and in quiet passages a difference of one stays in it for good: without the bounds that the decoder carries,
     // some of these flips leave a later frame of submode 1 5 LSB off in measured audio.
     [Fact]
@@ -169,5 +179,37 @@ public class TwinSpanDecodingTests
 
         Report report = analyzer.Analyze("built.ogg", new MemoryStream(file), new AnalysisOptions { Decoding = new DecodeOptions { MaxWork = needed, Measure = new MeasureOptions() } });
         Assert.DoesNotContain(report.Findings, f => f.Code == "decode.limit");
+    }
+
+    // A packet of one narrowband frame, without the wideband layer that follows it: the frame's bits (by its submode), then the terminator.
+    private static byte[] WithoutLayer(byte[] packet)
+    {
+        int bits = new[] { 5, 43, 119, 160, 220, 300, 364, 492, 79 }[(packet[0] >> 3) & 15];
+        byte[] cut = packet[..((bits + 7) / 8)];
+        if (bits % 8 != 0)
+        {
+            // A 0 and then ones to the end of the byte.
+            cut[^1] = (byte)((cut[^1] & (0xFF00 >> (bits % 8))) | ((1 << (7 - (bits % 8))) - 1));
+        }
+
+        return cut;
+    }
+
+    // A wideband stream whose frames lose the high band after the hundredth: a pause of discontinuous transmission then plays noise at the level and through the filter of the
+    // last layer frame, which a decoder that started over after a loss does not have and no later frame writes. Without ends of their own for those, the trial decoders
+    // copy the written decode's and agree with it.
+    [Fact]
+    public void SpeexTrialDecodersDoNotTakeOverAHighBandThatNothingWroteSinceTheLoss()
+    {
+        (List<byte[]> headers, List<byte[]> audio) = Packets("external-speexenc-wb-vbr.spx");
+        var bench = new DamageBench("built.spx", Build(headers, i => i < 100 ? audio[i % audio.Count] : WithoutLayer(audio[i % audio.Count]), 30, 320), "speex");
+        foreach (DamageKind kind in new[] { DamageKind.LostPacket, DamageKind.FailedPacket })
+        {
+            for (int unit = 102; unit < 290; unit += 7)
+            {
+                double largest = bench.Apply(new Damage(kind, unit, unit)).LargestInStep;
+                Assert.True(largest <= DamageRule.MaximumLsb, $"{kind} {unit}: {largest} LSB");
+            }
+        }
     }
 }

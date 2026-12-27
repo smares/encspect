@@ -70,6 +70,10 @@ internal sealed class Narrowband
     private int _vocGreatest;
     private bool _isVocInputUnknown;
 
+    // Whether no frame with a submode has come since a loss: a frame without one reads the gain at pi (through the wideband layer) and whether transmission is
+    // discontinuous without writing them, and the next frame with one reads the high-pass filter's memory, which the frames without do not touch.
+    private bool _isActiveUnknown;
+
     public bool IsVocCertain => !_isVocInputUnknown && _vocLeast == _vocGreatest;
 
     public int VocWidth => _isVocInputUnknown ? int.MaxValue : _vocGreatest - _vocLeast;
@@ -80,12 +84,35 @@ internal sealed class Narrowband
         _vocLeast = short.MinValue;
         _vocGreatest = short.MaxValue;
         _isVocInputUnknown = true;
+        _isActiveUnknown = true;
     }
+
+    // Whether the frame reads a memory that no frame has written since a loss (hasLayerAbove: a wideband layer reads this band).
+    public bool ReadsUnwritten(int submode, bool hasLayerAbove) => _isActiveUnknown && (submode != 0 || hasLayerAbove);
+
+    // The frame has been decoded: what it wrote is the stream's.
+    public void Confirm(int submode) => _isActiveUnknown &= submode == 0;
 
     // A twin takes one end of what the written decode's bounds leave open, so that the two keep the stream's own between them.
     public void TakeBound(int twin, Narrowband written)
     {
         _vocMean = twin == 0 ? written._vocGreatest : written._vocLeast;
+        if (written._isActiveUnknown)
+        {
+            // Values of their own, unlike the written decode's and unlike each other (Disturb).
+            for (int i = 0; i < _memHp.Length; i++)
+            {
+                _memHp[i] = (int)(10000 * TwinSpan.Disturbance(twin, i)) << 14;
+            }
+
+            for (int i = 0; i < _piGain.Length; i++)
+            {
+                _piGain[i] = 8192 + (int)(4000 * TwinSpan.Disturbance(twin, i));
+            }
+
+            IsDtx = twin == 0;
+        }
+
         if (written._isVocInputUnknown)
         {
             _vocM1 = twin == 0 ? short.MaxValue : -short.MaxValue;
@@ -323,7 +350,6 @@ internal sealed class Narrowband
         _isFirst = false;
     }
 
-    // Starts over as at the beginning of the stream, as after a gap (SPEEX_RESET_STATE of the library, and the state it does not reset).
     public void TakeNoise(Narrowband other)
     {
         _seed = other._seed;
@@ -372,9 +398,10 @@ internal sealed class Narrowband
         }
 
         _isFirst = false;
-        IsDtx = !IsDtx;
+        IsDtx = twin == 0;
     }
 
+    // Starts over as at the beginning of the stream, as after a gap (SPEEX_RESET_STATE of the library, and the state it does not reset).
     public void Reset()
     {
         Array.Clear(_excBuffer);
@@ -392,6 +419,7 @@ internal sealed class Narrowband
         _vocLeast = 0;
         _vocGreatest = 0;
         _isVocInputUnknown = false;
+        _isActiveUnknown = false;
         IsDtx = false;
     }
 
