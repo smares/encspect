@@ -17,7 +17,8 @@ public class MatroskaByteStreamDamagedUnitsTests
         { "external-ffmpeg-mp3", "MPEG-1 Layer III", (5 * 1152) + 1056 },
         { "external-ffmpeg-mp2", "MPEG-1 Layer II", (12 * 1152) + 480 },
         { "external-ffmpeg-ac3-51", "AC-3", (2 * 1536) + 256 },
-        { "external-ffmpeg-eac3-51", "E-AC-3", (2 * 1536) + 256 },
+        // E-AC-3 also leaves out what the failed frames' transient pre-noise data could rewrite: 1,024 samples before them and 4,092 after the last one's start.
+        { "external-ffmpeg-eac3-51", "E-AC-3", 1024 + 1536 + 4092 },
         { "external-ffmpeg-dts-51", "DTS", (6 * 512) + 480 },
         { "external-mkvmerge-truehd-50", "Dolby TrueHD", (15 * 40) + 160 },
         { "external-ffmpeg-mlp-51", "MLP", (30 * 40) + 320 },

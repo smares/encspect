@@ -8,11 +8,19 @@
     {
       "decoding": "Decoded",
       "decodedSamples": 768,
+      "withheldSamples": 768,
+      "withheldReasons": {
+        "afterGap": 768
+      },
       "pcmSha256": "69421c062862a0ecdd12b00eb0f82ac064e01408ee4267948f6e3b2fbf679d9e"
     },
     {
       "decoding": "Decoded",
       "decodedSamples": 256,
+      "withheldSamples": 256,
+      "withheldReasons": {
+        "afterGap": 256
+      },
       "pcmSha256": "505cfdcc3965b65c64fe3bd899b752fe6b3c7cd6911ffd74cb5dd9f75fc1733c"
     }
   ],

@@ -25,7 +25,13 @@ internal sealed class Ac3Substream : IProgramSubstream
 
     public List<(int Channel, int Location, int Length)> Transients { get; } = [];
 
+    public bool StartsWithEnhancedCoupling => false;
+
     public void Reset() => _core.ResetState();
+
+    public void WithholdPending(WithholdReason reason)
+    {
+    }
 
     public void FlushPending()
     {
