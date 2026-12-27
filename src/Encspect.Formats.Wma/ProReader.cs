@@ -94,6 +94,23 @@ internal sealed class ProTally
     public readonly List<int> FrameHertz = [];
     public readonly List<byte> FrameReuse = [];
 
+    // Completes the lists of a frame that broke off: its last subframe counts among the subframes, and the frame among the frames, without the part that was not reached.
+    public void CompleteFrame()
+    {
+        foreach (List<byte>? perSubframe in (ReadOnlySpan<List<byte>?>)[FrameLayer, FrameLossless])
+        {
+            while (perSubframe?.Count < FrameSizes!.Count)
+            {
+                perSubframe.Add(1);
+            }
+        }
+
+        if (FrameStereo is { Count: 0 })
+        {
+            FrameStereo.Add(1);
+        }
+    }
+
     public void ResetFrame()
     {
         FrameHertz.Clear();
@@ -1054,7 +1071,7 @@ internal sealed class ProFrameReader(ProParameters parameters, ProTally tally) :
             }
         }
 
-        tally.FrameStereo?.Add(status == LowRateStatus.Read && state.Stereo.IsPresent ? (byte)0 : (byte)1);
+        tally.FrameStereo?.Add((status is LowRateStatus.Read or LowRateStatus.Incomplete) && state.Stereo.IsPresent ? (byte)0 : (byte)1);
         state.EndFrame(_tiles.AsSpan(0, _tileCount));
     }
 
