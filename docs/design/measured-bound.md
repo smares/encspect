@@ -112,8 +112,8 @@ No fixed span holds for a decoder that predicts from its own output: a pitch gai
 | A failed unit's header (AAC-ELD v2, 7 of 60 flips, 27.7 s) | build | read the units after it with the last trusted header; if they end cleanly under it, keep it and drop the failed unit's. If both headers read cleanly, the doubt stays |
 | Failed CRC-16 in streams of mono and stereo frames | build | the frame starts the second channel's span whatever mode it reads, in the MPEG decoder, mp3PRO and MP3+V |
 | ACELP with an unknown gain (26.6 LSB) and the endless taint (61 s where 0.3 s differ) | build | the two decodes above, in place of the taint. `xhe-fdk-mono-rap1` (608 LSB) is probably the same cause. Not tried on xHE-AAC yet |
-| MPEG Surround parameters (29 s where 1.1 s differ) | build | trust each parameter band once it is coded across frequency, not all at once |
-| PVC units (11 s where 0.3 s differ) | build | wait only for the noise floor; PVC codes the envelope in each unit |
+| MPEG Surround parameters (30 s where nothing differs) | not built | trusting each kind of parameter on its own, once coded across frequency, left out as much as before (ISO's MPEG Surround 2-1-2 and low delay streams): the streams code a kind along time until an independent frame |
+| PVC units (13 s where nothing differed) | built | where the stream was in PVC mode before the loss, wait only for the noise floor and a stated prediction filter id; PVC codes no envelope. ISO's PVC streams: 175 s left out becomes 32 s over 48 damaged units, none off |
 | mp3PRO, 6 of 300 sequences up to 8.8 LSB | build | a second fault inside a span starts it again in full, and a level out of range adds the two frames that differ. Checked with `Mp3ProFaultSequenceTests`, whose list has to become empty |
 | Layer I: bytes inserted, or two neighbors that lost bytes | build | a frame without a CRC-16 whose end is not where the next header (or the `.mpp` record) stands is left out with the 480 samples after it |
 | Layer I: header damaged to one channel | build | a run of one or two frames without a CRC-16 whose mode differs from both sides is left out |

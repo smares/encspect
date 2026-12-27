@@ -37,6 +37,9 @@ internal sealed class SbrElement
     private bool _hasHeader;
     private int _previousKx = 32;
     private int _previousPvcMode;
+
+    // Whether the last header turned PVC on.
+    public bool IsPvc => _previousPvcMode != 0;
     private readonly int[] _pvcFrame = new int[SbrRecord.ChannelStride];
 
     // The buffers are for a channel pair; Configure sets how many channels the element serves.
@@ -280,8 +283,10 @@ internal sealed class SbrElement
     }
 
     // Whether the frame's first envelope and first noise floor of the channel are coded across frequency, so that the values of the frame before no longer matter (ISO/IEC 14496-3 4.6.18.3.2,
-    // bs_df_env and bs_df_noise of sbr_dtdf). A frame without usable SBR data, and an eSBR frame that predicts its envelopes from the core's spectrum (PVC), leaves the state as it was.
-    internal static bool CodesAcrossFrequency(bool isActive, ReadOnlySpan<int> slot, int channel, bool esbr)
+    // bs_df_env and bs_df_noise of sbr_dtdf). An eSBR frame that predicts its envelopes from the core's spectrum (PVC, ISO/IEC 23003-3, 7.5) states no envelope: there the noise floor is coded
+    // across frequency and the first prediction filter id is stated, not taken over from the frame before (-1). Such a frame counts only where the stream was in PVC mode before the values were
+    // in doubt (wasPvc): a PVC frame leaves the envelope values as they are, so elsewhere a later frame could add to the doubtful ones. A frame without usable SBR data leaves the state as it was.
+    internal static bool CodesAcrossFrequency(bool isActive, ReadOnlySpan<int> slot, int channel, bool esbr, bool wasPvc = false)
     {
         if (!isActive || slot.IsEmpty || slot[SbrRecord.Valid] != 1)
         {
@@ -289,8 +294,10 @@ internal sealed class SbrElement
         }
 
         ReadOnlySpan<int> frame = slot.Slice(SbrRecord.FirstChannel + (channel * SbrRecord.ChannelStride), SbrRecord.ChannelStride);
-        return !(esbr && frame[SbrRecord.IsPvc] != 0) && frame[SbrRecord.EnvelopeCount] > 0 && frame[SbrRecord.NoiseCount] > 0
-            && frame[SbrRecord.EnvelopeTime] == 0 && frame[SbrRecord.NoiseTime] == 0;
+        bool isEnvelopeStated = esbr && frame[SbrRecord.IsPvc] != 0
+            ? wasPvc && frame[SbrRecord.PvcIds] >= 0
+            : frame[SbrRecord.EnvelopeCount] > 0 && frame[SbrRecord.EnvelopeTime] == 0;
+        return isEnvelopeStated && frame[SbrRecord.NoiseCount] > 0 && frame[SbrRecord.NoiseTime] == 0;
     }
 
     // The columns of the frame, as the synthesis takes them: the low band below the crossover, the generated and adjusted band above it (the crossover of the frame before, for the columns

@@ -199,6 +199,9 @@ internal sealed class UsacFrameDecoder : IFrameDecoder
     // Per element and channel: the SBR envelope or noise floor values are still wrong after a gap, until a frame codes the channel's first envelope and first noise floor across frequency.
     private readonly bool[][] _sbrPending;
 
+    // Per element: whether the stream was in PVC mode when none of its values were in doubt.
+    private readonly bool[] _wasPvc;
+
     // Per element, after a unit that failed its checksum: the SBR header in force, and apart from it the two fields that sbrInfo() states again without a header.
     private readonly HeaderTrust[] _sbrHeader;
     private readonly HeaderTrust[] _sbrInfo;
@@ -299,6 +302,7 @@ internal sealed class UsacFrameDecoder : IFrameDecoder
         int elements = setup.Elements.Count;
         _sbrElements = new SbrElement?[elements];
         _sbrPending = new bool[elements][];
+        _wasPvc = new bool[elements];
         _xover = new int[elements];
         Array.Fill(_xover, -1);
         _sbrHeader = [.. Enumerable.Range(0, elements).Select(static _ => new HeaderTrust())];
@@ -504,6 +508,14 @@ internal sealed class UsacFrameDecoder : IFrameDecoder
             _sbrGapLeak = 0;
             _sbrFailLeak = 0;
             _sbrStartLeak = 0;
+        }
+
+        for (int e = 0; e < _wasPvc.Length; e++)
+        {
+            if (!_sbrPending[e][0] && !_sbrPending[e][1])
+            {
+                _wasPvc[e] = _sbrElements[e]?.IsPvc ?? false;
+            }
         }
 
         if (follows)
@@ -1166,7 +1178,7 @@ internal sealed class UsacFrameDecoder : IFrameDecoder
     {
         for (int c = 0; c < channels && c < 2; c++)
         {
-            if (_sbrPending[e][c] && SbrElement.CodesAcrossFrequency(element.IsActive, slot, c, true))
+            if (_sbrPending[e][c] && SbrElement.CodesAcrossFrequency(element.IsActive, slot, c, true, _wasPvc[e]))
             {
                 _sbrPending[e][c] = false;
                 // The banks' and the generator's histories still hold the wrong units, from the unit that states the values again, not from the gap.
