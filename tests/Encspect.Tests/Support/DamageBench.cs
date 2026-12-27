@@ -33,7 +33,7 @@ internal readonly record struct Damage(DamageKind Kind, int Unit, int Seed);
 // What one damage did to the measured audio, in LSB of 16 bits and samples per channel. Largest is over the measured samples; LargestInStep the same with the noise generators and the phases of generated
 // sines of the undamaged decode set to the damaged one's at every unit, which leaves only what the rule covers (equal to Largest where that already holds). Need: from the end of the damaged unit to
 // the last written sample past the bound, measured or not. LeftOut: the samples the undamaged decode measures and this one does not, without the damaged unit's own.
-internal sealed record DamageOutcome(Damage Damage, bool IsRevealed, double Largest, double LargestInStep, long LastPast, long Need, long LeftOut);
+internal sealed record DamageOutcome(Damage Damage, bool IsRevealed, double Largest, double LargestInStep, long LastPast, long Need, long LeftOut, long Uncompared = 0);
 
 // Losses and failed checksums of single units of a file, each decoded and compared with the undamaged decode at the same positions (docs/design/measured-bound.md). The damage goes in where it
 // arises: at the decoder, in the packets a container hands on, or in the file.
@@ -353,6 +353,7 @@ internal sealed class DamageBench
         long past = match.End;
         long need = match.End;
         long leftOut = 0;
+        var isCompared = new bool[damaged.Length];
         int channels = Math.Min(damaged.Pcm.Length, intact.Pcm.Length);
 
         double Apart(long at, long i)
@@ -391,6 +392,7 @@ internal sealed class DamageBench
                     continue;
                 }
 
+                isCompared[at] = true;
                 double apart = Apart(at, i);
 
                 // Right after a gap a decoder may first write what is left of the audio before it, at the positions that follow.
@@ -414,7 +416,51 @@ internal sealed class DamageBench
             Trace?.Invoke(FormattableString.Invariant($"{u} at {unit.First}+{unit.Samples} (file {unit.Start}) from {other?.First}{(isDamaged ? " damaged" : "")}{(other?.FollowsGap == true ? " after a gap" : "")}: {most:F2} LSB, {measured} of {written} measured"));
         }
 
-        return new DamageOutcome(damage, true, largest, largest, past - match.End, need - match.End, leftOut);
+        // What the damaged decode measures and no unit above covers is compared by position, shifted as the matched unit before it is, so that no measured sample goes unchecked;
+        // what has no such position is counted.
+        var shifts = new SortedList<long, long>();
+        for (int u = 0; u < match.Units.Length; u++)
+        {
+            if (match.Units[u] is { } other)
+            {
+                shifts[other.First] = other.First + other.Samples - intact.Frames[u].First - intact.Frames[u].Samples;
+            }
+        }
+
+        long uncompared = 0;
+        long shift = 0;
+        int next = 0;
+        for (long at = 0; at < damaged.Length; at++)
+        {
+            while (next < shifts.Count && shifts.Keys[next] <= at)
+            {
+                shift = shifts.Values[next++];
+            }
+
+            if (damaged.Marks[at] != 1 || isCompared[at])
+            {
+                continue;
+            }
+
+            long i = at - shift;
+            if (i < 0 || i >= intact.Length || intact.Marks[i] == 0)
+            {
+                uncompared++;
+                continue;
+            }
+
+            double apart = Apart(at, i);
+            if (apart > Bound && at < intact.Length)
+            {
+                apart = Math.Min(apart, Apart(at, at));
+            }
+
+            need = apart > Bound ? Math.Max(need, i + 1) : need;
+            past = apart > Bound ? Math.Max(past, i + 1) : past;
+            largest = Math.Max(largest, apart);
+        }
+
+        return new DamageOutcome(damage, true, largest, largest, past - match.End, need - match.End, leftOut, uncompared);
     }
 
     // Hands the packets of the damaged stream on without the one lost, or with the bits of the one that fails flipped.

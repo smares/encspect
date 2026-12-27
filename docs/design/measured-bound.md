@@ -102,7 +102,7 @@ No fixed span holds for a decoder that predicts from its own output: a pitch gai
 | DTS, a frame size that holds the next frames (built) | a flipped bit of FSIZE can make a frame a multiple longer, so that sync goes on behind the frames it holds | where the stream's headers follow inside it at the old spacing, the frame is cut there, as damaged, and the frames after it are read. Open: the stream's first frame, which has none before it to compare with (up to 33,229 LSB) | one after-gap span |
 | Layer III after a failed frame | later frames read main data out of the failed frame's bytes (ISO/IEC 11172-3, `main_data_begin`) | treat them as failed too, with the test that containers have (`RunsFailContainerCheck`) | the frames that reach back, 1 to 3 in the fixtures |
 | Layer III in free format | a lost frame reads as a frame of twice the length, and the stream goes on with it (2.4.2.3) | no change of length to a multiple of the old one while the old one still finds headers | none, less is lost |
-| WMA Professional (built) | in the 32 kbit/s mode the frame after a failed one differs up to sample 1,473, past the 1,152 left out: the synthesis of the two channels carries the failed frame's coded signal past the overlap (1 case; the frame's syntax and scale factors are those of the undamaged decode) | leave out that whole frame | 28 ms |
+| WMA Professional (built) | in the 32 kbit/s mode the frames after a failed one differ (up to 349 LSB, to the ninth frame): the stereo part's all-pass filters are recursive and carry the failed frame's signal on (the frames' syntax and scale factors are those of the undamaged decode) | leave out the 9 frames after it, as after a lost one | 0.66 s median |
 | MP3+V | the levels of a frame without readable data are unknown, and the next frame's start from them (hand-built files) | leave out the next frame | 0.03 s |
 
 ### Open points of the plan item
@@ -120,6 +120,7 @@ No fixed span holds for a decoder that predicts from its own output: a pitch gai
 | mp3HD's numbering | build | try the numbers in a small window and at the table's MP3 places, and take the one whose checks agree; if several do, measure only proven units, as today |
 | WavPack 3 with a correction file | build | if `crc2` fails or the correction file ends early, decode again without it, measure that audio by its own `crc`, and report it |
 | Cut Matroska file with Windows Media Audio | build | if the Segment's stated size runs past the end of the file and the cut lies in a Cluster, the codec parser is told that audio is missing at the end. A cut in the Cues or Tags has lost none |
+| Matroska cut right after the Cues with more data stated behind | open | the Segment's stated size says more would follow, but not whether audio; the last frames are measured as at the end of the stream |
 
 ## Parts and order
 

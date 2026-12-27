@@ -91,6 +91,9 @@ internal sealed class ProFrameDecoder : IFrameDecoder
     private bool _isBeforeLoss;
     private int _restartFrames;
 
+    // The 32 kbit/s mode: the frames still to leave out after one that failed its check, whose signal the recursive filters of the stereo part carry on.
+    private int _framesAfterFailed;
+
     // The subframes decoded, and those of them with an extended header (Finish).
     private long _decodedSubframes;
     private long _extendedSubframes;
@@ -338,8 +341,7 @@ internal sealed class ProFrameDecoder : IFrameDecoder
         }
         else if (_followsFailedUnit)
         {
-            // In the 32 kbit/s mode the synthesis of the two channels carries the failed frame's coded signal past the overlap, so the whole frame is left out.
-            Mark(0, _lowRate is null ? span : _frame, 2);
+            Mark(0, span, 2);
         }
 
         _followsFailedUnit = frame.FailsChecksum;
@@ -464,6 +466,16 @@ internal sealed class ProFrameDecoder : IFrameDecoder
             Array.Copy(_marks, input.Marks, _frame);
         }
 
+        if (frame.FailsChecksum)
+        {
+            _framesAfterFailed = RestartFrames;
+        }
+        else if (_framesAfterFailed > 0)
+        {
+            _framesAfterFailed--;
+            MarkFailed(input.Marks);
+        }
+
         if (_lowStatus == LowRateStatus.Refused && _refusedFrames++ == 0)
         {
             _firstRefusedOffset = frame.Bytes.FileStart;
@@ -504,7 +516,23 @@ internal sealed class ProFrameDecoder : IFrameDecoder
         _context.AddWork(DecodeWork.ForSample(4) * count * _channels);
         _lowRate!.Tail(_lowOutput!, count);
         _lowOutput!.FirstSample = first;
+        if (_framesAfterFailed > 0)
+        {
+            MarkFailed(_lowOutput.Marks);
+        }
+
         return EmitOutput(_lowOutput);
+    }
+
+    private static void MarkFailed(byte[] marks)
+    {
+        for (int i = 0; i < marks.Length; i++)
+        {
+            if (marks[i] == 0)
+            {
+                marks[i] = 2;
+            }
+        }
     }
 
     private int EmitOutput(LowRateOutput output)
@@ -616,6 +644,7 @@ internal sealed class ProFrameDecoder : IFrameDecoder
 
         Array.Clear(_marks);
         _followsFailedUnit = false;
+        _framesAfterFailed = 0;
         _lowRate?.Reset();
     }
 

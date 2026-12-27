@@ -537,13 +537,15 @@ public class WmaProDecoderTests
         Assert.Equal(896, covered);
     }
 
-    // In the 32 kbit/s mode the frame after a failed one depends on it beyond their overlap (up to 6 LSB of 16 bits to its sample 1,473), so it is left out whole.
-    [Fact]
-    public void TheFrameAfterAFailedOneIsLeftOutInThe32KbitsMode()
+    // In the 32 kbit/s mode the stereo part's recursive filters carry a failed frame's signal on, so the measurements leave out as many frames after it as after a lost one.
+    [Theory]
+    [InlineData("external-windows-wma10pro-cbr-32k-iclicks.wma", 6, 189)]
+    [InlineData("external-windows-wma10pro-cbr-32k-sangle.wma", 7, 1_078_803_250)]
+    [InlineData("external-windows-wma10pro-cbr-32k-iclicks.wma", 2, 953_303_622)]
+    public void TheFramesAfterAFailedOneAreLeftOutInThe32KbitsMode(string name, int packet, int seed)
     {
-        const string name = "external-windows-wma10pro-cbr-32k-iclicks.wma";
         var bench = new DamageBench(name, File.ReadAllBytes(Path.Combine(Fixtures.FixtureDirectory, "asf", name)), "wma-pro");
-        DamageOutcome outcome = bench.Apply(new Damage(DamageKind.FailedPacket, 6, 189));
+        DamageOutcome outcome = bench.Apply(new Damage(DamageKind.FailedPacket, packet, seed));
         Assert.InRange(outcome.LargestInStep, 0, DamageRule.MaximumLsb);
     }
 }
