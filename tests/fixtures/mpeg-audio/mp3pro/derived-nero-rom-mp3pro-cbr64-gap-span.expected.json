@@ -345,6 +345,7 @@
  ],
  "findings": [
   "id3v2.frame-empty",
+  "mpeg-audio.mp3pro",
   "mpeg-audio.mp3pro-element-missing"
  ],
  "statistics": {
@@ -385,5 +386,9 @@
   "Statistics/Average Main Data Begin": "196.9 bytes",
   "Statistics/Maximum Main Data Begin": "255 bytes"
  },
- "detected_encoder": null
+ "detected_encoder": {
+  "name": "mp3PRO encoder",
+  "confidence": "Medium"
+ },
+ "enhancement": "mp3PRO"
 }

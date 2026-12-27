@@ -157,9 +157,10 @@ public sealed partial class MpegAudioParser
         // MP3 Surround is named by its elements alone: a marker of 16 bits or two fits filler too. Eight with a right CRC-12 (24 matching bits each) and at
         // least one in a thousand segments; without them, the marker and a length that fits, at the encoder's places, in three quarters of the segments.
         SurroundScan? surround = stream.Surround;
-        if (name is null && stream.ForeignPlusV.Frames > 0 && stream.Pro is { IsMp3Pro: true })
+        // A stream that its elements decide to be mp3PRO, which the decoder follows, is named so although another extension's frames or a frame without an element break the signature, which names a
+        // stream without that decision (a gated one among them).
+        if (name is null && stream.Pro is { IsMp3Pro: true })
         {
-            // The signature is broken by the other extension's frames; the elements' CRCs name the stream.
             name = "mp3PRO";
         }
 
@@ -168,8 +169,9 @@ public sealed partial class MpegAudioParser
             name = "MP3 Surround";
         }
 
-        if (name is null && stream.Segments >= MinEnhancedSegments && stream.Bytes > 0
-            && !header.IsMpeg1 && (signature[0] & 0xC0) == 0xC0 && (signature[1] & 0x08) == 0x08)
+        bool hasSignature = stream.Segments >= MinEnhancedSegments && stream.Bytes > 0
+            && !header.IsMpeg1 && (signature[0] & 0xC0) == 0xC0 && (signature[1] & 0x08) == 0x08;
+        if (name is null && hasSignature)
         {
             name = "mp3PRO";
         }
@@ -179,7 +181,8 @@ public sealed partial class MpegAudioParser
             bool isSurround = name == "MP3 Surround";
             // Another extension's frames break mp3PRO's signature and lie in the byte count.
             bool isMixedPro = name == "mp3PRO" && stream.ForeignPlusV.Frames > 0;
-            Node node = new("Enhancement", start, length, name) { Description = name == PlusVName ? ExplainPlusV.Enhancement : isSurround ? Explain.SurroundEnhancement : isMixedPro ? Explain.MixedEnhancement : Explain.Enhancement, Topic = name == PlusVName ? Topics.Mp3V : name == "mp3PRO" ? Topics.Mp3Pro : Topics.Mp3Surround };
+            bool isNamedByElements = isMixedPro || (name == "mp3PRO" && !hasSignature);
+            Node node = new("Enhancement", start, length, name) { Description = name == PlusVName ? ExplainPlusV.Enhancement : isSurround ? Explain.SurroundEnhancement : isMixedPro ? Explain.MixedEnhancement : isNamedByElements ? Explain.ElementEnhancement : Explain.Enhancement, Topic = name == PlusVName ? Topics.Mp3V : name == "mp3PRO" ? Topics.Mp3Pro : Topics.Mp3Surround };
             if (region.Enhancement is null)
             {
                 region.EnhancementLeftOut = stream.DamagedFrames;
@@ -198,7 +201,7 @@ public sealed partial class MpegAudioParser
             if (region.Enhancement is null)
             {
                 region.Enhancement = node;
-                region.IsMixedEnhancement = isMixedPro;
+                region.IsNamedByElements = isNamedByElements;
             }
             else
             {
