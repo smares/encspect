@@ -94,6 +94,23 @@ internal sealed class ProTally
     public readonly List<int> FrameHertz = [];
     public readonly List<byte> FrameReuse = [];
 
+    // Completes the lists of a frame that broke off: its last subframe counts among the subframes, and the frame among the frames, without the part that was not reached.
+    public void CompleteFrame()
+    {
+        foreach (List<byte>? perSubframe in (ReadOnlySpan<List<byte>?>)[FrameLayer, FrameLossless])
+        {
+            while (perSubframe?.Count < FrameSizes!.Count)
+            {
+                perSubframe.Add(1);
+            }
+        }
+
+        if (FrameStereo is { Count: 0 })
+        {
+            FrameStereo.Add(1);
+        }
+    }
+
     public void ResetFrame()
     {
         FrameHertz.Clear();
@@ -839,7 +856,10 @@ internal sealed class ProFrameReader(ProParameters parameters, ProTally tally) :
             bits.Position = at;
             tally.SuperframeHeaders += state.IsSuperframeStart && headers == 0 ? 1 : 0;
             isLayer = isCoded || (isFinal && state.HasUpper);
-            TraceLowRate(state, isCoded, isFinal, length, isRefused, headers);
+            if (!isRefused)
+            {
+                TraceLowRate(state, isCoded, isFinal, length, headers);
+            }
         }
 
         _isCodingSeen |= isCoded;
@@ -916,12 +936,12 @@ internal sealed class ProFrameReader(ProParameters parameters, ProTally tally) :
 
     private static int UpperHertz(int line) => line * ProLowRate.SampleRate / (2 * ProLowRate.TileLength);
 
-    private void TraceLowRate(ProLowRateReader state, bool isCoded, bool isFinal, int length, bool wasRefused, int headers)
+    private void TraceLowRate(ProLowRateReader state, bool isCoded, bool isFinal, int length, int headers)
     {
         _trace.Put(Tag.LowRate);
-        _trace.Put((int)(wasRefused ? LowRateRefusal.None : state.Refusal));
+        _trace.Put((int)state.Refusal);
         _trace.Put(_fill);
-        if (wasRefused || state.Refusal != LowRateRefusal.None)
+        if (state.Refusal != LowRateRefusal.None)
         {
             return;
         }
@@ -1051,7 +1071,7 @@ internal sealed class ProFrameReader(ProParameters parameters, ProTally tally) :
             }
         }
 
-        tally.FrameStereo?.Add(status == LowRateStatus.Read && state.Stereo.IsPresent ? (byte)0 : (byte)1);
+        tally.FrameStereo?.Add((status is LowRateStatus.Read or LowRateStatus.Incomplete) && state.Stereo.IsPresent ? (byte)0 : (byte)1);
         state.EndFrame(_tiles.AsSpan(0, _tileCount));
     }
 

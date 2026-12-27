@@ -13,7 +13,7 @@ references: ISO/IEC 14496-3 4.4.2, 4.5.2, 4.6.11, 4.6.11.3.1
 
 **Window shapes.** window_shape picks the shape of the window's slopes: a sine window or a Kaiser-Bessel derived (KBD) window. Each frame's bit sets the shape of its window's second half.
 
-**Observed choices.** In Encspect's test files, and not used by the analyzer to name an encoder:
+**Observed choices.** In Encspect's test files (the analyzer names only FDK AAC partly by its shapes):
 - Apple's encoder (AudioToolbox, macOS 15.7.9) wrote sine windows, except in three files encoded at `-q 127`, its maximum quality, where 84% to 100% of the channel streams use KBD.
 - On short test signals (about 1.5 s, with one or two transitions), fdkaac 1.0.0 and ffmpeg's AAC encoder (Lavc60.31.102) used KBD in long and stop windows and sine in start and short windows.
 - FAAC 1.30 to 2.2 wrote sine only.

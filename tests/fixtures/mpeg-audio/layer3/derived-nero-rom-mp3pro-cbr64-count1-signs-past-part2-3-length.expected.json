@@ -21,7 +21,11 @@
   "copyright": false,
   "emphasis": "None"
  },
- "detected_encoder": null,
+ "detected_encoder": {
+  "name": "mp3PRO encoder",
+  "confidence": "Medium"
+ },
+ "enhancement": "mp3PRO",
  "ffprobe_packets": [
   [
    1024,
@@ -1570,6 +1574,7 @@
  ],
  "findings": [
   "id3v2.frame-empty",
+  "mpeg-audio.mp3pro",
   "mpeg-audio.mp3pro-element-missing"
  ],
  "statistics": {
