@@ -512,6 +512,7 @@ jobs:
         # --blame names the test that was running when the test host crashed (Sequence_*.xml next to the results, kept by the artifact below):
         # without it, the crash of the corrupt-c shard (then the Monkey's Audio and WAV classes, now corrupt-b) on main (run 43227012361, attempt 1) named no test. The same shard's
         # classes crashed the host on macOS Intel (runs 44324049090 and 46370384557) and again on Linux (run 52165105334), each time without a message: hence the dump above and the system's record below.
+        # A crash of the same classes caught with a dump (run 52175076533, macOS Intel) was the runtime's: dotnet/runtime issue 138328, a collection while a large method throws, fixed in .NET 11.
         # The timing shards also print their tests' output (the ratios to the reference) on success, so that a platform's figure is in the log before it fails.
         # The memory shards run their tests one at a time and have each stalled once until the job's time limit with nothing in the log (memory-b on Linux, memory-c on macOS Intel):
         # a test that makes no progress for 30 minutes (their slowest, DecodingManyDtsFramesHoldsNothingPerFrame, takes about 10 on a loaded 4-core machine) stops the test host, which
