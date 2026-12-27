@@ -2247,7 +2247,7 @@ public sealed partial class MpegAudioParser : IFormatParser, ICodecParser
         public List<SurroundScan> Surrounds { get; } = [];
 
         // The Enhancement node's stream also carries another extension's data.
-        public bool IsMixedEnhancement { get; set; }
+        public bool IsNamedByElements { get; set; }
 
         // The frames the Enhancement's signature leaves out as damaged.
         public int EnhancementLeftOut { get; set; }

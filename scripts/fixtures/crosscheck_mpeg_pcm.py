@@ -75,7 +75,7 @@ R8 = (
 
 R4 = (
     "FFmpeg 6.1.1 differs from the analyzer (largest 0.09 of full scale, mostly in the right channel) in the granules of the ranges (FFMPEG_RANGES) of these joint stereo (intensity and mid/side stereo, MPEG-2) mp3PRO encodes of "
-    "Musicmatch Jukebox 10's plug-in and Adobe Audition 3.0, the same split as R2: mpg123 equals FFmpeg's output (`-e f32`; 1.7e-5 with 1.32.5 on external-musicmatch10-mp3pro-44k-cbr64.mp3, 7.7e-6 with 1.33.3 on external-audition3-mp3pro-44k-cbr64.mp3), "
+    "MusicMatch Jukebox 10's plug-in and Adobe Audition 3.0, the same split as R2: mpg123 equals FFmpeg's output (`-e f32`; 1.7e-5 with 1.32.5 on external-musicmatch10-mp3pro-44k-cbr64.mp3, 7.7e-6 with 1.33.3 on external-audition3-mp3pro-44k-cbr64.mp3), "
     "and madplay 0.15.2b (1.1e-4 and 1.6e-5 in 16 bits on those two files) and minimp3 (1.1e-6 on the Audition file) agree with the analyzer. Whether R2's two causes (the largest position of a field, the top band's position) are the ones in these frames was not traced, "
     "so the entry does not say that they are; the core stage is the analyzer's MPEG decoder, whose output the two references that agree with it confirm"
 )
@@ -177,6 +177,8 @@ EXPLAINED = {
                                          "ffmpeg": "FFmpeg 6.1.1 starts region 1 at line 72 and so differs from the analyzer (largest 0.0151 of full scale); mpg123 starts it at line 108; every granule of the file differs from both references, so the entries cover the whole file"},
     "derived-musicmatch10-mp3pro-44k-cbr64-border-mismatches.mp3": {"ffmpeg": R4},
     "derived-musicmatch10-mp3pro-44k-cbr64-crossover-above-band-32.mp3": {"ffmpeg": R4},
+    "derived-musicmatch10-mp3pro-44k-cbr64-continuity-clear-then-no-element.mp3": {"ffmpeg": R4},
+    "derived-musicmatch10-mp3pro-44k-cbr64-two-border-mismatches.mp3": {"ffmpeg": R4},
     "external-musicmatch10-mp3pro-44k-cbr40.mp3": {"ffmpeg": R4},
     "external-audition3-mp3pro-44k-cbr64.mp3": {"ffmpeg": R4},
     "external-audition3-mp3pro-44k-cbr64-legacy.mp3": {"ffmpeg": R4},
@@ -454,6 +456,8 @@ FFMPEG_RANGES = {
     # The two MPEG-2 files (l3codeca 1.9 and l3codecp 3.4, joint stereo with mid/side and intensity stereo together) differ for the two causes in R2; their ranges are the granules where they show.
     "derived-musicmatch10-mp3pro-44k-cbr64-border-mismatches.mp3": [[90432, 93888], [95040, 96768]],
     "derived-musicmatch10-mp3pro-44k-cbr64-crossover-above-band-32.mp3": [[90432, 93888], [95040, 96768]],
+    "derived-musicmatch10-mp3pro-44k-cbr64-continuity-clear-then-no-element.mp3": [[90432, 93888], [95040, 96768]],
+    "derived-musicmatch10-mp3pro-44k-cbr64-two-border-mismatches.mp3": [[90432, 93888], [95040, 96768]],
     "external-musicmatch10-mp3pro-44k-cbr40.mp3": [[1728, 3456], [89856, 93888], [95616, 99648], [101376, 104832], [105984, 110592], [111744, 112320]],
     "external-audition3-mp3pro-44k-cbr64.mp3": [[90432, 93888], [95040, 99648], [101376, 104832], [105984, 110592]],
     "external-audition3-mp3pro-44k-cbr64-legacy.mp3": [[90432, 93888], [95040, 99648], [101376, 104832], [105984, 110592]],

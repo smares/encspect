@@ -1,5 +1,5 @@
 {
- "description": "An mp3PRO encode (the first 80 frames of Musicmatch Jukebox 10's 64 kbit/s file) in a WAV file with an MPEGLAYER3WAVEFORMAT format chunk (format tag 0x0055) that states the decoded stream's 44,100 Hz and 92,160 samples. It tests that the MPEG audio parser reads the band replication elements of the frames a WAV file hands it, so that the stream's rate is the decoded rate, which the format chunk matches.",
+ "description": "An mp3PRO encode (the first 80 frames of MusicMatch Jukebox 10's 64 kbit/s file) in a WAV file with an MPEGLAYER3WAVEFORMAT format chunk (format tag 0x0055) that states the decoded stream's 44,100 Hz and 92,160 samples. It tests that the MPEG audio parser reads the band replication elements of the frames a WAV file hands it, so that the stream's rate is the decoded rate, which the format chunk matches.",
  "length": 16788,
  "container": {
   "id": "RIFF",
