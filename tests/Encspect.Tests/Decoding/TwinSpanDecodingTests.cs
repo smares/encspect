@@ -114,6 +114,28 @@ public class TwinSpanDecodingTests
         Assert.True(m.Samples > 21 * PerPage * 3840, $"{m.Samples}");
     }
 
+    // At a change of mode without redundancy the decoder conceals 5 ms from comfort noise and background levels that a decoder that started over does not have, so after
+    // a loss those 240 samples stay out wherever the change comes, long after the trial decodes have agreed.
+    [Fact]
+    public void TheConcealedSamplesAtAModeChangeAreLeftOutForTheRestOfTheStream()
+    {
+        (List<byte[]> headers, List<byte[]> speech) = Packets("external-libopus-mono-silk-nb-20ms-pitched.opus");
+        Func<int, byte[]> audio = i => i / PerPage % 2 == 0 ? speech[i % speech.Count] : Silence;
+        StreamMeasurements shorter = Measure(headers, audio, 20, 960, lostBefore: [1]);
+        StreamMeasurements longer = Measure(headers, audio, 40, 960, lostBefore: [1]);
+        Assert.Equal(20 * 240, longer.WithheldSamples - shorter.WithheldSamples);
+    }
+
+    // CELT predicts its energies from the frames before, and a transient frame reads those of the two before it: the trial decodes can agree while the written one's are
+    // still off, so the span lasts until two frames that are not transient have been decoded. Without that, this cut is 154 LSB off in measured audio.
+    [Fact]
+    public void CeltsEnergiesKeepTheSpanOpenPastTheAgreement()
+    {
+        byte[] file = File.ReadAllBytes(Path.Combine(Fixtures.FixtureDirectory, "ogg", "external-opusenc-wideband-celt-to-silk.opus"));
+        double largest = new DamageBench("external-opusenc-wideband-celt-to-silk.opus", file, "opus").Apply(new Damage(DamageKind.LostUnit, 28, (28 * 7) + 3)).LargestInStep;
+        Assert.True(largest <= DamageRule.MaximumLsb, $"{largest} LSB");
+    }
+
     [Fact]
     public void SpeexLeavesOutMoreThanItDoesNotWrite()
     {
