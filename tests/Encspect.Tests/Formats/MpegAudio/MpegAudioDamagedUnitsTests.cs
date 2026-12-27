@@ -370,6 +370,22 @@ public class MpegAudioDamagedUnitsTests
         Assert.True(report.Streams[0].Measurements!.WithheldByReason.AfterGap > 0);
     }
 
+    // A flipped bit of the bitrate index doubles a frame's length, so that it holds the next one: the frame is cut at the header that stands at the old spacing.
+    [Fact]
+    public void AFrameThatABitrateBitMakesHoldTheNextOneIsCut()
+    {
+        const string name = "external-lame380w-cbr.mp3";
+        byte[] data = File.ReadAllBytes(Path.Combine(Fixtures.FixtureDirectory, "mpeg-audio", name));
+        using var undamaged = new MemoryStream(data);
+        Node[] frames = [.. Analyzer.CreateDefault().Analyze(name, undamaged, new AnalysisOptions()).Streams[0].Nodes.SelectMany(n => n.Children).Where(n => n.Kind == NodeKind.Frame)];
+        data[frames[10].Offset + 2] ^= 0x40;
+
+        (Report report, _) = Analyze(name, data);
+
+        Node[] left = [.. report.Streams[0].Nodes.SelectMany(n => n.Children).Where(n => n.Kind == NodeKind.Frame)];
+        Assert.Equal(frames.Select(f => f.Offset), left.Select(f => f.Offset));
+    }
+
     // A frame the parser hands over as in doubt (main data from a frame that cannot be read or across lost sync): the decoders that build on the core leave out what
     // depends on it as "damaged frame", not as "checksum failed".
     [Theory]

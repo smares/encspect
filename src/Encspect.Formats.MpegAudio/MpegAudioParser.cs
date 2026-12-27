@@ -374,6 +374,10 @@ public sealed partial class MpegAudioParser : IFormatParser, ICodecParser
                             frameLimit = cut;
                         }
                     }
+                    else if (audio is { } was && SwallowedFrame(blocks, at, header, was, end) is var swallowed and >= 0)
+                    {
+                        (frameLimit, hasDoubtfulEnd) = (swallowed, true);
+                    }
 
                     // A frame does not reach past its stretch: the container's bytes after it are not its own.
                     frameLimit = Math.Min(frameLimit, blocks.StretchEnd(at));
@@ -1824,6 +1828,29 @@ public sealed partial class MpegAudioParser : IFormatParser, ICodecParser
             ? vbr.VbriVersion == 1 && vbr.InvalidEntrySize is null && vbr.FrameCount is > 0
             : vbr.Flags is > 0 and <= 0xF && vbr.FrameCount is null or > 0);
         return plausible ? position : null;
+    }
+
+    // Where a frame longer than the one before holds the next one: a header of the stream at the old spacing, whose frame ends where another starts, as a damaged bitrate index
+    // that doubles the length leaves it. -1 where there is none.
+    private static long SwallowedFrame(BlockReader blocks, long position, MpegHeader header, MpegHeader was, long end)
+    {
+        if (header.IsFreeFormat || header.FrameLength() <= was.FrameLength() + was.SlotSize)
+        {
+            return -1;
+        }
+
+        int unpadded = was.FrameLength() - (was.Padding * was.SlotSize);
+        for (int padding = 0; padding <= 1; padding++)
+        {
+            long inner = blocks.Advance(position, unpadded + (padding * was.SlotSize));
+            if (inner < end && blocks.TryReadUInt32(inner, out uint raw) && new MpegHeader(raw) is { IsValid: true, IsFreeFormat: false } found && found.IsSameStream(header)
+                && blocks.Hop(inner + found.FrameLength()) is var after && (after >= end || StartsFrame(blocks, after, found, end)))
+            {
+                return inner;
+            }
+        }
+
+        return -1;
     }
 
     // Whether a frame starts at position: a header of the same stream, or a new stream.
