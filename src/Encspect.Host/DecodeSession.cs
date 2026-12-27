@@ -122,7 +122,7 @@ internal sealed class DecodeSession : IDecodeSession
         Replace(new StreamMeasurements
         {
             Status = MeasurementStatus.NotPossible,
-            Reason = $"{reason}; all {withheld.ToString("N0", CultureInfo.InvariantCulture)} decoded samples are withheld (checksum failed)",
+            Reason = withheld == 0 ? reason : $"{reason}; all {withheld.ToString("N0", CultureInfo.InvariantCulture)} decoded samples are withheld (checksum failed)",
             WithheldSamples = withheld,
             WithheldByReason = WithheldCounts.From(byReason),
             LostSamples = Math.Max(0, (_setup.Samples ?? 0) - withheld),

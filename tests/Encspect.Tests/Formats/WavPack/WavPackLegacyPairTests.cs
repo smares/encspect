@@ -344,6 +344,33 @@ public class WavPackLegacyPairTests
         Assert.Contains(pair.Findings, f => f.Code == "wavpack.legacy-crc2-mismatch");
     }
 
+    // Versions 1 and 2 state no CRC: a sample outside the bit depth, with the data not ending early, is what reveals the flipped bit.
+    [Theory]
+    [InlineData("external-wv100-mono-16.wv")]
+    [InlineData("external-wv200-chunks.wv")]
+    public void ALosslessStreamWithoutACrcAndASampleOutOfRangeHasNothingMeasured(string name)
+    {
+        byte[] main = File.ReadAllBytes(Fixture(name));
+
+        Report report = Measure(Flipped(main, main.Length * 7 / 10), null);
+
+        AssertNothingMeasured(report, "outside the bits per sample");
+        Assert.Contains(report.Findings, f => f.Code == "wavpack.sample-out-of-range");
+        Assert.DoesNotContain(report.Findings, f => f.Code == "wavpack.legacy-data-ended");
+    }
+
+    [Fact]
+    public void AHeaderWithNoBitstreamNamesNoWithheldSamples()
+    {
+        byte[] main = File.ReadAllBytes(Fixture("external-wv340-high.wv"));
+
+        Report report = Measure(main[..(main.AsSpan().IndexOf("wvpk"u8) + 36)], null);
+
+        StreamMeasurements m = Stream(report).Measurements!;
+        Assert.Equal((MeasurementStatus.NotPossible, 0L), (m.Status, m.WithheldSamples));
+        Assert.DoesNotContain("decoded samples", m.Reason);
+    }
+
     // A count of all ones says the length is unknown, so the data's end before it says nothing.
     [Fact]
     public void AStreamThatStatesNoSampleCountIsMeasuredAsBefore()

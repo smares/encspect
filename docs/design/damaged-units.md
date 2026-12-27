@@ -74,7 +74,7 @@ Status: signed off by the lead, 2026-11-20 (every decision as recommended, the [
   - not a header check whose fields a wider check also covers, or that states only stream parameters: FLAC's CRC-8 (its CRC-16 covers the header too), TrueHD's major sync and restart header CRCs, TTA's header and seek table CRCs, TAK's object CRCs, Musepack's stream header CRC.
 - **Container checksums (decision 2):** a packet with a byte on an Ogg page that fails its CRC, or inside a Matroska element whose CRC-32 fails, counts as failing. The container's tallies stay out of the codec's verification, as now.
 - **Never per unit:** checks of the whole stream (FLAC's and WavPack's MD5, Monkey's Audio's descriptor MD5, WavPack 3's CRC, LAME's music CRC). They cannot say where the damage is.
-    - For WavPack 1 to 3, which has no per-unit check at all, that leaves nothing that can be trusted: where the CRC of version 3 fails, or the data end before the stated samples, nothing of the stream is measured ([measured-bound.md](measured-bound.md#wavpack-1-to-3-as-built)).
+    - For WavPack 1 to 3, which has no per-unit check at all, that leaves nothing that can be trusted: where the CRC of version 3 fails, the data end before the stated samples, or a stream of versions 1 and 2 has a sample outside its bit depth, nothing of the stream is measured ([measured-bound.md](measured-bound.md#wavpack-1-to-3-as-built)).
 
 ### What is withheld, and the gap after it
 

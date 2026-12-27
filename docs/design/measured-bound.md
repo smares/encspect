@@ -128,10 +128,11 @@ These versions have no per-unit check, so a stream that shows damage cannot be t
 
 - **Nothing is measured** where either shows, in lossless, lossy and hybrid streams alike:
     - the CRC of version 3 fails;
-    - the data end before the stated samples: a code the bitstream no longer holds, or one read from the fill after it.
+    - the data end before the stated samples: a code the bitstream no longer holds, or one read from the fill after it;
+    - in versions 1 and 2, which state no CRC, a decoded sample lies outside the bit depth.
 - **The report:** the record is "not measured", with the reason and the count of the decoded samples, all withheld as "checksum failed". The rest of the stated samples are lost. The host does it on `IDecodeSession.LeaveOutMeasurements`, with no second decode. Verification, findings and the sink's audio stay.
 - **No sample count:** a count of all ones (the header's in version 3, the data chunk's size in versions 1 and 2) says the length is unknown, and the data's end says nothing. Such a stream is measured as before.
-- **No CRC:** versions 1 and 2 state none, so damage that does not end the data early is measured.
+- **No CRC:** versions 1 and 2 state none. Their lossless words are not clamped, so a decoded sample outside the bit depth (`wavpack.sample-out-of-range`) reveals damage, and nothing of such a stream is measured either: no intact legacy fixture has one, 268 of 380 flipped bits give one. Damage that nothing reveals is measured.
 
 ### WavPack 3 with a correction file, as built
 
