@@ -108,6 +108,28 @@ internal sealed class DecodeSession : IDecodeSession
         return true;
     }
 
+    public void LeaveOutMeasurements(string reason)
+    {
+        ArgumentException.ThrowIfNullOrEmpty(reason);
+        if (!TryDropMeasurements())
+        {
+            return;
+        }
+
+        long withheld = _decodedSamples + _withheldSamples;
+        var byReason = new long[WithholdReasons.Count];
+        byReason[(int)WithholdReason.ChecksumFailed] = withheld;
+        Replace(new StreamMeasurements
+        {
+            Status = MeasurementStatus.NotPossible,
+            Reason = $"{reason}; all {withheld.ToString("N0", CultureInfo.InvariantCulture)} decoded samples are withheld (checksum failed)",
+            WithheldSamples = withheld,
+            WithheldByReason = WithheldCounts.From(byReason),
+            LostSamples = Math.Max(0, (_setup.Samples ?? 0) - withheld),
+            Channels = _setup.Channels,
+        });
+    }
+
     private void Replace(StreamMeasurements record)
     {
         _run!.ReplaceRecord(_setup.Stream, _verification!, _record!, record);
@@ -574,7 +596,7 @@ internal sealed class DecodeSession : IDecodeSession
         }
         else
         {
-            Replaces.Replace(isFinishing && record.Status is MeasurementStatus.Complete or MeasurementStatus.Incomplete ? record : NotReplaced(record));
+            Replaces.Replace(isFinishing && record.Status is MeasurementStatus.Complete or MeasurementStatus.Incomplete ? record with { IsOfLossyAudio = _setup.IsLossy } : NotReplaced(record));
         }
     }
 

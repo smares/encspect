@@ -197,6 +197,7 @@ internal static partial class Legacy
             BitstreamEnd = placement.BitstreamEnd,
             DataEnd = placement.DataEnd,
             HasTrailer = placement.HasTrailer,
+            HasNoSampleCount = placement.HasNoSampleCount,
             Refusal = placement.Refusal,
             CorrectionReader = correction,
             CorrectionAt = correction?.Start ?? 0,

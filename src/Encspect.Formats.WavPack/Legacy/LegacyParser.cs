@@ -141,14 +141,16 @@ internal static partial class Legacy
         bool isMono = layout.IsRaw ? (header.Flags & LegacyHeader.MonoFlag) != 0 : format is { Channels: 1 };
         Check(header, layout, format, dataSize, nodes, wav, findings, out long fromData);
         var leading = new List<Node>();
-        var placement = new Placement(reader, bitstream, bitstreamAt, bitstreamEnd, end, trailer.At >= 0, Refusal(header, layout, format), nodes.Header, isCompanion);
+        var placement = new Placement(reader, bitstream, bitstreamAt, bitstreamEnd, end, trailer.At >= 0, Refusal(header, layout, format), nodes.Header, isCompanion,
+            // All ones, in the header's count or in the data chunk's size that stands for it in versions 1 and 2, states no length.
+            (header.IsVersion3 ? header.TotalSamples : dataSize) == uint.MaxValue);
         Summarize(context, header, layout, format, fromData, isMono, bitstreamEnd - bitstreamAt, stream, leading, findings, fact, factAt, factLength, placement);
         AddAll(stream, leading, parts);
         findings.Flush(context);
     }
 
     // Where the parts of the stream lie, for the decoder's session.
-    private sealed record Placement(ByteReader Reader, Node Bitstream, long BitstreamAt, long BitstreamEnd, long DataEnd, bool HasTrailer, string? Refusal, Node Header, bool IsCompanion);
+    private sealed record Placement(ByteReader Reader, Node Bitstream, long BitstreamAt, long BitstreamEnd, long DataEnd, bool HasTrailer, string? Refusal, Node Header, bool IsCompanion, bool HasNoSampleCount);
 
     // The bytes libwavpack's open skips for a chunk (unpack3_open.c): what follows the 16 common fields of the format chunk, or the whole chunk, rounded up to even.
     private static long Skipped(string id, long size) => id == "fmt " ? (size >= 16 ? (size + 1 - 16) & ~1L : 0) : (size + 1) & ~1L;

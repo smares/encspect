@@ -284,17 +284,94 @@ public class WavPackLegacyPairTests
         Assert.DoesNotContain(report.Findings, f => f.Code is "wavpack.legacy-crc2-needs-correction-file" or "wavpack.legacy-crc-mismatch");
     }
 
-    [Fact]
-    public void APairWhoseBothCrcsFailHasAllItsSamplesLeftOut()
+    private static void AssertNothingMeasured(Report report, string why)
+    {
+        StreamMeasurements m = Stream(report).Measurements!;
+        long withheld = m.WithheldByReason[WithholdReason.ChecksumFailed];
+        Assert.Equal((MeasurementStatus.NotPossible, 0L), (m.Status, m.Samples));
+        Assert.True(withheld > 0 && withheld == m.WithheldSamples);
+        Assert.Equal(Stream(report).Samples, withheld + m.LostSamples);
+        Assert.Contains(why, m.Reason);
+        Assert.Null(m.Levels);
+        Assert.DoesNotContain(report.Findings, f => f.Code == "wavpack.legacy-correction-not-measured");
+    }
+
+    // Hybrid with and without its correction file, lossless and lossy: a flipped bit that fails the CRC or ends the data early, and a cut.
+    [Theory]
+    [InlineData("external-wv397-hybrid-320-correction.wv", false)]
+    [InlineData("external-wv397-hybrid-320-correction.wv", true)]
+    [InlineData("external-wv340-high.wv", false)]
+    [InlineData("external-wv340-high.wv", true)]
+    [InlineData("external-wv320-lossy-b6.wv", false)]
+    [InlineData("external-wv200-lossy-stereo-b8.wv", false)]
+    [InlineData("external-wv200-lossy-stereo-b8.wv", true)]
+    public void ADamagedStreamHasNothingMeasured(string name, bool isCut)
+    {
+        byte[] main = File.ReadAllBytes(Fixture(name));
+
+        Report report = Measure(isCut ? main[..(main.Length * 2 / 3)] : Flipped(main, main.Length / 2), null);
+
+        AssertNothingMeasured(report, isCut || name.Contains("wv200", StringComparison.Ordinal) ? "data ends before its samples are decoded" : "");
+    }
+
+    // The correction file is as cut here as the main file, or whole: with the data ending early nothing is proven, and no second decode is worth making.
+    [Theory]
+    [InlineData(80, 40)]
+    [InlineData(30, 15)]
+    [InlineData(80, 100)]
+    public void APairWhoseMainFileIsCutHasNothingMeasured(int mainPercent, int correctionPercent)
     {
         byte[] main = File.ReadAllBytes(Main);
         byte[] correction = File.ReadAllBytes(Correction);
 
-        Report report = Measure(Flipped(main, main.Length / 2), correction);
+        Report report = Measure(main[..(main.Length * mainPercent / 100)], correction[..(correction.Length * correctionPercent / 100)]);
 
-        StreamMeasurements m = Stream(report).Measurements!;
-        Assert.Equal((0L, Stream(report).Samples), (m.Samples, m.WithheldByReason[WithholdReason.ChecksumFailed]));
-        Assert.Contains("all samples are left out", Assert.Single(report.Findings, f => f.Code == "wavpack.legacy-correction-not-measured").Message);
+        AssertNothingMeasured(report, "data ends before its samples are decoded");
+    }
+
+    [Fact]
+    public void APairWhoseBothCrcsFailHasNothingMeasured()
+    {
+        Report report = Measure(File.ReadAllBytes(Fixture("built-legacy-crc-changed.wv")), null);
+
+        AssertNothingMeasured(report, "the CRC of the whole stream's audio fails,");
+
+        byte[] main = File.ReadAllBytes(Main);
+        main[main.AsSpan().IndexOf("wvpk"u8) + 20] ^= 1;
+        Report pair = Measure(main, Flipped(File.ReadAllBytes(Correction), 1000));
+
+        AssertNothingMeasured(pair, "both with and without the correction file");
+        Assert.Contains(pair.Findings, f => f.Code == "wavpack.legacy-crc2-mismatch");
+    }
+
+    // A count of all ones says the length is unknown, so the data's end before it says nothing.
+    [Fact]
+    public void AStreamThatStatesNoSampleCountIsMeasuredAsBefore()
+    {
+        byte[] main = File.ReadAllBytes(Fixture("external-wv340-high.wv"));
+        main.AsSpan(main.AsSpan().IndexOf("wvpk"u8) + 16, 4).Fill(0xFF);
+
+        Report report = Measure(main, null);
+
+        Assert.Equal((MeasurementStatus.Complete, 24_000L), (Stream(report).Measurements!.Status, Stream(report).Measurements!.Samples));
+    }
+
+    // The "Measured" line names the audio the figures are of, not the verified one.
+    [Fact]
+    public void TheMeasuredLineOfAPairMeasuredWithoutItsCorrectionSaysLossyStream()
+    {
+        byte[] main = File.ReadAllBytes(Main);
+        byte[] correction = File.ReadAllBytes(Correction);
+
+        Assert.Contains("(lossy stream) of 2 channels", MeasuredLine(Measure(main, Flipped(correction, correction.Length / 2))));
+        Assert.DoesNotContain("lossy stream", MeasuredLine(Measure(main, correction)));
+    }
+
+    private static string MeasuredLine(Report report)
+    {
+        using var text = new StringWriter();
+        ReportTextWriter.Write(report, text, showOffsets: false);
+        return Assert.Single(text.ToString().Split('\n'), line => line.Contains("Measured:", StringComparison.Ordinal));
     }
 
     [Fact]

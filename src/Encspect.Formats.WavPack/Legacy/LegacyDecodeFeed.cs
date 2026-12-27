@@ -33,6 +33,9 @@ internal sealed record LegacyDecodeInfo
 
     public required bool HasTrailer { get; init; }
 
+    // The stated count is all ones, which says the length is unknown: data that ends before it has lost nothing it states.
+    public required bool HasNoSampleCount { get; init; }
+
     // Why libwavpack's open refuses the file, or null where it opens it; the decoder refuses a stream for the same reasons.
     public string? Refusal { get; init; }
 
@@ -60,14 +63,12 @@ internal sealed record LegacyDecodeInfo
 
     public bool IsDecoded { get; set; }
 
-    // What the decoder of a pair found at the end, where it compared the second CRC: whether that CRC failed or the correction bitstream ended early, so that the corrected
-    // audio cannot be trusted anywhere, and whether the first CRC, of the lossy audio, which the same pass computes, fails as well.
+    // What the decoder found at the end. UnprovenReason: why none of the decoded audio can be trusted, or null: the data ended before the samples were decoded, or the
+    // CRC of the whole stream failed (with a correction file, both CRCs). IsCorrectionUnproven: only the audio with the correction cannot be trusted, since the second CRC
+    // failed or the correction bitstream ended early, while the first CRC, of the lossy audio, which the same pass computes, holds.
+    public string? UnprovenReason { get; set; }
+
     public bool IsCorrectionUnproven { get; set; }
-
-    public bool IsLossyCrcFailed { get; set; }
-
-    // Set for the decode that measures the lossy audio of a pair again where the first CRC failed too: the decoder leaves all of it out of the measurements.
-    public bool IsAllWithheld { get; init; }
 }
 
 internal static partial class Legacy
@@ -79,14 +80,18 @@ internal static partial class Legacy
     // file, whatever its length and however fast the stream's words use it.
     private const int CorrectionWindow = 1 << 20;
 
-    // Decodes the stream and ends the session with the checksum it stores. Where the second CRC then says that the audio decoded with the correction file cannot be trusted,
-    // the stream is measured again from a decode without it (docs/design/measured-bound.md).
+    // Decodes the stream and ends the session with the checksum it stores. Where the end of the decoding shows that the audio cannot be trusted, its measurements are left out,
+    // and where only the correction is in doubt, the stream is measured again from a decode without it (docs/design/measured-bound.md).
     private static StreamVerification Decode(ParseContext context, ByteReader reader, LegacyDecodeInfo info, Node stream, Node bitstream, Node header, IReadOnlyList<ChecksumTally> checksums)
     {
         IDecodeSession session = context.StartDecoding(WavPackCodecParser.CodecId, Setup(info, stream));
         Feed(session, reader, info, bitstream);
         StreamVerification verification = session.Finish(checksums);
-        if (info.IsCorrectionUnproven)
+        if (info.UnprovenReason is { } reason)
+        {
+            session.LeaveOutMeasurements(reason);
+        }
+        else if (info.IsCorrectionUnproven)
         {
             MeasureWithoutCorrection(context, reader, info, stream, bitstream, header, session);
         }
@@ -107,7 +112,7 @@ internal static partial class Legacy
 
     private static void MeasureWithoutCorrection(ParseContext context, ByteReader reader, LegacyDecodeInfo info, Node stream, Node bitstream, Node header, IDecodeSession corrected)
     {
-        LegacyDecodeInfo lossy = info with { CorrectionReader = null, IsAllWithheld = info.IsLossyCrcFailed };
+        LegacyDecodeInfo lossy = info with { CorrectionReader = null };
         IDecodeSession session = context.StartDecoding(WavPackCodecParser.CodecId, Setup(lossy, stream) with { ReplacesMeasurementsOf = corrected });
         if (!session.IsDecoding)
         {
@@ -115,9 +120,7 @@ internal static partial class Legacy
         }
 
         context.AddFinding(Severity.Info, "wavpack.legacy-correction-not-measured",
-            info.IsLossyCrcFailed
-                ? "The audio decoded with the correction file cannot be trusted and the CRC of the lossy audio fails as well, so all samples are left out of the measurements."
-                : "The audio decoded with the correction file cannot be trusted, so the measurements are of the audio without the correction file (the lossy audio, whose own CRC holds).",
+            "The audio decoded with the correction file cannot be trusted, so its measurements are left out and the stream is decoded again without the correction file to measure the lossy audio, which the header's first CRC confirms; the measurements say what that gave.",
             header.Children.FirstOrDefault(c => c.Name == "Correction CRC") ?? header);
         Feed(session, reader, lossy, bitstream);
         session.Finish([]);

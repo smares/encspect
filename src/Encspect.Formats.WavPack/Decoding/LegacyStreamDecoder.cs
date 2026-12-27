@@ -193,11 +193,6 @@ internal sealed partial class LegacyStreamDecoder : IFrameDecoder
                 {
                     ChannelLayout = ChannelLayouts.FromWaveMask(_channels == 1 ? 4u : 3u, _channels),
                 });
-                if (_info.IsAllWithheld && _done == 0)
-                {
-                    _context.WithholdFromMeasurements(0, _total);
-                }
-
                 // Lossless versions 1 to 3 shift their words up unchecked; the CRC is over the words before.
                 _outOfRange.Confine(_output, BatchSamples, _channels, got, _info.OutputBits, _done, frame, unit: _bitstreamNode ??= BitstreamNode());
                 _sink.Write(new PcmBlock(_done, got, _channels, BatchSamples, _output));
@@ -262,8 +257,17 @@ internal sealed partial class LegacyStreamDecoder : IFrameDecoder
             if (HasCorrection)
             {
                 ReportCorrection();
-                _info.IsCorrectionUnproven = _isCrcFailed || _info.IsCorrectionShort;
-                _info.IsLossyCrcFailed = (uint)(_isCorrecting ? _lossyCrc : _crc) != _header.Crc;
+                if (_isCrcFailed || _info.IsCorrectionShort)
+                {
+                    if ((uint)(_isCorrecting ? _lossyCrc : _crc) == _header.Crc)
+                    {
+                        _info.IsCorrectionUnproven = true;
+                    }
+                    else
+                    {
+                        _info.UnprovenReason = "the CRC of the whole stream's audio fails both with and without the correction file, which does not say where the damage is";
+                    }
+                }
                 if (_info.IsCorrectionShort)
                 {
                     _context.AddFinding(Severity.Warning, "wavpack.legacy-correction-ended",
@@ -286,6 +290,7 @@ internal sealed partial class LegacyStreamDecoder : IFrameDecoder
             }
             else if (_isCrcFailed)
             {
+                _info.UnprovenReason = "the CRC of the whole stream's audio fails, which does not say where the damage is";
                 _context.AddFinding(Severity.Warning, "wavpack.legacy-crc-mismatch",
                     $"The decoded audio has the CRC {(uint)_crc:x8}, but the header stores {_header.Crc:x8}: the audio differs from what the encoder read (or the file is damaged).",
                     new Node("Audio CRC", _header.At + 20, 4));
@@ -302,6 +307,12 @@ internal sealed partial class LegacyStreamDecoder : IFrameDecoder
                 _afterLength = 0;
                 AddAfter(_input.AsSpan(_pos, _end - _pos));
             }
+        }
+
+        // The data ending early, at a code it cannot hold or read from the fill after it, is as unlocated as a CRC.
+        if (!_info.HasNoSampleCount && (_hitEnd || (_isEof && _done < _total)))
+        {
+            _info.UnprovenReason = "the stream's data ends before its samples are decoded, so what was decoded may be wrong from anywhere on";
         }
     }
 
