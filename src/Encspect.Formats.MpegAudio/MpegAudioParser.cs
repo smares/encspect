@@ -2185,6 +2185,7 @@ public sealed partial class MpegAudioParser : IFormatParser, ICodecParser
         private const byte MainDataFlag = 64;
         private const byte HeaderMainDataFlag = 128;
         private const ushort InDoubtFlag = 256;
+        private const ushort FailedElementFlag = 512;
 
         private readonly ushort _crc;
         private readonly ushort _computedCrc;
@@ -2250,6 +2251,13 @@ public sealed partial class MpegAudioParser : IFormatParser, ICodecParser
         {
             get => (_flags & InDoubtFlag) != 0;
             init => _flags = value ? (ushort)(_flags | InDoubtFlag) : _flags;
+        }
+
+        // An mp3PRO element that starts in the frame fails its CRC or cannot be read: the frame counts as one whose own CRC fails.
+        public bool HoldsFailedElement
+        {
+            get => (_flags & FailedElementFlag) != 0;
+            init => _flags = value ? (ushort)(_flags | FailedElementFlag) : _flags;
         }
 
         public bool IsMultichannelCandidate
@@ -2549,7 +2557,7 @@ public sealed partial class MpegAudioParser : IFormatParser, ICodecParser
             {
                 bool isEarlier = Runs[i].Offset < position;
                 Entry earlier = isEarlier ? FrameAt(Runs[i].Offset) : default;
-                failsCheck = FailsContainerCheck(Runs[i].Offset, Runs[i].Length) || earlier.FailsCrc;
+                failsCheck = FailsContainerCheck(Runs[i].Offset, Runs[i].Length) || earlier.FailsCrc || earlier.HoldsFailedElement;
                 isDamaged |= earlier.IsInDoubt;
             }
 

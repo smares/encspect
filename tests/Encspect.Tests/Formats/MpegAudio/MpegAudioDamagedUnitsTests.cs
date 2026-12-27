@@ -387,6 +387,25 @@ public class MpegAudioDamagedUnitsTests
         Assert.Equal(frames.Select(f => f.Offset), left.Select(f => f.Offset));
     }
 
+    // A damaged mp3PRO element lies in the bytes of a frame before the one it belongs to: the frame that holds its start is left out whole, core included.
+    [Fact]
+    public void TheFrameThatHoldsADamagedMp3ProElementIsLeftOut()
+    {
+        const string name = "external-musicmatch10-mp3pro-44k-cbr32.mp3";
+        byte[] data = File.ReadAllBytes(Path.Combine(Fixtures.FixtureDirectory, "mpeg-audio/mp3pro", name));
+        using var undamaged = new MemoryStream(data);
+        Report intact = Analyzer.CreateDefault().Analyze(name, undamaged, new AnalysisOptions());
+        Node[] elements = [.. Walk(intact.Root).Where(n => n.Name == "SBR Element")];
+        data[elements[60].Offset + 1] ^= 0x10;
+
+        (Report report, _) = Analyze(name, data);
+
+        Assert.Contains(report.Findings, f => f.Code == "mpeg-audio.mp3pro-crc-mismatch");
+        Assert.Equal(2304L, report.Streams[0].Measurements!.WithheldByReason[WithholdReason.ChecksumFailed]);
+    }
+
+    private static IEnumerable<Node> Walk(Node node) => node.Children.SelectMany(Walk).Prepend(node);
+
     // The same in the records of a DCC-Studio file: bytes inserted, so that the next record is not where this one ends, and mode bits damaged to one channel.
     [Theory]
     [InlineData(true)]

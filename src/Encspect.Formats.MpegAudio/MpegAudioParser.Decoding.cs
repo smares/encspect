@@ -581,6 +581,7 @@ public sealed partial class MpegAudioParser
                 Mp3ProPlan? plan = pro is { IsMp3Pro: true } ? new Mp3ProPlan(pro, state.Build.Store) : null;
                 PlusVScan? plusV = state.Build.PlusVScans.FirstOrDefault(p => p.FirstFrame >= start && p.FirstFrame < end);
                 PlusVPlan? plus = plusV is { IsCoreAlone: false } ? new PlusVPlan(plusV, state.Build.Store) : null;
+                List<long> failedElements = plan is not null ? FailedElements(pro!, frames) : [];
                 IDecodeSession? session = null;
                 bool isPending = _afterGap.Contains(start);
                 long position = 0;
@@ -651,14 +652,40 @@ public sealed partial class MpegAudioParser
                         spatial.Current = surround!.FindRecord(i);
                     }
 
-                    if (FeedLayer3(session, state, entry, header, firstSample, header.Samples * scale, isPending || state.Build.FollowsLoss(entry.Offset), spatial is not null))
+                    // A frame that holds the start of a failed or invalid mp3PRO element is left out whole, core included, as one whose own CRC fails (docs/design/measured-bound.md).
+                    int failed = failedElements.BinarySearch(entry.Offset);
+                    failed = failed < 0 ? ~failed : failed;
+                    if (failed < failedElements.Count && failedElements[failed] < entry.Offset + entry.Length)
                     {
-                        frames.Set(i, entry with { IsInDoubt = true });
+                        frames.Set(i, entry with { HoldsFailedElement = true });
+                    }
+
+                    if (FeedLayer3(session, state, frames[i], header, firstSample, header.Samples * scale, isPending || state.Build.FollowsLoss(entry.Offset), spatial is not null))
+                    {
+                        frames.Set(i, frames[i] with { IsInDoubt = true });
                     }
 
                     isPending = false;
                 }
             }
+        }
+
+        // Where the elements that fail their CRC, or cannot be read, start, in ascending order. An element of a frame whose main data are not available, as of the encoders' frame near
+        // the end with a main_data_begin of all ones (docs/design/mp3pro.md), is not where it was looked for, so it says nothing about the frame it was read from.
+        private static List<long> FailedElements(Mp3ProScan pro, ChunkedList<Entry> frames)
+        {
+            var starts = new List<long>();
+            for (int r = 0; r < pro.Records.Count; r++)
+            {
+                SbrRecord record = pro.Records[r];
+                if (record.HasElement && frames[record.Frame].HasMainData && ((record.Flags & SbrFlags.CrcFailed) != 0 || record.FindingReason == SbrReason.ReadFailed))
+                {
+                    starts.Add(record.Offset);
+                }
+            }
+
+            starts.Sort();
+            return starts;
         }
 
         private bool FeedLayer3(IDecodeSession session, StreamState state, in Entry entry, MpegHeader header, long firstSample, int samples, bool followsGap, bool takesHeaderFrame = false)
@@ -699,7 +726,7 @@ public sealed partial class MpegAudioParser
             }
 
             bool isUnreadable = (facts.Problems & (WalkProblems.Unreadable | WalkProblems.PartsExceedData)) != 0;
-            WithholdReason? doubt = state.Build.DoubtOfMainData(entry.RunsBefore, entry.RunsAfter, entry.Offset, entry.FailsCrc || state.Build.FailsContainerCheck(entry.Offset, entry.Length), entry.IsInDoubt);
+            WithholdReason? doubt = state.Build.DoubtOfMainData(entry.RunsBefore, entry.RunsAfter, entry.Offset, entry.FailsCrc || entry.HoldsFailedElement || state.Build.FailsContainerCheck(entry.Offset, entry.Length), entry.IsInDoubt);
             session.Decode(new CodedFrame(new MappedBytes(_frame.AsMemory(0, length), file), "Frame", firstSample, samples)
             {
                 IsWalked = !lent.IsEmpty && !isUnreadable,
