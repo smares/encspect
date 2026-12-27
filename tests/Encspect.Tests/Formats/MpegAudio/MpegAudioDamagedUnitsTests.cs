@@ -371,6 +371,37 @@ public class MpegAudioDamagedUnitsTests
         Assert.True(report.Streams[0].Measurements!.WithheldByReason.AfterGap > 0);
     }
 
+    // Bytes before a VBR header frame take nothing from the audio: the stream starts with that frame.
+    [Theory]
+    [InlineData("external-fhg-surround-vbr.mp3")]
+    [InlineData("mp3-surround/external-mp3sx-lame-v2-xing.mp3")]
+    [InlineData("external-lame3995-vbr.mp3")]
+    public void AStreamThatStartsWithItsVbrHeaderFrameStartsWhole(string name)
+    {
+        byte[] data = File.ReadAllBytes(Path.Combine(Fixtures.FixtureDirectory, "mpeg-audio", name));
+        using var undamaged = new MemoryStream(data);
+        Node first = Walk(Analyzer.CreateDefault().Analyze(name, undamaged, new AnalysisOptions()).Root).First(n => n.Kind == NodeKind.Frame);
+
+        (Report report, _) = Analyze(name, [.. data[..(int)first.Offset], .. new byte[100], .. data[(int)first.Offset..]]);
+
+        Assert.Equal(0L, report.Streams[0].Measurements!.WithheldByReason.AfterGap);
+    }
+
+    // A header damaged to one channel is 15 bytes of side information shorter, which shifts where the main data of every frame counted back through it start, whether or not they use its bytes.
+    [Fact]
+    public void AFrameWhoseMainDataStartBeyondADamagedHeaderIsInDoubt()
+    {
+        byte[] data = File.ReadAllBytes(Path.Combine(Fixtures.FixtureDirectory, "mpeg-audio", "external-lame3995-vbr.mp3"));
+        using var undamaged = new MemoryStream(data);
+        Node damaged = Walk(Analyzer.CreateDefault().Analyze("lame.mp3", undamaged, new AnalysisOptions()).Root).Where(n => n.Kind == NodeKind.Frame).ElementAt(69);
+        data[damaged.Offset + 3] |= 0xC0;
+
+        (Report report, _) = Analyze("lame.mp3", data);
+
+        // The damaged frame, the frames that read through it and the 96 samples of the next one that depend on them.
+        Assert.Equal(3456L, report.Streams[0].Measurements!.WithheldByReason.DamagedData);
+    }
+
     // A flipped bit of the bitrate index doubles a frame's length, so that it holds the next one: the frame is cut at the header that stands at the old spacing.
     [Fact]
     public void AFrameThatABitrateBitMakesHoldTheNextOneIsCut()
@@ -396,7 +427,7 @@ public class MpegAudioDamagedUnitsTests
         using var undamaged = new MemoryStream(data);
         Report intact = Analyzer.CreateDefault().Analyze(name, undamaged, new AnalysisOptions());
         Node[] elements = [.. Walk(intact.Root).Where(n => n.Name == "SBR Element")];
-        data[elements[60].Offset + 1] ^= 0x10;
+        data[elements[60].Offset + 4] ^= 0x10;
 
         (Report report, _) = Analyze(name, data);
 

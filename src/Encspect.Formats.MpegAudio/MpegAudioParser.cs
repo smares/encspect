@@ -2555,24 +2555,28 @@ public sealed partial class MpegAudioParser : IFormatParser, ICodecParser
             bool isDamaged = isInDoubt || ReadsAcrossGap(position);
             for (int i = first; i < end && !failsCheck; i++)
             {
-                bool isEarlier = Runs[i].Offset < position;
-                Entry earlier = isEarlier ? FrameAt(Runs[i].Offset) : default;
-                failsCheck = FailsContainerCheck(Runs[i].Offset, Runs[i].Length) || earlier.FailsCrc || earlier.HoldsFailedElement;
-                isDamaged |= earlier.IsInDoubt;
+                failsCheck = FailsContainerCheck(Runs[i].Offset, Runs[i].Length);
+            }
+
+            // Every frame main_data_begin counts through, whether or not the frame uses its bytes: a damaged header there shifts where the main data start.
+            for (int i = first < end ? FrameFrom(Runs[first].Offset) : Frames.Count; i < Frames.Count && Frames[i].Offset < position && !failsCheck; i++)
+            {
+                failsCheck = Frames[i] is { IsGap: false, FailsCrc: true } or { IsGap: false, HoldsFailedElement: true };
+                isDamaged |= Frames[i] is { IsGap: false, IsInDoubt: true };
             }
 
             return failsCheck ? WithholdReason.ChecksumFailed : isDamaged ? WithholdReason.DamagedData : null;
         }
 
-        // The frame that holds the byte at offset, or the default entry. Frames lie in the order of their offsets.
-        private Entry FrameAt(long offset)
+        // The index of the frame that holds the byte at offset, or of the next one where none does. Frames lie in the order of their offsets.
+        private int FrameFrom(long offset)
         {
             int low = 0;
             int high = Frames.Count;
             while (low < high)
             {
                 int mid = (low + high) >>> 1;
-                if (Frames[mid].Offset <= offset)
+                if (Frames[mid].Offset + Frames[mid].Length <= offset)
                 {
                     low = mid + 1;
                 }
@@ -2582,7 +2586,7 @@ public sealed partial class MpegAudioParser : IFormatParser, ICodecParser
                 }
             }
 
-            return low > 0 && Frames[low - 1] is { IsGap: false } frame && offset < frame.Offset + frame.Length ? frame : default;
+            return low;
         }
 
         // Whether any of the frame's bytes [position, position + length) comes from such a packet.
