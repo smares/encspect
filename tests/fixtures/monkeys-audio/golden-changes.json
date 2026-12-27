@@ -1,15 +1,6 @@
 {
-  "goldens": [
-    "tests/fixtures/monkeys-audio/"
-  ],
-  "renamed": [
-    {
-      "parent": [
-        "Monkey's Audio",
-        "Statistics"
-      ],
-      "from": "Stored Frame CRCs",
-      "to": "Stored Frame Checksums"
-    }
-  ]
+ "goldens": ["tests/fixtures/monkeys-audio/"],
+ "changed": [
+  {"scope": "stream", "fields": ["channelMode"], "reason": "The channel mode of two channels is Stereo or Joint stereo."}
+ ]
 }

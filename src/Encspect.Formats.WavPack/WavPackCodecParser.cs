@@ -603,7 +603,7 @@ public sealed class WavPackCodecParser : ICodecParser
                 CodingClass = first.IsHybrid ? CodingClass.Hybrid : _hasLossyBlocks ? null : CodingClass.Lossless,
                 SampleRate = _rate,
                 Channels = _channels,
-                ChannelMode = Summary.ChannelModeOf(_channels, _stereoBlocks, _jointStereoBlocks),
+                ChannelMode = Summary.ChannelModeOf(_channels, _jointStereoBlocks),
                 ChannelLayout = ChannelLayouts.FromWaveMask(_channelMask, _channels),
                 BitsPerSample = first.IsDsd ? 1 : first.IsFloat ? 32 : shifted > 0 ? shifted : null,
                 Samples = _samples * (first.IsDsd ? 8 : 1),

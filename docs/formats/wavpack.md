@@ -75,6 +75,7 @@ The parsers state the class. WavPack lossless is lossless coding; a hybrid file 
 ## Channel layout
 
 - From the channel mask of the channel info sub-block (WAVEFORMATEXTENSIBLE speaker bits).
+- The channel mode of two channels is "Joint stereo" where any stereo block has the joint stereo (mid/side) flag, else "Stereo"; "Stereo Coding" counts the blocks of each. In versions 1 to 3 it follows the header: "Joint stereo" for mid/side and adaptive stereo.
 - Without a mask: mono and stereo from the flags, and discrete channels otherwise. A channel info of a count of 0 and no mask is accepted by libwavpack and counts as none.
 - libwavpack settles the channels when it reaches the first audio block that passes its block check (its open loop skips a block whose checksum fails, for instance): from the channel info of that block (or of a metadata block before it that passes) that gives channels, else from the block's flags (mono or stereo, mask 4 or 3). It checks that channel info fully (the count against the streams, the speakers of the mask against the count).
 - A channel info after that point only has to be 1 to 7 bytes long and never changes the channels. One that fails the other checks is therefore not reported as refused; one that gives other channels or another mask than the settled ones is `wavpack.channel-info-ignored`.
