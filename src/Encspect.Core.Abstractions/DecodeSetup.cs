@@ -54,6 +54,14 @@ public sealed record DecodeSetup
 
     // True where the stream's audio is checked together with its correction file, a consistent pair (StreamVerification.IsCorrected).
     public bool HasCorrection { get; init; }
+
+    // Set for a session that only measures: its measurements replace those of the named session's stream. A parser uses it where a check known only at the end says that the
+    // audio that session measured cannot be trusted and another decode of the same coded data can: it starts this session after that one's Finish, feeds it as any other and
+    // calls Finish with no checksums. The host takes nothing from it but the measurements: no verification, nothing to the front end's sink and no finding but an error. Its
+    // decoding earns work as any session's; its measurements have a budget of their own, of the size of the analysis's, which all such sessions share. A session is replaced once
+    // at most; where nothing is measured or one has replaced it already, the new session decodes nothing. Where the new session does not end with the stream measured, the stream
+    // has no figures, and the record says why: the replaced ones never come back.
+    public IDecodeSession? ReplacesMeasurementsOf { get; init; }
 }
 
 // The unit the coding decodes one at a time, as the parser read it: a frame, a block or an access unit; a packet where

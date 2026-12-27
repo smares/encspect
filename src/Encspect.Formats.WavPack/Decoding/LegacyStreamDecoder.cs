@@ -57,6 +57,10 @@ internal sealed partial class LegacyStreamDecoder : IFrameDecoder
     private readonly int[] _sample = new int[4];
     private readonly int[] _weight = new int[2];
     private int _crc;
+
+    // With a correction file, the CRC of the lossy audio as well, which the header's first CRC is of; _isCorrecting says whether the mode reads the correction at all.
+    private int _lossyCrc;
+    private readonly bool _isCorrecting;
     private int _m;
     private int _sumLevel;
     private int _leftLevel;
@@ -125,6 +129,7 @@ internal sealed partial class LegacyStreamDecoder : IFrameDecoder
             _maxShifted = (_maxValue = 32767 >> _shift) << _shift;
         }
 
+        _isCorrecting = info.HasCorrection && (_flags & LegacyHeader.FastFlag) == 0 && (_flags & (LegacyHeader.HighFlag | LegacyHeader.NewHighFlag)) != 0;
         InitPasses();
         _workPasses = (_version == 3 && _bits == 0 ? (_flags & LegacyHeader.HighFlag) != 0 : _version == 3 && (_flags & (LegacyHeader.HighFlag | LegacyHeader.NewHighFlag)) != 0 && (_flags & LegacyHeader.FastFlag) == 0) ? _passes.Length : 0;
         _bitrate = _isMono ? _bits - 768 : (_bits / 2) - 768;
@@ -190,6 +195,12 @@ internal sealed partial class LegacyStreamDecoder : IFrameDecoder
                 });
                 // Lossless versions 1 to 3 shift their words up unchecked; the CRC is over the words before.
                 _outOfRange.Confine(_output, BatchSamples, _channels, got, _info.OutputBits, _done, frame, unit: _bitstreamNode ??= BitstreamNode());
+                // Versions 1 and 2 state no CRC, and their lossless words are not clamped: a sample outside the depth is what reveals damage.
+                if (_version < 3 && _outOfRange.Count > 0)
+                {
+                    _info.UnprovenReason = "decoded samples lie outside the bits per sample, which shows damage that nothing places";
+                }
+
                 _sink.Write(new PcmBlock(_done, got, _channels, BatchSamples, _output));
                 _done += got;
                 produced += got;
@@ -252,6 +263,17 @@ internal sealed partial class LegacyStreamDecoder : IFrameDecoder
             if (HasCorrection)
             {
                 ReportCorrection();
+                if (_isCrcFailed || _info.IsCorrectionShort)
+                {
+                    if ((uint)(_isCorrecting ? _lossyCrc : _crc) == _header.Crc)
+                    {
+                        _info.IsCorrectionUnproven = true;
+                    }
+                    else
+                    {
+                        _info.UnprovenReason = "the CRC of the whole stream's audio fails both with and without the correction file, which does not say where the damage is";
+                    }
+                }
                 if (_info.IsCorrectionShort)
                 {
                     _context.AddFinding(Severity.Warning, "wavpack.legacy-correction-ended",
@@ -274,6 +296,7 @@ internal sealed partial class LegacyStreamDecoder : IFrameDecoder
             }
             else if (_isCrcFailed)
             {
+                _info.UnprovenReason = "the CRC of the whole stream's audio fails, which does not say where the damage is";
                 _context.AddFinding(Severity.Warning, "wavpack.legacy-crc-mismatch",
                     $"The decoded audio has the CRC {(uint)_crc:x8}, but the header stores {_header.Crc:x8}: the audio differs from what the encoder read (or the file is damaged).",
                     new Node("Audio CRC", _header.At + 20, 4));
@@ -290,6 +313,12 @@ internal sealed partial class LegacyStreamDecoder : IFrameDecoder
                 _afterLength = 0;
                 AddAfter(_input.AsSpan(_pos, _end - _pos));
             }
+        }
+
+        // The data ending early, at a code it cannot hold or read from the fill after it, is as unlocated as a CRC.
+        if (!_info.HasNoSampleCount && (_hitEnd || (_isEof && _done < _total)))
+        {
+            _info.UnprovenReason = "the stream's data ends before its samples are decoded, so what was decoded may be wrong from anywhere on";
         }
     }
 

@@ -63,6 +63,16 @@ public class WavPackFindingTests
         ["wavpack.payload-not-analyzed"] = () => [.. "PKTS"u8, 0xFF, 0xFF, .. new byte[100]],
     };
 
+    // Findings that measuring a WavPack 3 pair raises, and the main and correction files that raise each.
+    private static readonly Dictionary<string, Func<(byte[] Main, byte[] Correction)>> PairCrafts = new()
+    {
+        ["wavpack.legacy-correction-not-measured"] = () =>
+        {
+            byte[] correction = File.ReadAllBytes(WavPackBuilder.FixturePath("legacy/external-wv397-hybrid-320-correction-wvc.wvc"));
+            return (File.ReadAllBytes(WavPackBuilder.FixturePath("legacy/external-wv397-hybrid-320-correction.wv")), correction[..(correction.Length / 2)]);
+        },
+    };
+
     private static byte[] OversizedSet(bool hasMd5)
     {
         byte[] block = WavPackBuilder.Blocks("external-lossless-16-mono.wv")[0];
@@ -123,6 +133,8 @@ public class WavPackFindingTests
         Assert.DoesNotContain(report.Findings, f => f.Code is "parse.failed" or "decode.failed");
     }
 
+    public static TheoryData<string> PairCodes => [.. PairCrafts.Keys.Order(StringComparer.Ordinal)];
+
     public static TheoryData<string> Codes => [.. Crafts.Keys.Order(StringComparer.Ordinal)];
 
     public static TheoryData<string> DecodedCodes => [.. DecodedCrafts.Keys.Order(StringComparer.Ordinal)];
@@ -139,6 +151,19 @@ public class WavPackFindingTests
         Assert.NotNull(finding.Path);
         Assert.DoesNotContain(report.Findings, f => f.Code is "parse.failed" or "decode.failed");
         Assert.All(report.Findings, f => Assert.NotNull(f.Path));
+    }
+
+    [Theory]
+    [MemberData(nameof(PairCodes))]
+    public void CraftedPairRaisesTheFindingWhenMeasured(string code)
+    {
+        (byte[] main, byte[] correction) = PairCrafts[code]();
+        var options = new AnalysisOptions { Decoding = new DecodeOptions { Measure = new MeasureOptions() }, Companions = CompanionSource.From(_ => new MemoryStream(correction)) };
+
+        Report report = Analyzer.CreateDefault().Analyze("crafted.wv", new MemoryStream(main), options);
+
+        Assert.NotNull(Assert.Single(report.Findings, f => f.Code == code).Path);
+        Assert.DoesNotContain(report.Findings, f => f.Code is "parse.failed" or "decode.failed");
     }
 
     [Theory]

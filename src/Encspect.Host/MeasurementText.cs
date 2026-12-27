@@ -523,7 +523,7 @@ public static class MeasurementText
         string channels = m.Channels == m.ChannelsMeasured
             ? Counts.Of(m.Channels, "channel", "channels")
             : $"{Counts.Of(m.Channels, "channel", "channels")} ({m.ChannelsMeasured} measured)";
-        string text = $"{duration}{(isLossy ? " (lossy stream)" : string.Empty)} of {channels}{(m.Conversion is { } conversion ? "; " + ConversionText(conversion) : string.Empty)}";
+        string text = $"{duration}{(isLossy || m.IsOfLossyAudio ? " (lossy stream)" : string.Empty)} of {channels}{(m.Conversion is { } conversion ? "; " + ConversionText(conversion) : string.Empty)}";
         if (m.Gaps > 0 && (m.LostSamples > 0 || m.WithheldSamples == 0))
         {
             text += $"; {Counts.Of(m.Gaps, "gap", "gaps")} skipped {Counts.Of(m.LostSamples, "sample", "samples")}";

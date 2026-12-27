@@ -213,6 +213,29 @@ WMA Voice keeps the older rule of the design (two decoders, one from the state b
 | Cut Matroska file with Windows Media Audio | build | if the Segment's stated size runs past the end of the file and the cut lies in a Cluster, the codec parser is told that audio is missing at the end. A cut in the Cues or Tags has lost none |
 | Matroska cut right after the Cues with more data stated behind | open | the Segment's stated size says more would follow, but not whether audio; the last frames are measured as at the end of the stream |
 
+### WavPack 1 to 3, as built
+
+These versions have no per-unit check, so a stream that shows damage cannot be trusted anywhere. One flipped bit is enough to make the data end early, with up to 44,912 LSB off (a lossy stream alone as much as a pair), and nothing tells that from a file that was cut.
+
+- **Nothing is measured** where either shows, in lossless, lossy and hybrid streams alike:
+    - the CRC of version 3 fails;
+    - the data end before the stated samples: a code the bitstream no longer holds, or one read from the fill after it;
+    - in versions 1 and 2, which state no CRC, a decoded sample lies outside the bit depth.
+- **The report:** the record is "not measured", with the reason and the count of the decoded samples, all withheld as "checksum failed". The rest of the stated samples are lost. The host does it on `IDecodeSession.LeaveOutMeasurements`, with no second decode. Verification, findings and the sink's audio stay.
+- **No sample count:** a count of all ones (the header's in version 3, the data chunk's size in versions 1 and 2) says the length is unknown, and the data's end says nothing. Such a stream is measured as before.
+- **No CRC:** versions 1 and 2 state none. Their lossless words are not clamped, so a decoded sample outside the bit depth (`wavpack.sample-out-of-range`) reveals damage, and nothing of such a stream is measured either: no intact legacy fixture has one, 268 of 380 flipped bits give one. Damage that nothing reveals is measured.
+
+### WavPack 3 with a correction file, as built
+
+- **When:** the second CRC fails, or the correction bitstream ends before the samples do, while the first CRC, of the lossy audio, holds. The first pass computes that CRC too (a sample before its correction is added). Where it fails as well, or the data end early, nothing is measured, as above.
+- **The second decode:** the parser starts a second session and feeds it the stream again without the correction file (`DecodeSetup.ReplacesMeasurementsOf`). Its figures take the place of the first session's. An intact pair, and an analysis that does not measure, decode once.
+    - It has no verification, no tallies, no findings of its own (an error's stays) and writes nothing to the front end's sink, which keeps the corrected audio.
+    - A session is replaced once at most.
+    - Where it is stopped, fails or is left unfinished, the stream has no figures and the record says why. The figures of the corrected audio never come back.
+- **The report:** `wavpack.legacy-correction-not-measured` (info); the "Measured" line reads "(lossy stream)".
+- **Work:** the second decode earns its allowance from the bytes it is fed, as any session does. Its measurements have a budget of their own, of the size of the analysis's, which all replacing sessions share, so measuring costs at most twice.
+- **Cost:** a failing pair is decoded twice. One measurer is held at a time.
+
 ## Parts and order
 
 Each part takes its cases' `Known` out of the test. All but the last are independent.
@@ -224,7 +247,7 @@ Each part takes its cases' `Known` out of the test. All but the last are indepen
 5. **WMA Professional, GSM 6.10 and the cut Matroska file.** Built.
     - Left out after one damaged frame in WMA. Medians at 200 places for each fixture, lost and failed frame: WMA Standard 46 ms and 46 ms; WMA Professional 43 ms and 43 ms, and in its 32 kbit/s mode 0.66 s after a failed one. At most: WMA Standard 151 ms (its first packet lost) and 64 ms; WMA Professional 0.12 s and 0.09 s, but in its 32 kbit/s mode 1.11 s and 1.17 s.
 6. **mp3HD's numbering.**
-7. **WavPack 3.**
+7. **WavPack 3.** Built.
 8. **WMA Voice and xHE-AAC's ACELP,** after part 1, with its helper.
 
 At the end [damaged-units.md](damaged-units.md) and the table in [lossy-decoders.md](lossy-decoders.md#withheld-output) get the figure of each format.
