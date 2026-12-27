@@ -594,6 +594,11 @@ public sealed partial class MpegAudioParser : IFormatParser, ICodecParser
             placement = state.Reservoir.Add(header, index, position, position + available, dataOffset,
                 (int)(position + available - dataOffset), info.MainDataBegin.Value, info.MainDataLength, available < length,
                 lostBytes: (int)(length - available), minimumFrameBytes: header.IsFreeFormat ? length : new MpegHeader((header.Raw & ~0xF000u) | 0x1000u).FrameLength());
+            if (placement.Value.Problem == MainDataProblem.AcrossGap)
+            {
+                build.AcrossGap.Add(position);
+            }
+
             frame = frame with
             {
                 Data = build.Store.Add(sideInfo),
@@ -660,7 +665,7 @@ public sealed partial class MpegAudioParser : IFormatParser, ICodecParser
         frame = frame with { RunsAfter = build.Runs.Count };
         if (vbr is null && !feed.IsLimited)
         {
-            (int codedLines, int overruns, int intensityLine, bool isUnreadable) = feed.Feed(state, index, position, available, length, isComplete, header, placement, runsBefore, frame.FailsCrc || build.FailsContainerCheck(position, available) || build.RunsFailContainerCheck(runsBefore, build.Runs.Count));
+            (int codedLines, int overruns, int intensityLine, bool isUnreadable) = feed.Feed(state, index, position, available, length, isComplete, header, placement, runsBefore, frame.FailsCrc || build.FailsContainerCheck(position, available) || build.ReadsFailedBytes(runsBefore, build.Runs.Count, position) || build.ReadsAcrossGap(position));
             if (codedLines >= 0)
             {
                 frame = frame with { CodedLines = codedLines, IntensityLine = intensityLine };
@@ -2299,6 +2304,33 @@ public sealed partial class MpegAudioParser : IFormatParser, ICodecParser
 
         public ChunkedList<MainDataRun> Runs { get; } = new();
 
+        // The Layer III frames that could not be read, in the order of their offsets: what is wrong in one may be in the main data it holds for later frames too.
+        public ChunkedList<ByteRange> Unreadable { get; } = new();
+
+        // The offsets of the frames whose main data reach back over bytes that are no frame's (MainDataProblem.AcrossGap), in order: where sync was lost inside the reservoir, a decoder
+        // cannot tell how many bytes of main data are missing, so what these frames read is in doubt as if it failed a checksum.
+        public ChunkedList<long> AcrossGap { get; } = new();
+
+        public bool ReadsAcrossGap(long position)
+        {
+            int low = 0;
+            int high = AcrossGap.Count;
+            while (low < high)
+            {
+                int mid = (low + high) >>> 1;
+                if (AcrossGap[mid] < position)
+                {
+                    low = mid + 1;
+                }
+                else
+                {
+                    high = mid;
+                }
+            }
+
+            return low < AcrossGap.Count && AcrossGap[low] == position;
+        }
+
         public bool HasMultichannel { get; set; }
 
         // Whether the frames lie in the records of a DCC-Studio file (MpegAudioParser.Records.cs), with what its start states and the first frame's header.
@@ -2340,23 +2372,61 @@ public sealed partial class MpegAudioParser : IFormatParser, ICodecParser
 
         public bool FollowsLoss(long offset) => Losses is { } losses && losses.BinarySearch(offset) >= 0;
 
-        // Whether any main-data byte the frame just added reads (its runs from index first, which reach back into earlier frames through the reservoir) comes from such a packet.
-        public bool RunsFailContainerCheck(int first, int end)
+        // Whether any main-data byte a frame reads (its runs from index first to end, which reach back into earlier frames through the reservoir) comes from such a packet, from a frame whose own CRC
+        // fails (it covers no main data, so what is wrong there may be anywhere in the frame) or from one that could not be read (docs/design/measured-bound.md). Only earlier frames count: the
+        // frame's own failures are flagged by the caller.
+        public bool ReadsFailedBytes(int first, int end, long position)
         {
-            if (Failing is null)
-            {
-                return false;
-            }
-
             for (int i = first; i < end; i++)
             {
-                if (FailsContainerCheck(Runs[i].Offset, Runs[i].Length))
+                if (FailsContainerCheck(Runs[i].Offset, Runs[i].Length) || (Runs[i].Offset < position && (IsInFrameThatFailsItsCrc(Runs[i].Offset) || IsInUnreadableFrame(Runs[i].Offset))))
                 {
                     return true;
                 }
             }
 
             return false;
+        }
+
+        // Frames lie in the order of their offsets; a run is of one frame's bytes.
+        private bool IsInFrameThatFailsItsCrc(long offset)
+        {
+            int low = 0;
+            int high = Frames.Count;
+            while (low < high)
+            {
+                int mid = (low + high) >>> 1;
+                if (Frames[mid].Offset <= offset)
+                {
+                    low = mid + 1;
+                }
+                else
+                {
+                    high = mid;
+                }
+            }
+
+            return low > 0 && Frames[low - 1] is { IsGap: false, FailsCrc: true } frame && offset < frame.Offset + frame.Length;
+        }
+
+        private bool IsInUnreadableFrame(long offset)
+        {
+            int low = 0;
+            int high = Unreadable.Count;
+            while (low < high)
+            {
+                int mid = (low + high) >>> 1;
+                if (Unreadable[mid].Offset <= offset)
+                {
+                    low = mid + 1;
+                }
+                else
+                {
+                    high = mid;
+                }
+            }
+
+            return low > 0 && offset < Unreadable[low - 1].Offset + Unreadable[low - 1].Length;
         }
 
         // Whether any of the frame's bytes [position, position + length) comes from such a packet.

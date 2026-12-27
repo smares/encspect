@@ -95,11 +95,26 @@ public class MeasuredBoundTests(ITestOutputHelper output)
     [InlineData("ac3/eac3-signal-transient-far.eac3", "e-ac-3", DamageKind.ZeroedUnit, 11, -1)]
     [InlineData("ac3/eac3-signal-transient-far.eac3", "e-ac-3", DamageKind.LostUnit, 6, -1)]
     [InlineData("dts/subframes-huffman.dts", "dts", DamageKind.LostUnit, 1, -1)]
+    // The padding bit: the frame is one byte short, and the frames after it reach back over the byte that is left over.
+    [InlineData("mpeg-audio/external-lame-nogap-second.mp3", "mpeg-audio", DamageKind.FlippedUnit, 16, 22)]
     internal void WhatIsMeasuredAfterThisDamageIsTheUndamagedDecode(string file, string codec, DamageKind kind, int unit, int bit)
     {
         var bench = new DamageBench(Path.GetFileName(file), File.ReadAllBytes(Path.Combine(Fixtures.FixtureDirectory, file)), codec) { Bits = bit < 0 ? null : [bit] };
 
         DamageOutcome outcome = bench.Apply(new Damage(kind, unit, 0));
+
+        Assert.True(outcome.LargestInStep <= DamageRule.MaximumLsb, string.Create(CultureInfo.InvariantCulture, $"{outcome.LargestInStep:F1} LSB off"));
+    }
+
+    // Layer III frames after a damaged one that read main data out of its bytes: one that fails its CRC-16 and one that cannot be read. The seeds are flips of several bits.
+    [Theory]
+    [InlineData("mpeg-audio/external-lame-crc-tag.mp3", "mpeg-audio", 12, 378)]
+    [InlineData("mpeg-audio/external-lame380w-cbr.mp3", "mpeg-audio", 50, 1557)]
+    internal void WhatIsMeasuredAfterTheseFlippedBitsIsTheUndamagedDecode(string file, string codec, int unit, int seed)
+    {
+        var bench = new DamageBench(Path.GetFileName(file), File.ReadAllBytes(Path.Combine(Fixtures.FixtureDirectory, file)), codec);
+
+        DamageOutcome outcome = bench.Apply(new Damage(DamageKind.FlippedUnit, unit, seed));
 
         Assert.True(outcome.LargestInStep <= DamageRule.MaximumLsb, string.Create(CultureInfo.InvariantCulture, $"{outcome.LargestInStep:F1} LSB off"));
     }

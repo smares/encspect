@@ -16,7 +16,8 @@ public class MpegAudioDamagedUnitsTests
         { "mpeg-audio/layer2/crc-mismatch.mp2", 1152 + 480 },
         { "mpeg-audio/damaged-units/layer1-crc-changed.mp1", 384 + 480 },
         { "mpeg-audio/damaged-units/external-twolame-crc-stereo-crc-changed.mp2", 1152 + 480 },
-        { "mpeg-audio/damaged-units/external-lame-crc-crc-changed.mp3", 1152 + 1056 },
+        // The frame after it reads main data out of its bytes, and is left out with it.
+        { "mpeg-audio/damaged-units/external-lame-crc-crc-changed.mp3", (2 * 1152) + 1056 },
     };
 
     private static (Report Report, string Pcm) Analyze(string name, byte[]? data = null, bool measure = true)

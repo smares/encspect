@@ -240,6 +240,11 @@ public sealed partial class MpegAudioParser
 
                 bool isUnreadable = (facts.Problems & (WalkProblems.Unreadable | WalkProblems.PartsExceedData)) != 0;
                 isLost = isUnreadable;
+                if (isUnreadable)
+                {
+                    state.Build.Unreadable.Add(new ByteRange(position, available));
+                }
+
                 if (isAvailable && !isUnreadable)
                 {
                     codedLines = facts.CodedLines;
@@ -691,12 +696,17 @@ public sealed partial class MpegAudioParser
             }
 
             bool isUnreadable = (facts.Problems & (WalkProblems.Unreadable | WalkProblems.PartsExceedData)) != 0;
+            if (isUnreadable)
+            {
+                state.Build.Unreadable.Add(new ByteRange(entry.Offset, entry.Length));
+            }
+
             session.Decode(new CodedFrame(new MappedBytes(_frame.AsMemory(0, length), file), "Frame", firstSample, samples)
             {
                 IsWalked = !lent.IsEmpty && !isUnreadable,
                 IsUnreadable = isUnreadable || lent.IsEmpty,
                 IsDamaged = (facts.Problems & WalkProblems.HuffmanOverrun) != 0,
-                FailsChecksum = entry.FailsCrc || state.Build.FailsContainerCheck(entry.Offset, entry.Length) || state.Build.RunsFailContainerCheck(entry.RunsBefore, entry.RunsAfter),
+                FailsChecksum = entry.FailsCrc || state.Build.FailsContainerCheck(entry.Offset, entry.Length) || state.Build.ReadsFailedBytes(entry.RunsBefore, entry.RunsAfter, entry.Offset) || state.Build.ReadsAcrossGap(entry.Offset),
                 FollowsGap = followsGap,
             });
         }

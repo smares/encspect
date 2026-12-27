@@ -73,6 +73,8 @@ public readonly record struct CodedFrame(MappedBytes Bytes, string NodeName, lon
     // missing where the format states one. The unit is still decoded and written; the host leaves its positions out of the measurements as
     // withheld samples ("checksum failed") and the measurements resume after them as after a gap. Set beside IsDamaged where that also holds. A codec parser of packets also sets it
     // from MappedBytes.FailsChecksum, the container's own check over the packet (an Ogg page CRC, a Matroska CRC-32 element).
+    // The MPEG audio parser also sets it on a Layer III frame that reads main data that is in doubt: out of a frame that fails its CRC-16 or cannot be read, or back over
+    // bytes that are no frame's (docs/design/measured-bound.md).
     public bool FailsChecksum { get; init; }
 
     // The parser's walk stored the frame's warm-up samples and residuals in the buffers the session lent (Lend), so the
