@@ -10,6 +10,13 @@ An audio file analyzer. This folder holds:
 
 `encspect` and `encspect-gui` are native executables that carry what they need of the .NET runtime; neither needs .NET installed. On x64, `encspect` and `encspect-gui` need a processor with SSSE3, SSE4.1, SSE4.2 and POPCNT (x86-64-v2: Intel Core since Nehalem, 2008, AMD since Bulldozer, 2011, and Jaguar, 2013; not AMD Phenom II, Athlon II or Bobcat, or Intel Atom before Silvermont) and do not start without them.
 
+## System requirements
+
+- **Windows:** Windows 11 (x64 or ARM64), or Windows 10 22H2 (x64). Older versions are not supported or tested. On some, Windows itself stops the programs at the start and names a missing entry point (Windows Vista: `GetCurrentProcessorNumberEx`) or a missing DLL.
+- **macOS:** 15 or later, on Apple silicon or Intel. Older versions are not supported or tested.
+- **Linux:** glibc 2.27 or later (not musl), on x64 or ARM64. The GUI needs libfontconfig and the system's X11 libraries (Wayland ones for `ENCSPECT_GUI_BACKEND=wayland`); the release notes list them.
+- **Processor on x64:** see the paragraph above and "Which download".
+
 ## Which download
 
 The command line tool comes in two builds on x64 (Windows, Linux and Intel Mac), in archives named `encspect-<version>-<platform>` and `encspect-<version>-<platform>-v3`:
@@ -26,7 +33,6 @@ The programs are not signed.
 
 - **Windows:** SmartScreen asks; choose "More info", then "Run anyway". With Smart App Control on (Windows 11), unsigned programs are blocked without that option; the release notes say more.
 - **macOS:** in Terminal, clear the quarantine of this folder first: `xattr -dr com.apple.quarantine <this folder>`. The GUI loads its libraries from the folder, and macOS may refuse each quarantined library separately. Without that, try to open the program, then open System Settings, Privacy & Security, and click "Open Anyway" (available for about an hour), and confirm with your password; a library macOS refuses needs the same approval.
-- **Linux:** glibc 2.27 or later (not musl). The GUI needs libfontconfig and the system's X11 libraries (Wayland ones for `ENCSPECT_GUI_BACKEND=wayland`); the release notes list them.
 
 ## More
 
