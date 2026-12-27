@@ -787,7 +787,7 @@ internal static class Sv7Parser
             Codec = "Musepack SV7",
             SampleRate = rate,
             Channels = 2,
-            ChannelMode = ChannelModeOf(h.MidSide, state.Stereo, state.MidSideBands),
+            ChannelMode = ChannelModeOf(h.MidSide, state.Stereo),
             ChannelLayout = ChannelLayouts.Stereo,
             Samples = samples,
             LostSamples = lost,
@@ -882,9 +882,9 @@ internal static class Sv7Parser
         new("Mid/side stereo", Explain.StereoMidSide) { Topic = Topics.MidSideStereo },
     ];
 
-    // Joint stereo where any subband read is coded as mid and side; where no frame was read, where the header says the frames may.
-    internal static string ChannelModeOf(bool mayUseMidSide, UnitCategoryTally frames, long midSideBands) =>
-        (frames.Units > 0 ? midSideBands > 0 : mayUseMidSide) ? "Joint stereo" : "Stereo";
+    // Follows "Stereo Coding": joint stereo where it counts a mid/side frame; where it counts no frame, where the header says the frames may.
+    internal static string ChannelModeOf(bool mayUseMidSide, UnitCategoryTally frames) =>
+        (frames.Total > 0 ? frames.CountOf(1) > 0 : mayUseMidSide) ? "Joint stereo" : "Stereo";
 
     private sealed class State(WordLayout layout, Sv7Header header, CancellationToken cancellation)
     {

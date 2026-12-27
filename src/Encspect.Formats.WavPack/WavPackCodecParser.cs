@@ -66,7 +66,6 @@ public sealed class WavPackCodecParser : ICodecParser
         private StreamFigures? _figures;
         private readonly UnitCategoryTally _stereo = new("Stereo Coding", State.StereoCodings, "stereo block", GraphConcept.StereoCoding, isVariable: true);
         private readonly List<byte> _setStereo = [];
-        private int _stereoBlocks;
         private int _jointStereoBlocks;
         private bool _hasNewConfig;
         private bool _hasLossyBlocks;
@@ -296,7 +295,6 @@ public sealed class WavPackCodecParser : ICodecParser
                 _hasChecksum |= (header.Flags & BlockHeader.HasChecksumFlag) != 0;
                 if (!header.IsMono)
                 {
-                    _stereoBlocks++;
                     _jointStereoBlocks += (header.Flags & BlockHeader.JointStereoFlag) != 0 ? 1 : 0;
                 }
 
@@ -603,7 +601,7 @@ public sealed class WavPackCodecParser : ICodecParser
                 CodingClass = first.IsHybrid ? CodingClass.Hybrid : _hasLossyBlocks ? null : CodingClass.Lossless,
                 SampleRate = _rate,
                 Channels = _channels,
-                ChannelMode = Summary.ChannelModeOf(_channels, _jointStereoBlocks),
+                ChannelMode = Summary.ChannelModeOf(_channels, _stereo, _jointStereoBlocks),
                 ChannelLayout = ChannelLayouts.FromWaveMask(_channelMask, _channels),
                 BitsPerSample = first.IsDsd ? 1 : first.IsFloat ? 32 : shifted > 0 ? shifted : null,
                 Samples = _samples * (first.IsDsd ? 8 : 1),

@@ -411,7 +411,8 @@ internal static partial class Summary
         string? channelMode = channels switch
         {
             1 => "Mono",
-            2 when stereo > 0 && s.AssignmentFrames[0] < stereo => "Joint stereo",
+            // Follows "Stereo Coding"; where that counts no frame (all cut), the frame headers.
+            2 when (s.Stereo.Total > 0 ? s.Stereo.CountOf(0) < s.Stereo.Total : s.AssignmentFrames[0] < stereo) => "Joint stereo",
             2 => "Stereo",
             > 2 => "Multichannel",
             _ => null,
