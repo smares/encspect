@@ -74,6 +74,7 @@ Status: signed off by the lead, 2026-11-20 (every decision as recommended, the [
   - not a header check whose fields a wider check also covers, or that states only stream parameters: FLAC's CRC-8 (its CRC-16 covers the header too), TrueHD's major sync and restart header CRCs, TTA's header and seek table CRCs, TAK's object CRCs, Musepack's stream header CRC.
 - **Container checksums (decision 2):** a packet with a byte on an Ogg page that fails its CRC, or inside a Matroska element whose CRC-32 fails, counts as failing. The container's tallies stay out of the codec's verification, as now.
 - **Never per unit:** checks of the whole stream (FLAC's and WavPack's MD5, Monkey's Audio's descriptor MD5, WavPack 3's CRC, LAME's music CRC). They cannot say where the damage is.
+    - For WavPack 1 to 3, which has no per-unit check at all, that leaves nothing that can be trusted: where the CRC of version 3 fails, the data end before the stated samples, or a stream of versions 1 and 2 has a sample outside its bit depth, nothing of the stream is measured ([measured-bound.md](measured-bound.md#wavpack-1-to-3-as-built)).
 
 ### What is withheld, and the gap after it
 
@@ -111,7 +112,7 @@ Status: signed off by the lead, 2026-11-20 (every decision as recommended, the [
 
 ### Units with no check
 
-- A unit of a stream or format that stores no per-unit check (WavPack 1 to 3, ALAC, PCM, DTS core, Musepack, an MP3 frame without the protection bit, Vorbis outside a checked container) is measured as today. Nothing is withheld on suspicion.
+- A unit of a stream or format that stores no per-unit check (WavPack 1 to 3, ALAC, PCM, DTS core, Musepack, an MP3 frame without the protection bit, Vorbis outside a checked container) is measured as today. Nothing is withheld on suspicion. WavPack 1 to 3 is the exception, where the whole stream's CRC or length shows damage ([measured-bound.md](measured-bound.md#wavpack-1-to-3-as-built)).
 - Damage that the parser finds without a checksum (an MPEG Huffman overrun, a FLAC frame cut after its audio) keeps today's rules: a unit the decoder cannot decode is lost, and one it decodes is measured. `IsDamaged` keeps that meaning.
 - A check that is not compared because the data ends inside the unit counts as not checked, not as failed, as in the tallies: the cut-unit rules of [samples-definition.md](samples-definition.md) apply.
 - Each format doc says, under what is not covered, which of its units no per-unit check protects.
@@ -278,7 +279,7 @@ Decided by the lead, 2026-11-20: every recommendation below.
   - The host reports the flagged block's own span first; the measurer clips the repeat, so the set is withheld once.
   - A set that is never written (an unreadable block, more samples than the set holds at once) is lost or not measured, not withheld.
   - With and without a correction file the main file's own failures behave the same. Since the correction is applied ([correction-files.md](correction-files.md#pull-requests-in-order), item 5), a block of a pair whose correction block is missing, cut or fails its checksum is decoded as the lossy part and counts as a failed block, so its set is withheld (`WavPackDamagedUnitsTests`). The first block libwavpack opens the file with is refused when its checksum fails, so a failed first block is lost, not withheld.
-  - WavPack 1 to 3 is unchanged.
+  - WavPack 1 to 3 is unchanged. (Since [measured-bound.md](measured-bound.md#wavpack-1-to-3-as-built), a damaged stream of these versions is not measured.)
 - **Monkey's Audio:**
   - Every frame of every width is held until its CRC is known: `DecodeHeld` for the 24-bit retry (which reports before it releases the final attempt), the new `DecodeHeldOnce` for the other widths and for 24-bit audio in interim mode, `DecodeTwice` and the new `DecodeTwiceOnce` above `DefaultMaxHeldSamples`. `Release` converts floats, since 32-bit float files now go through it.
   - A frame whose coded data breaks the syntax writes the chunks decoded before the break, as it did, and fails with `decode.frame-invalid`; its CRC is unknown, so nothing is withheld.

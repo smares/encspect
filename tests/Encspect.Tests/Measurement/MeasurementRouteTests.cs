@@ -421,4 +421,156 @@ public class MeasurementRouteTests
         Assert.Equal(400, m.NonFiniteSamples);
         Assert.All(m.Spectrum!.Combined.ToArray(), v => Assert.True(v < 1000));
     }
+
+    // DecodeSetup.ReplacesMeasurementsOf: a decoder whose first session writes 100 samples a frame and whose replacing one writes 50, with a finding in each.
+    private sealed class TwoPassDecoder(Action<DecodeContext, int>? duringTheSecond = null) : IDecoder
+    {
+        public string Id => "test";
+
+        public IFrameDecoder Open(DecodeContext context) => new Frames(context, duringTheSecond);
+
+        private sealed class Frames(DecodeContext context, Action<DecodeContext, int>? duringTheSecond) : IFrameDecoder
+        {
+            private readonly bool _isSecond = context.Setup.ReplacesMeasurementsOf is not null;
+            private IPcmSink? _sink;
+            private int _index;
+
+            public int Decode(in CodedFrame frame)
+            {
+                context.AddFinding(Severity.Info, _isSecond ? "test.second" : "test.first", "A finding.");
+                if (_isSecond)
+                {
+                    duringTheSecond?.Invoke(context, _index);
+                }
+
+                _sink ??= context.DeclareOutput(new PcmFormat(44100, 2, 16, SampleFormat.Integer));
+                int length = _isSecond ? 50 : 100;
+                _sink.Write(Ints(_index++ * length, length, 2, Zeros));
+                context.AddWork(DecodeRouteTests.Charge(context.Setup, frame.Samples));
+                return length;
+            }
+
+            // A result no tally was declared for, which only a replacing session may return unused.
+            public IReadOnlyList<ChecksumResult> Finish(DecodeEnd end) => _isSecond ? [new ChecksumResult("undeclared", 1, 1)] : [];
+        }
+    }
+
+    // Decodes a stream of four frames, then replaces its measurements as often as told.
+    private sealed class TwoPassParser(int replacements = 1, bool finishes = true) : IFormatParser
+    {
+        public string Name => "Test";
+
+        public List<bool> Decoded { get; } = [];
+
+        public SniffResult Sniff(SniffContext context) => new(100);
+
+        public void Parse(ParseContext context)
+        {
+            Node stream = context.Root.Add("Stream", 0, 64);
+            var setup = new DecodeSetup { Stream = stream, Channels = 2, BitsPerSample = 16 };
+            IDecodeSession first = context.StartDecoding("test", setup);
+            Feed(first);
+            StreamVerification verification = first.Finish([]);
+            for (int i = 0; i < replacements; i++)
+            {
+                IDecodeSession second = context.StartDecoding("test", setup with { ReplacesMeasurementsOf = first });
+                Decoded.Add(second.IsDecoding);
+                Feed(second);
+                if (finishes)
+                {
+                    second.Finish([]);
+                }
+            }
+
+            context.AddStream(new StreamInfo { Nodes = [stream], Codec = "Test", Verification = verification });
+        }
+
+        private static void Feed(IDecodeSession session)
+        {
+            for (int i = 0; i < 4 && session.IsDecoding; i++)
+            {
+                session.Decode(new CodedFrame(new MappedBytes(new byte[16], 0), "Frame", i * 100, 100));
+            }
+        }
+    }
+
+    private static StreamMeasurements Record(Report report) => Assert.Single(report.Streams).Measurements!;
+
+    [Fact]
+    public void AReplacingSessionGivesTheStreamItsMeasurementsAndNothingElse()
+    {
+        var sink = new List<long>();
+        var parser = new TwoPassParser(replacements: 2);
+        var decoding = new DecodeOptions { Measure = new MeasureOptions(), Output = _ => new CountingOutput(sink) };
+
+        Report report = Analyze(parser, [new TwoPassDecoder()], decoding);
+
+        Assert.Equal((MeasurementStatus.Complete, 200L), (Record(report).Status, Record(report).Samples));
+        // One replacement per session: the second decodes nothing.
+        Assert.Equal([true, false], parser.Decoded);
+        Assert.Equal((400L, 0), (Assert.Single(report.Streams).Verification!.DecodedSamples, report.Streams[0].Verification!.Checksums.Count));
+        Assert.Equal([400L], sink);
+        Assert.Equal("test.first", Assert.Single(report.Findings).Code);
+    }
+
+    [Fact]
+    public void WithoutMeasuringAReplacingSessionDecodesNothing()
+    {
+        var parser = new TwoPassParser();
+
+        Report report = Analyze(parser, [new TwoPassDecoder()], new DecodeOptions { Output = _ => new CountingOutput([]) });
+
+        Assert.Equal([false], parser.Decoded);
+        Assert.Null(Assert.Single(report.Streams).Measurements);
+    }
+
+    // The measurements of a replacing session are charged apart: a budget that holds one measurement of the stream holds the replacing one as well.
+    [Fact]
+    public void AReplacingSessionMeasuresWithinABudgetOfItsOwn()
+    {
+        static DecodeOptions Within(long budget) => new() { Measure = new MeasureOptions { MaxWork = budget } };
+        long work = 1;
+        while (Record(Analyze(new TwoPassParser(replacements: 0), [new TwoPassDecoder()], Within(work))).Status != MeasurementStatus.Complete)
+        {
+            work *= 2;
+        }
+
+        Report report = Analyze(new TwoPassParser(), [new TwoPassDecoder()], Within(work));
+
+        Assert.Equal((MeasurementStatus.Complete, 200L), (Record(report).Status, Record(report).Samples));
+        Assert.DoesNotContain(report.Findings, f => f.Code == "measure.limit");
+    }
+
+    [Theory]
+    [InlineData("stopped", "Decoding was stopped")]
+    [InlineData("failed", "The test decoder failed")]
+    [InlineData("unfinished", "did not finish")]
+    public void AReplacingSessionThatDoesNotEndLeavesNoFigures(string how, string why)
+    {
+        using var stop = new CancellationTokenSource();
+        Action<DecodeContext, int>? during = how switch
+        {
+            "stopped" => (_, index) => stop.Cancel(),
+            "failed" => (_, _) => throw new InvalidOperationException("test"),
+            _ => null,
+        };
+
+        Report report = Analyze(new TwoPassParser(finishes: how != "unfinished"), [new TwoPassDecoder(during)], new DecodeOptions { Stop = stop.Token, Measure = new MeasureOptions() });
+
+        StreamMeasurements m = Record(report);
+        Assert.Equal((MeasurementStatus.NotPossible, 0L), (m.Status, m.Samples));
+        Assert.Null(m.Levels);
+        Assert.Contains(why, m.Reason);
+        // A decoder's failure is a bug and stays a finding.
+        Assert.Equal(how == "failed", report.Findings.Any(f => f.Code == "decode.failed"));
+    }
+
+    private sealed class CountingOutput(List<long> ended) : IPcmSink
+    {
+        public void Write(PcmBlock block)
+        {
+        }
+
+        public void End(long samples) => ended.Add(samples);
+    }
 }
