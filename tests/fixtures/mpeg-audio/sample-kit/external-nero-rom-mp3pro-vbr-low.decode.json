@@ -3,10 +3,11 @@
     {
       "decoding": "Decoded",
       "decodedSamples": 442558,
-      "withheldSamples": 2114,
+      "withheldSamples": 2304,
       "withheldReasons": {
         "afterGap": 962,
-        "mainDataUnavailable": 1152
+        "mainDataUnavailable": 1152,
+        "damagedFrame": 190
       },
       "gaps": 1,
       "isVerified": null,

@@ -242,7 +242,7 @@ public class Mp3ProChannelSpanTests
     {
         byte[][] before = WithBadElementCrc(FramesOf(Rewritten, 21), 20);
         byte[][] mono = FramesOf(MonoFile, Mono);
-        byte[][] frames = [.. before, .. mono, .. FramesOf(Stereo, 39).Skip(38), .. mono];
+        byte[][] frames = [.. before, .. mono, .. FramesOf(Stereo, 41).Skip(38), .. mono];
 
         Assert.Equal([20, 21, 22, 23, 24, 25, 26, 27], LeftOut(frames, WithholdReason.ChecksumFailed, 20));
     }
@@ -294,7 +294,7 @@ public class Mp3ProChannelSpanTests
         Assert.Equal(((5 + 2 + 2) * 1152) + (2 * Mp3ProSpanTests.Delayed), Decode(frames).Measurements.WithheldByReason[WithholdReason.NoSbrHeader]);
 
         // A mono frame after the first of those two stereo frames takes its output through the band replication's delay.
-        byte[][] tail = [.. headerless, .. FramesOf(MonoFile, Mono), .. FramesOf(Stereo, 1), .. FramesOf(MonoFile, Mono)];
+        byte[][] tail = [.. headerless, .. FramesOf(MonoFile, Mono), .. FramesOf(Stereo, 3), .. FramesOf(MonoFile, Mono)];
         Assert.Equal(((5 + 2 + 1 + 1) * 1152) + (2 * Mp3ProSpanTests.Delayed), Decode(tail).Measurements.WithheldByReason[WithholdReason.NoSbrHeader]);
     }
 }

@@ -397,12 +397,12 @@ public sealed partial class MpegAudioParser : IFormatParser, ICodecParser
                     }
 
                     bool isInDoubt = hasDoubtfulEnd;
-                    // Without a CRC-16 a damaged channel mode of a Layer I frame shows only in that it is not its neighbors'.
-                    if (header is { Layer: 1, IsProtected: false })
+                    // Without a CRC-16 a damaged channel mode shows only in that it is not the neighbors'.
+                    if (!header.IsProtected)
                     {
                         if (oddMode == 0 && audio is { } earlier && earlier.IsMono != header.IsMono)
                         {
-                            oddMode = OddModeRun(blocks, at, header, earlier.IsMono, end, p => blocks.Hop(p + header.FrameLength(freeLength)));
+                            oddMode = OddModeRun(blocks, at, header, earlier.IsMono, end, (p, of) => blocks.Hop(p + of.FrameLength(freeLength)));
                         }
 
                         if (oddMode > 0)
@@ -1700,12 +1700,13 @@ public sealed partial class MpegAudioParser : IFormatParser, ICodecParser
     }
 
     // How many frames from position on, 1 or 2, have a channel count that the frame before them did not (wasMono) and the one after them returns from: a header damaged from two
-    // channels to one or back reads like that. 0 where more follow with this count, or the stream ends first. next gives the place of the frame after one.
-    private static int OddModeRun(BlockReader blocks, long position, MpegHeader header, bool wasMono, long end, Func<long, long> next)
+    // channels to one or back reads like that. 0 where more follow with this count, or the stream ends first. next gives the place of the frame after one, from that one's header.
+    private static int OddModeRun(BlockReader blocks, long position, MpegHeader header, bool wasMono, long end, Func<long, MpegHeader, long> next)
     {
+        MpegHeader at = header;
         for (int frames = 1; frames <= 2; frames++)
         {
-            position = next(position);
+            position = next(position, at);
             if (position + 4 > end || !blocks.TryReadUInt32(position, out uint raw) || new MpegHeader(raw) is not { IsValid: true } after || !after.IsSameStream(header))
             {
                 break;
@@ -1715,6 +1716,9 @@ public sealed partial class MpegAudioParser : IFormatParser, ICodecParser
             {
                 return frames;
             }
+
+            // The next frame's place comes from this one's length, its padding among it.
+            at = after;
         }
 
         return 0;

@@ -334,6 +334,26 @@ public class MpegAudioDamagedUnitsTests
         Assert.DoesNotContain(report.Findings, f => f.Code == "mpeg-audio.free-format-length-changed");
     }
 
+    // Mode bits damaged to one channel, in one frame or two, without a CRC-16: the frames are left out in every layer, also where the two differ in their padding.
+    [Theory]
+    [InlineData("external-cro2-stereo.mp1", 4, 2, 384)]
+    [InlineData("external-ffmpeg-mp2.mp2", 6, 1, 1152)]
+    [InlineData("external-lame380w-cbr.mp3", 24, 1, 1152)]
+    public void AShortRunOfAnotherChannelCountWithoutACrcIsLeftOut(string name, int index, int count, int samples)
+    {
+        byte[] data = File.ReadAllBytes(Path.Combine(Fixtures.FixtureDirectory, "mpeg-audio", name));
+        using var undamaged = new MemoryStream(data);
+        Node[] frames = [.. Analyzer.CreateDefault().Analyze(name, undamaged, new AnalysisOptions()).Streams[0].Nodes.SelectMany(n => n.Children).Where(n => n.Kind == NodeKind.Frame)];
+        foreach (Node frame in frames.Skip(index).Take(count))
+        {
+            data[frame.Offset + 3] |= 0xC0;
+        }
+
+        (Report report, _) = Analyze(name, data);
+
+        Assert.True(report.Streams[0].Measurements!.WithheldByReason[WithholdReason.DamagedFrame] >= count * samples);
+    }
+
     // A frame the parser hands over as in doubt (main data from a frame that cannot be read or across lost sync): the decoders that build on the core leave out what
     // depends on it as "damaged frame", not as "checksum failed".
     [Theory]

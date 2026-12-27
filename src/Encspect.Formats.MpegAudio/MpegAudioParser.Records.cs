@@ -183,7 +183,7 @@ public sealed partial class MpegAudioParser
                 {
                     if (oddMode == 0 && build.RecordStream is { } before && before.IsMono != header.IsMono)
                     {
-                        oddMode = OddModeRun(blocks, position, header, before.IsMono, end, p => p + RecordBytes(header));
+                        oddMode = OddModeRun(blocks, position, header, before.IsMono, end, (p, of) => p + RecordBytes(of));
                     }
 
                     if (oddMode > 0)
