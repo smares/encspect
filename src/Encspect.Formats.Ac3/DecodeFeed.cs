@@ -24,12 +24,14 @@ internal sealed class DecodeFeed
     private long _crc2Checked;
     private long _crc2Failed;
 
-    public DecodeFeed(AnalysisContext context, Node stream, SyncFrame first, ReadOnlySpan<byte> firstBytes, long offset)
+    // startsLate: the session starts somewhere else than at the stream's beginning (DecodeSetup.StartsLate).
+    public DecodeFeed(AnalysisContext context, Node stream, SyncFrame first, ReadOnlySpan<byte> firstBytes, long offset, bool startsLate)
     {
         _isEac3 = first.IsEac3;
         Session = context.StartDecoding(first.IsEac3 ? Ac3CodecParser.Eac3 : Ac3CodecParser.Ac3, new DecodeSetup
         {
             Stream = stream,
+            StartsLate = startsLate,
             Channels = ChannelCount(first),
             BitsPerSample = 32,
             Configuration = new MappedBytes(firstBytes[..SyncFrame.Length].ToArray(), offset),
@@ -43,10 +45,6 @@ internal sealed class DecodeFeed
 
     // Set where the data between two frames is no frame (a gap, which the next frame follows).
     public bool PendingGap { get; set; }
-
-    // Set where the session starts somewhere else than at the stream's beginning (after bytes that are no audio, a lost unit or a frame of another configuration): its first
-    // frame is decoded as one after a gap. The stream has lost no frame of this session by that, so it is no HadGap.
-    public bool StartsLate { get; set; }
 
     // The gaps of the analysis this program has seen, so that each independent substream of a file notes a gap, not only the first frame after it.
     public int GapsSeen { get; set; }
@@ -87,10 +85,9 @@ internal sealed class DecodeFeed
             _crc2Failed += crc2 == Ac3Analysis.CrcState.Mismatch ? 1 : 0;
         }
 
-        bool followsGap = PendingGap || StartsLate;
-        HadGap |= PendingGap;
+        bool followsGap = PendingGap;
+        HadGap |= followsGap;
         PendingGap = false;
-        StartsLate = false;
         if (!Session.IsDecoding)
         {
             return;
