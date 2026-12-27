@@ -131,7 +131,7 @@ So the test rests on 7,352 of 13,181 Opus cuts and 2,885 of 6,648 Speex cuts. Th
 - **Why not the state from before the gap:** it lacks what the lost packet put into the memories, just as a fresh start does.
 - **After a failed checksum** the first decoder keeps its state; the trial decoders start from zero.
 - **A stream that stays under 256 LSB** is not measured again after a loss, and a steady tone can leave out the rest of the file.
-- **Work:** the span is decoded three times, and charged so.
+- **Work:** the span is decoded three times. The two trial decodes are charged to a budget of their own, twice the decoding budget (`DecodeContext.AddTrialWork`), since a span can run to the end of the stream (silence): an undamaged hour with one lost packet decodes exactly as far as without the loss, and a crafted file costs at most three times what it did.
 - **Speex's submode 1** generates a pulse train whose phase the stream doesn't code; it is treated like a noise generator.
 - **GSM 6.10** does not get it. Its integer history keeps errors of 1 that the synthesis filter raises to hundreds of LSB on tones, so agreement says too little. After a lost frame nothing more of the stream is measured. The magic nibble is wrong only in damaged AIFF-C files.
 

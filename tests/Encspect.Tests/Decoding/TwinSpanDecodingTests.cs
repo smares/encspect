@@ -137,4 +137,37 @@ public class TwinSpanDecodingTests
             Assert.True(largest <= DamageRule.MaximumLsb, $"seed {seed}: {largest} LSB");
         }
     }
+
+    // The trial decodes have a budget of their own: a budget that is just enough for the intact stream is enough for the same stream with a loss near its start, although
+    // the trials run long after it (in silence to the end). Charged as decoding work, they would cut it short.
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public void TheTrialDecodesAfterALossTakeNothingFromTheDecodingBudget(bool isOpus)
+    {
+        List<byte[]> headers;
+        Func<int, byte[]> audio;
+        if (isOpus)
+        {
+            // Stereo silence: CELT's silence frame of 20 ms.
+            headers = [[.. "OpusHead"u8, 1, 2, 0x38, 1, 0x80, 0xBB, 0, 0, 0, 0, 0], Packets("external-libopus-mono-silk-wb-10ms-pitched.opus").Headers[1]];
+            audio = _ => [0xFC, 0xFF, 0xFE];
+        }
+        else
+        {
+            (headers, List<byte[]> packets) = Packets("external-speexenc-uwb.spx");
+            audio = i => packets[i % packets.Count];
+        }
+
+        byte[] file = Build(headers, audio, 30, isOpus ? 960 : 640, lostBefore: [1]);
+        var counting = new CountingDecoder(DefaultParsers.Decoders.Single(d => d.Id == (isOpus ? "opus" : "speex")));
+        var analyzer = new Analyzer(DefaultParsers.Tags, DefaultParsers.Formats, DefaultParsers.Codecs, [counting]);
+        var options = new AnalysisOptions { Decoding = new DecodeOptions { Measure = new MeasureOptions() } };
+        analyzer.Analyze("built.ogg", new MemoryStream(file), options);
+        Assert.True(counting.TrialUnits > 0);
+        long needed = counting.Units;
+
+        Report report = analyzer.Analyze("built.ogg", new MemoryStream(file), new AnalysisOptions { Decoding = new DecodeOptions { MaxWork = needed, Measure = new MeasureOptions() } });
+        Assert.DoesNotContain(report.Findings, f => f.Code == "decode.limit");
+    }
 }

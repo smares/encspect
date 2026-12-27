@@ -388,6 +388,18 @@ internal sealed class FrameDecoder : IFrameDecoder
     // What a packet's frames of no data make of it: whether it has one, where the first one starts, and where the span the last one withholds ends.
     private readonly record struct Packet(bool Restarted, int ValidEnd, long EmptyFramesEnd);
 
+    private void Charge(Engine decode, long units)
+    {
+        if (decode == _written)
+        {
+            _context.AddWork(units);
+        }
+        else
+        {
+            _context.AddTrialWork(units);
+        }
+    }
+
     private Packet DecodePacket(Engine decode, SampleBuffers lent, int samples, List<(int At, int Length)>? concealed)
     {
         var r = new IntReader(lent.Narrow);
@@ -401,7 +413,7 @@ internal sealed class FrameDecoder : IFrameDecoder
         int validEnd = samples;
         long emptyEnd = 0;
         decode.Ensure(_stride, _channels);
-        _context.AddWork(DecodeWork.ForSample(4) * samples * _channels);
+        Charge(decode, DecodeWork.ForSample(4) * samples * _channels);
         for (int s = 0; s < streams; s++)
         {
             int frames = r.Next();
@@ -435,7 +447,7 @@ internal sealed class FrameDecoder : IFrameDecoder
                         concealed.Add((position, Math.Min(Concealed, size)));
                     }
 
-                    _context.AddWork(((long)size * _streamChannels[s] * (mode == 0 ? SilkOnlyUnits : mode == 1 ? SilkUnits + CeltUnits : CeltUnits)) + (mode == 0 ? 0 : CeltFrameUnits));
+                    Charge(decode, ((long)size * _streamChannels[s] * (mode == 0 ? SilkOnlyUnits : mode == 1 ? SilkUnits + CeltUnits : CeltUnits)) + (mode == 0 ? 0 : CeltFrameUnits));
                     decoder.DecodeFrame(ref r, pcm, position, mode, bandwidth, size);
                 }
 
@@ -445,7 +457,7 @@ internal sealed class FrameDecoder : IFrameDecoder
 
         if (_demix is not null)
         {
-            _context.AddWork(DemixUnits * samples * _channels * _decodedChannels);
+            Charge(decode, DemixUnits * samples * _channels * _decodedChannels);
             Demix(decode, samples);
         }
         else

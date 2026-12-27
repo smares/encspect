@@ -15,6 +15,7 @@ internal sealed class DecodeRun : IDisposable
     private ExceptionDispatchInfo? _sinkFailure;
     private long _work;
     private long _allowance;
+    private long _trialWork;
     private bool _isCrossed;
     private long _measureWork;
     private bool _isMeasureCrossed;
@@ -45,7 +46,7 @@ internal sealed class DecodeRun : IDisposable
 
     // Sticky: a canceled token cannot be un-canceled, so a budget that grows after it was crossed (a later session of a decoder with a larger
     // allowance) must not read as not crossed while the decoders of the other sessions hold a canceled token.
-    public bool IsOutOfBudget => _isCrossed || _work > Budget;
+    public bool IsOutOfBudget => _isCrossed || _work > Budget || _trialWork / TwinSpan.Twins > Budget;
 
     // The most state the measurements of one analysis hold at once, in bytes (docs/design/spectral-analysis.md, "Memory").
     public const long MeasureMemoryBound = 64L << 20;
@@ -114,6 +115,18 @@ internal sealed class DecodeRun : IDisposable
     public void AddWork(long units)
     {
         _work = units > long.MaxValue - _work ? long.MaxValue : _work + units;
+        CancelIfOutOfBudget();
+    }
+
+    // The trial decodes after a loss (DecodeContext.AddTrialWork), counted apart: at most TwinSpan.Twins times the decoding budget.
+    public void AddTrialWork(long units)
+    {
+        _trialWork = units > long.MaxValue - _trialWork ? long.MaxValue : _trialWork + units;
+        CancelIfOutOfBudget();
+    }
+
+    private void CancelIfOutOfBudget()
+    {
         if (IsOutOfBudget)
         {
             _isCrossed = true;

@@ -93,7 +93,7 @@ internal sealed class FrameDecoder : IFrameDecoder
 
             if (_span.IsOpen)
             {
-                _context.AddWork(TwinSpan.Twins * frameWork);
+                _context.AddTrialWork(TwinSpan.Twins * frameWork);
                 EnsureTwins(samples);
                 for (int t = 0; t < TwinSpan.Twins; t++)
                 {
