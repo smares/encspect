@@ -31,7 +31,7 @@ public class ReportSummaryTagTests
         Assert.Equal(["Vorbis Comment"], SummaryOf("ogg", "comment-empty.spx").Tags);
     }
 
-    // One entry per tag node: two tags of one kind are listed twice, whether two ID3v2 tags or the Vorbis Comment of each of two chained streams.
+    // Each entry is listed once: two ID3v2 tags, or the Vorbis Comment of each of two chained streams.
     [Fact]
     public void Tags_list_a_repeated_tag_once()
     {
@@ -53,7 +53,7 @@ public class ReportSummaryTagTests
     [InlineData("monkeys-audio", "external-wav-chunks.ape")]
     [InlineData("wavpack", "external-lossless-16-stereo-chunks.wv")]
     public void Tags_do_not_list_the_chunks_of_a_stored_wav_header(string folder, string name) =>
-        Assert.DoesNotContain(SummaryOf(folder, name).Tags, t => t is "INFO" or "bext" or "iXML");
+        Assert.Empty(SummaryOf(folder, name).Tags);
 
     // Nothing that a stream's leading nodes build on demand is built for the summary: mp3PRO's elements, a seek table.
     [Fact]
