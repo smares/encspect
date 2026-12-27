@@ -220,7 +220,8 @@ internal sealed class ProDecodeFeed : IFrameFeed
         }
 
         _end = end;
-        Release(isLast: _isLastValid && !isTrailingLost, isNoFlush: tail <= 0, isBeforeLoss: !_isLastValid || ((_isCutShort || isAudioMissing) && _parameters.IsLowRate));
+        // A gap that no frame follows (no frame of a failed last packet is read) is a loss all the same.
+        Release(isLast: _isLastValid && !isTrailingLost, isNoFlush: tail <= 0, isBeforeLoss: !_isLastValid || _isGap || ((_isCutShort || isAudioMissing) && _parameters.IsLowRate));
         HandOverLost();
         if (tail > 0 && _session.IsDecoding)
         {
