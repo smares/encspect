@@ -123,7 +123,7 @@ public class TrueHdFindingTests
         Assert.Equal(channels, stream.Channels);
         Assert.NotNull(stream.ChannelLayout);
         Assert.Equal(channels, stream.ChannelLayout!.Count);
-        Assert.Equal(channels == 2 ? "Stereo" : "Multichannel", stream.ChannelMode);
+        Assert.Equal(channels == 2 ? "Joint stereo" : "Multichannel", stream.ChannelMode);
         Assert.Contains(report.Findings, f => f.Code == "truehd.stream-parameters-change");
         Assert.DoesNotContain(report.Findings, f => f.Code is "parse.failed" or "decode.failed");
     }

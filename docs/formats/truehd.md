@@ -58,6 +58,7 @@ What a Dolby TrueHD stream states is listed in the stream's Stated block ([cli.m
 - TrueHD: the channel flags of the major sync (the 2-, 6- and 8-channel assignments) name the speakers of each presentation. The layout of the highest substream read is the list of the presentation the channel count selects. The surround pair is the side pair where the presentation also has a rear pair, or a center surround and no surround direct pair.
 - MLP: the arrangement of the major sync (a table of 21 arrangements) names the channels.
 - Where the restart header's channel assignment places two matrix channels on one position, or a channel count has no list in the sync, the channels are reported in the order of the matrix channels (`truehd.channel-assignment`, info).
+- The channel mode of two channels follows "Stereo Coding": "Joint stereo" where any access unit's matrices make the two-channel presentation left/side, side/right, mid/side or a weighted mix, which includes a matrix that gives both outputs from one coded channel. Matrices that only scale a channel or swap the two leave it left/right, and the mode "Stereo".
 
 ## Stereo coding
 

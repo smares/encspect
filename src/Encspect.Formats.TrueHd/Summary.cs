@@ -221,7 +221,9 @@ internal static class Summary
             series.Add(orders);
         }
 
-        string? mode = channels switch { 1 => "Mono", 2 => "Stereo", _ => "Multichannel" };
+        // Follows "Stereo Coding": any access unit whose matrices do more than give each coded channel to one side, scaled or not.
+        bool isJoint = a.Figures is { } counted && counted.StereoUnits > counted.StereoCounts[0];
+        string? mode = channels switch { 1 => "Mono", 2 => isJoint ? "Joint stereo" : "Stereo", _ => "Multichannel" };
         return new StreamInfo
         {
             StatedLevels = stated.Items,
