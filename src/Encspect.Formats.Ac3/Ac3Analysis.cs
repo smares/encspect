@@ -234,6 +234,7 @@ internal sealed class Ac3Analysis
 
         // A dependent frame of another block count or rate than its independent frame makes the program frame lost too.
         bool differs = !frames[0].Header.IsDependent && frames.Any(f => f.Header.IsDependent && (f.Header.Blocks != frames[0].Header.Blocks || f.Header.SampleRate != frames[0].Header.SampleRate));
+        _failsCheck = frames.Any(f => f.FailsContainerCheck || f.Crc1 == CrcState.Mismatch || f.Crc2 == CrcState.Mismatch);
         for (int i = 0; i < frames.Length; i++)
         {
             PendingFrame frame = frames[i];
@@ -253,6 +254,9 @@ internal sealed class Ac3Analysis
             Process(given, frame.Header.IsDependent ? string.Empty : dependents);
         }
     }
+
+    // Set where a frame of the program frame in hand fails a check: a change of configuration it brings may be its damage, and then the program before it lost its end.
+    private bool _failsCheck;
 
     private void Process(PendingFrame p, string dependents)
     {
@@ -693,6 +697,11 @@ internal sealed class Ac3Analysis
         if (!_lastKeys.TryGetValue(id, out ProgramKey lastKey) || lastKey != key)
         {
             bool changed = _active.ContainsKey(id);
+            if (changed && _failsCheck && _active[id] is { } before)
+            {
+                before.EndsAtLoss = true;
+            }
+
             _lastKeys[id] = key;
             if (_programs.Count < MaxStreams)
             {
@@ -837,7 +846,7 @@ internal sealed class Ac3Analysis
             Series = [.. series, .. gains],
             CategorySeries = categories,
             PlaybackGroup = group,
-            Verification = program.Feed?.Finish(program.LostSamples, endsAtLoss: _active.ContainsValue(program) && (_hasTrailingGap || program.Feed.GapsSeen != _gaps)),
+            Verification = program.Feed?.Finish(program.LostSamples, endsAtLoss: program.EndsAtLoss || (_active.ContainsValue(program) && (_hasTrailingGap || program.Feed.GapsSeen != _gaps))),
         });
     }
 

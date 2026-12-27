@@ -88,9 +88,10 @@ internal sealed class Eac3FrameDecoder : IFrameDecoder
 
             WriteReady(force: true);
             _pre?.Flush(isGap: true);
-            _pre?.MarkResumed(frame.FirstSample);
+            // Also in a session that starts here, whose first frames' corrections would read what is not there.
+            (_pre ??= NewPreNoise()).MarkResumed(frame.FirstSample);
             // The last lost frame started a frame before this one.
-            _pre?.MarkUnknown(Math.Max(0, frame.FirstSample - frame.Samples), WithholdReason.AfterGap);
+            _pre.MarkUnknown(Math.Max(0, frame.FirstSample - frame.Samples), WithholdReason.AfterGap);
             _lostBefore = false;
             foreach (IProgramSubstream substream in _substreams.Values)
             {

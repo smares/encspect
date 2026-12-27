@@ -127,7 +127,9 @@ internal sealed class DecodeFeed
 
         if (unit.Substreams.Any(s => s.Id == 1 + header.SubstreamId))
         {
-            // A repeated substream ID is left out of the figures and of the decoding (Annex E 2.3.1.2 gives each ID one frame in a program frame).
+            // A repeated substream ID is left out of the figures and of the decoding (Annex E 2.3.1.2 gives each ID one frame in a program frame). Where a check fails beside it, one of
+            // the two may be an independent frame whose damaged header reads as dependent: its program frame is missing.
+            PendingGap |= unit.FailsChecksum || failsContainerCheck || crc2 == Ac3Analysis.CrcState.Mismatch;
             return;
         }
 
