@@ -41,6 +41,9 @@ internal sealed class PlusVFrameDecoder : IFrameDecoder
     // Why the frame before was left out for the second channel's state: the upsampler still holds that channel's samples of it.
     private WithholdReason? _secondTail;
     private bool _wasSilent;
+    // Whether lost data or data that cannot be read leave the levels of the wait unknown, and whether the frame before ended such a wait: its levels start from them.
+    private bool _isLevelsUnknown;
+    private bool _followsUnknownLevels;
     // Whether the frame before had noise bands, whose filters still run for this one as the levels fall.
     private bool _hadNoise;
     private bool _isShort;
@@ -100,6 +103,11 @@ internal sealed class PlusVFrameDecoder : IFrameDecoder
         // The mixed frame that ends a wait starts its first block at 0 instead of at the values the stream had.
         bool isRising = !isSilent && _wasSilent;
         _wasSilent = isSilent;
+        _isLevelsUnknown |= data.Reason == PlusVReason.DataInvalid;
+        // docs/design/measured-bound.md: the frame after the one that ends such a wait is left out as well, since its values start from that one's.
+        isRising |= !isSilent && _followsUnknownLevels;
+        _followsUnknownLevels = !isSilent && isRising && _isLevelsUnknown && !_followsUnknownLevels;
+        _isLevelsUnknown &= isSilent;
         bool isTwoChannel = !header.IsMono;
         if (frame.FailsChecksum)
         {
@@ -245,6 +253,8 @@ internal sealed class PlusVFrameDecoder : IFrameDecoder
         _skipSecond = SkippedFrames;
         _secondTail = null;
         _wasSilent = false;
+        _isLevelsUnknown = true;
+        _followsUnknownLevels = false;
         _synthesis.Reset();
     }
 
