@@ -517,13 +517,9 @@ def configurations(rng):
 def errors(rng):
     state = State()
     frames = [plain_frame(state, rng) for _ in range(8)]
-    # A level outside its 17 steps: a coarse value of 8 with its refinement bit reading as 1 is 15, so the index is set past 16 by plain numbers of 9 levels in a group
-    # that is too large.
-    q = [[[16] * n for n in BANDS] for _ in range(2)]
-    parameters = block(state, q, plans=[Plan(plain=True) for _ in range(5)])
-    # Plain numbers start behind the masks, the two flags and the five coding bits: a first group of 16 bits above 9 to the fifth leaves its first value too high.
-    start = 12 + 1 + 5
-    parameters.bits[start : start + 16] = [1] * 16
+    # A level outside its 17 steps: a coarse value of 9, which differences over frequency can reach, is index 18.
+    q = [[[18] * n for n in BANDS] for _ in range(2)]
+    parameters = block(state, q)
     frames.append((element(payload(configuration(), [(parameters, None), (coherence(state, random_coherence(rng), pcm=True), None)])), "DataInvalid", None, None))
     # The coherence behind that block was not read, so differences over time to it give nothing to show.
     frames.append(coherence_over_time(state, rng))
@@ -555,6 +551,17 @@ def errors(rng):
     bad = coherence(state, values, plan=Plan(k=0))
     frames.append((element(payload(configuration(), [(parameters, None), (bad, None)])), "Decoded", levels_text(q), None))
     frames.append(plain_frame(state, rng))
+    # A group number above its group's range counts modulo it: 16 bits that are 1 stand for 65535, five values of 9 levels hold the number modulo 9 to the fifth.
+    state = State()
+    q = random_levels(rng)
+    (q[0][0][0], q[1][0][0], q[0][0][1], q[1][0][1], q[0][0][2]) = (0, 16, 16, 0, 12)
+    parameters = block(state, q, plans=[Plan(plain=True) for _ in range(5)])
+    start = 12 + 1 + 5
+    assert int("".join(map(str, parameters.bits[start : start + 16])), 2) == 65535 % 9**5
+    parameters.bits[start : start + 16] = [1] * 16
+    values = random_coherence(rng)
+    data = payload(configuration(), [(parameters, None), (coherence(state, values, pcm=True), None)])
+    frames.append((element(data), "Decoded", levels_text(q), coherence_text(values)))
     return frames
 
 
@@ -608,7 +615,7 @@ def write(name, frames, description, findings, mono_at=()):
 def main():
     write("elements-every-code", every_code_stream(random.Random(1)), "Built elements that use every prefix code of the 16 level books and the 16 coherence books, with escaped pairs, both directions and both pairings.", ["mpeg-audio.mp3-surround"])
     write("elements-configurations", configurations(random.Random(2)), "Built elements under both versions and several downmix gain codes, repeated and refused configurations, layers with sizes, the converter's flag, unknown layers and a second parameter block.", ["mpeg-audio.mp3-surround", "mpeg-audio.mp3-surround-configuration", "mpeg-audio.mp3-surround-late-start"])
-    write("elements-invalid", errors(random.Random(3)), "Built elements with a right CRC-12 that break a rule: a level out of range, filling bits that are not 0, data that end early in each block and a coherence value above 7.",
+    write("elements-invalid", errors(random.Random(3)), "Built elements with a right CRC-12 that break a rule: a level out of range, filling bits that are not 0, data that end early in each block, a coherence value above 7 and a group number above its range.",
           ["mpeg-audio.mp3-surround", "mpeg-audio.mp3-surround-data-invalid", "mpeg-audio.mp3-surround-coherence-invalid"])
     frames = structure(random.Random(4))
     mono = [i for i, f in enumerate(frames) if f[1] == "OneChannel"]

@@ -1,6 +1,7 @@
 using Encspect.Core;
 using Encspect.Formats.MpegAudio;
 using Encspect.Formats.MpegAudio.Decoding;
+using Encspect.Formats.MpegAudio.Surround;
 using Encspect.Host;
 using Xunit.Abstractions;
 
@@ -33,6 +34,12 @@ public class Mp3SurroundDamageTests(ITestOutputHelper output)
 
     private static (Dictionary<long, float[]> Measured, List<(long Offset, long Length)> Frames) Decode(byte[] file)
     {
+        (Dictionary<long, float[]> measured, List<(long Offset, long Length)> frames, _) = DecodeAll(file);
+        return (measured, frames);
+    }
+
+    private static (Dictionary<long, float[]> Measured, List<(long Offset, long Length)> Frames, Dictionary<long, float[]> Written) DecodeAll(byte[] file)
+    {
         var sink = new VorbisStreams.RecordingSink();
         var withheld = new List<(long From, long To)>();
         IDecoder[] decoders = [.. DefaultParsers.Decoders.Select(d => d is SurroundDecoder ? new Recording(d, withheld) : d)];
@@ -48,6 +55,7 @@ public class Mp3SurroundDamageTests(ITestOutputHelper output)
             }
         }
 
+        var written = new Dictionary<long, float[]>(measured);
         foreach ((long from, long to) in withheld)
         {
             for (long at = from; at < to; at++)
@@ -57,15 +65,16 @@ public class Mp3SurroundDamageTests(ITestOutputHelper output)
         }
 
         Node audio = report.Root.Children.First(n => n.Name == "MPEG Audio");
-        return (measured, [.. audio.Children.Where(n => n.Name == "Frame").Select(n => (n.Offset, n.Length))]);
+        return (measured, [.. audio.Children.Where(n => n.Name == "Frame").Select(n => (n.Offset, n.Length))], written);
     }
 
     // The offset of the element's marker in the frame: 0xCF and 3 in the next four bits.
-    private static int Element(byte[] file, (long Offset, long Length) frame)
+    // With verified, only one whose CRC-12 holds, so that no chance marker is taken for it.
+    private static int Element(byte[] file, (long Offset, long Length) frame, bool verified = false)
     {
         for (int at = (int)frame.Offset + 36; at < frame.Offset + frame.Length - 1; at++)
         {
-            if (file[at] == 0xCF && file[at + 1] >> 4 == 3)
+            if (file[at] == 0xCF && file[at + 1] >> 4 == 3 && (!verified || SurroundElement.IsVerified(file.AsSpan(at, (int)(frame.Offset + frame.Length) - at))))
             {
                 return at;
             }
@@ -235,6 +244,188 @@ public class Mp3SurroundDamageTests(ITestOutputHelper output)
         }
 
         Assert.True(Compare($"{name} {dropped}", reference, frames, damaged, origin) > reference.Count / 3);
+    }
+
+    // Frames lost without a trace in the bit reservoir: only the element behind them shows it, whose data are invalid where its differences over time build on the
+    // wrong elements (here cut short, with a right CRC-12). The second file begins with a VBR header frame, behind which the first audio frame is lost.
+    [Theory]
+    [InlineData("external-fhg-lfe-sweep", 10, 1)]
+    [InlineData("external-fhg-moving-voices-48k-vbr", 1, 1)]
+    public void An_invalid_element_shows_lost_frames(string name, int at, int lost)
+    {
+        byte[] file = Read(name);
+        (Dictionary<long, float[]> reference, List<(long Offset, long Length)> frames) = Decode(file);
+        long from = frames[at].Offset;
+        long length = frames[at + lost].Offset - from;
+        byte[] damaged = [.. file[..(int)from], .. file[(int)(from + length)..]];
+        int next = frames.FindIndex(at + lost, frame => Element(file, frame) >= 0);
+        SurroundBuilder.Cut(damaged, Element(file, frames[next]) - (int)length);
+
+        Assert.True(Compare($"{name} {at} {lost}", reference, frames, damaged, offset => offset < from ? offset : offset + length, Math.Max(0, at - 2) * Frame) > 0);
+    }
+
+    // Before any element is applied, an invalid one leaves the synthesis as unknown as a lost unit does: its frame and the three behind it are not measured.
+    [Fact]
+    public void An_invalid_element_at_the_start_is_left_out()
+    {
+        byte[] file = Read("external-fhg-moving-voices");
+        (Dictionary<long, float[]> reference, List<(long Offset, long Length)> frames) = Decode(file);
+        byte[] damaged = [.. file];
+        SurroundBuilder.Cut(damaged, Element(file, frames[0]));
+        (Dictionary<long, float[]> measured, _) = Decode(damaged);
+
+        Assert.True(reference.ContainsKey(2 * Frame));
+        Assert.True(measured.Keys.Min() >= 4 * Frame, $"measured from {measured.Keys.Min()}");
+        Assert.True(Compare("invalid start", reference, frames, damaged, offset => offset) > 0);
+    }
+
+    // An element that brings another gain code or version 2 is damaged and those behind it repeat "the last configuration", which is then not the one they were written
+    // under: they are not measured until an element brings its own again (here the file's from frame 150 on, the file twice).
+    [Theory]
+    [InlineData("000101100010100", "crc")] // long form, version 2, gain code 10
+    [InlineData("000101100010100", "missing")]
+    [InlineData("000101100010100", "cut")]
+    [InlineData("00010100", "crc")] // long form, version 2
+    [InlineData("00010100", "missing")]
+    [InlineData("00010100", "cut")]
+    public void A_repeated_configuration_is_left_out_behind_a_lost_one(string configuration, string fault)
+    {
+        const int from = 40;
+        const int to = 150;
+        byte[] once = Read("external-fhg-moving-voices");
+        byte[] file = [.. once, .. once];
+        (_, List<(long Offset, long Length)> frames) = Decode(file);
+        file = Reconfigured(file, frames, from, to, configuration);
+        (Dictionary<long, float[]> reference, frames) = Decode(file);
+        byte[] damaged = [.. file];
+        int element = Element(file, frames[from], verified: true);
+        switch (fault)
+        {
+            case "crc":
+                damaged[element + 6] ^= 0x10;
+                break;
+            case "missing":
+                damaged[element] = 0;
+                break;
+            default:
+                // Cut short inside the configuration: the data byte of five does not hold 15 bits, and four bytes leave none for 8.
+                SurroundBuilder.Cut(damaged, element, configuration.Length > 8 ? 5 : 4);
+                break;
+        }
+
+        (Dictionary<long, float[]> measured, _) = Decode(damaged);
+
+        Assert.DoesNotContain(measured.Keys, position => position >= from * Frame && position < to * Frame);
+        Assert.Contains(measured.Keys, position => position >= to * Frame);
+        Assert.True(Compare($"{configuration} {fault}", reference, frames, damaged, offset => offset) > 0);
+    }
+
+    // The frame with the new configuration dropped: the invalid element behind it, which repeats the configuration, is the only trace. The
+    // stretch is long enough for the synthesis to settle in it.
+    [Theory]
+    [InlineData("000101100010100")]
+    [InlineData("00010100")]
+    public void A_repeated_configuration_is_left_out_behind_an_invalid_element(string configuration)
+    {
+        const int from = 40;
+        const int to = 150;
+        byte[] once = Read("external-fhg-coherence-pairs");
+        byte[] file = [.. once, .. once];
+        (_, List<(long Offset, long Length)> frames) = Decode(file);
+        file = Reconfigured(file, frames, from, to, configuration);
+        (Dictionary<long, float[]> reference, frames) = Decode(file);
+        long start = frames[from].Offset;
+        long length = frames[from + 1].Offset - start;
+        byte[] damaged = [.. file[..(int)start], .. file[(int)(start + length)..]];
+        SurroundBuilder.Cut(damaged, Element(file, frames[from + 1], verified: true) - (int)length);
+
+        (Dictionary<long, float[]> measured, _) = Decode(damaged);
+
+        Assert.DoesNotContain(measured.Keys, position => position >= from * Frame && position < (to - 1) * Frame);
+        Assert.Contains(measured.Keys, position => position >= to * Frame);
+        Assert.True(Compare($"{configuration} dropped", reference, frames, damaged, offset => offset < start ? offset : offset + length) > 0);
+    }
+
+    // An Info frame's element whose levels are differences over time has nothing to build on: the output is that of a file without it. This one, written by
+    // scripts/fixtures/surround_elements.py's writer, switches every channel off. The audio behind the Info frame is another file's, which sounds from the start.
+    [Fact]
+    public void An_Info_element_with_differences_over_time_is_not_applied()
+    {
+        byte[] converted = Read("external-mp3sx-lame-cbr192-info-gaps");
+        (_, List<(long Offset, long Length)> frames) = Decode(converted);
+        int element = SurroundElement.Find(converted);
+        Assert.InRange(element, 0, (int)frames[1].Offset - 25);
+        byte[] overTime = [.. converted[..(int)frames[1].Offset], .. Read("external-fhg-moving-voices")];
+        ((byte[])[0xCF, 0x31, 0x9C, 0x42, 0x40, 0x00, 0x02, 0x00, 0x05, 0x55, 0x55, 0x40, 0x00, 0xAA, 0xAA, 0xA8, 0x40, 0x00, 0xAA, 0xAA, 0xA8, 0x00, 0x15, 0x55, 0x54]).CopyTo(overTime, element);
+        byte[] without = [.. overTime];
+        without[element] = 0;
+
+        (_, _, Dictionary<long, float[]> expected) = DecodeAll(without);
+        (_, _, Dictionary<long, float[]> written) = DecodeAll(overTime);
+
+        Assert.Equal(expected.Count, written.Count);
+        Assert.All(expected, sample => Assert.Equal(sample.Value, written[sample.Key]));
+    }
+
+    // Rewrites the elements of frames [from, to) of a short-form file in place: the first with the configuration of these bits, the others repeating it, each with
+    // its parameter block as it was and no coherence.
+    private static byte[] Reconfigured(byte[] file, List<(long Offset, long Length)> frames, int from, int to, string configuration)
+    {
+        byte[] result = [.. file];
+        var basis = new SurroundBase();
+        var data = new SurroundData();
+        SurroundConfig? last = null;
+        for (int i = 0; i < to; i++)
+        {
+            int at = Element(file, frames[i], verified: true);
+            Assert.True(at >= 0, $"no element in frame {i}");
+
+            int length = ((file[at + 1] & 15) << 4) | (file[at + 2] >> 4);
+            SurroundSyntax.Read(file.AsSpan(at, length), last, basis, data);
+            last = data.Config;
+            if (i < from)
+            {
+                continue;
+            }
+
+            List<int> bits = [.. (i == from ? configuration : "1").Select(c => c - '0')];
+            for (int b = data.BlockFrom; b < data.BlockTo; b++)
+            {
+                bits.Add((file[at + (b >> 3)] >> (7 - (b & 7))) & 1);
+            }
+
+            int now = 4 + ((bits.Count + 7) / 8);
+            Assert.False(now > length && file.AsSpan(at + length, now - length).IndexOfAnyExcept((byte)0) >= 0, $"no room in frame {i}");
+            result.AsSpan(at, Math.Max(length, now)).Clear();
+            result[at] = 0xCF;
+            for (int b = 0; b < bits.Count; b++)
+            {
+                result[at + 4 + (b >> 3)] |= (byte)(bits[b] << (7 - (b & 7)));
+            }
+
+            SurroundBuilder.Cut(result, at, now);
+        }
+
+        return result;
+    }
+
+    // A change of version or form restarts the synthesis, judged against the last configuration received: a refused one and one of an element whose data are
+    // invalid included. The fresh synthesis has nothing for the back channels to lag behind with.
+    [Theory]
+    [InlineData(0x1C0)] // long form, version 3: refused
+    [InlineData(0x140)] // long form, version 2, and no data behind the configuration
+    public void The_synthesis_restarts_behind_a_configuration_of_another_version(int configuration)
+    {
+        const int at = 60;
+        byte[] file = Read("external-fhg-moving-voices");
+        (_, List<(long Offset, long Length)> frames, Dictionary<long, float[]> reference) = DecodeAll(file);
+        byte[] changed = [.. file];
+        SurroundBuilder.Element(8, configuration: configuration).CopyTo(changed, Element(file, frames[at]));
+        (_, _, Dictionary<long, float[]> written) = DecodeAll(changed);
+
+        long start = (at + 1) * Frame;
+        Assert.Contains(Enumerable.Range(0, 1000), n => reference[start + n][4] != 0);
+        Assert.All(Enumerable.Range(0, 1000), n => Assert.Equal((0f, 0f), (written[start + n][4], written[start + n][5])));
     }
 
     // A damaged element and damaged core data beside it: the frame's main data overwritten in places, or its global_gain fields far too high, which also enters the

@@ -627,8 +627,7 @@ internal static class SurroundSyntax
     };
 
     // count plain values with that many levels, in groups that are one number each, the first value the most significant digit. A number too large for
-    // its group leaves a first value past the levels. A range check finds that for plain numbers; an escaped difference can still come out in range, and is
-    // accepted, since what the reference does there is not described.
+    // its group counts modulo levels to the power of the group's size, so that every value is a remainder (the clean-room description).
     private static void ReadGrouped(ref Reader bits, int levels, int count, scoped Span<int> values)
     {
         int size = GroupSize(levels);
@@ -648,7 +647,7 @@ internal static class SurroundSyntax
                 number /= levels;
             }
 
-            values[at] = number;
+            values[at] = number % levels;
         }
     }
 
