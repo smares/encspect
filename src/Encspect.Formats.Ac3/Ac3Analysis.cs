@@ -318,14 +318,19 @@ internal sealed class Ac3Analysis
     // it stood for is missing. That program's next frame follows a gap.
     private void NoteStray(SyncFrame header, bool failsCheck)
     {
-        if (!header.IsDependent && _lastKeys.Count > 0 && !_lastKeys.ContainsKey(header.IsEac3 ? header.SubstreamId : 0) && (failsCheck || _hasRepeated))
+        if (!header.IsDependent && _lastKeys.Count > 0 && !_lastKeys.ContainsKey(header.IsEac3 ? header.SubstreamId : 0) && failsCheck)
         {
             NoteGap();
         }
+
+        _hasFailed |= failsCheck;
     }
 
     // Set once a substream has had a second independent frame: the stream is past its beginning.
     private bool _hasRepeated;
+
+    // Set from the first frame that failed a check on: what came before may have been a program whose header was damaged.
+    private bool _hasFailed;
 
     private bool _hasTrailingGap;
 
@@ -333,7 +338,7 @@ internal sealed class Ac3Analysis
     private bool _hasLeadingGap;
 
     // Whether a decoding that starts now starts somewhere else than at the stream's beginning: what it does not know of the audio before is as after a gap.
-    private bool StartsLate(int id) => _gaps > 0 || _hasLeadingGap || _hasRepeated || _lastKeys.ContainsKey(id);
+    private bool StartsLate(int id) => _gaps > 0 || _hasLeadingGap || _hasRepeated || _hasFailed || _lastKeys.ContainsKey(id);
 
     // The container left something out before the next frame: the unit held ends there, and the next one follows a gap.
     public void NoteLoss()

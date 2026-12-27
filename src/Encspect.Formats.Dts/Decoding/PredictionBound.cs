@@ -24,9 +24,8 @@ internal sealed class PredictionBound(int channels)
     // The largest sum of magnitudes of each channel's subbands in each subframe of the frame in hand, and the sum over them.
     private readonly double[] _bands = new double[channels * MaxSubframes * Bands];
     private readonly double[] _totals = new double[MaxSubframes];
-    private int _unknown;
 
-    public bool IsClean => _unknown == 0;
+    public bool IsUnknown(int channel, int band) => _isUnknown[(channel * Bands) + band];
 
     // Every subband's history is unknown: a unit was lost, or one that failed its check left its values.
     public void Forget()
@@ -41,8 +40,6 @@ internal sealed class PredictionBound(int channels)
 
             _isUnknown[band] = true;
         }
-
-        _unknown = _isUnknown.Length;
     }
 
     public void StartFrame()
@@ -55,11 +52,7 @@ internal sealed class PredictionBound(int channels)
     public void Know(int channel, int band)
     {
         int at = (channel * Bands) + band;
-        if (_isUnknown[at])
-        {
-            _isUnknown[at] = false;
-            _unknown--;
-        }
+        _isUnknown[at] = false;
     }
 
     // A predicted subframe of count samples.
