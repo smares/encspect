@@ -128,7 +128,7 @@ internal sealed class FrameDecoder : IFrameDecoder
             _written.Confirm(fields, !_span.IsOpen || _span.IsAgreeing);
 
             // The stereo gains move toward their targets and round, so what a loss leaves them open by is bounded without the twins.
-            if (_written.IsStereoInDoubt && Environment.GetEnvironmentVariable("NOSTEREO") == null)
+            if (_written.IsStereoInDoubt)
             {
                 unmeasured = at + _frameSize;
             }
