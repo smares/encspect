@@ -354,7 +354,7 @@ public sealed partial class MpegAudioParser
                     break;
                 case SurroundDecision.Waits:
                     state.Findings.Add(Severity.Warning, "mpeg-audio.mp3-surround-waits", SurroundFindingNode(scan, index), count =>
-                        $"{Frames(count, "has", "have")} an MP3 Surround element with differences over time to an element that is missing, the first at {At()}; such a frame is written as the stereo downmix until every level is known again.");
+                        $"{Frames(count, "has", "have")} an MP3 Surround element with differences over time to an element that is missing or invalid, the first at {At()}; such a frame is written as the stereo downmix until every level is known again.");
                     break;
             }
 

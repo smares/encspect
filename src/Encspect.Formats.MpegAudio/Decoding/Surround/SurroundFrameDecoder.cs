@@ -21,7 +21,16 @@ internal sealed class SurroundFrameDecoder : IFrameDecoder
     private readonly SurroundData _data = new();
     private readonly SurroundBase _basis = new();
     private SurroundSynthesis _synthesis;
-    private SurroundConfig? _config;
+
+    // The configuration of the Info frame's element, which the first audio element's is judged against.
+    private SurroundConfig? _infoConfiguration;
+
+    // Whether a unit was lost since an element last brought its own configuration: one that repeats "the last one" may be read under another than the undamaged decode's.
+    private bool _isConfigurationUnknown;
+
+    // Whether an element has been applied while it was.
+    private bool _isAppliedUnknown;
+
     private IPcmSink? _sink;
 
     // Why the measurements leave the output out until nothing in it can differ from the undamaged decode: the first cause since it was last clean.
@@ -86,18 +95,25 @@ internal sealed class SurroundFrameDecoder : IFrameDecoder
 
         _isFresh = false;
 
-        // A damaged element, or none where elements have begun, shows that the frame or its neighbors may be wrong, as with damaged main data or after dropped or
-        // repeated frames: the core's output counts as lost, and what its bit reservoir reaches into as well.
-        bool isElementFailed = Record is { Status: SurroundStatus.CrcFailed };
-        bool isUnitLost = isElementFailed || Record is { Status: SurroundStatus.BadLength } || (Record is null && _isStarted && !header.IsMono);
+        // A damaged or invalid element, or none where elements have begun, shows that the frame or its neighbors may be wrong, as with damaged main data or after
+        // dropped or repeated frames: the core's output counts as lost, and what its bit reservoir reaches into as well.
+        bool isCrcFailed = Record is { Status: SurroundStatus.CrcFailed };
+        bool isElementFailed = isCrcFailed || Record is { Status: SurroundStatus.BadLength } or { Decision: SurroundDecision.DataInvalid };
+        bool isUnitLost = isElementFailed || (Record is null && _isStarted && !header.IsMono);
+        WithholdReason off = isCrcFailed ? WithholdReason.ChecksumFailed : WithholdReason.NoSurroundElement;
+        if (isUnitLost && !header.IsMono)
+        {
+            _isConfigurationUnknown = true;
+        }
+
         if (frame.FailsChecksum || isUnitLost)
         {
-            _damage ??= frame.FailsChecksum || isElementFailed ? WithholdReason.ChecksumFailed : WithholdReason.NoSurroundElement;
+            _damage ??= frame.FailsChecksum ? WithholdReason.ChecksumFailed : off;
             _synthesis.DoubtAudio();
             _doubtfulSets = Math.Max(_doubtfulSets, isUnitLost ? 6 : 4);
         }
 
-        (bool isApplied, long doubtfulFrom) = Synthesize(header, frame.FirstSample, isElementFailed ? WithholdReason.ChecksumFailed : WithholdReason.NoSurroundElement);
+        (bool isApplied, long doubtfulFrom) = Synthesize(header, frame.FirstSample, off, isElementFailed);
 
         bool isSkippedSecond = isTwoChannel && Step(ref _skipSecond);
         if (Step(ref _skip) | isSkippedSecond)
@@ -106,7 +122,7 @@ internal sealed class SurroundFrameDecoder : IFrameDecoder
             return 0;
         }
 
-        Measure(frame.FirstSample, isApplied, isElementFailed ? WithholdReason.ChecksumFailed : WithholdReason.NoSurroundElement, doubtfulFrom);
+        Measure(frame.FirstSample, isApplied, off, doubtfulFrom);
         _sink ??= _context.DeclareOutput(new PcmFormat(_stream.SampleRate, Channels, 32, SampleFormat.Float32) { ChannelLayout = ChannelLayouts.FromWaveMask(0x3F, Channels) });
         _sink.Write(new PcmBlock(frame.FirstSample, FrameSamples, Channels, FrameSamples, _planar));
         return FrameSamples;
@@ -158,10 +174,25 @@ internal sealed class SurroundFrameDecoder : IFrameDecoder
         _isPrimed = true;
         ReadOnlySpan<float> silence = stackalloc float[SurroundSynthesis.SetSamples];
 
-        // An element that failed its CRC-12 leaves what the undamaged decode applies here unknown.
-        if (!header.IsMono && _plan.Scan.IsInfoElementFailed)
+        if (header.IsMono)
         {
-            _damage = WithholdReason.ChecksumFailed;
+            return;
+        }
+
+        SurroundData data = _data;
+        data.Reset();
+        if (_plan.Scan.InfoElement is { } record)
+        {
+            _basis.Known = 0;
+            SurroundSyntax.Read(_plan.Store.Span(record.Data, record.Bytes), null, _basis, data);
+        }
+
+        _infoConfiguration = data.Config;
+
+        // An element that failed its CRC-12 or whose data are invalid leaves what the undamaged decode applies here unknown.
+        if (_plan.Scan.IsInfoElementFailed || data.Error != SurroundError.None)
+        {
+            _damage = _plan.Scan.IsInfoElementFailed ? WithholdReason.ChecksumFailed : WithholdReason.NoSurroundElement;
             _context.AddWork(SynthesisUnits * FrameSamples * Channels);
             for (int set = 0; set < 2; set++)
             {
@@ -171,21 +202,13 @@ internal sealed class SurroundFrameDecoder : IFrameDecoder
             return;
         }
 
-        if (header.IsMono || _plan.Scan.InfoElement is not { } record)
-        {
-            return;
-        }
-
-        SurroundData data = _data;
-        _basis.Known = 0;
-        SurroundSyntax.Read(_plan.Store.Span(record.Data, record.Bytes), null, _basis, data);
-        if (data is not { Error: SurroundError.None, HasLevels: true, Config.IsAccepted: true })
+        // Differences over time have nothing to build on here, so levels that rest on them are not applied.
+        if (data is not { HasLevels: true, IsBaseMissing: false, Config.IsAccepted: true })
         {
             return;
         }
 
         _context.AddWork(SynthesisUnits * FrameSamples * Channels);
-        _config = data.Config;
         for (int set = 0; set < 2; set++)
         {
             _synthesis.Synthesize(silence, silence, data.Indices.AsSpan(SurroundSyntax.Index(set, 0, 0), SurroundSyntax.LevelParameters * SurroundSyntax.Bands),
@@ -196,11 +219,11 @@ internal sealed class SurroundFrameDecoder : IFrameDecoder
     private SurroundRecord? Record => _plan.Current >= 0 && _plan.Current < _plan.Scan.Records.Count ? _plan.Scan.Records[_plan.Current] : null;
 
     // The frame's two sets through the synthesis: with the element's levels where the parser decided it applies, else as the downmix. Returns whether it was applied.
-    private (bool IsApplied, long DoubtfulFrom) Synthesize(MpegHeader header, long firstSample, WithholdReason off)
+    private (bool IsApplied, long DoubtfulFrom) Synthesize(MpegHeader header, long firstSample, WithholdReason off, bool isElementFailed)
     {
         bool isApplied = false;
         SurroundData data = _data;
-        if (!header.IsMono && Record is { Decision: SurroundDecision.Decoded } record)
+        if (!header.IsMono && Record is { Decision: SurroundDecision.Decoded or SurroundDecision.Waits or SurroundDecision.DataInvalid } record)
         {
             if (record.Base >= 0)
             {
@@ -211,25 +234,39 @@ internal sealed class SurroundFrameDecoder : IFrameDecoder
                 _basis.Known = 0;
             }
 
-            SurroundSyntax.Read(_plan.Store.Span(record.Data, record.Bytes), record.Configuration < 0 ? null : _plan.Scan.Configurations[record.Configuration], _basis, data);
-            isApplied = data is { Error: SurroundError.None, HasLevels: true, Config: not null };
-        }
+            SurroundConfig? received = record.Configuration < 0 ? null : _plan.Scan.Configurations[record.Configuration];
+            SurroundSyntax.Read(_plan.Store.Span(record.Data, record.Bytes), received, _basis, data);
+            bool bringsConfiguration = data is { Config: not null, IsRepeated: false };
+            bool isDoubtEnded = _isAppliedUnknown && bringsConfiguration;
+            if (bringsConfiguration)
+            {
+                _isConfigurationUnknown = false;
+                _isAppliedUnknown = false;
+            }
 
-        // The undamaged decode read an element where this one is broken, or missing once elements have begun; a mono frame has none in either.
-        bool isElementUnknown = !isApplied && !header.IsMono && (_isStarted || Record is { Status: SurroundStatus.CrcFailed or SurroundStatus.BadLength });
-        if (isElementUnknown)
-        {
-            _damage ??= off;
-        }
+            isApplied = record.Decision == SurroundDecision.Decoded && data is { Error: SurroundError.None, HasLevels: true, Config: not null };
 
-        if (isApplied)
-        {
-            if (_config is { } before && data.Config!.Restarts(before))
+            // A change of version or form restarts the synthesis, judged against the last configuration received, a refused or invalid element's included (before the
+            // first audio element that is the Info frame's). It takes place with an accepted configuration, also where the rest of the element is invalid.
+            if (data.Config is { IsAccepted: true } own && (received ?? _infoConfiguration) is { } before && own.Restarts(before))
             {
                 Restart();
             }
 
-            _config = data.Config;
+            // The configuration that was lost may have been of another version or form than this one, at which the undamaged decode then restarted.
+            if (isDoubtEnded)
+            {
+                _damage ??= off;
+                _synthesis.Doubt();
+                _doubtfulSets = Math.Max(_doubtfulSets, 3);
+            }
+        }
+
+        // The undamaged decode read an element where this one is broken, or missing once elements have begun; a mono frame has none in either.
+        bool isElementUnknown = !isApplied && !header.IsMono && (_isStarted || isElementFailed);
+        if (isElementUnknown)
+        {
+            _damage ??= off;
         }
 
         float[] core = _core.Planar;
@@ -250,6 +287,13 @@ internal sealed class SurroundFrameDecoder : IFrameDecoder
             {
                 doubtfulFrom = firstSample + at;
             }
+        }
+
+        // Applied under a configuration that may not be the one meant: the output, gain and layout included, is doubtful.
+        if (isApplied && _isConfigurationUnknown)
+        {
+            _isAppliedUnknown = true;
+            doubtfulFrom = firstSample + SurroundSynthesis.SetSamples;
         }
 
         return (isApplied, doubtfulFrom);
@@ -283,6 +327,7 @@ internal sealed class SurroundFrameDecoder : IFrameDecoder
     {
         // Also before the first element is applied, as at the start of a stream cut out of a longer one: the smoothing and the averages miss the lost frames.
         _damage ??= WithholdReason.AfterGap;
+        _isConfigurationUnknown = true;
 
         _skip = 1;
         _skipSecond = 1;

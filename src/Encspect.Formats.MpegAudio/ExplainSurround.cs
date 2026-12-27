@@ -19,7 +19,7 @@ internal static class ExplainSurround
     public const string IsBackward = "Whether differences over time run from the second set back to the first.";
     public const string Levels = "The levels of this channel against front left, in steps of 3 dB from -24 to +24 dB. The stream holds them as plain numbers or as differences over frequency or over time; shown are the levels.";
     public const string Level = "The levels of one set in dB, one per band from the lowest.";
-    public const string UnknownLevels = "Not known: a parameter of the element is coded as differences over time to an element that is missing, so the refinement bits of none of its parameters can be read, those coded as plain numbers included.";
+    public const string UnknownLevels = "Not known: a parameter of the element is coded as differences over time to an element that is missing or invalid, so the refinement bits of none of its parameters can be read, those coded as plain numbers included.";
     public const string Refinement = "Whether this set's levels carry one more bit each, which halves their step from 6 dB to 3 dB. Without it, only even steps occur.";
     public const string Coherence = "How alike each front and back channel are, one value per band and set from 0 (unrelated) to 1 (alike), in sevenths. No decoder the project could compare uses it, and Encspect shows it and does not apply it.";
     public const string CoherenceValues = "The coherence of one set, one value per band from the lowest.";
@@ -37,7 +37,7 @@ internal static class ExplainSurround
     public const string StatDataInvalid = "Frames whose element breaks a rule: its data end early, a level is outside its 17 steps, or the filling bits are not 0.";
     public const string StatNoConfiguration = "Frames whose element repeats a configuration when none came before.";
     public const string StatUnsupported = "Frames under a configuration that is not supported.";
-    public const string StatWaits = "Frames with differences over time to an element that is missing, until every level is known again.";
+    public const string StatWaits = "Frames with differences over time to an element that is missing or invalid, until every level is known again.";
     public const string StatOneChannel = "Mono frames, whose elements are not applied.";
     public const string StatIndependent = "The elements whose first set is coded without the element before.";
     public const string StatDelta = "The share of the level parameters, five channels and two sets per element, that are coded as differences over time.";
