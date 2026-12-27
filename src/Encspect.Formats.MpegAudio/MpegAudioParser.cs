@@ -691,7 +691,7 @@ public sealed partial class MpegAudioParser : IFormatParser, ICodecParser
         DecodeFeed feed = state.Feed;
         if (feed.Previous is not { } previousHeader || !header.IsSameStream(previousHeader))
         {
-            feed.StartStream(state, index, region.Node, header);
+            feed.StartStream(state, index, region.Node, header, vbr is not null);
         }
 
         feed.Previous = header;

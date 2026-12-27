@@ -166,6 +166,8 @@ internal sealed class Mp3ProFrameDecoder : IFrameDecoder
             _context.Withhold(frame.FirstSample, samples, WithholdReason.MainDataUnavailable);
             _leftOut = WithholdReason.AfterGap;
             BeginSpan();
+            // The frame may have carried a header as much as the lost one before it.
+            _isHeaderDoubted = true;
             return 0;
         }
 

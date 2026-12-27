@@ -105,12 +105,12 @@ public sealed partial class MpegAudioParser
         public SurroundScan? SurroundOf(StreamState state, int start, int end) =>
             _surroundStarts.Contains(start) ? state.Build.SurroundScans.FirstOrDefault(s => s.Records[0].Frame >= start && s.Records[0].Frame < end) : null;
 
-        public void StartStream(StreamState state, int index, Node? node, MpegHeader header)
+        public void StartStream(StreamState state, int index, Node? node, MpegHeader header, bool isVbrHeader)
         {
             Settle(state, index);
             _starts.Add(index);
-            // The first stream too: bytes before it that are no frame's can be its damaged first frames.
-            bool isAfterGap = PendingGap && !FollowsPadding(state, index);
+            // The first stream too: bytes before it that are no frame's can be its damaged first frames. A stream that starts with its VBR header frame starts whole.
+            bool isAfterGap = PendingGap && !isVbrHeader && !FollowsPadding(state, index);
             if (isAfterGap)
             {
                 _afterGap.Add(index);
