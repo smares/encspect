@@ -1,3 +1,4 @@
+using System.Buffers.Binary;
 using Encspect.Core;
 using Encspect.Host;
 
@@ -231,6 +232,40 @@ public class Ac3DamagedUnitsTests
 
         // The program's channels are front left, front right, front center, low-frequency effects, side left, side right, back left, back right: the dependent frame carries the back pair.
         Assert.Equal([6, 7], silenced);
+    }
+
+    // A second program that starts in the middle of an undamaged stream is no sign of damage: the first one keeps every sample and every measurement. The frames of the second are
+    // those of the first from the ninth on, as independent substream 1, with their CRC recomputed.
+    [Fact]
+    public void ASecondProgramThatStartsLaterLeavesTheFirstOneWhole()
+    {
+        byte[] source = File.ReadAllBytes(Path.Combine(Fixtures.FixtureDirectory, "ac3/external-ffmpeg-eac3-stereo-96k.eac3"));
+        var both = new List<byte>();
+        int index = 0;
+        for (int at = 0; at < source.Length; index++)
+        {
+            int length = Encspect.Formats.Ac3.SyncFrame.Read(source.AsSpan(at)).FrameLength;
+            byte[] frame = source[at..(at + length)];
+            both.AddRange(frame);
+            if (index >= 8)
+            {
+                frame[2] = (byte)((frame[2] & 0xC7) | (1 << 3));
+                BinaryPrimitives.WriteUInt16BigEndian(frame.AsSpan(length - 2), FlacBuilder.Crc16(frame.AsSpan(2, length - 4)));
+                both.AddRange(frame);
+            }
+
+            at += length;
+        }
+
+        StreamInfo alone = Measured(source);
+        Report report = Analyzer.CreateDefault().Analyze("x.eac3", new MemoryStream([.. both]), new AnalysisOptions { Decoding = new DecodeOptions { Output = new PcmHashingSink().Declare, Measure = new MeasureOptions() } });
+
+        Assert.Equal(2, report.Streams.Count);
+        Assert.Equal(alone.Measurements!.Samples, report.Streams[0].Measurements!.Samples);
+        Assert.Equal(alone.Measurements.WithheldSamples, report.Streams[0].Measurements!.WithheldSamples);
+
+        static StreamInfo Measured(byte[] file) =>
+            Assert.Single(Analyzer.CreateDefault().Analyze("x.eac3", new MemoryStream(file), new AnalysisOptions { Decoding = new DecodeOptions { Output = new PcmHashingSink().Declare, Measure = new MeasureOptions() } }).Streams);
     }
 
     // The E-AC-3 frames of eac3-signal-transient.eac3 in a Matroska file, one frame to a Cluster, the Cluster of the last frame (11, from sample 16896) with a CRC-32 that fails; the frames'

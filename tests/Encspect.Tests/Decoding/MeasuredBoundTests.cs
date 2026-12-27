@@ -78,8 +78,8 @@ public class MeasuredBoundTests(ITestOutputHelper output)
         return longer;
     }
 
-    // Damage that the places of the cases do not hit: bits of a header that make another stream or configuration of the unit, a first unit that is no audio any more, a last unit that
-    // is lost, a transient stated further ahead than any before it, and the DTS subband prediction's long run.
+    // Damage that the places of the cases do not hit: bits of a header that make another stream or configuration of the unit, or a frame that holds the next one, a first unit that is
+    // no audio any more, a last unit that is lost, a transient stated further ahead than any before it, and the DTS subband prediction's long run.
     [Theory]
     [InlineData("matroska/external-mkvmerge-eac3.mka", "e-ac-3", DamageKind.FailedPacket, 13, 17)]
     [InlineData("matroska/external-mkvmerge-eac3.mka", "e-ac-3", DamageKind.FailedPacket, 13, 32)]
@@ -94,6 +94,10 @@ public class MeasuredBoundTests(ITestOutputHelper output)
     [InlineData("ac3/eac3-signal-transient-far.eac3", "e-ac-3", DamageKind.ZeroedUnit, 11, -1)]
     [InlineData("ac3/eac3-signal-transient-far.eac3", "e-ac-3", DamageKind.LostUnit, 6, -1)]
     [InlineData("dts/subframes-huffman.dts", "dts", DamageKind.LostUnit, 1, -1)]
+    [InlineData("ac3/external-ffmpeg-eac3-stereo-96k.eac3", "e-ac-3", DamageKind.FlippedUnit, 0, 18)]
+    [InlineData("matroska/external-mkvmerge-eac3.mka", "e-ac-3", DamageKind.FailedPacket, 0, 17)]
+    [InlineData("matroska/external-mkvmerge-ac3.mka", "ac-3", DamageKind.FailedPacket, 0, 42)]
+    [InlineData("dts/external-ffmpeg-5.1-48k-768k.dts", "dts", DamageKind.FlippedUnit, 20, 49)]
     internal void WhatIsMeasuredAfterThisDamageIsTheUndamagedDecode(string file, string codec, DamageKind kind, int unit, int bit)
     {
         var bench = new DamageBench(Path.GetFileName(file), File.ReadAllBytes(Path.Combine(Fixtures.FixtureDirectory, file)), codec) { Bits = bit < 0 ? null : [bit] };
