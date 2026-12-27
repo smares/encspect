@@ -359,7 +359,7 @@ public sealed partial class MpegAudioParser : IFormatParser, ICodecParser
                     // A frame whose end no header follows is in doubt, with what reads its bytes: a CRC-16 covers neither the samples nor the main data
                     // (ISO/IEC 11172-3 2.4.3.1). The region ends before a tag it recognizes, so a frame before one, or before the end of the file, stays.
                     bool hasDoubtfulEnd = false;
-                    if (blocks.Hop(frameEnd) < end && !StartsFrame(blocks, blocks.Hop(frameEnd), header, end))
+                    if (blocks.Hop(frameEnd) < end && !IsTrailingPadding(blocks, blocks.Hop(frameEnd), end) && !StartsFrame(blocks, blocks.Hop(frameEnd), header, end))
                     {
                         hasDoubtfulEnd = true;
                         if (header.IsFreeFormat && FindStreamStart(blocks, at, at + 1, end, out int changed) == at && changed != freeLength && !IsLostFreeFrame(blocks, at, header, freeLength, changed, end))
@@ -1851,6 +1851,25 @@ public sealed partial class MpegAudioParser : IFormatParser, ICodecParser
         }
 
         return -1;
+    }
+
+    // Whether nothing but the padding that may lie between two frames follows position.
+    private static bool IsTrailingPadding(BlockReader blocks, long position, long end)
+    {
+        if (end - position > MaxZeroBytesBetweenFrames)
+        {
+            return false;
+        }
+
+        for (long at = position; at < end; at++)
+        {
+            if (blocks.ByteAt(at) != 0)
+            {
+                return false;
+            }
+        }
+
+        return true;
     }
 
     // Whether a frame starts at position: a header of the same stream, or a new stream.

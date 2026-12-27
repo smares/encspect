@@ -88,8 +88,8 @@ public readonly record struct CodedFrame(MappedBytes Bytes, string NodeName, lon
     // The MPEG audio parser also sets it on a Layer III frame that reads main data out of a frame that fails its CRC-16.
     public bool FailsChecksum { get; init; }
 
-    // No checksum failed, but what the unit decodes is in doubt (docs/design/measured-bound.md): main data from a frame that cannot be read or from before lost sync, a Layer I
-    // frame without a CRC-16 that does not end where the next one starts or whose channel mode differs from its neighbors'. It is treated as FailsChecksum is, with the reason
+    // No checksum failed, but what the unit decodes is in doubt (docs/design/measured-bound.md): main data from a frame that cannot be read or from before lost sync, a frame
+    // that does not end where the next one starts, or one without a CRC-16 whose channel mode differs from its neighbors'. It is treated as FailsChecksum is, with the reason
     // "damaged data"; where both hold, the unit is "checksum failed".
     public bool IsInDoubt { get; init; }
 

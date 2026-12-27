@@ -402,6 +402,20 @@ public class MpegAudioDamagedUnitsTests
         Assert.Equal(3456L, report.Streams[0].Measurements!.WithheldByReason.DamagedData);
     }
 
+    // One or two zero bytes after the last frame are padding, as between two frames.
+    [Theory]
+    [InlineData(1)]
+    [InlineData(2)]
+    public void ZeroBytesAfterTheLastFrameTakeNothingFromIt(int zeros)
+    {
+        byte[] data = File.ReadAllBytes(Path.Combine(Fixtures.FixtureDirectory, "mpeg-audio", "external-lame3995-vbr.mp3"));
+
+        (Report report, _) = Analyze("lame.mp3", [.. data, .. new byte[zeros]]);
+        (Report undamaged, _) = Analyze("lame.mp3", data);
+
+        Assert.Equal(undamaged.Streams[0].Measurements!.WithheldByReason, report.Streams[0].Measurements!.WithheldByReason);
+    }
+
     // A flipped bit of the bitrate index doubles a frame's length, so that it holds the next one: the frame is cut at the header that stands at the old spacing.
     [Fact]
     public void AFrameThatABitrateBitMakesHoldTheNextOneIsCut()
