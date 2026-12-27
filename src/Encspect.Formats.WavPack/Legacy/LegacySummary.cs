@@ -207,7 +207,7 @@ internal static partial class Legacy
             return;
         }
 
-        StreamVerification verification = Decode(context, placement.Reader, info, stream, placement.Bitstream, checksums);
+        StreamVerification verification = Decode(context, placement.Reader, info, stream, placement.Bitstream, placement.Header, checksums);
         CorrectionPairing? pairing = companion is null ? null : Pair(companion, correction, verification, info, stream, placement.Header);
         if (correction is not null && companion?.Context is { } correctionContext)
         {

@@ -4,7 +4,7 @@ namespace Encspect.Formats.WavPack;
 
 // What the decoder of a legacy stream needs from the parser, handed over as DecodeSetup.Shared: the header, where the bitstream lies, the audio's layout and the parts
 // of the tree the decoder's findings point to (it builds nodes equal in name, offset and length). The decoder reads the bytes the parser feeds it and nothing else.
-internal sealed class LegacyDecodeInfo
+internal sealed record LegacyDecodeInfo
 {
     public required LegacyHeader Header { get; init; }
 
@@ -59,6 +59,15 @@ internal sealed class LegacyDecodeInfo
     public bool IsCorrectionStarved { get; set; }
 
     public bool IsDecoded { get; set; }
+
+    // What the decoder of a pair found at the end, where it compared the second CRC: whether that CRC failed or the correction bitstream ended early, so that the corrected
+    // audio cannot be trusted anywhere, and whether the first CRC, of the lossy audio, which the same pass computes, fails as well.
+    public bool IsCorrectionUnproven { get; set; }
+
+    public bool IsLossyCrcFailed { get; set; }
+
+    // Set for the decode that measures the lossy audio of a pair again where the first CRC failed too: the decoder leaves all of it out of the measurements.
+    public bool IsAllWithheld { get; init; }
 }
 
 internal static partial class Legacy
@@ -70,66 +79,100 @@ internal static partial class Legacy
     // file, whatever its length and however fast the stream's words use it.
     private const int CorrectionWindow = 1 << 20;
 
-    // Starts the decoding session of the stream, feeds it the bytes from the bitstream's start to the end of the data and ends it with the checksum the stream stores. A
-    // correction bitstream is fed by the decoder's demand: each frame carries the bytes up to a window beyond those the decoder has taken, and while the decoder waits for more
-    // it is given frames of correction bytes alone before the next main bytes. Nothing is read where decoding is not asked for.
-    private static StreamVerification Decode(ParseContext context, ByteReader reader, LegacyDecodeInfo info, Node stream, Node bitstream, IReadOnlyList<ChecksumTally> checksums)
+    // Decodes the stream and ends the session with the checksum it stores. Where the second CRC then says that the audio decoded with the correction file cannot be trusted,
+    // the stream is measured again from a decode without it (docs/design/measured-bound.md).
+    private static StreamVerification Decode(ParseContext context, ByteReader reader, LegacyDecodeInfo info, Node stream, Node bitstream, Node header, IReadOnlyList<ChecksumTally> checksums)
     {
-        IDecodeSession session = context.StartDecoding(WavPackCodecParser.CodecId, new DecodeSetup
+        IDecodeSession session = context.StartDecoding(WavPackCodecParser.CodecId, Setup(info, stream));
+        Feed(session, reader, info, bitstream);
+        StreamVerification verification = session.Finish(checksums);
+        if (info.IsCorrectionUnproven)
         {
-            Stream = stream,
-            Channels = info.Channels,
-            BitsPerSample = info.OutputBits,
-            Samples = info.Samples,
-            Shared = info,
-            IsLossy = info.Header.Bits != 0 && !info.HasCorrection,
-            HasCorrection = info.HasCorrection,
-        });
-        if (session.IsDecoding)
-        {
-            byte[] buffer = new byte[FeedLength];
-            byte[] corrections = [];
-            long correctionPosition = info.CorrectionAt;
-            MappedBytes? Correction()
-            {
-                if (!info.HasCorrection)
-                {
-                    return null;
-                }
-
-                long target = Math.Min(info.CorrectionEnd, info.CorrectionAt + info.CorrectionTaken + CorrectionWindow);
-                int length = (int)Math.Max(0, target - correctionPosition);
-                if (corrections.Length < length)
-                {
-                    corrections = new byte[length];
-                }
-
-                info.CorrectionReader!.Position = correctionPosition;
-                info.CorrectionReader.Read(corrections.AsSpan(0, length));
-                var bytes = new MappedBytes(corrections.AsMemory(0, length), correctionPosition);
-                correctionPosition += length;
-                return bytes;
-            }
-
-            long position = info.BitstreamAt;
-            bool isDecoding = true;
-            do
-            {
-                int length = (int)Math.Min(FeedLength, info.DataEnd - position);
-                reader.Position = position;
-                reader.Read(buffer.AsSpan(0, length));
-                position += length;
-                isDecoding = session.Decode(new CodedFrame(new MappedBytes(buffer.AsMemory(0, length), position - length), "Bitstream", 0, 0) { Node = bitstream, Correction = info.IsDecoded ? null : Correction() });
-
-                // The decoder waits for correction bytes it has not been given: they come before the next main bytes, so that the main bitstream is not held meanwhile.
-                while (isDecoding && info.IsCorrectionStarved && correctionPosition < info.CorrectionEnd)
-                {
-                    isDecoding = session.Decode(new CodedFrame(new MappedBytes(ReadOnlyMemory<byte>.Empty, position), "Bitstream", 0, 0) { Node = bitstream, Correction = Correction() });
-                }
-            }
-            while (isDecoding && position < info.DataEnd);
+            MeasureWithoutCorrection(context, reader, info, stream, bitstream, header, session);
         }
 
-        return session.Finish(checksums);
+        return verification;
+    }
+
+    private static DecodeSetup Setup(LegacyDecodeInfo info, Node stream) => new()
+    {
+        Stream = stream,
+        Channels = info.Channels,
+        BitsPerSample = info.OutputBits,
+        Samples = info.Samples,
+        Shared = info,
+        IsLossy = info.Header.Bits != 0 && !info.HasCorrection,
+        HasCorrection = info.HasCorrection,
+    };
+
+    private static void MeasureWithoutCorrection(ParseContext context, ByteReader reader, LegacyDecodeInfo info, Node stream, Node bitstream, Node header, IDecodeSession corrected)
+    {
+        LegacyDecodeInfo lossy = info with { CorrectionReader = null, IsAllWithheld = info.IsLossyCrcFailed };
+        IDecodeSession session = context.StartDecoding(WavPackCodecParser.CodecId, Setup(lossy, stream) with { ReplacesMeasurementsOf = corrected });
+        if (!session.IsDecoding)
+        {
+            return;
+        }
+
+        context.AddFinding(Severity.Info, "wavpack.legacy-correction-not-measured",
+            info.IsLossyCrcFailed
+                ? "The audio decoded with the correction file cannot be trusted and the CRC of the lossy audio fails as well, so all samples are left out of the measurements."
+                : "The audio decoded with the correction file cannot be trusted, so the measurements are of the audio without the correction file (the lossy audio, whose own CRC holds).",
+            header.Children.FirstOrDefault(c => c.Name == "Correction CRC") ?? header);
+        Feed(session, reader, lossy, bitstream);
+        session.Finish([]);
+    }
+
+    // Feeds the session the bytes from the bitstream's start to the end of the data. A correction bitstream is fed by the decoder's demand: each frame carries the bytes
+    // up to a window beyond those the decoder has taken, and while the decoder waits for more it is given frames of correction bytes alone before the next main bytes.
+    // Nothing is read where decoding is not asked for.
+    private static void Feed(IDecodeSession session, ByteReader reader, LegacyDecodeInfo info, Node bitstream)
+    {
+        if (!session.IsDecoding)
+        {
+            return;
+        }
+
+        byte[] buffer = new byte[FeedLength];
+        byte[] corrections = [];
+        long correctionPosition = info.CorrectionAt;
+        MappedBytes? Correction()
+        {
+            if (!info.HasCorrection)
+            {
+                return null;
+            }
+
+            long target = Math.Min(info.CorrectionEnd, info.CorrectionAt + info.CorrectionTaken + CorrectionWindow);
+            int length = (int)Math.Max(0, target - correctionPosition);
+            if (corrections.Length < length)
+            {
+                corrections = new byte[length];
+            }
+
+            info.CorrectionReader!.Position = correctionPosition;
+            info.CorrectionReader.Read(corrections.AsSpan(0, length));
+            var bytes = new MappedBytes(corrections.AsMemory(0, length), correctionPosition);
+            correctionPosition += length;
+            return bytes;
+        }
+
+        long position = info.BitstreamAt;
+        bool isDecoding = true;
+        do
+        {
+            int length = (int)Math.Min(FeedLength, info.DataEnd - position);
+            reader.Position = position;
+            reader.Read(buffer.AsSpan(0, length));
+            position += length;
+            isDecoding = session.Decode(new CodedFrame(new MappedBytes(buffer.AsMemory(0, length), position - length), "Bitstream", 0, 0) { Node = bitstream, Correction = info.IsDecoded ? null : Correction() });
+
+            // The decoder waits for correction bytes it has not been given: they come before the next main bytes, so that the main bitstream is not held meanwhile.
+            while (isDecoding && info.IsCorrectionStarved && correctionPosition < info.CorrectionEnd)
+            {
+                isDecoding = session.Decode(new CodedFrame(new MappedBytes(ReadOnlyMemory<byte>.Empty, position), "Bitstream", 0, 0) { Node = bitstream, Correction = Correction() });
+            }
+        }
+        while (isDecoding && position < info.DataEnd);
     }
 }

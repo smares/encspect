@@ -57,6 +57,10 @@ internal sealed partial class LegacyStreamDecoder : IFrameDecoder
     private readonly int[] _sample = new int[4];
     private readonly int[] _weight = new int[2];
     private int _crc;
+
+    // With a correction file, the CRC of the lossy audio as well, which the header's first CRC is of; _isCorrecting says whether the mode reads the correction at all.
+    private int _lossyCrc;
+    private readonly bool _isCorrecting;
     private int _m;
     private int _sumLevel;
     private int _leftLevel;
@@ -125,6 +129,7 @@ internal sealed partial class LegacyStreamDecoder : IFrameDecoder
             _maxShifted = (_maxValue = 32767 >> _shift) << _shift;
         }
 
+        _isCorrecting = info.HasCorrection && (_flags & LegacyHeader.FastFlag) == 0 && (_flags & (LegacyHeader.HighFlag | LegacyHeader.NewHighFlag)) != 0;
         InitPasses();
         _workPasses = (_version == 3 && _bits == 0 ? (_flags & LegacyHeader.HighFlag) != 0 : _version == 3 && (_flags & (LegacyHeader.HighFlag | LegacyHeader.NewHighFlag)) != 0 && (_flags & LegacyHeader.FastFlag) == 0) ? _passes.Length : 0;
         _bitrate = _isMono ? _bits - 768 : (_bits / 2) - 768;
@@ -188,6 +193,11 @@ internal sealed partial class LegacyStreamDecoder : IFrameDecoder
                 {
                     ChannelLayout = ChannelLayouts.FromWaveMask(_channels == 1 ? 4u : 3u, _channels),
                 });
+                if (_info.IsAllWithheld && _done == 0)
+                {
+                    _context.WithholdFromMeasurements(0, _total);
+                }
+
                 // Lossless versions 1 to 3 shift their words up unchecked; the CRC is over the words before.
                 _outOfRange.Confine(_output, BatchSamples, _channels, got, _info.OutputBits, _done, frame, unit: _bitstreamNode ??= BitstreamNode());
                 _sink.Write(new PcmBlock(_done, got, _channels, BatchSamples, _output));
@@ -252,6 +262,8 @@ internal sealed partial class LegacyStreamDecoder : IFrameDecoder
             if (HasCorrection)
             {
                 ReportCorrection();
+                _info.IsCorrectionUnproven = _isCrcFailed || _info.IsCorrectionShort;
+                _info.IsLossyCrcFailed = (uint)(_isCorrecting ? _lossyCrc : _crc) != _header.Crc;
                 if (_info.IsCorrectionShort)
                 {
                     _context.AddFinding(Severity.Warning, "wavpack.legacy-correction-ended",

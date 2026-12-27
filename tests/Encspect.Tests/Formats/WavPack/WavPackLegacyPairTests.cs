@@ -230,6 +230,80 @@ public class WavPackLegacyPairTests
         }
     }
 
+    private static Report Measure(byte[] main, byte[]? correction)
+    {
+        using var stream = new MemoryStream(main);
+        return Analyzer.CreateDefault().Analyze("song.wv", stream, new AnalysisOptions
+        {
+            Decoding = new DecodeOptions { Measure = new MeasureOptions() },
+            Companions = correction is null ? null : CompanionSource.From(_ => new MemoryStream(correction)),
+        });
+    }
+
+    private static string Figures(Report report)
+    {
+        var json = new MemoryStream();
+        ReportJsonWriter.Write([report], json);
+        using JsonDocument document = JsonDocument.Parse(json.ToArray());
+        return document.RootElement[0].GetProperty("streams")[0].GetProperty("measurements").GetRawText();
+    }
+
+    private static byte[] Flipped(byte[] bytes, int at)
+    {
+        byte[] damaged = [.. bytes];
+        damaged[at] ^= 0x10;
+        return damaged;
+    }
+
+    // Stereo and mono, joint and left/right, noise-shaped and not.
+    [Theory]
+    [InlineData("external-wv397-hybrid-320-correction", false)]
+    [InlineData("external-wv397-hybrid-320-correction", true)]
+    [InlineData("external-wv397-hybrid-6-correction", false)]
+    [InlineData("external-wv340-hybrid-320-24-correction", false)]
+    public void APairWhoseSecondCrcFailsOrWhoseCorrectionFileIsCutIsMeasuredWithoutTheCorrection(string stem, bool isCut)
+    {
+        byte[] main = File.ReadAllBytes(Fixture(stem + ".wv"));
+        byte[] correction = File.ReadAllBytes(Fixture(stem + "-wvc.wvc"));
+        byte[] damaged = isCut ? correction[..(correction.Length / 2)] : Flipped(correction, correction.Length / 2);
+
+        Report report = Measure(main, damaged);
+
+        Report lossy = Measure(main, null);
+        Assert.Equal(Figures(lossy), Figures(report));
+        Assert.NotEqual(Figures(Measure(main, correction)), Figures(report));
+        Finding left = Assert.Single(report.Findings, f => f.Code == "wavpack.legacy-correction-not-measured");
+        Assert.Equal((Severity.Info, "Correction CRC"), (left.Severity, left.Node!.Name));
+        Assert.Contains("without the correction file", left.Message);
+        // The verification and its findings are those of the corrected decode.
+        Assert.True(Stream(report).Verification!.IsCorrected);
+        Assert.Contains(report.Findings, f => f.Code == (isCut ? "wavpack.legacy-correction-ended" : "wavpack.legacy-crc2-mismatch"));
+        Assert.DoesNotContain(report.Findings, f => f.Code is "wavpack.legacy-crc2-needs-correction-file" or "wavpack.legacy-crc-mismatch");
+    }
+
+    [Fact]
+    public void APairWhoseBothCrcsFailHasAllItsSamplesLeftOut()
+    {
+        byte[] main = File.ReadAllBytes(Main);
+        byte[] correction = File.ReadAllBytes(Correction);
+
+        Report report = Measure(Flipped(main, main.Length / 2), correction);
+
+        StreamMeasurements m = Stream(report).Measurements!;
+        Assert.Equal((0L, Stream(report).Samples), (m.Samples, m.WithheldByReason[WithholdReason.ChecksumFailed]));
+        Assert.Contains("all samples are left out", Assert.Single(report.Findings, f => f.Code == "wavpack.legacy-correction-not-measured").Message);
+    }
+
+    [Fact]
+    public void AnIntactPairIsMeasuredWithItsCorrection()
+    {
+        Report report = Measure(File.ReadAllBytes(Main), File.ReadAllBytes(Correction));
+
+        Assert.Equal(MeasurementStatus.Complete, Stream(report).Measurements!.Status);
+        Assert.NotEqual(Figures(Measure(File.ReadAllBytes(Main), null)), Figures(report));
+        Assert.DoesNotContain(report.Findings, f => f.Code == "wavpack.legacy-correction-not-measured");
+    }
+
     // A stream of pseudo-random bytes of any length that holds nothing: its bytes are made as they are read.
     private sealed class VirtualStream(long length) : Stream
     {

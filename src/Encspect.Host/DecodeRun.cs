@@ -18,6 +18,8 @@ internal sealed class DecodeRun : IDisposable
     private bool _isCrossed;
     private long _measureWork;
     private bool _isMeasureCrossed;
+    private long _replacementWork;
+    private bool _isReplacementCrossed;
     private long _measureReserved;
     private readonly Dictionary<Node, StreamMeasurements> _records = new(ReferenceEqualityComparer.Instance);
 
@@ -56,21 +58,22 @@ internal sealed class DecodeRun : IDisposable
     public long MeasureBudget => Options.Measure?.MaxWork ?? Math.Max(DecodeOptions.MinimumWork, _allowance);
 
     // Charges the work of a block before it is done; false once the budget is passed (the block is not measured).
-    public bool ChargeMeasure(long units)
+    public bool ChargeMeasure(long units) => Charge(units, ref _measureWork, ref _isMeasureCrossed);
+
+    // The same for the measurers of the sessions that replace others' measurements: a count of their own against a budget of the same size, so that measuring again
+    // neither takes from the other streams' share nor costs more than that share once over.
+    private bool ChargeReplacement(long units) => Charge(units, ref _replacementWork, ref _isReplacementCrossed);
+
+    private bool Charge(long units, ref long work, ref bool isCrossed)
     {
-        if (_isMeasureCrossed)
+        if (isCrossed)
         {
             return false;
         }
 
-        _measureWork = units > long.MaxValue - _measureWork ? long.MaxValue : _measureWork + units;
-        if (_measureWork > MeasureBudget)
-        {
-            _isMeasureCrossed = true;
-            return false;
-        }
-
-        return true;
+        work = units > long.MaxValue - work ? long.MaxValue : work + units;
+        isCrossed = work > MeasureBudget;
+        return !isCrossed;
     }
 
     public bool TryReserveMeasureMemory(long bytes)
@@ -87,6 +90,17 @@ internal sealed class DecodeRun : IDisposable
     public void ReleaseMeasureMemory(long bytes) => _measureReserved -= bytes;
 
     public void AddRecord(Node stream, StreamMeasurements record) => _records.TryAdd(stream, record);
+
+    // Puts a record in the place of a session's earlier one (DecodeSetup.ReplacesMeasurementsOf), under its node where the node's record is that session's, and under its verification.
+    public void ReplaceRecord(Node stream, StreamVerification verification, StreamMeasurements earlier, StreamMeasurements record)
+    {
+        if (_records.TryGetValue(stream, out StreamMeasurements? current) && ReferenceEquals(current, earlier))
+        {
+            _records[stream] = record;
+        }
+
+        _recordsBySession[verification] = record;
+    }
 
     // The streams of a file whose configuration changes share one node (a parser's session names the node of the stream it starts in, and several streams start in the one region), so the
     // record of a session is also kept by the verification its parser put on its stream: that object is the session's own.
@@ -136,11 +150,11 @@ internal sealed class DecodeRun : IDisposable
     public void ThrowIfSinkFailed() => _sinkFailure?.Throw();
 
     // The sink a decoder gets: it forwards to the front end's and to the stream's measurer, and never throws.
-    public GuardedSink OpenSink(DecodedStream stream)
+    public GuardedSink OpenSink(DecodedStream stream, bool isMeasureOnly = false)
     {
         IPcmSink? target = null;
         bool isDsd = stream.Format.Format == SampleFormat.Dsd;
-        if (Options.Output is { } output && !HasSinkFailure && (!isDsd || Options.WriteDsd))
+        if (!isMeasureOnly && Options.Output is { } output && !HasSinkFailure && (!isDsd || Options.WriteDsd))
         {
             try
             {
@@ -182,7 +196,7 @@ internal sealed class DecodeRun : IDisposable
                     if (TryReserveMeasureMemory(reserved))
                     {
                         measure.Probe?.Invoke("open");
-                        measurer = new StreamMeasurer(format, measure, Token, ChargeMeasure);
+                        measurer = new StreamMeasurer(format, measure, Token, isMeasureOnly ? ChargeReplacement : ChargeMeasure);
                     }
                     else
                     {

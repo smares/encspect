@@ -630,6 +630,7 @@ internal sealed partial class LegacyStreamDecoder
     {
         int flags = _flags;
         int crc = _crc;
+        int lossyCrc = _lossyCrc;
         int m = _m;
         int i = 0;
         ref int s0 = ref _sample[0];
@@ -685,6 +686,7 @@ internal sealed partial class LegacyStreamDecoder
                 m = (m + 1) & (MaxTerm - 1);
                 if (isCorrected)
                 {
+                    lossyCrc = (lossyCrc * 3) + word;
                     word += isShaped ? _correction[0] + _error[0] : _correction[0];
                     if (isShaped)
                     {
@@ -740,14 +742,26 @@ internal sealed partial class LegacyStreamDecoder
         }
 
         _crc = crc;
+        _lossyCrc = lossyCrc;
         _m = m;
         return i;
+    }
+
+    // unpack3.c's joint stereo: the difference and half the sum, its low bit that of the difference, back to left and right.
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    private static void Unjoin(ref int left, ref int right)
+    {
+        int sum = (right << 1) | (left & 1);
+        int diff = left;
+        right = (sum - diff) >> 1;
+        left = (sum + diff) >> 1;
     }
 
     private int LossyStereo(int count, Span<int> output, int stride)
     {
         int flags = _flags;
         int crc = _crc;
+        int lossyCrc = _lossyCrc;
         int m = _m;
         int i = 0;
         ref int l0 = ref _sample[0];
@@ -825,6 +839,15 @@ internal sealed partial class LegacyStreamDecoder
                 m = (m + 1) & (MaxTerm - 1);
                 if (isCorrected)
                 {
+                    // The lossy sample, as this loop gives it without the correction.
+                    int lossyLeft = left;
+                    int lossyRight = right;
+                    if (isJoint)
+                    {
+                        Unjoin(ref lossyLeft, ref lossyRight);
+                    }
+
+                    lossyCrc = (lossyCrc * 9) + (lossyLeft * 3) + lossyRight;
                     if (isShaped)
                     {
                         left += _correction[0] + _error[0];
@@ -841,10 +864,7 @@ internal sealed partial class LegacyStreamDecoder
 
                 if (isJoint)
                 {
-                    int sum;
-                    int diff;
-                    right = ((sum = (right << 1) | (left & 1)) - (diff = left)) >> 1;
-                    left = (sum + diff) >> 1;
+                    Unjoin(ref left, ref right);
                 }
 
                 crc = (crc * 9) + (left * 3) + right;
@@ -919,6 +939,7 @@ internal sealed partial class LegacyStreamDecoder
         }
 
         _crc = crc;
+        _lossyCrc = lossyCrc;
         _m = m;
         return i;
     }
