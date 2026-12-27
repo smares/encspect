@@ -52,12 +52,12 @@ Which container hands which codec to its codec parser, and which codecs are deco
 | Opus | routed | routed | routed | not planned | not planned | no | yes (measured) |
 | Speex | not planned | not planned | routed | not planned | not planned | no | yes (measured) |
 | FLAC | routed | routed | routed | not planned | not planned | yes | yes |
-| ALAC | routed | routed | not planned | not planned | not planned | no (CAF is planned after 0.6) | yes |
+| ALAC | routed | routed | not planned | not planned | not planned | no (CAF is planned in 0.8) | yes |
 | WavPack | not planned | routed | not planned | not planned | not planned | yes | yes |
 | TTA | not planned | routed | not planned | not planned | not planned | yes | yes |
 | OptimFROG | not planned | not planned | not planned | not planned | not planned | yes | no |
 | TAK | not planned | not planned | not planned | not planned | not planned | yes | yes (measured) |
-| Dolby TrueHD, MLP | routed (`mlpa`; an unprotected track) | routed | not planned | not planned | planned after 0.6 as IEC 61937 MAT bursts ([plan](../plan.md#after-06), item 9); the bursts are named and timed until then | yes | yes |
+| Dolby TrueHD, MLP | routed (`mlpa`; an unprotected track) | routed | not planned | not planned | planned in 0.7 as IEC 61937 MAT bursts ([plan](../plan.md#07-gaps-in-the-formats-already-read)); the bursts are named and timed until then | yes | yes |
 | WMA (versions 1 and 2, Professional, Lossless, Voice) | not planned | routed (`A_MS/ACM`, by the format tag) | not planned | routed | routed (by the format tag, blocks of the block alignment) | ASF | yes (measured) |
 | Monkey's Audio | not planned | not planned | not planned | not planned | not planned | yes | yes |
 | Musepack | not planned | not planned | not planned | not planned | not planned | yes | yes (measured) |
