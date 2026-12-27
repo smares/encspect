@@ -13256,11 +13256,13 @@
         "codingClass": "lossless",
         "sampleRate": 44100,
         "channels": 2,
+        "channelMode": "Joint stereo",
         "channelLayout": [
           "front left",
           "front right"
         ],
         "channelLayoutName": "stereo",
+        "bitsPerSample": 16,
         "samples": 84104,
         "lostSamples": 4096,
         "duration": 1.9071201814058958,

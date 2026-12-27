@@ -1,55 +1,6 @@
 {
- "goldens": [
-  "tests/fixtures/asf/derived-windows-wma10pro-stereo-44k-128-header-damaged.report.json",
-  "tests/fixtures/asf/derived-windows-wma10pro-stereo-44k-128-no-length-prefix.report.json",
-  "tests/fixtures/asf/derived-windows-wma10pro-stereo-44k-128-object-lost.report.json",
-  "tests/fixtures/asf/derived-windows-wma10pro-stereo-44k-128-object-short.report.json",
-  "tests/fixtures/asf/derived-windows-wma10pro-stereo-44k-128-sequence-changed.report.json",
-  "tests/fixtures/asf/derived-windows-wma10pro-stereo-44k-256-objects-lost-16.report.json",
-  "tests/fixtures/asf/external-windows-wma10pro-cbr-5.1-48k-384.report.json",
-  "tests/fixtures/asf/external-windows-wma10pro-cbr-stereo-44k-128-sdk.report.json",
-  "tests/fixtures/asf/external-windows-wma10pro-cbr-stereo-44k-128.report.json",
-  "tests/fixtures/asf/external-windows-wma10pro-cbr-stereo-44k-192-complexity0.report.json",
-  "tests/fixtures/asf/external-windows-wma10pro-cbr-stereo-44k-192-complexity50.report.json",
-  "tests/fixtures/asf/external-windows-wma10pro-cbr-stereo-44k-192-framesize1024.report.json",
-  "tests/fixtures/asf/external-windows-wma10pro-cbr-stereo-44k-192-framesize4096.report.json",
-  "tests/fixtures/asf/external-windows-wma10pro-cbr-stereo-44k-192-framesize512.report.json",
-  "tests/fixtures/asf/external-windows-wma10pro-cbr-stereo-44k-192-no-drc.report.json",
-  "tests/fixtures/asf/external-windows-wma10pro-cbr-stereo-44k-192.report.json",
-  "tests/fixtures/asf/external-windows-wma10pro-cbr-stereo-44k-256.report.json",
-  "tests/fixtures/asf/external-windows-wma10pro-cbr-stereo-44k-384-sdk.report.json",
-  "tests/fixtures/asf/external-windows-wma10pro-cbr-stereo-44k-64.decode.json",
-  "tests/fixtures/asf/external-windows-wma10pro-cbr-stereo-44k-64.report.json",
-  "tests/fixtures/asf/external-windows-wma10pro-vbr-5.1-48k-q50.report.json",
-  "tests/fixtures/asf/external-windows-wma10pro-vbr-stereo-44k-q10.decode.json",
-  "tests/fixtures/asf/external-windows-wma10pro-vbr-stereo-44k-q10.report.json",
-  "tests/fixtures/asf/external-windows-wma10pro-vbr-stereo-44k-q50.report.json",
-  "tests/fixtures/asf/external-windows-wma10pro-vbr-stereo-44k-q98.report.json",
-  "tests/fixtures/matroska/external-ffmpeg-acm-wma-pro.report.json"
- ],
- "renamed": [
-  {"parent": ["ASF", "Data Object", "Windows Media Audio Professional", "Frames", "Frame", "Subframe"], "from": "Is Reserved Bit Set", "to": "Is Lossless", "reason": "The subframe's first bit marks a lossless subframe (docs/design/wma-pro-format.md)"},
-  {"parent": ["Matroska", "Track 1 Frames", "Windows Media Audio Professional", "Frames", "Frame", "Subframe"], "from": "Is Reserved Bit Set", "to": "Is Lossless", "goldens": ["tests/fixtures/matroska/external-ffmpeg-acm-wma-pro.report.json"]}
- ],
- "added": [
-  {"scope": "node", "parent": ["ASF", "Data Object", "Windows Media Audio Professional", "Statistics"], "name": "Subframes with an Upper Band Layer", "goldens": ["tests/fixtures/asf/external-windows-wma10pro-cbr-stereo-44k-64.report.json", "tests/fixtures/asf/external-windows-wma10pro-vbr-stereo-44k-q10.report.json"]},
-  {"scope": "node", "parent": ["ASF", "Data Object", "Windows Media Audio Professional", "Statistics"], "name": "Upper Band Layer Bands", "goldens": ["tests/fixtures/asf/external-windows-wma10pro-cbr-stereo-44k-64.report.json", "tests/fixtures/asf/external-windows-wma10pro-vbr-stereo-44k-q10.report.json"]},
-  {"scope": "node", "parent": ["ASF", "Data Object", "Windows Media Audio Professional", "Statistics", "Upper Band Layer Bands"], "name": "Copies", "goldens": ["tests/fixtures/asf/external-windows-wma10pro-cbr-stereo-44k-64.report.json", "tests/fixtures/asf/external-windows-wma10pro-vbr-stereo-44k-q10.report.json"]},
-  {"scope": "node", "parent": ["ASF", "Data Object", "Windows Media Audio Professional", "Statistics", "Upper Band Layer Bands"], "name": "Noise", "goldens": ["tests/fixtures/asf/external-windows-wma10pro-cbr-stereo-44k-64.report.json", "tests/fixtures/asf/external-windows-wma10pro-vbr-stereo-44k-q10.report.json"]},
-  {"scope": "node", "parent": ["ASF", "Data Object", "Windows Media Audio Professional", "Statistics", "Upper Band Layer Bands"], "name": "Copies with Noise", "goldens": ["tests/fixtures/asf/external-windows-wma10pro-cbr-stereo-44k-64.report.json", "tests/fixtures/asf/external-windows-wma10pro-vbr-stereo-44k-q10.report.json"]},
-  {"scope": "node", "parent": ["ASF", "Data Object", "Windows Media Audio Professional", "Statistics", "Upper Band Layer Bands"], "name": "Quiet", "goldens": ["tests/fixtures/asf/external-windows-wma10pro-cbr-stereo-44k-64.report.json", "tests/fixtures/asf/external-windows-wma10pro-vbr-stereo-44k-q10.report.json"]},
-  {"scope": "node", "parent": ["ASF", "Data Object", "Windows Media Audio Professional", "Statistics"], "name": "Upper Band Layer End", "goldens": ["tests/fixtures/asf/external-windows-wma10pro-cbr-stereo-44k-64.report.json", "tests/fixtures/asf/external-windows-wma10pro-vbr-stereo-44k-q10.report.json"]},
-  {"scope": "node", "parent": ["ASF", "Data Object", "Windows Media Audio Professional", "Statistics", "Upper Band Layer End"], "name": "Lowest", "goldens": ["tests/fixtures/asf/external-windows-wma10pro-cbr-stereo-44k-64.report.json", "tests/fixtures/asf/external-windows-wma10pro-vbr-stereo-44k-q10.report.json"]},
-  {"scope": "node", "parent": ["ASF", "Data Object", "Windows Media Audio Professional", "Statistics", "Upper Band Layer End"], "name": "Highest", "goldens": ["tests/fixtures/asf/external-windows-wma10pro-cbr-stereo-44k-64.report.json", "tests/fixtures/asf/external-windows-wma10pro-vbr-stereo-44k-q10.report.json"]},
-  {"scope": "node", "parent": ["ASF", "Data Object", "Windows Media Audio Professional", "Frames", "Frame", "Subframe", "Extended Header"], "name": "Upper Band Layer Header", "goldens": ["tests/fixtures/asf/external-windows-wma10pro-cbr-stereo-44k-64.report.json", "tests/fixtures/asf/external-windows-wma10pro-vbr-stereo-44k-q10.report.json"]},
-  {"scope": "node", "parent": ["ASF", "Data Object", "Windows Media Audio Professional", "Frames", "Frame", "Subframe", "Extended Header"], "name": "Upper Band Layer (channel 1)", "goldens": ["tests/fixtures/asf/external-windows-wma10pro-cbr-stereo-44k-64.report.json", "tests/fixtures/asf/external-windows-wma10pro-vbr-stereo-44k-q10.report.json"]},
-  {"scope": "node", "parent": ["ASF", "Data Object", "Windows Media Audio Professional", "Frames", "Frame", "Subframe", "Extended Header"], "name": "Upper Band Layer (channel 2)", "goldens": ["tests/fixtures/asf/external-windows-wma10pro-cbr-stereo-44k-64.report.json", "tests/fixtures/asf/external-windows-wma10pro-vbr-stereo-44k-q10.report.json"]},
-  {"scope": "stream", "array": "categorySeries", "name": "Subframes with an Upper Band Layer", "goldens": ["tests/fixtures/asf/external-windows-wma10pro-cbr-stereo-44k-64.report.json", "tests/fixtures/asf/external-windows-wma10pro-vbr-stereo-44k-q10.report.json"], "reason": "A Professional stream with an upper band layer: the layer's nodes, statistics and series are new (docs/formats/asf-wma.md)"}
- ],
- "removed": [
-  {"scope": "finding", "code": "decode.extended-header-not-decoded", "goldens": ["tests/fixtures/asf/external-windows-wma10pro-cbr-stereo-44k-64.decode.json", "tests/fixtures/asf/external-windows-wma10pro-vbr-stereo-44k-q10.decode.json"], "reason": "The extended header's data, the upper band layer, is decoded"}
- ],
+ "goldens": ["tests/fixtures/asf/"],
  "changed": [
-  {"scope": "decode", "fields": ["pcmSha256"], "goldens": ["tests/fixtures/asf/external-windows-wma10pro-cbr-stereo-44k-64.decode.json", "tests/fixtures/asf/external-windows-wma10pro-vbr-stereo-44k-q10.decode.json"], "reason": "The upper bands of the layer are in the decoded PCM"}
+  {"scope": "stream", "fields": ["channelMode", "bitsPerSample"], "reason": "The channel mode of two channels is Stereo or Joint stereo; WMA states its channel mode, WMA Lossless its bits per sample."}
  ]
 }

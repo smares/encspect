@@ -177,6 +177,8 @@ public sealed class WmaLosslessParser : ICodecParser
             Codec = Name,
             SampleRate = p.SampleRate,
             Channels = p.Channels,
+            ChannelMode = WmaStreams.ModeOf(p.Channels, reader.Stereo?.CountOf(1) > 0),
+            BitsPerSample = p.SampleSize,
             ChannelLayout = WmaStreams.Layout(p.ChannelMask, p.Channels),
             Samples = reader.Samples,
             LostSamples = reader.LostSamples,

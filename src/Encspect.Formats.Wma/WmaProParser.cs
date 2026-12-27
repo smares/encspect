@@ -184,6 +184,8 @@ public sealed class WmaProParser : ICodecParser
             Codec = Name,
             SampleRate = p.SampleRate,
             Channels = p.Channels,
+            // "Stereo Coding", and in the low bitrate modes the frames that code the second channel as parameters.
+            ChannelMode = WmaStreams.ModeOf(p.Channels, reader.Stereo?.CountOf(1) > 0 || tally.ParametricStereoFrames > 0),
             ChannelLayout = layout,
             Samples = reader.Samples,
             LostSamples = reader.LostSamples,
@@ -250,7 +252,9 @@ internal static class WmaStreams
         });
     }
 
-    private static string? ModeOf(int channels) => channels == 1 ? "Mono" : channels == 2 ? "Stereo" : null;
+    // isJoint says that a stream of two channels codes them together somewhere.
+    internal static string? ModeOf(int channels, bool isJoint = false) =>
+        channels switch { 1 => "Mono", 2 => isJoint ? "Joint stereo" : "Stereo", > 2 => "Multichannel", _ => null };
 
     // The speakers of the channel mask in the order of its bits, where its set bits number the channels and no bit lies above 17; else mono
     // or stereo by the count, else none.
