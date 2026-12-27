@@ -130,9 +130,9 @@ public class AsfFixtureTests
     {
         List<string> tags = [.. ReportSummary.From(Fixtures.AnalyzeMpeg("asf/metadata.asf")).Tags];
 
-        Assert.Contains("Extended Content Description Object", tags);
+        Assert.Contains("ASF Metadata", tags);
         Assert.Contains("ID3v2", tags);
-        Assert.True(tags.IndexOf("Extended Content Description Object") < tags.IndexOf("ID3v2"));
+        Assert.True(tags.IndexOf("ASF Metadata") < tags.IndexOf("ID3v2"));
     }
 
     [Fact]

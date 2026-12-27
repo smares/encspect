@@ -186,7 +186,7 @@ public sealed record LevelReference(int Level, string Unit);  // hundredths: -23
 
 ### WMA Professional, later
 
-Its dynamic range gain is a gain that follows the signal, so once its mapping to dB is known (planned after 0.6) it becomes a "DRC Gain" series like the others. It needs no entry in this record and no change to it.
+Its dynamic range gain is a gain that follows the signal, so once its mapping to dB is known (planned for 0.7) it becomes a "DRC Gain" series like the others. It needs no entry in this record and no change to it.
 
 ## How it appears
 

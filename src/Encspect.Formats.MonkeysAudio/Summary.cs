@@ -164,7 +164,9 @@ internal static class Summary
         string? channelMode = h.Channels switch
         {
             1 => "Mono",
-            2 => "Mid/side stereo",
+            // Every frame of two channels codes them as mid and side, but for pseudo-stereo and silence.
+            2 when s.Stereo.Total > 0 && s.Stereo.CountOf(0) == 0 => "Stereo",
+            2 => "Joint stereo",
             > 2 => "Multichannel",
             _ => null,
         };
