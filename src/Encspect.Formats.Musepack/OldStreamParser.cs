@@ -695,7 +695,7 @@ internal static class OldStreamParser
             // libmpcdec 1.2.6: "used by all files up to SV7".
             SampleRate = sampleRate,
             Channels = 2,
-            ChannelMode = h.IntensityStereo ? "Stereo, intensity stereo" : h.MidSide ? "Stereo, mid/side per subband" : "Stereo",
+            ChannelMode = h.IntensityStereo ? "Joint stereo" : Sv7Parser.ChannelModeOf(h.MidSide, state.Stereo),
             ChannelLayout = ChannelLayouts.Stereo,
             Samples = samples,
             LostSamples = lost,

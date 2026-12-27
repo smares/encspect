@@ -15,6 +15,9 @@ public sealed class UnitCategoryTally(string name, IReadOnlyList<Category> categ
 
     public int Units => _builder.Count;
 
+    // The values counted with one category.
+    public long CountOf(int code) => _counts[code];
+
     // One unit; null for a unit without a value (a mono frame).
     public void Add(int? code)
     {
