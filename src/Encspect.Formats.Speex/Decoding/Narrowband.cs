@@ -63,6 +63,53 @@ internal sealed class Narrowband
     private int _vocMean;
     private int _vocOffset;
 
+    // The running mean of submode 1 is read and written by that submode alone, and its rounding lets a difference stay for good. So after a loss the least and the greatest
+    // value the stream's mean can have are carried along: the update is monotone, and once both are equal the mean is certain, which is a proof. The first sample after a
+    // loss also depends on the two values before it, which are unknown, so the bounds start with the second (docs/design/measured-bound.md).
+    private int _vocLeast;
+    private int _vocGreatest;
+    private bool _isVocInputUnknown;
+
+    public bool IsVocCertain => !_isVocInputUnknown && _vocLeast == _vocGreatest;
+
+    public int VocWidth => _isVocInputUnknown ? int.MaxValue : _vocGreatest - _vocLeast;
+
+    // What the stream had before is not known any more.
+    public void Forget()
+    {
+        _vocLeast = short.MinValue;
+        _vocGreatest = short.MaxValue;
+        _isVocInputUnknown = true;
+    }
+
+    // A twin takes one end of what the written decode's bounds leave open, so that the two keep the stream's own between them.
+    public void TakeBound(int twin, Narrowband written)
+    {
+        _vocMean = twin == 0 ? written._vocGreatest : written._vocLeast;
+        if (written._isVocInputUnknown)
+        {
+            _vocM1 = twin == 0 ? short.MaxValue : -short.MaxValue;
+            _vocM2 = (twin == 0 ? -short.MaxValue : short.MaxValue) << 14;
+        }
+    }
+
+    public void CopyFrom(Narrowband other)
+    {
+        other._excBuffer.CopyTo(_excBuffer, 0);
+        other._oldQlsp.CopyTo(_oldQlsp, 0);
+        other._interpQlpc.CopyTo(_interpQlpc, 0);
+        other._memSp.CopyTo(_memSp, 0);
+        other._memHp.CopyTo(_memHp, 0);
+        other._piGain.CopyTo(_piGain, 0);
+        _isFirst = other._isFirst;
+        _seed = other._seed;
+        _vocM1 = other._vocM1;
+        _vocM2 = other._vocM2;
+        _vocMean = other._vocMean;
+        _vocOffset = other._vocOffset;
+        IsDtx = other.IsDtx;
+    }
+
     public Narrowband(bool isWideband)
     {
         _isWideband = isWideband;
@@ -325,9 +372,6 @@ internal sealed class Narrowband
         }
 
         _isFirst = false;
-        _vocM1 = 10000;
-        _vocM2 = -10000;
-        _vocMean = 10000;
         IsDtx = !IsDtx;
     }
 
@@ -345,6 +389,9 @@ internal sealed class Narrowband
         _vocM2 = 0;
         _vocMean = 0;
         _vocOffset = 0;
+        _vocLeast = 0;
+        _vocGreatest = 0;
+        _isVocInputUnknown = false;
         IsDtx = false;
     }
 
@@ -504,10 +551,19 @@ internal sealed class Narrowband
                     Mult16_16_Q15(Mult16_16_16(77, g), (short)Pshr(_vocM2, SigShift))));
             _vocM1 = (short)exci;
             _vocM2 = innovation[i];
-            _vocMean = (short)Pshr(Mult16_16(26214, _vocMean) + Mult16_16(6554, buffer[exc + i]), 15);
+            _vocMean = Mean(_vocMean, buffer[exc + i]);
+            if (!_isVocInputUnknown)
+            {
+                _vocLeast = Mean(_vocLeast, buffer[exc + i]);
+                _vocGreatest = Mean(_vocGreatest, buffer[exc + i]);
+            }
+
+            _isVocInputUnknown = false;
             buffer[exc + i] = (short)(buffer[exc + i] - _vocMean);
         }
     }
+
+    private static short Mean(int mean, short sample) => (short)Pshr(Mult16_16(26214, mean) + Mult16_16(6554, sample), 15);
 
     private const int GainShift = Fixed.GainShift;
     private const int GainScaling = Fixed.GainScaling;

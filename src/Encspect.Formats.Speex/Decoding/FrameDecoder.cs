@@ -63,8 +63,8 @@ internal sealed class FrameDecoder : IFrameDecoder
 
         _context.CancellationToken.ThrowIfCancellationRequested();
         int frames = frame.Samples / _frameSize;
-        long work = checked(((DecodeWork.ForSample(2) * _channels) + SynthesisUnits[_mode]) * frame.Samples);
-        _context.AddWork(work);
+        long frameWork = checked(((DecodeWork.ForSample(2) * _channels) + SynthesisUnits[_mode]) * _frameSize);
+        _context.AddWork(checked(((DecodeWork.ForSample(2) * _channels) + SynthesisUnits[_mode]) * frame.Samples));
         if (_state == State.Lost || (frame.FollowsGap && _state == State.Valid))
         {
             StartOver();
@@ -78,18 +78,6 @@ internal sealed class FrameDecoder : IFrameDecoder
             _planar = new int[_channels * samples];
         }
 
-        if (_span.IsOpen)
-        {
-            _context.AddWork(checked(TwinSpan.Twins * work));
-            for (int t = 0; t < TwinSpan.Twins; t++)
-            {
-                if (_twinPlanar[t].Length < _channels * samples)
-                {
-                    _twinPlanar[t] = new int[_channels * samples];
-                }
-            }
-        }
-
         // The samples at the packet's start that are not to be measured.
         int unmeasured = 0;
         for (int f = 0; f < frames; f++)
@@ -97,8 +85,16 @@ internal sealed class FrameDecoder : IFrameDecoder
             _context.CancellationToken.ThrowIfCancellationRequested();
             ReadOnlySpan<int> fields = lent.Narrow.Slice(f * SpeexLayout.FrameInts, SpeexLayout.FrameInts);
             int at = f * _frameSize;
+            bool readsUnknown = _written.ReadsUnknown(fields);
+            if (readsUnknown && !_span.IsOpen)
+            {
+                Watch(fields);
+            }
+
             if (_span.IsOpen)
             {
+                _context.AddWork(TwinSpan.Twins * frameWork);
+                EnsureTwins(samples);
                 for (int t = 0; t < TwinSpan.Twins; t++)
                 {
                     _twins![t].TakeNoise(_written);
@@ -109,7 +105,7 @@ internal sealed class FrameDecoder : IFrameDecoder
             _written.Decode(fields, _planar.AsSpan(at), samples);
             if (_span.IsOpen)
             {
-                int left = _span.Compare(frame.FirstSample + at, at, _frameSize, true, _planar, _twinPlanar, samples, _channels, 1);
+                int left = _span.Compare(frame.FirstSample + at, at, _frameSize, !readsUnknown, _planar, _twinPlanar, samples, _channels, 1);
                 if (left > 0)
                 {
                     unmeasured = at + left;
@@ -122,6 +118,12 @@ internal sealed class FrameDecoder : IFrameDecoder
                         _twins![t].Nudge(t, round);
                     }
                 }
+            }
+
+            // The stereo gains move toward their targets and round, so what a loss leaves them open by is bounded without the twins.
+            if (_written.IsStereoInDoubt)
+            {
+                unmeasured = at + _frameSize;
             }
         }
 
@@ -149,6 +151,45 @@ internal sealed class FrameDecoder : IFrameDecoder
     // Starts the twins, from a reset state with a disturbance in it.
     private void OpenSpan(WithholdReason reason)
     {
+        _written.Forget();
+        MakeTwins();
+        for (int t = 0; t < TwinSpan.Twins; t++)
+        {
+            _twins![t].Reset();
+            _twins[t].Disturb(t);
+            _twins[t].TakeBound(t, _written);
+        }
+
+        _span.Open();
+        _spanReason = reason;
+    }
+
+    // A frame reads a memory that is still open: the twins become the written decode with the two ends of it.
+    private void Watch(ReadOnlySpan<int> fields)
+    {
+        MakeTwins();
+        for (int t = 0; t < TwinSpan.Twins; t++)
+        {
+            _twins![t].CopyFrom(_written);
+            _twins[t].TakeBound(t, _written);
+        }
+
+        _span.Watch(_written.IsNearlyCertain(fields));
+    }
+
+    private void EnsureTwins(int samples)
+    {
+        for (int t = 0; t < TwinSpan.Twins; t++)
+        {
+            if (_twinPlanar[t].Length < _channels * samples)
+            {
+                _twinPlanar[t] = new int[_channels * samples];
+            }
+        }
+    }
+
+    private void MakeTwins()
+    {
         if (_twins is null)
         {
             _twins = new Synthesis[TwinSpan.Twins];
@@ -159,15 +200,6 @@ internal sealed class FrameDecoder : IFrameDecoder
                 _twinPlanar[t] = [];
             }
         }
-
-        for (int t = 0; t < TwinSpan.Twins; t++)
-        {
-            _twins[t].Reset();
-            _twins[t].Disturb(t);
-        }
-
-        _span.Open();
-        _spanReason = reason;
     }
 
     // Writes the packet's samples to the sink as planar integers, leaving out the span after a gap (Withhold). Returns the samples written.
@@ -224,6 +256,16 @@ internal sealed class FrameDecoder : IFrameDecoder
         private int _smoothLeft = 16384;
         private int _smoothRight = 16384;
 
+        // The least and the greatest value the stream's smoothed stereo gains can have: after a loss 0 and 32767 until a balance request states their targets again.
+        private int _leastLeft = 16384;
+        private int _greatestLeft = 16384;
+        private int _leastRight = 16384;
+        private int _greatestRight = 16384;
+        private bool _isBalanceUnknown;
+
+        // Whether a sample of the last frame could differ by more than 1 least significant bit between the two ends of the gains.
+        public bool IsStereoInDoubt { get; private set; }
+
         public Synthesis(int mode, int channels)
         {
             _frameSize = 160 << mode;
@@ -243,6 +285,37 @@ internal sealed class FrameDecoder : IFrameDecoder
             _energyRatio = 16384;
             _smoothLeft = 16384;
             _smoothRight = 16384;
+            _leastLeft = _greatestLeft = _leastRight = _greatestRight = 16384;
+            _isBalanceUnknown = false;
+        }
+
+        // What the stream had before a loss is not known any more.
+        public void Forget()
+        {
+            (_narrowband ?? _subband!.Lowest).Forget();
+            _subband?.Forget();
+            _leastLeft = _leastRight = 0;
+            _greatestLeft = _greatestRight = short.MaxValue;
+            _isBalanceUnknown = true;
+        }
+
+        // Whether the frame reads a memory that may not be the stream's.
+        public bool ReadsUnknown(ReadOnlySpan<int> fields) =>
+            (fields[SpeexLayout.NarrowbandSubmode] == 1 && !(_narrowband ?? _subband!.Lowest).IsVocCertain) || (_subband?.ReadsUnknownHigh(fields) ?? false);
+
+        // Whether what such a frame reads is off by little: the mean within 4, and no high band.
+        public bool IsNearlyCertain(ReadOnlySpan<int> fields) => (_narrowband ?? _subband!.Lowest).VocWidth <= 4 && !(_subband?.ReadsUnknownHigh(fields) ?? false);
+
+        public void TakeBound(int twin, Synthesis written) => (_narrowband ?? _subband!.Lowest).TakeBound(twin, written._narrowband ?? written._subband!.Lowest);
+
+        public void CopyFrom(Synthesis other)
+        {
+            _narrowband?.CopyFrom(other._narrowband!);
+            _subband?.CopyFrom(other._subband!);
+            _balance = other._balance;
+            _energyRatio = other._energyRatio;
+            _smoothLeft = other._smoothLeft;
+            _smoothRight = other._smoothRight;
         }
 
         public void Nudge(int twin, int round)
@@ -277,6 +350,7 @@ internal sealed class FrameDecoder : IFrameDecoder
                 int sign = (request & 2) != 0 ? -1 : 1;
                 _balance = Exp(Mult16_16(sign, Shl16((request >> 2) & 31, 9)));
                 _energyRatio = RatioQuant[(request >> 7) & 3];
+                _isBalanceUnknown = false;
             }
 
             if (_narrowband is not null)
@@ -306,16 +380,28 @@ internal sealed class FrameDecoder : IFrameDecoder
             }
         }
 
+        private static short Smooth(int gain, int target) => (short)Pshr(Mult16_16(gain, 32113) + Mult16_16(target, 655), 15);
+
         // speex_decode_stereo_int: the mono frame becomes interleaved left and right, in place, from the last end.
         private void DecodeStereo(Span<short> data, int frameSize)
         {
             int eRight = (short)Divide(4194304, Sqrt(Mult16_32_Q15(_energyRatio, 65536 + _balance)));
             int eLeft = (short)(Mult16_16(Sqrt(_balance), eRight) >> 8);
+            IsStereoInDoubt = false;
             for (int i = frameSize - 1; i >= 0; i--)
             {
                 int tmp = data[i];
-                _smoothLeft = (short)Pshr(Mult16_16(_smoothLeft, 32113) + Mult16_16(eLeft, 655), 15);
-                _smoothRight = (short)Pshr(Mult16_16(_smoothRight, 32113) + Mult16_16(eRight, 655), 15);
+                _smoothLeft = Smooth(_smoothLeft, eLeft);
+                _smoothRight = Smooth(_smoothRight, eRight);
+                if (!_isBalanceUnknown)
+                {
+                    _leastLeft = Smooth(_leastLeft, eLeft);
+                    _greatestLeft = Smooth(_greatestLeft, eLeft);
+                    _leastRight = Smooth(_leastRight, eRight);
+                    _greatestRight = Smooth(_greatestRight, eRight);
+                }
+
+                IsStereoInDoubt |= Math.Max(_greatestLeft - _leastLeft, _greatestRight - _leastRight) * Math.Abs(tmp) > 2 * 16384;
                 data[2 * i] = (short)Mult16_16_P14(_smoothLeft, tmp);
                 data[(2 * i) + 1] = (short)Mult16_16_P14(_smoothRight, tmp);
             }

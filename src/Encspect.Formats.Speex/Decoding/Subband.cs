@@ -39,6 +39,8 @@ internal sealed class Subband
     private bool _isFirst = true;
     private uint _seed = 1000;
     private int _lastEnergy;
+    // Whether no frame with this layer has come since a loss: a frame of discontinuous transmission reads _lastEnergy and _interpQlpc without writing them.
+    private bool _isHighUnknown;
 
     // The wideband decoder (low: the narrowband one) when isUltra is false, the ultra-wideband decoder (low: the wideband one) when it is true.
     public Subband(bool isUltra)
@@ -197,6 +199,7 @@ internal sealed class Subband
         }
 
         _lastEnergy = Sqrt(energySum);
+        _isHighUnknown = false;
         Filters.QmfSynth(output.Slice(0, _frameSize), high, Filters.Qmf, output, 2 * _frameSize, QmfOrder, _g0Memory, _g1Memory, _qmfWork);
         qlsp.CopyTo(_oldQlsp);
         _isFirst = false;
@@ -218,6 +221,38 @@ internal sealed class Subband
         {
             _memSp[i] += TwinSpan.Step(twin, round, i, 8192);
         }
+    }
+
+    public Narrowband Lowest => _narrowband ?? _low!.Lowest;
+
+    public void Forget()
+    {
+        _isHighUnknown = true;
+        _low?.Forget();
+    }
+
+    // Whether the frame reads a high band that no frame has written since a loss: no layer (or submode 0 of it) in a frame of discontinuous transmission.
+    public bool ReadsUnknownHigh(ReadOnlySpan<int> frame)
+    {
+        int layer = frame[_layerOffset == SpeexLayout.Wideband ? SpeexLayout.WidebandSubmode : SpeexLayout.UltraWidebandSubmode];
+        return (_isHighUnknown && (layer is 0 or FrameLayerAbsent) && frame[SpeexLayout.NarrowbandSubmode] <= 1) || (_low?.ReadsUnknownHigh(frame) ?? false);
+    }
+
+    public void CopyFrom(Subband other)
+    {
+        _narrowband?.CopyFrom(other._narrowband!);
+        _low?.CopyFrom(other._low!);
+        other._g0Memory.CopyTo(_g0Memory, 0);
+        other._g1Memory.CopyTo(_g1Memory, 0);
+        other._excBuffer.CopyTo(_excBuffer, 0);
+        other._oldQlsp.CopyTo(_oldQlsp, 0);
+        other._interpQlpc.CopyTo(_interpQlpc, 0);
+        other._memSp.CopyTo(_memSp, 0);
+        other._piGain.CopyTo(_piGain, 0);
+        other._excRms.CopyTo(_excRms, 0);
+        _isFirst = other._isFirst;
+        _seed = other._seed;
+        _lastEnergy = other._lastEnergy;
     }
 
     // Puts a loud disturbance into every memory the next frame reads (TwinSpan).
@@ -272,6 +307,7 @@ internal sealed class Subband
         _isFirst = true;
         _seed = 1000;
         _lastEnergy = 0;
+        _isHighUnknown = false;
     }
 
     private const int FrameLayerAbsent = 15;

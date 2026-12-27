@@ -43,7 +43,7 @@ public class TwinSpanDecodingTests
     }
 
     // pages pages of ten packets each of samplesPerPacket samples; lostBefore names the pages that a gap precedes, failing those whose CRC is wrong.
-    private static StreamMeasurements Measure(List<byte[]> headers, Func<int, byte[]> audio, int pages, int samplesPerPacket, int[]? lostBefore = null, int[]? failing = null)
+    private static byte[] Build(List<byte[]> headers, Func<int, byte[]> audio, int pages, int samplesPerPacket, int[]? lostBefore = null, int[]? failing = null)
     {
         List<byte> file = [.. new OggBuilder().Page(1, 0, 2, headers[0]).Page(1, 0, 0, headers[1]).Bytes];
         uint sequence = 2;
@@ -58,8 +58,13 @@ public class TwinSpanDecodingTests
             file.AddRange(page);
         }
 
+        return [.. file];
+    }
+
+    private static StreamMeasurements Measure(List<byte[]> headers, Func<int, byte[]> audio, int pages, int samplesPerPacket, int[]? lostBefore = null, int[]? failing = null)
+    {
         var options = new AnalysisOptions { Decoding = new DecodeOptions { Measure = new MeasureOptions() } };
-        Report report = Analyzer.CreateDefault().Analyze("built.ogg", new MemoryStream([.. file]), options);
+        Report report = Analyzer.CreateDefault().Analyze("built.ogg", new MemoryStream(Build(headers, audio, pages, samplesPerPacket, lostBefore, failing)), options);
         Assert.DoesNotContain(report.Findings, f => f.Code is "parse.failed" or "decode.failed");
         return report.Streams.Single().Measurements!;
     }
@@ -117,5 +122,19 @@ public class TwinSpanDecodingTests
         Assert.Equal(m.WithheldSamples, m.WithheldByReason.AfterGap);
         Assert.True(m.WithheldSamples > 20 * 160, $"{m.WithheldSamples}");
         Assert.True(m.Samples > 11 * PerPage * 160, $"{m.Samples}");
+    }
+
+    // Submode 1's running mean is read by that submode alone, and in quiet passages a difference of one stays in it for good: without the bounds that the decoder carries,
+    // some of these flips leave a later frame of submode 1 5 LSB off in measured audio.
+    [Fact]
+    public void SpeexCarriesTheBoundsOfTheMeanThatOnlySubmode1Reads()
+    {
+        (List<byte[]> headers, List<byte[]> audio) = Packets("external-ffmpeg-libspeex-nb-vbr.spx");
+        var bench = new DamageBench("built.spx", Build(headers, i => audio[i % audio.Count], 12 * audio.Count / PerPage, 160), "speex");
+        for (int seed = 0; seed < 25; seed++)
+        {
+            double largest = bench.Apply(new Damage(DamageKind.FlippedUnit, 33, seed)).Largest;
+            Assert.True(largest <= DamageRule.MaximumLsb, $"seed {seed}: {largest} LSB");
+        }
     }
 }

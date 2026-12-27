@@ -25,6 +25,8 @@ public sealed class TwinSpan(int sampleRate)
     private long _release = -1;
     private int _round;
     private bool _isRoundDue;
+    private bool _isWatching;
+    private bool _isNarrow;
 
     // Whether the twin decodes are still needed.
     public bool IsOpen { get; private set; }
@@ -64,10 +66,21 @@ public sealed class TwinSpan(int sampleRate)
     public void Open()
     {
         IsOpen = true;
+        _isWatching = false;
         _calm = 0;
         _release = -1;
         _round = 0;
         _isRoundDue = false;
+    }
+
+    // A frame reads a memory that the decoder cannot vouch for, long after the span has closed: the twins are copies of the written decode that differ only in that memory,
+    // as far apart as it can be. Only the blocks in which one differs are left out, until 100 ms have agreed. Where the memory can be far off (isNarrow false), the first
+    // difference opens the span in full.
+    public void Watch(bool isNarrow)
+    {
+        Open();
+        _isWatching = true;
+        _isNarrow = isNarrow;
     }
 
     // One block that all decodes made, planar with channel c from c * stride on, starting offset samples in. mayEnd is false while the decoder knows of a memory that the
@@ -78,6 +91,11 @@ public sealed class TwinSpan(int sampleRate)
         if (!IsOpen)
         {
             return 0;
+        }
+
+        if (_isWatching)
+        {
+            return CompareWatching(offset, length, mayEnd, written, twins, stride, channels, leastSignificantBit);
         }
 
         if (_release < 0)
@@ -125,6 +143,36 @@ public sealed class TwinSpan(int sampleRate)
 
         IsOpen = false;
         return (int)Math.Max(0, _release - position);
+    }
+
+    private int CompareWatching<T>(int offset, int length, bool mayEnd, T[] written, T[][] twins, int stride, int channels, double leastSignificantBit)
+        where T : INumber<T>
+    {
+        for (int i = 0; i < length; i++)
+        {
+            foreach (T[] twin in twins)
+            {
+                if (!Agree<T>(written.AsSpan(offset), twin.AsSpan(offset), stride, channels, i, leastSignificantBit))
+                {
+                    _calm = 0;
+                    _isWatching = _isNarrow;
+                    return length;
+                }
+            }
+        }
+
+        // Another read of the memory that is not certain starts the 100 ms again.
+        if (!mayEnd)
+        {
+            _calm = 0;
+        }
+        else if (!IsQuiet<T>(written.AsSpan(offset), stride, channels, length, Quiet * leastSignificantBit))
+        {
+            _calm += length;
+        }
+
+        IsOpen = _calm < _hold;
+        return 0;
     }
 
     private static bool Agree<T>(ReadOnlySpan<T> first, ReadOnlySpan<T> second, int stride, int channels, int at, double limit)
