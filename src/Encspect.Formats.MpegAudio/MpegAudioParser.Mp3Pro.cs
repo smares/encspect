@@ -420,7 +420,7 @@ public sealed partial class MpegAudioParser
         if (scan.IsGated && scan.JudgedFrame >= 0)
         {
             state.Findings.AddNow(Severity.Info, "mpeg-audio.mp3pro-decoded-as-core",
-                "The stream carries verified mp3PRO elements, but the first frame whose element lies inside the stream has none that a decoder applies, so Musicmatch 10 and the players that behave like it play the MP3 core alone, at the core's sample rate, where other players differ; the analysis decodes it the same way.",
+                "The stream carries verified mp3PRO elements, but the first frame whose element lies inside the stream has none that a decoder applies, so MusicMatch Jukebox 10 and the players that behave like it play the MP3 core alone, at the core's sample rate, where other players differ; the analysis decodes it the same way.",
                 FindingNode(frames[scan.JudgedFrame]));
         }
 

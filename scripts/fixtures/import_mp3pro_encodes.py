@@ -1,12 +1,12 @@
 #!/usr/bin/env python3
-"""Takes the mp3PRO encodes of Musicmatch Jukebox 10's encoder plug-in and of iMPload complete MP3pro 1.0 (files named external-impload-mp3pro-<name>.mp3 and .wav in the directory) into tests/fixtures/mpeg-audio/mp3pro.
+"""Takes the mp3PRO encodes of MusicMatch Jukebox 10's encoder plug-in and of iMPload complete MP3pro 1.0 (files named external-impload-mp3pro-<name>.mp3 and .wav in the directory) into tests/fixtures/mpeg-audio/mp3pro.
 
     python3 scripts/fixtures/import_mp3pro_encodes.py path/to/encodes path/to/encspect [--only NAME ...]
 
-The encodes are not reproducible in CI: the plug-in (MP3Pro.out, build 10.0.4033) is Musicmatch's, runs under Wine 9.0 in a host program of the project's, and is not
+The encodes are not reproducible in CI: the plug-in (MP3Pro.out, build 10.0.4033) is MusicMatch's, runs under Wine 9.0 in a host program of the project's, and is not
 redistributable, so the files are committed as written and checked by their content. Each was made from a 5 s passage (2.0 s to 7.0 s) of one of the sample kit's generated
 sources, music-44k-stereo.wav or music-48k-stereo.wav (sources/make_sources.py writes them from nothing), with no resampler in the path: the plug-in takes 44.1 and 48 kHz
-16-bit stereo directly. Mono sources would need Musicmatch's own resampler, which the host replaces with a stand-in, so none are committed. The directory holds <name>.mp3 and the
+16-bit stereo directly. Mono sources would need MusicMatch's own resampler, which the host replaces with a stand-in, so none are committed. The directory holds <name>.mp3 and the
 passage <name>.wav of each encode; the analyzer's findings and the statistics of the frames go into the manifest.
 
 For each encode the script writes tests/fixtures/mpeg-audio/mp3pro/external-musicmatch10-mp3pro-<name>.mp3, its .provenance.json (tool, plug-in file and SHA-256, settings, source
@@ -51,14 +51,14 @@ ENCODES = {
 PREFIX = "external-musicmatch10-mp3pro-"
 IMPLOAD_PREFIX = "external-impload-mp3pro-"
 IMPLOAD = {
-    "44k-cbr64": ("constant bit rate 64 kbit/s, quality Fast, mp3PRO on", "the Fraunhofer encoder at the usual rate, for comparison with the Musicmatch encode of the same passage"),
-    "48k-cbr40": ("constant bit rate 40 kbit/s, quality Fast, mp3PRO on", "a 48 kHz source, which the application resamples to a 22.05 kHz core (Musicmatch keeps a 24 kHz core)"),
-    "44kmono-cbr40": ("constant bit rate 40 kbit/s, quality Fast, mp3PRO on", "a mono source, which the application makes joint stereo (Musicmatch encodes mono sources as mono)"),
+    "44k-cbr64": ("constant bit rate 64 kbit/s, quality Fast, mp3PRO on", "the Fraunhofer encoder at the usual rate, for comparison with the MusicMatch encode of the same passage"),
+    "48k-cbr40": ("constant bit rate 40 kbit/s, quality Fast, mp3PRO on", "a 48 kHz source, which the application resamples to a 22.05 kHz core (MusicMatch keeps a 24 kHz core)"),
+    "44kmono-cbr40": ("constant bit rate 40 kbit/s, quality Fast, mp3PRO on", "a mono source, which the application makes joint stereo (MusicMatch encodes mono sources as mono)"),
 }
 AUDITION_INSTALLER_SHA256 = "df3c0010dda588f1e5e81d35f8b1939f31c3b3acf7392e006c79177591b6d6ef"
 AUDITION_PREFIX = "external-audition3-mp3pro-"
 AUDITION = {
-    "44k-cbr64": ("constant bit rate 64 kbit/s, current codec (Current - Best Quality), joint stereo allowed", "Adobe Audition 3.0's mp3PRO encoder at the usual rate, for comparison with the Musicmatch and iMPload encodes of the same passage"),
+    "44k-cbr64": ("constant bit rate 64 kbit/s, current codec (Current - Best Quality), joint stereo allowed", "Adobe Audition 3.0's mp3PRO encoder at the usual rate, for comparison with the MusicMatch and iMPload encodes of the same passage"),
     "44k-cbr64-legacy": ("constant bit rate 64 kbit/s, codec Legacy - High Quality (Slow), joint stereo allowed", "the legacy codec at the rate of the current codec's encode"),
     "44k-cbr48-lcs": ("constant bit rate 48 kbit/s, current codec, Low Complexity Stereo on", "the Low Complexity Stereo setting, which writes a mono core with pseudo-stereo"),
 }
@@ -126,7 +126,7 @@ def main():
         rate = [22050, 24000, 16000][(raw >> 10) & 3]
         mode = ["Stereo", "Joint stereo", "Dual channel", "Mono"][(raw >> 6) & 3]
         bitrates = {coding.bitrate for coding in infos}
-        tool = {"imp": "iMPload complete MP3pro 1.0 (readme 2002-07-16)", "aud": "Adobe Audition 3.0 (mp3PRO export)"}.get(kind) or "Musicmatch Jukebox 10 encoder plug-in (MP3Pro.out 10.0.4033)"
+        tool = {"imp": "iMPload complete MP3pro 1.0 (readme 2002-07-16)", "aud": "Adobe Audition 3.0 (mp3PRO export)"}.get(kind) or "MusicMatch Jukebox 10 encoder plug-in (MP3Pro.out 10.0.4033)"
         encoder = {"tool": tool, "info_frame": has_info, "version": "2", "layer": 3, "sample_rate": rate,
                    "channel_mode": mode, "protected": not (raw >> 16) & 1, "emphasis": "None"}
         if len(bitrates) == 1 and not has_info:
@@ -134,7 +134,7 @@ def main():
         report = analyzer_report(analyzer, path)
         codes = sorted({f["code"] for f in report["findings"]})
         stream = report["streams"][0]
-        description = (f"A 5 s encode of { {"imp": "iMPload complete MP3pro 1.0's Fraunhofer encoder", "aud": "Adobe Audition 3.0's mp3PRO encoder", "mm": "Musicmatch Jukebox 10's mp3PRO plug-in"}[kind] } ({settings}) of a passage of the sample kit's {source_name}: {why}. "
+        description = (f"A 5 s encode of { {"imp": "iMPload complete MP3pro 1.0's Fraunhofer encoder", "aud": "Adobe Audition 3.0's mp3PRO encoder", "mm": "MusicMatch Jukebox 10's mp3PRO plug-in"}[kind] } ({settings}) of a passage of the sample kit's {source_name}: {why}. "
                        f"MPEG-2 Layer III at {rate} Hz, {mode.lower()}, {len(audio)} frames.")
         manifest = {
             "description": description,
@@ -165,9 +165,9 @@ def main():
             manifest["enhancement"] = "mp3PRO"
         (OUT / f"{stem}.expected.json").write_text(json.dumps(manifest, indent=1, ensure_ascii=False) + "\n", encoding="utf-8", newline="\n")
         provenance = {
-            "description": f"{ {"imp": "iMPload complete MP3pro 1.0 (Fraunhofer encoder)", "aud": "Adobe Audition 3.0 mp3PRO encoder", "mm": "Musicmatch Jukebox 10's mp3PRO encoder plug-in"}[kind] }, {settings}, on a 5 s passage ({START} s to {START + DURATION} s) of the generated source {source_name}.",
+            "description": f"{ {"imp": "iMPload complete MP3pro 1.0 (Fraunhofer encoder)", "aud": "Adobe Audition 3.0 mp3PRO encoder", "mm": "MusicMatch Jukebox 10's mp3PRO encoder plug-in"}[kind] }, {settings}, on a 5 s passage ({START} s to {START + DURATION} s) of the generated source {source_name}.",
             "encoder": {"imp": IMPLOAD_ENCODER_PROVENANCE, "aud": AUDITION_ENCODER_PROVENANCE}[kind](settings) if from_impload else {
-                "tool": "Musicmatch Jukebox 10 encoder plug-in (MP3Pro.out), run under Wine 9.0 by the project's own host program, as a black box",
+                "tool": "MusicMatch Jukebox 10 encoder plug-in (MP3Pro.out), run under Wine 9.0 by the project's own host program, as a black box",
                 "version": "10.0.4033",
                 "component": "MP3Pro.out",
                 "component_sha256": PLUGIN_SHA256,
@@ -184,7 +184,7 @@ def main():
             "selected_for": why,
             "file": {"bytes": len(data), "sha256": hashlib.sha256(data).hexdigest()},
             "reproducible": False,
-            "note": "The plug-in is Musicmatch's and is not redistributed; the file is committed as written and checked by its content.",
+            "note": "The plug-in is MusicMatch's and is not redistributed; the file is committed as written and checked by its content.",
         }
         (OUT / f"{stem}.provenance.json").write_text(json.dumps(provenance, indent=1, ensure_ascii=False) + "\n", encoding="utf-8", newline="\n")
         print(stem, len(data), codes)
