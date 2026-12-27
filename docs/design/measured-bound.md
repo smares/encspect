@@ -26,7 +26,7 @@ Four points are [to be decided](#to-decide).
 | --- | ---: | ---: | --- |
 | Vorbis | 696 | 0.0 | 0.02 / 0.05 |
 | AC-3 | 359 | 3.5 | 0.01 / 0.13 |
-| DTS in its own stream | 128 | 0.0 | 0.02 / 0.06 |
+| DTS in its own stream (the fixtures; for encodes with prediction see below) | 128 | 0.0 | 0.02 / 0.06 |
 | Musepack | 420 | 0.0 | 0.26 / 0.84 |
 | MPEG audio Layer I | 381 | 0.0 | 0.01 / 0.01 |
 | MPEG audio Layer II | 1,240 | 0.0 | 0.02 / 0.02 |
