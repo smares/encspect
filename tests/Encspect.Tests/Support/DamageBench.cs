@@ -238,7 +238,8 @@ internal sealed class DamageBench
 
         Run damaged = Decode(file, damage, null, keepsState: true);
         Match match = Matched(damage, damaged);
-        bool isRevealed = damaged.Frames.Exists(f => f.IsFailed || f.FollowsGap) || damaged.Frames.Count != _intact.Frames.Count;
+        // What the undamaged file's frames are already in doubt for reveals nothing about the damage.
+        bool isRevealed = damaged.Frames.Count(f => f.IsFailed || f.FollowsGap) != _intact.Frames.Count(f => f.IsFailed || f.FollowsGap) || damaged.Frames.Count != _intact.Frames.Count;
         DamageOutcome plain = Compare(damage, damaged, _intact, match) with { IsRevealed = isRevealed };
         if (plain.Need == 0 || !isRevealed)
         {
@@ -254,7 +255,7 @@ internal sealed class DamageBench
             {
                 if (match.Units[i] is { Before.Count: > 0 } f && _intact.Frames[i].First >= match.End)
                 {
-                    before[_intact.Frames[i].First] = f.FollowsGap && startsOver ? damaged.Frames[0].Before! : f.Before!;
+                    before[_intact.Frames[i].First] = f.FollowsGap && startsOver ? damaged.Frames.First(x => x.Before is not null).Before! : f.Before!;
                 }
             }
 

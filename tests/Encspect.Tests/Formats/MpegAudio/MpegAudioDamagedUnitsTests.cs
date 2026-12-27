@@ -358,6 +358,7 @@ public class MpegAudioDamagedUnitsTests
     [Theory]
     [InlineData("external-cro2-stereo.mp1", 1)]
     [InlineData("external-ffmpeg-mp2.mp2", 0)]
+    [InlineData("mp3-surround/external-fhg-moving-voices-48k-vbr.mp3", 0)]
     public void AStreamThatStartsBehindDamagedFramesLeavesItsStartOut(string name, int index)
     {
         byte[] data = File.ReadAllBytes(Path.Combine(Fixtures.FixtureDirectory, "mpeg-audio", name));
