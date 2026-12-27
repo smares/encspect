@@ -1686,9 +1686,11 @@ public sealed partial class MpegAudioParser : IFormatParser, ICodecParser
 
             foreach (int candidate in FreeLengths(blocks, position, header, end))
             {
-                if (IsChain(blocks, position, header, candidate, end))
+                // Where a header of the chain was lost, the next one is two or more frames on, and further headers still stand at the frames' own spacing.
+                int shortest = header.IsFreeFormat ? ShortestSpacing(blocks, position, header, candidate, end) : candidate;
+                if (shortest < candidate || IsChain(blocks, position, header, candidate, end) || (header.IsFreeFormat && HasHeadersAt(blocks, position, header, candidate, 0, 3, end)))
                 {
-                    freeLength = candidate;
+                    freeLength = shortest;
                     return position;
                 }
             }
@@ -1718,8 +1720,66 @@ public sealed partial class MpegAudioParser : IFormatParser, ICodecParser
         return 0;
     }
 
+    // How far on a free-format frame length is looked for, in frames of that length.
+    private const int FreeSpacingReach = 8;
+
+    // Whether at least needed headers of the stream stand at multiples of the frame length from position (each frame a padding slot longer or not). Where the length is tested
+    // as one of parts of a longer one (0: it is not), only the multiples that share no factor with parts count: a length of fewer parts explains the others as well.
+    private static bool HasHeadersAt(BlockReader blocks, long position, MpegHeader header, int freeLength, int parts, int needed, long end)
+    {
+        for (int frames = 1; frames <= FreeSpacingReach; frames++)
+        {
+            if (parts > 0 && !AreCoprime(frames, parts))
+            {
+                continue;
+            }
+
+            for (int padded = 0; padded <= frames; padded++)
+            {
+                long at = blocks.Advance(position, ((long)frames * freeLength) + (padded * header.SlotSize));
+                if (at < end && blocks.TryReadUInt32(at, out uint raw) && new MpegHeader(raw) is { IsValid: true } there && there.IsSameStream(header))
+                {
+                    needed--;
+                    break;
+                }
+            }
+
+            if (needed == 0)
+            {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    private static bool AreCoprime(int a, int b)
+    {
+        while (b != 0)
+        {
+            (a, b) = (b, a % b);
+        }
+
+        return a == 1;
+    }
+
+    // The length, or the shortest part of it that headers of the stream stand at: a length that chains over lost headers is a multiple of the frames' own.
+    private static int ShortestSpacing(BlockReader blocks, long position, MpegHeader header, int freeLength, long end)
+    {
+        for (int parts = FreeSpacingReach; parts >= 2; parts--)
+        {
+            int part = freeLength / parts / header.SlotSize * header.SlotSize;
+            if (part >= header.MinimumLength && HasHeadersAt(blocks, position, header, part, parts, 2, end))
+            {
+                return part;
+            }
+        }
+
+        return freeLength;
+    }
+
     // Whether a free-format length measured at position is that of a frame and of the lost ones after it, not a change (ISO/IEC 11172-3 2.4.2.3 requires a fixed bitrate): it is a
-    // multiple of the length so far, to a padding slot a frame, and that length finds the header after the one the measured length leads to.
+    // multiple of the length so far, to a padding slot a frame, and headers still stand at that length further on.
     private static bool IsLostFreeFrame(BlockReader blocks, long position, MpegHeader header, int freeLength, int measured, long end)
     {
         if (freeLength <= 0)
@@ -1734,14 +1794,7 @@ public sealed partial class MpegAudioParser : IFormatParser, ICodecParser
         }
 
         long next = blocks.Hop(position + header.FrameLength(measured));
-        if (next >= end || !blocks.TryReadUInt32(next, out uint raw))
-        {
-            return true;
-        }
-
-        var after = new MpegHeader(raw);
-        long old = blocks.Hop(next + after.FrameLength(freeLength));
-        return old >= end || StartsFrame(blocks, old, after, end);
+        return blocks.Advance(next, freeLength) >= end || HasHeadersAt(blocks, next, header, freeLength, frames, 1, end);
     }
 
     // The exception to "a header only counts as sync when a chain of frames follows it": a Xing, Info or VBRI header frame at position, where

@@ -308,6 +308,32 @@ public class MpegAudioDamagedUnitsTests
         Assert.Equal(left, report.Streams[0].Measurements!.WithheldByReason[WithholdReason.DamagedFrame]);
     }
 
+    // Lost headers of a free-format stream: two with a frame between them, the third frame's at the start of the stream, and several in a row. The frame length stays.
+    [Theory]
+    [InlineData(10, 12)]
+    [InlineData(2)]
+    [InlineData(5, 6, 7)]
+    [InlineData(1)]
+    public void LostHeadersDoNotMakeAFreeFormatFrameLonger(params int[] lost)
+    {
+        const string name = "external-lame-free-format.mp3";
+        byte[] data = File.ReadAllBytes(Path.Combine(Fixtures.FixtureDirectory, "mpeg-audio", name));
+        using var undamaged = new MemoryStream(data);
+        Node[] frames = [.. Analyzer.CreateDefault().Analyze(name, undamaged, new AnalysisOptions()).Streams[0].Nodes.SelectMany(n => n.Children).Where(n => n.Kind == NodeKind.Frame)];
+        foreach (int index in lost)
+        {
+            data.AsSpan((int)frames[index].Offset, 4).Clear();
+        }
+
+        (Report report, _) = Analyze(name, data);
+
+        Node[] left = [.. report.Streams[0].Nodes.SelectMany(n => n.Children).Where(n => n.Kind == NodeKind.Frame)];
+        // A header-like word inside a frame can cost one more frame at the resync; none is as long as two.
+        Assert.InRange(left.Length, frames.Length - lost.Length - 1, frames.Length - lost.Length);
+        Assert.All(left, f => Assert.True(f.Length <= frames[0].Length + 1));
+        Assert.DoesNotContain(report.Findings, f => f.Code == "mpeg-audio.free-format-length-changed");
+    }
+
     // A frame the parser hands over as in doubt (main data from a frame that cannot be read or across lost sync): the decoders that build on the core leave out what
     // depends on it as "damaged frame", not as "checksum failed".
     [Theory]
