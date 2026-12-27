@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """A second model of the Nyquist edge (docs/design/spectral-analysis.md, "Step 10"), written from the design's text alone, without reading the analyzer's
-code or measurement_model.py's edge code: its own reading of the samples (flac_model.py's decoder for FLAC, wav_model.py's chunks for WAV), its own
+code or measurement_model.py's edge code: its own reading of the samples (flac_model.py's decoder for FLAC, wav_model.py's and aiff_model.py's chunks for WAV, Wave64 and AIFF), its own
 spectrum, counters and tests. measurement_model.py follows the analyzer line by line and so cannot catch a wrong rule; this one can.
 
     python3 scripts/fixtures/nyquist_edge_model.py              checks every measurement fixture's manifest
@@ -20,6 +20,7 @@ from fractions import Fraction
 from operator import add, mul, sub
 from pathlib import Path
 
+import aiff_model
 import flac_model
 import pcm_model
 import wav_model
@@ -85,9 +86,20 @@ def wav_stretches(data):
     return fmt["rate"], [stretch]
 
 
+def aiff_stretches(data):
+    aiff = aiff_model.read(data)
+    comm, ssnd = aiff["comm"], aiff["ssnd"]
+    if comm["type"] != "NONE":
+        raise ValueError(f"AIFF coding {comm['type']} is not read by this model")
+    total, width = comm["channels"], (comm["size"] + 7) // 8
+    at = ssnd["chunk"]["offset"] + 16 + ssnd["offset"]  # past the chunk header, the offset and the block size
+    values = [int.from_bytes(data[p:p + width], "big", signed=True) / (1 << (8 * width - 1)) for p in range(at, at + comm["frames"] * total * width, width)]
+    return int(comm["rate"]), [[values[c::total] for c in range(min(total, MAX_CHANNELS))]]
+
+
 def read_stretches(path):
-    data = path.read_bytes()
-    return flac_stretches(data) if path.suffix == ".flac" else wav_stretches(data)
+    reader = {".flac": flac_stretches, ".aiff": aiff_stretches}.get(path.suffix, wav_stretches)
+    return reader(path.read_bytes())
 
 
 # The spectrum: periodic Hann, hop half a frame, 512 rows of mean power (bins n / 1,024 a row), 0 dB a full-scale sine centered on a bin.
@@ -296,7 +308,7 @@ def check(audio):
 
 
 def audio_files():
-    return sorted(p for p in FIXTURES.iterdir() if p.suffix in (".flac", ".wav", ".w64"))
+    return sorted(p for p in FIXTURES.iterdir() if p.suffix in (".flac", ".wav", ".w64", ".aiff"))
 
 
 def main(names):
