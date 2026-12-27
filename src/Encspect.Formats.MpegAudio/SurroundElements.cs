@@ -350,6 +350,12 @@ internal sealed class SurroundScan
             Bases.Add(kept);
         }
 
+        // Nothing of an invalid element is taken as a base: what it read may already rest on wrong values.
+        if (record.Decision == SurroundDecision.DataInvalid)
+        {
+            Break();
+        }
+
         CoherenceInvalid += record.IsCoherenceInvalid ? 1 : 0;
         uint figures = record.Figures;
         if (SurroundFigures.HasLevels(figures))
