@@ -9,8 +9,8 @@ namespace Encspect.Host;
 // time, count their longest once, and the average bitrate is weighted by their durations. Object audio is whether any stream has it, with the
 // most JOC objects one reconstructs. Protection is whether any stream is protected, with the schemes
 // and DRM systems the protected streams name, without repeats, in stream order. Tags are the file's, those its container holds in its chunks and
-// those held by the node a stream starts at (Ogg's Logical Stream, FLAC's metadata blocks), one entry per tag in tree order, so
-// two tags of one kind are listed twice. A format's own metadata counts too (TagNames), once however many nodes hold it.
+// those held by the node a stream starts at (Ogg's Logical Stream, FLAC's metadata blocks), a format's own metadata counting too
+// (TagNames). Each entry is listed once however many nodes give it, in the order of their first in the tree.
 public sealed record ReportSummary(
     string Source,
     string? Format,
@@ -211,53 +211,51 @@ public sealed record ReportSummary(
 
     // Only plain details are searched below, as a container's chunks are, and a stream node: its children where they are held in memory (a
     // container's stream start holds its tags: Ogg's Logical Stream), and of children built on demand only those held ahead of the records
-    // (FLAC's metadata blocks), never frames or other sections that parsers build by the thousand. Inside a tag, only what is held in memory
-    // is searched (for a tag nested in it); children that are built on demand never are.
-    // Each tag node adds its own entry, so a repeated tag is listed once per tag; a format's metadata is listed once.
+    // (FLAC's metadata blocks), never frames or other sections that parsers build by the thousand. Below those, and inside a tag, only what is
+    // held in memory is searched; children that are built on demand never are.
     private static List<string> CollectTagNames(Node root)
     {
         var names = new List<string>();
-        var pending = new Stack<(Node Node, int Depth, bool InTag, bool IsChunkHolder)>();
-        pending.Push((root, 0, false, false));
+        var pending = new Stack<(Node Node, int Depth, bool InTag, bool IsHeldOnly, bool IsChunkHolder)>();
+        pending.Push((root, 0, false, false, false));
         while (pending.Count > 0)
         {
-            (Node node, int depth, bool inTag, bool isChunkHolder) = pending.Pop();
+            (Node node, int depth, bool inTag, bool isHeldOnly, bool isChunkHolder) = pending.Pop();
             bool isTag = node.Kind == NodeKind.Tag;
             if (isTag)
             {
-                Add(TagNames.Of(node.Name, node), TagNames.IsOnePerFile(node.Name));
+                Add(TagNames.Of(node.Name, node));
             }
 
             // A tag may hold another (QuickTime's user data holds an item list or an ID3v2 tag): in and below a tag, the tags and plain
             // details whose children are held in memory are looked into, and the nodes whose children are built on demand never are.
             bool within = inTag || isTag;
-            bool isSearched = node == root || (within ? (node.Kind is NodeKind.Tag or NodeKind.Detail) && !node.AreChildrenBuiltOnDemand : node.Kind is NodeKind.Detail or NodeKind.Stream);
-            if (!isSearched || depth >= Node.MaxDepth || !node.HasChildren)
+            bool isStreamOnDemand = node.Kind == NodeKind.Stream && node.AreChildrenBuiltOnDemand;
+            bool isSearched = node == root || (within ? node.Kind is NodeKind.Tag or NodeKind.Detail : node.Kind is NodeKind.Detail or NodeKind.Stream);
+            if (!isSearched || ((within || isHeldOnly) && node.AreChildrenBuiltOnDemand) || depth >= Node.MaxDepth || !node.HasChildren)
             {
                 continue;
             }
 
-            // Making the list of a stream's children builds none of its records; a list of another kind is searched only where it is held.
-            IReadOnlyList<Node>? children = node.Kind == NodeKind.Stream && node.AreChildrenBuiltOnDemand
-                ? (node.Children as BlockedChildren)?.Leading
-                : node.Children;
+            // Making the list of a stream's children builds none of its records.
+            IReadOnlyList<Node>? children = isStreamOnDemand ? (node.Children as BlockedChildren)?.Leading : node.Children;
             for (int i = (children?.Count ?? 0) - 1; i >= 0; i--)
             {
                 Node child = children![i];
                 if (isChunkHolder && TagNames.OfChunk(child) is { } chunk)
                 {
-                    Add(chunk, once: true);
+                    Add(chunk);
                 }
 
-                pending.Push((child, depth + 1, within, TagNames.HoldsChunks(child, depth + 1, isChunkHolder)));
+                pending.Push((child, depth + 1, within, isHeldOnly || isStreamOnDemand, TagNames.HoldsChunks(child, depth + 1, isChunkHolder)));
             }
         }
 
         return names;
 
-        void Add(string name, bool once)
+        void Add(string name)
         {
-            if (!once || !names.Contains(name))
+            if (!names.Contains(name))
             {
                 names.Add(name);
             }

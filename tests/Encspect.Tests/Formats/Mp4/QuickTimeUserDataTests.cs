@@ -37,11 +37,11 @@ public class QuickTimeUserDataTests
     {
         Report report = Fixtures.AnalyzeMpeg(Fixture);
 
-        Assert.Equal([UserData, UserData, "iTunes Metadata"], ReportSummary.From(report).Tags);
+        Assert.Equal([UserData, "iTunes Metadata"], ReportSummary.From(report).Tags);
 
         var csv = new StringWriter();
         ReportCsvWriter.Write([report], csv);
-        Assert.Contains($"\"{UserData}, {UserData}, iTunes Metadata\"", csv.ToString().Split("\r\n")[1], StringComparison.Ordinal);
+        Assert.Contains($"\"{UserData}, iTunes Metadata\"", csv.ToString().Split("\r\n")[1], StringComparison.Ordinal);
 
         string all = Fixtures.ToJson(report);
         Assert.Contains($"\"name\": \"{UserData}\"", all, StringComparison.Ordinal);

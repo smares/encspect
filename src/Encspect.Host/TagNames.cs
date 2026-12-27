@@ -20,9 +20,6 @@ internal static class TagNames
         };
     }
 
-    // Whether the column lists a tag node of this name once for the file: ASF's metadata objects are one entry.
-    public static bool IsOnePerFile(string nodeName) => Of(nodeName) == "ASF Metadata";
-
     // The entry for a chunk of WAV or AIFF that holds the file's own metadata, or null.
     public static string? OfChunk(Node chunk) => chunk.Name switch
     {
