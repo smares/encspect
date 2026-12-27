@@ -295,7 +295,10 @@ internal sealed class DamageBench
     {
         // Several units can start in one packet, whose place stands for theirs: a damaged packet takes the first ones of the packet after it and the last ones of the one before.
         long at = damage.Kind is DamageKind.LostPacket or DamageKind.FailedPacket ? damaged.DamagedAt : _intact.Frames[damage.Unit].Start;
-        Dictionary<long, Frame[]> theirs = damaged.Frames.GroupBy(f => f.Start).ToDictionary(g => g.Key, g => g.ToArray());
+        // A frame placed before the stream's first one has no place of its own (the parser names the container's node): it is found by its position and length instead.
+        bool IsPlaced(Frame f) => f.Start >= _intact.Frames[0].Start;
+        static long Bytes(Frame f) => f.Ranges.Sum(r => r.Length);
+        Dictionary<long, Frame[]> theirs = damaged.Frames.Where(IsPlaced).GroupBy(f => f.Start).ToDictionary(g => g.Key, g => g.ToArray());
         var units = new List<Frame?>();
         bool isPlaceless = _intact.Frames.TrueForAll(f => f.Start == _intact.Frames[0].Start);
         foreach (IGrouping<long, Frame> ours in _intact.Frames.GroupBy(f => f.Start))
@@ -312,6 +315,16 @@ internal sealed class DamageBench
 
             int skipped = ours.Key > at ? ours.Count() - others.Length : 0;
             units.AddRange(ours.Select((_, i) => i - skipped >= 0 && i - skipped < others.Length ? others[i - skipped] : null));
+        }
+
+        if (!isPlaceless)
+        {
+            var used = units.OfType<Frame>().ToHashSet(ReferenceEqualityComparer.Instance);
+            for (int i = 0; i < units.Count; i++)
+            {
+                Frame ours = _intact.Frames[i];
+                units[i] ??= damaged.Frames.Find(f => (!IsPlaced(f) || !IsPlaced(ours)) && f.First == ours.First && f.Samples == ours.Samples && Bytes(f) == Bytes(ours) && !used.Contains(f));
+            }
         }
 
         int first = damage.Unit;

@@ -46,8 +46,7 @@ public class MeasuredBoundTests(ITestOutputHelper output)
         new("HE-AAC", "aac", Packets, ["aac/windows-he-m4a-cbr-st44.m4a", "aac/apple-he*.m4a", "aac/fdkaac-he*.m4a", "aac/windows-he*.m4a", "aac/faac-*-he*.m4a"]),
         new("AAC-ELD", "aac", Packets, ["aac/xaac-eld-v2-44-512.m4a", "aac/xaac-eld-*.m4a", "aac/eld-*.m4a", "mp4/*eld*.m4a", "mp4/*-ld-*.m4a"]),
         new("xHE-AAC", "usac", Packets, ["aac/exhale-sbr.m4a", "aac/exhale*.m4a", "aac/xaac-*.m4a", "aac/xhe-*.m4a"]),
-        // Open: one lost packet (the ninth) leaves measured samples far off.
-        new("WMA Standard", "wma", Packets, ["asf/external-windows-wma92-cbr-stereo-44k-128.wma", "asf/external-windows-wma92-*.wma", "asf/external-msaudio-*.wma", "asf/external-ffmpeg-wma*.wma"], 20230),
+        new("WMA Standard", "wma", Packets, ["asf/external-windows-wma92-cbr-stereo-44k-128.wma", "asf/external-windows-wma92-*.wma", "asf/external-msaudio-*.wma", "asf/external-ffmpeg-wma*.wma"]),
         new("WMA Professional", "wma-pro", Packets, ["asf/external-windows-wma10pro-cbr-stereo-44k-128.wma", "asf/external-windows-wma10pro-*.wma"]),
         new("WMA Voice", "wma-voice", Packets, ["asf/external-windows-wmavoice-cbr-mono-8k-8-speech.wma", "asf/external-windows-wmavoice-*.wma"]),
         new("GSM 6.10", "gsm610", [DamageKind.ZeroedGsmBlock], ["aiff/built-aifc-gsm-random-mono.aifc"]),
