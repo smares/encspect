@@ -62,6 +62,8 @@ A stream is verified when every stored checksum was compared, none failed and th
 
 The header states a channel count and no speaker positions. The layout comes from the count, as for Monkey's Audio without a channel mask: one channel is the center, two are left and right, more are assigned none. The channel mode is Mono for one channel, Stereo for two and Multichannel for more, and the "Channel Layout" statistic and the stream's layout follow the same rule. (The description lists a channel mask for TTA2 only.)
 
+The channel mode of two channels is always "Joint stereo": TTA1 codes each channel but the last as its difference from the next, and the last from the difference before it.
+
 ## Encoder detection
 
 - The stream names no encoder. The audio format is 1 in every file at hand but the password-protected one, and the frames carry no header to differ in.
