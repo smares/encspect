@@ -131,11 +131,6 @@ public sealed class Ac3CodecParser(string id) : ICodecParser
                 return;
             }
 
-            if (packet.FailsChecksum && position == 0)
-            {
-                analysis.NoteStray(valid);
-            }
-
             int length = Math.Min(valid.FrameLength, bytes.Length - position);
             long offset = Where(analysis, packet, position, position + length);
             analysis.AddFrame(region, offset, bytes.Slice(position, length), valid, truncated: length < valid.FrameLength, inSample: true, failsContainerCheck: packet.FailsChecksum);

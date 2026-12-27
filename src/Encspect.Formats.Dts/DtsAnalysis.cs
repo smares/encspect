@@ -116,6 +116,10 @@ internal sealed class DtsAnalysis
             // The session starts with the stream's first core frame, whether or not its header can be read: the channels are those of the key.
             int primary = Tables.CoreChannels(stream.Key.Amode) is > 0 and var channels ? channels : Math.Max(1, facts.PrimaryChannels);
             stream.Feed = new DecodeFeed(_context, region.Node ?? _fallbackStream ?? new Node("DTS", layout.Offset, layout.Length) { Kind = NodeKind.Stream }, stream.Key.Amode, Math.Min(primary, 8), stream.Key.HasLfe, stream.Key.SampleRate);
+            if (_hasLoss || _streams.Count > 1)
+            {
+                stream.Feed.Gap();
+            }
         }
 
         if (packed is null || facts.Audio is not { } audio || facts.CoreDataEnd <= facts.CoreDataStart)
@@ -159,7 +163,14 @@ internal sealed class DtsAnalysis
     }
 
     // A unit is missing before the next one, which follows a gap.
-    public void NoteLoss() => _current?.Feed?.Gap();
+    public void NoteLoss()
+    {
+        _hasLoss = true;
+        _current?.Feed?.Gap();
+    }
+
+    // Set from the first unit that is missing on: a decoding that starts after it, or after a stream of another configuration, does not start at the stream's beginning.
+    private bool _hasLoss;
 
     public void AddGap(long start, long end, bool leading, bool trailing, ISource source)
     {

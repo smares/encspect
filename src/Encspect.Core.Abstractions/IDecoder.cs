@@ -54,7 +54,7 @@ public sealed record ChecksumResult(string Name, long Checked, long Failed);
 // How the stream ended, as the host knows it. IsComplete: the decoder decoded every frame the parser counted, no frame
 // followed a gap, and the samples decoded, with those withheld unwritten (DecodeContext.Withhold), equal the count the parser
 // stated (DecodeSetup.Samples), so a checksum of the whole stream can be compared. FramesNotDecoded: the frames the decoder was handed and could not decode.
-public readonly record struct DecodeEnd(bool IsComplete, long FramesNotDecoded);
+public readonly record struct DecodeEnd(bool IsComplete, long FramesNotDecoded, bool EndsAtLoss = false);
 
 // Implemented by the decoder of a coding that has a correction file (WavPack hybrid), next to IFrameDecoder: once Finish has returned, whether it applied the
 // correction of any unit. The host then reports StreamVerification.IsCorrected from it, and a stream whose correction file was set up but not used as lossy.

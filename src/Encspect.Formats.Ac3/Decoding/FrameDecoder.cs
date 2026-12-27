@@ -32,6 +32,9 @@ internal sealed class FrameDecoder : IFrameDecoder
     private long _withheldUntil;
     private bool _lostBefore;
 
+    // No frame decoded yet: a session that starts after a loss writes its first block, which the measurements leave out.
+    private bool _isFresh = true;
+
     // The unit before this one failed its checksum: the first block after it depends on the state it left, so it is left out of the measurements.
     private bool _followsFailedUnit;
 
@@ -118,8 +121,15 @@ internal sealed class FrameDecoder : IFrameDecoder
             _lostBefore = false;
             _followsFailedUnit = false;
             Reset();
-            _context.Withhold(frame.FirstSample, BlockSamples, WithholdReason.AfterGap);
-            _withheldUntil = Math.Max(_withheldUntil, frame.FirstSample + BlockSamples);
+            if (_isFresh)
+            {
+                _context.WithholdFromMeasurements(frame.FirstSample, BlockSamples, WithholdReason.AfterGap);
+            }
+            else
+            {
+                _context.Withhold(frame.FirstSample, BlockSamples, WithholdReason.AfterGap);
+                _withheldUntil = Math.Max(_withheldUntil, frame.FirstSample + BlockSamples);
+            }
         }
         else if (_followsFailedUnit)
         {
@@ -128,6 +138,7 @@ internal sealed class FrameDecoder : IFrameDecoder
         }
 
         _followsFailedUnit = frame.FailsChecksum;
+        _isFresh = false;
 
         int samples = frame.Samples;
         EnsureBuffers(samples);

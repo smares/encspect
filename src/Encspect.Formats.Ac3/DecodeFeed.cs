@@ -44,6 +44,10 @@ internal sealed class DecodeFeed
     // Set where the data between two frames is no frame (a gap, which the next frame follows).
     public bool PendingGap { get; set; }
 
+    // Set where the session starts somewhere else than at the stream's beginning (after bytes that are no audio, a lost unit or a frame of another configuration): its first
+    // frame is decoded as one after a gap. The stream has lost no frame of this session by that, so it is no HadGap.
+    public bool StartsLate { get; set; }
+
     // The gaps of the analysis this program has seen, so that each independent substream of a file notes a gap, not only the first frame after it.
     public int GapsSeen { get; set; }
 
@@ -83,9 +87,10 @@ internal sealed class DecodeFeed
             _crc2Failed += crc2 == Ac3Analysis.CrcState.Mismatch ? 1 : 0;
         }
 
-        bool followsGap = PendingGap;
+        bool followsGap = PendingGap || StartsLate;
+        HadGap |= PendingGap;
         PendingGap = false;
-        HadGap |= followsGap;
+        StartsLate = false;
         if (!Session.IsDecoding)
         {
             return;
@@ -228,9 +233,15 @@ internal sealed class DecodeFeed
     }
 
     // Ends the session with the checksums the program stores. crc2 covers the whole frame, so with every frame there and none lost it vouches for all of the program's audio.
-    public StreamVerification Finish(long lostSamples)
+    // endsAtLoss: units are missing after the last one (bytes that are no frame end the data).
+    public StreamVerification Finish(long lostSamples, bool endsAtLoss)
     {
         FlushUnit();
+        if (endsAtLoss)
+        {
+            Session.NoteEndAtLoss();
+        }
+
         bool coversAll = lostSamples == 0 && !HadGap;
         if (_isEac3)
         {

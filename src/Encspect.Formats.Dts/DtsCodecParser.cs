@@ -41,6 +41,11 @@ public sealed class DtsCodecParser : ICodecParser
                 context.CancellationToken.ThrowIfCancellationRequested();
             }
 
+            if (packet.FollowsGap)
+            {
+                analysis.NoteLoss();
+            }
+
             ReadPacket(analysis, region, packet, observed);
         }
 

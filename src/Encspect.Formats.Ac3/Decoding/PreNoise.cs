@@ -17,6 +17,9 @@ internal sealed class PreNoise
     private const int Tc2 = 128;
     private const int BlockSamples = 256;
 
+    // The furthest into its frame a transient can be stated (transprocloc, 10 bits in units of 4 samples).
+    private const int FarthestLocation = 4092;
+
     // The furthest a correction of a frame starts before the frame: the transient lies at or after the frame's start, its pre-noise is below two blocks (PN < 512) and its length is
     // below 256 (8 bits), so the correction starts at most PN + length + TC1 < 1,024 samples before the transient.
     private const int Reach = 1024;
@@ -31,12 +34,6 @@ internal sealed class PreNoise
     private readonly Action<long, float[], int> _emit;
     private readonly Action<long> _charge;
     private readonly Action<long, long, WithholdReason>? _withhold;
-
-    // Set once the stream has stated a correction: from then on a unit that is lost or fails its checksum may have held one that the decoder cannot know.
-    private bool _isUsed;
-
-    // The furthest after its frame's start that an intact frame of the stream has put a transient: how far an unknown one is taken to reach (the field allows 4,092).
-    private long _farthest;
 
     // Positions whose output is damaged (a frame whose checksum failed and the block after it, the samples up to the first block after a gap; then a correction that read them),
     // which a correction must not copy from unwithheld, and the corrections' own output that is, in the order the corrections were made, until its samples leave.
@@ -96,11 +93,8 @@ internal sealed class PreNoise
 
     // A channel's transient of a frame, at the sample position location, with the time scaling length. isDamaged: the frame failed its checksum, so the transient's
     // location and length are damaged and the samples the correction writes depend on them, whatever it reads.
-    // offset is the location from the start of the frame that states it.
-    public void Add(int channel, long location, int length, bool isDamaged = false, long offset = 0)
+    public void Add(int channel, long location, int length, bool isDamaged = false)
     {
-        _isUsed = true;
-        _farthest = isDamaged ? _farthest : Math.Max(_farthest, offset);
         _pending.Add((channel, location, length, isDamaged));
     }
 
@@ -108,15 +102,9 @@ internal sealed class PreNoise
     // correction, made or not, leaves its output dependent on it.
     public void MarkResumed(long first) => MarkDamaged(0, first + BlockSamples, WithholdReason.AfterGap);
 
-    // The transient data of the frame at position first is unknown (lost, or failed its checksum): in a stream that uses the processing, its corrections could have rewritten the
-    // samples from Reach before it up to the furthest location the stream's frames state.
-    public void MarkUnknown(long first, WithholdReason reason)
-    {
-        if (_isUsed)
-        {
-            Depend(Math.Max(0, first - Reach), first + _farthest, reason);
-        }
-    }
+    // The transient data of the frame at position first is unknown (lost, or failed its checksum): its corrections could have rewritten the samples from Reach before it up to the
+    // furthest location a frame can state.
+    public void MarkUnknown(long first, WithholdReason reason) => Depend(Math.Max(0, first - Reach), first + FarthestLocation, reason);
 
     private void Depend(long first, long end, WithholdReason reason)
     {
@@ -168,18 +156,19 @@ internal sealed class PreNoise
         Release(force: false);
     }
 
-    // Everything that is left leaves, the corrections that cannot be made (their transient is not there, or what they read is gone) are dropped, and the next run starts anew.
+    // Everything that is left leaves, the corrections that cannot be made (their transient is not there, or what they read is gone) are dropped and hold nothing back, and the
+    // next run starts anew.
     // isGap: what comes next does not follow, because units were lost. The lost frame's corrections could have rewritten the last Reach samples of the run.
     public void Flush(bool isGap = false)
     {
         Apply();
-        if (isGap && _isUsed && _length > 0)
+        if (isGap && _length > 0)
         {
             Depend(Math.Max(0, _base + _length - Reach), _base + _length, WithholdReason.AfterGap);
         }
 
-        Release(force: true);
         _pending.Clear();
+        Release(force: true);
         _damaged.Clear();
         _dependent.Clear();
         _silenced.Clear();

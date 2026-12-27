@@ -99,6 +99,15 @@ public class PreNoiseTests
         Assert.Equal(signal, output);
     }
 
+    // The last frame states a transient just past the end: its correction would rewrite samples that are written, and cannot be made.
+    [Fact]
+    public void A_correction_of_a_transient_past_the_end_holds_no_samples_back()
+    {
+        float[] signal = Signal(8192);
+        float[] output = Run(signal, 256, [(8192 + 64, 40)], out _);
+        Assert.Equal(signal, output);
+    }
+
     // A frame that failed its checksum leaves its output damaged: a correction of a later transient that copies from it makes the corrected samples depend on it, which are
     // reported before they leave, and one that reads only undamaged samples reports nothing.
     [Theory]
