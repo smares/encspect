@@ -134,6 +134,8 @@ internal sealed class SilkChannel
             _sLpcQ14Buf[i] = (int)(level * TwinSpan.Disturbance(twin, i));
         }
 
+        // The two ends of the gain index, which limits the next frame's first gain from below.
+        LastGainIndex = twin == 0 ? 63 : 0;
         Resampler.Disturb(twin);
     }
 
@@ -157,8 +159,7 @@ internal sealed class SilkChannel
         Array.Clear(_outBuf);
         Array.Clear(_sLpcQ14Buf);
         LagPrev = 100;
-        // The ends of the gain index, which limits the next frame's first gain from below.
-        LastGainIndex = twin == 0 ? 63 : 0;
+        LastGainIndex = 10;
         PrevSignalType = 0;
         FirstFrameAfterReset = true;
     }
