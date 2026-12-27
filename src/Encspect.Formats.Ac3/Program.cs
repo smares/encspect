@@ -56,6 +56,9 @@ internal sealed class Program(Ac3Analysis.ProgramKey key, int firstFrame)
     // The decoder's feed, for an AC-3 program that has one.
     public DecodeFeed? Feed { get; set; }
 
+    // Set where the program that followed may only be its damaged continuation: its end is then a loss.
+    public bool EndsAtLoss { get; set; }
+
     public HashSet<Ac3Analysis.Region> Regions { get; } = [];
 
     public StreamFigures Figures { get; } = new(key.SampleRate);

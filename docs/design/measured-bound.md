@@ -1,6 +1,6 @@
 # One bound for measured audio after damage
 
-Status: survey and design, for the 0.6 item of the [plan](../plan.md). The rule is stated in [damaged-units.md](damaged-units.md): after a lost unit or a failed checksum, a sample is measured again only once it is within 4 LSB of 16 bits of the undamaged decode. Built so far: Opus and Speex ([parts](#parts-and-order)).
+Status: survey and design, for the 0.6 item of the [plan](../plan.md). The rule is stated in [damaged-units.md](damaged-units.md): after a lost unit or a failed checksum, a sample is measured again only once it is within 4 LSB of 16 bits of the undamaged decode. The survey below is the state before the parts; built so far: Opus, Speex and part 3 ([parts](#parts-and-order)).
 
 Two of the four points [to decide](#to-decide) are decided.
 
@@ -26,7 +26,7 @@ Two of the four points [to decide](#to-decide) are decided.
 | --- | ---: | ---: | --- |
 | Vorbis | 696 | 0.0 | 0.02 / 0.05 |
 | AC-3 | 359 | 3.5 | 0.01 / 0.13 |
-| DTS in its own stream | 128 | 0.0 | 0.02 / 0.06 |
+| DTS in its own stream (the fixtures; for encodes with prediction see below) | 128 | 0.0 | 0.02 / 0.06 |
 | Musepack | 420 | 0.0 | 0.26 / 0.84 |
 | MPEG audio Layer I | 381 | 0.0 | 0.01 / 0.01 |
 | MPEG audio Layer II | 1,240 | 0.0 | 0.02 / 0.02 |
@@ -141,9 +141,13 @@ WMA Voice keeps the older rule of the design (two decoders, one from the state b
 
 | Format | Reason | Change | Cost |
 | --- | --- | --- | --- |
-| E-AC-3, transient pre-noise | a correction copies earlier output (A/52:2018 Annex E 3.7); after a gap that output is not marked as damaged, as it is after a failed unit | mark the lost range and the 256 samples after it, and follow corrections that read a corrected range | up to 0.04 s |
-| E-AC-3, enhanced coupling | a block needs the coupling channel of the block before it (Annex E 3.5.5), and its overlap carries that on | 512 samples in place of 256 where the first frame after the damage uses it | 5 ms |
-| E-AC-3 and DTS in Matroska, a unit that is dropped | bits flipped in the header leave no unit, and the next one is not told of a gap (1 and 2 cases) | the parser marks the gap | one after-gap span |
+| E-AC-3, transient pre-noise (built) | a correction copies earlier output (A/52:2018 Annex E 3.7); after a gap that output is not marked as damaged, as it is after a failed unit, and the correction is not made at all; the lost frame's own correction reaches back before it | mark everything up to the lost range and the 256 samples after it, withhold what a correction that cannot be made would write and follow corrections that read it; in every stream, withhold the 1,024 samples before a lost or failed frame and as far after it as a frame can put its transient (4,092 samples), and the last 1,024 where the last frame is lost | about 0.08 s a loss |
+| E-AC-3, enhanced coupling (built) | a block needs the coupling channel of the blocks before and after it (Annex E 3.5.5), and its overlap carries the first on | 512 samples in place of 256 where the first frame after the damage uses it, and the 256 before the damage where the last block waited for the lost or failed frame | 11 ms |
+| DTS, subband prediction (built) | the predictor is recursive (C.3.3): after a gap the error goes on for as long as the subband is predicted, up to the end of the stream in files with prediction in every subframe | bound the error of each subband from an unknown state, and leave it out of the measurements until the sum over the subbands, through the synthesis filter's gain, is under 4 LSB | at most 0.06 s in the fixtures; up to 0.36 s in `-dca_adpcm` encodes of tones |
+| A start somewhere else than at the stream's beginning (built: AC-3, E-AC-3, DTS) | after bytes that are no audio, a lost unit or another configuration the decoder does not know what was before, and a damaged header can make such a start | the first block, or the DTS span after a gap, is written and left out of the measurements | 5 to 11 ms |
+| The last unit lost or cut (built: E-AC-3) | no unit after it follows a gap | the parser tells the decoder at the end (`DecodeEnd.EndsAtLoss`), which leaves out what waits and the reach before | up to 0.03 s |
+| DTS in packets, a unit that is dropped (built) | bits flipped in the header leave no access unit, and the next one is not told of a gap; MP4 has the same code | the parser marks the gap | one after-gap span |
+| E-AC-3 in packets, a unit that is dropped (built) | bits flipped in the header make the syncframe one of another substream, so the program loses a frame without a gap; MP4 has the same code, and AC-3 takes it | a packet that fails its container's check and starts with an independent frame of a substream the stream has not had leaves a gap | one after-gap span |
 | Layer III after a failed frame | later frames read main data out of the failed frame's bytes (ISO/IEC 11172-3, `main_data_begin`) | treat them as failed too, with the test that containers have (`RunsFailContainerCheck`) | the frames that reach back, 1 to 3 in the fixtures |
 | Layer III in free format | a lost frame reads as a frame of twice the length, and the stream goes on with it (2.4.2.3) | no change of length to a multiple of the old one while the old one still finds headers | none, less is lost |
 | WMA Professional | the unit after a failed one differs up to sample 1,473, past the 1,152 left out (1 case; the cause is not traced) | leave out that whole unit | up to 0.03 s |
@@ -171,7 +175,7 @@ Each part takes its cases' `Known` out of the test. All but the last are indepen
 
 1. **Opus and Speex:** the trial decodes, with a shared helper of the decoders (built). First, because it changes the most files.
 2. **MPEG audio:** the bit reservoir, free format, the failed CRC-16, Layer I, MP3+V's next frame, mp3PRO's sequences. One part, since they share the frame loop.
-3. **E-AC-3 and DTS:** pre-noise, enhanced coupling, dropped units.
+3. **E-AC-3 and DTS:** pre-noise, enhanced coupling, dropped units. Built.
 4. **AAC:** failed header, MPEG Surround parameters, PVC. These only shorten spans.
 5. **WMA Professional, GSM 6.10 and the cut Matroska file.**
 6. **mp3HD's numbering.**

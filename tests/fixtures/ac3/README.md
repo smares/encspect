@@ -6,8 +6,8 @@ AC-3 and E-AC-3.
 
 Scripts of `scripts/fixtures` that write this folder (docs/development.md): `make_ac3_fixtures.py`, `make_external_ac3_fixtures.py`.
 
-- Fixtures: 138.
-- With a manifest: 138, of which without a description: 0.
+- Fixtures: 139.
+- With a manifest: 139, of which without a description: 0.
 - Without a manifest: 0.
 
 Subfolders: [`damaged-units`](damaged-units/README.md), [`sample-kit`](sample-kit/README.md).
@@ -77,7 +77,7 @@ Back to the [index of the folders](../README.md).
   - ffmpeg's 2/0 AC-3 with delta bit allocation in block 0, which the five blocks after it reuse: two segments for the coupling channel, three for each channel.
   - Alongside: [manifest](derived-ffmpeg-stereo-192k-delta-block0.expected.json), [report](derived-ffmpeg-stereo-192k-delta-block0.report.json), [decode golden](derived-ffmpeg-stereo-192k-delta-block0.decode.json).
 
-## Origin not recorded (119)
+## Origin not recorded (120)
 
 - [`ac3-signal-compr.ac3`](ac3-signal-compr.ac3): AC-3; origin not recorded.
   - The frames of ac3-signal-unequal-bandwidth with the exponents 6 higher (36 dB quieter, so that the gain of a decoder's RF mode stays under full scale), compre set and a compr word that is +6.02 dB (0x10) in the first six frames and -6.02 dB (0xF0) in the last six, dialnorm 27 (A/52 5.4.2.9, 5.4.2.10 and 7.7.2): to see whether a decoder that picks its output mode by the presence of compr changes its gain at the step.
@@ -229,6 +229,9 @@ Back to the [index of the folders](../README.md).
 - [`eac3-signal-transient.eac3`](eac3-signal-transient.eac3): E-AC-3; origin not recorded.
   - Twelve 2/0 E-AC-3 frames at 48 kHz like the spectral extension ones, with transient pre-noise processing data for the left channel of every frame and the right channel of every second one, some transients in the next frame (A/52 Annex E 3.7).
   - Alongside: [manifest](eac3-signal-transient.expected.json), [report](eac3-signal-transient.report.json), [decode golden](eac3-signal-transient.decode.json).
+- [`eac3-signal-transient-far.eac3`](eac3-signal-transient-far.eac3): E-AC-3; origin not recorded.
+  - The frames of eac3-signal-transient with transient pre-noise processing data for the left channel only: near transients in most frames, one in the seventh frame as far ahead as the location goes (4,092 samples after the frame's start, A/52 Annex E 3.7), and one in the last frame past the end of the file, whose correction cannot be made.
+  - Alongside: [manifest](eac3-signal-transient-far.expected.json), [report](eac3-signal-transient-far.report.json), [decode golden](eac3-signal-transient-far.decode.json).
 - [`eac3-signal-transient-off.eac3`](eac3-signal-transient-off.eac3): E-AC-3; origin not recorded.
   - The frames of eac3-signal-transient without the transient pre-noise processing data (the same audio otherwise), so that a decoder that applies the processing can be compared with one that does not.
   - Alongside: [manifest](eac3-signal-transient-off.expected.json), [report](eac3-signal-transient-off.report.json), [decode golden](eac3-signal-transient-off.decode.json).

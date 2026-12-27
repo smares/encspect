@@ -89,6 +89,16 @@ internal sealed class Eac3Substream : IProgramSubstream
         _enhanced.Reset();
     }
 
+    public bool StartsWithEnhancedCoupling { get; private set; }
+
+    public void WithholdPending(WithholdReason reason)
+    {
+        if (_pending is not null)
+        {
+            _context.WithholdFromMeasurements(_pendingFirst, BlockSamples, reason);
+        }
+    }
+
     // Finishes the block that waited for its next block, which is next (the first block of the frame just read) or absent, and delivers its 256 samples.
     public void FlushPending() => FlushPending(null);
 
@@ -123,6 +133,7 @@ internal sealed class Eac3Substream : IProgramSubstream
             ParseBlock(ref r, block, _states[block]);
         }
 
+        StartsWithEnhancedCoupling = _states[0].Mode == 2;
         FlushPending(_states[0]);
         for (int block = 0; block < blocks; block++)
         {

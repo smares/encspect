@@ -399,7 +399,15 @@ def compr_switch_of(i):
 COMPR_SHIFT = SPX_SHIFT + 3  # 18 dB quieter than eac3-signal-spx: the peak is about -25 dBFS, so that the +13.6 dB of a decoder's RF mode stays under full scale
 
 
+def far_transients(i):
+    """One frame states a transient as far ahead as the location goes (4,092 samples after its start), the last one a transient past the end of the file, and the others near ones."""
+    if i == FRAMES // 2:
+        return [(4092 // 4, 250), None]
+    return [(1600 // 4, 200) if i == FRAMES - 1 else (400 // 4, 60), None]
+
+
 FILES = {
+    "eac3-signal-transient-far.eac3": lambda: b"".join(spx_frame(900 + i, i % 2 == 1, (2 * i) % 32, False, blend=31, transients=far_transients(i), shift=TRANSIENT_SHIFT) for i in range(FRAMES)),
     "eac3-signal-aht.eac3": lambda: b"".join(aht_frame(300 + i, i % 4, 28 if i % 4 == 3 else CSNR, i % 4 == 3) for i in range(FRAMES)),
     "eac3-signal-spx.eac3": lambda: b"".join(spx_frame(400 + i, i % 2 == 1, (7 * i) % 32, i % 3 == 2, blend=31) for i in range(FRAMES)),
     "eac3-signal-aht-hebap4.eac3": aht_hebap4_frames,
@@ -439,6 +447,8 @@ DESCRIPTIONS = {
                                   "a program of four channels, which decoders that read dependent substreams give in the order front left, front right, back left, back right (A/52 Annex E 3.8).",
     "eac3-signal-transient.eac3": "Twelve 2/0 E-AC-3 frames at 48 kHz like the spectral extension ones, with transient pre-noise processing data for the left channel of every frame and the right channel of every second one, "
                                   "some transients in the next frame (A/52 Annex E 3.7).",
+    "eac3-signal-transient-far.eac3": "The frames of eac3-signal-transient with transient pre-noise processing data for the left channel only: near transients in most frames, one in the seventh frame as far ahead as the "
+                                      "location goes (4,092 samples after the frame's start, A/52 Annex E 3.7), and one in the last frame past the end of the file, whose correction cannot be made.",
     "eac3-signal-transient-off.eac3": "The frames of eac3-signal-transient without the transient pre-noise processing data (the same audio otherwise), so that a decoder that applies the processing can be compared with one that does not.",
     "eac3-signal-spx-noise.eac3": "The same twelve 2/0 E-AC-3 frames with other seeds and a random blend in every set of coordinates, so that the extension blends in noise (A/52 Annex E 3.6.4.2).",
     "eac3-signal-ecpl-quiet.eac3": "The frames of eac3-signal-ecpl with the exponents 4 higher (24 dB quieter): the same parameters and structure, to see whether a decoder's differences from the analyzer depend on the level.",
@@ -463,6 +473,7 @@ NO_REFERENCE = {
     "eac3-signal-ecpl-flat-new.eac3": "FFmpeg does not decode enhanced coupling.",
     "eac3-signal-aht-hebap4.eac3": "FFmpeg 6.1.1 reads the vector of a hebap 4 bin from the next row of Table E.3.4 (docs/development.md, \"E-AC-3 decoding\"), so its samples are no reference here.",
     "eac3-signal-transient.eac3": "FFmpeg does not apply transient pre-noise processing, whose cross-fade windows the specification leaves open.",
+    "eac3-signal-transient-far.eac3": "FFmpeg does not apply transient pre-noise processing, whose cross-fade windows the specification leaves open.",
     "eac3-signal-spx-noise.eac3": "The noise of spectral extension comes from a generator of each decoder, so the samples differ; the level of the noise equals FFmpeg's (docs/development.md, \"E-AC-3 decoding\").",
 }
 

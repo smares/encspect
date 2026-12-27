@@ -12,6 +12,25 @@ public class DtsTests
 
     private static byte[] Fixture(string name) => File.ReadAllBytes(Path.Combine(Fixtures.FixtureDirectory, "dts", name));
 
+    // A sample whose access unit cannot be read is dropped, and the next one follows a gap: what the decoder's history lost is left out (docs/design/measured-bound.md).
+    [Theory]
+    [InlineData("matroska", "external-mkvmerge-dts.mka")]
+    [InlineData("dts", "mp4-dtsc.mp4")]
+    public void TheUnitAfterADroppedSampleFollowsAGap(string folder, string name)
+    {
+        byte[] file = File.ReadAllBytes(Path.Combine(Fixtures.FixtureDirectory, folder, name));
+        int sync = 0;
+        for (int i = 0; i < 4; i++)
+        {
+            sync += 1 + file.AsSpan(sync + 1).IndexOf([(byte)0x7F, (byte)0xFE, (byte)0x80, (byte)0x01]);
+        }
+
+        file[sync] = 0;
+        Report report = Analyzer.CreateDefault().Analyze(name, new MemoryStream(file), new AnalysisOptions { Decoding = new DecodeOptions { Measure = new MeasureOptions() } });
+        Assert.Contains(report.Findings, f => f.Code == "dts.sample-not-frame");
+        Assert.Equal(480, Assert.Single(report.Streams).Measurements!.WithheldByReason.AfterGap);
+    }
+
     // 7.5.2: where no header states the static fields, the stream has no asset figures and takes its channels and layout from the core header.
     [Fact]
     public void StreamWithoutStaticFieldsTakesTheCoresLayout()

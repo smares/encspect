@@ -40,6 +40,7 @@ internal sealed class DecodeSession : IDecodeSession
     // Of the frames not decoded, those the parser handed as unreadable: their data were lost.
     private long _framesUnreadable;
     private bool _isAfterUnreadable;
+    private bool _isEndAtLoss;
     private long _decodedSamples;
     // Decoded but not written (DecodeContext.Withhold): they count for a whole-stream checksum being over every sample.
     private long _withheldSamples;
@@ -279,6 +280,8 @@ internal sealed class DecodeSession : IDecodeSession
         }
     }
 
+    public void NoteEndAtLoss() => _isEndAtLoss = true;
+
     public StreamVerification Finish(IReadOnlyList<ChecksumTally> stored)
     {
         ArgumentNullException.ThrowIfNull(stored);
@@ -360,7 +363,7 @@ internal sealed class DecodeSession : IDecodeSession
             bool isComplete = isFinishing && !_isEnded && !_sawGap && _framesNotDecoded == 0 && (_setup.Samples is not { } expected || expected == _decodedSamples + _withheldSamples);
             try
             {
-                results = decoder.Finish(new DecodeEnd(isComplete, _framesNotDecoded));
+                results = decoder.Finish(new DecodeEnd(isComplete, _framesNotDecoded, _isEndAtLoss || _isAfterUnreadable));
                 if (isFinishing)
                 {
                     results = Validated(results, stored);

@@ -99,10 +99,6 @@ internal sealed class Ac3Analysis
         _frameIndex = index;
         _frameOffset = offset;
         bool shortened = available < header.FrameLength;
-        DecodeFeed? feed = PrepareFeed(region, offset, header);
-        // A dependent frame's records go to the unit of the program in progress (E-AC-3: Annex E 2.3.1.2); a dependent frame after an AC-3 core is not decoded, but its CRC joins the core's crc2 tally.
-        DecodeFeed? dependentFeed = header.IsDependent ? (_pending.Count > 0 && !_pending[0].Header.IsDependent ? _pending[0].Feed : _current?.Feed) : null;
-        _writer.IsEnabled = feed is { Session.IsDecoding: true } || dependentFeed is { Session.IsDecoding: true };
         CrcState crc1 = CrcState.NotChecked;
         CrcState crc2 = CrcState.NotChecked;
         if (!shortened)
@@ -118,6 +114,11 @@ internal sealed class Ac3Analysis
         }
 
         _frameFailsCrc = crc1 == CrcState.Mismatch || crc2 == CrcState.Mismatch;
+        NoteStray(header, _frameFailsCrc || failsContainerCheck);
+        DecodeFeed? feed = PrepareFeed(region, offset, header);
+        // A dependent frame's records go to the unit of the program in progress (E-AC-3: Annex E 2.3.1.2); a dependent frame after an AC-3 core is not decoded, but its CRC joins the core's crc2 tally.
+        DecodeFeed? dependentFeed = header.IsDependent ? (_pending.Count > 0 && !_pending[0].Header.IsDependent ? _pending[0].Feed : _current?.Feed) : null;
+        _writer.IsEnabled = feed is { Session.IsDecoding: true } || dependentFeed is { Session.IsDecoding: true };
         _syntax.Analyze(_buffer, available, header);
         FrameResult result = _syntax.Result;
         // The record's prefix: the length where the frame is shorter than its header says, and
@@ -233,6 +234,7 @@ internal sealed class Ac3Analysis
 
         // A dependent frame of another block count or rate than its independent frame makes the program frame lost too.
         bool differs = !frames[0].Header.IsDependent && frames.Any(f => f.Header.IsDependent && (f.Header.Blocks != frames[0].Header.Blocks || f.Header.SampleRate != frames[0].Header.SampleRate));
+        _failsCheck = frames.Any(f => f.FailsContainerCheck || f.Crc1 == CrcState.Mismatch || f.Crc2 == CrcState.Mismatch);
         for (int i = 0; i < frames.Length; i++)
         {
             PendingFrame frame = frames[i];
@@ -252,6 +254,9 @@ internal sealed class Ac3Analysis
             Process(given, frame.Header.IsDependent ? string.Empty : dependents);
         }
     }
+
+    // Set where a frame of the program frame in hand fails a check: a change of configuration it brings may be its damage, and then the program before it lost its end.
+    private bool _failsCheck;
 
     private void Process(PendingFrame p, string dependents)
     {
@@ -276,7 +281,7 @@ internal sealed class Ac3Analysis
             {
                 // Only the dependent substreams differ from the program this feed belongs to: the new program is a new decoding session.
                 p.Region.Node ??= RegionNodeFactory?.Invoke(header);
-                feed = new DecodeFeed(_context, p.Region.Node ?? _streamNode ?? throw new InvalidOperationException("A decoding needs a node for the stream"), header, p.HeaderBytes, offset) { GapsSeen = _gaps };
+                feed = new DecodeFeed(_context, p.Region.Node ?? _streamNode ?? throw new InvalidOperationException("A decoding needs a node for the stream"), header, p.HeaderBytes, offset, startsLate: true) { GapsSeen = _gaps };
             }
 
             program.Feed = feed;
@@ -309,6 +314,27 @@ internal sealed class Ac3Analysis
     // The program in progress follows a gap: what lies between its frames is no frame.
     public void NoteGap() => _gaps++;
 
+    // An independent frame of a substream the stream has not had, after its beginning or failing its check: its header may be what is damaged, and then the unit of the program
+    // it stood for is missing. That program's next frame follows a gap.
+    private void NoteStray(SyncFrame header, bool failsCheck)
+    {
+        if (!header.IsDependent && _lastKeys.Count > 0 && !_lastKeys.ContainsKey(header.IsEac3 ? header.SubstreamId : 0) && (failsCheck || _hasRepeated))
+        {
+            NoteGap();
+        }
+    }
+
+    // Set once a substream has had a second independent frame: the stream is past its beginning.
+    private bool _hasRepeated;
+
+    private bool _hasTrailingGap;
+
+    // Set where bytes that are no audio lie before the first frame.
+    private bool _hasLeadingGap;
+
+    // Whether a decoding that starts now starts somewhere else than at the stream's beginning: what it does not know of the audio before is as after a gap.
+    private bool StartsLate(int id) => _gaps > 0 || _hasLeadingGap || _hasRepeated || _lastKeys.ContainsKey(id);
+
     // The container left something out before the next frame: the unit held ends there, and the next one follows a gap.
     public void NoteLoss()
     {
@@ -340,7 +366,7 @@ internal sealed class Ac3Analysis
         else if (_programs.Count < MaxStreams && (header.IsEac3 ? header.Fscod != 3 : header.Bsid <= 8))
         {
             region.Node ??= RegionNodeFactory?.Invoke(header);
-            feed = new DecodeFeed(_context, region.Node ?? _streamNode ?? throw new InvalidOperationException("A decoding needs a node for the stream"), header, _buffer, offset)
+            feed = new DecodeFeed(_context, region.Node ?? _streamNode ?? throw new InvalidOperationException("A decoding needs a node for the stream"), header, _buffer, offset, StartsLate(id))
             {
                 GapsSeen = _gaps,
             };
@@ -370,6 +396,8 @@ internal sealed class Ac3Analysis
         Frames.Add(Frame.Gap(start, end - start));
         var node = new Node("Gap", start, end - start, NodeValue.Integer(end - start, "bytes")) { Description = Explain.Gap };
         long length = end - start;
+        _hasLeadingGap |= leading;
+        _hasTrailingGap |= trailing;
         if (leading)
         {
             bool zeros = true;
@@ -663,10 +691,16 @@ internal sealed class Ac3Analysis
         }
 
         var key = new ProgramKey(id, header.SampleRate, header.IsEac3, header.Acmod, header.Lfeon, dependents);
+        _hasRepeated |= _lastKeys.ContainsKey(id);
         Program? program;
         if (!_lastKeys.TryGetValue(id, out ProgramKey lastKey) || lastKey != key)
         {
             bool changed = _active.ContainsKey(id);
+            if (changed && _failsCheck && _active[id] is { } before)
+            {
+                before.EndsAtLoss = true;
+            }
+
             _lastKeys[id] = key;
             if (_programs.Count < MaxStreams)
             {
@@ -811,7 +845,7 @@ internal sealed class Ac3Analysis
             Series = [.. series, .. gains],
             CategorySeries = categories,
             PlaybackGroup = group,
-            Verification = program.Feed?.Finish(program.LostSamples),
+            Verification = program.Feed?.Finish(program.LostSamples, endsAtLoss: program.EndsAtLoss || (_active.ContainsValue(program) && (_hasTrailingGap || program.Feed.GapsSeen != _gaps))),
         });
     }
 

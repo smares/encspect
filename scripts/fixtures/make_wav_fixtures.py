@@ -347,7 +347,7 @@ fixture("built-extensible-dolby-ac3", riff([chunk("fmt ", extensible_guid(GUID_A
 fixture("built-extensible-ac3-core-dependent", riff([chunk("fmt ", extensible_guid(GUID_AC3, channels=4, mask=0x33)), chunk("fact", struct.pack("<I", 1536)), chunk("data", payload("ac3/coding-ac3-core-dependent.ac3"))]))
 fixture("built-extensible-dolby-digital-plus", riff([chunk("fmt ", extensible_guid(GUID_DDPLUS)), chunk("fact", struct.pack("<I", 1536)), chunk("data", EAC3)]))
 fixture("built-extensible-mpeg2-audio", riff([chunk("fmt ", extensible_guid(GUID_MPEG2)), chunk("fact", struct.pack("<I", 1152)), chunk("data", MP2)]))
-# An mp3PRO encode (Musicmatch's 64 kbit/s, the first 80 frames of mpeg-audio/mp3pro/external-musicmatch10-mp3pro-44k-cbr64.mp3) in the MPEGLAYER3WAVEFORMAT form with the rate and samples of the decoded mp3PRO stream (twice the core's): wID 1, flags 2 (padding off), a block of one 209-byte frame, the codec delay 1393 that Microsoft's MP3 codec states.
+# An mp3PRO encode (MusicMatch's 64 kbit/s, the first 80 frames of mpeg-audio/mp3pro/external-musicmatch10-mp3pro-44k-cbr64.mp3) in the MPEGLAYER3WAVEFORMAT form with the rate and samples of the decoded mp3PRO stream (twice the core's): wID 1, flags 2 (padding off), a block of one 209-byte frame, the codec delay 1393 that Microsoft's MP3 codec states.
 MP3PRO = payload("mpeg-audio/mp3pro/external-musicmatch10-mp3pro-44k-cbr64.mp3")
 MP3PRO_80 = MP3PRO[: sum(n for _, n in mp3pro_elements.frames_of(MP3PRO)[:80])]
 fixture("built-mp3pro-in-mpeglayer3", riff([chunk("fmt ", fmt_body(0x0055, 2, 44100, 0, 1, 8000, struct.pack("<HIHHH", 1, 2, 209, 1, 1393))), chunk("fact", struct.pack("<I", 80 * 1152)), chunk("data", MP3PRO_80)]))

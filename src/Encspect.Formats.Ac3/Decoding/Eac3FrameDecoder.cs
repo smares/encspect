@@ -20,6 +20,9 @@ internal sealed class Eac3FrameDecoder : IFrameDecoder
     private long _withheldUntil;
     private bool _lostBefore;
 
+    // Set until the first frame of a session that starts somewhere else than at the stream's beginning: its first block is written and left out of the measurements.
+    private bool _startsLate;
+
     // The unit before this one failed its checksum: the first block after it depends on the state it left, so it is left out of the measurements.
     private bool _followsFailedUnit;
 
@@ -38,6 +41,7 @@ internal sealed class Eac3FrameDecoder : IFrameDecoder
     public Eac3FrameDecoder(DecodeContext context, SyncFrame header)
     {
         _context = context;
+        _startsLate = context.Setup.StartsLate;
         _rate = header.SampleRate;
     }
 
@@ -74,15 +78,21 @@ internal sealed class Eac3FrameDecoder : IFrameDecoder
             _channels = layoutCount;
         }
 
-        if (frame.FollowsGap || _lostBefore)
+        WithholdReason? damage = frame.FollowsGap || _lostBefore ? WithholdReason.AfterGap : _followsFailedUnit ? WithholdReason.ChecksumFailed : null;
+        if (damage == WithholdReason.AfterGap)
         {
             foreach (IProgramSubstream substream in _substreams.Values)
             {
+                substream.WithholdPending(WithholdReason.AfterGap);
                 substream.FlushPending();
             }
 
             WriteReady(force: true);
-            _pre?.Flush();
+            _pre?.Flush(isGap: true);
+            // Also in a session that starts here, whose first frames' corrections would read what is not there.
+            (_pre ??= NewPreNoise()).MarkResumed(frame.FirstSample);
+            // The last lost frame started a frame before this one.
+            _pre.MarkUnknown(Math.Max(0, frame.FirstSample - frame.Samples), WithholdReason.AfterGap);
             _lostBefore = false;
             foreach (IProgramSubstream substream in _substreams.Values)
             {
@@ -93,17 +103,30 @@ internal sealed class Eac3FrameDecoder : IFrameDecoder
             _context.Withhold(frame.FirstSample, BlockSamples, WithholdReason.AfterGap);
             _withheldUntil = Math.Max(_withheldUntil, frame.FirstSample + BlockSamples);
         }
-        else if (_followsFailedUnit)
+        else if (_startsLate)
+        {
+            // What the first frames' corrections would read, and what an unknown frame before could have rewritten, is not there.
+            (_pre ??= NewPreNoise()).MarkResumed(frame.FirstSample);
+            _pre.MarkUnknown(Math.Max(0, frame.FirstSample - frame.Samples), WithholdReason.AfterGap);
+            _context.WithholdFromMeasurements(frame.FirstSample, BlockSamples, WithholdReason.AfterGap);
+        }
+        else if (damage == WithholdReason.ChecksumFailed)
         {
             // The first block's overlap is the failed unit's last, which the decoder kept: the span a gap withholds (docs/design/damaged-units.md).
             _context.WithholdFromMeasurements(frame.FirstSample, BlockSamples);
         }
 
         _followsFailedUnit = frame.FailsChecksum;
+        _startsLate = false;
         if (frame.FailsChecksum)
         {
             // Pre-noise corrections of later frames copy from this frame's output and the block it taints (A/52 Annex E 3.7).
             (_pre ??= NewPreNoise()).MarkDamaged(frame.FirstSample, frame.FirstSample + frame.Samples + BlockSamples);
+            _pre.MarkUnknown(frame.FirstSample, WithholdReason.ChecksumFailed);
+            foreach (IProgramSubstream substream in _substreams.Values)
+            {
+                substream.WithholdPending(WithholdReason.ChecksumFailed);
+            }
         }
 
         int substreams = r.Next();
@@ -174,6 +197,13 @@ internal sealed class Eac3FrameDecoder : IFrameDecoder
             }
         }
 
+        // Enhanced coupling in the first block after damage takes its coefficients from the damaged block's coupling channel, and its overlap carries them into the next block.
+        if (damage is { } reason && present.Any(id => _substreams[id].StartsWithEnhancedCoupling))
+        {
+            _context.WithholdFromMeasurements(frame.FirstSample + BlockSamples, BlockSamples, reason);
+            (_pre ??= NewPreNoise()).MarkDamaged(frame.FirstSample + BlockSamples, frame.FirstSample + (2L * BlockSamples), reason);
+        }
+
         // A channel a later substream replaces takes that substream's pre-noise processing data, not the earlier one's.
         foreach ((int id, int outputSlot, long location, int length) in transients)
         {
@@ -193,6 +223,7 @@ internal sealed class Eac3FrameDecoder : IFrameDecoder
         {
             if (!present.Contains(id))
             {
+                substream.WithholdPending(WithholdReason.AfterGap);
                 substream.FlushPending();
                 substream.Reset();
             }
@@ -315,7 +346,7 @@ internal sealed class Eac3FrameDecoder : IFrameDecoder
 
     private PreNoise? _pre;
 
-    private PreNoise NewPreNoise() => new(_channels, Output, _context.AddWork, (first, samples) => _context.WithholdFromMeasurements(first, samples));
+    private PreNoise NewPreNoise() => new(_channels, Output, _context.AddWork, _context.WithholdFromMeasurements);
 
     private void Output(long first, float[] planar, int length)
     {
@@ -327,11 +358,17 @@ internal sealed class Eac3FrameDecoder : IFrameDecoder
     {
         foreach (IProgramSubstream substream in _substreams.Values)
         {
+            // A lost last frame is a gap: the block that waited for its first one and the samples its transient data could have rewritten are left out.
+            if (end.EndsAtLoss)
+            {
+                substream.WithholdPending(WithholdReason.AfterGap);
+            }
+
             substream.FlushPending();
         }
 
         WriteReady(force: true);
-        _pre?.Flush();
+        _pre?.Flush(isGap: end.EndsAtLoss);
         return [];
     }
 }

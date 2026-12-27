@@ -32,6 +32,9 @@ internal sealed class FrameDecoder : IFrameDecoder
     private long _withheldUntil;
     private bool _lostBefore;
 
+    // Set until the first frame of a session that starts somewhere else than at the stream's beginning: its first block is written and left out of the measurements.
+    private bool _startsLate;
+
     // The unit before this one failed its checksum: the first block after it depends on the state it left, so it is left out of the measurements.
     private bool _followsFailedUnit;
 
@@ -40,6 +43,7 @@ internal sealed class FrameDecoder : IFrameDecoder
 
     public FrameDecoder(DecodeContext context, SyncFrame header)
     {
+        _startsLate = context.Setup.StartsLate;
         _context = context;
         _acmod = header.Acmod;
         _rate = header.SampleRate;
@@ -121,6 +125,10 @@ internal sealed class FrameDecoder : IFrameDecoder
             _context.Withhold(frame.FirstSample, BlockSamples, WithholdReason.AfterGap);
             _withheldUntil = Math.Max(_withheldUntil, frame.FirstSample + BlockSamples);
         }
+        else if (_startsLate)
+        {
+            _context.WithholdFromMeasurements(frame.FirstSample, BlockSamples, WithholdReason.AfterGap);
+        }
         else if (_followsFailedUnit)
         {
             // The first block's overlap is the failed unit's last, which the decoder kept: the span a gap withholds (docs/design/damaged-units.md).
@@ -128,6 +136,7 @@ internal sealed class FrameDecoder : IFrameDecoder
         }
 
         _followsFailedUnit = frame.FailsChecksum;
+        _startsLate = false;
 
         int samples = frame.Samples;
         EnsureBuffers(samples);
