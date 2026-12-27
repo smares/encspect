@@ -28,12 +28,9 @@ public class SbrEnvelopeRuleTests
     [Fact]
     public void ATimeCodedNoiseFloorDoesNotClear() => Assert.False(SbrElement.CodesAcrossFrequency(true, Slot(noiseTime: 1), 0, true));
 
+    // Only eSBR has PVC frames, whose waits AacPvcSettleTests covers.
     [Fact]
-    public void APvcFrameCodesNoEnvelopeAndDoesNotClear()
-    {
-        Assert.False(SbrElement.CodesAcrossFrequency(true, Slot(pvc: 1), 0, true));
-        Assert.True(SbrElement.CodesAcrossFrequency(true, Slot(pvc: 1), 0, false));
-    }
+    public void OrdinarySbrReadsNoPvcFlag() => Assert.True(SbrElement.CodesAcrossFrequency(true, Slot(pvc: 1), 0, false));
 
     [Fact]
     public void AFrameWithoutUsableDataDoesNotClear()

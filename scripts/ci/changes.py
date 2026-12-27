@@ -79,7 +79,7 @@ AREAS = {
     "flac-crosscheck": {
         "projects": ["Encspect.Formats.Flac", "Encspect.Tags.VorbisComment"],
         "fixtures": ["flac", "measurement"],
-        "scripts": ["crosscheck_flac_fixtures.py", "crosscheck_measurement_fixtures.py", "crosscheck_lossywav_figures.py", "crosscheck_lossywav_behavior.py", "ebur128_tool.py", "ebur128_driver.c", "check_ebu_loudness_set.py", "check_flac_test_bench.py"],
+        "scripts": ["crosscheck_flac_fixtures.py", "crosscheck_measurement_fixtures.py", "nyquist_edge_model.py", "crosscheck_lossywav_figures.py", "crosscheck_lossywav_behavior.py", "ebur128_tool.py", "ebur128_driver.c", "check_ebu_loudness_set.py", "check_flac_test_bench.py"],
         "globs": ["scripts/fixtures/make_*flac*", "scripts/fixtures/flac_*", "scripts/fixtures/make_*measurement*", "scripts/fixtures/measurement_model.py", "tests/conformance/flac-test-bench.json"],
     },
     "tta-crosscheck": {

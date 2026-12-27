@@ -112,7 +112,16 @@ dotnet run -c Release --project src/Encspect.Cli -- --as aac damaged.bin   # ski
 dotnet run -c Release --project src/Encspect.Gui
 ```
 
-C# on .NET, with Avalonia UI for the GUI. Windows, macOS and Linux (X11, also under XWayland; native Wayland is experimental and opt-in) on x64 and ARM64.
+C# on .NET, with Avalonia UI for the GUI.
+
+## System requirements
+
+- **Windows:** Windows 11 (x64 or ARM64), or Windows 10 22H2 (x64).
+- **macOS:** 15 or later, on Apple silicon or Intel.
+- **Linux:** glibc 2.27 or later, on x64 or ARM64; the GUI also needs libfontconfig and X11 (also under XWayland; native Wayland is experimental and opt-in).
+- **Processor on x64:** SSE4.2 and POPCNT (Intel since 2008, AMD since 2011; [details](docs/development.md)).
+
+Older versions of Windows and macOS are not supported or tested.
 
 ## License
 
