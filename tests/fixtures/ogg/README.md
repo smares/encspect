@@ -6,15 +6,15 @@ Ogg, Speex, Vorbis, Opus.
 
 Scripts of `scripts/fixtures` that write this folder (docs/development.md): `make_ogg_fixtures.py`, `make_vorbis_opus_fixtures.py`, `make_external_ogg_fixtures.py`, `make_external_vorbis_opus_fixtures.py`.
 
-- Fixtures: 196.
-- With a manifest: 196, of which without a description: 151.
+- Fixtures: 197.
+- With a manifest: 197, of which without a description: 151.
 - Without a manifest: 0.
 
 Subfolders: [`damaged-units`](damaged-units/README.md), [`fuzz`](fuzz/README.md), [`hydrogenaudio`](hydrogenaudio/README.md), [`sample-kit`](sample-kit/README.md).
 
 Back to the [index of the folders](../README.md).
 
-## Written by an encoder (91)
+## Written by an encoder (92)
 
 - [`external-aotuv-b5.7-q5.ogg`](external-aotuv-b5.7-q5.ogg): Ogg; encoder: oggenc from vorbis-tools 1.4.2 with aoTuV b5.7's libvorbis (aotuv_tool.py).
   - No description yet.
@@ -250,6 +250,9 @@ Back to the [index of the folders](../README.md).
 - [`external-speexenc-nb-cbr-bitrate.spx`](external-speexenc-nb-cbr-bitrate.spx): Ogg Speex; encoder: speexenc 1.2.1.
   - No description yet.
   - Alongside: [manifest](external-speexenc-nb-cbr-bitrate.expected.json), [report](external-speexenc-nb-cbr-bitrate.report.json), [decode golden](external-speexenc-nb-cbr-bitrate.decode.json).
+- [`external-speexenc-nb-decaying-notes.spx`](external-speexenc-nb-decaying-notes.spx): Ogg Speex; encoder: speexenc 1.2.1.
+  - A note struck once a second and decaying, on which two trial decodes can agree after a lost packet and part again: with one further disturbance in place of two, what is measured after losing packet 121 is 44 LSB off.
+  - Alongside: [manifest](external-speexenc-nb-decaying-notes.expected.json), [report](external-speexenc-nb-decaying-notes.report.json), [decode golden](external-speexenc-nb-decaying-notes.decode.json).
 - [`external-speexenc-nb-q2.spx`](external-speexenc-nb-q2.spx): Ogg Speex; encoder: speexenc 1.2.1.
   - No description yet.
   - Alongside: [manifest](external-speexenc-nb-q2.expected.json), [report](external-speexenc-nb-q2.report.json), [decode golden](external-speexenc-nb-q2.decode.json).

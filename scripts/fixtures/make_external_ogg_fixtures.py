@@ -5,8 +5,10 @@ speexenc from Ubuntu's speex package (1.2.1) encodes narrowband, wideband and ul
 several qualities, in VBR, ABR and CBR at a bitrate, stereo, with VAD and DTX, several frames per
 packet, with comments and with a Skeleton stream; ffmpeg's libspeex wrapper encodes CBR, VBR and
 ABR with several frames per packet, and remuxes a speexenc file with -c copy; and two of them joined
-make a chained file. The inputs are deterministic signals of 1.5 s, written here: two tones under a
-slow tremolo with half a second of silence in the middle, so VBR, VAD and DTX have something to do.
+make a chained file. The inputs are deterministic signals, written here: 1.5 s of two tones under a
+slow tremolo with half a second of silence in the middle, so VBR, VAD and DTX have something to do,
+and for the decaying-notes file 6 s of a note struck once a second, on which two trial decodes can
+agree after a lost packet and part again (MeasuredBoundTests).
 
 speexenc picks a random serial number, so the bytes depend on the run as well as on the encoder;
 the files are committed, and --manifests-only recomputes the manifests from them without the
@@ -33,6 +35,11 @@ OUT = hand.OUT
 SPEEXENC = "speexenc"
 FFMPEG = "ffmpeg"
 
+DESCRIPTIONS = {
+    "external-speexenc-nb-decaying-notes": "A note struck once a second and decaying, on which two trial decodes can agree after a lost packet and part "
+                                           "again: with one further disturbance in place of two, what is measured after losing packet 121 is 44 LSB off.",
+}
+
 SPEEXENC_NAME = {"name": "speexenc 1.2.1", "confidence": "High"}
 # ffmpeg writes "Lavf60.16.100" as the vendor, which names the writer, and "Lavc60.31.102 libspeex" as the ENCODER field when it encodes,
 # which is a libavcodec encoder ID and names the encoder; the header's version names libspeex, whatever program encodes.
@@ -45,6 +52,8 @@ FIXTURES = {
     "external-speexenc-nb-q2": ("speexenc", 8000, 1, ["-n", "--quality", "2"], SPEEXENC_NAME, []),
     "external-speexenc-nb-cbr-bitrate": ("speexenc", 8000, 1, ["-n", "--bitrate", "8000"], SPEEXENC_NAME, []),
     "external-speexenc-nb-vbr-dtx": ("speexenc", 8000, 1, ["-n", "--vbr", "--dtx"], SPEEXENC_NAME, []),
+    # Complexity 2, libspeex's default: with speexenc's 3 the lost packet of MeasuredBoundTests does not show the fault.
+    "external-speexenc-nb-decaying-notes": ("speexenc", 8000, 1, ["-n", "--comp", "2"], SPEEXENC_NAME, []),
     "external-speexenc-wb": ("speexenc", 16000, 1, ["-w"], SPEEXENC_NAME, []),
     "external-speexenc-wb-q4": ("speexenc", 16000, 1, ["-w", "--quality", "4"], SPEEXENC_NAME, []),
     "external-speexenc-wb-vbr": ("speexenc", 16000, 1, ["-w", "--vbr"], SPEEXENC_NAME, []),
@@ -86,6 +95,18 @@ def signal(rate, channels):
     return bytes(out)
 
 
+def decaying_notes(rate):
+    """6 s: 220, 440.7 and 663 Hz struck together once a second, decaying."""
+    out = bytearray()
+    for i in range(6 * rate):
+        t = i / rate
+        value = 0.0
+        for k, frequency in enumerate((220, 440.7, 663), 1):
+            value += math.exp(-2 * (t % 1.0)) * math.sin(2 * math.pi * frequency * t) / k
+        out += struct.pack("<h", int(max(-1.0, min(1.0, value * 0.3)) * 32767))
+    return bytes(out)
+
+
 def version(tool):
     if tool == "speexenc":
         line = subprocess.run([SPEEXENC, "--version"], capture_output=True, text=True).stdout.splitlines()[0]
@@ -102,7 +123,7 @@ def encode(name, tool, rate, channels, arguments, work):
         subprocess.run([FFMPEG, "-v", "error", "-y", "-i", str(OUT / "external-speexenc-wb.spx"), *arguments, str(target)], check=True)
         return {"tool": f"ffmpeg {version('ffmpeg')}", "arguments": arguments, "input": "external-speexenc-wb.spx"}
     raw = work / f"in-{rate}-{channels}.raw"
-    raw.write_bytes(signal(rate, channels))
+    raw.write_bytes(decaying_notes(rate) if name.endswith("-decaying-notes") else signal(rate, channels))
     if tool == "speexenc":
         subprocess.run([SPEEXENC, *arguments, "--rate", str(rate), str(raw), str(target)], check=True, capture_output=True)
         return {"tool": f"speexenc {version('speexenc')}", "arguments": arguments, "rate": rate, "channels": channels}
@@ -176,6 +197,8 @@ def main():
             else:
                 encoder = encode(name, tool, rate, channels, arguments, pathlib.Path(work))
             result = manifest(name, encoder, detected, findings)
+            if name in DESCRIPTIONS:
+                result = {"description": DESCRIPTIONS[name], **result}
             path.write_text(json.dumps(result, indent=1, ensure_ascii=False) + "\n", encoding="utf-8")
     print(f"Wrote {len(FIXTURES)} {'manifests' if only_manifests else 'fixtures'} to {OUT}")
 
