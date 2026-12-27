@@ -191,7 +191,7 @@ WMA Voice keeps the older rule of the design (two decoders, one from the state b
 | DTS, a frame size that holds the next frames (built) | a flipped bit of FSIZE can make a frame a multiple longer, so that sync goes on behind the frames it holds | where the stream's headers follow inside it at the old spacing, the frame is cut there, as damaged, and the frames after it are read. Open: the stream's first frame, which has none before it to compare with (up to 33,229 LSB) | one after-gap span |
 | Layer III after a failed frame | later frames read main data out of the failed frame's bytes (ISO/IEC 11172-3, `main_data_begin`) | treat them as failed too, with the test that containers have (`RunsFailContainerCheck`) | the frames that reach back, 1 to 3 in the fixtures |
 | Layer III in free format | a lost frame reads as a frame of twice the length, and the stream goes on with it (2.4.2.3) | no change of length to a multiple of the old one while the old one still finds headers | none, less is lost |
-| WMA Professional | the unit after a failed one differs up to sample 1,473, past the 1,152 left out (1 case; the cause is not traced) | leave out that whole unit | up to 0.03 s |
+| WMA Professional (built) | in the 32 kbit/s mode the frames after a failed one differ (up to 349 LSB, to the ninth frame): the stereo part's all-pass filters are recursive and carry the failed frame's signal on (the frames' syntax and scale factors are those of the undamaged decode) | leave out the 9 frames after it, as after a lost one | 0.66 s median |
 | MP3+V | the levels of a frame without readable data are unknown, and the next frame's start from them (hand-built files) | leave out the next frame | 0.03 s |
 
 ### Open points of the plan item
@@ -209,6 +209,7 @@ WMA Voice keeps the older rule of the design (two decoders, one from the state b
 | mp3HD's numbering | build | try the numbers in a small window and at the table's MP3 places, and take the one whose checks agree; if several do, measure only proven units, as today |
 | WavPack 3 with a correction file | build | if `crc2` fails or the correction file ends early, decode again without it, measure that audio by its own `crc`, and report it |
 | Cut Matroska file with Windows Media Audio | build | if the Segment's stated size runs past the end of the file and the cut lies in a Cluster, the codec parser is told that audio is missing at the end. A cut in the Cues or Tags has lost none |
+| Matroska cut right after the Cues with more data stated behind | open | the Segment's stated size says more would follow, but not whether audio; the last frames are measured as at the end of the stream |
 
 ## Parts and order
 
@@ -218,7 +219,8 @@ Each part takes its cases' `Known` out of the test. All but the last are indepen
 2. **MPEG audio:** the bit reservoir, free format, the failed CRC-16, Layer I, MP3+V's next frame, mp3PRO's sequences. One part, since they share the frame loop.
 3. **E-AC-3 and DTS:** pre-noise, enhanced coupling, dropped units. Built.
 4. **AAC:** failed header, MPEG Surround parameters, PVC. These only shorten spans.
-5. **WMA Professional, GSM 6.10 and the cut Matroska file.**
+5. **WMA Professional, GSM 6.10 and the cut Matroska file.** Built.
+    - Left out after one damaged frame in WMA. Medians at 200 places for each fixture, lost and failed frame: WMA Standard 46 ms and 46 ms; WMA Professional 43 ms and 43 ms, and in its 32 kbit/s mode 0.66 s after a failed one. At most: WMA Standard 151 ms (its first packet lost) and 64 ms; WMA Professional 0.12 s and 0.09 s, but in its 32 kbit/s mode 1.11 s and 1.17 s.
 6. **mp3HD's numbering.**
 7. **WavPack 3.**
 8. **WMA Voice and xHE-AAC's ACELP,** after part 1, with its helper.
@@ -229,5 +231,5 @@ At the end [damaged-units.md](damaged-units.md) and the table in [lossy-decoders
 
 1. **Opus and Speex leave out more:** in the sweep a median of 0.49 s and 0.84 s after a loss (0.08 s and 0.40 s before). In steady voiced signal it can be the rest of the file, and more in [the long files](#recursive-decoders-trial-decoders-that-must-agree). **Decided by the user on 2026-12-26: accept it.**
 2. **The rule is tested, not proved, for these decoders.** In the sweep none of the 10,230 cuts that were measured again was off; on Speex encodes of decaying notes 8 of 432 were, by up to 44 LSB. The strict alternative measures nothing more after a loss until the decoder is reset by an empty frame or a mode change. **Decided by the user on 2026-12-26: build the tested rule.** Open: whether to disturb the trial decodes a second or third time ([the figures](#recursive-decoders-trial-decoders-that-must-agree)).
-3. **GSM 6.10:** nothing measured after a lost frame. Recommended.
+3. **GSM 6.10:** nothing measured after a lost frame. Decided (the lead, 2026-12-26) and built.
 4. **Layer III frames that read from a failed frame's bytes** are measured on purpose today, since the CRC-16 covers only the side information ([damaged-units.md](damaged-units.md)). Recommended: leave them out.

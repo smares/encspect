@@ -33,7 +33,7 @@ internal readonly record struct Damage(DamageKind Kind, int Unit, int Seed);
 // What one damage did to the measured audio, in LSB of 16 bits and samples per channel. Largest is over the measured samples; LargestInStep the same with the noise generators and the phases of generated
 // sines of the undamaged decode set to the damaged one's at every unit, which leaves only what the rule covers (equal to Largest where that already holds). Need: from the end of the damaged unit to
 // the last written sample past the bound, measured or not. LeftOut: the samples the undamaged decode measures and this one does not, without the damaged unit's own.
-internal sealed record DamageOutcome(Damage Damage, bool IsRevealed, double Largest, double LargestInStep, long LastPast, long Need, long LeftOut);
+internal sealed record DamageOutcome(Damage Damage, bool IsRevealed, double Largest, double LargestInStep, long LastPast, long Need, long LeftOut, long Uncompared = 0);
 
 // Losses and failed checksums of single units of a file, each decoded and compared with the undamaged decode at the same positions (docs/design/measured-bound.md). The damage goes in where it
 // arises: at the decoder, in the packets a container hands on, or in the file.
@@ -63,6 +63,9 @@ internal sealed class DamageBench
         _codec = codec;
         _intact = Decode(file, null, null);
     }
+
+    // Where set, a packet before the damaged one that is lost as well.
+    public int? AlsoLost { get; init; }
 
     // Where set, the bits (from the unit's or packet's first, the most significant of each byte first) that FlippedUnit and FailedPacket flip, instead of seeded ones.
     public long[]? Bits { get; init; }
@@ -196,7 +199,7 @@ internal sealed class DamageBench
     {
         var run = new Run();
         IDecoder[] decoders = [.. DefaultParsers.Decoders.Select(d => d.Id == _codec ? new Watched(d is PlusVDecoder ? RepeatingNoise : d is Mp3ProDecoder ? new Mp3ProDecoder { ForComparison = true } : d, run, damage is { Kind: DamageKind.LostUnit } lost ? lost.Unit : -1, steps, keepsState) : d)];
-        ICodecParser[] codecs = [.. DefaultParsers.Codecs.Select(c => new DamagedPackets(c, run, damage, Flip))];
+        ICodecParser[] codecs = [.. DefaultParsers.Codecs.Select(c => new DamagedPackets(c, run, damage, damage is null ? null : AlsoLost, Flip))];
         var analyzer = new Analyzer(DefaultParsers.Tags, DefaultParsers.Formats, codecs, decoders);
         Report report = analyzer.Analyze(_name, new MemoryStream(file), new AnalysisOptions
         {
@@ -295,7 +298,10 @@ internal sealed class DamageBench
     {
         // Several units can start in one packet, whose place stands for theirs: a damaged packet takes the first ones of the packet after it and the last ones of the one before.
         long at = damage.Kind is DamageKind.LostPacket or DamageKind.FailedPacket ? damaged.DamagedAt : _intact.Frames[damage.Unit].Start;
-        Dictionary<long, Frame[]> theirs = damaged.Frames.GroupBy(f => f.Start).ToDictionary(g => g.Key, g => g.ToArray());
+        // A frame placed before the stream's first one has no place of its own (the parser names the container's node): it is found by its position and length instead.
+        bool IsPlaced(Frame f) => f.Start >= _intact.Frames[0].Start;
+        static long Bytes(Frame f) => f.Ranges.Sum(r => r.Length);
+        Dictionary<long, Frame[]> theirs = damaged.Frames.Where(IsPlaced).GroupBy(f => f.Start).ToDictionary(g => g.Key, g => g.ToArray());
         var units = new List<Frame?>();
         bool isPlaceless = _intact.Frames.TrueForAll(f => f.Start == _intact.Frames[0].Start);
         foreach (IGrouping<long, Frame> ours in _intact.Frames.GroupBy(f => f.Start))
@@ -312,6 +318,16 @@ internal sealed class DamageBench
 
             int skipped = ours.Key > at ? ours.Count() - others.Length : 0;
             units.AddRange(ours.Select((_, i) => i - skipped >= 0 && i - skipped < others.Length ? others[i - skipped] : null));
+        }
+
+        if (!isPlaceless)
+        {
+            var used = units.OfType<Frame>().ToHashSet(ReferenceEqualityComparer.Instance);
+            for (int i = 0; i < units.Count; i++)
+            {
+                Frame ours = _intact.Frames[i];
+                units[i] ??= damaged.Frames.Find(f => (!IsPlaced(f) || !IsPlaced(ours)) && f.First == ours.First && f.Samples == ours.Samples && Bytes(f) == Bytes(ours) && !used.Contains(f));
+            }
         }
 
         int first = damage.Unit;
@@ -340,6 +356,7 @@ internal sealed class DamageBench
         long past = match.End;
         long need = match.End;
         long leftOut = 0;
+        var isCompared = new bool[damaged.Length];
         int channels = Math.Min(damaged.Pcm.Length, intact.Pcm.Length);
 
         double Apart(long at, long i)
@@ -378,6 +395,7 @@ internal sealed class DamageBench
                     continue;
                 }
 
+                isCompared[at] = true;
                 double apart = Apart(at, i);
 
                 // Right after a gap a decoder may first write what is left of the audio before it, at the positions that follow.
@@ -401,11 +419,50 @@ internal sealed class DamageBench
             Trace?.Invoke(FormattableString.Invariant($"{u} at {unit.First}+{unit.Samples} (file {unit.Start}) from {other?.First}{(isDamaged ? " damaged" : "")}{(other?.FollowsGap == true ? " after a gap" : "")}: {most:F2} LSB, {measured} of {written} measured"));
         }
 
-        return new DamageOutcome(damage, true, largest, largest, past - match.End, need - match.End, leftOut);
+        // What the damaged decode measures and no unit above covers is compared by position, shifted as the matched unit before it is, so that no measured sample goes unchecked;
+        // what has no such position is counted.
+        var shifts = new SortedList<long, long>();
+        for (int u = 0; u < match.Units.Length; u++)
+        {
+            if (match.Units[u] is { } other)
+            {
+                shifts[other.First] = other.First + other.Samples - intact.Frames[u].First - intact.Frames[u].Samples;
+            }
+        }
+
+        long uncompared = 0;
+        long shift = 0;
+        int next = 0;
+        for (long at = 0; at < damaged.Length; at++)
+        {
+            while (next < shifts.Count && shifts.Keys[next] <= at)
+            {
+                shift = shifts.Values[next++];
+            }
+
+            if (damaged.Marks[at] != 1 || isCompared[at])
+            {
+                continue;
+            }
+
+            long i = at - shift;
+            if (i < 0 || i >= intact.Length || intact.Marks[i] == 0)
+            {
+                uncompared++;
+                continue;
+            }
+
+            double apart = Apart(at, i);
+            need = apart > Bound ? Math.Max(need, i + 1) : need;
+            past = apart > Bound ? Math.Max(past, i + 1) : past;
+            largest = Math.Max(largest, apart);
+        }
+
+        return new DamageOutcome(damage, true, largest, largest, past - match.End, need - match.End, leftOut, uncompared);
     }
 
     // Hands the packets of the damaged stream on without the one lost, or with the bits of the one that fails flipped.
-    private sealed class DamagedPackets(ICodecParser real, Run run, Damage? damage, Action<byte[], long[], int> flip) : ICodecParser
+    private sealed class DamagedPackets(ICodecParser real, Run run, Damage? damage, int? alsoLost, Action<byte[], long[], int> flip) : ICodecParser
     {
         private static readonly FieldInfo Packets = typeof(CodecContext).GetField("<Packets>k__BackingField", BindingFlags.Instance | BindingFlags.NonPublic)!;
 
@@ -429,17 +486,18 @@ internal sealed class DamageBench
             foreach (MappedBytes packet in packets)
             {
                 int index = run.Packets++;
-                if (damage is { } d && index == d.Unit && d.Kind == DamageKind.LostPacket)
+                if (index == alsoLost || (damage is { } d && index == d.Unit && d.Kind == DamageKind.LostPacket))
                 {
                     isLost = true;
-                    run.DamagedAt = packet.FileStart;
+                    run.DamagedAt = run.DamagedAt == 0 ? packet.FileStart : run.DamagedAt;
                 }
                 else if (damage is { Kind: DamageKind.FailedPacket } f && index == f.Unit)
                 {
-                    run.DamagedAt = packet.FileStart;
+                    run.DamagedAt = run.DamagedAt == 0 ? packet.FileStart : run.DamagedAt;
                     byte[] data = packet.Data.ToArray();
                     flip(data, [.. Enumerable.Range(0, data.Length).Select(i => (long)i)], f.Seed);
-                    yield return Copy(packet, data, followsGap: packet.FollowsGap, fails: true);
+                    yield return Copy(packet, data, followsGap: isLost || packet.FollowsGap, fails: true);
+                    isLost = false;
                 }
                 else
                 {

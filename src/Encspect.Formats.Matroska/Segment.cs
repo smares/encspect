@@ -26,6 +26,7 @@ internal sealed partial class FileReader
         ElementDefinition? definition = Schema.Find(Schema.Segment);
         long position = dataStart;
         bool crcPossible = true;
+        bool isAfterCluster = false;
         long skippedStart = -1;
         Node? firstSkipped = null;
 
@@ -75,10 +76,12 @@ internal sealed partial class FileReader
                 }
 
                 position = ParseCluster(segment, child, end);
+                isAfterCluster = true;
                 crcPossible = false;
                 continue;
             }
 
+            isAfterCluster &= child.Id is Schema.Void or Schema.Crc32;
             if (_nodes >= MaxNodes)
             {
                 // Past the budget the other Top-Level Elements are skipped by their sizes, one Unparsed Data node for each run of them, and the Clusters
@@ -108,6 +111,7 @@ internal sealed partial class FileReader
 
         CloseSkipped(position);
         segment.End = end;
+        segment.IsAudioMissingAtEnd = isAfterCluster && declaredEnd > _reader.End;
         if (segment.IsSizeUnknown)
         {
             segment.DeclaredEnd = end;

@@ -243,7 +243,7 @@ public class BlockDecoderTests
     }
 
     // libgsm refuses a frame without the magic nibble. The frame's 160 samples are lost (no output, a jump), the filters' state goes with it (the decoder resets), and the five frames after it are
-    // withheld from the measurements as after a gap, so that audio decoded on a state that is not the encoder's is not measured.
+    // not written. Nothing after it is measured, so that audio decoded on a state that is not the encoder's is not measured.
     [Fact]
     public void A_GSM_frame_without_the_magic_nibble_is_lost_and_the_frames_after_it_are_withheld()
     {
@@ -253,11 +253,12 @@ public class BlockDecoderTests
 
         Finding finding = Assert.Single(report.Findings, f => f.Code == "decode.frame-invalid");
         Assert.Equal(1, finding.Count);
-        // One frame before the lost one, five withheld after it, two written.
+        // One frame before the lost one, five withheld after it, two written and left out of the measurements.
         Assert.Equal(480, sink.Channels[0].Count);
         StreamInfo stream = Assert.Single(report.Streams);
-        Assert.Equal(800, stream.Measurements!.WithheldSamples);
-        Assert.Equal(800, stream.Measurements.WithheldByReason.AfterGap);
+        Assert.Equal(1120, stream.Measurements!.WithheldSamples);
+        Assert.Equal(1120, stream.Measurements.WithheldByReason.AfterGap);
+        Assert.Equal(160, stream.Measurements.Samples);
     }
 
     [Theory]

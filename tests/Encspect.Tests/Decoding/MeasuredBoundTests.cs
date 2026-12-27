@@ -12,6 +12,9 @@ public class MeasuredBoundTests(ITestOutputHelper output)
 {
     private const int CommittedPlaces = 12;
 
+    // The measured samples of a damaged decode that have no place in the undamaged one to compare with, per damage.
+    private const long MaximumUncompared = 0;
+
     // Files is a list of names, with a * for any text, in the fixtures; the committed run takes the first name's files.
     // Known is the largest difference of the committed run where the rule does not hold (docs/design/measured-bound.md), 0 where it does. A figure above full scale (32,768)
     // bounds nothing: that case is open.
@@ -45,11 +48,10 @@ public class MeasuredBoundTests(ITestOutputHelper output)
         new("HE-AAC", "aac", Packets, ["aac/windows-he-m4a-cbr-st44.m4a", "aac/apple-he*.m4a", "aac/fdkaac-he*.m4a", "aac/windows-he*.m4a", "aac/faac-*-he*.m4a"]),
         new("AAC-ELD", "aac", Packets, ["aac/xaac-eld-v2-44-512.m4a", "aac/xaac-eld-*.m4a", "aac/eld-*.m4a", "mp4/*eld*.m4a", "mp4/*-ld-*.m4a"]),
         new("xHE-AAC", "usac", Packets, ["aac/exhale-sbr.m4a", "aac/exhale*.m4a", "aac/xaac-*.m4a", "aac/xhe-*.m4a"]),
-        // Open: one lost packet (the ninth) leaves measured samples far off.
-        new("WMA Standard", "wma", Packets, ["asf/external-windows-wma92-cbr-stereo-44k-128.wma", "asf/external-windows-wma92-*.wma", "asf/external-msaudio-*.wma", "asf/external-ffmpeg-wma*.wma"], 20230),
+        new("WMA Standard", "wma", Packets, ["asf/external-windows-wma92-cbr-stereo-44k-128.wma", "asf/external-windows-wma92-*.wma", "asf/external-msaudio-*.wma", "asf/external-ffmpeg-wma*.wma"]),
         new("WMA Professional", "wma-pro", Packets, ["asf/external-windows-wma10pro-cbr-stereo-44k-128.wma", "asf/external-windows-wma10pro-*.wma"]),
         new("WMA Voice", "wma-voice", Packets, ["asf/external-windows-wmavoice-cbr-mono-8k-8-speech.wma", "asf/external-windows-wmavoice-*.wma"]),
-        new("GSM 6.10", "gsm610", [DamageKind.ZeroedGsmBlock], ["aiff/built-aifc-gsm-random-mono.aifc"], 201),
+        new("GSM 6.10", "gsm610", [DamageKind.ZeroedGsmBlock], ["aiff/built-aifc-gsm-random-mono.aifc"]),
         // Open: above full scale.
         new("WMA Voice of a steady tone", "wma-voice", Packets, ["asf/external-windows-wmavoice-cbr-mono-16k-16.wma"], 125218),
         new("mp3PRO", "mp3pro", OwnChecks, ["mpeg-audio/mp3pro/external-lamex-mp3pro-vbr-v2-stereo.mp3", "mpeg-audio/mp3pro/external-*.mp3"]),
@@ -105,6 +107,7 @@ public class MeasuredBoundTests(ITestOutputHelper output)
         DamageOutcome outcome = bench.Apply(new Damage(kind, unit, 0));
 
         Assert.True(outcome.LargestInStep <= DamageRule.MaximumLsb, string.Create(CultureInfo.InvariantCulture, $"{outcome.LargestInStep:F1} LSB off"));
+        Assert.InRange(outcome.Uncompared, 0, MaximumUncompared);
     }
 
     [Theory]
@@ -120,6 +123,7 @@ public class MeasuredBoundTests(ITestOutputHelper output)
         Case one = Cases.Single(c => c.Name == name);
         var lines = new List<string>();
         double worst = 0;
+        long uncompared = 0;
         int tried = 0;
         var skipped = new List<string>();
         foreach (string path in FilesOf(one, isSweep))
@@ -147,13 +151,14 @@ public class MeasuredBoundTests(ITestOutputHelper output)
                     DamageOutcome o = bench.Apply(new Damage(kind, unit, (unit * 31) + i));
                     tried++;
                     worst = o.IsRevealed ? Math.Max(worst, o.LargestInStep) : worst;
+                    uncompared = o.IsRevealed ? Math.Max(uncompared, o.Uncompared) : uncompared;
                     lines.Add(string.Create(CultureInfo.InvariantCulture,
-                        $"{name}\t{file}\t{kind}\t{unit}\t{(o.IsRevealed ? 1 : 0)}\t{o.Largest:F2}\t{o.LargestInStep:F2}\t{o.LastPast}\t{o.Need}\t{o.LeftOut}\t{bench.SampleRate}\t{bench.Samples}"));
+                        $"{name}\t{file}\t{kind}\t{unit}\t{(o.IsRevealed ? 1 : 0)}\t{o.Largest:F2}\t{o.LargestInStep:F2}\t{o.LastPast}\t{o.Need}\t{o.LeftOut}\t{bench.SampleRate}\t{bench.Samples}\t{o.Uncompared}"));
                 }
             }
         }
 
-        string summary = string.Create(CultureInfo.InvariantCulture, $"{name}: {tried} damages, at most {worst:F1} LSB off");
+        string summary = string.Create(CultureInfo.InvariantCulture, $"{name}: {tried} damages, at most {worst:F1} LSB off, at most {uncompared} measured samples uncompared");
         output.WriteLine(summary);
         foreach (string file in skipped)
         {
@@ -168,6 +173,7 @@ public class MeasuredBoundTests(ITestOutputHelper output)
         }
 
         Assert.True(tried > 0, $"{name}: no file");
+        Assert.True(uncompared <= MaximumUncompared, summary + "\n" + string.Join("\n", lines));
         Assert.True(worst <= Math.Max(DamageRule.MaximumLsb, one.Known), summary + "\n" + string.Join("\n", lines));
         Assert.True(one.Known == 0 || worst > DamageRule.MaximumLsb, $"{name} keeps the rule now: its Known goes");
     }
