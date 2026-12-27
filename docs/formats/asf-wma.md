@@ -301,7 +301,8 @@ Voice is decoded for `--measure` and the front ends' output (the `wma-voice` dec
 
 - The speakers come from the channel mask of the WAVEFORMATEXTENSIBLE or, for Professional and Lossless (and for a Voice stream that is not read) with 18 bytes or more of codec data, from its bytes 2 to 5 (where they keep it; versions 1 and 2 have other fields there, section 11.1.1 of the ASF specification), in the order of the mask's bits, so a mask of 0x3F is 5.1 (front left and right, center, low-frequency, back left and right). The mask counts only where it names as many speakers as the stream has channels. A Voice stream that is read is mono or stereo by its channel count, whatever the mask says.
 - Without a usable mask, one channel is mono and two are stereo (left and right); other counts have no layout.
-- The channel mode is "Mono", "Stereo", "Joint stereo" or "Multichannel" (WMA Voice: "Mono"). Two channels are "Joint stereo" where "Stereo Coding" counts a frame as mid/side, or, for Professional, where frames code the second channel as parameters ("Parametric Stereo"); else, and where no frame is read, "Stereo". Lossless's multichannel filter, which predicts each channel from all of them, does not change the mode.
+- The channel mode is "Mono", "Stereo", "Joint stereo", "Parametric stereo" or "Multichannel" (WMA Voice: "Mono"). Two channels are "Parametric stereo" where any frame of Professional codes the second channel as parameters (as for AAC), else "Joint stereo" where "Stereo Coding" counts a frame as mid/side; else, and where no frame is read, "Stereo". Lossless's multichannel filter, which predicts each channel from all of them, does not change the mode.
+- The stream info of WMA Lossless states the bits per sample of its codec-specific data (16 or 24); an encrypted stream or one that is not analyzed states none.
 
 ## Encoder detection
 
