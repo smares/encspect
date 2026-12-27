@@ -40,7 +40,7 @@ public class MeasuredBoundTests(ITestOutputHelper output)
         new("Layer I", "mpeg-audio", OwnChecks, ["mpeg-audio/external-cro2-stereo.mp1", "mpeg-audio/external-*.mp1", "dcc-studio/*.mpp"]),
         new("Layer II", "mpeg-audio", OwnChecks, ["mpeg-audio/external-ffmpeg-mp2.mp2", "mpeg-audio/external-*.mp2", "mpeg-audio/layer2/external-philips-*.mp2", "mpeg-audio/layer2/external-mctoolame-*.mp2"]),
         new("Layer III", "mpeg-audio", OwnChecks, ["mpeg-audio/external-lame-crc.mp3", "mpeg-audio/external-*.mp3"]),
-        new("Layer III in free format", "mpeg-audio", OwnChecks, ["mpeg-audio/external-lame-free-format.mp3"], 24020),
+        new("Layer III in free format", "mpeg-audio", OwnChecks, ["mpeg-audio/external-lame-free-format.mp3"]),
         new("AAC", "aac", Packets, ["aac/ffmpeg-lc.m4a", "aac/apple-lc-*.m4a", "aac/faac-3.0*.m4a", "aac/fdkaac-lc*.m4a", "aac/ffmpeg-*.m4a", "aac/windows-lc-*.m4a"]),
         new("AAC in ADTS", "aac", OwnChecks, ["aac/adts/crc-blocks.aac", "aac/adts/ltp*.aac", "aac/adts/main-prediction*.aac", "aac/adts/crc-*.aac", "aac/adts/coupling*.aac", "aac/adts/intensity-noise.aac"]),
         new("HE-AAC", "aac", Packets, ["aac/windows-he-m4a-cbr-st44.m4a", "aac/apple-he*.m4a", "aac/fdkaac-he*.m4a", "aac/windows-he*.m4a", "aac/faac-*-he*.m4a"]),
@@ -97,6 +97,8 @@ public class MeasuredBoundTests(ITestOutputHelper output)
     [InlineData("dts/subframes-huffman.dts", "dts", DamageKind.LostUnit, 1, -1)]
     // The padding bit: the frame is one byte short, and the frames after it reach back over the byte that is left over.
     [InlineData("mpeg-audio/external-lame-nogap-second.mp3", "mpeg-audio", DamageKind.FlippedUnit, 16, 22)]
+    // A lost frame makes its predecessor look twice as long.
+    [InlineData("mpeg-audio/external-lame-free-format.mp3", "mpeg-audio", DamageKind.ZeroedUnit, 18, -1)]
     internal void WhatIsMeasuredAfterThisDamageIsTheUndamagedDecode(string file, string codec, DamageKind kind, int unit, int bit)
     {
         var bench = new DamageBench(Path.GetFileName(file), File.ReadAllBytes(Path.Combine(Fixtures.FixtureDirectory, file)), codec) { Bits = bit < 0 ? null : [bit] };

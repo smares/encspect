@@ -355,7 +355,7 @@ public sealed partial class MpegAudioParser : IFormatParser, ICodecParser
                     int? previous = null;
                     if (blocks.Hop(frameEnd) < end && !StartsFrame(blocks, blocks.Hop(frameEnd), header, end))
                     {
-                        if (header.IsFreeFormat && FindStreamStart(blocks, at, at + 1, end, out int changed) == at && changed != freeLength)
+                        if (header.IsFreeFormat && FindStreamStart(blocks, at, at + 1, end, out int changed) == at && changed != freeLength && !IsLostFreeFrame(blocks, at, header, freeLength, changed, end))
                         {
                             previous = freeLength;
                             freeLength = changed;
@@ -454,6 +454,11 @@ public sealed partial class MpegAudioParser : IFormatParser, ICodecParser
             position = next;
             blocks.TryReadUInt32(position, out uint first);
             var found = new MpegHeader(first);
+            if (stream is { IsFreeFormat: true } lost && found.IsSameStream(lost) && foundFreeLength != freeLength && IsLostFreeFrame(blocks, position, found, freeLength, foundFreeLength, end))
+            {
+                foundFreeLength = freeLength;
+            }
+
             resynced = stream is { } before && !found.IsSameStream(before) ? (before, found, foundFreeLength) : null;
             stream = found;
             audio = null;
@@ -1666,6 +1671,32 @@ public sealed partial class MpegAudioParser : IFormatParser, ICodecParser
         }
 
         return -1;
+    }
+
+    // Whether a free-format length measured at position is that of a frame and of the lost ones after it, not a change (ISO/IEC 11172-3 2.4.2.3 requires a fixed bitrate): it is a
+    // multiple of the length so far, to a padding slot a frame, and that length finds the header after the one the measured length leads to.
+    private static bool IsLostFreeFrame(BlockReader blocks, long position, MpegHeader header, int freeLength, int measured, long end)
+    {
+        if (freeLength <= 0)
+        {
+            return false;
+        }
+
+        int frames = (measured + (freeLength / 2)) / freeLength;
+        if (frames < 2 || Math.Abs(measured - (frames * freeLength)) > frames * header.SlotSize)
+        {
+            return false;
+        }
+
+        long next = blocks.Hop(position + header.FrameLength(measured));
+        if (next >= end || !blocks.TryReadUInt32(next, out uint raw))
+        {
+            return true;
+        }
+
+        var after = new MpegHeader(raw);
+        long old = blocks.Hop(next + after.FrameLength(freeLength));
+        return old >= end || StartsFrame(blocks, old, after, end);
     }
 
     // The exception to "a header only counts as sync when a chain of frames follows it": a Xing, Info or VBRI header frame at position, where
