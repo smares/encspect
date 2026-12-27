@@ -409,7 +409,7 @@ A check is the low bits of the lines' sum plus the residual's sum. With both sum
 | Digital silence | all | no limit; counts as 0 bits |
 
 - **Only a difference counts.** A check that holds is evidence against another offset only where it fails under that one. In silence and for a periodic tone the evidence stays at 0, however long the row is.
-- **An offset is proven against each rival by 32 bits** of such checks, about 4 to 5 granules, without a failed one between. For random data that is 1 in 4 billion for each rival; counting one bit less per check, as measured, and 50 rivals, about 1 in 5 million for a search. Today's rule asks for the same 32 bits, but against one rival only, the MP3 frame before, which is why two frames cut from a tone that repeats mirrored can pass.
+- **An offset is proven against each rival by 32 bits** of such checks, about 4 to 5 granules, without a failed one between. For random data that is 1 in 4 billion for each rival; counting one bit less per check, as measured, and 50 candidates, about 1 in 5 million for a search. Today's rule asks for the same 32 bits, but against one rival only, the MP3 frame before, which is why two frames cut from a tone that repeats mirrored can pass.
 - **The first and the last offset** need no checks:
   - the first is 0 where the information frame is there;
   - the last follows from the sample count. All 52 encodes at hand have 2 + (samples + 1,201) / 1,152 MP3 frames, rounded down, the information frame included (1,201 is the MP3's delay, as its Original File Length block states). The number of frames found then gives the last offset, at constant bitrate too, where the table's places say nothing;
@@ -431,15 +431,15 @@ A check is the low bits of the lines' sum plus the residual's sum. With both sum
 - by 32 bits at or before it, or by the first offset;
 - by 32 bits at or after it, or by the last offset.
 
-Today's rule looks only forward, which is enough while a number, once wrong, stays wrong. The rivals are the 8 offsets on either side, those of the stretches before and after, and the last one.
+Today's rule looks only forward, which is enough while a number, once wrong, stays wrong. The rivals here are the 64 offsets on either side (1.7 s at 44.1 kHz), those of the stretches before and after, and the last one: a signal that repeats within that time proves nothing.
 
 **Digital silence** needs no proof: where the residual and the lines of both granules are all zero and the check is 0, the unit is the same with every MP3 frame that is silent ([to decide](#to-decide-on-the-numbering)).
 
 **Work and memory**
 
 - One more walk over the MP3 frames for their sums; the lossless frames are read a second time only where numbers changed. A damaged file takes at most about twice today's parser time.
-- The parser has no work allowance; the decoder's work does not change. In a search a frame costs at most 102 comparisons and 5,100 additions, of the order of reading the frame itself. The total is linear in the number of frames, also for crafted input, and both loops check the cancellation token.
-- About 30 bytes for each MP3 frame, 4 MB for an hour, and one table of 51 × 51 numbers. An undamaged file keeps only the lossless frames' sums, 16 bytes a frame.
+- The parser has no work allowance; the decoder's work does not change. In a search a frame costs at most 102 comparisons and 5,100 additions, and the proof about 270 comparisons in each direction, of the order of reading the frame itself. The total is linear in the number of frames, also for crafted input, and both loops check the cancellation token.
+- About 30 bytes for each MP3 frame, 4 MB for an hour of audio, and one table of 51 × 51 numbers. An undamaged file keeps only the lossless frames' sums, 16 bytes a frame.
 
 #### What each damage costs
 
@@ -447,30 +447,41 @@ A trial of this design outside the repository: 12 damages of each kind in each o
 
 | Damage | 3.4 to 4 s (3 encodes), today | then | About 1 s (3 encodes), today | then | Mostly silent, 5.5 s, today | then |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| One frame removed | 35 % (9 of 36) | 6 % | 42 % (9) | 21 % | 35 % (2 of 12) | 7 % |
-| One repeated | 34 % (9) | 5 % | 39 % (9) | 16 % | 35 % (2) | 7 % |
-| 2 to 8 removed | 35 % (9) | 7 % | 42 % (9) | 26 % | 35 % (2) | 9 % |
-| 2 to 8 repeated | 37 % (7) | 5 % | 36 % (9) | 12 % | 38 % (3) | 10 % |
-| One removed, another repeated, same size | 51 % (15) | 9 % | 54 % (13) | 30 % | 28 % (3) | 9 % |
-| Bytes inserted | 50 % (14) | 5 % | 55 % (12) | 19 % | 53 % (3) | 6 % |
-| Cut inside | 57 % (15) | 8 % | 61 % (15) | 27 % | 56 % (3) | 10 % |
-| Cut at the end | 46 % | 47 % | 53 % | 54 % | 54 % | 49 % |
+| One frame removed | 35 % (9 of 36) | 6 % | 42 % (9) | 23 % | 35 % (2 of 12) | 8 % |
+| One repeated | 34 % (9) | 5 % | 39 % (9) | 19 % | 35 % (2) | 7 % |
+| 2 to 8 removed | 35 % (9) | 8 % | 42 % (9) | 28 % | 35 % (2) | 9 % |
+| 2 to 8 repeated | 37 % (7) | 5 % | 36 % (9) | 14 % | 38 % (3) | 10 % |
+| One removed, another repeated, same size | 51 % (15) | 10 % | 54 % (13) | 33 % | 28 % (3) | 10 % |
+| Bytes inserted | 50 % (14) | 5 % | 55 % (12) | 20 % | 53 % (3) | 6 % |
+| Cut inside | 57 % (15) | 9 % | 61 % (15) | 30 % | 56 % (3) | 11 % |
+| Cut at the end | 46 % | 47 % | 53 % | 55 % | 54 % | 49 % |
 | MP3 header bit flipped | 4 % | 4 % | 16 % | 17 % | 3 % | 3 % |
 | Table bit flipped | 4 % | 3 % | 2 % | 0 % | 5 % | 0 % |
 | mp3HD header bit flipped | 2 % | 1 % | 5 % | 3 % | 5 % | 0 % |
 | Information frame gone | 2 % | 0 % | 7 % | 0 % | 9 % | 0 % |
 | Information frame and up to 5 after it gone | 92 % (33) | 6 % | 92 % (33) | 21 % | 92 % (11) | 8 % |
 
-- **The cost is a fixed time for each change, not a share:** about 7 units, 0.17 to 0.19 s. That is the lost unit, the frames that read main data from it, about two units of proof on either side, and the 2,880 samples after. In three encodes of 25 to 30 s a removed frame or inserted bytes cost 0.8 % (today 77 and 60 %, with 14 of the 30 files reported as MP3).
+- **The cost is a fixed time for each change, not a share:** about 7 units, 0.17 to 0.19 s. That is the lost unit, the frames that read main data from it, about two units of proof on either side, and the 2,880 samples after. In three encodes of 25 to 30 s a removed frame or inserted bytes cost 0.8 to 0.9 % (today 77 and 60 %, with 14 of the 30 files reported as MP3).
 - **Clips of 10 to 12 frames** gain nothing in most cases (one frame removed: 62 % today, 63 % then): 7 units are most of the file. The committed encodes are mostly that short, which also raises the averages of the earlier campaign (67 % after a removed frame).
 - **A cut at the end** loses the audio behind the cut, 47 % on average at a random place. Nothing can give that back; what is left out before the cut is about 2 units.
-- **Measured wrong:** none from a wrong number in 5,148 cases (the 2,448 and 2,700 more with another seed). Two cases in which the first audio frame changed places with another are wrong today and stay so.
+- **Measured wrong:** none from a wrong number, in 1,872 cases with 64 offsets on either side (in the trial also in the search; the table above) and 5,148 with 8. Two cases in which the first audio frame changed places with another are wrong today and stay so.
+- **Periodic signals:** no long tone was among the encodes, so the search and the proof also ran on made-up sums, with one to three places of 1 to 80 frames removed or repeated, 3,000 cases a signal:
+
+| Made-up signal | Cases with a wrong unit measured, 64 rivals on either side | with 8 | Units kept, 64 | with 8 |
+| --- | ---: | ---: | ---: | ---: |
+| Random | 0 | 0 | 89 % | 90 % |
+| Exact repeat after 1 to 40 frames | 0 | 0 | 4 % | 28 % |
+| The same sums with other lines after 1 to 40 frames | 1 | 50 | 4 % | 29 % |
+| The same, with a few other sounds | 2 | 38 | 24 % | 46 % |
+| Digital silence with a few sounds | 0 | 0 | 40 % | 41 % |
+
+- Every wrong case looked at had two or more damages, one of them a shift by a whole number of repeats.
 - **"Do not belong"** went from 576 to 128 of the 2,448 files (the kinds above and four more). 105 of the 128 come from the one wholly silent encode, which has no check to compare, so that the sizes must fit, as today. The other 23 are clips of 10 to 12 frames, mostly with a cut that leaves too few frames.
 
 #### What stays unmeasured, and the findings
 
-- **Unmeasured:** the fixed time above; stretches between two proofs in which every check holds for several offsets (constant and periodic signals: after one damaged place such a file can lose nearly everything, as today); a run between two gaps in which nothing is proven.
-- **Can still pass:** two changes that cancel each other out inside a stretch where no check fails. That needs two damages and a signal that repeats exactly.
+- **Unmeasured:** the fixed time above; stretches between two proofs in which every check holds for several offsets (constant and periodic signals: after one damaged place such a file can lose nearly everything, more than today); a run between two gaps in which nothing is proven.
+- **Can still pass:** two changes that cancel each other out inside a stretch where no check fails. That needs two damages and a signal whose sums repeat exactly, over more than 64 frames or with offsets that cancel out.
 - **`mp3hd.data-mismatch`** keeps its rule, more than half of the checks, over the new numbers. It no longer comes where only the numbers were wrong and a run of frames is long enough to be proven.
 - **`mp3hd.checksum-mismatch`** counts the damaged frames only, and `frames-missing` and `position-lost` no longer come for bytes inserted into the MP3 part. `size-mismatch` stays.
 - **New: `mp3hd.frames-renumbered`** (warning), once: from which MP3 frame on the numbers change, and how many frames are missing or repeated there.
@@ -491,7 +502,7 @@ One pull request, about 350 new lines and 80 fewer, without tests.
 
 - In `Mp3HdDamageTests`: "frame removed", "frame doubled" and "bytes inserted" no longer allow `data-mismatch` for encodes of 40 frames or more, and the samples kept in `Each_sign_of_damage_leaves_out_what_it_makes_doubtful` rise.
 - New damages there: two frames removed, one removed with another repeated, a cut inside, the information frame gone with frames after it. Each states the samples kept.
-- The search on sums alone, without a file: random sums, sums that repeat after 1, 2 and 8 frames, silence, the right offset outside the window. It must find the offset or none, never a wrong one.
+- The search on sums alone, without a file: random sums, sums that repeat after 1, 2, 12 and 40 frames, silence, the right offset outside the window. What it proves must be right.
 - The formula for the number of MP3 frames, over every committed encode.
 - Time for a long stream in which every check fails (`Mp3HdBuilder.Repeated`), on GitHub.
 
@@ -507,7 +518,7 @@ One pull request, about 350 new lines and 80 fewer, without tests.
 2. **The number of MP3 frames from the sample count,** which is a habit of the encoder 1.5.0 and not a rule of the format. A: use it. B: only the sizes. B leaves out one to three units more at the end of a damaged file, and where only the information frame is gone 5 to 26 % in place of 0 % in the first two groups above. If another encoder counted differently, A would mostly cost the same units. Recommended: A.
 3. **Digital silence without a proof.** A: measure it. B: leave it out. With B the mostly silent encode loses 29 % after a removed frame, as against 7 %. Recommended: A; a wrong unit would need a residual of only zeros beside lines that are not.
 4. **The new finding.** A: `mp3hd.frames-renumbered`. B: only `size-mismatch`, which does not say where. Recommended: A.
-5. **32 bits or 16 for the proof.** 16 saves about one unit a change, and 16 bits were seen to agree by chance. Recommended: 32.
+5. **How strict the proof is.** A: 32 bits, against 64 offsets on either side. B: 32 bits, against 8: up to one unit less lost at a change and much more kept of periodic signals, but 88 wrong cases above in place of 3. C: 16 bits: about one unit less again, but 16 bits were seen to agree by chance. Recommended: A.
 
 ### Decisions
 
