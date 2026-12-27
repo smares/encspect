@@ -4,13 +4,13 @@ Written by `scripts/fixtures/make_fixture_readmes.py`; do not edit it. A new fix
 
 Inputs the fuzzer (`tests/Encspect.Fuzz`) once failed on, kept as regression inputs of `FuzzRegressionTests`; the name starts with the format. Covers several formats and has no manifests.
 
-- Fixtures: 102.
+- Fixtures: 103.
 - With a manifest: 0, of which without a description: 0.
-- Without a manifest: 102.
+- Without a manifest: 103.
 
 Back to the [index of the folders](../README.md).
 
-## Files without a manifest (102)
+## Files without a manifest (103)
 
 - [`aac-eld-sbr-border-beyond-slots.bin`](aac-eld-sbr-border-beyond-slots.bin): Raw bytes; no manifest.
 - [`aac-eld-sbr-header-in-force.bin`](aac-eld-sbr-header-in-force.bin): Raw bytes; no manifest.
@@ -111,6 +111,7 @@ Back to the [index of the folders](../README.md).
 - [`wma-noise-levels-past-the-block.bin`](wma-noise-levels-past-the-block.bin): Raw bytes; no manifest.
 - [`wma-noise-levels-past-the-block-2.bin`](wma-noise-levels-past-the-block-2.bin): Raw bytes; no manifest.
 - [`wma-pro-channel-subframes-of-an-empty-tile-header.bin`](wma-pro-channel-subframes-of-an-empty-tile-header.bin): Raw bytes; no manifest.
+- [`wma-pro-headers-after-a-refused-low-rate-header.bin`](wma-pro-headers-after-a-refused-low-rate-header.bin): Raw bytes; no manifest.
 - [`wma-standard-empty-field-in-empty-segment.bin`](wma-standard-empty-field-in-empty-segment.bin): Raw bytes; no manifest.
 - [`wma-standard-empty-field-past-parts.bin`](wma-standard-empty-field-past-parts.bin): Raw bytes; no manifest.
 - [`wma-superframe-shorter-than-its-header-fields.bin`](wma-superframe-shorter-than-its-header-fields.bin): Raw bytes; no manifest.

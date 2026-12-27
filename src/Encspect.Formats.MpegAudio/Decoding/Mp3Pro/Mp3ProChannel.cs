@@ -241,6 +241,8 @@ internal sealed class Mp3ProChannel
 
     public void SetWide() => _isWide = true;
 
+    public void SetNarrow() => _isWide = false;
+
     public void AdvanceNoise(int by) => _noiseIndex = (_noiseIndex + by) & 511;
 
     // A frame with band replication.
