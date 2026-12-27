@@ -149,7 +149,7 @@ Each milestone is something a user can do that they could not do before.
   - Opus and Speex: measured again once two decodes from different states agree: Planned.
   - MPEG audio: frames that read main data from a failed frame, free format after a lost frame, a failed CRC-16 in streams of mono and stereo frames, MP3+V's frame after one without data, mp3PRO's sequences of two faults: Planned.
   - E-AC-3 and DTS: transient pre-noise and enhanced coupling after a gap, and the gap after a unit the parser drops: Done (#629).
-  - AAC: PVC units, the chirp factors of noise bands the header in force does not have, and the empty Stereo Coding line of a damaged ELD v2 file (a failed unit's header and the MPEG Surround parameters each on their own are not built): In progress.
+  - AAC: PVC units, the chirp factors of noise bands the header in force does not have, and the empty Stereo Coding line of a damaged ELD v2 file (a failed unit's header and the MPEG Surround parameters each on their own are not built): Done (#637).
   - WMA Professional's unit after a failed one, and GSM 6.10 after a lost frame: Built.
   - WMA Voice and xHE-AAC's ACELP, with the two decodes of Opus and Speex: Planned.
   - WavPack 3 with a correction file, as above: Done (#633).
