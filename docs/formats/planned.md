@@ -2,7 +2,7 @@
 
 The formats not read yet, in the order of the [plan's milestones](../plan.md#milestones). The planned work beside the formats follows under [Other work](#other-work). Each gets its own page when it is built, and each is its own pull request with fixtures, cross-checks and a review; a container's routes to these codecs follow as they did for the lossless formats.
 
-The order follows two rules: formats whose audio the existing parsers and decoders already read come first, since they cost a container or a transport and no codec; among the rest, the better documented a format is, the sooner it comes, so the most exotic come last (the lead, 2026-11-17). Where a format has no reason of its own below, its place follows from these rules alone.
+The order follows three rules: what is missing in the formats already read comes first (the lead, 2026-12-27); then formats whose audio the existing parsers and decoders read, since they cost a container or a transport and no codec; among the rest, the better documented a format is, the sooner it comes, so the most exotic come last (the lead, 2026-11-17). Where a format has no reason of its own below, its place follows from these rules alone.
 
 ## In 0.2: header level only
 
@@ -30,43 +30,45 @@ The order follows two rules: formats whose audio the existing parsers and decode
 - **Fixtures:** the PlusV 1.10 command-line encoder for Windows (Rarewares), run under Wine as a black box.
 - **Detection:** the bytes sit where the MPEG audio parser looks for mp3PRO's data, so its fixtures also check that a PlusV stream is not named mp3PRO, nor its bytes reported as junk.
 
-## After 0.6: more formats
+## In 0.7
 
-Later milestones, in this order.
+### AAC in LATM and LOAS
 
-### 1. CAF
+- **What:** the transport of broadcast AAC.
+- **Specification:** ISO/IEC 14496-3, 1.7.
+- **Scope:** the transport, handed to the AAC codec parser.
+
+### Dolby TrueHD as IEC 61937 MAT bursts in WAV
+
+- **What:** the TrueHD stream that HDMI captures and FFmpeg's spdif muxer write as MAT bursts (data type 22): the MAT frames are unpacked and their access units handed to the TrueHD parser as file ranges, the pieces a MAT code cuts joined again.
+- **Needs:** the walk of the multichannel high-bit-rate carriers that hold MAT bursts; the burst walker reads 16-bit stereo carriers only ([wav.md](wav.md)).
+- **Sources:** no public description of the MAT frame is known; FFmpeg's spdif muxer (LGPL) is the only detailed source, so the clean-room split applies. The second way of checking is the TrueHD stream itself: its access units carry their own checksums. Fixtures come from FFmpeg's spdif muxer, run as a program.
+- **Moved here** from "not planned" by the lead on 2026-11-17: the TrueHD parser and decoder now exist, and the packet routes read payloads as file ranges with their byte pairs swapped back.
+
+## In 0.8
+
+In this order.
+
+### CAF
 
 - **What:** Apple's Core Audio Format, the container of ALAC, AAC and PCM on Apple systems (`.caf`).
 - **Specification:** Apple's public Core Audio Format specification.
 - **Scope:** its chunks, the packet table, and routes to the codec parsers that exist.
 - **Why first:** Apple's specification is public, and the committed ALAC fixtures from Apple's encoders include CAF files that wait for a CAF parser.
 
-### 2. MPEG transport and program streams
+### MPEG transport and program streams
 
 - **What:** `.ts`, `.m2ts`, `.mpg` and `.vob` as audio containers.
 - **Specification:** ITU-T H.222.0 (free): the packets and PES headers.
 - **Scope:** their audio streams (MPEG audio, AAC, AC-3, E-AC-3, DTS, TrueHD, LPCM) handed to the codec parsers; video streams are named, not read.
 - **DVD-Audio LPCM:** FFmpeg 9.1 demuxes it from program streams and decodes it (`pcm_dvda`), so it is the black-box cross-check of that LPCM form (the lead, 2026-12-10).
 
-### 3. AAC in LATM and LOAS
-
-- **What:** the transport of broadcast AAC.
-- **Specification:** ISO/IEC 14496-3, 1.7.
-- **Scope:** the transport, handed to the AAC codec parser.
-
-### 4. XMA, XMA2 and xWMA
-
-- **What:** XMA and XMA2, the Xbox 360's variant of WMA Professional (WAV format tags 0x0165 and 0x0166, the XMA2 header and seek table, packets that frames span, several streams interleaved), and xWMA, WMA in XAudio2's RIFF `XWMA` files.
-- **Sources:** the coding is WMA Professional's, which the decoder already reads; for XMA's packets and interleaving FFmpeg's LGPL decoder is the only detailed source, so the clean-room split of item 14 applies. Structure layouts may be taken as facts from Microsoft's public SDK headers (`xma2defs.h`); nothing comes from the Xbox development kit, which is under a confidentiality agreement.
-- **Fixtures:** no free encoder writes XMA, and game audio is not ours to commit, so the fixtures are hand-built by a writer of our own, and FFmpeg's decoder is a black-box cross-check on files that are not committed.
-- **Why here:** the decoder of its audio exists, so it comes before the formats that need a new one (the lead, 2026-12-05).
-
-### 5. Sun AU, VOC, IRCAM and NIST SPHERE
+### Sun AU, VOC, IRCAM and NIST SPHERE
 
 - **What:** `.au` and `.snd`, Creative's `.voc`, IRCAM's `.sf`, NIST's `.sph`.
 - **Scope:** small headers of their own and the encodings they name.
 
-### 6. DSF and DSDIFF
+### DSF and DSDIFF
 
 - **What:** the DSD files of SACD rips and downloads (`.dsf`, `.dff`).
 - **Specifications:** Sony's DSF specification and Philips' DSDIFF specification.
@@ -74,32 +76,43 @@ Later milestones, in this order.
 - **Fixtures:** DSD made from the project's own signals by FFmpeg 9.1's `dsd_msbf` encoder (the lead, 2026-12-10), so the files are of known origin; the same signals give WavPack further DSD inputs.
 - **Cross-check:** HydrogenAudio's DSD decoder test pack (src.hydrogenaudio.org/testsamples/dsd_test_files.zip, SHA-256 efe3a70f1a2127ff3f9266144d3628506976bb9f1ee893f706d9d09a83ce0d85, 34 files of DSD64 to DSD512, 30 of them in the 44.1 kHz family; the pack states no license, so its files are not committed): their conversion to PCM is compared with sox's and FFmpeg's at the conversion's own rate, 176.4 or 192 kHz (the lead, 2026-12-15). HydrogenAudio's own comparison asks for 96 kHz WAVs, which needs a converter from the 44.1 kHz family that the analyzer does not have and does not need, so Encspect does not take part in it.
 
-### 7. AMR and AMR-WB
+### AMR and AMR-WB
 
 - **What:** the `.amr` storage format, and 3GP's `samr` and `sawb` entries in the MP4 routes.
 - **Specifications:** RFC 4867 for the storage format; 3GPP TS 26.101 and 26.201 (free) for the frames.
 - **Reference code** (the lead, 2026-11-23): opencore-amr (sourceforge.net/projects/opencore-amr), the AMR codecs extracted from the Android Open Source Project under the Apache License 2.0: OpenCORE's AMR-NB decoder and encoder and AMR-WB decoder, and VisualOn's AMR-WB encoder (vo-amrwbenc, whose license is read when the item starts). The decoders follow it with its notice; its encoders write fixtures.
 
-### 8. MPEG-4 ALS
+### MPEG-4 ALS
 
 - **What:** the ALS configuration and frames.
 - **Specification:** ISO/IEC 14496-3 subpart 11, and the reference software where its license allows (decision 10 in [decoders.md](../design/decoders.md)).
 
-### 9. AC-4
+### LC3 and LC3plus
+
+- **What:** the Low Complexity Communication Codec of Bluetooth LE Audio, and LC3plus.
+- **Specifications:** the Bluetooth SIG's LC3 specification and ETSI TS 103 634 (LC3plus), both free.
+- **Reference code:** Google's liblc3 (github.com/google/liblc3, Apache 2.0), which implements both; the decoder follows it with its notice.
+- **Fixtures:** liblc3's tools `elc3` and `dlc3`. Their files use the non-standard format of the reference encoder and decoder tools, as liblc3's README says, so the format they write is the one read first, and any other container (such as LC3 in MP4 or Matroska) when one is found.
+
+### Shorten
+
+- **What:** `.shn`.
+- **Specification:** Tony Robinson's technical report (CUED/F-INFENG/TR.156).
+- **Why late:** its reference code is not freely licensed, so it is not followed.
+- **Fixtures:** Shorten 3.6.1 from Rarewares, whose license forbids commercial use; whether its output may be committed is checked when the item starts.
+
+## After 0.8
+
+In this order.
+
+### AC-4
 
 - **What:** raw AC-4, and MP4's `ac-4` sample entry with `dac4` in the MP4 routes.
 - **Specification:** ETSI TS 103 190-1 and -2, which are free.
 - **Scope:** the TOC, presentations and substreams.
 - **Decoder:** a follow-up after the parser, with a design of its own (the lead, 2026-11-16).
 
-### 10. Dolby TrueHD as IEC 61937 MAT bursts in WAV
-
-- **What:** the TrueHD stream that HDMI captures and FFmpeg's spdif muxer write as MAT bursts (data type 22): the MAT frames are unpacked and their access units handed to the TrueHD parser as file ranges, the pieces a MAT code cuts joined again.
-- **Needs:** the walk of the multichannel high-bit-rate carriers that hold MAT bursts; the burst walker reads 16-bit stereo carriers only ([wav.md](wav.md)).
-- **Sources:** no public description of the MAT frame is known; FFmpeg's spdif muxer (LGPL) is the only detailed source, so the clean-room split of item 14 applies. Fixtures come from FFmpeg's spdif muxer, run as a program.
-- **Moved here** from "not planned" by the lead on 2026-11-17: the TrueHD parser and decoder now exist, and the packet routes read payloads as file ranges with their byte pairs swapped back.
-
-### 11. MPEG-H 3D Audio
+### MPEG-H 3D Audio
 
 - **What:** MHAS packets and the configuration, and MP4's `mha1` and `mhm1` entries.
 - **Specification:** ISO/IEC 23008-3.
@@ -107,53 +120,49 @@ Later milestones, in this order.
 - **Conformance:** ISO/IEC 23008-9:2023's bitstreams are free on ISO's maintenance portal (`MPEG-H_3D_audio_conformanceData.zip`, 1.7 GB: 161 MHAS streams, 113 MB, each with its reference output as WAV, and `ConformanceTables.xlsx`), for the parser's tests and the decoder's PCM check.
 - **Fraunhofer's decoder:** `mpeghdec` (github.com/Fraunhofer-IIS/mpeghdec) is under the Software License for The Fraunhofer FDK MPEG-H Software, which grants no patent license and allows use only for purposes that patent licenses authorize (checked 2026-12-07). As with FDK AAC, its code is not read or followed; built from source, it can serve as a black-box reference decoder for the PCM check, next to the conformance references.
 
-### 12. Shorten
+### Formats without a specification
 
-- **What:** `.shn`.
-- **Specification:** Tony Robinson's technical report (CUED/F-INFENG/TR.156).
-- **Why late:** its reference code is not freely licensed, so it is not followed.
-- **Fixtures:** Shorten 3.6.1 from Rarewares, whose license forbids commercial use; whether its output may be committed is checked when the item starts.
+FFmpeg is the only detailed public source of each, so each is built clean-room, as TrueHD was: a format description written from FFmpeg first, then an implementation by an agent that has not read FFmpeg's code. Each starts only once a second way of checking its decoded audio is confirmed ([the rule](../plan.md#after-08)). The candidates below are looked at when the item starts; old Windows software runs under Wine or in a virtual machine.
 
-### 13. Formats whose only detailed public source is FFmpeg
+| Format | What | Second way to confirm |
+| --- | --- | --- |
+| ATRAC3, ATRAC3plus | `.oma`/`.aa3`, `.at3`, and ATRAC in WAV | Sony's command-line at3tool (the PSP and PS3 builds Rarewares keeps), which also writes the fixtures; SonicStage |
+| RealAudio | the RealMedia container with Cook, RealAudio 14.4 and 28.8, and RealAudio Lossless | RealPlayer and RealProducer; for the lossless one the original |
+| ACELP.net | Sipro Lab Telecom's speech codec (format tag 0x0130; RealAudio's `sipr`), as one codec parser for ASF, WAV and RealMedia (the lead, 2026-11-27). Today only its header is shown (`asf.codec-not-analyzed`). The private sample kit holds Windows Media Encoder 9's four modes (5, 6.5, 8.5 and 16 kbit/s) and Windows Media Encoder 7.1's 6.5 kbit/s profile | the decoder of older Windows versions |
+| TwinVQ | `.vqf`; fixtures from NTT's encoder and, as a second encoder, Yamaha's SoundVQ 2.60b9 (Rarewares), whose terms are not stated, so it is run by hand and its output is not committed unless they allow it | NTT's and Yamaha's players |
+| QDesign Music | in QuickTime | QuickTime for Windows |
+| OSQ | WaveLab's lossless format | the original WAV, given an encode of our own from WaveLab |
 
-- **What,** in this order:
-  - OSQ, WaveLab's lossless format;
-  - ATRAC, ATRAC3 and ATRAC3plus (`.oma`/`.aa3`, `.at3`, and ATRAC in WAV), with fixtures from Sony's command-line at3tool (the PSP and PS3 builds Rarewares keeps);
-  - RealAudio: the RealMedia container with Cook, RealAudio 14.4 and 28.8, and RealAudio Lossless;
-  - ACELP.net, Sipro Lab Telecom's speech codec (format tag 0x0130; RealAudio's `sipr`, which FFmpeg 6.1.1 names "RealAudio SIPR / ACELP.NET" and decodes from Windows Media Encoder's files), as one codec parser for ASF, WAV and RealMedia (the lead, 2026-11-27): today only its header is shown (`asf.codec-not-analyzed`); the private sample kit holds Windows Media Encoder 9's four modes (5, 6.5, 8.5 and 16 kbit/s) and Windows Media Encoder 7.1's 6.5 kbit/s profile;
-  - TwinVQ (`.vqf`), with fixtures from NTT's encoder and, as a second encoder, Yamaha's SoundVQ 2.60b9 (Rarewares), whose terms are not stated, so it is run by hand and its output is not committed unless they allow it;
-  - QDesign Music, in QuickTime;
-  - Nellymoser, in FLV.
-- **Scope:** header and frame level.
-- **How:** each is built clean-room, as TrueHD was: a format description written from FFmpeg first, then an implementation by an agent that has not read FFmpeg's code.
-- **Why this late:** FFmpeg's LGPL code is the only detailed source, so each needs the clean-room split.
+- **Scope:** first header and frame level, then the decoder.
+- **Without a known second way:** Nellymoser and ATRAC1, [not planned](../plan.md#not-planned).
 
-### 14. Game and console middleware
+### Game and console audio
+
+Under the same condition as the formats above ([the rule](../plan.md#after-08)).
+
+**XMA, XMA2 and xWMA** come first:
+
+- **What:** XMA and XMA2, the Xbox 360's variant of WMA Professional (WAV format tags 0x0165 and 0x0166, the XMA2 header and seek table, packets that frames span, several streams interleaved), and xWMA, WMA in XAudio2's RIFF `XWMA` files.
+- **Sources:** the coding is WMA Professional's, which the decoder already reads; for XMA's packets and interleaving FFmpeg's LGPL decoder is the only detailed source, so the clean-room split applies. Structure layouts may be taken as facts from Microsoft's public SDK headers (`xma2defs.h`); nothing comes from the Xbox development kit, which is under a confidentiality agreement.
+- **Fixtures:** no free encoder writes XMA, and game audio is not ours to commit, so the fixtures are hand-built by a writer of our own, and FFmpeg's decoder is a black-box cross-check on files that are not committed.
+- **Second way to confirm:** xWMA through Windows' own XAudio2; for XMA none is known yet, since the Xbox development kit stays out.
+- **Why first here:** the decoder of their audio exists. They stood among the formats the existing decoders read until 2026-12-27, when the lead grouped them with the other game formats.
+
+**The others:**
 
 - **What:** ADX and HCA (CRI), BRSTM (Nintendo), VAG (Sony), FSB (FMOD) and Bink Audio.
-- **Sources:** none of them has a public specification; each is reverse-engineered. A reference whose license allows it is followed with its notice, after its license is read; where FFmpeg's LGPL code is the only detailed source, the clean-room split of item 14 applies.
-- **Moved here** from "not planned" by the lead on 2026-11-16: they are coded audio, so they fit the project's domain, and the plan already takes formats whose only source is reverse-engineered.
+- **Sources:** none of them has a public specification; each is reverse-engineered. A reference whose license allows it is followed with its notice, after its license is read; where FFmpeg's LGPL code is the only detailed source, the clean-room split applies.
+- **Second way to confirm:** vgmstream, a decoder of game audio apart from FFmpeg, where it does not call FFmpeg itself; RAD's own tools for Bink Audio.
+- **Moved here** from "not planned" by the lead on 2026-11-16: they are coded audio, so they fit the project's domain.
 
-### 15. Older lossless compressors and speech codecs
-
-- **What:** the lossless compressors and speech codecs (vocoders) no item above names. Each is named, with its sources and fixtures, when its turn comes.
-- **Moved here** from "not planned" by the lead on 2026-11-16: Shorten (item 12), AMR (item 7) and WMA Voice are already planned, so the blanket exclusion no longer held.
-
-### 16. HALAC
+### HALAC
 
 - **What:** `.halac`, a lossless codec (a lossy mode since 1.6.1) by Hakan Abbas, under the MIT license (github.com/Hakan-Abbas/HALAC-High-Availability-Lossless-Audio-Compression).
 - **Specification:** none; the repository holds the source of 0.1.9, while the releases are at 1.6.1 (Windows x64 binaries).
 - **Why late:** no stated file signature and no statement that the format is stable (the levels were renumbered in 0.5.7); it starts once the source of the current format is published or the format is stated stable.
 - **Fixtures:** the release's own encoder, whose MIT license allows committing its output.
 
-### 17. LC3 and LC3plus
-
-- **What:** the Low Complexity Communication Codec of Bluetooth LE Audio, and LC3plus.
-- **Specifications:** the Bluetooth SIG's LC3 specification and ETSI TS 103 634 (LC3plus), both free.
-- **Reference code:** Google's liblc3 (github.com/google/liblc3, Apache 2.0), which implements both; the decoder follows it with its notice.
-- **Fixtures:** liblc3's tools `elc3` and `dlc3`. Their files use the non-standard format of the reference encoder and decoder tools, as liblc3's README says, so the format they write is the one read first, and any other container (such as LC3 in MP4 or Matroska) when one is found.
-
-### 18. HXLC
+### HXLC
 
 - **What:** `.hxlc`, a lossless codec by GladosAudio, announced on HydrogenAudio on 2026-11-04: integer PCM up to 32 channels, a layered mode that stores hi-res audio as a 44.1 or 48 kHz base layer plus lossless upper bands, and DSD from DSF and DSDIFF.
 - **Specification:** the author's bitstream description, `FORMAT.md`, shipped with each release.

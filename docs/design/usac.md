@@ -69,7 +69,7 @@ Given on 2026-11-30 and stated in the terms the lead fixed the same day (decisio
 
 - **MP4** (object type 42 in the esds), including fragmented MP4, with sync samples and the `prol` sample groups the MP4 parser reads (`Mp4Parser.SampleTable.cs`).
 - **Matroska** with `A_AAC` and an AudioSpecificConfig of type 42: routed to the AAC codec parser like the other types; no fixture holds one (**unverified** until the first pull request adds one).
-- **LATM and LOAS:** the transport of broadcast xHE-AAC; not parsed ([planned.md, item 3](../formats/planned.md#3-aac-in-latm-and-loas), after 0.6).
+- **LATM and LOAS:** the transport of broadcast xHE-AAC; not parsed ([planned.md](../formats/planned.md#aac-in-latm-and-loas), in 0.7).
 - **Raw:** USAC has no ADTS form; a bare stream of access units (libxaac's encoder writes one) has no framing the analyzer can detect, so it is out of scope.
 
 ## What the parser read before the walk, and what the walk must add
