@@ -151,8 +151,9 @@ public sealed class DtsParser : IFormatParser
                 long cutAt = unitEnd;
                 int zerosAfter = unitEnd < end ? Framing.ZeroBytesBefore(cache, unitEnd, end) : 0;
                 long afterUnit = unitEnd + zerosAfter;
-                if (unitEnd < end && (Framing.UnitAt(cache, afterUnit, end, true) is not { } next
-                    || !(zerosAfter == 0 ? next.First.Continues(unit.First) : Framing.ContinuesAfterZeros(next, unit))))
+                bool swallows = Swallows(cache, position, unit, current, end);
+                if (swallows || (unitEnd < end && (Framing.UnitAt(cache, afterUnit, end, true) is not { } next
+                    || !(zerosAfter == 0 ? next.First.Continues(unit.First) : Framing.ContinuesAfterZeros(next, unit)))))
                 {
                     long restart = FindChain(cache, position + 1, Math.Min(unitEnd, end), end, budget);
                     if (restart > position)
@@ -164,7 +165,7 @@ public sealed class DtsParser : IFormatParser
                 long stop = Math.Min(cutAt, end);
                 analysis.AddUnit(region, LayoutOf(position, stop, unit, cutAt < unitEnd, cutAt == unitEnd && unitEnd > end), cache);
                 position = stop;
-                stream = unit;
+                stream = swallows ? current : unit;
                 frames++;
                 followsUnit = cutAt == unitEnd && stop == unitEnd;
                 continue;
@@ -188,6 +189,26 @@ public sealed class DtsParser : IFormatParser
         }
 
         region.End = analysis.Frames.Count;
+    }
+
+    // Whether a frame's size is damaged so that it holds the frames after it: it is a multiple longer than the frame before it, and the stream's headers follow inside it at
+    // the old spacing. A real change of frame size has no header there.
+    private static bool Swallows(BlockCache cache, long position, UnitInfo unit, UnitInfo previous, long end)
+    {
+        if (!unit.First.IsCore || unit.Length <= previous.Length || unit.Length % previous.Length != 0)
+        {
+            return false;
+        }
+
+        for (long inner = position + previous.Length; inner < Math.Min(position + unit.Length, end); inner += previous.Length)
+        {
+            if (Framing.UnitAt(cache, inner, end, true) is not { } held || !held.First.Continues(previous.First))
+            {
+                return false;
+            }
+        }
+
+        return position + previous.Length < end;
     }
 
     // What a gap starts with, where it is a sync word of a core frame whose header cannot be a frame's.

@@ -13,6 +13,9 @@ internal sealed class FrameDecoder : IFrameDecoder
     internal const long LfeUnits = 8;
     internal const long SubbandSampleUnits = 5;
 
+    // Per subband sample that PredictionBound follows: the four taps for each of the four unknown values.
+    internal const long BoundUnits = 16;
+
     // After a gap the output that depends on the lost frames is withheld: the filter bank's history of 15 vectors of 32 (480 samples). The subband prediction feeds its error on
     // for as long as PredictionBound says, and the measurements leave that out too (docs/design/lossy-decoders.md, "Gaps, withheld output and priming").
     internal const int WithheldAfterGap = 480;
@@ -192,7 +195,6 @@ internal sealed class FrameDecoder : IFrameDecoder
         _dependentLeft = 0;
     }
 
-
     // The subband samples of one channel: the indexes times the step size of their quantizer, the scale factor of their part of the subframe and ADJ (5.6), then the prediction (C.3.3).
     // The vectors of high-frequency subbands are format data (D.10.2), see development.md.
     [MethodImpl(MethodImplOptions.AggressiveOptimization)]
@@ -263,7 +265,12 @@ internal sealed class FrameDecoder : IFrameDecoder
                 else
                 {
                     VectorTables.Coefficients(plane[meta + 2], coefficients);
-                    _prediction.Predict(channel, n, sf, count, coefficients);
+                    if (_prediction.IsUnknown(channel, n))
+                    {
+                        _context.AddWork(BoundUnits * count);
+                        _prediction.Predict(channel, n, sf, count, coefficients);
+                    }
+
                     for (int m = 0; m < count; m++)
                     {
                         float prediction = 0f;
