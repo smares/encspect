@@ -1,3 +1,5 @@
+using System.Text.Json;
+using Encspect.Core;
 using Encspect.Host;
 using Xunit;
 
@@ -35,5 +37,78 @@ public class ReportSummaryTagTests
     {
         Assert.Equal(["Vorbis Comment", "Vorbis Comment"], SummaryOf("ogg", "chained.ogg").Tags);
         Assert.Equal(["ID3v2", "ID3v2"], ReportSummary.From(Fixtures.AnalyzeMpeg("tags/id3v2-two-leading.mp3")).Tags);
+    }
+
+    // A tag behind a stream node whose frames are built on demand (FLAC's) is listed, one that holds only the writer's name too.
+    [Theory]
+    [InlineData("flac", "built-comment-replaygain.flac", new[] { "Vorbis Comment" })]
+    [InlineData("flac", "external-11025-stereo.flac", new[] { "Vorbis Comment" })]
+    [InlineData("wav", "built-info-list.wav", new[] { "INFO" })]
+    [InlineData("wav", "built-bext-v0.wav", new[] { "bext" })]
+    [InlineData("aiff", "built-text-chunks.aiff", new[] { "AIFF Text Chunks" })]
+    public void Tags_list_the_tags_and_metadata_of_a_format(string folder, string name, string[] tags) => Assert.Equal(tags, SummaryOf(folder, name).Tags);
+
+    // Every tag node of a golden report is in the column, under the column's name for it, and a tag node gives no other entry than a
+    // format's own metadata chunks.
+    [Fact]
+    public void Tags_list_every_tag_of_every_golden_report()
+    {
+        var failures = new List<string>();
+        foreach (string golden in Directory.EnumerateFiles(Fixtures.FixtureDirectory, "*.report.json", SearchOption.AllDirectories).Order(StringComparer.Ordinal))
+        {
+            string stem = golden[..^".report.json".Length];
+            using JsonDocument reports = JsonDocument.Parse(File.ReadAllBytes(golden), new JsonDocumentOptions { MaxDepth = 4 * Node.MaxDepth });
+            var expected = new List<string>();
+            foreach (JsonElement report in reports.RootElement.EnumerateArray())
+            {
+                AddTags(report.GetProperty("root"), expected);
+            }
+
+            if (expected.Count == 0 || reports.RootElement.GetArrayLength() != 1)
+            {
+                continue;
+            }
+
+            string file = Directory.EnumerateFiles(Path.GetDirectoryName(stem)!, Path.GetFileName(stem) + ".*")
+                .First(p => Path.GetFileNameWithoutExtension(p) == Path.GetFileName(stem) && !p.EndsWith(".json", StringComparison.Ordinal));
+            using FileStream stream = File.OpenRead(file);
+            IEnumerable<string> listed = ReportSummary.From(Analyzer.CreateDefault().Analyze(Path.GetFileName(file), stream)).Tags
+                .Where(t => t is not ("INFO" or "bext" or "iXML" or "AIFF Text Chunks"));
+            if (!expected.Order(StringComparer.Ordinal).SequenceEqual(listed.Order(StringComparer.Ordinal)))
+            {
+                failures.Add($"{Path.GetRelativePath(Fixtures.FixtureDirectory, file)}: {string.Join(", ", expected)} | {string.Join(", ", listed)}");
+            }
+        }
+
+        Assert.Empty(failures);
+    }
+
+    private static void AddTags(JsonElement node, List<string> names)
+    {
+        if (node.TryGetProperty("kind", out JsonElement kind) && kind.GetString() == "Tag")
+        {
+            string name = node.GetProperty("name").GetString()!;
+            string version = node.TryGetProperty("value", out JsonElement value) ? value.ToString() : "";
+            string shown = name switch
+            {
+                "APE" => version.StartsWith('1') ? "APEv1" : "APEv2",
+                "Lyrics3" => version.StartsWith('1') ? "Lyrics3 v1" : "Lyrics3 v2",
+                "Tags" => "Matroska Tags",
+                "Content Description Object" or "Extended Content Description Object" or "Metadata Object" or "Metadata Library Object" or "Content Branding Object" => "ASF Metadata",
+                _ => name,
+            };
+            if (shown != "ASF Metadata" || !names.Contains(shown))
+            {
+                names.Add(shown);
+            }
+        }
+
+        if (node.TryGetProperty("children", out JsonElement children))
+        {
+            foreach (JsonElement child in children.EnumerateArray())
+            {
+                AddTags(child, names);
+            }
+        }
     }
 }
