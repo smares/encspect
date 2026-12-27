@@ -215,6 +215,17 @@ public class TwinSpanDecodingTests
         Assert.True(largest <= DamageRule.MaximumLsb, $"{largest} LSB");
     }
 
+    // With a balance that stays, the trial decodes' stereo gains would stop on the other side of the target than the written decode's and never agree. They take the
+    // written decode's, and the quiet audio after a loss is measured again.
+    [Fact]
+    public void StereoWithAFixedBalanceIsMeasuredAgain()
+    {
+        (List<byte[]> headers, List<byte[]> audio) = Packets("external-speexenc-nb.spx");
+        headers[0][48] = 2;
+        StreamMeasurements m = Measure(headers, i => WithStereo(audio[i % audio.Count], 8), 30, 160, lostBefore: [1]);
+        Assert.True(m.Samples > 5 * PerPage * 160, $"{m.Samples} measured, {m.WithheldSamples} withheld");
+    }
+
     // Submode 1's running mean is read by that submode alone, and in quiet passages a difference of one stays in it for good: without the bounds that the decoder carries,
     // some of these flips leave a later frame of submode 1 5 LSB off in measured audio.
     [Fact]
