@@ -25,7 +25,7 @@ internal sealed class SurroundFrameDecoder : IFrameDecoder
     // The configuration of the Info frame's element, which the first audio element's is judged against.
     private SurroundConfig? _infoConfiguration;
 
-    // Whether a unit was lost whose configuration was not read, so that an element that repeats "the last one" may be read under another than the undamaged decode's.
+    // Whether a unit was lost since an element last brought its own configuration: one that repeats "the last one" may be read under another than the undamaged decode's.
     private bool _isConfigurationUnknown;
 
     // Whether an element has been applied while it was.
@@ -101,7 +101,7 @@ internal sealed class SurroundFrameDecoder : IFrameDecoder
         bool isElementFailed = isCrcFailed || Record is { Status: SurroundStatus.BadLength } or { Decision: SurroundDecision.DataInvalid };
         bool isUnitLost = isElementFailed || (Record is null && _isStarted && !header.IsMono);
         WithholdReason off = isCrcFailed ? WithholdReason.ChecksumFailed : WithholdReason.NoSurroundElement;
-        if (isUnitLost && !header.IsMono && Record is null or { Status: not SurroundStatus.Verified })
+        if (isUnitLost && !header.IsMono)
         {
             _isConfigurationUnknown = true;
         }
@@ -236,11 +236,12 @@ internal sealed class SurroundFrameDecoder : IFrameDecoder
 
             SurroundConfig? received = record.Configuration < 0 ? null : _plan.Scan.Configurations[record.Configuration];
             SurroundSyntax.Read(_plan.Store.Span(record.Data, record.Bytes), received, _basis, data);
-            bool isDoubtEnded = _isAppliedUnknown && data is { Config: not null, IsRepeated: false };
-            if (data.Config is null || !data.IsRepeated)
+            bool bringsConfiguration = data is { Config: not null, IsRepeated: false };
+            bool isDoubtEnded = _isAppliedUnknown && bringsConfiguration;
+            if (bringsConfiguration)
             {
-                _isConfigurationUnknown = data.Config is null;
-                _isAppliedUnknown &= _isConfigurationUnknown;
+                _isConfigurationUnknown = false;
+                _isAppliedUnknown = false;
             }
 
             isApplied = record.Decision == SurroundDecision.Decoded && data is { Error: SurroundError.None, HasLevels: true, Config: not null };

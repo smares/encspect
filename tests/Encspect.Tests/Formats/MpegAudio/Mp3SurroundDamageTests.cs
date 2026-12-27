@@ -320,6 +320,31 @@ public class Mp3SurroundDamageTests(ITestOutputHelper output)
         Assert.True(Compare($"{configuration} {fault}", reference, frames, damaged, offset => offset) > 0);
     }
 
+    // The frame with the new configuration dropped: the invalid element behind it, which repeats the configuration, is the only trace.
+    [Theory]
+    [InlineData("000101100010100")]
+    [InlineData("00010100")]
+    public void A_repeated_configuration_is_left_out_behind_an_invalid_element(string configuration)
+    {
+        const int from = 40;
+        const int to = 150;
+        byte[] once = Read("external-fhg-moving-voices");
+        byte[] file = [.. once, .. once];
+        (_, List<(long Offset, long Length)> frames) = Decode(file);
+        file = Reconfigured(file, frames, from, to, configuration);
+        (Dictionary<long, float[]> reference, frames) = Decode(file);
+        long start = frames[from].Offset;
+        long length = frames[from + 1].Offset - start;
+        byte[] damaged = [.. file[..(int)start], .. file[(int)(start + length)..]];
+        SurroundBuilder.Cut(damaged, Element(file, frames[from + 1], verified: true) - (int)length);
+
+        (Dictionary<long, float[]> measured, _) = Decode(damaged);
+
+        Assert.DoesNotContain(measured.Keys, position => position >= from * Frame && position < (to - 1) * Frame);
+        Assert.Contains(measured.Keys, position => position >= to * Frame);
+        Assert.True(Compare($"{configuration} dropped", reference, frames, damaged, offset => offset < start ? offset : offset + length) > 0);
+    }
+
     // An Info frame's element whose levels are differences over time has nothing to build on: the output is that of a file without it. This one, written by
     // scripts/fixtures/surround_elements.py's writer, switches every channel off. The audio behind the Info frame is another file's, which sounds from the start.
     [Fact]
