@@ -172,7 +172,7 @@ public sealed partial class MpegAudioParser
                 if (recordEnd < end && !IsRecordAt(blocks, recordEnd, end, header))
                 {
                     // As in ParseSegment: what shows the damage of a frame without a CRC-16.
-                    isInDoubt = !header.IsProtected;
+                    isInDoubt = !header.IsProtected && FindRecord(blocks, recordEnd, end, end, header, isStrict: false) >= 0;
                     if (FindRecord(blocks, position + 4, recordEnd, end, header, isStrict: true) is var cut and >= 0)
                     {
                         limit = cut;

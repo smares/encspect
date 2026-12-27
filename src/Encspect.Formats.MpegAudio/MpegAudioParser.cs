@@ -360,7 +360,8 @@ public sealed partial class MpegAudioParser : IFormatParser, ICodecParser
                     bool isInDoubt = false;
                     if (blocks.Hop(frameEnd) < end && !StartsFrame(blocks, blocks.Hop(frameEnd), header, end))
                     {
-                        isInDoubt = header is { Layer: 1, IsProtected: false };
+                        // With no later frame, what follows is no audio of this stream, and says nothing about the frame.
+                        isInDoubt = header is { Layer: 1, IsProtected: false } && FindStreamStart(blocks, frameEnd, end, end, out _) >= 0;
                         if (header.IsFreeFormat && FindStreamStart(blocks, at, at + 1, end, out int changed) == at && changed != freeLength && !IsLostFreeFrame(blocks, at, header, freeLength, changed, end))
                         {
                             previous = freeLength;
