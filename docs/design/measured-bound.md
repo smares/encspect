@@ -119,14 +119,14 @@ The 20 frames that Speex and the 80 ms that Opus do not measure at the start of 
 
 | Signals | Cuts | Measured again | Off | Largest, LSB | Left out, s (median, 99 %, largest) |
 | --- | ---: | ---: | ---: | ---: | --- |
-| Opus, fixtures | 11,490 | 5,767 | 0 | 0.04 | 0.46 / 3.40 / 6.50 |
+| Opus, fixtures | 11,549 | 6,009 | 0 | 0.04 | 0.46 / 3.40 / 6.50 |
 | Opus, repeated | 1,632 | 1,343 | 0 | 0.01 | 2.02 / 4.90 / 6.54 |
-| Speex, fixtures | 4,747 | 778 | 0 | 2 | 0.60 / 1.48 / 1.50 |
+| Speex, fixtures | 4,729 | 966 | 0 | 2 | 0.60 / 1.48 / 2.84 |
 | Speex, repeated | 1,919 | 1,919 | 0 | 4 | 1.43 / 4.62 / 5.84 |
 
-So the test rests on 7,110 of 13,122 Opus cuts and 2,697 of 6,666 Speex cuts. The fixtures are short, so most Speex cuts there end before anything is measured again.
+So the test rests on 7,352 of 13,181 Opus cuts and 2,885 of 6,648 Speex cuts. The fixtures are short, so most Speex cuts there end before anything is measured again.
 
-`MeasuredBoundTests` makes the same comparison in the test run; with `MEASURED_BOUND_PLACES=40` it made 5,453 Opus and 2,494 Speex damages that the stream shows, none past the bound (largest 0.01 and 2 LSB).
+`MeasuredBoundTests` makes the same comparison in the test run; with `MEASURED_BOUND_PLACES=40` it made 5,532 Opus and 2,492 Speex damages that the stream shows, none past the bound (largest 0.04 and 2 LSB).
 
 - **Why not the state from before the gap:** it lacks what the lost packet put into the memories, just as a fresh start does.
 - **After a failed checksum** the first decoder keeps its state; the trial decoders start from zero.
@@ -187,6 +187,6 @@ At the end [damaged-units.md](damaged-units.md) and the table in [lossy-decoders
 ## To decide
 
 1. **Opus and Speex leave out more:** in the sweep a median of 0.49 s and 0.84 s after a loss (0.08 s and 0.40 s before). In steady voiced signal it can be the rest of the file. **Decided by the user on 2026-12-26: accept it.**
-2. **The rule is tested, not proved, for these decoders.** In the sweep none of the 9,807 cuts that were measured again was off. The strict alternative measures nothing more after a loss until the decoder is reset by an empty frame or a mode change. **Decided by the user on 2026-12-26: build the tested rule.**
+2. **The rule is tested, not proved, for these decoders.** In the sweep none of the 10,237 cuts that were measured again was off. The strict alternative measures nothing more after a loss until the decoder is reset by an empty frame or a mode change. **Decided by the user on 2026-12-26: build the tested rule.**
 3. **GSM 6.10:** nothing measured after a lost frame. Recommended.
 4. **Layer III frames that read from a failed frame's bytes** are measured on purpose today, since the CRC-16 covers only the side information ([damaged-units.md](damaged-units.md)). Recommended: leave them out.
