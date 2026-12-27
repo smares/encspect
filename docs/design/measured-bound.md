@@ -131,7 +131,7 @@ Each part takes its cases' `Known` out of the test. All but the last are indepen
 3. **E-AC-3 and DTS:** pre-noise, enhanced coupling, dropped units. Built.
 4. **AAC:** PVC. Built; it only shortens spans. The failed header and the MPEG Surround parameters are not built (above).
 5. **WMA Professional, GSM 6.10 and the cut Matroska file.** Built.
-    - Left out after one damaged frame in WMA, at 200 places for each fixture, median and largest: WMA Standard 46 ms and 125 ms after a lost frame, 46 ms and 64 ms after a failed one; WMA Professional 43 ms and 1.04 s after a lost frame, 43 ms and 0.91 s after a failed one, and in its 32 kbit/s mode 0.66 s and 1.17 s after a failed one.
+    - Left out after one damaged frame in WMA. Medians at 200 places for each fixture, lost and failed frame: WMA Standard 46 ms and 46 ms; WMA Professional 43 ms and 43 ms, and in its 32 kbit/s mode 0.66 s after a failed one. At most: WMA Standard 151 ms (its first packet lost) and 64 ms; WMA Professional 0.12 s and 0.09 s, but in its 32 kbit/s mode 1.11 s and 1.17 s.
 6. **mp3HD's numbering.**
 7. **WavPack 3.**
 8. **WMA Voice and xHE-AAC's ACELP,** after part 1, with its helper.

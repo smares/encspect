@@ -548,4 +548,16 @@ public class WmaProDecoderTests
         DamageOutcome outcome = bench.Apply(new Damage(DamageKind.FailedPacket, packet, seed));
         Assert.InRange(outcome.LargestInStep, 0, DamageRule.MaximumLsb);
     }
+
+    // A gap that no frame follows: what waits is not finished as at the end of the stream (22,164 LSB off in the 32 kbit/s mode without that).
+    [Fact]
+    public void AGapThatNoFrameFollowsIsNotTheStreamsEnd()
+    {
+        const string name = "external-windows-wma10pro-cbr-32k-vdrums.wma";
+        var bench = new DamageBench(name, File.ReadAllBytes(Path.Combine(Fixtures.FixtureDirectory, "asf", name)), "wma-pro") { AlsoLost = 2 };
+
+        DamageOutcome outcome = bench.Apply(new Damage(DamageKind.FailedPacket, 3, 1_965_236_499));
+
+        Assert.InRange(outcome.LargestInStep, 0, DamageRule.MaximumLsb);
+    }
 }

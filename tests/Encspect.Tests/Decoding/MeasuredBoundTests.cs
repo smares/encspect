@@ -12,10 +12,10 @@ public class MeasuredBoundTests(ITestOutputHelper output)
 {
     private const int CommittedPlaces = 12;
 
-    // Files is a list of names, with a * for any text, in the fixtures; the committed run takes the first name's files.
-    // The measured samples of a damaged decode that have no place in the undamaged one to compare with (MaximumUncompared per damage).
+    // The measured samples of a damaged decode that have no place in the undamaged one to compare with, per damage.
     private const long MaximumUncompared = 0;
 
+    // Files is a list of names, with a * for any text, in the fixtures; the committed run takes the first name's files.
     // Known is the largest difference of the committed run where the rule does not hold (docs/design/measured-bound.md), 0 where it does. A figure above full scale (32,768)
     // bounds nothing: that case is open.
     private sealed record Case(string Name, string Codec, DamageKind[] Kinds, string[] Files, double Known = 0)
