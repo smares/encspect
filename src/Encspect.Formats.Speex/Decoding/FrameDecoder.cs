@@ -12,8 +12,8 @@ internal sealed class FrameDecoder : IFrameDecoder
     // (docs/design/decoders.md, "As built: the Speex decoder's work weights").
     internal static ReadOnlySpan<long> SynthesisUnits => [133, 139, 121];
 
-    // How many times the trial decodes are disturbed again after they first agree (TwinSpan).
-    private const int TrialRounds = 1;
+    // How many times the trial decodes are disturbed again after they first agree (TwinSpan). One round left cuts off by up to 56 LSB in encodes of decaying notes.
+    private const int TrialRounds = 2;
 
     // After a gap the first 0.4 s are not written: the excitation history of the pitch predictor and the synthesis filters settle slowly. A decoder that starts over, cut at
     // every packet of the fixtures' speech, is within 16 least significant bits of the one that went on from the 21st frame of 20 ms in 90 % of the cuts (narrowband 18,
