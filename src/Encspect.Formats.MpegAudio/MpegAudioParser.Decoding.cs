@@ -240,11 +240,6 @@ public sealed partial class MpegAudioParser
 
                 bool isUnreadable = (facts.Problems & (WalkProblems.Unreadable | WalkProblems.PartsExceedData)) != 0;
                 isLost = isUnreadable;
-                if (isUnreadable)
-                {
-                    state.Build.Unreadable.Add(new ByteRange(position, available));
-                }
-
                 if (isAvailable && !isUnreadable)
                 {
                     codedLines = facts.CodedLines;
@@ -375,7 +370,11 @@ public sealed partial class MpegAudioParser
                     return;
                 }
 
-                FeedLayer3(Session, state, entry, header, position, header.Samples, FollowsGapAt(StreamStart, isPending, position));
+                if (FeedLayer3(Session, state, entry, header, position, header.Samples, FollowsGapAt(StreamStart, isPending, position)))
+                {
+                    frames.Set(i, entry with { IsInDoubt = true });
+                }
+
                 position += header.Samples;
                 isPending = false;
             }
@@ -541,6 +540,7 @@ public sealed partial class MpegAudioParser
                     IsWalked = isReadable,
                     IsUnreadable = !isReadable,
                     FailsChecksum = entry.FailsCrc || pair is { FailsCrc: true } || state.Build.FailsContainerCheck(entry.Offset, entry.Length),
+                    IsInDoubt = entry.IsInDoubt,
                     FollowsGap = FollowsGapAt(start, isPending || state.Build.FollowsLoss(entry.Offset), firstSample),
                 });
                 isPending = false;
@@ -654,20 +654,24 @@ public sealed partial class MpegAudioParser
                         spatial.Current = surround!.FindRecord(i);
                     }
 
-                    FeedLayer3(session, state, entry, header, firstSample, header.Samples * scale, FollowsGapAt(start, isPending || state.Build.FollowsLoss(entry.Offset), firstSample), spatial is not null);
+                    if (FeedLayer3(session, state, entry, header, firstSample, header.Samples * scale, FollowsGapAt(start, isPending || state.Build.FollowsLoss(entry.Offset), firstSample), spatial is not null))
+                    {
+                        frames.Set(i, entry with { IsInDoubt = true });
+                    }
+
                     isPending = false;
                 }
             }
         }
 
-        private void FeedLayer3(IDecodeSession session, StreamState state, in Entry entry, MpegHeader header, long firstSample, int samples, bool followsGap, bool takesHeaderFrame = false)
+        private bool FeedLayer3(IDecodeSession session, StreamState state, in Entry entry, MpegHeader header, long firstSample, int samples, bool followsGap, bool takesHeaderFrame = false)
         {
             int length = (int)entry.Length;
             long file = state.Build.Map?.FileOf(entry.Offset) ?? entry.Offset;
             if (entry.IsTruncated || length > _frame.Length)
             {
                 session.Decode(new CodedFrame(new MappedBytes(ReadOnlyMemory<byte>.Empty, file), "Frame", firstSample, samples) { IsUnreadable = true });
-                return;
+                return false;
             }
 
             int channels = header.IsMono ? 1 : 2;
@@ -698,12 +702,7 @@ public sealed partial class MpegAudioParser
             }
 
             bool isUnreadable = (facts.Problems & (WalkProblems.Unreadable | WalkProblems.PartsExceedData)) != 0;
-            if (isUnreadable)
-            {
-                state.Build.Unreadable.Add(new ByteRange(entry.Offset, entry.Length));
-            }
-
-            WithholdReason? doubt = state.Build.DoubtOfMainData(entry.RunsBefore, entry.RunsAfter, entry.Offset, entry.FailsCrc || state.Build.FailsContainerCheck(entry.Offset, entry.Length));
+            WithholdReason? doubt = state.Build.DoubtOfMainData(entry.RunsBefore, entry.RunsAfter, entry.Offset, entry.FailsCrc || state.Build.FailsContainerCheck(entry.Offset, entry.Length), entry.IsInDoubt);
             session.Decode(new CodedFrame(new MappedBytes(_frame.AsMemory(0, length), file), "Frame", firstSample, samples)
             {
                 IsWalked = !lent.IsEmpty && !isUnreadable,
@@ -713,6 +712,7 @@ public sealed partial class MpegAudioParser
                 IsInDoubt = doubt == WithholdReason.DamagedFrame,
                 FollowsGap = followsGap,
             });
+            return isUnreadable;
         }
 
         private bool FeedLayer2(IDecodeSession session, StreamState state, in Entry entry, MpegHeader header, MultichannelPlan? plan, PairedFrame? pair, long firstSample,
@@ -761,6 +761,7 @@ public sealed partial class MpegAudioParser
                     IsWalked = isReadable && !lent.IsEmpty,
                     IsUnreadable = !isReadable || lent.IsEmpty,
                     FailsChecksum = entry.FailsCrc || pair is { FailsCrc: true, IsLost: false } || state.Build.FailsContainerCheck(entry.Offset, entry.Length),
+                    IsInDoubt = entry.IsInDoubt,
                     FollowsGap = followsGap,
                 });
             }

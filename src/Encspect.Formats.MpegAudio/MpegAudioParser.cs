@@ -356,16 +356,17 @@ public sealed partial class MpegAudioParser : IFormatParser, ICodecParser
                     long frameEnd = at + header.FrameLength(freeLength);
                     long frameLimit = end;
                     int? previous = null;
-                    // Without a CRC-16 a Layer I frame shows damage of its own only here: its end is not where the next header stands, or its mode is not its neighbors'.
-                    bool isInDoubt = false;
+                    // A frame whose end no header follows is in doubt, with what reads its bytes: a CRC-16 covers neither the samples nor the main data
+                    // (ISO/IEC 11172-3 2.4.3.1). The region ends before a tag it recognizes, so a frame before one, or before the end of the file, stays.
+                    bool hasDoubtfulEnd = false;
                     if (blocks.Hop(frameEnd) < end && !StartsFrame(blocks, blocks.Hop(frameEnd), header, end))
                     {
-                        // With no later frame, what follows is no audio of this stream, and says nothing about the frame.
-                        isInDoubt = header is { Layer: 1, IsProtected: false } && FindStreamStart(blocks, frameEnd, end, end, out _) >= 0;
+                        hasDoubtfulEnd = true;
                         if (header.IsFreeFormat && FindStreamStart(blocks, at, at + 1, end, out int changed) == at && changed != freeLength && !IsLostFreeFrame(blocks, at, header, freeLength, changed, end))
                         {
                             previous = freeLength;
                             freeLength = changed;
+                            hasDoubtfulEnd = false;
                         }
                         // A frame cannot end inside its own header or CRC.
                         else if (FindStreamStart(blocks, at + 4 + (header.IsProtected ? 2 : 0), frameEnd, end, out _) is var cut and >= 0)
@@ -395,6 +396,8 @@ public sealed partial class MpegAudioParser : IFormatParser, ICodecParser
                             $"The free-format frame length changes {Times(count)}, first from {from} to {to} bytes plus padding at {findings.At(at)}; ISO/IEC 11172-3 requires a fixed bitrate.");
                     }
 
+                    bool isInDoubt = hasDoubtfulEnd;
+                    // Without a CRC-16 a damaged channel mode of a Layer I frame shows only in that it is not its neighbors'.
                     if (header is { Layer: 1, IsProtected: false })
                     {
                         if (oddMode == 0 && audio is { } earlier && earlier.IsMono != header.IsMono)
@@ -607,7 +610,7 @@ public sealed partial class MpegAudioParser : IFormatParser, ICodecParser
         byte[]? vbrFrame = HasVbrMagic(blocks, position, available, header) ? blocks.Read(position, (int)available) : null;
         VbrHeader? vbr = vbrFrame is null ? null : VbrHeader.TryRead(vbrFrame, header);
 
-        var frame = new Entry(position, available, header.Raw) { Crc = stored, ComputedCrc = computed, IsTruncated = available < length || isDamaged, FreeKbps = (ushort)header.FreeKbps, RunsBefore = runsBefore };
+        var frame = new Entry(position, available, header.Raw) { Crc = stored, ComputedCrc = computed, IsTruncated = available < length || isDamaged, IsInDoubt = isInDoubt, FreeKbps = (ushort)header.FreeKbps, RunsBefore = runsBefore };
         MainDataPlacement? placement = null;
         Layer3SideInfo? audioSideInfo = null;
         long sideInfoOffset = position + 4 + (header.IsProtected ? 2 : 0);
@@ -699,7 +702,7 @@ public sealed partial class MpegAudioParser : IFormatParser, ICodecParser
 
             if (isUnreadable)
             {
-                frame = frame with { IsUnreadable = true };
+                frame = frame with { IsUnreadable = true, IsInDoubt = true };
             }
 
             if (overruns > 0)
@@ -2097,6 +2100,7 @@ public sealed partial class MpegAudioParser : IFormatParser, ICodecParser
         private const byte UnreadableFlag = 32;
         private const byte MainDataFlag = 64;
         private const byte HeaderMainDataFlag = 128;
+        private const ushort InDoubtFlag = 256;
 
         private readonly ushort _crc;
         private readonly ushort _computedCrc;
@@ -2110,7 +2114,7 @@ public sealed partial class MpegAudioParser : IFormatParser, ICodecParser
         private readonly ushort _intensityLine;
         private readonly uint _runsBefore;
         private readonly uint _runsAfter;
-        private readonly byte _flags;
+        private readonly ushort _flags;
 
         public Entry(long offset, long length, uint header)
         {
@@ -2138,13 +2142,13 @@ public sealed partial class MpegAudioParser : IFormatParser, ICodecParser
         public int Crc
         {
             get => (_flags & HasCrcFlag) != 0 ? _crc : -1;
-            init => (_crc, _flags) = value >= 0 ? ((ushort)value, (byte)(_flags | HasCrcFlag)) : (_crc, _flags);
+            init => (_crc, _flags) = value >= 0 ? ((ushort)value, (ushort)(_flags | HasCrcFlag)) : (_crc, _flags);
         }
 
         public int ComputedCrc
         {
             get => (_flags & HasComputedCrcFlag) != 0 ? _computedCrc : -1;
-            init => (_computedCrc, _flags) = value >= 0 ? ((ushort)value, (byte)(_flags | HasComputedCrcFlag)) : (_computedCrc, _flags);
+            init => (_computedCrc, _flags) = value >= 0 ? ((ushort)value, (ushort)(_flags | HasComputedCrcFlag)) : (_computedCrc, _flags);
         }
 
         // The frame states a CRC and the bytes it covers are there, and the two differ: the check the frame's tally counts as failed.
@@ -2153,27 +2157,35 @@ public sealed partial class MpegAudioParser : IFormatParser, ICodecParser
         public bool IsTruncated
         {
             get => (_flags & TruncatedFlag) != 0;
-            init => _flags = value ? (byte)(_flags | TruncatedFlag) : _flags;
+            init => _flags = value ? (ushort)(_flags | TruncatedFlag) : _flags;
+        }
+
+        // No checksum has to fail for the frame to be wrong: no header follows where it ends, its channel mode is not its neighbors', or it could not be read. What is wrong
+        // may be in the main data it holds for later frames too.
+        public bool IsInDoubt
+        {
+            get => (_flags & InDoubtFlag) != 0;
+            init => _flags = value ? (ushort)(_flags | InDoubtFlag) : _flags;
         }
 
         public bool IsMultichannelCandidate
         {
             get => (_flags & CandidateFlag) != 0;
-            init => _flags = value ? (byte)(_flags | CandidateFlag) : _flags;
+            init => _flags = value ? (ushort)(_flags | CandidateFlag) : _flags;
         }
 
         // Whether the frame's multichannel data hold a scalefactor index of 63.
         public bool HasMultichannelUndefinedScalefactor
         {
             get => (_flags & UndefinedScalefactorFlag) != 0;
-            init => _flags = value ? (byte)(_flags | UndefinedScalefactorFlag) : _flags;
+            init => _flags = value ? (ushort)(_flags | UndefinedScalefactorFlag) : _flags;
         }
 
         // A complete frame whose syntax the parser cannot read (the walk of its coded data fails): its samples are lost.
         public bool IsUnreadable
         {
             get => (_flags & UnreadableFlag) != 0;
-            init => _flags = value ? (byte)(_flags | UnreadableFlag) : _flags;
+            init => _flags = value ? (ushort)(_flags | UnreadableFlag) : _flags;
         }
 
         // The count of main-data runs recorded before the frame's own, which the deferred feed of a stream (mp3PRO's candidates) gathers its main data from, and whether
@@ -2185,7 +2197,7 @@ public sealed partial class MpegAudioParser : IFormatParser, ICodecParser
         public bool HasMainData
         {
             get => (_flags & MainDataFlag) != 0;
-            init => _flags = value ? (byte)(_flags | MainDataFlag) : _flags;
+            init => _flags = value ? (ushort)(_flags | MainDataFlag) : _flags;
         }
 
         // The frame's main data begin in the VBR header frame before it. The plain decoder withholds it, as mpg123 and FFmpeg skip that frame; MP3 Surround's feeds it,
@@ -2193,7 +2205,7 @@ public sealed partial class MpegAudioParser : IFormatParser, ICodecParser
         public bool HasMainDataInHeaderFrame
         {
             get => (_flags & HeaderMainDataFlag) != 0;
-            init => _flags = value ? (byte)(_flags | HeaderMainDataFlag) : _flags;
+            init => _flags = value ? (ushort)(_flags | HeaderMainDataFlag) : _flags;
         }
 
         public int DataLength { get => _dataLength; init => _dataLength = (ushort)value; }
@@ -2377,9 +2389,6 @@ public sealed partial class MpegAudioParser : IFormatParser, ICodecParser
 
         public ChunkedList<MainDataRun> Runs { get; } = new();
 
-        // The Layer III frames that could not be read, in the order of their offsets: what is wrong in one may be in the main data it holds for later frames too.
-        public ChunkedList<ByteRange> Unreadable { get; } = new();
-
         // The offsets of the frames whose main data reach back over bytes that are no frame's (MainDataProblem.AcrossGap), in order: where sync was lost inside the reservoir, a decoder
         // cannot tell how many bytes of main data are missing, so what these frames read is in doubt as if it failed a checksum.
         public ChunkedList<long> AcrossGap { get; } = new();
@@ -2447,7 +2456,7 @@ public sealed partial class MpegAudioParser : IFormatParser, ICodecParser
 
         // Why a frame's output is in doubt: "checksum failed" where the frame fails a check of its own (failsCheck) or any main-data byte it reads (its runs from index first to end, which
         // reach back into earlier frames through the reservoir) comes from a packet that fails the container's checksum or from a frame whose own CRC fails (it covers no main data, so what
-        // is wrong there may be anywhere in the frame); otherwise "damaged frame" where it reads out of a frame that could not be read or back over bytes that are no frame's, or where the
+        // is wrong there may be anywhere in the frame); otherwise "damaged frame" where it reads out of a frame that could not be read or whose end is in doubt, or back over bytes that are no frame's, or where the
         // caller found it in doubt (docs/design/measured-bound.md). Only earlier frames count among those read: the frame's own failures are the caller's.
         public WithholdReason? DoubtOfMainData(int first, int end, long position, bool failsCheck, bool isInDoubt = false)
         {
@@ -2455,15 +2464,16 @@ public sealed partial class MpegAudioParser : IFormatParser, ICodecParser
             for (int i = first; i < end && !failsCheck; i++)
             {
                 bool isEarlier = Runs[i].Offset < position;
-                failsCheck = FailsContainerCheck(Runs[i].Offset, Runs[i].Length) || (isEarlier && IsInFrameThatFailsItsCrc(Runs[i].Offset));
-                isDamaged |= isEarlier && IsInUnreadableFrame(Runs[i].Offset);
+                Entry earlier = isEarlier ? FrameAt(Runs[i].Offset) : default;
+                failsCheck = FailsContainerCheck(Runs[i].Offset, Runs[i].Length) || earlier.FailsCrc;
+                isDamaged |= earlier.IsInDoubt;
             }
 
             return failsCheck ? WithholdReason.ChecksumFailed : isDamaged ? WithholdReason.DamagedFrame : null;
         }
 
-        // Frames lie in the order of their offsets; a run is of one frame's bytes.
-        private bool IsInFrameThatFailsItsCrc(long offset)
+        // The frame that holds the byte at offset, or the default entry. Frames lie in the order of their offsets.
+        private Entry FrameAt(long offset)
         {
             int low = 0;
             int high = Frames.Count;
@@ -2480,27 +2490,7 @@ public sealed partial class MpegAudioParser : IFormatParser, ICodecParser
                 }
             }
 
-            return low > 0 && Frames[low - 1] is { IsGap: false, FailsCrc: true } frame && offset < frame.Offset + frame.Length;
-        }
-
-        private bool IsInUnreadableFrame(long offset)
-        {
-            int low = 0;
-            int high = Unreadable.Count;
-            while (low < high)
-            {
-                int mid = (low + high) >>> 1;
-                if (Unreadable[mid].Offset <= offset)
-                {
-                    low = mid + 1;
-                }
-                else
-                {
-                    high = mid;
-                }
-            }
-
-            return low > 0 && offset < Unreadable[low - 1].Offset + Unreadable[low - 1].Length;
+            return low > 0 && Frames[low - 1] is { IsGap: false } frame && offset < frame.Offset + frame.Length ? frame : default;
         }
 
         // Whether any of the frame's bytes [position, position + length) comes from such a packet.

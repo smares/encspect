@@ -108,7 +108,8 @@ public class MpegAudioDamagedUnitsTests
     }
 
     // mpeg1-layer1-crc.mp1 is six frames of 256 bytes and 384 samples. The file is the six frames, a gap of 100 bytes and the six again with the CRC of the first of them changed: the first 480 samples after the gap are withheld
-    // as after a gap (the frame and 96 of the next), and the 480 after the failed frame count from the same place, so the larger is withheld, not their sum: 384 + 480 in all.
+    // as after a gap (the frame and 96 of the next), and the 480 after the failed frame count from the same place, so the larger is withheld, not their sum: 384 + 480. The frame
+    // before the gap, whose end no header follows, is left out too (384).
     [Fact]
     public void AFailedFrameRightAfterAGapWithholdsTheLargerOfTheTwoSpansNotTheirSum()
     {
@@ -118,8 +119,9 @@ public class MpegAudioDamagedUnitsTests
         (Report report, _) = Analyze("gap.mp1", data);
         StreamMeasurements m = report.Streams[0].Measurements!;
 
-        Assert.Equal(384 + 480, m.WithheldSamples);
+        Assert.Equal(384 + 384 + 480, m.WithheldSamples);
         Assert.Equal(480, m.WithheldByReason.AfterGap);
+        Assert.Equal(384, m.WithheldByReason[WithholdReason.DamagedFrame]);
         Assert.Equal(384, m.WithheldByReason[WithholdReason.ChecksumFailed]);
     }
 
@@ -285,6 +287,25 @@ public class MpegAudioDamagedUnitsTests
         Assert.Equal(384 + 480, m.WithheldSamples);
         Assert.Equal(m.WithheldSamples, m.WithheldByReason[WithholdReason.DamagedFrame] + m.WithheldByReason[WithholdReason.AfterGap]);
         Assert.True(m.WithheldByReason[WithholdReason.DamagedFrame] >= 384);
+    }
+
+    // A byte inserted into a frame of a later layer or with a CRC-16, which covers neither the samples nor the main data: no header follows where the frame ends, so the frame
+    // and what reads its bytes are left out, not only what comes after the lost sync.
+    [Theory]
+    [InlineData("external-ffmpeg-mp2.mp2", 5, -1, 1152)]
+    [InlineData("external-twolame-crc-stereo.mp2", 9, -1, 1152)]
+    [InlineData("external-lame380w-cbr.mp3", 2, 50, 2 * 1152)]
+    public void AFrameWhoseEndNoHeaderFollowsIsLeftOut(string name, int index, int at, int left)
+    {
+        byte[] data = File.ReadAllBytes(Path.Combine(Fixtures.FixtureDirectory, "mpeg-audio", name));
+        using var undamaged = new MemoryStream(data);
+        Node frame = Analyzer.CreateDefault().Analyze(name, undamaged, new AnalysisOptions()).Streams[0].Nodes.SelectMany(n => n.Children).Where(n => n.Kind == NodeKind.Frame).ElementAt(index);
+        int offset = (int)frame.Offset + (at >= 0 ? at : (int)frame.Length / 2);
+
+        (Report report, _) = Analyze(name, [.. data[..offset], 0x55, .. data[offset..]]);
+
+        Assert.Contains(report.Findings, f => f.Code == "mpeg-audio.sync-lost");
+        Assert.Equal(left, report.Streams[0].Measurements!.WithheldByReason[WithholdReason.DamagedFrame]);
     }
 
     // A frame the parser hands over as in doubt (main data from a frame that cannot be read or across lost sync): the decoders that build on the core leave out what

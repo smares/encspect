@@ -160,7 +160,7 @@ public sealed partial class MpegAudioParser
                 bool IsOtherMode(int v) => v >= 0 && v < audio.Count && audio[v] >= 0 && state.Build.Frames[audio[v]].Parsed.ChannelModeBits != entry.Parsed.ChannelModeBits;
                 // "Checksum failed" where a check failed (the MP3 frame's CRC-16, this lossless frame's or a later one's), "damaged frame" for every other ground.
                 bool failsCheck = fails || (u < audio.Count && entry.FailsCrc) || (lossless is not null && isBeforeFailed[u - 1]);
-                bool isSuspect = isThere && u < audio.Count && (entry.FailsCrc || mp3.IsDamaged || isAcrossGap || IsOtherMode(u - 1) || IsOtherMode(u + 1) || IsDamagedAfter(state.Build.Frames, audio[u])
+                bool isSuspect = isThere && u < audio.Count && (entry.FailsCrc || entry.IsInDoubt || mp3.IsDamaged || isAcrossGap || IsOtherMode(u - 1) || IsOtherMode(u + 1) || IsDamagedAfter(state.Build.Frames, audio[u])
                     || (u > 0 && u - 1 < stream.Frames.Count && proven?[u - 1] == false));
 
                 isSuspect |= lossless is not null && isBeforeFailed[u - 1];
