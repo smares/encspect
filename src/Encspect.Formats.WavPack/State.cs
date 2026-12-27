@@ -126,8 +126,6 @@ internal sealed class State(Source source, CancellationToken cancellation, Analy
 
     public int ExtraOnlyFirst { get; set; } = -1;
 
-    public int StereoBlocks { get; set; }
-
     public static readonly Category[] StereoCodings =
     [
         new("Left/right stereo", Explain.StatLeftRight) { Topic = Topics.MidSideStereo },

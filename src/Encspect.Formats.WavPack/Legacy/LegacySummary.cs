@@ -168,12 +168,8 @@ internal static partial class Legacy
             return;
         }
 
-        string channelMode = channels == 1 ? "Mono" : StereoOf(h, false) switch
-        {
-            "Mid/side stereo" => "Joint stereo (mid/side)",
-            "Adaptive stereo" => "Stereo, mid/side in some samples",
-            _ => "Stereo",
-        };
+        // Adaptive stereo codes some samples as mid/side.
+        string channelMode = channels == 1 ? "Mono" : StereoOf(h, false) is "Mid/side stereo" or "Adaptive stereo" ? "Joint stereo" : "Stereo";
         // A version 3 hybrid file asks the host for its correction file, which the host looks for beside it; the decoder is given it where it holds any bytes. A file the decoder refuses asks for none.
         Companion? companion = !placement.IsCompanion && placement.Refusal is null && AsksForCorrection(h) ? context.OpenCompanion(Pairing.Extension) : null;
         ByteReader? correction = CorrectionBytes(companion);

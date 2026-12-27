@@ -381,7 +381,7 @@ def manifest(data, a, regions, encoder, findings, pcm, decode, frame_limit=64, f
         "layout": wav_layout or {1: ["front center"], 2: ["front left", "front right"]}.get(a.channels),
         "sample_rate": a.rate,
         "channels": a.channels,
-        "channel_mode": {0: None, 1: "Mono", 2: "Mid/side stereo"}.get(a.channels, "Multichannel"),
+        "channel_mode": channel_mode(a.channels, [start_fields(data, a, i)[1] for i, (_, state) in enumerate(classify(data, a)) if state == "held"]),
         "samples": samples,
         "lost_samples": lost,
         "duration": samples / a.rate if a.rate else 0,
@@ -500,10 +500,20 @@ def old_frame_entries(data, a):
     return entries
 
 
-def old_stream_info(a, entries_bits, samples, lost=0, coded=None):
+def channel_mode(channels, specials):
+    """"Joint stereo" for two channels unless every frame's special codes (None where a frame has none) flag pseudo-stereo or silence, which code no mid/side."""
+    if channels != 2:
+        return {0: None, 1: "Mono"}.get(channels, "Multichannel")
+    mid_side = [special is None or ((special & 3) != 3 and not special & 4) for special in specials]
+    return "Stereo" if mid_side and not any(mid_side) else "Joint stereo"
+
+
+def old_stream_info(data, a, entries_bits, samples, lost=0, coded=None):
     layout = wav_header(a.header_data, a.channels)[0] or {1: ["front center"], 2: ["front left", "front right"]}.get(a.channels)
+    specials = [None if entry["special"] is None else int(entry["special"], 16)
+                for entry, (_, state) in zip(old_frame_entries(data, a), classify(data, a)) if state == "held"]
     return {"codec": "Monkey's Audio", "layout": layout, "sample_rate": a.rate, "channels": a.channels,
-            "channel_mode": {0: None, 1: "Mono", 2: "Mid/side stereo"}.get(a.channels, "Multichannel"), "samples": samples,
+            "channel_mode": channel_mode(a.channels, specials), "samples": samples,
             "lost_samples": lost, "duration": samples / a.rate if a.rate else 0, "bits_per_sample": a.bits,
             "average_bitrate": entries_bits * a.rate / (samples if coded is None else coded) / 1000 if (samples if coded is None else coded) and a.rate else None,
             "encoder": f"Monkey's Audio (file version {a.version // 1000}.{a.version % 1000 // 10:02d})"}

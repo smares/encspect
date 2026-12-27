@@ -31,7 +31,7 @@ every child of that name. A change file:
                    "to": ["Ogg", "Statistics", "Block Sizes"], "position": 0}],
       "changed": [{"path": ["MPEG Audio", "Statistics", "Channel Pairs"], "fields": ["value"],
                    "goldens": ["tests/fixtures/mpeg-audio/some.report.json"]},   # an entry may name the goldens it applies to, else it applies to all
-                  {"scope": "stream", "fields": ["samples", "duration"]},  # fields of every stream whose values may differ
+                  {"scope": "stream", "fields": ["samples", "duration"]},  # fields of every stream (a companion's too) whose values may differ
                   {"scope": "stream", "array": "series", "name": "Intensity Stereo Bound", "fields": ["quantity"]},  # fields of a stream's series of that name
                   {"scope": "finding", "code": "vorbis.end-trimming-large", "fields": ["message"]}],  # fields of every finding of the code
       "removed": [{"parent": ["ASF", "Data Object", "Windows Media Audio Voice", "Statistics"], "name": "Lost Samples",     # a node only the old report has;
@@ -262,7 +262,9 @@ def reverse_series_renames(report, renamed, old):
 def drop_changed(report, changed):
     for entry in changed:
         if entry.get("scope") == "stream":
-            for stream in report.get("streams", []):
+            # The streams of the file and those of its companions, such as a correction file's.
+            holders = [report, *report.get("companions", [])]
+            for stream in [stream for holder in holders for stream in holder.get("streams", [])]:
                 if "array" in entry:
                     for element in stream.get(entry["array"], []):
                         if element.get("name") == entry["name"]:

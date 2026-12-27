@@ -189,7 +189,7 @@ public class WavPackTests
     public void TheNewConfigBlockNamesTheSourceFormat(string name, string format) => Assert.Equal(format, Statistic(AnalyzeFixture(name), "Source Format"));
 
     [Theory]
-    [InlineData("external-lossless-16-stereo.wv", "Joint stereo (mid/side)")]
+    [InlineData("external-lossless-16-stereo.wv", "Joint stereo")]
     [InlineData("external-joint-stereo-off.wv", "Stereo")]
     [InlineData("external-lossless-16-mono.wv", "Mono")]
     [InlineData("external-lossless-51-16.wv", "Multichannel")]
