@@ -102,6 +102,8 @@ public class MeasuredBoundTests(ITestOutputHelper output)
     [InlineData("dts/external-ffmpeg-5.1-48k-768k.dts", "dts", DamageKind.FlippedUnit, 20, 49)]
     // Speex's trial decodes agree and part again: with one further disturbance in place of two, 44 LSB off.
     [InlineData("ogg/external-speexenc-nb-decaying-notes.spx", "speex", DamageKind.LostUnit, 121, -1)]
+    // The same for SILK: noise with level steps under a switched voice, 50 LSB off with one.
+    [InlineData("ogg/external-libopus-mono-silk-wb-level-steps.opus", "opus", DamageKind.LostUnit, 238, -1)]
     internal void WhatIsMeasuredAfterThisDamageIsTheUndamagedDecode(string file, string codec, DamageKind kind, int unit, int bit)
     {
         var bench = new DamageBench(Path.GetFileName(file), File.ReadAllBytes(Path.Combine(Fixtures.FixtureDirectory, file)), codec) { Bits = bit < 0 ? null : [bit] };

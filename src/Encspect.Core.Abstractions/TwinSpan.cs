@@ -6,11 +6,14 @@ namespace Encspect.Core;
 // beside the decode that is written, twin decodes start as it did and then get a loud disturbance in their memories, one of random signs and one a slow sine. The audio is
 // measured again once every twin has agreed with the written decode within 1 least significant bit of 16 for 100 ms of audio that codes a signal. A twin from the state before
 // the loss would not do: it lacks what the lost unit put into the memories, as the written decode does, and agrees by construction where that state was small or reset. Once
-// they agree, the twins are disturbed again, at the size of a rounding, and have to agree once more, rounds times over (each decoder's setting): in steady voiced signal a small difference settles on
+// they agree, the twins are disturbed again, at the size of a rounding, and have to agree once more, Rounds times over: in steady voiced signal a small difference settles on
 // one of several courses instead of dying out, and the twins can have fallen onto the written decode's. It is a test, not a proof: wrong states can agree. Positions are the stream's, in samples per channel.
-public sealed class TwinSpan(int sampleRate, int rounds)
+public sealed class TwinSpan(int sampleRate)
 {
     public const int Twins = 2;
+
+    // With one, cuts were off by up to 56 LSB in Speex's encodes of decaying notes and 69 LSB in SILK's of noise with level steps (the user, 2026-12-27).
+    public const int Rounds = 2;
 
     // A block whose written output peaks below this, in least significant bits of 16, adds nothing to the 100 ms: in a quiet pause every decode is within 1 of the others,
     // and the next onset raises what is left. A difference still starts the 100 ms again, quiet or not.
@@ -123,7 +126,7 @@ public sealed class TwinSpan(int sampleRate, int rounds)
 
                 if (agree && mayEnd && _calm >= _hold)
                 {
-                    if (_round < rounds)
+                    if (_round < Rounds)
                     {
                         _round++;
                         _isRoundDue = true;

@@ -6,15 +6,15 @@ Ogg, Speex, Vorbis, Opus.
 
 Scripts of `scripts/fixtures` that write this folder (docs/development.md): `make_ogg_fixtures.py`, `make_vorbis_opus_fixtures.py`, `make_external_ogg_fixtures.py`, `make_external_vorbis_opus_fixtures.py`.
 
-- Fixtures: 197.
-- With a manifest: 197, of which without a description: 151.
+- Fixtures: 198.
+- With a manifest: 198, of which without a description: 151.
 - Without a manifest: 0.
 
 Subfolders: [`damaged-units`](damaged-units/README.md), [`fuzz`](fuzz/README.md), [`hydrogenaudio`](hydrogenaudio/README.md), [`sample-kit`](sample-kit/README.md).
 
 Back to the [index of the folders](../README.md).
 
-## Written by an encoder (92)
+## Written by an encoder (93)
 
 - [`external-aotuv-b5.7-q5.ogg`](external-aotuv-b5.7-q5.ogg): Ogg; encoder: oggenc from vorbis-tools 1.4.2 with aoTuV b5.7's libvorbis (aotuv_tool.py).
   - No description yet.
@@ -109,6 +109,9 @@ Back to the [index of the folders](../README.md).
 - [`external-libopus-mono-silk-wb-10ms-pitched.opus`](external-libopus-mono-silk-wb-10ms-pitched.opus): Ogg Opus; encoder: opus_enc.c (opus_tool.py) with libopus 1.5.2.
   - libopus 1.5.2's encoder (opus_enc.c), voip, wideband SILK frames of 10 ms at 24 kbit/s, mono at 48 kHz on 0.8 s of harmonics of a 140 Hz pitch with vibrato (dtx_signal): voiced frames of two subframes at SILK's 16 kHz rate.
   - Alongside: [manifest](external-libopus-mono-silk-wb-10ms-pitched.expected.json), [report](external-libopus-mono-silk-wb-10ms-pitched.report.json), [decode golden](external-libopus-mono-silk-wb-10ms-pitched.decode.json).
+- [`external-libopus-mono-silk-wb-level-steps.opus`](external-libopus-mono-silk-wb-level-steps.opus): Ogg Opus; encoder: opus_enc.c (opus_tool.py) with libopus 1.5.2.
+  - libopus 1.5.2's encoder (opus_enc.c), voip, wideband SILK frames of 10 ms at 24 kbit/s, mono at 48 kHz on 5 s of low-passed noise whose level steps every 0.2 s, under voice-like bursts whose level switches every 80 ms (level_steps_signal): after a lost packet, decoders that have agreed once can part again.
+  - Alongside: [manifest](external-libopus-mono-silk-wb-level-steps.expected.json).
 - [`external-libopus-qext.opus`](external-libopus-qext.opus): Ogg Opus; encoder: opus_enc.c (opus_tool.py) with libopus 1.6.1, configured with --enable-qext and --enable-dred.
   - Stereo at 96 kHz (0.3 s, 320 kbit/s), coded by libopus 1.6.1 with Opus HD (--enable-qext, OPUS_SET_QEXT): extension 124 in the padding of its packets.
   - Alongside: [manifest](external-libopus-qext.expected.json), [report](external-libopus-qext.report.json), [decode golden](external-libopus-qext.decode.json).

@@ -27,9 +27,6 @@ internal sealed class FrameDecoder : IFrameDecoder
     // sample to charge (docs/design/decoders.md, "Opus").
     private const int CeltFrameUnits = 12000;
 
-    // How many times the trial decodes are disturbed again after they first agree (TwinSpan).
-    private const int TrialRounds = 1;
-
     // The samples of the concealment at a change of mode without redundancy (flags & 8), 5 ms at most: it draws on comfort noise and background levels that states never
     // converge to, so after a loss it is not measured for the rest of the stream.
     private const int Concealed = 240;
@@ -46,7 +43,7 @@ internal sealed class FrameDecoder : IFrameDecoder
     // left then right); null for the other families.
     private readonly float[]? _demix;
     private readonly int _decodedChannels;
-    private readonly TwinSpan _span = new(Rate, TrialRounds);
+    private readonly TwinSpan _span = new(Rate);
     private WithholdReason _spanReason;
     private int _stride;
 
