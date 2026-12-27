@@ -321,7 +321,9 @@ internal sealed partial class LegacyStreamDecoder : IFrameDecoder
         if (!_info.HasNoSampleCount && (_hitEnd || (_isEof && _done < _total)))
         {
             _info.UnprovenAs = _isCrcFailed ? WithholdReason.ChecksumFailed : WithholdReason.DamagedData;
-            _info.UnprovenReason = "the stream's data ends before its samples are decoded, so what was decoded may be wrong from anywhere on";
+            _info.UnprovenReason = _isCrcFailed
+                ? "the stream's data ends before its samples are decoded and the CRC of its audio fails, so what was decoded may be wrong from anywhere on"
+                : "the stream's data ends before its samples are decoded, so what was decoded may be wrong from anywhere on";
         }
     }
 

@@ -83,6 +83,9 @@ internal sealed class DamageBench
 
     public long Samples => _intact.Frames.Count == 0 ? 0 : _intact.Frames[^1].First + _intact.Frames[^1].Samples;
 
+    // The indices of the frames that are failed, in doubt or behind a gap.
+    private static IEnumerable<int> Flagged(Run run) => Enumerable.Range(0, run.Frames.Count).Where(i => run.Frames[i].IsFailed || run.Frames[i].FollowsGap);
+
     private sealed record Frame(long Start, long First, int Samples, IReadOnlyList<ByteRange> Ranges, bool IsFailed, bool FollowsGap)
     {
         public Dictionary<string, object>? Before { get; set; }
@@ -239,7 +242,7 @@ internal sealed class DamageBench
         Run damaged = Decode(file, damage, null, keepsState: true);
         Match match = Matched(damage, damaged);
         // What the undamaged file's frames are already in doubt for reveals nothing about the damage.
-        bool isRevealed = damaged.Frames.Count(f => f.IsFailed || f.FollowsGap) != _intact.Frames.Count(f => f.IsFailed || f.FollowsGap) || damaged.Frames.Count != _intact.Frames.Count;
+        bool isRevealed = damaged.Frames.Count != _intact.Frames.Count || !Flagged(damaged).SequenceEqual(Flagged(_intact));
         DamageOutcome plain = Compare(damage, damaged, _intact, match) with { IsRevealed = isRevealed };
         if (plain.Need == 0 || !isRevealed)
         {
