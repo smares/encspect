@@ -2,10 +2,10 @@
   "streams": [
     {
       "decoding": "Decoded",
-      "decodedSamples": 20736,
-      "withheldSamples": 11520,
+      "decodedSamples": 21888,
+      "withheldSamples": 12672,
       "withheldReasons": {
-        "noSurroundElement": 11520
+        "noSurroundElement": 12672
       },
       "isVerified": null,
       "checksums": [
@@ -17,12 +17,12 @@
         },
         {
           "name": "MP3 Surround CRC-12",
-          "stored": 18,
-          "checked": 18,
+          "stored": 19,
+          "checked": 19,
           "failed": 0
         }
       ],
-      "pcmSha256": "0c2220975a6e75633bf98e69a54d94fef4bb0248112250436d2de1fff0eaf86f"
+      "pcmSha256": "ecc730d9da6fdacc0a98b2b14c2fa263c26156e4e835ee9df4221f8fe3b6389b"
     }
   ],
   "findings": []
