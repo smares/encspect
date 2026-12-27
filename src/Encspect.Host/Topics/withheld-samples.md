@@ -17,4 +17,4 @@ references: Encspect's designs for lossy decoders (docs/design/lossy-decoders.md
 
 **How long.** After an overlapped transform or a filterbank the span is exact: one overlap or the filter's history, after which the output equals an undamaged decode. Recursive state has no exact span. Opus and Speex are decoded again from disturbed states and measured once the decodes agree: tested, not proved, and in steady tones possibly never again. Others use a specification's time or an estimate. A [bit reservoir](bit-reservoir) that reaches into unavailable frames holds back a frame the same way.
 
-**What you see.** A Withheld Samples figure with its reasons, and no finding of its own (a unit that failed to decode has one).
+**What you see.** A Withheld Samples figure with its reasons, and no finding (a unit that failed to decode has one).

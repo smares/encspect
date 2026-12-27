@@ -7,7 +7,10 @@ namespace Encspect.Tests.Core;
 public class TwinSpanTests
 {
     private const int Block = 40;
-    private const int AllRounds = (120 * TwinSpan.Rounds) + 100;
+    // Two, one more than the decoders set, so that the count is tested and not one disturbance alone.
+    private const int Rounds = 2;
+
+    private const int AllRounds = (120 * Rounds) + 100;
 
     // Compares one block: the second twin differs by 2 where apart says so and by 1 elsewhere, the first twin by nothing, and the signal is 10.
     private static int Compare(TwinSpan span, long position, Func<long, bool>? apart = null, int signal = 1000, bool mayEnd = true)
@@ -35,7 +38,7 @@ public class TwinSpanTests
 
     private static TwinSpan Open()
     {
-        var span = new TwinSpan(1000);
+        var span = new TwinSpan(1000, Rounds);
         span.Open();
         return span;
     }
@@ -123,14 +126,14 @@ public class TwinSpanTests
             }
         }
 
-        Assert.Equal(Enumerable.Range(1, TwinSpan.Rounds), rounds);
+        Assert.Equal(Enumerable.Range(1, Rounds), rounds);
         int[][] steps = [.. Enumerable.Range(1, 2).Select(round => Enumerable.Range(0, 100).Select(i => TwinSpan.Step(0, round, i, 8)).ToArray())];
         Assert.All(steps, one => Assert.True(one.Min() == -8 && one.Max() == 8));
         Assert.NotEqual(steps[0], steps[1]);
     }
 
     [Fact]
-    public void NothingIsLeftOutWithoutALoss() => Assert.Equal(0, Compare(new TwinSpan(1000), 0, _ => true));
+    public void NothingIsLeftOutWithoutALoss() => Assert.Equal(0, Compare(new TwinSpan(1000, Rounds), 0, _ => true));
 
     [Fact]
     public void TheTwoDisturbancesAreLoudAndDiffer()

@@ -77,7 +77,7 @@ No fixed span holds for a decoder that predicts from its own output: a pitch gai
 
 - Both trial decoders have stayed within 1 LSB of the first for 100 ms. Blocks that peak under 256 LSB don't add to the 100 ms.
 - CELT has decoded two frames that are not transient, or was reset, or the stream is SILK only.
-- Both were then disturbed once more, by about 1 LSB, and have again stayed within 1 LSB for 100 ms.
+- Both were then disturbed again, by about 1 LSB, and have again stayed within 1 LSB for 100 ms. Each decoder sets how many times (`TrialRounds`, 1 for both as built; [the figures](#recursive-decoders-trial-decoders-that-must-agree) compare more).
 
 A block is an Opus packet (up to 120 ms) or a Speex frame (20 ms), all channels together. A Speex stream that begins with a gap is measured only once the trial decoders agree. The 20 frames that Speex and the 80 ms that Opus do not write after a gap (Opus also after a frame of 0 bytes) are as before; an undamaged stream has nothing left out at its start.
 
@@ -125,7 +125,7 @@ The trial decoders of Opus take nothing from the written decode: they start from
 | --- | --- |
 | After a frame of no bytes or a mode change, the state from before the gap and a fresh start agree at once and are both wrong | trial decoders that start from a loud disturbance |
 | Differences that decode within 1 LSB in a pause and are raised by the next onset | blocks under 256 LSB don't add to the 100 ms |
-| SILK settling on another track after agreeing | the second, small disturbance and another 100 ms |
+| SILK settling on another track after agreeing | the small disturbance and another 100 ms |
 | CELT's energies, read by the next transient frame | the two frames that are not transient |
 | The same, where the two frames came right after the loss, while the energies were still off | they count anew from the first agreement |
 | Speex's running mean of submode 1 | the bounds |
@@ -158,7 +158,7 @@ WMA Voice keeps the older rule of the design (two decoders, one from the state b
 
 **Left out in long files:** 62 Ogg fixtures looped to 210 s, a loss about every 20 s (so a figure ends at about 20 s): Opus 42 files, median of the files' means 0.61 s, mean 4.27 s, 7 files never measured again between losses (3 pitched SILK, 4 ambisonics); Speex 20 files, 1.25 s and 1.60 s, largest 4.9 s.
 
-**How many times the trial decodes are disturbed again** (`TwinSpan.Rounds`), measured for the user's decision, with 1 as built. Signals of 20 s made by libspeex and libopus: decaying notes, tones, speech-like pulses and music; Speex in three qualities and narrowband to ultra-wideband, Opus at 16, 32 and 64 kb/s for voice and audio; each in mono and stereo. One lost unit per cut. The last row of Speex is the set on which the review found cuts off (decaying notes, quality 8, every unit). Off: a measured sample more than 4 LSB from the undamaged decode. The times are of the cuts with at least 10 s left, where one that is never measured again counts as the time left (so the 99 % and the mean are lower than in a longer file).
+**How many times the trial decodes are disturbed again** (`TrialRounds`), measured for the user's decision, with 1 as built. Signals of 20 s made by libspeex and libopus: decaying notes, tones, speech-like pulses and music; Speex in three qualities and narrowband to ultra-wideband, Opus at 16, 32 and 64 kb/s for voice and audio; each in mono and stereo. One lost unit per cut. The last row of Speex is the set on which the review found cuts off (decaying notes, quality 8, every unit; 10 of the 12 files of its script, without `rv-m2-notes` and `rv-m2-n2`). Off: a measured sample more than 4 LSB from the undamaged decode. The times are of the cuts with at least 10 s left, where one that is never measured again counts as the time left (so the 99 % and the mean are lower than in a longer file).
 
 | Signals | Rounds | Cuts | Measured again | Off | Largest, LSB | Left out, s: mean | median | 99 % | Never measured again |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
