@@ -64,6 +64,9 @@ internal sealed class DamageBench
         _intact = Decode(file, null, null);
     }
 
+    // Where set, the bits (from the unit's or packet's first, the most significant of each byte first) that FlippedUnit and FailedPacket flip, instead of seeded ones.
+    public long[]? Bits { get; init; }
+
     public int Units => _intact.Frames.Count;
 
     // A WAV file holds pairs of GSM 6.10 frames in 65 bytes, an AIFF-C file single ones in 33.
@@ -102,9 +105,27 @@ internal sealed class DamageBench
 
         public long Length { get; private set; }
 
-        public void Write(PcmBlock block)
+        // Every decoding session of the codec is watched: the next one's positions count on from a place of its own, so that both decodes keep them apart.
+        public const long Stride = 1L << 20;
+
+        public int Sessions;
+
+        public long Next;
+
+        public sealed class At(Run run, long offset) : IPcmSink
         {
-            int end = checked((int)block.Position + block.Length);
+            public void Write(PcmBlock block) => run.WriteAt(block, block.Position + offset);
+
+            public void End(long samples)
+            {
+            }
+        }
+
+        public void Write(PcmBlock block) => WriteAt(block, block.Position);
+
+        private void WriteAt(PcmBlock block, long position)
+        {
+            int end = checked((int)position + block.Length);
             if (Pcm.Length < block.Channels || Marks.Length < end)
             {
                 int size = Math.Max(Marks.Length, Math.Max(end, Marks.Length * 2));
@@ -122,7 +143,7 @@ internal sealed class DamageBench
 
             for (int c = 0; c < block.Channels; c++)
             {
-                Span<float> target = Pcm[c].AsSpan((int)block.Position, block.Length);
+                Span<float> target = Pcm[c].AsSpan((int)position, block.Length);
                 if (block.Format == SampleFormat.Integer)
                 {
                     ReadOnlySpan<int> integers = block.IntegerChannel(c);
@@ -137,7 +158,7 @@ internal sealed class DamageBench
                 }
             }
 
-            Marks.AsSpan((int)block.Position, block.Length).Fill(1);
+            Marks.AsSpan((int)position, block.Length).Fill(1);
             Length = Math.Max(Length, end);
         }
 
@@ -175,12 +196,11 @@ internal sealed class DamageBench
     {
         var run = new Run();
         IDecoder[] decoders = [.. DefaultParsers.Decoders.Select(d => d.Id == _codec ? new Watched(d is PlusVDecoder ? RepeatingNoise : d is Mp3ProDecoder ? new Mp3ProDecoder { ForComparison = true } : d, run, damage is { Kind: DamageKind.LostUnit } lost ? lost.Unit : -1, steps, keepsState) : d)];
-        ICodecParser[] codecs = [.. DefaultParsers.Codecs.Select(c => new DamagedPackets(c, run, damage))];
+        ICodecParser[] codecs = [.. DefaultParsers.Codecs.Select(c => new DamagedPackets(c, run, damage, Flip))];
         var analyzer = new Analyzer(DefaultParsers.Tags, DefaultParsers.Formats, codecs, decoders);
-        int sinks = 0;
         Report report = analyzer.Analyze(_name, new MemoryStream(file), new AnalysisOptions
         {
-            Decoding = new DecodeOptions { Output = stream => stream.CodecId == _codec && sinks++ == 0 ? run : null },
+            Decoding = new DecodeOptions { Output = stream => stream.CodecId == _codec ? new Run.At(run, run.Next) : null },
         });
         Assert.DoesNotContain(report.Findings, f => f.Code is "parse.failed" or "decode.failed" or "decode.budget-exceeded");
         run.End(run.Length);
@@ -248,8 +268,18 @@ internal sealed class DamageBench
     }
 
     // Between one and four flipped bits, half of the time among the first 40 bytes, where the headers and the side information are.
-    private static void Flip(byte[] data, long[] at, int seed)
+    private void Flip(byte[] data, long[] at, int seed)
     {
+        if (Bits is not null)
+        {
+            foreach (long bit in Bits)
+            {
+                data[at[bit / 8]] ^= (byte)(0x80 >> (int)(bit % 8));
+            }
+
+            return;
+        }
+
         var random = new Random(seed);
         int reach = random.Next(2) == 0 ? Math.Min(at.Length, 40) : at.Length;
         for (int flips = 1 + random.Next(4); flips > 0 && reach > 0; flips--)
@@ -375,7 +405,7 @@ internal sealed class DamageBench
     }
 
     // Hands the packets of the damaged stream on without the one lost, or with the bits of the one that fails flipped.
-    private sealed class DamagedPackets(ICodecParser real, Run run, Damage? damage) : ICodecParser
+    private sealed class DamagedPackets(ICodecParser real, Run run, Damage? damage, Action<byte[], long[], int> flip) : ICodecParser
     {
         private static readonly FieldInfo Packets = typeof(CodecContext).GetField("<Packets>k__BackingField", BindingFlags.Instance | BindingFlags.NonPublic)!;
 
@@ -408,7 +438,7 @@ internal sealed class DamageBench
                 {
                     run.DamagedAt = packet.FileStart;
                     byte[] data = packet.Data.ToArray();
-                    Flip(data, [.. Enumerable.Range(0, data.Length).Select(i => (long)i)], f.Seed);
+                    flip(data, [.. Enumerable.Range(0, data.Length).Select(i => (long)i)], f.Seed);
                     yield return Copy(packet, data, followsGap: packet.FollowsGap, fails: true);
                 }
                 else
@@ -443,16 +473,12 @@ internal sealed class DamageBench
 
         public IFrameDecoder Open(DecodeContext context)
         {
-            if (run.SampleRate != 0)
-            {
-                return real.Open(context);
-            }
-
-            run.SampleRate = -1;
+            long offset = run.Sessions++ * Run.Stride;
             Frames? frames = null;
             frames = new Frames(real.Open(new DecodeContext(context.Setup, context.CancellationToken, context.AddFinding, format =>
             {
-                run.SampleRate = format.SampleRate;
+                run.SampleRate = run.SampleRate == 0 ? format.SampleRate : run.SampleRate;
+                run.Next = offset;
                 return context.DeclareOutput(format);
             }, units =>
             {
@@ -460,13 +486,13 @@ internal sealed class DamageBench
                 context.AddWork(units);
             }, () => context.LentBuffers, context.Withhold, (position, samples, reason) =>
             {
-                run.LeftOut.Add((position, position + samples));
+                run.LeftOut.Add((position + offset, position + samples + offset));
                 context.WithholdFromMeasurements(position, samples, reason);
-            }, context.BreakMeasurements)), run, lost, steps, keepsState);
+            }, context.BreakMeasurements)), run, lost, steps, keepsState, offset);
             return frames;
         }
 
-        private sealed class Frames(IFrameDecoder decoder, Run run, int lost, Steps? steps, bool keepsState) : IFrameDecoder
+        private sealed class Frames(IFrameDecoder decoder, Run run, int lost, Steps? steps, bool keepsState, long offset) : IFrameDecoder
         {
             private bool _isAfterLoss;
             private bool _isWaiting;
@@ -493,7 +519,7 @@ internal sealed class DamageBench
             {
                 CodedFrame handed = _isAfterLoss ? frame with { FollowsGap = true } : frame;
                 _isAfterLoss = run.Frames.Count == lost;
-                run.Frames.Add(new Frame(frame.Bytes.FileStart, frame.FirstSample, frame.Samples, frame.Bytes.FileRanges(), frame.FailsChecksum, handed.FollowsGap));
+                run.Frames.Add(new Frame(frame.Bytes.FileStart, frame.FirstSample + offset, frame.Samples, frame.Bytes.FileRanges(), frame.FailsChecksum, handed.FollowsGap));
                 _isWaiting = !_isAfterLoss;
                 if (_isAfterLoss)
                 {
@@ -503,13 +529,14 @@ internal sealed class DamageBench
                 // The host leaves out a unit that fails its checksum itself.
                 if (frame.FailsChecksum)
                 {
-                    run.LeftOut.Add((frame.FirstSample, frame.FirstSample + frame.Samples));
+                    run.LeftOut.Add((frame.FirstSample + offset, frame.FirstSample + offset + frame.Samples));
                 }
 
                 return decoder.Decode(handed);
             }
 
-            public IReadOnlyList<ChecksumResult> Finish(DecodeEnd end) => decoder.Finish(end);
+            // Where the unit lost is the last one, no unit after it follows a gap: the decoder is told at the end, as a parser tells it.
+            public IReadOnlyList<ChecksumResult> Finish(DecodeEnd end) => decoder.Finish(run.Frames.Count == lost + 1 ? end with { EndsAtLoss = true } : end);
         }
     }
 

@@ -71,6 +71,9 @@ internal sealed record UsacElementLayout
     // The uniDrcConfig() of a DRC extension element (type 4), where its configuration holds one.
     public MpegDrcConfig? Drc { get; init; }
 
+    // The channels of the channel element whose DRC configuration libfdk-xhe-aac writes as this element's (FdkEncoder.DrcChannels), 0 where it is another.
+    public int FdkDrcChannels { get; init; }
+
     public int Channels => Kind switch { "CPE" => 2, "SCE" or "LFE" => 1, _ => 0 };
 }
 
