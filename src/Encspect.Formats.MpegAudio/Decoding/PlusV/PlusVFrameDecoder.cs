@@ -104,7 +104,7 @@ internal sealed class PlusVFrameDecoder : IFrameDecoder
         if (frame.FailsChecksum)
         {
             _failed = SkippedFrames + 1;
-            _failedSecond = isTwoChannel ? _failed : _failedSecond;
+            _failedSecond = _failed;
         }
 
         bool isFailedSecond = isTwoChannel && Step(ref _failedSecond);

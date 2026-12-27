@@ -174,10 +174,8 @@ internal sealed class FrameDecoder : IFrameDecoder
         if (frame.FailsChecksum)
         {
             _dependentLeft = isLayer3 ? Layer3WithheldAfterGap : _plan is null ? Layer12WithheldAfterGap : MultichannelWithheldAfterGap;
-            if (frameChannels == 2)
-            {
-                _dependentSecondLeft = _dependentLeft;
-            }
+            // Whatever channels the frame reads: its header may be what is wrong, and in a stream of mono and stereo frames the second channel's state is from before it then.
+            _dependentSecondLeft = _dependentLeft;
         }
 
         return written;

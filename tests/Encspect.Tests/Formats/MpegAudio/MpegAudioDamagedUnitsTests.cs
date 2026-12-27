@@ -238,6 +238,20 @@ public class MpegAudioDamagedUnitsTests
         Assert.Equal(384 + 480 + 480, report.Streams[0].Measurements!.WithheldSamples);
     }
 
+    // The mode of the failed frame may be what is wrong: read as mono, it still leaves the second channel's state as it was before it.
+    [Fact]
+    public void AFailedFrameReadAsMonoAlsoWithholdsAtTheNextStereoFrame()
+    {
+        (byte[][] frames, int failed) = SwitchFrames();
+        byte[][] protectedFrames = [.. frames.Select(WithCrc)];
+        protectedFrames[failed][3] |= 0xC0;
+
+        (Report report, _) = Analyze("switch.mp1", [.. protectedFrames.SelectMany(f => f)]);
+
+        Assert.Equal(1, report.Streams[0].Verification!.Checksums.Single().Failed);
+        Assert.Equal(384 + 480 + 480, report.Streams[0].Measurements!.WithheldSamples);
+    }
+
     // A Layer I frame with protection_bit 0 and the CRC-16 of ISO/IEC 11172-3 2.4.3.1 over the header's last two bytes and the bit allocations (16 bytes a channel).
     private static byte[] WithCrc(byte[] frame)
     {

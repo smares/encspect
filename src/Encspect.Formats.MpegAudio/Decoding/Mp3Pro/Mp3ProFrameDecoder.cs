@@ -201,7 +201,7 @@ internal sealed class Mp3ProFrameDecoder : IFrameDecoder
             SecondCore(ref _lostSecond, ref _lostTail, !header.IsMono);
             SecondCore(ref _failedSecond, ref _failedTail, !header.IsMono);
             _gapTail = _crcTail = _headTail = false;
-            if (frame.FailsChecksum && !header.IsMono)
+            if (frame.FailsChecksum)
             {
                 _failedSecond = CoreDependentFrames;
             }
@@ -347,7 +347,7 @@ internal sealed class Mp3ProFrameDecoder : IFrameDecoder
         _gapTail = _crcTail = _headTail = false;
 
         isCoreSpan |= SecondCore(ref _failedSecond, ref _failedTail, isTwoChannel);
-        if (frame.FailsChecksum && isTwoChannel)
+        if (frame.FailsChecksum)
         {
             _failedSecond = CoreDependentFrames;
         }
