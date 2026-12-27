@@ -354,6 +354,22 @@ public class MpegAudioDamagedUnitsTests
         Assert.True(report.Streams[0].Measurements!.WithheldByReason[WithholdReason.DamagedFrame] >= count * samples);
     }
 
+    // The first frames' headers lost: what starts behind them starts late, and its start is left out as after a gap.
+    [Theory]
+    [InlineData("external-cro2-stereo.mp1", 1)]
+    [InlineData("external-ffmpeg-mp2.mp2", 0)]
+    public void AStreamThatStartsBehindDamagedFramesLeavesItsStartOut(string name, int index)
+    {
+        byte[] data = File.ReadAllBytes(Path.Combine(Fixtures.FixtureDirectory, "mpeg-audio", name));
+        using var undamaged = new MemoryStream(data);
+        Node[] frames = [.. Analyzer.CreateDefault().Analyze(name, undamaged, new AnalysisOptions()).Streams[0].Nodes.SelectMany(n => n.Children).Where(n => n.Kind == NodeKind.Frame)];
+        data.AsSpan((int)frames[0].Offset, (int)(frames[index].Offset + frames[index].Length - frames[0].Offset)).Clear();
+
+        (Report report, _) = Analyze(name, data);
+
+        Assert.True(report.Streams[0].Measurements!.WithheldByReason.AfterGap > 0);
+    }
+
     // A frame the parser hands over as in doubt (main data from a frame that cannot be read or across lost sync): the decoders that build on the core leave out what
     // depends on it as "damaged frame", not as "checksum failed".
     [Theory]

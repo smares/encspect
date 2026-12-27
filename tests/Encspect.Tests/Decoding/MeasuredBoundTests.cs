@@ -155,7 +155,8 @@ public class MeasuredBoundTests(ITestOutputHelper output)
             {
                 // The first packets of an Ogg stream are its headers; a unit lost before the format is recognized makes a stream that starts later.
                 bool isPacket = kind is DamageKind.LostPacket or DamageKind.FailedPacket;
-                int from = isPacket ? 3 : kind == DamageKind.LostUnit ? 1 : 4;
+                // MPEG audio is swept from its first unit on: a stream's start there follows from its own frames alone.
+                int from = one.Codec is "mpeg-audio" or "mp3pro" or "mp3v" or "mp3surround" or "mp3hd" ? 0 : isPacket ? 3 : kind == DamageKind.LostUnit ? 1 : 4;
                 int units = isPacket ? bench.Packets : kind == DamageKind.ZeroedGsmBlock ? bench.GsmBlocks : bench.Units;
                 int count = Math.Min(isSweep ? places : CommittedPlaces, units - from);
                 for (int i = 0; i < count; i++)

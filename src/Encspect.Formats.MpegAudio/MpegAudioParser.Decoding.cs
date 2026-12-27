@@ -109,7 +109,8 @@ public sealed partial class MpegAudioParser
         {
             Settle(state, index);
             _starts.Add(index);
-            bool isAfterGap = PendingGap && (Streams > 0 || state.Build.AreRecords) && !FollowsPadding(state, index);
+            // The first stream too: bytes before it that are no frame's can be its damaged first frames.
+            bool isAfterGap = PendingGap && !FollowsPadding(state, index);
             if (isAfterGap)
             {
                 _afterGap.Add(index);
@@ -256,7 +257,7 @@ public sealed partial class MpegAudioParser
                         IsDamaged = (facts.Problems & WalkProblems.HuffmanOverrun) != 0,
                         FailsChecksum = doubt == WithholdReason.ChecksumFailed,
                         IsInDoubt = doubt == WithholdReason.DamagedFrame,
-                        FollowsGap = FollowsGapAt(StreamStart, PendingGap, first0),
+                        FollowsGap = PendingGap,
                     });
                 }
             }
@@ -281,7 +282,7 @@ public sealed partial class MpegAudioParser
                         IsUnreadable = !isReadable || lent.IsEmpty,
                         FailsChecksum = doubt == WithholdReason.ChecksumFailed,
                         IsInDoubt = doubt == WithholdReason.DamagedFrame,
-                        FollowsGap = FollowsGapAt(StreamStart, PendingGap, first0),
+                        FollowsGap = PendingGap,
                     });
                 }
             }
@@ -289,10 +290,6 @@ public sealed partial class MpegAudioParser
             PendingGap = false;
             return (codedLines, overruns, intensityLine, isLost);
         }
-
-        // Bytes between a VBR header frame and the first audio frame are no lost frame, as leading junk is none; after a lost or failed first frame the host marks the
-        // next one itself.
-        private bool FollowsGapAt(int start, bool isPending, long firstSample) => isPending && (firstSample > 0 || _afterGap.Contains(start));
 
         // Decides a held stream from the frame records before end.
         public void Settle(StreamState state, int end)
@@ -370,7 +367,7 @@ public sealed partial class MpegAudioParser
                     return;
                 }
 
-                if (FeedLayer3(Session, state, entry, header, position, header.Samples, FollowsGapAt(StreamStart, isPending, position)))
+                if (FeedLayer3(Session, state, entry, header, position, header.Samples, isPending))
                 {
                     frames.Set(i, entry with { IsInDoubt = true });
                 }
@@ -450,7 +447,7 @@ public sealed partial class MpegAudioParser
                     long firstSample = position;
                     position += header.Samples;
                     PairedFrame? pair = plan is not null && state.Build.Extension is { IsDecodable: true } extension && extension.StreamStart == start ? extension.Find(entry.Offset) : null;
-                    if (FeedLayer2(session, state, entry, header, plan, pair, firstSample, FollowsGapAt(start, isPending || state.Build.FollowsLoss(entry.Offset), firstSample)))
+                    if (FeedLayer2(session, state, entry, header, plan, pair, firstSample, isPending || state.Build.FollowsLoss(entry.Offset)))
                     {
                         frames.Set(i, entry with { IsUnreadable = true });
                     }
@@ -541,7 +538,7 @@ public sealed partial class MpegAudioParser
                     IsUnreadable = !isReadable,
                     FailsChecksum = entry.FailsCrc || pair is { FailsCrc: true } || state.Build.FailsContainerCheck(entry.Offset, entry.Length),
                     IsInDoubt = entry.IsInDoubt,
-                    FollowsGap = FollowsGapAt(start, isPending || state.Build.FollowsLoss(entry.Offset), firstSample),
+                    FollowsGap = isPending || state.Build.FollowsLoss(entry.Offset),
                 });
                 isPending = false;
             }
@@ -654,7 +651,7 @@ public sealed partial class MpegAudioParser
                         spatial.Current = surround!.FindRecord(i);
                     }
 
-                    if (FeedLayer3(session, state, entry, header, firstSample, header.Samples * scale, FollowsGapAt(start, isPending || state.Build.FollowsLoss(entry.Offset), firstSample), spatial is not null))
+                    if (FeedLayer3(session, state, entry, header, firstSample, header.Samples * scale, isPending || state.Build.FollowsLoss(entry.Offset), spatial is not null))
                     {
                         frames.Set(i, entry with { IsInDoubt = true });
                     }
