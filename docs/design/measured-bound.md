@@ -109,7 +109,7 @@ No fixed span holds for a decoder that predicts from its own output: a pitch gai
 
 | Point | Decision | How, or why not |
 | --- | --- | --- |
-| A failed unit's header (AAC-ELD v2, 7 of 60 flips, 27.7 s) | build | read the units after it with the last trusted header; if they end cleanly under it, keep it and drop the failed unit's. If both headers read cleanly, the doubt stays |
+| A failed unit's header (AAC-ELD v2, 7 of 60 flips, 27.7 s) | not built | it would have the parser read the units after a failed one twice and pick the header by how they end, so that a checksum changes what the parser reads and reports; the gain is for flipped bits in a header alone |
 | Failed CRC-16 in streams of mono and stereo frames | build | the frame starts the second channel's span whatever mode it reads, in the MPEG decoder, mp3PRO and MP3+V |
 | ACELP with an unknown gain (26.6 LSB) and the endless taint (61 s where 0.3 s differ) | build | the two decodes above, in place of the taint. `xhe-fdk-mono-rap1` (608 LSB) is probably the same cause. Not tried on xHE-AAC yet |
 | MPEG Surround parameters (30 s where nothing differs) | not built | trusting each kind of parameter on its own, once coded across frequency, left out as much as before (ISO's MPEG Surround 2-1-2 and low delay streams): the streams code a kind along time until an independent frame |
@@ -129,7 +129,7 @@ Each part takes its cases' `Known` out of the test. All but the last are indepen
 1. **Opus and Speex:** the two decodes as a shared helper of the decoders. First, because it changes the most files.
 2. **MPEG audio:** the bit reservoir, free format, the failed CRC-16, Layer I, MP3+V's next frame, mp3PRO's sequences. One part, since they share the frame loop.
 3. **E-AC-3 and DTS:** pre-noise, enhanced coupling, dropped units. Built.
-4. **AAC:** failed header, MPEG Surround parameters, PVC. These only shorten spans.
+4. **AAC:** PVC. Built; it only shortens spans. The failed header and the MPEG Surround parameters are not built (above).
 5. **WMA Professional, GSM 6.10 and the cut Matroska file.** Built.
 6. **mp3HD's numbering.**
 7. **WavPack 3.**
