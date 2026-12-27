@@ -402,6 +402,7 @@ internal static class Explain
     public const string Enhancement = "An extension carried in the ancillary data of every frame, found by its signature.";
     public const string EnhancementBytes = "The ancillary bytes that carry the extension.";
     public const string MixedEnhancement = "An extension carried in the ancillary data of the frames, named by its elements' checksums; other frames of the stream carry MP3+V data.";
+    public const string ElementEnhancement = "An extension carried in the ancillary data of the frames, named by its elements' checksums: not every frame holds its signature.";
     public const string MixedEnhancementBytes = "The ancillary bytes of the stream, those of the frames with MP3+V data included.";
     public const string SurroundDownmix = "The channels the MP3 frames carry: the downmix that decoders without MP3 Surround support play.";
     public const string SurroundOutput = "The channels the elements' levels restore from the downmix, which are decoded and measured here.";

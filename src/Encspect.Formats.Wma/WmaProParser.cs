@@ -112,6 +112,7 @@ public sealed class WmaProParser : ICodecParser
             {
                 if (isRecorded)
                 {
+                    tally.CompleteFrame();
                     ProReport.AddSizes(p.FrameLength, p.MinSubframe, sizes, tally.FrameSizes!);
                     reuse.Add(System.Runtime.InteropServices.CollectionsMarshal.AsSpan(tally.FrameReuse));
                     layers?.Add(System.Runtime.InteropServices.CollectionsMarshal.AsSpan(tally.FrameLayer!));

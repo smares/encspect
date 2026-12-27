@@ -47,6 +47,7 @@ internal sealed class Mp3ProFrameDecoder : IFrameDecoder
     private Tracker _gap;
     private Tracker _crc;
     private bool _keepsWide;
+    private bool _isNarrowDue;
     // The frames before the first accepted header and the settle frames after it: written, and left out of the measurements as "no SBR header".
     private Tracker _head;
     private int _chirpSpan;
@@ -139,6 +140,9 @@ internal sealed class Mp3ProFrameDecoder : IFrameDecoder
         int previous = _plan.Current - 1;
         // The tables stay unbuilt after a header whose tables cannot be built, as before a first header, so the slot-coded blocks above the top band that follow the previous header again are written, as Musicmatch 10 writes them.
         _keepsWide = frame.FollowsGap && previous >= 0 && previous < _plan.Scan.Records.Count && _plan.Scan.Records[previous].Reason == SbrReason.TablesNotBuilt;
+        // Where the last element read carries a continuity bit of 0, Musicmatch 10 does not widen the range at an unbuildable header (black box, docs/development.md): the next frame with tables is
+        // narrow again. An element that fails its checksum does not count.
+        _isNarrowDue |= _keepsWide && LastReadClearsContinuity(previous);
         if (gap)
         {
             _lostSecond = CoreDependentFrames;
@@ -203,7 +207,7 @@ internal sealed class Mp3ProFrameDecoder : IFrameDecoder
             }
 
             // The core is not restarted, so only the lost frame's QMF tail reaches the next frame; the frame after a second channel's failure waits for the channel's values coded across frequency as after a gap.
-            (_gap.Minimum, _gap.Tight) = (Math.Max(1, left), record.Reason == SbrReason.Range);
+            (_gap.Minimum, _gap.Tight) = (Math.Max(1, left), record.Reason is SbrReason.Range or SbrReason.Border);
             _gapSecond = _gap;
             _gapSecond.Minimum = Math.Max(1, leftSecond);
             Mp3ProBands lostTables = _plan.Scan.Tables[record.Header];
@@ -241,6 +245,15 @@ internal sealed class Mp3ProFrameDecoder : IFrameDecoder
         }
 
         _keepsWide &= !isActive;
+        if (isActive && _isNarrowDue)
+        {
+            _isNarrowDue = false;
+            foreach (Mp3ProChannel channel in _bands)
+            {
+                channel.SetNarrow();
+            }
+        }
+
         for (int c = 0; c < coreChannels; c++)
         {
             if (isActive)
@@ -555,6 +568,20 @@ internal sealed class Mp3ProFrameDecoder : IFrameDecoder
         }
 
         return withheld;
+    }
+
+    private bool LastReadClearsContinuity(int before)
+    {
+        for (int i = before - 1; i >= 0; i--)
+        {
+            SbrFlags flags = _plan.Scan.Records[i].Flags;
+            if ((flags & (SbrFlags.Readable | SbrFlags.CrcFailed)) == SbrFlags.Readable)
+            {
+                return (flags & SbrFlags.ContinuityClear) != 0;
+            }
+        }
+
+        return false;
     }
 
     private Mp3ProBands FieldOne(SbrCapture capture)

@@ -177,6 +177,8 @@ EXPLAINED = {
                                          "ffmpeg": "FFmpeg 6.1.1 starts region 1 at line 72 and so differs from the analyzer (largest 0.0151 of full scale); mpg123 starts it at line 108; every granule of the file differs from both references, so the entries cover the whole file"},
     "derived-musicmatch10-mp3pro-44k-cbr64-border-mismatches.mp3": {"ffmpeg": R4},
     "derived-musicmatch10-mp3pro-44k-cbr64-crossover-above-band-32.mp3": {"ffmpeg": R4},
+    "derived-musicmatch10-mp3pro-44k-cbr64-continuity-clear-then-no-element.mp3": {"ffmpeg": R4},
+    "derived-musicmatch10-mp3pro-44k-cbr64-two-border-mismatches.mp3": {"ffmpeg": R4},
     "external-musicmatch10-mp3pro-44k-cbr40.mp3": {"ffmpeg": R4},
     "external-audition3-mp3pro-44k-cbr64.mp3": {"ffmpeg": R4},
     "external-audition3-mp3pro-44k-cbr64-legacy.mp3": {"ffmpeg": R4},
@@ -454,6 +456,8 @@ FFMPEG_RANGES = {
     # The two MPEG-2 files (l3codeca 1.9 and l3codecp 3.4, joint stereo with mid/side and intensity stereo together) differ for the two causes in R2; their ranges are the granules where they show.
     "derived-musicmatch10-mp3pro-44k-cbr64-border-mismatches.mp3": [[90432, 93888], [95040, 96768]],
     "derived-musicmatch10-mp3pro-44k-cbr64-crossover-above-band-32.mp3": [[90432, 93888], [95040, 96768]],
+    "derived-musicmatch10-mp3pro-44k-cbr64-continuity-clear-then-no-element.mp3": [[90432, 93888], [95040, 96768]],
+    "derived-musicmatch10-mp3pro-44k-cbr64-two-border-mismatches.mp3": [[90432, 93888], [95040, 96768]],
     "external-musicmatch10-mp3pro-44k-cbr40.mp3": [[1728, 3456], [89856, 93888], [95616, 99648], [101376, 104832], [105984, 110592], [111744, 112320]],
     "external-audition3-mp3pro-44k-cbr64.mp3": [[90432, 93888], [95040, 99648], [101376, 104832], [105984, 110592]],
     "external-audition3-mp3pro-44k-cbr64-legacy.mp3": [[90432, 93888], [95040, 99648], [101376, 104832], [105984, 110592]],
