@@ -35,7 +35,7 @@ Back to the [index of the folders](../../README.md).
   - Built elements that use every prefix code of the 16 level books and the 16 coherence books, with escaped pairs, both directions and both pairings.
   - Alongside: [manifest](elements-every-code.expected.json), [decode golden](elements-every-code.decode.json).
 - [`elements-invalid.mp3`](elements-invalid.mp3): MPEG audio; derived from `none` by `surround_elements.py`.
-  - Built elements with a right CRC-12 that break a rule: a level out of range, filling bits that are not 0, data that end early in each block and a coherence value above 7.
+  - Built elements with a right CRC-12 that break a rule: a level out of range, filling bits that are not 0, data that end early in each block, a coherence value above 7 and a group number above its range.
   - Alongside: [manifest](elements-invalid.expected.json), [decode golden](elements-invalid.decode.json).
 - [`elements-missing.mp3`](elements-missing.mp3): MPEG audio; derived from `none` by `surround_elements.py`.
   - Built elements with differences over time next to a first frame without an element, a missing one and one with a failed CRC-12, and a mono frame.
