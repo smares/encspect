@@ -1,5 +1,5 @@
 {
- "description": "The first 168 frames of Musicmatch's mp3PRO 64 kbps encode (MPEG-2 Layer III, 22,050 Hz, joint stereo) with the mp3PRO element of these frames changed: frame 37, the continuity bit cleared, the CRC recomputed; frame 38, the header's crossover band set to 6, which puts the crossover at band 36, the CRC recomputed.",
+ "description": "The first 168 frames of MusicMatch's mp3PRO 64 kbps encode (MPEG-2 Layer III, 22,050 Hz, joint stereo) with the mp3PRO element of these frames changed: frame 37, the continuity bit cleared, the CRC recomputed; frame 38, the header's crossover band set to 6, which puts the crossover at band 36, the CRC recomputed.",
  "crosscheck": false,
  "derived": {
   "from": "mp3pro/external-musicmatch10-mp3pro-44k-cbr64.mp3",
@@ -11,7 +11,7 @@
   ]
  },
  "encoder": {
-  "tool": "Musicmatch Jukebox 10 encoder plug-in (the source file's encoder)",
+  "tool": "MusicMatch Jukebox 10 encoder plug-in (the source file's encoder)",
   "info_frame": false,
   "version": "2",
   "layer": 3,

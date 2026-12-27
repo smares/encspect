@@ -281,7 +281,7 @@ internal sealed class Ac3Analysis
             {
                 // Only the dependent substreams differ from the program this feed belongs to: the new program is a new decoding session.
                 p.Region.Node ??= RegionNodeFactory?.Invoke(header);
-                feed = new DecodeFeed(_context, p.Region.Node ?? _streamNode ?? throw new InvalidOperationException("A decoding needs a node for the stream"), header, p.HeaderBytes, offset) { GapsSeen = _gaps, StartsLate = true };
+                feed = new DecodeFeed(_context, p.Region.Node ?? _streamNode ?? throw new InvalidOperationException("A decoding needs a node for the stream"), header, p.HeaderBytes, offset, startsLate: true) { GapsSeen = _gaps };
             }
 
             program.Feed = feed;
@@ -366,10 +366,9 @@ internal sealed class Ac3Analysis
         else if (_programs.Count < MaxStreams && (header.IsEac3 ? header.Fscod != 3 : header.Bsid <= 8))
         {
             region.Node ??= RegionNodeFactory?.Invoke(header);
-            feed = new DecodeFeed(_context, region.Node ?? _streamNode ?? throw new InvalidOperationException("A decoding needs a node for the stream"), header, _buffer, offset)
+            feed = new DecodeFeed(_context, region.Node ?? _streamNode ?? throw new InvalidOperationException("A decoding needs a node for the stream"), header, _buffer, offset, StartsLate(id))
             {
                 GapsSeen = _gaps,
-                StartsLate = StartsLate(id),
             };
         }
         else
