@@ -52,6 +52,10 @@ class NyquistEdgeModelTests(unittest.TestCase):
         frames, levels = brickwall(470)  # 11,025 Hz in a 24,000 Hz stream: the next band would start at row 514
         self.assertIsNotNone(model.edge(frames, levels, 24000, 22050))
 
+    def test_half_a_band_above_N_counts_row_506(self):
+        self.assertIn(11025, model.candidates(12140))  # W is 84 rows, and 42 are left: 465 to 506
+        self.assertNotIn(11025, model.candidates(12130))
+
     def test_half_of_the_frames_with_signal(self):
         frames, levels = brickwall(470)
         flat = [1.0] * 512

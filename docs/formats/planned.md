@@ -127,6 +127,7 @@ FFmpeg is the only detailed public source of each, so each is built clean-room, 
 | Format | What | Second way to confirm |
 | --- | --- | --- |
 | ATRAC3, ATRAC3plus | `.oma`/`.aa3`, `.at3`, and ATRAC in WAV | Sony's command-line at3tool (the PSP and PS3 builds Rarewares keeps), which also writes the fixtures; SonicStage |
+| ATRAC1 | MiniDisc, `.aea` | atracdenc, an ATRAC1 encoder and decoder under the LGPL, if its decoder proves independent of FFmpeg's |
 | RealAudio | the RealMedia container with Cook, RealAudio 14.4 and 28.8, and RealAudio Lossless | RealPlayer and RealProducer; for the lossless one the original |
 | ACELP.net | Sipro Lab Telecom's speech codec (format tag 0x0130; RealAudio's `sipr`), as one codec parser for ASF, WAV and RealMedia (the lead, 2026-11-27). Today only its header is shown (`asf.codec-not-analyzed`). The private sample kit holds Windows Media Encoder 9's four modes (5, 6.5, 8.5 and 16 kbit/s) and Windows Media Encoder 7.1's 6.5 kbit/s profile | the decoder of older Windows versions |
 | TwinVQ | `.vqf`; fixtures from NTT's encoder and, as a second encoder, Yamaha's SoundVQ 2.60b9 (Rarewares), whose terms are not stated, so it is run by hand and its output is not committed unless they allow it | NTT's and Yamaha's players |
@@ -134,7 +135,7 @@ FFmpeg is the only detailed public source of each, so each is built clean-room, 
 | OSQ | WaveLab's lossless format | the original WAV, given an encode of our own from WaveLab |
 
 - **Scope:** first header and frame level, then the decoder.
-- **Without a known second way:** Nellymoser and ATRAC1, [not planned](../plan.md#not-planned).
+- **Without a known second way:** Nellymoser, [not planned](../plan.md#not-planned).
 
 ### Game and console audio
 
@@ -192,7 +193,7 @@ The details of the plan's items that are not formats and have no design of their
 
 ### Columns the user chooses
 
-- **What:** which columns the GUI's file list shows, with a set per format and the fields the formats share (after 0.6, a design first).
+- **What:** which columns the GUI's file list shows, with a set per format and the fields the formats share (0.7, a design first).
 - **Merged tag columns:** an "Artist" from ID3v1, ID3v2, APEv2, Vorbis comments or MP4 metadata, whichever the file holds, with a rule for tags that disagree.
 - **The CSV export:** what it does with the chosen columns.
 

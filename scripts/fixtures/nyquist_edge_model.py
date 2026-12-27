@@ -184,12 +184,11 @@ def mean(values):
 
 
 def candidates(rate):
-    """The lower rates tested: under the stream's rate, N at least 2 kHz and at least W / 2 rows under row 506."""
+    """The lower rates tested: under the stream's rate, N at least 2 kHz and at least half of W rows, rounded up, from the first row above N through row 506."""
     if rate < 8000:
         return []
     w = band_width(rate)
-    # Reading: the distance is from N, in rows, to the start of row 506.
-    return [low for low in CANDIDATE_RATES if low < rate and low >= 4000 and TOP_ROW - Fraction(low * 512, rate) >= Fraction(w, 2)]
+    return [low for low in CANDIDATE_RATES if low < rate and low >= 4000 and TOP_ROW + 1 - math.ceil(Fraction(low * 512, rate)) >= math.ceil(Fraction(w, 2))]
 
 
 def step(levels, w, k):
@@ -328,7 +327,7 @@ def main(names):
             print(f"{audio.name}: {line}")
         failed += bool(result)
     print(f"{checked} files checked, {failed} differ, {skipped} without a spectrum")
-    return 1 if failed or not checked else 0
+    return 1 if failed or skipped or not checked else 0
 
 
 if __name__ == "__main__":

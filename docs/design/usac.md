@@ -563,7 +563,7 @@ The spans follow the rule for measured audio after damage ([damaged-units.md](da
 - **Unverified:** the 23003-3 clauses beyond those the parser cites (5.2, 5.3.1, Tables 13 to 17, 22 and 72); whether 23003-3 clamps arithmetic escapes at 8,191; which harmonic transposer is normative; that eSBR keeps Figure 4.48's patches; how MPEG Surround's time-differential parsing depends on the previous frame; whether Matroska carries USAC in files in use; how libxaac's encoder frames its output; the lowest rates of Fraunhofer's encoder; what FFmpeg 8.0.1 decodes of USAC; whether a time-warped stream exists anywhere.
 - **Estimates:** every work weight, the per-byte figure (decision 5: measured after pull request 2), the memory figures, the withheld spans of LPD, eSBR and MPEG Surround, the walk's cost.
 - **FDK AAC's decoder** as a third opinion on PCM, as for the HE-AAC phase fixtures: the lead's rule for this item keeps FDK out but as a black-box encoder, so it is not proposed; it already gives sample counts (for this design; in December 2026, by the lead's decision, a reader who writes no Encspect code read parts of the decoder's source to explain its differences, [development.md](../development.md#aac-decoding-by-fdk-aac)).
-- **LATM and LOAS:** broadcast xHE-AAC waits for the transport parser after 0.6.
+- **LATM and LOAS:** broadcast xHE-AAC waits for the transport parser in 0.7.
 
 ## Sources read
 
