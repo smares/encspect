@@ -894,6 +894,12 @@ internal sealed partial class BlockReader
     }
 
     // The decision for a payload that cannot be used (SbrRecord.Decision): the series and the statistics count it for the channels the stream outputs, as they count the payloads read.
+    private void SbrSize(int bytes)
+    {
+        _tally!.SbrSize(bytes);
+        _recorder?.SbrSize(bytes);
+    }
+
     private void DecideSbr(Span<int> record, bool counts, int decision)
     {
         if (!record.IsEmpty)
@@ -974,6 +980,17 @@ internal sealed partial class BlockReader
         // differ on what they do with it; FAAC 2.0 and 2.1 write theirs after the LFE in 5.1).
         _hasSbrEvidence |= !misplaced;
         _hasAnyPayload = true;
+        // The extension payload's bytes (cnt of the fill element, whose first four bits name the type); low delay SBR data states no length and is counted where it is read.
+        if (counts && !_setup.HasLowDelaySbr)
+        {
+            SbrSize((end - dataStart + 7) / 8);
+        }
+
+        if (counts && _sbr.TryGetValue(key, out SbrHeader? inForce) && inForce.Bands is { } tables)
+        {
+            _recorder?.SbrEdges(Sbr.BandFrequency(tables.Kx, _setup.SbrSampleRate), Sbr.BandFrequency(tables.K2, _setup.SbrSampleRate));
+        }
+
         Span<int> record = default;
         if (_store is not null && !misplaced && _lastChannelElement is 0 or 1 && _ics[0].Slot >= 0)
         {
@@ -1046,6 +1063,11 @@ internal sealed partial class BlockReader
                 _recorder?.SbrDecision(0);
                 tally.SbrPlainPayloads += plain ? 1 : 0;
                 tally.SbrFigures(figures);
+                if (_setup.HasLowDelaySbr)
+                {
+                    SbrSize((_sbrConsumedEnd - dataStart + 7) / 8);
+                }
+
                 tally.HasSbrEnhancements |= figures[Sbr.FigureEnhancements] != 0;
                 _recorder?.SbrPayload(figures);
                 if (figures[Sbr.FigurePsEnvelopes] >= 0 && _phases.HasPhases)
