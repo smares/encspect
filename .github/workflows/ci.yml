@@ -653,6 +653,7 @@ jobs:
           if [ -f random-damage.md ]; then
             cat random-damage.md
             head -c 900000 random-damage.md >> "$GITHUB_STEP_SUMMARY"
+            [ "$(wc -c < random-damage.md)" -le 900000 ] || printf '\n```\n\nCut here: the log and the artifact random-damage have the rest.\n' >> "$GITHUB_STEP_SUMMARY"
             awk '/^\[InlineData/ { if (++found <= 9) print "::warning::" $0 } END { if (found > 9) print "::warning::" found " damages off the rule in all; the job summary lists them" }' random-damage.md
           fi
 
