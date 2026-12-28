@@ -595,7 +595,7 @@ What the file states is listed in the stream's Stated block ([cli.md](../cli.md#
 
 Mono, stereo, or the two discrete programs of dual channel. Where the file carries the MPEG-2 multichannel extension, its configuration, such as 3/2 + LFE as 5.1, with multilingual channels counted apart. The multilingual channels' own stream has one to seven discrete channels, without positions.
 
-The channel mode is that of the first audio frame, but a stream that starts with "Stereo" frames reads "Joint stereo" where any audio frame's header says joint stereo, and an mp3HD stream also where "Lossless Stereo Coding" counts a granule that is not left/right.
+The channel mode is that of the first audio frame, but a stream that starts with "Stereo" frames reads "Joint stereo" where the header of at least one audio frame says joint stereo. The headers decide, also where "Stereo Coding" counts every frame as left/right. An mp3HD stream reads "Joint stereo" also where "Lossless Stereo Coding" counts a granule that is not left/right.
 
 ## Encoder detection
 

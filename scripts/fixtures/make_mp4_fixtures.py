@@ -1775,7 +1775,7 @@ def adts_fixtures():
     out.append(("adif.aac", data, {
         "description": "ADIF: a constant bitrate of 128000 bit/s and one program config element with a channel pair, then 20 raw data blocks.",
         "length": len(data), "format": "AAC", "boxes": [],
-        "streams": [{"codec": "AAC LC", "sample_rate": 44100, "channels": 2, "channel_mode": "2 channels", "channel_layout": SPEAKERS[2],
+        "streams": [{"codec": "AAC LC", "sample_rate": 44100, "channels": 2, "channel_mode": "Stereo", "channel_layout": SPEAKERS[2],
                      "samples": 20 * 1024, "is_vbr": False}],
         "units": [[len(header) + sum(len(u) for u in stereo[:i]), len(stereo[i])] for i in range(20)],
         "fields": {"ADIF/ADIF Header/Bitrate": "128000 bit/s", "ADIF/Raw Data Block": "CPE", "ADIF/Raw Data Block[1]": "CPE, FIL",

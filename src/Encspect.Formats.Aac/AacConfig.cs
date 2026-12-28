@@ -161,8 +161,13 @@ internal sealed record AacConfig
         }
     }
 
+    // A program config element whose two channels are one channel pair element names a left and right pair for them; two single channel elements name none.
+    private bool IsPceChannelPair => !IsUsac && ChannelConfiguration == 0
+        && Layout is [Speaker.FrontLeft, Speaker.FrontRight] or [Speaker.SideLeft, Speaker.SideRight] or [Speaker.BackLeft, Speaker.BackRight];
+
     public string? ChannelMode => HasPs ? "Parametric stereo"
         : HasLdMpsUpmix ? AacTables.ChannelMode(2)
+        : IsPceChannelPair ? AacTables.ChannelMode(2)
         : ChannelConfiguration == 0 ? (Channels is { } count ? $"{Counts.Of(count, "channel", "channels")}" : null)
         : AacTables.ChannelMode(ChannelConfiguration);
 
