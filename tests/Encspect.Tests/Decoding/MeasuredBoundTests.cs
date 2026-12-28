@@ -170,6 +170,8 @@ public partial class MeasuredBoundTests(ITestOutputHelper output)
     [InlineData("asf/external-windows-wma92lossless-stereo-44k-16.wma", "wma-lossless", DamageKind.FailedPacket, 14, 48387)]
     // WMA Lossless: after a lost frame a frame of raw samples read from bits that are no frame start was written, the decoder not yet waiting for a seekable packet.
     [InlineData("asf/external-windows-wma92lossless-stereo-44k-16-latency-enc100.wma", "wma-lossless", DamageKind.FailedPacket, 17, 4955)]
+    // mp3HD: two of the four flipped bits cancel in a granule check's sum, so that what they give is damage nothing shows.
+    [InlineData("mpeg-audio/mp3hd/external-mp3hd-comment-mo44-cbr64.mp3", "mp3hd", DamageKind.FlippedUnit, 3, 68806)]
     internal void WhatIsMeasuredAfterThisSeededDamageIsTheUndamagedDecode(string file, string codec, DamageKind kind, int unit, int seed, int second = 0)
     {
         DamageBench bench = Bench(Path.Combine(Fixtures.FixtureDirectory, file), codec);

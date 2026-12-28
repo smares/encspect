@@ -270,8 +270,10 @@ internal sealed class DamageBench
         Run damaged = Decode(file, damage, null, keepsState: true);
         Match match = Matched(damage, damaged);
         // What the undamaged file's frames are already in doubt for reveals nothing about the damage.
-        bool isRevealed = damaged.Frames.Count != _intact.Frames.Count || !Flagged(damaged).SequenceEqual(Flagged(_intact));
+        bool isRevealed = Reveals(damaged);
         DamageOutcome plain = Compare(damage, damaged, _intact, match) with { IsRevealed = isRevealed };
+        Run[] unseen = isRevealed && damage.Kind == DamageKind.FlippedUnit && plain.Largest > _bound ? Unseen(damage, file) : [];
+        plain = unseen.Length > 0 ? Compare(damage, damaged, _intact, match, unseen) with { IsRevealed = true } : plain;
         if (plain.Need == 0 || !isRevealed)
         {
             return plain;
@@ -295,11 +297,38 @@ internal sealed class DamageBench
                 break;
             }
 
-            DamageOutcome inStep = Compare(damage, damaged, Decode(_file, null, new Steps(before)), match);
+            DamageOutcome inStep = Compare(damage, damaged, Decode(_file, null, new Steps(before)), match, unseen);
             best = inStep.Largest < best.Largest || (inStep.Largest == best.Largest && inStep.Need < best.Need) ? inStep : best;
         }
 
         return plain with { LargestInStep = best.Largest, Need = best.Need, LastPast = best.LastPast };
+    }
+
+    private bool Reveals(Run damaged) => damaged.Frames.Count != _intact.Frames.Count || !Flagged(damaged).SequenceEqual(Flagged(_intact));
+
+    // The decodes with only some of the flipped bits, of those sets that nothing shows (a bit in data no check covers, or two that cancel in a check's sum): what they give by
+    // themselves is damage nothing reveals, whatever the other bits show. The flips are at most a few, so every set is tried.
+    private Run[] Unseen(Damage damage, byte[] file)
+    {
+        (int At, int Bit)[] flipped = [.. Enumerable.Range(0, file.Length).Where(at => file[at] != _file[at])
+            .SelectMany(at => Enumerable.Range(0, 8).Where(bit => ((file[at] ^ _file[at]) >> bit & 1) != 0).Select(bit => (at, bit)))];
+        var unseen = new List<Run>();
+        for (int set = 1; flipped.Length <= 8 && set < (1 << flipped.Length) - 1; set++)
+        {
+            byte[] some = [.. _file];
+            for (int i = 0; i < flipped.Length; i++)
+            {
+                some[flipped[i].At] ^= (byte)((set >> i & 1) << flipped[i].Bit);
+            }
+
+            Run run = Decode(some, damage, null);
+            if (!Reveals(run))
+            {
+                unseen.Add(run);
+            }
+        }
+
+        return [.. unseen];
     }
 
     // Between one and four flipped bits, half of the time among the first 40 bytes, where the headers and the side information are.
@@ -385,7 +414,7 @@ internal sealed class DamageBench
         return new Match([.. units], _intact.Frames[first].First, _intact.Frames[last].First + _intact.Frames[last].Samples);
     }
 
-    private DamageOutcome Compare(Damage damage, Run damaged, Run intact, Match match)
+    private DamageOutcome Compare(Damage damage, Run damaged, Run intact, Match match, Run[]? unseen = null)
     {
         double largest = 0;
         long past = match.End;
@@ -394,16 +423,19 @@ internal sealed class DamageBench
         var isCompared = new bool[damaged.Length];
         int channels = Math.Min(damaged.Pcm.Length, intact.Pcm.Length);
 
-        double Apart(long at, long i)
+        double From(Run reference, long at, long i)
         {
             double apart = 0;
             for (int c = 0; c < channels; c++)
             {
-                apart = Math.Max(apart, Math.Abs(damaged.Pcm[c][at] - (double)intact.Pcm[c][i]));
+                apart = Math.Max(apart, Math.Abs(damaged.Pcm[c][at] - (double)reference.Pcm[c][i]));
             }
 
             return apart * 32768.0;
         }
+
+        // From the undamaged decode, or from that with unseen bits alone where it is nearer.
+        double Apart(long at, long i) => (unseen ?? []).Where(r => i < r.Length).Select(r => From(r, at, i)).Append(From(intact, at, i)).Min();
 
         // By how much the positions of the damaged decode are behind, as the matched unit before the one compared has it.
         long behind = 0;
