@@ -7,7 +7,9 @@
 
 On a pull request only the jobs whose inputs changed run, and when the .NET-relevant changes all belong to format or tag
 projects only the unit tests those can affect (scope.py, areas.json); on a push to main, the nightly schedule and
-a manual run no job is skipped (except a manual run limited to one platform or shard). A pull request and a push run on one platform, the other two on all six. Whenever the change cannot be read, or a path is not known to any
+a manual run no job is skipped (except a manual run limited to one platform or shard). A pull request and a push run on one platform, the other two on all six; in the
+nightly run the unit tests take one kind of Mac a night, Apple silicon and Intel in turn, and the unit tests of the Macs are a job of
+their own, a few at a time. Whenever the change cannot be read, or a path is not known to any
 area, everything runs: a skipped check must always be a deliberate decision.
 
 Prints key=value lines for $GITHUB_OUTPUT (and to standard output with --print). A job's output has its
@@ -16,7 +18,9 @@ skipped dependency.
 """
 
 import argparse
+import datetime
 import fnmatch
+import itertools
 import json
 import os
 import pathlib
@@ -197,8 +201,11 @@ RELEASE_SCRIPTS = ["scripts/release/**"]
 
 CI_JOBS_DOTNET = ["build-test", "unit-tests", "shard-guard", "fuzz", "format"]
 ALL_JOBS = CI_JOBS_DOTNET + ["fixtures"] + list(AREAS)
-# Half an hour of report only: the nightly run and a full manual run alone, never a pull request or a push, whatever changed (check_results.py).
-NIGHTLY_JOBS = ["random-damage"]
+# The unit tests on the Macs, apart from the others so that few of them wait in GitHub's queue at a time (max-parallel in ci.yml).
+MAC_JOB = "unit-tests-mac"
+# Jobs of the nightly and manual runs only, never a pull request or a push, whatever changed (check_results.py): the random damage,
+# half an hour of report, and the Macs, which only those events have.
+NIGHTLY_JOBS = ["random-damage", MAC_JOB]
 
 # A pull request and a push to main run on one platform; the nightly run and a manual run on all six (the lead, 2026-12-22): a merge
 # started 28 macOS jobs, GitHub gives this repository two to four macOS runners at a time and drops a job that waits too long, so
@@ -213,6 +220,10 @@ FULL_PLATFORMS = FAST_PLATFORMS + [
     {"os": "ubuntu-26.04-arm", "rid": "linux-arm64"},
     {"os": "macos-15-intel", "rid": "osx-x64"},
 ]
+# The nightly run's unit tests take these in turn: the 38 macOS jobs of one night waited for a runner longer than GitHub keeps a job.
+MAC_PLATFORMS = ("osx-arm64", "osx-x64")
+# The shards of the nightly run only are the timing tests (shards.json), which fail on the Intel Macs' runners: no run has them there.
+NO_NIGHTLY_SHARDS = ("osx-x64",)
 
 
 def glob_match(path, pattern):
@@ -415,7 +426,7 @@ def test_matrix(os_list, shards, include_nightly, scope=None, chosen=None):
     and so is a shard that the scope of a pull request leaves no test (the shard that takes the rest stays). chosen limits the entries to these shards; the filters still need all."""
     kept = [s for s in chosen or shards if shard_config.runs(s, include_nightly) and not (scope and test_scope.is_empty(scope, s))]
     return [{**p, "shard": s["name"], "filter": test_scope.shard_filter(scope, s, shards, include_nightly) if scope else shard_config.filter_for(shards, s["name"], include_nightly)}
-            for p in os_list for s in kept]
+            for p in os_list for s in kept if not (s.get("nightly") and p["rid"] in NO_NIGHTLY_SHARDS)]
 
 
 def scope_of(event, files, removed=(), root=ROOT):
@@ -436,6 +447,30 @@ def platforms(event):
     return FULL_PLATFORMS if event in NIGHTLY_EVENTS else FAST_PLATFORMS
 
 
+def mac_of_the_night(day):
+    """The Mac whose unit tests the nightly run of this day (UTC) runs. The count of days since year 1, not the day of the
+    month, which has two odd days in a row where a month ends."""
+    return MAC_PLATFORMS[day.toordinal() % 2]
+
+
+def unit_platforms(event, os_list, day):
+    """The platforms of the unit-test shards: the nightly run leaves out the Mac that is not the night's."""
+    if event != "schedule":
+        return os_list
+    return [p for p in os_list if p["rid"] not in MAC_PLATFORMS or p["rid"] == mac_of_the_night(day)]
+
+
+def split_by_mac(unit_tests, matrix):
+    """The matrices of unit-tests and unit-tests-mac. Wanted unit tests with no entry at all are an error: without this,
+    both jobs would be skipped on purpose."""
+    if unit_tests and not matrix:
+        raise SystemExit("the unit tests are wanted and no platform and shard is left")
+    # A full manual run has both Macs: in turn, so that jobs waiting for one kind of runner do not hold up all of the other kind.
+    kinds = [[e for e in matrix if e["rid"] == rid] for rid in MAC_PLATFORMS]
+    macs = [e for pair in itertools.zip_longest(*kinds) for e in pair if e]
+    return [e for e in matrix if e["rid"] not in MAC_PLATFORMS], macs
+
+
 def only(flags, os_list, shards, platform, shard):
     """A manual run for one platform, one shard or both, to find the merge that broke a nightly run: the build and the unit tests
     of the platform, or the unit tests of the shard alone. Returns the flags, platforms and shards left; an unknown name is an error."""
@@ -443,7 +478,7 @@ def only(flags, os_list, shards, platform, shard):
         os_list = [p for p in os_list if platform in (p["os"], p["rid"])]
     if shard:
         shards = [s for s in shards if s["name"] == shard]
-    if not os_list or not shards:
+    if not os_list or not shards or not test_matrix(os_list, shards, True):
         raise SystemExit(f"no such platform or shard: {platform or 'all'}, {shard or 'all'}")
     if platform or shard:
         flags = {job: job == "unit-tests" or (job == "build-test" and not shard) for job in flags}
@@ -485,6 +520,8 @@ def main():
     parser.add_argument("--files-from", help="a file with one changed path per line (or git diff --name-status lines), or - for standard input")
     parser.add_argument("--platform", default=os.environ.get("ONLY_PLATFORM", ""), help="a manual run for one platform (its runner label or rid), or all")
     parser.add_argument("--shard", default=os.environ.get("ONLY_SHARD", ""), help="a manual run for one shard of shards.json")
+    parser.add_argument("--date", type=datetime.date.fromisoformat, default=datetime.datetime.now(datetime.timezone.utc).date(),
+                        help="the day of a nightly run, YYYY-MM-DD (UTC), which gives the Mac its unit tests run on; today")
     parser.add_argument("--print", action="store_true", help="print the outputs instead of appending them to $GITHUB_OUTPUT")
     args = parser.parse_args()
 
@@ -502,19 +539,32 @@ def main():
     if limited:
         flags, os_list, chosen = only(flags, os_list, shards, platform, args.shard)
         reason = f"a manual run of {args.shard or 'every shard'} on {platform or 'every platform'}"
+    include_nightly = args.event in NIGHTLY_EVENTS
+    matrix = test_matrix(unit_platforms(args.event, os_list, args.date), shards, include_nightly, scope, chosen)
+    summary = ""
+    if args.event == "schedule":
+        summary = f"unit tests on {mac_of_the_night(args.date)} tonight ({args.date}), on the other Mac the next night"
+        reason += "; " + summary
+    unit_tests = flags["unit-tests"]
+    others, macs = split_by_mac(unit_tests, matrix)
+    flags["unit-tests"] = unit_tests and bool(others)
     outputs = {job: "true" if on else "false" for job, on in flags.items()}
-    outputs.update({job: "true" if args.event in NIGHTLY_EVENTS and not limited else "false" for job in NIGHTLY_JOBS})
+    outputs["random-damage"] = "true" if include_nightly and not limited else "false"
+    outputs[MAC_JOB] = "true" if unit_tests and macs else "false"
     outputs["reason"] = reason
     outputs["build-matrix"] = json.dumps(os_list, separators=(",", ":"))
-    include_nightly = args.event in NIGHTLY_EVENTS
-    outputs["test-matrix"] = json.dumps(test_matrix(os_list, shards, include_nightly, scope, chosen), separators=(",", ":"))
+    outputs["test-matrix"] = json.dumps(others, separators=(",", ":"))
+    outputs["mac-test-matrix"] = json.dumps(macs, separators=(",", ":"))
+    if summary and "GITHUB_STEP_SUMMARY" in os.environ and not args.print:
+        with open(os.environ["GITHUB_STEP_SUMMARY"], "a", encoding="utf-8") as out:
+            out.write(f"The nightly run has the {summary}.\n")
     lines = [f"{k}={v}" for k, v in outputs.items()]
     if args.print or "GITHUB_OUTPUT" not in os.environ:
         print("\n".join(lines))
     else:
         with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as out:
             out.write("\n".join(lines) + "\n")
-        print("\n".join(f"{job}: {outputs[job]}" for job in flags), f"({reason})", sep="\n")
+        print("\n".join(f"{job}: {outputs[job]}" for job in [*flags, MAC_JOB]), f"({reason})", sep="\n")
     return 0
 
 

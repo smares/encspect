@@ -187,7 +187,8 @@ public sealed partial class MpegAudioParser
             CoreSampleRate = isDoubled ? header.SampleRate : 0,
             // MP3 Surround and MPEG-2 multichannel: the base frames hold one or two of the channels.
             CoreChannels = layout.Count > (header.IsMono ? 1 : 2) ? (header.IsMono ? 1 : 2) : 0,
-            ChannelMode = header.ChannelMode,
+            // "Joint stereo" wherever a frame of a stream that starts as stereo says so.
+            ChannelMode = hasJointStereo && header.ChannelModeBits == 0 ? MpegHeader.ChannelModes[1] : header.ChannelMode,
             ChannelLayout = layout,
             MultilingualChannels = multilingual,
             Samples = samples,
@@ -220,6 +221,7 @@ public sealed partial class MpegAudioParser
             Codec = "mp3HD",
             CodingClass = CodingClass.Lossless,
             BitsPerSample = 16,
+            ChannelMode = restored.CodesTogether && header.ChannelModeBits == 0 ? MpegHeader.ChannelModes[1] : info.ChannelMode,
             Samples = original,
             LostSamples = Math.Min(original, info.LostSamples + Mp3HdSamplesPastMp3(restored)),
             IsVbr = restored.IsVbr,

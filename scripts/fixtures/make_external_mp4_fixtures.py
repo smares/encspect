@@ -32,6 +32,7 @@ import struct
 import subprocess
 import sys
 import tempfile
+import joint_stereo
 
 
 OUT = pathlib.Path(__file__).resolve().parents[2] / "tests" / "fixtures" / "mp4"
@@ -290,7 +291,7 @@ def main(arguments):
             if not version.startswith(FFMPEG_VERSION):
                 sys.exit(f"{FFMPEG_VERSION} is required, found {version}")
             command = make(name, spec[0], spec[1], spec[2], spec[3], spec[4], path)
-        (OUT / (name + ".expected.json")).write_text(json.dumps(manifest_for(name, spec, path, command), indent=1, ensure_ascii=False) + "\n", encoding="utf-8")
+        (OUT / (name + ".expected.json")).write_text(json.dumps(joint_stereo.apply(path, manifest_for(name, spec, path, command)), indent=1, ensure_ascii=False) + "\n", encoding="utf-8")
         print(f"{path.name}: {path.stat().st_size} bytes")
 
 

@@ -31,6 +31,7 @@ import sys
 import tempfile
 
 from crosscheck_mp4_fixtures import ffprobe_packets, mp4box_boxes, mp4box_fields, mp4box_sample_sizes
+import joint_stereo
 
 ROOT = pathlib.Path(__file__).resolve().parents[2] / "tests" / "fixtures"
 OUT = ROOT / "mp4"
@@ -208,7 +209,7 @@ def main(names):
             if names[1:] and entry["name"] not in names[1:]:
                 continue
             path = OUT / (entry["name"] + entry["extension"])
-            (OUT / (entry["name"] + ".expected.json")).write_text(json.dumps(manifest_for(entry, path), indent=1, ensure_ascii=False) + "\n", encoding="utf-8")
+            (OUT / (entry["name"] + ".expected.json")).write_text(json.dumps(joint_stereo.apply(path, manifest_for(entry, path)), indent=1, ensure_ascii=False) + "\n", encoding="utf-8")
         return
     check_versions()
     with tempfile.TemporaryDirectory() as directory:
@@ -226,7 +227,7 @@ def main(names):
             if "crypt" in entry:
                 crypt.write_text(entry["crypt"], encoding="utf-8")
             run(entry, {"in": str(tone), "clear": str(clear), "crypt": str(crypt), "out": str(path)})
-            (OUT / (entry["name"] + ".expected.json")).write_text(json.dumps(manifest_for(entry, path), indent=1, ensure_ascii=False) + "\n", encoding="utf-8")
+            (OUT / (entry["name"] + ".expected.json")).write_text(json.dumps(joint_stereo.apply(path, manifest_for(entry, path)), indent=1, ensure_ascii=False) + "\n", encoding="utf-8")
             print(f"{path.name}: {len(path.read_bytes())} bytes")
 
 
