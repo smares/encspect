@@ -125,7 +125,15 @@ public static class FileType
             return count > 0;
         }
 
-        nint result = read((int)stream.SafeFileHandle.DangerousGetHandle(), buffer, buffer.Length);
+        // EINTR, the same number on Linux, macOS and FreeBSD: a signal came first, so the read is made again.
+        const int Interrupted = 4;
+        nint result;
+        do
+        {
+            result = read((int)stream.SafeFileHandle.DangerousGetHandle(), buffer, buffer.Length);
+        }
+        while (result < 0 && Marshal.GetLastPInvokeError() == Interrupted);
+
         return result >= 0 ? result > 0 : throw new IOException(Marshal.GetLastPInvokeErrorMessage());
     }
 
