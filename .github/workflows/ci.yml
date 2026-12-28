@@ -3,9 +3,11 @@ name: CI
 run-name: ${{ (inputs.platform && inputs.platform != 'all' || inputs.shard) && format('CI, limited to {0} {1}', inputs.platform, inputs.shard) || '' }}
 
 # Pull requests run what the change needs and a push to main every job, both on Linux x64 only; the nightly schedule and a
-# manual run run every job, on all six platforms. The nightly run and a manual one also write every long input with all
+# manual run run every job, on all six platforms, but that the nightly run's unit tests take one kind of Mac a night, Apple silicon
+# and Intel in turn (the Macs' unit tests are unit-tests-mac). No run has the timing tests on Intel Macs. The nightly run and a manual one also write every long input with all
 # three writers on more threads, time the decoders against a reference (DecoderWorkTests, the trait Category=Nightly,
-# which the filters of the other events exclude: scripts/ci/changes.py), and fuzz for half an hour. Every Linux job is pinned to ubuntu-26.04. The
+# which the filters of the other events exclude: scripts/ci/changes.py), fuzz for half an hour and damage fixtures at random
+# places for half an hour (random-damage, which no other run has). Every Linux job is pinned to ubuntu-26.04. The
 # cross-check jobs run that image's packaged tools (GPAC's MP4Box, which it lacks, is built from source) and fail
 # when a tool's version differs from the one their scripts expect (scripts/fixtures/tool_versions.py). See "CI" in
 # docs/development.md. A pull request that changes only format or tag projects (and their tests and fixtures) runs the unit tests of
@@ -65,11 +67,16 @@ jobs:
       pipeline: ${{ steps.pipeline.outputs.changed }}
       build-matrix: ${{ steps.decide.outputs.build-matrix }}
       test-matrix: ${{ steps.decide.outputs.test-matrix }}
+      mac-test-matrix: ${{ steps.decide.outputs.mac-test-matrix }}
       build-test: ${{ steps.pipeline.outputs.changed == 'true' && 'true' || steps.decide.outputs.build-test }}
       unit-tests: ${{ steps.pipeline.outputs.changed == 'true' && 'true' || steps.decide.outputs.unit-tests }}
       shard-guard: ${{ steps.pipeline.outputs.changed == 'true' && 'true' || steps.decide.outputs.shard-guard }}
       fuzz: ${{ steps.pipeline.outputs.changed == 'true' && 'true' || steps.decide.outputs.fuzz }}
       format: ${{ steps.pipeline.outputs.changed == 'true' && 'true' || steps.decide.outputs.format }}
+      # Not turned on by a change to the pipeline: the nightly run and a full manual run only.
+      random-damage: ${{ steps.decide.outputs.random-damage }}
+      # Nor this one: a pull request and a push have no Mac.
+      unit-tests-mac: ${{ steps.decide.outputs.unit-tests-mac }}
       fixtures: ${{ steps.pipeline.outputs.changed == 'true' && 'true' || steps.decide.outputs.fixtures }}
       mpeg-crosscheck: ${{ steps.pipeline.outputs.changed == 'true' && 'true' || steps.decide.outputs.mpeg-crosscheck }}
       mp4-crosscheck: ${{ steps.pipeline.outputs.changed == 'true' && 'true' || steps.decide.outputs.mp4-crosscheck }}
@@ -175,6 +182,7 @@ jobs:
           python3 scripts/ci/test_check_docs.py
           python3 scripts/ci/test_changes.py
           python3 scripts/ci/test_check_results.py
+          python3 scripts/ci/test_rerun_dropped.py
           python3 scripts/ci/test_downloads.py
           python3 scripts/ci/test_check_sources.py
           python3 scripts/ci/test_model.py
@@ -467,8 +475,8 @@ jobs:
           path: ~/.nuget/packages
           key: nuget-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('Directory.Packages.props', '**/*.csproj') }}
 
-  # Encspect.Tests in shards (scripts/ci/shards.json), each on every platform of the event, so a platform's
-  # tests take as long as its slowest shard. check_shards.py proves in shard-guard that the shards together
+  # Encspect.Tests in shards (scripts/ci/shards.json), on each platform of the event (changes.py says which shards on which), so a platform's
+  # tests take as long as its slowest shard, but that the Macs' run a few at a time. check_shards.py proves in shard-guard that the shards together
   # run every test exactly once.
 
   unit-tests:
@@ -483,7 +491,7 @@ jobs:
       fail-fast: false
       matrix:
         include: ${{ fromJSON(needs.changes.outputs.test-matrix) }}
-    steps:
+    steps: &unit-test-steps
       - uses: actions/checkout@v5
 
       - uses: ./.github/actions/setup-dotnet
@@ -579,6 +587,22 @@ jobs:
           retention-days: 30
           if-no-files-found: ignore
 
+  # The shards on the Macs, for which GitHub gives this repository five runners at most and often two to four, and it drops a job that waits
+  # too long for one (after 40 minutes to 9 hours in December 2026). So they are a job of their own that hands GitHub three at a time; the build-test jobs of the Macs take the other two.
+  # The steps and the check names are those of unit-tests.
+  unit-tests-mac:
+    name: unit tests (${{ matrix.os }}, ${{ matrix.shard }})
+    needs: changes
+    if: needs.changes.outputs.unit-tests-mac == 'true'
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: ${{ startsWith(matrix.shard, 'memory-') && 85 || 60 }}
+    strategy:
+      fail-fast: false
+      max-parallel: 3
+      matrix:
+        include: ${{ fromJSON(needs.changes.outputs.mac-test-matrix) }}
+    steps: *unit-test-steps
+
   shard-guard:
     name: the shards run every test once
     needs: changes
@@ -634,6 +658,57 @@ jobs:
           name: fuzz-failures
           path: fuzz-failures
           retention-days: 30
+
+  # Report only: a sample off the rule of docs/design/measured-bound.md is listed with the line that repeats the damage and fails nothing. An exception, a hang or a
+  # case without a damage fails the job.
+  random-damage:
+    name: random damages
+    needs: changes
+    if: needs.changes.outputs.random-damage == 'true'
+    runs-on: ubuntu-26.04
+    timeout-minutes: 60
+    defaults:
+      run:
+        shell: bash scripts/ci/step-shell.sh {0}
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: ./.github/actions/setup-dotnet
+        with:
+          dotnet-version: 10.0.x
+
+      - name: Build the tests
+        run: dotnet build tests/Encspect.Tests --configuration Release
+
+      # A new seed every run, which the log and the report print.
+      - name: Damage fixtures at random places for half an hour
+        env:
+          MEASURED_BOUND_SECONDS: 1800
+          MEASURED_BOUND_REPORT: ${{ github.workspace }}/random-damage.md
+        run: |
+          export MEASURED_BOUND_SEED=$(( (RANDOM << 15) | RANDOM ))
+          echo "MEASURED_BOUND_SEED=$MEASURED_BOUND_SEED"
+          dotnet test tests/Encspect.Tests --no-build --configuration Release --filter "FullyQualifiedName~Encspect.Tests.Decoding.MeasuredBoundTests&DisplayName~RandomDamages"
+          # dotnet test passes where its filter matches nothing.
+          test -s random-damage.md
+
+      # The report lists the damages largest first; a run shows at most ten warnings of a step.
+      - name: List what was found
+        if: always()
+        run: |
+          if [ -f random-damage.md ]; then
+            cat random-damage.md
+            cat random-damage.md >> "$GITHUB_STEP_SUMMARY"
+            awk '/^\[InlineData/ { if (++found <= 9) print "::warning::" $0 } END { if (found > 9) print "::warning::More damages off the rule; the job summary has their number and lists the largest of each case" }' random-damage.md
+          fi
+
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: random-damage
+          path: random-damage.md
+          retention-days: 30
+          if-no-files-found: ignore
 
   format:
     name: formatting
@@ -2215,8 +2290,10 @@ jobs:
       - docs
       - build-test
       - unit-tests
+      - unit-tests-mac
       - shard-guard
       - fuzz
+      - random-damage
       - format
       - fixtures
       - mpeg-crosscheck
@@ -2248,8 +2325,15 @@ jobs:
         env:
           NEEDS: ${{ toJSON(needs) }}
           PIPELINE: ${{ needs.changes.outputs.pipeline }}
+          # The nightly run and a manual run without inputs have the Macs' unit tests, whatever changes.py said.
+          MACS_DUE: ${{ (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch') && !(inputs.platform && inputs.platform != 'all' || inputs.shard) }}
         run: |
-          if [ "$PIPELINE" != false ] && echo "$NEEDS" | jq -e 'any(.[]; .result == "skipped")' > /dev/null; then
+          if [ "$MACS_DUE" = true ] && echo "$NEEDS" | jq -e '."unit-tests-mac".result == "skipped"' > /dev/null; then
+            echo "::error::A nightly or full manual run skipped the unit tests of the Macs."
+            exit 1
+          fi
+          # random-damage and unit-tests-mac are left out: only the nightly and a manual run have them, whatever changed.
+          if [ "$PIPELINE" != false ] && echo "$NEEDS" | jq -e 'del(."random-damage", ."unit-tests-mac") | any(.[]; .result == "skipped")' > /dev/null; then
             echo "::error::The pipeline changed, or the changes job did not say, and a job was skipped."
             exit 1
           fi
