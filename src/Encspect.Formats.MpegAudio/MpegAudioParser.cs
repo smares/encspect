@@ -70,7 +70,7 @@ public sealed partial class MpegAudioParser : IFormatParser, ICodecParser
             (int frames, int verified, long chainEnd) = CountChain(blocks, position, header, freeLength, reader.End);
             bool credible = header.IsFreeFormat
                 ? IsCredibleFreeFormat(blocks, position, header, freeLength, reader.End)
-                : position == start || (header.IsProtected ? verified > 0 : HoldsWellFormedFrames(blocks, position, header, frames, reader.End));
+                : position == start || (header.IsProtected ? verified > 0 : HoldsWellFormedFrames(blocks, position, header, frames, chainEnd, reader.End));
             if (credible)
             {
                 return new SniffResult(90, position, frames, verified, End: chainEnd);
@@ -1842,9 +1842,13 @@ public sealed partial class MpegAudioParser : IFormatParser, ICodecParser
     // against a stream. Program files hold runs of 0xFF bytes, which chain as Layer I headers whose allocation and sample codes no
     // encoder writes (docs/development.md, "Program files"). Reserved values that real encoders write (scalefactor index 63) and
     // reserved header fields say nothing here.
-    private static bool HoldsWellFormedFrames(BlockReader blocks, long position, MpegHeader header, int count, long end)
+    private static bool HoldsWellFormedFrames(BlockReader blocks, long position, MpegHeader header, int count, long chainEnd, long end)
     {
-        int needed = Math.Min(3, count);
+        // Other data can cut the third frame of a chain of three (a packet header of a program stream, a chunk size of HTTP): where no
+        // header follows it and the data goes on, two of them are enough.
+        bool isCut = count == 3 && chainEnd < end
+            && !(blocks.TryReadUInt32(chainEnd, out uint after) && new MpegHeader(after) is { IsValid: true } next && next.IsSameStream(header));
+        int needed = isCut ? 2 : Math.Min(3, count);
         int good = 0;
         for (int i = 0; i < count && good < needed; i++)
         {
