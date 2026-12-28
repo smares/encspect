@@ -1908,8 +1908,9 @@ public sealed partial class MpegAudioParser : IFormatParser, ICodecParser
     }
 
     // Whether every sample codeword of a well-formed Layer I or II frame is a value its quantizer writes: below the number of levels,
-    // 2^n - 1 for n bits, so the codeword of all ones is never used (ISO/IEC 11172-3 2.4.3.2, 2.4.3.3), and for the grouped samples of
-    // 3, 5 or 9 levels (three samples in one codeword) below the cube of the levels. Random bytes and runs of 0xFF hold other values.
+    // so never all ones where that is 2^n - 1 for n bits, and for the grouped samples of 3, 5 or 9 levels (three samples in one
+    // codeword) below the cube of the levels. Layer I: ISO/IEC 11172-3 C.1.5.1.7 (informative: "the all 1 code is used for the
+    // synchronization word"); Layer II: the numbers of levels of Tables B.2 and B.4. Random bytes and runs of 0xFF hold other values.
     // True for Layer III, whose samples are Huffman coded.
     private static bool UsesOnlySampleCodes(byte[] frame, MpegHeader header)
     {
