@@ -70,6 +70,14 @@ public class SpeexCodingSeriesTests
 
     private static double[] Values(StreamInfo stream, string name) => stream.Series.Single(s => s.Name == name).Values.ToArray();
 
+    [Fact]
+    public void Coded_bandwidth_is_the_top_of_the_highest_layer()
+    {
+        StreamInfo stream = Analyze(0, 1, 0);
+        Assert.Equal([4000.0], Values(stream, "Coded Bandwidth"));
+        Assert.Equal([4000.0], Values(stream, "Coded Bandwidth Over Time"));
+    }
+
     [Theory]
     [InlineData(2, true, "Joint stereo")]
     [InlineData(2, false, "Stereo")]

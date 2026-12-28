@@ -34,6 +34,10 @@ public sealed partial class SpeexParser
         private Node? _pitchCodingNode;
         private Node? _stereoNode;
 
+        // Frames by the number of layers they hold, 1 to 3, and the statistics node of the coded bandwidth they give.
+        private readonly long[] _layers = new long[3];
+        private Node? _bandwidthNode;
+
         private int[] FieldBuffer(int expected) => _fields ??= new int[(expected + 1) * SpeexLayout.FrameInts];
 
         // The first frames of a packet were just walked into the field buffer: keeps their figures, and for a packet handed over whole counts them.
@@ -54,6 +58,11 @@ public sealed partial class SpeexParser
                 if ((parameters[SpeexLayout.Stereo] & 1) != 0)
                 {
                     _requests!.Add(new StereoRequest(packet, (ushort)parameters[SpeexLayout.Stereo]));
+                }
+
+                if (Mode >= 0)
+                {
+                    _layers[LayersOf(frame) - 1]++;
                 }
 
                 ReadOnlySpan<byte> bytes = figures;
@@ -87,6 +96,85 @@ public sealed partial class SpeexParser
                     _pitchCoding[1]++;
                 }
             }
+        }
+
+        // The layers of the stream's mode that the frame holds: the narrowband layer, then the wideband and ultra-wideband ones (libspeex 1.2.1, sb_decode).
+        private int LayersOf(FrameRecord frame) =>
+            Mode >= 2 && frame.UltraWideband != FrameRecord.Absent ? 3 : Mode >= 1 && frame.Wideband != FrameRecord.Absent ? 2 : 1;
+
+        // The upper edge of the highest layer: half the sample rate for all of the mode's layers, and half of that for each layer the frame lacks.
+        private int LayerEdge(int layers) => Rate >> (Mode - layers + 2);
+
+        private void AddBandwidthStatistics(Node statistics)
+        {
+            if (Mode < 0 || _header!.Rate <= 0 || _layers.Sum() == 0)
+            {
+                return;
+            }
+
+            int most = 0;
+            for (int i = 1; i < _layers.Length; i++)
+            {
+                most = _layers[i] > _layers[most] ? i : most;
+            }
+
+            Node node = statistics.Add("Coded Bandwidth", statistics.Offset, statistics.Length, null, Explain.StatCodedBandwidth, Topics.CodedBandwidth);
+            node.Add("Lowest", statistics.Offset, statistics.Length, NodeValue.Integer(LayerEdge(Array.FindIndex(_layers, c => c > 0) + 1), "Hz"), Explain.BandwidthLowest);
+            node.Add("Most Common", statistics.Offset, statistics.Length, NodeValue.Integer(LayerEdge(most + 1), "Hz"), Explain.BandwidthMostCommon);
+            node.Add("Highest", statistics.Offset, statistics.Length, NodeValue.Integer(LayerEdge(Array.FindLastIndex(_layers, c => c > 0) + 1), "Hz"), Explain.BandwidthHighest);
+            _bandwidthNode = node;
+        }
+
+        // "Coded Bandwidth" per frame, at its packet's offset, and "Coded Bandwidth Over Time", the highest of the frames of the packets that start in each second.
+        private IEnumerable<Series> BandwidthSeries(double[] offsets)
+        {
+            if (_bandwidthNode is null
+                || NumericSeries("Coded Bandwidth", "Hz", SeriesText.CodedBandwidth, "Coded Bandwidth", offsets, null, GraphConcept.CodedBandwidth, (p, frame, _) => p.Add(LayerEdge(LayersOf(frame)))) is not { } perFrame)
+            {
+                yield break;
+            }
+
+            yield return perFrame;
+            if (SamplesPerPacket > Rate)
+            {
+                yield break;
+            }
+
+            var starts = new List<double>();
+            var highest = new List<double>();
+            for (int i = 0; i < _records.Packets.Count; i++)
+            {
+                if (i % 4096 == 0)
+                {
+                    context.CancellationToken.ThrowIfCancellationRequested();
+                }
+
+                int frames = _cutPackets.Contains(i) ? 0 : _records.FrameCount(i);
+                if (frames == 0)
+                {
+                    continue;
+                }
+
+                double second = i * (long)SamplesPerPacket / Rate;
+                if (starts.Count == 0 || starts[^1] < second)
+                {
+                    starts.Add(second);
+                    highest.Add(0);
+                }
+
+                int first = _records.Packets[i].FirstFrame;
+                for (int f = 0; f < frames; f++)
+                {
+                    highest[^1] = Math.Max(highest[^1], LayerEdge(LayersOf(_records.Frames[first + f])));
+                }
+            }
+
+            yield return new Series("Coded Bandwidth Over Time", "Hz", SeriesAxis.Seconds, starts.ToArray(), highest.ToArray(), _bandwidthNode)
+            {
+                Description = SeriesText.CodedBandwidthOverTime,
+                Concept = GraphConcept.CodedBandwidth,
+                Quantity = "Coded Bandwidth",
+            };
         }
 
         private static string IndexName(int index) => "Index " + index.ToString(CultureInfo.InvariantCulture);
@@ -300,6 +388,7 @@ public sealed partial class SpeexParser
                     }
                 }
             }));
+            series.AddRange(BandwidthSeries(offsets));
             return series;
         }
 
