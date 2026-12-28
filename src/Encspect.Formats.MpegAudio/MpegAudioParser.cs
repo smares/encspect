@@ -2205,6 +2205,7 @@ public sealed partial class MpegAudioParser : IFormatParser, ICodecParser
         private const byte HeaderMainDataFlag = 128;
         private const ushort InDoubtFlag = 256;
         private const ushort FailedElementFlag = 512;
+        private const ushort UnreadElementFlag = 1024;
 
         private readonly ushort _crc;
         private readonly ushort _computedCrc;
@@ -2272,11 +2273,18 @@ public sealed partial class MpegAudioParser : IFormatParser, ICodecParser
             init => _flags = value ? (ushort)(_flags | InDoubtFlag) : _flags;
         }
 
-        // An mp3PRO element that starts in the frame fails its CRC or cannot be read: the frame counts as one whose own CRC fails.
+        // An mp3PRO element that starts in the frame fails its CRC: the frame counts as one whose own CRC fails.
         public bool HoldsFailedElement
         {
             get => (_flags & FailedElementFlag) != 0;
             init => _flags = value ? (ushort)(_flags | FailedElementFlag) : _flags;
+        }
+
+        // An mp3PRO element that starts in the frame cannot be read although no checksum of it fails: the frame counts as one in doubt.
+        public bool HoldsUnreadElement
+        {
+            get => (_flags & UnreadElementFlag) != 0;
+            init => _flags = value ? (ushort)(_flags | UnreadElementFlag) : _flags;
         }
 
         public bool IsMultichannelCandidate
@@ -2581,7 +2589,7 @@ public sealed partial class MpegAudioParser : IFormatParser, ICodecParser
             for (int i = first < end ? FrameFrom(Runs[first].Offset) : Frames.Count; i < Frames.Count && Frames[i].Offset < position && !failsCheck; i++)
             {
                 failsCheck = Frames[i] is { IsGap: false, FailsCrc: true } or { IsGap: false, HoldsFailedElement: true };
-                isDamaged |= Frames[i] is { IsGap: false, IsInDoubt: true };
+                isDamaged |= Frames[i] is { IsGap: false, IsInDoubt: true } or { IsGap: false, HoldsUnreadElement: true };
             }
 
             return failsCheck ? WithholdReason.ChecksumFailed : isDamaged ? WithholdReason.DamagedData : null;

@@ -416,6 +416,21 @@ public class MpegAudioDamagedUnitsTests
         Assert.Equal(undamaged.Streams[0].Measurements!.WithheldByReason, report.Streams[0].Measurements!.WithheldByReason);
     }
 
+    // An element's CRC covers only its first bits, so an element can be unreadable while it holds: no checksum failed then.
+    [Fact]
+    public void TheFrameThatHoldsAnUnreadableMp3ProElementIsLeftOutAsDamaged()
+    {
+        byte[] data = File.ReadAllBytes(Path.Combine(Fixtures.FixtureDirectory, "mpeg-audio", "mp3pro", "external-musicmatch10-mp3pro-44k-cbr32.mp3"));
+        data[16126] ^= 0x80;
+
+        (Report report, _) = Analyze("mm.mp3", data);
+
+        Assert.Contains(report.Findings, f => f.Code == "mpeg-audio.mp3pro-data-invalid");
+        Assert.DoesNotContain(report.Findings, f => f.Code == "mpeg-audio.mp3pro-crc-mismatch");
+        Assert.Equal(0L, report.Streams[0].Measurements!.WithheldByReason.ChecksumFailed);
+        Assert.NotEqual(0L, report.Streams[0].Measurements!.WithheldByReason.DamagedData);
+    }
+
     // A flipped bit of the bitrate index doubles a frame's length, so that it holds the next one: the frame is cut at the header that stands at the old spacing.
     [Fact]
     public void AFrameThatABitrateBitMakesHoldTheNextOneIsCut()

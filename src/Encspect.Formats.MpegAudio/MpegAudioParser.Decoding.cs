@@ -581,7 +581,7 @@ public sealed partial class MpegAudioParser
                 Mp3ProPlan? plan = pro is { IsMp3Pro: true } ? new Mp3ProPlan(pro, state.Build.Store) : null;
                 PlusVScan? plusV = state.Build.PlusVScans.FirstOrDefault(p => p.FirstFrame >= start && p.FirstFrame < end);
                 PlusVPlan? plus = plusV is { IsCoreAlone: false } ? new PlusVPlan(plusV, state.Build.Store) : null;
-                List<long> failedElements = plan is not null ? FailedElements(pro!, frames) : [];
+                (List<long> failed, List<long> unread) = plan is not null ? BadElements(pro!, frames) : ([], []);
                 IDecodeSession? session = null;
                 bool isPending = _afterGap.Contains(start);
                 long position = 0;
@@ -652,12 +652,15 @@ public sealed partial class MpegAudioParser
                         spatial.Current = surround!.FindRecord(i);
                     }
 
-                    // A frame that holds the start of a failed or invalid mp3PRO element is left out whole, core included, as one whose own CRC fails (docs/design/measured-bound.md).
-                    int failed = failedElements.BinarySearch(entry.Offset);
-                    failed = failed < 0 ? ~failed : failed;
-                    if (failed < failedElements.Count && failedElements[failed] < entry.Offset + entry.Length)
+                    // A frame that holds the start of a failed or invalid mp3PRO element is left out whole, core included, as one whose own CRC fails or as one in doubt (docs/design/measured-bound.md).
+                    if (StartsIn(failed, entry))
                     {
-                        frames.Set(i, entry with { HoldsFailedElement = true });
+                        frames.Set(i, frames[i] with { HoldsFailedElement = true });
+                    }
+
+                    if (StartsIn(unread, entry))
+                    {
+                        frames.Set(i, frames[i] with { HoldsUnreadElement = true });
                     }
 
                     if (FeedLayer3(session, state, frames[i], header, firstSample, header.Samples * scale, isPending || state.Build.FollowsLoss(entry.Offset), spatial is not null))
@@ -670,22 +673,41 @@ public sealed partial class MpegAudioParser
             }
         }
 
-        // Where the elements that fail their CRC, or cannot be read, start, in ascending order. An element of a frame whose main data are not available, as of the encoders' frame near
-        // the end with a main_data_begin of all ones (docs/design/mp3pro.md), is not where it was looked for, so it says nothing about the frame it was read from.
-        private static List<long> FailedElements(Mp3ProScan pro, ChunkedList<Entry> frames)
+        // Where the elements that fail their CRC start, and where those start that cannot be read although their CRC holds (it covers only an element's first bits), in ascending
+        // order. An element of a frame whose main data are not available, as of the encoders' frame near the end with a main_data_begin of all ones (docs/design/mp3pro.md), is not
+        // where it was looked for, so it says nothing about the frame it was read from.
+        private static (List<long> Failed, List<long> Unread) BadElements(Mp3ProScan pro, ChunkedList<Entry> frames)
         {
-            var starts = new List<long>();
+            var failed = new List<long>();
+            var unread = new List<long>();
             for (int r = 0; r < pro.Records.Count; r++)
             {
                 SbrRecord record = pro.Records[r];
-                if (record.HasElement && frames[record.Frame].HasMainData && ((record.Flags & SbrFlags.CrcFailed) != 0 || record.FindingReason == SbrReason.ReadFailed))
+                if (!record.HasElement || !frames[record.Frame].HasMainData)
                 {
-                    starts.Add(record.Offset);
+                    continue;
+                }
+
+                if ((record.Flags & SbrFlags.CrcFailed) != 0)
+                {
+                    failed.Add(record.Offset);
+                }
+                else if (record.FindingReason == SbrReason.ReadFailed)
+                {
+                    unread.Add(record.Offset);
                 }
             }
 
-            starts.Sort();
-            return starts;
+            failed.Sort();
+            unread.Sort();
+            return (failed, unread);
+        }
+
+        private static bool StartsIn(List<long> starts, in Entry entry)
+        {
+            int at = starts.BinarySearch(entry.Offset);
+            at = at < 0 ? ~at : at;
+            return at < starts.Count && starts[at] < entry.Offset + entry.Length;
         }
 
         private bool FeedLayer3(IDecodeSession session, StreamState state, in Entry entry, MpegHeader header, long firstSample, int samples, bool followsGap, bool takesHeaderFrame = false)
@@ -726,7 +748,7 @@ public sealed partial class MpegAudioParser
             }
 
             bool isUnreadable = (facts.Problems & (WalkProblems.Unreadable | WalkProblems.PartsExceedData)) != 0;
-            WithholdReason? doubt = state.Build.DoubtOfMainData(entry.RunsBefore, entry.RunsAfter, entry.Offset, entry.FailsCrc || entry.HoldsFailedElement || state.Build.FailsContainerCheck(entry.Offset, entry.Length), entry.IsInDoubt);
+            WithholdReason? doubt = state.Build.DoubtOfMainData(entry.RunsBefore, entry.RunsAfter, entry.Offset, entry.FailsCrc || entry.HoldsFailedElement || state.Build.FailsContainerCheck(entry.Offset, entry.Length), entry.IsInDoubt || entry.HoldsUnreadElement);
             session.Decode(new CodedFrame(new MappedBytes(_frame.AsMemory(0, length), file), "Frame", firstSample, samples)
             {
                 IsWalked = !lent.IsEmpty && !isUnreadable,
