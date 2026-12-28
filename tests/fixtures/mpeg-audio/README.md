@@ -6,8 +6,8 @@ MPEG audio.
 
 Scripts of `scripts/fixtures` that write this folder (docs/development.md): `make_extension_fixtures.py`, `make_mpeg_fixtures.py`, `make_layer2_fixtures.py`, `make_layer3_fixtures.py`, `make_layer3_derived_fixtures.py`, `make_mp3pro_fixtures.py`, `mp3pro_elements.py`, `import_mp3pro_encodes.py`, `make_mp3_surround_fixtures.py`, `import_mp3hd_encodes.py`, `make_plusv_fixtures.py`, `plusv_blocks.py`, `make_vbr_fixtures.py`, `make_stats_fixtures.py`, `make_emphasis_fixtures.py`, `make_external_mpeg_fixtures.py`, `make_dcc_studio_fixtures.py`.
 
-- Fixtures: 264.
-- With a manifest: 264, of which without a description: 0.
+- Fixtures: 267.
+- With a manifest: 267, of which without a description: 0.
 - Without a manifest: 0.
 
 Subfolders: [`damaged-units`](damaged-units/README.md), [`emphasis`](emphasis/README.md), [`extension`](extension/README.md), [`layer2`](layer2/README.md), [`layer3`](layer3/README.md), [`mp3-combinations`](mp3-combinations/README.md), [`mp3-surround`](mp3-surround/README.md), [`mp3hd`](mp3hd/README.md), [`mp3pro`](mp3pro/README.md), [`mp3v`](mp3v/README.md), [`music`](music/README.md), [`sample-kit`](sample-kit/README.md), [`stats`](stats/README.md), [`vbr`](vbr/README.md).
@@ -605,7 +605,7 @@ Back to the [index of the folders](../README.md).
   - tompg -L3 -B56 -M0 on 2 s of tones, noise with clicks and a chord, 48000 Hz, 2 channels.
   - Alongside: [manifest](external-xing-stereo.expected.json), [report](external-xing-stereo.report.json), [decode golden](external-xing-stereo.decode.json).
 
-## Origin not recorded (68)
+## Origin not recorded (71)
 
 - [`ape-encoder-lavc.mp3`](ape-encoder-lavc.mp3): MPEG audio; origin not recorded.
   - APEv2 tag whose Encoder item holds ffmpeg's libavcodec encoder ID, which names the encoder in whichever field it stands, after frames that show no encoder's habits: the item alone names the encoder, with low confidence.
@@ -799,6 +799,15 @@ Back to the [index of the folders](../README.md).
 - [`two-frames.mp3`](two-frames.mp3): MPEG audio; origin not recorded.
   - A file of exactly two frames: the chain is short but ends exactly at the end of the data.
   - Alongside: [manifest](two-frames.expected.json), [report](two-frames.report.json), [decode golden](two-frames.decode.json).
+- [`unprotected-weak-chain-layer1.mp1`](unprotected-weak-chain-layer1.mp1): MPEG audio Layer I; origin not recorded.
+  - 300 bytes of pseudo-random data without 0xFF, then six times the MPEG-1 Layer I header FF FF 90 02 (288 kbps at 44100 Hz, no CRC, reserved emphasis) over bytes 0xFF, as the tables of program files can hold: the frames have the forbidden bit allocation 15 and more samples than fit, so the chain further in than the start of the data is not credible and does not identify the file; the finding names it.
+  - Alongside: [manifest](unprotected-weak-chain-layer1.expected.json).
+- [`unprotected-weak-chain-layer2.mp2`](unprotected-weak-chain-layer2.mp2): MPEG audio Layer II; origin not recorded.
+  - 300 bytes of pseudo-random data without 0xFF, then six times the MPEG-1 Layer II header FF FD 90 00 (160 kbps at 44100 Hz, no CRC) over pseudo-random data: the frames hold no audio data an encoder writes, so the chain further in than the start of the data is not credible and does not identify the file; the finding names it.
+  - Alongside: [manifest](unprotected-weak-chain-layer2.expected.json).
+- [`unprotected-weak-chain-layer3.mp3`](unprotected-weak-chain-layer3.mp3): MPEG audio; origin not recorded.
+  - 300 bytes of pseudo-random data without 0xFF, then six times the MPEG-1 Layer III header FF FB 90 00 (128 kbps at 44100 Hz, no CRC) over pseudo-random data: the frames' side information is not consistent, so the chain further in than the start of the data is not credible and does not identify the file; the finding names it.
+  - Alongside: [manifest](unprotected-weak-chain-layer3.expected.json).
 - [`zero-bytes-after-every-frame.mp3`](zero-bytes-after-every-frame.mp3): MPEG audio; origin not recorded.
   - Eight frames, each but the last followed by one zero byte. Up to two zero bytes between frames do not break the chain: the frames are one stream and the zero bytes are reported, not lost sync (decided by the lead, 2026-12-15). ffprobe finds no stream in it, so the cross-check skips it.
   - Alongside: [manifest](zero-bytes-after-every-frame.expected.json), [report](zero-bytes-after-every-frame.report.json), [decode golden](zero-bytes-after-every-frame.decode.json).
