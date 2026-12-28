@@ -3,9 +3,13 @@
  "added": [
   {"scope": "stream", "array": "series", "name": "Coded Bandwidth"},
   {"scope": "stream", "array": "series", "name": "Coded Bandwidth Over Time"},
+  {"scope": "stream", "array": "series", "name": "Folded Bands"},
+  {"scope": "stream", "array": "series", "name": "Noise-Filled Bands"},
   {"scope": "node", "parent": ["Ogg", "Logical Stream", "Statistics"], "name": "Coded Bandwidth"},
   {"scope": "node", "parent": ["Ogg", "Logical Stream", "Statistics", "Coded Bandwidth"], "name": "Lowest"},
   {"scope": "node", "parent": ["Ogg", "Logical Stream", "Statistics", "Coded Bandwidth"], "name": "Most Common"},
-  {"scope": "node", "parent": ["Ogg", "Logical Stream", "Statistics", "Coded Bandwidth"], "name": "Highest"}
+  {"scope": "node", "parent": ["Ogg", "Logical Stream", "Statistics", "Coded Bandwidth"], "name": "Highest"},
+  {"scope": "node", "parent": ["Ogg", "Logical Stream", "Statistics"], "name": "Folded Bands"},
+  {"scope": "node", "parent": ["Ogg", "Logical Stream", "Statistics"], "name": "Noise-Filled Bands"}
  ]
 }
