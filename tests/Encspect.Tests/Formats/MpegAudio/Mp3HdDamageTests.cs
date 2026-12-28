@@ -60,9 +60,9 @@ public class Mp3HdDamageTests(ITestOutputHelper output)
             (Dictionary<long, int[]> actual, List<(long First, long Samples)> spans, string[] findings) = Decode(damaged);
             Assert.DoesNotContain(findings, code => code is "parse.failed" or "decode.failed" or "measure.failed");
 
-            // One damaged place does not make the data another encode's. A frame removed or doubled without lost sync renumbers nothing, bytes inserted before
-            // most of the stream move the numbers after them, and a cut stream has nothing past the cut: there they can.
-            if (damage is not ("frame removed" or "frame doubled" or "bytes inserted" or "cut"))
+            // One damaged place does not make the data another encode's. A cut stream has nothing past the cut, and a clip of less than 40 frames has too few
+            // to number anew after frames were lost or repeated: there it can.
+            if (damage != "cut" && (units >= 40 || damage is not ("frame removed" or "frame doubled" or "bytes inserted")))
             {
                 Assert.DoesNotContain("mp3hd.data-mismatch", findings);
             }
@@ -95,7 +95,7 @@ public class Mp3HdDamageTests(ITestOutputHelper output)
     [Theory]
     // Where the MP3 size does not fit, checks that also hold beside the frame before do not prove a number: a removed and a repeated frame of quiet streams.
     [InlineData("external-mp3hd-sparse-5s-st44.mp3", "removed", 42, 218167)]
-    [InlineData("external-mp3hd-silence-st44.mp3", "doubled", 1, 0)]
+    [InlineData("external-mp3hd-silence-st44.mp3", "doubled", 1, 5760)]
     // Nor do 16 bits of checks, which a periodic signal meets under a wrong number.
     [InlineData("external-mp3hd-chord-mo32-cbr64.mp3", "removed", 5, 0)]
     // A sample beyond 16 bits shows damage only after it: the output is held back.
@@ -113,6 +113,12 @@ public class Mp3HdDamageTests(ITestOutputHelper output)
     [InlineData("external-mp3hd-opposite-st44.mp3", "start cut", 0, 8820)]
     [InlineData("external-mp3hd-clicks-st44-cbr128.mp3", "start cut", 0, 11025)]
     [InlineData("external-mp3hd-sparse-60-mo32-cbr64.mp3", "start cut", 2, 0)]
+    // Frames lost or repeated are numbered anew: two of them, one lost and another repeated, which leaves the sizes as they were, a cut inside and bytes
+    // inserted early in the stream.
+    [InlineData("external-mp3hd-sparse-5s-st44.mp3", "two removed", 42, 217015)]
+    [InlineData("external-mp3hd-sparse-5s-st44.mp3", "removed and doubled", 42, 204343)]
+    [InlineData("external-mp3hd-sparse-5s-st44.mp3", "cut inside", 42, 215863)]
+    [InlineData("external-mp3hd-sparse-5s-st44.mp3", "inserted", 3, 233719)]
     // Data that state more samples than the MP3 frames hold are not missing frames: nothing is left out for that.
     [InlineData("external-mp3hd-sparse-250-mo32-cbr64.mp3", "sample count", 0, 8000)]
     public void Each_sign_of_damage_leaves_out_what_it_makes_doubtful(string source, string damage, int frame, int measured)
@@ -123,6 +129,10 @@ public class Mp3HdDamageTests(ITestOutputHelper output)
         {
             "removed" => Damage(file, "frame removed", original.Mp3, frame),
             "doubled" => Damage(file, "frame doubled", original.Mp3, frame),
+            "two removed" => [.. file[..(int)original.Mp3[frame].Offset], .. file[(int)End(original.Mp3[frame + 1])..]],
+            "removed and doubled" => Damage(Damage(file, "frame doubled", original.Mp3, 3 * frame), "frame removed", original.Mp3, frame),
+            "cut inside" => [.. file[..(int)(original.Mp3[frame].Offset + 100)], .. file[(int)(original.Mp3[frame + 3].Offset + 100)..]],
+            "inserted" => Damage(file, "bytes inserted", original.Mp3, frame),
             "bytes after" => [.. file[..(int)End(original.Mp3[frame])], .. new byte[47], .. file[(int)End(original.Mp3[frame])..]],
             // Stereo becomes joint stereo, and joint stereo stereo.
             "channel mode" => With(file, c => c[original.Mp3[frame].Offset + 3] ^= 0x40),
@@ -137,6 +147,26 @@ public class Mp3HdDamageTests(ITestOutputHelper output)
 
         Assert.Equal(0, wrong);
         Assert.Equal(measured, kept);
+    }
+
+    // The finding says from where on the numbers change and by how many frames.
+    [Theory]
+    [InlineData("frame removed", "1 MP3 frame is missing")]
+    [InlineData("frame doubled", "1 MP3 frame is repeated")]
+    public void Renumbered_frames_are_reported(string damage, string says)
+    {
+        Original original = Original.Read("external-mp3hd-sparse-5s-st44.mp3");
+        byte[] damaged = Damage(original.File, damage, original.Mp3, 42);
+
+        Report report = Analyzer.CreateDefault().Analyze("damaged.mp3", new MemoryStream(damaged));
+
+        Finding finding = Assert.Single(report.Findings, f => f.Code == "mp3hd.frames-renumbered");
+        Assert.Contains(says, finding.Message);
+        Assert.DoesNotContain(report.Findings, f => f.Code == "mp3hd.data-mismatch");
+
+        // Every lossless frame but the lost one still has its MP3 frame: the sizes per frame go to the stream's end.
+        Series sizes = report.Streams[0].Series.Single(s => s.Name == "Lossless Data Size");
+        Assert.True(sizes.Values.Span[^1] > 0);
     }
 
     // A zeroed stretch has no checks: all the frames without one before the failed check are suspect, not only the last.

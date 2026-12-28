@@ -162,7 +162,7 @@ The unit is the MP3 frame with its lossless frame, 1,152 samples. The checks cou
 | Lossless frame unreadable, missing, past the end of the data, or [without a known place](#finding-the-place-again); lines good | the core alone | the unit and the 576 samples after it (checksum failed, as WavPack's missing correction block) |
 | MP3 frame unreadable, cut or without its main data | nothing | the unit lost, and the 2,880 samples after it withheld (after a gap) |
 | The MP3 frame's own CRC-16 fails, its Huffman data show damage (a code past its part, a table that does not exist, scalefactors longer than their part), right after it sync is lost or a frame's main data overlap it, or its main data reach back across lost sync, or the channel mode changes between it and the MP3 frame before or after it (no encode of the encoder changes it; files built for the tests do, and lose the samples there) | as decoded | the unit and the 2,880 samples after it (damaged data; checksum failed where the CRC-16 fails) |
-| The MP3 size in the header or the table does not fit, and the frame's number is [not proven](#finding-the-place-again) | as decoded | the unit and the 2,880 samples after it (damaged data) |
+| The MP3 size in the header or the table does not fit, or a search changed a number, and the frame's number is [not proven](#11-numbering-after-lost-or-repeated-mp3-frames) | as decoded | the unit and the 2,880 samples after it (damaged data) |
 | A lossless frame has a granule without a check, and a failed check follows with only such frames between | as decoded | the unit and the 2,880 samples after it (checksum failed) |
 | A restored sample is beyond 16 bits (no encode of the encoder has one) | its low 16 bits | the three units before, the unit and the 2,880 samples after it (damaged data). The decoder writes each unit three units late for this: damage can reach that far before the first such sample |
 
@@ -202,7 +202,7 @@ So one flipped bit in the lossless data can cost up to a hundredth of the file, 
 - A run that gets no number is lost; the time line stays right where a later run has its number.
 - Trying one position after another until checks hold is not done yet: without a proof it would be guessing. [The numbering for 0.6](#11-numbering-after-lost-or-repeated-mp3-frames) adds the proof.
 
-**Where the MP3 size does not fit** (the header's size or an MP3 entry of the table), and where the information frame is gone, a frame may have been removed or repeated without a break, and every MP3 frame after it has a wrong number. A check of silence holds beside any MP3 frame, so a number counts only where it is proven: at and after the unit, checks that would not hold beside the MP3 frame before (the line sums of the two differ in the bits the check keeps) hold, without a failed one between, for 32 bits together. A constant signal gives no such check. The table's places prove nothing here: at a constant bitrate, frames of one length meet them with any numbering. So the last units before a failed check or the end, and quiet stretches with no such check after them, are written and left out. A removed or repeated MP3 frame can therefore leave most of the file unmeasured. In a test campaign of single damages the average share left out was 67 % after a removed MP3 frame, 49 % after a repeated one, and 20.5 % (0.4 % without this rule) for a file that lost only its information frame. The [numbering for 0.6](#11-numbering-after-lost-or-repeated-mp3-frames) is to change this.
+**Where frames are gone or repeated** without a break, or the distance gave a number that is too high, the [numbering](#11-numbering-after-lost-or-repeated-mp3-frames) follows the numbers by the checks.
 
 The parser does all this before it feeds the decoder, so nothing written has to be taken back. **Loops** end on bytes, never on a stated size. A size that does not add up is a finding.
 
@@ -391,7 +391,7 @@ Steps 1 and 2 do not touch `--measure`. If 0.6 has to close early, they stand on
 
 ### 11. Numbering after lost or repeated MP3 frames
 
-Status: design for 0.6 (part 6 of [measured-bound.md](measured-bound.md#parts-and-order)), decided on 2026-12-27, not built yet. The [decisions](#decisions-on-the-numbering) stand at the end.
+Status: design for 0.6 (part 6 of [measured-bound.md](measured-bound.md#parts-and-order)), decided on 2026-12-27, built. The [decisions](#decisions-on-the-numbering) stand at the end.
 
 **The problem:** a number too low or too high pairs every later MP3 frame with the wrong lossless frame. The checks then fail to the end of the stream, or most of them do and the data "do not belong".
 
@@ -486,6 +486,14 @@ A trial of this design outside the repository: 12 damages of each kind in each o
 - **`mp3hd.checksum-mismatch`** counts the damaged frames only, and `frames-missing` and `position-lost` no longer come for bytes inserted into the MP3 part. `size-mismatch` stays.
 - **New: `mp3hd.frames-renumbered`** (warning), once: from which MP3 frame on the numbers change, and how many frames are missing or repeated there.
 - **The end of the audio:** where the last number is known, a stream with a frame gone from its middle is not a cut one, so the lossless frames past its last MP3 frame are decoded again.
+
+#### With the measured bound
+
+Built on part 2 (MPEG audio) of the [measured bound](measured-bound.md), which changed what a unit leaves out:
+
+- **A unit whose number is not proven is doubtful** like one with a wrong CRC: the reason is "damaged data", and the unit, the granule (576 samples) before it and the 2,880 samples after it are left out. The granule before is part 2's: the transform of a doubtful frame reaches into it.
+- **So a change of the numbers costs one granule more** than the trial's figures above, which were taken before part 2. Neighboring unproven units overlap, so it counts once for each stretch.
+- **The frames the numbering takes** are those part 2's frame loop finds; its pinned sample counts are taken on that base.
 
 #### Build plan
 

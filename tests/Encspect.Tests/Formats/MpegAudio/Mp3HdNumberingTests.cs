@@ -1,0 +1,130 @@
+using Encspect.Core;
+using Encspect.Formats.MpegAudio.Mp3Hd;
+
+namespace Encspect.Tests.Formats.MpegAudio;
+
+// The numbering of mp3HD's MP3 frames on made-up sums alone (docs/design/mp3hd.md, section 11): frames are removed and repeated, and every unit that is proven
+// must have the frame's true number. Original frame i goes with lossless frame i - 1; the first has none.
+public class Mp3HdNumberingTests
+{
+    private const int Originals = 300;
+
+    [Theory]
+    // Random sums: all but the frames around a change are proven.
+    [InlineData(0, 3, 20)]
+    // Sums that repeat: a shift by the period meets every check, so only the stretches at the known ends could be told, and nothing wrong is.
+    [InlineData(1, 3, null)]
+    [InlineData(2, 3, null)]
+    [InlineData(12, 3, null)]
+    [InlineData(40, 3, null)]
+    public void What_is_proven_has_its_true_number(int period, int faults, int? lostPerFault)
+    {
+        var random = new Random(period + 1);
+        for (int run = 0; run < 100; run++)
+        {
+            uint[] sums = Sums(random, period);
+            List<int> file = Enumerable.Range(0, Originals).ToList();
+            for (int fault = 0; fault < faults; fault++)
+            {
+                int at = 1 + random.Next(file.Count - 90);
+                // Up to the window on either side of the present number: a larger change is found only where it is the only one.
+                int count = 1 + random.Next(8);
+                if (random.Next(2) == 0)
+                {
+                    file.RemoveRange(at, count);
+                }
+                else
+                {
+                    file.InsertRange(at + count, file.GetRange(at, count));
+                }
+            }
+
+            // Changes that leave the number of frames as it was, in sums that repeat, fail no check: what the design says can still pass.
+            if (period > 0 && file.Count == Originals)
+            {
+                continue;
+            }
+
+            (int?[] offsets, bool[]? proven) = Number(sums, file);
+
+            if (proven is null)
+            {
+                Assert.All(Enumerable.Range(0, file.Count), j => Assert.Equal(file[j], j + offsets[j]));
+                continue;
+            }
+
+            Assert.All(Enumerable.Range(0, file.Count).Where(j => proven[j]), j => Assert.Equal(file[j], j + offsets[j]));
+            Assert.True(lostPerFault is null || proven.Count(p => p) >= file.Count - (faults * lostPerFault), $"run {run}: {proven.Count(p => p)} of {file.Count}");
+        }
+    }
+
+    // One change far beyond the window around the present number is found beside the last one, and two that leave the sizes as they were are both followed.
+    [Theory]
+    [InlineData(30, 0)]
+    [InlineData(1, 1)]
+    public void Numbers_far_off_and_two_changes_are_found(int removed, int repeated)
+    {
+        uint[] sums = Sums(new Random(7), 0);
+        List<int> file = Enumerable.Range(0, Originals).ToList();
+        file.RemoveRange(100, removed);
+        if (repeated > 0)
+        {
+            file.InsertRange(200, file.GetRange(200 - repeated, repeated));
+        }
+
+        (int?[] offsets, bool[]? proven) = Number(sums, file);
+
+        Assert.NotNull(proven);
+        Assert.Equal(removed, offsets[100]);
+        Assert.Equal(removed - repeated, offsets[^1]);
+        Assert.All(Enumerable.Range(0, file.Count).Where(j => proven[j]), j => Assert.Equal(file[j], j + offsets[j]));
+        Assert.True(proven.Count(p => p) > file.Count - 30);
+    }
+
+    // Digital silence is the same beside every silent MP3 frame: it is proven without a check that could tell.
+    [Fact]
+    public void Silence_needs_no_proof()
+    {
+        var lossless = new ChunkedList<Mp3HdFrame>();
+        var granule = new Mp3HdGranule(0, 0, 0, 0, 8, 0, Mp3HdCheck.NotCompared, IsResidualZero: true);
+        for (int i = 1; i < 50; i++)
+        {
+            lossless.Add(new Mp3HdFrame(0, 0, granule, granule, 2));
+        }
+
+        var frames = new Mp3HdUnitFrame[49];
+        Array.Fill(frames, new Mp3HdUnitFrame(false, true, 0, 0, false, false, 0));
+
+        (_, bool[]? proven) = Mp3HdNumbering.Run(frames, lossless, last: 1, isFirstKnown: false, needsProof: true, CancellationToken.None);
+
+        // The first MP3 frame gives no output and has no lossless frame.
+        Assert.All(proven!.Skip(1), Assert.True);
+    }
+
+    // The sums of each original frame's two granules; with a period they repeat.
+    private static uint[] Sums(Random random, int period)
+    {
+        var sums = new uint[2 * Originals];
+        for (int i = 0; i < sums.Length; i++)
+        {
+            sums[i] = period > 0 && i >= 2 * period ? sums[i - (2 * period)] : (uint)random.NextInt64();
+        }
+
+        return sums;
+    }
+
+    // The frames of the file, by their original numbers, against lossless frames whose checks of 8 bits hold beside their own.
+    private static (int?[] Offsets, bool[]? Proven) Number(uint[] sums, List<int> file)
+    {
+        var lossless = new ChunkedList<Mp3HdFrame>();
+        for (int i = 1; i < Originals; i++)
+        {
+            lossless.Add(new Mp3HdFrame(0, 0, Granule(sums[2 * i]), Granule(sums[(2 * i) + 1]), 2));
+        }
+
+        Mp3HdUnitFrame[] frames = file.Select(i => new Mp3HdUnitFrame(false, true, sums[2 * i], sums[(2 * i) + 1], true, true, 0)).ToArray();
+        return Mp3HdNumbering.Run(frames, lossless, Originals - file.Count, isFirstKnown: true, needsProof: file.Count != Originals, CancellationToken.None);
+    }
+
+    private static Mp3HdGranule Granule(uint sum) => new(0, 0, 0, (ushort)(sum & 0xFF), 8, 0, Mp3HdCheck.Holds);
+}
