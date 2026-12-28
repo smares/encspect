@@ -23,6 +23,7 @@ import make_ogg_matroska_damaged_units_fixtures as damaged
 import ogg_model as m
 import vorbis_opus_model as v
 import vorbis_walk as w
+import joint_stereo
 
 VENDOR = b"Encspect fixture"
 
@@ -170,7 +171,7 @@ class Fixture(hand.Fixture):
                 raise SystemExit(f"{self.name}: the model predicts {sorted(missing)}, which the fixture does not list")
         if getattr(self, "stated", None) is not None:
             manifest["statedLevels"] = self.stated
-        path.write_text(json.dumps(manifest, indent=1, ensure_ascii=False) + "\n", encoding="utf-8")
+        path.write_text(json.dumps(joint_stereo.apply(path, manifest), indent=1, ensure_ascii=False) + "\n", encoding="utf-8")
 
 
 # --- Vorbis streams -------------------------------------------------------------------------------

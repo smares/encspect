@@ -2584,19 +2584,19 @@ def coupling_decoding():
     stereo = ["front left", "front right"]
     add("coupling-dependent-before-tns-pce.aac", make(6, pair_only, pair_target, lambda n: {"domain": 0, "sign": 1, "scale": n % 4, "gains": [diffs if n % 2 else odd]}, target_tns=long_tns, cce_tns=long_tns),
         "Channel configuration 0 with a program config element of a channel pair and a dependently switched coupling channel element coupled before TNS to both channels, with a gain element "
-        "list of the right channel whose differences carry the sign in their lowest bit; the element and the pair have TNS filters over every band, the four gain scales in turn.", 2, stereo, "2 channels")
+        "list of the right channel whose differences carry the sign in their lowest bit; the element and the pair have TNS filters over every band, the four gain scales in turn.", 2, stereo, "Stereo")
     add("coupling-dependent-after-tns-pce.aac", make(6, pair_only, pair_target, lambda n: {"domain": 1, "sign": 1, "scale": n % 4, "gains": [diffs if n % 2 else odd]}, target_tns=long_tns, cce_tns=long_tns),
-        "The same with the coupling after the TNS of the pair: the element's own TNS is applied before it is added in either domain.", 2, stereo, "2 channels")
+        "The same with the coupling after the TNS of the pair: the element's own TNS is applied before it is added in either domain.", 2, stereo, "Stereo")
     add("coupling-unsigned-pce.aac", make(6, pair_only, pair_target, lambda n: {"domain": n % 2, "sign": 0, "scale": n % 4, "gains": [diffs if n % 2 else odd]}, target_tns=long_tns, cce_tns=long_tns),
         "The two dependent files without the sign flag: the gain elements' differences are summed as they are (the exponent is the running sum, the sign positive), in both coupling domains and the four gain scales; "
-        "the file FFmpeg's decoder equals where the files with the sign flag differ.", 2, stereo, "2 channels")
+        "the file FFmpeg's decoder equals where the files with the sign flag differ.", 2, stereo, "Stereo")
     add("coupling-gain-elements-pce.aac", make(8, pair_only, pair_target,
         lambda n: [{"domain": 0, "sign": 0, "scale": 1, "gains": [diffs]}, {"domain": 1, "sign": 1, "scale": 2, "gains": [7]}, {"domain": 0, "sign": 1, "scale": 3, "gains": [odd]}, {"domain": 1, "sign": 0, "scale": 0, "gains": [-9]}][n % 4]),
         "A dependently switched coupling channel element in the four ways its gain elements are coded: differences without the sign, a common gain element with the sign flag set, differences with "
-        "the sign (a sum with odd and negative values) and a negative common gain element without it.", 2, stereo, "2 channels")
+        "the sign (a sum with odd and negative values) and a negative common gain element without it.", 2, stereo, "Stereo")
     add("coupling-independent-pce.aac", make(6, pair_only, pair_target, lambda n: {"domain": 0, "sign": n % 2, "scale": n % 4, "gains": [3 - 2 * n]}, independent=lambda n: 1, cce_tns=long_tns),
         "An independently switched coupling channel element with a TNS filter, whose common gain element is coupled to the right channel in the time domain; the sign flag does not change it.",
-        2, stereo, "2 channels")
+        2, stereo, "Stereo")
     targets = [(0, 0, 0, 0), (1, 0, 1, 1)]
     front = ((0, 0), (1, 0))
     layout = ["front center", "front left", "front right"]
@@ -2610,17 +2610,17 @@ def coupling_decoding():
         lambda n: {"domain": 0, "sign": 1, "scale": 2, "gains": [[1, 3, -1, 2, 5, 1, -2, 1, 1, 2, -3, 1]]} if n % 2 == 0 else {"domain": 0, "sign": 0, "scale": 2, "gains": [3]},
         independent=lambda n: n % 2, sequence=lambda n: (M.EIGHT_SHORT, (2, 2, 4))),
         "Eight short windows in groups of 2, 2 and 4 windows with a coupling channel element, dependently switched with one gain element for each band of each group and independently switched.",
-        2, stereo, "2 channels")
+        2, stereo, "Stereo")
     add("coupling-silent-target-pce.aac", make(6, front, targets, lambda n: {"domain": n % 2, "sign": n % 2, "scale": n % 4, "gains": [diffs, odd]}, silent=True, cce_tns=long_tns),
         "A single channel element and a channel pair whose bands all use the zero codebook, so that they code no spectral data, and a dependently switched coupling channel element before and after TNS "
         "that couples to both: what the element adds is the whole of their output.", 3, layout, "3 channels")
     add("coupling-extreme-gain-pce.aac", make(4, pair_only, pair_target, lambda n: {"domain": n % 2, "sign": 0, "scale": 3, "gains": [[-60] * 8]}),
         "A dependently switched coupling channel element whose gain element differences are all -60 at the largest gain scale: the running sum is -480, which at the largest scale is a gain of 2^480, beyond what a float holds, "
-        "which the decoder holds to a finite value.", 2, stereo, "2 channels",
+        "which the decoder holds to a finite value.", 2, stereo, "Stereo",
         skip={"decode": "the gain is beyond any decoder's float range: ffmpeg's output overflows."})
     add("coupling-window-mismatch-pce.aac", make(4, pair_only, pair_target, lambda n: {"domain": 0, "sign": 0, "scale": 1, "gains": [3]}, cce_sequence=lambda n: (M.EIGHT_SHORT, (2, 2, 4))),
         "A dependently switched coupling channel element of eight short windows coupled to a channel pair of long windows, which 14496-3 4.6.8.3.3 does not allow: the element's spectrum is added as it is.",
-        2, stereo, "2 channels", skip={"decode": "the window states differ, which the standard does not allow: ffmpeg's decoder does not define the result."})
+        2, stereo, "Stereo", skip={"decode": "the window states differ, which the standard does not allow: ffmpeg's decoder does not define the result."})
     add("coupling-element-tags-pce.aac", make(4, ((0, 1), (1, 1)), [(0, 1, 0, 0), (1, 1, 1, 1)], lambda n: {"domain": 0, "sign": 0, "scale": 1, "gains": [diffs, odd]}, tag=3),
         "Targets with element instance tag 1 and a coupling channel element with tag 3.", 3, layout, "3 channels",
         skip={"decode": "ffmpeg's decoder couples to the elements with tag 0 only: its output has no coupling in the elements of tag 1."})

@@ -24,6 +24,7 @@ Back to the [index of the folders](../README.md).
 - [`aac-usac-config-without-a-channel-element.bin`](aac-usac-config-without-a-channel-element.bin): Raw bytes; no manifest.
 - [`aac-usac-preroll-config-in-a-replayed-skeleton.bin`](aac-usac-preroll-config-in-a-replayed-skeleton.bin): Raw bytes; no manifest.
 - [`aac-usac-preroll-unit-breaks-after-an-element.bin`](aac-usac-preroll-unit-breaks-after-an-element.bin): Raw bytes; no manifest.
+- [`aac-usac-sbr-element-outside-the-setup.bin`](aac-usac-sbr-element-outside-the-setup.bin): Raw bytes; no manifest.
 - [`ac3-blocks-past-frame-end.bin`](ac3-blocks-past-frame-end.bin): Raw bytes; no manifest.
 - [`ac3-crc1-in-a-frame-in-pieces.bin`](ac3-crc1-in-a-frame-in-pieces.bin): Raw bytes; no manifest.
 - [`ac3-mantissa-finding-extent-2.bin`](ac3-mantissa-finding-extent-2.bin): Raw bytes; no manifest.
