@@ -7,8 +7,8 @@ namespace Encspect.Tests.Decoding;
 
 // One unit lost, or failing its checksum, at places spread over the fixtures of every lossy decoder: what is measured after it is within 4 LSB of 16 bits of the undamaged decode
 // (docs/design/measured-bound.md). The committed run tries a few places of a few files; MEASURED_BOUND_PLACES tries that many places of each kind in every file the case names, MEASURED_BOUND_REPORT
-// writes a line per damage to a file, and MEASURED_BOUND_CASE keeps one case.
-public class MeasuredBoundTests(ITestOutputHelper output)
+// writes a line per damage to a file, and MEASURED_BOUND_CASE keeps one case. MeasuredBoundTests.Random.cs draws places at random instead.
+public partial class MeasuredBoundTests(ITestOutputHelper output)
 {
     private const int CommittedPlaces = 12;
 
@@ -62,8 +62,10 @@ public class MeasuredBoundTests(ITestOutputHelper output)
 
     public static TheoryData<string> Names => [.. Cases.Select(c => c.Name)];
 
+    // A file that an open case names is left to that case.
     private static string[] FilesOf(Case one, bool isSweep) =>
-        [.. (isSweep ? one.Files : one.Files.Take(1)).SelectMany(name => Directory.GetFiles(Path.Combine(Fixtures.FixtureDirectory, Path.GetDirectoryName(name)!), Path.GetFileName(name)).Order(StringComparer.Ordinal)).Distinct()];
+        [.. (isSweep ? one.Files : one.Files.Take(1)).SelectMany(name => Directory.GetFiles(Path.Combine(Fixtures.FixtureDirectory, Path.GetDirectoryName(name)!), Path.GetFileName(name)).Order(StringComparer.Ordinal)).Distinct()
+            .Except(Cases.Where(c => c.Known > 0 && c != one).SelectMany(c => c.Files).Select(name => Path.Combine(Fixtures.FixtureDirectory, Path.GetDirectoryName(name)!, Path.GetFileName(name))))];
 
     // The AIFF-C file's frames of GSM 6.10, 30 times over: every one is a valid frame wherever it stands.
     private static byte[] Longer(byte[] file)
@@ -78,6 +80,22 @@ public class MeasuredBoundTests(ITestOutputHelper output)
         BinaryPrimitives.WriteInt32BigEndian(longer.AsSpan(common + 2), Times * BinaryPrimitives.ReadInt32BigEndian(file.AsSpan(common + 2)));
         BinaryPrimitives.WriteInt32BigEndian(longer.AsSpan(sound - 4), data.Length + 8);
         return longer;
+    }
+
+    private static DamageBench Bench(string path, string codec) =>
+        new(Path.GetFileName(path), codec == "gsm610" ? Longer(File.ReadAllBytes(path)) : File.ReadAllBytes(path), codec);
+
+    // Too few units to spread places over.
+    private static bool IsTooShort(DamageBench bench) => Math.Max(bench.Units, bench.GsmBlocks) < 8 || bench.SampleRate <= 0;
+
+    // The first unit that is damaged and the number of units, by the codec and the kind of damage.
+    private static (int From, int Units) Places(DamageBench bench, string codec, DamageKind kind)
+    {
+        // The first packets of an Ogg stream are its headers; a unit lost before the format is recognized makes a stream that starts later.
+        bool isPacket = kind is DamageKind.LostPacket or DamageKind.FailedPacket;
+        // MPEG audio is swept from its first unit on: a stream's start there follows from its own frames alone.
+        int from = codec is "mpeg-audio" or "mp3pro" or "mp3v" or "mp3surround" or "mp3hd" ? 0 : isPacket ? 3 : kind == DamageKind.LostUnit ? 1 : 4;
+        return (from, isPacket ? bench.Packets : kind == DamageKind.ZeroedGsmBlock ? bench.GsmBlocks : bench.Units);
     }
 
     // Damage that the places of the cases do not hit: bits of a header that make another stream or configuration of the unit, or a frame that holds the next one, a first unit that is
@@ -126,17 +144,21 @@ public class MeasuredBoundTests(ITestOutputHelper output)
         Assert.InRange(outcome.Uncompared, 0, MaximumUncompared);
     }
 
+    // Damages by their seed, which picks the bits flipped, and the second unit where two are damaged: the lines the random run prints.
     // Layer III frames after a damaged one that read main data out of its bytes: one that fails its CRC-16 and one that cannot be read. The seeds are flips of several bits.
     [Theory]
-    [InlineData("mpeg-audio/external-lame-crc-tag.mp3", "mpeg-audio", 12, 378)]
-    [InlineData("mpeg-audio/external-lame380w-cbr.mp3", "mpeg-audio", 50, 1557)]
-    internal void WhatIsMeasuredAfterTheseFlippedBitsIsTheUndamagedDecode(string file, string codec, int unit, int seed)
+    [InlineData("mpeg-audio/external-lame-crc-tag.mp3", "mpeg-audio", DamageKind.FlippedUnit, 12, 378)]
+    [InlineData("mpeg-audio/external-lame380w-cbr.mp3", "mpeg-audio", DamageKind.FlippedUnit, 50, 1557)]
+    // Two packets lost: what the decoder writes right after the second gap is compared where the first one has moved it.
+    [InlineData("asf/external-windows-wma92-cbr-stereo-44k-192.wma", "wma", DamageKind.LostPacket, 4, 97705, 6)]
+    internal void WhatIsMeasuredAfterThisSeededDamageIsTheUndamagedDecode(string file, string codec, DamageKind kind, int unit, int seed, int second = 0)
     {
-        var bench = new DamageBench(Path.GetFileName(file), File.ReadAllBytes(Path.Combine(Fixtures.FixtureDirectory, file)), codec);
+        DamageBench bench = Bench(Path.Combine(Fixtures.FixtureDirectory, file), codec);
 
-        DamageOutcome outcome = bench.Apply(new Damage(DamageKind.FlippedUnit, unit, seed));
+        DamageOutcome outcome = bench.Apply(new Damage(kind, unit, seed, second));
 
         Assert.True(outcome.LargestInStep <= DamageRule.MaximumLsb, string.Create(CultureInfo.InvariantCulture, $"{outcome.LargestInStep:F1} LSB off"));
+        Assert.InRange(outcome.Uncompared, 0, MaximumUncompared);
     }
 
     [Theory]
@@ -158,21 +180,16 @@ public class MeasuredBoundTests(ITestOutputHelper output)
         foreach (string path in FilesOf(one, isSweep))
         {
             string file = Path.GetRelativePath(Fixtures.FixtureDirectory, path);
-            var bench = new DamageBench(Path.GetFileName(path), one.Codec == "gsm610" ? Longer(File.ReadAllBytes(path)) : File.ReadAllBytes(path), one.Codec);
-            if (Math.Max(bench.Units, bench.GsmBlocks) < 8 || bench.SampleRate <= 0)
+            DamageBench bench = Bench(path, one.Codec);
+            if (IsTooShort(bench))
             {
-                // Too few units to spread places over.
                 skipped.Add(file);
                 continue;
             }
 
             foreach (DamageKind kind in one.Kinds)
             {
-                // The first packets of an Ogg stream are its headers; a unit lost before the format is recognized makes a stream that starts later.
-                bool isPacket = kind is DamageKind.LostPacket or DamageKind.FailedPacket;
-                // MPEG audio is swept from its first unit on: a stream's start there follows from its own frames alone.
-                int from = one.Codec is "mpeg-audio" or "mp3pro" or "mp3v" or "mp3surround" or "mp3hd" ? 0 : isPacket ? 3 : kind == DamageKind.LostUnit ? 1 : 4;
-                int units = isPacket ? bench.Packets : kind == DamageKind.ZeroedGsmBlock ? bench.GsmBlocks : bench.Units;
+                (int from, int units) = Places(bench, one.Codec, kind);
                 int count = Math.Min(isSweep ? places : CommittedPlaces, units - from);
                 for (int i = 0; i < count; i++)
                 {
