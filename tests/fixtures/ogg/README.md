@@ -111,7 +111,7 @@ Back to the [index of the folders](../README.md).
   - Alongside: [manifest](external-libopus-mono-silk-wb-10ms-pitched.expected.json), [report](external-libopus-mono-silk-wb-10ms-pitched.report.json), [decode golden](external-libopus-mono-silk-wb-10ms-pitched.decode.json).
 - [`external-libopus-mono-silk-wb-level-steps.opus`](external-libopus-mono-silk-wb-level-steps.opus): Ogg Opus; encoder: opus_enc.c (opus_tool.py) with libopus 1.5.2.
   - libopus 1.5.2's encoder (opus_enc.c), voip, wideband SILK frames of 10 ms at 24 kbit/s, mono at 48 kHz on 5 s of low-passed noise whose level steps every 0.2 s, under voice-like bursts whose level switches every 80 ms (level_steps_signal): after a lost packet, decoders that have agreed once can part again.
-  - Alongside: [manifest](external-libopus-mono-silk-wb-level-steps.expected.json).
+  - Alongside: [manifest](external-libopus-mono-silk-wb-level-steps.expected.json), [report](external-libopus-mono-silk-wb-level-steps.report.json), [decode golden](external-libopus-mono-silk-wb-level-steps.decode.json).
 - [`external-libopus-qext.opus`](external-libopus-qext.opus): Ogg Opus; encoder: opus_enc.c (opus_tool.py) with libopus 1.6.1, configured with --enable-qext and --enable-dred.
   - Stereo at 96 kHz (0.3 s, 320 kbit/s), coded by libopus 1.6.1 with Opus HD (--enable-qext, OPUS_SET_QEXT): extension 124 in the padding of its packets.
   - Alongside: [manifest](external-libopus-qext.expected.json), [report](external-libopus-qext.report.json), [decode golden](external-libopus-qext.decode.json).

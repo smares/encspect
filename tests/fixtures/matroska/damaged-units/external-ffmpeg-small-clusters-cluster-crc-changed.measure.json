@@ -1,12 +1,12 @@
 {
   "measurements": {
     "status": "complete",
-    "samples": 46080,
+    "samples": 41280,
     "firstPosition": 312,
     "lostSamples": 0,
-    "withheldSamples": 25920,
+    "withheldSamples": 30720,
     "withheldReasons": {
-      "checksumFailed": 25920
+      "checksumFailed": 30720
     },
     "trimmedSamples": 960,
     "gaps": 1,
@@ -15,14 +15,14 @@
     "channelsMeasured": 2,
     "spectrum": {
       "fftSize": 4096,
-      "frames": 19,
+      "frames": 17,
       "rowCount": 512,
       "binsPerRow": 4,
       "rows": {
         "unit": "dB",
         "valuesPerUnit": 10,
-        "combined": "sha256:a4fe7ee14e13905ead908ed900c1a4eaba0788036e519f0e653952104d55adc8",
-        "perChannel": ["sha256:b5ff1de5104e6ce70476167a2efd15287046ac5ffd2c8e0181c185c81b9846fb", "sha256:0686115544236cc3ff09270b653d5dd59acbf068157f7c8183fc7290f330daec"]
+        "combined": "sha256:2a8fb4b11ca0eda968e4d95f1bff08158f11c71870f66d57480102dd43688d93",
+        "perChannel": ["sha256:87b98e308b2f973e1fe252c012680d383d5774368adffc2133b1659bfc61db36", "sha256:ca2800d35f7979fce7d5e35290bf1d24c2ac678df2607e1170f629d2241e438f"]
       },
       "cutoff": {
         "isFound": true,
@@ -39,11 +39,11 @@
           "unit": "Hz"
         },
         "step": {
-          "value": 46.1,
+          "value": 46,
           "unit": "dB"
         },
-        "framesShowing": 5,
-        "framesWithSignal": 5
+        "framesShowing": 4,
+        "framesWithSignal": 4
       },
       "channelCutoffs": [
         {
@@ -61,11 +61,11 @@
             "unit": "Hz"
           },
           "step": {
-            "value": 46.1,
+            "value": 46,
             "unit": "dB"
           },
-          "framesShowing": 5,
-          "framesWithSignal": 5
+          "framesShowing": 4,
+          "framesWithSignal": 4
         },
         {
           "isFound": true,
@@ -82,11 +82,11 @@
             "unit": "Hz"
           },
           "step": {
-            "value": 46.1,
+            "value": 46,
             "unit": "dB"
           },
-          "framesShowing": 5,
-          "framesWithSignal": 5
+          "framesShowing": 4,
+          "framesWithSignal": 4
         }
       ],
       "bandwidth": {
@@ -114,7 +114,7 @@
           "unit": "Hz"
         },
         "fall": {
-          "value": 80.6,
+          "value": 80.7,
           "unit": "dB"
         },
         "topStep": {
@@ -142,7 +142,7 @@
             "unit": "dB"
           },
           "topStep": {
-            "value": 7.8,
+            "value": 7.7,
             "unit": "dB"
           },
           "slope": {
@@ -165,7 +165,7 @@
             "unit": "dB"
           },
           "topStep": {
-            "value": 7.9,
+            "value": 7.8,
             "unit": "dB"
           },
           "slope": {
@@ -180,12 +180,12 @@
           "value": 2016,
           "unit": "Hz"
         },
-        "framesShowing": 14,
-        "framesWithSignal": 17
+        "framesShowing": 13,
+        "framesWithSignal": 15
       },
       "holes": {
         "holeCells": 0,
-        "cellsWithSignal": 2120,
+        "cellsWithSignal": 1710,
         "share": {
           "value": 0,
           "unit": "%"
@@ -210,8 +210,8 @@
         "rows": {
           "unit": "dB",
           "valuesPerUnit": 10,
-          "mid": "sha256:a2905ba5b3704c2fa41c41007149cd296cf295eea972eda506f44d2bb46435f2",
-          "side": "sha256:5c4d84b8e250b275b2ab48646e3a813d2a42cb6556cf28dd3105310bf7562b88"
+          "mid": "sha256:c2671f918fedba6862fbf9454211f77c49ff501836a5cdab9a5d9de0f4b6a742",
+          "side": "sha256:8110a14e9f421e2ee8cd29096607de445438da5e3c793b4c0bbee03fab391dda"
         },
         "midCutoff": {
           "isFound": true,
@@ -228,11 +228,11 @@
             "unit": "Hz"
           },
           "step": {
-            "value": 46.1,
+            "value": 46,
             "unit": "dB"
           },
-          "framesShowing": 5,
-          "framesWithSignal": 5
+          "framesShowing": 4,
+          "framesWithSignal": 4
         },
         "sideCutoff": {
           "isFound": true,
@@ -257,7 +257,7 @@
         },
         "midHoles": {
           "holeCells": 0,
-          "cellsWithSignal": 2115,
+          "cellsWithSignal": 1705,
           "share": {
             "value": 0,
             "unit": "%"
@@ -278,7 +278,7 @@
         },
         "sideHoles": {
           "holeCells": 0,
-          "cellsWithSignal": 1149,
+          "cellsWithSignal": 1063,
           "share": {
             "value": 0,
             "unit": "%"
@@ -294,38 +294,38 @@
           "rowShares": {
             "unit": "%",
             "valuesPerUnit": 10,
-            "values": "sha256:5f9031feb309d5ec955e7432fa31b2b7dd62d4f549ba838fc3844cc0316510ce"
+            "values": "sha256:f215c2ec66883ec20ae148a8a72915077818059cb2e42bb8407f5a9dab4d57fa"
           }
         }
       },
       "coherence": {
         "leftChannel": 0,
         "rightChannel": 1,
-        "frames": 19,
+        "frames": 17,
         "isFound": true,
         "fromFrequency": {
-          "value": 11625,
+          "value": 11719,
           "unit": "Hz"
         },
         "toFrequency": {
           "value": 20766,
           "unit": "Hz"
         },
-        "framesShowing": 3,
-        "framesWithSignal": 5,
+        "framesShowing": 2,
+        "framesWithSignal": 4,
         "topBand": {
-          "value": 99.5,
+          "value": 99.3,
           "unit": "%"
         },
         "rows": {
           "unit": "%",
           "valuesPerUnit": 10,
-          "values": "sha256:8799f9e15a226a374736b38fb3a61cca95306d744cc4b4ba38fa263b34c793e8"
+          "values": "sha256:ebf4f3988bbf218a0c3377a15830873db73e6783de0674e12f987f7b0055aa05"
         },
         "shares": {
           "unit": "%",
           "valuesPerUnit": 10,
-          "values": "sha256:e038b047430341bf08fe8ace30aaef3720ba924e2d41bb159cd0c0c46cd45f06"
+          "values": "sha256:583c7d00c7e471f04eddc8287758656536399f5e809e997728c6a8d0153ab144"
         },
         "stated": {
           "median": {
@@ -334,25 +334,16 @@
           },
           "units": 74,
           "difference": {
-            "value": -375,
+            "value": -281,
             "unit": "Hz"
           }
         }
       },
       "nyquistEdges": [],
       "replicatedBands": {
-        "framesUsed": 10,
+        "framesUsed": 9,
         "isFound": false,
-        "reason": "noSignal",
-        "rangeFrequency": {
-          "value": 20766,
-          "unit": "Hz"
-        },
-        "topBand": {
-          "value": 0,
-          "unit": "%",
-          "isPeriodic": false
-        },
+        "reason": "tooFewFrames",
         "stretches": [],
         "bands": {
           "bandRows": 21,
@@ -360,14 +351,14 @@
           "startRows": [21, 26, 31, 36, 41, 46, 51, 56, 61, 66, 71, 76, 81, 86, 91, 96, 101, 106, 111, 116, 121, 126, 131, 136, 141, 146, 151, 156, 161, 166, 171, 176, 181, 186, 191, 196, 201, 206, 211, 216, 221, 226, 231, 236, 241, 246, 251, 256, 261, 266, 271, 276, 281, 286, 291, 296, 301, 306, 311, 316, 321, 326, 331, 336, 341, 346, 351, 356, 361, 366, 371, 376, 381, 386, 391, 396, 401, 406, 411, 416, 421, 426, 431, 436, 441, 446, 451, 456, 461, 466, 471, 476, 481],
           "offsets": {
             "unit": "Hz",
-            "values": [0, 1078, 1078, 1359, 1641, 1922, 1031, 984, 984, 984, 984, 984, 984, 984, 1219, 1547, 984, 984, 2344, 984, 984, 4453, 2297, 2625, 2297, 2297, 2625, 984, 3234, 1125, 1031, 1313, 5531, 5531, 4406, 984, 1031, 1031, 1031, 3188, 1359, 5859, 1172, 1594, 3844, 3844, 3844, 3844, 3844, 2766, 3844, 3328, 6891, 3844, 6375, 1219, 5063, 5109, 5063, 1641, 2156, 6609, 2156, 2203, 2156, 2813, 7359, 5813, 5906, 11906, 1547, 1734, 3188, 9328, 4266, 2719, 4359, 3656, 18891, 2063, 8063, 2016, 984, 984, 984, 984, 984, 984, 984, 984, 984, 984, 984]
+            "values": [0, 1078, 984, 1641, 1641, 1922, 984, 984, 984, 984, 984, 984, 984, 984, 1219, 1547, 984, 984, 984, 984, 984, 3469, 2297, 2625, 2297, 2297, 2625, 984, 3234, 1125, 4031, 1313, 5531, 5531, 4406, 984, 1031, 1031, 1031, 3188, 1359, 5859, 1172, 1594, 3844, 3844, 3844, 2109, 2109, 2484, 3563, 6844, 4359, 2484, 6375, 1219, 5063, 5109, 1266, 984, 9094, 6609, 2203, 2203, 2156, 2109, 7359, 1219, 1266, 1688, 1688, 1734, 1734, 2203, 984, 984, 4359, 4875, 18891, 15375, 15375, 984, 984, 984, 984, 984, 984, 984, 984, 984, 984, 984, 984]
           },
           "shares": {
             "unit": "%",
             "valuesPerUnit": 10,
-            "values": [null, 1000, 500, 250, 500, 250, 333, 0, 333, 0, 333, 333, 333, 333, 667, 667, 667, 667, 333, 0, 0, 1000, 1000, 1000, 1000, 1000, 1000, 667, 1000, 667, 667, 667, 1000, 1000, 1000, 667, 1000, 1000, 1000, 1000, 1000, 1000, 1000, 500, 500, 500, 500, 1000, 1000, 667, 667, 667, 1000, 667, 1000, 667, 1000, 1000, 667, 667, 667, 1000, 667, 1000, 667, 667, 1000, 1000, 1000, 1000, 500, 500, 1000, 1000, 1000, 1000, 1000, 667, 667, 500, 500, 1000, null, null, null, null, null, null, null, null, null, null, null]
+            "values": [null, 1000, 0, 333, 333, 333, 0, 0, 500, 0, 0, 0, 0, 0, 500, 500, 500, 500, 0, 0, 0, 1000, 1000, 1000, 1000, 1000, 1000, 500, 1000, 500, 1000, 500, 1000, 1000, 1000, 500, 1000, 1000, 1000, 1000, 1000, 1000, 1000, 1000, 1000, 1000, 1000, 1000, 1000, 500, 500, 1000, 1000, 1000, 1000, 500, 1000, 1000, 500, 500, 1000, 1000, 1000, 1000, 1000, 500, 1000, 1000, 1000, 1000, 1000, 1000, 1000, 1000, 1000, 1000, 1000, 1000, 1000, 1000, 1000, null, null, null, null, null, null, null, null, null, null, null, null]
           },
-          "framesWithSignal": [0, 2, 2, 4, 4, 4, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 2, 2, 2, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 2, 2, 2, 2, 2, 2, 2, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 2, 2, 2, 2, 2, 2, 2, 2, 2, 3, 3, 3, 2, 2, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+          "framesWithSignal": [0, 2, 2, 3, 3, 3, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 1, 1, 1, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 1, 1, 1, 1, 1, 1, 1, 2, 2, 2, 2, 1, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 1, 1, 1, 1, 1, 1, 1, 1, 1, 2, 2, 2, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
           "isPeriodic": [false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false],
           "passes": [false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false]
         }
@@ -383,17 +374,17 @@
       "rms": {
         "value": -19.1,
         "unit": "dBFS",
-        "perChannel": [-19.1, -19]
+        "perChannel": [-19.1, -19.1]
       },
       "dcOffset": {
-        "value": -0.013458,
+        "value": -0.012586,
         "unit": "%",
-        "perChannel": [-0.013315, -0.013458]
+        "perChannel": [-0.010642, -0.012586]
       },
       "dcOffsetLevel": {
-        "value": -77.4,
+        "value": -78,
         "unit": "dBFS",
-        "perChannel": [-77.5, -77.4]
+        "perChannel": [-79.5, -78]
       },
       "clipping": {
         "minimumRunLength": 3,
@@ -498,14 +489,14 @@
       "unit": "dB",
       "valueOffset": 200,
       "noData": 0,
-      "power": "sha256:45e7d7e8cf05a669dd6680ba4783bd2aaced36288456d849ccdb3a3566de9fb8"
+      "power": "sha256:a730a319f89bc35d242423f7fd20593667ab12ed5e0d132dde55e47592b26537"
     },
     "waveform": {
       "columns": 36,
       "channels": 2,
       "unit": "16-bit sample codes",
-      "minimum": "sha256:16ca5633b74ad162ea6b44d16f1397e468380ca9ce263fba08253ce4076c732c",
-      "maximum": "sha256:0c524a71bd89f065e519205a23b3fe961b8a118c746c2b8afb5694d6514ac42f"
+      "minimum": "sha256:6cf793910f06ea0dd296b9482bd41189c5ce1a693ed07688333b6c43e766d676",
+      "maximum": "sha256:1ac39aae460a4fb7070476b6d737838384e854e3430d058f72a71e4069b40f06"
     }
   },
   "findings": []
