@@ -24,7 +24,8 @@ internal sealed class DecodeFeed
     private readonly AnalysisContext _context;
     private readonly Node _stream;
     private DecodeConfig _config;
-    private readonly RecordStore _store = new();
+    private RecordStore _store = new();
+    private readonly Stack<RecordStore> _spare = new();
     private readonly Queue<Held> _held = new();
     private IDecodeSession? _session;
     private long _next;
@@ -61,6 +62,21 @@ internal sealed class DecodeFeed
 
     // The store the block reader fills, or null where nothing is decoded: the session ended.
     public RecordStore? Store => !_canDecode || _session is { IsDecoding: false } ? null : _store;
+
+    // The values of the block just walked, for a block that is decoded after others have been read: the next one is walked into another store.
+    public RecordStore Keep()
+    {
+        RecordStore kept = _store;
+        _store = _spare.TryPop(out RecordStore? spare) ? spare : new RecordStore();
+        return kept;
+    }
+
+    // Makes the values Keep returned those of the block that Decode takes next.
+    public void Restore(RecordStore kept)
+    {
+        _spare.Push(_store);
+        _store = kept;
+    }
 
     // The last blocks of the track that wait for the end trimming the container states (Matroska's DiscardPadding), which Trim must state before the blocks it reaches.
     public int Hold
