@@ -82,6 +82,122 @@ public class Mp3HdNumberingTests
         Assert.True(proven.Count(p => p) > file.Count - 30);
     }
 
+    // Each change is found beside the number before it: the fourth and the second lie further than the window from both the stream's start and its end.
+    [Fact]
+    public void A_change_is_found_near_the_present_number()
+    {
+        uint[] sums = Sums(new Random(11), 0);
+        List<int> file = Enumerable.Range(0, Originals).ToList();
+        for (int at = 60; at <= 180; at += 40)
+        {
+            file.RemoveRange(at, 8);
+        }
+
+        (int?[] offsets, _) = Number(sums, file);
+
+        Assert.All(Enumerable.Range(0, file.Count).Where(j => j is < 58 or >= 62 and < 98 or >= 102 and < 138 or >= 182), j => Assert.Equal(file[j], j + offsets[j]));
+    }
+
+    // After lost bytes the table or the distance may give a number far from the present one and from the last: it is a candidate too.
+    [Fact]
+    public void A_proposed_number_is_a_candidate()
+    {
+        uint[] sums = Sums(new Random(12), 0);
+        List<int> file = Enumerable.Range(0, Originals).ToList();
+        file.RemoveRange(50, 30);
+        file.RemoveRange(150, 30);
+        Mp3HdUnitFrame[] frames = Frames(sums, file);
+        frames[50] = frames[50] with { FollowsGap = true };
+        for (int j = 50; j < frames.Length; j++)
+        {
+            frames[j] = frames[j] with { Proposed = 30 };
+        }
+
+        (int?[] offsets, _, _) = Mp3HdNumbering.Run(frames, Lossless(sums), 60, isFirstKnown: true, needsProof: true, CancellationToken.None);
+
+        Assert.All(Enumerable.Range(52, 90), j => Assert.Equal(30, offsets[j]));
+    }
+
+    // The frames between a damaged one and a removed one keep the number before: the new one starts where its checks hold.
+    [Fact]
+    public void Frames_before_the_new_numbers_keep_the_old_one()
+    {
+        uint[] sums = Sums(new Random(13), 0);
+        List<int> file = Enumerable.Range(0, Originals).ToList();
+        file.RemoveRange(106, 1);
+        Mp3HdUnitFrame[] frames = Damaged(Frames(sums, file), 100);
+
+        (int?[] offsets, _, bool[]? proven) = Mp3HdNumbering.Run(frames, Lossless(sums), 1, isFirstKnown: true, needsProof: true, CancellationToken.None);
+
+        Assert.All(Enumerable.Range(100, 6), j => Assert.Equal(0, offsets[j]));
+        Assert.Contains(true, proven![101..105]);
+    }
+
+    // A failed check ends a proof: the frames beside it are proven only by 32 bits of their own.
+    [Fact]
+    public void A_proof_starts_over_after_a_failed_check()
+    {
+        uint[] sums = Sums(new Random(14), 0);
+        Mp3HdUnitFrame[] frames = Damaged(Frames(sums, Enumerable.Range(0, Originals).ToList()), 100);
+
+        (_, _, bool[]? proven) = Mp3HdNumbering.Run(frames, Lossless(sums), 0, isFirstKnown: true, needsProof: true, CancellationToken.None);
+
+        // Two granules of 8 bits are half of a proof.
+        Assert.False(proven![99]);
+        Assert.False(proven[101]);
+        Assert.True(proven[97] && proven[103]);
+    }
+
+    // So does a search: a new number needs 32 bits without a failed check between, not 16 here and 16 there.
+    [Fact]
+    public void A_search_starts_over_after_a_failed_check()
+    {
+        uint[] sums = Sums(new Random(15), 0);
+        List<int> file = Enumerable.Range(0, Originals).ToList();
+        file.RemoveRange(100, 1);
+        Mp3HdUnitFrame[] frames = Damaged(Frames(sums, file), Enumerable.Range(0, 99).Select(i => 101 + (2 * i)).ToArray());
+
+        (int?[] offsets, _, _) = Mp3HdNumbering.Run(frames, Lossless(sums), 1, isFirstKnown: true, needsProof: true, CancellationToken.None);
+
+        Assert.All(offsets, o => Assert.Equal(0, o));
+    }
+
+    // Without the information frame and a last number, the first frames are proven by their checks alone: the first has none, so two need more.
+    [Fact]
+    public void The_first_number_is_not_known_without_the_information_frame()
+    {
+        uint[] sums = Sums(new Random(16), 0);
+
+        (_, _, bool[]? proven) = Mp3HdNumbering.Run(Frames(sums, Enumerable.Range(0, Originals).ToList()), Lossless(sums), null, isFirstKnown: false,
+            needsProof: true, CancellationToken.None);
+
+        Assert.False(proven![0]);
+        Assert.False(proven[1]);
+        Assert.True(proven[10]);
+    }
+
+    // A stretch whose checks hold under the number of another stretch or the last one as well is not proven, however far off that number is.
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void Numbers_of_other_stretches_are_rivals(bool hasThird)
+    {
+        // The first 30 frames are the same as those 100 later.
+        uint[] sums = Sums(new Random(17), 0);
+        sums.AsSpan(0, 60).CopyTo(sums.AsSpan(200));
+        List<int> file = Enumerable.Range(0, Originals).ToList();
+        file.RemoveRange(30, 100);
+        if (hasThird)
+        {
+            file.RemoveRange(100, 1);
+        }
+
+        (int?[] offsets, bool[]? proven) = Number(sums, file);
+
+        Assert.Equal(100, offsets[40]);
+        Assert.DoesNotContain(true, proven![..30]);
+    }
+
     // Digital silence is the same beside every silent MP3 frame: it is proven without a check that could tell.
     [Fact]
     public void Silence_needs_no_proof()
@@ -134,8 +250,8 @@ public class Mp3HdNumberingTests
         return sums;
     }
 
-    // The frames of the file, by their original numbers, against lossless frames whose checks of 8 bits hold beside their own.
-    private static (int?[] Offsets, bool[]? Proven) Number(uint[] sums, List<int> file)
+    // Lossless frames whose checks of 8 bits hold beside their own MP3 frames.
+    private static ChunkedList<Mp3HdFrame> Lossless(uint[] sums)
     {
         var lossless = new ChunkedList<Mp3HdFrame>();
         for (int i = 1; i < Originals; i++)
@@ -143,9 +259,28 @@ public class Mp3HdNumberingTests
             lossless.Add(new Mp3HdFrame(0, 0, Granule(sums[2 * i]), Granule(sums[(2 * i) + 1]), 2));
         }
 
-        Mp3HdUnitFrame[] frames = file.Select(i => new Mp3HdUnitFrame(false, true, sums[2 * i], sums[(2 * i) + 1], true, true, 0)).ToArray();
-        (int?[] offsets, _, bool[]? proven) = Mp3HdNumbering.Run(frames, lossless, Originals - file.Count, isFirstKnown: true, needsProof: file.Count != Originals,
-            CancellationToken.None);
+        return lossless;
+    }
+
+    // The MP3 frames of a file, by their original numbers.
+    private static Mp3HdUnitFrame[] Frames(uint[] sums, List<int> file) =>
+        file.Select(i => new Mp3HdUnitFrame(false, true, sums[2 * i], sums[(2 * i) + 1], true, true, 0)).ToArray();
+
+    // Wrong lines in the frames at these places.
+    private static Mp3HdUnitFrame[] Damaged(Mp3HdUnitFrame[] frames, params int[] places)
+    {
+        foreach (int place in places)
+        {
+            frames[place] = frames[place] with { Sum0 = frames[place].Sum0 + 1, Sum1 = frames[place].Sum1 + 1 };
+        }
+
+        return frames;
+    }
+
+    private static (int?[] Offsets, bool[]? Proven) Number(uint[] sums, List<int> file)
+    {
+        (int?[] offsets, _, bool[]? proven) = Mp3HdNumbering.Run(Frames(sums, file), Lossless(sums), Originals - file.Count, isFirstKnown: true,
+            needsProof: file.Count != Originals, CancellationToken.None);
         return (offsets, proven);
     }
 

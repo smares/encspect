@@ -198,11 +198,9 @@ So one flipped bit in the lossless data can cost up to a hundredth of the file, 
 
 - The frames found after the gap are counted up to the next known place, and numbered back from it. This is exact however many frames an entry covers.
 - A gap right after the information frame is one like any other.
-- Where the table gives no number (two gaps before one known place, no MP3 sizes, frames rewritten, stream cut) and the frames have one bitrate, the distance from the last numbered frame, or from the information frame, gives it. Otherwise the units are lost. A distance that bytes inserted into a frame have stretched by half a frame or more gives a number that is too high: the checks then fail, and the frames are left out.
+- Where the table gives no number (two gaps before one known place, no MP3 sizes, frames rewritten, stream cut) and the frames have one bitrate, the distance from the last numbered frame, or from the information frame, gives it. Otherwise the units are lost. A distance that bytes inserted into a frame have stretched by half a frame or more gives a number that is too high: the checks then fail, and the [numbering](#11-numbering-after-lost-or-repeated-mp3-frames) searches the right one; a run for which it finds none is left out.
 - A run that gets no number is lost; the time line stays right where a later run has its number.
-- Trying one position after another until checks hold is not done yet: without a proof it would be guessing. [The numbering for 0.6](#11-numbering-after-lost-or-repeated-mp3-frames) adds the proof.
-
-**Where frames are gone or repeated** without a break, or the distance gave a number that is too high, the [numbering](#11-numbering-after-lost-or-repeated-mp3-frames) follows the numbers by the checks.
+- **Where frames are gone or repeated** without a break, or the table or the distance gave a wrong number, the [numbering](#11-numbering-after-lost-or-repeated-mp3-frames) follows the numbers by the checks and takes another only with a proof.
 
 The parser does all this before it feeds the decoder, so nothing written has to be taken back. **Loops** end on bytes, never on a stated size. A size that does not add up is a finding.
 
@@ -461,7 +459,7 @@ A trial of this design outside the repository: 12 damages of each kind in each o
 | Information frame gone | 2 % | 0 % | 7 % | 0 % | 9 % | 0 % |
 | Information frame and up to 5 after it gone | 92 % (33) | 6 % | 92 % (33) | 21 % | 92 % (11) | 8 % |
 
-- **The cost is a fixed time for each change, not a share:** about 7 units, 0.17 to 0.19 s. That is the lost unit, the frames that read main data from it, about two units of proof on either side, and the 2,880 samples after. In three encodes of 25 to 30 s a removed frame or inserted bytes cost 0.8 to 0.9 % (today 77 and 60 %, with 14 of the 30 files reported as MP3).
+- **The cost is a fixed time for each change, not a share:** about 7 units, 0.17 to 0.19 s in this trial (about 0.3 s for a removed frame as built, with the measured bound, below). That is the lost unit, the frames that read main data from it, about two units of proof on either side, and the 2,880 samples after. In three encodes of 25 to 30 s a removed frame or inserted bytes cost 0.8 to 0.9 % (today 77 and 60 %, with 14 of the 30 files reported as MP3).
 - **Clips of 10 to 12 frames** gain nothing in most cases (one frame removed: 62 % today, 63 % then): 7 units are most of the file. The committed encodes are mostly that short, which also raises the averages of the earlier campaign (67 % after a removed frame).
 - **A cut at the end** loses the audio behind the cut, 47 % on average at a random place. Nothing can give that back; what is left out before the cut is about 2 units.
 - **Measured wrong:** none from a wrong number, in 1,872 cases with 64 offsets on either side (in the trial also in the search; the table above) and 5,148 with 8. Two cases in which the first audio frame changed places with another are wrong today and stay so.
@@ -482,6 +480,7 @@ A trial of this design outside the repository: 12 damages of each kind in each o
 
 - **Unmeasured:** the fixed time above; stretches between two proofs in which every check holds for several offsets (constant and periodic signals: after one damaged place such a file can lose nearly everything, more than today); a run between two gaps in which nothing is proven.
 - **Can still pass:** two changes that cancel each other out inside a stretch where no check fails. That needs two damages and a signal whose sums repeat exactly, over more than 64 frames or with offsets that cancel out.
+- **Can still pass, as before the numbering:** an MP3 frame replaced by another where no check can object, which is the first one (it has no lossless frame) and one whose lossless frame is lost. In the review's damage campaigns, a few frames copied over or swapped with others of the stream also left 12 to 170 samples measured 6 to 77 LSB off, with the same results before this change; likely a garbled frame after the replaced one passes its checks by chance (not traced).
 - **`mp3hd.data-mismatch`** keeps its rule, more than half of the checks, over the new numbers. It no longer comes where only the numbers were wrong and a run of frames is long enough to be proven.
 - **`mp3hd.checksum-mismatch`** counts the damaged frames only, and `frames-missing` and `position-lost` no longer come for bytes inserted into the MP3 part. `size-mismatch` stays.
 - **New: `mp3hd.frames-renumbered`** (warning), once: from which MP3 frame on a search found other numbers than the table or the distance gave, and how many frames are missing or repeated at or before it (the checks cannot tell a place more closely than their first failure). A number that only the table or the distance gives is not reported, nor one of theirs that the search confirms.
@@ -493,6 +492,7 @@ Built on part 2 (MPEG audio) of the [measured bound](measured-bound.md), which c
 
 - **A unit whose number is not proven is doubtful** like one with a wrong CRC: the reason is "damaged data", and the unit, the granule (576 samples) before it and the 2,880 samples after it are left out. The granule before is part 2's: the transform of a doubtful frame reaches into it.
 - **So a change of the numbers costs one granule more** than the trial's figures above, which were taken before part 2. Neighboring unproven units overlap, so it counts once for each stretch.
+- **As built,** a removed frame costs about 0.3 s (13,824 samples at 44.1 kHz in one encode), a repeated one about 0.23 s and inserted bytes about 0.16 s.
 - **The frames the numbering takes** are those part 2's frame loop finds; its pinned sample counts are taken on that base.
 
 #### Build plan
