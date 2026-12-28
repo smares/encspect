@@ -16,7 +16,8 @@ public class MpegAudioDamagedUnitsTests
         { "mpeg-audio/layer2/crc-mismatch.mp2", 1152 + 480 },
         { "mpeg-audio/damaged-units/layer1-crc-changed.mp1", 384 + 480 },
         { "mpeg-audio/damaged-units/external-twolame-crc-stereo-crc-changed.mp2", 1152 + 480 },
-        { "mpeg-audio/damaged-units/external-lame-crc-crc-changed.mp3", 1152 + 1056 },
+        // The frame after it reads main data out of its bytes, and is left out with it.
+        { "mpeg-audio/damaged-units/external-lame-crc-crc-changed.mp3", (2 * 1152) + 1056 },
     };
 
     private static (Report Report, string Pcm) Analyze(string name, byte[]? data = null, bool measure = true)
@@ -107,7 +108,8 @@ public class MpegAudioDamagedUnitsTests
     }
 
     // mpeg1-layer1-crc.mp1 is six frames of 256 bytes and 384 samples. The file is the six frames, a gap of 100 bytes and the six again with the CRC of the first of them changed: the first 480 samples after the gap are withheld
-    // as after a gap (the frame and 96 of the next), and the 480 after the failed frame count from the same place, so the larger is withheld, not their sum: 384 + 480 in all.
+    // as after a gap (the frame and 96 of the next), and the 480 after the failed frame count from the same place, so the larger is withheld, not their sum: 384 + 480. The frame
+    // before the gap, whose end no header follows, is left out too (384).
     [Fact]
     public void AFailedFrameRightAfterAGapWithholdsTheLargerOfTheTwoSpansNotTheirSum()
     {
@@ -117,8 +119,9 @@ public class MpegAudioDamagedUnitsTests
         (Report report, _) = Analyze("gap.mp1", data);
         StreamMeasurements m = report.Streams[0].Measurements!;
 
-        Assert.Equal(384 + 480, m.WithheldSamples);
+        Assert.Equal(384 + 384 + 480, m.WithheldSamples);
         Assert.Equal(480, m.WithheldByReason.AfterGap);
+        Assert.Equal(384, m.WithheldByReason[WithholdReason.DamagedData]);
         Assert.Equal(384, m.WithheldByReason[WithholdReason.ChecksumFailed]);
     }
 
@@ -235,6 +238,291 @@ public class MpegAudioDamagedUnitsTests
         Assert.Equal(intactPcm, pcm);
         Assert.Equal(1, report.Streams[0].Verification!.Checksums.Single().Failed);
         Assert.Equal(384 + 480 + 480, report.Streams[0].Measurements!.WithheldSamples);
+    }
+
+    // The mode of the failed frame may be what is wrong: read as mono, it still leaves the second channel's state as it was before it.
+    [Fact]
+    public void AFailedFrameReadAsMonoAlsoWithholdsAtTheNextStereoFrame()
+    {
+        (byte[][] frames, int failed) = SwitchFrames();
+        byte[][] protectedFrames = [.. frames.Select(WithCrc)];
+        protectedFrames[failed][3] |= 0xC0;
+
+        (Report report, _) = Analyze("switch.mp1", [.. protectedFrames.SelectMany(f => f)]);
+
+        Assert.Equal(1, report.Streams[0].Verification!.Checksums.Single().Failed);
+        Assert.Equal(384 + 480 + 480, report.Streams[0].Measurements!.WithheldSamples);
+    }
+
+    // Damage of Layer I frames without a CRC-16 that nothing else shows: bytes inserted, so that the frame's end is not where the next header stands; two neighbors that each
+    // lost bytes; and a header damaged from two channels to one. Each leaves out at least the frame and the 480 samples after it.
+    [Theory]
+    [InlineData("inserted")]
+    [InlineData("two-short")]
+    [InlineData("mode")]
+    public void ADamagedLayer1FrameWithoutACrcIsWithheld(string damage)
+    {
+        (byte[][] frames, int failed) = SwitchFrames();
+        byte[][] stereo = frames[..(failed + 1)];
+        const int at = 2;
+        switch (damage)
+        {
+            case "inserted":
+                stereo[at] = [.. stereo[at][..100], 0, 0, 0, 0, 0, .. stereo[at][100..]];
+                break;
+            case "two-short":
+                stereo[at] = [.. stereo[at][..100], .. stereo[at][103..]];
+                stereo[at + 1] = [.. stereo[at + 1][..100], .. stereo[at + 1][103..]];
+                break;
+            default:
+                stereo[at] = [.. stereo[at]];
+                stereo[at][3] |= 0xC0;
+                break;
+        }
+
+        (Report report, _) = Analyze("switch.mp1", [.. stereo.SelectMany(f => f)]);
+
+        // The 480 samples after the frame are "after a gap" instead where sync is lost there too.
+        StreamMeasurements m = report.Streams[0].Measurements!;
+        Assert.Equal(384 + 480, m.WithheldSamples);
+        Assert.Equal(m.WithheldSamples, m.WithheldByReason[WithholdReason.DamagedData] + m.WithheldByReason[WithholdReason.AfterGap]);
+        Assert.True(m.WithheldByReason[WithholdReason.DamagedData] >= 384);
+    }
+
+    // A byte inserted into a frame of a later layer or with a CRC-16, which covers neither the samples nor the main data: no header follows where the frame ends, so the frame
+    // and what reads its bytes are left out, not only what comes after the lost sync.
+    [Theory]
+    [InlineData("external-ffmpeg-mp2.mp2", 5, -1, 1152)]
+    [InlineData("external-twolame-crc-stereo.mp2", 9, -1, 1152)]
+    [InlineData("external-lame380w-cbr.mp3", 2, 50, 2 * 1152)]
+    public void AFrameWhoseEndNoHeaderFollowsIsLeftOut(string name, int index, int at, int left)
+    {
+        byte[] data = File.ReadAllBytes(Path.Combine(Fixtures.FixtureDirectory, "mpeg-audio", name));
+        using var undamaged = new MemoryStream(data);
+        Node frame = Analyzer.CreateDefault().Analyze(name, undamaged, new AnalysisOptions()).Streams[0].Nodes.SelectMany(n => n.Children).Where(n => n.Kind == NodeKind.Frame).ElementAt(index);
+        int offset = (int)frame.Offset + (at >= 0 ? at : (int)frame.Length / 2);
+
+        (Report report, _) = Analyze(name, [.. data[..offset], 0x55, .. data[offset..]]);
+
+        Assert.Contains(report.Findings, f => f.Code == "mpeg-audio.sync-lost");
+        Assert.Equal(left, report.Streams[0].Measurements!.WithheldByReason[WithholdReason.DamagedData]);
+    }
+
+    // Lost headers of a free-format stream: two with a frame between them, the third frame's at the start of the stream, and several in a row. The frame length stays.
+    [Theory]
+    [InlineData(10, 12)]
+    [InlineData(2)]
+    [InlineData(5, 6, 7)]
+    [InlineData(1)]
+    public void LostHeadersDoNotMakeAFreeFormatFrameLonger(params int[] lost)
+    {
+        const string name = "external-lame-free-format.mp3";
+        byte[] data = File.ReadAllBytes(Path.Combine(Fixtures.FixtureDirectory, "mpeg-audio", name));
+        using var undamaged = new MemoryStream(data);
+        Node[] frames = [.. Analyzer.CreateDefault().Analyze(name, undamaged, new AnalysisOptions()).Streams[0].Nodes.SelectMany(n => n.Children).Where(n => n.Kind == NodeKind.Frame)];
+        foreach (int index in lost)
+        {
+            data.AsSpan((int)frames[index].Offset, 4).Clear();
+        }
+
+        (Report report, _) = Analyze(name, data);
+
+        Node[] left = [.. report.Streams[0].Nodes.SelectMany(n => n.Children).Where(n => n.Kind == NodeKind.Frame)];
+        // A header-like word inside a frame can cost one more frame at the resync; none is as long as two.
+        Assert.InRange(left.Length, frames.Length - lost.Length - 1, frames.Length - lost.Length);
+        Assert.All(left, f => Assert.True(f.Length <= frames[0].Length + 1));
+        Assert.DoesNotContain(report.Findings, f => f.Code == "mpeg-audio.free-format-length-changed");
+    }
+
+    // Mode bits damaged to one channel, in one frame or two, without a CRC-16: the frames are left out in every layer, also where the two differ in their padding.
+    [Theory]
+    [InlineData("external-cro2-stereo.mp1", 4, 2, 384)]
+    [InlineData("external-ffmpeg-mp2.mp2", 6, 1, 1152)]
+    [InlineData("external-lame380w-cbr.mp3", 24, 1, 1152)]
+    public void AShortRunOfAnotherChannelCountWithoutACrcIsLeftOut(string name, int index, int count, int samples)
+    {
+        byte[] data = File.ReadAllBytes(Path.Combine(Fixtures.FixtureDirectory, "mpeg-audio", name));
+        using var undamaged = new MemoryStream(data);
+        Node[] frames = [.. Analyzer.CreateDefault().Analyze(name, undamaged, new AnalysisOptions()).Streams[0].Nodes.SelectMany(n => n.Children).Where(n => n.Kind == NodeKind.Frame)];
+        foreach (Node frame in frames.Skip(index).Take(count))
+        {
+            data[frame.Offset + 3] |= 0xC0;
+        }
+
+        (Report report, _) = Analyze(name, data);
+
+        Assert.True(report.Streams[0].Measurements!.WithheldByReason[WithholdReason.DamagedData] >= count * samples);
+    }
+
+    // The first frames' headers lost: what starts behind them starts late, and its start is left out as after a gap.
+    [Theory]
+    [InlineData("external-cro2-stereo.mp1", 1)]
+    [InlineData("external-ffmpeg-mp2.mp2", 0)]
+    [InlineData("mp3-surround/external-fhg-moving-voices-48k-vbr.mp3", 0)]
+    public void AStreamThatStartsBehindDamagedFramesLeavesItsStartOut(string name, int index)
+    {
+        byte[] data = File.ReadAllBytes(Path.Combine(Fixtures.FixtureDirectory, "mpeg-audio", name));
+        using var undamaged = new MemoryStream(data);
+        Node[] frames = [.. Analyzer.CreateDefault().Analyze(name, undamaged, new AnalysisOptions()).Streams[0].Nodes.SelectMany(n => n.Children).Where(n => n.Kind == NodeKind.Frame)];
+        data.AsSpan((int)frames[0].Offset, (int)(frames[index].Offset + frames[index].Length - frames[0].Offset)).Clear();
+
+        (Report report, _) = Analyze(name, data);
+
+        Assert.True(report.Streams[0].Measurements!.WithheldByReason.AfterGap > 0);
+    }
+
+    // Bytes before a VBR header frame take nothing from the audio: the stream starts with that frame.
+    [Theory]
+    [InlineData("external-fhg-surround-vbr.mp3")]
+    [InlineData("mp3-surround/external-mp3sx-lame-v2-xing.mp3")]
+    [InlineData("external-lame3995-vbr.mp3")]
+    public void AStreamThatStartsWithItsVbrHeaderFrameStartsWhole(string name)
+    {
+        byte[] data = File.ReadAllBytes(Path.Combine(Fixtures.FixtureDirectory, "mpeg-audio", name));
+        using var undamaged = new MemoryStream(data);
+        Node first = Walk(Analyzer.CreateDefault().Analyze(name, undamaged, new AnalysisOptions()).Root).First(n => n.Kind == NodeKind.Frame);
+
+        (Report report, _) = Analyze(name, [.. data[..(int)first.Offset], .. new byte[100], .. data[(int)first.Offset..]]);
+
+        Assert.Equal(0L, report.Streams[0].Measurements!.WithheldByReason.AfterGap);
+    }
+
+    // A header damaged to one channel is 15 bytes of side information shorter, which shifts where the main data of every frame counted back through it start, whether or not they use its bytes.
+    [Fact]
+    public void AFrameWhoseMainDataStartBeyondADamagedHeaderIsInDoubt()
+    {
+        byte[] data = File.ReadAllBytes(Path.Combine(Fixtures.FixtureDirectory, "mpeg-audio", "external-lame3995-vbr.mp3"));
+        using var undamaged = new MemoryStream(data);
+        Node damaged = Walk(Analyzer.CreateDefault().Analyze("lame.mp3", undamaged, new AnalysisOptions()).Root).Where(n => n.Kind == NodeKind.Frame).ElementAt(69);
+        data[damaged.Offset + 3] |= 0xC0;
+
+        (Report report, _) = Analyze("lame.mp3", data);
+
+        // The damaged frame, the frames that read through it and the 96 samples of the next one that depend on them.
+        Assert.Equal(3456L, report.Streams[0].Measurements!.WithheldByReason.DamagedData);
+    }
+
+    // One or two zero bytes after the last frame are padding, as between two frames.
+    [Theory]
+    [InlineData(1)]
+    [InlineData(2)]
+    public void ZeroBytesAfterTheLastFrameTakeNothingFromIt(int zeros)
+    {
+        byte[] data = File.ReadAllBytes(Path.Combine(Fixtures.FixtureDirectory, "mpeg-audio", "external-lame3995-vbr.mp3"));
+
+        (Report report, _) = Analyze("lame.mp3", [.. data, .. new byte[zeros]]);
+        (Report undamaged, _) = Analyze("lame.mp3", data);
+
+        Assert.Equal(undamaged.Streams[0].Measurements!.WithheldByReason, report.Streams[0].Measurements!.WithheldByReason);
+    }
+
+    // An element's CRC covers only its first bits, so an element can be unreadable while it holds: no checksum failed then.
+    [Fact]
+    public void TheFrameThatHoldsAnUnreadableMp3ProElementIsLeftOutAsDamaged()
+    {
+        byte[] data = File.ReadAllBytes(Path.Combine(Fixtures.FixtureDirectory, "mpeg-audio", "mp3pro", "external-musicmatch10-mp3pro-44k-cbr32.mp3"));
+        data[16126] ^= 0x80;
+
+        (Report report, _) = Analyze("mm.mp3", data);
+
+        Assert.Contains(report.Findings, f => f.Code == "mpeg-audio.mp3pro-data-invalid");
+        Assert.DoesNotContain(report.Findings, f => f.Code == "mpeg-audio.mp3pro-crc-mismatch");
+        Assert.Equal(0L, report.Streams[0].Measurements!.WithheldByReason.ChecksumFailed);
+        Assert.NotEqual(0L, report.Streams[0].Measurements!.WithheldByReason.DamagedData);
+    }
+
+    // A flipped bit of the bitrate index doubles a frame's length, so that it holds the next one: the frame is cut at the header that stands at the old spacing.
+    [Fact]
+    public void AFrameThatABitrateBitMakesHoldTheNextOneIsCut()
+    {
+        const string name = "external-lame380w-cbr.mp3";
+        byte[] data = File.ReadAllBytes(Path.Combine(Fixtures.FixtureDirectory, "mpeg-audio", name));
+        using var undamaged = new MemoryStream(data);
+        Node[] frames = [.. Analyzer.CreateDefault().Analyze(name, undamaged, new AnalysisOptions()).Streams[0].Nodes.SelectMany(n => n.Children).Where(n => n.Kind == NodeKind.Frame)];
+        data[frames[10].Offset + 2] ^= 0x40;
+
+        (Report report, _) = Analyze(name, data);
+
+        Node[] left = [.. report.Streams[0].Nodes.SelectMany(n => n.Children).Where(n => n.Kind == NodeKind.Frame)];
+        Assert.Equal(frames.Select(f => f.Offset), left.Select(f => f.Offset));
+    }
+
+    // A damaged mp3PRO element lies in the bytes of a frame before the one it belongs to: the frame that holds its start is left out whole, core included.
+    [Fact]
+    public void TheFrameThatHoldsADamagedMp3ProElementIsLeftOut()
+    {
+        const string name = "external-musicmatch10-mp3pro-44k-cbr32.mp3";
+        byte[] data = File.ReadAllBytes(Path.Combine(Fixtures.FixtureDirectory, "mpeg-audio/mp3pro", name));
+        using var undamaged = new MemoryStream(data);
+        Report intact = Analyzer.CreateDefault().Analyze(name, undamaged, new AnalysisOptions());
+        Node[] elements = [.. Walk(intact.Root).Where(n => n.Name == "SBR Element")];
+        data[elements[60].Offset + 4] ^= 0x10;
+
+        (Report report, _) = Analyze(name, data);
+
+        Assert.Contains(report.Findings, f => f.Code == "mpeg-audio.mp3pro-crc-mismatch");
+        Assert.Equal(2304L, report.Streams[0].Measurements!.WithheldByReason[WithholdReason.ChecksumFailed]);
+    }
+
+    private static IEnumerable<Node> Walk(Node node) => node.Children.SelectMany(Walk).Prepend(node);
+
+    // The same in the records of a DCC-Studio file: bytes inserted, so that the next record is not where this one ends, and mode bits damaged to one channel.
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public void ADamagedRecordWithoutACrcIsLeftOut(bool isInsertion)
+    {
+        const string name = "dcc-studio/external-cro2-44k.mpp";
+        byte[] data = File.ReadAllBytes(Path.Combine(Fixtures.FixtureDirectory, name));
+        using var undamaged = new MemoryStream(data);
+        Node frame = Analyzer.CreateDefault().Analyze(name, undamaged, new AnalysisOptions()).Streams[0].Nodes.SelectMany(n => n.Children).Where(n => n.Kind == NodeKind.Frame).ElementAt(8);
+        int offset = (int)frame.Offset;
+        byte[] damaged = isInsertion ? [.. data[..(offset + 100)], 0x55, 0x55, 0x55, .. data[(offset + 100)..]] : [.. data[..(offset + 3)], (byte)(data[offset + 3] | 0xC0), .. data[(offset + 4)..]];
+
+        (Report report, _) = Analyze(name, damaged);
+
+        Assert.True(report.Streams[0].Measurements!.WithheldByReason[WithholdReason.DamagedData] >= 384);
+    }
+
+    // A frame the parser hands over as in doubt (main data from a frame that cannot be read or across lost sync): the decoders that build on the core leave out what
+    // depends on it as "damaged data", not as "checksum failed".
+    [Theory]
+    [InlineData("mpeg-audio/external-lame-nogap-second.mp3")]
+    [InlineData("mpeg-audio/sample-kit/external-nero-rom-mp3pro-cbr64.mp3")]
+    [InlineData("mpeg-audio/mp3v/external-plusv-44k-stereo-cbr64.mp3")]
+    [InlineData("mpeg-audio/mp3-surround/external-fhg-channels-in-turn.mp3")]
+    public void WhatDependsOnAFrameInDoubtIsLeftOutAsDamagedData(string name)
+    {
+        IDecoder[] decoders = [.. DefaultParsers.Decoders.Select(d => new Doubting(d, 8))];
+        var analyzer = new Analyzer(DefaultParsers.Tags, DefaultParsers.Formats, DefaultParsers.Codecs, decoders);
+        using Stream stream = File.OpenRead(Path.Combine(Fixtures.FixtureDirectory, name));
+
+        Report report = analyzer.Analyze(Path.GetFileName(name), stream, new AnalysisOptions { Decoding = new DecodeOptions { Measure = new MeasureOptions() } });
+
+        StreamMeasurements m = report.Streams[0].Measurements!;
+        Assert.True(m.WithheldByReason[WithholdReason.DamagedData] > 0);
+        Assert.Equal(0, m.WithheldByReason[WithholdReason.ChecksumFailed]);
+    }
+
+    // A decoder handed one frame as in doubt. The host has not seen it, so only what the decoder itself leaves out counts.
+    private sealed class Doubting(IDecoder real, int frame) : IDecoder
+    {
+        public string Id => real.Id;
+
+        public long WorkPerInputByte => real.WorkPerInputByte;
+
+        public bool DeclaresChecksums => real.DeclaresChecksums;
+
+        public IFrameDecoder Open(DecodeContext context) => new Frames(real.Open(context), frame);
+
+        private sealed class Frames(IFrameDecoder frames, int doubtful) : IFrameDecoder
+        {
+            private int _index;
+
+            public int Decode(in CodedFrame frame) => frames.Decode(_index++ == doubtful ? frame with { IsInDoubt = true } : frame);
+
+            public IReadOnlyList<ChecksumResult> Finish(DecodeEnd end) => frames.Finish(end);
+        }
     }
 
     // A Layer I frame with protection_bit 0 and the CRC-16 of ISO/IEC 11172-3 2.4.3.1 over the header's last two bytes and the bit allocations (16 bytes a channel).

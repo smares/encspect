@@ -287,7 +287,8 @@ public class WavPackLegacyPairTests
     private static void AssertNothingMeasured(Report report, string why)
     {
         StreamMeasurements m = Stream(report).Measurements!;
-        long withheld = m.WithheldByReason[WithholdReason.ChecksumFailed];
+        // "checksum failed" only where a CRC was compared and failed.
+        long withheld = m.WithheldByReason[m.Reason!.Contains("CRC", StringComparison.Ordinal) ? WithholdReason.ChecksumFailed : WithholdReason.DamagedData];
         Assert.Equal((MeasurementStatus.NotPossible, 0L), (m.Status, m.Samples));
         Assert.True(withheld > 0 && withheld == m.WithheldSamples);
         Assert.Equal(Stream(report).Samples, withheld + m.LostSamples);

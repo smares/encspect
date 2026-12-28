@@ -48,7 +48,6 @@ internal sealed class SurroundFrameDecoder : IFrameDecoder
     // second channel's state, which mono frames leave as it was.
     private int _skip;
     private int _skipSecond;
-    private bool _isFresh = true;
     private bool _isPrimed;
     private uint _noise;
 
@@ -88,12 +87,11 @@ internal sealed class SurroundFrameDecoder : IFrameDecoder
             AddCoreNoise(_core.Planar);
         }
 
-        if (frame.FollowsGap && !_isFresh)
+        // Also before the first frame that decodes: a lost first frame is a loss like any other.
+        if (frame.FollowsGap)
         {
             Lose();
         }
-
-        _isFresh = false;
 
         // A damaged or invalid element, or none where elements have begun, shows that the frame or its neighbors may be wrong, as with damaged main data or after
         // dropped or repeated frames: the core's output counts as lost, and what its bit reservoir reaches into as well.
@@ -106,9 +104,9 @@ internal sealed class SurroundFrameDecoder : IFrameDecoder
             _isConfigurationUnknown = true;
         }
 
-        if (frame.FailsChecksum || isUnitLost)
+        if (frame.Doubt is not null || isUnitLost)
         {
-            _damage ??= frame.FailsChecksum ? WithholdReason.ChecksumFailed : off;
+            _damage ??= frame.FailsChecksum || isCrcFailed ? WithholdReason.ChecksumFailed : frame.Doubt ?? off;
             _synthesis.DoubtAudio();
             _doubtfulSets = Math.Max(_doubtfulSets, isUnitLost ? 6 : 4);
         }
