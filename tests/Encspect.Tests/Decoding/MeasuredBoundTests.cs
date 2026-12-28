@@ -120,13 +120,19 @@ public class MeasuredBoundTests(ITestOutputHelper output)
 
     // Layer III frames after a damaged one that read main data out of its bytes: one that fails its CRC-16 and one that cannot be read. The seeds are flips of several bits.
     [Theory]
-    [InlineData("mpeg-audio/external-lame-crc-tag.mp3", "mpeg-audio", 12, 378)]
-    [InlineData("mpeg-audio/external-lame380w-cbr.mp3", "mpeg-audio", 50, 1557)]
-    internal void WhatIsMeasuredAfterTheseFlippedBitsIsTheUndamagedDecode(string file, string codec, int unit, int seed)
+    [InlineData("mpeg-audio/external-lame-crc-tag.mp3", "mpeg-audio", DamageKind.FlippedUnit, 12, 378)]
+    [InlineData("mpeg-audio/external-lame380w-cbr.mp3", "mpeg-audio", DamageKind.FlippedUnit, 50, 1557)]
+    // A flipped bsid makes the frame one of another program: the AC-3 stream it is missing from follows a gap.
+    [InlineData("ac3/external-aften-stereo-192k-blocksw.ac3", "ac-3", DamageKind.FlippedUnit, 5, 816)]
+    // A failed packet that reads as no audio is skipped, and what follows it follows a gap.
+    [InlineData("ogg/external-oggenc-managed.ogg", "vorbis", DamageKind.FailedPacket, 9, 65704)]
+    // A failed packet of WMA Professional loses its frames, and what follows them follows a gap.
+    [InlineData("asf/external-windows-wma10pro-cbr-5.1-48k-384.wma", "wma-pro", DamageKind.FailedPacket, 5, 44243)]
+    internal void WhatIsMeasuredAfterThisSeededDamageIsTheUndamagedDecode(string file, string codec, DamageKind kind, int unit, int seed)
     {
         var bench = new DamageBench(Path.GetFileName(file), File.ReadAllBytes(Path.Combine(Fixtures.FixtureDirectory, file)), codec);
 
-        DamageOutcome outcome = bench.Apply(new Damage(DamageKind.FlippedUnit, unit, seed));
+        DamageOutcome outcome = bench.Apply(new Damage(kind, unit, seed));
 
         Assert.True(outcome.LargestInStep <= DamageRule.MaximumLsb, string.Create(CultureInfo.InvariantCulture, $"{outcome.LargestInStep:F1} LSB off"));
     }

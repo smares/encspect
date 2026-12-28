@@ -551,6 +551,11 @@ internal sealed class WmaPacketReader
         }
 
         MostFramesInPacket = Math.Max(MostFramesInPacket, _framesInCall);
+        // A damaged packet that starts no frame may state too few: the frames it held are missing without being counted, so the next one follows a gap.
+        if (packet.FailsChecksum && _framesInCall == 0)
+        {
+            Feed?.Gap();
+        }
     }
 
     // The frames a cut object declares: the packet's header points to the first frame, and with the length prefix each frame states the bits to the
