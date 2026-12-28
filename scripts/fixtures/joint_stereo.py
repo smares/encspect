@@ -3,6 +3,10 @@
 The generators state a two-channel stream as "Stereo", as the configuration or header of these formats does. Which stereo tools the frames use is the
 encoder's choice (the hand-built files' own for those), so the files are listed here by their path under tests/fixtures, without the extension, and
 every manifest writer of the two formats passes its manifest through apply().
+
+How the entries were confirmed, apart from the parser (review of 2026-12-28): the AAC LC and HE-AAC ones by their ms_mask_present bits, and those that code
+intensity stereo only by faad2's trace, pair by pair (crosscheck_mp4_fixtures.py); the Opus ones through a libopus that prints dual_stereo and intensity per
+CELT frame; the USAC and ER AAC ones by reading UsacConfig and ms_mask_present, except the two ER AAC LD entries, which were not read separately.
 """
 
 import pathlib
