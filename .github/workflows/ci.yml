@@ -645,6 +645,8 @@ jobs:
           export MEASURED_BOUND_SEED=$(( (RANDOM << 15) | RANDOM ))
           echo "MEASURED_BOUND_SEED=$MEASURED_BOUND_SEED"
           dotnet test tests/Encspect.Tests --no-build --configuration Release --filter "FullyQualifiedName~Encspect.Tests.Decoding.MeasuredBoundTests&DisplayName~RandomDamages"
+          # dotnet test passes where its filter matches nothing.
+          test -s random-damage.md
 
       # The report lists the damages largest first; a run shows at most ten warnings of a step.
       - name: List what was found
@@ -652,9 +654,8 @@ jobs:
         run: |
           if [ -f random-damage.md ]; then
             cat random-damage.md
-            head -c 900000 random-damage.md >> "$GITHUB_STEP_SUMMARY"
-            [ "$(wc -c < random-damage.md)" -le 900000 ] || printf '\n```\n\nCut here: the log and the artifact random-damage have the rest.\n' >> "$GITHUB_STEP_SUMMARY"
-            awk '/^\[InlineData/ { if (++found <= 9) print "::warning::" $0 } END { if (found > 9) print "::warning::" found " damages off the rule in all; the job summary lists them" }' random-damage.md
+            cat random-damage.md >> "$GITHUB_STEP_SUMMARY"
+            awk '/^\[InlineData/ { if (++found <= 9) print "::warning::" $0 } END { if (found > 9) print "::warning::More damages off the rule; the job summary has their number and lists the largest of each case" }' random-damage.md
           fi
 
       - uses: actions/upload-artifact@v7

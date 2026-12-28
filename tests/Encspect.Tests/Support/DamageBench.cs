@@ -394,7 +394,7 @@ internal sealed class DamageBench
         {
             Frame unit = intact.Frames[u];
             Frame? other = match.Units[u];
-            bool isDamaged = (unit.First >= match.From && unit.First < match.End) || (damage.Second > 0 && u == damage.Second);
+            bool isDamaged = (unit.First >= match.From && unit.First < match.End) || (damage.Second > 0 && u == damage.Second && damage.Kind is not (DamageKind.LostPacket or DamageKind.FailedPacket));
             long end = Math.Min(unit.First + unit.Samples, intact.Length);
             double most = 0;
             int written = 0;

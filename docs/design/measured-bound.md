@@ -19,9 +19,10 @@ The four points [to decide](#to-decide) are decided.
 The committed run and the sweep try places chosen in advance. The nightly run draws them: a CI job of its own on Linux x64 (`random damages`), in the nightly run and a full manual run only, for half an hour on all of the runner's cores.
 
 - **Draws:** every case of the test gets an equal share of the time, and draws a file, a kind of damage, a unit and the bits. Half of the time a second unit, one to six after the first, is damaged the same way; not with flipped bits, since those of one unit can be shown by the file and those of the other by nothing.
-- **Seed:** new in every run, printed in the log and the report. A seed gives each case the same sequence of damages on every machine while the fixtures are the same; a slower machine gets less far in it.
-- **Report only:** a measured sample more than 4 LSB off, or one with nothing to compare with, is listed in the log, the job summary (also the artifact `random-damage`) and as warnings, largest first, the cases that are open last. Each line repeats its damage, so that it can become a committed case.
-- **Red:** an exception, a damage without a result after five minutes, or a case without a single damage.
+- **Seed:** new in every run, printed in the log and the report. A seed gives each case the same sequence of damages, each once, on every machine while the fixtures are the same; a slower machine gets less far in it. A case that has run every damage it can draw ends before its share is used.
+- **Report only:** a measured sample more than 4 LSB off, or one with nothing to compare with, is listed in the log, the job summary (also the artifact `random-damage`) and as warnings, largest first, at most 100 of each case, the cases that are open last and their files left to them. Each line repeats its damage, so that it can become a committed case.
+- **Red:** an exception, a damage without a result after five minutes, a case without a single damage, or no report.
+- **Shown by the stream:** a damage counts as shown, and its samples as bound by the rule, when the damaged stream has another number of units or other units are flagged. A unit that swallows the next one exactly (a flipped bitrate bit) counts so, although nothing in the file says so.
 - **Covered:** the kinds of damage above in the kinds of streams the fixtures hold, no others: a coding tool, a configuration or a length that no fixture has is not tried, and neither are damages of other shapes, such as bytes inserted or cut.
 
 ## Survey

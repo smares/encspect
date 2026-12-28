@@ -11,6 +11,10 @@ public partial class MeasuredBoundTests
 {
     private static readonly TimeSpan Hang = TimeSpan.FromMinutes(5);
 
+    // What the report lists, so that it fits the job summary: findings of each case, and errors.
+    private const int ListedFindings = 100;
+    private const int ListedErrors = 20;
+
     private sealed record Finding(Case One, string Line, double Off, long Uncompared);
 
     private sealed record Count(int Damages, int Revealed);
@@ -24,11 +28,12 @@ public partial class MeasuredBoundTests
         public ConcurrentQueue<string> Errors { get; } = new();
     }
 
-    // The damages of a case, in an order that depends on the seed and the fixtures alone. A file that bench gives nothing for is passed over.
+    // The damages of a case, each once, in an order that depends on the seed and the fixtures alone. A file that bench gives nothing for is passed over.
     private static IEnumerable<(string Path, Damage Damage)> Draws(Case one, int seed, Func<string, DamageBench?> bench)
     {
         var random = new Random(one.Name.Aggregate(seed, (hash, c) => unchecked((hash * 31) + c)));
         string[] files = FilesOf(one, isSweep: true);
+        var drawn = new HashSet<(string, Damage)>();
         for (int misses = 0; misses < 1000; misses++)
         {
             string path = files[random.Next(files.Length)];
@@ -45,12 +50,17 @@ public partial class MeasuredBoundTests
             }
 
             int unit = random.Next(from, units);
-            int flips = random.Next(100_000);
+            // The seed picks the bits that are flipped; the other kinds ignore it.
+            int flips = kind is DamageKind.FlippedUnit or DamageKind.FailedPacket ? random.Next(100_000) : 0;
             // Half of the time a second unit a few after the first one is damaged too, but not with flipped bits: those of one unit can be shown and those of the other by nothing,
             // which the rule does not cover.
             int second = kind != DamageKind.FlippedUnit && random.Next(2) == 0 ? unit + 1 + random.Next(6) : 0;
-            misses = 0;
-            yield return (path, new Damage(kind, unit, flips, second < units ? second : 0));
+            var damage = new Damage(kind, unit, flips, second < units ? second : 0);
+            if (drawn.Add((path, damage)))
+            {
+                misses = 0;
+                yield return (path, damage);
+            }
         }
     }
 
@@ -153,6 +163,9 @@ public partial class MeasuredBoundTests
         return run;
     }
 
+    private static IOrderedEnumerable<Finding> LargestFirst(IEnumerable<Finding> findings) =>
+        findings.OrderByDescending(f => f.Off).ThenByDescending(f => f.Uncompared).ThenBy(f => f.Line, StringComparer.Ordinal);
+
     // Markdown, for the job summary: the damages of each case, then the findings, largest first, those of the cases that are open (Known) after the others.
     private static string ReportOf(RandomRun run, IReadOnlyList<Case> cases, int seed)
     {
@@ -167,15 +180,17 @@ public partial class MeasuredBoundTests
 
         foreach ((string heading, bool isOpen) in new[] { ("Off the rule", false), ("Off the rule, in cases that are open", true) })
         {
-            Finding[] found = [.. run.Findings.Where(f => f.One.Known > 0 == isOpen).OrderByDescending(f => f.Off).ThenByDescending(f => f.Uncompared).ThenBy(f => f.Line, StringComparer.Ordinal)];
-            text.AppendLine().AppendLine(CultureInfo.InvariantCulture, $"### {heading}: {found.Length}").AppendLine();
+            Finding[] found = [.. run.Findings.Where(f => f.One.Known > 0 == isOpen)];
+            Finding[] listed = [.. LargestFirst(found.GroupBy(f => f.One).SelectMany(g => LargestFirst(g).Take(ListedFindings)))];
+            string cut = listed.Length < found.Length ? $", of which the {ListedFindings} largest of each case are listed" : "";
+            text.AppendLine().AppendLine(CultureInfo.InvariantCulture, $"### {heading}: {found.Length}{cut}").AppendLine();
             if (found.Length == 0)
             {
                 continue;
             }
 
             text.AppendLine("```");
-            foreach (Finding f in found)
+            foreach (Finding f in listed)
             {
                 text.AppendLine(CultureInfo.InvariantCulture, $"{f.Line} // {f.One.Name}: {f.Off:F1} LSB off, {f.Uncompared} uncompared");
             }
@@ -186,7 +201,7 @@ public partial class MeasuredBoundTests
         if (!run.Errors.IsEmpty)
         {
             text.AppendLine().AppendLine(CultureInfo.InvariantCulture, $"### Errors: {run.Errors.Count}").AppendLine().AppendLine("```");
-            foreach (string error in run.Errors)
+            foreach (string error in run.Errors.Take(ListedErrors))
             {
                 text.AppendLine(error);
             }
@@ -200,14 +215,16 @@ public partial class MeasuredBoundTests
     [Fact]
     public void RandomDamagesAreComparedWithTheUndamagedDecode()
     {
-        if (!int.TryParse(Environment.GetEnvironmentVariable("MEASURED_BOUND_SECONDS"), out int seconds))
+        if (Environment.GetEnvironmentVariable("MEASURED_BOUND_SECONDS") is not { } time)
         {
             return;
         }
 
+        int seconds = int.Parse(time, CultureInfo.InvariantCulture);
         int seed = int.Parse(Environment.GetEnvironmentVariable("MEASURED_BOUND_SEED")!, CultureInfo.InvariantCulture);
         string? only = Environment.GetEnvironmentVariable("MEASURED_BOUND_CASE");
         Case[] cases = [.. Cases.Where(c => only is null || c.Name == only)];
+        Assert.True(cases.Length > 0, $"MEASURED_BOUND_CASE: no case is named {only}");
         int threads = Math.Min(Environment.ProcessorCount, cases.Length);
         TimeSpan share = TimeSpan.FromSeconds((double)seconds / ((cases.Length + threads - 1) / threads));
 
@@ -235,6 +252,8 @@ public partial class MeasuredBoundTests
         Assert.Equal(First(7), First(7));
         Assert.NotEqual(First(7), First(8));
         Assert.Contains(First(7), d => d.Item2.Second > 0);
+        Assert.Equal(First(7).Length, First(7).Distinct().Count());
+        Assert.All(First(7), d => Assert.True(d.Item2.Seed == 0 || d.Item2.Kind is DamageKind.FlippedUnit, $"{d.Item2.Kind} with a seed"));
     }
 
     // With a bound that every sample breaks, each damage the stream shows is reported with the row that repeats it.

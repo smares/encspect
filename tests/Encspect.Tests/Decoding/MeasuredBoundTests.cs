@@ -62,8 +62,10 @@ public partial class MeasuredBoundTests(ITestOutputHelper output)
 
     public static TheoryData<string> Names => [.. Cases.Select(c => c.Name)];
 
+    // A file that an open case names is left to that case.
     private static string[] FilesOf(Case one, bool isSweep) =>
-        [.. (isSweep ? one.Files : one.Files.Take(1)).SelectMany(name => Directory.GetFiles(Path.Combine(Fixtures.FixtureDirectory, Path.GetDirectoryName(name)!), Path.GetFileName(name)).Order(StringComparer.Ordinal)).Distinct()];
+        [.. (isSweep ? one.Files : one.Files.Take(1)).SelectMany(name => Directory.GetFiles(Path.Combine(Fixtures.FixtureDirectory, Path.GetDirectoryName(name)!), Path.GetFileName(name)).Order(StringComparer.Ordinal)).Distinct()
+            .Except(Cases.Where(c => c.Known > 0 && c != one).SelectMany(c => c.Files).Select(name => Path.Combine(Fixtures.FixtureDirectory, Path.GetDirectoryName(name)!, Path.GetFileName(name))))];
 
     // The AIFF-C file's frames of GSM 6.10, 30 times over: every one is a valid frame wherever it stands.
     private static byte[] Longer(byte[] file)
