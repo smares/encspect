@@ -5,7 +5,7 @@ SV8 comes from mpcenc 1.30.1 of Ubuntu's musepack-tools (0.1~r495) at several pr
 packet sizes and seek distances, mono and stereo, without encoder info and seek table, with
 perceptual noise substitution, with an APEv2 tag, with ReplayGain from mpcgain and chapters from
 mpcchap; one SV8 file is mpc2sv8's conversion of an SV7 one. SV8 also comes from mpcenc 1.31.1,
-the release of December 28, 2026, built from github.com/DEATH923/musepack at commit
+whose source was published on December 28, 2026, built from github.com/DEATH923/musepack at commit
 020348212676d6d7f6992ac1d876c9b4abaffe28; CI has no such build, and a full run takes the program
 from the MPCENC_131 environment variable. SV7 comes from mppenc 1.16, the last SV7
 encoder, built from its source release by musepack_tool.py, and from Rarewares' Win32 builds of the
@@ -115,7 +115,7 @@ CHAPTERS = "[0]\nTitle=First part\n[33075]\nTitle=Second part\nArtist=Somebody\n
 
 
 DESCRIPTIONS = {
-    "external-mpcenc131-standard": "SV8 from mpcenc 1.31.1 at --standard, 44.1 kHz stereo: the encoder info packet of the release, whose minor version is odd.",
+    "external-mpcenc131-standard": "SV8 from mpcenc 1.31.1 at --standard, 44.1 kHz stereo: an encoder info packet whose minor version is odd.",
     "external-mpcenc131-telephone-mono": "SV8 from mpcenc 1.31.1 at --telephone, 44.1 kHz mono.",
     "external-mpcenc131-pns": "SV8 from mpcenc 1.31.1 at --thumb with perceptual noise substitution.",
 }
@@ -320,7 +320,7 @@ def main():
     if not only_manifests:
         needed = ("wine",) if only_sweep else ("gcc", "wine") if only_encoders else ("mpcenc", "mpcgain", "mpcchap", "mpc2sv8", "gcc", "wine")
         missing = [tool for tool in needed if shutil.which(tool) is None]
-        if not os.environ.get("MPCENC_131"):
+        if not (only_sweep or only_encoders or os.environ.get("MPCENC_131")):
             missing.append("mpcenc 1.31.1 (MPCENC_131)")
         if missing:
             raise SystemExit(f"Missing {', '.join(missing)}; install musepack-tools, gcc and Wine, or pass --manifests-only.")

@@ -157,7 +157,7 @@ internal static partial class MusepackEncoder
             }
             else
             {
-                // Above 116, libmpcdec only adds "stable" or "unstable" by the minor version's parity, which 1.31's release does not follow.
+                // Above 116, libmpcdec only adds "stable" or "unstable" by the minor version's parity, which says nothing the version does not.
                 string reading = combined <= 116 ? $", which libmpcdec reads as {LibmpcdecName(combined)}" : string.Empty;
                 encoder = Named(cover, $"mpcenc {written}", "Medium", $"The encoder info packet {at} names version {written}{reading}");
             }
