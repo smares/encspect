@@ -105,6 +105,8 @@ def expect_vorbis(entry, data, packets, page_ends, s):
     info = result["stream_info"]
     if info and channels:
         info["channel_mode"] = v.VORBIS_LAYOUTS[channels][0] if channels in v.VORBIS_LAYOUTS else f"{channels} channels"
+        if channels == 2 and v.vorbis_is_coupled(setup, result["used_modes"]):
+            info["channel_mode"] = "Joint stereo"
     if info and s.get("encoder"):
         info["encoder"], info["encoder_confidence"] = s["encoder"]["name"], s["encoder"]["confidence"]
     if info and s.get("writer"):

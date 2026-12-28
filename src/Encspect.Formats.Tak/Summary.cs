@@ -451,7 +451,7 @@ internal static class Summary
             Codec = CodecName,
             SampleRate = (int)Math.Min(rate, int.MaxValue),
             Channels = info.Channels,
-            ChannelMode = info.Channels == 1 ? "Mono" : info.Channels == 2 ? "Stereo" : null,
+            ChannelMode = info.Channels == 1 ? "Mono" : info.Channels == 2 ? coding is { CodesTogether: true } ? "Joint stereo" : "Stereo" : null,
             ChannelLayout = layout,
             BitsPerSample = info.BitsPerSample,
             Samples = info.Samples,

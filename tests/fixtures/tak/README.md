@@ -193,5 +193,6 @@ Back to the [index of the folders](../README.md).
 
 JSON files that belong to no fixture of this folder:
 
+- [`golden-changes.json`](golden-changes.json)
 - [`pairs-tried.json`](pairs-tried.json)
 - [`sdk-decoded.json`](sdk-decoded.json)

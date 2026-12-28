@@ -281,6 +281,7 @@ def read_setup(packet, channels):
     r = BitReader(packet, 56)
     groups, problems, modes = {}, [], None
     books, floors, residues, mappings = [], 0, 0, 0
+    coupled, mode_mappings = [], []
     try:
         count = r.read(8) + 1
         for index in range(count):
@@ -421,7 +422,8 @@ def read_setup(packet, channels):
                 problems.append("vorbis.setup-invalid")
                 raise StopIteration
             submaps = r.read(4) + 1 if r.read(1) else 1
-            if r.read(1):
+            coupled.append(r.read(1) == 1)
+            if coupled[-1]:
                 if channels < 1:
                     problems.append("vorbis.setup-invalid")
                     raise StopIteration
@@ -452,6 +454,7 @@ def read_setup(packet, channels):
             window, transform, mapping = r.read(16), r.read(16), r.read(8)
             if window or transform:
                 problems.append("vorbis.setup-invalid")
+            mode_mappings.append(mapping)
             if mapping >= mappings:
                 problems.append("vorbis.setup-invalid")
         modes = flags
@@ -467,7 +470,7 @@ def read_setup(packet, channels):
         value = "cut short"
     except StopIteration:
         value = "not readable to the end"
-    return {"value": value, "groups": groups, "modes": modes, "problems": problems}
+    return {"value": value, "groups": groups, "modes": modes, "problems": problems, "coupled": coupled, "mode_mappings": mode_mappings}
 
 
 def vorbis_stated_variable(ident):
@@ -687,7 +690,17 @@ def vorbis_expectations(ident, setup, packets, positions, gaps=(), layout_ok=Tru
         "statistics": statistics,
         "stream_info": info,
         "findings": findings,
+        "used_modes": sorted(mode_counts),
     }
+
+
+def vorbis_is_coupled(setup, used_modes):
+    """Whether a mapping that audio packets use couples channels; where no audio packet was read, whether any mapping does."""
+    if not setup:
+        return False
+    if used_modes:
+        return any(setup["coupled"][setup["mode_mappings"][mode]] for mode in used_modes)
+    return any(setup["coupled"])
 
 
 # --- Opus -----------------------------------------------------------------------------------------

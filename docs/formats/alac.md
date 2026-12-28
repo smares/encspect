@@ -34,6 +34,7 @@ ALAC stores no checksum, so no figure is compared and the verdict stays unknown.
 
 - The cookie states a channel count (1 to 8) and, for more than two channels, a Core Audio layout tag. ALAC's eight tags are named with their speakers (`100<<16|1` mono, `101<<16|2` left/right, `113<<16|3` center, left, right, and so on); other tags go through the shared Core Audio table. A layout that describes another count than the cookie is `alac.channel-layout-differs` and the report gives the count only.
 - The elements per channel count are Apple's: 1 is a single channel element, 2 a pair, 3 a single and a pair, 4 a single, a pair and a single, 5 a single and two pairs, 6 a single, two pairs and a single, 7 one more single, 8 a single and three pairs and a single. The walk does not require this order. An LFE element (tag 3) is read as a single channel element.
+- The channel mode of two channels is "Joint stereo" where "Stereo Coding" counts a channel pair that is not left/right, else "Stereo". Where no frame is read it is "Stereo".
 
 ## Routes
 

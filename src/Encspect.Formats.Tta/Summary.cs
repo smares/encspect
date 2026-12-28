@@ -263,7 +263,8 @@ internal static class Summary
             Codec = CodecName,
             SampleRate = (int)Math.Min(rate, int.MaxValue),
             Channels = channels,
-            ChannelMode = channels switch { 1 => "Mono", 2 => "Stereo", > 2 => "Multichannel", _ => null },
+            // TTA1 always codes a channel as its difference from the next one.
+            ChannelMode = channels switch { 1 => "Mono", 2 => "Joint stereo", > 2 => "Multichannel", _ => null },
             ChannelLayout = layout,
             BitsPerSample = bits > 0 ? bits : null,
             Samples = samples,
