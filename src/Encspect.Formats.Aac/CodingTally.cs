@@ -103,6 +103,10 @@ internal sealed class CodingTally
     // Channel pairs by stereo coding (CodingCategories.StereoCodings), whether or not they have a common window.
     public long[] StereoCodings { get; } = new long[5];
 
+    // Whether "Stereo Coding" counts a pair coded together: mid/side, intensity stereo, both, USAC's complex prediction or MPEG Surround. Reserved is none of them.
+    public bool CodesTogether =>
+        StereoCodings[CodingCategories.CodeMidSide] + StereoCodings[CodingCategories.CodeIntensity] + StereoCodings[CodingCategories.CodeMidSideAndIntensity] + LdMpsBlocks > 0;
+
     public long IntensityBands { get; set; }
 
     public long IntensityOutOfPhase { get; set; }

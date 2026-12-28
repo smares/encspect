@@ -165,4 +165,7 @@ internal sealed record AacConfig
         : HasLdMpsUpmix ? AacTables.ChannelMode(2)
         : ChannelConfiguration == 0 ? (Channels is { } count ? $"{Counts.Of(count, "channel", "channels")}" : null)
         : AacTables.ChannelMode(ChannelConfiguration);
+
+    // The channel mode of a stream whose channel pairs have been read: joint stereo where one of them is coded together.
+    public string? ChannelModeOf(CodingTally? tally) => tally is { CodesTogether: true } && ChannelMode == AacTables.ChannelMode(2) ? "Joint stereo" : ChannelMode;
 }
