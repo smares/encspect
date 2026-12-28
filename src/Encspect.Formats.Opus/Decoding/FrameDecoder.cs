@@ -281,7 +281,7 @@ internal sealed class FrameDecoder : IFrameDecoder
             }
             else
             {
-                unmeasured = _span.Compare(frame.FirstSample, 0, samples, true, isSettled, _written.Planar, _twinPlanar, _stride, _channels, 1.0 / 32768);
+                unmeasured = _span.Compare(0, samples, true, isSettled, _written.Planar, _twinPlanar, _stride, _channels, 1.0 / 32768);
             }
         }
 

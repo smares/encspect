@@ -135,6 +135,7 @@ The trial decoders of Opus take nothing from the written decode: they start from
 | A Speex stream that lost its first packet was measured from the start | the trial decoders start there too |
 | Speex's memories that only some frames write, trusted for good after one agreement although the decodes parted again (up to 33 LSB) | every frame that writes them says anew |
 | Speex's frames without a submode, whose noise at one rounded level agreed in decoders that were apart (up to 55 LSB) | they add nothing to the 100 ms |
+| A span whose 100 ms ended with a frame's last sample stayed open for the next frame, which was neither watched nor compared (up to 14,079 LSB in Speex; Opus reached it too, where it changed nothing: it has no memory to watch) | the span closes with that block |
 | Trial decoders that never agreed on Speex, because the disturbance wrote 6 excitation samples that no frame writes (left out more, not less) | the disturbance stops at the frame's end |
 
 **Measured in the decoders as built,** by a sweep over every Opus and Speex fixture in Ogg, Matroska and MP4, as it is and with its packets repeated (6 times for Opus, 12 for Speex), so that more cuts have audio left to be measured in. One or two units or packets are lost, failed, zeroed or flipped, at random places, at the start, after a seek and at changes of mode or channels. Only cuts after which something is measured again say something:
@@ -143,12 +144,12 @@ The trial decoders of Opus take nothing from the written decode: they start from
 | --- | ---: | ---: | ---: | ---: | --- |
 | Opus, fixtures | 11,655 | 5,035 | 0 | 0.01 | 0.54 / 4.39 / 7.39 |
 | Opus, repeated | 1,728 | 1,437 | 0 | 0.01 | 2.44 / 5.55 / 7.21 |
-| Speex, fixtures | 4,822 | 369 | 0 | 1 | 0.66 / 3.90 / 5.65 |
-| Speex, repeated | 2,015 | 2,015 | 0 | 4 | 1.88 / 7.30 / 8.85 |
+| Speex, fixtures | 5,209 | 506 | 0 | 2 | 0.68 / 3.42 / 5.65 |
+| Speex, repeated | 2,111 | 2,111 | 0 | 4 | 1.89 / 6.48 / 8.85 |
 
-So the test rests on 6,472 of 13,383 Opus cuts and 2,384 of 6,837 Speex cuts. The fixtures are short, so most Speex cuts there end before anything is measured again.
+So the test rests on 6,472 of 13,383 Opus cuts and 2,617 of 7,320 Speex cuts. The fixtures are short, so most Speex cuts there end before anything is measured again.
 
-`MeasuredBoundTests` makes the same comparison in the test run; with `MEASURED_BOUND_PLACES=40` it made 5,611 Opus and 2,571 Speex damages that the stream shows, none past the bound (largest under 0.1 and 1 LSB).
+`MeasuredBoundTests` makes the same comparison in the test run; with `MEASURED_BOUND_PLACES=40` it made 5,611 Opus and 2,650 Speex damages that the stream shows, none past the bound (largest under 0.1 and 2 LSB).
 
 - **Why not the state from before the gap:** it lacks what the lost packet put into the memories, just as a fresh start does.
 - **After a failed checksum** the first decoder keeps its state; the trial decoders start from zero.
@@ -159,7 +160,7 @@ So the test rests on 6,472 of 13,383 Opus cuts and 2,384 of 6,837 Speex cuts. Th
 
 WMA Voice keeps the older rule of the design (two decoders, one from the state before the gap, measured again once they have agreed for 100 ms and half as much again has passed): 200 cuts, none off, largest 2 LSB, left out 0.76 / 2.82 / 2.91 s; GSM 6.10 with it was off in 23 of 470 cuts. Its helper is `TwinSpan`, whose disturbances are the part each decoder writes for itself.
 
-**Left out in long files:** 64 Ogg fixtures looped to 210 s, a loss about every 20 s (so a figure ends at about 20 s): Opus 43 files, median of the files' means 0.79 s, mean 4.52 s, 7 files never measured again between losses (3 pitched SILK, 4 ambisonics); Speex 21 files, 1.70 s and 2.32 s, largest 7.5 s.
+**Left out in long files:** 65 Ogg fixtures looped to 210 s, a loss about every 20 s (so a figure ends at about 20 s): Opus 43 files, median of the files' means 0.79 s, mean 4.52 s, 7 files never measured again between losses (3 pitched SILK, 4 ambisonics); Speex 22 files, 1.70 s and 2.24 s, largest 6.1 s.
 
 **How many times the trial decodes are disturbed again** (`TwinSpan.Rounds`): twice, decided by the user on 2026-12-27. With one, cuts were measured while still off:
 
@@ -168,7 +169,7 @@ WMA Voice keeps the older rule of the design (two decoders, one from the state b
 
 Each has a case in `MeasuredBoundTests` that fails with one (44 and 50 LSB there). Off below: a measured sample more than 4 LSB from the undamaged decode. The times are of the cuts with at least half of the file left, where one that is never measured again counts as the time left (so the 99 % and the mean are lower than in a longer file). One lost unit per cut.
 
-**Speex:** 72 files of 20 s by libspeex (decaying notes, tones, speech-like pulses and music; three qualities, narrowband to ultra-wideband, mono and stereo), every 10th unit, and the 12 files of the review's script of decaying notes (quality 8, narrowband), every unit:
+**Speex:** 72 files of 20 s by libspeex (decaying notes, tones, speech-like pulses and music; three qualities, narrowband to ultra-wideband, mono and stereo), every 10th unit, and the 12 files of the review's script of decaying notes (quality 8, narrowband), every unit; measured before the span that ends with a frame was closed with it, which leaves these signals' cuts off as they are and can change the other figures a little:
 
 | Signals | Rounds | Cuts | Measured again | Off | Largest, LSB | Left out, s: mean | median | 99 % | Never measured again |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
@@ -204,7 +205,7 @@ Left out after one lost packet in the 12 files at default bitrates (median and 9
 | Speech coded as CELT (opusenc, and libopus in stereo or for audio) | 0.9 / 1.6 | 1.5 / 2.1 |
 | Mono speech from libopus for voice (hybrid) | 1.5 / 2.1 | 2.4 / 3.1 |
 
-**What the reviews found.** On 70 files of decaying notes (28,560 cuts), with one round 11 of 12,165 Speex cuts that were measured again were off, with two none of 9,523. A later review found cuts off with two, from two faults in the rule that are closed and tested now (the two Speex rows about memories and frames without a submode, above). This is tested, not proven: the cuts found so far that have a test are closed, and nothing shows that there are no others.
+**What the reviews found.** On 70 files of decaying notes (28,560 cuts), with one round 11 of 12,165 Speex cuts that were measured again were off, with two none of 9,523. Later reviews found cuts off with two, from three faults in the rule that are closed and tested now (memories trusted for good, frames without a submode, and a span that ends with a frame, above). This is tested, not proven: the cuts found so far that have a test are closed, and nothing shows that there are no others.
 
 ### The other formats
 
@@ -282,7 +283,7 @@ At the end [damaged-units.md](damaged-units.md) and the table in [lossy-decoders
 
 ## To decide
 
-1. **Opus and Speex leave out more:** in the sweep a median of 0.60 s and 0.98 s after a loss (0.08 s and 0.40 s before). In steady voiced signal it can be the rest of the file, and more in [the long files](#recursive-decoders-trial-decoders-that-must-agree). **Decided by the user on 2026-12-26: accept it.**
-2. **The rule is tested, not proven, for these decoders.** In the sweep none of the 8,856 cuts that were measured again was off, but reviews found cuts off that no sweep had, and each was closed as it was found. The strict alternative measures nothing more after a loss until the decoder is reset by an empty frame or a mode change. **Decided by the user on 2026-12-26: build the tested rule; on 2026-12-27: two further disturbances, for Speex and then for Opus** ([the figures](#recursive-decoders-trial-decoders-that-must-agree)).
+1. **Opus and Speex leave out more:** in the sweep a median of 0.60 s and 1.02 s after a loss (0.08 s and 0.40 s before). In steady voiced signal it can be the rest of the file, and more in [the long files](#recursive-decoders-trial-decoders-that-must-agree). **Decided by the user on 2026-12-26: accept it.**
+2. **The rule is tested, not proven, for these decoders.** In the sweep none of the 9,089 cuts that were measured again was off, but reviews found cuts off that no sweep had, and each was closed as it was found. The strict alternative measures nothing more after a loss until the decoder is reset by an empty frame or a mode change. **Decided by the user on 2026-12-26: build the tested rule; on 2026-12-27: two further disturbances, for Speex and then for Opus** ([the figures](#recursive-decoders-trial-decoders-that-must-agree)).
 3. **GSM 6.10:** nothing measured after a lost frame. Decided (the lead, 2026-12-26) and built.
 4. **Layer III frames that read from a failed frame's bytes** are measured on purpose today, since the CRC-16 covers only the side information ([damaged-units.md](damaged-units.md)). Recommended: leave them out.

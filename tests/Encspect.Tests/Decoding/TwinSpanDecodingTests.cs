@@ -226,6 +226,20 @@ public class TwinSpanDecodingTests
         Assert.True(m.Samples > 5 * PerPage * 160, $"{m.Samples} measured, {m.WithheldSamples} withheld");
     }
 
+    // The span ends with the last sample of a frame, and the next frame is the first since the loss with the layer, which reads what no frame has written: it has to
+    // be watched. Where the span stayed open for that frame without comparing it, this cut was 14,079 LSB off in measured audio. In the plan, L is a frame of the
+    // fixture as it is, a dot one without its layer and 0 one without a submode.
+    [Fact]
+    public void TheFrameAfterASpanThatEndsWithAFrameIsWatched()
+    {
+        (List<byte[]> headers, List<byte[]> audio) = Packets("external-speexenc-wb-high-band.spx");
+        const string plan = ".................LLL.0.0.00......00000...0.0.000....0..00..00..00.0000.0...L...........L..";
+        Func<int, byte[]> packets = i => plan[i] == 'L' ? audio[i % audio.Count] : plan[i] == '.' ? WithoutLayer(audio[i % audio.Count]) : [0x03];
+        var bench = new DamageBench("built.spx", Build(headers, packets, plan.Length / PerPage, 320), "speex");
+        double largest = bench.Apply(new Damage(DamageKind.LostUnit, 23, (253 * 7) + 3)).LargestInStep;
+        Assert.True(largest <= DamageRule.MaximumLsb, $"{largest} LSB");
+    }
+
     // Frames without a submode are noise at one rounded level, which decoders in different states can make alike: their agreement says nothing. Where they counted
     // toward the 100 ms, this cut was 18 LSB off.
     [Fact]

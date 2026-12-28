@@ -7,7 +7,7 @@ namespace Encspect.Core;
 // measured again once every twin has agreed with the written decode within 1 least significant bit of 16 for 100 ms of audio that codes a signal. A twin from the state before
 // the loss would not do: it lacks what the lost unit put into the memories, as the written decode does, and agrees by construction where that state was small or reset. Once
 // they agree, the twins are disturbed again, at the size of a rounding, and have to agree once more, Rounds times over: in steady voiced signal a small difference settles on
-// one of several courses instead of dying out, and the twins can have fallen onto the written decode's. It is a test, not a proof: wrong states can agree. Positions are the stream's, in samples per channel.
+// one of several courses instead of dying out, and the twins can have fallen onto the written decode's. It is a test, not a proof: wrong states can agree.
 public sealed class TwinSpan(int sampleRate)
 {
     public const int Twins = 2;
@@ -24,14 +24,14 @@ public sealed class TwinSpan(int sampleRate)
 
     private readonly long _hold = sampleRate / 10;
     private long _calm;
-    private long _release = -1;
     private int _round;
     private bool _isRoundDue;
     private bool _isWatching;
     private bool _isNarrow;
 
-    // Whether the twins agreed with the written decode over the end of the last block, in audio that counts toward the 100 ms.
-    public bool IsAgreeing => _calm > 0;
+    // Whether the twins agreed with the written decode over the end of the last block, in audio that counts toward the 100 ms; while watching, whether no twin differed
+    // anywhere in it. A watched block that reads a memory starts the 100 ms again, so what has agreed cannot say so there.
+    public bool IsAgreeing { get; private set; }
 
     // Whether the twin decodes are still needed.
     public bool IsOpen { get; private set; }
@@ -72,8 +72,8 @@ public sealed class TwinSpan(int sampleRate)
     {
         IsOpen = true;
         _isWatching = false;
+        IsAgreeing = false;
         _calm = 0;
-        _release = -1;
         _round = 0;
         _isRoundDue = false;
     }
@@ -91,7 +91,7 @@ public sealed class TwinSpan(int sampleRate)
     // One block that all decodes made, planar with channel c from c * stride on, starting offset samples in. codesSignal is false for a block whose samples the stream
     // does not code, such as generated noise at one rounded level: its agreement adds nothing to the 100 ms, as that of a quiet block. mayEnd is false while the decoder knows of a memory that the
     // agreement does not show yet; the span then goes on. Returns the number of samples at the start of the block that are not to be measured.
-    public int Compare<T>(long position, int offset, int length, bool codesSignal, bool mayEnd, T[] written, T[][] twins, int stride, int channels, double leastSignificantBit)
+    public int Compare<T>(int offset, int length, bool codesSignal, bool mayEnd, T[] written, T[][] twins, int stride, int channels, double leastSignificantBit)
         where T : INumber<T>
     {
         if (!IsOpen)
@@ -104,51 +104,51 @@ public sealed class TwinSpan(int sampleRate)
             return CompareWatching(offset, length, codesSignal, mayEnd, written, twins, stride, channels, leastSignificantBit);
         }
 
-        if (_release < 0)
+        bool counts = codesSignal && !IsQuiet<T>(written.AsSpan(offset), stride, channels, length, Quiet * leastSignificantBit);
+        int measuredFrom = -1;
+        for (int i = 0; i < length; i++)
         {
-            bool counts = codesSignal && !IsQuiet<T>(written.AsSpan(offset), stride, channels, length, Quiet * leastSignificantBit);
-            for (int i = 0; i < length; i++)
+            bool agree = true;
+            foreach (T[] twin in twins)
             {
-                bool agree = true;
-                foreach (T[] twin in twins)
-                {
-                    agree = agree && Agree<T>(written.AsSpan(offset), twin.AsSpan(offset), stride, channels, i, leastSignificantBit);
-                }
+                agree = agree && Agree<T>(written.AsSpan(offset), twin.AsSpan(offset), stride, channels, i, leastSignificantBit);
+            }
 
-                if (!agree)
+            if (!agree)
+            {
+                _calm = 0;
+            }
+            else if (counts)
+            {
+                _calm++;
+            }
+
+            if (agree && mayEnd && _calm >= _hold)
+            {
+                if (_round < Rounds)
                 {
+                    _round++;
+                    _isRoundDue = true;
                     _calm = 0;
                 }
-                else if (counts)
+                else
                 {
-                    _calm++;
+                    measuredFrom = i + 1;
                 }
 
-                if (agree && mayEnd && _calm >= _hold)
-                {
-                    if (_round < Rounds)
-                    {
-                        _round++;
-                        _isRoundDue = true;
-                        _calm = 0;
-                    }
-                    else
-                    {
-                        _release = position + i + 1;
-                    }
-
-                    break;
-                }
+                break;
             }
         }
 
-        if (_release < 0 || _release >= position + length)
+        IsAgreeing = _calm > 0;
+        if (measuredFrom < 0)
         {
             return length;
         }
 
+        // Also where that is the block's end: the next block is not the span's, so a memory it reads unknown has to open it again.
         IsOpen = false;
-        return (int)Math.Max(0, _release - position);
+        return measuredFrom;
     }
 
     private int CompareWatching<T>(int offset, int length, bool codesSignal, bool mayEnd, T[] written, T[][] twins, int stride, int channels, double leastSignificantBit)
@@ -161,11 +161,14 @@ public sealed class TwinSpan(int sampleRate)
                 if (!Agree<T>(written.AsSpan(offset), twin.AsSpan(offset), stride, channels, i, leastSignificantBit))
                 {
                     _calm = 0;
+                    IsAgreeing = false;
                     _isWatching = _isNarrow;
                     return length;
                 }
             }
         }
+
+        IsAgreeing = true;
 
         // Another read of the memory that is not certain starts the 100 ms again.
         if (!mayEnd)

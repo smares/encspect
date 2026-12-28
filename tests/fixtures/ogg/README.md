@@ -6,15 +6,15 @@ Ogg, Speex, Vorbis, Opus.
 
 Scripts of `scripts/fixtures` that write this folder (docs/development.md): `make_ogg_fixtures.py`, `make_vorbis_opus_fixtures.py`, `make_external_ogg_fixtures.py`, `make_external_vorbis_opus_fixtures.py`.
 
-- Fixtures: 198.
-- With a manifest: 198, of which without a description: 151.
+- Fixtures: 199.
+- With a manifest: 199, of which without a description: 151.
 - Without a manifest: 0.
 
 Subfolders: [`damaged-units`](damaged-units/README.md), [`fuzz`](fuzz/README.md), [`hydrogenaudio`](hydrogenaudio/README.md), [`sample-kit`](sample-kit/README.md).
 
 Back to the [index of the folders](../README.md).
 
-## Written by an encoder (93)
+## Written by an encoder (94)
 
 - [`external-aotuv-b5.7-q5.ogg`](external-aotuv-b5.7-q5.ogg): Ogg; encoder: oggenc from vorbis-tools 1.4.2 with aoTuV b5.7's libvorbis (aotuv_tool.py).
   - No description yet.
@@ -277,6 +277,9 @@ Back to the [index of the folders](../README.md).
 - [`external-speexenc-wb-comments.spx`](external-speexenc-wb-comments.spx): Ogg Speex; encoder: speexenc 1.2.1.
   - No description yet.
   - Alongside: [manifest](external-speexenc-wb-comments.expected.json), [report](external-speexenc-wb-comments.report.json), [decode golden](external-speexenc-wb-comments.decode.json).
+- [`external-speexenc-wb-high-band.spx`](external-speexenc-wb-high-band.spx): Ogg Speex; encoder: speexenc 1.2.1.
+  - Voice-like bursts under 24 wavering tones above 4 kHz, so that the wideband layer carries much: the packets from which TwinSpanDecodingTests builds a stream whose span after a loss ends right before the layer returns.
+  - Alongside: [manifest](external-speexenc-wb-high-band.expected.json), [report](external-speexenc-wb-high-band.report.json), [decode golden](external-speexenc-wb-high-band.decode.json).
 - [`external-speexenc-wb-nframes.spx`](external-speexenc-wb-nframes.spx): Ogg Speex; encoder: speexenc 1.2.1.
   - No description yet.
   - Alongside: [manifest](external-speexenc-wb-nframes.expected.json), [report](external-speexenc-wb-nframes.report.json), [decode golden](external-speexenc-wb-nframes.decode.json).
