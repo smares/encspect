@@ -36,6 +36,7 @@ import struct
 import sys
 
 from mp4_boxes import (
+import joint_stereo
     Bits, Box, Track, asc, box, chan, chnl, cpe, data_atom, dinf, elst, esds, freeform, fullbox, ftyp, hdlr, ilst_meta, interleave, item, mdhd, meta_hdlr, movie, mp4a,
     mvhd, pce_5_1, raw_data_block, rate_index, sbgp, sgpd_roll, stco, stsc, stsd, stsz, stts, text_item, tkhd, u8, u16, u32, u64, udta, units, write,
 )
@@ -1831,7 +1832,7 @@ def write_fixture(directory, name, data, manifest):
         path = directory / (name + ".mov")
     path.write_bytes(data)
     stem = path.with_suffix("")
-    (stem.parent / (stem.name + ".expected.json")).write_text(json.dumps(manifest, indent=1, ensure_ascii=False) + "\n", encoding="utf-8")
+    (stem.parent / (stem.name + ".expected.json")).write_text(json.dumps(joint_stereo.apply(path, manifest), indent=1, ensure_ascii=False) + "\n", encoding="utf-8")
 
 
 def main():
