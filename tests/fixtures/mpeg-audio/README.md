@@ -801,13 +801,13 @@ Back to the [index of the folders](../README.md).
   - Alongside: [manifest](two-frames.expected.json), [report](two-frames.report.json), [decode golden](two-frames.decode.json).
 - [`unprotected-weak-chain-layer1.mp1`](unprotected-weak-chain-layer1.mp1): MPEG audio Layer I; origin not recorded.
   - 300 bytes of pseudo-random data without 0xFF, then six times the MPEG-1 Layer I header FF FF 90 02 (288 kbps at 44100 Hz, no CRC, reserved emphasis) over bytes 0xFF, as the tables of program files can hold: the frames have the forbidden bit allocation 15 and more samples than fit, so the chain further in than the start of the data is not credible and does not identify the file; the finding names it.
-  - Alongside: [manifest](unprotected-weak-chain-layer1.expected.json).
+  - Alongside: [manifest](unprotected-weak-chain-layer1.expected.json), [report](unprotected-weak-chain-layer1.report.json).
 - [`unprotected-weak-chain-layer2.mp2`](unprotected-weak-chain-layer2.mp2): MPEG audio Layer II; origin not recorded.
   - 300 bytes of pseudo-random data without 0xFF, then six times the MPEG-1 Layer II header FF FD 90 00 (160 kbps at 44100 Hz, no CRC) over pseudo-random data: the frames hold no audio data an encoder writes, so the chain further in than the start of the data is not credible and does not identify the file; the finding names it.
-  - Alongside: [manifest](unprotected-weak-chain-layer2.expected.json).
+  - Alongside: [manifest](unprotected-weak-chain-layer2.expected.json), [report](unprotected-weak-chain-layer2.report.json).
 - [`unprotected-weak-chain-layer3.mp3`](unprotected-weak-chain-layer3.mp3): MPEG audio; origin not recorded.
   - 300 bytes of pseudo-random data without 0xFF, then six times the MPEG-1 Layer III header FF FB 90 00 (128 kbps at 44100 Hz, no CRC) over pseudo-random data: the frames' side information is not consistent, so the chain further in than the start of the data is not credible and does not identify the file; the finding names it.
-  - Alongside: [manifest](unprotected-weak-chain-layer3.expected.json).
+  - Alongside: [manifest](unprotected-weak-chain-layer3.expected.json), [report](unprotected-weak-chain-layer3.report.json).
 - [`zero-bytes-after-every-frame.mp3`](zero-bytes-after-every-frame.mp3): MPEG audio; origin not recorded.
   - Eight frames, each but the last followed by one zero byte. Up to two zero bytes between frames do not break the chain: the frames are one stream and the zero bytes are reported, not lost sync (decided by the lead, 2026-12-15). ffprobe finds no stream in it, so the cross-check skips it.
   - Alongside: [manifest](zero-bytes-after-every-frame.expected.json), [report](zero-bytes-after-every-frame.report.json), [decode golden](zero-bytes-after-every-frame.decode.json).

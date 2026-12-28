@@ -1639,6 +1639,9 @@ MEDIAINFO_READS_OTHERWISE = {
     "mpeg-audio/lone-frame-overflow": {"format": MEDIAINFO_LONE},
     "mpeg-audio/lone-frames-forbidden-allocation": {"format": MEDIAINFO_LONE},
     "layer3/lone-frame-invalid-side-info": {"format": MEDIAINFO_LONE},
+    **{f"mpeg-audio/unprotected-weak-chain-layer{layer}": {"format": "observed with MediaInfo 26.01: it takes the six frames after 300 bytes of data for MPEG Audio although their audio data or side "
+                                                       "information is not well-formed, where the analyzer leaves such a chain further in than the start of the data unidentified "
+                                                       "(SniffResult.WeakClass, format.weak-candidate)"} for layer in (1, 2, 3)},
     "mpeg-audio/protected-weak-chain": {"format": "observed with MediaInfo 26.01 (CI run 43113298773): it takes the six protected Layer III frames after 300 bytes of data for MPEG Audio "
                                             "although none of their CRCs holds, where the analyzer leaves a protected chain further in than the start of the data with no CRC that "
                                             "holds unidentified (SniffResult.WeakClass, format.weak-candidate)"},
