@@ -15,6 +15,7 @@ namespace Encspect.Host;
 public static class FileType
 {
     private static readonly Lazy<OpenFunction?> NonBlockingOpen = new(() => Find<OpenFunction>("open"));
+    private static readonly Lazy<ReadFunction?> ReadOnce = new(() => Find<ReadFunction>("read"));
     private static readonly Lazy<SetFlagsFunction?> SetFlags = new(() => Find<SetFlagsFunction>("fcntl"));
     private static readonly Lazy<StatxFunction?> Statx = new(() => OperatingSystem.IsLinux() ? Find<StatxFunction>("statx") : null);
 
@@ -25,6 +26,9 @@ public static class FileType
 
     [UnmanagedFunctionPointer(CallingConvention.Cdecl, SetLastError = true)]
     private delegate int OpenFunction([MarshalAs(UnmanagedType.LPUTF8Str)] string path, int flags);
+
+    [UnmanagedFunctionPointer(CallingConvention.Cdecl, SetLastError = true)]
+    private delegate nint ReadFunction(int descriptor, [Out] byte[] buffer, nint count);
 
     // fcntl(2) takes what follows the command as a variadic argument, which platforms pass in
     // different places (Apple's arm64 on the stack, unlike a fixed argument). Every argument here
@@ -108,12 +112,21 @@ public static class FileType
         }
     }
 
+    // Read once with read(2), where there is one: since .NET 11, .NET's own read of a handle with
+    // O_NONBLOCK waits and tries again for as long as the answer is EAGAIN, which a file that is
+    // never ready would repeat forever. A file that yields nothing keeps its position of 0.
     private static bool YieldsData(FileStream stream)
     {
-        Span<byte> buffer = stackalloc byte[1];
-        int read = stream.Read(buffer);
-        stream.Position = 0;
-        return read > 0;
+        byte[] buffer = new byte[1];
+        if (ReadOnce.Value is not { } read)
+        {
+            int count = stream.Read(buffer);
+            stream.Position = 0;
+            return count > 0;
+        }
+
+        nint result = read((int)stream.SafeFileHandle.DangerousGetHandle(), buffer, buffer.Length);
+        return result >= 0 ? result > 0 : throw new IOException(Marshal.GetLastPInvokeErrorMessage());
     }
 
     // Whether the system says the open file is a character or block device; false where it cannot
