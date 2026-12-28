@@ -923,6 +923,40 @@
                                   "length": 12801
                                 },
                                 {
+                                  "name": "SBR Data Rate",
+                                  "value": "7757 bit/s (11.3% of the stream's bits)",
+                                  "offset": 79,
+                                  "length": 12801
+                                },
+                                {
+                                  "name": "SBR Data Size",
+                                  "offset": 79,
+                                  "length": 12801,
+                                  "children": [
+                                    {
+                                      "name": "Smallest",
+                                      "value": 22,
+                                      "unit": "bytes",
+                                      "offset": 79,
+                                      "length": 12801
+                                    },
+                                    {
+                                      "name": "Most Common",
+                                      "value": 30,
+                                      "unit": "bytes",
+                                      "offset": 79,
+                                      "length": 12801
+                                    },
+                                    {
+                                      "name": "Largest",
+                                      "value": 72,
+                                      "unit": "bytes",
+                                      "offset": 79,
+                                      "length": 12801
+                                    }
+                                  ]
+                                },
+                                {
                                   "name": "SBR Frame Classes",
                                   "value": 224,
                                   "unit": "SBR channels",
@@ -1010,6 +1044,66 @@
                                   ]
                                 },
                                 {
+                                  "name": "SBR Inverse Filtering",
+                                  "value": 188,
+                                  "unit": "noise floor bands",
+                                  "offset": 79,
+                                  "length": 12801,
+                                  "children": [
+                                    {
+                                      "name": "Inverse filtering mode 0",
+                                      "value": "77 noise floor bands (41.0%)",
+                                      "offset": 79,
+                                      "length": 12801
+                                    },
+                                    {
+                                      "name": "Inverse filtering mode 1",
+                                      "value": "87 noise floor bands (46.3%)",
+                                      "offset": 79,
+                                      "length": 12801
+                                    },
+                                    {
+                                      "name": "Inverse filtering mode 2",
+                                      "value": "23 noise floor bands (12.2%)",
+                                      "offset": 79,
+                                      "length": 12801
+                                    },
+                                    {
+                                      "name": "Inverse filtering mode 3",
+                                      "value": "1 noise floor band (0.5%)",
+                                      "offset": 79,
+                                      "length": 12801
+                                    }
+                                  ]
+                                },
+                                {
+                                  "name": "SBR Coupling",
+                                  "value": 96,
+                                  "unit": "SBR frames",
+                                  "offset": 79,
+                                  "length": 12801,
+                                  "children": [
+                                    {
+                                      "name": "Coupled",
+                                      "value": "36 SBR frames (37.5%)",
+                                      "offset": 79,
+                                      "length": 12801
+                                    },
+                                    {
+                                      "name": "Uncoupled",
+                                      "value": "60 SBR frames (62.5%)",
+                                      "offset": 79,
+                                      "length": 12801
+                                    }
+                                  ]
+                                },
+                                {
+                                  "name": "SBR Delta Coding",
+                                  "value": "231 envelopes (44.3%)",
+                                  "offset": 79,
+                                  "length": 12801
+                                },
+                                {
                                   "name": "Start Frequency",
                                   "value": "3 (QMF band 12, about 4134 Hz)",
                                   "offset": 79,
@@ -1032,6 +1126,55 @@
                                   "value": "3 dB",
                                   "offset": 79,
                                   "length": 12801
+                                },
+                                {
+                                  "name": "Replicated Range",
+                                  "value": "4134 to 10680 Hz",
+                                  "offset": 79,
+                                  "length": 12801,
+                                  "children": [
+                                    {
+                                      "name": "Patches",
+                                      "value": 2,
+                                      "unit": "patches",
+                                      "offset": 79,
+                                      "length": 12801,
+                                      "children": [
+                                        {
+                                          "name": "Patch 1",
+                                          "value": 10,
+                                          "unit": "bands",
+                                          "offset": 79,
+                                          "length": 12801,
+                                          "children": [
+                                            {
+                                              "name": "Source QMF Band",
+                                              "value": 2,
+                                              "unit": "QMF band",
+                                              "offset": 79,
+                                              "length": 12801
+                                            }
+                                          ]
+                                        },
+                                        {
+                                          "name": "Patch 2",
+                                          "value": 9,
+                                          "unit": "bands",
+                                          "offset": 79,
+                                          "length": 12801,
+                                          "children": [
+                                            {
+                                              "name": "Source QMF Band",
+                                              "value": 2,
+                                              "unit": "QMF band",
+                                              "offset": 79,
+                                              "length": 12801
+                                            }
+                                          ]
+                                        }
+                                      ]
+                                    }
+                                  ]
                                 },
                                 {
                                   "name": "HasHeaderChanges",
@@ -2891,6 +3034,324 @@
             "values": [
               4479,
               4264
+            ]
+          },
+          {
+            "name": "SBR Data Size",
+            "unit": "bytes",
+            "axis": "frameOffset",
+            "concept": "bitDistribution",
+            "quantity": "SBR Data Size",
+            "x": [
+              79,
+              623,
+              1123,
+              1713,
+              2276,
+              2701,
+              3131,
+              3595,
+              4039,
+              4499,
+              4921,
+              5290,
+              5722,
+              6115,
+              6554,
+              6951,
+              7352,
+              7720,
+              8045,
+              8102,
+              8153,
+              8508,
+              9047,
+              9549,
+              9982,
+              10401,
+              10792,
+              11171,
+              11554,
+              11927,
+              12383,
+              12826
+            ],
+            "values": [
+              68,
+              42,
+              43,
+              57,
+              50,
+              42,
+              36,
+              51,
+              64,
+              59,
+              64,
+              60,
+              53,
+              45,
+              72,
+              60,
+              57,
+              49,
+              29,
+              22,
+              22,
+              67,
+              38,
+              32,
+              30,
+              35,
+              34,
+              30,
+              35,
+              30,
+              39,
+              26
+            ]
+          },
+          {
+            "name": "SBR Data Size Over Time",
+            "unit": "bytes",
+            "axis": "seconds",
+            "concept": "bitDistribution",
+            "quantity": "SBR Data Size",
+            "x": [
+              0,
+              1
+            ],
+            "values": [
+              1112,
+              329
+            ]
+          },
+          {
+            "name": "SBR Crossover",
+            "unit": "Hz",
+            "axis": "frameOffset",
+            "concept": "codedBandwidth",
+            "quantity": "SBR Crossover",
+            "x": [
+              79,
+              623,
+              1123,
+              1713,
+              2276,
+              2701,
+              3131,
+              3595,
+              4039,
+              4499,
+              4921,
+              5290,
+              5722,
+              6115,
+              6554,
+              6951,
+              7352,
+              7720,
+              8045,
+              8102,
+              8153,
+              8508,
+              9047,
+              9549,
+              9982,
+              10401,
+              10792,
+              11171,
+              11554,
+              11927,
+              12383,
+              12826
+            ],
+            "values": [
+              4134,
+              4134,
+              4134,
+              4134,
+              4134,
+              4134,
+              4134,
+              4134,
+              4134,
+              4134,
+              4134,
+              4134,
+              4134,
+              4134,
+              4134,
+              4134,
+              4134,
+              4134,
+              4134,
+              4134,
+              4134,
+              4134,
+              4134,
+              4134,
+              4134,
+              4134,
+              4134,
+              4134,
+              4134,
+              4134,
+              4134,
+              4134
+            ]
+          },
+          {
+            "name": "SBR Upper Edge",
+            "unit": "Hz",
+            "axis": "frameOffset",
+            "concept": "codedBandwidth",
+            "quantity": "SBR Upper Edge",
+            "x": [
+              79,
+              623,
+              1123,
+              1713,
+              2276,
+              2701,
+              3131,
+              3595,
+              4039,
+              4499,
+              4921,
+              5290,
+              5722,
+              6115,
+              6554,
+              6951,
+              7352,
+              7720,
+              8045,
+              8102,
+              8153,
+              8508,
+              9047,
+              9549,
+              9982,
+              10401,
+              10792,
+              11171,
+              11554,
+              11927,
+              12383,
+              12826
+            ],
+            "values": [
+              10680,
+              10680,
+              10680,
+              10680,
+              10680,
+              10680,
+              10680,
+              10680,
+              10680,
+              10680,
+              10680,
+              10680,
+              10680,
+              10680,
+              10680,
+              10680,
+              10680,
+              10680,
+              10680,
+              10680,
+              10680,
+              10680,
+              10680,
+              10680,
+              10680,
+              10680,
+              10680,
+              10680,
+              10680,
+              10680,
+              10680,
+              10680
+            ]
+          },
+          {
+            "name": "SBR Delta Coding",
+            "unit": "%",
+            "axis": "frameOffset",
+            "quantity": "SBR Delta Coding",
+            "declaredRange": {
+              "minimum": 0,
+              "maximum": 100
+            },
+            "x": [
+              79,
+              623,
+              1123,
+              1713,
+              2276,
+              2701,
+              3131,
+              3595,
+              4039,
+              4499,
+              4921,
+              5290,
+              5722,
+              6115,
+              6554,
+              6951,
+              7352,
+              7720,
+              8045,
+              8102,
+              8153,
+              8508,
+              9047,
+              9549,
+              9982,
+              10401,
+              10792,
+              11171,
+              11554,
+              11927,
+              12383,
+              12826
+            ],
+            "values": [
+              14.3,
+              81.2,
+              58.8,
+              42.9,
+              47.4,
+              64.7,
+              85,
+              35,
+              40.9,
+              26.3,
+              30,
+              47.6,
+              38.9,
+              70.6,
+              26.1,
+              35.3,
+              23.5,
+              25,
+              25,
+              71.4,
+              57.1,
+              20,
+              50,
+              75,
+              44.4,
+              53.8,
+              53.8,
+              54.5,
+              62.5,
+              84.6,
+              14.3,
+              0
             ]
           },
           {
@@ -4843,6 +5304,506 @@
               [
                 0,
                 128
+              ]
+            ],
+            "seconds": [
+              0,
+              22
+            ]
+          },
+          {
+            "name": "SBR Coupling",
+            "valueLabel": "SBR frame",
+            "categories": [
+              {
+                "name": "Coupled",
+                "count": 36
+              },
+              {
+                "name": "Uncoupled",
+                "count": 60
+              }
+            ],
+            "total": 96,
+            "xSeries": "Bitrate",
+            "valueCounts": [
+              [
+                3,
+                32
+              ]
+            ],
+            "runs": [
+              [
+                0,
+                1
+              ],
+              [
+                1,
+                1
+              ],
+              [
+                0,
+                2
+              ],
+              [
+                1,
+                19
+              ],
+              [
+                0,
+                1
+              ],
+              [
+                1,
+                2
+              ],
+              [
+                0,
+                1
+              ],
+              [
+                1,
+                9
+              ],
+              [
+                0,
+                1
+              ],
+              [
+                1,
+                2
+              ],
+              [
+                0,
+                1
+              ],
+              [
+                1,
+                14
+              ],
+              [
+                0,
+                1
+              ],
+              [
+                1,
+                1
+              ],
+              [
+                0,
+                8
+              ],
+              [
+                1,
+                1
+              ],
+              [
+                0,
+                2
+              ],
+              [
+                1,
+                1
+              ],
+              [
+                0,
+                2
+              ],
+              [
+                1,
+                1
+              ],
+              [
+                0,
+                1
+              ],
+              [
+                1,
+                1
+              ],
+              [
+                0,
+                1
+              ],
+              [
+                1,
+                1
+              ],
+              [
+                0,
+                1
+              ],
+              [
+                1,
+                1
+              ],
+              [
+                0,
+                2
+              ],
+              [
+                1,
+                2
+              ],
+              [
+                0,
+                1
+              ],
+              [
+                1,
+                1
+              ],
+              [
+                0,
+                1
+              ],
+              [
+                1,
+                1
+              ],
+              [
+                0,
+                2
+              ],
+              [
+                1,
+                2
+              ],
+              [
+                0,
+                7
+              ]
+            ],
+            "seconds": [
+              0,
+              22
+            ]
+          },
+          {
+            "name": "SBR Inverse Filtering",
+            "valueLabel": "noise floor band",
+            "categories": [
+              {
+                "name": "Inverse filtering mode 0",
+                "count": 77
+              },
+              {
+                "name": "Inverse filtering mode 1",
+                "count": 87
+              },
+              {
+                "name": "Inverse filtering mode 2",
+                "count": 23
+              },
+              {
+                "name": "Inverse filtering mode 3",
+                "count": 1
+              }
+            ],
+            "total": 188,
+            "xSeries": "Bitrate",
+            "valueCounts": [
+              [
+                5,
+                1
+              ],
+              [
+                6,
+                1
+              ],
+              [
+                7,
+                5
+              ],
+              [
+                6,
+                2
+              ],
+              [
+                7,
+                3
+              ],
+              [
+                6,
+                2
+              ],
+              [
+                7,
+                4
+              ],
+              [
+                5,
+                1
+              ],
+              [
+                4,
+                2
+              ],
+              [
+                5,
+                3
+              ],
+              [
+                6,
+                1
+              ],
+              [
+                5,
+                1
+              ],
+              [
+                6,
+                1
+              ],
+              [
+                5,
+                2
+              ],
+              [
+                6,
+                1
+              ],
+              [
+                4,
+                2
+              ]
+            ],
+            "runs": [
+              [
+                1,
+                1
+              ],
+              [
+                3,
+                1
+              ],
+              [
+                0,
+                1
+              ],
+              [
+                1,
+                1
+              ],
+              [
+                0,
+                2
+              ],
+              [
+                2,
+                1
+              ],
+              [
+                0,
+                3
+              ],
+              [
+                2,
+                1
+              ],
+              [
+                0,
+                2
+              ],
+              [
+                2,
+                1
+              ],
+              [
+                0,
+                1
+              ],
+              [
+                1,
+                1
+              ],
+              [
+                0,
+                1
+              ],
+              [
+                2,
+                1
+              ],
+              [
+                0,
+                2
+              ],
+              [
+                2,
+                1
+              ],
+              [
+                0,
+                1
+              ],
+              [
+                2,
+                1
+              ],
+              [
+                0,
+                1
+              ],
+              [
+                2,
+                1
+              ],
+              [
+                0,
+                2
+              ],
+              [
+                2,
+                1
+              ],
+              [
+                0,
+                3
+              ],
+              [
+                2,
+                1
+              ],
+              [
+                0,
+                1
+              ],
+              [
+                2,
+                2
+              ],
+              [
+                0,
+                5
+              ],
+              [
+                2,
+                2
+              ],
+              [
+                0,
+                6
+              ],
+              [
+                2,
+                1
+              ],
+              [
+                0,
+                5
+              ],
+              [
+                2,
+                1
+              ],
+              [
+                0,
+                1
+              ],
+              [
+                2,
+                1
+              ],
+              [
+                0,
+                1
+              ],
+              [
+                1,
+                1
+              ],
+              [
+                2,
+                2
+              ],
+              [
+                0,
+                5
+              ],
+              [
+                1,
+                1
+              ],
+              [
+                2,
+                1
+              ],
+              [
+                0,
+                1
+              ],
+              [
+                1,
+                1
+              ],
+              [
+                2,
+                2
+              ],
+              [
+                1,
+                1
+              ],
+              [
+                0,
+                1
+              ],
+              [
+                1,
+                5
+              ],
+              [
+                0,
+                1
+              ],
+              [
+                1,
+                5
+              ],
+              [
+                0,
+                1
+              ],
+              [
+                1,
+                8
+              ],
+              [
+                0,
+                1
+              ],
+              [
+                1,
+                13
+              ],
+              [
+                0,
+                1
+              ],
+              [
+                1,
+                3
+              ],
+              [
+                0,
+                20
+              ],
+              [
+                1,
+                5
+              ],
+              [
+                2,
+                2
+              ],
+              [
+                1,
+                41
+              ],
+              [
+                0,
+                8
               ]
             ],
             "seconds": [
