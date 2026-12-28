@@ -429,6 +429,8 @@ A check is the low bits of the lines' sum plus the residual's sum. With both sum
 - by 32 bits at or before it, or by the first offset;
 - by 32 bits at or after it, or by the last offset.
 
+A number whose lossless frame lies past the last one read fails there. Where the reading ended before the lossless frames that the sample count needs (cut or unreadable data), it says nothing instead: nothing is known there, and failing would tell numbers apart that the data cannot.
+
 Today's rule looks only forward, which is enough while a number, once wrong, stays wrong. The rivals here are the 64 offsets on either side (1.7 s at 44.1 kHz), those of the stretches before and after, and the last one: a signal that repeats within that time proves nothing.
 
 **Digital silence** needs no proof: where the residual and the lines of both granules are all zero and the check is 0, the unit is the same with every MP3 frame that is silent ([decision 3](#decisions-on-the-numbering)).

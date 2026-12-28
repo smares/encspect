@@ -17,8 +17,9 @@ public sealed partial class MpegAudioParser
     private sealed record Mp3HdNumbers(List<int> Audio, BitArray? Proven, long? FrameCount, (int Unit, int By)? Change, int Changes);
 
     // Null where nothing calls for the numbering: no check fails, no bytes are lost between the frames and the sizes fit.
-    private static Mp3HdNumbers? NumberMp3HdFrames(StreamState state, int first, Mp3HdData data, bool isSizeOff, List<int> proposal, ChunkedList<Mp3HdFrame> lossless)
+    private static Mp3HdNumbers? NumberMp3HdFrames(StreamState state, int first, Mp3HdData data, bool isSizeOff, List<int> proposal, Mp3HdPass pass)
     {
+        ChunkedList<Mp3HdFrame> lossless = pass.Result.Frames;
         var files = new List<(int Index, bool FollowsGap)>(StreamAudioFrames(state, first));
         bool hasFailed = false;
         for (int i = 0; i < lossless.Count && !hasFailed; i++)
@@ -36,7 +37,8 @@ public sealed partial class MpegAudioParser
             : null;
         bool isFirstKnown = state.Build.Frames[first].IsVbrHeader || last == 0;
         Mp3HdUnitFrame[] frames = UnitFrames(state, first, files, proposal);
-        Mp3HdNumbering.Outcome found = Mp3HdNumbering.Run(frames, lossless, last, isFirstKnown, isSizeOff, state.Context!.CancellationToken);
+        Mp3HdNumbering.Outcome found = Mp3HdNumbering.Run(frames, lossless, last, isFirstKnown, isSizeOff, state.Context!.CancellationToken,
+            isListShort: pass.IsUnreadable || pass.Reading.Granules < pass.Needed);
         return AtNumbers(files, found, isSizeOff && last is { } known ? (long)known + files.Count : null);
     }
 

@@ -236,6 +236,27 @@ public class Mp3HdNumberingTests
         Assert.Equal(1, found.Changes);
     }
 
+    // Where the reading of the lossless frames ended early, a number past the last one is not told apart: in sums that repeat, frames lost over a gap would
+    // otherwise be numbered a period too low and proven, as only the lossless frames that are not there could tell.
+    [Fact]
+    public void Past_a_list_that_ended_early_nothing_is_proven_wrong()
+    {
+        // A period beyond the rivals on either side of a number: only the last number tells them apart.
+        const int period = 80;
+        uint[] sums = Sums(new Random(20), period);
+        List<int> file = Enumerable.Range(0, Originals).ToList();
+        file.RemoveRange(2, period);
+        Mp3HdUnitFrame[] frames = Frames(sums, file);
+        frames[2] = frames[2] with { FollowsGap = true };
+        ChunkedList<Mp3HdFrame> lossless = Lossless(sums, 188);
+
+        Mp3HdNumbering.Outcome found = Mp3HdNumbering.Run(frames, lossless, period, isFirstKnown: true, needsProof: true, CancellationToken.None,
+            isListShort: true);
+
+        // Under the number of the start, the frames from 109 on are as good as under their own, whose lossless frames are not there.
+        Assert.All(Enumerable.Range(2, 180).Where(j => found.Proven![j]), j => Assert.Equal(file[j], j + found.Offsets[j]));
+    }
+
     // Digital silence is the same beside every silent MP3 frame: it is proven without a check that could tell.
     [Fact]
     public void Silence_needs_no_proof()
@@ -289,10 +310,10 @@ public class Mp3HdNumberingTests
     }
 
     // Lossless frames whose checks of 8 bits hold beside their own MP3 frames.
-    private static ChunkedList<Mp3HdFrame> Lossless(uint[] sums)
+    private static ChunkedList<Mp3HdFrame> Lossless(uint[] sums, int count = Originals - 1)
     {
         var lossless = new ChunkedList<Mp3HdFrame>();
-        for (int i = 1; i < Originals; i++)
+        for (int i = 1; i <= count; i++)
         {
             lossless.Add(new Mp3HdFrame(0, 0, Granule(sums[2 * i]), Granule(sums[(2 * i) + 1]), 2));
         }

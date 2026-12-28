@@ -13,7 +13,8 @@ internal readonly record struct Mp3HdUnitFrame(bool FollowsGap, bool IsComputed,
 
 // Which lossless frame each MP3 frame goes with after frames were lost or repeated (docs/design/mp3hd.md, section 11). An MP3 frame's offset is its number less
 // its place in the file: it changes only where frames are gone or repeated, so it is followed while the checks hold, and where one fails the offset whose checks
-// hold is searched for. last is the offset of the last frame where the sizes or the sample count give it; isFirstKnown, that the first is 0.
+// hold is searched for. last is the offset of the last frame where the sizes or the sample count give it; isFirstKnown, that the first is 0. isListShort: the
+// reading ended before the lossless frames that the sample count needs, so that nothing is known past the last one read.
 internal sealed class Mp3HdNumbering
 {
     // The candidates of a search lie this far on either side of the present offset, of the proposed one and of the last.
@@ -29,6 +30,7 @@ internal sealed class Mp3HdNumbering
     private readonly ChunkedList<Mp3HdFrame> _lossless;
     private readonly int? _last;
     private readonly bool _isFirstKnown;
+    private readonly bool _isListShort;
     private readonly CancellationToken _cancellation;
     private readonly int?[] _offsets;
 
@@ -36,8 +38,10 @@ internal sealed class Mp3HdNumbering
     private readonly bool[] _isFollowed;
     private bool _needsProof;
 
-    private Mp3HdNumbering(Mp3HdUnitFrame[] frames, ChunkedList<Mp3HdFrame> lossless, int? last, bool isFirstKnown, CancellationToken cancellation)
+    private Mp3HdNumbering(Mp3HdUnitFrame[] frames, ChunkedList<Mp3HdFrame> lossless, int? last, bool isFirstKnown, bool isListShort,
+        CancellationToken cancellation)
     {
+        _isListShort = isListShort;
         _frames = frames;
         _lossless = lossless;
         _last = last;
@@ -53,9 +57,9 @@ internal sealed class Mp3HdNumbering
     internal sealed record Outcome(int?[] Offsets, bool[]? Proven, (int Unit, int By)? Change, int Changes);
 
     public static Outcome Run(Mp3HdUnitFrame[] frames, ChunkedList<Mp3HdFrame> lossless, int? last, bool isFirstKnown, bool needsProof,
-        CancellationToken cancellation)
+        CancellationToken cancellation, bool isListShort = false)
     {
-        var numbering = new Mp3HdNumbering(frames, lossless, last, isFirstKnown, cancellation) { _needsProof = needsProof };
+        var numbering = new Mp3HdNumbering(frames, lossless, last, isFirstKnown, isListShort, cancellation) { _needsProof = needsProof };
         numbering.FollowOffsets();
         (var change, int changes) = numbering.Anew();
         return new(numbering._offsets, numbering._needsProof ? numbering.Prove() : null, change, changes);
@@ -94,9 +98,15 @@ internal sealed class Mp3HdNumbering
             return 0;
         }
 
-        if (k < 0 || k >= _lossless.Count)
+        if (k < 0)
         {
             return -1;
+        }
+
+        // Past a list that ended early, a check says nothing: failing there would tell a number apart where nothing is known.
+        if (k >= _lossless.Count)
+        {
+            return _isListShort ? 0 : -1;
         }
 
         ref readonly Mp3HdFrame frame = ref _lossless[(int)k];

@@ -411,7 +411,7 @@ public sealed partial class MpegAudioParser
         }
 
         Mp3HdPass pass = ReadPass(state, context, first, payload, data, audio, null);
-        Mp3HdNumbers? numbers = NumberMp3HdFrames(state, first, data, isMp3SizeOff, audio, pass.Result.Frames);
+        Mp3HdNumbers? numbers = NumberMp3HdFrames(state, first, data, isMp3SizeOff, audio, pass);
         if (numbers is not null)
         {
             if (numbers.Audio.TrueForAll(i => i < 0))
