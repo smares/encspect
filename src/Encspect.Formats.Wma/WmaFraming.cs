@@ -249,7 +249,7 @@ internal static class WmaText
     public static string Share(long part, long whole, string singular, string plural)
     {
         double percent = whole == 0 ? 0 : part * 100.0 / whole;
-        return string.Create(CultureInfo.InvariantCulture, $"{Counts.Of(part, singular, plural)} ({Math.Round(percent, 1, MidpointRounding.ToEven):0.0}%)");
+        return string.Create(CultureInfo.InvariantCulture, $"{Counts.Of(part, singular, plural)} ({DecimalRounding.Round(percent, 1):0.0}%)");
     }
 
     public static string Hex(long offset) => offset.ToString("X", CultureInfo.InvariantCulture);
