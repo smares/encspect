@@ -193,6 +193,24 @@ public class MpegWeakChainTests
         Assert.Equal((90, 300L), (result.Class, result.Offset));
     }
 
+    // The parser starts where the sniff accepted the chain: the weak chain before it is junk, not a first stream.
+    [Fact]
+    public void TheStreamBehindAChainThatIsNotCredibleIsTheOnlyOne()
+    {
+        byte[] weak = Fixture("unprotected-weak-chain-layer1.mp1");
+        byte[] stream = Fixture("layer2/dual-channel.mp2");
+        Analyzer analyzer = Analyzer.CreateDefault();
+        Report report = analyzer.Analyze("after.mp2", new MemoryStream([.. weak, .. stream]));
+        StreamInfo found = Assert.Single(report.Streams);
+        Assert.Equal(Assert.Single(analyzer.Analyze("alone.mp2", new MemoryStream(stream)).Streams).Samples, found.Samples);
+        Assert.Contains("Layer II", found.Codec);
+        Assert.Contains(report.Findings, f => f.Code == "mpeg-audio.leading-junk");
+
+        // Without a credible chain the forced parser still reads the weak one.
+        Report forced = analyzer.Analyze("weak.mp1", new MemoryStream(weak), new AnalysisOptions { ForcedFormat = "mpeg" });
+        Assert.Contains("Layer I", Assert.Single(forced.Streams).Codec);
+    }
+
     // The same frames at the start of the data are MPEG audio, as before.
     [Fact]
     public void ChainsAtTheStartOfTheDataAreTaken()

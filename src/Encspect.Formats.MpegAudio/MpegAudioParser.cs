@@ -48,18 +48,19 @@ public sealed partial class MpegAudioParser : IFormatParser, ICodecParser
     // frames), an unprotected one with well-formed frames (HoldsWellFormedFrames). A free-format chain is credible on its own test
     // wherever it starts. Other chains are class 30 (SniffResult.WeakClass): they identify no file, and the host reports them in a
     // finding, so a genuine but damaged stream is still pointed out.
-    public SniffResult Sniff(SniffContext context)
+    public SniffResult Sniff(SniffContext context) => FindChain(new BlockReader(context.Reader), context.Reader.Start, context.Reader.End);
+
+    // The first credible chain of the data [from, end) within SniffLimit; without one, the first other chain as class 30.
+    private static SniffResult FindChain(BlockReader blocks, long from, long end)
     {
-        ByteReader reader = context.Reader;
-        var blocks = new BlockReader(reader);
         // Zero bytes before the audio are common padding and cheap to skip.
-        long start = ZeroRunEnd(blocks, reader.Start, reader.End);
-        long limit = Math.Min(reader.End, start + SniffLimit);
+        long start = ZeroRunEnd(blocks, from, end);
+        long limit = Math.Min(end, start + SniffLimit);
         SniffResult? incredible = null;
         int rejected = 0;
-        for (long from = reader.Start; from < limit; rejected++)
+        for (long at = from; at < limit; rejected++)
         {
-            long position = FindStreamStart(blocks, from, limit, reader.End, out int freeLength);
+            long position = FindStreamStart(blocks, at, limit, end, out int freeLength);
             if (position < 0)
             {
                 break;
@@ -67,10 +68,10 @@ public sealed partial class MpegAudioParser : IFormatParser, ICodecParser
 
             blocks.TryReadUInt32(position, out uint raw);
             var header = new MpegHeader(raw);
-            (int frames, int verified, long chainEnd) = CountChain(blocks, position, header, freeLength, reader.End);
+            (int frames, int verified, long chainEnd) = CountChain(blocks, position, header, freeLength, end);
             bool credible = header.IsFreeFormat
-                ? IsCredibleFreeFormat(blocks, position, header, freeLength, reader.End)
-                : position == start || (header.IsProtected ? verified > 0 : HoldsWellFormedFrames(blocks, position, header, frames, chainEnd, reader.End));
+                ? IsCredibleFreeFormat(blocks, position, header, freeLength, end)
+                : position == start || (header.IsProtected ? verified > 0 : HoldsWellFormedFrames(blocks, position, header, frames, chainEnd, end));
             if (credible)
             {
                 return new SniffResult(90, position, frames, verified, End: chainEnd);
@@ -78,7 +79,7 @@ public sealed partial class MpegAudioParser : IFormatParser, ICodecParser
 
             string reason = header.IsFreeFormat ? "free format" : header.IsProtected ? "protected, no CRC holds" : "frames not well-formed";
             incredible ??= new SniffResult(SniffResult.WeakClass, position, frames, verified, reason, chainEnd);
-            from = rejected < MaxRejectedChains ? position + 1 : Math.Max(chainEnd, position + 1);
+            at = rejected < MaxRejectedChains ? position + 1 : Math.Max(chainEnd, position + 1);
         }
 
         return incredible ?? SniffResult.None;
@@ -433,6 +434,11 @@ public sealed partial class MpegAudioParser : IFormatParser, ICodecParser
             }
 
             long next = FindStreamStart(blocks, stream is null ? position : position + 1, end, end, out int foundFreeLength);
+            if (stream is null && frames == 0 && next >= 0 && !build.IsContained)
+            {
+                next = SkipFalseChain(blocks, position, next, end, ref foundFreeLength);
+            }
+
             if (stream is null && frames == 0 && next > position && LeadingHeaderFrame(blocks, ZeroRunEnd(blocks, position, next), next, end) is { } headerAt)
             {
                 (junkEnd, junkFreeLength, headerStart) = (next, foundFreeLength, headerAt);
@@ -1667,6 +1673,34 @@ public sealed partial class MpegAudioParser : IFormatParser, ICodecParser
         }
 
         return -1;
+    }
+
+    // A region's first stream starts where the sniff would find it: a chain that is not credible before a credible one (header-like
+    // words of other data) starts no stream, unless its own frames lead there, as a stream's damaged first frames do. Without a
+    // credible chain (a forced analysis, a damaged stream) the first chain is it.
+    private static long SkipFalseChain(BlockReader blocks, long regionStart, long first, long end, ref int freeLength)
+    {
+        SniffResult chain = FindChain(blocks, regionStart, end);
+        if (chain.Class <= SniffResult.WeakClass || chain.Offset <= first || !blocks.TryReadUInt32(first, out uint raw))
+        {
+            return first;
+        }
+
+        var stream = new MpegHeader(raw);
+        long position = first;
+        while (position < chain.Offset && blocks.TryReadUInt32(position, out uint next) && new MpegHeader(next) is { IsValid: true } header && header.IsSameStream(stream))
+        {
+            position += header.FrameLength(freeLength);
+            position += ZeroBytesBefore(blocks, position, end);
+        }
+
+        if (position == chain.Offset && blocks.TryReadUInt32(position, out uint reached) && new MpegHeader(reached).IsSameStream(stream))
+        {
+            return first;
+        }
+
+        FindStreamStart(blocks, chain.Offset, chain.Offset + 1, end, out freeLength);
+        return chain.Offset;
     }
 
     // The exception to "a header only counts as sync when a chain of frames follows it": a Xing, Info or VBRI header frame at position, where
