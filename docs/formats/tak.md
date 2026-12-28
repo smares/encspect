@@ -85,6 +85,8 @@ The files win. Each departure holds in every file Takc wrote, and a test asserts
   - `tak.no-frames`: no frame whose header CRC-24 holds follows the metadata (not raised where `tak.audio-cut` already says the file is cut);
   - `tak.frames-limit`: more than 1,048,576 frames.
 
+- The channel mode of two channels is "Joint stereo" where "Stereo Coding" counts a frame that is not left/right, else "Stereo". Where no frame is read it is "Stereo".
+
 ## Verification
 
 Four checksums are declared. The three CRC-24s are compared by the parser; the MD5 is compared by the decoder, so it is checked where the front end decodes: with `--verify` (the decoder declares a checksum over decoded audio, so the host decodes without being asked for samples), `--measure` or an output sink.
@@ -135,7 +137,7 @@ All from Takc 2.3.3 (`tests/fixtures/tak`, [development.md](../development.md));
 
 ## Not covered
 
-- TAK 1.0 (codec 0, planned after 0.6 with test files of TAK 1.0 and 1.1.1: [planned.md](planned.md#tak-10-and-111-fixtures-and-the-codec-0-decoder)), the experimental and lossyWAV codecs (1 and 3, [not planned](../plan.md#not-planned) until files exist), bit depths other than 8, 16 and 24, and more than six channels: the description does not cover them, and the decoder refuses them.
+- TAK 1.0 (codec 0, planned for 0.7 with test files of TAK 1.0 and 1.1.1: [planned.md](planned.md#tak-10-and-111-fixtures-and-the-codec-0-decoder)), the experimental and lossyWAV codecs (1 and 3, [not planned](../plan.md#not-planned) until files exist), bit depths other than 8, 16 and 24, and more than six channels: the description does not cover them, and the decoder refuses them.
 - The channel table's mid/side pair (type 1) is checked on crafted files only: Takc 2.3.3 entered pairs as add (type 0), scaled (2) and filter (3) in the nine `pair-*` files, never as mid/side ([development.md](../development.md#tak-fixtures-from-takc)).
 - The coded syntax of a frame as nodes (only the statistics and the series above), the paired types of codec 4's channel table as series: queued ([the survey](../design/coding-graphs.md#optimfrog-and-tak-new-in-the-re-survey)).
 - Frames in a TAK stream inside another container (none is routed).

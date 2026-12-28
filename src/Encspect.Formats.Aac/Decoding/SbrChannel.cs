@@ -69,8 +69,12 @@ internal sealed class SbrChannel
     // The ends the chirp factors of an undamaged decode lie between while they may differ (SbrFormatData.ChirpTolerance).
     private readonly float[] _chirpLow = new float[5];
     private readonly float[] _chirpHigh = new float[5];
-    private bool _isChirpUnknown;
-    private bool _isModeUnknown;
+    private const int AllChirps = 31;
+
+    // The noise bands (bit i: band i) whose factor, and whose mode before, an undamaged decode may have otherwise. A band that the header in force does not have keeps its memory and its bit
+    // until a header uses it again.
+    private int _unknownChirps;
+    private int _unknownModes;
     private readonly bool[] _harmonicPrevious = new bool[64];
     private readonly float[] _estimate = new float[64];
     private readonly float[] _reference = new float[64];
@@ -158,14 +162,27 @@ internal sealed class SbrChannel
 
     public bool IsChirpUnsettledByFailure { get; private set; }
 
-    public void ClearChirpUnsettled() => IsChirpUnsettled = false;
+    // Per time slot beyond a frame's end (up to 3, the variable borders): the QMF bands of the high band written there since the last loss or failed checksum. A PVC frame after a PVC frame
+    // adjusts its first bs_var_len' slots, which the frame before generated with its crossover (ISO/IEC 23003-3 7.5.1.4): where the crossover has fallen since, the bands it uncovers hold
+    // what an earlier frame wrote there.
+    private readonly ulong[] _tailBands = [ulong.MaxValue, ulong.MaxValue, ulong.MaxValue, ulong.MaxValue];
+    private bool _isTailByFailure;
+
+    // Whether the last frame read high band samples that an undamaged decode may have otherwise, and whether a failed unit is why.
+    public bool IsTailDoubtful { get; private set; }
+
+    public bool IsTailDoubtfulByFailure => _isTailByFailure;
+
+    public void ClearChirpUnsettled() => IsChirpUnsettled = IsTailDoubtful = false;
 
     // The frames before are lost or failed their checksum, so the factors an undamaged decode would smooth from are unknown.
     public void ForgetChirp(bool failed)
     {
-        _isChirpUnknown = true;
-        _isModeUnknown = true;
+        _unknownChirps = AllChirps;
+        _unknownModes = AllChirps;
         IsChirpUnsettledByFailure = failed;
+        _isTailByFailure = failed;
+        Array.Clear(_tailBands);
         Array.Clear(_chirpLow);
         Array.Fill(_chirpHigh, 1f);
     }
@@ -234,7 +251,8 @@ internal sealed class SbrChannel
         _shortPrevious = esbr ? 0 : -1;
         Array.Clear(_chirpPrevious);
         Array.Clear(PreviousInverseFilter);
-        _isChirpUnknown = false;
+        _unknownChirps = 0;
+        _unknownModes = 0;
         IsChirpUnsettled = false;
         _harmonicIndex = 0;
         _previousMode = 0;
@@ -417,6 +435,20 @@ internal sealed class SbrChannel
             throw new UnreachableException("The SBR envelope borders lie outside the frame's time slots");
         }
 
+        ulong generated = (ulong.MaxValue >> (64 - k2)) & (ulong.MaxValue << kx);
+        if (frame[SbrRecord.IsPvc] != 0 && _previousMode == 2)
+        {
+            for (int t = 0; t < frame[SbrRecord.Borders]; t++)
+            {
+                IsTailDoubtful |= (generated & ~_tailBands[t]) != 0;
+            }
+        }
+
+        for (int t = 0; t < frame[SbrRecord.Borders + envelopes] - _timeSlots; t++)
+        {
+            _tailBands[t] |= generated;
+        }
+
         int[] noise = layout.Tables.Noise;
         int bandsLow = layout.Tables.Master[0];
 
@@ -424,11 +456,11 @@ internal sealed class SbrChannel
         {
             int mode = frame[SbrRecord.InverseFilterMode + i];
             chirp[i] = Smooth(ChirpTable[PreviousInverseFilter[i], mode], _chirpPrevious[i]);
-            if (_isChirpUnknown)
+            if ((_unknownChirps & (1 << i)) != 0)
             {
                 // The mode before is unknown too in the first frame after the loss: the lowest and highest target any mode before gives.
                 float lowest = ChirpTable[PreviousInverseFilter[i], mode], highest = lowest;
-                for (int before = 0; _isModeUnknown && before < 4; before++)
+                for (int before = 0; (_unknownModes & (1 << i)) != 0 && before < 4; before++)
                 {
                     lowest = MathF.Min(lowest, ChirpTable[before, mode]);
                     highest = MathF.Max(highest, ChirpTable[before, mode]);
@@ -439,18 +471,23 @@ internal sealed class SbrChannel
             }
         }
 
-        _isModeUnknown = false;
-        IsChirpUnsettled = _isChirpUnknown;
-        if (_isChirpUnknown)
+        IsChirpUnsettled = false;
+        for (int i = 0; i < layout.Noise; i++)
         {
-            bool settled = true;
-            for (int i = 0; i < layout.Noise; i++)
+            _unknownModes &= ~(1 << i);
+            if ((_unknownChirps & (1 << i)) == 0)
             {
-                settled &= MathF.Abs(chirp[i] - _chirpLow[i]) <= (float)SbrFormatData.ChirpTolerance && MathF.Abs(chirp[i] - _chirpHigh[i]) <= (float)SbrFormatData.ChirpTolerance;
+                continue;
             }
 
-            _isChirpUnknown = !settled;
-            IsChirpUnsettled = !settled;
+            if (MathF.Abs(chirp[i] - _chirpLow[i]) <= (float)SbrFormatData.ChirpTolerance && MathF.Abs(chirp[i] - _chirpHigh[i]) <= (float)SbrFormatData.ChirpTolerance)
+            {
+                _unknownChirps &= ~(1 << i);
+            }
+            else
+            {
+                IsChirpUnsettled = true;
+            }
         }
 
         for (int i = start; i < end; i++)

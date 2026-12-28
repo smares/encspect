@@ -882,7 +882,6 @@ internal static class Reader
 
             if (!header.IsMono)
             {
-                s.StereoBlocks++;
                 if ((header.Flags & BlockHeader.JointStereoFlag) != 0)
                 {
                     s.JointStereoBlocks++;

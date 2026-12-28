@@ -18771,11 +18771,13 @@
         "codingClass": "lossless",
         "sampleRate": 44100,
         "channels": 2,
+        "channelMode": "Joint stereo",
         "channelLayout": [
           "front left",
           "front right"
         ],
         "channelLayoutName": "stereo",
+        "bitsPerSample": 24,
         "samples": 88200,
         "duration": 2,
         "averageBitrate": 1551.5,

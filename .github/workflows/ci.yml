@@ -178,6 +178,7 @@ jobs:
           python3 scripts/ci/test_downloads.py
           python3 scripts/ci/test_check_sources.py
           python3 scripts/ci/test_model.py
+          python3 scripts/ci/test_nyquist_edge_model.py
           python3 scripts/ci/test_aac_model.py
           python3 scripts/ci/test_aac_er_model.py
           python3 scripts/ci/test_mediainfo_tool.py
@@ -1523,6 +1524,10 @@ jobs:
       # a small driver of ours, and with FFmpeg's ebur128. The source of libebur128 is neither committed nor followed; the program is a tool.
       - name: Cross-check the measurement fixtures
         run: python3 scripts/fixtures/crosscheck_measurement_fixtures.py
+
+      # The Nyquist edge a second time, by a model written from the design alone (about a minute, one thread).
+      - name: Check the Nyquist edges of the measurement fixtures against a second model
+        run: python3 scripts/fixtures/nyquist_edge_model.py
 
       # The EBU loudness test set is fetched from the private repository at a pinned SHA-256 and never committed (its readme allows technical testing only);
       # its expected values are Tech 3341's and 3342's tables. Were the script's SHA256 empty, the first step would warn that nothing is checked and skip the rest.

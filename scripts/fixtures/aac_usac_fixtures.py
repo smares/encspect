@@ -17,6 +17,7 @@ import tempfile
 from pathlib import Path
 
 from aac_block_fixtures import mp4_only, stream
+from aac_model import Writer, sbr_bands, sbr_envelope, sbr_grid, sbr_noise
 from mp4_boxes import Bits, Track, fullbox, movie, rate_index, sgpd_roll, u32
 
 RATE = 44100
@@ -65,7 +66,8 @@ def config(elements, ccfl=1, channels=1, rate=RATE, asc=True):
                 stereo = option.get("stereo", 0) if isinstance(option, dict) else 0
                 bits.put(1 if (isinstance(option, dict) and option.get("tw")) else 0, 1).put(1 if (option.get("nf") if isinstance(option, dict) else option) else 0, 1)
                 if ccfl in (2, 3, 4):
-                    bits.put(0, 1).put(0, 1).put(0, 1).put(5, 4).put(9, 4).put(0, 1).put(0, 1)
+                    pvc = 1 if isinstance(option, dict) and option.get("pvc") else 0
+                    bits.put(0, 1).put(0, 1).put(pvc, 1).put(5, 4).put(9, 4).put(0, 1).put(0, 1)
                 if kind == "CPE" and ccfl in (2, 3, 4):
                     bits.put(stereo, 2)
                     if stereo:
@@ -139,6 +141,53 @@ def noise(seed, length, prefix=b"", ones=0.5):
     return prefix + bytes(sum((1 << b) for b in range(8) if rng.random() < ones) for _ in range(length))
 
 
+def sbr_mono_unit(number, independent, pvc, coded_along_time):
+    """A mono access unit of silence with 2:1 SBR: the core codes no spectral line, and the SBR data holds one envelope and noise floor and a sinusoid in every band, so
+    that the output is loud or quiet as the envelope values say. A PVC frame (bs_pvc_mode 1) codes no envelope. Every unit states the SBR header, so that it can be read after a gap. number is the unit's global_gain, which
+    scales no line here and tells the units apart."""
+    counts = sbr_bands({"start": 5, "stop": 9, "xover": 0}, RATE)
+    high, _, noise_count = counts
+    w = Writer()
+    w.put(independent, 1)
+    w.put(0, 1).put(0, 1).put(number, 8).put(0, 2).put(0, 1).put(0, 6)  # core_mode, tns_data_present, global_gain, ics_info with max_sfb 0
+    if not independent:
+        w.put(1, 1)                                  # arith_reset_flag
+    w.put(0, 1)                                      # fac_data_present
+    if not independent:
+        w.put(1, 1).put(1, 1)                        # sbrInfoPresent, sbrHeaderPresent
+    w.put(0, 1).put(0, 4).put(0, 1).put(1 if pvc else 0, 2)  # bs_amp_res, bs_xover_band, bs_pre_flat, bs_pvc_mode
+    w.put(1, 1)                                      # useDfltHeader
+    if pvc:
+        w.put(0, 4).put(0, 1)                        # bs_noise_position, bs_var_len_flag
+        if not independent:
+            w.put(0, 1)                              # bs_df_noise
+        w.put(0, 2 * noise_count)                    # bs_invf_mode
+        w.put(0, 3).put(0, 1)                        # divMode, nsMode
+        if not independent:
+            w.put(0, 1)                              # reuse_pvcID
+        w.put(20, 7)                                 # pvcID
+        sbr_noise(w, counts, 6, False)
+    else:
+        sbr_grid(w)
+        if not independent:
+            w.put(coded_along_time, 1).put(0, 1)     # bs_df_env, bs_df_noise
+        w.put(0, 2 * noise_count)                    # bs_invf_mode
+        sbr_envelope(w, counts, 30, False, time=coded_along_time)
+        sbr_noise(w, counts, 6, False)
+    w.put(1, 1).put((1 << high) - 1, high)           # bs_add_harmonic_flag, bs_add_harmonic
+    if pvc:
+        w.put(0, 1)                                  # bs_sinusoidal_position_flag
+    return w.align().bytes()
+
+
+def pvc_switch_units():
+    """An independent unit, envelopes coded along time, twelve PVC frames, envelopes coded along time again, which add to the values from before the PVC frames, then an
+    independent unit and more along time."""
+    independent, along_time, predicted = (True, False, False), (False, False, True), (False, True, False)
+    kinds = [independent] + [along_time] * 11 + [predicted] * 12 + [along_time] * 12 + [independent] + [along_time] * 11
+    return [sbr_mono_unit(number, *kind) for number, kind in enumerate(kinds)]
+
+
 def fixture(name, description, cfg, units, finding, channels=1, frame=1024, fields=None, lost=0):
     """The MP4 fixture of units under cfg and its manifest; finding is the (code, text of its message) the walk reports, or a list of them."""
     findings = [finding] if isinstance(finding, tuple) else list(finding)
@@ -187,6 +236,7 @@ def cases():
     """Case name: (description, config, units, findings, channels, frame)."""
     out = {}
     mono = config([("SCE", False)])
+    out["usac-sbr-pvc-switch"] = ("xHE-AAC whose eSBR switches from envelopes coded along time to predictive vector coding and back.", config([("SBR-SCE", {"pvc": True})], ccfl=3), pvc_switch_units(), [], 1, 2048)
     out["usac-max-sfb-invalid"] = ("xHE-AAC whose first window states max_sfb 63, more scalefactor bands than a long window of 1,024 lines at 44.1 kHz has.", mono,
                                    [unit([(1, 1), (0, 1), (0, 8), (0, 2), (0, 1), (63, 6)], 12)] * 3,
                                    ("aac.usac-max-sfb-invalid", "has more scalefactor bands than its window has"), 1, 1024)

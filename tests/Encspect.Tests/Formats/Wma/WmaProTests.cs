@@ -927,6 +927,6 @@ public class WmaProTests
         Assert.Equal("4", WmaStream.Child(statistics, "Low-Frequency Channel").Value!.ToString());
         Assert.Equal(6, report.Streams[0].Channels);
         Assert.Equal("5.1", report.Streams[0].ChannelLayoutName);
-        Assert.Null(report.Streams[0].ChannelMode);
+        Assert.Equal("Multichannel", report.Streams[0].ChannelMode);
     }
 }

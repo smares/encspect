@@ -30226,11 +30226,13 @@
         "codingClass": "lossless",
         "sampleRate": 44100,
         "channels": 2,
+        "channelMode": "Joint stereo",
         "channelLayout": [
           "front left",
           "front right"
         ],
         "channelLayoutName": "stereo",
+        "bitsPerSample": 16,
         "samples": 54920,
         "lostSamples": 6144,
         "duration": 1.2453514739229026,

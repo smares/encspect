@@ -689,7 +689,7 @@ The "Statistics" node (value "N frames, D s", N every frame record, D the durati
 
 **Series:** "Bitrate" (kbps over the frames' file offsets): each frame's bits × rate / F / 1,000, 0 for an invalid frame; "Bitrate Over Time" (kbps per second of audio): for second s, the frames whose index × F / rate rounds down to s (invalid ones left out), their bits × rate / (their count × F) / 1,000, rounded to one decimal, halves to even. A second without a frame read without error gets 0, and the series ends at the second of the last frame read without error.
 
-**Stream figures:** sampling rate from the WAVEFORMATEX, C channels, no channel mode, the speakers of the channel mask in the order of its bits where its set bits number C and it has no bit above 17 (else mono or stereo by C, else none), Samples, Duration, the average bitrate as above, and the container's variable bitrate flag.
+**Stream figures:** sampling rate from the WAVEFORMATEX, C channels, the channel mode of [asf-wma.md](../formats/asf-wma.md#channel-layout), the speakers of the channel mask in the order of its bits where its set bits number C and it has no bit above 17 (else mono or stereo by C, else none), Samples, Duration, the average bitrate as above, and the container's variable bitrate flag.
 
 ## Findings
 

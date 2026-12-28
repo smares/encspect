@@ -686,5 +686,15 @@ class RepositoryTests(unittest.TestCase):
         self.assertEqual(golden_additions.run(self.dir, "pr", "HEAD", []), 0)
 
 
+class CompanionStreamTests(unittest.TestCase):
+    def test_a_changed_stream_field_covers_the_streams_of_companions(self):
+        def report(mode):
+            return {"root": {"name": "File"}, "streams": [], "companions": [{"streams": [{"channelMode": mode}]}]}
+
+        change = {"changed": [{"scope": "stream", "fields": ["channelMode"]}]}
+        self.assertEqual(golden_additions.check_golden([report("old")], [report("new")], change), [])
+        self.assertTrue(golden_additions.check_golden([report("old")], [report("new")], {}))
+
+
 if __name__ == "__main__":
     unittest.main()
