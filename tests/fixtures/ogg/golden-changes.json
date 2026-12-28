@@ -3,6 +3,9 @@
  "added": [
   {"scope": "stream", "array": "series", "name": "Coded Bandwidth"},
   {"scope": "stream", "array": "series", "name": "Coded Bandwidth Over Time"},
-  {"scope": "node", "parent": ["Ogg", "Logical Stream", "Statistics"], "name": "Coded Bandwidth"}
+  {"scope": "node", "parent": ["Ogg", "Logical Stream", "Statistics"], "name": "Coded Bandwidth"},
+  {"scope": "node", "parent": ["Ogg", "Logical Stream", "Statistics", "Coded Bandwidth"], "name": "Lowest"},
+  {"scope": "node", "parent": ["Ogg", "Logical Stream", "Statistics", "Coded Bandwidth"], "name": "Most Common"},
+  {"scope": "node", "parent": ["Ogg", "Logical Stream", "Statistics", "Coded Bandwidth"], "name": "Highest"}
  ]
 }
