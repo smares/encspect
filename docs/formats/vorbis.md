@@ -44,6 +44,8 @@ Vorbis in [Ogg](ogg.md).
 
 From the channel count, in the order of the Vorbis I specification, section 4.3.9, with the same speaker and layout names as Opus and the other formats.
 
+The channel mode of two channels is "Joint stereo" where a mapping that audio packets use couples them by square polar mapping (where no audio packet is read, where any mapping does), else "Stereo".
+
 ## Encoder detection
 
 - **Encoder**, from the vendor string:

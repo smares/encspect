@@ -264,6 +264,18 @@ public class WmaLosslessPacketTests
         return LosslessBuilder.Run([packet], 1, blockAlignment, flags: 0x0041).Streams[0].Samples;
     }
 
+    // Two channels whose seekable subframes code them as left and right are not joint stereo.
+    [Fact]
+    public void LeftRightFramesAreStereo()
+    {
+        var probe = new LosslessBits();
+        LosslessBuilder.SeekableFrame(probe, 2);
+        long bits = probe.Count + 1;
+        List<byte[]> objects = LosslessBuilder.Pack(200, 1, _ => bits, (w, _) => LosslessBuilder.SeekableFrame(w, 2));
+        CodecContext context = LosslessBuilder.Run(objects, 2, 200);
+        Assert.Equal("Stereo", context.Streams[0].ChannelMode);
+    }
+
     // Channel 0 has two cascaded filters and channel 1 one: the figure shows the range, not the floor of the average.
     [Fact]
     public void CascadedFiltersPerChannelShowTheRange()

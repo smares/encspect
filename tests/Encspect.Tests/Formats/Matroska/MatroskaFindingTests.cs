@@ -187,7 +187,7 @@ public class MatroskaFindingTests
 
         Node tags = Descendants(report.Root).Single(n => n.Name == "Tags");
         Assert.Equal(NodeKind.Tag, tags.Kind);
-        Assert.Equal(["Tags"], ReportSummary.From(report).Tags);
+        Assert.Equal(["Matroska Tags"], ReportSummary.From(report).Tags);
         Assert.False(new ReportFilter(ReportSections.Tags).Includes(tags));
         Assert.True(ReportFilter.All.Includes(tags));
     }

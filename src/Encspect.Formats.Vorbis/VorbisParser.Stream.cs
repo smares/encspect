@@ -199,6 +199,19 @@ public sealed partial class VorbisParser
         private Node? _firstPositionField;
         private int _firstPositionPacket;
 
+        // Whether a mapping that audio packets use couples the two channels (section 4.2.4); where no audio packet was read, whether any mapping does.
+        private bool IsCoupled()
+        {
+            if (_model is not { } model)
+            {
+                return false;
+            }
+
+            bool anyRead = _modeCounts.Any(count => count > 0);
+            IEnumerable<MappingModel> used = anyRead ? model.ModeMapping.Where((_, mode) => _modeCounts[mode] > 0).Select(mapping => model.Mappings[mapping]) : model.Mappings;
+            return used.Any(mapping => mapping.CouplingMagnitude.Length > 0);
+        }
+
         private bool HasTime => _identification is { HasTime: true } && _setup is { HasModes: true };
 
         private long Rate => _identification?.Rate ?? 0;
@@ -885,7 +898,7 @@ public sealed partial class VorbisParser
                     Codec = "Vorbis",
                     SampleRate = (int)Math.Min(id.Rate, int.MaxValue),
                     Channels = id.Channels,
-                    ChannelMode = id.Channels > 0 ? ChannelMode(id.Channels) : null,
+                    ChannelMode = id.Channels == 2 && IsCoupled() ? "Joint stereo" : id.Channels > 0 ? ChannelMode(id.Channels) : null,
                     ChannelLayout = VorbisParser.Speakers(id.Channels),
                     Samples = samples,
                     LostSamples = HasTime ? _lost : 0,

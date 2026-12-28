@@ -61,6 +61,9 @@ internal sealed class CodingSeries
 
     public int Units => _types.Units;
 
+    // Whether "Stereo Coding" counts a frame that is not left/right.
+    public bool CodesTogether => _stereo.CountOf(0) < _stereo.Total;
+
     // One frame the walk read.
     public void AddFrame(WalkedFrame frame)
     {

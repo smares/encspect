@@ -58,6 +58,9 @@ public sealed class BlockedChildren : IReadOnlyList<Node>
         _blocks = new WeakReference<Node[]>?[(count + BlockSize - 1) / BlockSize];
     }
 
+    // The nodes held in memory ahead of the records, for a walk that must not build those.
+    public IReadOnlyList<Node> Leading => _leading;
+
     public int Count => _leading.Count + _count;
 
     public Node this[int index]

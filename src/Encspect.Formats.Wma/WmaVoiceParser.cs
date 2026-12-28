@@ -132,7 +132,7 @@ public sealed class WmaVoiceParser : ICodecParser
             Codec = VoiceReport.CodecName,
             SampleRate = Math.Max(format.SampleRate, 0),
             Channels = format.Channels,
-            ChannelMode = null,
+            ChannelMode = format.Channels == 1 ? "Mono" : null,
             ChannelLayout = format.Channels == 1 ? ChannelLayouts.Mono : format.Channels == 2 ? ChannelLayouts.Stereo : null,
             Samples = totals.Samples,
             LostSamples = totals.LostSamples,

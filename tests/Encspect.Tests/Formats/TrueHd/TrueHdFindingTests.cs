@@ -108,6 +108,45 @@ public class TrueHdFindingTests
         Assert.Contains(report.Streams.Single().Verification!.Checksums, c => c.Name == "lossless check, substream 0");
     }
 
+    // The stereo stream's one matrix mixes channel 0 into channel 1. Without that coefficient the matrices only scale: left/right, so "Stereo".
+    [Fact]
+    public void AStereoStreamWhoseMatricesOnlyScaleIsStereo()
+    {
+        const string name = "built-tiny-truehd-stereo.thd";
+        byte[] data = Fixture(name);
+        var pending = new Stack<Node>([Analyzer.CreateDefault().Analyze(name, new MemoryStream(data)).Root]);
+        var matrices = new List<long>();
+        while (pending.TryPop(out Node? node))
+        {
+            if (node.Name == "Matrix 0")
+            {
+                matrices.Add((node.Offset * 8) + node.BitOffset!.Value);
+            }
+
+            foreach (Node child in node.Children)
+            {
+                pending.Push(child);
+            }
+        }
+
+        foreach (long matrix in matrices)
+        {
+            // Output channel (4 bits), fractional bits (4), bypass flag, then the present bit and the 3 bits of the coefficient of channel 0.
+            for (long bit = matrix + 10; bit < matrix + 13; bit++)
+            {
+                data[bit >> 3] &= (byte)~(0x80 >> (int)(bit & 7));
+            }
+
+            (int offset, int length) = Units(data).Single(u => matrix / 8 >= u.Offset && matrix / 8 < u.Offset + u.Length);
+            Refresh(data, offset, length, data[offset + 4] == 0xF8);
+        }
+
+        StreamInfo stream = Analyzer.CreateDefault().Analyze(name, new MemoryStream(data)).Streams.Single();
+
+        Assert.NotEmpty(matrices);
+        Assert.Equal("Stereo", stream.ChannelMode);
+    }
+
     // A later major sync with another substream count is not followed by the decoder, so the stream info keeps the channels, layout and substream count
     // of the first one, as the decoder session does.
     [Theory]
@@ -123,7 +162,7 @@ public class TrueHdFindingTests
         Assert.Equal(channels, stream.Channels);
         Assert.NotNull(stream.ChannelLayout);
         Assert.Equal(channels, stream.ChannelLayout!.Count);
-        Assert.Equal(channels == 2 ? "Stereo" : "Multichannel", stream.ChannelMode);
+        Assert.Equal(channels == 2 ? "Joint stereo" : "Multichannel", stream.ChannelMode);
         Assert.Contains(report.Findings, f => f.Code == "truehd.stream-parameters-change");
         Assert.DoesNotContain(report.Findings, f => f.Code is "parse.failed" or "decode.failed");
     }
