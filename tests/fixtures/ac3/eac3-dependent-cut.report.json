@@ -198,6 +198,21 @@
                   "length": 94208
                 },
                 {
+                  "name": "Replicated Range",
+                  "value": "6,844 to 14,719 Hz",
+                  "offset": 0,
+                  "length": 94208,
+                  "children": [
+                    {
+                      "name": "Copy Start",
+                      "value": 3469,
+                      "unit": "Hz",
+                      "offset": 0,
+                      "length": 94208
+                    }
+                  ]
+                },
+                {
                   "name": "Blocks With Delta Bit Allocation",
                   "value": 0,
                   "unit": "blocks",
@@ -30000,6 +30015,111 @@
             ],
             "values": [
               6844
+            ]
+          },
+          {
+            "name": "Spectral Extension Copy Start",
+            "unit": "Hz",
+            "axis": "frameOffset",
+            "concept": "codedBandwidth",
+            "quantity": "Spectral Extension Copy Start",
+            "x": [
+              0,
+              8192,
+              16384,
+              24576,
+              32768,
+              40960,
+              49152,
+              57344,
+              65536,
+              73728,
+              81920,
+              90112
+            ],
+            "values": [
+              3469,
+              3469,
+              3469,
+              3469,
+              3469,
+              3469,
+              3469,
+              3469,
+              3469,
+              3469,
+              3469,
+              3469
+            ]
+          },
+          {
+            "name": "Spectral Extension Begin",
+            "unit": "Hz",
+            "axis": "frameOffset",
+            "concept": "codedBandwidth",
+            "quantity": "Spectral Extension Begin",
+            "x": [
+              0,
+              8192,
+              16384,
+              24576,
+              32768,
+              40960,
+              49152,
+              57344,
+              65536,
+              73728,
+              81920,
+              90112
+            ],
+            "values": [
+              6844,
+              6844,
+              6844,
+              6844,
+              6844,
+              6844,
+              6844,
+              6844,
+              6844,
+              6844,
+              6844,
+              6844
+            ]
+          },
+          {
+            "name": "Spectral Extension Upper Edge",
+            "unit": "Hz",
+            "axis": "frameOffset",
+            "concept": "codedBandwidth",
+            "quantity": "Spectral Extension Upper Edge",
+            "x": [
+              0,
+              8192,
+              16384,
+              24576,
+              32768,
+              40960,
+              49152,
+              57344,
+              65536,
+              73728,
+              81920,
+              90112
+            ],
+            "values": [
+              14719,
+              14719,
+              14719,
+              14719,
+              14719,
+              14719,
+              14719,
+              14719,
+              14719,
+              14719,
+              14719,
+              14719
             ]
           },
           {

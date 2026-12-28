@@ -178,6 +178,21 @@
                   "length": 1536
                 },
                 {
+                  "name": "Replicated Range",
+                  "value": "7,969 to 16,969 Hz",
+                  "offset": 0,
+                  "length": 1536,
+                  "children": [
+                    {
+                      "name": "Copy Start",
+                      "value": 2344,
+                      "unit": "Hz",
+                      "offset": 0,
+                      "length": 1536
+                    }
+                  ]
+                },
+                {
                   "name": "Blocks With Delta Bit Allocation",
                   "value": 0,
                   "unit": "blocks",
@@ -4451,6 +4466,57 @@
             ],
             "values": [
               7969
+            ]
+          },
+          {
+            "name": "Spectral Extension Copy Start",
+            "unit": "Hz",
+            "axis": "frameOffset",
+            "concept": "codedBandwidth",
+            "quantity": "Spectral Extension Copy Start",
+            "x": [
+              0,
+              512,
+              1024
+            ],
+            "values": [
+              2344,
+              2344,
+              2344
+            ]
+          },
+          {
+            "name": "Spectral Extension Begin",
+            "unit": "Hz",
+            "axis": "frameOffset",
+            "concept": "codedBandwidth",
+            "quantity": "Spectral Extension Begin",
+            "x": [
+              0,
+              512,
+              1024
+            ],
+            "values": [
+              7969,
+              7969,
+              7969
+            ]
+          },
+          {
+            "name": "Spectral Extension Upper Edge",
+            "unit": "Hz",
+            "axis": "frameOffset",
+            "concept": "codedBandwidth",
+            "quantity": "Spectral Extension Upper Edge",
+            "x": [
+              0,
+              512,
+              1024
+            ],
+            "values": [
+              16969,
+              16969,
+              16969
             ]
           }
         ],
