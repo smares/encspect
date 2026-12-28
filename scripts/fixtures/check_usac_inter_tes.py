@@ -191,7 +191,7 @@ def main():
         found = []
         for name in STREAMS:
             original = base / name
-            original.write_bytes(conformance.stream_bytes(found, manifest[name]))
+            original.write_bytes(conformance.verified_bytes(found, manifest[name]))
             data = original.read_bytes()
             report = report_of(args.encspect, original)
             units = read_units(data, report)

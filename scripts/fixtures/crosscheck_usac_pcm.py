@@ -241,7 +241,7 @@ def conformance_run(args, base, dump_command):
     for entry in entries:
         name = entry["file"]
         stream_file = base / name
-        stream_file.write_bytes(conformance.stream_bytes(found, entry))
+        stream_file.write_bytes(conformance.verified_bytes(found, entry))
         dump = base / "dump"
         subprocess.run(shlex.split(dump_command) + [str(dump), str(stream_file)], capture_output=True)
         manifest = dump / f"0000-{name}.pcm.json"
