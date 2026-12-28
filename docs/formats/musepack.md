@@ -109,7 +109,8 @@ What the file states is listed in the stream's Stated block ([cli.md](../cli.md#
 
 The encoder comes from the stream's version fields (below) and an ID3v2 TSSE frame (low); an APEv2 Encoder item, which SV8 files and trailing tags carry, names the writer, with low confidence, and so does ffmpeg's muxer version (`musepack.writer-claim-differs` for two that name different software, `musepack.writer-other-format` for software known to write another format).
 
-- **SV8**: mpcenc 1.30.1, and mpc2sv8 conversions.
+- **SV8**: mpcenc 1.31.1 and 1.30.1, and mpc2sv8 conversions, with high confidence; another version the encoder info packet names is "mpcenc" and the version, with medium confidence.
+  - 1.31.1 is the Musepack release of December 28, 2026 ([source](https://github.com/DEATH923/musepack); Encspect's test files come from its commit 020348212676d6d7f6992ac1d876c9b4abaffe28). Its minor version is odd, which the SV8 specification gives unstable versions: the packet's "Name" reads "unstable 1.31.1", as libmpcdec and the program's banner have it, and the description of "Minor" says that 1.31 is an official release all the same.
 - **SV7**: the header's version byte and, where builds share it, the true gapless flag, Max Level and profile 1. Encodes with mppenc 1.16 and every Rarewares Win32 build confirm each name, with high confidence:
 
 | Version byte | Other fields | Encoder |
