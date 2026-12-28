@@ -96,7 +96,7 @@ public class Mp3HdNumberingTests
         var frames = new Mp3HdUnitFrame[49];
         Array.Fill(frames, new Mp3HdUnitFrame(false, true, 0, 0, false, false, 0));
 
-        (_, bool[]? proven) = Mp3HdNumbering.Run(frames, lossless, last: 1, isFirstKnown: false, needsProof: true, CancellationToken.None);
+        (_, _, bool[]? proven) = Mp3HdNumbering.Run(frames, lossless, last: 1, isFirstKnown: false, needsProof: true, CancellationToken.None);
 
         // The first MP3 frame gives no output and has no lossless frame.
         Assert.All(proven!.Skip(1), Assert.True);
@@ -144,7 +144,9 @@ public class Mp3HdNumberingTests
         }
 
         Mp3HdUnitFrame[] frames = file.Select(i => new Mp3HdUnitFrame(false, true, sums[2 * i], sums[(2 * i) + 1], true, true, 0)).ToArray();
-        return Mp3HdNumbering.Run(frames, lossless, Originals - file.Count, isFirstKnown: true, needsProof: file.Count != Originals, CancellationToken.None);
+        (int?[] offsets, _, bool[]? proven) = Mp3HdNumbering.Run(frames, lossless, Originals - file.Count, isFirstKnown: true, needsProof: file.Count != Originals,
+            CancellationToken.None);
+        return (offsets, proven);
     }
 
     private static Mp3HdGranule Granule(uint sum) => new(0, 0, 0, (ushort)(sum & 0xFF), 8, 0, Mp3HdCheck.Holds);

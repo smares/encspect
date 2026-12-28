@@ -12,8 +12,8 @@ public sealed partial class MpegAudioParser
     private const long Mp3HdEncoderDelay = 1201;
 
     // Audio is each MP3 frame at its number, -1 where the frame of a number is lost. Proven is set where numbers must be proven, per number. FrameCount is the
-    // number of frames the stream had where the sample count gives it. Change is the first number from which the offset is another and by how much, Changes how
-    // many there are.
+    // number of frames the stream had where the sample count gives it. Change is the first number at which a search found the frames to be numbered anew, and by
+    // how much the offset changed there, Changes how many such places there are.
     private sealed record Mp3HdNumbers(List<int> Audio, BitArray? Proven, long? FrameCount, (int Unit, int By)? Change, int Changes);
 
     // Null where nothing calls for the numbering: no check fails, no bytes are lost between the frames and the sizes fit.
@@ -36,8 +36,8 @@ public sealed partial class MpegAudioParser
             : null;
         bool isFirstKnown = state.Build.Frames[first].IsVbrHeader || last == 0;
         Mp3HdUnitFrame[] frames = UnitFrames(state, first, files, proposal);
-        (int?[] offsets, bool[]? proven) = Mp3HdNumbering.Run(frames, lossless, last, isFirstKnown, isSizeOff, state.Context!.CancellationToken);
-        return AtNumbers(files, offsets, proven, isSizeOff && last is { } known ? (long)known + files.Count : null);
+        (int?[] offsets, bool[] isFollowed, bool[]? proven) = Mp3HdNumbering.Run(frames, lossless, last, isFirstKnown, isSizeOff, state.Context!.CancellationToken);
+        return AtNumbers(frames, files, offsets, isFollowed, proven, isSizeOff && last is { } known ? (long)known + files.Count : null);
     }
 
     private static Mp3HdUnitFrame[] UnitFrames(StreamState state, int first, List<(int Index, bool FollowsGap)> files, List<int> proposal)
@@ -65,7 +65,8 @@ public sealed partial class MpegAudioParser
     }
 
     // Each frame at its number: numbers left out get none, and a number given twice keeps its first frame.
-    private static Mp3HdNumbers AtNumbers(List<(int Index, bool FollowsGap)> files, int?[] offsets, bool[]? proven, long? frameCount)
+    private static Mp3HdNumbers AtNumbers(Mp3HdUnitFrame[] frames, List<(int Index, bool FollowsGap)> files, int?[] offsets, bool[] isFollowed, bool[]? proven,
+        long? frameCount)
     {
         var audio = new List<int>();
         var units = new List<bool>();
@@ -88,10 +89,15 @@ public sealed partial class MpegAudioParser
             }
 
             int u = j + offset;
-            if (offset != present)
+            // A number that only the table or the distance gives is no finding, and neither is one of theirs that the checks confirm.
+            if (isFollowed[j] && offset != present)
             {
-                change ??= (u, offset - present);
-                changes++;
+                if (offset != frames[j].Proposed)
+                {
+                    change ??= (u, offset - present);
+                    changes++;
+                }
+
                 present = offset;
             }
 

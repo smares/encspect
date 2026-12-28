@@ -31,6 +31,9 @@ internal sealed class Mp3HdNumbering
     private readonly bool _isFirstKnown;
     private readonly CancellationToken _cancellation;
     private readonly int?[] _offsets;
+
+    // Per MP3 frame, whether its offset is one that the checks were followed with, not the proposed one that no search confirmed.
+    private readonly bool[] _isFollowed;
     private bool _needsProof;
 
     private Mp3HdNumbering(Mp3HdUnitFrame[] frames, ChunkedList<Mp3HdFrame> lossless, int? last, bool isFirstKnown, CancellationToken cancellation)
@@ -41,16 +44,17 @@ internal sealed class Mp3HdNumbering
         _isFirstKnown = isFirstKnown;
         _cancellation = cancellation;
         _offsets = new int?[frames.Length];
+        _isFollowed = new bool[frames.Length];
     }
 
-    // Per MP3 frame its offset, null where none is known. Proven is set where numbers must be proven: needsProof (the MP3 stream has not the size the data give
-    // it), or a search changed an offset.
-    public static (int?[] Offsets, bool[]? Proven) Run(Mp3HdUnitFrame[] frames, ChunkedList<Mp3HdFrame> lossless, int? last, bool isFirstKnown, bool needsProof,
+    // Per MP3 frame its offset, null where none is known, and whether the checks were followed with it. Proven is set where numbers must be proven: needsProof
+    // (the MP3 stream has not the size the data give it), or a search changed an offset.
+    public static (int?[] Offsets, bool[] IsFollowed, bool[]? Proven) Run(Mp3HdUnitFrame[] frames, ChunkedList<Mp3HdFrame> lossless, int? last, bool isFirstKnown, bool needsProof,
         CancellationToken cancellation)
     {
         var numbering = new Mp3HdNumbering(frames, lossless, last, isFirstKnown, cancellation) { _needsProof = needsProof };
         numbering.FollowOffsets();
-        return (numbering._offsets, numbering._needsProof ? numbering.Prove() : null);
+        return (numbering._offsets, numbering._isFollowed, numbering._needsProof ? numbering.Prove() : null);
     }
 
     // What the check of a granule says when MP3 frame j has offset d: -1 where it fails, else the bits of it that can tell this offset from another, 0 where
@@ -116,6 +120,7 @@ internal sealed class Mp3HdNumbering
             {
                 while (from < end && Check(from, 0, holding) >= 0 && Check(from, 1, holding) >= 0)
                 {
+                    _isFollowed[from] = true;
                     _offsets[from++] = holding;
                 }
 
@@ -129,12 +134,14 @@ internal sealed class Mp3HdNumbering
             if (Search(from, end, Candidates(present, _frames[from].Proposed, from)) is not var (start, done, found))
             {
                 Array.Fill(_offsets, assumed, from, end - from);
+                Array.Fill(_isFollowed, here is not null, from, end - from);
                 return assumed ?? present;
             }
 
             _needsProof |= found != assumed;
             Array.Fill(_offsets, here ?? found, from, start - from);
             Array.Fill(_offsets, found, start, done - start + 1);
+            Array.Fill(_isFollowed, true, from, done - from + 1);
             here = present = found;
             from = done + 1;
         }

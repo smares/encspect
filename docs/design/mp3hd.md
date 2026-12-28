@@ -484,7 +484,7 @@ A trial of this design outside the repository: 12 damages of each kind in each o
 - **Can still pass:** two changes that cancel each other out inside a stretch where no check fails. That needs two damages and a signal whose sums repeat exactly, over more than 64 frames or with offsets that cancel out.
 - **`mp3hd.data-mismatch`** keeps its rule, more than half of the checks, over the new numbers. It no longer comes where only the numbers were wrong and a run of frames is long enough to be proven.
 - **`mp3hd.checksum-mismatch`** counts the damaged frames only, and `frames-missing` and `position-lost` no longer come for bytes inserted into the MP3 part. `size-mismatch` stays.
-- **New: `mp3hd.frames-renumbered`** (warning), once: from which MP3 frame on the numbers change, and how many frames are missing or repeated there.
+- **New: `mp3hd.frames-renumbered`** (warning), once: from which MP3 frame on a search found other numbers than the table or the distance gave, and how many frames are missing or repeated at or before it (the checks cannot tell a place more closely than their first failure). A number that only the table or the distance gives is not reported, nor one of theirs that the search confirms.
 - **The end of the audio:** where the last number is known, a stream with a frame gone from its middle is not a cut one, so the lossless frames past its last MP3 frame are decoded again.
 
 #### With the measured bound

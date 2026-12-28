@@ -503,7 +503,7 @@ public sealed partial class MpegAudioParser
             int lossless = Math.Clamp(unit - 1, 0, result.Frames.Count - 1);
             string what = change > 0 ? $"{Counts.Of(change, "MP3 frame is", "MP3 frames are")} missing" : $"{Counts.Of(-change, "MP3 frame is", "MP3 frames are")} repeated";
             context.AddFinding(Severity.Warning, "mp3hd.frames-renumbered",
-                $"The MP3 frames are numbered anew from the one that goes with lossless frame {lossless}: {what} there.", result.Nodes.Frame(lossless), numbers.Changes);
+                $"The MP3 frames are numbered anew from the one that goes with lossless frame {lossless}: {what} at or before it.", result.Nodes.Frame(lossless), numbers.Changes);
         }
 
         state.Mp3Hd = result;

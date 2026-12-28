@@ -151,8 +151,8 @@ public class Mp3HdDamageTests(ITestOutputHelper output)
 
     // The finding says from where on the numbers change and by how many frames.
     [Theory]
-    [InlineData("frame removed", "1 MP3 frame is missing")]
-    [InlineData("frame doubled", "1 MP3 frame is repeated")]
+    [InlineData("frame removed", "1 MP3 frame is missing at or before it")]
+    [InlineData("frame doubled", "1 MP3 frame is repeated at or before it")]
     public void Renumbered_frames_are_reported(string damage, string says)
     {
         Original original = Original.Read("external-mp3hd-sparse-5s-st44.mp3");
@@ -167,6 +167,31 @@ public class Mp3HdDamageTests(ITestOutputHelper output)
         // Every lossless frame but the lost one still has its MP3 frame: the sizes per frame go to the stream's end.
         Series sizes = report.Streams[0].Series.Single(s => s.Name == "Lossless Data Size");
         Assert.True(sizes.Values.Span[^1] > 0);
+    }
+
+    // Where nothing is numbered anew, nothing says so: a zeroed frame, which the distance counts rightly, and bytes inserted near the end, after which the
+    // distance gives numbers that no check confirms.
+    [Theory]
+    [InlineData("external-mp3hd-sparse-5s-st44.mp3", "frame zeroed", 7)]
+    [InlineData("external-mp3hd-mo48-cbr64.mp3", "bytes inserted", 1)]
+    [InlineData("external-mp3hd-silence-st44.mp3", "bytes inserted", 1)]
+    public void Numbers_that_no_search_changes_are_not_reported(string source, string damage, int every)
+    {
+        Original original = Original.Read(source);
+        for (int i = 1; i < original.Mp3.Length; i += every)
+        {
+            byte[] damaged = Damage(original.File, damage, original.Mp3, i);
+            if (damage == "bytes inserted")
+            {
+                int at = (int)(original.Mp3[i].Offset + (original.Mp3[i].Length / 2));
+                damaged = [.. original.File[..at], .. new byte[1400], .. original.File[at..]];
+            }
+
+            Report report = Analyzer.CreateDefault().Analyze("damaged.mp3", new MemoryStream(damaged));
+
+            // The frame that the inserted bytes split may be lost, and is then the one that is missing.
+            Assert.All(report.Findings.Where(f => f.Code == "mp3hd.frames-renumbered"), f => Assert.True(damage != "frame zeroed" && f.Message.Contains("1 MP3 frame is missing"), $"{i}: {f.Message}"));
+        }
     }
 
     // A zeroed stretch has no checks: all the frames without one before the failed check are suspect, not only the last.
