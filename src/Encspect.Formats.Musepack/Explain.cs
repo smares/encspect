@@ -133,6 +133,7 @@ internal static class Explain
     public const string Sv8EncoderVersion = "The encoder's version as major, minor and build (SV8 specification, Encoder Info Packet): mpcenc of musepack_src r495 writes 1.30.1.";
     public const string VersionMajor = "The encoder's major version (SV8 specification, Encoder Info Packet).";
     public const string VersionMinor = "The encoder's minor version: even for a stable release, odd for an unstable one (SV8 specification).";
+    public const string VersionMinor131 = VersionMinor + " Version 1.31 is an official release all the same: the Musepack release of December 28, 2026 (github.com/DEATH923/musepack).";
     public const string VersionBuild = "The encoder's build number (SV8 specification). mpc2sv8 writes 0, with the SV7 encoder's version as major and minor.";
 
     public const string SeekTableOffset = "The seek table offset packet (SO): where the seek table packet starts, counted from the start of this packet. It comes before the first audio packet (SV8 specification, Seek Table Offset Packet).";

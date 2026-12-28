@@ -4,7 +4,10 @@
 SV8 comes from mpcenc 1.30.1 of Ubuntu's musepack-tools (0.1~r495) at several profiles, sample rates,
 packet sizes and seek distances, mono and stereo, without encoder info and seek table, with
 perceptual noise substitution, with an APEv2 tag, with ReplayGain from mpcgain and chapters from
-mpcchap; one SV8 file is mpc2sv8's conversion of an SV7 one. SV7 comes from mppenc 1.16, the last SV7
+mpcchap; one SV8 file is mpc2sv8's conversion of an SV7 one. SV8 also comes from mpcenc 1.31.1,
+the release of December 28, 2026, built from github.com/DEATH923/musepack at commit
+020348212676d6d7f6992ac1d876c9b4abaffe28; CI has no such build, and a full run takes the program
+from the MPCENC_131 environment variable. SV7 comes from mppenc 1.16, the last SV7
 encoder, built from its source release by musepack_tool.py, and from Rarewares' Win32 builds of the
 earlier SV7 encoders under Wine, one fixture for each row of the analyzer's SV7 encoder table; every
 SV7 build's header fields, and the profile it writes at --radio and --insane, go to sv7-encoders.json
@@ -26,6 +29,7 @@ frame.
 
 import json
 import math
+import os
 import pathlib
 import shutil
 import struct
@@ -40,6 +44,8 @@ ROOT = pathlib.Path(__file__).resolve().parents[2]
 OUT = ROOT / "tests" / "fixtures" / "musepack"
 
 MPCENC = {"name": "mpcenc 1.30.1", "confidence": "High"}
+MPCENC_131 = {"name": "mpcenc 1.31.1", "confidence": "High"}
+SOURCE_131 = "github.com/DEATH923/musepack, commit 020348212676d6d7f6992ac1d876c9b4abaffe28"
 MPPENC = {"name": "mppenc 1.16", "confidence": "High"}
 
 # name: (tool, rate, channels, samples, arguments, detected encoder, expected findings)
@@ -61,6 +67,9 @@ FIXTURES = {
     # 927 samples in the last frame, more than 671, so mppenc writes one frame after those it counts.
     "external-mppenc-extra-frame": ("mppenc", 44100, 2, 66591, ["--radio"], MPPENC, []),
     "external-mppenc-pns": ("mppenc", 44100, 2, 66150, ["--thumb", "--pns", "1"], MPPENC, []),
+    "external-mpcenc131-standard": ("mpcenc131", 44100, 2, 66150, ["--standard"], MPCENC_131, []),
+    "external-mpcenc131-telephone-mono": ("mpcenc131", 44100, 1, 66150, ["--telephone"], MPCENC_131, []),
+    "external-mpcenc131-pns": ("mpcenc131", 44100, 2, 66150, ["--thumb", "--pns", "1"], MPCENC_131, []),
     "external-mpc2sv8": ("mpc2sv8", 44100, 2, 66150, [], {"name": "mppenc 1.16, converted to SV8 by mpc2sv8", "confidence": "High"}, []),
 }
 
@@ -105,6 +114,13 @@ FIXTURES.update({
 CHAPTERS = "[0]\nTitle=First part\n[33075]\nTitle=Second part\nArtist=Somebody\n"
 
 
+DESCRIPTIONS = {
+    "external-mpcenc131-standard": "SV8 from mpcenc 1.31.1 at --standard, 44.1 kHz stereo: the encoder info packet of the release, whose minor version is odd.",
+    "external-mpcenc131-telephone-mono": "SV8 from mpcenc 1.31.1 at --telephone, 44.1 kHz mono.",
+    "external-mpcenc131-pns": "SV8 from mpcenc 1.31.1 at --thumb with perceptual noise substitution.",
+}
+
+
 def signal(rate, channels, samples):
     """Tones of 300 Hz and 1100 Hz (1700 Hz on the second channel) under a 3 Hz tremolo, the last third
     of the time white noise from a fixed linear congruential generator."""
@@ -133,8 +149,9 @@ def wav(path, rate, channels, samples):
 
 
 def version(tool):
-    banner = subprocess.run([tool], capture_output=True, text=True).stderr
-    return " ".join(banner.split("\n")[0].replace("\x1b[1m", "").split()[:4])
+    done = subprocess.run([tool], capture_output=True, text=True)
+    banner = next(line for line in done.stderr.splitlines() if "MPC Encoder" in line)
+    return " ".join(banner.replace("\x1b[1m", "").split()[:4])
 
 
 def encode(name, tool, rate, channels, samples, arguments, work, mppenc):
@@ -150,6 +167,10 @@ def encode(name, tool, rate, channels, samples, arguments, work, mppenc):
         if tool in ("sv4", "sv5"):
             used["mppdec_frames"] = musepack_tool.mppdec_frames(target)
         return used
+    if tool == "mpcenc131":
+        binary = os.environ["MPCENC_131"]
+        subprocess.run([binary, "--silent", "--overwrite", *arguments, str(source), str(target)], check=True, capture_output=True)
+        return {"tool": f"{version(binary)} ({SOURCE_131})", "arguments": arguments, "rate": rate, "channels": channels, "samples": samples}
     if tool == "mpc2sv8":
         subprocess.run(["mpc2sv8", str(OUT / "external-mppenc-standard.mpc"), str(target)], check=True, capture_output=True)
         return {"tool": "mpc2sv8 (musepack-tools 0.1~r495)", "input": "external-mppenc-standard.mpc"}
@@ -288,7 +309,7 @@ def build_manifest(name, encoder, detected, findings):
     result = m.manifest(data, 0, end, {"regions": top, "encoder": encoder,
                                         "findings": [{"code": code, "contains": text} for code, text in findings], "crosscheck": {"valid": True}})
     result["stream_infos"][0].update(infos)
-    return result
+    return {"description": DESCRIPTIONS[name], **result} if name in DESCRIPTIONS else result
 
 
 def main():
@@ -299,6 +320,8 @@ def main():
     if not only_manifests:
         needed = ("wine",) if only_sweep else ("gcc", "wine") if only_encoders else ("mpcenc", "mpcgain", "mpcchap", "mpc2sv8", "gcc", "wine")
         missing = [tool for tool in needed if shutil.which(tool) is None]
+        if not os.environ.get("MPCENC_131"):
+            missing.append("mpcenc 1.31.1 (MPCENC_131)")
         if missing:
             raise SystemExit(f"Missing {', '.join(missing)}; install musepack-tools, gcc and Wine, or pass --manifests-only.")
     OUT.mkdir(parents=True, exist_ok=True)

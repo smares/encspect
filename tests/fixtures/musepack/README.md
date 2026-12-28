@@ -6,13 +6,13 @@ Musepack.
 
 Scripts of `scripts/fixtures` that write this folder (docs/development.md): `make_musepack_fixtures.py`, `make_external_musepack_fixtures.py`.
 
-- Fixtures: 100.
-- With a manifest: 100, of which without a description: 100.
+- Fixtures: 103.
+- With a manifest: 103, of which without a description: 100.
 - Without a manifest: 0.
 
 Back to the [index of the folders](../README.md).
 
-## Written by an encoder (36)
+## Written by an encoder (39)
 
 - [`external-mpc2sv8.mpc`](external-mpc2sv8.mpc): Musepack; encoder: mpc2sv8 (musepack-tools 0.1~r495).
   - No description yet.
@@ -50,6 +50,15 @@ Back to the [index of the folders](../README.md).
 - [`external-mpcenc-telephone-mono.mpc`](external-mpcenc-telephone-mono.mpc): Musepack; encoder: (musepack-tools 0.1~r495).
   - No description yet.
   - Alongside: [manifest](external-mpcenc-telephone-mono.expected.json), [report](external-mpcenc-telephone-mono.report.json), [decode golden](external-mpcenc-telephone-mono.decode.json), [measurements](external-mpcenc-telephone-mono.measure.json).
+- [`external-mpcenc131-pns.mpc`](external-mpcenc131-pns.mpc): Musepack; encoder: MPC Encoder 1.31.1 --unstable-- (github.com/DEATH923/musepack, commit 020348212676d6d7f6992ac1d876c9b4abaffe28).
+  - SV8 from mpcenc 1.31.1 at --thumb with perceptual noise substitution.
+  - Alongside: [manifest](external-mpcenc131-pns.expected.json), [report](external-mpcenc131-pns.report.json), [decode golden](external-mpcenc131-pns.decode.json).
+- [`external-mpcenc131-standard.mpc`](external-mpcenc131-standard.mpc): Musepack; encoder: MPC Encoder 1.31.1 --unstable-- (github.com/DEATH923/musepack, commit 020348212676d6d7f6992ac1d876c9b4abaffe28).
+  - SV8 from mpcenc 1.31.1 at --standard, 44.1 kHz stereo: the encoder info packet of the release, whose minor version is odd.
+  - Alongside: [manifest](external-mpcenc131-standard.expected.json), [report](external-mpcenc131-standard.report.json), [decode golden](external-mpcenc131-standard.decode.json).
+- [`external-mpcenc131-telephone-mono.mpc`](external-mpcenc131-telephone-mono.mpc): Musepack; encoder: MPC Encoder 1.31.1 --unstable-- (github.com/DEATH923/musepack, commit 020348212676d6d7f6992ac1d876c9b4abaffe28).
+  - SV8 from mpcenc 1.31.1 at --telephone, 44.1 kHz mono.
+  - Alongside: [manifest](external-mpcenc131-telephone-mono.expected.json), [report](external-mpcenc131-telephone-mono.report.json), [decode golden](external-mpcenc131-telephone-mono.decode.json).
 - [`external-mpp-1.7.9c.mpc`](external-mpp-1.7.9c.mpc): Musepack; encoder: MP+ 1.7.9c (mppenc_1_7_9c.zip, Rarewares) under Wine.
   - No description yet.
   - Alongside: [manifest](external-mpp-1.7.9c.expected.json), [report](external-mpp-1.7.9c.report.json), [decode golden](external-mpp-1.7.9c.decode.json).
