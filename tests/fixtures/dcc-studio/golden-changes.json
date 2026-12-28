@@ -1,0 +1,6 @@
+{
+ "goldens": ["tests/fixtures/dcc-studio/"],
+ "changed": [
+  {"scope": "stream", "fields": ["channelMode"], "reason": "Opus, AAC, Speex and MPEG audio streams of two channels that some frame codes jointly read Joint stereo; AAC with MPEG Surround and no residual reads Parametric stereo."}
+ ]
+}

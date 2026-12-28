@@ -32,6 +32,7 @@ import sys
 import tempfile
 
 import aotuv_tool
+import joint_stereo
 import make_ogg_fixtures as hand
 import make_vorbis_opus_fixtures as hand_vo
 import ogg_model as m
@@ -590,7 +591,7 @@ def main():
             else:
                 encoder = encode(name, tool, rate, channels, seconds, arguments, pathlib.Path(work))
             result = manifest(name, encoder, detected, findings)
-            path.write_text(json.dumps(result, indent=1, ensure_ascii=False) + "\n", encoding="utf-8")
+            path.write_text(json.dumps(joint_stereo.apply(path, result), indent=1, ensure_ascii=False) + "\n", encoding="utf-8")
     print(f"Wrote {len(names)} {'manifests' if only_manifests else 'fixtures'} to {OUT}")
 
 

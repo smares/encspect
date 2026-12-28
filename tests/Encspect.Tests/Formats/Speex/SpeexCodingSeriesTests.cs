@@ -30,13 +30,17 @@ public class SpeexCodingSeriesTests
         public byte[] Bytes => [.. _bytes];
     }
 
-    private static StreamInfo Analyze(int sign, int exponent, int ratio)
+    private static StreamInfo Analyze(int sign, int exponent, int ratio, int channels = 1, bool request = true)
     {
         var bits = new Bits();
-        bits.Put(0, 1);
-        bits.Put(14, 4);
-        bits.Put(9, 4);
-        bits.Put((sign << 7) | (exponent << 2) | ratio, 8);
+        if (request)
+        {
+            bits.Put(0, 1);
+            bits.Put(14, 4);
+            bits.Put(9, 4);
+            bits.Put((sign << 7) | (exponent << 2) | ratio, 8);
+        }
+
         bits.Put(0, 1);
         bits.Put(3, 4);
         foreach (int lsp in new[] { 5, 6, 7 })
@@ -58,13 +62,22 @@ public class SpeexCodingSeriesTests
 
         byte[] packet = bits.Bytes;
         var builder = new OggBuilder()
-            .Page(9, 0, 2, OggBuilder.SpeexHeader(8000, 0))
+            .Page(9, 0, 2, OggBuilder.SpeexHeader(8000, 0, channels: channels))
             .Page(9, 0, 0, OggBuilder.VorbisComment("Encoded with Speex 1.2.1"))
             .Page(9, 160 - 40, 4, packet);
         return Analyzer.CreateDefault().Analyze("speex.spx", new MemoryStream(builder.Bytes)).Streams.Single();
     }
 
     private static double[] Values(StreamInfo stream, string name) => stream.Series.Single(s => s.Name == name).Values.ToArray();
+
+    [Theory]
+    [InlineData(2, true, "Joint stereo")]
+    [InlineData(2, false, "Stereo")]
+    [InlineData(1, true, "Mono")]
+    public void Two_channels_are_joint_stereo_where_packets_carry_the_intensity_stereo_requests(int channels, bool request, string expected)
+    {
+        Assert.Equal(expected, Analyze(0, 1, 0, channels, request).ChannelMode);
+    }
 
     [Fact]
     public void The_pitch_is_the_lag_of_each_subframe_from_17_samples()

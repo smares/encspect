@@ -602,6 +602,8 @@ What the file states is listed in the stream's Stated block ([cli.md](../cli.md#
 
 Mono, stereo, or the two discrete programs of dual channel. Where the file carries the MPEG-2 multichannel extension, its configuration, such as 3/2 + LFE as 5.1, with multilingual channels counted apart. The multilingual channels' own stream has one to seven discrete channels, without positions.
 
+The channel mode is that of the first audio frame, but a stream that starts with "Stereo" frames reads "Joint stereo" where the header of at least one audio frame says joint stereo. The headers decide, also where "Stereo Coding" counts every frame as left/right. An mp3HD stream reads "Joint stereo" also where "Lossless Stereo Coding" counts a granule that is not left/right.
+
 ## Encoder detection
 
 - **Encoder, from the stream:** the LAME tag, and the version string LAME writes into ancillary data, name the encoder with a confidence level. Without a tag, Shine, Xing, BladeEnc and 8hz-MP3, Fraunhofer's encoders and TwoLAME are recognized from habits their encodes show, with low confidence; M3E's VBR modes name it from the version text after their Xing header (medium).
