@@ -401,6 +401,19 @@ public class UsacLpdWithheldTests
         Assert.Equal(expected, UsacFrameDecoder.NextPreTaint(isLpd, kept, isTainted));
     }
 
+    // A loss before the unit that carries the audio pre-roll: the pre-roll does not give the ACELP gain threshold back, so the frames whose gain may depend on it are left out as after any gap
+    // (xaacenc's pre-roll, measured on a longer encode of the same options: 419 LSB of 16 bits three units after the gap without the rule, 0.1 with it). The figure is the samples left out.
+    [Theory]
+    [InlineData("xaac-lpd-random-access.m4a", 10240)]
+    [InlineData("xaac-mps212-lpd.m4a", 30720)]
+    public void TheGainThresholdStaysUnknownBehindAPreroll(string name, long leftOut)
+    {
+        byte[] data = File.ReadAllBytes(Path.Combine(Fixtures.FixtureDirectory, "aac", name));
+        DamageOutcome outcome = new DamageBench(name, data, "usac").Apply(new Damage(DamageKind.LostPacket, 44, 1));
+        Assert.Equal(leftOut, outcome.LeftOut);
+        Assert.True(outcome.LargestInStep <= DamageRule.MaximumLsb);
+    }
+
     // usac-preroll-dependent.m4a: an audio pre-roll element whose first unit has usacIndependencyFlag 0 (7.18.2 asks for 1).
     [Fact]
     public void ADependentFirstPrerollUnitIsReported()
