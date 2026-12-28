@@ -260,6 +260,12 @@ public sealed partial class OpusParser
                 Add(blocks, "Long", Share(_celtFrames - _transientFrames, _celtFrames, "frame", "frames"), Explain.UsageLong);
                 Add(blocks, "Short", Share(_transientFrames, _celtFrames, "frame", "frames"), Explain.UsageShort);
                 _blockUsageNode = blocks;
+                if (_celtBands > 0)
+                {
+                    _foldedNode = Add(node, "Folded Bands", Share(_foldedBands, _celtBands, "band", "bands"), Explain.FoldedBands, Topics.CeltFolding);
+                    _noiseFilledNode = Add(node, "Noise-Filled Bands", Share(_noiseFilledBands, _celtBands, "band", "bands"), Explain.NoiseFilledBands, Topics.CeltFolding);
+                }
+
                 if (_stereoCelt > 0)
                 {
                     Node stereo = Add(node, "Stereo Coding", NodeValue.Integer(_stereoCelt, "stereo CELT frames", "stereo CELT frame"), Explain.CeltStereo, Topics.OpusCelt);
@@ -385,7 +391,31 @@ public sealed partial class OpusParser
         // to 0.1 kbps.
         private Node? _codedBandwidthNode;
         private Node? _pitchNode;
+        // A packet's share of its CELT bands, in percent, at the packets that have bands.
+        private Series ShareSeries(string name, string description, double[] offsets, ChunkedList<ushort> shares, Node anchor)
+        {
+            var x = new List<double>();
+            var y = new List<double>();
+            for (int i = 0; i < Math.Min(offsets.Length, shares.Count); i++)
+            {
+                if (i % 4096 == 0)
+                {
+                    context.CancellationToken.ThrowIfCancellationRequested();
+                }
+
+                if (shares[i] != NoShare)
+                {
+                    x.Add(offsets[i]);
+                    y.Add(shares[i] / 10.0);
+                }
+            }
+
+            return new Series(name, "%", SeriesAxis.FrameOffset, x.ToArray(), y.ToArray(), anchor) { Description = description, Concept = GraphConcept.CodedBandwidth, Quantity = name, DeclaredRange = ValueRange.Between(0, 100) };
+        }
+
         private Node? _blockUsageNode;
+        private Node? _foldedNode;
+        private Node? _noiseFilledNode;
         private Node? _stereoCodingNode;
         private Node? _boundNode;
         private Node? _modesNode;
@@ -602,6 +632,12 @@ public sealed partial class OpusParser
                 {
                     categories.Add(_stereoCoding.Build(offsets, bitrate, _stereoCodingNode, SeriesText.StereoCoding, Topics.OpusCelt));
                 }
+            }
+
+            if (_foldedNode is not null)
+            {
+                series.Add(ShareSeries("Folded Bands", SeriesText.FoldedBands, offsets, _foldedShares, _foldedNode));
+                series.Add(ShareSeries("Noise-Filled Bands", SeriesText.NoiseFilledBands, offsets, _noiseShares, _noiseFilledNode!));
             }
 
             if (_boundCount > 0 && _boundNode is not null)
