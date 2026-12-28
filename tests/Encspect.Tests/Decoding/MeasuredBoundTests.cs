@@ -58,7 +58,7 @@ public partial class MeasuredBoundTests(ITestOutputHelper output)
         new("TrueHD", "truehd", OwnChecks, ["truehd/external-truehd-stereo-48k-24.thd", "truehd/external-*.thd"]),
         new("MLP", "mlp", OwnChecks, ["truehd/external-mlp-51-48k-24.mlp", "truehd/external-*.mlp"]),
         new("FLAC", "flac", OwnChecks, ["flac/external-ffmpeg-16-in-24-mid-side-b512.flac", "flac/*.flac"]),
-        new("ALAC", "alac", Packets, ["alac/external-ffmpeg-24-stereo.m4a", "alac/*.m4a", "alac/*.mka"]),
+        new("ALAC", "alac", Packets, ["alac/external-alacconvert-16-stereo.m4a", "alac/*.m4a", "alac/*.mka"]),
         new("WavPack", "wavpack", OwnChecks, ["wavpack/external-lossless-16-stereo-small-blocks.wv", "wavpack/*.wv"]),
         new("TTA", "tta", OwnChecks, ["tta/built-many-small-frames.tta", "tta/*.tta"]),
         new("TAK", "tak", OwnChecks, ["tak/external-pair-noisy-p4m.tak", "tak/*.tak"]),
@@ -70,10 +70,19 @@ public partial class MeasuredBoundTests(ITestOutputHelper output)
 
     public static TheoryData<string> Names => [.. Cases.Select(c => c.Name)];
 
+    // Files whose damage the harness cannot judge.
+    private static readonly string[] Unjudged =
+    [
+        // States four channels and holds six: with two mono blocks lost the wrong statement fits what is left, and the channels are others than the undamaged decode's.
+        "wavpack/built-channel-info-four.wv",
+        // Its blocks lie past 2^31, further out than the harness holds, without any damage.
+        "flac/built-old-variable-past-2-31.flac",
+    ];
+
     // A file that an open case names is left to that case.
     private static string[] FilesOf(Case one, bool isSweep) =>
         [.. (isSweep ? one.Files : one.Files.Take(1)).SelectMany(name => Directory.GetFiles(Path.Combine(Fixtures.FixtureDirectory, Path.GetDirectoryName(name)!), Path.GetFileName(name)).Order(StringComparer.Ordinal)).Distinct()
-            .Except(Cases.Where(c => c.Known > 0 && c != one).SelectMany(c => c.Files).Select(name => Path.Combine(Fixtures.FixtureDirectory, Path.GetDirectoryName(name)!, Path.GetFileName(name))))];
+            .Except(Cases.Where(c => c.Known > 0 && c != one).SelectMany(c => c.Files).Concat(Unjudged).Select(name => Path.Combine(Fixtures.FixtureDirectory, Path.GetDirectoryName(name)!, Path.GetFileName(name))))];
 
     // The AIFF-C file's frames of GSM 6.10, 30 times over: every one is a valid frame wherever it stands.
     private static byte[] Longer(byte[] file)
@@ -140,7 +149,7 @@ public partial class MeasuredBoundTests(ITestOutputHelper output)
 
         DamageOutcome outcome = bench.Apply(new Damage(kind, unit, 0));
 
-        Assert.True(outcome.LargestInStep <= DamageRule.MaximumLsb, string.Create(CultureInfo.InvariantCulture, $"{outcome.LargestInStep:F1} LSB off"));
+        Assert.True(outcome.LargestInStep <= DamageRule.MaximumFor(codec), string.Create(CultureInfo.InvariantCulture, $"{outcome.LargestInStep:F1} LSB off"));
         Assert.InRange(outcome.Uncompared, 0, MaximumUncompared);
     }
 
@@ -167,7 +176,7 @@ public partial class MeasuredBoundTests(ITestOutputHelper output)
 
         DamageOutcome outcome = bench.Apply(new Damage(kind, unit, seed, second));
 
-        Assert.True(outcome.LargestInStep <= DamageRule.MaximumLsb, string.Create(CultureInfo.InvariantCulture, $"{outcome.LargestInStep:F1} LSB off"));
+        Assert.True(outcome.LargestInStep <= DamageRule.MaximumFor(codec), string.Create(CultureInfo.InvariantCulture, $"{outcome.LargestInStep:F1} LSB off"));
         Assert.InRange(outcome.Uncompared, 0, MaximumUncompared);
     }
 
@@ -231,7 +240,7 @@ public partial class MeasuredBoundTests(ITestOutputHelper output)
 
         Assert.True(tried > 0, $"{name}: no file");
         Assert.True(uncompared <= MaximumUncompared, summary + "\n" + string.Join("\n", lines));
-        Assert.True(worst <= Math.Max(DamageRule.MaximumLsb, one.Known), summary + "\n" + string.Join("\n", lines));
-        Assert.True(one.Known == 0 || worst > DamageRule.MaximumLsb, $"{name} keeps the rule now: its Known goes");
+        Assert.True(worst <= Math.Max(DamageRule.MaximumFor(one.Codec), one.Known), summary + "\n" + string.Join("\n", lines));
+        Assert.True(one.Known == 0 || worst > DamageRule.MaximumFor(one.Codec), $"{name} keeps the rule now: its Known goes");
     }
 }

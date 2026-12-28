@@ -43,7 +43,7 @@ internal sealed record DamageOutcome(Damage Damage, bool IsRevealed, double Larg
 // arises: at the decoder, in the packets a container hands on, or in the file.
 internal sealed class DamageBench
 {
-    private const double Bound = DamageRule.MaximumLsb;
+    private readonly double _bound;
 
     // The state that generated noise and the phase of generated sines come from, by the declaring type's name and the field: the rule does not cover what a shift of it changes.
     private static readonly HashSet<string> GeneratorFields =
@@ -65,6 +65,7 @@ internal sealed class DamageBench
         _name = name;
         _file = file;
         _codec = codec;
+        _bound = DamageRule.MaximumFor(codec);
         _intact = Decode(file, null, null);
     }
 
@@ -106,6 +107,11 @@ internal sealed class DamageBench
 
         public List<(long From, long To)> LeftOut { get; } = [];
 
+        // The blocks placed further out than the arrays hold, and after End the number of their samples that are measured: they cannot be compared.
+        private readonly List<(long From, long To)> _far = [];
+
+        public long FarMeasured { get; private set; }
+
         public int SampleRate { get; set; }
 
         // What an integer sample is divided by, so that differences are in LSB of 16 bits whatever the bit depth.
@@ -138,9 +144,10 @@ internal sealed class DamageBench
 
         private void WriteAt(PcmBlock block, long position)
         {
-            // A block number changed by damage (FLAC, WavPack), or a fixture built past 2^31, places a block further out than the arrays can hold: it is left out.
+            // A block number or sample count changed by damage (FLAC, WavPack, ALAC) can place a block further out than the arrays hold: its samples count as uncompared unless they are withheld.
             if (position > 1L << 24)
             {
+                _far.Add((position, position + block.Length));
                 return;
             }
 
@@ -183,6 +190,7 @@ internal sealed class DamageBench
 
         public void End(long samples)
         {
+            FarMeasured = _far.Sum(far => far.To - far.From - LeftOut.Sum(o => Math.Max(0, Math.Min(far.To, o.To) - Math.Max(far.From, o.From))));
             foreach ((long from, long to) in LeftOut)
             {
                 for (long i = from; i < Math.Min(to, Length); i++)
@@ -428,7 +436,7 @@ internal sealed class DamageBench
                 double apart = Apart(at, i);
 
                 // Right after a gap a decoder may first write what is left of the audio before it, at the positions that follow. A gap before this one has moved those.
-                if (apart > Bound && other!.FollowsGap && at + behind >= 0 && at + behind < intact.Length)
+                if (apart > _bound && other!.FollowsGap && at + behind >= 0 && at + behind < intact.Length)
                 {
                     apart = Math.Min(apart, Apart(at, at + behind));
                 }
@@ -436,11 +444,11 @@ internal sealed class DamageBench
                 most = Math.Max(most, apart);
                 written++;
                 measured += mark == 1 ? 1 : 0;
-                need = apart > Bound ? Math.Max(need, i + 1) : need;
+                need = apart > _bound ? Math.Max(need, i + 1) : need;
                 // Flipped bits that nothing shows are the unit's own; what they do to the units after it counts.
                 if (mark == 1 && !(isDamaged && damage.Kind == DamageKind.FlippedUnit))
                 {
-                    past = apart > Bound ? Math.Max(past, i + 1) : past;
+                    past = apart > _bound ? Math.Max(past, i + 1) : past;
                     largest = Math.Max(largest, apart);
                 }
             }
@@ -460,7 +468,7 @@ internal sealed class DamageBench
             }
         }
 
-        long uncompared = 0;
+        long uncompared = damaged.FarMeasured;
         long shift = 0;
         int next = 0;
         for (long at = 0; at < damaged.Length; at++)
@@ -483,8 +491,8 @@ internal sealed class DamageBench
             }
 
             double apart = Apart(at, i);
-            need = apart > Bound ? Math.Max(need, i + 1) : need;
-            past = apart > Bound ? Math.Max(past, i + 1) : past;
+            need = apart > _bound ? Math.Max(need, i + 1) : need;
+            past = apart > _bound ? Math.Max(past, i + 1) : past;
             largest = Math.Max(largest, apart);
         }
 
