@@ -420,10 +420,10 @@ Back to the [index of the folders](../README.md).
   - Alongside: [manifest](xaac-fd-mono.expected.json), [report](xaac-fd-mono.report.json), [decode golden](xaac-fd-mono.decode.json).
 - [`xaac-fd-preroll-cut-audio.m4a`](xaac-fd-preroll-cut-audio.m4a): MP4; encoder: `xaacenc -aot:42 -usac:1 -ccfl_idx:1 -esbr:0 -br:64000 -rap:1000`.
   - xaacenc -aot:42 -usac:1 -ccfl_idx:1 -esbr:0 -br:64000 -rap:1000 on a synthetic three-second voiced signal at 16 kHz, eight access units from the one at a random access point on (make_usac_fixtures.py, CUT): in this committed file a pre-roll access unit's auLen ends inside a channel element, so its audio is not and the analyzer leaves the first unit out of the measurements; the encoder's output differs from run to run, so this file is committed.
-  - Alongside: [manifest](xaac-fd-preroll-cut-audio.expected.json).
+  - Alongside: [manifest](xaac-fd-preroll-cut-audio.expected.json), [report](xaac-fd-preroll-cut-audio.report.json), [decode golden](xaac-fd-preroll-cut-audio.decode.json).
 - [`xaac-fd-preroll-cut-fill.m4a`](xaac-fd-preroll-cut-fill.m4a): MP4; encoder: `xaacenc -aot:42 -usac:1 -ccfl_idx:1 -esbr:0 -br:64000 -rap:1000`.
   - xaacenc -aot:42 -usac:1 -ccfl_idx:1 -esbr:0 -br:64000 -rap:1000 on a synthetic three-second voiced signal at 16 kHz, eight access units from the one at a random access point on (make_usac_fixtures.py, CUT): in this committed file a pre-roll access unit's auLen ends inside a fill element only, so its audio is whole and the analyzer starts from it; the encoder's output differs from run to run, so this file is committed.
-  - Alongside: [manifest](xaac-fd-preroll-cut-fill.expected.json).
+  - Alongside: [manifest](xaac-fd-preroll-cut-fill.expected.json), [report](xaac-fd-preroll-cut-fill.report.json), [decode golden](xaac-fd-preroll-cut-fill.decode.json).
 - [`xaac-lpd.m4a`](xaac-lpd.m4a): MP4; encoder: `xaacenc -aot:42 -usac:2 -ccfl_idx:1 -br:24000`.
   - xaacenc -aot:42 -usac:2 -ccfl_idx:1 -br:24000 on 1.5 s of a 440/660 Hz tone.
   - Alongside: [manifest](xaac-lpd.expected.json), [report](xaac-lpd.report.json), [decode golden](xaac-lpd.decode.json).

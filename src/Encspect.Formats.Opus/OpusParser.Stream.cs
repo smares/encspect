@@ -824,7 +824,7 @@ public sealed partial class OpusParser
                     Codec = "Opus",
                     SampleRate = Rate,
                     Channels = head.Channels,
-                    ChannelMode = head.Channels > 0 ? head.ChannelMode : null,
+                    ChannelMode = head.Channels > 0 ? ModeOf(head) : null,
                     ChannelLayout = head.Speakers,
                     Samples = samples,
                     LostSamples = _lost,

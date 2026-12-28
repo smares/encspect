@@ -65,6 +65,8 @@ What the file states is listed in the stream's Stated block ([cli.md](../cli.md#
 
 From mapping family 0 or 1, in the Vorbis channel order, with the speakers named as everywhere else ("front left", "back left", "LFE") and the layouts by their common names ("Mono", "Stereo", "3.0", "Quadraphonic", "5.1"). Ambisonics and family 255 name no speakers.
 
+The channel mode of two channels is "Joint stereo" where any stereo frame codes them together: a SILK or hybrid frame, as SILK codes mid and side, or a CELT frame that "Stereo Coding" counts as other than left/right. Else, and where no frame is walked, it is "Stereo".
+
 ## Encoder detection
 
 - **Encoder:** the vendor string of libopusenc, which names libopus' version ("libopus 1.4"), with medium confidence.

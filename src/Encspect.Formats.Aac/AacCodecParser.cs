@@ -314,7 +314,7 @@ public sealed class AacCodecParser : ICodecParser
             SampleRate = rate,
             CoreSampleRate = config.ReplicatedCoreSampleRate,
             Channels = config.OutputChannels ?? 0,
-            ChannelMode = config.ChannelMode,
+            ChannelMode = config.ChannelModeOf(log.Blocks?.Tally),
             ChannelLayout = config.OutputLayout,
             Samples = figures.Samples,
             LostSamples = figures.Lost,

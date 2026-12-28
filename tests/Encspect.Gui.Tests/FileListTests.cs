@@ -191,7 +191,7 @@ public class FileListTests
         Assert.EndsWith("kbps VBR", surround.BitrateText, StringComparison.Ordinal);
 
         FileRow cbr = model.Rows.Single(r => r.Name == "cbr.opus");
-        Assert.Equal(("Opus", "Stereo", "48 kHz"), (cbr.Codec, cbr.ChannelMode, cbr.SampleRateText));
+        Assert.Equal(("Opus", "Joint stereo", "48 kHz"), (cbr.Codec, cbr.ChannelMode, cbr.SampleRateText));
         Assert.Equal(("libopus 1.4 (medium)", "opusenc 0.2 (low)"), (cbr.EncoderText, cbr.WriterText));
         Assert.EndsWith("kbps CBR", cbr.BitrateText, StringComparison.Ordinal);
     }

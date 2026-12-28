@@ -1207,6 +1207,12 @@ internal sealed class UsacFrameDecoder : IFrameDecoder
         {
             ReadOnlySpan<int> slot = record.Slice((record[BlockRecord.Slots] + s) * BlockRecord.Stride, BlockRecord.Stride);
             int e = slot[SbrRecord.Element];
+            if (e >= _isEnvelopeUnknown.Length)
+            {
+                // A damaged pre-roll can state a configuration with more elements than the one the decoder was set up for.
+                continue;
+            }
+
             for (int c = 0; slot[SbrRecord.Unit] == 0 && c < (slot[SbrRecord.Pair] == 1 ? 2 : 1); c++)
             {
                 if (_isEnvelopeUnknown[e][c] && SbrElement.CodesEnvelopeAlongTime(slot, c) is { } isAlongTime)

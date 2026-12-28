@@ -117,11 +117,11 @@ internal sealed class OggBuilder
     }
 
     // speex_header.h: "Speex   ", a version string of 20 bytes, then 13 little-endian integers.
-    public static byte[] SpeexHeader(int rate, int mode, int framesPerPacket = 1)
+    public static byte[] SpeexHeader(int rate, int mode, int framesPerPacket = 1, int channels = 1)
     {
         var header = new byte[80];
         "Speex   1.2.1"u8.CopyTo(header);
-        int[] fields = [1, 80, rate, mode, 4, 1, -1, 160 << mode, 0, framesPerPacket, 0, 0, 0];
+        int[] fields = [1, 80, rate, mode, 4, channels, -1, 160 << mode, 0, framesPerPacket, 0, 0, 0];
         for (int i = 0; i < fields.Length; i++)
         {
             BinaryPrimitives.WriteInt32LittleEndian(header.AsSpan(28 + (4 * i)), fields[i]);

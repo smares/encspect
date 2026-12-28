@@ -136,10 +136,11 @@ ANALYZER_NOTHING = {
 }
 
 # The positions of a fixture that rest on the stand-in filter of ISO/IEC 23003-3 7.13.12, which libxaac does not apply (docs/design/usac.md, "Where libxaac departs from the standard"):
-# name -> FIRST:END, left out of the comparison (the stale-entry rule: a file whose first channel meets the bound with them in fails the run). UsacLpdWithheldTests checks the filter itself.
+# and those of a first unit where libxaac windows the pre-roll's last unit with the next one's window slope, not its own (7.9.3.2, 7.9.3.3): name -> FIRST:END, left out of the comparison (the stale-entry rule: a file whose first channel meets the bound with them in fails the run). UsacLpdWithheldTests checks the filter itself.
 LIBXAAC_START_UP = {
     "xaac-switched-cut-preroll-one.m4a": "0:2048",
     "xaac-switched-preroll-ends-fd-lpd.m4a": "0:4096",
+    "xaac-fd-preroll-cut-fill.m4a": "0:1024",
 }
 
 # The fixtures libxaac decodes nothing of where the analyzer decodes some, each with the reason. A listed file libxaac decodes, and an unlisted file it does not, fails the run.
