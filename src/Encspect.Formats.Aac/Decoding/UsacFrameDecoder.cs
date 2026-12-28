@@ -174,6 +174,7 @@ internal sealed class UsacFrameDecoder : IFrameDecoder
     private long _firstStartPreTaintOffset;
     private bool _isFirst = true;
     private bool _lostBefore;
+    private bool _hasDamage;
     private int _untrusted;
 
     // Whether the last unit was withheld after a gap, and the current one changes the core after it: the transition reads back over that unit's output, which lacked what the lost unit left
@@ -480,6 +481,9 @@ internal sealed class UsacFrameDecoder : IFrameDecoder
         int slots = record[BlockRecord.Slots];
         bool follows = frame.FollowsGap || _lostBefore;
         bool rebuild = slots > 0 && record[BlockRecord.UsacRebuild] != 0;
+        // Once a unit was lost or failed its checksum, a new configuration may be the damage's, or the change back from it, which starts no stream: it counts as a gap.
+        _hasDamage |= follows || frame.FailsChecksum;
+        follows |= rebuild && !_isFirst && _hasDamage;
         bool primes = _isFirst || follows || rebuild;
         if (_isSbr && Unsupported(record, slots, primes) is { } tool)
         {

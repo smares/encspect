@@ -23,6 +23,9 @@ internal sealed partial class BlockReader
     private byte[]? _activeUsacConfig;
     private bool _prerollSwitch;
 
+    // Whether the container's checksum over the unit read next fails.
+    public bool IsFailedUnit { get; set; }
+
     // Set where an audio pre-roll element carries a UsacConfig that is read but cannot be walked (no element, or more channel streams than the walk takes): libxaac rebuilds the decoder
     // with it, so this unit and every one after it would be read with the wrong syntax, and none is read.
     private bool _usacUnreadable;
