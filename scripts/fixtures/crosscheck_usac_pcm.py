@@ -108,6 +108,8 @@ FIXTURE_DIFFERENCES = {
     "xaac-switched-random-access.m4a": "libxaac takes the SBR mode of a pair's second channel from the frame before (noise index one frame behind in every frame); the first channel is within 2 LSB, the second channel's difference lies in the band eSBR builds, as in xaac-switched.m4a",
     "xaac-switched-cut-preroll-one.m4a": "libxaac takes the SBR mode of a pair's second channel from the frame before (noise index one frame behind in every frame); outside the samples of LIBXAAC_START_UP the first channel is within 4 LSB (as in xaac-switched-random-access.m4a, which it is cut from)",
     "xaac-switched-cut-preroll.m4a": "libxaac takes the SBR mode of a pair's second channel from the frame before (noise index one frame behind in every frame); the first channel is within 2 LSB (as in xaac-switched-random-access.m4a, which it is cut from)",
+    "xaac-switched-preroll-ends-fd-lpd.m4a": "libxaac takes the SBR mode of a pair's second channel from the frame before (noise index one frame behind in every frame); outside the samples of LIBXAAC_START_UP the first channel is within 7 LSB (derived from xaac-switched-random-access.m4a)",
+    "xaac-switched-preroll-ends-fd-fd.m4a": "libxaac takes the SBR mode of a pair's second channel from the frame before (noise index one frame behind in every frame); the first channel is within 7 LSB (derived from xaac-switched-random-access.m4a)",
     "xaac-esbr-tools.m4a": "libxaac takes the SBR mode of a pair's second channel from the frame before (noise index one frame behind in every frame); the first channel is within 1 LSB, with bs_sbr_preprocessing and inter-TES in use",
 }
 
@@ -137,6 +139,7 @@ ANALYZER_NOTHING = {
 # name -> FIRST:END, left out of the comparison (the stale-entry rule: a file whose first channel meets the bound with them in fails the run). UsacLpdWithheldTests checks the filter itself.
 LIBXAAC_START_UP = {
     "xaac-switched-cut-preroll-one.m4a": "0:2048",
+    "xaac-switched-preroll-ends-fd-lpd.m4a": "0:4096",
 }
 
 # The fixtures libxaac decodes nothing of where the analyzer decodes some, each with the reason. A listed file libxaac decodes, and an unlisted file it does not, fails the run.
