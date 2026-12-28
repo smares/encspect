@@ -114,6 +114,8 @@ public class MeasuredBoundTests(ITestOutputHelper output)
     // A bit of a pre-roll's UsacConfig: no other configuration is taken from a unit that fails its checksum, and after a lost unit the change back counts as a gap.
     [InlineData("aac/xaac-switched-random-access-no-sbr.m4a", "usac", DamageKind.FailedPacket, 14, 50)]
     [InlineData("aac/xaac-switched-random-access-no-sbr.m4a", "usac", DamageKind.FlippedUnit, 28, 79)]
+    // The configuration really changes at a unit that fails its checksum: it is not known until the next pre-roll states it.
+    [InlineData("aac/xaac-fd-config-change.m4a", "usac", DamageKind.FailedPacket, 28, -1)]
     internal void WhatIsMeasuredAfterThisDamageIsTheUndamagedDecode(string file, string codec, DamageKind kind, int unit, int bit)
     {
         var bench = new DamageBench(Path.GetFileName(file), File.ReadAllBytes(Path.Combine(Fixtures.FixtureDirectory, file)), codec) { Bits = bit < 0 ? null : [bit] };

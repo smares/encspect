@@ -6,15 +6,15 @@ MP4 and AAC.
 
 Scripts of `scripts/fixtures` that write this folder (docs/development.md): `make_mp4_fixtures.py`, `aac_block_fixtures.py`, `make_protection_fixtures.py`, `make_external_aac_fixtures.py`, `make_external_protection_fixtures.py`, `make_external_mp4_fixtures.py`, `make_external_mpeg_in_mp4_fixtures.py`, `make_ffmpeg91_aac_fixtures.py`, `import_macos_aac_fixtures.py`, `import_windows_aac_fixtures.py`.
 
-- Fixtures: 153.
-- With a manifest: 153, of which without a description: 0.
+- Fixtures: 154.
+- With a manifest: 154, of which without a description: 0.
 - Without a manifest: 0.
 
 Subfolders: [`adts`](adts/README.md), [`apple`](apple/README.md), [`hydrogenaudio`](hydrogenaudio/README.md), [`sample-kit`](sample-kit/README.md).
 
 Back to the [index of the folders](../README.md).
 
-## Written by an encoder (153)
+## Written by an encoder (154)
 
 - [`apple-aace-m4a-cbr-mono44.m4a`](apple-aace-m4a-cbr-mono44.m4a): MP4; encoder: `afconvert -f m4af -d aace -s 0 -b 32000 pcm/mono44.wav {out}`.
   - afconvert -f m4af -d aace -s 0 -b 32000 pcm/mono44.wav {out} on the deterministic signal of wma_signals.py (pcm/mono44.wav).
@@ -412,6 +412,9 @@ Back to the [index of the folders](../README.md).
 - [`xaac-fd-768.m4a`](xaac-fd-768.m4a): MP4; encoder: `xaacenc -aot:42 -usac:1 -ccfl_idx:0 -esbr:0 -br:64000 -nf:1 -tns:1`.
   - xaacenc -aot:42 -usac:1 -ccfl_idx:0 -esbr:0 -br:64000 -nf:1 -tns:1 on 1.5 s of a 440/660 Hz tone.
   - Alongside: [manifest](xaac-fd-768.expected.json), [report](xaac-fd-768.report.json), [decode golden](xaac-fd-768.decode.json).
+- [`xaac-fd-config-change.m4a`](xaac-fd-config-change.m4a): MP4; encoder: `xaacenc -aot:42 -usac:1 -ccfl_idx:1 -esbr:0 -br:24000 -rap:1000 -nf:1`.
+  - xaacenc -aot:42 -usac:1 -ccfl_idx:1 -esbr:0 -br:24000 -rap:1000 -nf:1, and the same with -nf:0 from its access unit 28 (numbers count from 0) on, on the same synthetic three-second voiced signal at 16 kHz (make_usac_fixtures.py, JOINED): the configuration changes (noise filling) at a unit that states it in its audio pre-roll; MeasuredBoundTests damages that unit; the encoder's output differs from run to run, so this file is committed.
+  - Alongside: [manifest](xaac-fd-config-change.expected.json), [report](xaac-fd-config-change.report.json), [decode golden](xaac-fd-config-change.decode.json).
 - [`xaac-fd-mono.m4a`](xaac-fd-mono.m4a): MP4; encoder: `xaacenc -aot:42 -usac:1 -ccfl_idx:1 -esbr:0 -br:32000 -nf:1 -tns:1`.
   - xaacenc -aot:42 -usac:1 -ccfl_idx:1 -esbr:0 -br:32000 -nf:1 -tns:1 on 1.5 s of a 440/660 Hz tone.
   - Alongside: [manifest](xaac-fd-mono.expected.json), [report](xaac-fd-mono.report.json), [decode golden](xaac-fd-mono.decode.json).

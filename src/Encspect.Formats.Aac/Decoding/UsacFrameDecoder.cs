@@ -480,7 +480,8 @@ internal sealed class UsacFrameDecoder : IFrameDecoder
         ReadOnlySpan<int> record = lent.Narrow;
         int slots = record[BlockRecord.Slots];
         bool follows = frame.FollowsGap || _lostBefore;
-        bool rebuild = slots > 0 && record[BlockRecord.UsacRebuild] != 0;
+        bool rebuild = slots > 0 && (record[BlockRecord.UsacRebuild] & BlockRecord.UsacRebuilds) != 0;
+        bool isConfigUnknown = slots > 0 && (record[BlockRecord.UsacRebuild] & BlockRecord.UsacConfigUnknown) != 0;
         // Once a unit was lost or failed its checksum, a new configuration may be the damage's, or the change back from it, which starts no stream: it counts as a gap.
         _hasDamage |= follows || frame.FailsChecksum;
         follows |= rebuild && !_isFirst && _hasDamage;
@@ -634,7 +635,7 @@ internal sealed class UsacFrameDecoder : IFrameDecoder
         _predictionFailSpan = Math.Max(0, _predictionFailSpan - 1);
         _untrusted = Math.Max(0, _untrusted - 1);
         isWithheld |= _isMpsAfterGap.Contains(true);
-        isFailWithheld |= _isMpsAfterFail.Contains(true) || _headerSettle > 0;
+        isFailWithheld |= _isMpsAfterFail.Contains(true) || _headerSettle > 0 || isConfigUnknown;
         _headerSettle = Math.Max(0, _headerSettle - 1);
 
         if (frame.FailsChecksum || _fail.IsUntrusted)

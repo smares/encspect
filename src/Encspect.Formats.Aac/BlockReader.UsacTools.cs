@@ -884,6 +884,7 @@ internal sealed partial class BlockReader
             config[i] = (byte)bits.Read(8);
         }
 
+        _isConfigUnknown &= IsFailedUnit;
         if (_prerollConfig is not null && config.AsSpan().SequenceEqual(_prerollConfig))
         {
             return;
@@ -894,15 +895,18 @@ internal sealed partial class BlockReader
         UsacLayout? layout = AudioSpecificConfig.ParseUsacConfig(new MappedBytes(config, 0), (_, _, _, _) => { });
         if (layout is null)
         {
+            _isConfigUnknown |= IsFailedUnit;
             return;
         }
 
         // ISO/IEC 23003-3 6.1.15.2: a new configuration is compared with the active one in all its bits up to and including the stream ID extension.
         byte[] active = _activeUsacConfig ?? _setup.Usac!.Layout.ComparedBits;
         bool changed = !layout.ComparedBits.AsSpan().SequenceEqual(active);
-        // No other configuration is taken from a unit that fails its checksum: the units after it would be read with the damage's syntax.
+        // No other configuration is taken from a unit that fails its checksum: the units after it would be read with the damage's syntax. Nothing tells a damaged one from a real change,
+        // so the configuration is unknown from here on.
         if (changed && IsFailedUnit)
         {
+            _isConfigUnknown = true;
             _prerollConfig = lastConfig;
             return;
         }

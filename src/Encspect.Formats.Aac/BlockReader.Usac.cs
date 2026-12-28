@@ -26,6 +26,9 @@ internal sealed partial class BlockReader
     // Whether the container's checksum over the unit read next fails.
     public bool IsFailedUnit { get; set; }
 
+    // Set where such a unit states another configuration, which may be the damage's or the stream's from there on, until a unit that passes its checksum states one.
+    private bool _isConfigUnknown;
+
     // Set where an audio pre-roll element carries a UsacConfig that is read but cannot be walked (no element, or more channel streams than the walk takes): libxaac rebuilds the decoder
     // with it, so this unit and every one after it would be read with the wrong syntax, and none is read.
     private bool _usacUnreadable;
@@ -283,7 +286,7 @@ internal sealed partial class BlockReader
         record[BlockRecord.LpdHeader..].Clear();
         record[BlockRecord.UsacCoreMode] = coreMode;
         record[BlockRecord.UsacUnit] = _usacUnit;
-        record[BlockRecord.UsacRebuild] = _prerollSwitch ? 1 : 0;
+        record[BlockRecord.UsacRebuild] = (_prerollSwitch ? BlockRecord.UsacRebuilds : 0) | (_isConfigUnknown ? BlockRecord.UsacConfigUnknown : 0);
     }
 
     private Span<int> UsacSlot(UsacIcs ics, int at, int length) => _store is not null && ics.Slot >= 0 ? _store.At(ics.Slot).Slice(at, length) : default;

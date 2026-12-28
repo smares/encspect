@@ -265,11 +265,8 @@ internal sealed class UsacLpd
     public void Taint()
     {
         IsFromFailure |= _isKnown && !_isMemoryTainted && _carry == 0;
-        _isKnown = false;
-        _isMemoryTainted = true;
-        _isTailTainted = true;
+        DistrustMemory();
         _isTailOfFailure = true;
-        _cleanSamples = 0;
     }
 
     // Whether a subframe of the ACELP frame whose pitch lags start at pitchAt reads further back than the samples since the last tainted one: its lag, and two subframes for the interpolation

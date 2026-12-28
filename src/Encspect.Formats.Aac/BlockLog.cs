@@ -189,9 +189,10 @@ internal sealed class BlockLog
 
     public void Skip() => Skipped++;
 
-    // The elements of the block read last, for its CRC.
     // Whether the container's checksum over the unit read next fails.
     public bool IsFailedUnit { set => _reader.IsFailedUnit = value; }
+
+    // The elements of the block read last, for its CRC.
 
     public IReadOnlyList<ElementSpan> LastElements => _reader.Elements;
 

@@ -52,6 +52,10 @@ CASES = {
     "xaac-drc-sets": (["-usac:1", "-ccfl_idx:1", "-esbr:0", "-br:64000", "-nf:1", "-tns:1", "-drc:1"], 2),
 }
 
+# Two encodes of the voiced signal that differ in their configuration (noise filling), the second taking over at a unit with its audio pre-roll, which states it: a change of
+# configuration inside one stream. name -> (the options of both, the option of the first, the option of the second, the access unit, seconds).
+JOINED = {"xaac-fd-config-change": (["-usac:1", "-ccfl_idx:1", "-esbr:0", "-br:24000", "-rap:1000"], "-nf:1", "-nf:0", 28, 3)}
+
 # The cases whose signal is longer than two seconds: name -> seconds.
 SECONDS = {"xaac-mps212-lpd": 3, "xaac-lpd-random-access": 3, "xaac-switched-random-access": 3, "xaac-switched-random-access-no-sbr": 3}
 
@@ -441,6 +445,16 @@ def main():
             frame = 1024 if "-ccfl_idx:1" in options else 768 if "-ccfl_idx:0" in options else 2048 if "-ccfl_idx:3" in options or "-ccfl_idx:2" in options else 4096
             (out / f"{name}.m4a").write_bytes(mp4(config, units, rate, frame, channels))
             print(f"{name}: {len(units)} access units, {sum(len(u) for u in units)} bytes")
+        for name, (options, first, second, at, seconds) in JOINED.items():
+            if args.only and name not in args.only:
+                continue
+            wav = directory / f"joined-{seconds}.wav"
+            voice(wav, seconds)
+            encoder = pathlib.Path(args.encoder).resolve()
+            config, units = encode(encoder, wav, [*options, first], directory, 1)
+            _, after = encode(encoder, wav, [*options, second], directory, 1)
+            (out / f"{name}.m4a").write_bytes(mp4(config, units[:at] + after[at:], 16000, 1024, 1))
+            print(f"{name}: {len(after)} access units")
 
 
 if __name__ == "__main__":
