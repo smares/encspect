@@ -13,6 +13,9 @@ public sealed class CiWorkflowTests
     // Run on every event; every other job except the aggregate runs only when the changes job says so.
     private static readonly string[] UnconditionalJobs = [DecisionJob, "docs"];
 
+    // Jobs of the nightly run and a full manual run, which a change to the pipeline does not turn on: their skip is accepted all the same.
+    private static readonly string[] NightlyJobs = ["random-damage"];
+
     [Fact]
     public void AggregateJobNeedsEveryOtherJob()
     {
@@ -68,7 +71,8 @@ public sealed class CiWorkflowTests
         {
             Assert.Contains("    needs: " + DecisionJob, lines);
             Assert.Contains($"    if: needs.{DecisionJob}.outputs.{job} == 'true'", lines);
-            Assert.Contains($"      {job}: ${{{{ steps.pipeline.outputs.changed == 'true' && 'true' || steps.decide.outputs.{job} }}}}", changesLines);
+            string always = NightlyJobs.Contains(job) ? "" : "steps.pipeline.outputs.changed == 'true' && 'true' || ";
+            Assert.Contains($"      {job}: ${{{{ {always}steps.decide.outputs.{job} }}}}", changesLines);
         }
 
         foreach (string job in UnconditionalJobs.Where(j => j != DecisionJob))
@@ -88,6 +92,8 @@ public sealed class CiWorkflowTests
         string[] aggregate = jobs[AggregateJob];
         Assert.Contains(aggregate, l => l.Contains("PIPELINE: ${{ needs.changes.outputs.pipeline }}", StringComparison.Ordinal));
         Assert.Contains(aggregate, l => l.Contains("any(.[]; .result == \"skipped\")", StringComparison.Ordinal));
+        string leftOut = string.Join(", ", NightlyJobs.Select(j => $".\"{j}\""));
+        Assert.Contains(aggregate, l => l.Contains($"jq -e 'del({leftOut}) | any(", StringComparison.Ordinal));
     }
 
     // Runs that are not pull requests must not share a group: GitHub cancels all but the newest pending run of a
