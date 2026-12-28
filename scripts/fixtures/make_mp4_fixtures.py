@@ -29,6 +29,7 @@ The script uses only the standard library and is deterministic, so CI reruns it 
 committed files differ.
 """
 
+import hashlib
 import json
 import math
 import pathlib
@@ -1576,6 +1577,31 @@ def adts_frame(blocks, rate=44100, channels=2, profile=1, mpeg2=False, protect=F
     return head + u16(crc ^ (0x0101 if bad_header_crc else 0)) + body
 
 
+# The source of the audible multi-block fixture: an FFmpeg file of this repository, and which of its access units are taken.
+AUDIBLE_SOURCE = "ffmpeg-mono-faststart.m4a"
+AUDIBLE_UNITS = range(4, 20)
+
+
+def audible_mono_blocks():
+    """Raw data blocks of a mono AAC LC file that start with their single channel element, as element_region needs."""
+    import make_external_mp4_fixtures as external
+
+    data = (ROOT / "aac" / AUDIBLE_SOURCE).read_bytes()
+    units = external.tables(data)[0]
+    blocks = [data[o:o + n] for o, n in (units[i] for i in AUDIBLE_UNITS)]
+    assert all(b[0] >> 5 == 0 and len(b) >= 25 for b in blocks)
+    return blocks
+
+
+def audible_provenance(data):
+    """The provenance record of crc-blocks-audible.aac."""
+    source = (ROOT / "aac" / AUDIBLE_SOURCE).read_bytes()
+    return {"description": "Protected ADTS frames of four raw data blocks written around blocks of an FFmpeg file. Not an encoder's output.", "bytes": len(data),
+            "sha256": hashlib.sha256(data).hexdigest(), "reproducible": True, "note": "Written by the script from the committed source; running it again gives the same bytes.",
+            "derived": {"from": f"../{AUDIBLE_SOURCE}", "tool": "scripts/fixtures/make_mp4_fixtures.py", "source_sha256": hashlib.sha256(source).hexdigest(),
+                        "access_units": [AUDIBLE_UNITS.start, AUDIBLE_UNITS.stop - 1]}}
+
+
 def adts_fixtures():
     out = []
 
@@ -1642,6 +1668,15 @@ def adts_fixtures():
         [["aac.crc-mismatch", "2 ADTS frames fail the CRC check"]],
         {"ADTS/Frame[2]/CRC/Check": "mismatch", "ADTS/Frame[3]/Raw Data Block CRC[1]/Check": "mismatch"},
         ffprobe_streams=False)
+
+    blocks = audible_mono_blocks()
+    data, rows = concat([adts_frame(blocks[i:i + 4], rate=48000, channels=1, protect=True) for i in range(0, len(blocks), 4)])
+    add("crc-blocks-audible", "Protected frames of four raw data blocks each, every block and header CRC correct: the blocks are the access units "
+        f"{AUDIBLE_UNITS.start} to {AUDIBLE_UNITS.stop - 1} of {AUDIBLE_SOURCE}, a tone, so each block differs from the others.", data, rows,
+        [stream("AAC LC", 48000, 1, "Mono", len(blocks) * 1024, vbr=True)], [],
+        {"ADTS/Frame/Raw Data Blocks": "4", "ADTS/Frame/CRC/Check": "verified", "ADTS/Frame/Raw Data Block CRC[2]/Check": "verified"},
+        ffprobe_streams=False)
+    out[-1][2]["derived"] = {"from": f"../{AUDIBLE_SOURCE}", "tool": "scripts/fixtures/make_mp4_fixtures.py"}
 
     groups = [stereo[i:i + 3] for i in range(0, 30, 3)]
     data, rows = concat([adts_frame(g) for g in groups])
@@ -1842,6 +1877,8 @@ def main():
         write_fixture(MP4, name, data, manifest)
     for name, data, manifest in adts_fixtures():
         write_fixture(ADTS, name, data, manifest)
+        if name == "crc-blocks-audible.aac":
+            (ADTS / "crc-blocks-audible.provenance.json").write_text(json.dumps(audible_provenance(data), indent=1) + "\n", encoding="utf-8")
     for directory, name, data, manifest in aac_block_fixtures.fixtures():
         write_fixture(ADTS if directory == "adts" else MP4, name, data, manifest)
     print(f"{len(fixtures)} MP4 fixtures in {MP4}, the ADTS ones in {ADTS}")
