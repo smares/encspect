@@ -1,27 +1,6 @@
 {
-  "goldens": [
-    "tests/fixtures/measurement/",
-    "tests/fixtures/alac/",
-    "tests/fixtures/tta/",
-    "tests/fixtures/matroska/",
-    "tests/fixtures/ac3/",
-    "tests/fixtures/mpeg-audio/",
-    "tests/fixtures/ogg/",
-    "tests/fixtures/flac/",
-    "tests/fixtures/musepack/",
-    "tests/fixtures/monkeys-audio/",
-    "tests/fixtures/tak/",
-    "tests/fixtures/truehd/",
-    "tests/fixtures/wavpack/"
-  ],
-  "reason": "Ultrasonic Band Power (0.5, the DSD to PCM design): every measurement golden of a stream whose search reaches 40 kHz or more gains spectrum.ultrasonicBandPower; no existing figure changes. The same key is in the goldens of the other formats' folders, which this one file covers.",
-  "added": [
-    {
-      "scope": "measurement",
-      "path": [
-        "spectrum"
-      ],
-      "key": "ultrasonicBandPower"
-    }
-  ]
+ "goldens": ["tests/fixtures/measurement/"],
+ "added": [
+  {"scope": "measurement", "path": ["spectrum", "replicatedBands"], "key": "stated"}
+ ]
 }
