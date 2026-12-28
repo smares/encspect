@@ -16,6 +16,11 @@ public sealed partial class MpegAudioParser : IFormatParser, ICodecParser
 {
     private const int SniffLimit = 1 << 20;
 
+    // The most chains the sniff judges not credible one offset after the other. Data full of header-like words has one at nearly every
+    // offset (262,144 in 1 MiB, minutes of work), where a program file has a few thousand: past this many, the search goes on from
+    // where each further one ends.
+    private const int MaxRejectedChains = 4096;
+
     // Free-format frames are found from the next matching header; 640 kbps at 32000 Hz is the
     // largest frame LAME writes, and this leaves room for Layer I.
     private const int MaxFreeFormatLength = 8192;
@@ -36,26 +41,26 @@ public sealed partial class MpegAudioParser : IFormatParser, ICodecParser
     // The codec ID of the parser and of its decoder.
     internal const string CodecId = "mpeg-audio";
 
-    // A chain of frames anywhere in the first MiB is class 90, with where it starts and how many of its
-    // frames are whole and pass the CRC their header gives (ISO/IEC 11172-3 2.4.1.4; unprotected frames
-    // have none). Another format's frames can hold a protected header at a fixed offset (an AC-3 frame of
-    // 768 bytes holds the bytes of a protected MPEG-2.5 Layer I header of 768 bytes), which chains from
-    // frame to frame: a protected chain further in than the start of the data none of whose frames passes
-    // its CRC is class 30, like a free-format chain that is not credible, which is also what data with a
-    // header-like word at a fixed period makes. Neither identifies a file (SniffResult.WeakClass): the host
-    // reports them in a finding, so a genuine but damaged stream is still pointed out. Junk passes a CRC
-    // once in 65,536 frames.
-    public SniffResult Sniff(SniffContext context)
+    // A chain of frames anywhere in the first MiB is class 90, with where it starts and how many of its frames are whole and pass
+    // the CRC their header gives (ISO/IEC 11172-3 2.4.1.4; unprotected frames have none). Other data holds headers that chain: a chain
+    // further in than the start of the data is class 90 only where it is credible, a protected one with a frame whose CRC holds (an
+    // AC-3 frame of 768 bytes holds the bytes of a protected MPEG-2.5 Layer I header of 768 bytes; junk passes a CRC once in 65,536
+    // frames), an unprotected one with well-formed frames (HoldsWellFormedFrames). A free-format chain is credible on its own test
+    // wherever it starts. Other chains are class 30 (SniffResult.WeakClass): they identify no file, and the host reports them in a
+    // finding, so a genuine but damaged stream is still pointed out.
+    public SniffResult Sniff(SniffContext context) => FindChain(new BlockReader(context.Reader), context.Reader.Start, context.Reader.End);
+
+    // The first credible chain of the data [from, end) within SniffLimit; without one, the first other chain as class 30.
+    private static SniffResult FindChain(BlockReader blocks, long from, long end)
     {
-        ByteReader reader = context.Reader;
-        var blocks = new BlockReader(reader);
         // Zero bytes before the audio are common padding and cheap to skip.
-        long start = ZeroRunEnd(blocks, reader.Start, reader.End);
-        long limit = Math.Min(reader.End, start + SniffLimit);
+        long start = ZeroRunEnd(blocks, from, end);
+        long limit = Math.Min(end, start + SniffLimit);
         SniffResult? incredible = null;
-        for (long from = reader.Start; from < limit;)
+        int rejected = 0;
+        for (long at = from; at < limit; rejected++)
         {
-            long position = FindStreamStart(blocks, from, limit, reader.End, out int freeLength);
+            long position = FindStreamStart(blocks, at, limit, end, out int freeLength);
             if (position < 0)
             {
                 break;
@@ -63,17 +68,20 @@ public sealed partial class MpegAudioParser : IFormatParser, ICodecParser
 
             blocks.TryReadUInt32(position, out uint raw);
             var header = new MpegHeader(raw);
-            (int frames, int verified, long chainEnd) = CountChain(blocks, position, header, freeLength, reader.End);
+            (int frames, int verified, long chainEnd) = CountChain(blocks, position, header, freeLength, end);
             bool credible = header.IsFreeFormat
-                ? IsCredibleFreeFormat(blocks, position, header, freeLength, reader.End)
-                : position == start || !header.IsProtected || verified > 0;
+                ? IsCredibleFreeFormat(blocks, position, header, freeLength, end)
+                : position == start || (header.IsProtected
+                    ? verified > 0
+                    : HoldsWellFormedFrames(blocks, position, header, frames, FramesNeeded(blocks, header, frames, chainEnd, end), end));
             if (credible)
             {
                 return new SniffResult(90, position, frames, verified, End: chainEnd);
             }
 
-            incredible ??= new SniffResult(SniffResult.WeakClass, position, frames, verified, header.IsFreeFormat ? "free format" : "protected, no CRC holds", chainEnd);
-            from = position + 1;
+            string reason = header.IsFreeFormat ? "free format" : header.IsProtected ? "protected, no CRC holds" : "frames not well-formed";
+            incredible ??= new SniffResult(SniffResult.WeakClass, position, frames, verified, reason, chainEnd);
+            at = rejected < MaxRejectedChains ? position + 1 : Math.Max(chainEnd, position + 1);
         }
 
         return incredible ?? SniffResult.None;
@@ -456,6 +464,11 @@ public sealed partial class MpegAudioParser : IFormatParser, ICodecParser
             }
 
             long next = FindStreamStart(blocks, stream is null ? position : position + 1, end, end, out int foundFreeLength);
+            if (stream is null && frames == 0 && next >= 0 && !build.IsContained)
+            {
+                next = SkipFalseChains(blocks, position, next, end, ref foundFreeLength);
+            }
+
             if (stream is null && frames == 0 && next > position && LeadingHeaderFrame(blocks, ZeroRunEnd(blocks, position, next), next, end) is { } headerAt)
             {
                 (junkEnd, junkFreeLength, headerStart) = (next, foundFreeLength, headerAt);
@@ -1496,7 +1509,7 @@ public sealed partial class MpegAudioParser : IFormatParser, ICodecParser
 
     // The conditions of the side information that are reported, in one place: the checks of a granule and channel as flags, and whether the
     // channels of a granule differ in block type under joint stereo. Nearly every frame has none, so they are found without allocating;
-    // SideInfoProblems expands what they flag into findings, and IsWellFormedRun asks only whether there is any.
+    // SideInfoProblems expands what they flag into findings, and IsWellFormedFrame asks only whether there is any.
     private static GranuleProblems GranuleProblemsOf(Layer3SideInfo info, int gr, int ch)
     {
         Layer3Granule g = info.Granules[gr][ch];
@@ -1555,19 +1568,20 @@ public sealed partial class MpegAudioParser : IFormatParser, ICodecParser
         info.Header.ChannelModeBits == 1 && info.Header.ModeExtension != 0 && row.Length == 2
         && (row[0].BlockTypeValue != row[1].BlockTypeValue || row[0].IsMixed != row[1].IsMixed);
 
-    internal static bool HasSideInfoProblems(Layer3SideInfo info)
+    internal static bool HasSideInfoProblems(Layer3SideInfo info, bool allowsBlockTypePairs = false)
     {
         for (int gr = 0; gr < info.Granules.Length; gr++)
         {
             for (int ch = 0; ch < info.Granules[gr].Length; ch++)
             {
-                if (GranuleProblemsOf(info, gr, ch) != GranuleProblems.None)
+                GranuleProblems ignored = allowsBlockTypePairs ? GranuleProblems.ScfsiWithShortBlocks : GranuleProblems.None;
+                if ((GranuleProblemsOf(info, gr, ch) & ~ignored) != GranuleProblems.None)
                 {
                     return true;
                 }
             }
 
-            if (StereoBlockTypesDiffer(info, info.Granules[gr]))
+            if (!allowsBlockTypePairs && StereoBlockTypesDiffer(info, info.Granules[gr]))
             {
                 return true;
             }
@@ -1701,6 +1715,46 @@ public sealed partial class MpegAudioParser : IFormatParser, ICodecParser
         }
 
         return -1;
+    }
+
+    // Where a region's first stream starts: at the first chain the frame search finds, unless the sniff accepts a later one and no
+    // chain from the first up to that one can be audio. Then it is that later one, and what lies before it (header-like words of other
+    // data) is junk. A chain can be audio where it has the version, layer and sample rate of the accepted one (that stream's own first
+    // frames, damaged ones and a header lost among them included), is free format, or has one well-formed frame (another stream before
+    // it). Without an accepted chain (a forced analysis, a damaged stream) the first chain is it.
+    private static long SkipFalseChains(BlockReader blocks, long regionStart, long first, long end, ref int freeLength)
+    {
+        SniffResult accepted = FindChain(blocks, regionStart, end);
+        if (accepted.Class <= SniffResult.WeakClass || accepted.Offset <= first || !blocks.TryReadUInt32(accepted.Offset, out uint raw))
+        {
+            return first;
+        }
+
+        var stream = new MpegHeader(raw);
+        int judged = 0;
+        for (long at = first; at >= 0 && at < accepted.Offset; at = FindStreamStart(blocks, at + 1, accepted.Offset, end, out freeLength))
+        {
+            blocks.TryReadUInt32(at, out uint found);
+            var header = new MpegHeader(found);
+            if (header.IsSameStream(stream) || header.IsFreeFormat)
+            {
+                return at;
+            }
+
+            // As in the sniff, data full of header-like words is not judged chain by chain to its end.
+            if (judged < MaxRejectedChains)
+            {
+                judged++;
+                (int frames, _, _) = CountChain(blocks, at, header, 0, end);
+                if (HoldsWellFormedFrames(blocks, at, header, frames, 1, end))
+                {
+                    return at;
+                }
+            }
+        }
+
+        FindStreamStart(blocks, accepted.Offset, accepted.Offset + 1, end, out freeLength);
+        return accepted.Offset;
     }
 
     // How many frames from position on, 1 or 2, have a channel count that the frame before them did not (wasMono) and the one after them returns from: a header damaged from two
@@ -2015,6 +2069,44 @@ public sealed partial class MpegAudioParser : IFormatParser, ICodecParser
             && (crcHolds || (protectedFrames.Count == 0 && (first.Layer == 3 || (first.Layer == 2 && HoldsLayer2Audio(blocks, position, count, freeLength)))));
     }
 
+    // How many of the count frames of a chain without a CRC must be well-formed for the sniff to accept it: three, or all of a shorter
+    // chain. Other data can cut the third frame of a chain of three (a packet header of a program stream, a chunk size of HTTP): where
+    // no header follows it and the data goes on, two are enough.
+    private static int FramesNeeded(BlockReader blocks, MpegHeader header, int count, long chainEnd, long end)
+    {
+        bool isCut = count == 3 && chainEnd < end
+            && !(blocks.TryReadUInt32(chainEnd, out uint after) && new MpegHeader(after) is { IsValid: true } next && next.IsSameStream(header));
+        return isCut ? 2 : Math.Min(3, count);
+    }
+
+    // Whether needed of the count frames of the chain at position are what their headers promise: well-formed, with their samples coded
+    // in the values a quantizer writes. Damaged frames among them do not count against a stream. Program files hold runs of 0xFF bytes,
+    // which chain as Layer I headers whose frames do not fit their allocation or hold sample codes of all ones
+    // (docs/development.md, "Program files"). Values that real encoders write (scalefactor index 63, the Layer I allocation 15) and
+    // reserved header fields say nothing here.
+    private static bool HoldsWellFormedFrames(BlockReader blocks, long position, MpegHeader header, int count, int needed, long end)
+    {
+        int good = 0;
+        for (int i = 0; i < count && good < needed; i++)
+        {
+            int length = header.FrameLength();
+            byte[] bytes = blocks.Read(position, length);
+            if (IsWellFormedFrame(bytes, header, allowsRealEncoderValues: true) && UsesOnlySampleCodes(bytes, header))
+            {
+                good++;
+            }
+
+            position += length;
+            position += ZeroBytesBefore(blocks, position, end);
+            if (blocks.TryReadUInt32(position, out uint raw) && new MpegHeader(raw) is { IsValid: true } following)
+            {
+                header = following;
+            }
+        }
+
+        return count > 0 && good >= needed;
+    }
+
     // Whether every one of count well-formed Layer II frames from position allocates bits to some subband, and there are at least three of them: a
     // frame without a CRC whose allocation codes audio and whose coded samples fit the frame and name possible sample combinations is more
     // than a header repeating at a distance, where the zero bytes of padding would make a silent frame and random bytes one with grouped sample codewords no combination of samples gives (TwoLAME and Xing write scalefactor index 63, so it says nothing).
@@ -2040,7 +2132,7 @@ public sealed partial class MpegAudioParser : IFormatParser, ICodecParser
                 }
             }
 
-            if (!allocates || audio.End > length * 8 || !HasValidGroupedCodes(blocks.Read(position, length), audio))
+            if (!allocates || audio.End > length * 8 || !UsesOnlySampleCodes(blocks.Read(position, length), header.WithFrameLength(length)))
             {
                 return false;
             }
@@ -2052,11 +2144,52 @@ public sealed partial class MpegAudioParser : IFormatParser, ICodecParser
         return true;
     }
 
-    // Whether every codeword of the grouped samples (three samples in 5, 7 or 10 bits where the quantizer has 3, 5 or 9 levels) is below the
-    // cube of the levels, as the combinations of three samples are: the other values no encoder writes, and random bytes hold some in every frame.
-    private static bool HasValidGroupedCodes(byte[] frame, Layer2AudioData audio)
+    // Whether every sample codeword of a well-formed Layer I or II frame is a value its quantizer writes: below the number of levels,
+    // so never all ones where that is 2^n - 1 for n bits, and for the grouped samples of 3, 5 or 9 levels (three samples in one
+    // codeword) below the cube of the levels. Layer I: ISO/IEC 11172-3 C.1.5.1.7 (informative: "the all 1 code is used for the
+    // synchronization word"); Layer II: the numbers of levels of Tables B.2 and B.4. Random bytes and runs of 0xFF hold other values.
+    // True for Layer III, whose samples are Huffman coded.
+    private static bool UsesOnlySampleCodes(byte[] frame, MpegHeader header)
     {
-        int position = audio.SampleStart;
+        if (header.Layer == 3)
+        {
+            return true;
+        }
+
+        var bits = new BitReader(frame);
+        bool IsLevel(int width, int levels) => bits.Read(width) < levels;
+        void SkipTo(int position)
+        {
+            while (bits.Position < position)
+            {
+                bits.Read(Math.Min(31, position - bits.Position));
+            }
+        }
+
+        if (header.Layer == 1)
+        {
+            var layer1 = Layer1AudioData.Read(frame, header);
+            SkipTo(layer1.SampleStart);
+            for (int group = 0; group < 12; group++)
+            {
+                foreach ((int ch, int sb) in layer1.Coded())
+                {
+                    // Read with no samples for allocation 15: of the other subbands of external-xing-layer1's 138 frames with it, no
+                    // code is all ones that way, and 15 read as 16-bit samples puts such codes in every one of them.
+                    int allocation = layer1.Allocation[ch, sb];
+                    int width = allocation + 1;
+                    if (allocation is not (0 or Layer1AudioData.ForbiddenAllocation) && !IsLevel(width, (1 << width) - 1))
+                    {
+                        return false;
+                    }
+                }
+            }
+
+            return true;
+        }
+
+        var audio = Layer2AudioData.Read(frame, header);
+        SkipTo(audio.SampleStart);
         for (int group = 0; group < 12; group++)
         {
             for (int sb = 0; sb < audio.Subbands; sb++)
@@ -2069,23 +2202,16 @@ public sealed partial class MpegAudioParser : IFormatParser, ICodecParser
                         continue;
                     }
 
-                    int bits = Layer2AudioData.SampleBits(levels);
-                    if (levels is 3 or 5 or 9)
+                    bool isGrouped = levels is 3 or 5 or 9;
+                    int samples = isGrouped ? 1 : 3;
+                    int width = Layer2AudioData.SampleBits(levels) / samples;
+                    for (int i = 0; i < samples; i++)
                     {
-                        int code = 0;
-                        for (int i = 0; i < bits; i++)
-                        {
-                            int at = position + i;
-                            code = (code << 1) | ((frame[at >> 3] >> (7 - (at & 7))) & 1);
-                        }
-
-                        if (code >= levels * levels * levels)
+                        if (!IsLevel(width, isGrouped ? levels * levels * levels : levels))
                         {
                             return false;
                         }
                     }
-
-                    position += bits;
                 }
             }
         }
@@ -2115,11 +2241,7 @@ public sealed partial class MpegAudioParser : IFormatParser, ICodecParser
         return coverage >= 0 && 6 + coverage <= bytes.Length && Crc16.Compute(bytes.AsSpan(6, coverage), Crc16.Compute(bytes.AsSpan(2, 2))) == stored;
     }
 
-    // Whether count consecutive frames from position each hold what their headers promise: in
-    // Layers I and II audio data that fits the frame (ISO/IEC 11172-3 2.4.1.5, 2.4.1.6) without
-    // the forbidden Layer I allocation 15; in Layer III side information that fits the frame, shows
-    // none of the problems CheckSideInfo reports and declares no more main data than the frame and
-    // the reservoir before it can hold.
+    // Whether count consecutive frames from position are each well-formed (IsWellFormedFrame).
     private static bool IsWellFormedRun(BlockReader blocks, long position, int count, int freeLength)
     {
         for (int i = 0; i < count; i++)
@@ -2127,29 +2249,7 @@ public sealed partial class MpegAudioParser : IFormatParser, ICodecParser
             blocks.TryReadUInt32(position, out uint raw);
             var header = new MpegHeader(raw);
             int length = header.FrameLength(freeLength);
-            header = header.WithFrameLength(length);
-            byte[] bytes = blocks.Read(position, length);
-            bool isWellFormed;
-            if (header.Layer == 1)
-            {
-                var audio = Layer1AudioData.Read(bytes, header);
-                isWellFormed = audio.End <= length * 8
-                    && !audio.Coded().Any(c => audio.Allocation[c.Channel, c.Subband] == Layer1AudioData.ForbiddenAllocation);
-            }
-            else if (header.Layer == 2)
-            {
-                isWellFormed = Layer2AudioData.Read(bytes, header).End <= length * 8;
-            }
-            else
-            {
-                int offset = 4 + (header.IsProtected ? 2 : 0);
-                int size = Layer3SideInfo.Size(header);
-                var info = offset + size <= length ? Layer3SideInfo.Read(bytes[offset..(offset + size)], header) : null;
-                isWellFormed = info is not null && !HasSideInfoProblems(info)
-                    && info.MainDataLength <= length - offset - size + info.MainDataBegin.Value;
-            }
-
-            if (!isWellFormed)
+            if (!IsWellFormedFrame(blocks.Read(position, length), header.WithFrameLength(length), allowsRealEncoderValues: false))
             {
                 return false;
             }
@@ -2159,6 +2259,34 @@ public sealed partial class MpegAudioParser : IFormatParser, ICodecParser
         }
 
         return true;
+    }
+
+    // Whether a frame holds what its header promises: in Layers I and II audio data that fits the frame (ISO/IEC 11172-3 2.4.1.5,
+    // 2.4.1.6) without the forbidden Layer I allocation 15; in Layer III side information that fits the frame, shows none of the
+    // problems CheckSideInfo reports and declares no more main data than the frame and the reservoir before it can hold. bytes are the
+    // whole frame, and header has its length where that gives the bitrate (WithFrameLength). allowsRealEncoderValues lets pass what real
+    // streams can hold throughout: the Layer I allocation 15 where the frame fits it (Xing's tompg writes it, fixture
+    // external-xing-layer1), and the two Layer III problems that only libmad rejects (stereo block types that differ, scfsi with short
+    // blocks).
+    private static bool IsWellFormedFrame(byte[] bytes, MpegHeader header, bool allowsRealEncoderValues)
+    {
+        int length = bytes.Length;
+        if (header.Layer == 1)
+        {
+            var audio = Layer1AudioData.Read(bytes, header);
+            return audio.End <= length * 8
+                && (allowsRealEncoderValues || !audio.Coded().Any(c => audio.Allocation[c.Channel, c.Subband] == Layer1AudioData.ForbiddenAllocation));
+        }
+
+        if (header.Layer == 2)
+        {
+            return Layer2AudioData.Read(bytes, header).End <= length * 8;
+        }
+
+        int offset = 4 + (header.IsProtected ? 2 : 0);
+        int size = Layer3SideInfo.Size(header);
+        var info = offset + size <= length ? Layer3SideInfo.Read(bytes[offset..(offset + size)], header) : null;
+        return info is not null && !HasSideInfoProblems(info, allowsRealEncoderValues) && info.MainDataLength <= length - offset - size + info.MainDataBegin.Value;
     }
 
     // What a frame record keeps of the frame's bytes, in the ByteStore, to build its nodes from.

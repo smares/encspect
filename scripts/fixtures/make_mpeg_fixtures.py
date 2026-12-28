@@ -722,6 +722,59 @@ def protected_weak_chain():
     return f.finding("format.weak-candidate", f"at 0x{start:X}")
 
 
+def unprotected_weak_chain(name, extension, description, header, length, fill):
+    f = Fixture(name, extension, description, crosscheck=False)
+    f.data += junk(300, 31)
+    start = len(f.data)
+    for i in range(6):
+        f.data += header + fill(length - len(header), i)
+    f.regions.append({"name": "Data", "offset": 0, "length": len(f.data)})
+    f.finding("format.unrecognized", "No format parser")
+    return f.finding("format.weak-candidate", f"6 frames at 0x{start:X}")
+
+
+@fixture
+def unprotected_weak_chain_layer1():
+    return unprotected_weak_chain(
+        "unprotected-weak-chain-layer1",
+        ".mp1",
+        "300 bytes of pseudo-random data without 0xFF, then six times the MPEG-1 Layer I header FF FF 90 02 (288 kbps at 44100 Hz, no CRC, reserved "
+        "emphasis) over bytes 0xFF, as the tables of program files can hold: the frames have the forbidden bit allocation 15 and more samples than fit, "
+        "so the chain further in than the start of the data is not credible and does not identify the file; the finding names it.",
+        bytes.fromhex("FFFF9002"),
+        312,
+        lambda size, i: bytes([0xFF]) * size,
+    )
+
+
+@fixture
+def unprotected_weak_chain_layer2():
+    return unprotected_weak_chain(
+        "unprotected-weak-chain-layer2",
+        ".mp2",
+        "300 bytes of pseudo-random data without 0xFF, then six times the MPEG-1 Layer II header FF FD 90 00 (160 kbps at 44100 Hz, no CRC) over "
+        "pseudo-random data: the frames hold no audio data an encoder writes, so the chain further in than the start of the data is not credible and "
+        "does not identify the file; the finding names it.",
+        bytes.fromhex("FFFD9000"),
+        522,
+        lambda size, i: junk(size, 300 + i),
+    )
+
+
+@fixture
+def unprotected_weak_chain_layer3():
+    return unprotected_weak_chain(
+        "unprotected-weak-chain-layer3",
+        ".mp3",
+        "300 bytes of pseudo-random data without 0xFF, then six times the MPEG-1 Layer III header FF FB 90 00 (128 kbps at 44100 Hz, no CRC) over "
+        "pseudo-random data: the frames' side information is not consistent, so the chain further in than the start of the data is not credible and "
+        "does not identify the file; the finding names it.",
+        bytes.fromhex("FFFB9000"),
+        417,
+        lambda size, i: junk(size, 400 + i),
+    )
+
+
 # --- Layer I audio data ------------------------------------------------------------------------
 
 
