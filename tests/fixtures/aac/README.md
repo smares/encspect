@@ -6,15 +6,15 @@ MP4 and AAC.
 
 Scripts of `scripts/fixtures` that write this folder (docs/development.md): `make_mp4_fixtures.py`, `aac_block_fixtures.py`, `make_protection_fixtures.py`, `make_external_aac_fixtures.py`, `make_external_protection_fixtures.py`, `make_external_mp4_fixtures.py`, `make_external_mpeg_in_mp4_fixtures.py`, `make_ffmpeg91_aac_fixtures.py`, `import_macos_aac_fixtures.py`, `import_windows_aac_fixtures.py`.
 
-- Fixtures: 150.
-- With a manifest: 150, of which without a description: 0.
+- Fixtures: 152.
+- With a manifest: 152, of which without a description: 0.
 - Without a manifest: 0.
 
 Subfolders: [`adts`](adts/README.md), [`apple`](apple/README.md), [`hydrogenaudio`](hydrogenaudio/README.md), [`sample-kit`](sample-kit/README.md).
 
 Back to the [index of the folders](../README.md).
 
-## Written by an encoder (150)
+## Written by an encoder (152)
 
 - [`apple-aace-m4a-cbr-mono44.m4a`](apple-aace-m4a-cbr-mono44.m4a): MP4; encoder: `afconvert -f m4af -d aace -s 0 -b 32000 pcm/mono44.wav {out}`.
   - afconvert -f m4af -d aace -s 0 -b 32000 pcm/mono44.wav {out} on the deterministic signal of wma_signals.py (pcm/mono44.wav).
@@ -445,6 +445,12 @@ Back to the [index of the folders](../README.md).
 - [`xaac-switched-cut-preroll-one.m4a`](xaac-switched-cut-preroll-one.m4a): MP4; encoder: `make_usac_fixtures.py --derive xaac-switched-random-access`.
   - xaac-switched-random-access.m4a cut at its access unit 45 (the 46th; numbers count from 0) with a one-unit pre-roll, its access unit 43 (a linear prediction unit stating Previous Core 1; make_usac_fixtures.py --derive): the first access unit depends on state before the pre-roll that the pre-roll does not rebuild, so it starts from the stand-in filter of ISO/IEC 23003-3 7.13.12: written, and what may depend on it is left out of the measurements (start-up filter, decode.preroll-state-unknown).
   - Alongside: [manifest](xaac-switched-cut-preroll-one.expected.json), [report](xaac-switched-cut-preroll-one.report.json), [decode golden](xaac-switched-cut-preroll-one.decode.json).
+- [`xaac-switched-preroll-ends-fd-fd.m4a`](xaac-switched-preroll-ends-fd-fd.m4a): MP4; encoder: `make_usac_fixtures.py --derive xaac-switched-random-access`.
+  - xaac-switched-random-access.m4a's access units from its unit 0 (frequency domain) on, five of them, with that unit's pre-roll rebuilt from its access units 43 (a linear prediction unit stating Previous Core 1) and 2 (a frequency domain unit; make_usac_fixtures.py --derive): the frequency domain frame ends what the first leaves unknown, so only what eSBR carries over is left out (start-up filter) and there is no finding (numbers count from 0).
+  - Alongside: [manifest](xaac-switched-preroll-ends-fd-fd.expected.json), [report](xaac-switched-preroll-ends-fd-fd.report.json), [decode golden](xaac-switched-preroll-ends-fd-fd.decode.json).
+- [`xaac-switched-preroll-ends-fd-lpd.m4a`](xaac-switched-preroll-ends-fd-lpd.m4a): MP4; encoder: `make_usac_fixtures.py --derive xaac-switched-random-access`.
+  - xaac-switched-random-access.m4a's access units from its unit 45 (linear prediction) on, five of them, with that unit's pre-roll rebuilt from its access units 43 (a linear prediction unit stating Previous Core 1) and 2 (a frequency domain unit; make_usac_fixtures.py --derive): the frequency domain frame ends what the first leaves unknown, so only what eSBR carries over is left out (start-up filter) and there is no finding (numbers count from 0).
+  - Alongside: [manifest](xaac-switched-preroll-ends-fd-lpd.expected.json), [report](xaac-switched-preroll-ends-fd-lpd.report.json), [decode golden](xaac-switched-preroll-ends-fd-lpd.decode.json).
 - [`xaac-switched-random-access.m4a`](xaac-switched-random-access.m4a): MP4; encoder: `xaacenc -aot:42 -usac:0 -ccfl_idx:3 -br:32000 -rap:1000`.
   - xaacenc -aot:42 -usac:0 -ccfl_idx:3 -br:32000 -rap:1000 on a synthetic three-second stereo signal (make_usac_fixtures.py: noise, tones and clicks): both cores with a random access point every second, so the 46th access unit is independent and carries two pre-roll access units, the first of the frequency domain core, which the analyzer reports as breaking the syntax. Observed in this file, written by xaacenc of libxaac at commit 2fbadd57bca4: each pre-roll access unit's auLen equals the size of the unit before the independent one (512 bytes), the frequency domain unit reads to its end only with more bytes than that (zero-padded, other such files complete after 10 to 46 more), and the analyzer reads the unit as cut off inside its auLen (ISO/IEC 23003-3 Table 71 and 7.18.2); the other files of this encoder were not examined beyond that; the encoder's output differs from run to run, so this file is committed and the two xaac-switched-cut-preroll files derive from it.
   - Alongside: [manifest](xaac-switched-random-access.expected.json), [report](xaac-switched-random-access.report.json), [decode golden](xaac-switched-random-access.decode.json).

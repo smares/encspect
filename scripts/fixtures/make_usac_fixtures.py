@@ -199,12 +199,16 @@ CUT_PREROLL = {
 
 # Cuts of xaac-switched-random-access (the units are numbered from 0, as in the manifests' descriptions) at its independent unit 45 (a linear prediction unit), with the audio pre-roll rebuilt from the access units of the numbers given: unit 43 is an
 # independent linear prediction unit that states Previous Core 1, unit 2 a frequency domain unit, unit 3 a linear prediction unit after it (it states Previous Core 0).
-# name -> (the committed file, unit, the pre-roll units, frame length, channels). The first has a linear prediction frame, a frequency domain frame and a linear prediction frame that
+# name -> (the committed file, unit, the pre-roll units, the access units the file ends before (None: the source's end), frame length, channels). The first has a linear prediction frame, a frequency domain frame and a linear prediction frame that
 # starts from its own filter: only what eSBR carries over is left out of the measurements. The second has the first unit only, so unit 0 depends on state before the pre-roll: it is written and left out of the measurements. (The carry of unit 43 is
-# short, so the first does not tell the rule that a frame of the frequency domain core ends the taint of the frame before it from its absence; UsacLpdWithheldTests holds the rule.)
+# short, so the first tells the rule that a frame of the frequency domain core ends the taint of the frame before it from its absence only by a first unit that follows a linear prediction
+# frame: the two files that end with a frequency domain frame hold it for a first unit of either core. xaac-switched-preroll-ends-fd-lpd is the source's unit 45 (linear prediction) with units 43 and 2 as its
+# pre-roll, xaac-switched-preroll-ends-fd-fd its unit 0 (frequency domain) with the same two, and the four units after it.
 PREROLL_PICKS = {
-    "xaac-switched-cut-preroll": ("xaac-switched-random-access", 45, [43, 2, 3], 2048, 2),
-    "xaac-switched-cut-preroll-one": ("xaac-switched-random-access", 45, [43], 2048, 2),
+    "xaac-switched-cut-preroll": ("xaac-switched-random-access", 45, [43, 2, 3], None, 2048, 2),
+    "xaac-switched-cut-preroll-one": ("xaac-switched-random-access", 45, [43], None, 2048, 2),
+    "xaac-switched-preroll-ends-fd-lpd": ("xaac-switched-random-access", 45, [43, 2], 50, 2048, 2),
+    "xaac-switched-preroll-ends-fd-fd": ("xaac-switched-random-access", 0, [43, 2], 5, 2048, 2),
 }
 
 
@@ -369,10 +373,11 @@ def derive(out):
         config, units = read_units(out / f"{source}.m4a")
         (out / f"{name}.m4a").write_bytes(mp4(config, preroll_copies(units, at)[at:], 48000, frame, channels))
         print(f"{name}: {len(units) - at} access units")
-    for name, (source, at, picks, frame, channels) in PREROLL_PICKS.items():
+    for name, (source, at, picks, end, frame, channels) in PREROLL_PICKS.items():
         config, units = read_units(out / f"{source}.m4a")
-        (out / f"{name}.m4a").write_bytes(mp4(config, preroll_picks(units, at, picks)[at:], 48000, frame, channels))
-        print(f"{name}: {len(units) - at} access units")
+        cut = preroll_picks(units, at, picks)[at:end]
+        (out / f"{name}.m4a").write_bytes(mp4(config, cut, 48000, frame, channels))
+        print(f"{name}: {len(cut)} access units")
     for name, (source, number, at, channels) in PVC_MODE_3.items():
         data = (out / f"{source}.m4a").read_bytes()
         stsz = data.index(b"stsz") + 8
