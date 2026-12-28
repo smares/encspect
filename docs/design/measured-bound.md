@@ -190,7 +190,7 @@ Each part takes its cases' `Known` out of the test. All but the last are indepen
 4. **AAC:** PVC and the chirp bands. Built; PVC shortens spans, the chirp bands lengthen some. The failed header and the MPEG Surround parameters are not built (above).
 5. **WMA Professional, GSM 6.10 and the cut Matroska file.** Built.
     - Left out after one damaged frame in WMA. Medians at 200 places for each fixture, lost and failed frame: WMA Standard 46 ms and 46 ms; WMA Professional 43 ms and 43 ms, and in its 32 kbit/s mode 0.66 s after a failed one. At most: WMA Standard 151 ms (its first packet lost) and 64 ms; WMA Professional 0.12 s and 0.09 s, but in its 32 kbit/s mode 1.11 s and 1.17 s.
-6. **mp3HD's numbering.**
+6. **mp3HD's numbering.** Designed in [mp3hd.md](mp3hd.md#11-numbering-after-lost-or-repeated-mp3-frames).
 7. **WavPack 3.** Built.
 8. **WMA Voice and xHE-AAC's ACELP,** after part 1, with its helper.
 
