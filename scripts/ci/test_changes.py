@@ -372,6 +372,11 @@ class ChangesTests(unittest.TestCase):
         self.assertEqual(len(json.loads(limited["test-matrix"])), 1)
         self.assertEqual(self.outputs("workflow_dispatch", "all", ""), self.outputs("workflow_dispatch", "", ""))
 
+    def test_the_random_damages_run_in_the_nightly_run_and_a_full_manual_run_only(self):
+        for event, platform, shard, expected in (("pull_request", "", "", "false"), ("push", "", "", "false"), ("schedule", "", "", "true"),
+                                                 ("workflow_dispatch", "all", "", "true"), ("workflow_dispatch", "linux-x64", "", "false"), ("workflow_dispatch", "", "rest", "false")):
+            self.assertEqual(self.outputs(event, platform, shard)["random-damage"], expected, (event, platform, shard))
+
     def test_the_platforms_a_manual_run_offers_are_the_six(self):
         text = (changes.ROOT / ".github" / "workflows" / "ci.yml").read_text(encoding="utf-8")
         options = re.search(r"^        options: \[(.*)\]$", text, re.MULTILINE).group(1).split(", ")

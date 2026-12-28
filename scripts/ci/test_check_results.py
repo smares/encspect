@@ -38,6 +38,13 @@ class CheckResultsTests(unittest.TestCase):
         n["changes"]["outputs"]["pipeline"] = "false"
         self.assertEqual(check_results.verdict(n), [])
 
+    def test_a_job_of_the_nightly_run_is_skipped_when_the_pipeline_changed(self):
+        n = needs(**{"a": "success", "random-damage": "skipped"})
+        n["changes"]["outputs"]["pipeline"] = "true"
+        self.assertEqual(check_results.verdict(n), [])
+        n["changes"]["outputs"]["random-damage"] = "true"
+        self.assertEqual(len(check_results.verdict(n)), 1)
+
     def test_failure_and_cancellation_fail(self):
         self.assertEqual(len(check_results.verdict(needs(a="failure", b="cancelled"))), 2)
 
