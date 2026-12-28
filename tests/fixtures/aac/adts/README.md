@@ -18,7 +18,7 @@ Back to the [index of the folders](../../README.md).
 
 - [`crc-blocks-audible.aac`](crc-blocks-audible.aac): AAC; derived from `../ffmpeg-mono-faststart.m4a` by `scripts/fixtures/make_mp4_fixtures.py`.
   - Protected frames of four raw data blocks each, every block and header CRC correct: the blocks are the access units 4 to 19 of ffmpeg-mono-faststart.m4a, a tone, so each block differs from the others.
-  - Alongside: [manifest](crc-blocks-audible.expected.json), [report](crc-blocks-audible.report.json), [provenance](crc-blocks-audible.provenance.json).
+  - Alongside: [manifest](crc-blocks-audible.expected.json), [report](crc-blocks-audible.report.json), [decode golden](crc-blocks-audible.decode.json), [provenance](crc-blocks-audible.provenance.json).
 
 ## Origin not recorded (131)
 
