@@ -451,8 +451,10 @@ public sealed partial class MpegAudioParser : IFormatParser, ICodecParser
                 {
                     freeLength = newFreeLength;
                     stream = header;
-                    long limit = Math.Min(end, blocks.StretchEnd(at));
-                    Entry frame = AddFrame(state, regionState, at, limit, header, freeLength, limit < Math.Min(end, at + header.FrameLength(freeLength)));
+                    long outerEnd = at + header.FrameLength(freeLength);
+                    long swallowed = HeaderAt(blocks, blocks.Hop(outerEnd), header, end) is { } after ? SwallowedFrame(blocks, at, header, after, end) : -1;
+                    long limit = Math.Min(swallowed >= 0 ? swallowed : end, blocks.StretchEnd(at));
+                    Entry frame = AddFrame(state, regionState, at, limit, header, freeLength, limit < Math.Min(end, outerEnd), isInDoubt: swallowed >= 0);
                     audio = frame.IsVbrHeader ? null : header;
                     StreamChanged(current, header, FindingNode(frame));
                     FreeFormat(header, freeLength);
@@ -1888,8 +1890,9 @@ public sealed partial class MpegAudioParser : IFormatParser, ICodecParser
     private static MpegHeader? HeaderAt(BlockReader blocks, long position, MpegHeader stream, long end) =>
         position + 4 <= end && blocks.TryReadUInt32(position, out uint raw) && new MpegHeader(raw) is { IsValid: true } header && header.IsSameStream(stream) ? header : null;
 
-    // Where a frame longer than the one before (the stream's first frame: than the one after) holds the next one: a header of the stream at the old spacing, whose frame ends where another starts, as a damaged bitrate index
-    // that doubles the length leaves it. -1 where there is none.
+    // Where a frame longer than the one before (a stream's first frame: than the one after) holds the next one: a header of the stream at the old spacing, whose frame ends
+    // no later than the outer one and where another frame starts, as a damaged bitrate index that doubles the length leaves it. A false header in the audio data that states
+    // the outer frame's own length would end where the next frame does, past the outer one. -1 where there is none.
     private static long SwallowedFrame(BlockReader blocks, long position, MpegHeader header, MpegHeader was, long end)
     {
         if (header.IsFreeFormat || header.FrameLength() <= was.FrameLength() + was.SlotSize)
@@ -1902,7 +1905,7 @@ public sealed partial class MpegAudioParser : IFormatParser, ICodecParser
         {
             long inner = blocks.Advance(position, unpadded + (padding * was.SlotSize));
             if (inner < end && blocks.TryReadUInt32(inner, out uint raw) && new MpegHeader(raw) is { IsValid: true, IsFreeFormat: false } found && found.IsSameStream(header)
-                && blocks.Hop(inner + found.FrameLength()) is var after && (after >= end || StartsFrame(blocks, after, found, end)))
+                && blocks.Hop(inner + found.FrameLength()) is var after && after <= blocks.Hop(position + header.FrameLength()) && (after >= end || StartsFrame(blocks, after, found, end)))
             {
                 return inner;
             }
