@@ -20,6 +20,7 @@ skipped dependency.
 import argparse
 import datetime
 import fnmatch
+import itertools
 import json
 import os
 import pathlib
@@ -464,7 +465,10 @@ def split_by_mac(unit_tests, matrix):
     both jobs would be skipped on purpose."""
     if unit_tests and not matrix:
         raise SystemExit("the unit tests are wanted and no platform and shard is left")
-    return [e for e in matrix if e["rid"] not in MAC_PLATFORMS], [e for e in matrix if e["rid"] in MAC_PLATFORMS]
+    # A full manual run has both Macs: in turn, so that jobs waiting for one kind of runner do not hold up all of the other kind.
+    kinds = [[e for e in matrix if e["rid"] == rid] for rid in MAC_PLATFORMS]
+    macs = [e for pair in itertools.zip_longest(*kinds) for e in pair if e]
+    return [e for e in matrix if e["rid"] not in MAC_PLATFORMS], macs
 
 
 def only(flags, os_list, shards, platform, shard):

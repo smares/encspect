@@ -447,6 +447,7 @@ class ChangesTests(unittest.TestCase):
         outputs, matrix = self.matrices("workflow_dispatch")
         self.assertEqual({rid for rid, _ in matrix["mac-test-matrix"]}, set(changes.MAC_PLATFORMS))
         self.assertEqual(len(matrix["mac-test-matrix"]), 2 * len(names) - len(nightly))
+        self.assertEqual([rid for rid, _ in matrix["mac-test-matrix"]][:4], [*changes.MAC_PLATFORMS] * 2)
 
     def test_a_pull_request_a_push_and_a_run_without_macs_have_no_job_for_them(self):
         for event, platform, shard in (("pull_request", "", ""), ("push", "", ""), ("workflow_dispatch", "linux-x64", "")):
