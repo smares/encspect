@@ -4,6 +4,7 @@
 The jobs are those of the nightly run 52083332970 (attempt 1), as GitHub listed them, cut to the fields the script reads.
 """
 
+import datetime
 import pathlib
 import sys
 import unittest
@@ -24,16 +25,19 @@ FAILED = job("unit tests (ubuntu-26.04, timing-decoders-c)", "failure", 10000918
 GATE = job("all checks passed", "failure", 1000095000, 4)
 
 
-def run(status="completed", conclusion="failure", attempt=1):
-    return {"status": status, "conclusion": conclusion, "run_attempt": attempt}
+NOW = datetime.datetime(2026, 12, 28, 18, 0, tzinfo=datetime.timezone.utc)
+
+
+def run(status="completed", conclusion="failure", attempt=1, ended="2026-12-28T15:00:00Z"):
+    return {"status": status, "conclusion": conclusion, "run_attempt": attempt, "updated_at": ended}
 
 
 class RerunDroppedTests(unittest.TestCase):
-    def test_only_a_finished_red_first_attempt_is_looked_at(self):
-        self.assertTrue(rerun_dropped.restartable(run()))
+    def test_only_a_red_first_attempt_that_ended_three_hours_ago_is_looked_at(self):
+        self.assertTrue(rerun_dropped.restartable(run(), NOW))
         for other in (run(status="in_progress", conclusion=None), run(status="queued", conclusion=None), run(conclusion="cancelled"),
-                      run(conclusion="success"), run(attempt=2)):
-            self.assertFalse(rerun_dropped.restartable(other), other)
+                      run(conclusion="success"), run(attempt=2), run(ended="2026-12-28T15:00:01Z")):
+            self.assertFalse(rerun_dropped.restartable(other, NOW), other)
 
     def test_a_read_github_fails_to_serve_is_tried_three_times_and_a_restart_once(self):
         for method, tries in (("GET", 3), ("POST", 1)):
