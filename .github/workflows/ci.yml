@@ -541,6 +541,7 @@ jobs:
         if: matrix.shard == 'rest' && matrix.os == 'ubuntu-26.04'
         shell: bash
         run: |
+          export DOTNET_DbgEnableMiniDump=1 DOTNET_DbgMiniDumpType=2 "DOTNET_DbgMiniDumpName=$RUNNER_TEMP/trx/%e-%p.dmp" # As in the step above.
           status=0
           for knob in DOTNET_EnableAVX512 DOTNET_EnableAVX2 DOTNET_EnableHWIntrinsic; do
             env "$knob=0" dotnet test tests/Encspect.Tests --no-build --configuration Release \
