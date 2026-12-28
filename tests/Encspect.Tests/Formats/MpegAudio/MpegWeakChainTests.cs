@@ -66,6 +66,133 @@ public class MpegWeakChainTests
         Assert.Equal(["format.unrecognized", "format.weak-candidate"], report.Findings.Select(f => f.Code));
     }
 
+    private static byte[] Fixture(string name) => File.ReadAllBytes(Path.Combine(Fixtures.FixtureDirectory, "mpeg-audio", name));
+
+    // Frames of one header over zero bytes, with bytes of their own from an offset in the frame.
+    private static byte[] Frames(string header, int length, params (int At, byte[] Bytes)[] fields)
+    {
+        var frame = new byte[length];
+        Convert.FromHexString(header).CopyTo(frame, 0);
+        foreach ((int at, byte[] bytes) in fields)
+        {
+            bytes.CopyTo(frame, at);
+        }
+
+        return [.. Enumerable.Range(0, 6).SelectMany(_ => frame)];
+    }
+
+    private static byte[] Repeat(byte value, int count) => [.. Enumerable.Repeat(value, count)];
+
+    // Each pair differs in what one rule asks for: a sample code of all ones (Layer I, and ungrouped samples of Layer II), samples
+    // that fit the frame (Layer I allocation 14 in every subband does not), and Layer III main data that fits (part2_3_length 4095).
+    public static TheoryData<string, byte[], byte[]> Rules() => new()
+    {
+        {
+            "Layer I sample code",
+            Frames("FFFF9000", 312, (4, [0x10])),
+            Frames("FFFF9000", 312, (4, [0x10]), (36, Repeat(0xFF, 6)))
+        },
+        {
+            "Layer II sample code",
+            Frames("FFFD9000", 522, (4, [0x20])),
+            Frames("FFFD9000", 522, (4, [0x20]), (26, Repeat(0xFF, 24)))
+        },
+        {
+            "Layer I samples that fit",
+            Frames("FFFF9000", 312, (4, [0x10])),
+            Frames("FFFF9000", 312, (4, Repeat(0xEE, 32)))
+        },
+        {
+            "Layer III main data that fits",
+            Frames("FFFB9000", 417),
+            Frames("FFFB9000", 417, (6, [0x0F, 0xFF]))
+        },
+    };
+
+    [Theory]
+    [MemberData(nameof(Rules))]
+    public void AFrameThatBreaksARuleIdentifiesNothing(string rule, byte[] holds, byte[] breaks)
+    {
+        Assert.True(Sniff([.. Junk(300), .. holds]).Class == 90, rule);
+        Assert.True(Sniff([.. Junk(300), .. breaks]).Class == SniffResult.WeakClass, rule);
+    }
+
+    [Fact]
+    public void AFreeFormatLayer2ChainWithAllOnesCodesIdentifiesNothing()
+    {
+        Assert.Equal(90, Sniff(Frames("FFFD0400", 1000, (4, [0x20]))).Class);
+        Assert.Equal(SniffResult.WeakClass, Sniff(Frames("FFFD0400", 1000, (4, [0x20]), (26, Repeat(0xFF, 24)))).Class);
+    }
+
+    [Theory]
+    [InlineData(1)]
+    [InlineData(2)]
+    public void OneOrTwoWellFormedFramesAreNotEnough(int good)
+    {
+        byte[] silent = Frames("FFFF9000", 312)[..312];
+        byte[] bad = Frames("FFFF9000", 312, (4, Repeat(0xEE, 32)))[..312];
+        SniffResult result = Sniff([.. Junk(300), .. Enumerable.Range(0, 6).SelectMany(i => i < good ? silent : bad)]);
+        Assert.Equal(SniffResult.WeakClass, result.Class);
+    }
+
+    [Fact]
+    public void AStreamBehindAChainThatIsNotCredibleIsFound()
+    {
+        byte[] weak = Fixture("unprotected-weak-chain-layer1.mp1");
+        SniffResult result = Sniff([.. weak, .. Fixture("layer2/dual-channel.mp2")]);
+        Assert.Equal((90, (long)weak.Length), (result.Class, result.Offset));
+    }
+
+    // A one-color bitmap: every pixel of 10,100 holds a header that chains, more than are judged one offset after the other. The last
+    // of those chains ends inside the stream, which is found from its next frame.
+    [Fact]
+    public void AStreamBehindMoreChainsThanAreJudgedOneByOneIsFound()
+    {
+        byte[] before = [.. Enumerable.Range(1, 199).Select(i => (byte)i), .. Enumerable.Repeat(new byte[] { 0xFF, 0xFF, 0x99 }, 10_100).SelectMany(p => p)];
+        SniffResult result = Sniff([.. before, .. Fixture("external-lame-mpeg2-mono.mp3")]);
+        Assert.Equal(90, result.Class);
+        Assert.InRange(result.Offset, before.Length + 1, before.Length + 2000);
+    }
+
+    // Xing's encoder writes the Layer I allocation 15 in runs of frames (frames 3 to 77 of this file).
+    [Fact]
+    public void XingsFramesWithAllocation15AreAStream()
+    {
+        byte[] file = Fixture("external-xing-layer1.mp1");
+        var offsets = new List<int> { 0 };
+        while (offsets.Count < 79)
+        {
+            int at = offsets[^1];
+            offsets.Add(at + (((12 * 384_000 / 44_100) + ((file[at + 2] >> 1) & 1)) * 4));
+        }
+
+        SniffResult result = Sniff([.. Junk(300), .. file[offsets[3]..offsets[78]]]);
+        Assert.Equal((90, 300L), (result.Class, result.Offset));
+    }
+
+    // A program stream or a chunked transfer cuts the third frame of every chain with bytes that are not audio.
+    [Fact]
+    public void AStreamInPiecesOfLessThanThreeFramesIsFound()
+    {
+        byte[] stream = Fixture("layer2/dual-channel.mp2");
+        int frame = ((stream[2] >> 4) is var index ? 144_000 * new[] { 0, 32, 48, 56, 64, 80, 96, 112, 128, 160, 192, 224, 256, 320, 384 }[index] : 0)
+            / new[] { 44_100, 48_000, 32_000 }[(stream[2] >> 2) & 3];
+        int piece = (frame * 9) / 4;
+        byte[] pieces = [.. Junk(300), .. stream.Chunk(piece).SelectMany(c => (byte[])[.. c, .. Repeat(0xFF, frame)])];
+        SniffResult result = Sniff(pieces);
+        Assert.Equal((90, 300L), (result.Class, result.Offset));
+    }
+
+    // Stereo block types that differ, which only libmad rejects, are in nearly every frame of this stream.
+    [Fact]
+    public void AStreamOfDifferingBlockTypesIsFound()
+    {
+        byte[] file = Fixture("mp3hd/built-mp3hd-block-types-st48.mp3");
+        int tag = 10 + ((file[6] << 21) | (file[7] << 14) | (file[8] << 7) | file[9]);
+        SniffResult result = Sniff([.. Junk(300), .. file[tag..]]);
+        Assert.Equal((90, 300L), (result.Class, result.Offset));
+    }
+
     // The same frames at the start of the data are MPEG audio, as before.
     [Fact]
     public void ChainsAtTheStartOfTheDataAreTaken()
