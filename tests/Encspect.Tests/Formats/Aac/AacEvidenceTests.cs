@@ -1,3 +1,4 @@
+using System.Buffers.Binary;
 using Encspect.Core;
 using Encspect.Formats.Aac;
 using Encspect.Host;
@@ -220,6 +221,41 @@ public class AacEvidenceBoundTests
         Assert.Equal(1, (mono with { Ps = false }).OutputChannels);
         Assert.Equal(3, (mono with { Channels = 3, ChannelConfiguration = 4 }).OutputChannels);
         Assert.Equal(3, (mono with { Channels = 3, ChannelConfiguration = 4, PsFound = true }).OutputChannels);
+    }
+
+    // The configuration, not the access units, says that the second channel comes from low delay MPEG Surround parameters alone.
+    [Fact]
+    public void LowDelayMpegSurroundReadsParametricStereoWhereNoAccessUnitIsRead()
+    {
+        byte[] data = File.ReadAllBytes(Path.Combine(Fixtures.FixtureDirectory, "aac/xaac-eld-v2-44-512.m4a"));
+        int mdat = data.AsSpan().IndexOf("mdat"u8);
+        data.AsSpan(mdat + 4, BinaryPrimitives.ReadInt32BigEndian(data.AsSpan(mdat - 4)) - 8).Clear();
+
+        StreamInfo stream = Analyzer.CreateDefault().Analyze("zeroed.m4a", new MemoryStream(data)).Streams.Single();
+
+        Assert.Equal("Parametric stereo", stream.ChannelMode);
+    }
+
+    // A program config element of one channel pair element reads as the same raw data blocks do in ADTS with channel configuration 2.
+    [Theory]
+    [InlineData("aac/adts/stereo-coding.aac", "Joint stereo")]
+    [InlineData("aac/adts/cbr.aac", "Stereo")]
+    public void AChannelPairOfAProgramConfigElementReadsAsInAdts(string blocks, string expected)
+    {
+        // The ADIF header of aac/adts/adif.aac, up to its first raw data block, then the blocks without their ADTS headers.
+        byte[] adif = File.ReadAllBytes(Path.Combine(Fixtures.FixtureDirectory, "aac/adts/adif.aac"));
+        var data = new List<byte>(adif.AsSpan(0, Fixtures.LoadMpegManifest("aac/adts/adif.aac").GetProperty("units")[0][0].GetInt32()).ToArray());
+        byte[] adts = File.ReadAllBytes(Path.Combine(Fixtures.FixtureDirectory, blocks));
+        for (int at = 0; at < adts.Length;)
+        {
+            int length = ((adts[at + 3] & 3) << 11) | (adts[at + 4] << 3) | (adts[at + 5] >> 5);
+            int header = (adts[at + 1] & 1) != 0 ? 7 : 9;
+            data.AddRange(adts.AsSpan(at + header, length - header));
+            at += length;
+        }
+
+        Assert.Equal(expected, Fixtures.AnalyzeMpeg(blocks).Streams.Single().ChannelMode);
+        Assert.Equal(expected, Analyzer.CreateDefault().Analyze("blocks.aac", new MemoryStream([.. data])).Streams.Single().ChannelMode);
     }
 
     [Fact]

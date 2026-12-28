@@ -18,6 +18,7 @@ import tempfile
 
 import ffmpeg91_tool
 import make_external_aac_fixtures as external
+import joint_stereo
 
 OUT = external.OUT
 LAVC = ("FFmpeg (Lavc63.24.100)", "High")
@@ -96,7 +97,7 @@ def write_manifest(entry):
     check = {"faad": faad} if faad else {}
     manifest = external.manifest_for(name, path, command, streams, fields, findings, check, None)
     manifest["description"] = f"FFmpeg 9.1: {' '.join(command)} on {SIGNALS[signal]} (make_ffmpeg91_aac_fixtures.py)."
-    (OUT / (name + ".expected.json")).write_text(json.dumps(manifest, indent=1, ensure_ascii=False) + "\n", encoding="utf-8")
+    (OUT / (name + ".expected.json")).write_text(json.dumps(joint_stereo.apply(path, manifest), indent=1, ensure_ascii=False) + "\n", encoding="utf-8")
     pins = {pin[0]: pin[1] for pin in ffmpeg91_tool.sources()}
     provenance = {
         "description": manifest["description"],

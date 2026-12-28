@@ -467,7 +467,8 @@ public sealed partial class SpeexParser
                     Codec = Mode >= 0 ? $"Speex {header.ModeName.ToLowerInvariant()}" : "Speex",
                     SampleRate = Math.Max(0, header.Rate),
                     Channels = header.DecodedChannels,
-                    ChannelMode = header.DecodedChannels == 1 ? "Mono" : "Stereo",
+                    // Two channels are intensity stereo where packets carry its requests (code 9).
+                    ChannelMode = header.DecodedChannels == 1 ? "Mono" : _stereo > 0 ? "Joint stereo" : "Stereo",
                     ChannelLayout = header.DecodedChannels == 1 ? ChannelLayouts.Mono : ChannelLayouts.Stereo,
                     Samples = samples,
                     LostSamples = HasTime ? _lost : 0,

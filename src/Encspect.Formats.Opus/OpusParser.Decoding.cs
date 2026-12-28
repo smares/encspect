@@ -55,6 +55,7 @@ public sealed partial class OpusParser
         private long _stereoCelt;
         private readonly long[] _stereoFrames = new long[4];
         private long _silkFrames;
+        private bool _hasSilkStereo;
         private long _redundantFrames;
         private long _rangeOverruns;
         private readonly CategorySeriesBuilder _blockUsage = new("Block Sizes", BlockSizeCategories, "frame", concept: GraphConcept.BlockSwitching);
@@ -71,6 +72,11 @@ public sealed partial class OpusParser
         private readonly ChunkedList<int> _lagPackets = new();
         private int _shortestPitch = int.MaxValue;
         private int _longestPitch;
+
+        // SILK codes two channels as mid and side; CELT's frames are joint unless "Stereo Coding" counts them as left/right.
+        private bool CodesTogether => _hasSilkStereo || _stereoFrames[1] + _stereoFrames[2] + _stereoFrames[3] > 0;
+
+        private string ModeOf(OpusHead head) => CodesTogether && head.ChannelMode == ChannelLayouts.ModeName(ChannelLayouts.Stereo) ? "Joint stereo" : head.ChannelMode;
 
         private void NoteHead(MappedBytes packet, OpusHead head)
         {
@@ -168,6 +174,7 @@ public sealed partial class OpusParser
             Span<byte> blockCodes = stackalloc byte[CategorySeries.MaxValuesPerUnit];
             Span<byte> stereoCodes = stackalloc byte[CategorySeries.MaxValuesPerUnit];
             long silkFrames = 0;
+            bool silkStereo = false;
             long redundantFrames = 0;
             long celtFrames = 0;
             long transientFrames = 0;
@@ -206,6 +213,7 @@ public sealed partial class OpusParser
                     }
 
                     silkFrames += facts.HasSilk ? 1 : 0;
+                    silkStereo |= facts.HasSilk && channels == 2;
                     redundantFrames += facts.HasRedundancy ? 1 : 0;
                     if (facts.HasCelt)
                     {
@@ -240,6 +248,7 @@ public sealed partial class OpusParser
             }
 
             _silkFrames += silkFrames;
+            _hasSilkStereo |= silkStereo;
             _redundantFrames += redundantFrames;
             _celtFrames += celtFrames;
             _transientFrames += transientFrames;

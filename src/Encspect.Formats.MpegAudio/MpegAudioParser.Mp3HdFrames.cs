@@ -47,6 +47,9 @@ public sealed partial class MpegAudioParser
 
         public double AverageKbps { get; set; }
 
+        // Whether "Lossless Stereo Coding" counts a granule that is not left/right.
+        public bool CodesTogether { get; set; }
+
         // The MP3 lines past the last MP3 frame are zero, as the encoder took them. False where the MP3 stream is cut, or the header wants more than it can have
         // left out: the granules there have no lines, and their samples are lost.
         public bool IsWhole { get; set; }
@@ -656,6 +659,8 @@ public sealed partial class MpegAudioParser
                 codings[frame.Granule(g).StereoMode]++;
             }
         }
+
+        result.CodesTogether = codings[1] + codings[2] + codings[3] > 0;
 
         // Every frame can be lost: then there is no size to name.
         if (sizes.Count == 0)

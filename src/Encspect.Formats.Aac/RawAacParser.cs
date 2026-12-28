@@ -1221,7 +1221,7 @@ public sealed class RawAacParser : IFormatParser
             SampleRate = config.OutputSampleRate,
             CoreSampleRate = config.ReplicatedCoreSampleRate,
             Channels = config.OutputChannels ?? 0,
-            ChannelMode = config.ChannelMode,
+            ChannelMode = config.ChannelModeOf(found.Tally),
             ChannelLayout = config.OutputLayout,
             Samples = figures.Samples,
             LostSamples = figures.Lost,
