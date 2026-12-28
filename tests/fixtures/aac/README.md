@@ -413,7 +413,7 @@ Back to the [index of the folders](../README.md).
   - xaacenc -aot:42 -usac:1 -ccfl_idx:0 -esbr:0 -br:64000 -nf:1 -tns:1 on 1.5 s of a 440/660 Hz tone.
   - Alongside: [manifest](xaac-fd-768.expected.json), [report](xaac-fd-768.report.json), [decode golden](xaac-fd-768.decode.json).
 - [`xaac-fd-config-change.m4a`](xaac-fd-config-change.m4a): MP4; encoder: `xaacenc -aot:42 -usac:1 -ccfl_idx:1 -esbr:0 -br:24000 -rap:1000 -nf:1`.
-  - xaacenc -aot:42 -usac:1 -ccfl_idx:1 -esbr:0 -br:24000 -rap:1000 -nf:1, and the same with -nf:0 from its access unit 28 (numbers count from 0) on, on the same synthetic three-second voiced signal at 16 kHz (make_usac_fixtures.py, JOINED): the configuration changes (noise filling) at a unit that states it in its audio pre-roll; MeasuredBoundTests damages that unit; the encoder's output differs from run to run, so this file is committed.
+  - xaacenc -aot:42 -usac:1 -ccfl_idx:1 -esbr:0 -br:24000 -rap:1000 -nf:1, and the same with -nf:0 from its access unit 14 (numbers count from 0) on, on the same synthetic three-second voiced signal at 16 kHz (make_usac_fixtures.py, JOINED): the configuration changes (noise filling) at a unit that states it in its audio pre-roll; MeasuredBoundTests damages that unit; the encoder's output differs from run to run, so this file is committed.
   - Alongside: [manifest](xaac-fd-config-change.expected.json), [report](xaac-fd-config-change.report.json), [decode golden](xaac-fd-config-change.decode.json).
 - [`xaac-fd-mono.m4a`](xaac-fd-mono.m4a): MP4; encoder: `xaacenc -aot:42 -usac:1 -ccfl_idx:1 -esbr:0 -br:32000 -nf:1 -tns:1`.
   - xaacenc -aot:42 -usac:1 -ccfl_idx:1 -esbr:0 -br:32000 -nf:1 -tns:1 on 1.5 s of a 440/660 Hz tone.

@@ -1,5 +1,5 @@
 {
- "description": "xaacenc -aot:42 -usac:1 -ccfl_idx:1 -esbr:0 -br:24000 -rap:1000 -nf:1, and the same with -nf:0 from its access unit 28 (numbers count from 0) on, on the same synthetic three-second voiced signal at 16 kHz (make_usac_fixtures.py, JOINED): the configuration changes (noise filling) at a unit that states it in its audio pre-roll; MeasuredBoundTests damages that unit; the encoder's output differs from run to run, so this file is committed.",
+ "description": "xaacenc -aot:42 -usac:1 -ccfl_idx:1 -esbr:0 -br:24000 -rap:1000 -nf:1, and the same with -nf:0 from its access unit 14 (numbers count from 0) on, on the same synthetic three-second voiced signal at 16 kHz (make_usac_fixtures.py, JOINED): the configuration changes (noise filling) at a unit that states it in its audio pre-roll; MeasuredBoundTests damages that unit; the encoder's output differs from run to run, so this file is committed.",
  "encoder": {
   "command": [
    "xaacenc",
@@ -198,63 +198,63 @@
   ],
   [
    null,
-   2332
-  ],
-  [
-   null,
-   768
-  ],
-  [
-   null,
-   768
-  ],
-  [
-   null,
-   768
-  ],
-  [
-   null,
-   768
-  ],
-  [
-   null,
-   768
-  ],
-  [
-   null,
-   768
-  ],
-  [
-   null,
-   768
-  ],
-  [
-   null,
-   768
-  ],
-  [
-   null,
-   768
-  ],
-  [
-   null,
-   768
-  ],
-  [
-   null,
-   768
-  ],
-  [
-   null,
-   768
-  ],
-  [
-   null,
-   768
-  ],
-  [
-   null,
    2331
+  ],
+  [
+   null,
+   768
+  ],
+  [
+   null,
+   768
+  ],
+  [
+   null,
+   768
+  ],
+  [
+   null,
+   768
+  ],
+  [
+   null,
+   768
+  ],
+  [
+   null,
+   768
+  ],
+  [
+   null,
+   768
+  ],
+  [
+   null,
+   768
+  ],
+  [
+   null,
+   768
+  ],
+  [
+   null,
+   768
+  ],
+  [
+   null,
+   768
+  ],
+  [
+   null,
+   768
+  ],
+  [
+   null,
+   768
+  ],
+  [
+   null,
+   2332
   ],
   [
    null,

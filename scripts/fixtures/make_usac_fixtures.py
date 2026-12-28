@@ -54,7 +54,7 @@ CASES = {
 
 # Two encodes of the voiced signal that differ in their configuration (noise filling), the second taking over at a unit with its audio pre-roll, which states it: a change of
 # configuration inside one stream. name -> (the options of both, the option of the first, the option of the second, the access unit, seconds).
-JOINED = {"xaac-fd-config-change": (["-usac:1", "-ccfl_idx:1", "-esbr:0", "-br:24000", "-rap:1000"], "-nf:1", "-nf:0", 28, 3)}
+JOINED = {"xaac-fd-config-change": (["-usac:1", "-ccfl_idx:1", "-esbr:0", "-br:24000", "-rap:1000"], "-nf:1", "-nf:0", 14, 3)}
 
 # The cases whose signal is longer than two seconds: name -> seconds.
 SECONDS = {"xaac-mps212-lpd": 3, "xaac-lpd-random-access": 3, "xaac-switched-random-access": 3, "xaac-switched-random-access-no-sbr": 3}

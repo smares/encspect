@@ -747,7 +747,7 @@ def description(command, name=None):
         return (f"{' '.join(command)} on a synthetic three-second voiced signal at 16 kHz (make_usac_fixtures.py: harmonics of a swinging pitch, gated, in noise): both cores without SBR with a random access "
                 "point every second (access units 14, 28 and 42 carry pre-roll units); MeasuredBoundTests damages units of it; the encoder's output differs from run to run, so this file is committed.")
     if command[0] == "xaacenc" and name == "xaac-fd-config-change":
-        return (f"{' '.join(command)}, and the same with -nf:0 from its access unit 28 (numbers count from 0) on, on the same synthetic three-second voiced signal at 16 kHz (make_usac_fixtures.py, JOINED): "
+        return (f"{' '.join(command)}, and the same with -nf:0 from its access unit 14 (numbers count from 0) on, on the same synthetic three-second voiced signal at 16 kHz (make_usac_fixtures.py, JOINED): "
                 "the configuration changes (noise filling) at a unit that states it in its audio pre-roll; MeasuredBoundTests damages that unit; the encoder's output differs from run to run, so this file is committed.")
     if command[0] == "xaacenc" and name == "xaac-switched-random-access":
         return (f"{' '.join(command)} on a synthetic three-second stereo signal (make_usac_fixtures.py: noise, tones and clicks): both cores with a random access point every second, so the 46th "

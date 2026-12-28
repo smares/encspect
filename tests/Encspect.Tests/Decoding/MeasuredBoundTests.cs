@@ -133,7 +133,7 @@ public partial class MeasuredBoundTests(ITestOutputHelper output)
     [InlineData("aac/xaac-switched-random-access-no-sbr.m4a", "usac", DamageKind.FailedPacket, 14, 50)]
     [InlineData("aac/xaac-switched-random-access-no-sbr.m4a", "usac", DamageKind.FlippedUnit, 28, 79)]
     // The configuration really changes at a unit that fails its checksum: it is not known until the next pre-roll states it.
-    [InlineData("aac/xaac-fd-config-change.m4a", "usac", DamageKind.FailedPacket, 28, -1)]
+    [InlineData("aac/xaac-fd-config-change.m4a", "usac", DamageKind.FailedPacket, 14, -1)]
     internal void WhatIsMeasuredAfterThisDamageIsTheUndamagedDecode(string file, string codec, DamageKind kind, int unit, int bit)
     {
         var bench = new DamageBench(Path.GetFileName(file), File.ReadAllBytes(Path.Combine(Fixtures.FixtureDirectory, file)), codec) { Bits = bit < 0 ? null : [bit] };
