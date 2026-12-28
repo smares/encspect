@@ -165,16 +165,14 @@ internal sealed record AacConfig
     private bool IsPceChannelPair => !IsUsac && ChannelConfiguration == 0
         && Layout is [Speaker.FrontLeft, Speaker.FrontRight] or [Speaker.SideLeft, Speaker.SideRight] or [Speaker.BackLeft, Speaker.BackRight];
 
-    public string? ChannelMode => HasPs ? "Parametric stereo"
-        : HasLdMpsUpmix ? AacTables.ChannelMode(2)
+    // USAC's pair with a mono core (stereoConfigIndex 1) has no residual: the second channel comes from MPEG Surround 2-1-2 parameters alone, as with low delay MPEG Surround.
+    private bool HasUsacParametricPair => Channels == 2 && UsacLayout is { } usac && usac.Elements.Any(e => e.StereoConfigIndex == 1);
+
+    public string? ChannelMode => HasPs || HasLdMpsUpmix || HasUsacParametricPair ? "Parametric stereo"
         : IsPceChannelPair ? AacTables.ChannelMode(2)
         : ChannelConfiguration == 0 ? (Channels is { } count ? $"{Counts.Of(count, "channel", "channels")}" : null)
         : AacTables.ChannelMode(ChannelConfiguration);
 
-    // The channel mode of a stream whose channel pairs have been read: joint stereo where one of them is coded together, else parametric stereo where a
-    // second channel comes from parameters.
-    public string? ChannelModeOf(CodingTally? tally) => tally is null || ChannelMode != AacTables.ChannelMode(2) ? ChannelMode
-        : tally.CodesTogether ? "Joint stereo"
-        : tally.CodesParametrically ? "Parametric stereo"
-        : ChannelMode;
+    // The channel mode of a stream whose channel pairs have been read: joint stereo where one of them is coded together.
+    public string? ChannelModeOf(CodingTally? tally) => tally is { CodesTogether: true } && ChannelMode == AacTables.ChannelMode(2) ? "Joint stereo" : ChannelMode;
 }

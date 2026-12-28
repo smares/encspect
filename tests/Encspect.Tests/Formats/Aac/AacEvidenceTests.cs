@@ -1,3 +1,4 @@
+using System.Buffers.Binary;
 using Encspect.Core;
 using Encspect.Formats.Aac;
 using Encspect.Host;
@@ -220,6 +221,19 @@ public class AacEvidenceBoundTests
         Assert.Equal(1, (mono with { Ps = false }).OutputChannels);
         Assert.Equal(3, (mono with { Channels = 3, ChannelConfiguration = 4 }).OutputChannels);
         Assert.Equal(3, (mono with { Channels = 3, ChannelConfiguration = 4, PsFound = true }).OutputChannels);
+    }
+
+    // The configuration, not the access units, says that the second channel comes from low delay MPEG Surround parameters alone.
+    [Fact]
+    public void LowDelayMpegSurroundReadsParametricStereoWhereNoAccessUnitIsRead()
+    {
+        byte[] data = File.ReadAllBytes(Path.Combine(Fixtures.FixtureDirectory, "aac/xaac-eld-v2-44-512.m4a"));
+        int mdat = data.AsSpan().IndexOf("mdat"u8);
+        data.AsSpan(mdat + 4, BinaryPrimitives.ReadInt32BigEndian(data.AsSpan(mdat - 4)) - 8).Clear();
+
+        StreamInfo stream = Analyzer.CreateDefault().Analyze("zeroed.m4a", new MemoryStream(data)).Streams.Single();
+
+        Assert.Equal("Parametric stereo", stream.ChannelMode);
     }
 
     // A program config element of one channel pair element reads as the same raw data blocks do in ADTS with channel configuration 2.
