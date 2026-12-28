@@ -47,14 +47,41 @@ internal sealed class Mp3HdNumbering
         _isFollowed = new bool[frames.Length];
     }
 
-    // Per MP3 frame its offset, null where none is known, and whether the checks were followed with it. Proven is set where numbers must be proven: needsProof
-    // (the MP3 stream has not the size the data give it), or a search changed an offset.
-    public static (int?[] Offsets, bool[] IsFollowed, bool[]? Proven) Run(Mp3HdUnitFrame[] frames, ChunkedList<Mp3HdFrame> lossless, int? last, bool isFirstKnown, bool needsProof,
+    // Per MP3 frame its offset, null where none is known. Proven is set where numbers must be proven: needsProof (the MP3 stream has not the size the data give
+    // it), or a search changed an offset. Change is the first number at which a search found the frames to be numbered anew, and by how much the offset changed
+    // there, Changes how many such places there are.
+    internal sealed record Outcome(int?[] Offsets, bool[]? Proven, (int Unit, int By)? Change, int Changes);
+
+    public static Outcome Run(Mp3HdUnitFrame[] frames, ChunkedList<Mp3HdFrame> lossless, int? last, bool isFirstKnown, bool needsProof,
         CancellationToken cancellation)
     {
         var numbering = new Mp3HdNumbering(frames, lossless, last, isFirstKnown, cancellation) { _needsProof = needsProof };
         numbering.FollowOffsets();
-        return (numbering._offsets, numbering._isFollowed, numbering._needsProof ? numbering.Prove() : null);
+        (var change, int changes) = numbering.Anew();
+        return new(numbering._offsets, numbering._needsProof ? numbering.Prove() : null, change, changes);
+    }
+
+    // A number that only the table or the distance gives is no change, and neither is one of theirs that the checks confirm.
+    private ((int Unit, int By)? First, int Count) Anew()
+    {
+        (int Unit, int By)? first = null;
+        int count = 0;
+        int present = 0;
+        for (int j = 0; j < _frames.Length; j++)
+        {
+            if (_offsets[j] is { } offset && j + offset >= 0 && _isFollowed[j] && offset != present)
+            {
+                if (offset != _frames[j].Proposed)
+                {
+                    first ??= (j + offset, offset - present);
+                    count++;
+                }
+
+                present = offset;
+            }
+        }
+
+        return (first, count);
     }
 
     // What the check of a granule says when MP3 frame j has offset d: -1 where it fails, else the bits of it that can tell this offset from another, 0 where

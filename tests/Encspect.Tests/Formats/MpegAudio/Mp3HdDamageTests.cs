@@ -1,4 +1,5 @@
 using System.Collections;
+using System.Text.RegularExpressions;
 using Encspect.Core;
 using Encspect.Formats.MpegAudio;
 using Encspect.Formats.MpegAudio.Mp3Hd;
@@ -119,6 +120,8 @@ public class Mp3HdDamageTests(ITestOutputHelper output)
     [InlineData("external-mp3hd-sparse-5s-st44.mp3", "removed and doubled", 42, 204343)]
     [InlineData("external-mp3hd-sparse-5s-st44.mp3", "cut inside", 42, 215863)]
     [InlineData("external-mp3hd-sparse-5s-st44.mp3", "inserted", 3, 233719)]
+    // An MP3 frame with damaged Huffman data says nothing of the numbers: compared, its failed check would end the proofs around it.
+    [InlineData("external-mp3hd-sparse-5s-st44.mp3", "removed, another with an undefined table", 156, 213559)]
     // Data that state more samples than the MP3 frames hold are not missing frames: nothing is left out for that.
     [InlineData("external-mp3hd-sparse-250-mo32-cbr64.mp3", "sample count", 0, 8000)]
     public void Each_sign_of_damage_leaves_out_what_it_makes_doubtful(string source, string damage, int frame, int measured)
@@ -139,6 +142,7 @@ public class Mp3HdDamageTests(ITestOutputHelper output)
             "lossless start" => With(file, c => c[original.Lossless[frame].Offset] ^= 0x80),
             "start cut" => [.. file[..(int)original.Mp3[0].Offset], .. file[(int)End(original.Mp3[frame])..]],
             "sample count" => WithSampleCount(file, original.SampleCount, 1200),
+            "removed, another with an undefined table" => Damage(WithSideInfo(file, original.Mp3[frame], "undefined table"), "frame removed", original.Mp3, 42),
             _ => WithSideInfo(file, original.Mp3[frame], damage),
         };
         (Dictionary<long, int[]> actual, List<(long First, long Samples)> spans, _) = Decode(damaged);
@@ -175,22 +179,30 @@ public class Mp3HdDamageTests(ITestOutputHelper output)
     [InlineData("external-mp3hd-sparse-5s-st44.mp3", "frame zeroed", 7)]
     [InlineData("external-mp3hd-mo48-cbr64.mp3", "bytes inserted", 1)]
     [InlineData("external-mp3hd-silence-st44.mp3", "bytes inserted", 1)]
+    // Twice, two frames apart: the frames between get a number from the distance alone, which is no ground to count frames as repeated after them.
+    [InlineData("external-mp3hd-mo48-cbr64.mp3", "bytes inserted twice", 1)]
     public void Numbers_that_no_search_changes_are_not_reported(string source, string damage, int every)
     {
         Original original = Original.Read(source);
         for (int i = 1; i < original.Mp3.Length; i += every)
         {
-            byte[] damaged = Damage(original.File, damage, original.Mp3, i);
+            byte[] damaged = damage == "bytes inserted twice" ? original.File : Damage(original.File, damage, original.Mp3, i);
             if (damage == "bytes inserted")
             {
                 int at = (int)(original.Mp3[i].Offset + (original.Mp3[i].Length / 2));
                 damaged = [.. original.File[..at], .. new byte[1400], .. original.File[at..]];
             }
+            else if (damage == "bytes inserted twice" && i + 2 < original.Mp3.Length)
+            {
+                int at = (int)(original.Mp3[i].Offset + (original.Mp3[i].Length / 2));
+                int then = (int)(original.Mp3[i + 2].Offset + (original.Mp3[i + 2].Length / 2));
+                damaged = [.. original.File[..at], .. new byte[1400], .. original.File[at..then], .. new byte[1400], .. original.File[then..]];
+            }
 
             Report report = Analyzer.CreateDefault().Analyze("damaged.mp3", new MemoryStream(damaged));
 
-            // The frame that the inserted bytes split may be lost, and is then the one that is missing.
-            Assert.All(report.Findings.Where(f => f.Code == "mp3hd.frames-renumbered"), f => Assert.True(damage != "frame zeroed" && f.Message.Contains("1 MP3 frame is missing"), $"{i}: {f.Message}"));
+            // A frame that the inserted bytes split may be lost, and is then missing; none is repeated, and no more than those around them are missing.
+            Assert.All(report.Findings.Where(f => f.Code == "mp3hd.frames-renumbered"), f => Assert.True(damage != "frame zeroed" && Regex.IsMatch(f.Message, ": [1-3] MP3 frames? (is|are) missing"), $"{i}: {f.Message}"));
         }
     }
 

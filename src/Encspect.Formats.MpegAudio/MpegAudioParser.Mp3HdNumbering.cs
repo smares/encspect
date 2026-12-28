@@ -36,8 +36,8 @@ public sealed partial class MpegAudioParser
             : null;
         bool isFirstKnown = state.Build.Frames[first].IsVbrHeader || last == 0;
         Mp3HdUnitFrame[] frames = UnitFrames(state, first, files, proposal);
-        (int?[] offsets, bool[] isFollowed, bool[]? proven) = Mp3HdNumbering.Run(frames, lossless, last, isFirstKnown, isSizeOff, state.Context!.CancellationToken);
-        return AtNumbers(frames, files, offsets, isFollowed, proven, isSizeOff && last is { } known ? (long)known + files.Count : null);
+        Mp3HdNumbering.Outcome found = Mp3HdNumbering.Run(frames, lossless, last, isFirstKnown, isSizeOff, state.Context!.CancellationToken);
+        return AtNumbers(files, found, isSizeOff && last is { } known ? (long)known + files.Count : null);
     }
 
     private static Mp3HdUnitFrame[] UnitFrames(StreamState state, int first, List<(int Index, bool FollowsGap)> files, List<int> proposal)
@@ -65,15 +65,12 @@ public sealed partial class MpegAudioParser
     }
 
     // Each frame at its number: numbers left out get none, and a number given twice keeps its first frame.
-    private static Mp3HdNumbers AtNumbers(Mp3HdUnitFrame[] frames, List<(int Index, bool FollowsGap)> files, int?[] offsets, bool[] isFollowed, bool[]? proven,
-        long? frameCount)
+    private static Mp3HdNumbers AtNumbers(List<(int Index, bool FollowsGap)> files, Mp3HdNumbering.Outcome found, long? frameCount)
     {
+        (int?[] offsets, bool[]? proven, (int Unit, int By)? change, int changes) = found;
         var audio = new List<int>();
         var units = new List<bool>();
         int lastNumbered = Array.FindLastIndex(offsets, o => o is not null);
-        (int Unit, int By)? change = null;
-        int changes = 0;
-        int present = 0;
         for (int j = 0; j < files.Count; j++)
         {
             if (offsets[j] is not { } offset || j + offset < 0)
@@ -89,18 +86,6 @@ public sealed partial class MpegAudioParser
             }
 
             int u = j + offset;
-            // A number that only the table or the distance gives is no finding, and neither is one of theirs that the checks confirm.
-            if (isFollowed[j] && offset != present)
-            {
-                if (offset != frames[j].Proposed)
-                {
-                    change ??= (u, offset - present);
-                    changes++;
-                }
-
-                present = offset;
-            }
-
             if (u < audio.Count)
             {
                 continue;
