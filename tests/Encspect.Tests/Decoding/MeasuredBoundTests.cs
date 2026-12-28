@@ -139,6 +139,8 @@ public partial class MeasuredBoundTests(ITestOutputHelper output)
     [Theory]
     [InlineData("mpeg-audio/external-lame-crc-tag.mp3", "mpeg-audio", DamageKind.FlippedUnit, 12, 378)]
     [InlineData("mpeg-audio/external-lame380w-cbr.mp3", "mpeg-audio", DamageKind.FlippedUnit, 50, 1557)]
+    // Two packets lost: what the decoder writes right after the second gap is compared where the first one has moved it.
+    [InlineData("asf/external-windows-wma92-cbr-stereo-44k-192.wma", "wma", DamageKind.LostPacket, 4, 97705, 6)]
     internal void WhatIsMeasuredAfterThisSeededDamageIsTheUndamagedDecode(string file, string codec, DamageKind kind, int unit, int seed, int second = 0)
     {
         DamageBench bench = Bench(Path.Combine(Fixtures.FixtureDirectory, file), codec);

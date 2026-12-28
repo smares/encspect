@@ -388,6 +388,8 @@ internal sealed class DamageBench
             return apart * 32768.0;
         }
 
+        // By how much the positions of the damaged decode are behind, as the matched unit before the one compared has it.
+        long behind = 0;
         for (int u = 0; u < match.Units.Length; u++)
         {
             Frame unit = intact.Frames[u];
@@ -416,10 +418,10 @@ internal sealed class DamageBench
                 isCompared[at] = true;
                 double apart = Apart(at, i);
 
-                // Right after a gap a decoder may first write what is left of the audio before it, at the positions that follow.
-                if (apart > Bound && other!.FollowsGap && at < intact.Length)
+                // Right after a gap a decoder may first write what is left of the audio before it, at the positions that follow. A gap before this one has moved those.
+                if (apart > Bound && other!.FollowsGap && at + behind >= 0 && at + behind < intact.Length)
                 {
-                    apart = Math.Min(apart, Apart(at, at));
+                    apart = Math.Min(apart, Apart(at, at + behind));
                 }
 
                 most = Math.Max(most, apart);
@@ -434,6 +436,7 @@ internal sealed class DamageBench
                 }
             }
 
+            behind = other is null ? behind : unit.First + unit.Samples - other.First - other.Samples;
             Trace?.Invoke(FormattableString.Invariant($"{u} at {unit.First}+{unit.Samples} (file {unit.Start}) from {other?.First}{(isDamaged ? " damaged" : "")}{(other?.FollowsGap == true ? " after a gap" : "")}: {most:F2} LSB, {measured} of {written} measured"));
         }
 
