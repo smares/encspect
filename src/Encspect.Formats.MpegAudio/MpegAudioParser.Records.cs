@@ -157,6 +157,7 @@ public sealed partial class MpegAudioParser
         (BlockReader blocks, FindingCollector findings, BuildContext build) = (state.Blocks, state.Findings, state.Build);
         RegionState region = AddRegion(state, root, start, end);
         int frames = 0;
+        int oddMode = 0;
         long position = start;
         while (position < end)
         {
@@ -166,18 +167,37 @@ public sealed partial class MpegAudioParser
             {
                 long recordEnd = position + RecordBytes(header);
                 long limit = Math.Min(end, recordEnd);
+                bool isInDoubt = false;
                 // A record that lost bytes ends where the next one starts.
-                if (recordEnd < end && !IsRecordAt(blocks, recordEnd, end, header)
-                    && FindRecord(blocks, position + 4, recordEnd, end, header, isStrict: true) is var cut and >= 0)
+                if (recordEnd < end && !IsRecordAt(blocks, recordEnd, end, header))
                 {
-                    limit = cut;
+                    // As in ParseSegment: what shows the damage of a frame without a CRC-16.
+                    isInDoubt = !header.IsProtected && FindRecord(blocks, recordEnd, end, end, header, isStrict: false) >= 0;
+                    if (FindRecord(blocks, position + 4, recordEnd, end, header, isStrict: true) is var cut and >= 0)
+                    {
+                        limit = cut;
+                    }
+                }
+
+                if (!header.IsProtected)
+                {
+                    if (oddMode == 0 && build.RecordStream is { } before && before.IsMono != header.IsMono)
+                    {
+                        oddMode = OddModeRun(blocks, position, header, before.IsMono, end, (p, of) => p + RecordBytes(of));
+                    }
+
+                    if (oddMode > 0)
+                    {
+                        oddMode--;
+                        isInDoubt = true;
+                    }
                 }
 
                 // Which bytes a record shorter than its length has lost, its frame's or its filling's, cannot be told, so the frame is read as cut: before
                 // another record, and also before the end of the data, where a file that lost bytes looks like one that was cut off.
                 long frameEnd = position + FrameBytes(header);
                 bool isShort = limit >= frameEnd && limit < recordEnd;
-                Entry frame = AddFrame(state, region, position, Math.Min(limit, frameEnd), header, 0, limit < Math.Min(end, frameEnd), isShort);
+                Entry frame = AddFrame(state, region, position, Math.Min(limit, frameEnd), header, 0, limit < Math.Min(end, frameEnd), isShort, isInDoubt);
                 if (build.RecordStream is not { } previous)
                 {
                     CheckRateField(state, header);

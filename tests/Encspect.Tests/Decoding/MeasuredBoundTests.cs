@@ -43,7 +43,7 @@ public class MeasuredBoundTests(ITestOutputHelper output)
         new("Layer I", "mpeg-audio", OwnChecks, ["mpeg-audio/external-cro2-stereo.mp1", "mpeg-audio/external-*.mp1", "dcc-studio/*.mpp"]),
         new("Layer II", "mpeg-audio", OwnChecks, ["mpeg-audio/external-ffmpeg-mp2.mp2", "mpeg-audio/external-*.mp2", "mpeg-audio/layer2/external-philips-*.mp2", "mpeg-audio/layer2/external-mctoolame-*.mp2"]),
         new("Layer III", "mpeg-audio", OwnChecks, ["mpeg-audio/external-lame-crc.mp3", "mpeg-audio/external-*.mp3"]),
-        new("Layer III in free format", "mpeg-audio", OwnChecks, ["mpeg-audio/external-lame-free-format.mp3"], 24020),
+        new("Layer III in free format", "mpeg-audio", OwnChecks, ["mpeg-audio/external-lame-free-format.mp3"]),
         new("AAC", "aac", Packets, ["aac/ffmpeg-lc.m4a", "aac/apple-lc-*.m4a", "aac/faac-3.0*.m4a", "aac/fdkaac-lc*.m4a", "aac/ffmpeg-*.m4a", "aac/windows-lc-*.m4a"]),
         new("AAC in ADTS", "aac", OwnChecks, ["aac/adts/crc-blocks.aac", "aac/adts/ltp*.aac", "aac/adts/main-prediction*.aac", "aac/adts/crc-*.aac", "aac/adts/coupling*.aac", "aac/adts/intensity-noise.aac"]),
         new("HE-AAC", "aac", Packets, ["aac/windows-he-m4a-cbr-st44.m4a", "aac/apple-he*.m4a", "aac/fdkaac-he*.m4a", "aac/windows-he*.m4a", "aac/faac-*-he*.m4a"]),
@@ -101,6 +101,10 @@ public class MeasuredBoundTests(ITestOutputHelper output)
     [InlineData("matroska/external-mkvmerge-eac3.mka", "e-ac-3", DamageKind.FailedPacket, 0, 17)]
     [InlineData("matroska/external-mkvmerge-ac3.mka", "ac-3", DamageKind.FailedPacket, 0, 42)]
     [InlineData("dts/external-ffmpeg-5.1-48k-768k.dts", "dts", DamageKind.FlippedUnit, 20, 49)]
+    // The padding bit: the frame is one byte short, and the frames after it reach back over the byte that is left over.
+    [InlineData("mpeg-audio/external-lame-nogap-second.mp3", "mpeg-audio", DamageKind.FlippedUnit, 16, 22)]
+    // A lost frame makes its predecessor look twice as long.
+    [InlineData("mpeg-audio/external-lame-free-format.mp3", "mpeg-audio", DamageKind.ZeroedUnit, 18, -1)]
     internal void WhatIsMeasuredAfterThisDamageIsTheUndamagedDecode(string file, string codec, DamageKind kind, int unit, int bit)
     {
         var bench = new DamageBench(Path.GetFileName(file), File.ReadAllBytes(Path.Combine(Fixtures.FixtureDirectory, file)), codec) { Bits = bit < 0 ? null : [bit] };
@@ -109,6 +113,19 @@ public class MeasuredBoundTests(ITestOutputHelper output)
 
         Assert.True(outcome.LargestInStep <= DamageRule.MaximumLsb, string.Create(CultureInfo.InvariantCulture, $"{outcome.LargestInStep:F1} LSB off"));
         Assert.InRange(outcome.Uncompared, 0, MaximumUncompared);
+    }
+
+    // Layer III frames after a damaged one that read main data out of its bytes: one that fails its CRC-16 and one that cannot be read. The seeds are flips of several bits.
+    [Theory]
+    [InlineData("mpeg-audio/external-lame-crc-tag.mp3", "mpeg-audio", 12, 378)]
+    [InlineData("mpeg-audio/external-lame380w-cbr.mp3", "mpeg-audio", 50, 1557)]
+    internal void WhatIsMeasuredAfterTheseFlippedBitsIsTheUndamagedDecode(string file, string codec, int unit, int seed)
+    {
+        var bench = new DamageBench(Path.GetFileName(file), File.ReadAllBytes(Path.Combine(Fixtures.FixtureDirectory, file)), codec);
+
+        DamageOutcome outcome = bench.Apply(new Damage(DamageKind.FlippedUnit, unit, seed));
+
+        Assert.True(outcome.LargestInStep <= DamageRule.MaximumLsb, string.Create(CultureInfo.InvariantCulture, $"{outcome.LargestInStep:F1} LSB off"));
     }
 
     [Theory]
@@ -142,7 +159,8 @@ public class MeasuredBoundTests(ITestOutputHelper output)
             {
                 // The first packets of an Ogg stream are its headers; a unit lost before the format is recognized makes a stream that starts later.
                 bool isPacket = kind is DamageKind.LostPacket or DamageKind.FailedPacket;
-                int from = isPacket ? 3 : kind == DamageKind.LostUnit ? 1 : 4;
+                // MPEG audio is swept from its first unit on: a stream's start there follows from its own frames alone.
+                int from = one.Codec is "mpeg-audio" or "mp3pro" or "mp3v" or "mp3surround" or "mp3hd" ? 0 : isPacket ? 3 : kind == DamageKind.LostUnit ? 1 : 4;
                 int units = isPacket ? bench.Packets : kind == DamageKind.ZeroedGsmBlock ? bench.GsmBlocks : bench.Units;
                 int count = Math.Min(isSweep ? places : CommittedPlaces, units - from);
                 for (int i = 0; i < count; i++)

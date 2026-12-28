@@ -105,11 +105,12 @@ public sealed partial class MpegAudioParser
         public SurroundScan? SurroundOf(StreamState state, int start, int end) =>
             _surroundStarts.Contains(start) ? state.Build.SurroundScans.FirstOrDefault(s => s.Records[0].Frame >= start && s.Records[0].Frame < end) : null;
 
-        public void StartStream(StreamState state, int index, Node? node, MpegHeader header)
+        public void StartStream(StreamState state, int index, Node? node, MpegHeader header, bool isVbrHeader)
         {
             Settle(state, index);
             _starts.Add(index);
-            bool isAfterGap = PendingGap && (Streams > 0 || state.Build.AreRecords) && !FollowsPadding(state, index);
+            // The first stream too: bytes before it that are no frame's can be its damaged first frames. A stream that starts with its VBR header frame starts whole.
+            bool isAfterGap = PendingGap && !isVbrHeader && !FollowsPadding(state, index);
             if (isAfterGap)
             {
                 _afterGap.Add(index);
@@ -150,7 +151,7 @@ public sealed partial class MpegAudioParser
 
         // One audio frame of the current stream: the coded lines of a walked Layer III frame (-1 where the frame was not walked), the lowest line from which its right channel
         // codes intensity positions (-1 where none does) and the granules and channels whose Huffman data ran past their part2_3_length.
-        public (int CodedLines, int Overruns, int IntensityLine, bool IsUnreadable) Feed(StreamState state, int index, long position, long available, int length, bool isComplete, MpegHeader header, MainDataPlacement? placement, int runsBefore, bool failsChecksum)
+        public (int CodedLines, int Overruns, int IntensityLine, bool IsUnreadable) Feed(StreamState state, int index, long position, long available, int length, bool isComplete, MpegHeader header, MainDataPlacement? placement, int runsBefore, WithholdReason? doubt)
         {
             if (IsDeferred)
             {
@@ -254,8 +255,9 @@ public sealed partial class MpegAudioParser
                         IsWalked = !lent.IsEmpty && !isUnreadable,
                         IsUnreadable = isUnreadable || lent.IsEmpty,
                         IsDamaged = (facts.Problems & WalkProblems.HuffmanOverrun) != 0,
-                        FailsChecksum = failsChecksum,
-                        FollowsGap = FollowsGapAt(StreamStart, PendingGap, first0),
+                        FailsChecksum = doubt == WithholdReason.ChecksumFailed,
+                        IsInDoubt = doubt == WithholdReason.DamagedData,
+                        FollowsGap = PendingGap,
                     });
                 }
             }
@@ -278,8 +280,9 @@ public sealed partial class MpegAudioParser
                     {
                         IsWalked = isReadable && !lent.IsEmpty,
                         IsUnreadable = !isReadable || lent.IsEmpty,
-                        FailsChecksum = failsChecksum,
-                        FollowsGap = FollowsGapAt(StreamStart, PendingGap, first0),
+                        FailsChecksum = doubt == WithholdReason.ChecksumFailed,
+                        IsInDoubt = doubt == WithholdReason.DamagedData,
+                        FollowsGap = PendingGap,
                     });
                 }
             }
@@ -287,10 +290,6 @@ public sealed partial class MpegAudioParser
             PendingGap = false;
             return (codedLines, overruns, intensityLine, isLost);
         }
-
-        // Bytes between a VBR header frame and the first audio frame are no lost frame, as leading junk is none; after a lost or failed first frame the host marks the
-        // next one itself.
-        private bool FollowsGapAt(int start, bool isPending, long firstSample) => isPending && (firstSample > 0 || _afterGap.Contains(start));
 
         // Decides a held stream from the frame records before end.
         public void Settle(StreamState state, int end)
@@ -368,7 +367,11 @@ public sealed partial class MpegAudioParser
                     return;
                 }
 
-                FeedLayer3(Session, state, entry, header, position, header.Samples, FollowsGapAt(StreamStart, isPending, position));
+                if (FeedLayer3(Session, state, entry, header, position, header.Samples, isPending))
+                {
+                    frames.Set(i, entry with { IsInDoubt = true });
+                }
+
                 position += header.Samples;
                 isPending = false;
             }
@@ -444,7 +447,7 @@ public sealed partial class MpegAudioParser
                     long firstSample = position;
                     position += header.Samples;
                     PairedFrame? pair = plan is not null && state.Build.Extension is { IsDecodable: true } extension && extension.StreamStart == start ? extension.Find(entry.Offset) : null;
-                    if (FeedLayer2(session, state, entry, header, plan, pair, firstSample, FollowsGapAt(start, isPending || state.Build.FollowsLoss(entry.Offset), firstSample)))
+                    if (FeedLayer2(session, state, entry, header, plan, pair, firstSample, isPending || state.Build.FollowsLoss(entry.Offset)))
                     {
                         frames.Set(i, entry with { IsUnreadable = true });
                     }
@@ -534,7 +537,8 @@ public sealed partial class MpegAudioParser
                     IsWalked = isReadable,
                     IsUnreadable = !isReadable,
                     FailsChecksum = entry.FailsCrc || pair is { FailsCrc: true } || state.Build.FailsContainerCheck(entry.Offset, entry.Length),
-                    FollowsGap = FollowsGapAt(start, isPending || state.Build.FollowsLoss(entry.Offset), firstSample),
+                    IsInDoubt = entry.IsInDoubt,
+                    FollowsGap = isPending || state.Build.FollowsLoss(entry.Offset),
                 });
                 isPending = false;
             }
@@ -577,6 +581,7 @@ public sealed partial class MpegAudioParser
                 Mp3ProPlan? plan = pro is { IsMp3Pro: true } ? new Mp3ProPlan(pro, state.Build.Store) : null;
                 PlusVScan? plusV = state.Build.PlusVScans.FirstOrDefault(p => p.FirstFrame >= start && p.FirstFrame < end);
                 PlusVPlan? plus = plusV is { IsCoreAlone: false } ? new PlusVPlan(plusV, state.Build.Store) : null;
+                (List<long> failed, List<long> unread) = plan is not null ? BadElements(pro!, frames) : ([], []);
                 IDecodeSession? session = null;
                 bool isPending = _afterGap.Contains(start);
                 long position = 0;
@@ -647,20 +652,72 @@ public sealed partial class MpegAudioParser
                         spatial.Current = surround!.FindRecord(i);
                     }
 
-                    FeedLayer3(session, state, entry, header, firstSample, header.Samples * scale, FollowsGapAt(start, isPending || state.Build.FollowsLoss(entry.Offset), firstSample), spatial is not null);
+                    // A frame that holds the start of a failed or invalid mp3PRO element is left out whole, core included, as one whose own CRC fails or as one in doubt (docs/design/measured-bound.md).
+                    if (StartsIn(failed, entry))
+                    {
+                        frames.Set(i, frames[i] with { HoldsFailedElement = true });
+                    }
+
+                    if (StartsIn(unread, entry))
+                    {
+                        frames.Set(i, frames[i] with { HoldsUnreadElement = true });
+                    }
+
+                    if (FeedLayer3(session, state, frames[i], header, firstSample, header.Samples * scale, isPending || state.Build.FollowsLoss(entry.Offset), spatial is not null))
+                    {
+                        frames.Set(i, frames[i] with { IsInDoubt = true });
+                    }
+
                     isPending = false;
                 }
             }
         }
 
-        private void FeedLayer3(IDecodeSession session, StreamState state, in Entry entry, MpegHeader header, long firstSample, int samples, bool followsGap, bool takesHeaderFrame = false)
+        // Where the elements that fail their CRC start, and where those start that cannot be read although their CRC holds (it covers only an element's first bits), in ascending
+        // order. An element of a frame whose main data are not available, as of the encoders' frame near the end with a main_data_begin of all ones (docs/design/mp3pro.md), is not
+        // where it was looked for, so it says nothing about the frame it was read from.
+        private static (List<long> Failed, List<long> Unread) BadElements(Mp3ProScan pro, ChunkedList<Entry> frames)
+        {
+            var failed = new List<long>();
+            var unread = new List<long>();
+            for (int r = 0; r < pro.Records.Count; r++)
+            {
+                SbrRecord record = pro.Records[r];
+                if (!record.HasElement || !frames[record.Frame].HasMainData)
+                {
+                    continue;
+                }
+
+                if ((record.Flags & SbrFlags.CrcFailed) != 0)
+                {
+                    failed.Add(record.Offset);
+                }
+                else if (record.FindingReason == SbrReason.ReadFailed)
+                {
+                    unread.Add(record.Offset);
+                }
+            }
+
+            failed.Sort();
+            unread.Sort();
+            return (failed, unread);
+        }
+
+        private static bool StartsIn(List<long> starts, in Entry entry)
+        {
+            int at = starts.BinarySearch(entry.Offset);
+            at = at < 0 ? ~at : at;
+            return at < starts.Count && starts[at] < entry.Offset + entry.Length;
+        }
+
+        private bool FeedLayer3(IDecodeSession session, StreamState state, in Entry entry, MpegHeader header, long firstSample, int samples, bool followsGap, bool takesHeaderFrame = false)
         {
             int length = (int)entry.Length;
             long file = state.Build.Map?.FileOf(entry.Offset) ?? entry.Offset;
             if (entry.IsTruncated || length > _frame.Length)
             {
                 session.Decode(new CodedFrame(new MappedBytes(ReadOnlyMemory<byte>.Empty, file), "Frame", firstSample, samples) { IsUnreadable = true });
-                return;
+                return false;
             }
 
             int channels = header.IsMono ? 1 : 2;
@@ -691,14 +748,17 @@ public sealed partial class MpegAudioParser
             }
 
             bool isUnreadable = (facts.Problems & (WalkProblems.Unreadable | WalkProblems.PartsExceedData)) != 0;
+            WithholdReason? doubt = state.Build.DoubtOfMainData(entry.RunsBefore, entry.RunsAfter, entry.Offset, entry.FailsCrc || entry.HoldsFailedElement || state.Build.FailsContainerCheck(entry.Offset, entry.Length), entry.IsInDoubt || entry.HoldsUnreadElement);
             session.Decode(new CodedFrame(new MappedBytes(_frame.AsMemory(0, length), file), "Frame", firstSample, samples)
             {
                 IsWalked = !lent.IsEmpty && !isUnreadable,
                 IsUnreadable = isUnreadable || lent.IsEmpty,
                 IsDamaged = (facts.Problems & WalkProblems.HuffmanOverrun) != 0,
-                FailsChecksum = entry.FailsCrc || state.Build.FailsContainerCheck(entry.Offset, entry.Length) || state.Build.RunsFailContainerCheck(entry.RunsBefore, entry.RunsAfter),
+                FailsChecksum = doubt == WithholdReason.ChecksumFailed,
+                IsInDoubt = doubt == WithholdReason.DamagedData,
                 FollowsGap = followsGap,
             });
+            return isUnreadable;
         }
 
         private bool FeedLayer2(IDecodeSession session, StreamState state, in Entry entry, MpegHeader header, MultichannelPlan? plan, PairedFrame? pair, long firstSample,
@@ -747,6 +807,7 @@ public sealed partial class MpegAudioParser
                     IsWalked = isReadable && !lent.IsEmpty,
                     IsUnreadable = !isReadable || lent.IsEmpty,
                     FailsChecksum = entry.FailsCrc || pair is { FailsCrc: true, IsLost: false } || state.Build.FailsContainerCheck(entry.Offset, entry.Length),
+                    IsInDoubt = entry.IsInDoubt,
                     FollowsGap = followsGap,
                 });
             }

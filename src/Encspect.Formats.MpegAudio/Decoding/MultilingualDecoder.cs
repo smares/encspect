@@ -47,6 +47,7 @@ public sealed class MultilingualDecoder : IDecoder
         private bool _isLost;
         private int _withheldLeft;
         private int _dependentLeft;
+        private WithholdReason _dependentReason;
         private IPcmSink? _sink;
 
         public int Decode(in CodedFrame frame)
@@ -75,8 +76,9 @@ public sealed class MultilingualDecoder : IDecoder
 
             Synthesize(data, lent.Narrow, lent.Stride);
             int written = Write(frame, samples);
-            if (frame.FailsChecksum)
+            if (frame.Doubt is { } doubt)
             {
+                _dependentReason = doubt;
                 _dependentLeft = WithheldAfterGap;
             }
 
@@ -172,7 +174,7 @@ public sealed class MultilingualDecoder : IDecoder
 
             if (dependent > withheld)
             {
-                context.WithholdFromMeasurements(frame.FirstSample + withheld, dependent - withheld);
+                context.WithholdFromMeasurements(frame.FirstSample + withheld, dependent - withheld, _dependentReason);
             }
 
             if (withheld > 0)

@@ -298,6 +298,7 @@ Python model against `plusv.exe`, the same low band and blocks given to both, 10
 | --- | --- | --- |
 | Frames that wait for a fat block, or whose data are missing or invalid | the core upsampled, the high band faded to 0 within one block, as the specification asks (4.1, 4.1.2) | left out |
 | The mixed frame that ends the wait | yes; its first block rises from 0 instead of from the values the stream had | left out |
+| The frame after it, where the wait began with lost or invalid data | yes; its blocks start from levels the lost data set | left out |
 | Lost MP3 frames, or main data not available | no | no |
 | The frames after such a gap | not the first two of a half-rate stream (the core's 1,056 samples at twice the rate and the filter's 126 are 2,238 of 2,304), not the first of a full-rate one | from the third or second on by the first two rows |
 | A core frame whose CRC-16 fails | yes | the frame and the two after it are left out (one after it in a full-rate stream) |

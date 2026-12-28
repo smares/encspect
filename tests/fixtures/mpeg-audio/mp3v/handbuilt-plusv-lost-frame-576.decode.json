@@ -3,10 +3,11 @@
     {
       "decoding": "Decoded",
       "decodedSamples": 6912,
-      "withheldSamples": 3456,
+      "withheldSamples": 5760,
       "withheldReasons": {
         "afterGap": 2304,
-        "noFatBlock": 1152
+        "noFatBlock": 2304,
+        "damagedData": 1152
       },
       "gaps": 1,
       "isVerified": null,

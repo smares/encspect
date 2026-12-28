@@ -469,8 +469,8 @@ public class Mp3ProMutationTests
 
         StreamMeasurements measurements = report.Streams.Single(s => s.Codec is not null).Measurements!;
         Assert.Contains(report.Findings, f => f.Code == "mpeg-audio.mp3pro-crc-mismatch");
-        // The failed frame and the delayed output of it at the start of the next.
-        Assert.Equal(1152 + Mp3ProSpanTests.Delayed, measurements.WithheldByReason[WithholdReason.ChecksumFailed]);
+        // The frames of both failed elements are left out whole, core included, with what depends on their cores.
+        Assert.Equal(7874, measurements.WithheldByReason[WithholdReason.ChecksumFailed]);
         Assert.True(measurements.Gaps > 0);
     }
 

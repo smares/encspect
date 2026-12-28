@@ -171,10 +171,11 @@ public class PlusVDecoderTests
         StreamMeasurements m = Measure(name);
 
         // Nine frames, the fifth lost: the two after it depend on the core's state and are not written, the frame with the next fat block rises from silence and is left
-        // out, and the frames written and measured are the four before the loss and the last one.
+        // out with the one after it, whose levels start from its own. The frame before the lost one, whose end no header follows, is written and left out, so three are measured.
         Assert.Equal(2 * Frame, m.WithheldByReason[WithholdReason.AfterGap]);
-        Assert.Equal(Frame, m.WithheldByReason[WithholdReason.NoFatBlock]);
-        Assert.Equal(5 * Frame, m.Samples);
+        Assert.Equal(2 * Frame, m.WithheldByReason[WithholdReason.NoFatBlock]);
+        Assert.Equal(Frame, m.WithheldByReason[WithholdReason.DamagedData]);
+        Assert.Equal(3 * Frame, m.Samples);
     }
 
     [Fact]
@@ -183,7 +184,7 @@ public class PlusVDecoderTests
         StreamMeasurements m = Measure("handbuilt-plusv-cut-frame-384");
 
         Assert.True(m.WithheldByReason[WithholdReason.NoFatBlock] >= Frame);
-        Assert.Equal(4 * Frame, m.Samples);
+        Assert.Equal(3 * Frame, m.Samples);
     }
 
     [Fact]

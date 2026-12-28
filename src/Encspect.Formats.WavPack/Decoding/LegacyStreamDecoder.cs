@@ -271,6 +271,7 @@ internal sealed partial class LegacyStreamDecoder : IFrameDecoder
                     }
                     else
                     {
+                        _info.UnprovenAs = WithholdReason.ChecksumFailed;
                         _info.UnprovenReason = "the CRC of the whole stream's audio fails both with and without the correction file, which does not say where the damage is";
                     }
                 }
@@ -296,6 +297,7 @@ internal sealed partial class LegacyStreamDecoder : IFrameDecoder
             }
             else if (_isCrcFailed)
             {
+                _info.UnprovenAs = WithholdReason.ChecksumFailed;
                 _info.UnprovenReason = "the CRC of the whole stream's audio fails, which does not say where the damage is";
                 _context.AddFinding(Severity.Warning, "wavpack.legacy-crc-mismatch",
                     $"The decoded audio has the CRC {(uint)_crc:x8}, but the header stores {_header.Crc:x8}: the audio differs from what the encoder read (or the file is damaged).",
@@ -318,7 +320,10 @@ internal sealed partial class LegacyStreamDecoder : IFrameDecoder
         // The data ending early, at a code it cannot hold or read from the fill after it, is as unlocated as a CRC.
         if (!_info.HasNoSampleCount && (_hitEnd || (_isEof && _done < _total)))
         {
-            _info.UnprovenReason = "the stream's data ends before its samples are decoded, so what was decoded may be wrong from anywhere on";
+            _info.UnprovenAs = _isCrcFailed ? WithholdReason.ChecksumFailed : WithholdReason.DamagedData;
+            _info.UnprovenReason = _isCrcFailed
+                ? "the stream's data ends before its samples are decoded and the CRC of its audio fails, so what was decoded may be wrong from anywhere on"
+                : "the stream's data ends before its samples are decoded, so what was decoded may be wrong from anywhere on";
         }
     }
 

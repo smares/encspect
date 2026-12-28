@@ -94,24 +94,24 @@ public class Mp3HdDamageTests(ITestOutputHelper output)
     // frame 0, but for "lossless start". Without its rule each case measures another number of samples, and some of them measure wrong ones.
     [Theory]
     // Where the MP3 size does not fit, checks that also hold beside the frame before do not prove a number: a removed and a repeated frame of quiet streams.
-    [InlineData("external-mp3hd-sparse-5s-st44.mp3", "removed", 42, 42815)]
+    [InlineData("external-mp3hd-sparse-5s-st44.mp3", "removed", 42, 42239)]
     [InlineData("external-mp3hd-silence-st44.mp3", "doubled", 1, 0)]
     // Nor do 16 bits of checks, which a periodic signal meets under a wrong number.
-    [InlineData("external-mp3hd-chord-mo32-cbr64.mp3", "removed", 5, 191)]
+    [InlineData("external-mp3hd-chord-mo32-cbr64.mp3", "removed", 5, 0)]
     // A sample beyond 16 bits shows damage only after it: the output is held back.
     [InlineData("built-mp3hd-block-types-st48.mp3", "global gain", 5, 7679)]
     [InlineData("external-mp3hd-clicks-st44-cbr128.mp3", "main data begin", 3, 6802)]
     [InlineData("external-mp3hd-st44-cbr128.mp3", "undefined table", 1, 42181)]
-    [InlineData("external-mp3hd-clicks-st44-cbr128.mp3", "long scalefactors", 11, 9407)]
+    [InlineData("external-mp3hd-clicks-st44-cbr128.mp3", "long scalefactors", 11, 8831)]
     [InlineData("external-mp3hd-chord-mo32-cbr64.mp3", "bytes after", 1, 3777)]
     [InlineData("external-mp3hd-opposite-st44.mp3", "channel mode", 1, 5749)]
     [InlineData("external-mp3hd-one-sample-st44.mp3", "channel mode", 1, 0)]
     // The frame before the damaged one has a granule without a check.
-    [InlineData("external-mp3hd-tone-st44-cbr320.mp3", "lossless start", 8, 7103)]
+    [InlineData("external-mp3hd-tone-st44-cbr320.mp3", "lossless start", 8, 6527)]
     // A cut at the start takes the information frame, which alone says how many frames there were, so only proven numbers are measured: with the information
     // frame gone, and with two audio frames gone after it.
-    [InlineData("external-mp3hd-opposite-st44.mp3", "start cut", 0, 5951)]
-    [InlineData("external-mp3hd-clicks-st44-cbr128.mp3", "start cut", 0, 8255)]
+    [InlineData("external-mp3hd-opposite-st44.mp3", "start cut", 0, 5375)]
+    [InlineData("external-mp3hd-clicks-st44-cbr128.mp3", "start cut", 0, 7679)]
     [InlineData("external-mp3hd-sparse-60-mo32-cbr64.mp3", "start cut", 2, 0)]
     // Data that state more samples than the MP3 frames hold are not missing frames: nothing is left out for that.
     [InlineData("external-mp3hd-sparse-250-mo32-cbr64.mp3", "sample count", 0, 8000)]
