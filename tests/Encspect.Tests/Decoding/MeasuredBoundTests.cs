@@ -122,6 +122,9 @@ public class MeasuredBoundTests(ITestOutputHelper output)
     [Theory]
     [InlineData("mpeg-audio/external-lame-crc-tag.mp3", "mpeg-audio", 12, 378)]
     [InlineData("mpeg-audio/external-lame380w-cbr.mp3", "mpeg-audio", 50, 1557)]
+    // Layer I: a damaged header splits the stream, which starts again after frames that fail their CRC-16.
+    [InlineData("mpeg-audio/external-xing-layer1.mp1", "mpeg-audio", 166, 7878)]
+    [InlineData("mpeg-audio/external-xing-layer1.mp1", "mpeg-audio", 168, 81052)]
     // mp3HD: lines that damage changed can pass their check, where another check fails over bytes of the same or a neighboring frame.
     [InlineData("mpeg-audio/mp3hd/external-mp3hd-opposite-st44.mp3", "mp3hd", 6, 49257)]
     [InlineData("mpeg-audio/mp3hd/external-mp3hd-mo48-cbr64.mp3", "mp3hd", 5, 32045)]

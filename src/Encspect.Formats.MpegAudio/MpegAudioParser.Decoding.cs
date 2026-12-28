@@ -110,7 +110,10 @@ public sealed partial class MpegAudioParser
             Settle(state, index);
             _starts.Add(index);
             // The first stream too: bytes before it that are no frame's can be its damaged first frames. A stream that starts with its VBR header frame starts whole.
-            bool isAfterGap = PendingGap && !isVbrHeader && !FollowsPadding(state, index);
+            // A stream also starts after damage where the frame before it fails its CRC-16, as a damaged header splits a stream: the decoder that starts
+            // here lacks the state that the lost frames would have left, as after lost sync. A frame only cut short does not say so: a new stream cuts an intact one.
+            bool followsDamage = index > 0 && state.Build.Frames[index - 1] is { IsGap: false, FailsCrc: true };
+            bool isAfterGap = !isVbrHeader && (followsDamage || (PendingGap && !FollowsPadding(state, index)));
             if (isAfterGap)
             {
                 _afterGap.Add(index);
