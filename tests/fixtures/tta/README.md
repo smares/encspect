@@ -6,8 +6,8 @@ TTA.
 
 Scripts of `scripts/fixtures` that write this folder (docs/development.md): `make_tta_fixtures.py`, `make_external_tta_fixtures.py`.
 
-- Fixtures: 73.
-- With a manifest: 73, of which without a description: 28.
+- Fixtures: 75.
+- With a manifest: 75, of which without a description: 28.
 - Without a manifest: 0.
 
 Back to the [index of the folders](../README.md).
@@ -150,7 +150,7 @@ Back to the [index of the folders](../README.md).
   - Two whole frames: the samples are a multiple of the frame length.
   - Alongside: [manifest](built-whole-frames.expected.json), [report](built-whole-frames.report.json), [decode golden](built-whole-frames.decode.json).
 
-## Written by an encoder (28)
+## Written by an encoder (30)
 
 - [`external-11025-stereo.tta`](external-11025-stereo.tta): TTA; encoder: ffmpeg version 6.1.1-3ubuntu5 Copyright (c) 2000-2023 the FFmpeg developers (ffmpeg package of Ubuntu 24.04).
   - No description yet.
@@ -236,6 +236,12 @@ Back to the [index of the folders](../README.md).
 - [`external-libtta-24-stereo-lossywav.tta`](external-libtta-24-stereo-lossywav.tta): TTA; encoder: libtta-c 2.3 (tta console program built from libtta-c-2.3.tar.gz, SHA-256 68ba6db2d494dcd4aa6832a40952b88a3d50ca1174ab0ef1e091db16992303c7).
   - No description yet.
   - Alongside: [manifest](external-libtta-24-stereo-lossywav.expected.json), [report](external-libtta-24-stereo-lossywav.report.json), [decode golden](external-libtta-24-stereo-lossywav.decode.json), [measurements](external-libtta-24-stereo-lossywav.measure.json).
+- [`external-many-frames-16-stereo.tta`](external-many-frames-16-stereo.tta): TTA; encoder: ffmpeg version 6.1.1-3ubuntu5 Copyright (c) 2000-2023 the FFmpeg developers (ffmpeg package of Ubuntu 24.04).
+  - 18 frames of 4,179 samples at 4,000 Hz, 16-bit stereo: what a damaged frame does to the frames after it can be seen (MeasuredBoundTests).
+  - Alongside: [manifest](external-many-frames-16-stereo.expected.json).
+- [`external-many-frames-24-mono.tta`](external-many-frames-24-mono.tta): TTA; encoder: ffmpeg version 6.1.1-3ubuntu5 Copyright (c) 2000-2023 the FFmpeg developers (ffmpeg package of Ubuntu 24.04).
+  - 18 frames of 4,179 samples at 4,000 Hz, 24-bit mono: what a damaged frame does to the frames after it can be seen (MeasuredBoundTests).
+  - Alongside: [manifest](external-many-frames-24-mono.expected.json).
 
 ## Other files
 
