@@ -411,6 +411,10 @@ FIXTURES = [
      [stream("xHE-AAC (USAC)", 48000, 2, "Stereo", 2048, True, None)], {ASC + "/Audio Object Type": "42 (USAC)"}, [["aac.usac-preroll-unit-invalid", "an audio pre-roll element whose access unit breaks the syntax"]],
      {"skip": {"ffprobe": "ffmpeg 6.1 does not implement audio object type 42 and lists no stream; MP4Box lists the samples instead.",
                "faad": "faad2 2.11 does not read USAC configurations."}}),
+    ("xaac-switched-random-access-no-sbr", ".m4a", ["xaacenc", "-aot:42", "-usac:0", "-ccfl_idx:1", "-esbr:0", "-br:24000", "-rap:1000"],
+     [stream("xHE-AAC (USAC)", 16000, 1, "Mono", 1024, True, None)], {ASC + "/Audio Object Type": "42 (USAC)"}, [],
+     {"skip": {"ffprobe": "ffmpeg 6.1 does not implement audio object type 42 and lists no stream; MP4Box lists the samples instead.",
+               "faad": "faad2 2.11 does not read USAC configurations."}}),
     ("xaac-switched-cut-preroll", ".m4a", ["make_usac_fixtures.py", "--derive", "xaac-switched-random-access"],
      [stream("xHE-AAC (USAC)", 48000, 2, "Stereo", 2048, True, None)], {ASC + "/Audio Object Type": "42 (USAC)"}, [],
      {"skip": {"ffprobe": "ffmpeg 6.1 does not implement audio object type 42 and lists no stream; MP4Box lists the samples instead.",
@@ -735,6 +739,9 @@ def description(command, name=None):
     if command[0] == "xaacenc" and name == "xaac-mps212-lpd":
         return (f"{' '.join(command)} on a synthetic three-second stereo signal (make_usac_fixtures.py: noise, tones and clicks): MPEG Surround 2-1-2 on the linear prediction domain core with a random access "
                 "point every second; UsacStartUpIndependenceTests cuts it at its access units 43 and 44; the encoder's output differs from run to run, so this file is committed.")
+    if command[0] == "xaacenc" and name == "xaac-switched-random-access-no-sbr":
+        return (f"{' '.join(command)} on a synthetic three-second voiced signal at 16 kHz (make_usac_fixtures.py: harmonics of a swinging pitch, gated, in noise): both cores without SBR with a random access "
+                "point every second (access units 14, 28 and 42 carry pre-roll units); MeasuredBoundTests damages units of it; the encoder's output differs from run to run, so this file is committed.")
     if command[0] == "xaacenc" and name == "xaac-switched-random-access":
         return (f"{' '.join(command)} on a synthetic three-second stereo signal (make_usac_fixtures.py: noise, tones and clicks): both cores with a random access point every second, so the 46th "
                 "access unit is independent and carries two pre-roll access units, the first of the frequency domain core, which the analyzer reports as breaking the syntax. Observed in this file, written by xaacenc of libxaac at commit 2fbadd57bca4: each pre-roll access unit's auLen equals the size of the unit before the independent one (512 bytes), the frequency domain unit reads to its end only with more bytes than that (zero-padded, other such files complete after 10 to 46 more), and the analyzer reads the unit as cut off inside its auLen (ISO/IEC 23003-3 Table 71 and 7.18.2); the other files of this encoder were not examined beyond that; the encoder's output differs from run to run, so this file is committed and the two "

@@ -105,6 +105,12 @@ public class MeasuredBoundTests(ITestOutputHelper output)
     [InlineData("mpeg-audio/external-lame-nogap-second.mp3", "mpeg-audio", DamageKind.FlippedUnit, 16, 22)]
     // A lost frame makes its predecessor look twice as long.
     [InlineData("mpeg-audio/external-lame-free-format.mp3", "mpeg-audio", DamageKind.ZeroedUnit, 18, -1)]
+    // xHE-AAC without SBR, the unit before one with an audio pre-roll lost: the linear prediction core's filter and memory (unit 13) and the ACELP gain threshold (unit 41) stay unknown behind it.
+    [InlineData("aac/xaac-switched-random-access-no-sbr.m4a", "usac", DamageKind.LostPacket, 13, -1)]
+    [InlineData("aac/xaac-switched-random-access-no-sbr.m4a", "usac", DamageKind.LostPacket, 41, -1)]
+    // A bit of a pre-roll's UsacConfig: no other configuration is taken from a unit that fails its checksum, and after a lost unit the change back counts as a gap.
+    [InlineData("aac/xaac-switched-random-access-no-sbr.m4a", "usac", DamageKind.FailedPacket, 14, 50)]
+    [InlineData("aac/xaac-switched-random-access-no-sbr.m4a", "usac", DamageKind.FlippedUnit, 28, 79)]
     internal void WhatIsMeasuredAfterThisDamageIsTheUndamagedDecode(string file, string codec, DamageKind kind, int unit, int bit)
     {
         var bench = new DamageBench(Path.GetFileName(file), File.ReadAllBytes(Path.Combine(Fixtures.FixtureDirectory, file)), codec) { Bits = bit < 0 ? null : [bit] };

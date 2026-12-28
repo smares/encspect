@@ -37,6 +37,8 @@ CASES = {
     "xaac-lpd-random-access": (["-usac:2", "-ccfl_idx:1", "-br:24000", "-rap:1000"], 1),
     # The same with both cores (switched): the pre-roll units of xaac-switched-cut-preroll and xaac-switched-cut-preroll-one come from it.
     "xaac-switched-random-access": (["-usac:0", "-ccfl_idx:3", "-br:32000", "-rap:1000"], 2),
+    # Both cores without SBR, whose span after a unit does not hide what a pre-roll leaves wrong in the linear prediction core's filter, memory and gain threshold, on a voiced signal.
+    "xaac-switched-random-access-no-sbr": (["-usac:0", "-ccfl_idx:1", "-esbr:0", "-br:24000", "-rap:1000"], 1),
     "xaac-switched": (["-usac:0", "-ccfl_idx:3", "-br:32000"], 2),
     "xaac-mps212": (["-usac:1", "-mps:1", "-ccfl_idx:3", "-br:24000", "-harmonic_sbr:1"], 2),
     # MPEG Surround 2-1-2 on the linear prediction domain core, with a random access point every second: the independence test of the stand-in filter is cut from it.
@@ -51,7 +53,10 @@ CASES = {
 }
 
 # The cases whose signal is longer than two seconds: name -> seconds.
-SECONDS = {"xaac-mps212-lpd": 3, "xaac-lpd-random-access": 3, "xaac-switched-random-access": 3}
+SECONDS = {"xaac-mps212-lpd": 3, "xaac-lpd-random-access": 3, "xaac-switched-random-access": 3, "xaac-switched-random-access-no-sbr": 3}
+
+# The cases with the voiced signal at 16 kHz: the encoder takes no linear prediction core without SBR at 48 kHz.
+VOICED = {"xaac-switched-random-access-no-sbr"}
 
 # The cases whose DRC configuration is libxaac's sample file as it stands.
 DRC_UNCUT = {"xaac-drc-sets"}
@@ -343,6 +348,15 @@ def signal(path, channels, seconds=2):
     subprocess.run(["ffmpeg", "-loglevel", "error", "-y", "-f", "lavfi", "-i", source, "-f", "lavfi", "-i", noise, "-filter_complex", "amix=inputs=2:duration=first,volume=2", "-c:a", "pcm_s16le", str(path)], check=True)
 
 
+def voice(path, seconds):
+    """A mono signal at 16 kHz that the encoder codes as speech (FFmpeg): harmonics of a pitch that swings around 150 Hz, gated twice a second, in pink noise."""
+    phase = "(2*PI*150*t-60*cos(2*PI*t))"
+    harmonics = "+".join(f"{level}*sin({number}*{phase})" for number, level in [(1, 0.5), (2, 0.4), (3, 0.45), (4, 0.25), (5, 0.2), (6, 0.15), (8, 0.12), (10, 0.08), (12, 0.05)])
+    source = f"aevalsrc=0.3*({harmonics})*lt(mod(t\\,0.5)\\,0.35):s=16000:d={seconds}:c=mono"
+    noise = f"anoisesrc=color=pink:amplitude=0.03:duration={seconds}:sample_rate=16000"
+    subprocess.run(["ffmpeg", "-loglevel", "error", "-y", "-f", "lavfi", "-i", source, "-f", "lavfi", "-i", noise, "-filter_complex", "amix=inputs=2:duration=first,volume=2", "-c:a", "pcm_s16le", str(path)], check=True)
+
+
 def encode(encoder, wav, options, directory, channels=2, cut=True):
     out = directory / "out.es"
     meta = directory / "out.txt"
@@ -417,12 +431,13 @@ def main():
             if args.only and name not in args.only:
                 continue
             seconds = SECONDS.get(name, 2)
-            wav = directory / f"{channels}-{seconds}.wav"
+            voiced = name in VOICED
+            rate = 16000 if voiced else 48000
+            wav = directory / f"{channels}-{seconds}-{rate}.wav"
             if not wav.exists():
-                signal(wav, channels, seconds)
+                voice(wav, seconds) if voiced else signal(wav, channels, seconds)
             config, units = encode(pathlib.Path(args.encoder).resolve(), wav, options, directory, channels, name not in DRC_UNCUT)
             index = (config[1] >> 4) if False else None
-            rate = 48000
             frame = 1024 if "-ccfl_idx:1" in options else 768 if "-ccfl_idx:0" in options else 2048 if "-ccfl_idx:3" in options or "-ccfl_idx:2" in options else 4096
             (out / f"{name}.m4a").write_bytes(mp4(config, units, rate, frame, channels))
             print(f"{name}: {len(units)} access units, {sum(len(u) for u in units)} bytes")
