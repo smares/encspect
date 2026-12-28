@@ -54,7 +54,7 @@ Back to the [index of the folders](../README.md).
   - SV8 from mpcenc 1.31.1 at --thumb with perceptual noise substitution.
   - Alongside: [manifest](external-mpcenc131-pns.expected.json), [report](external-mpcenc131-pns.report.json), [decode golden](external-mpcenc131-pns.decode.json).
 - [`external-mpcenc131-standard.mpc`](external-mpcenc131-standard.mpc): Musepack; encoder: MPC Encoder 1.31.1 --unstable-- (github.com/DEATH923/musepack, commit 020348212676d6d7f6992ac1d876c9b4abaffe28).
-  - SV8 from mpcenc 1.31.1 at --standard, 44.1 kHz stereo: the encoder info packet of the release, whose minor version is odd.
+  - SV8 from mpcenc 1.31.1 at --standard, 44.1 kHz stereo: an encoder info packet whose minor version is odd.
   - Alongside: [manifest](external-mpcenc131-standard.expected.json), [report](external-mpcenc131-standard.report.json), [decode golden](external-mpcenc131-standard.decode.json).
 - [`external-mpcenc131-telephone-mono.mpc`](external-mpcenc131-telephone-mono.mpc): Musepack; encoder: MPC Encoder 1.31.1 --unstable-- (github.com/DEATH923/musepack, commit 020348212676d6d7f6992ac1d876c9b4abaffe28).
   - SV8 from mpcenc 1.31.1 at --telephone, 44.1 kHz mono.
