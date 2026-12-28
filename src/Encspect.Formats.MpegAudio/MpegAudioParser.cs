@@ -16,8 +16,9 @@ public sealed partial class MpegAudioParser : IFormatParser, ICodecParser
 {
     private const int SniffLimit = 1 << 20;
 
-    // The most chains the sniff judges not credible before it gives up: data full of header-like words has one at nearly every
-    // offset (262,144 in 1 MiB, seconds of work), where a program file has a few thousand.
+    // The most chains the sniff judges not credible one offset after the other. Data full of header-like words has one at nearly every
+    // offset (262,144 in 1 MiB, minutes of work), where a program file has a few thousand: past this many, the search goes on from
+    // where each further one ends.
     private const int MaxRejectedChains = 4096;
 
     // Free-format frames are found from the next matching header; 640 kbps at 32000 Hz is the
@@ -56,7 +57,7 @@ public sealed partial class MpegAudioParser : IFormatParser, ICodecParser
         long limit = Math.Min(reader.End, start + SniffLimit);
         SniffResult? incredible = null;
         int rejected = 0;
-        for (long from = reader.Start; from < limit && rejected < MaxRejectedChains; rejected++)
+        for (long from = reader.Start; from < limit; rejected++)
         {
             long position = FindStreamStart(blocks, from, limit, reader.End, out int freeLength);
             if (position < 0)
@@ -77,7 +78,7 @@ public sealed partial class MpegAudioParser : IFormatParser, ICodecParser
 
             string reason = header.IsFreeFormat ? "free format" : header.IsProtected ? "protected, no CRC holds" : "frames not well-formed";
             incredible ??= new SniffResult(SniffResult.WeakClass, position, frames, verified, reason, chainEnd);
-            from = position + 1;
+            from = rejected < MaxRejectedChains ? position + 1 : Math.Max(chainEnd, position + 1);
         }
 
         return incredible ?? SniffResult.None;
