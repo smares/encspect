@@ -36,7 +36,7 @@ import faac_tool
 import fdk_tool
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]
-DEFAULT_ANALYZER = ROOT / "src" / "Encspect.Cli" / "bin" / "Release" / "net10.0" / "encspect"
+DEFAULT_ANALYZER = ROOT / "src" / "Encspect.Cli" / "bin" / "Release" / "net11.0" / "encspect"
 FAAC_RATES = [32000, 44100, 48000, 64000, 88200, 96000]
 FAAC_BITRATES = [16, 24, 32, 48, 64, 96, 128]
 # Sample rates below FAAC's that only fdkaac is swept over; it is swept over FAAC_RATES too, and rejects the rates and bitrates it does not support.

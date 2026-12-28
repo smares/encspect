@@ -10,7 +10,7 @@ answers scripted requests with 403, so its only address here is the private repo
 
     python3 scripts/fixtures/check_ebu_loudness_set.py [--analyzer PATH] [--directory EXTRACTED]
 
---analyzer is the CLI (default src/Encspect.Cli/bin/Release/net10.0/encspect); --directory uses a set that is already extracted instead of downloading it.
+--analyzer is the CLI (default src/Encspect.Cli/bin/Release/net11.0/encspect); --directory uses a set that is already extracted instead of downloading it.
 
 Without a pin (SHA256 empty) nothing is checked: the script prints a GitHub ::warning:: saying so and exits with 0, and `--is-pinned` prints that warning
 and exits with 1 for the workflow, which then builds nothing and skips the check.
@@ -70,7 +70,7 @@ def measure(analyzer, path):
 
 def main():
     arguments = sys.argv[1:]
-    analyzer = ROOT / "src" / "Encspect.Cli" / "bin" / "Release" / "net10.0" / "encspect"
+    analyzer = ROOT / "src" / "Encspect.Cli" / "bin" / "Release" / "net11.0" / "encspect"
     directory = None
     while arguments:
         flag = arguments.pop(0)

@@ -4,7 +4,7 @@
 
     crosscheck_tak_pcm.py [--pcmdump CMD] [--ffmpeg PATH] [--sdk-records FILE] [--keep DIR] [FILE ...]
 
-CMD runs a built tests/Encspect.PcmDump, for example "dotnet tests/Encspect.PcmDump/bin/Release/net10.0/Encspect.PcmDump.dll" (the default is that path
+CMD runs a built tests/Encspect.PcmDump, for example "dotnet tests/Encspect.PcmDump/bin/Release/net11.0/Encspect.PcmDump.dll" (the default is that path
 relative to the repository). With no FILE the script takes the encoder-written TAK fixtures (tests/fixtures/tak/external-*.tak).
 
 TAK's own decoder runs on Windows only (Takc.exe and the SDK's decoder library, tak-fixtures.yml), so this Linux job reads its results from records:
@@ -48,7 +48,7 @@ import tempfile
 HERE = pathlib.Path(__file__).resolve().parent
 ROOT = HERE.parents[1]
 FIXTURES = ROOT / "tests" / "fixtures"
-DEFAULT_PCMDUMP = "dotnet " + str(ROOT / "tests" / "Encspect.PcmDump" / "bin" / "Release" / "net10.0" / "Encspect.PcmDump.dll")
+DEFAULT_PCMDUMP = "dotnet " + str(ROOT / "tests" / "Encspect.PcmDump" / "bin" / "Release" / "net11.0" / "Encspect.PcmDump.dll")
 DEFAULT_RECORDS = FIXTURES / "tak" / "sdk-decoded.json"
 FORMATS = {8: ("int8", "s8"), 16: ("int16", "s16le"), 24: ("int24", "s24le")}
 

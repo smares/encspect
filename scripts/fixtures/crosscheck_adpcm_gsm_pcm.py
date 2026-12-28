@@ -4,7 +4,7 @@
 
     crosscheck_adpcm_gsm_pcm.py [--pcmdump CMD] [--ffmpeg PATH] [--sox PATH] [--keep DIR] [FILE ...]
 
-CMD runs a built tests/Encspect.PcmDump, for example "dotnet tests/Encspect.PcmDump/bin/Release/net10.0/Encspect.PcmDump.dll" (the default is that path relative to
+CMD runs a built tests/Encspect.PcmDump, for example "dotnet tests/Encspect.PcmDump/bin/Release/net11.0/Encspect.PcmDump.dll" (the default is that path relative to
 the repository). With no FILE the script takes every WAV, Wave64 and AIFF-C file of tests/fixtures whose manifest has a "pcm" stream for an ADPCM or GSM 6.10 coding.
 FFmpeg and SoX are run as black boxes; no source of either is read.
 
@@ -40,7 +40,7 @@ import adpcm_model  # noqa: E402
 
 ROOT = HERE.parents[1]
 FIXTURES = ROOT / "tests" / "fixtures"
-DEFAULT_PCMDUMP = "dotnet " + str(ROOT / "tests" / "Encspect.PcmDump" / "bin" / "Release" / "net10.0" / "Encspect.PcmDump.dll")
+DEFAULT_PCMDUMP = "dotnet " + str(ROOT / "tests" / "Encspect.PcmDump" / "bin" / "Release" / "net11.0" / "Encspect.PcmDump.dll")
 
 
 def default_files():

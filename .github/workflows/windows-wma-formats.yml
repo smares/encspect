@@ -25,7 +25,7 @@ jobs:
 
       - uses: ./.github/actions/setup-dotnet
         with:
-          dotnet-version: 10.0.x
+          dotnet-version: 11.0.x
 
       - name: Build
         run: |
@@ -49,7 +49,7 @@ jobs:
 
       - uses: ./.github/actions/setup-dotnet
         with:
-          dotnet-version: 10.0.x
+          dotnet-version: 11.0.x
 
       - name: Build the tools
         shell: bash
@@ -146,7 +146,7 @@ jobs:
             xargs -r -n 40 ./probe-bin/wma-decode-probe.exe wma-pcm pcm/hunt < picked.lst >> out/pcm.txt 2>&1 || true
             dotnet build --configuration Release tests/Encspect.PcmDump
             pip install numpy==2.3.5
-            python scripts/fixtures/windows/compare_wma_format_pcm.py tests/Encspect.PcmDump/bin/Release/net10.0/Encspect.PcmDump.dll out/compare-pcm.jsonl sdk pcm/hunt | tee out/compare-pcm.txt | tail -20
+            python scripts/fixtures/windows/compare_wma_format_pcm.py tests/Encspect.PcmDump/bin/Release/net11.0/Encspect.PcmDump.dll out/compare-pcm.jsonl sdk pcm/hunt | tee out/compare-pcm.txt | tail -20
             mkdir -p out/pcm
             if compgen -G 'pcm/hunt/*.f32' > /dev/null; then ls pcm/hunt/*.f32 | head -12 | xargs -r -I {} cp {} out/pcm/; fi
           elif [ "$PART" = formats ]; then
