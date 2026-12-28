@@ -120,7 +120,13 @@ R13 = (
     "FFmpeg differs from the analyzer in a stream whose channel mode changes every few frames (mpeg-audio.channel-mode-changed), the core of MP3+V here; observed only, and the cause was not traced. "
     "minimp3 gives no comparison, since its output changes its channel count; the entry covers the whole file")
 
+R16 = (
+    "the file's frames with the forbidden bit allocation 15 are read with no samples for it, as Xing's encoder writes them (docs/formats/mpeg-audio.md, Layer I audio data), and "
+    "{reference} reads 16-bit samples, which leaves the rest of the frame's samples out of place. The fixture's source signal decides for the analyzer's reading; the entry covers "
+    "the whole file")
+
 EXPLAINED = {
+    "external-xing-layer1.mp1": {"ffmpeg": R16.format(reference="FFmpeg"), "minimp3": R16.format(reference="minimp3")},
     "handbuilt-plusv-mixed-channels.mp3": {"ffmpeg": R13},
     "layer1-steps-32k-switch-none.mp1": {"ffmpeg": R12},
     "layer1-steps-32k-switch-j17.mp1": {"ffmpeg": R12 + "; " + R9.format(reference="FFmpeg")},

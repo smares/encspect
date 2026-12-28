@@ -169,7 +169,7 @@ Each milestone is something a user can do that they could not do before.
 - **Channel warnings for the downmix:** Done (#621). In 0.6. Built: a container that states what a stream's core holds (the two base channels of MP3 Surround and MPEG-2 multichannel, the core's sampling rate of HE-AAC, mp3PRO and MP3+V) is right about its stream, as one that states the output is, and gets no mismatch warning; any other value does (Matroska, WAV, ASF, and MP4's channel layout).
 - **A nightly run of random damage:** Done (#643). In 0.6 (the user, 2026-12-28). The comparison of `MeasuredBoundTests` at places drawn anew every night, report only ([measured-bound.md](design/measured-bound.md#the-random-run)).
 - **Program files taken for MPEG audio:** Done (#641). In 0.6. Binary data such as runs of 0xFF bytes chains as unprotected frames: a chain further in than the start of the data identifies a file only where its frames are well-formed ([mpeg-audio.md](formats/mpeg-audio.md#detection)).
-- **Layer I allocation 15 as Xing's encoder writes it:** Planned. In 0.6. The parser and the decoder read 16-bit samples for it, where the codes of Xing's frames read cleanly with none; check against the source signal ([mpeg-audio.md](formats/mpeg-audio.md#detection)).
+- **Layer I allocation 15 as Xing's encoder writes it:** Done. In 0.6. Read with no samples where the frame shows Xing's zero bits, checked against the fixture's source signal ([mpeg-audio.md](formats/mpeg-audio.md#layer-i-audio-data)).
 - **TwoLAME free format at 100 kbit/s:** Planned. In 0.6. Its stereo streams at 32 and 44.1 kHz are not recognized, even at the start of the data.
 - **Invalid combinations of MP3 extensions:** Done (#609). In 0.6 (the user, 2026-12-24).
 

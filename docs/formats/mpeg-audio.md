@@ -62,7 +62,11 @@ MP1, MP2 and MP3 (MPEG-1, MPEG-2 and MPEG-2.5, Layers I to III).
 
 - Bit allocation per subband and channel (one above the joint stereo bound), the scalefactors, the length of the samples and the ancillary data after them (ISO/IEC 11172-3 2.4.1.5 and 2.4.2.5).
 - Warnings:
-  - the forbidden allocation 15: libmad rejects the frame, mpg123 reads 16-bit samples, as the report does;
+  - the forbidden allocation 15 (ISO/IEC 11172-3 2.4.2.5): libmad rejects the frame, and mpg123, minimp3 and FFmpeg read 16-bit samples, as the report and the decoder do,
+    but for a frame as Xing's encoder writes it: it writes a scalefactor and no samples, and leaves the room of 16-bit samples as zero bits at the end of the other samples. A frame whose
+    16-bit reading fits and ends with that many zero bits is read with no samples for those subbands, which stay silent: a 16-bit sample is 0 only at negative full scale, so
+    samples that are there leave no such run. Checked against the source of the fixture `external-xing-layer1`: with no samples its 3,300 Hz tone comes out 31 to 53 dB above the
+    error, with 16-bit samples 9 dB below it. Its 440 Hz tone lies in the subband with allocation 15 and is not in the file;
   - scalefactor index 63;
   - audio data longer than the frame.
 
@@ -226,7 +230,7 @@ MP1, MP2 and MP3 (MPEG-1, MPEG-2 and MPEG-2.5, Layers I to III).
 - Sniffing gives class 90 for a stream start: a valid header followed by two more frames of the same stream, or whose one or two frames end exactly at the end of the data. It reports where the chain starts, its frames (up to 16) and how many of them pass the CRC their header gives (ISO/IEC 11172-3 2.4.1.4). The start of the data is after any tags and zero bytes.
 - A chain without a CRC (not free format) further in than the start of the data is class 90 only when at least three of its counted frames, or all of a shorter chain, are well-formed, and 30 (`frames not well-formed`) otherwise. In a chain of three whose last frame no header follows, although the data goes on, two are enough: other data cuts that frame (a packet header of a program stream, a chunk size of HTTP). A frame is well-formed when:
   - in Layers I and II, its audio data fits the frame, and every sample codeword is a value its quantizer writes: below the number of levels, so never all ones where that is 2^n - 1 (Layer I: ISO/IEC 11172-3 C.1.5.1.7, informative, "the all 1 code is used for the synchronization word"; Layer II: the numbers of levels of Tables B.2 and B.4), and below the cube of the levels for a grouped codeword.
-  - The forbidden Layer I allocation 15 passes where the frame fits it as 16-bit samples, with the codes read as if it had no samples: Xing's encoder writes it (fixture `external-xing-layer1`, 138 of its 228 frames).
+  - The forbidden Layer I allocation 15 passes where the frame fits it as 16-bit samples, with the codes read as if it had no samples, as Xing's encoder writes it (fixture `external-xing-layer1`, 138 of its 228 frames).
   - in Layer III, its side information fits the frame and the bit reservoir and is consistent; stereo block types that differ and scfsi with short blocks, which only libmad rejects, do not count.
   - Scalefactor index 63 and the reserved emphasis do not count: real encoders write the former, and the latter says nothing about the audio.
   - Silent frames are well-formed, so no audio is asked for. A damaged frame among the counted ones does not count against the chain.
