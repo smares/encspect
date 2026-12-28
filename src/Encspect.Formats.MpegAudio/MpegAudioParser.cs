@@ -71,7 +71,9 @@ public sealed partial class MpegAudioParser : IFormatParser, ICodecParser
             (int frames, int verified, long chainEnd) = CountChain(blocks, position, header, freeLength, end);
             bool credible = header.IsFreeFormat
                 ? IsCredibleFreeFormat(blocks, position, header, freeLength, end)
-                : position == start || (header.IsProtected ? verified > 0 : HoldsWellFormedFrames(blocks, position, header, frames, chainEnd, end));
+                : position == start || (header.IsProtected
+                    ? verified > 0
+                    : HoldsWellFormedFrames(blocks, position, header, frames, FramesNeeded(blocks, header, frames, chainEnd, end), end));
             if (credible)
             {
                 return new SniffResult(90, position, frames, verified, End: chainEnd);
@@ -436,7 +438,7 @@ public sealed partial class MpegAudioParser : IFormatParser, ICodecParser
             long next = FindStreamStart(blocks, stream is null ? position : position + 1, end, end, out int foundFreeLength);
             if (stream is null && frames == 0 && next >= 0 && !build.IsContained)
             {
-                next = SkipFalseChain(blocks, position, next, end, ref foundFreeLength);
+                next = SkipFalseChains(blocks, position, next, end, ref foundFreeLength);
             }
 
             if (stream is null && frames == 0 && next > position && LeadingHeaderFrame(blocks, ZeroRunEnd(blocks, position, next), next, end) is { } headerAt)
@@ -1675,32 +1677,44 @@ public sealed partial class MpegAudioParser : IFormatParser, ICodecParser
         return -1;
     }
 
-    // A region's first stream starts where the sniff would find it: a chain that is not credible before a credible one (header-like
-    // words of other data) starts no stream, unless its own frames lead there, as a stream's damaged first frames do. Without a
-    // credible chain (a forced analysis, a damaged stream) the first chain is it.
-    private static long SkipFalseChain(BlockReader blocks, long regionStart, long first, long end, ref int freeLength)
+    // Where a region's first stream starts: at the first chain the frame search finds, unless the sniff accepts a later one and no
+    // chain from the first up to that one can be audio. Then it is that later one, and what lies before it (header-like words of other
+    // data) is junk. A chain can be audio where it has the version, layer and sample rate of the accepted one (that stream's own first
+    // frames, damaged ones and a header lost among them included), is free format, or has one well-formed frame (another stream before
+    // it). Without an accepted chain (a forced analysis, a damaged stream) the first chain is it.
+    private static long SkipFalseChains(BlockReader blocks, long regionStart, long first, long end, ref int freeLength)
     {
-        SniffResult chain = FindChain(blocks, regionStart, end);
-        if (chain.Class <= SniffResult.WeakClass || chain.Offset <= first || !blocks.TryReadUInt32(first, out uint raw))
+        SniffResult accepted = FindChain(blocks, regionStart, end);
+        if (accepted.Class <= SniffResult.WeakClass || accepted.Offset <= first || !blocks.TryReadUInt32(accepted.Offset, out uint raw))
         {
             return first;
         }
 
         var stream = new MpegHeader(raw);
-        long position = first;
-        while (position < chain.Offset && blocks.TryReadUInt32(position, out uint next) && new MpegHeader(next) is { IsValid: true } header && header.IsSameStream(stream))
+        int judged = 0;
+        for (long at = first; at >= 0 && at < accepted.Offset; at = FindStreamStart(blocks, at + 1, accepted.Offset, end, out freeLength))
         {
-            position += header.FrameLength(freeLength);
-            position += ZeroBytesBefore(blocks, position, end);
+            blocks.TryReadUInt32(at, out uint found);
+            var header = new MpegHeader(found);
+            if (header.IsSameStream(stream) || header.IsFreeFormat)
+            {
+                return at;
+            }
+
+            // As in the sniff, data full of header-like words is not judged chain by chain to its end.
+            if (judged < MaxRejectedChains)
+            {
+                judged++;
+                (int frames, _, _) = CountChain(blocks, at, header, 0, end);
+                if (HoldsWellFormedFrames(blocks, at, header, frames, 1, end))
+                {
+                    return at;
+                }
+            }
         }
 
-        if (position == chain.Offset && blocks.TryReadUInt32(position, out uint reached) && new MpegHeader(reached).IsSameStream(stream))
-        {
-            return first;
-        }
-
-        FindStreamStart(blocks, chain.Offset, chain.Offset + 1, end, out freeLength);
-        return chain.Offset;
+        FindStreamStart(blocks, accepted.Offset, accepted.Offset + 1, end, out freeLength);
+        return accepted.Offset;
     }
 
     // The exception to "a header only counts as sync when a chain of frames follows it": a Xing, Info or VBRI header frame at position, where
@@ -1871,18 +1885,23 @@ public sealed partial class MpegAudioParser : IFormatParser, ICodecParser
             && (crcHolds || (protectedFrames.Count == 0 && (first.Layer == 3 || (first.Layer == 2 && HoldsLayer2Audio(blocks, position, count, freeLength)))));
     }
 
-    // Whether the frames of a chain without a CRC are what their headers promise: at least three of its count frames, or all of a
-    // shorter chain, are well-formed and code their samples with the values a quantizer writes. Damaged frames among them do not count
-    // against a stream. Program files hold runs of 0xFF bytes, which chain as Layer I headers whose frames do not fit their allocation
-    // or hold sample codes of all ones (docs/development.md, "Program files"). Values that real encoders write (scalefactor index 63,
-    // the Layer I allocation 15) and reserved header fields say nothing here.
-    private static bool HoldsWellFormedFrames(BlockReader blocks, long position, MpegHeader header, int count, long chainEnd, long end)
+    // How many of the count frames of a chain without a CRC must be well-formed for the sniff to accept it: three, or all of a shorter
+    // chain. Other data can cut the third frame of a chain of three (a packet header of a program stream, a chunk size of HTTP): where
+    // no header follows it and the data goes on, two are enough.
+    private static int FramesNeeded(BlockReader blocks, MpegHeader header, int count, long chainEnd, long end)
     {
-        // Other data can cut the third frame of a chain of three (a packet header of a program stream, a chunk size of HTTP): where no
-        // header follows it and the data goes on, two of them are enough.
         bool isCut = count == 3 && chainEnd < end
             && !(blocks.TryReadUInt32(chainEnd, out uint after) && new MpegHeader(after) is { IsValid: true } next && next.IsSameStream(header));
-        int needed = isCut ? 2 : Math.Min(3, count);
+        return isCut ? 2 : Math.Min(3, count);
+    }
+
+    // Whether needed of the count frames of the chain at position are what their headers promise: well-formed, with their samples coded
+    // in the values a quantizer writes. Damaged frames among them do not count against a stream. Program files hold runs of 0xFF bytes,
+    // which chain as Layer I headers whose frames do not fit their allocation or hold sample codes of all ones
+    // (docs/development.md, "Program files"). Values that real encoders write (scalefactor index 63, the Layer I allocation 15) and
+    // reserved header fields say nothing here.
+    private static bool HoldsWellFormedFrames(BlockReader blocks, long position, MpegHeader header, int count, int needed, long end)
+    {
         int good = 0;
         for (int i = 0; i < count && good < needed; i++)
         {

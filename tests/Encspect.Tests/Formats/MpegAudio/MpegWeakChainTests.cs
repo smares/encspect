@@ -170,13 +170,16 @@ public class MpegWeakChainTests
         Assert.Equal((90, 300L), (result.Class, result.Offset));
     }
 
+    // The length of an unpadded MPEG-1 Layer II frame.
+    private static int FrameLength(byte[] stream) =>
+        144_000 * new[] { 0, 32, 48, 56, 64, 80, 96, 112, 128, 160, 192, 224, 256, 320, 384 }[stream[2] >> 4] / new[] { 44_100, 48_000, 32_000 }[(stream[2] >> 2) & 3];
+
     // A program stream or a chunked transfer cuts the third frame of every chain with bytes that are not audio.
     [Fact]
     public void AStreamInPiecesOfLessThanThreeFramesIsFound()
     {
         byte[] stream = Fixture("layer2/dual-channel.mp2");
-        int frame = ((stream[2] >> 4) is var index ? 144_000 * new[] { 0, 32, 48, 56, 64, 80, 96, 112, 128, 160, 192, 224, 256, 320, 384 }[index] : 0)
-            / new[] { 44_100, 48_000, 32_000 }[(stream[2] >> 2) & 3];
+        int frame = FrameLength(stream);
         int piece = (frame * 9) / 4;
         byte[] pieces = [.. Junk(300), .. stream.Chunk(piece).SelectMany(c => (byte[])[.. c, .. Repeat(0xFF, frame)])];
         SniffResult result = Sniff(pieces);
@@ -209,6 +212,55 @@ public class MpegWeakChainTests
         // Without a credible chain the forced parser still reads the weak one.
         Report forced = analyzer.Analyze("weak.mp1", new MemoryStream(weak), new AnalysisOptions { ForcedFormat = "mpeg" });
         Assert.Contains("Layer I", Assert.Single(forced.Streams).Codec);
+    }
+
+    private static StreamInfo[] Streams(byte[] data, string? forced = null) =>
+        [.. Analyzer.CreateDefault().Analyze("streams.mp3", new MemoryStream(data), new AnalysisOptions { ForcedFormat = forced }).Streams];
+
+    // Damaged first frames and a lost header: the chain before the lost header holds no well-formed frame, and is the stream's all the
+    // same.
+    [Fact]
+    public void ADamagedStartOfTheStreamIsNotJunk()
+    {
+        byte[] stream = Fixture("layer2/dual-channel.mp2");
+        int frame = FrameLength(stream);
+        for (int i = 0; i < 3; i++)
+        {
+            Array.Fill(stream, (byte)0xFF, (i * frame) + frame / 8, frame - (frame / 8) - 4);
+        }
+
+        stream[3 * frame] = 0;
+        long whole = Assert.Single(Streams(stream)).Samples;
+        Assert.Equal(whole, Assert.Single(Streams([.. Junk(300), .. stream])).Samples);
+    }
+
+    // A first stream the sniff does not accept, before one it does, is read: a protected one whose CRCs never hold, and a free-format
+    // one without a CRC.
+    public static TheoryData<string, byte[]> FirstStreams() => new()
+    {
+        { "protected, no CRC holds", Fixture("external-plugger-flags.mp3") },
+        { "free format", Frames("FFFF0000", 1000) },
+    };
+
+    [Theory]
+    [MemberData(nameof(FirstStreams))]
+    public void AFirstStreamBeforeAnotherIsRead(string kind, byte[] first)
+    {
+        byte[] second = Fixture("layer2/dual-channel.mp2");
+        StreamInfo[] streams = Streams([.. Junk(100), .. first, .. second]);
+        Assert.True(streams.Length == 2, kind);
+        // Alone, neither of them identifies the file.
+        Assert.Equal(Assert.Single(Streams(first, "mpeg")).Samples, streams[0].Samples);
+        Assert.Equal(Assert.Single(Streams(second)).Samples, streams[1].Samples);
+    }
+
+    // Behind a one-color fill of more chains than the sniff judges one by one, the parser reads the stream from its first frame.
+    [Fact]
+    public void AStreamBehindAFillIsReadWhole()
+    {
+        byte[] stream = Fixture("external-lame-mpeg2-mono.mp3");
+        byte[] before = [.. Enumerable.Range(1, 199).Select(i => (byte)i), .. Enumerable.Repeat(new byte[] { 0xFF, 0xFF, 0x99 }, 10_100).SelectMany(p => p)];
+        Assert.Equal(Assert.Single(Streams(stream)).Samples, Assert.Single(Streams([.. before, .. stream])).Samples);
     }
 
     // The same frames at the start of the data are MPEG audio, as before.
