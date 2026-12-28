@@ -108,6 +108,9 @@ internal sealed class DamageBench
 
         public int SampleRate { get; set; }
 
+        // What an integer sample is divided by, so that differences are in LSB of 16 bits whatever the bit depth.
+        public float FullScale { get; set; } = 32768;
+
         public int Packets { get; set; }
 
         // Where the packet lost or failed starts in the file.
@@ -135,6 +138,12 @@ internal sealed class DamageBench
 
         private void WriteAt(PcmBlock block, long position)
         {
+            // A block number changed by damage (FLAC, WavPack), or a fixture built past 2^31, places a block further out than the arrays can hold: it is left out.
+            if (position > 1L << 24)
+            {
+                return;
+            }
+
             int end = checked((int)position + block.Length);
             if (Pcm.Length < block.Channels || Marks.Length < end)
             {
@@ -159,7 +168,7 @@ internal sealed class DamageBench
                     ReadOnlySpan<int> integers = block.IntegerChannel(c);
                     for (int i = 0; i < target.Length; i++)
                     {
-                        target[i] = integers[i] / 32768f;
+                        target[i] = integers[i] / FullScale;
                     }
                 }
                 else
@@ -557,6 +566,7 @@ internal sealed class DamageBench
             frames = new Frames(real.Open(new DecodeContext(context.Setup, context.CancellationToken, context.AddFinding, format =>
             {
                 run.SampleRate = run.SampleRate == 0 ? format.SampleRate : run.SampleRate;
+                run.FullScale = 1L << (format.BitsPerSample - 1);
                 run.Next = offset;
                 return context.DeclareOutput(format);
             }, units =>

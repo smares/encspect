@@ -8,6 +8,7 @@ The four points [to decide](#to-decide) are decided.
 
 `MeasuredBoundTests` (on `DamageBench`) damages one unit at a time and compares every measured sample with the undamaged decode.
 
+- **Cases:** the lossy decoders, and the lossless ones (WMA Lossless, TrueHD, MLP, FLAC, ALAC, WavPack, TTA, TAK); not Monkey's Audio, of which no fixture has the eight frames a case needs.
 - **Damages:** a unit the decoder is not handed, a packet the container lost or whose checksum fails with bits flipped, and a unit's bytes in the file zeroed or flipped.
 - **Positions:** units are matched by their place in the file, since a lost unit can move every position after it.
 - **Noise:** the undamaged decode runs a second time with its noise generators, and the phases of its generated sines, set at every unit to the damaged decode's. What still differs is counted. mp3PRO is decoded without noise, and MP3+V with noise that repeats per frame.

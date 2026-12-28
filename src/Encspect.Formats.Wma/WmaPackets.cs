@@ -44,6 +44,9 @@ internal sealed class WmaPacketReader
     private bool _isWaitingForSeekable;
     private bool _isRunInvalid;
     private bool _isFailedHeld;
+
+    // Set while the bits held are a run whose frames have been read up to the one that failed: they stay for the buffer rule only and are not read again.
+    private bool _isSavedRead;
     private bool _isSeekablePacket;
 
     // A run was refused for the decoder's buffer: the frames that then run out of bits are the buffer's doing (FFmpeg's rule, kept), not damage.
@@ -269,7 +272,7 @@ internal sealed class WmaPacketReader
             ReadPacket(packet);
         }
 
-        if (_isLossless && !_p.HasLengthPrefix)
+        if (_isLossless && !_p.HasLengthPrefix && !_isSavedRead)
         {
             DecodeRun(true, false, false);
         }
@@ -336,7 +339,7 @@ internal sealed class WmaPacketReader
         if (_savedBits > 0)
         {
             // Zero bits are the padding after the last frame of a packet, not a frame.
-            if (!IsZero(new Bits(_savedBuffer, _savedBits), _savedBits))
+            if (!_isSavedRead && !IsZero(new Bits(_savedBuffer, _savedBits), _savedBits))
             {
                 DecodeRun(true, false, false);
             }
@@ -1083,6 +1086,7 @@ internal sealed class WmaPacketReader
         {
             _isFailedHeld = true;
             // The failed run's bits stay held, and count against the buffer at the next header step.
+            _isSavedRead = true;
             MarkLoss();
         }
         else if (tail > 0)
@@ -1359,6 +1363,7 @@ internal sealed class WmaPacketReader
         _savedBits = 0;
         _savedOff = 0;
         _isSavedDeclared = false;
+        _isSavedRead = false;
     }
 
     private void Save(int packet, int startBit, int bits, bool isDeclared = false)
