@@ -1,6 +1,7 @@
 // Reading derived from libspeex 1.2.1 (sb_celp.c: sb_decoder_init, sb_decode, sb_decode_lost; modes_wb.c: the wideband submodes), Copyright (c) 2002-2008 Jean-Marc Valin and
 // Xiph.org Foundation and the other holders named in its COPYING, under the BSD 3-clause license. The license text is in THIRD-PARTY-NOTICES.md.
 
+using Encspect.Core;
 using static Encspect.Formats.Speex.Decoding.Fixed;
 
 namespace Encspect.Formats.Speex.Decoding;
@@ -38,6 +39,11 @@ internal sealed class Subband
     private bool _isFirst = true;
     private uint _seed = 1000;
     private int _lastEnergy;
+    // Two memories of this layer that no frame may have written since a loss. A frame of discontinuous transmission reads _lastEnergy and _interpQlpc without writing
+    // them; a frame with the layer writes them, the excitation's delay and the figures the layer above reads. All are made of the band below, so a frame with the
+    // layer vouches for them only where the decodes agree.
+    private bool _isEnergyUnknown;
+    private bool _isLayerUnknown;
 
     // The wideband decoder (low: the narrowband one) when isUltra is false, the ultra-wideband decoder (low: the wideband one) when it is true.
     public Subband(bool isUltra)
@@ -201,6 +207,142 @@ internal sealed class Subband
         _isFirst = false;
     }
 
+    public void TakeNoise(Subband other)
+    {
+        _seed = other._seed;
+        _narrowband?.TakeNoise(other._narrowband!);
+        _low?.TakeNoise(other._low!);
+    }
+
+    public void Nudge(int twin, int round)
+    {
+        _narrowband?.Nudge(twin, round);
+        _low?.Nudge(twin, round);
+        for (int i = 0; i < _memSp.Length; i++)
+        {
+            _memSp[i] += TwinSpan.Step(twin, round, i, 8192);
+        }
+    }
+
+    public Narrowband Lowest => _narrowband ?? _low!.Lowest;
+
+    public void Forget()
+    {
+        _isEnergyUnknown = true;
+        _isLayerUnknown = true;
+        _low?.Forget();
+    }
+
+    // Whether the frame reads a memory of this layer or of one below that no frame has written since a loss (hasLayerAbove: the frame has a layer above this one,
+    // which reads this one's gain at pi and excitation level).
+    public bool ReadsUnwritten(ReadOnlySpan<int> frame, bool hasLayerAbove)
+    {
+        bool hasLayer = HasLayer(frame);
+        bool here = hasLayer
+            ? _isLayerUnknown
+            : (_isEnergyUnknown && frame[SpeexLayout.NarrowbandSubmode] <= 1) || (_isLayerUnknown && hasLayerAbove);
+        return here || (_low?.ReadsUnwritten(frame, hasLayer) ?? _narrowband!.ReadsUnwritten(frame[SpeexLayout.NarrowbandSubmode], hasLayer));
+    }
+
+    // The frame has been decoded: what it wrote is the stream's only where the decodes agree (isAgreeing). Every frame that writes says anew.
+    public void Confirm(ReadOnlySpan<int> frame, bool isAgreeing)
+    {
+        if (HasLayer(frame))
+        {
+            _isLayerUnknown = !isAgreeing;
+            _isEnergyUnknown = !isAgreeing;
+        }
+
+        _low?.Confirm(frame, isAgreeing);
+        _narrowband?.Confirm(frame[SpeexLayout.NarrowbandSubmode], isAgreeing);
+    }
+
+    // A twin takes values of its own for what the written decode has not written since a loss: the two ends for the level of the high band.
+    public void TakeBound(int twin, Subband written)
+    {
+        if (written._isEnergyUnknown)
+        {
+            _lastEnergy = twin == 0 ? 0 : short.MaxValue;
+            for (int i = 0; i < LpcSize; i++)
+            {
+                _interpQlpc[i] = (short)(1000 * TwinSpan.Disturbance(twin, i + 1));
+            }
+        }
+
+        if (written._isLayerUnknown)
+        {
+            for (int i = 0; i < _excBuffer.Length; i++)
+            {
+                _excBuffer[i] = (short)(10000 * TwinSpan.Disturbance(twin, i));
+            }
+
+            for (int i = 0; i < Subframes; i++)
+            {
+                _piGain[i] = 8192 + (int)(4000 * TwinSpan.Disturbance(twin, i));
+                _excRms[i] = (short)(twin == 0 ? 0 : short.MaxValue);
+            }
+        }
+
+        _low?.TakeBound(twin, written._low!);
+    }
+
+    private bool HasLayer(ReadOnlySpan<int> frame) =>
+        frame[_layerOffset == SpeexLayout.Wideband ? SpeexLayout.WidebandSubmode : SpeexLayout.UltraWidebandSubmode] is not (0 or FrameLayerAbsent);
+
+    public void CopyFrom(Subband other)
+    {
+        _narrowband?.CopyFrom(other._narrowband!);
+        _low?.CopyFrom(other._low!);
+        other._g0Memory.CopyTo(_g0Memory, 0);
+        other._g1Memory.CopyTo(_g1Memory, 0);
+        other._excBuffer.CopyTo(_excBuffer, 0);
+        other._oldQlsp.CopyTo(_oldQlsp, 0);
+        other._interpQlpc.CopyTo(_interpQlpc, 0);
+        other._memSp.CopyTo(_memSp, 0);
+        other._piGain.CopyTo(_piGain, 0);
+        other._excRms.CopyTo(_excRms, 0);
+        _isFirst = other._isFirst;
+        _seed = other._seed;
+        _lastEnergy = other._lastEnergy;
+    }
+
+    // Puts a loud disturbance into every memory the next frame reads (TwinSpan).
+    public void Disturb(int twin)
+    {
+        _narrowband?.Disturb(twin);
+        _low?.Disturb(twin);
+        for (int i = 0; i < QmfOrder; i++)
+        {
+            _g0Memory[i] = (short)(10000 * TwinSpan.Disturbance(twin, i));
+            _g1Memory[i] = (short)(10000 * TwinSpan.Disturbance(twin, i + 1));
+        }
+
+        for (int i = 0; i < _excBuffer.Length; i++)
+        {
+            _excBuffer[i] = (short)(10000 * TwinSpan.Disturbance(twin, i));
+        }
+
+        for (int i = 0; i < LpcSize; i++)
+        {
+            _oldQlsp[i] = (short)(((i + 1) * 25736 / (LpcSize + 1)) + (int)(600 * TwinSpan.Disturbance(twin, i)));
+            _interpQlpc[i] = (short)(1000 * TwinSpan.Disturbance(twin, i + 1));
+        }
+
+        for (int i = 0; i < _memSp.Length; i++)
+        {
+            _memSp[i] = (int)(10000 * TwinSpan.Disturbance(twin, i)) << 13;
+        }
+
+        for (int i = 0; i < Subframes; i++)
+        {
+            _piGain[i] = 8192 + (int)(4000 * TwinSpan.Disturbance(twin, i));
+            _excRms[i] = 10000;
+        }
+
+        _isFirst = false;
+        _lastEnergy = 10000;
+    }
+
     // Starts over as at the beginning of the stream, as after a gap.
     public void Reset()
     {
@@ -217,6 +359,8 @@ internal sealed class Subband
         _isFirst = true;
         _seed = 1000;
         _lastEnergy = 0;
+        _isEnergyUnknown = false;
+        _isLayerUnknown = false;
     }
 
     private const int FrameLayerAbsent = 15;

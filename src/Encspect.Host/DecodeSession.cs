@@ -150,7 +150,7 @@ internal sealed class DecodeSession : IDecodeSession
         try
         {
             _unitsPerByte = decoder.WorkPerInputByte;
-            _decoder = decoder.Open(new DecodeContext(_setup, _run!.Token, AddFromDecoder, DeclareOutput, AddWorkFromDecoder, LentToDecoder, WithholdFromDecoder, WithholdWrittenFromDecoder, BreakFromDecoder));
+            _decoder = decoder.Open(new DecodeContext(_setup, _run!.Token, AddFromDecoder, DeclareOutput, AddWorkFromDecoder, LentToDecoder, WithholdFromDecoder, WithholdWrittenFromDecoder, BreakFromDecoder, _run!.AddTrialWork));
             _status = DecodeStatus.Decoded;
         }
         catch (InvalidDataException ex)

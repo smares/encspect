@@ -38,7 +38,7 @@ Written by `scripts/fixtures/make_fixture_readmes.py`; do not edit it. Every fol
 - [`monkeys-audio/hydrogenaudio`](monkeys-audio/hydrogenaudio/README.md): 2 fixtures. Files of the HydrogenAudio decoder test packs (MIT; copyright HydrogenAudio) whose cases no other fixture covers.
 - [`mp4`](mp4/README.md): 361 fixtures. MP4 and AAC.
 - [`mp4/hydrogenaudio`](mp4/hydrogenaudio/README.md): 4 fixtures. Files of the HydrogenAudio decoder test packs (MIT; copyright HydrogenAudio) whose cases no other fixture covers.
-- [`mpeg-audio`](mpeg-audio/README.md): 264 fixtures. MPEG audio.
+- [`mpeg-audio`](mpeg-audio/README.md): 267 fixtures. MPEG audio.
 - [`mpeg-audio/damaged-units`](mpeg-audio/damaged-units/README.md): 3 fixtures. Files whose stored checksum of one unit was changed, so that unit fails its check while its data stays intact (docs/design/damaged-units.md).
 - [`mpeg-audio/emphasis`](mpeg-audio/emphasis/README.md): 19 fixtures. MPEG audio.
 - [`mpeg-audio/extension`](mpeg-audio/extension/README.md): 20 fixtures. MPEG audio.
@@ -54,7 +54,7 @@ Written by `scripts/fixtures/make_fixture_readmes.py`; do not edit it. Every fol
 - [`mpeg-audio/stats`](mpeg-audio/stats/README.md): 9 fixtures. MPEG audio.
 - [`mpeg-audio/vbr`](mpeg-audio/vbr/README.md): 73 fixtures. MPEG audio.
 - [`musepack`](musepack/README.md): 100 fixtures, 100 without a description. Musepack.
-- [`ogg`](ogg/README.md): 196 fixtures, 151 without a description. Ogg, Speex, Vorbis, Opus.
+- [`ogg`](ogg/README.md): 199 fixtures, 151 without a description. Ogg, Speex, Vorbis, Opus.
 - [`ogg/damaged-units`](ogg/damaged-units/README.md): 3 fixtures. Files whose stored checksum of one unit was changed, so that unit fails its check while its data stays intact (docs/design/damaged-units.md).
 - [`ogg/fuzz`](ogg/fuzz/README.md): 3 fixtures. Inputs the fuzzer once failed on in Ogg streams, kept as regression inputs. No manifests.
 - [`ogg/hydrogenaudio`](ogg/hydrogenaudio/README.md): 7 fixtures. Files of the HydrogenAudio decoder test packs (MIT; copyright HydrogenAudio) whose cases no other fixture covers.

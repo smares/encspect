@@ -29,9 +29,8 @@ public class MeasuredBoundTests(ITestOutputHelper output)
 
     private static readonly Case[] Cases =
     [
-        new("Speex", "speex", Units, ["ogg/external-speexenc-wb-vbr.spx", "ogg/external-speexenc-*.spx", "ogg/external-ffmpeg-libspeex-*.spx", "ogg/sample-kit/*.spx"], 2007),
-        // Open: above full scale.
-        new("Opus", "opus", Units, ["ogg/external-opusenc-speech.opus", "ogg/external-*.opus", "ogg/sample-kit/*.opus"], 41433),
+        new("Speex", "speex", Units, ["ogg/external-speexenc-wb-vbr.spx", "ogg/*.spx", "ogg/sample-kit/*.spx", "matroska/*.mka", "mp4/*.m4a"]),
+        new("Opus", "opus", Units, ["ogg/external-opusenc-speech.opus", "ogg/*.opus", "ogg/sample-kit/*.opus", "matroska/*.mka", "matroska/*.webm", "mp4/*.m4a", "mp4/*.mp4"]),
         new("Vorbis", "vorbis", Units, ["ogg/external-oggenc-q5.ogg", "ogg/external-*.ogg", "ogg/sample-kit/*.ogg"]),
         new("AC-3", "ac-3", OwnChecks, ["ac3/external-aften-stereo-192k-blocksw.ac3", "ac3/external-*.ac3"]),
         new("E-AC-3", "e-ac-3", OwnChecks, ["ac3/external-ffmpeg-eac3-stereo-96k.eac3", "ac3/external-*.eac3", "ac3/eac3-*.eac3"]),
@@ -101,6 +100,10 @@ public class MeasuredBoundTests(ITestOutputHelper output)
     [InlineData("matroska/external-mkvmerge-eac3.mka", "e-ac-3", DamageKind.FailedPacket, 0, 17)]
     [InlineData("matroska/external-mkvmerge-ac3.mka", "ac-3", DamageKind.FailedPacket, 0, 42)]
     [InlineData("dts/external-ffmpeg-5.1-48k-768k.dts", "dts", DamageKind.FlippedUnit, 20, 49)]
+    // Speex's trial decodes agree and part again: with one further disturbance in place of two, 44 LSB off.
+    [InlineData("ogg/external-speexenc-nb-decaying-notes.spx", "speex", DamageKind.LostUnit, 121, -1)]
+    // The same for SILK: noise with level steps under a switched voice, 50 LSB off with one.
+    [InlineData("ogg/external-libopus-mono-silk-wb-level-steps.opus", "opus", DamageKind.LostUnit, 238, -1)]
     // The padding bit: the frame is one byte short, and the frames after it reach back over the byte that is left over.
     [InlineData("mpeg-audio/external-lame-nogap-second.mp3", "mpeg-audio", DamageKind.FlippedUnit, 16, 22)]
     // A lost frame makes its predecessor look twice as long.

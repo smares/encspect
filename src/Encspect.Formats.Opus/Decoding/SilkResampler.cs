@@ -1,3 +1,4 @@
+using Encspect.Core;
 using static Encspect.Formats.Opus.SilkMath;
 
 namespace Encspect.Formats.Opus.Decoding;
@@ -18,6 +19,24 @@ internal sealed class Resampler
     private int _fsInKHz;
     private int _fsOutKHz;
     private int _inputDelay;
+
+    public void Disturb(int twin)
+    {
+        for (int i = 0; i < _sIir.Length; i++)
+        {
+            _sIir[i] = (int)(10000 * TwinSpan.Disturbance(twin, i)) << 10;
+        }
+
+        for (int i = 0; i < _sFir.Length; i++)
+        {
+            _sFir[i] = (short)(10000 * TwinSpan.Disturbance(twin, i));
+        }
+
+        for (int i = 0; i < _delayBuf.Length; i++)
+        {
+            _delayBuf[i] = (short)(10000 * TwinSpan.Disturbance(twin, i));
+        }
+    }
 
     public void Clear()
     {

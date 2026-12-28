@@ -24,6 +24,7 @@ crosscheck_ogg_fixtures.py confirms them with oggz, ogginfo, opusinfo, ffprobe, 
 import json
 import math
 import pathlib
+import random
 import shutil
 import struct
 import subprocess
@@ -149,6 +150,8 @@ FIXTURES = {
     "external-libopus-mono-silk-wb-10ms-pitched": ("libopus", 48000, 1, 0.8, ["voip", "24000", "10", "0", "wb", "silk"], LIBOPUS_152, []),
     # Discontinuous transmission (the last argument "dtx"): SILK frames of 20 ms in voice-like bursts with digital silence between them, where the encoder sends packets of no frame data. The
     # decoder's state after such a frame is the one the analyzer's decoder is compared on against libopus reset at each (crosscheck_opus_pcm.py, docs/formats/opus.md).
+    # Noise with level steps under a switched voice: trial decoders that had agreed once could still part (docs/design/measured-bound.md).
+    "external-libopus-mono-silk-wb-level-steps": ("libopus", 48000, 1, 5.0, ["voip", "24000", "10", "0", "wb", "silk"], LIBOPUS_152, []),
     "external-libopus-mono-silk-dtx": ("libopus", 48000, 1, 7.5, ["voip", "16000", "20", "0", "wb", "silk", "dtx"], LIBOPUS_152, []),
     # Changes between SILK-only and CELT-only (switch_signal). With the default bandwidth and nothing changed in mid-stream, libopus 1.5.2 and 1.6.1 (trial encodes) made no direct change
     # between the two. opusenc (libopus 1.4) made them with the bandwidth capped at wideband (--set-ctl-int 4004=1103, OPUS_SET_MAX_BANDWIDTH) and, once, at hard CBR 14 kbit/s.
@@ -197,6 +200,7 @@ LIBOPUS_SERIALS = {
     "external-libopus-mono-silk-wb-10ms-pitched": 0x4F505300 + 60,
     "external-libopus-mono-silk-dtx": 0x4F505300 + 58,
     "external-libopus-mono-mode-switches": 0x4F505300 + 62,
+    "external-libopus-mono-silk-wb-level-steps": 0x4F505300 + 14,
 }
 
 DESCRIPTIONS = {
@@ -207,6 +211,8 @@ DESCRIPTIONS = {
     "external-opusenc-wideband-celt-to-silk": "opusenc 0.2 (libopus 1.4) at 14 kbit/s VBR with the bandwidth capped at wideband (--set-ctl-int 4004=1103), at 48 kHz, on 3.16 s of synthesized speech and pink noise in turn every 1.5 s, stereo input that libopus codes as mono: CELT-only and then SILK-only, the first SILK-only frame carrying a redundant CELT frame at its start (RFC 6716, section 4.5.1).",
     "external-opusenc-hard-cbr-celt-to-silk": "opusenc 0.2 (libopus 1.4) at 14 kbit/s in hard CBR with no bandwidth cap, at 48 kHz, on 4 s of synthesized speech and pink noise in turn every 1.5 s, stereo input that libopus codes as mono: CELT-only fullband and then SILK-only wideband, without a redundant frame.",
     "external-libopus-mono-mode-switches": "libopus 1.5.2's encoder (opus_enc.c), voip, CBR, complexity 10, mono at 48 kHz on 2.3 s of synthetic music, the bitrate changing between 12 and 32 kbit/s every second: SILK-only, one hybrid frame with a redundant CELT frame, CELT-only, and then directly SILK-only again without one, where the SILK decoder is reset (RFC 6716, section 4.5.2).",
+    "external-libopus-mono-silk-wb-level-steps": "libopus 1.5.2's encoder (opus_enc.c), voip, wideband SILK frames of 10 ms at 24 kbit/s, mono at 48 kHz on 5 s of low-passed noise whose level steps every 0.2 s, "
+                                                 "under voice-like bursts whose level switches every 80 ms (level_steps_signal): after a lost packet, decoders that have agreed once can part again.",
     "external-libopus-mono-silk-dtx": "libopus 1.5.2's encoder with discontinuous transmission (opus_enc.c, argument dtx): mono SILK frames of 20 ms at 16 kbit/s on voice-like bursts of 0.8 s with 1.7 s of digital silence between them, where the encoder sends packets of no frame data. The decoder starts over at each such frame and withholds 80 ms; the samples after the withheld spans equal libopus reset at each of them bit for bit.",
     "external-libopus-ambisonics-o1": "libopus 1.5.2's projection encoder (mapping family 3, RFC 8486) on a first-order ambisonic scene of four channels at 48 kHz, 0.5 s, 64 kbit/s: a tremolo tone moving from the front left to the back and a click train from above.",
     "external-libopus-ambisonics-o1-stereo": "The same encoder on a first-order ambisonic scene with a non-diegetic stereo pair (six channels, 96 kbit/s): the same two sources and two other tones in the pair.",
@@ -293,6 +299,37 @@ def dtx_signal(rate, seconds):
             envelope = 6000 * (0.5 + 0.5 * math.sin(2 * math.pi * 3.5 * t)) ** 0.5
             value = envelope * sum(math.sin(2 * math.pi * pitch * k * t) / k for k in range(1, 9))
         out += struct.pack("<h", max(-32768, min(32767, int(value))))
+    return bytes(out)
+
+
+def level_steps_signal(rate, seconds):
+    """Mono: low-passed noise whose level steps at random every 0.2 s between 0 and -60 dB, and over it voice-like bursts (the harmonics of a wavering pitch) whose level
+    alternates every 80 ms between full and -60 dB."""
+    rng = random.Random(14)
+    count = int(rate * seconds)
+    pole = math.exp(-2 * math.pi * 3000 / rate)
+    low = second = 0.0
+    level = 0.0
+    phase = 0.0
+    pitch = 130.0
+    voiced_until = 0
+    voiced = False
+    out = bytearray()
+    for i in range(count):
+        if i % (rate // 5) == 0:
+            level = 10 ** (rng.uniform(-60, 0) / 20)
+        low = pole * low + (1 - pole) * rng.gauss(0, 1)
+        second = pole * second + (1 - pole) * low
+        if i == voiced_until:
+            voiced = not voiced
+            voiced_until = i + int(rate * (rng.uniform(0.3, 0.9) if voiced else rng.uniform(0.05, 0.2)))
+            pitch = rng.uniform(90, 220)
+        value = 0.9 * second * level
+        if voiced:
+            phase += 2 * math.pi * pitch * (1 + 0.03 * math.sin(2 * math.pi * 5 * i / rate)) / rate
+            envelope = 1.0 if i % (rate * 16 // 100) < rate * 8 // 100 else 0.001
+            value += 0.1 * envelope * sum(math.sin(k * phase) / k ** 0.7 for k in range(1, 20))
+        out += struct.pack("<h", max(-32768, min(32767, int(value * 32767))))
     return bytes(out)
 
 
@@ -427,6 +464,8 @@ def encode(name, tool, rate, channels, seconds, arguments, work):
         raw = varied_signal(rate, seconds, "varied" if "-varied-" in name else "bandlimited")
     elif "-pink-" in name:
         raw = pink_signal(rate, "-side-12-db" in name, seconds)
+    elif "-level-steps" in name:
+        raw = level_steps_signal(rate, seconds)
     elif "-pitched" in name:
         raw = dtx_signal(rate, seconds)
     elif "-dtx" in name and tool == "libopus":
