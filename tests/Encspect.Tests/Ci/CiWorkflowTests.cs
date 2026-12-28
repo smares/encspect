@@ -105,6 +105,9 @@ public sealed class CiWorkflowTests
         string[] aggregate = jobs[AggregateJob];
         Assert.Contains(aggregate, l => l.Contains("PIPELINE: ${{ needs.changes.outputs.pipeline }}", StringComparison.Ordinal));
         Assert.Contains(aggregate, l => l.Contains("any(.[]; .result == \"skipped\")", StringComparison.Ordinal));
+        // A run that owes the Macs' unit tests may not skip them, whatever the changes job published.
+        Assert.Contains(aggregate, l => l.Contains("MACS_DUE: ${{ (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch') && !(", StringComparison.Ordinal));
+        Assert.Contains(aggregate, l => l.Contains(".\"unit-tests-mac\".result == \"skipped\"", StringComparison.Ordinal));
         string leftOut = string.Join(", ", NightlyJobs.Select(j => $".\"{j}\""));
         Assert.Contains(aggregate, l => l.Contains($"jq -e 'del({leftOut}) | any(", StringComparison.Ordinal));
     }

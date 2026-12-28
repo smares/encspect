@@ -453,6 +453,11 @@ class ChangesTests(unittest.TestCase):
             outputs, matrix = self.matrices(event, platform=platform, shard=shard)
             self.assertEqual((outputs["unit-tests-mac"], matrix["mac-test-matrix"]), ("false", []), event)
 
+    def test_wanted_unit_tests_without_a_platform_and_shard_are_an_error(self):
+        with self.assertRaises(SystemExit):
+            changes.split_by_mac(True, [])
+        self.assertEqual(changes.split_by_mac(False, []), ([], []))
+
     def test_a_shard_filter_without_the_nightly_tests_keeps_its_own_clauses(self):
         shards = changes.shard_config.load()
         first = shards[0]["name"]

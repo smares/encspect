@@ -459,6 +459,14 @@ def unit_platforms(event, os_list, day):
     return [p for p in os_list if p["rid"] not in MAC_PLATFORMS or p["rid"] == mac_of_the_night(day)]
 
 
+def split_by_mac(unit_tests, matrix):
+    """The matrices of unit-tests and unit-tests-mac. Wanted unit tests with no entry at all are an error: without this,
+    both jobs would be skipped on purpose."""
+    if unit_tests and not matrix:
+        raise SystemExit("the unit tests are wanted and no platform and shard is left")
+    return [e for e in matrix if e["rid"] not in MAC_PLATFORMS], [e for e in matrix if e["rid"] in MAC_PLATFORMS]
+
+
 def only(flags, os_list, shards, platform, shard):
     """A manual run for one platform, one shard or both, to find the merge that broke a nightly run: the build and the unit tests
     of the platform, or the unit tests of the shard alone. Returns the flags, platforms and shards left; an unknown name is an error."""
@@ -529,13 +537,12 @@ def main():
         reason = f"a manual run of {args.shard or 'every shard'} on {platform or 'every platform'}"
     include_nightly = args.event in NIGHTLY_EVENTS
     matrix = test_matrix(unit_platforms(args.event, os_list, args.date), shards, include_nightly, scope, chosen)
-    macs = [e for e in matrix if e["rid"] in MAC_PLATFORMS]
-    others = [e for e in matrix if e["rid"] not in MAC_PLATFORMS]
     summary = ""
     if args.event == "schedule":
         summary = f"unit tests on {mac_of_the_night(args.date)} tonight ({args.date}), on the other Mac the next night"
         reason += "; " + summary
     unit_tests = flags["unit-tests"]
+    others, macs = split_by_mac(unit_tests, matrix)
     flags["unit-tests"] = unit_tests and bool(others)
     outputs = {job: "true" if on else "false" for job, on in flags.items()}
     outputs["random-damage"] = "true" if include_nightly and not limited else "false"

@@ -7,6 +7,8 @@ The jobs are those of the nightly run 52083332970 (attempt 1), as GitHub listed 
 import pathlib
 import sys
 import unittest
+import unittest.mock
+import urllib.error
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 import rerun_dropped  # noqa: E402
@@ -22,7 +24,29 @@ FAILED = job("unit tests (ubuntu-26.04, timing-decoders-c)", "failure", 10000918
 GATE = job("all checks passed", "failure", 1000095000, 4)
 
 
+def run(status="completed", conclusion="failure", attempt=1):
+    return {"status": status, "conclusion": conclusion, "run_attempt": attempt}
+
+
 class RerunDroppedTests(unittest.TestCase):
+    def test_only_a_finished_red_first_attempt_is_looked_at(self):
+        self.assertTrue(rerun_dropped.restartable(run()))
+        for other in (run(status="in_progress", conclusion=None), run(status="queued", conclusion=None), run(conclusion="cancelled"),
+                      run(conclusion="success"), run(attempt=2)):
+            self.assertFalse(rerun_dropped.restartable(other), other)
+
+    def test_a_read_github_fails_to_serve_is_tried_three_times_and_a_restart_once(self):
+        for method, tries in (("GET", 3), ("POST", 1)):
+            error = urllib.error.HTTPError("", 502, "Server Error", None, None)
+            with unittest.mock.patch("urllib.request.urlopen", side_effect=error) as opened:
+                with self.assertRaises(urllib.error.HTTPError):
+                    rerun_dropped.call("/x", "token", method, pause=0)
+            self.assertEqual(opened.call_count, tries, method)
+        with unittest.mock.patch("urllib.request.urlopen", side_effect=urllib.error.HTTPError("", 404, "Not Found", None, None)) as opened:
+            with self.assertRaises(urllib.error.HTTPError):
+                rerun_dropped.call("/x", "token", pause=0)
+        self.assertEqual(opened.call_count, 1)
+
     def test_a_run_that_only_lost_jobs_is_started_again(self):
         self.assertEqual(rerun_dropped.dropped(GREEN + [DROPPED, GATE]), [DROPPED["name"]])
 

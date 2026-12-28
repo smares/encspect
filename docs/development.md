@@ -532,11 +532,11 @@ What changed (each its own commit; `--json` and `--csv` of every fixture folder 
 ### One platform before the nightly run
 
 - **Rule (the lead, 2026-12-22):** a pull request and a push to main build and test on Linux x64 only (the one exception is the trial build of `release.yml` on a release's own pull request, [below](#releases)). The nightly run builds and publishes on all six platforms and runs the unit tests on five, the two Macs in turn (below); a manual run without inputs runs them on all six.
-- **Why:** a merge started 28 macOS jobs of more than 10 hours of machine time together, and GitHub gives this repository two to four macOS runners at a time and drops a queued job that waits too long (after 35 to 40 minutes in November, about 3 to 9 hours in December). From #557 to #566 no push run was green although no test failed in them. Pull requests also waited up to 50 minutes for Windows runners.
+- **Why:** a merge started 28 macOS jobs of more than 10 hours of machine time together, and GitHub gives this repository two to four macOS runners at a time and drops a queued job that waits too long (after 35 to 40 minutes in November, after 40 minutes to 9 hours in December). From #557 to #566 no push run was green although no test failed in them. Pull requests also waited up to 50 minutes for Windows runners.
 - **Consequence:** a failure that only another platform shows is found up to a day later, and lies in one of that day's merges. `scripts/ci_report.py` at the start of a session reports it, and it is fixed before new work.
 - **Finding the merge that caused it:**
   - The failing test and its platform usually point to the change. A crash, a determinism hash or a wrong value reproduces each time; a timing or memory limit can be a slow runner, so the job is run again first.
-  - A canceled job that never got a runner ("The job was not acquired by Runner") is no failure of a test. When the first attempt of a nightly run lost jobs this way and nothing else went wrong, its failed jobs are started again by themselves ([below](#macos-runners)); in any other run, re-run its failed jobs.
+  - A canceled job that never got a runner ("The job was not acquired by Runner") is no failure of a test. When the first attempt of a nightly run lost jobs this way and nothing else went wrong, its failed jobs are started again by themselves that evening ([below](#macos-runners)); in any other run, re-run its failed jobs.
   - Otherwise a manual run is limited to the failing platform and shard and started on a branch at each suspect commit: `gh api -X POST repos/smares/encspect/actions/workflows/ci.yml/dispatches -f ref=<branch> -f 'inputs[platform]=osx-arm64' -f 'inputs[shard]=memory-a'`. Its only test job is that one, its title in the run list begins with "CI, limited to", and its last check is named `limited run passed`, so it cannot stand in for `all checks passed`, which the ruleset requires. With a platform alone it runs the platform's build and all its shards. Commits from before the inputs existed cannot be tested this way.
 - **Before a release:** the commit to be released has a manual run without inputs that is green on all six platforms. A nightly run does not count, since it tests one kind of Mac only, and neither does a limited manual run.
 - **A change that is likely to differ by platform** (file paths, native libraries, SIMD, the GUI's window handling) can get a limited manual run on its branch before it merges.
@@ -544,13 +544,15 @@ What changed (each its own commit; `--json` and `--csv` of every fixture folder 
 
 ### macOS runners
 
-GitHub gives this repository five macOS runners at most, often two to four, and drops a job that waits some hours for one (3 to 4.5 in December 2026). With 38 macOS jobs a night, about 18 hours of machine time, no nightly run was complete from 2026-12-19 on.
+GitHub gives this repository five macOS runners at most, often two to four, and drops a job that waits too long for one: in December 2026 after 40 minutes to 9 hours, so there is no fixed limit. With 38 macOS jobs a night, about 18 hours of machine time, no nightly run was complete from 2026-12-19 on.
+
+The measures below make dropped jobs rarer and start them again; they do not guarantee a complete night.
 
 - **The Macs take turns:** the nightly run's unit tests run on Apple silicon (`macos-latest`) one night and on Intel Macs (`macos-15-intel`) the next, by the UTC date (`mac_of_the_night` in `scripts/ci/changes.py`). The run's summary names the night's. `build-test`, with the GUI tests and the published programs, runs on both every night.
-- **No timing tests on Intel Macs:** their shards are left out on `osx-x64` in every run, since the timing tests fail on those runners.
+- **No timing tests on Intel Macs:** their shards are left out on `osx-x64` in every run, since the timing tests failed there in five of nine nights of December 2026.
 - **Three at a time:** the unit tests of the Macs are a job of their own, `unit-tests-mac`, with the steps and check names of `unit-tests` and `max-parallel: 3`, so that three wait for or hold a runner beside the two `build-test` jobs.
 - **Machine time a night, from the runs of December 2026:** about 8.5 hours with Apple silicon, 10 with Intel Macs, 17 for a full manual run.
-- **Dropped jobs:** `.github/workflows/rerun-dropped.yml` starts the failed jobs of a nightly run's first attempt again when every job that is not green, `all checks passed` aside, was canceled without a runner (`scripts/ci/rerun_dropped.py`). A failed test, a job canceled on a runner and a second attempt are left as they are.
+- **Dropped jobs:** `.github/workflows/rerun-dropped.yml` looks at the newest nightly run of main twice each evening (19:37 and 23:23 UTC). If its first attempt is finished and every job that is not green, `all checks passed` aside, was canceled without a runner, it starts the failed jobs again (`scripts/ci/rerun_dropped.py`). A failed test, a job canceled on a runner, a run a person canceled and a second attempt are left as they are.
 
 ### Unit tests scoped to the changed areas
 

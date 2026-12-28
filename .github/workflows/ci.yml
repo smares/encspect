@@ -565,7 +565,7 @@ jobs:
           if-no-files-found: ignore
 
   # The shards on the Macs, for which GitHub gives this repository five runners at most and often two to four, and it drops a job that waits
-  # some hours for one. So they are a job of their own that hands GitHub three at a time; the build-test jobs of the Macs take the other two.
+  # too long for one (after 40 minutes to 9 hours in December 2026). So they are a job of their own that hands GitHub three at a time; the build-test jobs of the Macs take the other two.
   # The steps and the check names are those of unit-tests.
   unit-tests-mac:
     name: unit tests (${{ matrix.os }}, ${{ matrix.shard }})
@@ -2302,7 +2302,13 @@ jobs:
         env:
           NEEDS: ${{ toJSON(needs) }}
           PIPELINE: ${{ needs.changes.outputs.pipeline }}
+          # The nightly run and a manual run without inputs have the Macs' unit tests, whatever changes.py said.
+          MACS_DUE: ${{ (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch') && !(inputs.platform && inputs.platform != 'all' || inputs.shard) }}
         run: |
+          if [ "$MACS_DUE" = true ] && echo "$NEEDS" | jq -e '."unit-tests-mac".result == "skipped"' > /dev/null; then
+            echo "::error::A nightly or full manual run skipped the unit tests of the Macs."
+            exit 1
+          fi
           # random-damage and unit-tests-mac are left out: only the nightly and a manual run have them, whatever changed.
           if [ "$PIPELINE" != false ] && echo "$NEEDS" | jq -e 'del(."random-damage", ."unit-tests-mac") | any(.[]; .result == "skipped")' > /dev/null; then
             echo "::error::The pipeline changed, or the changes job did not say, and a job was skipped."
