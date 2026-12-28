@@ -38,9 +38,13 @@ internal sealed class PlusVFrameDecoder : IFrameDecoder
     // The same spans counted over two-channel frames, for the second channel's core state, which mono frames leave as it was (as the MPEG decoder counts them).
     private int _skipSecond;
     private int _failedSecond;
+    private WithholdReason _failedReason;
     // Why the frame before was left out for the second channel's state: the upsampler still holds that channel's samples of it.
     private WithholdReason? _secondTail;
     private bool _wasSilent;
+    // Whether lost data or data that cannot be read leave the levels of the wait unknown, and whether the frame before ended such a wait: its levels start from them.
+    private bool _isLevelsUnknown;
+    private bool _followsUnknownLevels;
     // Whether the frame before had noise bands, whose filters still run for this one as the levels fall.
     private bool _hadNoise;
     private bool _isShort;
@@ -100,11 +104,17 @@ internal sealed class PlusVFrameDecoder : IFrameDecoder
         // The mixed frame that ends a wait starts its first block at 0 instead of at the values the stream had.
         bool isRising = !isSilent && _wasSilent;
         _wasSilent = isSilent;
+        _isLevelsUnknown |= data.Reason == PlusVReason.DataInvalid;
+        // docs/design/measured-bound.md: the frame after the one that ends such a wait is left out as well, since its values start from that one's.
+        isRising |= !isSilent && _followsUnknownLevels;
+        _followsUnknownLevels = !isSilent && isRising && _isLevelsUnknown && !_followsUnknownLevels;
+        _isLevelsUnknown &= isSilent;
         bool isTwoChannel = !header.IsMono;
-        if (frame.FailsChecksum)
+        if (frame.Doubt is { } doubt)
         {
+            _failedReason = doubt;
             _failed = SkippedFrames + 1;
-            _failedSecond = isTwoChannel ? _failed : _failedSecond;
+            _failedSecond = _failed;
         }
 
         bool isFailedSecond = isTwoChannel && Step(ref _failedSecond);
@@ -113,7 +123,7 @@ internal sealed class PlusVFrameDecoder : IFrameDecoder
         // The first output samples after a frame that was left out for the second channel are filtered from its samples. That frame's end is right where its span is over; where
         // it is not, only a mono frame is written next without being left out itself.
         WithholdReason? tail = _secondTail;
-        _secondTail = isSkippedSecond && _skipSecond > 0 ? WithholdReason.AfterGap : isFailedSecond && _failedSecond > 0 ? WithholdReason.ChecksumFailed : null;
+        _secondTail = isSkippedSecond && _skipSecond > 0 ? WithholdReason.AfterGap : isFailedSecond && _failedSecond > 0 ? _failedReason : null;
         if (Step(ref _skip) | isSkippedSecond)
         {
             _context.Withhold(frame.FirstSample, OutputSamples, WithholdReason.AfterGap);
@@ -133,16 +143,16 @@ internal sealed class PlusVFrameDecoder : IFrameDecoder
 
         long first = frame.FirstSample + skipped;
         int samples = OutputSamples - skipped;
-        // A failed checksum comes first, so that the output it spoils is counted as "checksum failed".
+        // A failed checksum or a damaged frame comes first, so that the output it spoils is counted with its reason.
         if (isFailed)
         {
-            _context.WithholdFromMeasurements(first, samples);
+            _context.WithholdFromMeasurements(first, samples, _failedReason);
         }
         else
         {
-            if (tail == WithholdReason.ChecksumFailed)
+            if (tail is WithholdReason.ChecksumFailed or WithholdReason.DamagedData)
             {
-                _context.WithholdFromMeasurements(first, PlusVKernels.FilterTail);
+                _context.WithholdFromMeasurements(first, PlusVKernels.FilterTail, tail.Value);
             }
 
             if (isSilent || isRising)
@@ -245,6 +255,8 @@ internal sealed class PlusVFrameDecoder : IFrameDecoder
         _skipSecond = SkippedFrames;
         _secondTail = null;
         _wasSilent = false;
+        _isLevelsUnknown = true;
+        _followsUnknownLevels = false;
         _synthesis.Reset();
     }
 

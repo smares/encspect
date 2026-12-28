@@ -2,7 +2,12 @@
   "streams": [
     {
       "decoding": "Decoded",
-      "decodedSamples": 5760,
+      "decodedSamples": 4992,
+      "withheldSamples": 768,
+      "withheldReasons": {
+        "afterGap": 768
+      },
+      "gaps": 1,
       "isVerified": null,
       "checksums": [
         {
@@ -12,7 +17,7 @@
           "failed": 0
         }
       ],
-      "pcmSha256": "56c066a5f9abe22eb8b9a769c8256db5135d277ec77299b57878c0931abe950a"
+      "pcmSha256": "2daddb24f780df7eef3e9661a35a8eb21d2117320735cc85c7ccc4986d9474b8"
     }
   ],
   "findings": []

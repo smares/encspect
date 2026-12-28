@@ -328,6 +328,9 @@ public sealed partial class MpegAudioParser : IFormatParser, ICodecParser
         // Whether the entry before position is a frame, which zero bytes may follow without breaking the chain.
         bool followsFrame = false;
 
+        // Frames of an odd channel mode still to leave out (OddModeRun).
+        int oddMode = 0;
+
         while (position < end)
         {
             state.CheckCancellation(frames);
@@ -353,18 +356,27 @@ public sealed partial class MpegAudioParser : IFormatParser, ICodecParser
                     long frameEnd = at + header.FrameLength(freeLength);
                     long frameLimit = end;
                     int? previous = null;
-                    if (blocks.Hop(frameEnd) < end && !StartsFrame(blocks, blocks.Hop(frameEnd), header, end))
+                    // A frame whose end no header follows is in doubt, with what reads its bytes: a CRC-16 covers neither the samples nor the main data
+                    // (ISO/IEC 11172-3 2.4.3.1). The region ends before a tag it recognizes, so a frame before one, or before the end of the file, stays.
+                    bool hasDoubtfulEnd = false;
+                    if (blocks.Hop(frameEnd) < end && !IsTrailingPadding(blocks, blocks.Hop(frameEnd), end) && !StartsFrame(blocks, blocks.Hop(frameEnd), header, end))
                     {
-                        if (header.IsFreeFormat && FindStreamStart(blocks, at, at + 1, end, out int changed) == at && changed != freeLength)
+                        hasDoubtfulEnd = true;
+                        if (header.IsFreeFormat && FindStreamStart(blocks, at, at + 1, end, out int changed) == at && changed != freeLength && !IsLostFreeFrame(blocks, at, header, freeLength, changed, end))
                         {
                             previous = freeLength;
                             freeLength = changed;
+                            hasDoubtfulEnd = false;
                         }
                         // A frame cannot end inside its own header or CRC.
                         else if (FindStreamStart(blocks, at + 4 + (header.IsProtected ? 2 : 0), frameEnd, end, out _) is var cut and >= 0)
                         {
                             frameLimit = cut;
                         }
+                    }
+                    else if (audio is { } was && SwallowedFrame(blocks, at, header, was, end) is var swallowed and >= 0)
+                    {
+                        (frameLimit, hasDoubtfulEnd) = (swallowed, true);
                     }
 
                     // A frame does not reach past its stretch: the container's bytes after it are not its own.
@@ -388,7 +400,23 @@ public sealed partial class MpegAudioParser : IFormatParser, ICodecParser
                             $"The free-format frame length changes {Times(count)}, first from {from} to {to} bytes plus padding at {findings.At(at)}; ISO/IEC 11172-3 requires a fixed bitrate.");
                     }
 
-                    Entry frame = AddFrame(state, regionState, at, frameLimit, header, freeLength, frameLimit < Math.Min(end, frameEnd));
+                    bool isInDoubt = hasDoubtfulEnd;
+                    // Without a CRC-16 a damaged channel mode shows only in that it is not the neighbors'.
+                    if (!header.IsProtected)
+                    {
+                        if (oddMode == 0 && audio is { } earlier && earlier.IsMono != header.IsMono)
+                        {
+                            oddMode = OddModeRun(blocks, at, header, earlier.IsMono, end, (p, of) => blocks.Hop(p + of.FrameLength(freeLength)));
+                        }
+
+                        if (oddMode > 0)
+                        {
+                            oddMode--;
+                            isInDoubt = true;
+                        }
+                    }
+
+                    Entry frame = AddFrame(state, regionState, at, frameLimit, header, freeLength, frameLimit < Math.Min(end, frameEnd), isInDoubt: isInDoubt);
                     if (frames == 0 && frame.IsVbrHeader)
                     {
                         headerFrameType = VbrHeader.TryRead(blocks.Read(at, (int)frame.Length), header)?.Type;
@@ -454,6 +482,11 @@ public sealed partial class MpegAudioParser : IFormatParser, ICodecParser
             position = next;
             blocks.TryReadUInt32(position, out uint first);
             var found = new MpegHeader(first);
+            if (stream is { IsFreeFormat: true } lost && found.IsSameStream(lost) && foundFreeLength != freeLength && IsLostFreeFrame(blocks, position, found, freeLength, foundFreeLength, end))
+            {
+                foundFreeLength = freeLength;
+            }
+
             resynced = stream is { } before && !found.IsSameStream(before) ? (before, found, foundFreeLength) : null;
             stream = found;
             audio = null;
@@ -543,7 +576,7 @@ public sealed partial class MpegAudioParser : IFormatParser, ICodecParser
     // Records the frame at position, with the bytes its nodes are built from, and reports its
     // problems. Its nodes are built from the record when the report is read.
     // A cut frame ends where the next frame starts, before the length its header gives.
-    private static Entry AddFrame(StreamState state, RegionState region, long position, long end, MpegHeader header, int freeLength, bool isCut = false, bool isDamaged = false)
+    private static Entry AddFrame(StreamState state, RegionState region, long position, long end, MpegHeader header, int freeLength, bool isCut = false, bool isDamaged = false, bool isInDoubt = false)
     {
         (BlockReader blocks, FindingCollector findings, BuildContext build) = (state.Blocks, state.Findings, state.Build);
         int index = build.Frames.Count;
@@ -581,7 +614,7 @@ public sealed partial class MpegAudioParser : IFormatParser, ICodecParser
         byte[]? vbrFrame = HasVbrMagic(blocks, position, available, header) ? blocks.Read(position, (int)available) : null;
         VbrHeader? vbr = vbrFrame is null ? null : VbrHeader.TryRead(vbrFrame, header);
 
-        var frame = new Entry(position, available, header.Raw) { Crc = stored, ComputedCrc = computed, IsTruncated = available < length || isDamaged, FreeKbps = (ushort)header.FreeKbps, RunsBefore = runsBefore };
+        var frame = new Entry(position, available, header.Raw) { Crc = stored, ComputedCrc = computed, IsTruncated = available < length || isDamaged, IsInDoubt = isInDoubt, FreeKbps = (ushort)header.FreeKbps, RunsBefore = runsBefore };
         MainDataPlacement? placement = null;
         Layer3SideInfo? audioSideInfo = null;
         long sideInfoOffset = position + 4 + (header.IsProtected ? 2 : 0);
@@ -594,6 +627,11 @@ public sealed partial class MpegAudioParser : IFormatParser, ICodecParser
             placement = state.Reservoir.Add(header, index, position, position + available, dataOffset,
                 (int)(position + available - dataOffset), info.MainDataBegin.Value, info.MainDataLength, available < length,
                 lostBytes: (int)(length - available), minimumFrameBytes: header.IsFreeFormat ? length : new MpegHeader((header.Raw & ~0xF000u) | 0x1000u).FrameLength());
+            if (placement.Value.Problem == MainDataProblem.AcrossGap)
+            {
+                build.AcrossGap.Add(position);
+            }
+
             frame = frame with
             {
                 Data = build.Store.Add(sideInfo),
@@ -653,14 +691,14 @@ public sealed partial class MpegAudioParser : IFormatParser, ICodecParser
         DecodeFeed feed = state.Feed;
         if (feed.Previous is not { } previousHeader || !header.IsSameStream(previousHeader))
         {
-            feed.StartStream(state, index, region.Node, header);
+            feed.StartStream(state, index, region.Node, header, vbr is not null);
         }
 
         feed.Previous = header;
         frame = frame with { RunsAfter = build.Runs.Count };
         if (vbr is null && !feed.IsLimited)
         {
-            (int codedLines, int overruns, int intensityLine, bool isUnreadable) = feed.Feed(state, index, position, available, length, isComplete, header, placement, runsBefore, frame.FailsCrc || build.FailsContainerCheck(position, available) || build.RunsFailContainerCheck(runsBefore, build.Runs.Count));
+            (int codedLines, int overruns, int intensityLine, bool isUnreadable) = feed.Feed(state, index, position, available, length, isComplete, header, placement, runsBefore, build.DoubtOfMainData(runsBefore, build.Runs.Count, position, frame.FailsCrc || build.FailsContainerCheck(position, available), isInDoubt));
             if (codedLines >= 0)
             {
                 frame = frame with { CodedLines = codedLines, IntensityLine = intensityLine };
@@ -668,7 +706,7 @@ public sealed partial class MpegAudioParser : IFormatParser, ICodecParser
 
             if (isUnreadable)
             {
-                frame = frame with { IsUnreadable = true };
+                frame = frame with { IsUnreadable = true, IsInDoubt = true };
             }
 
             if (overruns > 0)
@@ -1652,15 +1690,119 @@ public sealed partial class MpegAudioParser : IFormatParser, ICodecParser
 
             foreach (int candidate in FreeLengths(blocks, position, header, end))
             {
-                if (IsChain(blocks, position, header, candidate, end))
+                // Where a header of the chain was lost, the next one is two or more frames on, and further headers still stand at the frames' own spacing.
+                int shortest = header.IsFreeFormat ? ShortestSpacing(blocks, position, header, candidate, end) : candidate;
+                if (shortest < candidate || IsChain(blocks, position, header, candidate, end) || (header.IsFreeFormat && HasHeadersAt(blocks, position, header, candidate, 0, 3, end)))
                 {
-                    freeLength = candidate;
+                    freeLength = shortest;
                     return position;
                 }
             }
         }
 
         return -1;
+    }
+
+    // How many frames from position on, 1 or 2, have a channel count that the frame before them did not (wasMono) and the one after them returns from: a header damaged from two
+    // channels to one or back reads like that. 0 where more follow with this count, or the stream ends first. next gives the place of the frame after one, from that one's header.
+    private static int OddModeRun(BlockReader blocks, long position, MpegHeader header, bool wasMono, long end, Func<long, MpegHeader, long> next)
+    {
+        MpegHeader at = header;
+        for (int frames = 1; frames <= 2; frames++)
+        {
+            position = next(position, at);
+            if (position + 4 > end || !blocks.TryReadUInt32(position, out uint raw) || new MpegHeader(raw) is not { IsValid: true } after || !after.IsSameStream(header))
+            {
+                break;
+            }
+
+            if (after.IsMono == wasMono)
+            {
+                return frames;
+            }
+
+            // The next frame's place comes from this one's length, its padding among it.
+            at = after;
+        }
+
+        return 0;
+    }
+
+    // How far on a free-format frame length is looked for, in frames of that length.
+    private const int FreeSpacingReach = 8;
+
+    // Whether at least needed headers of the stream stand at multiples of the frame length from position (each frame a padding slot longer or not). Where the length is tested
+    // as one of parts of a longer one (0: it is not), only the multiples that share no factor with parts count: a length of fewer parts explains the others as well.
+    private static bool HasHeadersAt(BlockReader blocks, long position, MpegHeader header, int freeLength, int parts, int needed, long end)
+    {
+        for (int frames = 1; frames <= FreeSpacingReach; frames++)
+        {
+            if (parts > 0 && !AreCoprime(frames, parts))
+            {
+                continue;
+            }
+
+            for (int padded = 0; padded <= frames; padded++)
+            {
+                long at = blocks.Advance(position, ((long)frames * freeLength) + (padded * header.SlotSize));
+                if (at < end && blocks.TryReadUInt32(at, out uint raw) && new MpegHeader(raw) is { IsValid: true } there && there.IsSameStream(header))
+                {
+                    needed--;
+                    break;
+                }
+            }
+
+            if (needed == 0)
+            {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    private static bool AreCoprime(int a, int b)
+    {
+        while (b != 0)
+        {
+            (a, b) = (b, a % b);
+        }
+
+        return a == 1;
+    }
+
+    // The length, or the shortest part of it that headers of the stream stand at: a length that chains over lost headers is a multiple of the frames' own.
+    private static int ShortestSpacing(BlockReader blocks, long position, MpegHeader header, int freeLength, long end)
+    {
+        for (int parts = FreeSpacingReach; parts >= 2; parts--)
+        {
+            int part = freeLength / parts / header.SlotSize * header.SlotSize;
+            if (part >= header.MinimumLength && HasHeadersAt(blocks, position, header, part, parts, 2, end))
+            {
+                return part;
+            }
+        }
+
+        return freeLength;
+    }
+
+    // Whether a free-format length measured at position is that of a frame and of the lost ones after it, not a change (ISO/IEC 11172-3 2.4.2.3 requires a fixed bitrate): it is a
+    // multiple of the length so far, to a padding slot a frame, and headers still stand at that length further on.
+    private static bool IsLostFreeFrame(BlockReader blocks, long position, MpegHeader header, int freeLength, int measured, long end)
+    {
+        if (freeLength <= 0)
+        {
+            return false;
+        }
+
+        int frames = (measured + (freeLength / 2)) / freeLength;
+        if (frames < 2 || Math.Abs(measured - (frames * freeLength)) > frames * header.SlotSize)
+        {
+            return false;
+        }
+
+        long next = blocks.Hop(position + header.FrameLength(measured));
+        return blocks.Advance(next, freeLength) >= end || HasHeadersAt(blocks, next, header, freeLength, frames, 1, end);
     }
 
     // The exception to "a header only counts as sync when a chain of frames follows it": a Xing, Info or VBRI header frame at position, where
@@ -1686,6 +1828,48 @@ public sealed partial class MpegAudioParser : IFormatParser, ICodecParser
             ? vbr.VbriVersion == 1 && vbr.InvalidEntrySize is null && vbr.FrameCount is > 0
             : vbr.Flags is > 0 and <= 0xF && vbr.FrameCount is null or > 0);
         return plausible ? position : null;
+    }
+
+    // Where a frame longer than the one before holds the next one: a header of the stream at the old spacing, whose frame ends where another starts, as a damaged bitrate index
+    // that doubles the length leaves it. -1 where there is none.
+    private static long SwallowedFrame(BlockReader blocks, long position, MpegHeader header, MpegHeader was, long end)
+    {
+        if (header.IsFreeFormat || header.FrameLength() <= was.FrameLength() + was.SlotSize)
+        {
+            return -1;
+        }
+
+        int unpadded = was.FrameLength() - (was.Padding * was.SlotSize);
+        for (int padding = 0; padding <= 1; padding++)
+        {
+            long inner = blocks.Advance(position, unpadded + (padding * was.SlotSize));
+            if (inner < end && blocks.TryReadUInt32(inner, out uint raw) && new MpegHeader(raw) is { IsValid: true, IsFreeFormat: false } found && found.IsSameStream(header)
+                && blocks.Hop(inner + found.FrameLength()) is var after && (after >= end || StartsFrame(blocks, after, found, end)))
+            {
+                return inner;
+            }
+        }
+
+        return -1;
+    }
+
+    // Whether nothing but the padding that may lie between two frames follows position.
+    private static bool IsTrailingPadding(BlockReader blocks, long position, long end)
+    {
+        if (end - position > MaxZeroBytesBetweenFrames)
+        {
+            return false;
+        }
+
+        for (long at = position; at < end; at++)
+        {
+            if (blocks.ByteAt(at) != 0)
+            {
+                return false;
+            }
+        }
+
+        return true;
     }
 
     // Whether a frame starts at position: a header of the same stream, or a new stream.
@@ -2019,6 +2203,9 @@ public sealed partial class MpegAudioParser : IFormatParser, ICodecParser
         private const byte UnreadableFlag = 32;
         private const byte MainDataFlag = 64;
         private const byte HeaderMainDataFlag = 128;
+        private const ushort InDoubtFlag = 256;
+        private const ushort FailedElementFlag = 512;
+        private const ushort UnreadElementFlag = 1024;
 
         private readonly ushort _crc;
         private readonly ushort _computedCrc;
@@ -2032,7 +2219,7 @@ public sealed partial class MpegAudioParser : IFormatParser, ICodecParser
         private readonly ushort _intensityLine;
         private readonly uint _runsBefore;
         private readonly uint _runsAfter;
-        private readonly byte _flags;
+        private readonly ushort _flags;
 
         public Entry(long offset, long length, uint header)
         {
@@ -2060,13 +2247,13 @@ public sealed partial class MpegAudioParser : IFormatParser, ICodecParser
         public int Crc
         {
             get => (_flags & HasCrcFlag) != 0 ? _crc : -1;
-            init => (_crc, _flags) = value >= 0 ? ((ushort)value, (byte)(_flags | HasCrcFlag)) : (_crc, _flags);
+            init => (_crc, _flags) = value >= 0 ? ((ushort)value, (ushort)(_flags | HasCrcFlag)) : (_crc, _flags);
         }
 
         public int ComputedCrc
         {
             get => (_flags & HasComputedCrcFlag) != 0 ? _computedCrc : -1;
-            init => (_computedCrc, _flags) = value >= 0 ? ((ushort)value, (byte)(_flags | HasComputedCrcFlag)) : (_computedCrc, _flags);
+            init => (_computedCrc, _flags) = value >= 0 ? ((ushort)value, (ushort)(_flags | HasComputedCrcFlag)) : (_computedCrc, _flags);
         }
 
         // The frame states a CRC and the bytes it covers are there, and the two differ: the check the frame's tally counts as failed.
@@ -2075,27 +2262,49 @@ public sealed partial class MpegAudioParser : IFormatParser, ICodecParser
         public bool IsTruncated
         {
             get => (_flags & TruncatedFlag) != 0;
-            init => _flags = value ? (byte)(_flags | TruncatedFlag) : _flags;
+            init => _flags = value ? (ushort)(_flags | TruncatedFlag) : _flags;
+        }
+
+        // No checksum has to fail for the frame to be wrong: no header follows where it ends, its channel mode is not its neighbors', or it could not be read. What is wrong
+        // may be in the main data it holds for later frames too.
+        public bool IsInDoubt
+        {
+            get => (_flags & InDoubtFlag) != 0;
+            init => _flags = value ? (ushort)(_flags | InDoubtFlag) : _flags;
+        }
+
+        // An mp3PRO element that starts in the frame fails its CRC: the frame counts as one whose own CRC fails.
+        public bool HoldsFailedElement
+        {
+            get => (_flags & FailedElementFlag) != 0;
+            init => _flags = value ? (ushort)(_flags | FailedElementFlag) : _flags;
+        }
+
+        // An mp3PRO element that starts in the frame cannot be read although no checksum of it fails: the frame counts as one in doubt.
+        public bool HoldsUnreadElement
+        {
+            get => (_flags & UnreadElementFlag) != 0;
+            init => _flags = value ? (ushort)(_flags | UnreadElementFlag) : _flags;
         }
 
         public bool IsMultichannelCandidate
         {
             get => (_flags & CandidateFlag) != 0;
-            init => _flags = value ? (byte)(_flags | CandidateFlag) : _flags;
+            init => _flags = value ? (ushort)(_flags | CandidateFlag) : _flags;
         }
 
         // Whether the frame's multichannel data hold a scalefactor index of 63.
         public bool HasMultichannelUndefinedScalefactor
         {
             get => (_flags & UndefinedScalefactorFlag) != 0;
-            init => _flags = value ? (byte)(_flags | UndefinedScalefactorFlag) : _flags;
+            init => _flags = value ? (ushort)(_flags | UndefinedScalefactorFlag) : _flags;
         }
 
         // A complete frame whose syntax the parser cannot read (the walk of its coded data fails): its samples are lost.
         public bool IsUnreadable
         {
             get => (_flags & UnreadableFlag) != 0;
-            init => _flags = value ? (byte)(_flags | UnreadableFlag) : _flags;
+            init => _flags = value ? (ushort)(_flags | UnreadableFlag) : _flags;
         }
 
         // The count of main-data runs recorded before the frame's own, which the deferred feed of a stream (mp3PRO's candidates) gathers its main data from, and whether
@@ -2107,7 +2316,7 @@ public sealed partial class MpegAudioParser : IFormatParser, ICodecParser
         public bool HasMainData
         {
             get => (_flags & MainDataFlag) != 0;
-            init => _flags = value ? (byte)(_flags | MainDataFlag) : _flags;
+            init => _flags = value ? (ushort)(_flags | MainDataFlag) : _flags;
         }
 
         // The frame's main data begin in the VBR header frame before it. The plain decoder withholds it, as mpg123 and FFmpeg skip that frame; MP3 Surround's feeds it,
@@ -2115,7 +2324,7 @@ public sealed partial class MpegAudioParser : IFormatParser, ICodecParser
         public bool HasMainDataInHeaderFrame
         {
             get => (_flags & HeaderMainDataFlag) != 0;
-            init => _flags = value ? (byte)(_flags | HeaderMainDataFlag) : _flags;
+            init => _flags = value ? (ushort)(_flags | HeaderMainDataFlag) : _flags;
         }
 
         public int DataLength { get => _dataLength; init => _dataLength = (ushort)value; }
@@ -2299,6 +2508,30 @@ public sealed partial class MpegAudioParser : IFormatParser, ICodecParser
 
         public ChunkedList<MainDataRun> Runs { get; } = new();
 
+        // The offsets of the frames whose main data reach back over bytes that are no frame's (MainDataProblem.AcrossGap), in order: where sync was lost inside the reservoir, a decoder
+        // cannot tell how many bytes of main data are missing, so what these frames read is in doubt as if it failed a checksum.
+        public ChunkedList<long> AcrossGap { get; } = new();
+
+        private bool ReadsAcrossGap(long position)
+        {
+            int low = 0;
+            int high = AcrossGap.Count;
+            while (low < high)
+            {
+                int mid = (low + high) >>> 1;
+                if (AcrossGap[mid] < position)
+                {
+                    low = mid + 1;
+                }
+                else
+                {
+                    high = mid;
+                }
+            }
+
+            return low < AcrossGap.Count && AcrossGap[low] == position;
+        }
+
         public bool HasMultichannel { get; set; }
 
         // Whether the frames lie in the records of a DCC-Studio file (MpegAudioParser.Records.cs), with what its start states and the first frame's header.
@@ -2340,23 +2573,47 @@ public sealed partial class MpegAudioParser : IFormatParser, ICodecParser
 
         public bool FollowsLoss(long offset) => Losses is { } losses && losses.BinarySearch(offset) >= 0;
 
-        // Whether any main-data byte the frame just added reads (its runs from index first, which reach back into earlier frames through the reservoir) comes from such a packet.
-        public bool RunsFailContainerCheck(int first, int end)
+        // Why a frame's output is in doubt: "checksum failed" where the frame fails a check of its own (failsCheck) or any main-data byte it reads (its runs from index first to end, which
+        // reach back into earlier frames through the reservoir) comes from a packet that fails the container's checksum or from a frame whose own CRC fails (it covers no main data, so what
+        // is wrong there may be anywhere in the frame); otherwise "damaged data" where it reads out of a frame that could not be read or whose end is in doubt, or back over bytes that are no frame's, or where the
+        // caller found it in doubt (docs/design/measured-bound.md). Only earlier frames count among those read: the frame's own failures are the caller's.
+        public WithholdReason? DoubtOfMainData(int first, int end, long position, bool failsCheck, bool isInDoubt = false)
         {
-            if (Failing is null)
+            bool isDamaged = isInDoubt || ReadsAcrossGap(position);
+            for (int i = first; i < end && !failsCheck; i++)
             {
-                return false;
+                failsCheck = FailsContainerCheck(Runs[i].Offset, Runs[i].Length);
             }
 
-            for (int i = first; i < end; i++)
+            // Every frame main_data_begin counts through, whether or not the frame uses its bytes: a damaged header there shifts where the main data start.
+            for (int i = first < end ? FrameFrom(Runs[first].Offset) : Frames.Count; i < Frames.Count && Frames[i].Offset < position && !failsCheck; i++)
             {
-                if (FailsContainerCheck(Runs[i].Offset, Runs[i].Length))
+                failsCheck = Frames[i] is { IsGap: false, FailsCrc: true } or { IsGap: false, HoldsFailedElement: true };
+                isDamaged |= Frames[i] is { IsGap: false, IsInDoubt: true } or { IsGap: false, HoldsUnreadElement: true };
+            }
+
+            return failsCheck ? WithholdReason.ChecksumFailed : isDamaged ? WithholdReason.DamagedData : null;
+        }
+
+        // The index of the frame that holds the byte at offset, or of the next one where none does. Frames lie in the order of their offsets.
+        private int FrameFrom(long offset)
+        {
+            int low = 0;
+            int high = Frames.Count;
+            while (low < high)
+            {
+                int mid = (low + high) >>> 1;
+                if (Frames[mid].Offset + Frames[mid].Length <= offset)
                 {
-                    return true;
+                    low = mid + 1;
+                }
+                else
+                {
+                    high = mid;
                 }
             }
 
-            return false;
+            return low;
         }
 
         // Whether any of the frame's bytes [position, position + length) comes from such a packet.
