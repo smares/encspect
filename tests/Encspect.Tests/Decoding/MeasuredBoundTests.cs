@@ -59,7 +59,7 @@ public partial class MeasuredBoundTests(ITestOutputHelper output)
         new("MLP", "mlp", OwnChecks, ["truehd/external-mlp-51-48k-24.mlp", "truehd/external-*.mlp"]),
         new("FLAC", "flac", OwnChecks, ["flac/external-ffmpeg-16-in-24-mid-side-b512.flac", "flac/*.flac"]),
         new("ALAC", "alac", Packets, ["alac/external-ffmpeg-24-stereo.m4a", "alac/*.m4a", "alac/*.mka"]),
-        new("WavPack", "wavpack", OwnChecks, ["wavpack/external-ffmpeg-51-16.wv", "wavpack/*.wv"]),
+        new("WavPack", "wavpack", OwnChecks, ["wavpack/external-lossless-16-stereo-small-blocks.wv", "wavpack/*.wv"]),
         new("TTA", "tta", OwnChecks, ["tta/built-many-small-frames.tta", "tta/*.tta"]),
         new("TAK", "tak", OwnChecks, ["tak/external-pair-noisy-p4m.tak", "tak/*.tak"]),
         new("mp3PRO", "mp3pro", OwnChecks, ["mpeg-audio/mp3pro/external-lamex-mp3pro-vbr-v2-stereo.mp3", "mpeg-audio/mp3pro/external-*.mp3"]),
