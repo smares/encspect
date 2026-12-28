@@ -17,6 +17,7 @@ import json
 import pathlib
 import shutil
 import sys
+import joint_stereo
 
 ROOT = pathlib.Path(__file__).resolve().parents[2] / "tests" / "fixtures"
 STATEMENT = "https://hydrogenaudio.org/index.php/topic,130307.msg1093627.html#msg1093627"
@@ -282,7 +283,7 @@ def main(arguments):
         manifest = manifest_for(target, folder, description, extra)
         if name in HIDDEN_FRAMES:
             manifest["golden_hides"] = ["frames"]
-        pathlib.Path(f"{stem}.expected.json").write_text(json.dumps(manifest, indent=1, ensure_ascii=False) + "\n", encoding="utf-8")
+        pathlib.Path(f"{stem}.expected.json").write_text(json.dumps(joint_stereo.apply(target, manifest), indent=1, ensure_ascii=False) + "\n", encoding="utf-8")
         record = {
             "description": description,
             "bytes": len(data),

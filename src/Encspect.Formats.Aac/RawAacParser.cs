@@ -470,8 +470,8 @@ public sealed class RawAacParser : IFormatParser
 
         var result = new List<Block>(blocks);
         var reads = new List<(BlockResult Read, int Index)>(blocks);
-        // The blocks of a protected frame wait for the verdict of its CRC, which decides whether they count as evidence for implicit SBR, as they do in the tally below.
-        List<(MappedBytes Bytes, bool IsLost, bool Fails)>? deferred = header.IsProtected && !damaged && feed is not null ? [] : null;
+        // The blocks of a protected frame wait for the verdict of its CRC, which decides whether they count as evidence for implicit SBR, as they do in the tally below; each keeps its values.
+        List<(MappedBytes Bytes, bool IsLost, bool Fails, RecordStore Values)>? deferred = header.IsProtected && !damaged && feed is not null ? [] : null;
         CrcState overall = CrcState.None;
         int next = headerLength;
         bool readable = true;
@@ -539,7 +539,7 @@ public sealed class RawAacParser : IFormatParser
                 bool isLost = damaged || !read.Ok;
                 if (deferred is not null)
                 {
-                    deferred.Add((blockBytes!, isLost, state == CrcState.Mismatch || read.HasSbrCrcFailure));
+                    deferred.Add((blockBytes!, isLost, state == CrcState.Mismatch || read.HasSbrCrcFailure, feed.Keep()));
                 }
                 else if (isLost)
                 {
@@ -612,8 +612,9 @@ public sealed class RawAacParser : IFormatParser
             // The blocks of a protected frame waited for the verdict of the frame's CRC; the blocks a break or the end of the data kept the reading from reaching are lost.
             if (deferred is not null)
             {
-                foreach ((MappedBytes bytes, bool isLost, bool fails) in deferred)
+                foreach ((MappedBytes bytes, bool isLost, bool fails, RecordStore values) in deferred)
                 {
+                    feed.Restore(values);
                     if (isLost)
                     {
                         feed.Lost(bytes, "Frame", frameNode());
@@ -1220,7 +1221,7 @@ public sealed class RawAacParser : IFormatParser
             SampleRate = config.OutputSampleRate,
             CoreSampleRate = config.ReplicatedCoreSampleRate,
             Channels = config.OutputChannels ?? 0,
-            ChannelMode = config.ChannelMode,
+            ChannelMode = config.ChannelModeOf(found.Tally),
             ChannelLayout = config.OutputLayout,
             Samples = figures.Samples,
             LostSamples = figures.Lost,

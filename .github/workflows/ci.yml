@@ -347,7 +347,7 @@ jobs:
         run: bash scripts/ci/check_glibc_floor.sh publish/${{ matrix.rid }}/encspect
 
       # The same analysis as the JIT build gives, on the whole fixture corpus with decoding: the reports, their standard error and the
-      # exit codes must be identical but for the tool version line. CI runs it with the newest 10.0 SDK and the release with the pinned
+      # exit codes must be identical but for the tool version line. CI runs it with the newest 11.0 SDK and the release with the pinned
       # one that builds what ships; a run on a pull request that changes the code is the first.
       - name: Compare the NativeAOT CLI with the JIT build
         shell: bash
@@ -675,7 +675,7 @@ jobs:
 
       - uses: ./.github/actions/setup-dotnet
         with:
-          dotnet-version: 10.0.x
+          dotnet-version: 11.0.x
 
       - name: Build the tests
         run: dotnet build tests/Encspect.Tests --configuration Release

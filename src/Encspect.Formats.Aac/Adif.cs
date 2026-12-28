@@ -200,7 +200,7 @@ internal static class Adif
             SampleRate = config.OutputSampleRate,
             CoreSampleRate = config.ReplicatedCoreSampleRate,
             Channels = config.OutputChannels ?? 0,
-            ChannelMode = config.ChannelMode,
+            ChannelMode = config.ChannelModeOf(log.Tally),
             ChannelLayout = config.OutputLayout,
             Samples = figures.Samples,
             LostSamples = figures.Lost,

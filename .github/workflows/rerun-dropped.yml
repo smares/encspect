@@ -1,14 +1,16 @@
 name: Restart dropped nightly jobs
-# GitHub drops a job that waits too long for a runner, which left nightly runs red with no test failed. In the evening, when
-# the macOS runners are likely free again, the newest nightly run of main is looked at: if its first attempt is finished and only
-# lost jobs this way, its failed jobs are started again (scripts/ci/rerun_dropped.py). The second time of the evening is for a
-# run that was still going at the first; a second attempt is never restarted.
+# GitHub drops a job that waits too long for a runner, which left nightly runs red with no test failed. The newest nightly run of main
+# is looked at every two hours: if its first attempt ended at least three hours ago, when the shortage of runners may be over, and
+# only lost jobs this way, its failed jobs are started again (scripts/ci/rerun_dropped.py); a second attempt is never restarted.
+# Not at set times: GitHub starts this repository's scheduled runs hours late.
 on:
   schedule:
-    - cron: "37 19 * * *"
-    - cron: "23 23 * * *"
+    - cron: "37 */2 * * *"
 
 permissions: {}
+
+concurrency:
+  group: rerun-dropped
 
 jobs:
   rerun:

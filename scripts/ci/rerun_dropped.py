@@ -1,16 +1,17 @@
 #!/usr/bin/env python3
-"""Starts the dropped jobs of the newest nightly run again, once (.github/workflows/rerun-dropped.yml, in the evening).
+"""Starts the dropped jobs of the newest nightly run again, once (.github/workflows/rerun-dropped.yml, every two hours).
 
     rerun_dropped.py --repo owner/name        # reads GH_TOKEN, which needs actions: write
 
 GitHub cancels a job that waits too long for a runner ("The job was not acquired by Runner"), which leaves the
-run red with no test failed. When the newest nightly run of main is finished and red, this is its first attempt and
-every job that is neither green nor skipped, the gate aside, was canceled without ever having a runner, its failed
+run red with no test failed. When the newest nightly run of main is red, this is its first attempt, it ended three
+hours ago or more (restarted at once, jobs met the same shortage and were dropped again) and every job that is neither green nor skipped, the gate aside, was canceled without ever having a runner, its failed
 jobs are started again. A failed test, a job that hit its time limit on a runner or a job canceled while it ran
 leaves the run as it is: it is to be looked at. So does a run a person canceled, which ends as "cancelled".
 """
 
 import argparse
+import datetime
 import json
 import os
 import sys
@@ -22,11 +23,14 @@ API = "https://api.github.com"
 # The gate of ci.yml fails whenever a job it needs did not pass, so it says nothing of why.
 GATE = "all checks passed"
 PAGE = 30
+WAIT = datetime.timedelta(hours=3)
 
 
-def restartable(run):
-    """Whether a run is a finished, red first attempt."""
-    return run["status"] == "completed" and run["conclusion"] == "failure" and run["run_attempt"] == 1
+def restartable(run, now):
+    """Whether a run is a red first attempt that ended long enough ago (a finished run changes no more, so updated_at is its end)."""
+    if run["status"] != "completed" or run["conclusion"] != "failure" or run["run_attempt"] != 1:
+        return False
+    return now - datetime.datetime.fromisoformat(run["updated_at"]) >= WAIT
 
 
 def dropped(jobs):
@@ -69,8 +73,8 @@ def main():
     args = parser.parse_args()
     token = os.environ["GH_TOKEN"]
     runs = json.loads(call(f"/repos/{args.repo}/actions/workflows/ci.yml/runs?event=schedule&branch=main&per_page=1", token))["workflow_runs"]
-    if not runs or not restartable(runs[0]):
-        print("Not started again: the newest nightly run is not a finished, red first attempt.")
+    if not runs or not restartable(runs[0], datetime.datetime.now(datetime.timezone.utc)):
+        print("Not started again: the newest nightly run is not a red first attempt that ended three hours ago or more.")
         return 0
     run = runs[0]["id"]
     names = dropped(jobs_of(args.repo, run, token))

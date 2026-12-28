@@ -151,6 +151,15 @@ public class ComplexityTests
         Assert.Equal(30, size.Values.Span[^1]);
     }
 
+    // mp3HD data of which no check holds: the numbering searches each run of MP3 frames once, to its end, and finds none.
+    [Fact]
+    public void ManyMp3HdFramesWhoseChecksAllFail()
+    {
+        Report report = Timed(Mp3HdBuilder.Repeated(250, shift: 20));
+        Assert.Contains(report.Findings, f => f.Code == "mp3hd.data-mismatch");
+        Assert.DoesNotContain(report.Findings, f => f.Code == "parse.failed");
+    }
+
     // Packets of 40 bytes that each start a media object of 16 MiB and never finish it: the buffer of an object
     // grows with its fragments, where it was allocated at the size it stated (299 s for 200,000 of them).
     [Fact]

@@ -131,6 +131,35 @@ public class AacDecoderTests
         return frames;
     }
 
+    // The blocks of a protected frame wait for the frame's CRC before they are decoded: each is still decoded with its own values, as it is in a frame of its own.
+    [Fact]
+    public void The_blocks_of_a_protected_frame_decode_as_in_frames_of_their_own()
+    {
+        byte[] file = File.ReadAllBytes(Path.Combine(Fixtures.FixtureDirectory, "aac", "adts", "crc-blocks-audible.aac"));
+        var own = new List<byte>();
+        foreach (byte[] frame in Frames(file))
+        {
+            // Four blocks: the header, three block positions and the header's CRC, then each block with its own CRC (ISO/IEC 13818-7 6.2.1).
+            const int HeaderLength = 7 + (3 * 2) + 2;
+            int[] starts = [0, (frame[7] << 8) | frame[8], (frame[9] << 8) | frame[10], (frame[11] << 8) | frame[12], frame.Length - HeaderLength];
+            for (int i = 0; i < 4; i++)
+            {
+                byte[] block = frame[(HeaderLength + starts[i])..(HeaderLength + starts[i + 1] - 2)];
+                int length = 7 + block.Length;
+                own.AddRange([frame[0], (byte)(frame[1] | 1), frame[2], (byte)((frame[3] & 0xFC) | (length >> 11)), (byte)(length >> 3), (byte)((length << 5) | (frame[5] & 0x1F)), (byte)(frame[6] & 0xFC)]);
+                own.AddRange(block);
+            }
+        }
+
+        (Report report, CollectingSink protectedFrames) = Decode(file, "crc-blocks-audible.aac");
+        (_, CollectingSink ownFrames) = Decode([.. own], "own-frames.aac");
+
+        Assert.DoesNotContain(report.Findings, f => f.Code == "aac.crc-mismatch");
+        Assert.Equal(16, ownFrames.Blocks.Count);
+        Assert.Contains(ownFrames.Blocks.Values, b => b.Any(s => Math.Abs(s) > 0.1f));
+        Assert.Equal(ownFrames.Blocks, protectedFrames.Blocks);
+    }
+
     // Bytes that are no frame between two frames lose ADTS sync: the next frame follows a gap, and the decoder withholds its output, which depends on the overlap of a frame
     // it did not get. The frames after it decode to what an undamaged stream gives, since their state is a function of the frame before them alone.
     [Fact]

@@ -340,6 +340,8 @@ FFMPEG_NOTHING = {
     "ltp-dependent-coupling.aac": "FFmpeg's decoder does not allocate a coupling channel element (\"channel element 2.0 is not allocated\"), and every block of the file holds one",
     "crc-blocks.aac": "FFmpeg's decoder rejects every block (\"Reserved bit set\", \"Prediction is not allowed in AAC-LC\"); the cause is not established",
     "crc-blocks-damaged.aac": "FFmpeg's decoder rejects every block (\"Reserved bit set\", \"Prediction is not allowed in AAC-LC\"); the cause is not established",
+    "crc-blocks-audible.aac": ("observed with ffmpeg 8.0.1: FFmpeg's decoder rejects the blocks (\"Reserved bit set\", \"Number of bands (20) exceeds limit (4)\"), which are its own encoder's, "
+                               "from ffmpeg-mono-faststart.m4a: it does not get at the blocks of a protected frame of several"),
     **{name: FF_ER_TOOLS for name in (
         "er-hcr-length-mismatch.m4a", "er-hcr-no-codewords-length.m4a", "er-hcr-no-segment.m4a", "er-hcr-reserved-lengths.m4a", "er-lc-960-pair-all-tools.m4a", "er-lc-hcr.m4a",
         "er-lc-pair-all-tools.m4a", "er-lc-rvlc.m4a", "er-lc-twin-tools.m4a", "er-lc-virtual-codebooks.m4a", "er-ld-480-all-tools.m4a", "er-ld-480-rvlc.m4a", "er-ld-51.m4a",
