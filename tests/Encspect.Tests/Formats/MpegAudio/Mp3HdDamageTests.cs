@@ -122,6 +122,10 @@ public class Mp3HdDamageTests(ITestOutputHelper output)
     [InlineData("external-mp3hd-sparse-5s-st44.mp3", "inserted", 3, 233719)]
     // An MP3 frame with damaged Huffman data says nothing of the numbers: compared, its failed check would end the proofs around it.
     [InlineData("external-mp3hd-sparse-5s-st44.mp3", "removed, another with an undefined table", 156, 213559)]
+    // Without the information frame the number of the first frame is not known: taken as known, it would anchor the proofs and leave out less.
+    [InlineData("external-mp3hd-sparse-5s-st44.mp3", "removed, and the information frame", 119, 207799)]
+    // The lossless data are cut, so that their end is not reached: what lies past it anchors and rules out nothing, and nothing is proven here.
+    [InlineData("external-mp3hd-st44-cbr128.mp3", "doubled, and the lossless data cut", 20, 0)]
     // Data that state more samples than the MP3 frames hold are not missing frames: nothing is left out for that.
     [InlineData("external-mp3hd-sparse-250-mo32-cbr64.mp3", "sample count", 0, 8000)]
     public void Each_sign_of_damage_leaves_out_what_it_makes_doubtful(string source, string damage, int frame, int measured)
@@ -142,6 +146,8 @@ public class Mp3HdDamageTests(ITestOutputHelper output)
             "lossless start" => With(file, c => c[original.Lossless[frame].Offset] ^= 0x80),
             "start cut" => [.. file[..(int)original.Mp3[0].Offset], .. file[(int)End(original.Mp3[frame])..]],
             "sample count" => WithSampleCount(file, original.SampleCount, 1200),
+            "removed, and the information frame" => Damage(Damage(file, "frame removed", original.Mp3, frame), "frame removed", original.Mp3, 0),
+            "doubled, and the lossless data cut" => Damage(Cut(file, 102661, 40, (int)original.Mp3[0].Offset), "frame doubled", original.Mp3, frame),
             "removed, another with an undefined table" => Damage(WithSideInfo(file, original.Mp3[frame], "undefined table"), "frame removed", original.Mp3, 42),
             _ => WithSideInfo(file, original.Mp3[frame], damage),
         };
@@ -256,6 +262,10 @@ public class Mp3HdDamageTests(ITestOutputHelper output)
         change(copy);
         return copy;
     }
+
+    // Bytes cut out of the ID3v2 tag, which is padded to the size it had.
+    private static byte[] Cut(byte[] file, int at, int count, int tagEnd) =>
+        [.. file[..at], .. file[(at + count)..tagEnd], .. new byte[count], .. file[tagEnd..]];
 
     private static byte[] WithSampleCount(byte[] file, Node count, long more) =>
         With(file, c => Mp3HdBuilder.Integer(count.Value!.AsInteger()!.Value + more, (int)count.Length).CopyTo(c, (int)count.Offset));

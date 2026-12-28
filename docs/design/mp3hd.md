@@ -429,7 +429,9 @@ A check is the low bits of the lines' sum plus the residual's sum. With both sum
 - by 32 bits at or before it, or by the first offset;
 - by 32 bits at or after it, or by the last offset.
 
-A number whose lossless frame lies past the last one read fails there. Where the reading ended before the lossless frames that the sample count needs (cut or unreadable data), it says nothing instead: nothing is known there, and failing would tell numbers apart that the data cannot.
+A number whose lossless frame lies past the last one read fails there. Where the reading ended before the lossless frames that the sample count needs (cut or unreadable data), it says nothing instead: nothing is known there, and failing would tell numbers apart that the data cannot. For the same reason the last offset anchors no proof there, so that a change hidden past the list, which cancels an earlier one, proves nothing.
+
+The cost: rivals up to 64 frames past a short list cannot be ruled out, so where numbers need a proof, up to the 64 MP3 frames (1.7 s at 44.1 kHz) before its end are mostly left out.
 
 Today's rule looks only forward, which is enough while a number, once wrong, stays wrong. The rivals here are the 64 offsets on either side (1.7 s at 44.1 kHz), those of the stretches before and after, and the last one: a signal that repeats within that time proves nothing.
 

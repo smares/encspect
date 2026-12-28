@@ -289,7 +289,7 @@ internal sealed class Mp3HdNumbering
             Span<bool> stretch = proven.AsSpan(from, end - from);
             stretch.Fill(true);
             Sweep(from, stretch, offset, rivals, isForward: true, from == 0 && offset == 0 && _isFirstKnown);
-            Sweep(from, stretch, offset, rivals, isForward: false, end == count && offset == _last);
+            Sweep(from, stretch, offset, rivals, isForward: false, end == count && offset == _last && !_isListShort);
             before = offset;
         }
 

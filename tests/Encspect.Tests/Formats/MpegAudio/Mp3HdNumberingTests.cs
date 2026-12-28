@@ -257,6 +257,33 @@ public class Mp3HdNumberingTests
         Assert.All(Enumerable.Range(2, 180).Where(j => found.Proven![j]), j => Assert.Equal(file[j], j + found.Offsets[j]));
     }
 
+    // Past the end of a short list nothing is compared, so that a change hidden there, which cancels an earlier one, must not be proven from the end.
+    [Fact]
+    public void The_last_number_anchors_nothing_past_a_list_that_ended_early()
+    {
+        const int period = 13;
+        var random = new Random(21);
+        uint[] sums = Sums(random, period);
+        // Sums that do not repeat, which prove the number after the first gap from the start.
+        for (int i = 2 * 30; i < 2 * 60; i++)
+        {
+            sums[i] = (uint)random.NextInt64();
+        }
+
+        List<int> file = Enumerable.Range(0, Originals).ToList();
+        file.RemoveRange(2, period + 2);
+        file.InsertRange(130 + period, file.GetRange(130, period));
+        file.RemoveRange(250, period);
+        Mp3HdUnitFrame[] frames = Frames(sums, file);
+        frames[2] = frames[2] with { FollowsGap = true };
+
+        Mp3HdNumbering.Outcome found = Mp3HdNumbering.Run(frames, Lossless(sums, 188), Originals - file.Count, isFirstKnown: true, needsProof: true,
+            CancellationToken.None, isListShort: true);
+
+        Assert.All(Enumerable.Range(0, file.Count).Where(j => found.Proven![j] && j + found.Offsets[j]!.Value <= 188),
+            j => Assert.Equal(file[j], j + found.Offsets[j]));
+    }
+
     // Digital silence is the same beside every silent MP3 frame: it is proven without a check that could tell.
     [Fact]
     public void Silence_needs_no_proof()
