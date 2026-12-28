@@ -1,6 +1,6 @@
 {
  "goldens": ["tests/fixtures/matroska/"],
  "changed": [
-  {"scope": "stream", "fields": ["channelMode", "bitsPerSample"], "reason": "The channel mode of two channels is Stereo or Joint stereo; WMA states its channel mode, WMA Lossless its bits per sample."}
+  {"scope": "stream", "fields": ["channelMode"], "reason": "Opus, AAC and MPEG audio streams of two channels that some frame codes jointly read Joint stereo."}
  ]
 }

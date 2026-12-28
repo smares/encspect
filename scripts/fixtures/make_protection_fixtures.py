@@ -26,8 +26,8 @@ import sys
 import ac3_model as m
 import dts_model
 from make_mp4_fixtures import MP4, SPEAKERS, boxes_of, stream as aac_stream, unit_list
-from mp4_boxes import (
 import joint_stereo
+from mp4_boxes import (
     Box, Track, asc, box, data_atom, dinf, esds, freeform, frma, fullbox, ftyp, hdlr, ilst_meta, item, mdhd, movie, mp4a, mvhd, pssh, saio, saiz, sbgp_seig,
     schi, schm, seig_entry, senc, sgpd_seig, sinf, stco, stsc, stsd, stsz, stts, tenc, text_item, tkhd, u8, u16, u32, u64, udta, units, write,
 )

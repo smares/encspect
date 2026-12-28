@@ -308,6 +308,7 @@ The channel configuration, a program config element, or parametric stereo.
   - `psPresentFlag` 0 rules parametric stereo out, and the output is mono (1.6.6.4).
   - A decoder of the HE AAC Profile only, without parametric stereo, gives one channel. Apple's decoder gives one channel for `apple-he-m4a-cbr-mono44` (the decodes of [SBR delay](#sbr-delay)), where Encspect writes the same samples twice; a reference decode that gives mono differs in the same way.
   - The report's channels stay the one coded channel.
+The channel mode of two channels is "Parametric stereo" with parametric stereo, else "Joint stereo" where "Stereo Coding" counts a channel pair that is coded together (mid/side, intensity stereo or both; in USAC complex prediction or MPEG Surround 2-1-2) or, in AAC-ELD with low delay MPEG Surround, an access unit with its frame, else "Stereo". A reserved mid/side mask does not count, and where no channel pair is read the mode is "Stereo".
 
 ## Encoder and writer detection
 

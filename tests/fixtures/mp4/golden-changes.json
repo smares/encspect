@@ -1,21 +1,6 @@
 {
- "goldens": [
-  "tests/fixtures/mp4/opus-51-in-mp4.decode.json",
-  "tests/fixtures/mp4/opus-edit-list-in-mp4.decode.json",
-  "tests/fixtures/mp4/opus-mono-in-mp4.decode.json"
- ],
+ "goldens": ["tests/fixtures/mp4/"],
  "changed": [
-  {
-   "scope": "decode",
-   "fields": [
-    "pcmSha256"
-   ],
-   "goldens": [
-    "tests/fixtures/mp4/opus-51-in-mp4.decode.json",
-    "tests/fixtures/mp4/opus-edit-list-in-mp4.decode.json",
-    "tests/fixtures/mp4/opus-mono-in-mp4.decode.json"
-   ],
-   "reason": "The Opus decoder follows libopus 1.6.1, whose pi is a double where 1.5.2's is a float, in the MDCT and FFT twiddles and in exp_rotation: the decoded samples of CELT move by up to 0.57 of a 16-bit step (at a concealed mode change), less than 0.02 elsewhere."
-  }
+  {"scope": "stream", "fields": ["channelMode"], "reason": "Opus, AAC and MPEG audio streams of two channels that some frame codes jointly read Joint stereo."}
  ]
 }

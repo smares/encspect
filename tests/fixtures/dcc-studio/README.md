@@ -77,3 +77,9 @@ Back to the [index of the folders](../README.md).
 - [`external-cro2-mono.mpp`](external-cro2-mono.mpp): DCC-Studio; encoder: CrO2 0.5.0 -m m (crate SHA-256 ee4aaa464428542789383391867d5c60a45461db13c663d3ae64c29a30aa894f).
   - The .mp1 that CrO2 0.5.0 -m m writes for 0.5 s of tones with noise bursts, 44100 Hz, single channel frames, in records of 420 bytes: no .mpp is written in this mode.
   - Alongside: [manifest](external-cro2-mono.expected.json), [report](external-cro2-mono.report.json), [decode golden](external-cro2-mono.decode.json).
+
+## Other files
+
+JSON files that belong to no fixture of this folder:
+
+- [`golden-changes.json`](golden-changes.json)
