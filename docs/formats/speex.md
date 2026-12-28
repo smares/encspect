@@ -40,7 +40,7 @@ Speex in [Ogg](ogg.md).
 
 ## Channel layout
 
-Mono or stereo: two channels are intensity-coded stereo, which decodes to left and right.
+Mono or stereo: two channels are intensity-coded stereo, which decodes to left and right. The channel mode of two channels is "Joint stereo" where packets carry the intensity stereo requests (code 9), else "Stereo".
 
 ## Memory
 
