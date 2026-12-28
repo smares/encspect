@@ -1,0 +1,255 @@
+using System.Collections.Concurrent;
+using System.Diagnostics;
+using System.Globalization;
+using System.Text;
+
+namespace Encspect.Tests.Decoding;
+
+// The nightly run of the same comparison at random places (docs/design/measured-bound.md): MEASURED_BOUND_SECONDS of damages on every core, every case an equal share of them, in the order
+// MEASURED_BOUND_SEED gives; the report goes to MEASURED_BOUND_REPORT. A sample off the rule is reported and fails nothing; an exception, a hang and a case without a damage fail.
+public partial class MeasuredBoundTests
+{
+    private static readonly TimeSpan Hang = TimeSpan.FromMinutes(5);
+
+    private sealed record Finding(Case One, string Line, double Off, long Uncompared);
+
+    private sealed record Count(int Damages, int Revealed);
+
+    private sealed class RandomRun
+    {
+        public ConcurrentDictionary<string, Count> Counts { get; } = new();
+
+        public ConcurrentQueue<Finding> Findings { get; } = new();
+
+        public ConcurrentQueue<string> Errors { get; } = new();
+    }
+
+    // The damages of a case, in an order that depends on the seed and the fixtures alone. A file that bench gives nothing for is passed over.
+    private static IEnumerable<(string Path, Damage Damage)> Draws(Case one, int seed, Func<string, DamageBench?> bench)
+    {
+        var random = new Random(one.Name.Aggregate(seed, (hash, c) => unchecked((hash * 31) + c)));
+        string[] files = FilesOf(one, isSweep: true);
+        for (int misses = 0; misses < 1000; misses++)
+        {
+            string path = files[random.Next(files.Length)];
+            DamageKind kind = one.Kinds[random.Next(one.Kinds.Length)];
+            if (bench(path) is not { } file)
+            {
+                continue;
+            }
+
+            (int from, int units) = Places(file, one.Codec, kind);
+            if (units <= from)
+            {
+                continue;
+            }
+
+            int unit = random.Next(from, units);
+            int flips = random.Next(100_000);
+            // Half of the time a second unit a few after the first one is damaged too.
+            int second = random.Next(2) == 0 ? unit + 1 + random.Next(6) : 0;
+            misses = 0;
+            yield return (path, new Damage(kind, unit, flips, second < units ? second : 0));
+        }
+    }
+
+    // The line that repeats a damage, as a row of WhatIsMeasuredAfterThisSeededDamageIsTheUndamagedDecode.
+    private static string Row(Case one, string path, Damage damage) => string.Create(CultureInfo.InvariantCulture,
+        $"[InlineData(\"{Path.GetRelativePath(Fixtures.FixtureDirectory, path).Replace('\\', '/')}\", \"{one.Codec}\", DamageKind.{damage.Kind}, {damage.Unit}, {damage.Seed}{(damage.Second > 0 ? $", {damage.Second}" : "")})]");
+
+    // Each case takes damages until its share of the time is up, at least one and at most limit.
+    private static RandomRun RunAtRandom(IReadOnlyList<Case> cases, int seed, TimeSpan share, int limit, int threads, double bound)
+    {
+        var run = new RandomRun();
+        var waiting = new ConcurrentQueue<Case>(cases);
+        var busy = new ConcurrentDictionary<int, (string Row, Stopwatch Since)>();
+
+        void Take(Case one, int thread)
+        {
+            var watch = Stopwatch.StartNew();
+            var benches = new Dictionary<string, DamageBench?>();
+            int damages = 0;
+            int revealed = 0;
+
+            DamageBench? Open(string path)
+            {
+                if (!benches.TryGetValue(path, out DamageBench? bench))
+                {
+                    busy[thread] = ($"{one.Name}: the undamaged decode of {path}", Stopwatch.StartNew());
+                    try
+                    {
+                        bench = Bench(path, one.Codec);
+                        bench = IsTooShort(bench) ? null : bench;
+                    }
+                    catch (Exception e)
+                    {
+                        run.Errors.Enqueue($"{one.Name}: the undamaged decode of {path}: {e}");
+                        bench = null;
+                    }
+
+                    benches[path] = bench;
+                }
+
+                return bench;
+            }
+
+            foreach ((string path, Damage damage) in Draws(one, seed, Open))
+            {
+                string row = Row(one, path, damage);
+                busy[thread] = ($"{one.Name}: {row}", Stopwatch.StartNew());
+                damages++;
+                try
+                {
+                    DamageOutcome o = benches[path]!.Apply(damage);
+                    revealed += o.IsRevealed ? 1 : 0;
+                    if (o.IsRevealed && (o.LargestInStep > bound || o.Uncompared > MaximumUncompared))
+                    {
+                        run.Findings.Enqueue(new Finding(one, row, o.LargestInStep, o.Uncompared));
+                    }
+                }
+                catch (Exception e)
+                {
+                    run.Errors.Enqueue($"{one.Name}: {row}: {e}");
+                }
+
+                run.Counts[one.Name] = new Count(damages, revealed);
+                if (damages >= limit || watch.Elapsed >= share)
+                {
+                    break;
+                }
+            }
+
+            run.Counts[one.Name] = new Count(damages, revealed);
+        }
+
+        Thread[] workers = [.. Enumerable.Range(0, threads).Select(thread => new Thread(() =>
+        {
+            while (waiting.TryDequeue(out Case? one))
+            {
+                try
+                {
+                    Take(one, thread);
+                }
+                catch (Exception e)
+                {
+                    run.Errors.Enqueue($"{one.Name}: {e}");
+                }
+
+                busy.TryRemove(thread, out _);
+            }
+        }) { IsBackground = true })];
+        Array.ForEach(workers, w => w.Start());
+        while (!workers.All(w => w.Join(TimeSpan.FromSeconds(1))))
+        {
+            string[] hung = [.. busy.Values.Where(b => b.Since.Elapsed > Hang).Select(b => b.Row)];
+            if (hung.Length > 0)
+            {
+                Array.ForEach(hung, row => run.Errors.Enqueue($"{row}: no result after {Hang.TotalMinutes} minutes"));
+                break;
+            }
+        }
+
+        return run;
+    }
+
+    // Markdown, for the job summary: the damages of each case, then the findings, largest first, those of the cases that are open (Known) after the others.
+    private static string ReportOf(RandomRun run, IReadOnlyList<Case> cases, int seed)
+    {
+        var text = new StringBuilder();
+        text.AppendLine(CultureInfo.InvariantCulture, $"## Random damages, seed {seed}");
+        text.AppendLine().AppendLine("| Case | Damages | Shown by the stream |").AppendLine("| --- | ---: | ---: |");
+        foreach (Case one in cases)
+        {
+            Count count = run.Counts.GetValueOrDefault(one.Name) ?? new Count(0, 0);
+            text.AppendLine(CultureInfo.InvariantCulture, $"| {one.Name} | {count.Damages} | {count.Revealed} |");
+        }
+
+        foreach ((string heading, bool isOpen) in new[] { ("Off the rule", false), ("Off the rule, in cases that are open", true) })
+        {
+            Finding[] found = [.. run.Findings.Where(f => f.One.Known > 0 == isOpen).OrderByDescending(f => f.Off).ThenByDescending(f => f.Uncompared).ThenBy(f => f.Line, StringComparer.Ordinal)];
+            text.AppendLine().AppendLine(CultureInfo.InvariantCulture, $"### {heading}: {found.Length}").AppendLine();
+            if (found.Length == 0)
+            {
+                continue;
+            }
+
+            text.AppendLine("```");
+            foreach (Finding f in found)
+            {
+                text.AppendLine(CultureInfo.InvariantCulture, $"{f.Line} // {f.One.Name}: {f.Off:F1} LSB off, {f.Uncompared} uncompared");
+            }
+
+            text.AppendLine("```");
+        }
+
+        if (!run.Errors.IsEmpty)
+        {
+            text.AppendLine().AppendLine(CultureInfo.InvariantCulture, $"### Errors: {run.Errors.Count}").AppendLine().AppendLine("```");
+            foreach (string error in run.Errors)
+            {
+                text.AppendLine(error);
+            }
+
+            text.AppendLine("```");
+        }
+
+        return text.ToString();
+    }
+
+    [Fact]
+    public void RandomDamagesAreComparedWithTheUndamagedDecode()
+    {
+        if (!int.TryParse(Environment.GetEnvironmentVariable("MEASURED_BOUND_SECONDS"), out int seconds))
+        {
+            return;
+        }
+
+        int seed = int.Parse(Environment.GetEnvironmentVariable("MEASURED_BOUND_SEED")!, CultureInfo.InvariantCulture);
+        string? only = Environment.GetEnvironmentVariable("MEASURED_BOUND_CASE");
+        Case[] cases = [.. Cases.Where(c => only is null || c.Name == only)];
+        int threads = Math.Min(Environment.ProcessorCount, cases.Length);
+        TimeSpan share = TimeSpan.FromSeconds((double)seconds / ((cases.Length + threads - 1) / threads));
+
+        RandomRun run = RunAtRandom(cases, seed, share, int.MaxValue, threads, DamageRule.MaximumLsb);
+
+        string report = ReportOf(run, cases, seed);
+        output.WriteLine(report);
+        if (Environment.GetEnvironmentVariable("MEASURED_BOUND_REPORT") is { } path)
+        {
+            File.WriteAllText(path, report);
+        }
+
+        Assert.True(run.Errors.IsEmpty, string.Join("\n", run.Errors));
+        Assert.All(cases, c => Assert.True(run.Counts.GetValueOrDefault(c.Name) is { Damages: > 0 }, $"{c.Name}: no damage"));
+    }
+
+    [Fact]
+    public void TheSameSeedDrawsTheSameDamages()
+    {
+        Case one = Cases.Single(c => c.Name == "Layer II");
+        var benches = new Dictionary<string, DamageBench?>();
+        DamageBench? Open(string path) => benches.TryGetValue(path, out DamageBench? b) ? b : benches[path] = Bench(path, one.Codec) is var bench && !IsTooShort(bench) ? bench : null;
+        (string, Damage)[] First(int seed) => [.. Draws(one, seed, Open).Take(40)];
+
+        Assert.Equal(First(7), First(7));
+        Assert.NotEqual(First(7), First(8));
+        Assert.Contains(First(7), d => d.Item2.Second > 0);
+    }
+
+    // With a bound that every sample breaks, each damage the stream shows is reported with the row that repeats it.
+    [Fact]
+    public void ARuleBrokenOnPurposeIsReported()
+    {
+        Case[] cases = [Cases.Single(c => c.Name == "Layer II")];
+
+        RandomRun run = RunAtRandom(cases, 1, TimeSpan.MaxValue, 6, 1, -1);
+
+        Assert.Empty(run.Errors);
+        Count count = run.Counts["Layer II"];
+        Assert.Equal(6, count.Damages);
+        Assert.InRange(count.Revealed, 1, 6);
+        Assert.Equal(count.Revealed, run.Findings.Count);
+        Assert.All(run.Findings, f => Assert.Contains(f.Line + " // Layer II: ", ReportOf(run, cases, 1), StringComparison.Ordinal));
+        Assert.All(run.Findings, f => Assert.StartsWith("[InlineData(\"mpeg-audio/", f.Line, StringComparison.Ordinal));
+    }
+}

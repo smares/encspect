@@ -14,6 +14,16 @@ The four points [to decide](#to-decide) are decided.
 - **Committed run:** 12 places per kind of damage in one file per case, a few seconds in all. A case that breaks the rule states today's largest difference (`Known`), and the test fails once the case keeps the rule, so that the figure goes.
 - **Sweep:** `MEASURED_BOUND_PLACES` (places per kind, in every file of the case), `MEASURED_BOUND_CASE` (one case) and `MEASURED_BOUND_REPORT` (a file for one line per damage).
 
+## The random run
+
+The committed run and the sweep try places chosen in advance. The nightly run draws them: a CI job of its own on Linux x64 (`random damages`), in the nightly run and a full manual run only, for half an hour on all of the runner's cores.
+
+- **Draws:** every case of the test gets an equal share of the time, and draws a file, a kind of damage, a unit and the bits. Half of the time a second unit, one to six after the first, is damaged the same way.
+- **Seed:** new in every run, printed in the log and the report. A seed gives each case the same sequence of damages on every machine while the fixtures are the same; a slower machine gets less far in it.
+- **Report only:** a measured sample more than 4 LSB off, or one with nothing to compare with, is listed in the log, the job summary (also the artifact `random-damage`) and as warnings, largest first, the cases that are open last. Each line repeats its damage, so that it can become a committed case.
+- **Red:** an exception, a damage without a result after five minutes, or a case without a single damage.
+- **Covered:** the kinds of damage above in the kinds of streams the fixtures hold, no others: a coding tool, a configuration or a length that no fixture has is not tried, and neither are damages of other shapes, such as bytes inserted or cut.
+
 ## Survey
 
 - **Off:** damages after which a measured sample is more than 4 LSB off. Damages that nothing reveals are not counted.
