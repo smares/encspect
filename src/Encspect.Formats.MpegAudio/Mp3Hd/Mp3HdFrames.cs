@@ -46,6 +46,19 @@ internal sealed class Mp3HdFrameLines
 
     public bool[] HasLines { get; } = new bool[2];
 
+    // Takes the sums from the lines, once they are all there.
+    public void Summarize()
+    {
+        for (int i = 0; i < Lines.Length; i++)
+        {
+            foreach (int line in Lines[i])
+            {
+                Sums[i / 2] = unchecked(Sums[i / 2] + (uint)line);
+                HasLines[i / 2] |= line != 0;
+            }
+        }
+    }
+
     public void Clear()
     {
         Sums.AsSpan().Clear();
