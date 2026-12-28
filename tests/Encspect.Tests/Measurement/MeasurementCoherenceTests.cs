@@ -231,4 +231,25 @@ public class MeasurementCoherenceTests
         Assert.Null(StatedBound.Attach(StreamWith(), Record(isFound: true))!.Spectrum!.Coherence!.Stated);
         Assert.Null(StatedBound.Attach(StreamWith(3000), null));
     }
+
+    // The same comparison beside the replicated bands, with the SBR crossover or spectral extension's begin (decision S32).
+    [Theory]
+    [InlineData(SeriesQuantities.SbrCrossover, "SBR crossover")]
+    [InlineData(SeriesQuantities.SpectralExtensionBegin, "spectral extension begin")]
+    public void TheStatedStartOfTheReplicatedBandIsSetBesideTheMeasuredOne(string quantity, string name)
+    {
+        var record = new StreamMeasurements
+        {
+            Status = MeasurementStatus.Complete,
+            Spectrum = Record(isFound: false).Spectrum! with { ReplicatedBands = new ReplicatedBandsFigures { IsFound = true, FromFrequency = 11072, Stretches = [] } },
+        };
+        var series = new Series(quantity, "Hz", SeriesAxis.FrameOffset, new double[] { 0, 1, 2 }, new double[] { 11025, 11025, 9000 }) { Quantity = quantity };
+
+        StreamMeasurements attached = StatedBound.Attach(StreamWith() with { Series = [series] }, record)!;
+
+        StatedReplicationStart stated = attached.Spectrum!.ReplicatedBands!.Stated!;
+        Assert.Equal((quantity, 11025, 3, 47), (stated.Quantity, stated.MedianFrequency, stated.Units, stated.Difference));
+        ReplicatedBandsFigures none = attached.Spectrum.ReplicatedBands with { IsFound = false, Reason = ReplicatedBandsReason.NoSignal };
+        Assert.EndsWith($"; the stated {name} has a median of 11,025 Hz over 3 units, 47 Hz apart", MeasurementText.ReplicatedBands(none), StringComparison.Ordinal);
+    }
 }

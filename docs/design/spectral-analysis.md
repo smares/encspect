@@ -2042,7 +2042,7 @@ At the rules above (rows, every frame of the prototype's own framing, W / 4 grid
   - AAC: the SBR crossover (kx, from the header in force) and the patch layout (each patch's first band, width and offset, from the frequency tables as `SbrLayout` builds them, which the parser would then build itself);
   - E-AC-3: spectral extension's copy start, begin and end frequencies per block (`spx_start_subbnd`, `spx_begin_subbnd`, `spx_end_subbnd`; "Coded Bandwidth" already uses the begin);
   - Opus: the bands filled by folding and by noise per CELT frame (from the integers `CeltSyntax` stores).
-- **The comparison** with them (decision S32) would read as step 8's with the stated bound (S21): the measured start beside the stated median and its count, the difference in Hz, no finding.
+- **The comparison** with them (decision S32) reads as step 8's with the stated bound (S21), built with the first of the figures (0.6): the measured start of "Replicated Bands" beside the lower median of the stream's "SBR Crossover" or "Spectral Extension Begin" series and its count, the difference in Hz, in the text and as `spectrum.replicatedBands.stated` in the JSON; no finding.
 
 ### What is not covered
 
