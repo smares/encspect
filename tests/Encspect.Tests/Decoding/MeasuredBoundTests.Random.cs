@@ -46,8 +46,9 @@ public partial class MeasuredBoundTests
 
             int unit = random.Next(from, units);
             int flips = random.Next(100_000);
-            // Half of the time a second unit a few after the first one is damaged too.
-            int second = random.Next(2) == 0 ? unit + 1 + random.Next(6) : 0;
+            // Half of the time a second unit a few after the first one is damaged too, but not with flipped bits: those of one unit can be shown and those of the other by nothing,
+            // which the rule does not cover.
+            int second = kind != DamageKind.FlippedUnit && random.Next(2) == 0 ? unit + 1 + random.Next(6) : 0;
             misses = 0;
             yield return (path, new Damage(kind, unit, flips, second < units ? second : 0));
         }
