@@ -143,6 +143,26 @@ public class MeasuredBoundTests(ITestOutputHelper output)
         Assert.True(outcome.LargestInStep <= DamageRule.MaximumLsb, string.Create(CultureInfo.InvariantCulture, $"{outcome.LargestInStep:F1} LSB off"));
     }
 
+    // As above, with the false headers in the audio data saying that they carry no CRC-16, so that none fails: the stream is still the one of two starts back.
+    [Fact]
+    public void WhatIsMeasuredAfterASplitThatNoCheckShowsIsTheUndamagedDecode()
+    {
+        byte[] file = File.ReadAllBytes(Path.Combine(Fixtures.FixtureDirectory, "mpeg-audio/external-xing-layer1.mp1"));
+        for (int i = 0; i + 1 < file.Length; i++)
+        {
+            if (file[i] == 0xFF && file[i + 1] == 0xFE)
+            {
+                file[i + 1] = 0xFF;
+            }
+        }
+
+        var bench = new DamageBench("external-xing-layer1.mp1", file, "mpeg-audio") { Bits = [14, 19] };
+
+        DamageOutcome outcome = bench.Apply(new Damage(DamageKind.FlippedUnit, 168, 0));
+
+        Assert.True(outcome.LargestInStep <= DamageRule.MaximumLsb, string.Create(CultureInfo.InvariantCulture, $"{outcome.LargestInStep:F1} LSB off"));
+    }
+
     [Theory]
     [MemberData(nameof(Names))]
     public void WhatIsMeasuredAfterADamagedUnitIsTheUndamagedDecode(string name)
