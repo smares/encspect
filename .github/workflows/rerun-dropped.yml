@@ -1,0 +1,29 @@
+name: Restart dropped nightly jobs
+# GitHub drops a job that waits too long for a runner, which left nightly runs red with no test failed. After the first
+# attempt of a nightly run that only lost jobs this way, its failed jobs are started again (scripts/ci/rerun_dropped.py);
+# the second attempt's end is left alone, and so is every other run. GitHub runs this file as it is on main.
+on:
+  workflow_run:
+    workflows: [CI]
+    types: [completed]
+
+permissions: {}
+
+jobs:
+  rerun:
+    name: start the dropped jobs again
+    if: github.event.workflow_run.event == 'schedule' && github.event.workflow_run.run_attempt == 1 && github.event.workflow_run.conclusion == 'failure'
+    runs-on: ubuntu-26.04
+    timeout-minutes: 10
+    permissions:
+      actions: write
+      contents: read
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          sparse-checkout: scripts/ci
+
+      - name: Start the failed jobs again when they never had a runner
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 scripts/ci/rerun_dropped.py --repo "$GITHUB_REPOSITORY" --run "${{ github.event.workflow_run.id }}"

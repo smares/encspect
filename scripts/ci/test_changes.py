@@ -351,6 +351,8 @@ class ChangesTests(unittest.TestCase):
         matrix = changes.test_matrix(os_list, shards, True, None, chosen)
         self.assertEqual([(e["os"], e["shard"]) for e in matrix], [("macos-latest", "memory-a")])
         self.assertEqual(matrix[0]["filter"], changes.shard_config.filter_for(shards, "memory-a", True))
+        with self.assertRaises(SystemExit):
+            changes.only(every, changes.FULL_PLATFORMS, shards, "osx-x64", "timing-measurements")
         flags, os_list, chosen = changes.only(every, changes.FULL_PLATFORMS, shards, "macos-latest", "")
         self.assertEqual({job for job, on in flags.items() if on}, {"build-test", "unit-tests"})
         self.assertEqual((len(os_list), len(chosen)), (1, len(shards)))
@@ -368,8 +370,10 @@ class ChangesTests(unittest.TestCase):
         for event in ("push", "schedule"):
             self.assertEqual(self.outputs(event, "osx-arm64", "memory-a"), self.outputs(event, "", ""), event)
         limited = self.outputs("workflow_dispatch", "osx-arm64", "memory-a")
-        self.assertEqual([job for job in changes.ALL_JOBS if limited[job] == "true"], ["unit-tests"])
-        self.assertEqual(len(json.loads(limited["test-matrix"])), 1)
+        self.assertEqual([job for job in changes.ALL_JOBS + [changes.MAC_JOB] if limited[job] == "true"], [changes.MAC_JOB])
+        self.assertEqual((len(json.loads(limited["test-matrix"])), len(json.loads(limited["mac-test-matrix"]))), (0, 1))
+        limited = self.outputs("workflow_dispatch", "linux-x64", "rest")
+        self.assertEqual([job for job in changes.ALL_JOBS + [changes.MAC_JOB] if limited[job] == "true"], ["unit-tests"])
         self.assertEqual(self.outputs("workflow_dispatch", "all", ""), self.outputs("workflow_dispatch", "", ""))
 
     def test_the_random_damages_run_in_the_nightly_run_and_a_full_manual_run_only(self):
@@ -411,7 +415,43 @@ class ChangesTests(unittest.TestCase):
             names = {entry["shard"] for entry in matrix}
             for name in nightly:
                 self.assertEqual(name in names, include, (event, name))
-            self.assertEqual(len(matrix), len(changes.platforms(event)) * len(names), event)
+            intel = [p for p in changes.platforms(event) if p["rid"] == "osx-x64"]
+            self.assertEqual(len(matrix), len(changes.platforms(event)) * len(names) - len(intel) * len(nightly if include else []), event)
+            self.assertFalse([e for e in matrix if e["rid"] == "osx-x64" and e["shard"] in nightly], event)
+
+    def matrices(self, event, date="2026-12-28", platform="", shard=""):
+        env = {k: v for k, v in os.environ.items() if k not in ("GITHUB_OUTPUT", "GITHUB_STEP_SUMMARY")} | {"ONLY_PLATFORM": platform, "ONLY_SHARD": shard}
+        text = subprocess.run([sys.executable, changes.__file__, "--event", event, "--date", date, "--files-from", os.devnull, "--print"],
+                              env=env, capture_output=True, text=True, check=True).stdout
+        outputs = dict(line.split("=", 1) for line in text.splitlines())
+        return outputs, {key: [(e["rid"], e["shard"]) for e in json.loads(outputs[key])] for key in ("test-matrix", "mac-test-matrix")}
+
+    def test_the_nightly_run_tests_one_mac_a_night_and_a_manual_run_both(self):
+        names = [s["name"] for s in changes.shard_config.load()]
+        nightly = [s["name"] for s in changes.shard_config.load() if s.get("nightly")]
+        # A month's last day and the next first day are both odd, and still take different Macs.
+        nights = ["2026-12-31", "2027-01-01", "2027-01-02"]
+        taken = []
+        for night in nights:
+            outputs, matrix = self.matrices("schedule", night)
+            rids = {rid for rid, _ in matrix["mac-test-matrix"]}
+            self.assertEqual(len(rids), 1, night)
+            taken += rids
+            self.assertEqual([s for _, s in matrix["mac-test-matrix"]], names if "osx-arm64" in rids else [n for n in names if n not in nightly], night)
+            self.assertEqual({rid for rid, _ in matrix["test-matrix"]}, {"linux-x64", "linux-arm64", "win-x64", "win-arm64"}, night)
+            self.assertEqual(outputs["unit-tests-mac"], "true", night)
+            self.assertIn(taken[-1], outputs["reason"], night)
+            self.assertEqual(len([p for p in json.loads(outputs["build-matrix"]) if p["rid"] in changes.MAC_PLATFORMS]), 2, night)
+        self.assertNotEqual(taken[0], taken[1])
+        self.assertEqual(taken[0], taken[2])
+        outputs, matrix = self.matrices("workflow_dispatch")
+        self.assertEqual({rid for rid, _ in matrix["mac-test-matrix"]}, set(changes.MAC_PLATFORMS))
+        self.assertEqual(len(matrix["mac-test-matrix"]), 2 * len(names) - len(nightly))
+
+    def test_a_pull_request_a_push_and_a_run_without_macs_have_no_job_for_them(self):
+        for event, platform, shard in (("pull_request", "", ""), ("push", "", ""), ("workflow_dispatch", "linux-x64", "")):
+            outputs, matrix = self.matrices(event, platform=platform, shard=shard)
+            self.assertEqual((outputs["unit-tests-mac"], matrix["mac-test-matrix"]), ("false", []), event)
 
     def test_a_shard_filter_without_the_nightly_tests_keeps_its_own_clauses(self):
         shards = changes.shard_config.load()
@@ -698,7 +738,8 @@ class ScopeTests(unittest.TestCase):
             self.assertIsNone(chosen)
             include = event in changes.NIGHTLY_EVENTS
             self.assertEqual([(e["shard"], e["filter"]) for e in matrix], [(s["name"], changes.shard_config.filter_for(self.shards, s["name"], include))
-                                                                             for p in changes.platforms(event) for s in self.shards if changes.shard_config.runs(s, include)])
+                                                                             for p in changes.platforms(event) for s in self.shards
+                                                                             if changes.shard_config.runs(s, include) and not (s.get("nightly") and p["rid"] == "osx-x64")])
         _, _, chosen = changes.decide_with_scope("pull_request", None)
         self.assertIsNone(chosen)
 

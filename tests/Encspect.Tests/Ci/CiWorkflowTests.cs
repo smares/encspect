@@ -14,7 +14,7 @@ public sealed class CiWorkflowTests
     private static readonly string[] UnconditionalJobs = [DecisionJob, "docs"];
 
     // Jobs of the nightly run and a full manual run, which a change to the pipeline does not turn on: their skip is accepted all the same.
-    private static readonly string[] NightlyJobs = ["random-damage"];
+    private static readonly string[] NightlyJobs = ["random-damage", "unit-tests-mac"];
 
     [Fact]
     public void AggregateJobNeedsEveryOtherJob()
@@ -56,6 +56,19 @@ public sealed class CiWorkflowTests
         }
 
         Assert.Equal(jobs.Where(j => j != AggregateJob).Order(StringComparer.Ordinal), needs.Order(StringComparer.Ordinal));
+    }
+
+    // GitHub gives this repository a few macOS runners and drops a job that waits too long for one: the unit tests of
+    // the Macs are a job of their own that queues a few at a time, with the steps and check names of the others.
+    [Fact]
+    public void TheMacUnitTestsRunAFewAtATimeWithTheStepsOfTheOthers()
+    {
+        Dictionary<string, string[]> jobs = ReadJobs();
+        string name = Assert.Single(jobs["unit-tests"], l => l.StartsWith("    name: ", StringComparison.Ordinal));
+        Assert.Contains(name, jobs["unit-tests-mac"]);
+        Assert.Contains("      max-parallel: 3", jobs["unit-tests-mac"]);
+        Assert.Contains("    steps: &unit-test-steps", jobs["unit-tests"]);
+        Assert.Contains("    steps: *unit-test-steps", jobs["unit-tests-mac"]);
     }
 
     // A job skipped by the change filter is accepted by the aggregate job only because the changes job
@@ -141,7 +154,7 @@ public sealed class CiWorkflowTests
             string[] runsOn = [.. lines.Where(l => l.StartsWith("    runs-on: ", StringComparison.Ordinal))];
             Assert.True(runsOn.Length == 1, $"{id} has {runsOn.Length} runs-on lines");
             string label = runsOn[0]["    runs-on: ".Length..].Trim();
-            string expected = id is "build-test" or "unit-tests" ? "${{ matrix.os }}" : "ubuntu-26.04";
+            string expected = id is "build-test" or "unit-tests" or "unit-tests-mac" ? "${{ matrix.os }}" : "ubuntu-26.04";
             Assert.True(label == expected, $"{id} runs on {label}, not {expected}");
         }
     }

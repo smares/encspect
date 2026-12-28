@@ -3,7 +3,8 @@ name: CI
 run-name: ${{ (inputs.platform && inputs.platform != 'all' || inputs.shard) && format('CI, limited to {0} {1}', inputs.platform, inputs.shard) || '' }}
 
 # Pull requests run what the change needs and a push to main every job, both on Linux x64 only; the nightly schedule and a
-# manual run run every job, on all six platforms. The nightly run and a manual one also write every long input with all
+# manual run run every job, on all six platforms, but that the nightly run's unit tests take one kind of Mac a night, Apple silicon
+# and Intel in turn (the Macs' unit tests are unit-tests-mac). No run has the timing tests on Intel Macs. The nightly run and a manual one also write every long input with all
 # three writers on more threads, time the decoders against a reference (DecoderWorkTests, the trait Category=Nightly,
 # which the filters of the other events exclude: scripts/ci/changes.py), fuzz for half an hour and damage fixtures at random
 # places for half an hour (random-damage, which no other run has). Every Linux job is pinned to ubuntu-26.04. The
@@ -66,6 +67,7 @@ jobs:
       pipeline: ${{ steps.pipeline.outputs.changed }}
       build-matrix: ${{ steps.decide.outputs.build-matrix }}
       test-matrix: ${{ steps.decide.outputs.test-matrix }}
+      mac-test-matrix: ${{ steps.decide.outputs.mac-test-matrix }}
       build-test: ${{ steps.pipeline.outputs.changed == 'true' && 'true' || steps.decide.outputs.build-test }}
       unit-tests: ${{ steps.pipeline.outputs.changed == 'true' && 'true' || steps.decide.outputs.unit-tests }}
       shard-guard: ${{ steps.pipeline.outputs.changed == 'true' && 'true' || steps.decide.outputs.shard-guard }}
@@ -73,6 +75,8 @@ jobs:
       format: ${{ steps.pipeline.outputs.changed == 'true' && 'true' || steps.decide.outputs.format }}
       # Not turned on by a change to the pipeline: the nightly run and a full manual run only.
       random-damage: ${{ steps.decide.outputs.random-damage }}
+      # Nor this one: a pull request and a push have no Mac.
+      unit-tests-mac: ${{ steps.decide.outputs.unit-tests-mac }}
       fixtures: ${{ steps.pipeline.outputs.changed == 'true' && 'true' || steps.decide.outputs.fixtures }}
       mpeg-crosscheck: ${{ steps.pipeline.outputs.changed == 'true' && 'true' || steps.decide.outputs.mpeg-crosscheck }}
       mp4-crosscheck: ${{ steps.pipeline.outputs.changed == 'true' && 'true' || steps.decide.outputs.mp4-crosscheck }}
@@ -178,6 +182,7 @@ jobs:
           python3 scripts/ci/test_check_docs.py
           python3 scripts/ci/test_changes.py
           python3 scripts/ci/test_check_results.py
+          python3 scripts/ci/test_rerun_dropped.py
           python3 scripts/ci/test_downloads.py
           python3 scripts/ci/test_check_sources.py
           python3 scripts/ci/test_model.py
@@ -470,8 +475,8 @@ jobs:
           path: ~/.nuget/packages
           key: nuget-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('Directory.Packages.props', '**/*.csproj') }}
 
-  # Encspect.Tests in shards (scripts/ci/shards.json), each on every platform of the event, so a platform's
-  # tests take as long as its slowest shard. check_shards.py proves in shard-guard that the shards together
+  # Encspect.Tests in shards (scripts/ci/shards.json), on each platform of the event (changes.py says which shards on which), so a platform's
+  # tests take as long as its slowest shard, but that the Macs' run a few at a time. check_shards.py proves in shard-guard that the shards together
   # run every test exactly once.
 
   unit-tests:
@@ -486,7 +491,7 @@ jobs:
       fail-fast: false
       matrix:
         include: ${{ fromJSON(needs.changes.outputs.test-matrix) }}
-    steps:
+    steps: &unit-test-steps
       - uses: actions/checkout@v5
 
       - uses: ./.github/actions/setup-dotnet
@@ -558,6 +563,22 @@ jobs:
           path: ${{ runner.temp }}/trx
           retention-days: 30
           if-no-files-found: ignore
+
+  # The shards on the Macs, for which GitHub gives this repository five runners at most and often two to four, and it drops a job that waits
+  # some hours for one. So they are a job of their own that hands GitHub three at a time; the build-test jobs of the Macs take the other two.
+  # The steps and the check names are those of unit-tests.
+  unit-tests-mac:
+    name: unit tests (${{ matrix.os }}, ${{ matrix.shard }})
+    needs: changes
+    if: needs.changes.outputs.unit-tests-mac == 'true'
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: ${{ startsWith(matrix.shard, 'memory-') && 85 || 60 }}
+    strategy:
+      fail-fast: false
+      max-parallel: 3
+      matrix:
+        include: ${{ fromJSON(needs.changes.outputs.mac-test-matrix) }}
+    steps: *unit-test-steps
 
   shard-guard:
     name: the shards run every test once
@@ -2246,6 +2267,7 @@ jobs:
       - docs
       - build-test
       - unit-tests
+      - unit-tests-mac
       - shard-guard
       - fuzz
       - random-damage
@@ -2281,8 +2303,8 @@ jobs:
           NEEDS: ${{ toJSON(needs) }}
           PIPELINE: ${{ needs.changes.outputs.pipeline }}
         run: |
-          # random-damage is left out: it is skipped by every event but the nightly and a manual run, whatever changed.
-          if [ "$PIPELINE" != false ] && echo "$NEEDS" | jq -e 'del(."random-damage") | any(.[]; .result == "skipped")' > /dev/null; then
+          # random-damage and unit-tests-mac are left out: only the nightly and a manual run have them, whatever changed.
+          if [ "$PIPELINE" != false ] && echo "$NEEDS" | jq -e 'del(."random-damage", ."unit-tests-mac") | any(.[]; .result == "skipped")' > /dev/null; then
             echo "::error::The pipeline changed, or the changes job did not say, and a job was skipped."
             exit 1
           fi
