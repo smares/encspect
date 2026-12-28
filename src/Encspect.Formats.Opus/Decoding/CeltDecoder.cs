@@ -34,6 +34,7 @@ internal sealed partial class CeltDecoder(int channels)
     private uint _rng;
     private int _lastPitchIndex;
     private int _lossDuration;
+    private int _unsettled;
     private bool _skipPlc;
     private int _postfilterPeriod;
     private int _postfilterPeriodOld;
@@ -55,6 +56,33 @@ internal sealed partial class CeltDecoder(int channels)
 
     public uint Rng => _rng;
 
+    // Whether the energies of the two frames before, which only the anti-collapse reads (section 4.3.5), are the stream's again: a transient frame only lowers the newer
+    // ones, so after a loss it takes two frames that are not transient, or a reset, until a wrong or missing history is gone. Until then decodes can agree and be wrong.
+    public bool IsSettled => _unsettled == 0;
+
+    public void Unsettle() => _unsettled = 2;
+
+    public void Disturb(int twin)
+    {
+        for (int c = 0; c < 2; c++)
+        {
+            for (int i = 0; i < _decodeMem[c].Length; i++)
+            {
+                _decodeMem[c][i] = (float)(10000 * TwinSpan.Disturbance(twin, i + c));
+            }
+
+            _preemphMemD[c] = (float)(10000 * TwinSpan.Disturbance(twin, c));
+        }
+
+        for (int i = 0; i < _oldBandE.Length; i++)
+        {
+            float shift = (float)(3 * TwinSpan.Disturbance(twin, i));
+            _oldBandE[i] += shift;
+            _oldLogE[i] += shift;
+            _oldLogE2[i] += shift;
+        }
+    }
+
     // OPUS_RESET_STATE: everything from the random state on starts at zero, the logs of the energies at -28.
     public void Reset()
     {
@@ -70,6 +98,7 @@ internal sealed partial class CeltDecoder(int channels)
         _rng = 0;
         _lastPitchIndex = 0;
         _lossDuration = 0;
+        _unsettled = 0;
         _postfilterPeriod = 0;
         _postfilterPeriodOld = 0;
         _postfilterGain = 0;
@@ -332,6 +361,11 @@ internal sealed partial class CeltDecoder(int channels)
         if (c == 1)
         {
             Array.Copy(_oldBandE, 0, _oldBandE, Bands, Bands);
+        }
+
+        if (!isTransient && _unsettled > 0)
+        {
+            _unsettled--;
         }
 
         if (!isTransient)

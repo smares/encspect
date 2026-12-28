@@ -1,3 +1,4 @@
+using Encspect.Core;
 using static Encspect.Formats.Opus.SilkMath;
 
 namespace Encspect.Formats.Opus.Decoding;
@@ -117,6 +118,37 @@ internal sealed class SilkChannel
         _prevGainQ16 = 65536;
         CngReset();
         PlcReset();
+    }
+
+    public void Disturb(int twin)
+    {
+        for (int i = 0; i < _outBuf.Length; i++)
+        {
+            _outBuf[i] = (short)(10000 * TwinSpan.Disturbance(twin, i));
+        }
+
+        // The synthesis filter's memory is in Q14 before the gain (silk_decode_core): 10,000 of output is 10,000 * 2^30 over the gain in Q16.
+        double level = Math.Min(1 << 28, 10000.0 * (1 << 30) / Math.Max(1, _prevGainQ16));
+        for (int i = 0; i < _sLpcQ14Buf.Length; i++)
+        {
+            _sLpcQ14Buf[i] = (int)(level * TwinSpan.Disturbance(twin, i));
+        }
+
+        Resampler.Disturb(twin);
+    }
+
+    // The disturbance of a round (TwinSpan): the size of a rounding in the history the long-term predictor reads and in the synthesis filter's memory.
+    public void Nudge(int twin, int round)
+    {
+        for (int i = 0; i < LtpMemLength; i++)
+        {
+            _outBuf[i] = (short)Math.Clamp(_outBuf[i] + TwinSpan.Step(twin, round, i, 1), short.MinValue, short.MaxValue);
+        }
+
+        for (int i = 0; i < _sLpcQ14Buf.Length; i++)
+        {
+            _sLpcQ14Buf[i] += 16 * TwinSpan.Step(twin, round, i, 8);
+        }
     }
 
     // The side channel starts over where it is coded again after frames that coded the mid channel only (dec_API.c).

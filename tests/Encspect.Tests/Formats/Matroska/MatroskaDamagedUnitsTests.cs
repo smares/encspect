@@ -14,7 +14,8 @@ public class MatroskaDamagedUnitsTests
     public static TheoryData<string, long> Names => new()
     {
         { "matroska/crc-damaged.mka", 3 * 960 },
-        { "matroska/damaged-units/external-ffmpeg-small-clusters-cluster-crc-changed.mka", (5 * 960) + 3840 },
+        // Everything from the failed Cluster on: the trial decodes of this Opus stream do not agree for long enough before it ends (measured-bound.md).
+        { "matroska/damaged-units/external-ffmpeg-small-clusters-cluster-crc-changed.mka", 30720 },
     };
 
     private static (Report Report, string Pcm) Analyze(string name, byte[]? data = null, bool measure = true)

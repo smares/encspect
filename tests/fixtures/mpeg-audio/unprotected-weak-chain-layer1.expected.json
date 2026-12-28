@@ -1,0 +1,25 @@
+{
+ "description": "300 bytes of pseudo-random data without 0xFF, then six times the MPEG-1 Layer I header FF FF 90 02 (288 kbps at 44100 Hz, no CRC, reserved emphasis) over bytes 0xFF, as the tables of program files can hold: the frames have the forbidden bit allocation 15 and more samples than fit, so the chain further in than the start of the data is not credible and does not identify the file; the finding names it.",
+ "length": 2172,
+ "crosscheck": false,
+ "regions": [
+  {
+   "name": "Data",
+   "offset": 0,
+   "length": 2172
+  }
+ ],
+ "frames": [],
+ "gaps": [],
+ "streams": [],
+ "findings": [
+  {
+   "code": "format.unrecognized",
+   "contains": "No format parser"
+  },
+  {
+   "code": "format.weak-candidate",
+   "contains": "6 frames at 0x12C"
+  }
+ ]
+}
