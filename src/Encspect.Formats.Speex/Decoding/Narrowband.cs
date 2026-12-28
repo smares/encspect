@@ -2,6 +2,7 @@
 // noise_codebook_unquant; modes.c: the narrowband submodes), Copyright (c) 2002-2008 Jean-Marc Valin and Xiph.org Foundation and the other holders named in its COPYING, under
 // the BSD 3-clause license. The license text is in THIRD-PARTY-NOTICES.md.
 
+using Encspect.Core;
 using static Encspect.Formats.Speex.Decoding.Fixed;
 
 namespace Encspect.Formats.Speex.Decoding;
@@ -61,6 +62,87 @@ internal sealed class Narrowband
     private int _vocM2;
     private int _vocMean;
     private int _vocOffset;
+
+    // The running mean of submode 1 is read and written by that submode alone, and its rounding lets a difference stay for good. So after a loss the least and the greatest
+    // value the stream's mean can have are carried along: the update is monotone, and once both are equal the mean is certain, which is a proof. The first sample after a
+    // loss also depends on the two values before it, which are unknown, so the bounds start with the second (docs/design/measured-bound.md).
+    private int _vocLeast;
+    private int _vocGreatest;
+    private bool _isVocInputUnknown;
+
+    // Whether no frame with a submode has come since a loss: a frame without one reads the gain at pi (through the wideband layer) and whether transmission is
+    // discontinuous without writing them, and the next frame with one reads the high-pass filter's memory, which the frames without do not touch.
+    private bool _isActiveUnknown;
+
+    public bool IsVocCertain => !_isVocInputUnknown && _vocLeast == _vocGreatest;
+
+    public int VocWidth => _isVocInputUnknown ? int.MaxValue : _vocGreatest - _vocLeast;
+
+    // What the stream had before is not known any more.
+    public void Forget()
+    {
+        _vocLeast = short.MinValue;
+        _vocGreatest = short.MaxValue;
+        _isVocInputUnknown = true;
+        _isActiveUnknown = true;
+    }
+
+    // Whether the frame reads a memory that no frame has written since a loss (hasLayerAbove: a wideband layer reads this band).
+    public bool ReadsUnwritten(int submode, bool hasLayerAbove) => _isActiveUnknown && (submode != 0 || hasLayerAbove);
+
+    // The frame has been decoded: what it wrote is the stream's only where the decodes agree (isAgreeing), since it is made of memories that may still be off. Decodes
+    // that agreed once can part again, so every frame that writes says anew.
+    public void Confirm(int submode, bool isAgreeing)
+    {
+        if (submode != 0)
+        {
+            _isActiveUnknown = !isAgreeing;
+        }
+    }
+
+    // A twin takes one end of what the written decode's bounds leave open, so that the two keep the stream's own between them.
+    public void TakeBound(int twin, Narrowband written)
+    {
+        _vocMean = twin == 0 ? written._vocGreatest : written._vocLeast;
+        if (written._isActiveUnknown)
+        {
+            // Values of their own, unlike the written decode's and unlike each other (Disturb).
+            for (int i = 0; i < _memHp.Length; i++)
+            {
+                _memHp[i] = (int)(10000 * TwinSpan.Disturbance(twin, i)) << 14;
+            }
+
+            for (int i = 0; i < _piGain.Length; i++)
+            {
+                _piGain[i] = 8192 + (int)(4000 * TwinSpan.Disturbance(twin, i));
+            }
+
+            IsDtx = twin == 0;
+        }
+
+        if (written._isVocInputUnknown)
+        {
+            _vocM1 = twin == 0 ? short.MaxValue : -short.MaxValue;
+            _vocM2 = (twin == 0 ? -short.MaxValue : short.MaxValue) << 14;
+        }
+    }
+
+    public void CopyFrom(Narrowband other)
+    {
+        other._excBuffer.CopyTo(_excBuffer, 0);
+        other._oldQlsp.CopyTo(_oldQlsp, 0);
+        other._interpQlpc.CopyTo(_interpQlpc, 0);
+        other._memSp.CopyTo(_memSp, 0);
+        other._memHp.CopyTo(_memHp, 0);
+        other._piGain.CopyTo(_piGain, 0);
+        _isFirst = other._isFirst;
+        _seed = other._seed;
+        _vocM1 = other._vocM1;
+        _vocM2 = other._vocM2;
+        _vocMean = other._vocMean;
+        _vocOffset = other._vocOffset;
+        IsDtx = other.IsDtx;
+    }
 
     public Narrowband(bool isWideband)
     {
@@ -275,6 +357,57 @@ internal sealed class Narrowband
         _isFirst = false;
     }
 
+    public void TakeNoise(Narrowband other)
+    {
+        _seed = other._seed;
+        _vocOffset = other._vocOffset;
+    }
+
+    // The disturbance of a round (TwinSpan): the size of a rounding in the excitation's history and the synthesis filter's memory.
+    public void Nudge(int twin, int round)
+    {
+        for (int i = FrameSize; i < ExcBase + FrameSize; i++)
+        {
+            _excBuffer[i] = (short)Math.Clamp(_excBuffer[i] + TwinSpan.Step(twin, round, i, 1), short.MinValue, short.MaxValue);
+        }
+
+        for (int i = 0; i < Order; i++)
+        {
+            _memSp[i] += TwinSpan.Step(twin, round, i, 8192);
+        }
+    }
+
+    // Puts a loud disturbance into every memory the next frame reads (TwinSpan).
+    public void Disturb(int twin)
+    {
+        // Not the samples after the current frame's place, which no frame writes: the enhancer reads them, and they stay zero in every decode.
+        for (int i = 0; i < ExcBase + FrameSize; i++)
+        {
+            _excBuffer[i] = (short)(10000 * TwinSpan.Disturbance(twin, i));
+        }
+
+        for (int i = 0; i < Order; i++)
+        {
+            // Other line spectral pairs, still in order, over 0 to pi in Q13.
+            _oldQlsp[i] = (short)(((i + 1) * 25736 / (Order + 1)) + (int)(600 * TwinSpan.Disturbance(twin, i)));
+            _interpQlpc[i] = (short)(1000 * TwinSpan.Disturbance(twin, i + 1));
+            _memSp[i] = (int)(10000 * TwinSpan.Disturbance(twin, i)) << 13;
+        }
+
+        for (int i = 0; i < _memHp.Length; i++)
+        {
+            _memHp[i] = (int)(10000 * TwinSpan.Disturbance(twin, i)) << 14;
+        }
+
+        for (int i = 0; i < _piGain.Length; i++)
+        {
+            _piGain[i] = 8192 + (int)(4000 * TwinSpan.Disturbance(twin, i));
+        }
+
+        _isFirst = false;
+        IsDtx = twin == 0;
+    }
+
     // Starts over as at the beginning of the stream, as after a gap (SPEEX_RESET_STATE of the library, and the state it does not reset).
     public void Reset()
     {
@@ -290,6 +423,10 @@ internal sealed class Narrowband
         _vocM2 = 0;
         _vocMean = 0;
         _vocOffset = 0;
+        _vocLeast = 0;
+        _vocGreatest = 0;
+        _isVocInputUnknown = false;
+        _isActiveUnknown = false;
         IsDtx = false;
     }
 
@@ -449,10 +586,19 @@ internal sealed class Narrowband
                     Mult16_16_Q15(Mult16_16_16(77, g), (short)Pshr(_vocM2, SigShift))));
             _vocM1 = (short)exci;
             _vocM2 = innovation[i];
-            _vocMean = (short)Pshr(Mult16_16(26214, _vocMean) + Mult16_16(6554, buffer[exc + i]), 15);
+            _vocMean = Mean(_vocMean, buffer[exc + i]);
+            if (!_isVocInputUnknown)
+            {
+                _vocLeast = Mean(_vocLeast, buffer[exc + i]);
+                _vocGreatest = Mean(_vocGreatest, buffer[exc + i]);
+            }
+
+            _isVocInputUnknown = false;
             buffer[exc + i] = (short)(buffer[exc + i] - _vocMean);
         }
     }
+
+    private static short Mean(int mean, short sample) => (short)Pshr(Mult16_16(26214, mean) + Mult16_16(6554, sample), 15);
 
     private const int GainShift = Fixed.GainShift;
     private const int GainScaling = Fixed.GainScaling;

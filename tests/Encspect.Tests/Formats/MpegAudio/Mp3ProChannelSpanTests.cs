@@ -77,9 +77,9 @@ public class Mp3ProChannelSpanTests
             }
         }
 
-        // Not written: the three mono frames after the gap, and the first three stereo frames after them.
-        Assert.Equal(Enumerable.Range(damaged, Mono + 3), Enumerable.Range(0, frames.Length - 1).Where(i => !written[i]));
-        Assert.Equal(((Mono + 3) * Frame) + Mp3ProSpanTests.Delayed, measurements.WithheldByReason[WithholdReason.AfterGap]);
+        // Not written: the three mono frames after the gap, and the first four stereo frames after them, one more than without mono frames between.
+        Assert.Equal(Enumerable.Range(damaged, Mono + 4), Enumerable.Range(0, frames.Length - 1).Where(i => !written[i]));
+        Assert.Equal(((Mono + 4) * Frame) + Mp3ProSpanTests.Delayed, measurements.WithheldByReason[WithholdReason.AfterGap]);
     }
 
     [Fact]
@@ -242,7 +242,7 @@ public class Mp3ProChannelSpanTests
     {
         byte[][] before = WithBadElementCrc(FramesOf(Rewritten, 21), 20);
         byte[][] mono = FramesOf(MonoFile, Mono);
-        byte[][] frames = [.. before, .. mono, .. FramesOf(Stereo, 39).Skip(38), .. mono];
+        byte[][] frames = [.. before, .. mono, .. FramesOf(Stereo, 41).Skip(38), .. mono];
 
         Assert.Equal([20, 21, 22, 23, 24, 25, 26, 27], LeftOut(frames, WithholdReason.ChecksumFailed, 20));
     }
@@ -279,7 +279,7 @@ public class Mp3ProChannelSpanTests
         frames[9] = new byte[frames[9].Length];
         (_, _, bool[] written) = Decode(frames);
 
-        Assert.Equal(Enumerable.Range(9, Mono + 3), Enumerable.Range(0, frames.Length - 1).Where(i => !written[i]));
+        Assert.Equal(Enumerable.Range(9, Mono + 4), Enumerable.Range(0, frames.Length - 1).Where(i => !written[i]));
     }
 
     // The frames that settle after the first accepted header are counted for the second channel on stereo frames: a header in a mono frame leaves the first stereo frames to them.
@@ -294,7 +294,7 @@ public class Mp3ProChannelSpanTests
         Assert.Equal(((5 + 2 + 2) * 1152) + (2 * Mp3ProSpanTests.Delayed), Decode(frames).Measurements.WithheldByReason[WithholdReason.NoSbrHeader]);
 
         // A mono frame after the first of those two stereo frames takes its output through the band replication's delay.
-        byte[][] tail = [.. headerless, .. FramesOf(MonoFile, Mono), .. FramesOf(Stereo, 1), .. FramesOf(MonoFile, Mono)];
+        byte[][] tail = [.. headerless, .. FramesOf(MonoFile, Mono), .. FramesOf(Stereo, 3), .. FramesOf(MonoFile, Mono)];
         Assert.Equal(((5 + 2 + 1 + 1) * 1152) + (2 * Mp3ProSpanTests.Delayed), Decode(tail).Measurements.WithheldByReason[WithholdReason.NoSbrHeader]);
     }
 }

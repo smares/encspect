@@ -9,6 +9,8 @@ internal sealed class CountingDecoder(IDecoder real) : IDecoder
 {
     public long Units { get; private set; }
 
+    public long TrialUnits { get; private set; }
+
     public string Id => real.Id;
 
     public long WorkPerInputByte => real.WorkPerInputByte;
@@ -28,7 +30,12 @@ internal sealed class CountingDecoder(IDecoder real) : IDecoder
                 context.AddWork(units);
             },
             () => context.LentBuffers,
-            context.Withhold);
+            context.Withhold,
+            addTrialWork: units =>
+            {
+                TrialUnits += units;
+                context.AddTrialWork(units);
+            });
         return real.Open(counting);
     }
 }

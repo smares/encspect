@@ -5,7 +5,7 @@ using Encspect.Host.Measurement;
 namespace Encspect.Tests.Formats.Speex;
 
 // Damage in the coded data of a Speex stream: a packet whose frames the walk cannot read is lost (libspeex stops decoding at the frame), the decoder starts over at the next
-// packet it is handed and withholds the output that depends on what it lost: 20 frames of 20 ms (docs/design/lossy-decoders.md, "As built: Speex").
+// packet it is handed, writes none of the 20 frames of 20 ms after it, and measures again once the twin decodes agree with what it writes (docs/design/measured-bound.md).
 public class SpeexGapTests
 {
     private static StreamInfo Measure(byte[] file, out IReadOnlyList<Finding> findings)
@@ -51,7 +51,7 @@ public class SpeexGapTests
     [InlineData("external-speexenc-nb.spx", 160)]
     [InlineData("external-speexenc-wb.spx", 320)]
     [InlineData("external-speexenc-uwb.spx", 640)]
-    public void A_corrupt_packet_is_lost_and_the_20_frames_after_it_are_withheld(string name, int frameSize)
+    public void A_corrupt_packet_is_lost_and_the_audio_after_it_is_withheld_for_at_least_20_frames(string name, int frameSize)
     {
         StreamInfo info = Measure(Damaged(name), out IReadOnlyList<Finding> findings);
 
@@ -61,7 +61,7 @@ public class SpeexGapTests
         Assert.True(m.LostSamples > 0);
         Assert.True(m.WithheldSamples > 0);
         Assert.Equal(m.WithheldSamples, m.WithheldByReason.AfterGap);
-        Assert.True(m.WithheldSamples <= 20 * frameSize);
+        Assert.True(m.WithheldSamples >= 20 * frameSize && m.WithheldSamples < info.Samples);
     }
 
     [Fact]

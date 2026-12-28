@@ -108,7 +108,7 @@ internal sealed class DecodeSession : IDecodeSession
         return true;
     }
 
-    public void LeaveOutMeasurements(string reason)
+    public void LeaveOutMeasurements(string reason, WithholdReason withheldAs)
     {
         ArgumentException.ThrowIfNullOrEmpty(reason);
         if (!TryDropMeasurements())
@@ -118,11 +118,11 @@ internal sealed class DecodeSession : IDecodeSession
 
         long withheld = _decodedSamples + _withheldSamples;
         var byReason = new long[WithholdReasons.Count];
-        byReason[(int)WithholdReason.ChecksumFailed] = withheld;
+        byReason[(int)withheldAs] = withheld;
         Replace(new StreamMeasurements
         {
             Status = MeasurementStatus.NotPossible,
-            Reason = withheld == 0 ? reason : $"{reason}; all {withheld.ToString("N0", CultureInfo.InvariantCulture)} decoded samples are withheld (checksum failed)",
+            Reason = withheld == 0 ? reason : $"{reason}; all {withheld.ToString("N0", CultureInfo.InvariantCulture)} decoded samples are withheld ({WithholdReasons.Text(withheldAs)})",
             WithheldSamples = withheld,
             WithheldByReason = WithheldCounts.From(byReason),
             LostSamples = Math.Max(0, (_setup.Samples ?? 0) - withheld),
@@ -150,7 +150,7 @@ internal sealed class DecodeSession : IDecodeSession
         try
         {
             _unitsPerByte = decoder.WorkPerInputByte;
-            _decoder = decoder.Open(new DecodeContext(_setup, _run!.Token, AddFromDecoder, DeclareOutput, AddWorkFromDecoder, LentToDecoder, WithholdFromDecoder, WithholdWrittenFromDecoder, BreakFromDecoder));
+            _decoder = decoder.Open(new DecodeContext(_setup, _run!.Token, AddFromDecoder, DeclareOutput, AddWorkFromDecoder, LentToDecoder, WithholdFromDecoder, WithholdWrittenFromDecoder, BreakFromDecoder, _run!.AddTrialWork));
             _status = DecodeStatus.Decoded;
         }
         catch (InvalidDataException ex)
@@ -260,9 +260,9 @@ internal sealed class DecodeSession : IDecodeSession
             return IsDecoding;
         }
 
-        if (frame.FailsChecksum && frame.Samples > 0 && frame.FirstSample >= 0)
+        if (frame.Doubt is { } doubt && frame.Samples > 0 && frame.FirstSample >= 0)
         {
-            WithholdWrittenFromDecoder(frame.FirstSample, frame.Samples);
+            WithholdWrittenFromDecoder(frame.FirstSample, frame.Samples, doubt);
         }
 
         try

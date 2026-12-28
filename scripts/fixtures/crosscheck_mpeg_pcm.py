@@ -497,6 +497,18 @@ MINIMP3_RANGES = {
 ONLY_IN_MINIMP3 = {
     # With the frames placed by byte offset (the plan's item 17), the frames minimp3 decodes where the analyzer withholds the output after a gap show: the one frame after the junk
     # (1,056 samples withheld) in each chain.
+    # A stream behind bytes that are no frame's (junk, more than two zero bytes, junk between a VBR header frame and the audio): the analyzer withholds its first 1,056 samples,
+    # since those bytes can be damaged first frames (docs/design/measured-bound.md).
+    "false-chain-of-two.mp3": [[0, 1056]],
+    "leading-junk.mp3": [[0, 1056]],
+    "leading-zeros.mp3": [[0, 1056]],
+    "info-junk-after.mp3": [[0, 1056]],
+    "vbri-junk-after.mp3": [[0, 1056]],
+    "xing-after-junk.mp3": [[0, 1056]],
+    "xing-implausible-junk.mp3": [[0, 1056]],
+    "xing-junk-after.mp3": [[0, 1056]],
+    "xing-junk-starts-with-header.mp3": [[0, 1056]],
+    "xing-other-stream-after.mp3": [[0, 1056]],
     "layer1-steps-44k-gap-none.mp1": [[8064, 8544]],
     "layer1-steps-44k-gap-j17.mp1": [[8064, 8544]],
     "sync-lost.mp3": [[5760, 6816]],

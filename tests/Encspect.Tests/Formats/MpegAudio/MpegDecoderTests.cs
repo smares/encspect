@@ -179,8 +179,9 @@ public class MpegDecoderTests
 
         StreamMeasurements m = Assert.Single(report.Streams).Measurements!;
 
-        // The frame after the junk is withheld whole and 480 samples of the next: 576 + 480.
-        Assert.Equal(576 + 480, m.WithheldSamples);
+        // The frame after the junk is withheld whole and 480 samples of the next: 576 + 480. The frame before it, whose end no header follows, is written and left out too.
+        Assert.Equal(FrameSamples + 576 + 480, m.WithheldSamples);
+        Assert.Equal(FrameSamples, m.WithheldByReason[WithholdReason.DamagedData]);
         Assert.Equal(576 + 480, m.WithheldByReason.AfterGap);
         Assert.Equal(0, m.WithheldByReason.MainDataUnavailable);
         Assert.Equal((20 * FrameSamples) - (576 + 480), sink.Blocks.Sum(b => (long)b.Length));

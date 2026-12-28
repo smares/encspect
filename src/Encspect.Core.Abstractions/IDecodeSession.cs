@@ -42,6 +42,7 @@ public interface IDecodeSession
     StreamVerification Finish(IReadOnlyList<ChecksumTally> stored);
 
     // After Finish: a check of the whole stream says that none of its decoded audio can be trusted, so the stream has no figures. The record keeps every decoded sample as
-    // withheld ("checksum failed") with the reason, a clause without a full stop. Verification, findings and the sink's audio stay. Nothing where nothing is measured.
-    void LeaveOutMeasurements(string reason);
+    // withheld under withheldAs ("checksum failed" where a checksum
+    // was compared and failed, else "damaged data") with the reason, a clause without a full stop. Verification, findings and the sink's audio stay. Nothing where nothing is measured.
+    void LeaveOutMeasurements(string reason, WithholdReason withheldAs);
 }

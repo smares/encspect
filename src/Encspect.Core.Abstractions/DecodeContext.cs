@@ -9,13 +9,14 @@ public sealed class DecodeContext
     private readonly Action<Severity, string, string, Node?, int> _addFinding;
     private readonly Func<PcmFormat, IPcmSink> _declareOutput;
     private readonly Action<long> _addWork;
+    private readonly Action<long>? _addTrialWork;
     private readonly LentBuffersProvider? _lent;
     private readonly Action<long, long, WithholdReason>? _withhold;
     private readonly Action<long, long, WithholdReason>? _withholdFromMeasurements;
     private readonly Action<long>? _breakMeasurements;
 
     public DecodeContext(DecodeSetup setup, CancellationToken cancellationToken, Action<Severity, string, string, Node?, int> addFinding,
-        Func<PcmFormat, IPcmSink> declareOutput, Action<long> addWork, LentBuffersProvider? lent = null, Action<long, long, WithholdReason>? withhold = null, Action<long, long, WithholdReason>? withholdFromMeasurements = null, Action<long>? breakMeasurements = null)
+        Func<PcmFormat, IPcmSink> declareOutput, Action<long> addWork, LentBuffersProvider? lent = null, Action<long, long, WithholdReason>? withhold = null, Action<long, long, WithholdReason>? withholdFromMeasurements = null, Action<long>? breakMeasurements = null, Action<long>? addTrialWork = null)
     {
         ArgumentNullException.ThrowIfNull(setup);
         ArgumentNullException.ThrowIfNull(addFinding);
@@ -31,6 +32,7 @@ public sealed class DecodeContext
         _withhold = withhold;
         _withholdFromMeasurements = withholdFromMeasurements;
         _breakMeasurements = breakMeasurements;
+        _addTrialWork = addTrialWork;
     }
 
     public DecodeSetup Setup { get; }
@@ -53,6 +55,15 @@ public sealed class DecodeContext
         _addWork(units);
     }
 
+    // Charges the work of the trial decoders that run beside the written decode after a loss (TwinSpan), before they do it. They have a budget of their own,
+    // TwinSpan.Twins times the decoding budget, so that they never change how far a stream decodes; a context without one counts it as decoding work.
+    public void AddTrialWork(long units)
+    {
+        ArgumentOutOfRangeException.ThrowIfNegative(units);
+
+        (_addTrialWork ?? _addWork)(units);
+    }
+
     // The buffers the session lent the parser for the frame being decoded, where its CodedFrame.IsWalked: the warm-up
     // samples and residuals its walk stored. Empty otherwise.
     public SampleBuffers LentBuffers => _lent is null ? default : _lent();
@@ -67,9 +78,9 @@ public sealed class DecodeContext
     {
         ArgumentOutOfRangeException.ThrowIfNegative(firstSample);
         ArgumentOutOfRangeException.ThrowIfNegative(samples);
-        if (!Enum.IsDefined(reason) || reason is WithholdReason.ChecksumFailed or WithholdReason.FilterEdge or WithholdReason.NoSbrHeader or WithholdReason.StartUpFilter or WithholdReason.NoFatBlock or WithholdReason.OtherExtension or WithholdReason.NoSurroundElement)
+        if (!Enum.IsDefined(reason) || reason is WithholdReason.ChecksumFailed or WithholdReason.FilterEdge or WithholdReason.NoSbrHeader or WithholdReason.StartUpFilter or WithholdReason.NoFatBlock or WithholdReason.OtherExtension or WithholdReason.NoSurroundElement or WithholdReason.DamagedData)
         {
-            // ChecksumFailed, NoSbrHeader, StartUpFilter, NoFatBlock and OtherExtension are for output that is written: WithholdFromMeasurements; FilterEdge is the host converter's own.
+            // ChecksumFailed, NoSbrHeader, StartUpFilter, NoFatBlock, OtherExtension and DamagedData are for output that is written: WithholdFromMeasurements; FilterEdge is the host converter's own.
             throw new ArgumentOutOfRangeException(nameof(reason));
         }
 
@@ -79,7 +90,7 @@ public sealed class DecodeContext
         }
     }
 
-    // Positions whose output the decoder still writes but the measurements leave out as withheld samples ("checksum failed", or with the reason AfterGap, NoSbrHeader, StartUpFilter, NoFatBlock, OtherExtension or NoSurroundElement): a check over
+    // Positions whose output the decoder still writes but the measurements leave out as withheld samples ("checksum failed", or with the reason AfterGap, NoSbrHeader, StartUpFilter, NoFatBlock, OtherExtension, NoSurroundElement or DamagedData): a check over
     // decoded audio that failed, or the output that depends on a failed unit's state (docs/design/damaged-units.md). A unit the parser flagged
     // with CodedFrame.FailsChecksum is reported by the host. Spans come before the Write of their first position; a span may start before one already reported (it is inserted in order and merged). Zero
     // samples is no span. Throws ArgumentOutOfRangeException for a negative position or count, which reaches the host as decode.failed.
@@ -87,7 +98,7 @@ public sealed class DecodeContext
     {
         ArgumentOutOfRangeException.ThrowIfNegative(firstSample);
         ArgumentOutOfRangeException.ThrowIfNegative(samples);
-        if (reason is not (WithholdReason.AfterGap or WithholdReason.ChecksumFailed or WithholdReason.NoSbrHeader or WithholdReason.StartUpFilter or WithholdReason.NoFatBlock or WithholdReason.OtherExtension or WithholdReason.NoSurroundElement))
+        if (reason is not (WithholdReason.AfterGap or WithholdReason.ChecksumFailed or WithholdReason.NoSbrHeader or WithholdReason.StartUpFilter or WithholdReason.NoFatBlock or WithholdReason.OtherExtension or WithholdReason.NoSurroundElement or WithholdReason.DamagedData))
         {
             throw new ArgumentOutOfRangeException(nameof(reason));
         }

@@ -44,7 +44,7 @@ internal sealed class DamageBench
     // The state that generated noise and the phase of generated sines come from, by the declaring type's name and the field: the rule does not cover what a shift of it changes.
     private static readonly HashSet<string> GeneratorFields =
     [
-        "Narrowband._seed", "Subband._seed", "FrameDecoder._noise", "Eac3Substream._noise", "Eac3Substream._spxNoise", "EnhancedCoupling._noise", "FrameDecoder._first", "FrameDecoder._second", "FrameDecoder._seed",
+        "Narrowband._seed", "Narrowband._vocOffset", "Subband._seed", "FrameDecoder._noise", "Eac3Substream._noise", "Eac3Substream._spxNoise", "EnhancedCoupling._noise", "FrameDecoder._first", "FrameDecoder._second", "FrameDecoder._seed",
         "UsacFrameDecoder._seed", "SbrChannel._phaseIndex", "SbrChannel._harmonicIndex", "CeltDecoder._rng", "StdFrameDecoder._noiseState", "StdFrameDecoder._noisePrevious", "Mp3ProChannel._noiseIndex", "PlusVSynthesis._phase",
     ];
 
@@ -82,6 +82,9 @@ internal sealed class DamageBench
     public int Packets => _intact.Packets;
 
     public long Samples => _intact.Frames.Count == 0 ? 0 : _intact.Frames[^1].First + _intact.Frames[^1].Samples;
+
+    // The indices of the frames that are failed, in doubt or behind a gap.
+    private static IEnumerable<int> Flagged(Run run) => Enumerable.Range(0, run.Frames.Count).Where(i => run.Frames[i].IsFailed || run.Frames[i].FollowsGap);
 
     private sealed record Frame(long Start, long First, int Samples, IReadOnlyList<ByteRange> Ranges, bool IsFailed, bool FollowsGap)
     {
@@ -238,7 +241,8 @@ internal sealed class DamageBench
 
         Run damaged = Decode(file, damage, null, keepsState: true);
         Match match = Matched(damage, damaged);
-        bool isRevealed = damaged.Frames.Exists(f => f.IsFailed || f.FollowsGap) || damaged.Frames.Count != _intact.Frames.Count;
+        // What the undamaged file's frames are already in doubt for reveals nothing about the damage.
+        bool isRevealed = damaged.Frames.Count != _intact.Frames.Count || !Flagged(damaged).SequenceEqual(Flagged(_intact));
         DamageOutcome plain = Compare(damage, damaged, _intact, match) with { IsRevealed = isRevealed };
         if (plain.Need == 0 || !isRevealed)
         {
@@ -254,7 +258,7 @@ internal sealed class DamageBench
             {
                 if (match.Units[i] is { Before.Count: > 0 } f && _intact.Frames[i].First >= match.End)
                 {
-                    before[_intact.Frames[i].First] = f.FollowsGap && startsOver ? damaged.Frames[0].Before! : f.Before!;
+                    before[_intact.Frames[i].First] = f.FollowsGap && startsOver ? damaged.Frames.First(x => x.Before is not null).Before! : f.Before!;
                 }
             }
 
@@ -577,15 +581,15 @@ internal sealed class DamageBench
             {
                 CodedFrame handed = _isAfterLoss ? frame with { FollowsGap = true } : frame;
                 _isAfterLoss = run.Frames.Count == lost;
-                run.Frames.Add(new Frame(frame.Bytes.FileStart, frame.FirstSample + offset, frame.Samples, frame.Bytes.FileRanges(), frame.FailsChecksum, handed.FollowsGap));
+                run.Frames.Add(new Frame(frame.Bytes.FileStart, frame.FirstSample + offset, frame.Samples, frame.Bytes.FileRanges(), frame.Doubt is not null, handed.FollowsGap));
                 _isWaiting = !_isAfterLoss;
                 if (_isAfterLoss)
                 {
                     return 0;
                 }
 
-                // The host leaves out a unit that fails its checksum itself.
-                if (frame.FailsChecksum)
+                // The host leaves out a unit that fails its checksum or is in doubt itself.
+                if (frame.Doubt is not null)
                 {
                     run.LeftOut.Add((frame.FirstSample + offset, frame.FirstSample + offset + frame.Samples));
                 }

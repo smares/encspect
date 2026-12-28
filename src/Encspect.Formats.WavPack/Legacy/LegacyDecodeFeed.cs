@@ -68,6 +68,9 @@ internal sealed record LegacyDecodeInfo
     // failed or the correction bitstream ended early, while the first CRC, of the lossy audio, which the same pass computes, holds.
     public string? UnprovenReason { get; set; }
 
+    // What the withheld samples are counted as: "checksum failed" where the CRC failed, else "damaged data".
+    public WithholdReason UnprovenAs { get; set; } = WithholdReason.DamagedData;
+
     public bool IsCorrectionUnproven { get; set; }
 }
 
@@ -89,7 +92,7 @@ internal static partial class Legacy
         StreamVerification verification = session.Finish(checksums);
         if (info.UnprovenReason is { } reason)
         {
-            session.LeaveOutMeasurements(reason);
+            session.LeaveOutMeasurements(reason, info.UnprovenAs);
         }
         else if (info.IsCorrectionUnproven)
         {
