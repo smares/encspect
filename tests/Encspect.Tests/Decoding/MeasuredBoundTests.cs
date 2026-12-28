@@ -122,6 +122,15 @@ public class MeasuredBoundTests(ITestOutputHelper output)
     [Theory]
     [InlineData("mpeg-audio/external-lame-crc-tag.mp3", "mpeg-audio", 12, 378)]
     [InlineData("mpeg-audio/external-lame380w-cbr.mp3", "mpeg-audio", 50, 1557)]
+    // mp3HD: lines that damage changed can pass their check, where another check fails over bytes of the same or a neighboring frame.
+    [InlineData("mpeg-audio/mp3hd/external-mp3hd-opposite-st44.mp3", "mp3hd", 6, 49257)]
+    [InlineData("mpeg-audio/mp3hd/external-mp3hd-mo48-cbr64.mp3", "mp3hd", 5, 32045)]
+    [InlineData("mpeg-audio/mp3hd/external-mp3hd-high-st32-cbr80.mp3", "mp3hd", 4, 81750)]
+    [InlineData("mpeg-audio/mp3hd/external-mp3hd-mo48-cbr64.mp3", "mp3hd", 18, 73713)]
+    [InlineData("mpeg-audio/mp3hd/external-mp3hd-high-st32-cbr80.mp3", "mp3hd", 1, 55784)]
+    [InlineData("mpeg-audio/mp3hd/external-mp3hd-opposite-st44.mp3", "mp3hd", 3, 43273)]
+    [InlineData("mpeg-audio/mp3hd/external-mp3hd-opposite-st44.mp3", "mp3hd", 5, 65588)]
+    [InlineData("mpeg-audio/mp3hd/external-mp3hd-st44-title.mp3", "mp3hd", 9, 94687)]
     internal void WhatIsMeasuredAfterTheseFlippedBitsIsTheUndamagedDecode(string file, string codec, int unit, int seed)
     {
         var bench = new DamageBench(Path.GetFileName(file), File.ReadAllBytes(Path.Combine(Fixtures.FixtureDirectory, file)), codec);

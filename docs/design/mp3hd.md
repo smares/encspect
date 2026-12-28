@@ -159,6 +159,7 @@ The unit is the MP3 frame with its lossless frame, 1,152 samples. The checks cou
 | Case | Written | Left out of the measurements |
 | --- | --- | --- |
 | A check fails | as decoded | the unit and the 2,880 samples after it (checksum failed) |
+| A check fails: the MP3 frames that hold main data of its MP3 frame, and those that read theirs from its bytes | as decoded | as above (checksum failed): damage seen by one check can have passed another, as a check is a few bits of one sum |
 | Lossless frame unreadable, missing, past the end of the data, or [without a known place](#finding-the-place-again); lines good | the core alone | the unit and the 576 samples after it (checksum failed, as WavPack's missing correction block) |
 | MP3 frame unreadable, cut or without its main data | nothing | the unit lost, and the 2,880 samples after it withheld (after a gap) |
 | The MP3 frame's own CRC-16 fails, its Huffman data show damage (a code past its part, a table that does not exist, scalefactors longer than their part), right after it sync is lost or a frame's main data overlap it, or its main data reach back across lost sync, or the channel mode changes between it and the MP3 frame before or after it (no encode of the encoder changes it; files built for the tests do, and lose the samples there) | as decoded | the unit and the 2,880 samples after it (damaged data; checksum failed where the CRC-16 fails) |
