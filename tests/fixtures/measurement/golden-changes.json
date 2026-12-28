@@ -1,5 +1,16 @@
 {
- "goldens": ["tests/fixtures/measurement/"],
+ "goldens": [
+  "tests/fixtures/measurement/",
+  "tests/fixtures/aac/",
+  "tests/fixtures/ac3/",
+  "tests/fixtures/alac/",
+  "tests/fixtures/matroska/",
+  "tests/fixtures/mpeg-audio/",
+  "tests/fixtures/musepack/",
+  "tests/fixtures/ogg/",
+  "tests/fixtures/tak/",
+  "tests/fixtures/tta/"
+ ],
  "added": [
   {"scope": "measurement", "path": ["spectrum", "replicatedBands"], "key": "stated"}
  ]
