@@ -1839,9 +1839,9 @@ public sealed partial class MpegAudioParser : IFormatParser, ICodecParser
 
     // Whether the frames of a chain without a CRC are what their headers promise: at least three of its count frames, or all of a
     // shorter chain, are well-formed and code their samples with the values a quantizer writes. Damaged frames among them do not count
-    // against a stream. Program files hold runs of 0xFF bytes, which chain as Layer I headers whose allocation and sample codes no
-    // encoder writes (docs/development.md, "Program files"). Reserved values that real encoders write (scalefactor index 63) and
-    // reserved header fields say nothing here.
+    // against a stream. Program files hold runs of 0xFF bytes, which chain as Layer I headers whose frames do not fit their allocation
+    // or hold sample codes of all ones (docs/development.md, "Program files"). Values that real encoders write (scalefactor index 63,
+    // the Layer I allocation 15) and reserved header fields say nothing here.
     private static bool HoldsWellFormedFrames(BlockReader blocks, long position, MpegHeader header, int count, long chainEnd, long end)
     {
         // Other data can cut the third frame of a chain of three (a packet header of a program stream, a chunk size of HTTP): where no
@@ -1854,7 +1854,7 @@ public sealed partial class MpegAudioParser : IFormatParser, ICodecParser
         {
             int length = header.FrameLength();
             byte[] bytes = blocks.Read(position, length);
-            if (IsWellFormedFrame(bytes, header, allowsBlockTypePairs: true) && UsesOnlySampleCodes(bytes, header))
+            if (IsWellFormedFrame(bytes, header, allowsRealEncoderValues: true) && UsesOnlySampleCodes(bytes, header))
             {
                 good++;
             }
@@ -1936,8 +1936,11 @@ public sealed partial class MpegAudioParser : IFormatParser, ICodecParser
             {
                 foreach ((int ch, int sb) in layer1.Coded())
                 {
-                    int width = layer1.Allocation[ch, sb] + 1;
-                    if (width > 1 && !IsLevel(width, (1 << width) - 1))
+                    // Read with no samples for allocation 15: of the other subbands of external-xing-layer1's 138 frames with it, no
+                    // code is all ones that way, and 15 read as 16-bit samples puts such codes in every one of them.
+                    int allocation = layer1.Allocation[ch, sb];
+                    int width = allocation + 1;
+                    if (allocation is not (0 or Layer1AudioData.ForbiddenAllocation) && !IsLevel(width, (1 << width) - 1))
                     {
                         return false;
                     }
@@ -2008,7 +2011,7 @@ public sealed partial class MpegAudioParser : IFormatParser, ICodecParser
             blocks.TryReadUInt32(position, out uint raw);
             var header = new MpegHeader(raw);
             int length = header.FrameLength(freeLength);
-            if (!IsWellFormedFrame(blocks.Read(position, length), header.WithFrameLength(length), allowsBlockTypePairs: false))
+            if (!IsWellFormedFrame(blocks.Read(position, length), header.WithFrameLength(length), allowsRealEncoderValues: false))
             {
                 return false;
             }
@@ -2023,15 +2026,18 @@ public sealed partial class MpegAudioParser : IFormatParser, ICodecParser
     // Whether a frame holds what its header promises: in Layers I and II audio data that fits the frame (ISO/IEC 11172-3 2.4.1.5,
     // 2.4.1.6) without the forbidden Layer I allocation 15; in Layer III side information that fits the frame, shows none of the
     // problems CheckSideInfo reports and declares no more main data than the frame and the reservoir before it can hold. bytes are the
-    // whole frame, and header has its length where that gives the bitrate (WithFrameLength). allowsBlockTypePairs leaves out the two
-    // problems that only libmad rejects (stereo block types that differ, scfsi with short blocks), which a stream can have throughout.
-    private static bool IsWellFormedFrame(byte[] bytes, MpegHeader header, bool allowsBlockTypePairs)
+    // whole frame, and header has its length where that gives the bitrate (WithFrameLength). allowsRealEncoderValues lets pass what real
+    // streams can hold throughout: the Layer I allocation 15 where the frame fits it (Xing's tompg writes it, fixture
+    // external-xing-layer1), and the two Layer III problems that only libmad rejects (stereo block types that differ, scfsi with short
+    // blocks).
+    private static bool IsWellFormedFrame(byte[] bytes, MpegHeader header, bool allowsRealEncoderValues)
     {
         int length = bytes.Length;
         if (header.Layer == 1)
         {
             var audio = Layer1AudioData.Read(bytes, header);
-            return audio.End <= length * 8 && !audio.Coded().Any(c => audio.Allocation[c.Channel, c.Subband] == Layer1AudioData.ForbiddenAllocation);
+            return audio.End <= length * 8
+                && (allowsRealEncoderValues || !audio.Coded().Any(c => audio.Allocation[c.Channel, c.Subband] == Layer1AudioData.ForbiddenAllocation));
         }
 
         if (header.Layer == 2)
@@ -2042,7 +2048,7 @@ public sealed partial class MpegAudioParser : IFormatParser, ICodecParser
         int offset = 4 + (header.IsProtected ? 2 : 0);
         int size = Layer3SideInfo.Size(header);
         var info = offset + size <= length ? Layer3SideInfo.Read(bytes[offset..(offset + size)], header) : null;
-        return info is not null && !HasSideInfoProblems(info, allowsBlockTypePairs) && info.MainDataLength <= length - offset - size + info.MainDataBegin.Value;
+        return info is not null && !HasSideInfoProblems(info, allowsRealEncoderValues) && info.MainDataLength <= length - offset - size + info.MainDataBegin.Value;
     }
 
     // What a frame record keeps of the frame's bytes, in the ByteStore, to build its nodes from.
