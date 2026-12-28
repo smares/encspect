@@ -1,0 +1,16 @@
+{
+ "description": "Protected ADTS frames of four raw data blocks written around blocks of an FFmpeg file. Not an encoder's output.",
+ "bytes": 2838,
+ "sha256": "087faa1e86f1e1c630d863effba36d8452eb36fc55edcad405bd44af8ac7be33",
+ "reproducible": true,
+ "note": "Written by the script from the committed source; running it again gives the same bytes.",
+ "derived": {
+  "from": "../ffmpeg-mono-faststart.m4a",
+  "tool": "scripts/fixtures/make_mp4_fixtures.py",
+  "source_sha256": "b1ea548db411c48b17c924c624bc560c61b6bf6b70e3324e3bdecbdc62c4da76",
+  "access_units": [
+   4,
+   19
+  ]
+ }
+}

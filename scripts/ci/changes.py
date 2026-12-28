@@ -197,6 +197,8 @@ RELEASE_SCRIPTS = ["scripts/release/**"]
 
 CI_JOBS_DOTNET = ["build-test", "unit-tests", "shard-guard", "fuzz", "format"]
 ALL_JOBS = CI_JOBS_DOTNET + ["fixtures"] + list(AREAS)
+# Half an hour of report only: the nightly run and a full manual run alone, never a pull request or a push, whatever changed (check_results.py).
+NIGHTLY_JOBS = ["random-damage"]
 
 # A pull request and a push to main run on one platform; the nightly run and a manual run on all six (the lead, 2026-12-22): a merge
 # started 28 macOS jobs, GitHub gives this repository two to four macOS runners at a time and drops a job that waits too long, so
@@ -496,10 +498,12 @@ def main():
     os_list = platforms(args.event)
     shards = chosen = shard_config.load()
     platform = "" if args.platform == "all" else args.platform
-    if args.event == "workflow_dispatch" and (platform or args.shard):
+    limited = args.event == "workflow_dispatch" and bool(platform or args.shard)
+    if limited:
         flags, os_list, chosen = only(flags, os_list, shards, platform, args.shard)
         reason = f"a manual run of {args.shard or 'every shard'} on {platform or 'every platform'}"
     outputs = {job: "true" if on else "false" for job, on in flags.items()}
+    outputs.update({job: "true" if args.event in NIGHTLY_EVENTS and not limited else "false" for job in NIGHTLY_JOBS})
     outputs["reason"] = reason
     outputs["build-matrix"] = json.dumps(os_list, separators=(",", ":"))
     include_nightly = args.event in NIGHTLY_EVENTS
