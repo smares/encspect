@@ -574,11 +574,15 @@ internal sealed class UsacFrameDecoder : IFrameDecoder
             else if (unit == 0 || primes)
             {
                 isIndependent = record[(at * BlockRecord.Stride) + BlockRecord.Tag] != 0;
-                // An audio pre-roll rebuilds the state only as well as its encoder coded it (xaacenc's differs, up to 419 LSB of 16 bits three units on): the ACELP gain threshold, which no syntax
-                // states, stays unknown after a gap (docs/design/usac.md, "The span after a gap at a unit with its pre-roll").
+                // An audio pre-roll rebuilds the state only as well as its encoder coded it, and xaacenc's units are not the stream's: after a gap the ACELP gain threshold, which no syntax states,
+                // and the linear prediction core's filter and memory stay unknown (docs/design/usac.md, "The span after a gap at a unit with its pre-roll").
                 if (unit == 0 && follows)
                 {
                     Array.Fill(_isThresholdLost, true);
+                    foreach (UsacLpd? lpd in _lpd)
+                    {
+                        lpd?.DistrustMemory();
+                    }
                 }
 
                 DecodeUnit(record, at, unit, frame.FailsChecksum);

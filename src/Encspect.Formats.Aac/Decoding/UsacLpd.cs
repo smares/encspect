@@ -174,6 +174,15 @@ internal sealed class UsacLpd
         _isThresholdLost = true;
     }
 
+    // The filter and the excitation and synthesis memory are unknown from here on, as after a gap.
+    public void DistrustMemory()
+    {
+        _isKnown = false;
+        _isMemoryTainted = true;
+        _isTailTainted = true;
+        _cleanSamples = 0;
+    }
+
     // The state of a decoder that starts, or starts again after a gap: as libxaac's at the start of a stream (ixheaacd_init_acelp_data).
     public void Reset()
     {
