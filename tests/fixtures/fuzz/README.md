@@ -4,13 +4,13 @@ Written by `scripts/fixtures/make_fixture_readmes.py`; do not edit it. A new fix
 
 Inputs the fuzzer (`tests/Encspect.Fuzz`) once failed on, kept as regression inputs of `FuzzRegressionTests`; the name starts with the format. Covers several formats and has no manifests.
 
-- Fixtures: 104.
+- Fixtures: 105.
 - With a manifest: 0, of which without a description: 0.
-- Without a manifest: 104.
+- Without a manifest: 105.
 
 Back to the [index of the folders](../README.md).
 
-## Files without a manifest (104)
+## Files without a manifest (105)
 
 - [`aac-eld-mps-header-with-a-channel-pair.bin`](aac-eld-mps-header-with-a-channel-pair.bin): Raw bytes; no manifest.
 - [`aac-eld-sbr-border-beyond-slots.bin`](aac-eld-sbr-border-beyond-slots.bin): Raw bytes; no manifest.
@@ -33,6 +33,7 @@ Back to the [index of the folders](../README.md).
 - [`aiff-sample-rate-below-one.bin`](aiff-sample-rate-below-one.bin): Raw bytes; no manifest.
 - [`asf-ac3-mantissa-finding-in-a-fragmented-frame.bin`](asf-ac3-mantissa-finding-in-a-fragmented-frame.bin): Raw bytes; no manifest.
 - [`asf-encrypted-object-record-cut-by-the-object.bin`](asf-encrypted-object-record-cut-by-the-object.bin): Raw bytes; no manifest.
+- [`dcc-studio-padding-bit-on-the-last-record.bin`](dcc-studio-padding-bit-on-the-last-record.bin): Raw bytes; no manifest.
 - [`dts-asset-descriptor-past-a-cut-substream.bin`](dts-asset-descriptor-past-a-cut-substream.bin): Raw bytes; no manifest.
 - [`dts-component-past-the-end-of-its-asset.bin`](dts-component-past-the-end-of-its-asset.bin): Raw bytes; no manifest.
 - [`dts-core-component-shorter-than-its-header.bin`](dts-core-component-shorter-than-its-header.bin): Raw bytes; no manifest.
