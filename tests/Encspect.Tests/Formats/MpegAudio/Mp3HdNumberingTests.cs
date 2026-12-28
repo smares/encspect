@@ -1,5 +1,6 @@
 using Encspect.Core;
 using Encspect.Formats.MpegAudio.Mp3Hd;
+using Encspect.Host;
 
 namespace Encspect.Tests.Formats.MpegAudio;
 
@@ -100,6 +101,26 @@ public class Mp3HdNumberingTests
         // The first MP3 frame gives no output and has no lossless frame.
         Assert.All(proven!.Skip(1), Assert.True);
     }
+
+    // The last frame's number comes from the sample count: mp3HD encoder 1.5.0 writes 2 + (samples + 1,201) / 1,152 MP3 frames, the information frame included.
+    [Fact]
+    public void Every_encode_has_the_frames_that_its_sample_count_gives()
+    {
+        string folder = Path.Combine(Fixtures.FixtureDirectory, "mpeg-audio/mp3hd");
+        string[] encodes = Directory.GetFiles(folder, "external-*.mp3");
+        Assert.NotEmpty(encodes);
+        Assert.All(encodes, path =>
+        {
+            Report report = Analyzer.CreateDefault().Analyze(path, File.OpenRead(path));
+            long samples = Nodes(report.Root, "Sample Count").First().Value!.AsInteger()!.Value;
+            int frames = Nodes(report.Root, "MPEG Audio").SelectMany(n => n.Children).Count(n => n.Name == "Frame");
+
+            Assert.Equal(2 + ((samples + 1201) / 1152), frames);
+        });
+    }
+
+    private static IEnumerable<Node> Nodes(Node node, string name) =>
+        (node.Name == name ? [node] : Enumerable.Empty<Node>()).Concat(node.Children.SelectMany(c => Nodes(c, name)));
 
     // The sums of each original frame's two granules; with a period they repeat.
     private static uint[] Sums(Random random, int period)
