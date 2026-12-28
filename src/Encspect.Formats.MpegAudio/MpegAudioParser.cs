@@ -382,7 +382,7 @@ public sealed partial class MpegAudioParser : IFormatParser, ICodecParser
                             frameLimit = cut;
                         }
                     }
-                    else if (audio is { } was && SwallowedFrame(blocks, at, header, was, end) is var swallowed and >= 0)
+                    else if ((audio ?? HeaderAt(blocks, blocks.Hop(frameEnd), header, end)) is { } was && SwallowedFrame(blocks, at, header, was, end) is var swallowed and >= 0)
                     {
                         (frameLimit, hasDoubtfulEnd) = (swallowed, true);
                     }
@@ -1884,7 +1884,11 @@ public sealed partial class MpegAudioParser : IFormatParser, ICodecParser
         return plausible ? position : null;
     }
 
-    // Where a frame longer than the one before holds the next one: a header of the stream at the old spacing, whose frame ends where another starts, as a damaged bitrate index
+    // The header of the stream's frame at position, null where there is none.
+    private static MpegHeader? HeaderAt(BlockReader blocks, long position, MpegHeader stream, long end) =>
+        position + 4 <= end && blocks.TryReadUInt32(position, out uint raw) && new MpegHeader(raw) is { IsValid: true } header && header.IsSameStream(stream) ? header : null;
+
+    // Where a frame longer than the one before (the stream's first frame: than the one after) holds the next one: a header of the stream at the old spacing, whose frame ends where another starts, as a damaged bitrate index
     // that doubles the length leaves it. -1 where there is none.
     private static long SwallowedFrame(BlockReader blocks, long position, MpegHeader header, MpegHeader was, long end)
     {

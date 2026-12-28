@@ -165,6 +165,22 @@ public partial class MeasuredBoundTests(ITestOutputHelper output)
         Assert.InRange(outcome.Uncompared, 0, MaximumUncompared);
     }
 
+    // A flipped bit of the bitrate field makes the stream's first frame hold the next one exactly: cut there, as later frames are, by the spacing of the frame after.
+    [Theory]
+    [InlineData("external-lame-no-reservoir.mp3")]
+    [InlineData("external-twolame-mpeg2-mono.mp2")]
+    [InlineData("external-twolame-crc-stereo.mp2")]
+    [InlineData("external-xing-layer1.mp1")]
+    public void WhatIsMeasuredAfterAFirstFrameThatHoldsTheNextIsTheUndamagedDecode(string file)
+    {
+        string path = Path.Combine(Fixtures.FixtureDirectory, "mpeg-audio", file);
+        var bench = new DamageBench(path, File.ReadAllBytes(path), "mpeg-audio") { Bits = [17] };
+
+        DamageOutcome outcome = bench.Apply(new Damage(DamageKind.FlippedUnit, 0, 0));
+
+        Assert.True(outcome.LargestInStep <= DamageRule.MaximumLsb, string.Create(CultureInfo.InvariantCulture, $"{outcome.LargestInStep:F1} LSB off"));
+    }
+
     // As above, with the false headers in the audio data saying that they carry no CRC-16, so that none fails: the stream is still the one of two starts back.
     [Fact]
     public void WhatIsMeasuredAfterASplitThatNoCheckShowsIsTheUndamagedDecode()
