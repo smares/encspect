@@ -717,6 +717,7 @@ internal sealed partial class BlockReader
         CodingTally tally = _tally!;
         tally.Pairs++;
         tally.StereoCodings[code]++;
+        tally.ParametricPairs += layout.StereoConfigIndex == 1 ? 1 : 0;
         _recorder?.Pair(code);
     }
 

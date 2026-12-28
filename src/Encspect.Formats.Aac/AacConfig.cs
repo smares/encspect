@@ -166,6 +166,10 @@ internal sealed record AacConfig
         : ChannelConfiguration == 0 ? (Channels is { } count ? $"{Counts.Of(count, "channel", "channels")}" : null)
         : AacTables.ChannelMode(ChannelConfiguration);
 
-    // The channel mode of a stream whose channel pairs have been read: joint stereo where one of them is coded together.
-    public string? ChannelModeOf(CodingTally? tally) => tally is { CodesTogether: true } && ChannelMode == AacTables.ChannelMode(2) ? "Joint stereo" : ChannelMode;
+    // The channel mode of a stream whose channel pairs have been read: joint stereo where one of them is coded together, else parametric stereo where a
+    // second channel comes from parameters.
+    public string? ChannelModeOf(CodingTally? tally) => tally is null || ChannelMode != AacTables.ChannelMode(2) ? ChannelMode
+        : tally.CodesTogether ? "Joint stereo"
+        : tally.CodesParametrically ? "Parametric stereo"
+        : ChannelMode;
 }

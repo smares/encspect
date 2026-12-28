@@ -103,9 +103,15 @@ internal sealed class CodingTally
     // Channel pairs by stereo coding (CodingCategories.StereoCodings), whether or not they have a common window.
     public long[] StereoCodings { get; } = new long[5];
 
-    // Whether "Stereo Coding" counts a pair coded together: mid/side, intensity stereo, both, USAC's complex prediction or MPEG Surround. Reserved is none of them.
+    // USAC's pairs with a mono core (stereoConfigIndex 1): "Stereo Coding" counts them as MPEG Surround 2-1-2 too, but their second channel is parameters alone.
+    public long ParametricPairs { get; set; }
+
+    // Whether "Stereo Coding" counts a pair coded together: mid/side, intensity stereo, both, or USAC's complex prediction or MPEG Surround with a residual. Reserved is none of them.
     public bool CodesTogether =>
-        StereoCodings[CodingCategories.CodeMidSide] + StereoCodings[CodingCategories.CodeIntensity] + StereoCodings[CodingCategories.CodeMidSideAndIntensity] + LdMpsBlocks > 0;
+        StereoCodings[CodingCategories.CodeMidSide] + StereoCodings[CodingCategories.CodeIntensity] + StereoCodings[CodingCategories.CodeMidSideAndIntensity] > ParametricPairs;
+
+    // Whether "Stereo Coding" counts a second channel that comes from MPEG Surround parameters alone, as in every frame of low delay MPEG Surround.
+    public bool CodesParametrically => ParametricPairs + LdMpsBlocks > 0;
 
     public long IntensityBands { get; set; }
 

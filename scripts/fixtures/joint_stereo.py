@@ -1,4 +1,4 @@
-"""The Opus and AAC fixtures whose two channels some frame codes jointly: the channel mode of their manifests' streams is "Joint stereo".
+"""The Opus and AAC fixtures whose channel mode the frames, not the configuration, decide: "Joint stereo" or "Parametric stereo" in their manifests' streams.
 
 The generators state a two-channel stream as "Stereo", as the configuration or header of these formats does. Which stereo tools the frames use is the
 encoder's choice (the hand-built files' own for those), so the files are listed here by their path under tests/fixtures, without the extension, and
@@ -18,19 +18,12 @@ JOINT = frozenset([
     "aac/adts/stereo",
     "aac/adts/stereo-coding",
     "aac/adts/stereo-tool-order",
-    "aac/apple-aacg-m4a-default-b24-st44",
-    "aac/apple-aacg-m4a-default-b64-st44",
-    "aac/apple-aacg-m4a-dual-b32-st44",
     "aac/apple-he-m4a-cbr-st44",
     "aac/apple-lc-adts-cbr-st44",
     "aac/apple-lc-m4a-cbr-st44",
-    "aac/eld-mps-smoothing-480",
-    "aac/eld-mps-temporal-shaping-512",
     "aac/exhale",
     "aac/exhale-sbr",
     "aac/ezcd-fdk-he-m4a-vbr-q4-st44",
-    "aac/ezcd-fdk-xhe-m4a-cbr32-st44",
-    "aac/ezcd-iis-xhe-m4a-cbr32-st44",
     "aac/faac",
     "aac/faac-1.31.1",
     "aac/faac-1.31.1-adts",
@@ -88,17 +81,6 @@ JOINT = frozenset([
     "aac/windows-lc-m4a-vbr-st44",
     "aac/xaac-drc-sets",
     "aac/xaac-drc-stereo",
-    "aac/xaac-eld-v2-32-480",
-    "aac/xaac-eld-v2-44-512",
-    "aac/xaac-eld-v2-48-480",
-    "aac/xaac-eld-v2-48-512",
-    "aac/xaac-eld-v2-decorr-1",
-    "aac/xaac-eld-v2-decorr-2",
-    "aac/xaac-eld-v2-header-differs",
-    "aac/xaac-eld-v2-payload-cut",
-    "aac/xaac-eld-v2-payloads",
-    "aac/xaac-eld-v2-split-frame",
-    "aac/xaac-eld-v2-unit-lost",
     "aac/xaac-esbr-2-1",
     "aac/xaac-esbr-4-1",
     "aac/xaac-esbr-8-3",
@@ -110,11 +92,8 @@ JOINT = frozenset([
     "aac/xaac-mps212-lpd",
     "aac/xaac-random-access",
     "aac/xaac-switched-random-access",
-    "aac/xhe-fdk-lead-24k",
     "aac/xhe-fdk-loudness-10",
-    "aac/xhe-fdk-stereo-16k",
     "aac/xhe-fdk-stream-id",
-    "aac/xhe-fdk-tones-24k",
     "mp4/er-lc-960-pair-all-tools",
     "mp4/er-lc-pair-all-tools",
     "mp4/er-ld-480-all-tools",
@@ -169,13 +148,41 @@ JOINT = frozenset([
 ])
 
 
+# Two channels of which the second comes from MPEG Surround parameters alone: USAC's pairs with a mono core and AAC-ELD with low delay MPEG Surround.
+PARAMETRIC = frozenset([
+    "aac/apple-aacg-m4a-default-b24-st44",
+    "aac/apple-aacg-m4a-default-b64-st44",
+    "aac/apple-aacg-m4a-dual-b32-st44",
+    "aac/eld-mps-smoothing-480",
+    "aac/eld-mps-temporal-shaping-512",
+    "aac/ezcd-fdk-xhe-m4a-cbr32-st44",
+    "aac/ezcd-iis-xhe-m4a-cbr32-st44",
+    "aac/xaac-eld-v2-32-480",
+    "aac/xaac-eld-v2-44-512",
+    "aac/xaac-eld-v2-48-480",
+    "aac/xaac-eld-v2-48-512",
+    "aac/xaac-eld-v2-decorr-1",
+    "aac/xaac-eld-v2-decorr-2",
+    "aac/xaac-eld-v2-header-differs",
+    "aac/xaac-eld-v2-payload-cut",
+    "aac/xaac-eld-v2-payloads",
+    "aac/xaac-eld-v2-split-frame",
+    "aac/xaac-eld-v2-unit-lost",
+    "aac/xhe-fdk-lead-24k",
+    "aac/xhe-fdk-stereo-16k",
+    "aac/xhe-fdk-tones-24k",
+])
+
+
 def apply(path, manifest):
     """manifest, with the channel mode of the streams of a listed fixture set; path is the manifest's or the fixture's."""
     stem = pathlib.Path(path).resolve().relative_to(FIXTURES).as_posix().removesuffix(".expected.json")
-    stem = stem.rsplit(".", 1)[0] if stem not in JOINT and "." in stem.rsplit("/", 1)[-1] else stem
-    if stem in JOINT:
+    if stem not in JOINT | PARAMETRIC and "." in stem.rsplit("/", 1)[-1]:
+        stem = stem.rsplit(".", 1)[0]
+    mode = "Joint stereo" if stem in JOINT else "Parametric stereo" if stem in PARAMETRIC else None
+    if mode:
         for key in ("streams", "stream_infos"):
             for entry in manifest.get(key, []):
-                if entry.get("channel_mode") == "Stereo":
-                    entry["channel_mode"] = "Joint stereo"
+                if entry.get("channel_mode") in ("Stereo", "Joint stereo"):
+                    entry["channel_mode"] = mode
     return manifest
