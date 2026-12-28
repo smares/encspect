@@ -141,13 +141,15 @@ The sweep (12 places per kind of damage in every file of a case, damages that so
 | MP3 Surround | 0 | 0 | not measured again | 0.52 / 3.89 / 4.70 | 0.60 / 3.87 / 4.70 |
 | mp3HD | 0 | 1 | not measured again | 0.07 / 0.25 / 0.34 | 0.07 / 0.17 / 0.20 |
 
-- **What is left:**
-  - MP3+V, 1: after a zeroed frame of a 32 kHz file the output differs 2,363 samples further than what is left out; the cause is not traced.
-  - mp3PRO, 4: after a zeroed frame (in two files the first) the replicated band differs further than what is left out, up to 123,004 samples after it; the cause is not traced.
-  - mp3PRO, 1: a flipped bit in core data: the damaged frame itself is measured, since only later frames show the damage.
-  - mp3HD, 1: one flipped bit, 8 LSB.
+- **What is left.** Each was traced to its cause:
+  - MP3+V, 1: the phase of a generated sine that the stream does not code, which the damage shifts. It is outside the bound.
+  - A first frame damaged to one channel makes the whole file's output one channel, and it is measured as such (44,932 of 45,312 samples differ in one Layer I fixture; Layers II and III, `.mpp`, mp3PRO and MP3 Surround alike). Nothing before that frame says how many channels there are, and the output's channel count, the stream's information and the decoder's state all come from it, so the frames after it would have to be read ahead. Open in the [plan](../plan.md).
+  - A frame whose protection bit is damaged can select a Huffman table that does not exist and is measured (13,599 LSB in one of 2,869 cases). Leaving out every frame that selects one would also leave out frames of an undamaged file (`external-m3e-48k.mp3`). Open in the plan.
+  - Free format: the first frames and the last but two of one fixture stay measured where bytes are lost in them (up to 30,288 LSB). Open in the plan.
+  - A single frame damaged from joint stereo to stereo or dual channel stays measured (22,274 LSB): encoders switch between the two, so only `mpeg-audio.channel-mode-changed` shows it.
   - A first MP3 Surround frame that is lost leaves out up to 3.4 s of a 4 s fixture, the frames until the decoder knows the Surround configuration again: what a lost frame inside the file costs too.
-- **A mp3PRO element that fails its CRC or is invalid** does not take its frame's core out (point 5 of the review): one undamaged fixture (a MusicMatch Jukebox 10 VBR file) has such a frame at its end.
+- **Traced and fixed after the review:** the mp3PRO cases came from a header that was lost with its frame (its doubt, the chirp factor, and the width of the range an undamaged decode has); mp3HD's 8 LSB from its transform's window, which reaches a granule back.
+- **A damaged mp3PRO element:** the frame that holds the start of an element that fails its CRC or cannot be read is left out whole, core included, as AAC does. An element of a frame whose main data are not available is left aside, since it is not where it was looked for (the quirk frame some encoders write near the end, [mp3pro.md](mp3pro.md)).
 - **Zero bytes** of up to 2 between frames are the padding encoders write, so they do not show that a frame's end is wrong.
 - **mp3PRO's fault sequences:** none of the 300 committed ones differs by more than the bound (6 before). Two rules did it: an element header that fails its CRC inside a gap's span starts the span again with each frame up to the next header, and after mono frames the second channel's span waits for one more two-channel frame. A failed core CRC-16 before such a header is followed two frames further. Of 3,000 sequences 39 still have a miss (98 before), the largest 170 LSB, the same sequence as before.
 
