@@ -5,7 +5,8 @@ run-name: ${{ (inputs.platform && inputs.platform != 'all' || inputs.shard) && f
 # Pull requests run what the change needs and a push to main every job, both on Linux x64 only; the nightly schedule and a
 # manual run run every job, on all six platforms. The nightly run and a manual one also write every long input with all
 # three writers on more threads, time the decoders against a reference (DecoderWorkTests, the trait Category=Nightly,
-# which the filters of the other events exclude: scripts/ci/changes.py), and fuzz for half an hour. Every Linux job is pinned to ubuntu-26.04. The
+# which the filters of the other events exclude: scripts/ci/changes.py), fuzz for half an hour and damage fixtures at random
+# places for half an hour (random-damage, which no other run has). Every Linux job is pinned to ubuntu-26.04. The
 # cross-check jobs run that image's packaged tools (GPAC's MP4Box, which it lacks, is built from source) and fail
 # when a tool's version differs from the one their scripts expect (scripts/fixtures/tool_versions.py). See "CI" in
 # docs/development.md. A pull request that changes only format or tag projects (and their tests and fixtures) runs the unit tests of
@@ -70,6 +71,8 @@ jobs:
       shard-guard: ${{ steps.pipeline.outputs.changed == 'true' && 'true' || steps.decide.outputs.shard-guard }}
       fuzz: ${{ steps.pipeline.outputs.changed == 'true' && 'true' || steps.decide.outputs.fuzz }}
       format: ${{ steps.pipeline.outputs.changed == 'true' && 'true' || steps.decide.outputs.format }}
+      # Not turned on by a change to the pipeline: the nightly run and a full manual run only.
+      random-damage: ${{ steps.decide.outputs.random-damage }}
       fixtures: ${{ steps.pipeline.outputs.changed == 'true' && 'true' || steps.decide.outputs.fixtures }}
       mpeg-crosscheck: ${{ steps.pipeline.outputs.changed == 'true' && 'true' || steps.decide.outputs.mpeg-crosscheck }}
       mp4-crosscheck: ${{ steps.pipeline.outputs.changed == 'true' && 'true' || steps.decide.outputs.mp4-crosscheck }}
@@ -611,6 +614,57 @@ jobs:
           name: fuzz-failures
           path: fuzz-failures
           retention-days: 30
+
+  # Report only: a sample off the rule of docs/design/measured-bound.md is listed with the line that repeats the damage and fails nothing. An exception, a hang or a
+  # case without a damage fails the job.
+  random-damage:
+    name: random damages
+    needs: changes
+    if: needs.changes.outputs.random-damage == 'true'
+    runs-on: ubuntu-26.04
+    timeout-minutes: 60
+    defaults:
+      run:
+        shell: bash scripts/ci/step-shell.sh {0}
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: ./.github/actions/setup-dotnet
+        with:
+          dotnet-version: 10.0.x
+
+      - name: Build the tests
+        run: dotnet build tests/Encspect.Tests --configuration Release
+
+      # A new seed every run, which the log and the report print.
+      - name: Damage fixtures at random places for half an hour
+        env:
+          MEASURED_BOUND_SECONDS: 1800
+          MEASURED_BOUND_REPORT: ${{ github.workspace }}/random-damage.md
+        run: |
+          export MEASURED_BOUND_SEED=$(( (RANDOM << 15) | RANDOM ))
+          echo "MEASURED_BOUND_SEED=$MEASURED_BOUND_SEED"
+          dotnet test tests/Encspect.Tests --no-build --configuration Release --filter "FullyQualifiedName~Encspect.Tests.Decoding.MeasuredBoundTests&DisplayName~RandomDamages"
+          # dotnet test passes where its filter matches nothing.
+          test -s random-damage.md
+
+      # The report lists the damages largest first; a run shows at most ten warnings of a step.
+      - name: List what was found
+        if: always()
+        run: |
+          if [ -f random-damage.md ]; then
+            cat random-damage.md
+            cat random-damage.md >> "$GITHUB_STEP_SUMMARY"
+            awk '/^\[InlineData/ { if (++found <= 9) print "::warning::" $0 } END { if (found > 9) print "::warning::More damages off the rule; the job summary has their number and lists the largest of each case" }' random-damage.md
+          fi
+
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: random-damage
+          path: random-damage.md
+          retention-days: 30
+          if-no-files-found: ignore
 
   format:
     name: formatting
@@ -2194,6 +2248,7 @@ jobs:
       - unit-tests
       - shard-guard
       - fuzz
+      - random-damage
       - format
       - fixtures
       - mpeg-crosscheck
@@ -2226,7 +2281,8 @@ jobs:
           NEEDS: ${{ toJSON(needs) }}
           PIPELINE: ${{ needs.changes.outputs.pipeline }}
         run: |
-          if [ "$PIPELINE" != false ] && echo "$NEEDS" | jq -e 'any(.[]; .result == "skipped")' > /dev/null; then
+          # random-damage is left out: it is skipped by every event but the nightly and a manual run, whatever changed.
+          if [ "$PIPELINE" != false ] && echo "$NEEDS" | jq -e 'del(."random-damage") | any(.[]; .result == "skipped")' > /dev/null; then
             echo "::error::The pipeline changed, or the changes job did not say, and a job was skipped."
             exit 1
           fi
