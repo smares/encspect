@@ -20,6 +20,7 @@ import json
 import os
 import re
 import sys
+import time
 import urllib.error
 import urllib.parse
 import urllib.request
@@ -74,8 +75,17 @@ def request(url, token, accept="application/vnd.github+json"):
 
 
 def get_json(path, token, **query):
+    """The answer to a read; one GitHub fails to serve (5xx, which a long job list has given) is tried three times."""
     parts = "&".join(f"{k}={urllib.parse.quote(str(v), safe='>=:')}" for k, v in query.items())
-    return json.loads(request(f"{API}{path}" + (f"?{parts}" if parts else ""), token))
+    url = f"{API}{path}" + (f"?{parts}" if parts else "")
+    for attempt in (1, 2):
+        try:
+            return json.loads(request(url, token))
+        except urllib.error.HTTPError as error:
+            if error.code < 500:
+                raise
+            time.sleep(10 * attempt)
+    return json.loads(request(url, token))
 
 
 def runs_since(repo, branch, since, token):
@@ -101,12 +111,12 @@ def job_log(job, repo, token):
 
 
 def all_jobs(run, repo, token):
-    """Every job of a run's latest attempt: a nightly run has more than one page of 100."""
+    """Every job of a run's latest attempt. Small pages: GitHub has answered 502 for 100 jobs of a nightly run."""
     jobs, page = [], 1
     while True:
-        batch = get_json(f"/repos/{repo}/actions/runs/{run['id']}/jobs", token, per_page=100, filter="latest", page=page)["jobs"]
+        batch = get_json(f"/repos/{repo}/actions/runs/{run['id']}/jobs", token, per_page=30, filter="latest", page=page)["jobs"]
         jobs += batch
-        if len(batch) < 100:
+        if len(batch) < 30:
             return jobs
         page += 1
 

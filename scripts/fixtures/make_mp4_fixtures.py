@@ -36,6 +36,7 @@ import pathlib
 import struct
 import sys
 
+import joint_stereo
 from mp4_boxes import (
     Bits, Box, Track, asc, box, chan, chnl, cpe, data_atom, dinf, elst, esds, freeform, fullbox, ftyp, hdlr, ilst_meta, interleave, item, mdhd, meta_hdlr, movie, mp4a,
     mvhd, pce_5_1, raw_data_block, rate_index, sbgp, sgpd_roll, stco, stsc, stsd, stsz, stts, text_item, tkhd, u8, u16, u32, u64, udta, units, write,
@@ -1809,7 +1810,7 @@ def adts_fixtures():
     out.append(("adif.aac", data, {
         "description": "ADIF: a constant bitrate of 128000 bit/s and one program config element with a channel pair, then 20 raw data blocks.",
         "length": len(data), "format": "AAC", "boxes": [],
-        "streams": [{"codec": "AAC LC", "sample_rate": 44100, "channels": 2, "channel_mode": "2 channels", "channel_layout": SPEAKERS[2],
+        "streams": [{"codec": "AAC LC", "sample_rate": 44100, "channels": 2, "channel_mode": "Stereo", "channel_layout": SPEAKERS[2],
                      "samples": 20 * 1024, "is_vbr": False}],
         "units": [[len(header) + sum(len(u) for u in stereo[:i]), len(stereo[i])] for i in range(20)],
         "fields": {"ADIF/ADIF Header/Bitrate": "128000 bit/s", "ADIF/Raw Data Block": "CPE", "ADIF/Raw Data Block[1]": "CPE, FIL",
@@ -1866,7 +1867,7 @@ def write_fixture(directory, name, data, manifest):
         path = directory / (name + ".mov")
     path.write_bytes(data)
     stem = path.with_suffix("")
-    (stem.parent / (stem.name + ".expected.json")).write_text(json.dumps(manifest, indent=1, ensure_ascii=False) + "\n", encoding="utf-8")
+    (stem.parent / (stem.name + ".expected.json")).write_text(json.dumps(joint_stereo.apply(path, manifest), indent=1, ensure_ascii=False) + "\n", encoding="utf-8")
 
 
 def main():

@@ -45,6 +45,11 @@ class CheckResultsTests(unittest.TestCase):
         n["changes"]["outputs"]["random-damage"] = "true"
         self.assertEqual(len(check_results.verdict(n)), 1)
 
+    def test_the_unit_tests_of_the_macs_are_skipped_when_the_pipeline_changed(self):
+        n = needs(**{"a": "success", "unit-tests-mac": "skipped"})
+        n["changes"]["outputs"]["pipeline"] = "true"
+        self.assertEqual(check_results.verdict(n), [])
+
     def test_failure_and_cancellation_fail(self):
         self.assertEqual(len(check_results.verdict(needs(a="failure", b="cancelled"))), 2)
 
