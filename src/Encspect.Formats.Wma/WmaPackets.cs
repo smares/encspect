@@ -551,8 +551,10 @@ internal sealed class WmaPacketReader
         }
 
         MostFramesInPacket = Math.Max(MostFramesInPacket, _framesInCall);
-        // A damaged packet that starts no frame may state too few: the frames it held are missing without being counted, so the next one follows a gap.
-        if (packet.FailsChecksum && _framesInCall == 0)
+        // A damaged Professional packet that starts no frame may state too few: the frames it held are missing without being counted, so the next one follows a gap.
+        // One that lies wholly inside a frame longer than a packet (_isHeld) loses nothing unless that frame proves invalid (ReadOne). Lossless gains nothing from a gap
+        // here and would write no sound packet's frames until the next seekable packet.
+        if (packet.FailsChecksum && _framesInCall == 0 && !_isLossless && !_isHeld)
         {
             Feed?.Gap();
         }
@@ -1458,6 +1460,11 @@ internal sealed class WmaPacketReader
                 if (!_isLossless)
                 {
                     feed.Lost(1);
+                    // A frame longer than a packet that proves invalid: a damaged packet it was put together from may have held further frames.
+                    if (_isHeld && parts.Any(part => _failedPackets.Contains(part.Packet)))
+                    {
+                        feed.Gap();
+                    }
                 }
             }
             else
