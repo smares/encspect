@@ -109,11 +109,12 @@ No fixed span holds for a decoder that predicts from its own output: a pitch gai
 
 | Point | Decision | How, or why not |
 | --- | --- | --- |
-| A failed unit's header (AAC-ELD v2, 7 of 60 flips, 27.7 s) | build | read the units after it with the last trusted header; if they end cleanly under it, keep it and drop the failed unit's. If both headers read cleanly, the doubt stays |
+| A failed unit's header (AAC-ELD v2, 7 of 60 flips, 27.7 s) | not built | it would have the parser read the units after a failed one twice and pick the header by how they end, so that a checksum changes what the parser reads and reports; the gain is for flipped bits in a header alone |
 | Failed CRC-16 in streams of mono and stereo frames | build | the frame starts the second channel's span whatever mode it reads, in the MPEG decoder, mp3PRO and MP3+V |
 | ACELP with an unknown gain (26.6 LSB) and the endless taint (61 s where 0.3 s differ) | build | the two decodes above, in place of the taint. `xhe-fdk-mono-rap1` (608 LSB) is probably the same cause. Not tried on xHE-AAC yet |
-| MPEG Surround parameters (29 s where 1.1 s differ) | build | trust each parameter band once it is coded across frequency, not all at once |
-| PVC units (11 s where 0.3 s differ) | build | wait only for the noise floor; PVC codes the envelope in each unit |
+| MPEG Surround parameters (30 s where nothing differs) | not built | trusting each kind of parameter on its own, once coded across frequency, left out as much as before (ISO's MPEG Surround 2-1-2 and low delay streams): the streams code a kind along time until an independent frame |
+| PVC units (13 s where nothing differed) | built | a PVC unit ends the wait with its noise floor and a stated prediction filter id; it codes no envelope, so the envelope values stay unknown, and a later unit whose first envelope is coded along time starts the wait again (up to 5,461 LSB without that, in crafted streams). Not tried: a switch of PVC in the linear prediction core right after a loss, where the core's own wait is the longer one. Where the crossover falls after a PVC frame with a variable border, the bands it uncovers in that border's slots hold what an earlier frame wrote (the standard generates them with the crossover of the frame before), so after a damage such a frame is left out (up to 7,015 LSB otherwise, in crafted streams). ISO's PVC streams: 175 s left out becomes 32 s over 48 damaged units, none off |
+| Chirp factors of noise bands the header does not have (30 LSB) | built | each noise band stays unknown until a frame that uses it has a factor that no longer depends on the lost one; a later header that brings a band back read its stale memory, seconds after the damage (ISO's low delay SBR, `er_eld_sbr_gh_1_48`). The six `er_eld_sbr_gh` streams leave out about twice as much |
 | mp3PRO, 6 of 300 sequences up to 8.8 LSB | build | a second fault inside a span starts it again in full, and a level out of range adds the two frames that differ. Checked with `Mp3ProFaultSequenceTests`, whose list has to become empty |
 | Layer I: bytes inserted, or two neighbors that lost bytes | build | a frame without a CRC-16 whose end is not where the next header (or the `.mpp` record) stands is left out with the 480 samples after it |
 | Layer I: header damaged to one channel | build | a run of one or two frames without a CRC-16 whose mode differs from both sides is left out |
@@ -152,7 +153,7 @@ Each part takes its cases' `Known` out of the test. All but the last are indepen
 1. **Opus and Speex:** the two decodes as a shared helper of the decoders. First, because it changes the most files.
 2. **MPEG audio:** the bit reservoir, free format, the failed CRC-16, Layer I, MP3+V's next frame, mp3PRO's sequences. One part, since they share the frame loop.
 3. **E-AC-3 and DTS:** pre-noise, enhanced coupling, dropped units. Built.
-4. **AAC:** failed header, MPEG Surround parameters, PVC. These only shorten spans.
+4. **AAC:** PVC and the chirp bands. Built; PVC shortens spans, the chirp bands lengthen some. The failed header and the MPEG Surround parameters are not built (above).
 5. **WMA Professional, GSM 6.10 and the cut Matroska file.** Built.
     - Left out after one damaged frame in WMA. Medians at 200 places for each fixture, lost and failed frame: WMA Standard 46 ms and 46 ms; WMA Professional 43 ms and 43 ms, and in its 32 kbit/s mode 0.66 s after a failed one. At most: WMA Standard 151 ms (its first packet lost) and 64 ms; WMA Professional 0.12 s and 0.09 s, but in its 32 kbit/s mode 1.11 s and 1.17 s.
 6. **mp3HD's numbering.**
