@@ -279,7 +279,8 @@ internal static class FrameWalker
                 result.DifferingElement = index;
             }
 
-            result.Samples = element.Samples;
+            // The frame holds no more than the cookie's frame length, which is what the reference decoder's buffers take; a larger count (a damaged one) would move all later audio.
+            result.Samples = cookie.IsFrameLengthValid ? Math.Min(element.Samples, cookie.FrameLength) : element.Samples;
         }
 
         if (element.IsPartial)
