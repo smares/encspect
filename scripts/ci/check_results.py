@@ -9,12 +9,15 @@ dependency, a condition nobody meant) fails the check, as does a failed or cance
 A change to the pipeline itself (.github/, scripts/ci/) runs every job. The changes job tells that in a plain
 shell step, not through changes.py, and publishes it as the "pipeline" output; when it is "true" no skip is
 accepted at all, so a change to the filter cannot excuse itself. The workflow repeats that rule in a step
-of its own (jq), which this script cannot weaken.
+of its own (jq), which this script cannot weaken. The jobs of changes.NIGHTLY_JOBS are the exception to both: no
+change to the pipeline runs them.
 """
 
 import json
 import os
 import sys
+
+from changes import NIGHTLY_JOBS
 
 
 def verdict(needs):
@@ -29,7 +32,7 @@ def verdict(needs):
         result = info.get("result")
         if result == "success":
             continue
-        if result == "skipped" and outputs.get(job) == "false" and outputs.get("pipeline") != "true":
+        if result == "skipped" and outputs.get(job) == "false" and (outputs.get("pipeline") != "true" or job in NIGHTLY_JOBS):
             continue
         problems.append(f"{job}: {result}" + (" (skipped, but the change filter wanted it to run)" if result == "skipped" else ""))
     return problems
