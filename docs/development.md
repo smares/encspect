@@ -730,7 +730,7 @@ A pull request that changes goldens in a way a script can state, such as a forma
 
 ## Fixtures and cross-checks
 
-- **Program files:** binary data must not be taken for audio. A change to a format's sniff is tried on the program files of a Linux machine (EXE, DLL, SO and `/usr/bin`; nothing of them is committed): `find` their paths into a list and run `encspect --csv` on them, then read the Format column. The count for MPEG audio went from 1,738 of 9,927 files to 3 when unprotected chains further in than the start of the data had to be well-formed ([mpeg-audio.md](formats/mpeg-audio.md#detection)): two free-format Layer III chains and one three-frame Layer I chain whose values all an encoder could write.
+- **Program files:** binary data must not be taken for audio. A change to a format's sniff is tried on the program files of a Linux machine (EXE, DLL, SO and `/usr/bin`; nothing of them is committed): `find` their paths into a list and run `encspect --csv` on them, then read the Format column. The count for MPEG audio went from 1,738 of 9,927 files to 3 when unprotected chains further in than the start of the data had to be well-formed ([mpeg-audio.md](formats/mpeg-audio.md#detection)): two free-format Layer III chains (9 and 3 frames) and one three-frame Layer I chain whose values all an encoder could write.
 
 Every format has three kinds of fixture:
 

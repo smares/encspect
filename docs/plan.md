@@ -167,6 +167,8 @@ Each milestone is something a user can do that they could not do before.
   - Fix after the step 3 comparison: an element with invalid data counts as a lost unit, a change of version or form is judged against the last configuration received, and a group number above its range counts modulo it: Done (#630).
 - **Channel warnings for the downmix:** Done (#621). In 0.6. Built: a container that states what a stream's core holds (the two base channels of MP3 Surround and MPEG-2 multichannel, the core's sampling rate of HE-AAC, mp3PRO and MP3+V) is right about its stream, as one that states the output is, and gets no mismatch warning; any other value does (Matroska, WAV, ASF, and MP4's channel layout).
 - **Program files taken for MPEG audio:** In progress. In 0.6. Binary data such as runs of 0xFF bytes chains as unprotected frames: a chain further in than the start of the data identifies a file only where its frames are well-formed ([mpeg-audio.md](formats/mpeg-audio.md#detection)).
+- **Layer I allocation 15 as Xing's encoder writes it:** Planned. In 0.6. The parser and the decoder read 16-bit samples for it, where the codes of Xing's frames read cleanly with none; check against the source signal ([mpeg-audio.md](formats/mpeg-audio.md#detection)).
+- **TwoLAME free format at 100 kbit/s:** Planned. In 0.6. Its stereo streams at 32 and 44.1 kHz are not recognized, even at the start of the data.
 - **Invalid combinations of MP3 extensions:** Done (#609). In 0.6 (the user, 2026-12-24).
 
   The design: [mp3-combinations.md](design/mp3-combinations.md).
