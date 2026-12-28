@@ -345,6 +345,9 @@ public class SamplesDefinitionTests
         public const string writtenAfterGap =
             "the decoder writes blocks while SBR's chirp factors may still differ from an undamaged decode's and leaves them out of the measurements as after a gap, so they count both as written and as withheld";
 
+        public const string trialDecodesAfterGap =
+            "the decoder writes audio after a gap while its trial decodes don't agree with it yet and leaves it out of the measurements as after a gap, so it counts both as written and as withheld";
+
         public const string wmaStdStartTrim =
             "correct behavior, standard WMA: lost frames inside the start trim count as lost at the coded stage (samples-definition.md:68), outside the samples";
 
@@ -472,6 +475,8 @@ public class SamplesDefinitionTests
         ["asf/fragments-in-two-streams.decode.json"] = Reasons.wmaStdStartTrim,
         ["ogg/opus-toc-configs.decode.json"] = Reasons.opusEndTrim,
         ["ogg/external-libopus-mono-silk-dtx.decode.json"] = Reasons.opusEndTrimDtx,
+        ["matroska/size-past-parent.decode.json"] = Reasons.trialDecodesAfterGap,
+        ["ogg/opus-zero-frames-packet.decode.json"] = Reasons.trialDecodesAfterGap,
     };
 
     // The decode findings that say a unit was not written (the others, such as decode.coupling-window-mismatch, say it was written).
@@ -516,6 +521,8 @@ public class SamplesDefinitionTests
         ["musepack/sv6-band-overrun.decode.json"] = "0:481/0",
         ["ogg/opus-toc-configs.decode.json"] = "0:-500/0",
         ["ogg/external-libopus-mono-silk-dtx.decode.json"] = "0:-648/0",
+        ["matroska/size-past-parent.decode.json"] = "0:15360/0",
+        ["ogg/opus-zero-frames-packet.decode.json"] = "0:13752/0",
     };
 
     // The goldens without a report, named so that a new one is noticed.

@@ -1,8 +1,8 @@
 # One bound for measured audio after damage
 
-Status: survey and design, for the 0.6 item of the [plan](../plan.md). The rule is stated in [damaged-units.md](damaged-units.md): after a lost unit or a failed checksum, a sample is measured again only once it is within 4 LSB of 16 bits of the undamaged decode. The survey below is the state before the parts; parts 2 and 3 are built ([MPEG audio, as built](#mpeg-audio-as-built)).
+Status: survey and design, for the 0.6 item of the [plan](../plan.md). The rule is stated in [damaged-units.md](damaged-units.md): after a lost unit or a failed checksum, a sample is measured again only once it is within 4 LSB of 16 bits of the undamaged decode. The survey below is the state before the parts; parts 1 to 5 and 7 are built ([parts](#parts-and-order)).
 
-Four points are [to be decided](#to-decide).
+The four points [to decide](#to-decide) are decided.
 
 ## The test
 
@@ -43,6 +43,8 @@ Four points are [to be decided](#to-decide).
 
 ### Formats that break it
 
+The figures from before any decoder was changed.
+
 | Format | Off | Largest, LSB | Needed, ms | Left out, s |
 | --- | ---: | ---: | --- | --- |
 | Opus | 411 of 504 | 45,152 | 219 / 2,178 / 5,051 | 0.08 / 0.08 |
@@ -63,7 +65,7 @@ Four points are [to be decided](#to-decide).
 
 ## Design
 
-### Recursive decoders: two decodes that must agree
+### Recursive decoders: trial decoders that must agree
 
 No fixed span holds for a decoder that predicts from its own output: a pitch gain near 1 keeps an error alive for as long as the tone lasts.
 
@@ -71,22 +73,139 @@ No fixed span holds for a decoder that predicts from its own output: a pitch gai
 - **Speex, WMA Voice, xHE-AAC's ACELP:** the adaptive codebook and the synthesis filter.
 - **A bound through the gains and lags** alone was tried on GSM 6.10, which has one tap: it was too short in 217 of 470 cuts, because it leaves out the synthesis filter's own memory and the rounding.
 
-**The rule:** after a gap a second decoder runs beside the first. The first starts from zero state, the second keeps the state from before the gap. Audio is measured again once both have agreed within 1 LSB for 100 ms, and half as much time again has passed. Tried outside the decoders, with one unit lost:
+**The rule for Opus and Speex** (built, `TwinSpan`): after a gap or a failed checksum two trial decoders run beside the first. They start from zero state with a loud, known disturbance in every memory that carries over. Audio is measured again when all of these hold:
 
-| Signals | Cuts | Still off | Largest, LSB | Left out, s (median, 99 %, largest) |
-| --- | ---: | ---: | ---: | --- |
-| Speex, fixtures | 484 | 0 | 2 | 0.75 / 0.87 / 0.92 |
-| Speex, tones | 150 | 0 | 2 | 2.36 / 5.94 / 5.94 |
-| Opus, fixtures | 503 | 2 | 158 | 0.40 / 2.10 / 7.75 |
-| Opus, tones | 144 | 0 | 0 | 0.58 / 5.48 / 5.96 |
-| WMA Voice, without the half | 200 | 0 | 2 | 0.76 / 2.82 / 2.91 |
-| GSM 6.10 | 470 | 23 | 968 | 0.73 / 5.72 / 5.94 |
+- Both trial decoders have stayed within 1 LSB of the first for 100 ms. Blocks that peak under 256 LSB don't add to the 100 ms.
+- CELT has decoded two frames that are not transient, or was reset, or the stream is SILK only.
+- Both were then disturbed again, by about 1 LSB, and have again stayed within 1 LSB for 100 ms, twice over (`TwinSpan.Rounds`; decided by the user on 2026-12-27: [why](#recursive-decoders-trial-decoders-that-must-agree)).
+- A Speex frame without a submode (noise at one rounded level) adds nothing to the 100 ms either.
 
-- **It is a test, not a proof:** two wrong states can agree. That is why it waits half as long again.
-- **Opus's two cuts:** one is in a stream with discontinuous transmission, where both decoders are silent and so agree. Only frames that code a signal should count. The other, in a 24 kbit/s file that switches modes, is unexplained; the part that builds this has to explain it.
-- **After a failed checksum** the first decoder keeps its state, as today, and the second one starts from zero.
-- **Work:** the span is decoded twice, and charged so.
+A block is an Opus packet (up to 120 ms) or a Speex frame (20 ms), all channels together. A Speex stream that begins with a gap is measured only once the trial decoders agree. The 20 frames that Speex and the 80 ms that Opus do not write after a gap (Opus also after a frame of 0 bytes) are as before; an undamaged stream has nothing left out at its start.
+
+**Proven: two memories of Speex.** Agreement says nothing about them, so the decoder carries along the least and the greatest value the stream's own can have. Each update is monotone, so the stream's value stays between the two, and once they are equal it is certain.
+
+| Memory | Read by | Until it is certain |
+| --- | --- | --- |
+| Running mean of submode 1 (`_vocMean`), with the two excitation values before it | submode 1 | a frame of submode 1 opens trial decoders that take one end each. Where the ends are at most 4 apart, only the blocks that differ are left out; wider, the first difference opens the span in full. No span ends in such a frame |
+| Smoothed stereo gains | every stereo frame, at a size that depends on the audio | a block is left out where the two ends would differ by more than 2 LSB in some sample. The ends stay 48 of 16,384 steps apart for good after a loss (each rounds to within 24 of the target), which is 2 LSB at a sample of 682 and 96 at full scale: with a fixed balance, only quiet blocks are measured again |
+
+**Memories of Speex that a trial decoder takes over from the written decode.** When a frame reads something the written decode cannot vouch for after the span has closed, the trial decoders are copies of it. A copied memory never disagrees, so each needs a reason, or values of the trial decoders' own:
+
+| Memory | Why the copy is right, or what the trial decoders take instead |
+| --- | --- |
+| Excitation history, synthesis filter memory, previous filter (`_interpQlpc`) of the narrowband | every frame reads them, so the agreement that closed the span showed them |
+| Previous line spectral pairs (`_oldQlsp`), `_isFirst` of every band | a frame that does not write them sets `_isFirst`, which makes the next one take its own |
+| Filter memories of the layers and of the quadrature mirror filter | every frame reads and writes them |
+| High-pass filter memory, gain at pi and discontinuous transmission flag of the narrowband | written only by frames with a submode. While the last one decoded since the loss was not decoded where the trial decoders agree (or none was): values of their own, and no span ends in a frame that reads them |
+| Excitation delay, gain at pi and excitation level of a layer | written only by frames with the layer, and made of the band below. While the last frame with the layer was not decoded where the trial decoders agree: the same |
+| Level and filter of a layer's high band (`_lastEnergy`, `_interpQlpc`), read by discontinuous transmission | the level is made of the band below. While the last frame with the layer was not decoded where the trial decoders agree: 0 and 32,767 for the level, filters of their own |
+| Stereo balance, energy ratio and smoothed gains | the bounds above. The gains' rounding stops 24 steps short of the target from either side, so trial decoders with gains of their own would never agree; they take the written decode's every frame |
+| Mean of submode 1 and the two excitation values before it | the bounds above: one end each |
+| Noise generator seed, pulse phase of submode 1 (`_seed`, `_vocOffset`) | the stream does not code them; they decide where generated noise and pulses fall, not their level, so both are taken from the written decode every frame |
+
+The trial decoders of Opus take nothing from the written decode: they start from a reset decoder with the disturbance.
+
+
+**Memories of Opus that only some frames read or write.** None needs more than what the rule above has:
+
+| Memory | Read by | Covered because |
+| --- | --- | --- |
+| CELT's energies of the two frames before | anti-collapse, in transient frames (RFC 6716, 4.3.5) | the two frames that are not transient |
+| Comfort noise, concealment parameters and seed of SILK; background energy, pitch index and filter of CELT's concealment | concealment alone, which the analyzer runs only for the 5 ms at a mode change without redundancy (a frame of no bytes resets the decoder) | those 240 samples are left out for the rest of the stream after a loss |
+| SILK's stereo predictor and side history | stereo frames | cleared where a stream goes from mono to stereo |
+| SILK's side channel decoder | frames that code the side channel | restarted after frames without one, and initialized where mono becomes stereo |
+| The side channel's resampler | the first mono frame after stereo | written by the stereo frame before it, or copied from the first channel's |
+| Redundant CELT frame's state | a frame with redundancy | written by the CELT frames before it, or reset first |
+| CELT's bands outside the coded range and the second channel's energies in mono | wider bandwidth or stereo later | every frame writes them |
+
+**Tested, not proven:** everything else. SILK keeps its history in 16 bits and its synthesis filter in 1/16384, so a small difference need not die out: in voiced signal it can settle on another track and stay there. No finite test of agreement rules that out; only a reset clears it. The 256 LSB are of all channels together, so a silent stream beside a loud one in one block counts (3.1 LSB seen).
+
+**Cuts found on the way**, each a sample measured while still off, and what closed it:
+
+| Kind | Closed by |
+| --- | --- |
+| After a frame of no bytes or a mode change, the state from before the gap and a fresh start agree at once and are both wrong | trial decoders that start from a loud disturbance |
+| Differences that decode within 1 LSB in a pause and are raised by the next onset | blocks under 256 LSB don't add to the 100 ms |
+| SILK and Speex settling on another track after agreeing | the small disturbance and another 100 ms, twice |
+| CELT's energies, read by the next transient frame | the two frames that are not transient |
+| The same, where the two frames came right after the loss, while the energies were still off | they count anew from the first agreement |
+| Speex's running mean of submode 1 | the bounds |
+| Speex's high band after the layer stops: the copies took the written decode's level and filter and agreed with it (up to 12,641 LSB) | values of their own, until a layer frame where the decodes agree |
+| A coded or layer frame right after a loss counted as writing memories that it made of wrong ones (up to 29,920 LSB in crafted streams) | it counts only where the trial decoders agree |
+| A Speex stream that lost its first packet was measured from the start | the trial decoders start there too |
+| Speex's memories that only some frames write, trusted for good after one agreement although the decodes parted again (up to 33 LSB) | every frame that writes them says anew |
+| Speex's frames without a submode, whose noise at one rounded level agreed in decoders that were apart (up to 55 LSB) | they add nothing to the 100 ms |
+| A span whose 100 ms ended with a frame's last sample stayed open for the next frame, which was neither watched nor compared (up to 14,079 LSB in Speex; Opus reached it too, where it changed nothing: it has no memory to watch) | the span closes with that block |
+| Trial decoders that never agreed on Speex, because the disturbance wrote 6 excitation samples that no frame writes (left out more, not less) | the disturbance stops at the frame's end |
+
+**Measured in the decoders as built,** by a sweep over every Opus and Speex fixture in Ogg, Matroska and MP4, as it is and with its packets repeated (6 times for Opus, 12 for Speex), so that more cuts have audio left to be measured in. One or two units or packets are lost, failed, zeroed or flipped, at random places, at the start, after a seek and at changes of mode or channels. Only cuts after which something is measured again say something:
+
+| Signals | Cuts | Measured again | Off | Largest, LSB | Left out, s (median, 99 %, largest) |
+| --- | ---: | ---: | ---: | ---: | --- |
+| Opus, fixtures | 11,655 | 5,035 | 0 | 0.01 | 0.54 / 4.39 / 7.39 |
+| Opus, repeated | 1,728 | 1,437 | 0 | 0.01 | 2.44 / 5.55 / 7.21 |
+| Speex, fixtures | 5,209 | 506 | 0 | 2 | 0.68 / 3.42 / 5.65 |
+| Speex, repeated | 2,111 | 2,111 | 0 | 4 | 1.89 / 6.48 / 8.85 |
+
+So the test rests on 6,472 of 13,383 Opus cuts and 2,617 of 7,320 Speex cuts. The fixtures are short, so most Speex cuts there end before anything is measured again.
+
+`MeasuredBoundTests` makes the same comparison in the test run; with `MEASURED_BOUND_PLACES=40` it made 5,611 Opus and 2,650 Speex damages that the stream shows, none past the bound (largest under 0.1 and 2 LSB).
+
+- **Why not the state from before the gap:** it lacks what the lost packet put into the memories, just as a fresh start does.
+- **After a failed checksum** the first decoder keeps its state; the trial decoders start from zero.
+- **A stream that stays under 256 LSB** is not measured again after a loss, and a steady tone can leave out the rest of the file.
+- **Work:** the span is decoded three times. The two trial decodes are charged to a budget of their own, twice the decoding budget (`DecodeContext.AddTrialWork`), since a span can run to the end of the stream (silence): an undamaged hour with one lost packet decodes exactly as far as without the loss, and a crafted file costs at most three times what it did.
+- **Speex's submode 1** generates a pulse train whose phase the stream doesn't code; it is treated like a noise generator.
 - **GSM 6.10** does not get it. Its integer history keeps errors of 1 that the synthesis filter raises to hundreds of LSB on tones, so agreement says too little. After a lost frame nothing more of the stream is measured. The magic nibble is wrong only in damaged AIFF-C files.
+
+WMA Voice keeps the older rule of the design (two decoders, one from the state before the gap, measured again once they have agreed for 100 ms and half as much again has passed): 200 cuts, none off, largest 2 LSB, left out 0.76 / 2.82 / 2.91 s; GSM 6.10 with it was off in 23 of 470 cuts. Its helper is `TwinSpan`, whose disturbances are the part each decoder writes for itself.
+
+**Left out in long files:** 65 Ogg fixtures looped to 210 s, a loss about every 20 s (so a figure ends at about 20 s): Opus 43 files, median of the files' means 0.79 s, mean 4.52 s, 7 files never measured again between losses (3 pitched SILK, 4 ambisonics); Speex 22 files, 1.70 s and 2.24 s, largest 6.1 s.
+
+**How many times the trial decodes are disturbed again** (`TwinSpan.Rounds`): twice, decided by the user on 2026-12-27. With one, cuts were measured while still off:
+
+- Speex, up to 56 LSB, in encodes of decaying notes;
+- Opus, up to 69 LSB, in two of the review's 65 files, SILK encodes of noise with level steps under a switched voice.
+
+Each has a case in `MeasuredBoundTests` that fails with one (44 and 50 LSB there). Off below: a measured sample more than 4 LSB from the undamaged decode. The times are of the cuts with at least half of the file left, where one that is never measured again counts as the time left (so the 99 % and the mean are lower than in a longer file). One lost unit per cut.
+
+**Speex:** 72 files of 20 s by libspeex (decaying notes, tones, speech-like pulses and music; three qualities, narrowband to ultra-wideband, mono and stereo), every 10th unit, and the 12 files of the review's script of decaying notes (quality 8, narrowband), every unit; measured before the span that ends with a frame was closed with it, which leaves these signals' cuts off as they are and can change the other figures a little:
+
+| Signals | Rounds | Cuts | Measured again | Off | Largest, LSB | Left out, s: mean | median | 99 % | Never measured again |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| All | 1 | 7,200 | 5,743 | 0 | 4 | 3.8 | 2.6 | 15.5 | 3 % |
+| All | 2 | 7,200 | 5,189 | 0 | 4 | 5.2 | 3.5 | 16.9 | 6 % |
+| All | 3 | 7,200 | 4,735 | 0 | 4 | 6.4 | 4.4 | 18.5 | 12 % |
+| Mono alone | 1 | 3,600 | 3,189 | 0 | 3 | 2.2 | 1.9 | 8.3 | 0 % |
+| Mono alone | 2 | 3,600 | 3,061 | 0 | 3 | 2.9 | 2.8 | 9.3 | 0 % |
+| Stereo alone | 1 | 3,600 | 2,554 | 0 | 4 | 5.5 | 4.8 | 17.4 | 6 % |
+| Stereo alone | 2 | 3,600 | 2,128 | 0 | 4 | 7.4 | 7.3 | 18.3 | 12 % |
+| The review's notes | 1 | 4,716 | 590 | 8 | 44 | 5.5 | 5.4 | 7.9 | 76 % |
+| The review's notes | 2 | 4,716 | 366 | 0 | 2 | 5.7 | 5.6 | 7.9 | 84 % |
+| The review's notes | 3 | 4,716 | 245 | 0 | 2 | 5.8 | 5.8 | 7.9 | 90 % |
+
+**Opus:** 48 files of 20 s by libopus (the same four signals; 16, 32 and 64 kb/s for voice and audio, mono and stereo), 12 at the default bitrates of libopus and opusenc (speech and music), and the review's 65 files of 10 s, mostly SILK; every 13th unit. A file's mode is that of 80 % of its packets:
+
+| Mode | Rounds | Cuts | Measured again | Off | Largest, LSB | Left out, s: mean | median | 99 % | Never measured again |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| CELT | 1 | 3,502 | 3,391 | 0 | 0 | 0.6 | 0.5 | 1.6 | 0 % |
+| CELT | 2 | 3,502 | 3,364 | 0 | 0 | 0.7 | 0.6 | 2.1 | 0 % |
+| SILK (the review's noise) | 1 | 2,890 | 574 | 2 | 60 | 6.2 | 6.8 | 10.0 | 78 % |
+| SILK (the review's noise) | 2 | 2,890 | 520 | 0 | 0 | 6.3 | 6.8 | 10.0 | 79 % |
+| Hybrid | 1 | 885 | 453 | 0 | 0 | 7.3 | 1.9 | 19.9 | 44 % |
+| Hybrid | 2 | 885 | 432 | 0 | 0 | 7.8 | 2.9 | 19.9 | 44 % |
+| Mixed | 1 | 461 | 353 | 0 | 0 | 3.8 | 1.6 | 19.4 | 17 % |
+| Mixed | 2 | 461 | 340 | 0 | 0 | 4.4 | 2.5 | 19.4 | 17 % |
+
+Left out after one lost packet in the 12 files at default bitrates (median and 99 %, s):
+
+| Files | One round | Two rounds |
+| --- | --- | --- |
+| Music (CELT) | 0.4 / 0.5 | 0.5 / 0.6 |
+| Speech coded as CELT (opusenc, and libopus in stereo or for audio) | 0.9 / 1.6 | 1.5 / 2.1 |
+| Mono speech from libopus for voice (hybrid) | 1.5 / 2.1 | 2.4 / 3.1 |
+
+**What the reviews found.** On 70 files of decaying notes (28,560 cuts), with one round 11 of 12,165 Speex cuts that were measured again were off, with two none of 9,523. Later reviews found cuts off with two, from three faults in the rule that are closed and tested now (memories trusted for good, frames without a submode, and a span that ends with a frame, above). This is tested, not proven: the cuts found so far that have a test are closed, and nothing shows that there are no others.
 
 ### The other formats
 
@@ -111,7 +230,7 @@ No fixed span holds for a decoder that predicts from its own output: a pitch gai
 | --- | --- | --- |
 | A failed unit's header (AAC-ELD v2, 7 of 60 flips, 27.7 s) | not built | it would have the parser read the units after a failed one twice and pick the header by how they end, so that a checksum changes what the parser reads and reports; the gain is for flipped bits in a header alone |
 | Failed CRC-16 in streams of mono and stereo frames | built | the frame starts the second channel's span whatever mode it reads, in the MPEG decoder, mp3PRO and MP3+V |
-| ACELP with an unknown gain (26.6 LSB) and the endless taint (61 s where 0.3 s differ) | build | the two decodes above, in place of the taint. `xhe-fdk-mono-rap1` (608 LSB) is probably the same cause. Not tried on xHE-AAC yet |
+| ACELP with an unknown gain (26.6 LSB) and the endless taint (61 s where 0.3 s differ) | build | the trial decodes above, in place of the taint. `xhe-fdk-mono-rap1` (608 LSB) is probably the same cause. Not tried on xHE-AAC yet |
 | MPEG Surround parameters (30 s where nothing differs) | not built | trusting each kind of parameter on its own, once coded across frequency, left out as much as before (ISO's MPEG Surround 2-1-2 and low delay streams): the streams code a kind along time until an independent frame |
 | PVC units (13 s where nothing differed) | built | a PVC unit ends the wait with its noise floor and a stated prediction filter id; it codes no envelope, so the envelope values stay unknown, and a later unit whose first envelope is coded along time starts the wait again (up to 5,461 LSB without that, in crafted streams). Not tried: a switch of PVC in the linear prediction core right after a loss, where the core's own wait is the longer one. Where the crossover falls after a PVC frame with a variable border, the bands it uncovers in that border's slots hold what an earlier frame wrote (the standard generates them with the crossover of the frame before), so after a damage such a frame is left out (up to 7,015 LSB otherwise, in crafted streams). ISO's PVC streams: 175 s left out becomes 32 s over 48 damaged units, none off |
 | Chirp factors of noise bands the header does not have (30 LSB) | built | each noise band stays unknown until a frame that uses it has a factor that no longer depends on the lost one; a later header that brings a band back read its stale memory, seconds after the damage (ISO's low delay SBR, `er_eld_sbr_gh_1_48`). The six `er_eld_sbr_gh` streams leave out about twice as much |
@@ -184,7 +303,7 @@ These versions have no per-unit check, so a stream that shows damage cannot be t
 
 Each part takes its cases' `Known` out of the test. All but the last are independent.
 
-1. **Opus and Speex:** the two decodes as a shared helper of the decoders. First, because it changes the most files.
+1. **Opus and Speex:** the trial decodes, with a shared helper of the decoders. Built.
 2. **MPEG audio:** the bit reservoir, free format, the failed CRC-16, Layer I, MP3+V's next frame, mp3PRO's sequences. One part, since they share the frame loop. Built.
 3. **E-AC-3 and DTS:** pre-noise, enhanced coupling, dropped units. Built.
 4. **AAC:** PVC and the chirp bands. Built; PVC shortens spans, the chirp bands lengthen some. The failed header and the MPEG Surround parameters are not built (above).
@@ -198,7 +317,7 @@ At the end [damaged-units.md](damaged-units.md) and the table in [lossy-decoders
 
 ## To decide
 
-1. **Opus and Speex leave out more:** about 0.4 s and 0.75 s after a lost packet (0.08 s and 0.40 s today). It goes over 2 s in 6 of 503 cuts of the Opus fixtures, up to 7.7 s in a band-limited 24 kbit/s file, and to 6 s in steady tones. Recommended: accept it.
-2. **The rule is tested, not proved, for these decoders.** The strict alternative measures nothing more after the first loss. Recommended: the two decodes.
+1. **Opus and Speex leave out more:** in the sweep a median of 0.60 s and 1.02 s after a loss (0.08 s and 0.40 s before). In steady voiced signal it can be the rest of the file, and more in [the long files](#recursive-decoders-trial-decoders-that-must-agree). **Decided by the user on 2026-12-26: accept it.**
+2. **The rule is tested, not proven, for these decoders.** In the sweep none of the 9,089 cuts that were measured again was off, but reviews found cuts off that no sweep had, and each was closed as it was found. The strict alternative measures nothing more after a loss until the decoder is reset by an empty frame or a mode change. **Decided by the user on 2026-12-26: build the tested rule; on 2026-12-27: two further disturbances, for Speex and then for Opus** ([the figures](#recursive-decoders-trial-decoders-that-must-agree)).
 3. **GSM 6.10:** nothing measured after a lost frame. Decided (the lead, 2026-12-26) and built.
 4. **Layer III frames that read from a failed frame's bytes** are measured on purpose today, since the CRC-16 covers only the side information ([damaged-units.md](damaged-units.md)). Recommended: leave them out. Built.

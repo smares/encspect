@@ -1814,6 +1814,14 @@ internal sealed class StreamMeasurer
             long to = _hasCodedRange ? Math.Min(_codedEnd, _trimEnd) : _trimEnd;
             Overlap(_leading, from, to, withheld);
             Overlap(_pending, from, to, withheld);
+
+            // Blocks came and none was measured: the positions of the stream that no withheld span holds were not decoded, and are lost all the same.
+            if (_hasReceived && _hasCodedRange && status is MeasurementStatus.Complete or MeasurementStatus.Incomplete)
+            {
+                long missing = Math.Max(0, to - from - withheld.Sum() - _lost);
+                leading = Math.Min(missing, Math.Max(0, _firstReceived - from));
+                trailing = missing - leading + _overflow;
+            }
         }
 
         if (_hasCodedRange && _hasStarted && status is MeasurementStatus.Complete or MeasurementStatus.Incomplete)

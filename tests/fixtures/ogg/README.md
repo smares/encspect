@@ -6,15 +6,15 @@ Ogg, Speex, Vorbis, Opus.
 
 Scripts of `scripts/fixtures` that write this folder (docs/development.md): `make_ogg_fixtures.py`, `make_vorbis_opus_fixtures.py`, `make_external_ogg_fixtures.py`, `make_external_vorbis_opus_fixtures.py`.
 
-- Fixtures: 196.
-- With a manifest: 196, of which without a description: 151.
+- Fixtures: 199.
+- With a manifest: 199, of which without a description: 151.
 - Without a manifest: 0.
 
 Subfolders: [`damaged-units`](damaged-units/README.md), [`fuzz`](fuzz/README.md), [`hydrogenaudio`](hydrogenaudio/README.md), [`sample-kit`](sample-kit/README.md).
 
 Back to the [index of the folders](../README.md).
 
-## Written by an encoder (91)
+## Written by an encoder (94)
 
 - [`external-aotuv-b5.7-q5.ogg`](external-aotuv-b5.7-q5.ogg): Ogg; encoder: oggenc from vorbis-tools 1.4.2 with aoTuV b5.7's libvorbis (aotuv_tool.py).
   - No description yet.
@@ -109,6 +109,9 @@ Back to the [index of the folders](../README.md).
 - [`external-libopus-mono-silk-wb-10ms-pitched.opus`](external-libopus-mono-silk-wb-10ms-pitched.opus): Ogg Opus; encoder: opus_enc.c (opus_tool.py) with libopus 1.5.2.
   - libopus 1.5.2's encoder (opus_enc.c), voip, wideband SILK frames of 10 ms at 24 kbit/s, mono at 48 kHz on 0.8 s of harmonics of a 140 Hz pitch with vibrato (dtx_signal): voiced frames of two subframes at SILK's 16 kHz rate.
   - Alongside: [manifest](external-libopus-mono-silk-wb-10ms-pitched.expected.json), [report](external-libopus-mono-silk-wb-10ms-pitched.report.json), [decode golden](external-libopus-mono-silk-wb-10ms-pitched.decode.json).
+- [`external-libopus-mono-silk-wb-level-steps.opus`](external-libopus-mono-silk-wb-level-steps.opus): Ogg Opus; encoder: opus_enc.c (opus_tool.py) with libopus 1.5.2.
+  - libopus 1.5.2's encoder (opus_enc.c), voip, wideband SILK frames of 10 ms at 24 kbit/s, mono at 48 kHz on 5 s of low-passed noise whose level steps every 0.2 s, under voice-like bursts whose level switches every 80 ms (level_steps_signal): after a lost packet, decoders that have agreed once can part again.
+  - Alongside: [manifest](external-libopus-mono-silk-wb-level-steps.expected.json), [report](external-libopus-mono-silk-wb-level-steps.report.json), [decode golden](external-libopus-mono-silk-wb-level-steps.decode.json).
 - [`external-libopus-qext.opus`](external-libopus-qext.opus): Ogg Opus; encoder: opus_enc.c (opus_tool.py) with libopus 1.6.1, configured with --enable-qext and --enable-dred.
   - Stereo at 96 kHz (0.3 s, 320 kbit/s), coded by libopus 1.6.1 with Opus HD (--enable-qext, OPUS_SET_QEXT): extension 124 in the padding of its packets.
   - Alongside: [manifest](external-libopus-qext.expected.json), [report](external-libopus-qext.report.json), [decode golden](external-libopus-qext.decode.json).
@@ -250,6 +253,9 @@ Back to the [index of the folders](../README.md).
 - [`external-speexenc-nb-cbr-bitrate.spx`](external-speexenc-nb-cbr-bitrate.spx): Ogg Speex; encoder: speexenc 1.2.1.
   - No description yet.
   - Alongside: [manifest](external-speexenc-nb-cbr-bitrate.expected.json), [report](external-speexenc-nb-cbr-bitrate.report.json), [decode golden](external-speexenc-nb-cbr-bitrate.decode.json).
+- [`external-speexenc-nb-decaying-notes.spx`](external-speexenc-nb-decaying-notes.spx): Ogg Speex; encoder: speexenc 1.2.1.
+  - A note struck once a second and decaying, on which two trial decodes can agree after a lost packet and part again: with one further disturbance in place of two, what is measured after losing packet 121 is 44 LSB off.
+  - Alongside: [manifest](external-speexenc-nb-decaying-notes.expected.json), [report](external-speexenc-nb-decaying-notes.report.json), [decode golden](external-speexenc-nb-decaying-notes.decode.json).
 - [`external-speexenc-nb-q2.spx`](external-speexenc-nb-q2.spx): Ogg Speex; encoder: speexenc 1.2.1.
   - No description yet.
   - Alongside: [manifest](external-speexenc-nb-q2.expected.json), [report](external-speexenc-nb-q2.report.json), [decode golden](external-speexenc-nb-q2.decode.json).
@@ -271,6 +277,9 @@ Back to the [index of the folders](../README.md).
 - [`external-speexenc-wb-comments.spx`](external-speexenc-wb-comments.spx): Ogg Speex; encoder: speexenc 1.2.1.
   - No description yet.
   - Alongside: [manifest](external-speexenc-wb-comments.expected.json), [report](external-speexenc-wb-comments.report.json), [decode golden](external-speexenc-wb-comments.decode.json).
+- [`external-speexenc-wb-high-band.spx`](external-speexenc-wb-high-band.spx): Ogg Speex; encoder: speexenc 1.2.1.
+  - Voice-like bursts under 24 wavering tones above 4 kHz, so that the wideband layer carries much: the packets from which TwinSpanDecodingTests builds a stream whose span after a loss ends right before the layer returns.
+  - Alongside: [manifest](external-speexenc-wb-high-band.expected.json), [report](external-speexenc-wb-high-band.report.json), [decode golden](external-speexenc-wb-high-band.decode.json).
 - [`external-speexenc-wb-nframes.spx`](external-speexenc-wb-nframes.spx): Ogg Speex; encoder: speexenc 1.2.1.
   - No description yet.
   - Alongside: [manifest](external-speexenc-wb-nframes.expected.json), [report](external-speexenc-wb-nframes.report.json), [decode golden](external-speexenc-wb-nframes.decode.json).

@@ -9,13 +9,14 @@ public sealed class DecodeContext
     private readonly Action<Severity, string, string, Node?, int> _addFinding;
     private readonly Func<PcmFormat, IPcmSink> _declareOutput;
     private readonly Action<long> _addWork;
+    private readonly Action<long>? _addTrialWork;
     private readonly LentBuffersProvider? _lent;
     private readonly Action<long, long, WithholdReason>? _withhold;
     private readonly Action<long, long, WithholdReason>? _withholdFromMeasurements;
     private readonly Action<long>? _breakMeasurements;
 
     public DecodeContext(DecodeSetup setup, CancellationToken cancellationToken, Action<Severity, string, string, Node?, int> addFinding,
-        Func<PcmFormat, IPcmSink> declareOutput, Action<long> addWork, LentBuffersProvider? lent = null, Action<long, long, WithholdReason>? withhold = null, Action<long, long, WithholdReason>? withholdFromMeasurements = null, Action<long>? breakMeasurements = null)
+        Func<PcmFormat, IPcmSink> declareOutput, Action<long> addWork, LentBuffersProvider? lent = null, Action<long, long, WithholdReason>? withhold = null, Action<long, long, WithholdReason>? withholdFromMeasurements = null, Action<long>? breakMeasurements = null, Action<long>? addTrialWork = null)
     {
         ArgumentNullException.ThrowIfNull(setup);
         ArgumentNullException.ThrowIfNull(addFinding);
@@ -31,6 +32,7 @@ public sealed class DecodeContext
         _withhold = withhold;
         _withholdFromMeasurements = withholdFromMeasurements;
         _breakMeasurements = breakMeasurements;
+        _addTrialWork = addTrialWork;
     }
 
     public DecodeSetup Setup { get; }
@@ -51,6 +53,15 @@ public sealed class DecodeContext
         ArgumentOutOfRangeException.ThrowIfNegative(units);
 
         _addWork(units);
+    }
+
+    // Charges the work of the trial decoders that run beside the written decode after a loss (TwinSpan), before they do it. They have a budget of their own,
+    // TwinSpan.Twins times the decoding budget, so that they never change how far a stream decodes; a context without one counts it as decoding work.
+    public void AddTrialWork(long units)
+    {
+        ArgumentOutOfRangeException.ThrowIfNegative(units);
+
+        (_addTrialWork ?? _addWork)(units);
     }
 
     // The buffers the session lent the parser for the frame being decoded, where its CodedFrame.IsWalked: the warm-up
