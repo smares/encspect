@@ -56,6 +56,11 @@ CASES = {
 # configuration inside one stream. name -> (the options of both, the option of the first, the option of the second, the access unit, seconds).
 JOINED = {"xaac-fd-config-change": (["-usac:1", "-ccfl_idx:1", "-esbr:0", "-br:24000", "-rap:1000"], "-nf:1", "-nf:0", 14, 3)}
 
+# The files that start at a random access point of one encode, whose pre-roll units state a length too short for their bytes: name -> (options, the unit they start at); the voiced signal at
+# 16 kHz, three seconds, mono, eight units. Which part of a unit the cut falls in differs from run to run: in the committed files, a fill element's and a channel element's.
+CUT = {"xaac-fd-preroll-cut-fill": (["-usac:1", "-ccfl_idx:1", "-esbr:0", "-br:64000", "-rap:1000"], 28),
+       "xaac-fd-preroll-cut-audio": (["-usac:1", "-ccfl_idx:1", "-esbr:0", "-br:64000", "-rap:1000"], 14)}
+
 # The cases whose signal is longer than two seconds: name -> seconds.
 SECONDS = {"xaac-mps212-lpd": 3, "xaac-lpd-random-access": 3, "xaac-switched-random-access": 3, "xaac-switched-random-access-no-sbr": 3}
 
@@ -455,6 +460,14 @@ def main():
             _, after = encode(encoder, wav, [*options, second], directory, 1)
             (out / f"{name}.m4a").write_bytes(mp4(config, units[:at] + after[at:], 16000, 1024, 1))
             print(f"{name}: {len(after)} access units")
+        for name, (options, at) in CUT.items():
+            if args.only and name not in args.only:
+                continue
+            wav = directory / "cut.wav"
+            voice(wav, 3)
+            config, units = encode(pathlib.Path(args.encoder).resolve(), wav, options, directory, 1)
+            (out / f"{name}.m4a").write_bytes(mp4(config, units[at:at + 8], 16000, 1024, 1))
+            print(f"{name}: {len(units)} access units")
 
 
 if __name__ == "__main__":

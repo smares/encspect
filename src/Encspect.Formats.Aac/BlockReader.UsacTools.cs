@@ -1042,6 +1042,12 @@ internal sealed partial class BlockReader
             }
         }
 
+        // The decoder reads the bits of the record's first slot, which a pre-roll unit before the broken one may have begun.
+        for (int slot = 0; _isPreRollLost && slot < (_store?.Slots ?? 0); slot++)
+        {
+            _store!.At(slot)[BlockRecord.UsacRebuild] |= BlockRecord.UsacPreRollLost;
+        }
+
         if (_prerollSwitch && units > 0)
         {
             _usacFirstUnit = false;
@@ -1070,6 +1076,8 @@ internal sealed partial class BlockReader
         int elementCount = _elementCount;
         int elementIds = _elementIds;
         int saved = bits.Narrow(end);
+        int audioElements = _audioElementsRead;
+        _audioElementsRead = 0;
         int slots = _store?.Slots ?? 0;
         int cuts = _cuts.Count;
         _tally = null;
@@ -1093,7 +1101,13 @@ internal sealed partial class BlockReader
         catch (Exception e) when (e is BlockError or BlockOverrun)
         {
             _tally = tally;
-            _store?.Truncate(slots);
+            // An encoder may state too short a length (libxaac's does), which cuts a fill element off a unit whose audio is whole: that state is taken. A unit that breaks inside its audio is not.
+            if (_audioElementsRead < _setup.Usac!.Elements.Count(element => element.Kind != "EXT"))
+            {
+                _store?.Truncate(slots);
+                _isPreRollLost = true;
+            }
+
             if (!bits.IsSkeleton)
             {
                 // The marker: a cut of no bits and the kind of the ACELP and LPC data, which are never empty. The cuts the unit made before it broke are dropped, its bits stay in the skeleton.
@@ -1115,6 +1129,7 @@ internal sealed partial class BlockReader
             _hasSbrEvidence = hasEvidence;
             _elementCount = elementCount;
             _elementIds = elementIds;
+            _audioElementsRead = audioElements;
             bits.Restore(saved);
         }
 

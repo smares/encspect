@@ -6,15 +6,15 @@ MP4 and AAC.
 
 Scripts of `scripts/fixtures` that write this folder (docs/development.md): `make_mp4_fixtures.py`, `aac_block_fixtures.py`, `make_protection_fixtures.py`, `make_external_aac_fixtures.py`, `make_external_protection_fixtures.py`, `make_external_mp4_fixtures.py`, `make_external_mpeg_in_mp4_fixtures.py`, `make_ffmpeg91_aac_fixtures.py`, `import_macos_aac_fixtures.py`, `import_windows_aac_fixtures.py`.
 
-- Fixtures: 154.
-- With a manifest: 154, of which without a description: 0.
+- Fixtures: 156.
+- With a manifest: 156, of which without a description: 0.
 - Without a manifest: 0.
 
 Subfolders: [`adts`](adts/README.md), [`apple`](apple/README.md), [`hydrogenaudio`](hydrogenaudio/README.md), [`sample-kit`](sample-kit/README.md).
 
 Back to the [index of the folders](../README.md).
 
-## Written by an encoder (154)
+## Written by an encoder (156)
 
 - [`apple-aace-m4a-cbr-mono44.m4a`](apple-aace-m4a-cbr-mono44.m4a): MP4; encoder: `afconvert -f m4af -d aace -s 0 -b 32000 pcm/mono44.wav {out}`.
   - afconvert -f m4af -d aace -s 0 -b 32000 pcm/mono44.wav {out} on the deterministic signal of wma_signals.py (pcm/mono44.wav).
@@ -418,6 +418,12 @@ Back to the [index of the folders](../README.md).
 - [`xaac-fd-mono.m4a`](xaac-fd-mono.m4a): MP4; encoder: `xaacenc -aot:42 -usac:1 -ccfl_idx:1 -esbr:0 -br:32000 -nf:1 -tns:1`.
   - xaacenc -aot:42 -usac:1 -ccfl_idx:1 -esbr:0 -br:32000 -nf:1 -tns:1 on 1.5 s of a 440/660 Hz tone.
   - Alongside: [manifest](xaac-fd-mono.expected.json), [report](xaac-fd-mono.report.json), [decode golden](xaac-fd-mono.decode.json).
+- [`xaac-fd-preroll-cut-audio.m4a`](xaac-fd-preroll-cut-audio.m4a): MP4; encoder: `xaacenc -aot:42 -usac:1 -ccfl_idx:1 -esbr:0 -br:64000 -rap:1000`.
+  - xaacenc -aot:42 -usac:1 -ccfl_idx:1 -esbr:0 -br:64000 -rap:1000 on a synthetic three-second voiced signal at 16 kHz, eight access units from the one at a random access point on (make_usac_fixtures.py, CUT): in this committed file a pre-roll access unit's auLen ends inside a channel element, so its audio is not and the analyzer leaves the first unit out of the measurements; the encoder's output differs from run to run, so this file is committed.
+  - Alongside: [manifest](xaac-fd-preroll-cut-audio.expected.json).
+- [`xaac-fd-preroll-cut-fill.m4a`](xaac-fd-preroll-cut-fill.m4a): MP4; encoder: `xaacenc -aot:42 -usac:1 -ccfl_idx:1 -esbr:0 -br:64000 -rap:1000`.
+  - xaacenc -aot:42 -usac:1 -ccfl_idx:1 -esbr:0 -br:64000 -rap:1000 on a synthetic three-second voiced signal at 16 kHz, eight access units from the one at a random access point on (make_usac_fixtures.py, CUT): in this committed file a pre-roll access unit's auLen ends inside a fill element only, so its audio is whole and the analyzer starts from it; the encoder's output differs from run to run, so this file is committed.
+  - Alongside: [manifest](xaac-fd-preroll-cut-fill.expected.json).
 - [`xaac-lpd.m4a`](xaac-lpd.m4a): MP4; encoder: `xaacenc -aot:42 -usac:2 -ccfl_idx:1 -br:24000`.
   - xaacenc -aot:42 -usac:2 -ccfl_idx:1 -br:24000 on 1.5 s of a 440/660 Hz tone.
   - Alongside: [manifest](xaac-lpd.expected.json), [report](xaac-lpd.report.json), [decode golden](xaac-lpd.decode.json).

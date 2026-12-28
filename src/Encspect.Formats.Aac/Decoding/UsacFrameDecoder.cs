@@ -502,6 +502,8 @@ internal sealed class UsacFrameDecoder : IFrameDecoder
 
         // Decoding starts at the first unit, and again where a change of configuration re-initializes the decoder (ISO/IEC 23003-3 4.4.1.2 and 7.18.3.3); 7.13.12's stand-in applies at both.
         bool isStart = (_isFirst || rebuild) && !follows;
+        // A pre-roll unit that is not read leaves the state the unit starts from unknown, as a gap does.
+        bool isUnprimed = follows || (primes && slots > 0 && (record[BlockRecord.UsacRebuild] & BlockRecord.UsacPreRollLost) != 0);
         _lostBefore = false;
         _unitOffset = frame.Bytes.FileStart;
         Array.Clear(_preTaint);
@@ -517,7 +519,7 @@ internal sealed class UsacFrameDecoder : IFrameDecoder
             _sbrStartLeak = 0;
         }
 
-        if (follows)
+        if (isUnprimed)
         {
             Array.Fill(_isThresholdLost, true);
             foreach (SbrElement? element in _sbrElements)
@@ -552,7 +554,7 @@ internal sealed class UsacFrameDecoder : IFrameDecoder
         Charge(record, slots, primes);
         WaitForEnvelopes(record);
         bool sbrPending = _sbrPending.Any(static x => x[0] || x[1]);
-        if (follows)
+        if (isUnprimed)
         {
             _sbrSettle = _isSbr ? SettleUnits + 1 : 0;
         }
@@ -581,7 +583,7 @@ internal sealed class UsacFrameDecoder : IFrameDecoder
                 isIndependent = record[(at * BlockRecord.Stride) + BlockRecord.Tag] != 0;
                 // An audio pre-roll rebuilds the state only as well as its encoder coded it, and xaacenc's units are not the stream's: after a gap the ACELP gain threshold, which no syntax states,
                 // and the linear prediction core's filter and memory stay unknown (docs/design/usac.md, "The span after a gap at a unit with its pre-roll").
-                if (unit == 0 && follows)
+                if (unit == 0 && isUnprimed)
                 {
                     Array.Fill(_isThresholdLost, true);
                     foreach (UsacLpd? lpd in _lpd)

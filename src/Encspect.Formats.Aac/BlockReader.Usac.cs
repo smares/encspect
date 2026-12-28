@@ -29,6 +29,10 @@ internal sealed partial class BlockReader
     // Set where such a unit states another configuration, which may be the damage's or the stream's from there on, until a unit that passes its checksum states one.
     private bool _isConfigUnknown;
 
+    // The audio elements read to their end in the unit read now, and whether a pre-roll unit of it broke inside one, which leaves the state the unit starts from unknown.
+    private int _audioElementsRead;
+    private bool _isPreRollLost;
+
     // Set where an audio pre-roll element carries a UsacConfig that is read but cannot be walked (no element, or more channel streams than the walk takes): libxaac rebuilds the decoder
     // with it, so this unit and every one after it would be read with the wrong syntax, and none is read.
     private bool _usacUnreadable;
@@ -112,6 +116,7 @@ internal sealed partial class BlockReader
     private BlockResult RunUsac(ref AacBits bits, Node? root)
     {
         _prerollSwitch = _isReplay && _replayRebuilt;
+        _isPreRollLost = false;
         _usacUnreadable = _isReplay ? _replayUnreadable : _usacUnreadable;
         // A block read again has the setup the first reading ended with, which already holds what its scan found; a scan under that setup could take another configuration (the first one ran
         // under the setup before it), so the first reading's outcome is the one restored.
@@ -209,6 +214,7 @@ internal sealed partial class BlockReader
             else
             {
                 UsacChannelElement(ref bits, root, layout, elementIndex, start, ref channel);
+                _audioElementsRead++;
             }
 
             elementIndex++;
@@ -286,7 +292,7 @@ internal sealed partial class BlockReader
         record[BlockRecord.LpdHeader..].Clear();
         record[BlockRecord.UsacCoreMode] = coreMode;
         record[BlockRecord.UsacUnit] = _usacUnit;
-        record[BlockRecord.UsacRebuild] = (_prerollSwitch ? BlockRecord.UsacRebuilds : 0) | (_isConfigUnknown ? BlockRecord.UsacConfigUnknown : 0);
+        record[BlockRecord.UsacRebuild] = (_prerollSwitch ? BlockRecord.UsacRebuilds : 0) | (_isConfigUnknown ? BlockRecord.UsacConfigUnknown : 0) | (_isPreRollLost ? BlockRecord.UsacPreRollLost : 0);
     }
 
     private Span<int> UsacSlot(UsacIcs ics, int at, int length) => _store is not null && ics.Slot >= 0 ? _store.At(ics.Slot).Slice(at, length) : default;
