@@ -132,14 +132,14 @@ The sweep (12 places per kind of damage in every file of a case, damages that so
 
 | Case | Off, before | Off | Left out before | Left out | After a lost unit |
 | --- | ---: | ---: | --- | --- | --- |
-| Layer I | 0 | 0 | 0.01 / 0.02 / 0.03 | 0.01 / 0.06 / 0.06 | 0.01 / 0.02 / 0.02 |
+| Layer I | 0 | 0 | 0.01 / 0.02 / 0.03 | 0.01 / 0.06 / 0.06 | 0.01 / 0.01 / 0.01 |
 | Layer II | 0 | 0 | 0.02 / 0.02 / 0.02 | 0.02 / 0.06 / 0.12 | 0.02 / 0.02 / 0.02 |
 | Layer III | 35 | 0 | 0.03 / 0.14 / 0.29 | 0.05 / 0.20 / 0.36 | 0.02 / 0.13 / 0.13 |
 | Layer III in free format | 9 | 0 | 0.02 / 0.21 / 0.21 | 0.03 / 0.08 / 0.08 | 0.02 / 0.02 / 0.02 |
 | MP3+V | 6 | 1 | 0.05 / 0.78 / 0.84 | 0.05 / 0.89 / 0.97 | 0.05 / 0.10 / 0.10 |
-| mp3PRO | 3 | 5 | 0.31 / 2.14 / 2.25 | 0.31 / 1.91 / 2.38 | 0.34 / 1.86 / 1.87 |
+| mp3PRO | 3 | 0 | 0.31 / 2.14 / 2.25 | 0.31 / 1.91 / 2.69 | 0.34 / 1.85 / 1.87 |
 | MP3 Surround | 0 | 0 | not measured again | 0.52 / 3.89 / 4.70 | 0.60 / 3.87 / 4.70 |
-| mp3HD | 0 | 1 | not measured again | 0.07 / 0.25 / 0.34 | 0.07 / 0.17 / 0.20 |
+| mp3HD | 0 | 0 | not measured again | 0.08 / 0.25 / 0.34 | 0.07 / 0.17 / 0.20 |
 
 - **What is left.** Each was traced to its cause:
   - MP3+V, 1: the phase of a generated sine that the stream does not code, which the damage shifts. It is outside the bound.
