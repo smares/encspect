@@ -450,7 +450,7 @@ public static class ReportTextWriter
                 }
                 else
                 {
-                    line.Append(Math.Round(100.0 * counts[category] / total, 1, MidpointRounding.ToEven).ToString("0.#", CultureInfo.InvariantCulture));
+                    line.Append(DecimalRounding.Round(100.0 * counts[category] / total, 1).ToString("0.#", CultureInfo.InvariantCulture));
                 }
             }
         }

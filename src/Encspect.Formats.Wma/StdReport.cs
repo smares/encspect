@@ -121,7 +121,7 @@ internal static class StdReport
 
     private static NodeValue Share(long count, long total)
     {
-        double percent = Math.Round(count * 100.0 / total, 1, MidpointRounding.ToEven);
+        double percent = DecimalRounding.Round(count * 100.0 / total, 1);
         return $"{WmaStandardParser.Count(count, "block", "blocks")} ({percent.ToString("F1", CultureInfo.InvariantCulture)}%)";
     }
 
@@ -193,7 +193,7 @@ internal static class StdReport
             {
                 starts[s] = s;
                 (long bits, long count) = seconds[s];
-                values[s] = count == 0 ? 0 : Math.Round((double)bits * p.SampleRate / ((double)count * p.FrameLength) / 1000, 1, MidpointRounding.ToEven);
+                values[s] = count == 0 ? 0 : DecimalRounding.Round((double)bits * p.SampleRate / ((double)count * p.FrameLength) / 1000, 1);
             }
 
             series.Add(new Series("Bitrate Over Time", "kbps", SeriesAxis.Seconds, starts, values, statistics) { Description = StdText.BitrateOverTimeSeries, Concept = GraphConcept.BitDistribution, Quantity = "Bitrate" });

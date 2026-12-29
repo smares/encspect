@@ -262,7 +262,7 @@ def write_json(path, value):
 
 def main():
     argv = sys.argv[1:]
-    analyzer = argv[argv.index("--analyzer") + 1] if "--analyzer" in argv else str(ROOT / "src" / "Encspect.Cli" / "bin" / "Release" / "net10.0" / "encspect")
+    analyzer = argv[argv.index("--analyzer") + 1] if "--analyzer" in argv else str(ROOT / "src" / "Encspect.Cli" / "bin" / "Release" / "net11.0" / "encspect")
     crafted_only = "--crafted-only" in argv
     names = [a for i, a in enumerate(argv) if not a.startswith("--") and (i == 0 or argv[i - 1] != "--analyzer")]
     ENCODES_OUT.mkdir(parents=True, exist_ok=True)

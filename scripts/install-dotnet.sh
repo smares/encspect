@@ -1,6 +1,6 @@
 #!/bin/bash
 
-# Installs the .NET 10 SDK in cloud sessions. Always exits 0: a failed download must not block
+# Installs the .NET 11 SDK in cloud sessions. Always exits 0: a failed download must not block
 # the session from starting, and the message printed here tells Claude what went wrong.
 
 if [ "${CLAUDE_CODE_REMOTE:-}" != "true" ]; then
@@ -16,7 +16,7 @@ if [ -n "${CLAUDE_ENV_FILE:-}" ]; then
   } >> "$CLAUDE_ENV_FILE"
 fi
 
-if dotnet --version 2>/dev/null | grep -q '^10\.'; then
+if dotnet --version 2>/dev/null | grep -q '^11\.'; then
   echo "The .NET SDK $(dotnet --version) is already installed."
   exit 0
 fi
@@ -29,7 +29,7 @@ if ! curl -fsSL --retry 3 -o "$installer" https://dot.net/v1/dotnet-install.sh; 
   exit 0
 fi
 
-if bash "$installer" --channel 10.0 --install-dir "$INSTALL_DIR" > /tmp/dotnet-install.log 2>&1; then
+if bash "$installer" --channel 11.0 --install-dir "$INSTALL_DIR" > /tmp/dotnet-install.log 2>&1; then
   ln -sf "$INSTALL_DIR/dotnet" /usr/local/bin/dotnet
   echo "Installed the .NET SDK $(dotnet --version)."
 else

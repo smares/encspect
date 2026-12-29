@@ -669,7 +669,7 @@ public sealed partial class MpegAudioParser
         return node;
     }
 
-    private static NodeValue Kbps(double value) => NodeValue.Decimal(Math.Round(value, 1, MidpointRounding.ToEven), 1, "kbps");
+    private static NodeValue Kbps(double value) => NodeValue.Decimal(DecimalRounding.Round(value, 1), 1, "kbps");
 
     // The decoder's output, the delay included: 576 samples a granule, of the MP3 frames after the first or of the lossless frames, whichever go further.
     private static long OutputSamples(int mp3Frames, long granules) => 576 * Math.Max(2L * (mp3Frames - 1), granules);
