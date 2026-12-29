@@ -78,6 +78,10 @@
   {"scope": "node", "parent": ["MP4", "mdat", "Track 2 Samples", "AAC", "Statistics", "SBR", "Replicated Range", "Patches", "Patch 1"], "name": "Source QMF Band"},
   {"scope": "node", "parent": ["MP4", "mdat", "Track 2 Samples", "AAC", "Statistics", "SBR", "Replicated Range", "Patches"], "name": "Patch 2"},
   {"scope": "node", "parent": ["MP4", "mdat", "Track 2 Samples", "AAC", "Statistics", "SBR", "Replicated Range", "Patches", "Patch 2"], "name": "Source QMF Band"},
+  {"scope": "node", "parent": ["MP4", "mdat", "Track 1 Samples", "AAC", "Statistics", "SBR", "Replicated Range", "Patches"], "name": "Patch 4"},
+  {"scope": "node", "parent": ["MP4", "mdat", "Track 1 Samples", "AAC", "Statistics", "SBR", "Replicated Range", "Patches", "Patch 4"], "name": "Source QMF Band"},
+  {"scope": "node", "parent": ["MP4", "mdat", "Track 1 Samples", "AAC", "Statistics", "SBR", "Replicated Range", "Patches"], "name": "Patch 5"},
+  {"scope": "node", "parent": ["MP4", "mdat", "Track 1 Samples", "AAC", "Statistics", "SBR", "Replicated Range", "Patches", "Patch 5"], "name": "Source QMF Band"},
   {"scope": "measurement", "path": ["spectrum", "replicatedBands"], "key": "stated", "goldens": ["tests/fixtures/aac/faac-1.40-pink-equal-adts.measure.json", "tests/fixtures/aac/faac-1.40-pink-side-12-db-adts.measure.json"]}
  ]
 }
