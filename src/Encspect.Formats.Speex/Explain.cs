@@ -18,7 +18,7 @@ internal static class Topics
 // 10.4 and the bits per submode from speex_mode_query in libspeex 1.2.1.
 internal static class Explain
 {
-    public const string StatCodedBandwidth = "The audio bandwidth of the layers the frames hold: at the usual sample rates, 4,000 Hz for the narrowband layer alone, 8,000 Hz with a wideband layer and 16,000 Hz with an ultra-wideband layer. It is what the stream codes, not a measurement of the sound.";
+    public const string StatCodedBandwidth = "The audio bandwidth of the layers the frames hold data for (a layer of submode 0 is its header bits alone and is not counted): at the usual sample rates, 4,000 Hz for the narrowband layer alone, 8,000 Hz with a wideband layer and 16,000 Hz with an ultra-wideband layer. It is what the stream codes, not a measurement of the sound.";
     public const string BandwidthLowest = "The lowest coded bandwidth of a frame.";
     public const string BandwidthMostCommon = "The coded bandwidth the most frames have.";
     public const string BandwidthHighest = "The highest coded bandwidth of a frame.";
@@ -132,7 +132,7 @@ internal static class Explain
 internal static class SeriesText
 {
     public const string Bitrate = "The bitrate of each audio packet: its bits over the samples its frames code.";
-    public const string CodedBandwidth = "The coded bandwidth of each frame: the upper edge of its highest layer, narrowband, wideband or ultra-wideband; a packet the container cut has no points.";
+    public const string CodedBandwidth = "The coded bandwidth of each frame: the upper edge of its highest layer with data, narrowband, wideband or ultra-wideband; a frame whose layers are all of submode 0 and a packet the container cut has no points.";
     public const string CodedBandwidthOverTime = "The highest coded bandwidth of the frames of the packets that start in each second of audio.";
     public const string NarrowbandSubmodes = "The narrowband submode of each frame of an audio packet, which sets its bit allocation (Speex manual, table 9.1), as the tally of Narrowband Submodes counts them; a packet the container cut holds none.";
     public const string WidebandSubmodes = "The wideband layer's submode of each frame of an audio packet (Speex manual, table 10.1), or no layer where the frame has none, as the tally of Wideband Submodes counts them; a packet the container cut holds none.";

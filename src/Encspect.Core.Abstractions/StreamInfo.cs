@@ -391,5 +391,5 @@ public static class SeriesQuantities
     // The lowest frequency a unit codes in intensity stereo, in hertz, at the units that have one (MPEG audio, AAC, Opus).
     public const string IntensityStereoBound = "Intensity Stereo Bound";
     public const string SbrCrossover = "SBR Crossover";
-    public const string SpectralExtensionBegin = "Spectral Extension Begin";
+    public const string SpectralExtensionCrossover = "Spectral Extension Crossover";
 }

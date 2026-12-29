@@ -450,6 +450,7 @@ internal sealed class CodingTally
         if (_unitSbrBytes > 0)
         {
             SbrSizes[_unitSbrBytes] = SbrSizes.GetValueOrDefault(_unitSbrBytes) + 1;
+            SbrBytes += _unitSbrBytes;
             _unitSbrBytes = 0;
         }
     }
@@ -477,7 +478,6 @@ internal sealed class CodingTally
 
     public void SbrSize(int bytes)
     {
-        SbrBytes += bytes;
         _unitSbrBytes += bytes;
     }
 

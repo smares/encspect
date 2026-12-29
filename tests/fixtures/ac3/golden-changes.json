@@ -1,10 +1,11 @@
 {
  "goldens": ["tests/fixtures/ac3/"],
  "added": [
-  {"scope": "stream", "array": "series", "name": "Spectral Extension Copy Start"},
-  {"scope": "stream", "array": "series", "name": "Spectral Extension Begin"},
+  {"scope": "stream", "array": "series", "name": "Spectral Extension Source Start"},
+  {"scope": "stream", "array": "series", "name": "Spectral Extension Crossover"},
   {"scope": "stream", "array": "series", "name": "Spectral Extension Upper Edge"},
   {"scope": "node", "parent": ["AC-3", "Statistics"], "name": "Replicated Range"},
-  {"scope": "node", "parent": ["AC-3", "Statistics", "Replicated Range"], "name": "Copy Start"}
+  {"scope": "node", "parent": ["AC-3", "Statistics", "Replicated Range"], "name": "Source Start"},
+  {"scope": "measurement", "path": ["spectrum", "replicatedBands"], "key": "stated"}
  ]
 }

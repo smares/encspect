@@ -235,7 +235,7 @@ public class MeasurementCoherenceTests
     // The same comparison beside the replicated bands, with the SBR crossover or spectral extension's begin (decision S32).
     [Theory]
     [InlineData(SeriesQuantities.SbrCrossover, "SBR crossover")]
-    [InlineData(SeriesQuantities.SpectralExtensionBegin, "spectral extension begin")]
+    [InlineData(SeriesQuantities.SpectralExtensionCrossover, "spectral extension crossover")]
     public void TheStatedStartOfTheReplicatedBandIsSetBesideTheMeasuredOne(string quantity, string name)
     {
         var record = new StreamMeasurements

@@ -40,6 +40,7 @@
   {"scope": "node", "parent": ["Matroska", "Segment 2 Track 1 Frames", "Statistics"], "name": "Folded Bands"},
   {"scope": "node", "parent": ["Matroska", "Segment 2 Track 1 Frames", "Statistics"], "name": "Noise-Filled Bands"},
   {"scope": "node", "parent": ["WebM", "Track 2 Frames", "Statistics"], "name": "Folded Bands"},
-  {"scope": "node", "parent": ["WebM", "Track 2 Frames", "Statistics"], "name": "Noise-Filled Bands"}
+  {"scope": "node", "parent": ["WebM", "Track 2 Frames", "Statistics"], "name": "Noise-Filled Bands"},
+  {"scope": "measurement", "path": ["spectrum", "replicatedBands"], "key": "stated"}
  ]
 }

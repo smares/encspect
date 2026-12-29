@@ -1848,7 +1848,7 @@
                                 },
                                 {
                                   "name": "SBR Data Rate",
-                                  "value": "7688 bit/s (5.3% of the stream's bits)",
+                                  "value": "7875 bit/s (5.4% of the stream's bits)",
                                   "offset": 628,
                                   "length": 2313
                                 },
@@ -1859,14 +1859,14 @@
                                   "children": [
                                     {
                                       "name": "Smallest",
-                                      "value": 12,
+                                      "value": 13,
                                       "unit": "bytes",
                                       "offset": 628,
                                       "length": 2313
                                     },
                                     {
                                       "name": "Most Common",
-                                      "value": 12,
+                                      "value": 13,
                                       "unit": "bytes",
                                       "offset": 628,
                                       "length": 2313
@@ -1987,7 +1987,7 @@
                                 },
                                 {
                                   "name": "SBR Delta Coding",
-                                  "value": "0 envelopes (0.0%)",
+                                  "value": "0 of 28 envelopes (0.0%)",
                                   "offset": 628,
                                   "length": 2313
                                 },
@@ -4385,11 +4385,11 @@
               2546
             ],
             "values": [
-              12,
+              14,
               18,
               26,
               24,
-              12,
+              13,
               31
             ]
           },
@@ -4403,7 +4403,7 @@
               0
             ],
             "values": [
-              123
+              126
             ]
           },
           {

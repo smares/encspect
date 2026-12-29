@@ -1858,7 +1858,7 @@
                                 },
                                 {
                                   "name": "SBR Data Rate",
-                                  "value": "2527 bit/s (8.1% of the stream's bits)",
+                                  "value": "2802 bit/s (9.0% of the stream's bits)",
                                   "offset": 667,
                                   "length": 2038
                                 },
@@ -1869,21 +1869,21 @@
                                   "children": [
                                     {
                                       "name": "Smallest",
-                                      "value": 12,
+                                      "value": 13,
                                       "unit": "bytes",
                                       "offset": 667,
                                       "length": 2038
                                     },
                                     {
                                       "name": "Most Common",
-                                      "value": 12,
+                                      "value": 13,
                                       "unit": "bytes",
                                       "offset": 667,
                                       "length": 2038
                                     },
                                     {
                                       "name": "Largest",
-                                      "value": 16,
+                                      "value": 19,
                                       "unit": "bytes",
                                       "offset": 667,
                                       "length": 2038
@@ -1985,7 +1985,7 @@
                                 },
                                 {
                                   "name": "SBR Delta Coding",
-                                  "value": "3 envelopes (12.5%)",
+                                  "value": "3 of 24 envelopes (12.5%)",
                                   "offset": 667,
                                   "length": 2038
                                 },
@@ -2015,7 +2015,7 @@
                                 },
                                 {
                                   "name": "Replicated Range",
-                                  "value": "4823 to 16193 Hz",
+                                  "value": "4823 to 16192 Hz",
                                   "offset": 667,
                                   "length": 2038,
                                   "children": [
@@ -7064,18 +7064,18 @@
               2535
             ],
             "values": [
-              16,
-              12,
+              19,
               13,
               14,
-              16,
-              12,
+              15,
+              19,
               13,
               14,
-              16,
-              12,
+              15,
+              19,
               13,
-              14
+              14,
+              15
             ]
           },
           {
@@ -7088,7 +7088,7 @@
               0
             ],
             "values": [
-              165
+              183
             ]
           },
           {
@@ -7147,18 +7147,18 @@
               2535
             ],
             "values": [
-              16193,
-              16193,
-              16193,
-              16193,
-              16193,
-              16193,
-              16193,
-              16193,
-              16193,
-              16193,
-              16193,
-              16193
+              16192,
+              16192,
+              16192,
+              16192,
+              16192,
+              16192,
+              16192,
+              16192,
+              16192,
+              16192,
+              16192,
+              16192
             ]
           },
           {

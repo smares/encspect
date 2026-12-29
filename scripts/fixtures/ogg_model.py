@@ -622,13 +622,16 @@ def speex_expectations(header, packets, positions, gaps=(), cuts=()):
             if absent and "absent" in counts[layer]:
                 statistics[f"{name}/{absent}"] = share(counts[layer]["absent"], total_frames, "frame", "frames")
     if valid_mode and total_frames and rate > 0:
-        # The layers each frame holds, 1 to 3: the highest reaches half the sample rate where all of the mode's layers are there.
-        held = [len([v for v in frame[1:mode + 2] if v is not None]) for number, found in enumerate(frames) if number not in cuts for frame in found]
-        edge = lambda layers: f"{rate >> (mode - layers + 2)} Hz"
-        statistics["Coded Bandwidth"] = None
-        statistics["Coded Bandwidth/Lowest"] = edge(min(held))
-        statistics["Coded Bandwidth/Most Common"] = edge(max(sorted(set(held)), key=held.count))
-        statistics["Coded Bandwidth/Highest"] = edge(max(held))
+        # The highest layer each frame holds data for, 1 to 3 (a layer of submode 0 is its header bits alone): the highest reaches half the sample rate where all of the mode's
+        # layers are there.
+        held = [max((layer + 1 for layer, v in enumerate(frame[1:mode + 2]) if v), default=0) for number, found in enumerate(frames) if number not in cuts for frame in found]
+        held = [layers for layers in held if layers]
+        if held:
+            edge = lambda layers: f"{rate >> (mode - layers + 2)} Hz"
+            statistics["Coded Bandwidth"] = None
+            statistics["Coded Bandwidth/Lowest"] = edge(min(held))
+            statistics["Coded Bandwidth/Most Common"] = edge(max(sorted(set(held)), key=held.count))
+            statistics["Coded Bandwidth/Highest"] = edge(max(held))
     if inband:
         statistics["In-band Requests"] = str(inband)
         statistics["Stereo Parameters"] = str(stereo)

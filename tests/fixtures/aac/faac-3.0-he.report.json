@@ -778,7 +778,7 @@
                                 },
                                 {
                                   "name": "SBR Data Rate",
-                                  "value": "2584 bit/s (5.6% of the stream's bits)",
+                                  "value": "2623 bit/s (5.7% of the stream's bits)",
                                   "offset": 44,
                                   "length": 9386
                                 },
@@ -789,7 +789,7 @@
                                   "children": [
                                     {
                                       "name": "Smallest",
-                                      "value": 9,
+                                      "value": 13,
                                       "unit": "bytes",
                                       "offset": 44,
                                       "length": 9386
@@ -803,7 +803,7 @@
                                     },
                                     {
                                       "name": "Largest",
-                                      "value": 18,
+                                      "value": 20,
                                       "unit": "bytes",
                                       "offset": 44,
                                       "length": 9386
@@ -893,7 +893,7 @@
                                 },
                                 {
                                   "name": "SBR Delta Coding",
-                                  "value": "264 envelopes (96.4%)",
+                                  "value": "264 of 274 envelopes (96.4%)",
                                   "offset": 44,
                                   "length": 9386
                                 },
@@ -19514,7 +19514,7 @@
               9403
             ],
             "values": [
-              9,
+              13,
               18,
               15,
               15,
@@ -19544,7 +19544,7 @@
               15,
               15,
               15,
-              16,
+              20,
               15,
               15,
               17,
@@ -19562,8 +19562,8 @@
               1
             ],
             "values": [
-              327,
-              198
+              331,
+              202
             ]
           },
           {

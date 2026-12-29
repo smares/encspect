@@ -391,6 +391,15 @@ public sealed partial class OpusParser
         // to 0.1 kbps.
         private Node? _codedBandwidthNode;
         private Node? _pitchNode;
+        private Node? _blockUsageNode;
+        private Node? _foldedNode;
+        private Node? _noiseFilledNode;
+        private Node? _stereoCodingNode;
+        private Node? _boundNode;
+        private Node? _modesNode;
+        private Node? _frameSizesNode;
+        private Node? _channelCodingNode;
+
         // Each packet's two shares of its CELT bands, in percent, at the packets that have bands. The two series share one x, which is the packets' offsets where every packet has bands.
         private void AddShareSeries(List<Series> series, double[] offsets)
         {
@@ -425,15 +434,6 @@ public sealed partial class OpusParser
             series.Add(Share("Folded Bands", SeriesText.FoldedBands, folded, _foldedNode!));
             series.Add(Share("Noise-Filled Bands", SeriesText.NoiseFilledBands, noiseFilled, _noiseFilledNode!));
         }
-
-        private Node? _blockUsageNode;
-        private Node? _foldedNode;
-        private Node? _noiseFilledNode;
-        private Node? _stereoCodingNode;
-        private Node? _boundNode;
-        private Node? _modesNode;
-        private Node? _frameSizesNode;
-        private Node? _channelCodingNode;
 
         private static readonly Category[] ModeCategories =
         [

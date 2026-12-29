@@ -60,9 +60,9 @@ public sealed partial class SpeexParser
                     _requests!.Add(new StereoRequest(packet, (ushort)parameters[SpeexLayout.Stereo]));
                 }
 
-                if (Mode >= 0)
+                if (Mode >= 0 && LayersOf(frame) is > 0 and int held)
                 {
-                    _layers[LayersOf(frame) - 1]++;
+                    _layers[held - 1]++;
                 }
 
                 ReadOnlySpan<byte> bytes = figures;
@@ -98,9 +98,12 @@ public sealed partial class SpeexParser
             }
         }
 
-        // The layers of the stream's mode that the frame holds: the narrowband layer, then the wideband and ultra-wideband ones (libspeex 1.2.1, sb_decode).
+        // The highest layer of the stream's mode that the frame holds data for: the narrowband layer, then the wideband and ultra-wideband ones (libspeex 1.2.1, sb_decode); 0 where
+        // every layer is of submode 0, which is its few header bits alone.
         private int LayersOf(FrameRecord frame) =>
-            Mode >= 2 && frame.UltraWideband != FrameRecord.Absent ? 3 : Mode >= 1 && frame.Wideband != FrameRecord.Absent ? 2 : 1;
+            Mode >= 2 && frame.UltraWideband is not (FrameRecord.Absent or 0) ? 3
+            : Mode >= 1 && frame.Wideband is not (FrameRecord.Absent or 0) ? 2
+            : frame.Narrowband != 0 ? 1 : 0;
 
         // The upper edge of the highest layer: half the sample rate for all of the mode's layers, and half of that for each layer the frame lacks.
         private int LayerEdge(int layers) => Rate >> (Mode - layers + 2);
@@ -129,7 +132,13 @@ public sealed partial class SpeexParser
         private IEnumerable<Series> BandwidthSeries(double[] offsets)
         {
             if (_bandwidthNode is null
-                || NumericSeries("Coded Bandwidth", "Hz", SeriesText.CodedBandwidth, "Coded Bandwidth", offsets, null, GraphConcept.CodedBandwidth, (p, frame, _) => p.Add(LayerEdge(LayersOf(frame)))) is not { } perFrame)
+                || NumericSeries("Coded Bandwidth", "Hz", SeriesText.CodedBandwidth, "Coded Bandwidth", offsets, null, GraphConcept.CodedBandwidth, (p, frame, _) =>
+                {
+                    if (LayersOf(frame) is > 0 and int held)
+                    {
+                        p.Add(LayerEdge(held));
+                    }
+                }) is not { } perFrame)
             {
                 yield break;
             }
@@ -155,6 +164,18 @@ public sealed partial class SpeexParser
                     continue;
                 }
 
+                int layers = 0;
+                int first = _records.Packets[i].FirstFrame;
+                for (int f = 0; f < frames; f++)
+                {
+                    layers = Math.Max(layers, LayersOf(_records.Frames[first + f]));
+                }
+
+                if (layers == 0)
+                {
+                    continue;
+                }
+
                 double second = i * (long)SamplesPerPacket / Rate;
                 if (starts.Count == 0 || starts[^1] < second)
                 {
@@ -162,11 +183,7 @@ public sealed partial class SpeexParser
                     highest.Add(0);
                 }
 
-                int first = _records.Packets[i].FirstFrame;
-                for (int f = 0; f < frames; f++)
-                {
-                    highest[^1] = Math.Max(highest[^1], LayerEdge(LayersOf(_records.Frames[first + f])));
-                }
+                highest[^1] = Math.Max(highest[^1], LayerEdge(layers));
             }
 
             yield return new Series("Coded Bandwidth Over Time", "Hz", SeriesAxis.Seconds, starts.ToArray(), highest.ToArray(), _bandwidthNode)

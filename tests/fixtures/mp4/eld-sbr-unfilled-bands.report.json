@@ -1771,7 +1771,7 @@
                                 },
                                 {
                                   "name": "SBR Data Rate",
-                                  "value": "3188 bit/s (2.5% of the stream's bits)",
+                                  "value": "3938 bit/s (3.1% of the stream's bits)",
                                   "offset": 628,
                                   "length": 2010
                                 },
@@ -1782,21 +1782,21 @@
                                   "children": [
                                     {
                                       "name": "Smallest",
-                                      "value": 8,
+                                      "value": 10,
                                       "unit": "bytes",
                                       "offset": 628,
                                       "length": 2010
                                     },
                                     {
                                       "name": "Most Common",
-                                      "value": 8,
+                                      "value": 10,
                                       "unit": "bytes",
                                       "offset": 628,
                                       "length": 2010
                                     },
                                     {
                                       "name": "Largest",
-                                      "value": 9,
+                                      "value": 11,
                                       "unit": "bytes",
                                       "offset": 628,
                                       "length": 2010
@@ -1865,7 +1865,7 @@
                                 },
                                 {
                                   "name": "SBR Delta Coding",
-                                  "value": "0 envelopes (0.0%)",
+                                  "value": "0 of 12 envelopes (0.0%)",
                                   "offset": 628,
                                   "length": 2010
                                 },
@@ -3914,12 +3914,12 @@
               2304
             ],
             "values": [
-              9,
-              8,
-              9,
-              8,
-              9,
-              8
+              11,
+              10,
+              11,
+              10,
+              11,
+              10
             ]
           },
           {
@@ -3932,7 +3932,7 @@
               0
             ],
             "values": [
-              51
+              63
             ]
           },
           {

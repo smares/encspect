@@ -179,13 +179,13 @@
                 },
                 {
                   "name": "Replicated Range",
-                  "value": "6,844 to 14,719 Hz",
+                  "value": "6843 to 14718 Hz",
                   "offset": 0,
                   "length": 49152,
                   "children": [
                     {
-                      "name": "Copy Start",
-                      "value": 3469,
+                      "name": "Source Start",
+                      "value": 3468,
                       "unit": "Hz",
                       "offset": 0,
                       "length": 49152
@@ -16445,11 +16445,11 @@
             ]
           },
           {
-            "name": "Spectral Extension Copy Start",
+            "name": "Spectral Extension Source Start",
             "unit": "Hz",
             "axis": "frameOffset",
             "concept": "codedBandwidth",
-            "quantity": "Spectral Extension Copy Start",
+            "quantity": "Spectral Extension Source Start",
             "x": [
               0,
               4096,
@@ -16465,26 +16465,26 @@
               45056
             ],
             "values": [
-              3469,
-              3469,
-              3469,
-              3469,
-              3469,
-              3469,
-              3469,
-              3469,
-              3469,
-              3469,
-              3469,
-              3469
+              3468,
+              3468,
+              3468,
+              3468,
+              3468,
+              3468,
+              3468,
+              3468,
+              3468,
+              3468,
+              3468,
+              3468
             ]
           },
           {
-            "name": "Spectral Extension Begin",
+            "name": "Spectral Extension Crossover",
             "unit": "Hz",
             "axis": "frameOffset",
             "concept": "codedBandwidth",
-            "quantity": "Spectral Extension Begin",
+            "quantity": "Spectral Extension Crossover",
             "x": [
               0,
               4096,
@@ -16500,18 +16500,18 @@
               45056
             ],
             "values": [
-              6844,
-              6844,
-              6844,
-              6844,
-              6844,
-              6844,
-              6844,
-              6844,
-              6844,
-              6844,
-              6844,
-              6844
+              6843,
+              6843,
+              6843,
+              6843,
+              6843,
+              6843,
+              6843,
+              6843,
+              6843,
+              6843,
+              6843,
+              6843
             ]
           },
           {
@@ -16535,18 +16535,18 @@
               45056
             ],
             "values": [
-              14719,
-              14719,
-              14719,
-              14719,
-              14719,
-              14719,
-              14719,
-              14719,
-              14719,
-              14719,
-              14719,
-              14719
+              14718,
+              14718,
+              14718,
+              14718,
+              14718,
+              14718,
+              14718,
+              14718,
+              14718,
+              14718,
+              14718,
+              14718
             ]
           }
         ],

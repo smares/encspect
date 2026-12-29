@@ -10,6 +10,7 @@
   {"scope": "node", "parent": ["Ogg", "Logical Stream", "Statistics", "Coded Bandwidth"], "name": "Most Common"},
   {"scope": "node", "parent": ["Ogg", "Logical Stream", "Statistics", "Coded Bandwidth"], "name": "Highest"},
   {"scope": "node", "parent": ["Ogg", "Logical Stream", "Statistics"], "name": "Folded Bands"},
-  {"scope": "node", "parent": ["Ogg", "Logical Stream", "Statistics"], "name": "Noise-Filled Bands"}
+  {"scope": "node", "parent": ["Ogg", "Logical Stream", "Statistics"], "name": "Noise-Filled Bands"},
+  {"scope": "measurement", "path": ["spectrum", "replicatedBands"], "key": "stated"}
  ]
 }

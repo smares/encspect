@@ -79,10 +79,13 @@ internal sealed class CodingRecorder
             _unitBlocks++;
             if ((result.BlockFlags[block] & FrameResult.BlockSpectralExtension) != 0)
             {
-                // The highest of the unit's blocks.
-                _unitSpx[0] = Math.Max(_unitSpx[0], result.SpxCopyStarts[block]);
-                _unitSpx[1] = Math.Max(_unitSpx[1], result.SpxBegins[block]);
-                _unitSpx[2] = Math.Max(_unitSpx[2], result.SpxEnds[block]);
+                // The three of one block, the unit's first with the highest upper edge.
+                if (result.SpxEnds[block] > _unitSpx[2])
+                {
+                    _unitSpx[0] = result.SpxCopyStarts[block];
+                    _unitSpx[1] = result.SpxBegins[block];
+                    _unitSpx[2] = result.SpxEnds[block];
+                }
             }
 
             if (result.BlockEnds[block] != 255)
@@ -234,10 +237,10 @@ internal sealed class CodingRecorder
         return categories;
     }
 
-    // The frequency of the first bin of a spectral extension sub-band (A/52 Annex E: bin 25 + 12 sub-bands).
-    public int ExtensionHertz(int subband) => Hertz(25 + (12 * subband));
+    // The frequency of the first bin of a spectral extension sub-band (A/52 Annex E: bin 25 + 12 sub-bands), cut off as mp3PRO's replicated range states its edges.
+    public int ExtensionHertz(int subband) => (int)((long)(25 + (12 * subband)) * _key.SampleRate / 512);
 
-    // "Spectral Extension Copy Start", "Spectral Extension Begin" and "Spectral Extension Upper Edge" per unit that uses spectral extension.
+    // "Spectral Extension Source Start", "Spectral Extension Crossover" and "Spectral Extension Upper Edge" per unit that uses spectral extension.
     private void AddExtension(ReadOnlyMemory<double> offsets, Node? anchor, List<Series> series, CancellationToken cancellation)
     {
         if (_spx is null || anchor is null)
@@ -247,8 +250,8 @@ internal sealed class CodingRecorder
 
         (string Name, string Description)[] kinds =
         [
-            ("Spectral Extension Copy Start", Explain.ExtensionCopyStartSeries),
-            (SeriesQuantities.SpectralExtensionBegin, Explain.ExtensionBeginSeries),
+            ("Spectral Extension Source Start", Explain.ExtensionSourceStartSeries),
+            (SeriesQuantities.SpectralExtensionCrossover, Explain.ExtensionCrossoverSeries),
             ("Spectral Extension Upper Edge", Explain.ExtensionUpperEdgeSeries),
         ];
         for (int kind = 0; kind < kinds.Length; kind++)

@@ -1,6 +1,6 @@
 {
  "goldens": ["tests/fixtures/truehd/"],
- "changed": [
-  {"scope": "stream", "fields": ["channelMode"], "reason": "The channel mode of two channels is Stereo or Joint stereo."}
+ "added": [
+  {"scope": "measurement", "path": ["spectrum", "replicatedBands"], "key": "stated"}
  ]
 }

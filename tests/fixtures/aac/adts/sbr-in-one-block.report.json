@@ -445,7 +445,7 @@
                     },
                     {
                       "name": "SBR Data Rate",
-                      "value": "2756 bit/s (3.3% of the stream's bits)",
+                      "value": "3101 bit/s (3.7% of the stream's bits)",
                       "offset": 0,
                       "length": 484
                     },
@@ -456,21 +456,21 @@
                       "children": [
                         {
                           "name": "Smallest",
-                          "value": 16,
+                          "value": 18,
                           "unit": "bytes",
                           "offset": 0,
                           "length": 484
                         },
                         {
                           "name": "Most Common",
-                          "value": 16,
+                          "value": 18,
                           "unit": "bytes",
                           "offset": 0,
                           "length": 484
                         },
                         {
                           "name": "Largest",
-                          "value": 16,
+                          "value": 18,
                           "unit": "bytes",
                           "offset": 0,
                           "length": 484
@@ -554,7 +554,7 @@
                     },
                     {
                       "name": "SBR Delta Coding",
-                      "value": "0 envelopes (0.0%)",
+                      "value": "0 of 2 envelopes (0.0%)",
                       "offset": 0,
                       "length": 484
                     },
@@ -584,7 +584,7 @@
                     },
                     {
                       "name": "Replicated Range",
-                      "value": "4823 to 16193 Hz",
+                      "value": "4823 to 16192 Hz",
                       "offset": 0,
                       "length": 484,
                       "children": [
@@ -5173,7 +5173,7 @@
               185
             ],
             "values": [
-              16
+              18
             ]
           },
           {
@@ -5186,7 +5186,7 @@
               0
             ],
             "values": [
-              16
+              18
             ]
           },
           {
@@ -5212,7 +5212,7 @@
               185
             ],
             "values": [
-              16193
+              16192
             ]
           },
           {

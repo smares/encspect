@@ -595,8 +595,8 @@ internal sealed class Program(Ac3Analysis.ProgramKey key, int firstFrame)
                 if (Recorder.FirstExtension is { } extension)
                 {
                     int copyStart = Recorder.ExtensionHertz(extension.CopyStart), begin = Recorder.ExtensionHertz(extension.Begin), end = Recorder.ExtensionHertz(extension.End);
-                    range = Add("Replicated Range", string.Create(CultureInfo.InvariantCulture, $"{begin:#,0} to {end:#,0} Hz"), Explain.StatReplicatedRange, Topics.ReplicatedBands);
-                    range.Add(cover("Copy Start", NodeValue.Integer(copyStart, "Hz"), NodeKind.Detail, Explain.StatCopyStart, null));
+                    range = Add("Replicated Range", string.Create(CultureInfo.InvariantCulture, $"{begin} to {end} Hz"), Explain.StatReplicatedRange, Topics.ReplicatedBands);
+                    range.Add(cover("Source Start", NodeValue.Integer(copyStart, "Hz"), NodeKind.Detail, Explain.StatSourceStart, null));
                 }
             }
 

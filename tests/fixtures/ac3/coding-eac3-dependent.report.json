@@ -186,13 +186,13 @@
                 },
                 {
                   "name": "Replicated Range",
-                  "value": "7,969 to 16,969 Hz",
+                  "value": "7968 to 16968 Hz",
                   "offset": 0,
                   "length": 832,
                   "children": [
                     {
-                      "name": "Copy Start",
-                      "value": 2344,
+                      "name": "Source Start",
+                      "value": 2343,
                       "unit": "Hz",
                       "offset": 0,
                       "length": 832
@@ -700,13 +700,13 @@
                 },
                 {
                   "name": "Replicated Range",
-                  "value": "7,969 to 16,969 Hz",
+                  "value": "7968 to 16968 Hz",
                   "offset": 1664,
                   "length": 512,
                   "children": [
                     {
-                      "name": "Copy Start",
-                      "value": 2344,
+                      "name": "Source Start",
+                      "value": 2343,
                       "unit": "Hz",
                       "offset": 1664,
                       "length": 512
@@ -968,13 +968,13 @@
                 },
                 {
                   "name": "Replicated Range",
-                  "value": "7,969 to 16,969 Hz",
+                  "value": "7968 to 16968 Hz",
                   "offset": 2176,
                   "length": 832,
                   "children": [
                     {
-                      "name": "Copy Start",
-                      "value": 2344,
+                      "name": "Source Start",
+                      "value": 2343,
                       "unit": "Hz",
                       "offset": 2176,
                       "length": 832
@@ -8112,29 +8112,29 @@
             ]
           },
           {
-            "name": "Spectral Extension Copy Start",
+            "name": "Spectral Extension Source Start",
             "unit": "Hz",
             "axis": "frameOffset",
             "concept": "codedBandwidth",
-            "quantity": "Spectral Extension Copy Start",
+            "quantity": "Spectral Extension Source Start",
             "x": [
               0
             ],
             "values": [
-              2344
+              2343
             ]
           },
           {
-            "name": "Spectral Extension Begin",
+            "name": "Spectral Extension Crossover",
             "unit": "Hz",
             "axis": "frameOffset",
             "concept": "codedBandwidth",
-            "quantity": "Spectral Extension Begin",
+            "quantity": "Spectral Extension Crossover",
             "x": [
               0
             ],
             "values": [
-              7969
+              7968
             ]
           },
           {
@@ -8147,7 +8147,7 @@
               0
             ],
             "values": [
-              16969
+              16968
             ]
           },
           {
@@ -8718,29 +8718,29 @@
             ]
           },
           {
-            "name": "Spectral Extension Copy Start",
+            "name": "Spectral Extension Source Start",
             "unit": "Hz",
             "axis": "frameOffset",
             "concept": "codedBandwidth",
-            "quantity": "Spectral Extension Copy Start",
+            "quantity": "Spectral Extension Source Start",
             "x": [
               1664
             ],
             "values": [
-              2344
+              2343
             ]
           },
           {
-            "name": "Spectral Extension Begin",
+            "name": "Spectral Extension Crossover",
             "unit": "Hz",
             "axis": "frameOffset",
             "concept": "codedBandwidth",
-            "quantity": "Spectral Extension Begin",
+            "quantity": "Spectral Extension Crossover",
             "x": [
               1664
             ],
             "values": [
-              7969
+              7968
             ]
           },
           {
@@ -8753,7 +8753,7 @@
               1664
             ],
             "values": [
-              16969
+              16968
             ]
           }
         ],
@@ -8998,29 +8998,29 @@
             ]
           },
           {
-            "name": "Spectral Extension Copy Start",
+            "name": "Spectral Extension Source Start",
             "unit": "Hz",
             "axis": "frameOffset",
             "concept": "codedBandwidth",
-            "quantity": "Spectral Extension Copy Start",
+            "quantity": "Spectral Extension Source Start",
             "x": [
               2176
             ],
             "values": [
-              2344
+              2343
             ]
           },
           {
-            "name": "Spectral Extension Begin",
+            "name": "Spectral Extension Crossover",
             "unit": "Hz",
             "axis": "frameOffset",
             "concept": "codedBandwidth",
-            "quantity": "Spectral Extension Begin",
+            "quantity": "Spectral Extension Crossover",
             "x": [
               2176
             ],
             "values": [
-              7969
+              7968
             ]
           },
           {
@@ -9033,7 +9033,7 @@
               2176
             ],
             "values": [
-              16969
+              16968
             ]
           },
           {

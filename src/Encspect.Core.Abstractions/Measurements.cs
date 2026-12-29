@@ -533,7 +533,7 @@ public sealed record ReplicatedBandsFigures
 }
 
 // What a parser states about where the replicated band starts over the units of the stream, set beside the measured start: the series it was read from (SeriesQuantities.SbrCrossover or
-// SpectralExtensionBegin), the lower median of its values in whole hertz (halves up) and the units that have one.
+// SpectralExtensionCrossover), the lower median of its values in whole hertz (halves up) and the units that have one.
 public sealed record StatedReplicationStart
 {
     public required string Quantity { get; init; }

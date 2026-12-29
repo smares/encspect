@@ -277,8 +277,8 @@ internal static partial class CodingStatistics
 
             if (tally.SbrBytes > 0)
             {
-                // Over the duration of the access units that carry SBR data, at the core's rate, as mp3PRO's rate is over the frames that carry it.
-                double seconds = (double)tally.SbrBlocks * setup.FrameLength / setup.SampleRate;
+                // Over the duration of the access units that the bytes come from, at the core's rate, as mp3PRO's rate is over the frames that carry SBR data.
+                double seconds = (double)tally.SbrSizes.Values.Sum() * setup.FrameLength / setup.SampleRate;
                 long rate = (long)Math.Round(tally.SbrBytes * 8 / seconds, MidpointRounding.ToEven);
                 long share = RoundHalfEven(tally.SbrBytes * 1000, Math.Max(1, bytes));
                 sbr.Add(cover("SBR Data Rate", $"{Number(rate)} bit/s ({(share / 10.0).ToString("0.0", CultureInfo.InvariantCulture)}% of the stream's bits)", Explain.StatSbrDataRate, Topics.Sbr));
@@ -295,7 +295,7 @@ internal static partial class CodingStatistics
             sbrCouplingNode = AddCategories(cover, sbr, "SBR Coupling", tally.SbrCoupling, CodingCategories.SbrCoupling, Explain.StatSbrCoupling, Topics.Sbr, "SBR frame");
             if (tally.SbrEnvelopesRead > 0)
             {
-                sbrDeltaNode = sbr.Add(cover("SBR Delta Coding", Share(tally.SbrEnvelopesTimeCoded, tally.SbrEnvelopesRead, "envelope"), Explain.StatSbrDelta, Topics.Sbr));
+                sbrDeltaNode = sbr.Add(cover("SBR Delta Coding", $"{Number(tally.SbrEnvelopesTimeCoded)} of {Number(tally.SbrEnvelopesRead)} envelopes ({Tenths(tally.SbrEnvelopesTimeCoded, tally.SbrEnvelopesRead)}%)", Explain.StatSbrDelta, Topics.Sbr));
             }
 
             psEnvelopesNode = AddCategories(cover, psNode, "Parametric Stereo Envelopes", tally.PsEnvelopeCounts, CodingCategories.PsEnvelopes, Explain.StatPsEnvelopes, Topics.ParametricStereo, "raw data block");
@@ -315,7 +315,7 @@ internal static partial class CodingStatistics
                 sbr.Add(cover("Amplitude Resolution", header.AmpRes == 0 ? "1.5 dB" : "3 dB", Explain.StatSbrAmpRes, null));
                 if (bands is { } built)
                 {
-                    sbrRangeNode = sbr.Add(cover("Replicated Range", $"{Number(Sbr.BandFrequency(built.Kx, rate))} to {Number(Sbr.BandFrequency(built.K2, rate))} Hz", Explain.StatSbrRange, Topics.ReplicatedBands));
+                    sbrRangeNode = sbr.Add(cover("Replicated Range", $"{Number(Sbr.EdgeFrequency(built.Kx, rate))} to {Number(Sbr.EdgeFrequency(built.K2, rate))} Hz", Explain.StatSbrRange, Topics.ReplicatedBands));
                     AddPatches(cover, sbrRangeNode, header, rate);
                 }
 

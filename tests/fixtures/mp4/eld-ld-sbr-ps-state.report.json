@@ -1976,7 +1976,7 @@
                                 },
                                 {
                                   "name": "SBR Data Rate",
-                                  "value": "8750 bit/s (9.8% of the stream's bits)",
+                                  "value": "7688 bit/s (11.5% of the stream's bits)",
                                   "offset": 692,
                                   "length": 357
                                 },
@@ -1987,21 +1987,21 @@
                                   "children": [
                                     {
                                       "name": "Smallest",
-                                      "value": 4,
+                                      "value": 5,
                                       "unit": "bytes",
                                       "offset": 692,
                                       "length": 357
                                     },
                                     {
                                       "name": "Most Common",
-                                      "value": 4,
+                                      "value": 5,
                                       "unit": "bytes",
                                       "offset": 692,
                                       "length": 357
                                     },
                                     {
                                       "name": "Largest",
-                                      "value": 20,
+                                      "value": 22,
                                       "unit": "bytes",
                                       "offset": 692,
                                       "length": 357
@@ -2100,7 +2100,7 @@
                                 },
                                 {
                                   "name": "SBR Delta Coding",
-                                  "value": "2 envelopes (28.6%)",
+                                  "value": "2 of 7 envelopes (28.6%)",
                                   "offset": 692,
                                   "length": 357
                                 },
@@ -8190,10 +8190,10 @@
               796
             ],
             "values": [
-              4,
               6,
+              8,
               5,
-              20
+              22
             ]
           },
           {
@@ -8206,7 +8206,7 @@
               0
             ],
             "values": [
-              35
+              41
             ]
           },
           {

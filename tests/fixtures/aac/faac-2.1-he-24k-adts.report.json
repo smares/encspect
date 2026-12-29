@@ -652,7 +652,7 @@
                     },
                     {
                       "name": "SBR Data Rate",
-                      "value": "1946 bit/s (8.9% of the stream's bits)",
+                      "value": "2022 bit/s (9.2% of the stream's bits)",
                       "offset": 0,
                       "length": 4322
                     },
@@ -677,7 +677,7 @@
                         },
                         {
                           "name": "Largest",
-                          "value": 21,
+                          "value": 24,
                           "unit": "bytes",
                           "offset": 0,
                           "length": 4322
@@ -773,7 +773,7 @@
                     },
                     {
                       "name": "SBR Delta Coding",
-                      "value": "0 envelopes (0.0%)",
+                      "value": "0 of 70 envelopes (0.0%)",
                       "offset": 0,
                       "length": 4322
                     },
@@ -23853,6 +23853,7 @@
               4279
             ],
             "values": [
+              14,
               11,
               11,
               11,
@@ -23882,11 +23883,10 @@
               11,
               11,
               11,
-              11,
-              11,
-              11,
-              11,
-              21
+              14,
+              14,
+              14,
+              24
             ]
           },
           {
@@ -23900,8 +23900,8 @@
               1
             ],
             "values": [
-              242,
-              142
+              245,
+              154
             ]
           },
           {

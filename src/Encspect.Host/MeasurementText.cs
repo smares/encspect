@@ -708,7 +708,7 @@ public static class MeasurementText
         string text = MeasuredReplicatedBands(figures);
         if (figures.Stated is { } stated)
         {
-            string name = stated.Quantity == SeriesQuantities.SbrCrossover ? "SBR crossover" : "spectral extension begin";
+            string name = stated.Quantity == SeriesQuantities.SbrCrossover ? "SBR crossover" : "spectral extension crossover";
             text += $"; the stated {name} has a median of {Hertz(stated.MedianFrequency)} over {Counts.Of(stated.Units, "unit", "units")}";
             if (stated.Difference is { } difference)
             {

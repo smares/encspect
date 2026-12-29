@@ -33,7 +33,7 @@ internal static class StatedBound
             return record;
         }
 
-        foreach (string quantity in (string[])[SeriesQuantities.SbrCrossover, SeriesQuantities.SpectralExtensionBegin])
+        foreach (string quantity in (string[])[SeriesQuantities.SbrCrossover, SeriesQuantities.SpectralExtensionCrossover])
         {
             if (Median(stream, quantity) is { } median)
             {
