@@ -4,7 +4,7 @@ lossywav_figures.py on the PCM that Encspect's own decoders deliver.
 
     crosscheck_lossywav_figures.py [--pcmdump CMD] [--encspect CMD] [--keep DIR] [FILE ...]
 
-CMD is the command that runs a built tool, for example "dotnet tests/Encspect.PcmDump/bin/Release/net10.0/Encspect.PcmDump.dll"; the defaults
+CMD is the command that runs a built tool, for example "dotnet tests/Encspect.PcmDump/bin/Release/net11.0/Encspect.PcmDump.dll"; the defaults
 are those paths relative to the repository. With no FILE the script takes the lossyWAV fixtures (FLAC, WavPack and Monkey's Audio) and the
 measurement fixtures whose decoded blocks are contiguous. For each file:
 
@@ -34,8 +34,8 @@ import lossywav_figures as lf  # noqa: E402
 
 ROOT = HERE.parents[1]
 FIXTURES = ROOT / "tests" / "fixtures"
-DEFAULT_PCMDUMP = "dotnet " + str(ROOT / "tests" / "Encspect.PcmDump" / "bin" / "Release" / "net10.0" / "Encspect.PcmDump.dll")
-DEFAULT_ENCSPECT = "dotnet " + str(ROOT / "src" / "Encspect.Cli" / "bin" / "Release" / "net10.0" / "encspect.dll")
+DEFAULT_PCMDUMP = "dotnet " + str(ROOT / "tests" / "Encspect.PcmDump" / "bin" / "Release" / "net11.0" / "Encspect.PcmDump.dll")
+DEFAULT_ENCSPECT = "dotnet " + str(ROOT / "src" / "Encspect.Cli" / "bin" / "Release" / "net11.0" / "encspect.dll")
 
 
 def default_files():

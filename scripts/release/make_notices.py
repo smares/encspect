@@ -40,7 +40,7 @@ Every text comes from a file, never from memory:
 
 Versions of the packages come from src/Encspect.Gui/obj/project.assets.json (run dotnet restore first).
 
-  python3 scripts/release/make_notices.py --runtime-deps src/Encspect.Cli/bin/Release/net10.0/linux-x64/encspect.deps.json
+  python3 scripts/release/make_notices.py --runtime-deps src/Encspect.Cli/bin/Release/net11.0/linux-x64/encspect.deps.json
   python3 scripts/release/make_notices.py --check --runtime-deps ...
   python3 scripts/release/make_notices.py --fetch      # refreshes scripts/release/licenses from GitHub
 """
@@ -148,10 +148,10 @@ def uncovered(assets):
 
 
 def self_test():
-    graph = {"targets": {"net10.0": {"Avalonia/1.0": {"type": "package"}, "SkiaSharp.NativeAssets.Linux/1.0": {"type": "package"},
+    graph = {"targets": {"net11.0": {"Avalonia/1.0": {"type": "package"}, "SkiaSharp.NativeAssets.Linux/1.0": {"type": "package"},
                                      "Avalonia.BuildServices/1.0": {"type": "package"}, "Encspect.Host/1.0": {"type": "project"}}}}
     assert uncovered(graph) == [], uncovered(graph)
-    graph["targets"]["net10.0/linux-x64"] = {"Some.NewLibrary/2.0": {"type": "package"}, "Avalonia.Skia/1.0": {"type": "package"},
+    graph["targets"]["net11.0/linux-x64"] = {"Some.NewLibrary/2.0": {"type": "package"}, "Avalonia.Skia/1.0": {"type": "package"},
                                              "Microsoft.DotNet.ILCompiler/1.0": {"type": "package"},
                                              "runtime.linux-x64.Microsoft.DotNet.ILCompiler/1.0": {"type": "package"}}
     assert uncovered(graph) == ["Some.NewLibrary"], uncovered(graph)

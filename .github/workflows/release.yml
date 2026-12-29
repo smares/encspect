@@ -189,7 +189,7 @@ jobs:
         with:
           ref: ${{ github.event_name == 'pull_request' && env.SOURCE_REF || needs.check-tag.outputs.sha }}
 
-      # Pinned to one SDK, unlike CI's 10.0.x: a NativeAOT publish compiles in the library code of the runtime pack of the SDK it runs on, and
+      # Pinned to one SDK, unlike CI's 11.0.x: a NativeAOT publish compiles in the library code of the runtime pack of the SDK it runs on, and
       # THIRD-PARTY-NOTICES.md names that runtime. Change the pin, scripts/release/dotnet-pin.txt and the notices together.
       # Written out here, not through .github/actions/setup-dotnet: this job checks out the commit of an existing tag, which
       # may predate that action. The same two steps as the action (reason there).
@@ -198,13 +198,13 @@ jobs:
         uses: actions/setup-dotnet@v5
         continue-on-error: true
         with:
-          dotnet-version: 10.0.402
+          dotnet-version: 11.0.101
 
       - name: Set up .NET again after a failed first attempt
         if: steps.dotnet.outcome == 'failure'
         uses: actions/setup-dotnet@v5
         with:
-          dotnet-version: 10.0.402
+          dotnet-version: 11.0.101
 
       # Without a global.json the dotnet command runs the newest SDK on the runner, not the one installed above, and the runner images
       # began to carry 10.0.403 (runtime 10.0.14): the build then bundled another runtime than the notices name, on some runners only.
@@ -492,7 +492,7 @@ jobs:
           PYTHONUTF8: 1
         run: |
           bash scripts/ci/python.sh scripts/release/make_notices.py --self-test
-          bash scripts/ci/python.sh scripts/release/make_notices.py --check --runtime-deps "src/Encspect.Cli/bin/Release/net10.0/${{ matrix.rid }}/encspect.deps.json"
+          bash scripts/ci/python.sh scripts/release/make_notices.py --check --runtime-deps "src/Encspect.Cli/bin/Release/net11.0/${{ matrix.rid }}/encspect.deps.json"
 
       # Not on a pull request: any retention makes the builds downloadable.
       - uses: actions/upload-artifact@v7

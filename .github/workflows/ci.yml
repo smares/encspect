@@ -216,7 +216,7 @@ jobs:
 
       - uses: ./.github/actions/setup-dotnet
         with:
-          dotnet-version: 10.0.x
+          dotnet-version: 11.0.x
 
       # The packages of this job are 1.5 GB unpacked (the SkiaSharp native assets of every platform), so they are
       # restored on every run and saved by none but the runs of main (Linux x64 by a push, the other platforms by the nightly run), once per
@@ -347,7 +347,7 @@ jobs:
         run: bash scripts/ci/check_glibc_floor.sh publish/${{ matrix.rid }}/encspect
 
       # The same analysis as the JIT build gives, on the whole fixture corpus with decoding: the reports, their standard error and the
-      # exit codes must be identical but for the tool version line. CI runs it with the newest 10.0 SDK and the release with the pinned
+      # exit codes must be identical but for the tool version line. CI runs it with the newest 11.0 SDK and the release with the pinned
       # one that builds what ships; a run on a pull request that changes the code is the first.
       - name: Compare the NativeAOT CLI with the JIT build
         shell: bash
@@ -496,7 +496,7 @@ jobs:
 
       - uses: ./.github/actions/setup-dotnet
         with:
-          dotnet-version: 10.0.x
+          dotnet-version: 11.0.x
 
       - name: Restore
         run: dotnet restore tests/Encspect.Tests
@@ -513,8 +513,14 @@ jobs:
           SHARD_FILTER: ${{ matrix.filter }}
           # OggOfficialDecodersTests, TtaOfficialDecodersTests, AacOfficialDecodersTests and Ac3OfficialDecodersTests list their pending, stale and new entries in the job summary of this one job.
           ENCSPECT_OFFICIAL_SUMMARY: ${{ matrix.shard == 'rest' && matrix.os == 'ubuntu-26.04' && '1' || '' }}
+          # A test host that crashes writes a dump with its heap (type 2) into the results folder the artifact below keeps. A process killed from outside writes none, so its absence points to a kill.
+          DOTNET_DbgEnableMiniDump: 1
+          DOTNET_DbgMiniDumpType: 2
+          DOTNET_DbgMiniDumpName: ${{ runner.temp }}/trx/%e-%p.dmp
         # --blame names the test that was running when the test host crashed (Sequence_*.xml next to the results, kept by the artifact below):
-        # without it, the crash of the corrupt-c shard (then the Monkey's Audio and WAV classes, now corrupt-b) on main (run 43227012361, attempt 1) named no test and did not recur. No dump.
+        # without it, the crash of the corrupt-c shard (then the Monkey's Audio and WAV classes, now corrupt-b) on main (run 43227012361, attempt 1) named no test. The same shard's
+        # classes crashed the host on macOS Intel (runs 44324049090 and 46370384557) and again on Linux (run 52165105334), each time without a message: hence the dump above and the system's record below.
+        # A crash of the same classes caught with a dump (run 52175076533, macOS Intel) was the runtime's: dotnet/runtime issue 138328, a collection while a large method throws, fixed in .NET 11.
         # The timing shards also print their tests' output (the ratios to the reference) on success, so that a platform's figure is in the log before it fails.
         # The memory shards run their tests one at a time and have each stalled once until the job's time limit with nothing in the log (memory-b on Linux, memory-c on macOS Intel):
         # a test that makes no progress for 30 minutes (their slowest, DecodingManyDtsFramesHoldsNothingPerFrame, takes about 10 on a loaded 4-core machine) stops the test host, which
@@ -524,6 +530,7 @@ jobs:
         # its usual time, and dotnet test prints nothing for a passing test by default, so a slow run and a hung one looked alike. They get no blame-hang timeout: a hang late in the step would reach the 60-minute limit first
         # (up to 12 minutes of checkout, restore and build, 30 of tests and 25 without a test starting or ending make 67), which cancels the job and uploads nothing.
         run: |
+          mkdir -p "${{ runner.temp }}/trx"
           extra=()
           case "${{ matrix.shard }}" in
             timing-*) extra=(--logger "console;verbosity=detailed") ;;
@@ -535,13 +542,14 @@ jobs:
       # The measurements' kernels (the FFT's Vector128 butterflies) must give the same bits on every path, which their determinism and fixture
       # tests hold (docs/design/spectral-analysis.md, "Determinism"). The vector paths of the decoders (FLAC's predictor, Monkey's Audio's filters) have narrower paths for machines without the wider
       # instructions. The step above runs the paths the runner's processor takes; this one runs, with the decoder fixtures, the 256-bit path
-      # (AVX-512 off), the 128-bit path (AVX2 off) and the scalar one (no hardware intrinsics). DOTNET_EnableAVX512 is .NET 10's knob; the
+      # (AVX-512 off), the 128-bit path (AVX2 off) and the scalar one (no hardware intrinsics). DOTNET_EnableAVX512 has been the knob since .NET 10; the
       # older DOTNET_EnableAVX512F does not turn AVX-512BW off there.
       - name: Test the decoders on the narrower instruction sets
         id: fallbacks
         if: matrix.shard == 'rest' && matrix.os == 'ubuntu-26.04'
         shell: bash
         run: |
+          export DOTNET_DbgEnableMiniDump=1 DOTNET_DbgMiniDumpType=2 "DOTNET_DbgMiniDumpName=$RUNNER_TEMP/trx/%e-%p.dmp" # As in the step above.
           status=0
           for knob in DOTNET_EnableAVX512 DOTNET_EnableAVX2 DOTNET_EnableHWIntrinsic; do
             env "$knob=0" dotnet test tests/Encspect.Tests --no-build --configuration Release \
@@ -549,6 +557,21 @@ jobs:
               --logger "trx;LogFileName=${{ matrix.shard }}-$knob.trx" --results-directory "${{ runner.temp }}/trx" || status=1
           done
           exit $status
+
+      # A silent end of the test host is a kill for memory, a fault in native code or a heap the collector found corrupted: the kernel log and the memory left tell the first
+      # on Linux, macOS writes a crash report with the stacks of a fault.
+      - name: Show what the system recorded about a crash
+        if: failure() && steps.tests.outcome == 'failure' && runner.os != 'Windows'
+        shell: bash
+        run: |
+          if [ "$RUNNER_OS" = Linux ]; then
+            free -m
+            sudo dmesg --ctime | grep -iE "out of memory|oom|killed process|segfault|general protection|traps:" | tail -n 40 || echo "the kernel log names no kill and no fault"
+          else
+            vm_stat
+            find ~/Library/Logs/DiagnosticReports /Library/Logs/DiagnosticReports -name "*.ips" -mmin -90 -exec cp {} "${{ runner.temp }}/trx/" \; 2>/dev/null || true
+          fi
+          ls -la "${{ runner.temp }}/trx"
 
       - name: Summarize the failed tests
         if: failure() && (steps.tests.outcome == 'failure' || steps.fallbacks.outcome == 'failure')
@@ -596,7 +619,7 @@ jobs:
 
       - uses: ./.github/actions/setup-dotnet
         with:
-          dotnet-version: 10.0.x
+          dotnet-version: 11.0.x
 
       - name: Build the tests
         run: dotnet build tests/Encspect.Tests --configuration Release
@@ -619,7 +642,7 @@ jobs:
 
       - uses: ./.github/actions/setup-dotnet
         with:
-          dotnet-version: 10.0.x
+          dotnet-version: 11.0.x
 
       # A new seed every run; the log prints it, and a failure saves the input as an artifact. Five minutes on
       # a pull request and on main, half an hour in the nightly run.
@@ -652,7 +675,7 @@ jobs:
 
       - uses: ./.github/actions/setup-dotnet
         with:
-          dotnet-version: 10.0.x
+          dotnet-version: 11.0.x
 
       - name: Build the tests
         run: dotnet build tests/Encspect.Tests --configuration Release
@@ -701,7 +724,7 @@ jobs:
 
       - uses: ./.github/actions/setup-dotnet
         with:
-          dotnet-version: 10.0.x
+          dotnet-version: 11.0.x
 
       - name: Verify whitespace formatting
         run: dotnet format whitespace --folder --verify-no-changes
@@ -935,7 +958,7 @@ jobs:
 
       - uses: ./.github/actions/setup-dotnet
         with:
-          dotnet-version: 10.0.x
+          dotnet-version: 11.0.x
 
       - name: Build the PCM dump tool and the analyzer
         run: |
@@ -989,21 +1012,21 @@ jobs:
 
       - uses: ./.github/actions/setup-dotnet
         with:
-          dotnet-version: 10.0.x
+          dotnet-version: 11.0.x
 
       - name: Build the CLI
         run: dotnet build --configuration Release src/Encspect.Cli
 
       - name: Check the analyzer against the conformance manifest
-        run: python3 scripts/fixtures/conformance_mpeg_audio.py --analyzer src/Encspect.Cli/bin/Release/net10.0/encspect .cache/conformance
+        run: python3 scripts/fixtures/conformance_mpeg_audio.py --analyzer src/Encspect.Cli/bin/Release/net11.0/encspect .cache/conformance
 
       - name: Check the analyzer against the mp3PRO manifest
-        run: python3 scripts/fixtures/check_mp3pro_samples.py --analyzer src/Encspect.Cli/bin/Release/net10.0/encspect .cache/mp3pro
+        run: python3 scripts/fixtures/check_mp3pro_samples.py --analyzer src/Encspect.Cli/bin/Release/net11.0/encspect .cache/mp3pro
 
       - name: Check the analyzer against the private MPEG sample manifests
         env:
           ENCSPECT_PRIVATE_TOKEN: ${{ secrets.ENCSPECT_PRIVATE_TOKEN }}
-        run: python3 scripts/fixtures/check_mpeg_sample_sets.py --analyzer src/Encspect.Cli/bin/Release/net10.0/encspect .cache/mpeg-samples
+        run: python3 scripts/fixtures/check_mpeg_sample_sets.py --analyzer src/Encspect.Cli/bin/Release/net11.0/encspect .cache/mpeg-samples
 
       # What a job downloaded is kept whether it passes or not. A passing job saves the week's key (unless that key was restored
       # exactly); a failing or canceled one, which would otherwise lose its downloads, saves under a key of its own with the run ID
@@ -1094,7 +1117,7 @@ jobs:
 
       - uses: ./.github/actions/setup-dotnet
         with:
-          dotnet-version: 10.0.x
+          dotnet-version: 11.0.x
 
       - name: Build the PCM dump tool
         run: dotnet build --configuration Release tests/Encspect.PcmDump
@@ -1180,18 +1203,18 @@ jobs:
 
       - uses: ./.github/actions/setup-dotnet
         with:
-          dotnet-version: 10.0.x
+          dotnet-version: 11.0.x
 
       - name: Build the CLI
         run: dotnet build --configuration Release src/Encspect.Cli
 
       - name: Check the analyzer against the xHE-AAC manifest
-        run: python3 scripts/fixtures/check_usac_samples.py --analyzer src/Encspect.Cli/bin/Release/net10.0/encspect .cache/usac
+        run: python3 scripts/fixtures/check_usac_samples.py --analyzer src/Encspect.Cli/bin/Release/net11.0/encspect .cache/usac
         env:
           ENCSPECT_PRIVATE_TOKEN: ${{ secrets.ENCSPECT_PRIVATE_TOKEN }}
 
       - name: Check the analyzer against the HE-AAC manifest
-        run: python3 scripts/fixtures/check_sbr_samples.py --analyzer src/Encspect.Cli/bin/Release/net10.0/encspect .cache/sbr
+        run: python3 scripts/fixtures/check_sbr_samples.py --analyzer src/Encspect.Cli/bin/Release/net11.0/encspect .cache/sbr
         env:
           ENCSPECT_PRIVATE_TOKEN: ${{ secrets.ENCSPECT_PRIVATE_TOKEN }}
 
@@ -1258,7 +1281,7 @@ jobs:
 
       - uses: ./.github/actions/setup-dotnet
         with:
-          dotnet-version: 10.0.x
+          dotnet-version: 11.0.x
 
       - name: Build the PCM dump tool
         run: dotnet build --configuration Release tests/Encspect.PcmDump
@@ -1380,7 +1403,7 @@ jobs:
 
       - uses: ./.github/actions/setup-dotnet
         with:
-          dotnet-version: 10.0.x
+          dotnet-version: 11.0.x
 
       - name: Build the PCM dump tool
         run: dotnet build --configuration Release tests/Encspect.PcmDump
@@ -1523,7 +1546,7 @@ jobs:
 
       - uses: ./.github/actions/setup-dotnet
         with:
-          dotnet-version: 10.0.x
+          dotnet-version: 11.0.x
 
       # The real-sample checks below run the analyzer on the downloaded file.
       - name: Build the CLI
@@ -1535,7 +1558,7 @@ jobs:
         run: python3 scripts/fixtures/check_monkeys_audio_samples.py .cache/monkeys-audio
 
       - name: Check the analyzer against the real Monkey's Audio sample
-        run: python3 scripts/fixtures/check_monkeys_audio_samples.py --analyzer src/Encspect.Cli/bin/Release/net10.0/encspect .cache/monkeys-audio
+        run: python3 scripts/fixtures/check_monkeys_audio_samples.py --analyzer src/Encspect.Cli/bin/Release/net11.0/encspect .cache/monkeys-audio
 
       # What a job downloaded is kept whether it passes or not. A passing job saves the week's key (unless that key was restored
       # exactly); a failing or canceled one, which would otherwise lose its downloads, saves under a key of its own with the run ID
@@ -1617,7 +1640,7 @@ jobs:
 
       - uses: ./.github/actions/setup-dotnet
         with:
-          dotnet-version: 10.0.x
+          dotnet-version: 11.0.x
 
       - name: Build the CLI
         run: dotnet build --configuration Release src/Encspect.Cli
@@ -1672,7 +1695,7 @@ jobs:
 
       - uses: ./.github/actions/setup-dotnet
         with:
-          dotnet-version: 10.0.x
+          dotnet-version: 11.0.x
 
       - name: Build the PCM dump tool
         run: dotnet build --configuration Release tests/Encspect.PcmDump
@@ -1727,7 +1750,7 @@ jobs:
 
       - uses: ./.github/actions/setup-dotnet
         with:
-          dotnet-version: 10.0.x
+          dotnet-version: 11.0.x
 
       - name: Build the PCM dump tool
         run: dotnet build --configuration Release tests/Encspect.PcmDump
@@ -1762,7 +1785,7 @@ jobs:
       # The analyzer's PCM against alacconvert's, sample for sample (docs/development.md, "Comparing decoded PCM"), FFmpeg's a second column.
       - uses: ./.github/actions/setup-dotnet
         with:
-          dotnet-version: 10.0.x
+          dotnet-version: 11.0.x
 
       - name: Build the PCM dump tool
         run: dotnet build tests/Encspect.PcmDump --configuration Release
@@ -1797,7 +1820,7 @@ jobs:
 
       - uses: ./.github/actions/setup-dotnet
         with:
-          dotnet-version: 10.0.x
+          dotnet-version: 11.0.x
 
       - name: Build the PCM dump tool
         run: dotnet build --configuration Release tests/Encspect.PcmDump
@@ -1856,7 +1879,7 @@ jobs:
 
       - uses: ./.github/actions/setup-dotnet
         with:
-          dotnet-version: 10.0.x
+          dotnet-version: 11.0.x
 
       # The real-sample checks below run the analyzer on the downloaded files.
       - name: Build the CLI
@@ -1883,10 +1906,10 @@ jobs:
         run: python3 scripts/fixtures/check_wma_samples.py .cache/wma
 
       - name: Check the analyzer against the real WMA Voice samples
-        run: python3 scripts/fixtures/check_wmavoice_samples.py --analyzer src/Encspect.Cli/bin/Release/net10.0/encspect .cache/wmavoice
+        run: python3 scripts/fixtures/check_wmavoice_samples.py --analyzer src/Encspect.Cli/bin/Release/net11.0/encspect .cache/wmavoice
 
       - name: Check the analyzer against the real WMA Professional and Lossless samples
-        run: python3 scripts/fixtures/check_wma_samples.py --analyzer src/Encspect.Cli/bin/Release/net10.0/encspect .cache/wma
+        run: python3 scripts/fixtures/check_wma_samples.py --analyzer src/Encspect.Cli/bin/Release/net11.0/encspect .cache/wma
 
       # What a job downloaded is kept whether it passes or not. A passing job saves the week's key (unless that key was restored
       # exactly); a failing or canceled one, which would otherwise lose its downloads, saves under a key of its own with the run ID
@@ -1946,7 +1969,7 @@ jobs:
 
       - uses: ./.github/actions/setup-dotnet
         with:
-          dotnet-version: 10.0.x
+          dotnet-version: 11.0.x
 
       # The cross-check also runs the analyzer on random and tied ContentEncodings and compares it with a model written from RFC 9559.
       - name: Build the CLI
@@ -2016,14 +2039,14 @@ jobs:
 
       - uses: ./.github/actions/setup-dotnet
         with:
-          dotnet-version: 10.0.x
+          dotnet-version: 11.0.x
 
       # The skip field insertion check rewrites E-AC-3 frames at the analyzer's block positions.
       - name: Build the CLI
         run: dotnet build --configuration Release src/Encspect.Cli
 
       - name: Cross-check the AC-3 fixtures
-        run: python3 scripts/fixtures/crosscheck_ac3_fixtures.py --analyzer src/Encspect.Cli/bin/Release/net10.0/encspect
+        run: python3 scripts/fixtures/crosscheck_ac3_fixtures.py --analyzer src/Encspect.Cli/bin/Release/net11.0/encspect
 
       # The decoder's samples against liba52's (called as a library, its source unread) and FFmpeg's: sample by sample on a copy of each
       # file with its dither flags cleared, by the energy of bands on the file as it is (docs/development.md, "AC-3 decoding").
@@ -2031,7 +2054,7 @@ jobs:
         run: dotnet build --configuration Release tests/Encspect.PcmDump
 
       - name: Cross-check the AC-3 decoder's PCM
-        run: python3 scripts/fixtures/crosscheck_ac3_pcm.py --encspect src/Encspect.Cli/bin/Release/net10.0/encspect
+        run: python3 scripts/fixtures/crosscheck_ac3_pcm.py --encspect src/Encspect.Cli/bin/Release/net11.0/encspect
 
       # Dolby's joint object coding test files (Dolby Digital Plus Online Delivery Kit v1.4.1) are for testing
       # playback products and are not ours to redistribute, so they are fetched and checked against their
@@ -2042,7 +2065,7 @@ jobs:
         run: python3 scripts/fixtures/check_eac3_samples.py .cache/eac3
 
       - name: Check the analyzer against the real E-AC-3 samples
-        run: python3 scripts/fixtures/check_eac3_samples.py --analyzer src/Encspect.Cli/bin/Release/net10.0/encspect .cache/eac3
+        run: python3 scripts/fixtures/check_eac3_samples.py --analyzer src/Encspect.Cli/bin/Release/net11.0/encspect .cache/eac3
 
       # What a job downloaded is kept whether it passes or not. A passing job saves the week's key (unless that key was restored
       # exactly); a failing or canceled one, which would otherwise lose its downloads, saves under a key of its own with the run ID
@@ -2106,7 +2129,7 @@ jobs:
 
       - uses: ./.github/actions/setup-dotnet
         with:
-          dotnet-version: 10.0.x
+          dotnet-version: 11.0.x
 
       # The real-sample checks below run the analyzer on the downloaded files.
       - name: Build the CLI
@@ -2133,7 +2156,7 @@ jobs:
         run: python3 scripts/fixtures/check_dts_hd_samples.py .cache/dts-hd
 
       - name: Check the analyzer against the real DTS-HD Master Audio samples
-        run: python3 scripts/fixtures/check_dts_hd_samples.py --analyzer src/Encspect.Cli/bin/Release/net10.0/encspect .cache/dts-hd
+        run: python3 scripts/fixtures/check_dts_hd_samples.py --analyzer src/Encspect.Cli/bin/Release/net11.0/encspect .cache/dts-hd
 
       # What a job downloaded is kept whether it passes or not. A passing job saves the week's key (unless that key was restored
       # exactly); a failing or canceled one, which would otherwise lose its downloads, saves under a key of its own with the run ID
@@ -2194,7 +2217,7 @@ jobs:
 
       - uses: ./.github/actions/setup-dotnet
         with:
-          dotnet-version: 10.0.x
+          dotnet-version: 11.0.x
 
       # The real-sample checks below run the analyzer, with decoding, on the downloaded files.
       - name: Build the CLI
@@ -2210,7 +2233,7 @@ jobs:
         run: python3 scripts/fixtures/check_truehd_samples.py .cache/truehd
 
       - name: Check the analyzer, with decoding, against the real TrueHD and MLP samples
-        run: python3 scripts/fixtures/check_truehd_samples.py --analyzer src/Encspect.Cli/bin/Release/net10.0/encspect .cache/truehd
+        run: python3 scripts/fixtures/check_truehd_samples.py --analyzer src/Encspect.Cli/bin/Release/net11.0/encspect .cache/truehd
 
   # The one check the ruleset requires, so it never lists job names. Every other job must be in needs
   # (CiWorkflowTests enforces it). always() keeps it running when a needed job fails or is canceled. Only

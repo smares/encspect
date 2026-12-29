@@ -184,7 +184,7 @@ public sealed partial class OpusParser
             }
 
             Node sizes = Add(node, "Packet Sizes", _wholePackets == 0 ? "none whole" : _sizesDiffer
-                ? $"{_smallest} to {_largest} bytes, {Math.Round(_bytes / (double)_wholePackets, 1, MidpointRounding.ToEven).ToString("F1", CultureInfo.InvariantCulture)} on average"
+                ? $"{_smallest} to {_largest} bytes, {DecimalRounding.Round(_bytes / (double)_wholePackets, 1).ToString("F1", CultureInfo.InvariantCulture)} on average"
                 : $"all {Count(_smallest, "byte", "bytes")}, as CBR encoding writes them", _sizesDiffer ? Explain.PacketSizes : Explain.PacketSizesConstant, Topics.BitrateModes);
 
             if (_frames > 0)
@@ -306,7 +306,7 @@ public sealed partial class OpusParser
                 foreach ((int kind, KindTally tally) in _extensionKinds)
                 {
                     Add(extensions, KindName(kind),
-                        $"{Count(tally.Packets, "packet", "packets")}, {Count(tally.Bytes, "byte", "bytes")} ({Math.Round(tally.Bytes * 100.0 / _bytes, 1, MidpointRounding.ToEven).ToString("F1", CultureInfo.InvariantCulture)}% of the packet bytes)",
+                        $"{Count(tally.Packets, "packet", "packets")}, {Count(tally.Bytes, "byte", "bytes")} ({DecimalRounding.Round(tally.Bytes * 100.0 / _bytes, 1).ToString("F1", CultureInfo.InvariantCulture)}% of the packet bytes)",
                         Explain.ExtensionKindShare, Topics.OpusExtensions);
                 }
 
@@ -344,7 +344,7 @@ public sealed partial class OpusParser
         }
 
         private static string Share(long count, long total, string singular, string plural) =>
-            $"{Count(count, singular, plural)} ({Math.Round(count * 100.0 / total, 1, MidpointRounding.ToEven).ToString("F1", CultureInfo.InvariantCulture)}%)";
+            $"{Count(count, singular, plural)} ({DecimalRounding.Round(count * 100.0 / total, 1).ToString("F1", CultureInfo.InvariantCulture)}%)";
 
         // The parent's ranges cut to the span of the audio packets: the stream's own nodes cover the headers too, and the ranges
         // of a node must reach from its first byte to its last.
@@ -629,7 +629,7 @@ public sealed partial class OpusParser
             double[] starts = Enumerable.Range(0, seconds.Count).Select(s => (double)s).ToArray();
             int[]? extensionSizes = _extensionsNode is not null ? ExtensionBytesPerPacket() : null;
             double[] rates = seconds
-                .Select(s => s.Samples > 0 ? Math.Round(s.Bits * (double)Rate / s.Samples / 1000, 1, MidpointRounding.ToEven) : 0)
+                .Select(s => s.Samples > 0 ? DecimalRounding.Round(s.Bits * (double)Rate / s.Samples / 1000, 1) : 0)
                 .ToArray();
             var bitrate = new Series("Bitrate", "kbps", SeriesAxis.FrameOffset, offsets, bitrates) { Description = SeriesText.Bitrate, Concept = GraphConcept.BitDistribution, Quantity = "Bitrate" };
             var series = new List<Series>

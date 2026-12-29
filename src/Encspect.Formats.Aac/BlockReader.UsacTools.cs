@@ -1083,6 +1083,7 @@ internal sealed partial class BlockReader
         int saved = bits.Narrow(end);
         int audioElements = _audioElementsRead;
         _audioElementsRead = 0;
+        _isFillCut = false;
         int slots = _store?.Slots ?? 0;
         int cuts = _cuts.Count;
         _tally = null;
@@ -1106,8 +1107,9 @@ internal sealed partial class BlockReader
         catch (Exception e) when (e is BlockError or BlockOverrun)
         {
             _tally = tally;
-            // An encoder may state too short a length (libxaac's does), which cuts a fill element off a unit whose audio is whole: that state is taken. A unit that breaks inside its audio is not.
-            if (_audioElementsRead < _setup.Usac!.Elements.Count(element => element.Kind != "EXT"))
+            // An encoder may state too short a length (libxaac's does), which cuts a fill element off a unit whose audio is whole: that state is taken. Damaged audio can also read to its end at a
+            // wrong place and break in what is then taken for a later element, so only a fill element cut in its own bytes counts; in doubt the unit's state is not taken.
+            if (!_isFillCut || _audioElementsRead < _setup.Usac!.Elements.Count(element => element.Kind != "EXT"))
             {
                 _store?.Truncate(slots);
                 _isPreRollLost = true;

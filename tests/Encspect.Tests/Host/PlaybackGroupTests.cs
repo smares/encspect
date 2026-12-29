@@ -67,7 +67,7 @@ public class PlaybackGroupTests
         ReportSummary summary = ReportSummary.From(report);
         var csv = new StringWriter();
         ReportCsvWriter.Write([report], csv);
-        Assert.Contains(Math.Round(summary.Duration!.Value, 3, MidpointRounding.ToEven).ToString("F3", CultureInfo.InvariantCulture), csv.ToString(), StringComparison.Ordinal);
+        Assert.Contains(DecimalRounding.Round(summary.Duration!.Value, 3).ToString("F3", CultureInfo.InvariantCulture), csv.ToString(), StringComparison.Ordinal);
 
         var json = new MemoryStream();
         ReportJsonWriter.Write([report], json);

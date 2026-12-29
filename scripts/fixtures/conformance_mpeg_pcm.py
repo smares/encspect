@@ -50,8 +50,8 @@ import minimp3_tool  # noqa: E402
 ROOT = HERE.parents[1]
 MANIFEST = ROOT / "tests" / "conformance" / "mpeg2-audio.json"
 MANIFEST_MPEG1 = ROOT / "tests" / "conformance" / "mpeg1-audio.json"
-DEFAULT_ANALYZER = ROOT / "src" / "Encspect.Cli" / "bin" / "Release" / "net10.0" / "encspect"
-DEFAULT_PCMDUMP = "dotnet " + str(ROOT / "tests" / "Encspect.PcmDump" / "bin" / "Release" / "net10.0" / "Encspect.PcmDump.dll")
+DEFAULT_ANALYZER = ROOT / "src" / "Encspect.Cli" / "bin" / "Release" / "net11.0" / "encspect"
+DEFAULT_PCMDUMP = "dotnet " + str(ROOT / "tests" / "Encspect.PcmDump" / "bin" / "Release" / "net11.0" / "Encspect.PcmDump.dll")
 
 
 SPEAKERS = {"front left": "l", "front right": "r", "front center": "c", "back left": "ls", "back right": "rs", "back center": "s", "LFE": "lfe"}
