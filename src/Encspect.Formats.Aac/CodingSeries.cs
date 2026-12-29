@@ -598,6 +598,8 @@ internal sealed class CodingRecorder(StreamSetup setup)
         }
 
         _pvc.Add(figures[Sbr.FigureUsacPvc] != 0 ? (byte)0 : (byte)1);
+        SbrChoices(figures);
+        _unitEnvelopes += figures[Sbr.FigureUsacPvc] == 0 ? figures[Sbr.FigureUsacEnvelopes] : 0;
         _unitPitch = Math.Max(_unitPitch, figures[Sbr.FigureUsacPitch]);
         _unitInterTes += figures[Sbr.FigureUsacInterTes];
         _unitInterTesEnvelopes += figures[Sbr.FigureUsacEnvelopes];
@@ -733,6 +735,18 @@ internal sealed class CodingRecorder(StreamSetup setup)
             }
         }
 
+        SbrChoices(figures);
+        if (figures[Sbr.FigurePsEnvelopes] >= 0)
+        {
+            _psEnvelopes.Values.Add((byte)figures[Sbr.FigurePsEnvelopes]);
+            _psBands.Values.Add((byte)CodingTally.PsBandClass(figures));
+            _psMixing.Values.Add((byte)figures[Sbr.FigurePsMixing]);
+            _psPhase.Values.Add((byte)figures[Sbr.FigurePsPhase]);
+        }
+    }
+
+    private void SbrChoices(ReadOnlySpan<int> figures)
+    {
         _unitTimeCoded += figures[Sbr.FigureTimeCoded];
         if (figures[Sbr.FigureCoupling] >= 0)
         {
@@ -745,14 +759,6 @@ internal sealed class CodingRecorder(StreamSetup setup)
             {
                 (_sbrLists ??= new()).Inverse.Values.Add((byte)mode);
             }
-        }
-
-        if (figures[Sbr.FigurePsEnvelopes] >= 0)
-        {
-            _psEnvelopes.Values.Add((byte)figures[Sbr.FigurePsEnvelopes]);
-            _psBands.Values.Add((byte)CodingTally.PsBandClass(figures));
-            _psMixing.Values.Add((byte)figures[Sbr.FigurePsMixing]);
-            _psPhase.Values.Add((byte)figures[Sbr.FigurePsPhase]);
         }
     }
 
