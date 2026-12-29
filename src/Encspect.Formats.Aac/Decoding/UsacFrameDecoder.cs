@@ -135,6 +135,8 @@ internal sealed class UsacFrameDecoder : IFrameDecoder
     // and an ACELP frame (the codebook search is the encoder's; the decoder builds the excitation and filters it); measured by DecoderWorkTests (usac-lpd-tcx, usac-lpd-acelp, usac-lpd-switched).
     private const int LpdAcelpUnits = 12;
     private const int LpdTcxUnits = 64;
+    // Building one trial decoder of the core, per line of a frame: its tables and transforms take about 0.3 to 0.5 ms for the pair.
+    private const int LpdTrialSetupUnits = 512;
     private readonly UsacLpd?[] _lpd;
     private readonly UsacLpdTrial?[] _lpdTrials;
     private readonly bool[] _isLpd;
@@ -760,7 +762,7 @@ internal sealed class UsacFrameDecoder : IFrameDecoder
             _preTaint[ch] = false;
             Array.Clear(_tail[ch]);
             _lpd[ch]?.Reset();
-            _lpdTrials[ch] = null;
+            _lpdTrials[ch]?.Reset();
         }
 
         Array.Clear(_isSavedLost);
@@ -1381,8 +1383,17 @@ internal sealed class UsacFrameDecoder : IFrameDecoder
             lpd.LoseTail();
         }
 
-        UsacLpdTrial trial = _lpdTrials[ch] ??= new UsacLpdTrial(_lines, _config.SampleRate);
-        bool isTried = trial.Prepare(lpd, _isAtStart[ch] || lpd.IsFromStartUp, _fail.IsUntrusted, _prevLpd[ch]);
+        // The trial decoders are built at the first loss that leaves the core something to end, so a stream without damage pays nothing for them.
+        bool isAtStart = _isAtStart[ch] || lpd.IsFromStartUp;
+        bool isDistrusted = lpd.TakeDistrusted();
+        UsacLpdTrial? trial = _lpdTrials[ch];
+        if (trial is null && isDistrusted && !isAtStart)
+        {
+            _context.AddTrialWork((long)TwinSpan.Twins * LpdTrialSetupUnits * _lines);
+            trial = _lpdTrials[ch] = new UsacLpdTrial(_lines, _config.SampleRate);
+        }
+
+        bool isTried = trial?.Prepare(lpd, isDistrusted, isAtStart, _fail.IsUntrusted, _prevLpd[ch]) == true;
         uint seed = _seed[ch];
         lpd.Decode(slot, ref _seed[ch], _prevLpd[ch], _tail[ch], _lastSequence[ch] == 2, output, _isAtStart[ch]);
         for (int i = 0; i < output.Length; i++)
@@ -1394,7 +1405,7 @@ internal sealed class UsacFrameDecoder : IFrameDecoder
         {
             _context.AddTrialWork(TwinSpan.Twins * LpdWork(slot));
             output.CopyTo(_lpdWritten);
-            trial.Compare(slot, seed, _prevLpd[ch], _tail[ch], _lastSequence[ch] == 2, _lpdWritten);
+            trial!.Compare(slot, seed, _prevLpd[ch], _tail[ch], _lastSequence[ch] == 2, _lpdWritten);
         }
 
         if (lpd.IsGainUnknown)

@@ -183,7 +183,9 @@ Measured, one damaged unit per run, lost and failed, against the decoder without
 | The same, failed unit | 358 | 0 / 0 | 2.40 / 60.72 | 1.68 / 4.96 |
 | The committed xHE-AAC fixtures | 4,286 | 3 / 3 | 0.17 / 5.63 | 0.17 / 5.63 |
 
-- The gain is in long runs of ACELP frames: the streams that left out up to a minute after a lost unit leave out under 2 s.
+- The largest values hold for the table's own cuts, and other cuts go higher: the review's sample of the same conformance streams (652 lost and 344 failed units) left out at most 3.1 s after a lost unit (61.8 s before) and 5.4 s after a failed one (61.0 s).
+- The gain is in long runs of ACELP frames: the streams that left out up to a minute after a lost unit leave out a few seconds at most.
+- The trial decoders are built at the first loss that leaves the core something to end, and their setup is charged to the trial budget: a stream without damage pays nothing for them.
 - On the committed files only `xaac-lpd-long.m4a` changes (72 cuts shorter, none longer; lost units: median 2.8 s before, 1.3 s now). The 3 cuts off are the same without the trials (`exhale-silent-lead.m4a`, unit 83; `xaac-fd-config-change.m4a`, unit 14) and are not of this core's wait.
 - On 20 uncommitted encodes of libxaac's encoder (speech, a steady tone, a quiet start and a silent middle, each with the linear prediction core alone, switched with the frequency domain core, with audio pre-roll, under SBR and under MPEG Surround; 800 cuts) none was off and none longer. With the linear prediction core alone or with pre-roll the median fell from 1.4 s to 1.0 s; the largest stayed 7.4 s (the first unit lost). The switched, SBR and MPEG Surround encodes did not change: the other core, SBR's and MPEG Surround's own waits decide there, and the steady tone settles before the trials agree.
 
