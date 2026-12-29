@@ -304,9 +304,9 @@ internal sealed class DamageBench
         return plain with { LargestInStep = best.Largest, Need = best.Need, LastPast = best.LastPast };
     }
 
-    // Monkey's Audio's frame CRC covers decoded audio, so its parser flags no frame: what shows the damage is what the decoder leaves out.
+    // A lossless decoder's checksums over decoded audio (Monkey's Audio, WavPack, mp3HD) flag no frame in the parser: what shows such a damage is what the decoder leaves out.
     private bool Reveals(Run damaged) => damaged.Frames.Count != _intact.Frames.Count || !Flagged(damaged).SequenceEqual(Flagged(_intact))
-        || (_codec == "monkeys-audio" && !damaged.LeftOut.SequenceEqual(_intact.LeftOut));
+        || (_bound == 0 && !damaged.LeftOut.SequenceEqual(_intact.LeftOut));
 
     // The decodes with only some of the flipped bits, of those sets that nothing shows (a bit in data no check covers, or two that cancel in a check's sum): what they give by
     // themselves is damage nothing reveals, whatever the other bits show. The flips are at most a few, so every set is tried.
