@@ -108,6 +108,8 @@ FIXTURE_DIFFERENCES = {
     "xaac-switched-random-access.m4a": "libxaac takes the SBR mode of a pair's second channel from the frame before (noise index one frame behind in every frame); the first channel is within 2 LSB, the second channel's difference lies in the band eSBR builds, as in xaac-switched.m4a",
     "xaac-switched-cut-preroll-one.m4a": "libxaac takes the SBR mode of a pair's second channel from the frame before (noise index one frame behind in every frame); outside the samples of LIBXAAC_START_UP the first channel is within 4 LSB (as in xaac-switched-random-access.m4a, which it is cut from)",
     "xaac-switched-cut-preroll.m4a": "libxaac takes the SBR mode of a pair's second channel from the frame before (noise index one frame behind in every frame); the first channel is within 2 LSB (as in xaac-switched-random-access.m4a, which it is cut from)",
+    "xaac-switched-preroll-ends-fd-lpd.m4a": "libxaac takes the SBR mode of a pair's second channel from the frame before (noise index one frame behind in every frame); outside the samples of LIBXAAC_START_UP the first channel is within 7 LSB (derived from xaac-switched-random-access.m4a)",
+    "xaac-switched-preroll-ends-fd-fd.m4a": "libxaac takes the SBR mode of a pair's second channel from the frame before (noise index one frame behind in every frame); the first channel is within 7 LSB (derived from xaac-switched-random-access.m4a)",
     "xaac-esbr-tools.m4a": "libxaac takes the SBR mode of a pair's second channel from the frame before (noise index one frame behind in every frame); the first channel is within 1 LSB, with bs_sbr_preprocessing and inter-TES in use",
 }
 
@@ -134,9 +136,11 @@ ANALYZER_NOTHING = {
 }
 
 # The positions of a fixture that rest on the stand-in filter of ISO/IEC 23003-3 7.13.12, which libxaac does not apply (docs/design/usac.md, "Where libxaac departs from the standard"):
-# name -> FIRST:END, left out of the comparison (the stale-entry rule: a file whose first channel meets the bound with them in fails the run). UsacLpdWithheldTests checks the filter itself.
+# and those of a first unit where libxaac windows the pre-roll's last unit with the next one's window slope, not its own (7.9.3.2, 7.9.3.3): name -> FIRST:END, left out of the comparison (the stale-entry rule: a file whose first channel meets the bound with them in fails the run). UsacLpdWithheldTests checks the filter itself.
 LIBXAAC_START_UP = {
     "xaac-switched-cut-preroll-one.m4a": "0:2048",
+    "xaac-switched-preroll-ends-fd-lpd.m4a": "0:4096",
+    "xaac-fd-preroll-cut-fill.m4a": "0:1024",
 }
 
 # The fixtures libxaac decodes nothing of where the analyzer decodes some, each with the reason. A listed file libxaac decodes, and an unlisted file it does not, fails the run.
@@ -238,7 +242,7 @@ def conformance_run(args, base, dump_command):
     for entry in entries:
         name = entry["file"]
         stream_file = base / name
-        stream_file.write_bytes(conformance.stream_bytes(found, entry))
+        stream_file.write_bytes(conformance.verified_bytes(found, entry))
         dump = base / "dump"
         subprocess.run(shlex.split(dump_command) + [str(dump), str(stream_file)], capture_output=True)
         manifest = dump / f"0000-{name}.pcm.json"

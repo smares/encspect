@@ -412,11 +412,35 @@ FIXTURES = [
      [stream("xHE-AAC (USAC)", 48000, 2, "Stereo", 2048, True, None)], {ASC + "/Audio Object Type": "42 (USAC)"}, [["aac.usac-preroll-unit-invalid", "an audio pre-roll element whose access unit breaks the syntax"]],
      {"skip": {"ffprobe": "ffmpeg 6.1 does not implement audio object type 42 and lists no stream; MP4Box lists the samples instead.",
                "faad": "faad2 2.11 does not read USAC configurations."}}),
+    ("xaac-switched-random-access-no-sbr", ".m4a", ["xaacenc", "-aot:42", "-usac:0", "-ccfl_idx:1", "-esbr:0", "-br:24000", "-rap:1000"],
+     [stream("xHE-AAC (USAC)", 16000, 1, "Mono", 1024, True, None)], {ASC + "/Audio Object Type": "42 (USAC)"}, [],
+     {"skip": {"ffprobe": "ffmpeg 6.1 does not implement audio object type 42 and lists no stream; MP4Box lists the samples instead.",
+               "faad": "faad2 2.11 does not read USAC configurations."}}),
+    ("xaac-fd-config-change", ".m4a", ["xaacenc", "-aot:42", "-usac:1", "-ccfl_idx:1", "-esbr:0", "-br:24000", "-rap:1000", "-nf:1"],
+     [stream("xHE-AAC (USAC)", 16000, 1, "Mono", 1024, True, None)], {ASC + "/Audio Object Type": "42 (USAC)"}, [["aac.usac-preroll-config-differs", "an audio pre-roll element whose UsacConfig differs from the one the stream is read with"]],
+     {"skip": {"ffprobe": "ffmpeg 6.1 does not implement audio object type 42 and lists no stream; MP4Box lists the samples instead.",
+               "faad": "faad2 2.11 does not read USAC configurations."}}),
+    ("xaac-fd-preroll-cut-fill", ".m4a", ["xaacenc", "-aot:42", "-usac:1", "-ccfl_idx:1", "-esbr:0", "-br:64000", "-rap:1000"],
+     [stream("xHE-AAC (USAC)", 16000, 1, "Mono", 1024, True, None)], {ASC + "/Audio Object Type": "42 (USAC)"}, [["aac.usac-preroll-unit-invalid", "an audio pre-roll element whose access unit breaks the syntax"]],
+     {"skip": {"ffprobe": "ffmpeg 6.1 does not implement audio object type 42 and lists no stream; MP4Box lists the samples instead.",
+               "faad": "faad2 2.11 does not read USAC configurations."}}),
+    ("xaac-fd-preroll-cut-audio", ".m4a", ["xaacenc", "-aot:42", "-usac:1", "-ccfl_idx:1", "-esbr:0", "-br:64000", "-rap:1000"],
+     [stream("xHE-AAC (USAC)", 16000, 1, "Mono", 1024, True, None)], {ASC + "/Audio Object Type": "42 (USAC)"}, [["aac.usac-preroll-unit-invalid", "an audio pre-roll element whose access unit breaks the syntax"]],
+     {"skip": {"ffprobe": "ffmpeg 6.1 does not implement audio object type 42 and lists no stream; MP4Box lists the samples instead.",
+               "faad": "faad2 2.11 does not read USAC configurations."}}),
     ("xaac-switched-cut-preroll", ".m4a", ["make_usac_fixtures.py", "--derive", "xaac-switched-random-access"],
      [stream("xHE-AAC (USAC)", 48000, 2, "Stereo", 2048, True, None)], {ASC + "/Audio Object Type": "42 (USAC)"}, [],
      {"skip": {"ffprobe": "ffmpeg 6.1 does not implement audio object type 42 and lists no stream; MP4Box lists the samples instead.",
                "faad": "faad2 2.11 does not read USAC configurations."}}),
     ("xaac-switched-cut-preroll-one", ".m4a", ["make_usac_fixtures.py", "--derive", "xaac-switched-random-access"],
+     [stream("xHE-AAC (USAC)", 48000, 2, "Stereo", 2048, True, None)], {ASC + "/Audio Object Type": "42 (USAC)"}, [],
+     {"skip": {"ffprobe": "ffmpeg 6.1 does not implement audio object type 42 and lists no stream; MP4Box lists the samples instead.",
+               "faad": "faad2 2.11 does not read USAC configurations."}}),
+    ("xaac-switched-preroll-ends-fd-fd", ".m4a", ["make_usac_fixtures.py", "--derive", "xaac-switched-random-access"],
+     [stream("xHE-AAC (USAC)", 48000, 2, "Joint stereo", 2048, True, None)], {ASC + "/Audio Object Type": "42 (USAC)"}, [],
+     {"skip": {"ffprobe": "ffmpeg 6.1 does not implement audio object type 42 and lists no stream; MP4Box lists the samples instead.",
+               "faad": "faad2 2.11 does not read USAC configurations."}}),
+    ("xaac-switched-preroll-ends-fd-lpd", ".m4a", ["make_usac_fixtures.py", "--derive", "xaac-switched-random-access"],
      [stream("xHE-AAC (USAC)", 48000, 2, "Stereo", 2048, True, None)], {ASC + "/Audio Object Type": "42 (USAC)"}, [],
      {"skip": {"ffprobe": "ffmpeg 6.1 does not implement audio object type 42 and lists no stream; MP4Box lists the samples instead.",
                "faad": "faad2 2.11 does not read USAC configurations."}}),
@@ -728,6 +752,16 @@ def description(command, name=None):
     if command[0] == "xaacenc" and name == "xaac-mps212-lpd":
         return (f"{' '.join(command)} on a synthetic three-second stereo signal (make_usac_fixtures.py: noise, tones and clicks): MPEG Surround 2-1-2 on the linear prediction domain core with a random access "
                 "point every second; UsacStartUpIndependenceTests cuts it at its access units 43 and 44; the encoder's output differs from run to run, so this file is committed.")
+    if command[0] == "xaacenc" and name == "xaac-switched-random-access-no-sbr":
+        return (f"{' '.join(command)} on a synthetic three-second voiced signal at 16 kHz (make_usac_fixtures.py: harmonics of a swinging pitch, gated, in noise): both cores without SBR with a random access "
+                "point every second (access units 14, 28 and 42 carry pre-roll units); MeasuredBoundTests damages units of it; the encoder's output differs from run to run, so this file is committed.")
+    if command[0] == "xaacenc" and name == "xaac-fd-config-change":
+        return (f"{' '.join(command)}, and the same with -nf:0 from its access unit 14 (numbers count from 0) on, on the same synthetic three-second voiced signal at 16 kHz (make_usac_fixtures.py, JOINED): "
+                "the configuration changes (noise filling) at a unit that states it in its audio pre-roll; MeasuredBoundTests damages that unit; the encoder's output differs from run to run, so this file is committed.")
+    if command[0] == "xaacenc" and name.startswith("xaac-fd-preroll-cut-"):
+        cut = "a fill element only, so its audio is whole and the analyzer starts from it" if name.endswith("-fill") else "a channel element, so its audio is not and the analyzer leaves the first unit out of the measurements"
+        return (f"{' '.join(command)} on a synthetic three-second voiced signal at 16 kHz, eight access units from the one at a random access point on (make_usac_fixtures.py, CUT): in this committed file a pre-roll "
+                f"access unit's auLen ends inside {cut}; the encoder's output differs from run to run, so this file is committed.")
     if command[0] == "xaacenc" and name == "xaac-switched-random-access":
         return (f"{' '.join(command)} on a synthetic three-second stereo signal (make_usac_fixtures.py: noise, tones and clicks): both cores with a random access point every second, so the 46th "
                 "access unit is independent and carries two pre-roll access units, the first of the frequency domain core, which the analyzer reports as breaking the syntax. Observed in this file, written by xaacenc of libxaac at commit 2fbadd57bca4: each pre-roll access unit's auLen equals the size of the unit before the independent one (512 bytes), the frequency domain unit reads to its end only with more bytes than that (zero-padded, other such files complete after 10 to 46 more), and the analyzer reads the unit as cut off inside its auLen (ISO/IEC 23003-3 Table 71 and 7.18.2); the other files of this encoder were not examined beyond that; the encoder's output differs from run to run, so this file is committed and the two "
@@ -738,6 +772,10 @@ def description(command, name=None):
     if command[0] == "make_usac_fixtures.py" and name == "xaac-switched-cut-preroll-one":
         return ("xaac-switched-random-access.m4a cut at its access unit 45 (the 46th; numbers count from 0) with a one-unit pre-roll, its access unit 43 (a linear prediction unit stating Previous Core 1; make_usac_fixtures.py --derive): "
                 "the first access unit depends on state before the pre-roll that the pre-roll does not rebuild, so it starts from the stand-in filter of ISO/IEC 23003-3 7.13.12: written, and what may depend on it is left out of the measurements (start-up filter, decode.preroll-state-unknown).")
+    if command[0] == "make_usac_fixtures.py" and name.startswith("xaac-switched-preroll-ends-fd-"):
+        unit = "45 (linear prediction)" if name.endswith("lpd") else "0 (frequency domain)"
+        return (f"xaac-switched-random-access.m4a's access units from its unit {unit} on, five of them, with that unit's pre-roll rebuilt from its access units 43 (a linear prediction unit stating Previous Core 1) and 2 "
+                "(a frequency domain unit; make_usac_fixtures.py --derive): the frequency domain frame ends what the first leaves unknown, so only what eSBR carries over is left out (start-up filter) and there is no finding (numbers count from 0).")
     if command[0] == "make_usac_fixtures.py" and command[-1] == "xaac-lpd-random-access":
         return ("xaac-lpd-random-access.m4a cut at its 46th access unit, the independent one that carries pre-roll units, whose pre-roll units are replaced by copies of the two access units before it "
                 "(make_usac_fixtures.py --derive), as the pre-roll of a stream made for random access holds: the first of them starts from a filter that is not in the file (Previous Core 1). The first "

@@ -174,6 +174,15 @@ internal sealed class UsacLpd
         _isThresholdLost = true;
     }
 
+    // The filter and the excitation and synthesis memory are unknown from here on, as after a gap.
+    public void DistrustMemory()
+    {
+        _isKnown = false;
+        _isMemoryTainted = true;
+        _isTailTainted = true;
+        _cleanSamples = 0;
+    }
+
     // The state of a decoder that starts, or starts again after a gap: as libxaac's at the start of a stream (ixheaacd_init_acelp_data).
     public void Reset()
     {
@@ -256,11 +265,8 @@ internal sealed class UsacLpd
     public void Taint()
     {
         IsFromFailure |= _isKnown && !_isMemoryTainted && _carry == 0;
-        _isKnown = false;
-        _isMemoryTainted = true;
-        _isTailTainted = true;
+        DistrustMemory();
         _isTailOfFailure = true;
-        _cleanSamples = 0;
     }
 
     // Whether a subframe of the ACELP frame whose pitch lags start at pitchAt reads further back than the samples since the last tainted one: its lag, and two subframes for the interpolation
