@@ -477,6 +477,24 @@ public class MpegAudioDamagedUnitsTests
         static long[] Offsets(Report report) => [.. report.Streams.SelectMany(s => s.Nodes).SelectMany(n => n.Children).Where(n => n.Kind == NodeKind.Frame).Select(n => n.Offset)];
     }
 
+    // A mono Layer I frame of 384 kbps with allocation 15 in subband 0 and nothing else. Xing's frames have zero bits where its 16-bit samples would be; samples that are
+    // there have ones, and the frame is then read as other decoders read it.
+    [Theory]
+    [InlineData(0x00, "Forbidden, without samples")]
+    [InlineData(0x55, "Forbidden")]
+    public void Allocation15IsReadWithoutSamplesOnlyWhereTheirBitsAreZero(byte sample, string value)
+    {
+        byte[] frame = [0xFF, 0xFF, 0xC0, 0xC0, 0xF0, .. new byte[412]];
+        // Past the 128 bits of allocation and the scalefactor: byte 21 starts 4 bits before the second sample.
+        frame.AsSpan(21, 20).Fill(sample);
+        byte[] data = [.. frame, .. frame, .. frame];
+
+        (Report report, _) = Analyze("allocation.mp1", data);
+
+        Node allocation = Walk(report.Root).First(n => n.Name == "Channel 0");
+        Assert.Equal(value, allocation.Value!.ToString());
+    }
+
     // A damaged mp3PRO element lies in the bytes of a frame before the one it belongs to: the frame that holds its start is left out whole, core included.
     [Fact]
     public void TheFrameThatHoldsADamagedMp3ProElementIsLeftOut()

@@ -5,8 +5,10 @@ namespace Encspect.Formats.MpegAudio;
 // Layer I audio data (ISO/IEC 11172-3 2.4.1.5 and 2.4.2.5): a 4-bit allocation per subband and
 // channel, one per subband above the joint stereo bound, a 6-bit scalefactor per allocated subband
 // and channel, then twelve samples of allocation + 1 bits per allocated subband, one set above the
-// bound. Allocation 15 is forbidden; libmad rejects the frame, mpg123 reads 16-bit samples, as
-// here. Whatever follows the samples is ancillary data.
+// bound. Allocation 15 is forbidden (it would let samples emulate the sync word); libmad rejects the
+// frame, mpg123 reads 16-bit samples, as here. Xing's encoder writes a scalefactor for it and no
+// samples, and leaves the room of 16-bit samples as zero bits (IsEmptyAllocation15); such a frame is
+// read so. Whatever follows the samples is ancillary data.
 internal sealed class Layer1AudioData
 {
     public const int Subbands = 32;
@@ -45,8 +47,12 @@ internal sealed class Layer1AudioData
 
     public int End { get; private set; }
 
+    // Allocation 15 stands for no samples in this frame.
+    public bool HasEmptyAllocation15 { get; private set; }
+
     // data starts at the frame header and must reach at least to the end of the scalefactors.
-    public static Layer1AudioData Read(byte[] data, MpegHeader header)
+    // hasEmptyAllocation15: what a read of the whole frame found, where data holds less of it now.
+    public static Layer1AudioData Read(byte[] data, MpegHeader header, bool hasEmptyAllocation15 = false)
     {
         int channels = header.IsMono ? 1 : 2;
         int bound = header.ChannelModeBits == 1 ? (header.ModeExtension + 1) * 4 : Subbands;
@@ -88,17 +94,46 @@ internal sealed class Layer1AudioData
 
         audio.SampleStart = bits.Position;
         int granule = 0;
+        int forbidden = 0;
         for (int sb = 0; sb < Subbands; sb++)
         {
             for (int ch = 0; ch < (sb < bound ? channels : 1); ch++)
             {
                 int allocation = audio.Allocation[ch, sb];
                 granule += allocation == 0 ? 0 : allocation + 1;
+                forbidden += allocation == ForbiddenAllocation ? 1 : 0;
             }
+        }
+
+        audio.HasEmptyAllocation15 = hasEmptyAllocation15 || IsEmptyAllocation15(data, audio.SampleStart, granule, forbidden);
+        if (audio.HasEmptyAllocation15)
+        {
+            granule -= forbidden * (ForbiddenAllocation + 1);
         }
 
         audio.End = audio.SampleStart + (12 * granule);
         return audio;
+    }
+
+    // The sign of Xing's frames: the samples fit the frame with 16 bits for each allocation of 15, and as many bits as those samples would take are zero before that end. A
+    // 16-bit sample is 0 only at negative full scale, so samples that are there leave no such run. granule: the bits of one time slot's samples, 15 counted as 16.
+    public static bool IsEmptyAllocation15(ReadOnlySpan<byte> frame, int sampleStart, int granule, int forbidden)
+    {
+        long end = sampleStart + (12L * granule);
+        if (forbidden == 0 || end > frame.Length * 8L)
+        {
+            return false;
+        }
+
+        for (long at = end - (12L * (ForbiddenAllocation + 1) * forbidden); at < end; at++)
+        {
+            if ((frame[(int)(at / 8)] & (0x80 >> (int)(at % 8))) != 0)
+            {
+                return false;
+            }
+        }
+
+        return true;
     }
 
     public IEnumerable<(int Channel, int Subband)> Coded()
@@ -130,7 +165,7 @@ internal sealed class Layer1AudioData
                 NodeValue text = value switch
                 {
                     0 => "None",
-                    ForbiddenAllocation => "Forbidden",
+                    ForbiddenAllocation => HasEmptyAllocation15 ? "Forbidden, without samples" : "Forbidden",
                     _ => NodeValue.Integer(value + 1, "bits per sample"),
                 };
                 subband.Add(AllocationNode(frameOffset, ch, sb, text));

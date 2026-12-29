@@ -190,6 +190,23 @@ public partial class MeasuredBoundTests(ITestOutputHelper output)
     [InlineData("asf/external-windows-wma92lossless-stereo-44k-16.wma", "wma-lossless", DamageKind.FailedPacket, 14, 48387)]
     // WMA Lossless: after a lost frame a frame of raw samples read from bits that are no frame start was written, the decoder not yet waiting for a seekable packet.
     [InlineData("asf/external-windows-wma92lossless-stereo-44k-16-latency-enc100.wma", "wma-lossless", DamageKind.FailedPacket, 17, 4955)]
+    // Intensity stereo positions from before two lost frames, in a granule whose channels differ in block type: no check can show it.
+    [InlineData("mpeg-audio/mp3hd/built-mp3hd-block-types-st48.mp3", "mp3hd", DamageKind.ZeroedUnit, 2, 0, 5)]
+    [InlineData("mpeg-audio/mp3hd/built-mp3hd-block-types-st48.mp3", "mp3hd", DamageKind.ZeroedUnit, 4, 0, 5)]
+    // Free format: a zeroed frame before the last one, which the frame before it took in, is no change of the frame length.
+    [InlineData("mpeg-audio/external-lame-free-format.mp3", "mpeg-audio", DamageKind.ZeroedUnit, 18, 0, 20)]
+    // The same a frame earlier: three headers are left at the new spacing, and the frame of the last is cut at the end.
+    [InlineData("mpeg-audio/external-lame-free-format-640.mp3", "mpeg-audio", DamageKind.ZeroedUnit, 17, 0, 19)]
+    // Positions a damaged frame wrote, read by a later granule.
+    [InlineData("mpeg-audio/mp3hd/built-mp3hd-block-types-st48.mp3", "mp3hd", DamageKind.FlippedUnit, 6, 1062)]
+    [InlineData("mpeg-audio/mp3hd/built-mp3hd-block-types-st48.mp3", "mp3hd", DamageKind.FlippedUnit, 6, 249)]
+    [InlineData("mpeg-audio/mp3hd/built-mp3hd-block-types-st48.mp3", "mp3hd", DamageKind.FlippedUnit, 6, 271)]
+    [InlineData("mpeg-audio/mp3hd/built-mp3hd-block-types-st48.mp3", "mp3hd", DamageKind.FlippedUnit, 6, 464)]
+    [InlineData("mpeg-audio/mp3hd/built-mp3hd-block-types-st48.mp3", "mp3hd", DamageKind.FlippedUnit, 6, 2935)]
+    [InlineData("mpeg-audio/mp3hd/built-mp3hd-block-types-st48.mp3", "mp3hd", DamageKind.FlippedUnit, 9, 2176)]
+    [InlineData("mpeg-audio/mp3hd/built-mp3hd-block-types-st48.mp3", "mp3hd", DamageKind.FlippedUnit, 9, 1243)]
+    [InlineData("mpeg-audio/mp3hd/built-mp3hd-block-types-st48.mp3", "mp3hd", DamageKind.FlippedUnit, 9, 217)]
+    [InlineData("mpeg-audio/mp3hd/built-mp3hd-block-types-st48.mp3", "mp3hd", DamageKind.FlippedUnit, 9, 1620)]
     // mp3HD: two of the four flipped bits cancel in a granule check's sum, so that what they give is damage nothing shows.
     [InlineData("mpeg-audio/mp3hd/external-mp3hd-comment-mo44-cbr64.mp3", "mp3hd", DamageKind.FlippedUnit, 3, 68806)]
     // WavPack: a flipped block index, which no CRC covers, places the block before what is written, where the measurements stop.
@@ -245,6 +262,23 @@ public partial class MeasuredBoundTests(ITestOutputHelper output)
         var bench = new DamageBench("external-xing-layer1.mp1", file, "mpeg-audio") { Bits = [14, 19] };
 
         DamageOutcome outcome = bench.Apply(new Damage(DamageKind.FlippedUnit, 168, 0));
+
+        Assert.True(outcome.LargestInStep <= DamageRule.MaximumLsb, string.Create(CultureInfo.InvariantCulture, $"{outcome.LargestInStep:F1} LSB off"));
+    }
+
+    // The MP3 frames of the built mp3HD file without its tag: granules whose channels differ in block type read intensity stereo positions the right channel's
+    // scalefactors do not give, which earlier granules, lost ones among them, must not fill.
+    [Theory]
+    [InlineData(DamageKind.ZeroedUnit, 5, 6)]
+    [InlineData(DamageKind.ZeroedUnit, 6, 7)]
+    [InlineData(DamageKind.ZeroedUnit, 11, 0)]
+    internal void WhatIsMeasuredAfterLostFramesBesideAChangeOfBlockTypeIsTheUndamagedDecode(DamageKind kind, int unit, int second)
+    {
+        byte[] file = File.ReadAllBytes(Path.Combine(Fixtures.FixtureDirectory, "mpeg-audio/mp3hd/built-mp3hd-block-types-st48.mp3"));
+        int tag = 10 + ((file[6] << 21) | (file[7] << 14) | (file[8] << 7) | file[9]);
+        var bench = new DamageBench("built-mp3hd-block-types-st48-core.mp3", file[tag..], "mpeg-audio");
+
+        DamageOutcome outcome = bench.Apply(new Damage(kind, unit, 0, second));
 
         Assert.True(outcome.LargestInStep <= DamageRule.MaximumLsb, string.Create(CultureInfo.InvariantCulture, $"{outcome.LargestInStep:F1} LSB off"));
     }

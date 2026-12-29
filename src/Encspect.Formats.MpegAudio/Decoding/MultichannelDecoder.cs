@@ -31,8 +31,11 @@ internal sealed class MultichannelDecoder
     private readonly float[] _predictionHistory = new float[2 * 8 * PredictionHistory];
     private readonly Layer12Scale _fallback = new();
 
-    public MultichannelDecoder(MultichannelPlan plan)
+    private readonly bool _usesRealBitrateTables;
+
+    public MultichannelDecoder(MultichannelPlan plan, bool usesRealBitrateTables)
     {
+        _usesRealBitrateTables = usesRealBitrateTables;
         _plan = plan;
         _configuration = $"{(plan.HasCenter ? 3 : 2)}{(plan.Surround is 1 or 2 ? plan.Surround : 0)}";
         _histories = new float[(plan.FullChannels + 1) / 2][];
@@ -89,7 +92,11 @@ internal sealed class MultichannelDecoder
     private (Layer12Scale, Layer2Multichannel) ReadAgain(MpegHeader header, ReadOnlySpan<byte> frame)
     {
         MultichannelPlan.FramesReadAgain++;
-        header = header.WithFrameLength(frame.Length);
+        if (_usesRealBitrateTables)
+        {
+            header = header.WithFrameLength(frame.Length);
+        }
+
         if (!_fallback.Read(header, frame))
         {
             throw new InvalidDataException("The allocation and scalefactors run past the frame");
