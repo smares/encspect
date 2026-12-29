@@ -1196,7 +1196,14 @@ MP3HD_GUESS = "EncSpot guesses from the habits of the frames; the analyzer names
 
 # MP3+V files carry no encoder signature that either reads by; EncSpot guesses from the habits of the frames.
 PLUSV_GUESS = "EncSpot guesses from the habits of the frames; the file has no signature from which the analyzer names an encoder"
+# LAmPE writes no tag and no string, so EncSpot names it from habits of its frames.
+LAMPE_GUESS = "LAmPE writes no tag or string: EncSpot guesses an encoder from the frames' habits, and the analyzer names only what carries mp3PRO"
+
 ENCSPOT_ENCODER_DIFFERENCES = {
+    "external-lampe-mp3pro-cbr32-mono": ("FhG (fastenc, low quality mode)", LAMPE_GUESS),
+    "external-lampe-mp3pro-cbr48-lc-stereo": ("FhG (fastenc, low quality mode)", LAMPE_GUESS),
+    "external-lampe-mp3pro-cbr64-stereo": ("FhG (fastenc, low quality mode)", LAMPE_GUESS),
+    "external-lampe-mp3pro-cbr96-48k-crc": ("FhG (ACM or producer pro)", LAMPE_GUESS),
     "external-mp3hd-noise-st32-cbr320": ("dist10 encoder or other encoder", MP3HD_GUESS),
     "external-mp3hd-st44-cbr128": ("Gogo (before 3.0)", MP3HD_GUESS),
     "external-mp3hd-st44-title": ("Gogo (before 3.0)", MP3HD_GUESS),

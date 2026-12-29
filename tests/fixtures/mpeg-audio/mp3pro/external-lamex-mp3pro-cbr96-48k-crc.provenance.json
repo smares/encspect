@@ -1,0 +1,33 @@
+{
+ "description": "An encode of LAME-X 4.1.1 (--mp3pro -b96 -p) of 38,401 samples per channel, 2 channels at 48000 Hz: a 48 kHz source with a CRC-16 on every frame. A VBRI header and a VBRX header in the first frame.",
+ "encoder": {
+  "tool": "LAME-X (LAME eXtended 4.1), Poikosoft's fork of LAME, LGPL, built from its Autotools sources and run as a black box (only --help was read)",
+  "repository": "https://github.com/jukkapoiko/lame-x-mp3-mp3pro-encoder-poikosoft",
+  "tag": "LAME-X-4.1.1",
+  "commit": "c1ece112060e0c2bcf6432d5598eb3bae0d1931b",
+  "source_tree_sha256": "1b8b358a1c9310fd4519a963a9c328662c31f49ad88cb6d6b76a9f3f08f333b6",
+  "binary_sha256": "c9c6e8e0254ee47272dc5cef34fbef98cb655a7a03cccc6cc0c13cff79118c46",
+  "command": [
+   "lame",
+   "-S",
+   "--mp3pro",
+   "-b96",
+   "-p",
+   "<source>.wav",
+   "external-lamex-mp3pro-cbr96-48k-crc.mp3"
+  ]
+ },
+ "input": {
+  "name": "st48-brief.wav",
+  "frames": 38401,
+  "channels": 2,
+  "rate": 48000,
+  "sha256": "7f955e1ca56a9c904a1ba60c710fd045a7495139b12fed9fa79e62f3d66362c8",
+  "generator": "source_wave() in make_vbrx_fixtures.py: tones at 440 Hz (+110 Hz per channel) and 3 kHz with seeded noise"
+ },
+ "file": {
+  "bytes": 10944,
+  "sha256": "b82d863a22208a4038dd602fcd76768d32154ae6edc7b01e8471171b84d811b4"
+ },
+ "reproducible": true
+}
