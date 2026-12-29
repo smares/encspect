@@ -1058,7 +1058,7 @@ internal static class Reader
         s.SetPasses = Math.Max(s.SetPasses, s.BlockPasses);
         if (!header.IsMono && s.SetStereoCodes.Count < State.MaxSetBlocks)
         {
-            s.SetStereoCodes.Add((header.Flags & BlockHeader.JointStereoFlag) != 0 ? (byte)1 : (byte)0);
+            s.SetStereoCodes.Add(State.StereoCodeOf(header));
         }
 
         s.SetChannels += header.IsMono ? 1 : 2;
