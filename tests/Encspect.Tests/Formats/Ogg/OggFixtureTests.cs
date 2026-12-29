@@ -187,7 +187,7 @@ public class OggFixtureTests
             Node statistics = stream.Children.Single(c => c.Kind == NodeKind.Statistics);
             foreach (JsonProperty field in codec.GetProperty("statistics").EnumerateObject())
             {
-                string? value = Fixtures.Resolve(statistics, field.Name).FirstOrDefault()?.Value?.ToString();
+                string? value = Fixtures.StatedText(Fixtures.Resolve(statistics, field.Name).FirstOrDefault()?.Value);
                 Assert.True(field.Value.GetString() == value, $"{where}: statistics {field.Name} is \"{value}\", expected \"{field.Value.GetString()}\"");
             }
 
@@ -307,7 +307,7 @@ public class OggFixtureTests
     internal static Node? Find(Node node, string name) =>
         node.Name == name ? node : node.Children.Select(c => Find(c, name)).FirstOrDefault(n => n is not null);
 
-    internal static string? Field(Node node, string name) => node.Children.FirstOrDefault(c => c.Name == name)?.Value?.ToString();
+    internal static string? Field(Node node, string name) => Fixtures.StatedText(node.Children.FirstOrDefault(c => c.Name == name)?.Value);
 
     internal static string Count(int count, string singular, string plural) => $"{count} {(count == 1 ? singular : plural)}";
 
