@@ -44,7 +44,8 @@ def fetch():
     return binary
 
 
-# Uzura1 (2002), the same author's Layer I encoder, from Rarewares' ReallyRareWares too. It prints no version.
+# Uzura1 (2002), the same author's Layer I encoder, from Rarewares' ReallyRareWares too. It prints no version. Its archive holds only uzura1.exe and no license text: what it writes is committed
+# as test files; the program is fetched here and not committed or passed on.
 LAYER1_ARCHIVE = "uzura1.zip"
 LAYER1_SHA256 = "fca04fe2043b51febecba2c625bc42e89454029f31f1e48c6f9f2c74a0c8dfcf"
 LAYER1_ADDRESSES = ["https://www.rarewares.org/rrw/files/mpeg/uzura1.zip"]

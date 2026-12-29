@@ -1,6 +1,6 @@
 """CDex's mp2enc 0.10 (2002), Albert Faber's Layer II encoder forked from tooLAME, as the command-line program Rarewares' ReallyRareWares offers, run with Wine.
 
-The archive (mp2enc.zip) holds only mp2enc.exe. What it writes is committed as test files, the program is not. The archive is checked against a pinned SHA-256 and unpacked into .cache/encoders.
+The archive (mp2enc.zip) holds only mp2enc.exe and no license text. What it writes is committed as test files; the program is fetched here and not committed or passed on. The archive is checked against a pinned SHA-256 and unpacked into .cache/encoders.
 """
 
 import hashlib
