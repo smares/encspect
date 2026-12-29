@@ -1,6 +1,6 @@
 """Builds libebur128 as a black-box tool for the loudness cross-checks (docs/design/spectral-analysis.md, "Cross-checks").
 
-libebur128 (Jan Kokemuller, MIT) is cloned at its pinned tag, the commit is checked, and its single source file is compiled with ebur128_driver.c, a
+libebur128 (Jan Kokemuller, MIT) is fetched at the commit of its tag v1.2.6 (from the private repository's copy where the repository does not serve it), and its single source file is compiled with ebur128_driver.c, a
 small program of Encspect's own that calls the library's public API and prints the figures. The source is neither committed nor followed by Encspect's
 code; the program is a tool the cross-check runs, as mp3guessenc is. Needs git and a C compiler.
 
@@ -11,25 +11,30 @@ import pathlib
 import subprocess
 import sys
 
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
+import downloads  # noqa: E402
+
 REPOSITORY = "https://github.com/jiixyj/libebur128"
-TAG = "v1.2.6"
-COMMIT = "67b33abe1558160ed76ada1322329b0e9e058b02"
+COMMIT = "67b33abe1558160ed76ada1322329b0e9e058b02"  # tag v1.2.6
+NAME = f"libebur128-{COMMIT[:12]}"
 ROOT = pathlib.Path(__file__).resolve().parents[2]
 
 
+def pins():
+    # The private repository's copy is a git bundle of the commit, for when the repository is gone.
+    return [downloads.pin("decoders", "libebur128", REPOSITORY, COMMIT,
+                          "9d3a11aeb137c93b35cb9ee9beb21752937c2dd798ca40876fdcbfe9dc35d2ea")]
+
+
 def build(directory):
-    """The path of the built ebur128_driver; clones and compiles only when it is not there."""
+    """The path of the built ebur128_driver; fetches and compiles only when it is not there."""
     directory = pathlib.Path(directory)
     driver = directory / "ebur128_driver"
     if driver.exists():
         return driver
     source = directory / "libebur128"
     directory.mkdir(parents=True, exist_ok=True)
-    if not source.exists():
-        subprocess.run(["git", "-c", "advice.detachedHead=false", "clone", "--quiet", "--depth", "1", "--branch", TAG, REPOSITORY, str(source)], check=True)
-    commit = subprocess.run(["git", "-C", str(source), "rev-parse", "HEAD"], capture_output=True, text=True, check=True).stdout.strip()
-    if commit != COMMIT:
-        sys.exit(f"libebur128 {TAG} is commit {commit}, the cross-check is pinned to {COMMIT}.")
+    pins()[0].fetch(source)
     subprocess.run(["gcc", "-O2", "-I", str(source / "ebur128"), "-I", str(source / "ebur128" / "queue"), str(source / "ebur128" / "ebur128.c"),
                     str(ROOT / "scripts" / "fixtures" / "ebur128_driver.c"), "-lm", "-o", str(driver)], check=True)
     return driver

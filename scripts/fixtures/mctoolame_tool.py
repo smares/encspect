@@ -42,11 +42,13 @@ import downloads
 URL = "https://sourceforge.net/projects/mctoolame/files/mctoolame/mctoolame-01a/mctoolame-01a.tgz/download"
 CACHE = pathlib.Path(__file__).resolve().parents[2] / ".cache" / "encoders"
 SHA256 = "e280e711a1402aaa1c45f8a9739b6f8d0ed5d590110579275c52c50c101ed905"
-ADDRESSES = [URL, "https://downloads.sourceforge.net/project/mctoolame/mctoolame/mctoolame-01a/mctoolame-01a.tgz"]
+ADDRESSES = [URL, "https://downloads.sourceforge.net/project/mctoolame/mctoolame/mctoolame-01a/mctoolame-01a.tgz",
+             downloads.private("mirrors/tools/encoders/mctoolame-01a.tgz")]
 
 TABLES_URL = "https://sourceforge.net/projects/toolame/files/toolame%200.2/02a/toolame-02a.tar.gz/download"
 TABLES_SHA256 = "dda9f8ac514d82651970cc4b0e7879051842337ec8e2f9bd9bff6f3c7247eb8d"
-TABLES_ADDRESSES = [TABLES_URL, "https://downloads.sourceforge.net/project/toolame/toolame%200.2/02a/toolame-02a.tar.gz"]
+TABLES_ADDRESSES = [TABLES_URL, "https://downloads.sourceforge.net/project/toolame/toolame%200.2/02a/toolame-02a.tar.gz",
+                    downloads.private("mirrors/tools/encoders/toolame-02a.tar.gz")]
 
 # The 80-bit sample rate field of the author's 44.1 kHz AIFF, as it stands in that file.
 RATE_FIELD = bytes.fromhex("00800000442c07020028")

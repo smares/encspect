@@ -31,6 +31,7 @@ SHA256 = "28bebf095d82cc641c126c934c54690def60090f13a3ca6cdb17f671f1fd91f6"
 ADDRESSES = [
     f"http://archive.ubuntu.com/ubuntu/pool/universe/g/gpac/{ARCHIVE}",
     f"https://launchpad.net/ubuntu/+archive/primary/+sourcefiles/gpac/{VERSION}+dfsg1-3.1build2/{ARCHIVE}",
+    downloads.private(f"mirrors/tools/muxers/{ARCHIVE}"),
 ]
 ROOT = pathlib.Path(__file__).resolve().parents[2] / ".cache" / "tools" / "gpac"
 CONFIGURE = ["--isomedia-only", "--enable-log", "--enable-crypto", "--enable-ogg", "--enable-odf", "--enable-od-parse", "--enable-od-dump", "--use-freetype=no", "--static-bin"]

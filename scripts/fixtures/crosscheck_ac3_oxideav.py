@@ -26,6 +26,7 @@ import tempfile
 HERE = pathlib.Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 import crosscheck_ac3_pcm as x  # noqa: E402
+import downloads  # noqa: E402
 
 REPOSITORY = "https://github.com/OxideAV/oxideav-ac3.git"
 COMMIT = "7c28fcd75e95a00a80ae8930e4a7ee4995856fcb"
@@ -36,14 +37,16 @@ FLOOR_DB = -90
 DEFAULT = ["eac3-signal-aht", "eac3-signal-aht-hebap4", "eac3-signal-spx", "eac3-signal-ecpl", "eac3-signal-ecpl-angle", "eac3-signal-ecpl-flat", "eac3-signal-ecpl-quiet", "eac3-signal-ecpl-flat-quiet"]
 
 
+BUNDLE_SHA256 = "76a6c4be3a0df9237d75be3378f0330354984d70fe8ee5c7382a9e0ae6758f61"
+
+
+def pins():
+    return [downloads.pin("decoders", "oxideav-ac3", REPOSITORY, COMMIT, BUNDLE_SHA256)]
+
+
 def checkout():
     cache = pathlib.Path(os.environ.get("ENCSPECT_DOWNLOAD_CACHE") or HERE.parents[1] / ".cache") / "oxideav-ac3"
-    if not (cache / ".git").exists():
-        cache.parent.mkdir(parents=True, exist_ok=True)
-        subprocess.run(["git", "clone", "--quiet", REPOSITORY, str(cache)], check=True)
-    if subprocess.run(["git", "-C", str(cache), "rev-parse", "HEAD"], capture_output=True, text=True).stdout.strip() != COMMIT:
-        subprocess.run(["git", "-C", str(cache), "fetch", "--quiet", "origin", COMMIT], check=True)
-        subprocess.run(["git", "-C", str(cache), "checkout", "--quiet", "--detach", COMMIT], check=True)
+    pins()[0].fetch(cache)
     examples = cache / "examples"
     examples.mkdir(exist_ok=True)
     shutil.copy(HERE / "oxideav_dump_pcm.rs", examples / "dump_pcm.rs")

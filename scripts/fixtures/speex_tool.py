@@ -28,6 +28,7 @@ ADDRESSES = [
     "https://downloads.xiph.org/releases/speex/speex-1.2.1.tar.gz",
     "https://deb.debian.org/debian/pool/main/s/speex/speex_1.2.1.orig.tar.gz",
     "http://archive.ubuntu.com/ubuntu/pool/main/s/speex/speex_1.2.1.orig.tar.gz",
+    downloads.private(f"mirrors/tools/encoders/{NAME}"),
 ]
 
 

@@ -1,6 +1,6 @@
 """CDex's mp2enc 0.10 (2002), Albert Faber's Layer II encoder forked from tooLAME, as the command-line program Rarewares' ReallyRareWares offers, run with Wine.
 
-The archive (mp2enc.zip) holds only mp2enc.exe and no license text. What it writes is committed as test files; the program is fetched here and not committed or passed on. The archive is checked against a pinned SHA-256 and unpacked into .cache/encoders.
+The archive (mp2enc.zip) holds only mp2enc.exe and no license text. What it writes is committed as test files; the program is fetched here and not committed. The archive is checked against a pinned SHA-256 and unpacked into .cache/encoders.
 """
 
 import hashlib
@@ -18,7 +18,7 @@ CACHE = pathlib.Path(__file__).resolve().parents[2] / ".cache" / "encoders"
 
 ARCHIVE = "mp2enc.zip"
 SHA256 = "b2314df0527dd722ee17cf71ba8c3ea49a0e320cca296632df9aa8ead343f6bf"
-ADDRESSES = ["https://www.rarewares.org/rrw/files/mpeg/mp2enc.zip"]
+ADDRESSES = ["https://www.rarewares.org/rrw/files/mpeg/mp2enc.zip", downloads.private(f"mirrors/tools/encoders/{ARCHIVE}")]
 BINARY_SHA256 = "fb7a52d35344a9d9f8b3a5c973f16fd4f85569222338b03048ab8093d0580783"
 BANNER = "MP2Enc version 0.10"
 
