@@ -70,6 +70,8 @@ internal sealed class Mp3ProFrameDecoder : IFrameDecoder
     // Two-channel frames that still take the second channel's core state: after a restart of the core, and after a failed core CRC-16 of a two-channel frame.
     private int _lostSecond;
     private int _failedSecond;
+    // Mono frames have lengthened the count above by its one frame.
+    private bool _isFailedSecondExtended;
     // The frame before held core output that depends on that state, so the band replication's delay carries it into this one, whatever its channels.
     private int _lostTail;
     private int _failedTail;
@@ -90,7 +92,10 @@ internal sealed class Mp3ProFrameDecoder : IFrameDecoder
         // The lost frame's own state is intact (a level out of range): a frame right after it that codes across frequency ends the span with its own first frame.
         public bool Tight;
 
-        public void Begin(int minimum) => (Active, Found, Count, At, Minimum, Tight) = (true, false, 0, 0, minimum, false);
+        // Mono frames have lengthened the second channel's span by its one frame.
+        public bool IsExtended;
+
+        public void Begin(int minimum) => (Active, Found, Count, At, Minimum, Tight, IsExtended) = (true, false, 0, 0, minimum, false, false);
     }
 
     public Mp3ProFrameDecoder(DecodeContext context, MpegHeader stream, int channels, Mp3ProPlan plan, bool forComparison)
@@ -365,19 +370,21 @@ internal sealed class Mp3ProFrameDecoder : IFrameDecoder
         isCoreSpan |= SecondCore(ref _failedSecond, ref _failedTail, isTwoChannel);
         if (frame.Doubt is not null)
         {
-            _failedSecond = CoreDependentFrames;
+            (_failedSecond, _isFailedSecondExtended) = (CoreDependentFrames, false);
         }
 
-        // Mono frames leave the second channel's core state as it is, so a failed checksum's count of two-channel frames starts again after them, with one more, as after a loss (below).
-        if (!isTwoChannel && !isFlush && _failedSecond > 0)
+        // Mono frames between a loss or a failed checksum and the second channel's next two-channel frames leave its core state as it is: that channel needs one two-channel frame more,
+        // once for each span, also where a level out of range or the frames already counted have left the span another length.
+        if (!isTwoChannel && !isFlush && _failedSecond > 0 && !_isFailedSecondExtended)
         {
-            _failedSecond = CoreDependentFrames + 1;
+            _failedSecond++;
+            _isFailedSecondExtended = true;
         }
 
-        // Mono frames between a loss and the second channel's next two-channel frames: that channel needs one more of them than the first one did.
-        if (!isTwoChannel && _gapSecond is { Active: true, Minimum: MinimumSpan })
+        if (!isTwoChannel && _gapSecond is { Active: true, IsExtended: false })
         {
-            _gapSecond.Minimum++;
+            _gapSecond.Minimum = Math.Max(_gapSecond.Minimum, _gapSecond.Count) + 1;
+            _gapSecond.IsExtended = true;
         }
 
         if (isTwoChannel)
