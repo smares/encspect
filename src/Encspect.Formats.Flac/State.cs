@@ -291,8 +291,9 @@ internal sealed class State
         Entries.Add(new Entry { Kind = EntryKind.Skipped, Offset = offset, Length = length, Detail = -1 });
         UnreadBytes += length;
         Records records = Records;
+        long framesBefore = Frames;
         Findings.Add(Severity.Warning, "flac.data-skipped", () => Nodes.Skipped(records, index), count =>
-            $"{Counts.Of(length, "byte", "bytes")} at 0x{offset:X} {Counts.Agree(length, "holds", "hold")} no frame{(count > 1 ? $", and {Counts.Of(count - 1, "more such stretch", "more such stretches")} {Counts.Agree(count - 1, "does", "do")}" : string.Empty)}; frames are found again after {(length == 1 ? "it" : "them")}.{(reason is null ? string.Empty : $" {reason}")}");
+            $"{Counts.Of(length, "byte", "bytes")} at 0x{offset:X} {Counts.Agree(length, "holds", "hold")} no frame{(count > 1 ? $", and {Counts.Of(count - 1, "more such stretch", "more such stretches")} {Counts.Agree(count - 1, "does", "do")}" : string.Empty)}; {(Frames > framesBefore ? "frames are found again after" : "no frame follows")} {(length == 1 && count == 1 ? "it" : "them")}.{(reason is null ? string.Empty : $" {reason}")}");
     }
 
     private void TrackAdaptive(in FrameHeader header, long first, bool followsGap)
@@ -716,7 +717,7 @@ internal sealed class State
         SubframeFault.Overrun => "runs past the data",
         SubframeFault.ReservedBit => "starts with a bit the specification reserves as 0",
         SubframeFault.ReservedType => $"has the type code {value}, which the specification reserves",
-        SubframeFault.WastedBits => $"states {value} wasted bits, as many as a sample has bits or more",
+        SubframeFault.WastedBits => $"states {value} or more wasted bits, as many as a sample has bits or more",
         SubframeFault.Order => $"has the predictor order {value}, which is above the block size",
         SubframeFault.Precision => $"states the coefficient precision code {value}, which the specification forbids",
         SubframeFault.Shift => $"states the coefficient shift {value}, and a shift may not be negative",

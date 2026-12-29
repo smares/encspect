@@ -960,6 +960,16 @@ def route_fixtures():
         "findings": [["mp4.sample-outside-mdat", "stand before the MP4 data"]],
         "crosscheck": {**SKIP_ALL, "mediainfo": False, "skip": {**SKIP_ALL["skip"], "mediainfo": "MediaInfo lists no audio stream of an MP4 file with an ID3v2 tag in front"}}}))
 
+    # The same with mdat before moov, ffmpeg's default layout, and a tag longer than the first chunk's offset: that offset points into the tag.
+    data, records, _ = movie([track], moov_first=False)
+    tag = id3v24([("TIT2", "A tag longer than the first chunk offset: " + "added in front " * 10)])
+    shifted = [(path, offset + len(tag), size) for path, offset, size in records]
+    out.append(("chunk-offsets-into-id3v2", tag + data, {
+        "description": "An ID3v2 tag longer than the first chunk offset in front of a file with mdat before moov, whose chunk offsets were not moved: the first ones point into the tag, before the MP4 data.",
+        "length": len(tag) + len(data), "format": "MP4", "boxes": boxes_of(shifted, len(tag) + len(data)), "streams": [stream("PCM", 8000, 2, "Stereo", 50)], "units": [], "fields": {},
+        "findings": [["mp4.moov-after-mdat", ""], ["mp4.sample-outside-file", "before the MP4 data"], ["mp4.sample-outside-mdat", "stand before the MP4 data"]],
+        "crosscheck": {**SKIP_ALL, "mediainfo": False, "skip": {**SKIP_ALL["skip"], "mediainfo": "MediaInfo lists no audio stream of an MP4 file with an ID3v2 tag in front"}}}))
+
     # An ipcm entry with no pcmC box: nothing says the byte order and the sample size, so the samples are not read.
     track = Track(1, [pcm], 8000, 2, audio_entry(b"ipcm", 2, 16, u32(8000 << 16)), durations=[100], chunk=10)
     data, records, offsets = movie([track])

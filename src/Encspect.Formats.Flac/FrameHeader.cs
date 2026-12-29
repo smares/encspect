@@ -110,14 +110,25 @@ internal readonly record struct FrameHeader
         int rateCode = data[2] & 0xF;
         int channelCode = data[3] >> 4;
         int sizeCode = (data[3] >> 1) & 7;
-        string? field = (data[3] & 1) != 0 ? "sets the bit after the sample size, which the specification reserves as 0 (RFC 9639, section 9.1)"
+        string? field = (data[3] & 1) != 0 ? "sets the bit after the sample size, which the specification reserves as 0 (RFC 9639, section 9.1.4)"
             : blockSizeCode == 0 ? "has the block size code 0, which the specification reserves (RFC 9639, section 9.1.1)"
             : rateCode == 15 ? "has the sample rate code 15, which the specification forbids (RFC 9639, section 9.1.2)"
             : channelCode > 10 ? $"has the channel assignment code {channelCode}, which the specification reserves (RFC 9639, section 9.1.3)"
             : sizeCode == 3 ? "has the bit depth code 3, which the specification reserves (RFC 9639, section 9.1.4)"
             : null;
         int at = 4;
-        if (field is null || ReadNumber(data, true, ref at, out _, out _) != HeaderFault.None)
+        if (ReadNumber(data, true, ref at, out _, out _) != HeaderFault.None)
+        {
+            return null;
+        }
+
+        // The stated block size follows the coded number; 0xFFFF there states 65,536.
+        if (field is null && blockSizeCode == 7 && data.Length >= at + 2 && BinaryPrimitives.ReadUInt16BigEndian(data[at..]) == ushort.MaxValue)
+        {
+            field = "states a block of 65,536 samples, which the specification forbids (RFC 9639, section 9.1.6)";
+        }
+
+        if (field is null)
         {
             return null;
         }

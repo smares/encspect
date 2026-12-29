@@ -132,7 +132,7 @@ internal static class Summary
         }
 
         // The header counts whole bytes. A file made from a WAVE file of, say, 20 bits in 24 says so only in the WAV header it stores.
-        int audioBits = s.Wav is { ValidBits: int valid and > 0 } wav && wav.BitsPerSample == h.BitsPerSample && valid < h.BitsPerSample ? valid : h.BitsPerSample;
+        int audioBits = s.Wav?.AudioBits(h.BitsPerSample) ?? h.BitsPerSample;
         if (h.BitsPerSample > 0)
         {
             statistics.Add(Cover("Bits Per Sample", NodeValue.Integer(audioBits, "bits"), Explain.StatBits));

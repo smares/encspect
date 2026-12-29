@@ -648,6 +648,18 @@ public class TakFindingTests
 
     // The channel layout.
 
+    [Theory]
+    [InlineData(12, 16)]
+    [InlineData(null, 12)]
+    public void FewerValidBitsThanTheContainerAreTheBitsPerSample(int? streamInfoBits, int headerBits)
+    {
+        byte[] wav = Builder.Wav(format: OptimFrogBuilder.Format(2, 44100, tag: 0xFFFE, validBits: headerBits));
+
+        Report report = Analyze(Builder.Standard(streamInfo: Builder.StreamInfo(validBits: streamInfoBits), waveData: Builder.WaveData(wav)));
+
+        Assert.Equal(12, report.Streams.Single().BitsPerSample);
+    }
+
     [Fact]
     public void TheSpeakerAssignmentGivesTheLayoutBeforeTheHeadersMask()
     {

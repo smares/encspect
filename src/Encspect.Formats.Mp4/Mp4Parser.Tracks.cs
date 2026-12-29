@@ -828,11 +828,13 @@ public sealed partial class Mp4Parser
 
         if (firstOutside is { } cut)
         {
+            bool isBefore = cut.Offset < state.Reader.Start;
             state.Findings.AddNow(Severity.Warning, "mp4.sample-outside-file",
-                $"{Samples(outside)} of track {track.Id} {Counts.Agree(outside, "lies", "lie")} outside the file, the first at 0x{cut.Offset:X} with {Counts.Of(cut.Size, "byte", "bytes")}; "
+                $"{Samples(outside)} of track {track.Id} {Counts.Agree(outside, "lies", "lie")} {(isBefore ? "before the MP4 data" : "outside the file")}, the first at 0x{cut.Offset:X} with {Counts.Of(cut.Size, "byte", "bytes")}; "
                 + (firstCut is { } partial
                     ? $"the sample at 0x{partial.Offset:X} starts in the file, so it is analyzed as far as the file goes and its samples are lost; the others are not analyzed."
-                    : "they are not analyzed."), table);
+                    : "they are not analyzed.")
+                + (isBefore ? UnmovedOffsets(state, cut.Offset) : string.Empty), table);
         }
 
         if (empty > 0)
@@ -842,13 +844,8 @@ public sealed partial class Mp4Parser
 
         if (firstOutsideMdat is { } stray)
         {
-            // Chunk offsets count from the start of the file (ISO/IEC 14496-12, 8.7.5), so bytes added in front of the MP4 data move the audio and not them.
-            long before = state.Reader.Start;
-            string moved = before > 0 && FindMdat(state, stray.Offset + before, stray.Offset + before + 1) is not null
-                ? $" Chunk offsets count from the start of the file, and {Counts.Of(before, "byte", "bytes")} stand before the MP4 data: {before} bytes further on, that sample lies in an mdat box, as where a tag such as ID3v2 was put in front and the offsets were not moved."
-                : string.Empty;
             state.Findings.AddNow(Severity.Warning, "mp4.sample-outside-mdat",
-                $"{Samples(outsideMdat)} of track {track.Id} {Counts.Agree(outsideMdat, "lies", "lie")} outside every mdat box, the first at 0x{stray.Offset:X}.{moved}", table);
+                $"{Samples(outsideMdat)} of track {track.Id} {Counts.Agree(outsideMdat, "lies", "lie")} outside every mdat box, the first at 0x{stray.Offset:X}.{UnmovedOffsets(state, stray.Offset)}", table);
         }
 
         ranges.Sort((a, b) => a.Offset.CompareTo(b.Offset));
@@ -866,6 +863,16 @@ public sealed partial class Mp4Parser
         }
 
         return merged;
+    }
+
+    // Chunk offsets count from the start of the file (ISO/IEC 14496-12, 8.7.5), so bytes added in front of the MP4 data move the audio and not them: the sentence
+    // that says so, where a stray sample's offset counted from the MP4 data's start lies in an mdat box, or nothing.
+    private static string UnmovedOffsets(State state, long offset)
+    {
+        long before = state.Reader.Start;
+        return before > 0 && FindMdat(state, offset + before, offset + before + 1) is not null
+            ? $" Chunk offsets count from the start of the file, and {Counts.Of(before, "byte", "bytes")} stand before the MP4 data: {before} bytes further on, that sample lies in an mdat box, as where a tag such as ID3v2 was put in front and the offsets were not moved."
+            : string.Empty;
     }
 
     private static string Samples(long count) => count == 1 ? "1 sample" : $"{count} samples";

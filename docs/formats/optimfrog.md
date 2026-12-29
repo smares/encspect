@@ -60,7 +60,7 @@ The parser states the class from its evidence about the DualStream ([The DualStr
 
 ## Reported
 
-- The sample rate, channels, bits per sample (32 for the float types), samples, duration and average bitrate (the bits of the data blocks, headers included, over the time their samples last).
+- The sample rate, channels, bits per sample (32 for the float types; the valid bits where the stored WAV header states fewer than the container's, which is then "Container Bits Per Sample"; the decoded samples keep the container's), samples, duration and average bitrate (the bits of the data blocks, headers included, over the time their samples last).
 - **Units it counts:** the data blocks. The samples are the sum of the sample counts of the data blocks whose fields are held, over all channels, divided by the channels; the main block's total is stated and compared with that sum (`optimfrog.samples-mismatch`), not taken as the count. A data block the data cuts counts and its samples are lost (Lost Samples); a block that has no byte in the file counts nothing.
 - Statistics: Mode, Speedup, Sample Type, Build System, Channel Layout, Blocks, Verified Block Checksums and Failed Block Checksums, the smallest and largest block, Minimum Bitrate and Maximum Bitrate, Bitrate Mode and Bitrate Distribution.
 - **Compression Ratio**, a statistics node ("Lowest", "Overall" and "Highest", in percent) and the series "Compression Ratio" and "Compression Ratio Over Time" (percent, concept `bitDistribution`, sharing the x of "Bitrate"): the coded size over the size of the audio as PCM, the bitrate over the stream's sample rate times channels times bits per sample. The bitrate series carry the concept `bitDistribution` and the quantity "Bitrate".

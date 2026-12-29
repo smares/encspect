@@ -6,8 +6,8 @@ MP4 and AAC.
 
 Scripts of `scripts/fixtures` that write this folder (docs/development.md): `make_mp4_fixtures.py`, `aac_block_fixtures.py`, `make_protection_fixtures.py`, `make_external_aac_fixtures.py`, `make_external_protection_fixtures.py`, `make_external_mp4_fixtures.py`, `make_external_mpeg_in_mp4_fixtures.py`, `make_ffmpeg91_aac_fixtures.py`, `import_macos_aac_fixtures.py`, `import_windows_aac_fixtures.py`.
 
-- Fixtures: 362.
-- With a manifest: 362, of which without a description: 0.
+- Fixtures: 363.
+- With a manifest: 363, of which without a description: 0.
 - Without a manifest: 0.
 
 Subfolders: [`hydrogenaudio`](hydrogenaudio/README.md).
@@ -119,7 +119,7 @@ Back to the [index of the folders](../README.md).
   - MP4Box -quiet -crypt {crypt} {clear} -out {out} on 1.5 s of a 440/660 Hz tone, with the test key and key ID of this script.
   - Alongside: [manifest](mp4box-cens-aac.expected.json), [report](mp4box-cens-aac.report.json), [decode golden](mp4box-cens-aac.decode.json).
 
-## Origin not recorded (328)
+## Origin not recorded (329)
 
 - [`aac-too-lavc.m4a`](aac-too-lavc.m4a): MP4; origin not recorded.
   - AAC LC with ffmpeg's signature in a fill element of its first access unit, laid out as the first access unit of tests/fixtures/aac/ffmpeg-adts.aac shows it, and a tool atom set to a libavcodec encoder ID: the atom adds to the encoder's evidence and names no writer.
@@ -406,6 +406,9 @@ Back to the [index of the folders](../README.md).
 - [`chunk-offsets-before-id3v2.m4a`](chunk-offsets-before-id3v2.m4a): MP4; origin not recorded.
   - An ID3v2 tag in front of a file whose chunk offsets were not moved for it: they point the tag's length short of the audio, so the first chunk lies in moov, outside every mdat box.
   - Alongside: [manifest](chunk-offsets-before-id3v2.expected.json), [report](chunk-offsets-before-id3v2.report.json).
+- [`chunk-offsets-into-id3v2.m4a`](chunk-offsets-into-id3v2.m4a): MP4; origin not recorded.
+  - An ID3v2 tag longer than the first chunk offset in front of a file with mdat before moov, whose chunk offsets were not moved: the first ones point into the tag, before the MP4 data.
+  - Alongside: [manifest](chunk-offsets-into-id3v2.expected.json), [report](chunk-offsets-into-id3v2.report.json).
 - [`chunk-outside-file.m4a`](chunk-outside-file.m4a): MP4; origin not recorded.
   - A chunk offset beyond the end of the file: its 10 samples are reported and left out.
   - Alongside: [manifest](chunk-outside-file.expected.json), [report](chunk-outside-file.report.json), [decode golden](chunk-outside-file.decode.json).

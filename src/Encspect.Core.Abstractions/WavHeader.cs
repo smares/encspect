@@ -41,6 +41,9 @@ public sealed record WavFormat
     // wValidBitsPerSample of an extensible fmt chunk, read with the mask; it lies 2 bytes before the mask.
     public int? ValidBits { get; init; }
 
+    // The bits of audio of a stream whose own header counts containerBits: ValidBits where the fmt chunk states the same container and fewer valid bits, else all.
+    public int AudioBits(int containerBits) => ValidBits is int valid && valid > 0 && valid < containerBits && BitsPerSample == containerBits ? valid : containerBits;
+
     // The common fields after the channels, read with the mask, which the decoder's AudioFormat states.
     public int SampleRate { get; init; }
 

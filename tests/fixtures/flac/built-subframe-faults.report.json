@@ -4254,7 +4254,7 @@
       {
         "severity": "Warning",
         "code": "flac.subframe-invalid",
-        "message": "The frame at 0x30B cannot be read: the subframe of channel 1 states 16 wasted bits, as many as a sample has bits or more.",
+        "message": "The frame at 0x30B cannot be read: the subframe of channel 1 states 16 or more wasted bits, as many as a sample has bits or more.",
         "offset": 779,
         "length": 11,
         "path": [

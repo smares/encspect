@@ -104,7 +104,9 @@ internal static class Explain
     public const string StatDuration = "The duration of the samples at the sample rate.";
     public const string StatRate = "The sample rate of the audio, from the stream info.";
     public const string StatChannels = "The number of channels, from the stream info.";
-    public const string StatBits = "The bits of each sample, from the stream info.";
+    public const string StatBits = "The bits of each sample that hold audio: the stream info's bits per sample, or fewer where its extension or the stored WAV header states fewer valid bits.";
+    public const string StatContainerBits = "The bits of each sample as the stream info states and the decoder writes them; more than the bits of audio where fewer valid bits are stated.";
+    public const string WavValidBits = "The bits of each sample that hold audio, wValidBitsPerSample of the WAVEFORMATEXTENSIBLE.";
     public const string StatLayout = "The speakers the channels feed: the speaker assignment of the stream info where it has one, else the channel mask of the stored WAV header, else center for one channel and left and right for two.";
     public const string StatHeaderChecksums = "The headers whose CRC-24 equals the one computed: the metadata objects and the frames' headers.";
     public const string StatHeaderChecksumsFailed = "The headers whose CRC-24 differs from the one computed: metadata objects and frames' headers.";
