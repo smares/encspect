@@ -54,6 +54,8 @@ internal sealed class Mp3ProFrameDecoder : IFrameDecoder
 
     // A gap, a lost frame or a failed SBR CRC may have taken a header with it; and the next record, if any, that holds an accepted one.
     private bool _isHeaderDoubted;
+    // After a failed element, a frame without a usable header may follow frames that had band replication in the undamaged stream (a header that failed its CRC-8 is not applied), so its chirp factors are not those of a decoder that has seen none.
+    private bool _hasFailedElement;
     private int _nextHeader = -1;
     private int _coreSpan;
     // Why the last frame that failed a check or was in doubt is: what the core's span, the second channel's core span and the chirp factors' it left are withheld for.
@@ -181,6 +183,7 @@ internal sealed class Mp3ProFrameDecoder : IFrameDecoder
         SbrCapture? capture = Replay(index);
         bool failsElement = (record.Flags & SbrFlags.CrcFailed) != 0;
         bool failsCrc = frame.Doubt is not null || failsElement;
+        _hasFailedElement |= failsElement;
         if (failsCrc)
         {
             _doubtReason = failsElement ? WithholdReason.ChecksumFailed : frame.Doubt!.Value;
@@ -295,7 +298,7 @@ internal sealed class Mp3ProFrameDecoder : IFrameDecoder
                 (_chirpSpan, _isChirpSpanByFailure) = (3, channel.IsChirpUnsettledByFailure);
             }
 
-            if (isNoHeader)
+            if (isNoHeader && !_hasFailedElement)
             {
                 channel.KnowChirp();
             }
