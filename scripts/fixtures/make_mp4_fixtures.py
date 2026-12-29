@@ -948,6 +948,17 @@ def route_fixtures():
             "faad": "faad2 reads AAC only.", "ffprobe_packets": "the samples are not whole sample frames", "ffprobe_streams": "ffmpeg lists the sample entry's figures; the bytes after the frames are no part of them",
             "mediainfo": "MediaInfo reports 96 samples and 0.012 s for this track, from its two table samples of 100 and 1 time units, where the analyzer counts the 100 sample frames the bytes hold"}}}))
 
+    # An ID3v2 tag in front of a file whose chunk offsets still count from where the MP4 data began.
+    track = Track(1, [pcm[i:i + 40] for i in range(0, len(pcm), 40)], 8000, 2, entry, durations=[10] * 10, chunk=2)
+    data, records, _ = movie([track])
+    tag = id3v24([("TIT2", "Added in front")])
+    shifted = [(path, offset + len(tag), size) for path, offset, size in records]
+    boxes = boxes_of(shifted, len(tag) + len(data))
+    out.append(("chunk-offsets-before-id3v2", tag + data, {
+        "description": "An ID3v2 tag in front of a file whose chunk offsets were not moved for it: they point the tag's length short of the audio, so the first chunk lies in moov, outside every mdat box.",
+        "length": len(tag) + len(data), "format": "MP4", "boxes": boxes, "streams": [pcm_stream], "units": [], "fields": {},
+        "findings": [["mp4.sample-outside-mdat", "stand before the MP4 data"]], "crosscheck": SKIP_ALL}))
+
     # An ipcm entry with no pcmC box: nothing says the byte order and the sample size, so the samples are not read.
     track = Track(1, [pcm], 8000, 2, audio_entry(b"ipcm", 2, 16, u32(8000 << 16)), durations=[100], chunk=10)
     data, records, offsets = movie([track])
