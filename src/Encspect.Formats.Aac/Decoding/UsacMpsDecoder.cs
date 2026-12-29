@@ -1353,7 +1353,7 @@ internal sealed class UsacMpsDecoder
         {
             smoothRight += 2 * PiQ27;
         }
-    
+
         return moved;
     }
 
