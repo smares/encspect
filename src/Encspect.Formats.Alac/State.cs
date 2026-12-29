@@ -292,8 +292,9 @@ internal sealed class State
             int element = w.LongElement;
             long samples = w.LongElementSamples;
             long frameLength = cookie.FrameLength;
+            string counted = cookie.IsFrameLengthValid ? " The frame is counted with the frame length." : "";
             Findings.Add(Severity.Warning, "alac.partial-frame-too-long", At(element), count =>
-                $"Element {element + 1} of the frame at 0x{offset:X} states {Counts.Of(samples, "sample", "samples")}, more than the frame length of {frameLength} in the cookie, which the reference decoder's buffers hold{More(count, "does the same", "do the same")}.");
+                $"Element {element + 1} of the frame at 0x{offset:X} states {Counts.Of(samples, "sample", "samples")}, more than the frame length of {frameLength} in the cookie, which the reference decoder's buffers hold{More(count, "does the same", "do the same")}.{counted}");
         }
     }
 }

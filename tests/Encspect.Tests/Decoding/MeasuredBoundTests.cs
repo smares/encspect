@@ -60,7 +60,8 @@ public partial class MeasuredBoundTests(ITestOutputHelper output)
         new("FLAC", "flac", OwnChecks, ["flac/external-ffmpeg-16-in-24-mid-side-b512.flac", "flac/*.flac"]),
         new("ALAC", "alac", Packets, ["alac/external-alacconvert-16-stereo.m4a", "alac/*.m4a", "alac/*.mka"]),
         new("WavPack", "wavpack", OwnChecks, ["wavpack/external-lossless-16-stereo-small-blocks.wv", "wavpack/*.wv"]),
-        new("TTA", "tta", OwnChecks, ["tta/built-many-small-frames.tta", "tta/*.tta"]),
+        new("TTA", "tta", OwnChecks, ["tta/external-many-frames-*.tta", "tta/*.tta"]),
+        new("Monkey's Audio", "monkeys-audio", OwnChecks, ["monkeys-audio/external-many-frames-*.ape", "monkeys-audio/*.ape"]),
         new("TAK", "tak", OwnChecks, ["tak/external-pair-noisy-p4m.tak", "tak/*.tak"]),
         new("mp3PRO", "mp3pro", OwnChecks, ["mpeg-audio/mp3pro/external-lamex-mp3pro-vbr-v2-stereo.mp3", "mpeg-audio/mp3pro/external-*.mp3"]),
         new("MP3+V", "mp3v", OwnChecks, ["mpeg-audio/mp3v/external-plusv-44k-stereo-cbr64.mp3", "mpeg-audio/mp3v/*.mp3"]),
@@ -143,6 +144,14 @@ public partial class MeasuredBoundTests(ITestOutputHelper output)
     [InlineData("mpeg-audio/external-lame-nogap-second.mp3", "mpeg-audio", DamageKind.FlippedUnit, 16, 22)]
     // A lost frame makes its predecessor look twice as long.
     [InlineData("mpeg-audio/external-lame-free-format.mp3", "mpeg-audio", DamageKind.ZeroedUnit, 18, -1)]
+    // xHE-AAC without SBR, the unit before one with an audio pre-roll lost: the linear prediction core's filter and memory (unit 13) and the ACELP gain threshold (unit 41) stay unknown behind it.
+    [InlineData("aac/xaac-switched-random-access-no-sbr.m4a", "usac", DamageKind.LostPacket, 13, -1)]
+    [InlineData("aac/xaac-switched-random-access-no-sbr.m4a", "usac", DamageKind.LostPacket, 41, -1)]
+    // A bit of a pre-roll's UsacConfig: no other configuration is taken from a unit that fails its checksum, and after a lost unit the change back counts as a gap.
+    [InlineData("aac/xaac-switched-random-access-no-sbr.m4a", "usac", DamageKind.FailedPacket, 14, 50)]
+    [InlineData("aac/xaac-switched-random-access-no-sbr.m4a", "usac", DamageKind.FlippedUnit, 28, 79)]
+    // The configuration really changes at a unit that fails its checksum: it is not known until the next pre-roll states it.
+    [InlineData("aac/xaac-fd-config-change.m4a", "usac", DamageKind.FailedPacket, 14, -1)]
     internal void WhatIsMeasuredAfterThisDamageIsTheUndamagedDecode(string file, string codec, DamageKind kind, int unit, int bit)
     {
         var bench = new DamageBench(Path.GetFileName(file), File.ReadAllBytes(Path.Combine(Fixtures.FixtureDirectory, file)), codec) { Bits = bit < 0 ? null : [bit] };
@@ -201,6 +210,9 @@ public partial class MeasuredBoundTests(ITestOutputHelper output)
     [InlineData("mpeg-audio/mp3hd/built-mp3hd-block-types-st48.mp3", "mp3hd", DamageKind.FlippedUnit, 9, 1620)]
     // mp3HD: two of the four flipped bits cancel in a granule check's sum, so that what they give is damage nothing shows.
     [InlineData("mpeg-audio/mp3hd/external-mp3hd-comment-mo44-cbr64.mp3", "mp3hd", DamageKind.FlippedUnit, 3, 68806)]
+    // WavPack: a flipped block index, which no CRC covers, places the block before what is written, where the measurements stop.
+    [InlineData("wavpack/external-ffmpeg-silence-16-in-24.wv", "wavpack", DamageKind.FlippedUnit, 55, 60802)]
+    [InlineData("wavpack/external-ffmpeg-silence-16-in-24.wv", "wavpack", DamageKind.FlippedUnit, 24, 79118)]
     internal void WhatIsMeasuredAfterThisSeededDamageIsTheUndamagedDecode(string file, string codec, DamageKind kind, int unit, int seed, int second = 0)
     {
         DamageBench bench = Bench(Path.Combine(Fixtures.FixtureDirectory, file), codec);

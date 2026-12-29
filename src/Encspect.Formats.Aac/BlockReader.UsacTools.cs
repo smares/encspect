@@ -884,21 +884,33 @@ internal sealed partial class BlockReader
             config[i] = (byte)bits.Read(8);
         }
 
+        _isConfigUnknown &= IsFailedUnit;
         if (_prerollConfig is not null && config.AsSpan().SequenceEqual(_prerollConfig))
         {
             return;
         }
 
+        byte[]? lastConfig = _prerollConfig;
         _prerollConfig = config;
         UsacLayout? layout = AudioSpecificConfig.ParseUsacConfig(new MappedBytes(config, 0), (_, _, _, _) => { });
         if (layout is null)
         {
+            _isConfigUnknown |= IsFailedUnit;
             return;
         }
 
         // ISO/IEC 23003-3 6.1.15.2: a new configuration is compared with the active one in all its bits up to and including the stream ID extension.
         byte[] active = _activeUsacConfig ?? _setup.Usac!.Layout.ComparedBits;
         bool changed = !layout.ComparedBits.AsSpan().SequenceEqual(active);
+        // No other configuration is taken from a unit that fails its checksum: the units after it would be read with the damage's syntax. Nothing tells a damaged one from a real change,
+        // so the configuration is unknown from here on.
+        if (changed && IsFailedUnit)
+        {
+            _isConfigUnknown = true;
+            _prerollConfig = lastConfig;
+            return;
+        }
+
         // A configuration that has not changed in the compared bits rebuilds nothing but at the start of decoding, so it cannot fail a running stream either.
         StreamSetup? next = (!changed && !_usacFirstUnit) || layout.Equals(_setup.Usac!.Layout) ? _setup : _setup.WithUsacLayout(layout);
         if (changed)
@@ -1030,6 +1042,12 @@ internal sealed partial class BlockReader
             }
         }
 
+        // The decoder reads the bits of the record's first slot, which a pre-roll unit before the broken one may have begun.
+        for (int slot = 0; _isPreRollLost && slot < (_store?.Slots ?? 0); slot++)
+        {
+            _store!.At(slot)[BlockRecord.UsacRebuild] |= BlockRecord.UsacPreRollLost;
+        }
+
         if (_prerollSwitch && units > 0)
         {
             _usacFirstUnit = false;
@@ -1058,6 +1076,9 @@ internal sealed partial class BlockReader
         int elementCount = _elementCount;
         int elementIds = _elementIds;
         int saved = bits.Narrow(end);
+        int audioElements = _audioElementsRead;
+        _audioElementsRead = 0;
+        _isFillCut = false;
         int slots = _store?.Slots ?? 0;
         int cuts = _cuts.Count;
         _tally = null;
@@ -1081,7 +1102,14 @@ internal sealed partial class BlockReader
         catch (Exception e) when (e is BlockError or BlockOverrun)
         {
             _tally = tally;
-            _store?.Truncate(slots);
+            // An encoder may state too short a length (libxaac's does), which cuts a fill element off a unit whose audio is whole: that state is taken. Damaged audio can also read to its end at a
+            // wrong place and break in what is then taken for a later element, so only a fill element cut in its own bytes counts; in doubt the unit's state is not taken.
+            if (!_isFillCut || _audioElementsRead < _setup.Usac!.Elements.Count(element => element.Kind != "EXT"))
+            {
+                _store?.Truncate(slots);
+                _isPreRollLost = true;
+            }
+
             if (!bits.IsSkeleton)
             {
                 // The marker: a cut of no bits and the kind of the ACELP and LPC data, which are never empty. The cuts the unit made before it broke are dropped, its bits stay in the skeleton.
@@ -1103,6 +1131,7 @@ internal sealed partial class BlockReader
             _hasSbrEvidence = hasEvidence;
             _elementCount = elementCount;
             _elementIds = elementIds;
+            _audioElementsRead = audioElements;
             bits.Restore(saved);
         }
 
