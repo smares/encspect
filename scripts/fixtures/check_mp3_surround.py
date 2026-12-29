@@ -29,7 +29,7 @@ import surround_elements
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]
 FIXTURES = ROOT / "tests" / "fixtures" / "mpeg-audio"
-PCM_DUMP = ROOT / "tests" / "Encspect.PcmDump" / "bin" / "Release" / "net10.0" / "Encspect.PcmDump.dll"
+PCM_DUMP = ROOT / "tests" / "Encspect.PcmDump" / "bin" / "Release" / "net11.0" / "Encspect.PcmDump.dll"
 FRAME = 1152
 
 DAMAGE = "a damaged or missing element and the frames after it: the program stands still and skips one frame more, Encspect goes on with the downmix (design, \"Synthesis\")"

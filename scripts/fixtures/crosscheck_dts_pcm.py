@@ -50,7 +50,7 @@ import tempfile
 HERE = pathlib.Path(__file__).resolve().parent
 ROOT = HERE.parents[1]
 FIXTURES = ROOT / "tests" / "fixtures" / "dts"
-DEFAULT_PCMDUMP = f"dotnet {ROOT / 'tests' / 'Encspect.PcmDump' / 'bin' / 'Release' / 'net10.0' / 'Encspect.PcmDump.dll'}"
+DEFAULT_PCMDUMP = f"dotnet {ROOT / 'tests' / 'Encspect.PcmDump' / 'bin' / 'Release' / 'net11.0' / 'Encspect.PcmDump.dll'}"
 
 # FFmpeg writes the channels of a layout in WAVE order.
 WAVE_ORDER = ["front left", "front right", "front center", "LFE", "back left", "back right", "back center"]

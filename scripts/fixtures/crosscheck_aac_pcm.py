@@ -4,7 +4,7 @@
 
     crosscheck_aac_pcm.py [--pcmdump CMD] [--ffmpeg PATH] [--libxaac] [--keep DIR] [FILE ...]
 
-CMD runs a built tests/Encspect.PcmDump, for example "dotnet tests/Encspect.PcmDump/bin/Release/net10.0/Encspect.PcmDump.dll" (the default is that path relative to
+CMD runs a built tests/Encspect.PcmDump, for example "dotnet tests/Encspect.PcmDump/bin/Release/net11.0/Encspect.PcmDump.dll" (the default is that path relative to
 the repository). With no FILE the script takes every ADTS, M4A and MP4 file of tests/fixtures/aac whose first stream the analyzer decodes. A stream the analyzer decodes as HE-AAC (SBR or parametric stereo; the stream's
 codec in PcmDump's manifest) is left to crosscheck_he_aac_pcm.py: its output is not the core's, which is all FFmpeg's and libxaac's decoders are compared with here.
 
@@ -43,7 +43,7 @@ sys.path.insert(0, str(HERE))
 
 ROOT = HERE.parents[1]
 FIXTURES = ROOT / "tests" / "fixtures"
-DEFAULT_PCMDUMP = "dotnet " + str(ROOT / "tests" / "Encspect.PcmDump" / "bin" / "Release" / "net10.0" / "Encspect.PcmDump.dll")
+DEFAULT_PCMDUMP = "dotnet " + str(ROOT / "tests" / "Encspect.PcmDump" / "bin" / "Release" / "net11.0" / "Encspect.PcmDump.dll")
 EXTENSIONS = {".aac", ".m4a", ".mp4"}
 
 import aac_tables  # noqa: E402

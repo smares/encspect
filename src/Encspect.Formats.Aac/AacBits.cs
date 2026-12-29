@@ -236,7 +236,8 @@ internal ref struct AacBits
     {
         int index = Position >> 3;
         ulong word;
-        if ((uint)index + 8u <= (uint)_data.Length)
+        // Unsigned and in 64 bits, so that a negative index, which no caller's position gives, takes the slow path and not the unchecked read.
+        if ((ulong)(uint)index + 8 <= (ulong)_data.Length)
         {
             word = BinaryPrimitives.ReverseEndianness(Unsafe.ReadUnaligned<ulong>(ref Unsafe.Add(ref MemoryMarshal.GetReference(_data), index)));
         }

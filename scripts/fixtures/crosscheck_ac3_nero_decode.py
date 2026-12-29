@@ -56,7 +56,7 @@ BAND_STARTS = [*range(0, 29), 31, 34, 37, 40, 43, 46, 49, 55, 61, 67, 73, 79, 85
 BAND_FRAME = 512
 BAND_TOLERANCE_DB = 0.5
 BAND_FLOOR_DB = -100.0
-DEFAULT_PCMDUMP = "dotnet " + str(ROOT / "tests" / "Encspect.PcmDump" / "bin" / "Release" / "net10.0" / "Encspect.PcmDump.dll")
+DEFAULT_PCMDUMP = "dotnet " + str(ROOT / "tests" / "Encspect.PcmDump" / "bin" / "Release" / "net11.0" / "Encspect.PcmDump.dll")
 
 # The slot of each name PcmDump gives a channel, in WAVE order.
 WAVE_SLOT = {"front left": 0, "front right": 1, "front center": 2, "LFE": 3, "back left": 4, "back right": 5}
