@@ -66,7 +66,7 @@ public sealed record StreamInfo
 
     // What the "Lost Samples" statistic says, for the parsers that report it. A figure with its basis, never a verdict about the audio.
     public const string LostSamplesDescription =
-        "The samples per channel that the stream's units declare and that could not be read as whole units, counted before any trim, so they need not lie inside the stream's samples: the declared samples of units cut short by the end of the data, the next unit or their container, units that break the syntax, and units that cannot be read until the stream's next sync point.";
+        "The samples per channel that the stream's units declare and that could not be read as whole units, counted before any trim, so they need not lie inside the stream's samples: the declared samples of units cut short by the end of the data, the next unit or their container, units that break the syntax, and units that cannot be read until the stream's next sync point. The time and the share beside the count are of the stream's samples.";
 
     public const string LostSamplesTopic = "samples-and-lost-samples";
 

@@ -301,8 +301,33 @@ public sealed partial class Analyzer
         }
 
         streams = streams.Select(s => StatedLevels.Attach(s, paths, shown) with { CodingClass = CodingClasses.Of(s), NodePaths = s.Nodes.Select(paths.Find).ToList(), Measurements = StatedBound.Attach(s, WithChannelReason(s, decodeRun?.RecordFor(s) ?? s.Measurements)) }).ToList();
+        foreach (StreamInfo info in streams)
+        {
+            NoteLostSamples(info);
+        }
+
         progress?.Report(reader.Length);
         return new Report(source, root, ordered, streams, detection, companions);
+    }
+
+    // Writes the time and share beside the "Lost Samples" figure of a stream's statistics. The parsers cannot: they share no helper with the text.
+    private static void NoteLostSamples(StreamInfo stream)
+    {
+        if (stream.LostSamples <= 0 || MeasurementText.Amount(stream.LostSamples, stream.Samples, stream.SampleRate) is not { } amount)
+        {
+            return;
+        }
+
+        foreach (Node node in stream.Nodes.SelectMany(n => n.Children.Where(c => c.Kind == NodeKind.Statistics).Append(n)).SelectMany(s => s.Children))
+        {
+            // WavPack counts DSD in bits, and in a container its node counts eight for each of the stream's samples.
+            if (ReferenceEquals(node.Description, StreamInfo.LostSamplesDescription)
+                && node.Value is { Note: null } value
+                && (value.AsInteger() == stream.LostSamples || (value.Unit == "bits" && value.AsInteger() == stream.LostSamples * 8)))
+            {
+                node.Value = value.WithNote(amount);
+            }
+        }
     }
 
     // A decoder may output fewer channels than the stream declares (the base stereo of an MPEG-2 multichannel stream); the measurement says so.

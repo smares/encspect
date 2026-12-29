@@ -57,7 +57,7 @@ public class FormatTests
     {
         var stream = new StreamInfo { Nodes = [new Node("x", 0, 1)], Codec = "MPEG-1 Layer III", SampleRate = 44100, Channels = 2, Duration = 3.5, Samples = 154350 };
         Assert.DoesNotContain("lost", new StreamItem(stream).Text, StringComparison.Ordinal);
-        Assert.Contains("1,152 lost samples", new StreamItem(stream with { LostSamples = 1152 }).Text, StringComparison.Ordinal);
-        Assert.Contains("1 lost sample ", new StreamItem(stream with { LostSamples = 1, AverageBitrate = 128 }).Text + " ", StringComparison.Ordinal);
+        Assert.Contains("1,152 lost samples (less than 0.1 s, 0.7 %)", new StreamItem(stream with { LostSamples = 1152 }).Text, StringComparison.Ordinal);
+        Assert.Contains("1 lost sample (less than 0.1 s, less than 0.1 %) ", new StreamItem(stream with { LostSamples = 1, AverageBitrate = 128 }).Text + " ", StringComparison.Ordinal);
     }
 }
