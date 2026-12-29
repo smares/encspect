@@ -477,6 +477,12 @@ public class SamplesDefinitionTests
         ["ogg/external-libopus-mono-silk-dtx.decode.json"] = Reasons.opusEndTrimDtx,
         ["matroska/size-past-parent.decode.json"] = Reasons.trialDecodesAfterGap,
         ["ogg/opus-zero-frames-packet.decode.json"] = Reasons.trialDecodesAfterGap,
+        ["asf/derived-windows-wmavoice-mono-16k-16-speech-damaged.decode.json"] = Reasons.trialDecodesAfterGap,
+        ["asf/derived-windows-wmavoice-mono-16k-16-speech-object-lost.decode.json"] = Reasons.trialDecodesAfterGap,
+        ["asf/derived-windows-wmavoice-mono-16k-16-speech-object-short.decode.json"] = Reasons.trialDecodesAfterGap,
+        ["asf/derived-windows-wmavoice-mono-8k-5-speech-damaged.decode.json"] = Reasons.trialDecodesAfterGap,
+        ["asf/derived-windows-wmavoice-mono-8k-5-speech-object-lost.decode.json"] = Reasons.trialDecodesAfterGap,
+        ["asf/derived-windows-wmavoice-mono-8k-5-speech-object-short.decode.json"] = Reasons.trialDecodesAfterGap,
     };
 
     // The decode findings that say a unit was not written (the others, such as decode.coupling-window-mismatch, say it was written).
@@ -523,6 +529,12 @@ public class SamplesDefinitionTests
         ["ogg/external-libopus-mono-silk-dtx.decode.json"] = "0:-648/0",
         ["matroska/size-past-parent.decode.json"] = "0:15360/0",
         ["ogg/opus-zero-frames-packet.decode.json"] = "0:13752/0",
+        ["asf/derived-windows-wmavoice-mono-16k-16-speech-damaged.decode.json"] = "0:5488/0",
+        ["asf/derived-windows-wmavoice-mono-16k-16-speech-object-lost.decode.json"] = "0:5968/0",
+        ["asf/derived-windows-wmavoice-mono-16k-16-speech-object-short.decode.json"] = "0:5968/0",
+        ["asf/derived-windows-wmavoice-mono-8k-5-speech-damaged.decode.json"] = "0:2240/0",
+        ["asf/derived-windows-wmavoice-mono-8k-5-speech-object-lost.decode.json"] = "0:320/0",
+        ["asf/derived-windows-wmavoice-mono-8k-5-speech-object-short.decode.json"] = "0:320/0",
     };
 
     // The goldens without a report, named so that a new one is noticed.

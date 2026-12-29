@@ -211,8 +211,8 @@ public sealed partial class MpegAudioParser
         {
             case FrameData.SideInfo:
                 return FrameFigures.Layer3(build.Store.Span(frame.Data, frame.DataLength), header, frame.CodedLines, frame.IntensityLine);
-            case FrameData.Layer1:
-                return FrameFigures.Layer1(build.Store.Span(frame.Data, frame.DataLength), header);
+            case FrameData.Layer1 or FrameData.Layer1EmptyAllocation15:
+                return FrameFigures.Layer1(build.Store.Span(frame.Data, frame.DataLength), header, frame.DataKind == FrameData.Layer1EmptyAllocation15);
             case FrameData.Layer2:
                 FrameFigures.Figure figure = FrameFigures.Layer2(build.Store.Span(frame.Data, frame.DataLength), header);
                 if (build.HasMultichannel && frame.IsMultichannelCandidate)

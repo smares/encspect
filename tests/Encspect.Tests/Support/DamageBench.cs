@@ -49,7 +49,7 @@ internal sealed class DamageBench
     private static readonly HashSet<string> GeneratorFields =
     [
         "Narrowband._seed", "Narrowband._vocOffset", "Subband._seed", "FrameDecoder._noise", "Eac3Substream._noise", "Eac3Substream._spxNoise", "EnhancedCoupling._noise", "FrameDecoder._first", "FrameDecoder._second", "FrameDecoder._seed",
-        "UsacFrameDecoder._seed", "SbrChannel._phaseIndex", "SbrChannel._harmonicIndex", "CeltDecoder._rng", "StdFrameDecoder._noiseState", "StdFrameDecoder._noisePrevious", "Mp3ProChannel._noiseIndex", "PlusVSynthesis._phase",
+        "UsacFrameDecoder._seed", "SbrChannel._phaseIndex", "SbrChannel._harmonicIndex", "CeltDecoder._rng", "VoiceFrameDecoder._frameCounter", "StdFrameDecoder._noiseState", "StdFrameDecoder._noisePrevious", "Mp3ProChannel._noiseIndex", "PlusVSynthesis._phase",
     ];
 
     private readonly string _name;
@@ -91,7 +91,7 @@ internal sealed class DamageBench
     // The indices of the frames that are failed, in doubt or behind a gap.
     private static IEnumerable<int> Flagged(Run run) => Enumerable.Range(0, run.Frames.Count).Where(i => run.Frames[i].IsFailed || run.Frames[i].FollowsGap);
 
-    private sealed record Frame(long Start, long First, int Samples, IReadOnlyList<ByteRange> Ranges, bool IsFailed, bool FollowsGap)
+    private sealed record Frame(long Start, long First, int Samples, IReadOnlyList<ByteRange> Ranges, bool IsFailed, bool FollowsGap, int Packet)
     {
         public Dictionary<string, object>? Before { get; set; }
     }
@@ -121,6 +121,13 @@ internal sealed class DamageBench
 
         // Where the packet lost or failed starts in the file.
         public long DamagedAt { get; set; }
+
+        // The number of the packet the parser is reading, as the undamaged stream numbers them, and of the first one the damage hits.
+        public int Packet { get; set; }
+
+        public int DamagedPacket { get; set; } = int.MaxValue;
+
+        public HashSet<int> LostPackets { get; } = [];
 
         public long Length { get; private set; }
 
@@ -402,18 +409,23 @@ internal sealed class DamageBench
         Dictionary<long, Frame[]> theirs = damaged.Frames.Where(IsPlaced).GroupBy(f => f.Start).ToDictionary(g => g.Key, g => g.ToArray());
         var units = new List<Frame?>();
         bool isPlaceless = _intact.Frames.TrueForAll(f => f.Start == _intact.Frames[0].Start);
-        foreach (IGrouping<long, Frame> ours in _intact.Frames.GroupBy(f => f.Start))
+        if (isPlaceless)
+        {
+            // WMA Voice's superframes name no place of their own: each is known by the packet it was read in and its number among that packet's. A superframe a damage takes from a
+            // packet's superframes is its first, which the packet before began, so from the first packet hit on they are numbered from the end.
+            Dictionary<int, Frame[]> byPacket = damaged.Frames.GroupBy(f => f.Packet).ToDictionary(g => g.Key, g => g.ToArray());
+            foreach (IGrouping<int, Frame> ours in _intact.Frames.GroupBy(f => f.Packet))
+            {
+                Frame[] others = byPacket.GetValueOrDefault(ours.Key) ?? [];
+                // Where the packet itself is lost, what is still numbered as its own is what the parser held to the end, its first superframe.
+                int behind = ours.Key < damaged.DamagedPacket || damaged.LostPackets.Contains(ours.Key) ? 0 : ours.Count() - others.Length;
+                units.AddRange(ours.Select((_, i) => i - behind >= 0 && i - behind < others.Length ? others[i - behind] : null));
+            }
+        }
+
+        foreach (IGrouping<long, Frame> ours in _intact.Frames.Where(_ => !isPlaceless).GroupBy(f => f.Start))
         {
             Frame[] others = theirs.GetValueOrDefault(ours.Key) ?? [];
-            if (isPlaceless)
-            {
-                // WMA Voice's superframes name no place of their own: those before the first gap count from the start, those after it from the end.
-                int gap = Array.FindIndex(others, 1, o => o.FollowsGap);
-                int behind = ours.Count() - others.Length;
-                units.AddRange(ours.Select((_, i) => gap < 0 || i < gap ? others.ElementAtOrDefault(i) : i - behind >= gap ? others[i - behind] : null));
-                continue;
-            }
-
             int skipped = ours.Key > at ? ours.Count() - others.Length : 0;
             units.AddRange(ours.Select((_, i) => i - skipped >= 0 && i - skipped < others.Length ? others[i - skipped] : null));
         }
@@ -596,11 +608,15 @@ internal sealed class DamageBench
                 if (index == alsoLost || (damage is { Kind: DamageKind.LostPacket } d && d.Hits.Contains(index)))
                 {
                     isLost = true;
+                    run.LostPackets.Add(index);
+                    run.DamagedPacket = Math.Min(run.DamagedPacket, index);
                     run.DamagedAt = run.DamagedAt == 0 ? packet.FileStart : run.DamagedAt;
                 }
                 else if (damage is { Kind: DamageKind.FailedPacket } f && f.Hits.Contains(index))
                 {
+                    run.DamagedPacket = Math.Min(run.DamagedPacket, index);
                     run.DamagedAt = run.DamagedAt == 0 ? packet.FileStart : run.DamagedAt;
+                    run.Packet = index;
                     byte[] data = packet.Data.ToArray();
                     flip(data, [.. Enumerable.Range(0, data.Length).Select(i => (long)i)], f.Seed);
                     yield return Copy(packet, data, followsGap: isLost || packet.FollowsGap, fails: true);
@@ -608,10 +624,14 @@ internal sealed class DamageBench
                 }
                 else
                 {
+                    run.Packet = index;
                     yield return isLost ? Copy(packet, packet.Data, followsGap: true, packet.FailsChecksum) : packet;
                     isLost = false;
                 }
             }
+
+            // What the parser still holds is read after the last packet, as the packet that follows it would have read it first.
+            run.Packet++;
         }
 
         private static MappedBytes Copy(MappedBytes packet, ReadOnlyMemory<byte> data, bool followsGap, bool fails) => new(data, packet.FileRanges(), packet.FileEnd)
@@ -685,7 +705,7 @@ internal sealed class DamageBench
             {
                 CodedFrame handed = _isAfterLoss ? frame with { FollowsGap = true } : frame;
                 _isAfterLoss = lost.Contains(run.Frames.Count);
-                run.Frames.Add(new Frame(frame.Bytes.FileStart, frame.FirstSample + offset, frame.Samples, frame.Bytes.FileRanges(), frame.Doubt is not null, handed.FollowsGap));
+                run.Frames.Add(new Frame(frame.Bytes.FileStart, frame.FirstSample + offset, frame.Samples, frame.Bytes.FileRanges(), frame.Doubt is not null, handed.FollowsGap, run.Packet));
                 _isWaiting = !_isAfterLoss;
                 if (_isAfterLoss)
                 {
