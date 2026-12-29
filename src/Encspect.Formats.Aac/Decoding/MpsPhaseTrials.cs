@@ -44,10 +44,18 @@ internal sealed class MpsPhaseTrials
         _arc[band] = 0;
     }
 
-    // One parameter set of one band, over so many time slots, with a threshold between the two given (equal where the data's resolution is known).
-    public void Step(int band, int left, int right, int slots, int smallest, int largest)
+    // One parameter set of one band, over so many time slots, with a threshold between the two given (equal where the data's resolution is known). The written decode's smoothed
+    // phases before the set are the stream's where nothing else is followed.
+    public void Step(int band, int writtenLeft, int writtenRight, int left, int right, int slots, int smallest, int largest)
     {
         int at = band * MaxStates;
+        if (_count[band] == 0 && _arc[band] == 0)
+        {
+            _left[at] = writtenLeft;
+            _right[at] = writtenRight;
+            _count[band] = 1;
+        }
+
         int count = _count[band];
         Span<int> lefts = stackalloc int[MaxStates];
         Span<int> rights = stackalloc int[MaxStates];

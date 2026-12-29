@@ -1260,7 +1260,7 @@ internal sealed class UsacMpsDecoder
             {
                 int l = (int)(_phaseLeft[(ps * Bands) + pb] * 268435456f) >> 1;
                 int r = (int)(_phaseRight[(ps * Bands) + pb] * 268435456f) >> 1;
-                _trials?.Step(pb, l, r, _slotDiff[ps], unknown ? twentyFive : threshold, unknown ? fifty : threshold);
+                _trials?.Step(pb, _smoothLeft[pb], _smoothRight[pb], l, r, _slotDiff[ps], unknown ? twentyFive : threshold, unknown ? fifty : threshold);
                 SmoothPhase(ref _smoothLeft[pb], ref _smoothRight[pb], l, r, _slotDiff[ps], threshold);
                 _phaseLeft[(ps * Bands) + pb] = (_smoothLeft[pb] << 1) * OneByQ28;
                 _phaseRight[(ps * Bands) + pb] = (_smoothRight[pb] << 1) * OneByQ28;
