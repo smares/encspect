@@ -153,7 +153,8 @@ Each milestone is something a user can do that they could not do before.
   - E-AC-3 and DTS: transient pre-noise and enhanced coupling after a gap, and the gap after a unit the parser drops: Done (#629).
   - AAC: PVC units, the chirp factors of noise bands the header in force does not have, and the empty Stereo Coding line of a damaged ELD v2 file (a failed unit's header and the MPEG Surround parameters each on their own are not built): Done (#637).
   - WMA Professional's unit after a failed one, and GSM 6.10 after a lost frame: Built.
-  - WMA Voice and xHE-AAC's ACELP, with the two decodes of Opus and Speex: Planned.
+  - WMA Voice, with the two decodes of Opus and Speex: Done (#657).
+  - xHE-AAC's ACELP, the same way: Planned.
   - WavPack 3 with a correction file, as above: Done (#633).
   - Bytes inserted into a Layer I frame, with sync lost right after it: the frame itself is measured, far outside the bound, in a `.mp1` as in a `.mpp` (found by the review of #615): Done (#639).
   - Two neighboring Layer I frames that each lost bytes: the first is measured as whole, up to 13,697 LSB of 16 bits off, in a `.mp1` from 3 bytes each and in a `.mpp`, whose records give the next frame's place, from 17 (found by the review of #615): Done (#639).
