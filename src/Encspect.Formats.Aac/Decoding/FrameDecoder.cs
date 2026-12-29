@@ -1808,10 +1808,15 @@ internal sealed partial class FrameDecoder : IFrameDecoder
 
 
         // _raw[i] is D(i + lines / 2) of the DCT-IV D(m) of the lines, for m = lines / 2 to 5 * lines / 2 - 1; D(-1 - m) = D(m), D(2 * lines - 1 - m) = -D(m), and the period is 4 * lines.
+        // Locals here and CopyTo below, not fields read at every index and copy loops: on ARM64 (Neoverse-N2) some processes ran that form at under
+        // half of its usual speed (DecoderWorkTests, "aac-eld").
         Span<float> block = _eldBlock;
-        for (int n = 0; n < 4 * lines; n++)
+        float[] raw = _raw;
+        ReadOnlySpan<int> source = _eldSource;
+        ReadOnlySpan<float> factor = _eldFactor;
+        for (int n = 0; n < source.Length; n++)
         {
-            block[n] = _raw[_eldSource[n]] * _eldFactor[n];
+            block[n] = raw[source[n]] * factor[n];
         }
 
         // The sum of the four overlapping windows on the timeline of the block's first sample: the first lines / 4 samples of the window are zero, so the samples from lines / 4 on are final
@@ -1822,15 +1827,8 @@ internal sealed partial class FrameDecoder : IFrameDecoder
         }
 
         int skip = lines / 4;
-        for (int n = 0; n < lines; n++)
-        {
-            output[n] = block[skip + n];
-        }
-
-        for (int n = 0; n < 3 * lines; n++)
-        {
-            overlap[n] = block[lines + n];
-        }
+        block.Slice(skip, lines).CopyTo(output);
+        block.Slice(lines, 3 * lines).CopyTo(overlap);
     }
 
     private void Synthesize(int ch, ReadOnlySpan<int> slot)

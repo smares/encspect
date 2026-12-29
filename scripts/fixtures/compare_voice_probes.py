@@ -15,7 +15,7 @@ import sys
 import numpy as np
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]
-DEFAULT_DUMP = f"dotnet {ROOT}/tests/Encspect.PcmDump/bin/Release/net10.0/Encspect.PcmDump.dll"
+DEFAULT_DUMP = f"dotnet {ROOT}/tests/Encspect.PcmDump/bin/Release/net11.0/Encspect.PcmDump.dll"
 
 
 def sdr(ref, test):

@@ -4,7 +4,7 @@
 
     crosscheck_mpeg_pcm.py [--pcmdump CMD] [--ffmpeg PATH] [--keep DIR] [FILE ...]
 
-CMD runs a built tests/Encspect.PcmDump, for example "dotnet tests/Encspect.PcmDump/bin/Release/net10.0/Encspect.PcmDump.dll" (the default is that path
+CMD runs a built tests/Encspect.PcmDump, for example "dotnet tests/Encspect.PcmDump/bin/Release/net11.0/Encspect.PcmDump.dll" (the default is that path
 relative to the repository). With no FILE the script takes every MPEG audio fixture of tests/fixtures/mpeg-audio that its reference can decode as a whole (see EXPLAINED).
 
 For each file:
@@ -42,7 +42,7 @@ import work_folder  # noqa: E402
 
 ROOT = HERE.parents[1]
 FIXTURES = ROOT / "tests" / "fixtures"
-DEFAULT_PCMDUMP = "dotnet " + str(ROOT / "tests" / "Encspect.PcmDump" / "bin" / "Release" / "net10.0" / "Encspect.PcmDump.dll")
+DEFAULT_PCMDUMP = "dotnet " + str(ROOT / "tests" / "Encspect.PcmDump" / "bin" / "Release" / "net11.0" / "Encspect.PcmDump.dll")
 
 # Fixtures a reference decodes differently, by reference ("minimp3" or "ffmpeg"), with what is known. An entry is a pending item for the lead, not an explanation: the
 # bound is not widened for it (docs/design/lossy-decoders.md, "The PCM cross-checks").

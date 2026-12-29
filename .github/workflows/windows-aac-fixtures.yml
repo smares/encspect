@@ -26,7 +26,7 @@ jobs:
 
       - uses: ./.github/actions/setup-dotnet
         with:
-          dotnet-version: 10.0.x
+          dotnet-version: 11.0.x
 
       - name: Build the tool
         shell: bash

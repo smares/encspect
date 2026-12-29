@@ -23,7 +23,7 @@ window takes the source from its file dialog, and the Original File Length optio
 output must be mp3PRO with an OFL block whose delay and length mp3guessenc reads the same, and
 whose samples, counted at twice the core's rate, fit the stream.
 
-Usage: python3 scripts/fixtures/check_restricted_encoders.py [--mp3pro] src/Encspect.Cli/bin/Release/net10.0/encspect
+Usage: python3 scripts/fixtures/check_restricted_encoders.py [--mp3pro] src/Encspect.Cli/bin/Release/net11.0/encspect
 Needs: patchelf, setarch, and what crosscheck_mpeg_fixtures.py needs to build mp3guessenc; with
 --mp3pro also Wine (32-bit), Xvfb, xdotool, 7z and unshield.
 """

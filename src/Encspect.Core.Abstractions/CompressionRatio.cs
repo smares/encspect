@@ -19,7 +19,7 @@ public static class CompressionRatio
         sampleRate > 0 && channels > 0 && bitsPerSample is > 0 ? sampleRate * channels * bitsPerSample.Value : 0;
 
     // A percentage with one decimal, half to even.
-    public static double Percent(double kbps, long pcm) => Math.Round(kbps * 1000 * 100 / pcm, 1, MidpointRounding.ToEven);
+    public static double Percent(double kbps, long pcm) => DecimalRounding.Round(kbps * 1000 * 100 / pcm, 1);
 
     // The statistics node with the lowest, overall and highest ratio; make creates a node over the stream's bytes with its description. Null where there is nothing to
     // show: no PCM size, no average bitrate or no units.

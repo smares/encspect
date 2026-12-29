@@ -4,7 +4,7 @@
 
     crosscheck_opus_pcm.py [--pcmdump CMD] [--ffmpeg PATH] [--keep DIR] [--work DIR] [--no-vectors] [FILE ...]
 
-CMD runs a built tests/Encspect.PcmDump, for example "dotnet tests/Encspect.PcmDump/bin/Release/net10.0/Encspect.PcmDump.dll" (the default is that path relative to
+CMD runs a built tests/Encspect.PcmDump, for example "dotnet tests/Encspect.PcmDump/bin/Release/net11.0/Encspect.PcmDump.dll" (the default is that path relative to
 the repository). With no FILE the script takes every Opus file of tests/fixtures/ogg and the 12 test vectors of RFC 8251 (downloaded at a pinned SHA-256, never committed,
 and written as Ogg Opus files: one packet a page, the header of two channels, no pre-skip).
 
@@ -43,7 +43,7 @@ import work_folder  # noqa: E402
 
 ROOT = HERE.parents[1]
 FIXTURES = ROOT / "tests" / "fixtures"
-DEFAULT_PCMDUMP = "dotnet " + str(ROOT / "tests" / "Encspect.PcmDump" / "bin" / "Release" / "net10.0" / "Encspect.PcmDump.dll")
+DEFAULT_PCMDUMP = "dotnet " + str(ROOT / "tests" / "Encspect.PcmDump" / "bin" / "Release" / "net11.0" / "Encspect.PcmDump.dll")
 
 # The positions only one side has in the fixtures where they differ, by file: [first, end) of samples at the coded stage. Pinned, so that a change in what the analyzer
 # withholds or decodes fails here. "exclude" lists samples both sides have and that are left out of the bound, as FIRST:END:
