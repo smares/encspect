@@ -131,9 +131,15 @@ internal static class Summary
             }
         }
 
+        // The header counts whole bytes. A file made from a WAVE file of, say, 20 bits in 24 says so only in the WAV header it stores.
+        int audioBits = s.Wav is { ValidBits: int valid and > 0 } wav && wav.BitsPerSample == h.BitsPerSample && valid < h.BitsPerSample ? valid : h.BitsPerSample;
         if (h.BitsPerSample > 0)
         {
-            statistics.Add(Cover("Bits Per Sample", NodeValue.Integer(h.BitsPerSample, "bits"), Explain.StatBits));
+            statistics.Add(Cover("Bits Per Sample", NodeValue.Integer(audioBits, "bits"), Explain.StatBits));
+            if (audioBits != h.BitsPerSample)
+            {
+                statistics.Add(Cover("Container Bits Per Sample", NodeValue.Integer(h.BitsPerSample, "bits"), Explain.StatContainerBits));
+            }
         }
 
         statistics.Add(Cover("Compression Level", $"{ApeHeader.LevelName(h.CompressionLevel)} ({h.CompressionLevel})", Explain.StatLevel, Topics.Prediction));
@@ -180,7 +186,7 @@ internal static class Summary
             Channels = h.Channels,
             ChannelMode = channelMode,
             ChannelLayout = layout,
-            BitsPerSample = h.BitsPerSample > 0 ? h.BitsPerSample : null,
+            BitsPerSample = h.BitsPerSample > 0 ? audioBits : null,
             Samples = samples,
             LostSamples = h.TotalFrames > 0 ? s.LostSamples : 0,
             Duration = duration,

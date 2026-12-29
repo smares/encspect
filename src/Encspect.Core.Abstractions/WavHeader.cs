@@ -38,6 +38,9 @@ public sealed record WavFormat
 
     public long MaskAt { get; init; }
 
+    // wValidBitsPerSample of an extensible fmt chunk, read with the mask; it lies 2 bytes before the mask.
+    public int? ValidBits { get; init; }
+
     // The common fields after the channels, read with the mask, which the decoder's AudioFormat states.
     public int SampleRate { get; init; }
 
@@ -270,6 +273,7 @@ public static class WavHeader
                 {
                     Mask = BinaryPrimitives.ReadUInt32LittleEndian(fields.AsSpan(20)),
                     MaskAt = body + 20,
+                    ValidBits = BinaryPrimitives.ReadUInt16LittleEndian(fields.AsSpan(18)),
                     SampleRate = (int)Math.Min(BinaryPrimitives.ReadUInt32LittleEndian(fields.AsSpan(4)), int.MaxValue),
                     BytesPerSecond = (int)Math.Min(BinaryPrimitives.ReadUInt32LittleEndian(fields.AsSpan(8)), int.MaxValue),
                     BlockAlign = BinaryPrimitives.ReadUInt16LittleEndian(fields.AsSpan(12)),

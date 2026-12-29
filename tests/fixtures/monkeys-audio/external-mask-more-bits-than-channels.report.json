@@ -206,6 +206,13 @@
                   "length": 2
                 },
                 {
+                  "name": "Valid Bits Per Sample",
+                  "value": 16,
+                  "unit": "bits",
+                  "offset": 118,
+                  "length": 2
+                },
+                {
                   "name": "Channel Mask",
                   "value": 63,
                   "offset": 120,
@@ -539,7 +546,7 @@
         "path": [
           0,
           3,
-          2
+          3
         ],
         "count": 1
       }
