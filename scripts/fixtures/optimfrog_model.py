@@ -135,6 +135,16 @@ def fmt_fields(data, start, end):
     return None
 
 
+def audio_bits(data, head, bits):
+    """The bits of audio: wValidBitsPerSample of an extensible fmt chunk of the same container in the stored header, where it is fewer and not 0; else bits."""
+    for chunk in riff_chunks(data, head["offset"], head["offset"] + head["length"]) if head is not None and head["chunks"] else []:
+        if chunk["id"] == "fmt " and chunk["size"] >= 24 and struct.unpack_from("<H", data, chunk["offset"] + 8)[0] == 0xFFFE:
+            container, size, valid = struct.unpack_from("<HHH", data, chunk["offset"] + 22)
+            if container == bits and size >= 22 and 0 < valid < bits:
+                return valid
+    return bits
+
+
 def companion_of(path):
     """The committed correction file of a DualStream .ofs fixture, or None: the encoder's `-correction.ofc` file is committed next to the .ofs of its case as
     `<stem>-data.ofc` or `<stem>-correction-data.ofc` (import_optimfrog_fixtures.py), and its manifest names it as `companion`."""
@@ -199,7 +209,7 @@ def manifest(data, extra=None, companion=None):
         bits = BITS[main["sample_type"]] if main["sample_type"] < len(BITS) else 0
         total = sum(c["samples"] for c in comps)
         failed = sum(1 for c in comps if not c["crc_ok"])
-        result["stream_info"] = {"codec": "OptimFROG", "sample_rate": main["sample_rate"], "channels": channels, "bits_per_sample": bits, "samples": samples,
+        result["stream_info"] = {"codec": "OptimFROG", "sample_rate": main["sample_rate"], "channels": channels, "bits_per_sample": audio_bits(data, result["head"], bits), "samples": samples,
                                  "encoder": f"OptimFROG {main['version'] // 1000}.{main['version'] % 1000:03d}"}
         covers_all = len(comps) > 0 and total == main["samples"] and all(c["sample_type"] == main["sample_type"] and c["channel_config"] == main["channel_config"] and c["encoder_id"] == main["encoder_id"] for c in comps)
         result["verification"] = {"checksums": [{"name": "block CRC-32", "stored": len(comps), "checked": len(comps), "failed": failed, "covers_all": covers_all},

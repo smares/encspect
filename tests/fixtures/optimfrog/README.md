@@ -6,13 +6,13 @@ OptimFROG.
 
 Scripts of `scripts/fixtures` that write this folder (docs/development.md): `make_external_optimfrog_fixtures.py`, `import_optimfrog_fixtures.py`.
 
-- Fixtures: 73.
-- With a manifest: 68, of which without a description: 68.
+- Fixtures: 74.
+- With a manifest: 69, of which without a description: 68.
 - Without a manifest: 5.
 
 Back to the [index of the folders](../README.md).
 
-## Hand-built (18)
+## Hand-built (19)
 
 - [`built-pair-block-fewer.ofs`](built-pair-block-fewer.ofs): OptimFROG; hand-built: make_optimfrog_fixtures.py, built-pair-block-fewer: committed .ofs and .ofc files of the encoder, changed as the name says.
   - No description yet.
@@ -68,6 +68,9 @@ Back to the [index of the folders](../README.md).
 - [`built-tag-lyrics3-and-id3v1.ofr`](built-tag-lyrics3-and-id3v1.ofr): OptimFROG; hand-built: make_optimfrog_fixtures.py from external-chunks.ofr.
   - No description yet.
   - Alongside: [manifest](built-tag-lyrics3-and-id3v1.expected.json), [report](built-tag-lyrics3-and-id3v1.report.json).
+- [`built-valid-bits-20.ofr`](built-valid-bits-20.ofr): OptimFROG; hand-built: make_optimfrog_fixtures.py from external-24-stereo.ofr.
+  - The stored WAV header of a 24-bit file of the encoder's changed to state 20 valid bits.
+  - Alongside: [manifest](built-valid-bits-20.expected.json), [report](built-valid-bits-20.report.json).
 
 ## Written by an encoder (50)
 

@@ -473,6 +473,18 @@
                       ]
                     },
                     {
+                      "name": "Folded Bands",
+                      "value": "130 bands (61.9%)",
+                      "offset": 190,
+                      "length": 260
+                    },
+                    {
+                      "name": "Noise-Filled Bands",
+                      "value": "0 bands (0.0%)",
+                      "offset": 190,
+                      "length": 260
+                    },
+                    {
                       "name": "Stereo Coding",
                       "value": 10,
                       "unit": "stereo CELT frames",
@@ -1589,6 +1601,76 @@
             ],
             "values": [
               83.2
+            ]
+          },
+          {
+            "name": "Folded Bands",
+            "unit": "%",
+            "axis": "frameOffset",
+            "concept": "codedBandwidth",
+            "quantity": "Folded Bands",
+            "declaredRange": {
+              "minimum": 0,
+              "maximum": 100
+            },
+            "x": [
+              190,
+              216,
+              242,
+              268,
+              294,
+              320,
+              346,
+              372,
+              398,
+              424
+            ],
+            "values": [
+              61.9,
+              61.9,
+              61.9,
+              61.9,
+              61.9,
+              61.9,
+              61.9,
+              61.9,
+              61.9,
+              61.9
+            ]
+          },
+          {
+            "name": "Noise-Filled Bands",
+            "unit": "%",
+            "axis": "frameOffset",
+            "concept": "codedBandwidth",
+            "quantity": "Noise-Filled Bands",
+            "declaredRange": {
+              "minimum": 0,
+              "maximum": 100
+            },
+            "x": [
+              190,
+              216,
+              242,
+              268,
+              294,
+              320,
+              346,
+              372,
+              398,
+              424
+            ],
+            "values": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
             ]
           },
           {

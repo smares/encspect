@@ -130,7 +130,11 @@ internal sealed class State(Source source, CancellationToken cancellation, Analy
     [
         new("Left/right stereo", Explain.StatLeftRight) { Topic = Topics.MidSideStereo },
         new("Mid/side stereo", Explain.StatMidSide) { Topic = Topics.MidSideStereo },
+        new("Pseudo-stereo", Explain.StatPseudoStereo) { Topic = Topics.MidSideStereo },
     ];
+
+    // A false stereo block codes one channel for both (format document, section 2.0, bit 30), whatever its joint stereo flag says.
+    public static byte StereoCodeOf(in BlockHeader header) => header.IsFalseStereo ? (byte)2 : (header.Flags & BlockHeader.JointStereoFlag) != 0 ? (byte)1 : (byte)0;
 
     // The coding of each stereo block, for each set of blocks that the series of bitrates has a point for (one value for each stereo block of the set).
     public UnitCategoryTally Stereo { get; } = new("Stereo Coding", StereoCodings, "stereo block", GraphConcept.StereoCoding, isVariable: true);

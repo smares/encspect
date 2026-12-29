@@ -725,10 +725,12 @@ public sealed partial class Mp4Parser
     {
         var ranges = new List<ByteRange>();
         long outside = 0;
+        long beforeData = 0;
         long outsideMdat = 0;
         long empty = 0;
         var other = new SortedDictionary<uint, long>();
         (long Offset, long Size)? firstOutside = null;
+        (long Offset, long Size)? firstBeforeData = null;
         (long Offset, long Size)? firstOutsideMdat = null;
         (long Offset, long Size)? firstCut = null;
         long index = 0;
@@ -757,6 +759,13 @@ public sealed partial class Mp4Parser
 
             (long Offset, long Size) sample = (entry.Offset, entry.Size);
             long present = Present(state, sample);
+            if (present == 0 && sample.Size > 0 && sample.Offset < state.Reader.Start)
+            {
+                beforeData += entry.Count;
+                firstBeforeData ??= sample;
+                continue;
+            }
+
             if (present == 0 && sample.Size > 0)
             {
                 outside += entry.Count;
@@ -826,6 +835,13 @@ public sealed partial class Mp4Parser
                 track.Entries[(int)other.Keys.First() - 1].Node);
         }
 
+        if (firstBeforeData is { } early)
+        {
+            state.Findings.AddNow(Severity.Warning, "mp4.sample-outside-file",
+                $"{Samples(beforeData)} of track {track.Id} {Counts.Agree(beforeData, "lies", "lie")} before the MP4 data, the first at 0x{early.Offset:X} with {Counts.Of(early.Size, "byte", "bytes")}; "
+                + $"{Counts.Agree(beforeData, "it is", "they are")} not analyzed.{UnmovedOffsets(state, early.Offset)}", table);
+        }
+
         if (firstOutside is { } cut)
         {
             state.Findings.AddNow(Severity.Warning, "mp4.sample-outside-file",
@@ -843,7 +859,7 @@ public sealed partial class Mp4Parser
         if (firstOutsideMdat is { } stray)
         {
             state.Findings.AddNow(Severity.Warning, "mp4.sample-outside-mdat",
-                $"{Samples(outsideMdat)} of track {track.Id} {Counts.Agree(outsideMdat, "lies", "lie")} outside every mdat box, the first at 0x{stray.Offset:X}.", table);
+                $"{Samples(outsideMdat)} of track {track.Id} {Counts.Agree(outsideMdat, "lies", "lie")} outside every mdat box, the first at 0x{stray.Offset:X}.{UnmovedOffsets(state, stray.Offset)}", table);
         }
 
         ranges.Sort((a, b) => a.Offset.CompareTo(b.Offset));
@@ -861,6 +877,16 @@ public sealed partial class Mp4Parser
         }
 
         return merged;
+    }
+
+    // Chunk offsets count from the start of the file (ISO/IEC 14496-12, 8.7.5), so bytes added in front of the MP4 data move the audio and not them: the sentence
+    // that says so, where a stray sample's offset counted from the MP4 data's start lies in an mdat box, or nothing.
+    private static string UnmovedOffsets(State state, long offset)
+    {
+        long before = state.Reader.Start;
+        return before > 0 && FindMdat(state, offset + before, offset + before + 1) is not null
+            ? $" Chunk offsets count from the start of the file, and {Counts.Of(before, "byte", "bytes")} stand before the MP4 data: {before} bytes further on, that sample lies in an mdat box, as where a tag such as ID3v2 was put in front and the offsets were not moved."
+            : string.Empty;
     }
 
     private static string Samples(long count) => count == 1 ? "1 sample" : $"{count} samples";

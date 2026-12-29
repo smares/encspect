@@ -107,6 +107,20 @@ internal sealed class FrameScanner(Source source, StreamInfoBlock? info, long pr
         }
     }
 
+    // What keeps the bytes at position from being a frame, where they begin with a frame header or nearly one; attempt is what Read found there.
+    public string? DescribeUnread(long position, in Attempt attempt)
+    {
+        if (FrameHeader.DescribeInvalidCode(source.Window(position, FrameHeader.MaxLength)) is { } code)
+        {
+            return code;
+        }
+
+        FrameWalk walk = attempt.Walk;
+        return attempt.Fault == HeaderFault.None && walk.Fault is not (SubframeFault.None or SubframeFault.Overrun or SubframeFault.EndsBeforeCrc)
+            ? $"They begin with a frame that cannot be read: {State.Describe(walk.Fault, walk.FaultChannel, walk.FaultValue)}."
+            : null;
+    }
+
     public bool IsHeaderAt(long position)
     {
         ReadOnlySpan<byte> head = source.Window(position, FrameHeader.MaxLength);

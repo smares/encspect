@@ -2042,7 +2042,7 @@ At the rules above (rows, every frame of the prototype's own framing, W / 4 grid
   - AAC: the SBR crossover (kx, from the header in force) and the patch layout (each patch's first band, width and offset, from the frequency tables as `SbrLayout` builds them, which the parser would then build itself);
   - E-AC-3: spectral extension's copy start, begin and end frequencies per block (`spx_start_subbnd`, `spx_begin_subbnd`, `spx_end_subbnd`; "Coded Bandwidth" already uses the begin);
   - Opus: the bands filled by folding and by noise per CELT frame (from the integers `CeltSyntax` stores).
-- **The comparison** with them (decision S32) would read as step 8's with the stated bound (S21): the measured start beside the stated median and its count, the difference in Hz, no finding.
+- **The comparison** with them (decision S32) reads as step 8's with the stated bound (S21), built with the first of the figures (0.6): the measured start of "Replicated Bands" beside the lower median of the stream's "SBR Crossover" or "Spectral Extension Crossover" series and its count, the difference in Hz, in the text and as `spectrum.replicatedBands.stated` in the JSON; no finding.
 
 ### What is not covered
 
@@ -2071,7 +2071,7 @@ At the rules above (rows, every frame of the prototype's own framing, W / 4 grid
 
 - **The kind** (decision S31): `MeasurementKinds.ReplicatedBands` (`--measure replicated-bands`), in `MeasurementSets.All`, so a caller can leave out its cost; asked alone it runs the spectrum's transform without reporting the spectrum's figures.
 - **The record:** `SpectrumFigures.ReplicatedBands` (`ReplicatedBandsFigures`, null where the kind is not measured): `FramesUsed`, `IsSearched`, `IsFound`, `Reason`, `FromFrequency`, `ToFrequency`, the stretches (from, to, offset, lowest and highest share), the top band's share and whether it is periodic, and per grid band its start row, offset, share and periodic flag (at most 512 entries).
-- **JSON:** `spectrum.replicatedBands`, an object or `null`; frequencies and offsets as `{ "value", "unit": "Hz" }`, shares with `unit` and `valuesPerUnit`.
+- **JSON:** `spectrum.replicatedBands`, an object or `null`; frequencies and offsets as `{ "value", "unit": "Hz" }`, shares with `unit` and `valuesPerUnit`; `stated` (decision S32) `null` or `{ "figure", "median", "units", "difference" }`, `difference` `null` where no start is found.
 - **Text:** as above. **CSV (decision S33):** `Replicated Bands From (Hz)` after `Inter-Channel Coherence From (Hz)`, empty where none is found.
 - **GUI (decision S33):** the Figures line, and a "Replicated Bands" form of the Spectrum panel: each grid band's share from 0 to 100 % at its offset (the offset in the hover text), the start as a dashed line.
 - **The model** (`measurement_model.py`) computes the figure in its own code, as the prototype did; the tests hold the analyzer to it: frequencies and offsets exact, shares within one tenth.

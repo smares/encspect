@@ -253,6 +253,7 @@ DECODES = {
     "truncated-last-block": (17512, 0),
     "unknown-subblocks": None,
     "version-unsupported": None,
+    "version-too-old": None,
     "weights-without-terms": (24000, 2),
     "audio-bit-flipped": (24000, 1),
     "bitstream-cut": (24000, 1),
@@ -335,6 +336,8 @@ def build():
                               [("wavpack.subblock-unknown", "function 0x1E"), ("wavpack.optional-subblock-unknown", "function 0x3E")], False)
     b["version-unsupported"] = ("Stream version 0x411 in all three blocks.", aa([patch(x, version=0x411) for x in a]),
                                 [("wavpack.version-unsupported", "0x411")], False)
+    b["version-too-old"] = ("Stream version 0x3FF in all three blocks: below the range, and of another major version, which libwavpack takes for no block.",
+                            aa([patch(x, version=0x3FF) for x in a]), [("wavpack.version-unsupported", "0x3FF")], False)
     b["reserved-flag"] = ("Bit 27, which is reserved, set in the first block.", aa([with_flags(a[0], 0x08000000, True), a[1], a[2]]),
                           [("wavpack.reserved-flag", "reserved flag")], True)
     mono = blocks(base("lossless-16-mono"))

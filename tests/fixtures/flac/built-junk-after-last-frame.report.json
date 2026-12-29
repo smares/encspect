@@ -4800,7 +4800,7 @@
       {
         "severity": "Warning",
         "code": "flac.data-skipped",
-        "message": "40 bytes at 0xCAEE hold no frame; frames are found again after them.",
+        "message": "40 bytes at 0xCAEE hold no frame; no frame follows them.",
         "offset": 51950,
         "length": 40,
         "path": [

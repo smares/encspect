@@ -542,6 +542,34 @@
                           "length": 1214
                         }
                       ]
+                    },
+                    {
+                      "name": "Coded Bandwidth",
+                      "offset": 205,
+                      "length": 1214,
+                      "children": [
+                        {
+                          "name": "Lowest",
+                          "value": 8000,
+                          "unit": "Hz",
+                          "offset": 205,
+                          "length": 1214
+                        },
+                        {
+                          "name": "Most Common",
+                          "value": 8000,
+                          "unit": "Hz",
+                          "offset": 205,
+                          "length": 1214
+                        },
+                        {
+                          "name": "Highest",
+                          "value": 8000,
+                          "unit": "Hz",
+                          "offset": 205,
+                          "length": 1214
+                        }
+                      ]
                     }
                   ]
                 },
@@ -4058,6 +4086,72 @@
               0,
               0,
               0
+            ]
+          },
+          {
+            "name": "Coded Bandwidth",
+            "unit": "Hz",
+            "axis": "frameOffset",
+            "concept": "codedBandwidth",
+            "quantity": "Coded Bandwidth",
+            "x": [
+              205,
+              257,
+              309,
+              361,
+              413,
+              465,
+              517,
+              569,
+              621,
+              673,
+              762,
+              814,
+              866,
+              918,
+              970,
+              1022,
+              1074,
+              1126,
+              1178,
+              1230,
+              1319
+            ],
+            "values": [
+              8000,
+              8000,
+              8000,
+              8000,
+              8000,
+              8000,
+              8000,
+              8000,
+              8000,
+              8000,
+              8000,
+              8000,
+              8000,
+              8000,
+              8000,
+              8000,
+              8000,
+              8000,
+              8000,
+              8000,
+              8000
+            ]
+          },
+          {
+            "name": "Coded Bandwidth Over Time",
+            "unit": "Hz",
+            "axis": "seconds",
+            "concept": "codedBandwidth",
+            "quantity": "Coded Bandwidth",
+            "x": [
+              0
+            ],
+            "values": [
+              8000
             ]
           }
         ],

@@ -6,15 +6,15 @@ WavPack.
 
 Scripts of `scripts/fixtures` that write this folder (docs/development.md): `make_wavpack_fixtures.py`, `make_external_wavpack_fixtures.py`, `wavpack_decode.py`.
 
-- Fixtures: 204.
-- With a manifest: 195, of which without a description: 101.
+- Fixtures: 205.
+- With a manifest: 196, of which without a description: 101.
 - Without a manifest: 9.
 
 Subfolders: [`damaged-units`](damaged-units/README.md), [`hydrogenaudio`](hydrogenaudio/README.md), [`legacy`](legacy/README.md).
 
 Back to the [index of the folders](../README.md).
 
-## Hand-built (91)
+## Hand-built (92)
 
 - [`built-ape-and-id3v1.wv`](built-ape-and-id3v1.wv): WavPack; hand-built.
   - An ID3v1 tag after the APEv2 tag.
@@ -283,6 +283,9 @@ Back to the [index of the folders](../README.md).
 - [`built-unknown-subblocks.wv`](built-unknown-subblocks.wv): WavPack; hand-built.
   - A sub-block that is not optional and one that is, both unknown, in two blocks.
   - Alongside: [manifest](built-unknown-subblocks.expected.json), [report](built-unknown-subblocks.report.json), [decode golden](built-unknown-subblocks.decode.json).
+- [`built-version-too-old.wv`](built-version-too-old.wv): WavPack; hand-built.
+  - Stream version 0x3FF in all three blocks: below the range, and of another major version, which libwavpack takes for no block.
+  - Alongside: [manifest](built-version-too-old.expected.json), [report](built-version-too-old.report.json), [decode golden](built-version-too-old.decode.json).
 - [`built-version-unsupported.wv`](built-version-unsupported.wv): WavPack; hand-built.
   - Stream version 0x411 in all three blocks.
   - Alongside: [manifest](built-version-unsupported.expected.json), [report](built-version-unsupported.report.json), [decode golden](built-version-unsupported.decode.json).
