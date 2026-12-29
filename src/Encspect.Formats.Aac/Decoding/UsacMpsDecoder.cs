@@ -94,6 +94,9 @@ internal sealed class UsacMpsDecoder
     private readonly bool[] _isCoarseUnknown = new bool[MaxSets];
     private readonly int[] _twinLeft = new int[Bands];
     private readonly int[] _twinRight = new int[Bands];
+    private bool _hasTwin;
+    private bool _wasApart;
+
     // Radians between the two smoothed phases from which they count as apart (about 4 LSB of 16 bits at full scale).
     private const float Tolerance = 1f / 8192;
     public bool PhasesDiffer { get; private set; }
@@ -259,6 +262,13 @@ internal sealed class UsacMpsDecoder
         _isSmoothingUnknown = true;
         _phaseResidue = _hasPhaseCoding && _phaseCoding == 1 ? 1 : 0;
         Array.Fill(_isCoarseUnknown, true);
+        if (!_hasTwin)
+        {
+            // From the first loss on, the smoothed phases are carried twice (SmoothPhases).
+            _hasTwin = true;
+            Array.Copy(_smoothLeft, _twinLeft, Bands);
+            Array.Copy(_smoothRight, _twinRight, Bands);
+        }
     }
 
     public float PhaseResidue => _phaseResidue;
@@ -318,6 +328,8 @@ internal sealed class UsacMpsDecoder
         _phaseResidue = 0;
         Array.Clear(_isCoarseUnknown);
         PhasesDiffer = false;
+        _hasTwin = false;
+        _wasApart = false;
         _isSmoothingUnknown = false;
         for (int c = 0; c < 2; c++)
         {
@@ -1213,7 +1225,9 @@ internal sealed class UsacMpsDecoder
     [MethodImpl(MethodImplOptions.AggressiveOptimization)]
     private void SmoothPhases()
     {
-        PhasesDiffer = false;
+        // The upmix interpolates from the set before, so the frame after one that ends apart differs too.
+        PhasesDiffer = _wasApart;
+        _wasApart = false;
         if (!_hasPhaseCoding || _phaseCoding != 1)
         {
             return;
@@ -1229,8 +1243,12 @@ internal sealed class UsacMpsDecoder
             }
 
             _phaseResidue = 0;
-            Array.Copy(_smoothLeft, _twinLeft, _bands);
-            Array.Copy(_smoothRight, _twinRight, _bands);
+            if (_hasTwin)
+            {
+                Array.Copy(_smoothLeft, _twinLeft, _bands);
+                Array.Copy(_smoothRight, _twinRight, _bands);
+            }
+
             return;
         }
 
@@ -1241,53 +1259,98 @@ internal sealed class UsacMpsDecoder
             int threshold = IsIpdCoarse(ps) ? fifty : twentyFive;
             int delta = _slotDiff[ps] * 8388608;
             _phaseResidue *= MathF.Max(0, 1 - (_slotDiff[ps] / 128f));
+            bool unknown = _hasTwin && _isCoarseUnknown[ps];
+            bool apart = false;
             for (int pb = 0; pb < _bands; pb++)
             {
                 int l = (int)(_phaseLeft[(ps * Bands) + pb] * 268435456f) >> 1;
                 int r = (int)(_phaseRight[(ps * Bands) + pb] * 268435456f) >> 1;
-                bool unknown = ps < MaxSets && _isCoarseUnknown[ps];
-                if (_phaseResidue > 0 || unknown || PhasesDiffer)
+                Smooth(ref _smoothLeft[pb], ref _smoothRight[pb], l, r, delta, threshold);
+                if (_hasTwin)
                 {
+                    // The same with the other resolution where the set's is not known: where the two come out alike, the loss does not show here.
                     Smooth(ref _twinLeft[pb], ref _twinRight[pb], l, r, delta, unknown ? (threshold == fifty ? twentyFive : fifty) : threshold);
-                    Smooth(ref _smoothLeft[pb], ref _smoothRight[pb], l, r, delta, threshold);
-                    PhasesDiffer |= Apart(_twinLeft[pb], _smoothLeft[pb]) || Apart(_twinRight[pb], _smoothRight[pb]);
-                }
-                else
-                {
-                    Smooth(ref _smoothLeft[pb], ref _smoothRight[pb], l, r, delta, threshold);
-                    _twinLeft[pb] = _smoothLeft[pb];
-                    _twinRight[pb] = _smoothRight[pb];
+                    apart |= Apart(_twinLeft[pb], _smoothLeft[pb]) || Apart(_twinRight[pb], _smoothRight[pb]);
                 }
 
                 _phaseLeft[(ps * Bands) + pb] = (_smoothLeft[pb] << 1) * OneByQ28;
                 _phaseRight[(ps * Bands) + pb] = (_smoothRight[pb] << 1) * OneByQ28;
             }
+
+            PhasesDiffer |= apart;
+            _wasApart = apart;
         }
     }
 
+    // Whether two smoothed phases (Q27) differ by more than the tolerance, around the circle.
     private static bool Apart(int a, int b)
     {
         int d = Math.Abs(a - b) % (2 * PiQ27);
         return Math.Min(d, (2 * PiQ27) - d) > (int)(Tolerance * 134217728);
     }
 
+    // One step of the smoothing of one band's two phases toward l and r, which the threshold switches off where the difference between them moves too fast (ISO/IEC 23003-3 7.11.2.3).
     private static void Smooth(ref int smoothLeft, ref int smoothRight, int l, int r, int delta, int threshold)
     {
         int oneMinusDelta = 1073741824 - delta;
-        while (l > smoothLeft + PiQ27) l -= 2 * PiQ27;
-        while (l < smoothLeft - PiQ27) l += 2 * PiQ27;
-        while (r > smoothRight + PiQ27) r -= 2 * PiQ27;
-        while (r < smoothRight - PiQ27) r += 2 * PiQ27;
+        while (l > smoothLeft + PiQ27)
+        {
+            l -= 2 * PiQ27;
+        }
+
+        while (l < smoothLeft - PiQ27)
+        {
+            l += 2 * PiQ27;
+        }
+
+        while (r > smoothRight + PiQ27)
+        {
+            r -= 2 * PiQ27;
+        }
+
+        while (r < smoothRight - PiQ27)
+        {
+            r += 2 * PiQ27;
+        }
+
         smoothLeft = (MultiplyShift(delta, l) + MultiplyShift(oneMinusDelta, smoothLeft)) << 1;
         smoothRight = (MultiplyShift(delta, r) + MultiplyShift(oneMinusDelta, smoothRight)) << 1;
         int tmp = (l - r) - (smoothLeft - smoothRight);
-        while (tmp > PiQ27) tmp -= 2 * PiQ27;
-        while (tmp < -PiQ27) tmp += 2 * PiQ27;
-        if (Math.Abs(tmp) > threshold) { smoothLeft = l; smoothRight = r; }
-        while (smoothLeft > 2 * PiQ27) smoothLeft -= 2 * PiQ27;
-        while (smoothLeft < 0) smoothLeft += 2 * PiQ27;
-        while (smoothRight > 2 * PiQ27) smoothRight -= 2 * PiQ27;
-        while (smoothRight < 0) smoothRight += 2 * PiQ27;
+        while (tmp > PiQ27)
+        {
+            tmp -= 2 * PiQ27;
+        }
+
+        while (tmp < -PiQ27)
+        {
+            tmp += 2 * PiQ27;
+        }
+
+        if (Math.Abs(tmp) > threshold)
+        {
+            smoothLeft = l;
+            smoothRight = r;
+        }
+
+        while (smoothLeft > 2 * PiQ27)
+        {
+            smoothLeft -= 2 * PiQ27;
+        }
+
+        while (smoothLeft < 0)
+        {
+            smoothLeft += 2 * PiQ27;
+        }
+
+        while (smoothRight > 2 * PiQ27)
+        {
+            smoothRight -= 2 * PiQ27;
+        }
+
+        while (smoothRight < 0)
+        {
+            smoothRight += 2 * PiQ27;
+        }
     }
 
     // bsQuantCoarseIpd is read by the number of the parameter set where the data sets are numbered, as libxaac does and FDK AAC's output shows (a quirk kept as it is).

@@ -5,10 +5,11 @@ using Xunit;
 
 namespace Encspect.Tests.Formats.Aac;
 
-// The smoothed phases of the MPEG Surround 2-1-2 upmix (ISO/IEC 23003-3 7.11.2.3): the threshold that switches their smoothing off, and how long a loss stays in them.
+// The smoothed phases of the MPEG Surround 2-1-2 upmix (ISO/IEC 23003-3 7.11.2.3): the resolution their smoothing's threshold is chosen by, and how a loss stays in them.
 public class UsacMpsPhaseTests
 {
     private const int Ipd = 2;
+    private const int Q27 = 1 << 27;
 
     private static UsacMpsDecoder Decoder() => new(new UsacMpsConfig(3, false, true, null, 0, 0, 0, 0, 0, false), false, 32);
 
@@ -18,29 +19,64 @@ public class UsacMpsPhaseTests
 
     private static void Call(object target, string name, params object[] arguments) => target.GetType().GetMethod(name, BindingFlags.NonPublic | BindingFlags.Instance)!.Invoke(target, arguments);
 
-    // The threshold follows the resolution of the data each parameter set's values come from, not a data set of the same number: a kept or interpolated set has the earlier data's,
-    // and the set added at the frame's end has the last one's. Each frame codes one data set (number 0) in coarse steps; data set 1 is never written.
+    // The threshold is read by the parameter set's number. A set added at the frame's end writes the last one's resolution there (what FDK AAC's output shows); a frame whose last set
+    // ends the frame adds none and leaves the entry.
     [Theory]
-    [InlineData(new[] { 1, 3 }, false)]
-    [InlineData(new[] { 3, 1 }, false)]
-    [InlineData(new[] { 3, 2 }, false)]
-    [InlineData(new[] { 1, 3 }, true)]
-    [InlineData(new[] { 3 }, true)]
-    public void TheThresholdFollowsTheDataOfEachParameterSet(int[] modes, bool extended)
+    [InlineData(1, true, 0, 1)]
+    [InlineData(0, true, 1, 0)]
+    [InlineData(1, false, 0, 0)]
+    [InlineData(0, false, 1, 1)]
+    public void TheSetAddedAtTheFramesEndTakesTheLastOnesResolution(int coarse, bool extended, int before, int after)
     {
         UsacMpsDecoder decoder = Decoder();
-        Set(decoder, "_sets", modes.Length);
-        int[] slots = Field<int[]>(decoder, "_paramSlots");
-        for (int i = 0; i < modes.Length; i++)
-        {
-            Field<int[][]>(decoder, "_modes")[Ipd][i] = modes[i];
-            slots[i] = (8 * (i + 1)) - 1;
-        }
+        Set(decoder, "_sets", 1);
+        Field<int[]>(decoder, "_paramSlots")[0] = extended ? 15 : 31;
+        Field<int[][]>(decoder, "_modes")[Ipd][0] = 3;
+        Field<int[][]>(decoder, "_setCoarse")[Ipd][0] = coarse;
+        Field<int[][]>(decoder, "_setCoarse")[Ipd][1] = before;
 
-        Field<int[][]>(decoder, "_setCoarse")[Ipd][0] = 1;
-        Field<int[]>(decoder, "_coarsePrevious")[Ipd] = 1;
         Call(decoder, "MapKind", Ipd, extended);
-        Assert.All(Field<bool[]>(decoder, "_isIpdCoarse").Take(modes.Length + (extended ? 1 : 0)), Assert.True);
+
+        Assert.Equal(after, Field<int[][]>(decoder, "_setCoarse")[Ipd][1]);
+    }
+
+    // One set of 32 slots, smoothing on, whose phase difference leaves 36 degrees after the step: between the two thresholds.
+    private static void Smoothed(UsacMpsDecoder decoder)
+    {
+        Set(decoder, "_phaseCoding", 1);
+        Set(decoder, "_opdSmoothing", 1);
+        Set(decoder, "_sets", 1);
+        Field<int[]>(decoder, "_slotDiff")[0] = 32;
+        Array.Fill(Field<float[]>(decoder, "_phaseLeft"), 48f * MathF.PI / 180);
+        Array.Clear(Field<float[]>(decoder, "_phaseRight"));
+        Array.Clear(Field<int[]>(decoder, "_smoothLeft"));
+        Array.Clear(Field<int[]>(decoder, "_smoothRight"));
+        Call(decoder, "SmoothPhases");
+    }
+
+    // Without a loss the phases are carried once, whatever the flags hold.
+    [Fact]
+    public void WithoutALossThereIsNoSecondPair()
+    {
+        UsacMpsDecoder decoder = Decoder();
+        Smoothed(decoder);
+        Assert.False(Field<bool>(decoder, "_hasTwin"));
+        Assert.False(decoder.PhasesDiffer);
+        Assert.All(Field<int[]>(decoder, "_twinLeft"), v => Assert.Equal(0, v));
+    }
+
+    // After a loss the resolution of a set that nothing has written since is unknown: where the two thresholds smooth differently, the output differs, also in the frame after (the upmix
+    // interpolates from the set before); where the set has been written, or both thresholds give the same, it does not.
+    [Theory]
+    [InlineData(true, true)]
+    [InlineData(false, false)]
+    public void AnUnknownResolutionShowsOnlyWhereItDecides(bool unknown, bool differs)
+    {
+        UsacMpsDecoder decoder = Decoder();
+        decoder.Distrust();
+        Field<bool[]>(decoder, "_isCoarseUnknown")[0] = unknown;
+        Smoothed(decoder);
+        Assert.Equal(differs, decoder.PhasesDiffer);
     }
 
     // After a loss the smoothed phases hold what was lost, and each set that smooths leaves 1 - slots/128 of it: the output stays untrusted until less than 1/32,768 is left.
@@ -56,6 +92,7 @@ public class UsacMpsPhaseTests
         Set(trust, "_after", 0);
         Set(decoder, "_isSmoothingUnknown", false);
         Array.Clear(Field<float[]>(decoder, "_smoothingResidue"));
+        Array.Clear(Field<bool[]>(decoder, "_isCoarseUnknown"));
         Set(decoder, "_opdSmoothing", 1);
         Set(decoder, "_sets", 1);
         Field<int[]>(decoder, "_slotDiff")[0] = 32;
@@ -68,7 +105,7 @@ public class UsacMpsPhaseTests
         }
         while ((bool)typeof(MpsTrust).GetMethod("Step")!.Invoke(trust, [32, decoder, false])! && frames < 100);
 
-        // 0.75 to the 36th power is the first below 1/32,768.
+        // 0.75 to the 37th power is the first below 1/32,768.
         Assert.Equal(37, frames);
     }
 }

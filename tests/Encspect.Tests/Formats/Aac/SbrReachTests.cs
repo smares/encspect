@@ -89,9 +89,10 @@ public class SbrReachTests
         Assert.Equal(12288, withheld.AfterGap);
     }
 
-    // MPEG Surround 2-1-2 behind SBR, one unit lost: the decorrelator's slots count from the unit where SBR has settled (13.4 LSB of 16 bits otherwise).
+    // MPEG Surround 2-1-2 with smoothed phases, one unit lost: the span lasts until less than 1/32,768 of the lost phases is left (35,779 samples were left out before). That the
+    // decorrelator's slots count from the unit where SBR has settled, in code both upmixes share, is LdMpsWithheldTests'.
     [Fact]
-    public void TheUpmixSlotsAfterALossCountFromWhereSbrHasSettled()
+    public void TheSmoothedPhasesKeepTheSpanAfterALoss()
     {
         const string name = "xhe-fdk-lead-24k.m4a";
         byte[] file = File.ReadAllBytes(Path.Combine(Fixtures.FixtureDirectory, "aac", name));
@@ -101,6 +102,6 @@ public class SbrReachTests
         units[8] = [0];
         WithheldCounts withheld = Analyzer.CreateDefault().Analyze(name, new MemoryStream(LdMpsWithheldTests.MovieOf(entry, units, 2048)), options).Streams.Single().Measurements!.WithheldByReason;
 
-        Assert.Equal(35779, withheld.AfterGap);
+        Assert.Equal(45056, withheld.AfterGap);
     }
 }
