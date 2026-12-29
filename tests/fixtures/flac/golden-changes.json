@@ -1,6 +1,7 @@
 {
  "goldens": ["tests/fixtures/flac/"],
  "changed": [
-  {"scope": "stream", "fields": ["channelMode"], "reason": "The channel mode of two channels is Stereo or Joint stereo."}
+  {"scope": "finding", "code": "flac.data-skipped", "fields": ["message"], "reason": "The message no longer says that frames follow where none does."},
+  {"scope": "finding", "code": "flac.subframe-invalid", "fields": ["message"], "reason": "The message states the invalid value."}
  ]
 }

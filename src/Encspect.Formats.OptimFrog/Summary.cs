@@ -388,9 +388,15 @@ internal static class Summary
             statistics.Add(cover("Channel Layout", ChannelLayouts.Describe(layout), Explain.StatLayout, Topics.Channels));
         }
 
+        // The sample type counts whole bytes. A file made from a WAVE file of, say, 20 bits in 24 says so only in the WAV header it stores.
+        int audioBits = source.Headers.Values.Select(h => h.Format).FirstOrDefault(f => f?.ValidBits is not null)?.AudioBits(m.BitsPerSample) ?? m.BitsPerSample;
         if (m.BitsPerSample > 0)
         {
-            statistics.Add(Cover3("Bits Per Sample", NodeValue.Integer(m.BitsPerSample, "bits", "bit"), Explain.StatBits));
+            statistics.Add(Cover3("Bits Per Sample", NodeValue.Integer(audioBits, "bits", "bit"), Explain.StatBits));
+            if (audioBits != m.BitsPerSample)
+            {
+                statistics.Add(Cover3("Container Bits Per Sample", NodeValue.Integer(m.BitsPerSample, "bits", "bit"), Explain.StatContainerBits));
+            }
         }
 
         statistics.Add(cover("Mode", Layout.Mode(m.Mode) ?? $"undefined ({m.Mode})", Explain.StatMode, Topics.Modes));
@@ -424,7 +430,7 @@ internal static class Summary
             Channels = m.Channels,
             ChannelMode = m.Channels == 1 ? "Mono" : "Stereo",
             ChannelLayout = layout,
-            BitsPerSample = m.BitsPerSample > 0 ? m.BitsPerSample : null,
+            BitsPerSample = m.BitsPerSample > 0 ? audioBits : null,
             Samples = samples,
             LostSamples = lost,
             Duration = duration,

@@ -86,7 +86,9 @@ internal static class Explain
     public const string StatDuration = "The duration of the samples at the sample rate.";
     public const string StatRate = "The sample rate of the audio, from the main block.";
     public const string StatChannels = "The number of channels, from the main block's channel configuration.";
-    public const string StatBits = "The bits of the container of each sample, from the sample type; the floating-point types are 32-bit.";
+    public const string StatBits = "The bits of each sample that hold audio: those of the sample type (32 for the floating-point types), or fewer where the stored WAV header states fewer valid bits.";
+    public const string StatContainerBits = "The bits of each sample as the sample type states and the decoder writes them; more than the bits of audio where the stored WAV header states fewer valid bits.";
+    public const string WavValidBits = "The bits of each sample that hold audio, wValidBitsPerSample of the WAVEFORMATEXTENSIBLE; the sample type states only whole bytes.";
     public const string StatLayout = "The speakers the channels feed: the channel mask of the stored WAV header where it has one, else the channel configuration, with one channel as center and two as left and right.";
     public const string StatMode = "The compression mode stored in the main block (format.txt, appendix D). It is informational: see the article for the options that store the same mode.";
     public const string StatSpeedup = "The speedup stored in the main block (format.txt, appendix D).";

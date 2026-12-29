@@ -18,7 +18,7 @@ WavPack 4 and 5 files: `.wv` (lossless, hybrid and DSD) and the `.wvc` correctio
 - Blocks of one multichannel set (the initial and final block flags) and their block indexes, which must follow without gaps or overlaps.
 - Runs of bytes that are no block are shown as skipped. A header is plausible under libwavpack's `read_next_header` checks (signature, even size from 24 bytes to under 1 MiB, major version 4, fewer than 0x30000 samples), but the reader differs from libwavpack in four ways:
   - after bytes that are no block, a header counts only if its block ends at the end of the data or at another plausible header (the chain requirement), since the four signature bytes can occur in the audio; libwavpack takes the first plausible header;
-  - the minor version is not a condition: a block of a version libwavpack refuses is still a block, with `wavpack.version-unsupported`;
+  - the minor version is not a condition: a block of a version libwavpack refuses is still a block, with `wavpack.version-unsupported`; nor is the major version where the data begins with such a block of major version 1 to 3 (a version 0x100 to 0x3FF) and the next block or the end of the data follows it;
   - a block whose stated size does not end at a header or at the end of the data is taken to end at the next chained header inside it (`wavpack.block-size-mismatch`);
   - there is no limit of 1 MiB of skipped bytes, after which libwavpack gives up.
 - Once 4,096 blocks are detailed, runs of further blocks that add nothing become one node each.
@@ -30,7 +30,7 @@ WavPack 4 and 5 files: `.wv` (lossless, hybrid and DSD) and the `.wvc` correctio
 ## Reported
 
 - **Decorrelation Passes**, beside the tally of the fewest and most passes, a numeric series (concept `prediction`, unit "passes") of the most passes of any block of each set of the graphs; a set whose blocks state no valid terms has no point;
-- **Stereo Coding**, a tally and a category series of the coding of each stereo block (left/right or mid/side) in the sets of the graphs, in place of "Mid/Side Blocks"; DSD streams have none.
+- **Stereo Coding**, a tally and a category series of the coding of each stereo block (left/right, mid/side, or pseudo-stereo: a block with the false stereo flag, which codes one channel repeated in the other) in the sets of the graphs, in place of "Mid/Side Blocks"; DSD streams have none.
 - the sample rate (a custom rate from its sub-block, ignored where it is 0 as libwavpack ignores it; for DSD the native bit rate, held to 2,147,483,647 Hz), channels and layout, bits per sample, the total samples and the duration (the samples are those of the first block of each set; Lost Samples counts a set once for any block in it that is cut, malformed or refused and for a set that begins without the initial block flag (libwavpack reads on to the next set that has it), and is 0 for correction data and for a stream version libwavpack does not decode);
 - "WavPack lossless", "WavPack hybrid", "WavPack lossy" or "WavPack correction data" as the codec;
 - the hybrid target bitrate in bits per sample, from the profile's accumulator ("or less" where the accumulator is 0, since the encoder stores 0 for any target below 568/256 bits per sample, about 2.22; for a false stereo block, whose accumulator is worked out from twice the target, below 540/256, about 2.11), and the average bitrate, which counts the bytes of the audio blocks less the wrapper sub-blocks (the source file's header and trailer) they hold;

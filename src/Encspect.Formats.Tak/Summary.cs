@@ -400,7 +400,14 @@ internal static class Summary
             statistics.Add(Cover("Channel Layout", ChannelLayouts.Describe(layout), Explain.StatLayout, Topics.Channels));
         }
 
-        statistics.Add(Cover("Bits Per Sample", NodeValue.Integer(info.BitsPerSample, "bits", "bit"), Explain.StatBits));
+        // The stream info's own valid bits wherever its extension is there (more than the container's count as all); the stored WAV header's only where it is not.
+        int audioBits = info.HasExtension ? Math.Min(info.ValidBitsPerSample, info.BitsPerSample)
+            : r.WaveDataObject?.WavHeader?.Format?.AudioBits(info.BitsPerSample) ?? info.BitsPerSample;
+        statistics.Add(Cover("Bits Per Sample", NodeValue.Integer(audioBits, "bits", "bit"), Explain.StatBits));
+        if (audioBits != info.BitsPerSample)
+        {
+            statistics.Add(Cover("Container Bits Per Sample", NodeValue.Integer(info.BitsPerSample, "bits", "bit"), Explain.StatContainerBits));
+        }
         StreamFigures? figures = frames.Figures is { Units: > 0 } measured ? measured : null;
         double? bitrate;
         Node? anchor = null;
@@ -453,7 +460,7 @@ internal static class Summary
             Channels = info.Channels,
             ChannelMode = info.Channels == 1 ? "Mono" : info.Channels == 2 ? coding is { CodesTogether: true } ? "Joint stereo" : "Stereo" : null,
             ChannelLayout = layout,
-            BitsPerSample = info.BitsPerSample,
+            BitsPerSample = audioBits,
             Samples = info.Samples,
             Duration = duration,
             AverageBitrate = bitrate,
