@@ -129,11 +129,31 @@ internal sealed class DamageBench
 
         public int Sessions;
 
+        public bool GoesBack;
+
+        public bool StopsGoingBack { get; init; }
+
         public long Next;
 
         public sealed class At(Run run, long offset) : IPcmSink
         {
-            public void Write(PcmBlock block) => run.WriteAt(block, block.Position + offset);
+            private long _received;
+            private bool _isStopped;
+
+            // As the measurer does (StreamMeasurer): a block that begins before the end of the one before it ends the measuring, so nothing from it on is measured.
+            // A file that goes back without damage is compared whole, since a damage that takes the step back away would leave nothing to compare with.
+            public void Write(PcmBlock block)
+            {
+                run.GoesBack |= block.Position < _received;
+                _isStopped |= run.StopsGoingBack && block.Position < _received;
+                if (_isStopped)
+                {
+                    return;
+                }
+
+                _received = block.Position + block.Length;
+                run.WriteAt(block, block.Position + offset);
+            }
 
             public void End(long samples)
             {
@@ -221,7 +241,8 @@ internal sealed class DamageBench
 
     private Run Decode(byte[] file, Damage? damage, Steps? steps, bool keepsState = false)
     {
-        var run = new Run();
+        // The undamaged decode is made first, and never stops.
+        var run = new Run { StopsGoingBack = _intact is { GoesBack: false } };
         IDecoder[] decoders = [.. DefaultParsers.Decoders.Select(d => d.Id == _codec ? new Watched(d is PlusVDecoder ? RepeatingNoise : d is Mp3ProDecoder ? new Mp3ProDecoder { ForComparison = true } : d, run, damage is { Kind: DamageKind.LostUnit } lost ? lost.Hits : [], steps, keepsState) : d)];
         ICodecParser[] codecs = [.. DefaultParsers.Codecs.Select(c => new DamagedPackets(c, run, damage, damage is null ? null : AlsoLost, Flip))];
         var analyzer = new Analyzer(DefaultParsers.Tags, DefaultParsers.Formats, codecs, decoders);

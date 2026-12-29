@@ -173,6 +173,9 @@ public partial class MeasuredBoundTests(ITestOutputHelper output)
     [InlineData("asf/external-windows-wma92lossless-stereo-44k-16-latency-enc100.wma", "wma-lossless", DamageKind.FailedPacket, 17, 4955)]
     // mp3HD: two of the four flipped bits cancel in a granule check's sum, so that what they give is damage nothing shows.
     [InlineData("mpeg-audio/mp3hd/external-mp3hd-comment-mo44-cbr64.mp3", "mp3hd", DamageKind.FlippedUnit, 3, 68806)]
+    // WavPack: a flipped block index, which no CRC covers, places the block before what is written, where the measurements stop.
+    [InlineData("wavpack/external-ffmpeg-silence-16-in-24.wv", "wavpack", DamageKind.FlippedUnit, 55, 60802)]
+    [InlineData("wavpack/external-ffmpeg-silence-16-in-24.wv", "wavpack", DamageKind.FlippedUnit, 24, 79118)]
     internal void WhatIsMeasuredAfterThisSeededDamageIsTheUndamagedDecode(string file, string codec, DamageKind kind, int unit, int seed, int second = 0)
     {
         DamageBench bench = Bench(Path.Combine(Fixtures.FixtureDirectory, file), codec);
