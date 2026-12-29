@@ -169,7 +169,16 @@ So the test rests on 6,472 of 13,383 Opus cuts and 2,617 of 7,320 Speex cuts. Th
 - **Speex's submode 1** generates a pulse train whose phase the stream doesn't code; it is treated like a noise generator.
 - **GSM 6.10** does not get it. Its integer history keeps errors of 1 that the synthesis filter raises to hundreds of LSB on tones, so agreement says too little. After a lost frame nothing more of the stream is measured. The magic nibble is wrong only in damaged AIFF-C files.
 
-WMA Voice keeps the older rule of the design (two decoders, one from the state before the gap, measured again once they have agreed for 100 ms and half as much again has passed): 200 cuts, none off, largest 2 LSB, left out 0.76 / 2.82 / 2.91 s; GSM 6.10 with it was off in 23 of 470 cuts. Its helper is `TwinSpan`, whose disturbances are the part each decoder writes for itself.
+**WMA Voice** (built) has the same helper and the same two further disturbances. After a lost superframe the decoder still writes nothing for the first 0.65 s; measuring starts again only once the trial decoders have also agreed, and after a failed checksum once they have agreed, with no fixed span. Superframes with a silence frame (comfort noise) add nothing to the 100 ms. Where the trials never agree, the rest of the stream is left out. Pulses concealed with a silence gain that no silence frame has written since the loss open the span again. GSM 6.10 does not get the trials (above).
+
+Measured, one damaged unit per run, every second unit, lost and failed, on the 8 committed Windows files and the 11 of `wmavoice-samples.json`, with the comfort noise of both decodes read from one place (its place follows a count that a loss shifts, which is outside the rule):
+
+| Signals | Cuts | Off before | Off now | Left out now, s: median | mean | largest | Before: median, largest |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | --- |
+| Steady tone | 12 | 8 | 0 | 1.23 | 1.20 | 2.34 | 0.66, 0.66 |
+| The other files | 812 | 16 | 3 | 0.85 | 0.88 | 2.35 | 0.66, 0.90 |
+
+The 3 still off (two units of `wma9audio-notworkmplayer.wma` with flipped bits, one lost unit of `wmav_8.wma`) are not traced.
 
 **Left out in long files:** 65 Ogg fixtures looped to 210 s, a loss about every 20 s (so a figure ends at about 20 s): Opus 43 files, median of the files' means 0.79 s, mean 4.52 s, 7 files never measured again between losses (3 pitched SILK, 4 ambisonics); Speex 22 files, 1.70 s and 2.24 s, largest 6.1 s.
 
@@ -322,7 +331,7 @@ Each part takes its cases' `Known` out of the test. All but the last are indepen
     - Left out after one damaged frame in WMA. Medians at 200 places for each fixture, lost and failed frame: WMA Standard 46 ms and 46 ms; WMA Professional 43 ms and 43 ms, and in its 32 kbit/s mode 0.66 s after a failed one. At most: WMA Standard 151 ms (its first packet lost) and 64 ms; WMA Professional 0.12 s and 0.09 s, but in its 32 kbit/s mode 1.11 s and 1.17 s.
 6. **mp3HD's numbering.** Designed in [mp3hd.md](mp3hd.md#11-numbering-after-lost-or-repeated-mp3-frames). Built.
 7. **WavPack 3.** Built.
-8. **WMA Voice and xHE-AAC's ACELP,** after part 1, with its helper.
+8. **WMA Voice and xHE-AAC's ACELP,** after part 1, with its helper. WMA Voice is built.
 
 At the end [damaged-units.md](damaged-units.md) and the table in [lossy-decoders.md](lossy-decoders.md#withheld-output) get the figure of each format.
 

@@ -192,8 +192,8 @@ public class WmaVoiceDecoderTests
         Assert.True(own > 0.65 * stream.SampleRate, $"{own} samples withheld.");
     }
 
-    // A Cluster that fails its check inside the span a gap withholds: the superframes after that span still run on the failed one's state, so they are left out of the measurements as
-    // "checksum failed". One block to a Cluster, the file's blocks three times over; the fourth block is cut short, which is the gap.
+    // A Cluster that fails its check inside the span a gap leaves unwritten: the superframes after that span still run on the failed one's state, so they are left out of the measurements as
+    // "checksum failed" until the trial decoders agree. One block to a Cluster, the file's blocks three times over; the fourth block is cut short, which is the gap.
     [Theory]
     [InlineData(4)]
     [InlineData(5)]
@@ -226,8 +226,9 @@ public class WmaVoiceDecoderTests
 
         Assert.True(before.WithheldByReason[WithholdReason.AfterGap] > 0);
         Assert.Equal(0, before.WithheldByReason[WithholdReason.ChecksumFailed]);
-        // The span after the gap is withheld in both; with the failed Cluster, what follows the span is withheld too.
-        Assert.True(m.WithheldSamples > before.WithheldSamples, $"failing {failing}: {m.WithheldSamples} against {before.WithheldSamples}");
+        // The span after the gap is withheld in both; with the failed Cluster, what follows the span is left out as depending on it.
+        Assert.True(m.WithheldByReason[WithholdReason.ChecksumFailed] > 0, $"failing {failing}: {m.WithheldSamples} against {before.WithheldSamples}");
+        Assert.True(m.WithheldSamples >= before.WithheldSamples, $"failing {failing}: {m.WithheldSamples} against {before.WithheldSamples}");
         Assert.DoesNotContain(report.Findings, f => f.Code is "decode.failed" or "parse.failed" or "measure.failed");
     }
 

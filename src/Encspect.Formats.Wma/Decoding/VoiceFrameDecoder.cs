@@ -41,10 +41,22 @@ internal sealed class VoiceFrameDecoder : IFrameDecoder
     private float _silenceGain;
     private int _nextPulse;
     private int _frameCounter;
-    private int _withholdLeft;
-    private int _failedLeft;
+    private int _unwrittenLeft;
     private int _lostBefore;
     private IPcmSink? _sink;
+
+    // After a loss or a failed check the superframes are decoded by the twins too (TwinSpan): decoders of this class whose Reconstruct alone is used. The written decode is measured
+    // again once they agree with it (docs/design/measured-bound.md, "Recursive decoders").
+    private readonly TwinSpan _span;
+    private VoiceFrameDecoder[]? _twins;
+    private float[][]? _twinOutputs;
+    private WithholdReason _spanReason;
+
+    // What the last superframe read: whether every frame coded a signal (a silence frame is noise, which decoders in different states make alike), and whether pulses were
+    // concealed with a silence gain that a loss or a failed check left unknown. Only a silence frame writes that gain.
+    private bool _codesSignal;
+    private bool _isSilenceGainUnknown;
+    private bool _isConcealedUnknown;
 
     public VoiceFrameDecoder(DecodeContext context, VoiceParameters parameters)
     {
@@ -57,6 +69,7 @@ internal sealed class VoiceFrameDecoder : IFrameDecoder
         _synthesis = new float[16 + SuperframeSamples];
         _lambda = new double[16];
         _postfilter = parameters.HasPostfilter ? new VoicePostfilter(parameters, _history) : null;
+        _span = new TwinSpan(parameters.SampleRate);
         Reset();
     }
 
@@ -76,6 +89,69 @@ internal sealed class VoiceFrameDecoder : IFrameDecoder
         _silenceGain = 0;
         _nextPulse = 0;
         _postfilter?.Reset();
+    }
+
+    // A loud disturbance in every memory the next superframe reads (TwinSpan). The line spectral frequencies stay in order.
+    private void Disturb(int twin)
+    {
+        for (int k = 0; k < _k; k++)
+        {
+            _lambda[k] += 0.3 * Math.PI / (_k + 1) * TwinSpan.Disturbance(twin, k);
+        }
+
+        for (int i = 0; i < _history; i++)
+        {
+            _excitation[i] = (float)(0.1 * TwinSpan.Disturbance(twin, i));
+        }
+
+        for (int i = 0; i < 16; i++)
+        {
+            _synthesis[i] = (float)(0.3 * TwinSpan.Disturbance(twin, i + 1));
+        }
+
+        for (int i = 0; i < _errors.Length; i++)
+        {
+            _errors[i] = (float)TwinSpan.Disturbance(twin, i + 2);
+        }
+
+        _silenceGain = (float)(0.1 * TwinSpan.Disturbance(twin, 3));
+        _postfilter?.Disturb(twin);
+    }
+
+    // A disturbance at the size of a rounding to 16 bits (TwinSpan.Rounds).
+    private void Nudge(int twin, int round)
+    {
+        for (int i = 0; i < _history; i++)
+        {
+            _excitation[i] += TwinSpan.Step(twin, round, i, 1) / 32768f;
+        }
+
+        for (int i = 0; i < 16; i++)
+        {
+            _synthesis[i] += TwinSpan.Step(twin, round, i, 1) / 32768f;
+        }
+
+        _postfilter?.Nudge(twin, round);
+    }
+
+    // The twins start from a reset with the disturbance in it.
+    private void OpenSpan(WithholdReason reason)
+    {
+        if (_twins is null)
+        {
+            _twins = [new(_context, _p), new(_context, _p)];
+            _twinOutputs = [_twins[0]._output, _twins[1]._output];
+        }
+
+        for (int t = 0; t < TwinSpan.Twins; t++)
+        {
+            _twins[t].Reset();
+            _twins[t].Disturb(t);
+        }
+
+        _isSilenceGainUnknown = true;
+        _span.Open();
+        _spanReason = reason;
     }
 
     private ref struct Cursor(ReadOnlySpan<int> data)
@@ -126,14 +202,77 @@ internal sealed class VoiceFrameDecoder : IFrameDecoder
         {
             Reset();
             _frameCounter = (_frameCounter + (3 * (lost + _lostBefore))) % 65535;
-            _withholdLeft = (int)Math.Ceiling(0.65 * _p.SampleRate / SuperframeSamples);
-            _failedLeft = 0;
+            _unwrittenLeft = (int)Math.Ceiling(0.65 * _p.SampleRate / SuperframeSamples);
+            OpenSpan(WithholdReason.AfterGap);
         }
 
         _lostBefore = 0;
         _context.CancellationToken.ThrowIfCancellationRequested();
         _context.AddWork(Charge());
+        Cursor trial = cursor;
+        int frameCounter = _frameCounter;
+        int samples = Reconstruct(ref cursor);
+
+        // The samples at the superframe's start that are not to be measured.
+        int unmeasured = 0;
+        if (_span.IsOpen)
+        {
+            _context.AddTrialWork(TwinSpan.Twins * Charge());
+            for (int t = 0; t < TwinSpan.Twins; t++)
+            {
+                Cursor values = trial;
+                _twins![t]._frameCounter = frameCounter;
+                _twins[t].Reconstruct(ref values);
+            }
+
+            unmeasured = _span.Compare(0, samples, _codesSignal, mayEnd: true, _output, _twinOutputs!, 0, 1, 1.0 / 32768);
+            if (_span.TakeRound(out int round))
+            {
+                for (int t = 0; t < TwinSpan.Twins; t++)
+                {
+                    _twins![t].Nudge(t, round);
+                }
+            }
+        }
+        else if (_isConcealedUnknown)
+        {
+            unmeasured = samples;
+            OpenSpan(_spanReason);
+        }
+
+        // The output is declared before a span is withheld: a stream whose every superframe is withheld has no other call, and its spans would reach no measurer.
+        _sink ??= _context.DeclareOutput(new PcmFormat(_p.SampleRate, 1, 32, SampleFormat.Float32) { ChannelLayout = ChannelLayouts.Mono });
+        bool isUnwritten = _unwrittenLeft > 0 || isBeforeLoss;
+        _unwrittenLeft = Math.Max(_unwrittenLeft - 1, 0);
+        if (isUnwritten)
+        {
+            _context.Withhold(frame.FirstSample, samples, WithholdReason.AfterGap);
+        }
+        else if (samples > 0)
+        {
+            if (unmeasured > 0)
+            {
+                _context.WithholdFromMeasurements(frame.FirstSample, unmeasured, _spanReason);
+            }
+
+            _sink.Write(new PcmBlock(frame.FirstSample, samples, 1, samples, _output.AsSpan(0, samples)));
+        }
+
+        if (frame.FailsChecksum)
+        {
+            // The written decode keeps its state (docs/design/damaged-units.md), and the twins start.
+            OpenSpan(WithholdReason.ChecksumFailed);
+        }
+
+        return isUnwritten ? 0 : samples;
+    }
+
+    // One superframe from its record into the output, and the state carried to the next. Returns its samples.
+    private int Reconstruct(ref Cursor cursor)
+    {
         Flush();
+        _codesSignal = true;
+        _isConcealedUnknown = false;
         int samples = cursor.Next();
         bool isResidual = cursor.Next() != 0;
         if ((uint)samples > SuperframeSamples)
@@ -185,43 +324,6 @@ internal sealed class VoiceFrameDecoder : IFrameDecoder
         }
 
         Commit();
-        // A superframe whose container check failed, and the ones after it that run on its state, are written and left out of the measurements; the count is set before a gap's withholding returns.
-        bool isDependent = _failedLeft > 0 && !frame.FailsChecksum;
-        if (isDependent)
-        {
-            _failedLeft--;
-        }
-
-        if (frame.FailsChecksum)
-        {
-            _failedLeft = (int)Math.Ceiling(0.65 * _p.SampleRate / SuperframeSamples);
-        }
-
-        // The output is declared before a span is withheld: a stream whose every superframe is withheld has no other call, and its spans would reach no measurer.
-        _sink ??= _context.DeclareOutput(new PcmFormat(_p.SampleRate, 1, 32, SampleFormat.Float32) { ChannelLayout = ChannelLayouts.Mono });
-        if (_withholdLeft > 0)
-        {
-            _withholdLeft--;
-            _context.Withhold(frame.FirstSample, samples, WithholdReason.AfterGap);
-            return 0;
-        }
-
-        if (isBeforeLoss)
-        {
-            _context.Withhold(frame.FirstSample, samples, WithholdReason.AfterGap);
-            return 0;
-        }
-
-        if (samples > 0)
-        {
-            if (isDependent)
-            {
-                _context.WithholdFromMeasurements(frame.FirstSample, samples);
-            }
-
-            _sink.Write(new PcmBlock(frame.FirstSample, samples, 1, samples, _output.AsSpan(0, samples)));
-        }
-
         return samples;
     }
 
@@ -290,6 +392,8 @@ internal sealed class VoiceFrameDecoder : IFrameDecoder
         {
             int index = c.Next();
             _silenceGain = VoiceDecodingTables.GainSilence[index];
+            _isSilenceGainUnknown = false;
+            _codesSignal = false;
             Silence(frameStart, 0);
             SynthesizeAll(start, end, frameStart, blocks);
         }
@@ -718,6 +822,7 @@ internal sealed class VoiceFrameDecoder : IFrameDecoder
 
             if (isConcealed)
             {
+                _isConcealedUnknown |= _isSilenceGainUnknown;
                 int r = Start(_frameCounter, b, 80);
                 for (int i = 0; i < 80; i++)
                 {
