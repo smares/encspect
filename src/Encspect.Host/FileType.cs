@@ -10,10 +10,13 @@ namespace Encspect.Host;
 // open file does tells the rest: a FIFO or a terminal cannot seek, and a device or a kernel file
 // reports a size of 0 yet yields data. A device that yields nothing, such as /dev/null, reads like
 // an empty file, so only then is the file's type asked of the system: statx on Linux and fstat on
-// macOS, looked up as open(2) is.
+// macOS, looked up as open(2) is. A file that turns out to be regular has O_NONBLOCK cleared again,
+// with fcntl(2), on the descriptor that was checked.
 public static class FileType
 {
     private static readonly Lazy<OpenFunction?> NonBlockingOpen = new(() => Find<OpenFunction>("open"));
+    private static readonly Lazy<ReadFunction?> ReadOnce = new(() => Find<ReadFunction>("read"));
+    private static readonly Lazy<SetFlagsFunction?> SetFlags = new(() => Find<SetFlagsFunction>("fcntl"));
     private static readonly Lazy<StatxFunction?> Statx = new(() => OperatingSystem.IsLinux() ? Find<StatxFunction>("statx") : null);
 
     // macOS on x64 keeps the fstat of 32-bit inodes under the plain name and the 64-bit one under
@@ -23,6 +26,16 @@ public static class FileType
 
     [UnmanagedFunctionPointer(CallingConvention.Cdecl, SetLastError = true)]
     private delegate int OpenFunction([MarshalAs(UnmanagedType.LPUTF8Str)] string path, int flags);
+
+    [UnmanagedFunctionPointer(CallingConvention.Cdecl, SetLastError = true)]
+    private delegate nint ReadFunction(int descriptor, [Out] byte[] buffer, nint count);
+
+    // fcntl(2) takes what follows the command as a variadic argument, which platforms pass in
+    // different places (Apple's arm64 on the stack, unlike a fixed argument). Every argument here
+    // after the command is 0, registers full and one on the stack, so the callee reads 0 wherever
+    // it looks.
+    [UnmanagedFunctionPointer(CallingConvention.Cdecl, SetLastError = true)]
+    private delegate int SetFlagsFunction(int descriptor, int command, nint a, nint b, nint c, nint d, nint e, nint f, nint g);
 
     [UnmanagedFunctionPointer(CallingConvention.Cdecl, SetLastError = true)]
     private delegate int StatxFunction(int directory, [MarshalAs(UnmanagedType.LPUTF8Str)] string path, int flags, uint mask, [Out] byte[] buffer);
@@ -63,19 +76,65 @@ public static class FileType
 
         if (notRegular is null)
         {
-            return stream;
+            return Blocking(stream);
         }
 
         stream.Dispose();
         return null;
     }
 
+    // The open file without O_NONBLOCK, which has done its work once the file has turned out to be
+    // regular. Since .NET 11 a handle with that flag counts as asynchronous on Unix, and FileStream
+    // then reads it without offsets, ignoring Position
+    // (https://learn.microsoft.com/dotnet/core/compatibility/core-libraries/11/safefilehandle-isasync-unix).
+    // A new handle takes the descriptor over, since a handle remembers what it found.
+    private static FileStream Blocking(FileStream stream)
+    {
+        SafeFileHandle handle = stream.SafeFileHandle;
+        if (!handle.IsAsync)
+        {
+            return stream;
+        }
+
+        using (stream)
+        {
+            // F_SETFL from fcntl.h, the same on Linux, macOS and FreeBSD. 0 clears every status flag
+            // that can be set, and O_NONBLOCK is the only one the file was opened with.
+            const int SetStatusFlags = 4;
+            int descriptor = (int)handle.DangerousGetHandle();
+            if (SetFlags.Value is not { } setFlags || setFlags(descriptor, SetStatusFlags, 0, 0, 0, 0, 0, 0, 0) != 0)
+            {
+                throw new IOException($"Could not set the file to blocking reads: {Marshal.GetLastPInvokeErrorMessage()}");
+            }
+
+            handle.SetHandleAsInvalid();
+            return new FileStream(new SafeFileHandle(descriptor, ownsHandle: true), FileAccess.Read);
+        }
+    }
+
+    // Read once with read(2), where there is one: since .NET 11, .NET's own read of a handle with
+    // O_NONBLOCK waits and tries again for as long as the answer is EAGAIN, which a file that is
+    // never ready would repeat forever. A file that yields nothing keeps its position of 0.
     private static bool YieldsData(FileStream stream)
     {
-        Span<byte> buffer = stackalloc byte[1];
-        int read = stream.Read(buffer);
-        stream.Position = 0;
-        return read > 0;
+        byte[] buffer = new byte[1];
+        if (ReadOnce.Value is not { } read)
+        {
+            int count = stream.Read(buffer);
+            stream.Position = 0;
+            return count > 0;
+        }
+
+        // EINTR, the same number on Linux, macOS and FreeBSD: a signal came first, so the read is made again.
+        const int Interrupted = 4;
+        nint result;
+        do
+        {
+            result = read((int)stream.SafeFileHandle.DangerousGetHandle(), buffer, buffer.Length);
+        }
+        while (result < 0 && Marshal.GetLastPInvokeError() == Interrupted);
+
+        return result >= 0 ? result > 0 : throw new IOException(Marshal.GetLastPInvokeErrorMessage());
     }
 
     // Whether the system says the open file is a character or block device; false where it cannot
@@ -171,8 +230,7 @@ public static class FileType
         return new FileStream(new SafeFileHandle(descriptor, ownsHandle: true), FileAccess.Read);
     }
 
-    // O_RDONLY (0) | O_NONBLOCK | O_CLOEXEC, from each system's fcntl.h. O_NONBLOCK does not
-    // change how a regular file is read.
+    // O_RDONLY (0) | O_NONBLOCK | O_CLOEXEC, from each system's fcntl.h.
     private static int? Flags() =>
         OperatingSystem.IsLinux() ? 0x800 | 0x80000
         : OperatingSystem.IsMacOS() ? 0x4 | 0x1000000

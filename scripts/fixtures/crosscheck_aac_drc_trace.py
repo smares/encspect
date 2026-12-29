@@ -377,7 +377,7 @@ def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--build", metavar="DIRECTORY")
     parser.add_argument("--xaacdec")
-    parser.add_argument("--encspect", default=str(ROOT / "src/Encspect.Cli/bin/Release/net10.0/encspect"))
+    parser.add_argument("--encspect", default=str(ROOT / "src/Encspect.Cli/bin/Release/net11.0/encspect"))
     parser.add_argument("--scan", action="store_true", help="list the fixtures with these fields that FILES lacks")
     parser.add_argument("files", nargs="*")
     args = parser.parse_args()

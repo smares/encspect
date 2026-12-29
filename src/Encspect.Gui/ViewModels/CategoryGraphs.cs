@@ -970,7 +970,7 @@ public sealed class ShareSplitGraph : Graph
     }
 
     // Percent to one decimal, rounded half to even.
-    public static string Percent(double value) => Math.Round(value, 1, MidpointRounding.ToEven).ToString("0.0", CultureInfo.InvariantCulture) + "%";
+    public static string Percent(double value) => DecimalRounding.Round(value, 1).ToString("0.0", CultureInfo.InvariantCulture) + "%";
 
     public override long? FrameAt(int index, long? selected) => _line.FrameAt(index, selected);
 
