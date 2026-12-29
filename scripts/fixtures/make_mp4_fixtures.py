@@ -957,7 +957,8 @@ def route_fixtures():
     out.append(("chunk-offsets-before-id3v2", tag + data, {
         "description": "An ID3v2 tag in front of a file whose chunk offsets were not moved for it: they point the tag's length short of the audio, so the first chunk lies in moov, outside every mdat box.",
         "length": len(tag) + len(data), "format": "MP4", "boxes": boxes, "streams": [pcm_stream], "units": [], "fields": {},
-        "findings": [["mp4.sample-outside-mdat", "stand before the MP4 data"]], "crosscheck": SKIP_ALL}))
+        "findings": [["mp4.sample-outside-mdat", "stand before the MP4 data"]],
+        "crosscheck": {**SKIP_ALL, "mediainfo": False, "skip": {**SKIP_ALL["skip"], "mediainfo": "MediaInfo lists no audio stream of an MP4 file with an ID3v2 tag in front"}}}))
 
     # An ipcm entry with no pcmC box: nothing says the byte order and the sample size, so the samples are not read.
     track = Track(1, [pcm], 8000, 2, audio_entry(b"ipcm", 2, 16, u32(8000 << 16)), durations=[100], chunk=10)

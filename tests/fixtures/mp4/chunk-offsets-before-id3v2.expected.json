@@ -141,7 +141,9 @@
   "mp4box": false,
   "faad": null,
   "skip": {
-   "all": "a damaged or oddly built file, which tools read in their own ways"
-  }
+   "all": "a damaged or oddly built file, which tools read in their own ways",
+   "mediainfo": "MediaInfo lists no audio stream of an MP4 file with an ID3v2 tag in front"
+  },
+  "mediainfo": false
  }
 }
