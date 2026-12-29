@@ -215,6 +215,7 @@ public class Mp3HdVectorTests
     {
         var lines = new Mp3HdFrameLines();
         lines.Lines[0][0] = line;
+        lines.Summarize();
 
         Mp3HdGranule granule = ReadGranule(data, 1, 0, lines);
 
@@ -249,6 +250,7 @@ public class Mp3HdVectorTests
     {
         var lines = new Mp3HdFrameLines();
         (lines.Lines[0][0], lines.Lines[1][0]) = (left, right);
+        lines.Summarize();
 
         Mp3HdGranule granule = ReadGranule(data, 2, 2, lines);
 

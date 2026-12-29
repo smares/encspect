@@ -114,7 +114,7 @@ internal sealed class Ac3Analysis
         }
 
         _frameFailsCrc = crc1 == CrcState.Mismatch || crc2 == CrcState.Mismatch;
-        NoteStray(header, _frameFailsCrc || failsContainerCheck);
+        NoteStray(header, shortened || _frameFailsCrc || failsContainerCheck);
         DecodeFeed? feed = PrepareFeed(region, offset, header);
         // A dependent frame's records go to the unit of the program in progress (E-AC-3: Annex E 2.3.1.2); a dependent frame after an AC-3 core is not decoded, but its CRC joins the core's crc2 tally.
         DecodeFeed? dependentFeed = header.IsDependent ? (_pending.Count > 0 && !_pending[0].Header.IsDependent ? _pending[0].Feed : _current?.Feed) : null;
@@ -314,7 +314,7 @@ internal sealed class Ac3Analysis
     // The program in progress follows a gap: what lies between its frames is no frame.
     public void NoteGap() => _gaps++;
 
-    // An independent frame of a substream the stream has not had, after its beginning or failing its check: its header may be what is damaged, and then the unit of the program
+    // An independent frame of a substream the stream has not had, after its beginning, short of its length or failing its check: its header may be what is damaged, and then the unit of the program
     // it stood for is missing. That program's next frame follows a gap.
     private void NoteStray(SyncFrame header, bool failsCheck)
     {
