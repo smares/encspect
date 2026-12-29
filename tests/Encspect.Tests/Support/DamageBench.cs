@@ -80,6 +80,9 @@ internal sealed class DamageBench
 
     public int Units => _intact.Frames.Count;
 
+    // The bytes of each unit of the undamaged file.
+    public IEnumerable<byte[]> UnitBytes() => _intact.Frames.Select(f => (byte[])[.. f.Ranges.SelectMany(r => _file.Skip((int)r.Offset).Take((int)r.Length))]);
+
     // A WAV file holds pairs of GSM 6.10 frames in 65 bytes, an AIFF-C file single ones in 33.
     private int GsmBlock => _name.EndsWith(".wav", StringComparison.Ordinal) ? 65 : 33;
 

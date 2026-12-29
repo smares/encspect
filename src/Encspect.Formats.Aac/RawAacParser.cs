@@ -1439,7 +1439,6 @@ public sealed class RawAacParser : IFormatParser
         // Whether what lies before the next frame is bytes that may have been frames, or a damaged frame.
         public bool StartsLate { get; set; }
 
-
         public bool IsLimited => _isLimited;
 
         // The log of the frame's run of one fixed header, or null past the stream limit.

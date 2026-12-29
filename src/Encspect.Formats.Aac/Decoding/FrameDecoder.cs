@@ -760,6 +760,12 @@ internal sealed partial class FrameDecoder : IFrameDecoder
                 isDoubtful = _sbrHeader[ch].Read(header, !slot.IsEmpty && slot[SbrRecord.HasHeader] != 0, failsChecksum);
             }
 
+            // An element that had no SBR data before a gap, which need not exist then, is one whose chirp factors before are not known.
+            if (_isEnvelopeAwaited[ch])
+            {
+                element.ForgetChirp(false);
+            }
+
             element.Process(_planar, ch, _lines, slot);
 
             // This block and the one after it, which the filter bank's history reaches, while the chirp factors may differ.

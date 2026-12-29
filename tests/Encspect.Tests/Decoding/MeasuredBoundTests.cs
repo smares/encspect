@@ -261,9 +261,24 @@ public partial class MeasuredBoundTests(ITestOutputHelper output)
     [InlineData("aac/windows-he-adts-sinkwriter-st44.aac", "aac")]
     internal void WhatIsMeasuredAfterACutStartIsTheUndamagedDecode(string file, string codec)
     {
-        DamageBench bench = Bench(Path.Combine(Fixtures.FixtureDirectory, file), codec);
+        AssertCutStarts(Bench(Path.Combine(Fixtures.FixtureDirectory, file), codec), codec);
+    }
+
+    // HE-AAC whose SBR header comes only every so many frames, so that a late start runs some without one: a Windows file's access units in ADTS frames.
+    [Fact]
+    public void WhatIsMeasuredAfterACutStartWithALateSbrHeaderIsTheUndamagedDecode()
+    {
+        string path = Path.Combine(Fixtures.FixtureDirectory, "aac/windows-he-m4a-cbr-st44.m4a");
+        // AAC LC, 22,050 Hz (index 7), two channels, no CRC.
+        byte[] adts = [.. Bench(path, "aac").UnitBytes().SelectMany(u => (byte[])[0xFF, 0xF1, 0x5C, (byte)(0x80 | ((u.Length + 7) >> 11)), (byte)((u.Length + 7) >> 3), (byte)((((u.Length + 7) & 7) << 5) | 0x1F), 0xFC, .. u])];
+
+        AssertCutStarts(new DamageBench("windows-he.aac", adts, "aac"), "aac");
+    }
+
+    // A cut at a frame's start and one inside it, at several places of the stream.
+    private static void AssertCutStarts(DamageBench bench, string codec)
+    {
         var worst = new List<string>();
-        // A cut at a frame's start and one inside it, at several places of the stream.
         foreach (int unit in new[] { 1, 2, 5, 9, bench.Units / 3, bench.Units / 2 }.Where(u => u < bench.Units - 4).Distinct())
         {
             foreach (int into in new[] { 0, 7 })
