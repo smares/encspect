@@ -45,7 +45,9 @@ import conformance_mpeg_audio
 import dashif_systems
 import downloads
 import dts_specs
+import ebur128_tool
 import faac_tool
+import faad_trace_tool
 import ffmpeg_sources
 import ffmpeg91_tool
 import ffmpeg_tool
@@ -101,6 +103,10 @@ ROOT = pathlib.Path(__file__).resolve().parents[2]
 ARCHIVE_PAUSE = 5
 
 
+# What the pipeline builds from a git repository: a commit, and a git bundle of it in the private repository.
+COMMIT_TOOLS = (alac_tool, libxaac_tool, faad_trace_tool, ebur128_tool)
+
+
 def sources():
     """(name, SHA-256, addresses) of every file the scripts download."""
     iso = json.loads((ROOT / "tests" / "conformance" / "mpeg2-audio.json").read_text(encoding="utf-8"))
@@ -143,6 +149,7 @@ def sources():
         yield sample["file"], sample["sha256"], check_tak_samples.addresses(sample)
     yield mp3pro_mpg123_tool.ARCHIVE, mp3pro_mpg123_tool.SHA256, mp3pro_mpg123_tool.ADDRESSES
     yield mp3pro_mpg123_tool.PATCH, mp3pro_mpg123_tool.PATCH_SHA256, mp3pro_mpg123_tool.PATCH_ADDRESSES
+    yield f"{mp3pro_mpg123_tool.PATCH}.gz", mp3pro_mpg123_tool.PATCH_COPY_SHA256, mp3pro_mpg123_tool.PATCH_COPY_ADDRESSES
     yield "mctoolamed-01a.tgz", mctoolamed_tool.SHA256, mctoolamed_tool.ADDRESSES
     yield philips_mc_tool.ARCHIVE, philips_mc_tool.SHA256, philips_mc_tool.ADDRESSES
     yield "mctoolame-01a.tgz", mctoolame_tool.SHA256, mctoolame_tool.ADDRESSES
@@ -151,10 +158,10 @@ def sources():
     yield a52_trace_tool.ARCHIVE, a52_trace_tool.SHA256, a52_trace_tool.ADDRESSES
     yield "mp3sconsv15.zip", fhg_tool.SHA256, fhg_tool.ADDRESSES
     yield "tompg.zip", xing_tool.SHA256, xing_tool.ADDRESSES
-    yield "plusv110-win32bin.zip", plusv_tool.SHA256, [plusv_tool.URL]
+    yield "plusv110-win32bin.zip", plusv_tool.SHA256, plusv_tool.ADDRESSES
     for release in blade_tool.RELEASES.values():
         yield release["archive"], release["sha256"], blade_tool.addresses(release)
-    for tool in (alac_tool, libxaac_tool):
+    for tool in COMMIT_TOOLS:
         yield tool.BUNDLE, tool.BUNDLE_SHA256, [downloads.private(tool.BUNDLE_PATH)]
     yield "helix_mp3enc_5.0r11.tar.gz", helix_tool.R11_SHA256, helix_tool.R11_ADDRESSES
     yield musopen_tool.ARCHIVE, musopen_tool.SHA256, musopen_tool.ADDRESSES
@@ -236,8 +243,8 @@ def entries():
     for tag, commit in xiph_tool.TAGS.values():
         yield "tag", tag, f"commit:{commit}", f"{xiph_tool.REPOSITORY} refs/tags/{tag}"
     yield "tag", lamex_tool.TAG, f"commit:{lamex_tool.COMMIT}", f"{lamex_tool.REPOSITORY} refs/tags/{lamex_tool.TAG}"
-    yield "commit", alac_tool.NAME, f"commit:{alac_tool.COMMIT}", f"{alac_tool.REPOSITORY} {alac_tool.COMMIT}"
-    yield "commit", libxaac_tool.NAME, f"commit:{libxaac_tool.COMMIT}", f"{libxaac_tool.REPOSITORY} {libxaac_tool.COMMIT}"
+    for tool in COMMIT_TOOLS:
+        yield "commit", tool.NAME, f"commit:{tool.COMMIT}", f"{tool.REPOSITORY} {tool.COMMIT}"
     yield "commit", helix_tool.A1_NAME, f"commit:{helix_tool.A1_COMMIT}", f"{helix_tool.A1_REPOSITORY} {helix_tool.A1_COMMIT}"
     yield "commit", lossywav_tool.NAME, f"commit:{lossywav_tool.COMMIT}", f"{lossywav_tool.REPOSITORY} {lossywav_tool.COMMIT}"
     yield "commit", oxideav_mp3_tool.NAME, f"commit:{oxideav_mp3_tool.COMMIT}", f"{oxideav_mp3_tool.REPOSITORY} {oxideav_mp3_tool.COMMIT}"
@@ -409,20 +416,13 @@ def main():
         for problem in lamex_tool.tag_problems({lamex_address}):
             problems += 1
             print(problem)
-    # Apple's ALAC source is pinned by one commit, which the repository must still serve.
-    alac_address = f"{alac_tool.REPOSITORY} {alac_tool.COMMIT}"
-    if wanted_entry(alac_tool.NAME, f"commit:{alac_tool.COMMIT}", alac_address):
-        checked += 1
-        for problem in alac_tool.commit_problems({alac_address}):
-            problems += 1
-            print(problem)
-    # Ittiam's libxaac, which the AAC decoder follows, is pinned by one commit as well.
-    libxaac_address = f"{libxaac_tool.REPOSITORY} {libxaac_tool.COMMIT}"
-    if wanted_entry(libxaac_tool.NAME, f"commit:{libxaac_tool.COMMIT}", libxaac_address):
-        checked += 1
-        for problem in libxaac_tool.commit_problems({libxaac_address}):
-            problems += 1
-            print(problem)
+    # The sources the pipeline builds from git are each pinned by one commit, which the repository must still serve.
+    for tool in COMMIT_TOOLS:
+        if wanted_entry(tool.NAME, f"commit:{tool.COMMIT}", f"{tool.REPOSITORY} {tool.COMMIT}"):
+            checked += 1
+            for problem in downloads.commit_problems(tool.REPOSITORY, tool.COMMIT):
+                problems += 1
+                print(problem)
     # lossyWAV for POSIX is pinned the same way; the check only fetches the commit, nothing of it is read.
     lossywav_address = f"{lossywav_tool.REPOSITORY} {lossywav_tool.COMMIT}"
     if wanted_entry(lossywav_tool.NAME, f"commit:{lossywav_tool.COMMIT}", lossywav_address):

@@ -6,9 +6,10 @@ Autotools; neither is read, nothing of them is committed, and the output of patc
 compiler quotes source in its messages. A failed step reports its exit status and the log's path only.
 
     mpg123 1.34.1: https://mpg123.de, the release archive (SourceForge as the second address, the private repository as the last)
-    the patch: https://github.com/dbpoweramp/mp3prosurpass at commit 6fde7f8889037316027ad52e16d892e19c3a4d14
+    the patch: https://github.com/dbpoweramp/mp3prosurpass at commit 6fde7f8889037316027ad52e16d892e19c3a4d14 (else the private repository)
 """
 
+import gzip
 import os
 import pathlib
 import shutil
@@ -26,6 +27,9 @@ PATCH_ADDRESSES = (f"https://raw.githubusercontent.com/dbpoweramp/mp3prosurpass/
 # mpg123 allows inexact math by default, and its samples then depend on the compiler (GCC 13 and 15 differ).
 FLAGS = "-O2 -ffp-contract=off"
 PATCH_SHA256 = "52b210b18fb59a7226e07248e32c002646e12edc98b3f3f905d4912ea78f2030"
+# The private repository's copy is compressed, so that nobody who works on the mp3PRO decoder reads it by accident, in a search for example.
+PATCH_COPY_ADDRESSES = (downloads.private(f"mirrors/tools/decoders/{PATCH}.gz"),)
+PATCH_COPY_SHA256 = "b4d60f2f2147f999f85fce59bfc4848f6e0a09a3fdcc935e5f8e8adbc1dce9c7"
 
 
 def cache_directory():
@@ -41,6 +45,18 @@ def step(command, directory, log):
         raise SystemExit(f"building the patched mpg123: {command[0]} exits {status}; its output is in {log}")
 
 
+def fetch_patch(path):
+    try:
+        downloads.fetch(PATCH_ADDRESSES, PATCH_SHA256, path)
+    except SystemExit as public:
+        copy = path.with_name(f"{PATCH}.gz")
+        try:
+            downloads.fetch(PATCH_COPY_ADDRESSES, PATCH_COPY_SHA256, copy)
+        except SystemExit as private:
+            raise SystemExit(f"{public}; and the private copy: {private}") from None
+        path.write_bytes(gzip.decompress(copy.read_bytes()))
+
+
 def build():
     """The patched decoder's path; fetches and builds it into the cache the first time."""
     root = cache_directory()
@@ -51,7 +67,7 @@ def build():
         return binary
     root.mkdir(parents=True, exist_ok=True)
     downloads.fetch(ADDRESSES, SHA256, root / ARCHIVE)
-    downloads.fetch(PATCH_ADDRESSES, PATCH_SHA256, root / PATCH)
+    fetch_patch(root / PATCH)
     if source.exists():
         shutil.rmtree(source)
     with tarfile.open(root / ARCHIVE) as archive:

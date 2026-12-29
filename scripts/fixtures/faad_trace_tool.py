@@ -15,7 +15,7 @@ after the fields they print are read; each line starts with "@@" on standard err
 Bit positions count from the start of what the decoder was handed, so only differences between them are compared. The build lives in
 .cache/tools (git-ignored); faad2 is under the GPL, and so is the patch (faad_trace.patch, a modification of faad2 headed with faad2's copyright and license); both are test
 tools for checking this project's fixtures, in neither build. The repository carries the patch, and so distributes it, under faad2's license (GPL-2.0-or-later);
-it does not carry faad2.
+it does not carry faad2, whose source the private repository keeps a git bundle of, for when faad2's repository is gone.
 
     python3 scripts/fixtures/faad_trace_tool.py file.m4a
 """
@@ -25,8 +25,16 @@ import pathlib
 import subprocess
 import sys
 
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
+import downloads  # noqa: E402
+
 REPOSITORY = "https://github.com/knik0/faad2"
 COMMIT = "216f00e8ddba6f2c64caf481a04f1ddd78b93e78"  # tag 2.11.1
+NAME = f"faad2-{COMMIT[:12]}"
+# The private repository's copy: a git bundle of the commit, for when the repository is gone.
+BUNDLE = f"{NAME}.bundle"
+BUNDLE_PATH = f"mirrors/tools/decoders/{BUNDLE}"
+BUNDLE_SHA256 = "2d23eb64bce7c1a6710f8b6135eed72adad218314d8af5a5e6e16c215081e567"
 ROOT = pathlib.Path(__file__).resolve().parents[2] / ".cache" / "tools" / "faad2-trace"
 
 PATCH = pathlib.Path(__file__).with_name("faad_trace.patch")
@@ -40,9 +48,8 @@ def build():
     wanted = hashlib.sha256(COMMIT.encode() + PATCH.read_bytes()).hexdigest()
     if binary.exists() and stamp.exists() and stamp.read_text() == wanted:
         return binary
-    if not ROOT.exists():
-        ROOT.parent.mkdir(parents=True, exist_ok=True)
-        subprocess.run(["git", "clone", "-q", REPOSITORY, str(ROOT)], check=True)
+    downloads.fetch_commit(ROOT, REPOSITORY, COMMIT, BUNDLE_PATH, BUNDLE_SHA256)
+    # Takes the patch of an earlier build out again.
     subprocess.run(["git", "-C", str(ROOT), "checkout", "-q", "--force", COMMIT], check=True)
     # git apply fails, and the build with it, where faad2's sources no longer have the code the trace follows.
     subprocess.run(["git", "-C", str(ROOT), "apply", str(PATCH)], check=True)

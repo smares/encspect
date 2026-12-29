@@ -18,7 +18,8 @@ import subprocess
 import sys
 import tempfile
 
-import downloads
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
+import downloads  # noqa: E402
 
 REPOSITORY = "https://github.com/ittiam-systems/libxaac.git"
 COMMIT = "2fbadd57bca46693b7a077bcf1513131106d960c"
@@ -27,20 +28,6 @@ NAME = f"libxaac-{COMMIT[:12]}"
 BUNDLE = f"{NAME}.bundle"
 BUNDLE_PATH = f"mirrors/tools/decoders/{BUNDLE}"
 BUNDLE_SHA256 = "6bf2095afeaef8688268d9b49175c8cb4a039c4dd7cdddd9e1659b706aad361d"
-
-
-def commit_problems(only=None):
-    """For check_sources.py: the problem, if any, with the repository serving the pinned commit; only, if given, is a set of addresses to check."""
-    address = f"{REPOSITORY} {COMMIT}"
-    if only is not None and address not in only:
-        return []
-    with tempfile.TemporaryDirectory(prefix="libxaac-check-") as directory:
-        subprocess.run(["git", "init", "-q", directory], check=True)
-        result = subprocess.run(["git", "-C", directory, "fetch", "-q", "--depth", "1", REPOSITORY, COMMIT], capture_output=True, text=True)
-        if result.returncode != 0:
-            return [f"{REPOSITORY} {COMMIT}: {result.stderr.strip().splitlines()[-1] if result.stderr.strip() else f'git exit {result.returncode}'}"]
-        head = subprocess.run(["git", "-C", directory, "rev-parse", "FETCH_HEAD"], capture_output=True, text=True).stdout.strip()
-        return [] if head == COMMIT else [f"{REPOSITORY} {COMMIT}: serves {head}"]
 
 
 def fetch(directory):

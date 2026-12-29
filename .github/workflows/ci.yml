@@ -1124,6 +1124,8 @@ jobs:
 
       - name: Cross-check the MP4 and AAC fixtures
         run: python3 scripts/fixtures/crosscheck_mp4_fixtures.py
+        env:
+          ENCSPECT_PRIVATE_TOKEN: ${{ secrets.ENCSPECT_PRIVATE_TOKEN }}
 
       - uses: ./.github/actions/setup-dotnet
         with:
@@ -1662,6 +1664,8 @@ jobs:
       # a small driver of ours, and with FFmpeg's ebur128. The source of libebur128 is neither committed nor followed; the program is a tool.
       - name: Cross-check the measurement fixtures
         run: python3 scripts/fixtures/crosscheck_measurement_fixtures.py
+        env:
+          ENCSPECT_PRIVATE_TOKEN: ${{ secrets.ENCSPECT_PRIVATE_TOKEN }}
 
       # The Nyquist edge a second time, by a model written from the design alone (about a minute, one thread).
       - name: Check the Nyquist edges of the measurement fixtures against a second model
@@ -1914,8 +1918,6 @@ jobs:
 
       - name: Compare the decoded PCM with Apple's decoder
         run: python3 scripts/fixtures/crosscheck_alac_pcm.py
-        env:
-          ENCSPECT_PRIVATE_TOKEN: ${{ secrets.ENCSPECT_PRIVATE_TOKEN }}
 
   wav-crosscheck:
     name: WAV and AIFF fixtures agree with FFmpeg and MediaInfo, and the ADPCM and GSM 6.10 PCM with FFmpeg, libgsm and SoX

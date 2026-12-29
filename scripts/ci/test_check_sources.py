@@ -26,15 +26,9 @@ def always(name, digest, address):
 NOT_PROGRAMS = (".wma", ".wmv", ".flac", ".ac3", ".eac3", ".mp4", ".mp2", ".tak", ".ape", ".doc", ".pdf", ".txt", ".html", ".xml")
 NOT_PROGRAM_PARTS = ("opus_testvectors",)
 
-FORBIDDEN = "its license forbids copies"
-NOT_WANTED = "not to be copied, by decision"
-
 # The pinned programs without a private copy, each with why.
 NO_PRIVATE_COPY = {
-    "plusv110-win32bin.zip": NOT_WANTED,
-    "mpg123-1.34.1-mp3pro.patch": NOT_WANTED,
-    "M3E_B099a.zip": FORBIDDEN,
-    "mp3sconsv15.zip": FORBIDDEN,
+    "mpg123-1.34.1-mp3pro.patch": "its private copy is compressed, a pin of its own (mp3pro_mpg123_tool.py)",
 }
 
 

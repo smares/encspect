@@ -19,6 +19,7 @@ import pathlib
 import re
 import shutil
 import subprocess
+import tempfile
 import sys
 import time
 
@@ -265,8 +266,11 @@ def fetch_commit(source, repository, commit, bundle, digest):
     def git(*arguments, **options):
         return subprocess.run(["git", "-C", str(source), *arguments], text=True, env=os.environ | {"GIT_TERMINAL_PROMPT": "0"}, **options)
 
-    if git("rev-parse", "--verify", "-q", "HEAD", capture_output=True).returncode != 0 or not (source / ".git").exists():
-        source.mkdir(parents=True, exist_ok=True)
+    # A run that was stopped can leave half a checkout.
+    if not (source / ".git").exists() or git("rev-parse", "--verify", "-q", "HEAD", capture_output=True).stdout.strip() != commit:
+        if source.exists():
+            shutil.rmtree(source)
+        source.mkdir(parents=True)
         git("init", "-q", check=True)
         public = git("fetch", "-q", "--depth", "1", repository, commit, stderr=subprocess.PIPE)
         if public.returncode != 0:
@@ -279,7 +283,20 @@ def fetch_commit(source, repository, commit, bundle, digest):
             # A bundle cannot say that the commit's parents are left out on purpose; the shallow file does.
             (source / ".git" / "shallow").write_text(commit + "\n")
             git("fetch", "-q", str(copy), "refs/heads/pinned", check=True)
+            copy.unlink()  # the folder may go to the public Actions cache
         git("checkout", "-q", "--detach", "FETCH_HEAD", check=True)
     head = git("rev-parse", "HEAD", capture_output=True, check=True).stdout.strip()
     if head != commit:
         raise SystemExit(f"{source} is at {head}, not the pinned commit {commit}.")
+
+
+def commit_problems(repository, commit):
+    """For check_sources.py: the problem, if any, with the repository serving the pinned commit."""
+    with tempfile.TemporaryDirectory(prefix="commit-check-") as directory:
+        subprocess.run(["git", "init", "-q", directory], check=True)
+        result = subprocess.run(["git", "-C", directory, "fetch", "-q", "--depth", "1", repository, commit], capture_output=True, text=True,
+                                env=os.environ | {"GIT_TERMINAL_PROMPT": "0"})
+        if result.returncode != 0:
+            return [f"{repository} {commit}: {result.stderr.strip().splitlines()[-1] if result.stderr.strip() else f'git exit {result.returncode}'}"]
+        head = subprocess.run(["git", "-C", directory, "rev-parse", "FETCH_HEAD"], capture_output=True, text=True).stdout.strip()
+        return [] if head == commit else [f"{repository} {commit}: serves {head}"]

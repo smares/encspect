@@ -20,7 +20,8 @@ import subprocess
 import sys
 import tempfile
 
-import downloads
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
+import downloads  # noqa: E402
 
 REPOSITORY = "https://github.com/macosforge/alac.git"
 COMMIT = "c38887c5c5e64a4b31108733bd79ca9b2496d987"
@@ -34,20 +35,6 @@ BUNDLE_SHA256 = "811aab6d2db19efa57d31fd2fb10026b15df074bc549f67b7e1c1cbdb685e7d
 CODEC_C = ["ALACBitUtilities.c", "ag_dec.c", "ag_enc.c", "dp_dec.c", "dp_enc.c", "matrix_dec.c", "matrix_enc.c", "EndianPortable.c"]
 CODEC_CPP = ["ALACDecoder.cpp", "ALACEncoder.cpp"]
 UTILITY_CPP = ["main.cpp", "CAFFileALAC.cpp"]
-
-
-def commit_problems(only=None):
-    """For check_sources.py: the problem, if any, with the repository serving the pinned commit; only, if given, is a set of addresses to check."""
-    address = f"{REPOSITORY} {COMMIT}"
-    if only is not None and address not in only:
-        return []
-    with tempfile.TemporaryDirectory(prefix="alac-check-") as directory:
-        subprocess.run(["git", "init", "-q", directory], check=True)
-        result = subprocess.run(["git", "-C", directory, "fetch", "-q", "--depth", "1", REPOSITORY, COMMIT], capture_output=True, text=True)
-        if result.returncode != 0:
-            return [f"{REPOSITORY} {COMMIT}: {result.stderr.strip().splitlines()[-1] if result.stderr.strip() else f'git exit {result.returncode}'}"]
-        head = subprocess.run(["git", "-C", directory, "rev-parse", "FETCH_HEAD"], capture_output=True, text=True).stdout.strip()
-        return [] if head == COMMIT else [f"{REPOSITORY} {COMMIT}: serves {head}"]
 
 
 def fetch(directory):
