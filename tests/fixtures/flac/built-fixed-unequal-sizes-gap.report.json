@@ -1967,7 +1967,7 @@
       {
         "severity": "Warning",
         "code": "flac.sample-number-discontinuity",
-        "message": "The frame at 0x36 starts at sample 1024, but the frame before it ends at 32: 992 samples are missing.",
+        "message": "The frame at 0x36 starts at sample 1024, but the frame before it ends at 32: 992 samples are missing (less than 0.1 s).",
         "offset": 54,
         "length": 12,
         "path": [

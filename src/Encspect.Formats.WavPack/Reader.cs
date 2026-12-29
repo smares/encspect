@@ -1034,7 +1034,7 @@ internal static class Reader
                 if (index > expected)
                 {
                     s.Findings.Add(Severity.Warning, "wavpack.block-index-gap", () => Nodes.HeaderField(s.Records, entry, "Block Index"), count =>
-                        $"The block at 0x{offset:X} begins at sample {index}, but the block before it ends at sample {expected}: {Counts.Of(index - expected, "sample", "samples")} {Counts.Agree(index - expected, "is", "are")} missing{(count > 1 ? $" ({count} such gaps)" : string.Empty)}.");
+                        $"The block at 0x{offset:X} begins at sample {index}, but the block before it ends at sample {expected}: {Counts.Of(index - expected, "sample", "samples")} {Counts.Agree(index - expected, "is", "are")} missing{StreamInfo.AmountSuffix((index - expected) * s.FiguresScale, 0, NativeRate(s))}{(count > 1 ? $" ({count} such gaps)" : string.Empty)}.");
                 }
                 else
                 {

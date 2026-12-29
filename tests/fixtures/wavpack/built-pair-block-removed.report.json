@@ -9341,7 +9341,7 @@
           {
             "severity": "Warning",
             "code": "wavpack.block-index-gap",
-            "message": "The block at 0x10D4 begins at sample 16054, but the block before it ends at sample 14961: 1093 samples are missing.",
+            "message": "The block at 0x10D4 begins at sample 16054, but the block before it ends at sample 14961: 1093 samples are missing (less than 0.1 s).",
             "offset": 4318,
             "length": 10,
             "path": [
