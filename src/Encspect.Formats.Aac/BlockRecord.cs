@@ -77,10 +77,12 @@ internal static class BlockRecord
     public const int UsacUnit = 28;
     public const int UsacRebuild = 29;
     // The bits of UsacRebuild: an audio pre-roll's configuration rebuilds the decoder before this unit; the stream's configuration is not known (a failed unit stated another);
-    // a pre-roll access unit is not read, so what the decoder starts from is not the stream's.
+    // a pre-roll access unit is not read, so what the decoder starts from is not the stream's; a unit after a loss did not end as its syntax demands, so a change of configuration may have
+    // been lost.
     public const int UsacRebuilds = 1;
     public const int UsacConfigUnknown = 2;
     public const int UsacPreRollLost = 4;
+    public const int UsacConfigDoubted = 8;
 
     // Slot 0 only: how many slots of MPEG Surround 2-1-2 frames (MpsRecord) follow the SBR payloads' slots.
     public const int MpsSlots = 30;

@@ -492,6 +492,7 @@ internal sealed class UsacFrameDecoder : IFrameDecoder
         bool follows = frame.FollowsGap || _lostBefore;
         bool rebuild = slots > 0 && (record[BlockRecord.UsacRebuild] & BlockRecord.UsacRebuilds) != 0;
         bool isConfigUnknown = slots > 0 && (record[BlockRecord.UsacRebuild] & BlockRecord.UsacConfigUnknown) != 0;
+        bool isConfigDoubted = slots > 0 && (record[BlockRecord.UsacRebuild] & BlockRecord.UsacConfigDoubted) != 0;
         // Once a unit was lost or failed its checksum, a new configuration may be the damage's, or the change back from it, which starts no stream: it counts as a gap.
         _hasDamage |= follows || frame.FailsChecksum;
         follows |= rebuild && !_isFirst && _hasDamage;
@@ -683,7 +684,7 @@ internal sealed class UsacFrameDecoder : IFrameDecoder
             }
         }
 
-        int skip = _delayed.Next(_context, frame.FirstSample, _outputLines, isWithheld, isFailWithheld, false);
+        int skip = _delayed.Next(_context, frame.FirstSample, _outputLines, isWithheld, isFailWithheld || isConfigDoubted, false);
         if (isWithheld)
         {
             _context.Withhold(frame.FirstSample, _outputLines, WithholdReason.AfterGap);
@@ -694,6 +695,10 @@ internal sealed class UsacFrameDecoder : IFrameDecoder
         if (isFailWithheld)
         {
             _context.WithholdFromMeasurements(frame.FirstSample + skip, kept);
+        }
+        else if (isConfigDoubted)
+        {
+            _context.WithholdFromMeasurements(frame.FirstSample + skip, kept, WithholdReason.AfterGap);
         }
 
         if (isChirpSettling)

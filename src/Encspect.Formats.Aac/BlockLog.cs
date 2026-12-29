@@ -182,6 +182,8 @@ internal sealed class BlockLog
     // The blocks read next follow bytes that were not read, so no window sequence follows one before.
     public void Gap() => _reader.ForgetWindows();
 
+    public void TrailingBytes() => _reader.TrailingBytes();
+
     public int Count { get; private set; }
 
     // Blocks the decoder is offered as lost that were not read: those a frame declares and does not hold, and a packet the container cut.
