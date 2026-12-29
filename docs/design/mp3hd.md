@@ -162,7 +162,7 @@ The unit is the MP3 frame with its lossless frame, 1,152 samples. The checks cou
 | Lossless frame unreadable, missing, past the end of the data, or [without a known place](#finding-the-place-again); lines good | the core alone | the unit and the 576 samples after it (checksum failed, as WavPack's missing correction block) |
 | MP3 frame unreadable, cut or without its main data | nothing | the unit lost, and the 2,880 samples after it withheld (after a gap) |
 | The MP3 frame's own CRC-16 fails, its Huffman data show damage (a code past its part, a table that does not exist, scalefactors longer than their part), right after it sync is lost or a frame's main data overlap it, or its main data reach back across lost sync, or the channel mode changes between it and the MP3 frame before or after it (no encode of the encoder changes it; files built for the tests do, and lose the samples there) | as decoded | the unit and the 2,880 samples after it (damaged data; checksum failed where the CRC-16 fails) |
-| The MP3 size in the header or the table does not fit, and the frame's number is [not proven](#finding-the-place-again) | as decoded | the unit and the 2,880 samples after it (damaged data) |
+| The MP3 size in the header or the table does not fit, or a search changed a number, and the frame's number is [not proven](#11-numbering-after-lost-or-repeated-mp3-frames) | as decoded | the unit and the 2,880 samples after it (damaged data) |
 | A lossless frame has a granule without a check, and a failed check follows with only such frames between | as decoded | the unit and the 2,880 samples after it (checksum failed) |
 | A restored sample is beyond 16 bits (no encode of the encoder has one) | its low 16 bits | the three units before, the unit and the 2,880 samples after it (damaged data). The decoder writes each unit three units late for this: damage can reach that far before the first such sample |
 
@@ -198,11 +198,9 @@ So one flipped bit in the lossless data can cost up to a hundredth of the file, 
 
 - The frames found after the gap are counted up to the next known place, and numbered back from it. This is exact however many frames an entry covers.
 - A gap right after the information frame is one like any other.
-- Where the table gives no number (two gaps before one known place, no MP3 sizes, frames rewritten, stream cut) and the frames have one bitrate, the distance from the last numbered frame, or from the information frame, gives it. Otherwise the units are lost. A distance that bytes inserted into a frame have stretched by half a frame or more gives a number that is too high: the checks then fail, and the frames are left out.
+- Where the table gives no number (two gaps before one known place, no MP3 sizes, frames rewritten, stream cut) and the frames have one bitrate, the distance from the last numbered frame, or from the information frame, gives it. Otherwise the units are lost. A distance that bytes inserted into a frame have stretched by half a frame or more gives a number that is too high: the checks then fail, and the [numbering](#11-numbering-after-lost-or-repeated-mp3-frames) searches the right one; a run for which it finds none is left out.
 - A run that gets no number is lost; the time line stays right where a later run has its number.
-- Trying one position after another until checks hold stays out: that would be guessing.
-
-**Where the MP3 size does not fit** (the header's size or an MP3 entry of the table), and where the information frame is gone, a frame may have been removed or repeated without a break, and every MP3 frame after it has a wrong number. A check of silence holds beside any MP3 frame, so a number counts only where it is proven: at and after the unit, checks that would not hold beside the MP3 frame before (the line sums of the two differ in the bits the check keeps) hold, without a failed one between, for 32 bits together. A constant signal gives no such check. The table's places prove nothing here: at a constant bitrate, frames of one length meet them with any numbering. So the last units before a failed check or the end, and quiet stretches with no such check after them, are written and left out. A removed or repeated MP3 frame can therefore leave most of the file unmeasured. In a test campaign of single damages the average share left out was 67 % after a removed MP3 frame, 49 % after a repeated one, and 20.5 % (0.4 % without this rule) for a file that lost only its information frame.
+- **Where frames are gone or repeated** without a break, or the table or the distance gave a wrong number, the [numbering](#11-numbering-after-lost-or-repeated-mp3-frames) follows the numbers by the checks and takes another only with a proof.
 
 The parser does all this before it feeds the decoder, so nothing written has to be taken back. **Loops** end on bytes, never on a stated size. A size that does not add up is a finding.
 
@@ -388,6 +386,153 @@ Each one pull request, sizes without fixtures and goldens.
 4. **Damage** (about 700 lines): first, data that end after the first granule of a frame while the MP3 stream goes on (the unit is written with 576 samples today, so that all that follows is 576 samples early; both granules are to be decoded, the second without a residual, and the unit withheld); spans, the core alone, finding the place again, changed files, crafted fixtures, the test over every unit, the table audit.
 
 Steps 1 and 2 do not touch `--measure`. If 0.6 has to close early, they stand on their own.
+
+### 11. Numbering after lost or repeated MP3 frames
+
+Status: design for 0.6 (part 6 of [measured-bound.md](measured-bound.md#parts-and-order)), decided on 2026-12-27, built. The [decisions](#decisions-on-the-numbering) stand at the end.
+
+**The problem:** a number too low or too high pairs every later MP3 frame with the wrong lossless frame. The checks then fail to the end of the stream, or most of them do and the data "do not belong".
+
+**The approach:** each MP3 frame has an **offset**, its number less its place in the file. The offset is 0 in an undamaged file and changes only where frames are gone or repeated. The parser follows it through the stream and, where the checks stop holding, looks for the one offset whose checks hold. A wrong offset pairs wrong lines with a residual but never moves the time line, which the lossless frames give.
+
+#### What ties a unit to its MP3 frame
+
+A check is the low bits of the lines' sum plus the residual's sum. With both sums kept, an offset is tried with two additions a frame, without reading anything again.
+
+| Signal | Checks that hold with a wrong offset | Longest row of them |
+| --- | --- | --- |
+| Sound throughout (4 encodes of 101 to 252 frames, 10 wrong offsets each) | 0 to 5.6 % (1.5 to 1.6 % expected from the bits kept, 7.5 on average) | 16 bits |
+| Nearly silent (2 encodes of 8 frames) | nearly all | 96 bits |
+| Tone that repeats after n frames | all, at multiples of n | no limit |
+| Digital silence | all | no limit; counts as 0 bits |
+
+- **Only a difference counts.** A check that holds is evidence against another offset only where it fails under that one. In silence and for a periodic tone the evidence stays at 0, however long the row is.
+- **An offset is proven against each rival by 32 bits** of such checks, about 4 to 5 granules, without a failed one between. For random data that is 1 in 4 billion for each rival; counting one bit less per check, as measured, and 50 candidates, about 1 in 5 million for a search. Today's rule asks for the same 32 bits, but against one rival only, the MP3 frame before, which is why two frames cut from a tone that repeats mirrored can pass.
+- **The first and the last offset** need no checks:
+  - the first is 0 where the information frame is there;
+  - the last follows from the sample count. All 52 encodes at hand have 2 + (samples + 1,201) / 1,152 MP3 frames, rounded down, the information frame included (1,201 is the MP3's delay, as its Original File Length block states). The number of frames found then gives the last offset, at constant bitrate too, where the table's places say nothing;
+  - where the last offset is 0, all frames are there, so the first is 0 too, also without the information frame;
+  - where all sizes fit, the last is 0 without the formula.
+
+#### The search
+
+- **When:** the numbering runs where a check failed, sync was lost or a size does not fit, never in an undamaged file. In it, a search starts at a failed check and at a run of frames after lost sync.
+- **Candidates:** 8 on either side of the present offset, of the number that today's rules give a run after a gap (the table's places counted from the front, or the distance), and of the last offset. At most 51.
+- **Order:** none. All candidates are held against each MP3 frame in turn, and the first one proven against all others wins. If two agree, neither is ever proven.
+- **Where it changes:** at the first frame of the winner's unbroken row. Numbers left out get no MP3 frame; a number given twice keeps its first frame.
+- **No winner** up to the end of the run: the run keeps its present number, as today.
+- **After it,** the parser follows the new offset from the end of the proof. So each MP3 frame is in one search at most.
+- **Places counted from the end of the table** add nothing to the last offset and are not used.
+
+**What is measured.** Where a size does not fit or a search changed the offset, a unit is measured only if its offset is proven on both sides, each within the stretch of that offset and without a failed check between:
+
+- by 32 bits at or before it, or by the first offset;
+- by 32 bits at or after it, or by the last offset.
+
+A number whose lossless frame lies past the last one read fails there. Where the reading ended before the lossless frames that the sample count needs (cut or unreadable data), it says nothing instead: nothing is known there, and failing would tell numbers apart that the data cannot. For the same reason the last offset anchors no proof there, so that a change hidden past the list, which cancels an earlier one, proves nothing.
+
+The cost: rivals up to 64 frames past a short list cannot be ruled out, so where numbers need a proof, up to the 64 MP3 frames (1.7 s at 44.1 kHz) before its end are mostly left out.
+
+Today's rule looks only forward, which is enough while a number, once wrong, stays wrong. The rivals here are the 64 offsets on either side (1.7 s at 44.1 kHz), those of the stretches before and after, and the last one: a signal that repeats within that time proves nothing.
+
+**Digital silence** needs no proof: where the residual and the lines of both granules are all zero and the check is 0, the unit is the same with every MP3 frame that is silent ([decision 3](#decisions-on-the-numbering)).
+
+**Work and memory**
+
+- One more walk over the MP3 frames for their sums; the lossless frames are read a second time only where numbers changed. A damaged file takes at most about twice today's parser time.
+- The parser has no work allowance; the decoder's work does not change. In a search a frame costs at most 102 comparisons and 5,100 additions, and the proof about 270 comparisons in each direction, of the order of reading the frame itself. The total is linear in the number of frames, also for crafted input, and both loops check the cancellation token.
+- About 30 bytes for each MP3 frame, 4 MB for an hour of audio, and one table of 51 × 51 numbers. An undamaged file keeps only the lossless frames' sums, 16 bytes a frame.
+
+#### What each damage costs
+
+A trial of this design outside the repository: 12 damages of each kind in each of 12 encodes (7 committed), today's code and the trial on the same damaged files. Share of the samples left out; a file reported as "do not belong" counts as 100 %, the number of such files is in brackets.
+
+| Damage | 3.4 to 4 s (3 encodes), today | then | About 1 s (3 encodes), today | then | Mostly silent, 5.5 s, today | then |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| One frame removed | 35 % (9 of 36) | 6 % | 42 % (9) | 23 % | 35 % (2 of 12) | 8 % |
+| One repeated | 34 % (9) | 5 % | 39 % (9) | 19 % | 35 % (2) | 7 % |
+| 2 to 8 removed | 35 % (9) | 8 % | 42 % (9) | 28 % | 35 % (2) | 9 % |
+| 2 to 8 repeated | 37 % (7) | 5 % | 36 % (9) | 14 % | 38 % (3) | 10 % |
+| One removed, another repeated, same size | 51 % (15) | 10 % | 54 % (13) | 33 % | 28 % (3) | 10 % |
+| Bytes inserted | 50 % (14) | 5 % | 55 % (12) | 20 % | 53 % (3) | 6 % |
+| Cut inside | 57 % (15) | 9 % | 61 % (15) | 30 % | 56 % (3) | 11 % |
+| Cut at the end | 46 % | 47 % | 53 % | 55 % | 54 % | 49 % |
+| MP3 header bit flipped | 4 % | 4 % | 16 % | 17 % | 3 % | 3 % |
+| Table bit flipped | 4 % | 3 % | 2 % | 0 % | 5 % | 0 % |
+| mp3HD header bit flipped | 2 % | 1 % | 5 % | 3 % | 5 % | 0 % |
+| Information frame gone | 2 % | 0 % | 7 % | 0 % | 9 % | 0 % |
+| Information frame and up to 5 after it gone | 92 % (33) | 6 % | 92 % (33) | 21 % | 92 % (11) | 8 % |
+
+- **The cost is a fixed time for each change, not a share:** about 7 units, 0.17 to 0.19 s in this trial (about 0.3 s for a removed frame as built, with the measured bound, below). That is the lost unit, the frames that read main data from it, about two units of proof on either side, and the 2,880 samples after. In three encodes of 25 to 30 s a removed frame or inserted bytes cost 0.8 to 0.9 % (today 77 and 60 %, with 14 of the 30 files reported as MP3).
+- **Clips of 10 to 12 frames** gain nothing in most cases (one frame removed: 62 % today, 63 % then): 7 units are most of the file. The committed encodes are mostly that short, which also raises the averages of the earlier campaign (67 % after a removed frame).
+- **A cut at the end** loses the audio behind the cut, 47 % on average at a random place. Nothing can give that back; what is left out before the cut is about 2 units.
+- **Measured wrong:** none from a wrong number, in 1,872 cases with 64 offsets on either side (in the trial also in the search; the table above) and 5,148 with 8. Two cases in which the first audio frame changed places with another are wrong today and stay so.
+- **Periodic signals:** no long tone was among the encodes, so the search and the proof also ran on made-up sums, with one to three places of 1 to 80 frames removed or repeated, 3,000 cases a signal:
+
+| Made-up signal | Cases with a wrong unit measured, 64 rivals on either side | with 8 | Units kept, 64 | with 8 |
+| --- | ---: | ---: | ---: | ---: |
+| Random | 0 | 0 | 89 % | 90 % |
+| Exact repeat after 1 to 40 frames | 0 | 0 | 4 % | 28 % |
+| The same sums with other lines after 1 to 40 frames | 1 | 50 | 4 % | 29 % |
+| The same, with a few other sounds | 2 | 38 | 24 % | 46 % |
+| Digital silence with a few sounds | 0 | 0 | 40 % | 41 % |
+
+- Every wrong case looked at had two or more damages, one of them a shift by a whole number of repeats.
+- **"Do not belong"** went from 576 to 128 of the 2,448 files (the kinds above and four more). 105 of the 128 come from the one wholly silent encode, which has no check to compare, so that the sizes must fit, as today. The other 23 are clips of 10 to 12 frames, mostly with a cut that leaves too few frames.
+
+#### What stays unmeasured, and the findings
+
+- **Unmeasured:** the fixed time above; stretches between two proofs in which every check holds for several offsets (constant and periodic signals: after one damaged place such a file can lose nearly everything, more than today); a run between two gaps in which nothing is proven.
+- **Can still pass:** two changes that cancel each other out inside a stretch where no check fails. That needs two damages and a signal whose sums repeat exactly, over more than 64 frames or with offsets that cancel out.
+- **Can still pass, as before the numbering:** an MP3 frame replaced by another where no check can object, which is the first one (it has no lossless frame) and one whose lossless frame is lost. In the review's damage campaigns, a few frames copied over or swapped with others of the stream also left 12 to 170 samples measured 6 to 77 LSB off, with the same results before this change; likely a garbled frame after the replaced one passes its checks by chance (not traced).
+- **`mp3hd.data-mismatch`** keeps its rule, more than half of the checks, over the new numbers. It no longer comes where only the numbers were wrong and a run of frames is long enough to be proven.
+- **`mp3hd.checksum-mismatch`** counts the damaged frames only, and `frames-missing` and `position-lost` no longer come for bytes inserted into the MP3 part. `size-mismatch` stays.
+- **New: `mp3hd.frames-renumbered`** (warning), once: from which MP3 frame on a search found other numbers than the table or the distance gave, and how many frames are missing or repeated at or before it (the checks cannot tell a place more closely than their first failure). A number that only the table or the distance gives is not reported, nor one of theirs that the search confirms.
+- **The end of the audio:** where the last number is known, a stream with a frame gone from its middle is not a cut one, so the lossless frames past its last MP3 frame are decoded again.
+
+#### With the measured bound
+
+Built on part 2 (MPEG audio) of the [measured bound](measured-bound.md), which changed what a unit leaves out:
+
+- **A unit whose number is not proven is doubtful** like one with a wrong CRC: the reason is "damaged data", and the unit, the granule (576 samples) before it and the 2,880 samples after it are left out. The granule before is part 2's: the transform of a doubtful frame reaches into it.
+- **So a change of the numbers costs one granule more** than the trial's figures above, which were taken before part 2. Neighboring unproven units overlap, so it counts once for each stretch.
+- **As built,** a removed frame costs about 0.3 s (13,824 samples at 44.1 kHz in one encode), a repeated one about 0.23 s and inserted bytes about 0.16 s.
+- **The frames the numbering takes** are those part 2's frame loop finds; its pinned sample counts are taken on that base.
+
+#### Build plan
+
+One pull request, about 350 new lines and 80 fewer, without tests.
+
+| File in `src/Encspect.Formats.MpegAudio` | Change |
+| --- | --- |
+| `MpegAudioParser.Mp3HdNumbering.cs`, new, about 280 lines | sums, candidates, search, proof on both sides |
+| `Mp3Hd/Mp3HdFrames.cs` | keeps the residual's sum and the check's width; `IsTelling` and `SumsBefore` go |
+| `MpegAudioParser.Mp3HdFrames.cs` | `PlaceRun` proposes a number instead of fixing it; the frames are read again after a change; the cut rule; the finding |
+| `MpegAudioParser.Mp3HdDecoding.cs` | `ProvenFrames` goes, the proof comes from the numbering |
+
+**Tests that fail without it:**
+
+- In `Mp3HdDamageTests`: "frame removed", "frame doubled" and "bytes inserted" no longer allow `data-mismatch` for encodes of 40 frames or more, and the samples kept in `Each_sign_of_damage_leaves_out_what_it_makes_doubtful` rise.
+- New damages there: two frames removed, one removed with another repeated, a cut inside, the information frame gone with frames after it. Each states the samples kept.
+- The search on sums alone, without a file: random sums, sums that repeat after 1, 2, 12 and 40 frames, silence, the right offset outside the window. What it proves must be right.
+- The formula for the number of MP3 frames, over every committed encode.
+- Time for a long stream in which every check fails (`Mp3HdBuilder.Repeated`), on GitHub.
+
+**With part 2 (MPEG audio) of the measured bound,** which merges first and changes the same parser:
+
+- It changes the lines of `FeedMp3Hd` where a unit becomes suspect, and gives units with an unproven number the reason "damaged data". The proof is read there from another source, a few lines above, so a conflict is small.
+- It also changes which frames the parser finds after damage (free format, a frame that holds the next one's header). The numbering takes the frames as found, but its pinned sample counts must be taken after the merge.
+- Both touch the damage table of this document and the mp3HD part of [mpeg-audio.md](../formats/mpeg-audio.md#mp3hd).
+
+#### Decisions on the numbering
+
+Option A was chosen in all five.
+
+1. **Build it?** A: as designed. B: leave today's rule, which measures nothing wrong but loses a third to a half of a file, or all of its lossless audio, after one lost MP3 frame. Chosen: A. The gain is large for every file longer than a second.
+2. **The number of MP3 frames from the sample count,** which is a habit of the encoder 1.5.0 and not a rule of the format. A: use it. B: only the sizes. B leaves out one to three units more at the end of a damaged file, and where only the information frame is gone 5 to 26 % in place of 0 % in the first two groups above. If another encoder counted differently, A would mostly cost the same units. Chosen: A.
+3. **Digital silence without a proof.** A: measure it. B: leave it out. With B the mostly silent encode loses 29 % after a removed frame, as against 7 %. Chosen: A; a wrong unit would need a residual of only zeros beside lines that are not.
+4. **The new finding.** A: `mp3hd.frames-renumbered`. B: only `size-mismatch`, which does not say where. Chosen: A.
+5. **How strict the proof is.** A: 32 bits, against 64 offsets on either side. B: 32 bits, against 8: up to one unit less lost at a change and much more kept of periodic signals, but 88 wrong cases above in place of 3. C: 16 bits: about one unit less again, but 16 bits were seen to agree by chance. Chosen: A.
 
 ### Decisions
 

@@ -74,6 +74,18 @@ public sealed partial class MpegAudioParser
             return entry < _places.Length ? (entry, _places[entry]) : null;
         }
 
+        // The first entry of the table that does not fit the frames read.
+        public (long Entry, int Index, long Sum, long Relative)? TableMismatch { get; private set; }
+
+        // Frame index starts relative bytes from the first frame.
+        public void CheckGroup(int index, long relative)
+        {
+            if (TableMismatch is null && PlaceOf(index) is var (entry, sum) && sum != relative)
+            {
+                TableMismatch = (entry, index, sum, relative);
+            }
+        }
+
         // Before frame index is read at position.
         public void CheckPlace(ref long position, int index)
         {
