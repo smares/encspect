@@ -625,6 +625,9 @@ internal sealed class DamageBench
                     isLost = false;
                 }
             }
+
+            // What the parser still holds is read after the last packet: its superframes are not that packet's.
+            run.Packet = run.Packets;
         }
 
         private static MappedBytes Copy(MappedBytes packet, ReadOnlyMemory<byte> data, bool followsGap, bool fails) => new(data, packet.FileRanges(), packet.FileEnd)

@@ -198,6 +198,11 @@ public partial class MeasuredBoundTests(ITestOutputHelper output)
     // WMA Voice's superframes between two damaged packets: the bench knows each by the packet it was read in.
     [InlineData("asf/external-windows-wmavoice-cbr-mono-8k-4-speech.wma", "wma-voice", DamageKind.LostPacket, 5, 0, 10)]
     [InlineData("asf/external-windows-wmavoice-cbr-mono-8k-5.wma", "wma-voice", DamageKind.FailedPacket, 6, 38868, 11)]
+    // The last packet lost after another: the superframe the parser holds to the end is not the packet before's. And a first packet lost, on speech, noise and a tone.
+    [InlineData("asf/external-windows-wmavoice-cbr-mono-11k-10-noise.wma", "wma-voice", DamageKind.LostPacket, 1, 0, 6)]
+    [InlineData("asf/external-windows-wmavoice-cbr-mono-8k-8-speech.wma", "wma-voice", DamageKind.LostPacket, 0, 0)]
+    [InlineData("asf/external-windows-wmavoice-cbr-mono-8k-8-noise.wma", "wma-voice", DamageKind.LostPacket, 0, 0)]
+    [InlineData("asf/external-windows-wmavoice-cbr-mono-16k-16.wma", "wma-voice", DamageKind.LostPacket, 0, 0)]
     internal void WhatIsMeasuredAfterThisSeededDamageIsTheUndamagedDecode(string file, string codec, DamageKind kind, int unit, int seed, int second = 0)
     {
         DamageBench bench = Bench(Path.Combine(Fixtures.FixtureDirectory, file), codec);
