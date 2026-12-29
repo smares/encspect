@@ -15,9 +15,16 @@ internal sealed class UsacLpdTrial(int lines, int sampleRate)
     private readonly float[][] _outputs = [new float[lines], new float[lines]];
     private bool _isAgreed;
 
-    // Whether the twins run beside the frame about to be decoded. Call before the written core decodes it.
-    public bool Prepare(UsacLpd lpd, bool isAtStart)
+    // Whether the twins run beside the frame about to be decoded. Call before the written core decodes it. While the units still depend on one that failed its checksum (isUntrusted), the core
+    // is distrusted anew at each of them: the trials start when that is over, from the state it has then.
+    public bool Prepare(UsacLpd lpd, bool isAtStart, bool isUntrusted)
     {
+        if (isUntrusted)
+        {
+            _isAgreed = false;
+            return false;
+        }
+
         if (lpd.TakeDistrusted())
         {
             _isAgreed = false;
