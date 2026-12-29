@@ -94,7 +94,10 @@ internal sealed class UsacMpsDecoder
     // the resolution is the stream's.
     private MpsPhaseTrials? _trials;
     private readonly bool[] _isCoarseUnknown = new bool[MaxSets];
-    private bool _isSourceCoarseUnknown;
+    private bool _isPreviousCoarseUnknown;
+
+    // The most sets a frame with phase data has had since the loss: the stored IPD modes of the later ones are from before it.
+    private int _phaseSetsSinceLoss;
     private readonly float[] _phaseLeft = new float[MaxSets * Bands];
     private readonly float[] _phaseRight = new float[MaxSets * Bands];
     private readonly float[] _phaseLeftPrevious = new float[Bands];
@@ -264,7 +267,8 @@ internal sealed class UsacMpsDecoder
         _trials ??= new MpsPhaseTrials();
         _trials.Lose();
         Array.Fill(_isCoarseUnknown, true);
-        _isSourceCoarseUnknown = true;
+        _isPreviousCoarseUnknown = true;
+        _phaseSetsSinceLoss = 0;
     }
 
     // Whether, in any set of the last frame, its first set's start included (the upmix interpolates from there), the stream's decode could have other smoothed phases.
@@ -326,7 +330,7 @@ internal sealed class UsacMpsDecoder
         Array.Clear(_smoothingResidue);
         _trials = null;
         Array.Clear(_isCoarseUnknown);
-        _isSourceCoarseUnknown = false;
+        _isPreviousCoarseUnknown = false;
         PhasesDiffer = false;
         _isSmoothingUnknown = false;
         for (int c = 0; c < 2; c++)
@@ -589,7 +593,6 @@ internal sealed class UsacMpsDecoder
             _setCoarse[kind][setIndex] = coarse;
             if (kind == MpsRecord.Ipd)
             {
-                _isSourceCoarseUnknown = false;
                 _isCoarseUnknown[setIndex] = false;
                 if (pair)
                 {
@@ -869,6 +872,7 @@ internal sealed class UsacMpsDecoder
         Span<int> coarse = stackalloc int[MaxSets];
         Span<int> map = stackalloc int[Bands + 2];
         int setIndex = 0;
+        bool isLastUnknown = false;
         for (int i = 0; i < _sets; i++)
         {
             interpolate[i] = false;
@@ -880,11 +884,18 @@ internal sealed class UsacMpsDecoder
                     Array.Clear(index, at, _bands);
                     Array.Clear(previous, 0, _bands);
                     _coarsePrevious[kind] = 0;
+                    isLastUnknown = false;
+                    if (kind == MpsRecord.Ipd)
+                    {
+                        _isPreviousCoarseUnknown = false;
+                    }
+
                     break;
                 case 1:
                 case 2:
                     Array.Copy(previous, 0, index, at, _bands);
                     coarse[i] = _coarsePrevious[kind];
+                    isLastUnknown = _isPreviousCoarseUnknown;
                     interpolate[i] = modes[i] == 2;
                     break;
                 default:
@@ -903,8 +914,28 @@ internal sealed class UsacMpsDecoder
                     Array.Copy(index, at, previous, 0, _bands);
                     _coarsePrevious[kind] = _setCoarse[kind][setIndex];
                     coarse[i] = _setCoarse[kind][setIndex];
+                    if (kind == MpsRecord.Ipd)
+                    {
+                        isLastUnknown = _isCoarseUnknown[setIndex];
+                        _isPreviousCoarseUnknown = isLastUnknown;
+                    }
+
                     setIndex++;
                     break;
+            }
+        }
+
+        if (kind == MpsRecord.Ipd)
+        {
+            // A frame without phase data walks the stored modes. Past the sets a frame with phase data has had since the loss, they are from before it.
+            if (_phaseMode)
+            {
+                _phaseSetsSinceLoss = Math.Max(_phaseSetsSinceLoss, _sets);
+            }
+            else if (_trials is not null && _sets > _phaseSetsSinceLoss)
+            {
+                isLastUnknown = true;
+                _isPreviousCoarseUnknown = true;
             }
         }
 
@@ -913,7 +944,7 @@ internal sealed class UsacMpsDecoder
         if (kind == MpsRecord.Ipd && extended)
         {
             _setCoarse[kind][_sets] = coarse[_sets - 1];
-            _isCoarseUnknown[_sets] = _isSourceCoarseUnknown;
+            _isCoarseUnknown[_sets] = isLastUnknown;
         }
 
         for (int i = 0; i < _sets; i++)

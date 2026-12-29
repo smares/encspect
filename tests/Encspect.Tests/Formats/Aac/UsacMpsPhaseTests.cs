@@ -129,7 +129,7 @@ public class UsacMpsPhaseTests
     [Fact]
     public void WhatIsMeasuredAfterALostUnitIsTheUndamagedDecodeWhereTheSmoothingRestartsDiffer()
     {
-        var bench = new DamageBench("phases.m4a", PhaseStream(), "usac");
+        var bench = new DamageBench("phases.m4a", PhaseStream(i => (true, [(31, 3, PhaseSteps[i] - '0')])), "usac");
 
         DamageOutcome outcome = bench.Apply(new Damage(DamageKind.LostPacket, 64, 1));
 
@@ -145,7 +145,31 @@ public class UsacMpsPhaseTests
         "77655433333444333455445554455555544333333222222222210777007766777776666666665544" +
         "4";
 
-    private static byte[] PhaseStream()
+    // Unit 30 and the lost unit 64 code two sets; unit 65 codes one; unit 66 has no phase data and two sets, so its added set takes the stored mode of a second set from before the loss.
+    // Every tenth unit from 110 on reads that entry for its third, kept set.
+    [Fact]
+    public void ASetAddedWithoutPhaseDataPastTheSetsSinceTheLossHasAnUnknownResolution()
+    {
+        var bench = new DamageBench("phases.m4a", PhaseStream(i =>
+        {
+            int step = i / 10 % 2;
+            return i switch
+            {
+                30 or 64 => (true, [(15, 3, step), (31, 3, step)]),
+                66 => (false, [(9, 0, 0), (19, 0, 0)]),
+                >= 110 when i % 10 == 0 => (true, [(7, 3, step), (19, 1, step), (31, 1, step)]),
+                _ => (true, [(31, 3, step)]),
+            };
+        }), "usac");
+
+        DamageOutcome outcome = bench.Apply(new Damage(DamageKind.LostPacket, 64, 1));
+
+        Assert.True(outcome.LargestInStep <= DamageRule.MaximumFor("usac"), string.Create(CultureInfo.InvariantCulture, $"{outcome.LargestInStep:F1} LSB off"));
+    }
+
+    // The fixture's units, units 43 to 64 repeated eight times, their MPEG Surround data replaced by the parameter sets given per unit: the time slot each ends at, its IPD mode and, for a
+    // coded set, the step of its one coarse inter-channel phase difference for all bands (PCM, in 45 degrees). Level differences and correlations are default, smoothing is on.
+    private static byte[] PhaseStream(Func<int, (bool HasPhaseData, (int Slot, int Mode, int Step)[] Sets)> frames)
     {
         byte[] file = File.ReadAllBytes(Path.Combine(Fixtures.FixtureDirectory, "aac", "xhe-fdk-lead-24k.m4a"));
         var fields = new List<Node>();
@@ -179,8 +203,13 @@ public class UsacMpsPhaseTests
             int to = (int)(inUnit.Max(n => (n.Offset * 8) + n.BitOffset!.Value + n.BitLength!.Value) - start);
             string bits = string.Concat(units[i].Select(b => Convert.ToString(b, 2).PadLeft(8, '0')));
 
-            // One set at the frame's end; where the unit is not independent, the frame says so for itself; CLD and ICC default; phase coding, smoothing on, one coded value.
-            string frame = "0000" + (bits[0] == '0' ? "0" : "") + "00001" + "1" + "11" + "01111" + Convert.ToString(PhaseSteps[i] - '0', 2).PadLeft(3, '0') + "000";
+            // Framing and number of sets, where the unit is not independent whether the frame is, CLD and ICC, the phase data, no smoothing of the matrices and no transient steering.
+            (bool hasPhaseData, (int Slot, int Mode, int Step)[] sets) = frames(i);
+            bool isFramed = sets.Length > 1 || sets[0].Slot != 31;
+            string frame = (isFramed ? "1" : "0") + Bits(sets.Length - 1, 3) + (isFramed ? string.Concat(sets.Select(x => Bits(x.Slot, 5))) : "")
+                + (bits[0] == '1' ? "" : hasPhaseData ? "0" : "1") + new string('0', 4 * sets.Length)
+                + (hasPhaseData ? "11" + string.Concat(sets.Select(x => Bits(x.Mode, 2))) + string.Concat(sets.Where(x => x.Mode == 3).Select(x => "01111" + Bits(x.Step, 3))) : "0")
+                + new string('0', (2 * sets.Length) + 1);
 
             string unitBits = bits[..from] + frame + bits[(from + data.BitLength!.Value)..to];
             unitBits = unitBits.PadRight((unitBits.Length + 7) / 8 * 8, '0');
@@ -189,4 +218,6 @@ public class UsacMpsPhaseTests
 
         return LdMpsWithheldTests.MovieOf(entry, units, 2048);
     }
+
+    private static string Bits(int value, int count) => Convert.ToString(value, 2).PadLeft(count, '0');
 }
