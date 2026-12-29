@@ -155,7 +155,7 @@ Each milestone is something a user can do that they could not do before.
   - WMA Professional's unit after a failed one, and GSM 6.10 after a lost frame: Built.
   - WMA Voice, with the two decodes of Opus and Speex: Done (#657).
   - xHE-AAC's ACELP, the same way: Done (#PR).
-  - The xHE-AAC cuts off in the sweep: two were the test's own (noise drawn for a pre-roll), fixed in the comparison: Done (#PR). One stays, a configuration change stated only in the pre-roll of a lost unit (`xaac-fd-config-change.m4a`, unit 14; [the design](design/measured-bound.md)): open, the lead's decision.
+  - The xHE-AAC cuts off in the sweep: two were the test's own (noise drawn for a pre-roll), fixed in the comparison: Done (#PR). One stays, a configuration change stated only in the pre-roll of a lost unit (`xaac-fd-config-change.m4a`, unit 14; [the design](design/measured-bound.md)): open here; decided by the user on 2026-12-29 for 0.6, with the SBR headers of HE-AAC and AAC-ELD: after a loss, look ahead to the next stated settings.
   - WavPack 3 with a correction file, as above: Done (#633).
   - Bytes inserted into a Layer I frame, with sync lost right after it: the frame itself is measured, far outside the bound, in a `.mp1` as in a `.mpp` (found by the review of #615): Done (#639).
   - Two neighboring Layer I frames that each lost bytes: the first is measured as whole, up to 13,697 LSB of 16 bits off, in a `.mp1` from 3 bytes each and in a `.mpp`, whose records give the next frame's place, from 17 (found by the review of #615): Done (#639).
