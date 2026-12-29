@@ -126,7 +126,7 @@ def write_tone(path, rate, channels, seconds=0.5, signal="tone"):
     """16-bit PCM. "tone": a 440 Hz sine (the right channel at 660 Hz, 5.1 channels each at their
     own frequency). "clicks": a quiet sine with a loud click every 50 ms, whose transients make LAME
     switch to short blocks. "music": two seconds that give an encoder something to decide, tones,
-    then noise with clicks, then a pause and a chord. "long-music": that, three times, in six seconds, with
+    then noise with clicks, then a pause and a chord. "short-music": the first second of "music". "long-music": that, three times, in six seconds, with
     different content in each channel. "silence": all zeros."""
     loop = None
     if signal == "wma-tones":
@@ -138,6 +138,8 @@ def write_tone(path, rate, channels, seconds=0.5, signal="tone"):
         return
     if signal == "music":
         seconds = 2.0
+    elif signal == "short-music":
+        signal, seconds = "music", 1.0
     elif signal == "long-music":
         signal, seconds, loop = "music", 6.0, 2.0
     if signal in ("pink-equal", "pink-side-12-db"):
@@ -584,17 +586,17 @@ FIXTURES = [
      dict(version="1", layer=2, sample_rate=48000, channel_mode="Stereo", bitrate=192, info_frame=False, signal="music")),
     # TwoLAME's free format takes ISO/IEC 11172-3's tables for free format (B.2a at 48 kHz, B.2b below) at every bitrate; at these the table of the real bitrate is another.
     ("external-twolame-free-format-32k", ".mp2", 32000, 2, ["twolame", "--quiet", "--freeformat", "-b", "100", "-m", "s"],
-     dict(version="1", layer=2, sample_rate=32000, channel_mode="Stereo", bitrate=None, free_format=True, info_frame=False, signal="music")),
+     dict(version="1", layer=2, sample_rate=32000, channel_mode="Stereo", bitrate=None, free_format=True, info_frame=False, signal="short-music")),
     ("external-twolame-free-format-32k-crc", ".mp2", 32000, 2, ["twolame", "--quiet", "--freeformat", "-p", "-b", "100", "-m", "s"],
-     dict(version="1", layer=2, sample_rate=32000, channel_mode="Stereo", bitrate=None, free_format=True, info_frame=False, protected=True, signal="music")),
+     dict(version="1", layer=2, sample_rate=32000, channel_mode="Stereo", bitrate=None, free_format=True, info_frame=False, protected=True, signal="short-music")),
     ("external-twolame-free-format-44k", ".mp2", 44100, 2, ["twolame", "--quiet", "--freeformat", "-b", "100", "-m", "s"],
-     dict(version="1", layer=2, sample_rate=44100, channel_mode="Stereo", bitrate=None, free_format=True, info_frame=False, signal="music")),
+     dict(version="1", layer=2, sample_rate=44100, channel_mode="Stereo", bitrate=None, free_format=True, info_frame=False, signal="short-music")),
     ("external-twolame-free-format-44k-crc", ".mp2", 44100, 2, ["twolame", "--quiet", "--freeformat", "-p", "-b", "100", "-m", "s"],
-     dict(version="1", layer=2, sample_rate=44100, channel_mode="Stereo", bitrate=None, free_format=True, info_frame=False, protected=True, signal="music")),
+     dict(version="1", layer=2, sample_rate=44100, channel_mode="Stereo", bitrate=None, free_format=True, info_frame=False, protected=True, signal="short-music")),
     ("external-twolame-free-format-48k", ".mp2", 48000, 2, ["twolame", "--quiet", "--freeformat", "-b", "64", "-m", "s"],
-     dict(version="1", layer=2, sample_rate=48000, channel_mode="Stereo", bitrate=None, free_format=True, info_frame=False, signal="music")),
+     dict(version="1", layer=2, sample_rate=48000, channel_mode="Stereo", bitrate=None, free_format=True, info_frame=False, signal="short-music")),
     ("external-twolame-free-format-48k-crc", ".mp2", 48000, 2, ["twolame", "--quiet", "--freeformat", "-p", "-b", "64", "-m", "s"],
-     dict(version="1", layer=2, sample_rate=48000, channel_mode="Stereo", bitrate=None, free_format=True, info_frame=False, protected=True, signal="music")),
+     dict(version="1", layer=2, sample_rate=48000, channel_mode="Stereo", bitrate=None, free_format=True, info_frame=False, protected=True, signal="short-music")),
     ("external-twolame-192-stereo", ".mp2", 48000, 2, ["twolame", "--quiet", "-b", "192", "-m", "s"],
      dict(version="1", layer=2, sample_rate=48000, channel_mode="Stereo", bitrate=192, info_frame=False)),
     # Stereo, because TwoLAME 0.4.0 with -m j picks the mode per frame (joint, then stereo).
@@ -1392,7 +1394,7 @@ def encode(command, source, path, temp):
 def write_manifest(name, path, rate, channels, command, settings, dumper):
     signal = {"clicks": "0.5 s of a quiet 440/660 Hz tone with a click every 50 ms", "music": "2 s of tones, noise with clicks and a chord",
               "long-music": "6 s of tones, noise with clicks and a chord, three times, different in each channel", "silence": "0.5 s of silence", "wma-tones": "1 s of tones with noise bursts (wma_signals.py)", "magic-flute": "Mozart's Magic Flute overture (400.8 s, 16-bit PCM from the 24-bit FLAC that Musopen released into the public domain)",
-              "pink-equal": "2 s of stereo pink noise, a mid signal and a side signal as loud (uncorrelated channels)", "pink-side-12-db": "2 s of stereo pink noise, a mid signal and a side signal 12 dB lower"}.get(settings.get("signal"), "0.5 s of a 440/660 Hz tone")
+              "short-music": "1 s of tones and noise with clicks", "pink-equal": "2 s of stereo pink noise, a mid signal and a side signal as loud (uncorrelated channels)", "pink-side-12-db": "2 s of stereo pink noise, a mid signal and a side signal 12 dB lower"}.get(settings.get("signal"), "0.5 s of a 440/660 Hz tone")
     if channels == 6:
         signal = f"0.5 s of a 5.1 tone of {'/'.join(map(str, SURROUND_FREQUENCIES))} Hz"
     elif channels > 2:

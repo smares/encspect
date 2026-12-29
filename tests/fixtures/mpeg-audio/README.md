@@ -560,22 +560,22 @@ Back to the [index of the folders](../README.md).
   - twolame --quiet -b 192 -m d on 6 s of tones, noise with clicks and a chord, three times, different in each channel, 44100 Hz, 2 channels.
   - Alongside: [manifest](external-twolame-dual-music.expected.json), [report](external-twolame-dual-music.report.json), [decode golden](external-twolame-dual-music.decode.json).
 - [`external-twolame-free-format-32k.mp2`](external-twolame-free-format-32k.mp2): MPEG audio Layer II; encoder: `twolame --quiet --freeformat -b 100 -m s`.
-  - twolame --quiet --freeformat -b 100 -m s on 2 s of tones, noise with clicks and a chord, 32000 Hz, 2 channels.
+  - twolame --quiet --freeformat -b 100 -m s on 1 s of tones and noise with clicks, 32000 Hz, 2 channels.
   - Alongside: [manifest](external-twolame-free-format-32k.expected.json), [report](external-twolame-free-format-32k.report.json), [decode golden](external-twolame-free-format-32k.decode.json).
 - [`external-twolame-free-format-32k-crc.mp2`](external-twolame-free-format-32k-crc.mp2): MPEG audio Layer II; encoder: `twolame --quiet --freeformat -p -b 100 -m s`.
-  - twolame --quiet --freeformat -p -b 100 -m s on 2 s of tones, noise with clicks and a chord, 32000 Hz, 2 channels.
+  - twolame --quiet --freeformat -p -b 100 -m s on 1 s of tones and noise with clicks, 32000 Hz, 2 channels.
   - Alongside: [manifest](external-twolame-free-format-32k-crc.expected.json), [report](external-twolame-free-format-32k-crc.report.json), [decode golden](external-twolame-free-format-32k-crc.decode.json).
 - [`external-twolame-free-format-44k.mp2`](external-twolame-free-format-44k.mp2): MPEG audio Layer II; encoder: `twolame --quiet --freeformat -b 100 -m s`.
-  - twolame --quiet --freeformat -b 100 -m s on 2 s of tones, noise with clicks and a chord, 44100 Hz, 2 channels.
+  - twolame --quiet --freeformat -b 100 -m s on 1 s of tones and noise with clicks, 44100 Hz, 2 channels.
   - Alongside: [manifest](external-twolame-free-format-44k.expected.json), [report](external-twolame-free-format-44k.report.json), [decode golden](external-twolame-free-format-44k.decode.json).
 - [`external-twolame-free-format-44k-crc.mp2`](external-twolame-free-format-44k-crc.mp2): MPEG audio Layer II; encoder: `twolame --quiet --freeformat -p -b 100 -m s`.
-  - twolame --quiet --freeformat -p -b 100 -m s on 2 s of tones, noise with clicks and a chord, 44100 Hz, 2 channels.
+  - twolame --quiet --freeformat -p -b 100 -m s on 1 s of tones and noise with clicks, 44100 Hz, 2 channels.
   - Alongside: [manifest](external-twolame-free-format-44k-crc.expected.json), [report](external-twolame-free-format-44k-crc.report.json), [decode golden](external-twolame-free-format-44k-crc.decode.json).
 - [`external-twolame-free-format-48k.mp2`](external-twolame-free-format-48k.mp2): MPEG audio Layer II; encoder: `twolame --quiet --freeformat -b 64 -m s`.
-  - twolame --quiet --freeformat -b 64 -m s on 2 s of tones, noise with clicks and a chord, 48000 Hz, 2 channels.
+  - twolame --quiet --freeformat -b 64 -m s on 1 s of tones and noise with clicks, 48000 Hz, 2 channels.
   - Alongside: [manifest](external-twolame-free-format-48k.expected.json), [report](external-twolame-free-format-48k.report.json), [decode golden](external-twolame-free-format-48k.decode.json).
 - [`external-twolame-free-format-48k-crc.mp2`](external-twolame-free-format-48k-crc.mp2): MPEG audio Layer II; encoder: `twolame --quiet --freeformat -p -b 64 -m s`.
-  - twolame --quiet --freeformat -p -b 64 -m s on 2 s of tones, noise with clicks and a chord, 48000 Hz, 2 channels.
+  - twolame --quiet --freeformat -p -b 64 -m s on 1 s of tones and noise with clicks, 48000 Hz, 2 channels.
   - Alongside: [manifest](external-twolame-free-format-48k-crc.expected.json), [report](external-twolame-free-format-48k-crc.report.json), [decode golden](external-twolame-free-format-48k-crc.decode.json).
 - [`external-twolame-joint-pink-b128.mp2`](external-twolame-joint-pink-b128.mp2): MPEG audio Layer II; encoder: `twolame --quiet -b 128 -m j`.
   - twolame --quiet -b 128 -m j on 2 s of stereo pink noise, a mid signal and a side signal as loud (uncorrelated channels), 44100 Hz, 2 channels.

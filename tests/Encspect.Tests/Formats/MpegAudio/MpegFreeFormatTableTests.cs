@@ -79,4 +79,16 @@ public class MpegFreeFormatTableTests
             Assert.DoesNotContain(report.Findings, f => f.Code == "mpeg-audio.audio-data-overflow");
         }
     }
+
+    // Two free-format streams of one sample rate back to back are one stream with a changed frame length: the parser and the decoder both keep the first one's table.
+    [Theory]
+    [InlineData("external-twolame-free-format-48k.mp2", "layer2/free-format-mode-switching.mp2", "Table B.2a")]
+    [InlineData("layer2/free-format-mode-switching.mp2", "external-twolame-free-format-48k.mp2", "Table B.2c")]
+    public void AJoinedFileKeepsTheTableItsDecoderWasGiven(string first, string second, string table)
+    {
+        Report report = Analyze([.. Read(first), .. Read(second)]);
+
+        Assert.Contains(report.Findings, f => f.Code == "mpeg-audio.free-format-length-changed");
+        Assert.All(Tables(report), t => Assert.Equal(table, t));
+    }
 }

@@ -21,7 +21,6 @@ public sealed partial class MpegAudioParser
     internal const string PlusVCodecId = "mp3v";
     internal const string SurroundCodecId = "mp3surround";
 
-    // What the feeding of one stream keeps.
     // The stream's first frame header, and a fifth byte where its free-format frames take the tables of their real bitrate (FreeKbps), which the header does not say.
     private static MappedBytes ConfigurationOf(StreamState state, long offset, MpegHeader header, long file)
     {
@@ -35,6 +34,7 @@ public sealed partial class MpegAudioParser
         return new MappedBytes(first, file);
     }
 
+    // What the feeding of one stream keeps.
     private sealed partial class DecodeFeed
     {
         private readonly Layer3Walker _walker = new();

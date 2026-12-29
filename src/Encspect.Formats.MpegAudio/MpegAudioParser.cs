@@ -1185,7 +1185,7 @@ public sealed partial class MpegAudioParser : IFormatParser, ICodecParser
         audioEnd = hasScalefactors ? audio.End : int.MaxValue;
         foreach ((int ch, int sb) in audio.Coded().Where(c => hasScalefactors && audio.Allocation[c.Channel, c.Subband] == Layer1AudioData.ForbiddenAllocation).Take(1))
         {
-            string read = audio.HasEmptyAllocation15 ? " No samples follow for it, as Xing's encoder writes it, and none are decoded." : "";
+            string read = audio.HasEmptyAllocation15 ? " No samples follow for it, only a scalefactor, and none are decoded; one known encoder, Xing's, writes it so." : "";
             findings.Add(Severity.Warning, "mpeg-audio.allocation-forbidden", audio.AllocationNode(position, ch, sb), count =>
                 $"{Frames(count, "uses", "use")} the bit allocation 15, which ISO/IEC 11172-3 forbids for Layer I and libmad rejects, the first at {findings.At(position)}.{read}");
         }
@@ -2543,23 +2543,21 @@ public sealed partial class MpegAudioParser : IFormatParser, ICodecParser
 
         public DecodeFeed Feed { get; } = new();
 
-        // The free-format stream whose table was decided, and the decision: the version, sample rate and frame length that the stream keeps.
-        private (int Version, int SampleRate, int Length)? _freeStream;
+        // Whether the free-format Layer II stream of the frame before takes the tables of its real bitrate.
         private bool _usesRealBitrate;
 
-        // Decided at the stream's first frame and kept over gaps and damage, so the whole stream is read one way.
+        // Decided at a stream's first frame and kept for every frame of it, over gaps, damage and a changed frame length, so that the parser reads the stream as the
+        // decode session, which starts with it, was configured.
         public bool UsesRealBitrateTables(MpegHeader header, long position, int freeLength, long end)
         {
             if (!header.IsFreeFormat || header.Layer != 2)
             {
-                _freeStream = null;
                 return false;
             }
 
-            (int, int, int) stream = (header.VersionBits, header.SampleRate, freeLength);
-            if (_freeStream != stream)
+            if (Feed.Previous is not { } previous || !header.IsSameStream(previous))
             {
-                (_freeStream, _usesRealBitrate) = (stream, MpegAudioParser.UsesRealBitrateTables(Blocks, position, freeLength, end));
+                _usesRealBitrate = MpegAudioParser.UsesRealBitrateTables(Blocks, position, freeLength, end);
             }
 
             return _usesRealBitrate;

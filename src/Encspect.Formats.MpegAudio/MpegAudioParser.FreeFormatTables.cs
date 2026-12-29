@@ -21,7 +21,11 @@ public sealed partial class MpegAudioParser
             return false;
         }
 
-        int ahead = 0;
+        // The frames whose CRC holds under one table or both count by it alone. Only where no frame of a stream holds one (no CRC, or an encoder that writes it wrong)
+        // does the reading of the frames count.
+        bool holdsCrc = false;
+        int byCrc = 0;
+        int byReading = 0;
         for (int frame = 0; frame < FreeTableLookAhead && position >= 0; frame++)
         {
             blocks.TryReadUInt32(position, out raw);
@@ -32,8 +36,24 @@ public sealed partial class MpegAudioParser
                 break;
             }
 
-            ahead += FreeTableVote(blocks.Read(position, length), header);
-            if (Math.Abs(ahead) >= FreeTableMargin)
+            byte[] bytes = blocks.Read(position, length);
+            MpegHeader real = header.WithFrameLength(length);
+            if (Layer2AudioData.TableFor(real) != Layer2AudioData.TableFor(header))
+            {
+                bool isStandard = header.IsProtected && HoldsCrc(bytes, header);
+                bool isReal = header.IsProtected && HoldsCrc(bytes, real);
+                if (isStandard || isReal)
+                {
+                    holdsCrc = true;
+                    byCrc += Vote(isStandard, isReal);
+                }
+                else
+                {
+                    byReading += Vote(ReadsCleanly(bytes, header), ReadsCleanly(bytes, real));
+                }
+            }
+
+            if (Math.Abs(byCrc) >= FreeTableMargin || (!first.IsProtected && Math.Abs(byReading) >= FreeTableMargin))
             {
                 break;
             }
@@ -41,35 +61,11 @@ public sealed partial class MpegAudioParser
             position = NextFreeFrame(blocks, position + length, first, freeLength, end);
         }
 
-        return ahead >= FreeTableMargin;
+        return (holdsCrc ? byCrc : byReading) >= FreeTableMargin;
     }
 
-    // 1 where only the real bitrate's table reads the frame, -1 where only the standard's does, else 0.
-    internal static int FreeTableVote(byte[] bytes, MpegHeader standard)
-    {
-        MpegHeader real = standard.WithFrameLength(bytes.Length);
-        if (Layer2AudioData.TableFor(real) == Layer2AudioData.TableFor(standard))
-        {
-            return 0;
-        }
-
-        bool isStandard = false;
-        bool isReal = false;
-        if (standard.IsProtected)
-        {
-            isStandard = HoldsCrc(bytes, standard);
-            isReal = HoldsCrc(bytes, real);
-        }
-
-        // Without a CRC, or where neither table gives the stored one (an encoder that writes it wrong), by whether the frame reads cleanly.
-        if (!isStandard && !isReal)
-        {
-            isStandard = ReadsCleanly(bytes, standard);
-            isReal = ReadsCleanly(bytes, real);
-        }
-
-        return isStandard == isReal ? 0 : isReal ? 1 : -1;
-    }
+    // 1 where only the real bitrate's table reads a frame, -1 where only the standard's does, else 0.
+    private static int Vote(bool isStandard, bool isReal) => isStandard == isReal ? 0 : isReal ? 1 : -1;
 
     private static bool ReadsCleanly(byte[] bytes, MpegHeader header) =>
         Layer2AudioData.Read(bytes, header).End <= bytes.Length * 8 && UsesOnlySampleCodes(bytes, header);
