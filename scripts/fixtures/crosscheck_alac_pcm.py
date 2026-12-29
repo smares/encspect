@@ -12,7 +12,7 @@ compared with FFmpeg's only: alacconvert decodes them but writes channels * 2.5 
 
     python3 scripts/fixtures/crosscheck_alac_pcm.py [--pcmdump CMD] [name ...]
 
-CMD is the command that runs the built PcmDump, by default `dotnet tests/Encspect.PcmDump/bin/Release/net10.0/Encspect.PcmDump.dll`. Exit status 1 where a sample differs.
+CMD is the command that runs the built PcmDump, by default `dotnet tests/Encspect.PcmDump/bin/Release/net11.0/Encspect.PcmDump.dll`. Exit status 1 where a sample differs.
 """
 
 import argparse
@@ -31,7 +31,7 @@ import crosscheck_alac_fixtures as cc
 import tool_versions
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]
-DEFAULT_PCMDUMP = "dotnet " + str(ROOT / "tests" / "Encspect.PcmDump" / "bin" / "Release" / "net10.0" / "Encspect.PcmDump.dll")
+DEFAULT_PCMDUMP = "dotnet " + str(ROOT / "tests" / "Encspect.PcmDump" / "bin" / "Release" / "net11.0" / "Encspect.PcmDump.dll")
 FORMATS = {2: "int16", 3: "int24", 4: "int32"}
 
 SKIPS = {

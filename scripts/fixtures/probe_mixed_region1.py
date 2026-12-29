@@ -23,7 +23,7 @@ import make_layer3_fixtures as m  # noqa: E402
 import minimp3_tool  # noqa: E402
 
 ROOT = HERE.parents[1]
-DEFAULT_PCMDUMP = "dotnet " + str(ROOT / "tests" / "Encspect.PcmDump" / "bin" / "Release" / "net10.0" / "Encspect.PcmDump.dll")
+DEFAULT_PCMDUMP = "dotnet " + str(ROOT / "tests" / "Encspect.PcmDump" / "bin" / "Release" / "net11.0" / "Encspect.PcmDump.dll")
 CASES = [("2", 22050, 24, [36, 48, 54, 60, 72, 96, 108]), ("2.5", 11025, 16, [36, 48, 54, 72, 108]), ("2.5", 12000, 16, [36, 48, 54, 72, 108]),
          ("2.5", 8000, 16, [36, 48, 54, 64, 72, 96, 108, 144])]
 TOOLS = ("ffmpeg", "mpg123", "madplay")

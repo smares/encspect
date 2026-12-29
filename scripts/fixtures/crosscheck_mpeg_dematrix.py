@@ -29,8 +29,8 @@ import mctoolamed_tool  # noqa: E402
 
 ROOT = HERE.parents[1]
 FIXTURES = ROOT / "tests" / "fixtures" / "mpeg-audio" / "layer2"
-DEFAULT_ANALYZER = "dotnet " + str(ROOT / "src" / "Encspect.Cli" / "bin" / "Release" / "net10.0" / "encspect.dll")
-DEFAULT_PCMDUMP = "dotnet " + str(ROOT / "tests" / "Encspect.PcmDump" / "bin" / "Release" / "net10.0" / "Encspect.PcmDump.dll")
+DEFAULT_ANALYZER = "dotnet " + str(ROOT / "src" / "Encspect.Cli" / "bin" / "Release" / "net11.0" / "encspect.dll")
+DEFAULT_PCMDUMP = "dotnet " + str(ROOT / "tests" / "Encspect.PcmDump" / "bin" / "Release" / "net11.0" / "Encspect.PcmDump.dll")
 
 # Per fixture, the variants (dematrix procedure, tc_allocation): every tc_allocation of the configuration that 13818-3 2.5.2.15 assigns, with the procedures the standard allows
 # (procedure 2 only in 3/1 and 3/2, tc_allocation 5 of 3/1 only there).

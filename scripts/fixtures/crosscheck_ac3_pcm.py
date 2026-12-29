@@ -4,8 +4,8 @@
 
     crosscheck_ac3_pcm.py [--pcmdump CMD] [--encspect CMD] [--ffmpeg PATH] [--keep DIR] [FILE ...]
 
-CMD of --pcmdump runs a built tests/Encspect.PcmDump, for example "dotnet tests/Encspect.PcmDump/bin/Release/net10.0/Encspect.PcmDump.dll"; --encspect runs the built command
-line ("dotnet src/Encspect.Cli/bin/Release/net10.0/encspect.dll"), which finds where the dither flags are. With no FILE the script takes every fixture of tests/fixtures/ac3 whose
+CMD of --pcmdump runs a built tests/Encspect.PcmDump, for example "dotnet tests/Encspect.PcmDump/bin/Release/net11.0/Encspect.PcmDump.dll"; --encspect runs the built command
+line ("dotnet src/Encspect.Cli/bin/Release/net11.0/encspect.dll"), which finds where the dither flags are. With no FILE the script takes every fixture of tests/fixtures/ac3 whose
 manifest says liba52 decodes it ("crosscheck": {"liba52": true}) and that is one AC-3 stream.
 
 For each file:
@@ -45,8 +45,8 @@ import ac3_model as m  # noqa: E402
 
 ROOT = HERE.parents[1]
 FIXTURES = ROOT / "tests" / "fixtures" / "ac3"
-DEFAULT_PCMDUMP = "dotnet " + str(ROOT / "tests" / "Encspect.PcmDump" / "bin" / "Release" / "net10.0" / "Encspect.PcmDump.dll")
-DEFAULT_ENCSPECT = "dotnet " + str(ROOT / "src" / "Encspect.Cli" / "bin" / "Release" / "net10.0" / "encspect.dll")
+DEFAULT_PCMDUMP = "dotnet " + str(ROOT / "tests" / "Encspect.PcmDump" / "bin" / "Release" / "net11.0" / "Encspect.PcmDump.dll")
+DEFAULT_ENCSPECT = "dotnet " + str(ROOT / "src" / "Encspect.Cli" / "bin" / "Release" / "net11.0" / "encspect.dll")
 
 # The edges, in hertz, of the bands of the energy comparison: octave-wide steps above 400 Hz, which the exponent bands of A/52 7.2.2.3 are about as wide as.
 BANDS = "400,800,1600,3200,6400,12800,20000"

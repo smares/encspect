@@ -284,7 +284,7 @@ internal static class ProReport
                 if (count > 0)
                 {
                     double rate = reader.SecondBits[s] * (double)p.SampleRate / ((double)count * p.FrameLength) / 1000;
-                    rates[s] = Math.Round(rate, 1, MidpointRounding.ToEven);
+                    rates[s] = DecimalRounding.Round(rate, 1);
                 }
             }
 

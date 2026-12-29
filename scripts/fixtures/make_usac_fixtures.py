@@ -37,6 +37,8 @@ CASES = {
     "xaac-lpd-random-access": (["-usac:2", "-ccfl_idx:1", "-br:24000", "-rap:1000"], 1),
     # The same with both cores (switched): the pre-roll units of xaac-switched-cut-preroll and xaac-switched-cut-preroll-one come from it.
     "xaac-switched-random-access": (["-usac:0", "-ccfl_idx:3", "-br:32000", "-rap:1000"], 2),
+    # Both cores without SBR, whose span after a unit does not hide what a pre-roll leaves wrong in the linear prediction core's filter, memory and gain threshold, on a voiced signal.
+    "xaac-switched-random-access-no-sbr": (["-usac:0", "-ccfl_idx:1", "-esbr:0", "-br:24000", "-rap:1000"], 1),
     "xaac-switched": (["-usac:0", "-ccfl_idx:3", "-br:32000"], 2),
     "xaac-mps212": (["-usac:1", "-mps:1", "-ccfl_idx:3", "-br:24000", "-harmonic_sbr:1"], 2),
     # MPEG Surround 2-1-2 on the linear prediction domain core, with a random access point every second: the independence test of the stand-in filter is cut from it.
@@ -50,8 +52,20 @@ CASES = {
     "xaac-drc-sets": (["-usac:1", "-ccfl_idx:1", "-esbr:0", "-br:64000", "-nf:1", "-tns:1", "-drc:1"], 2),
 }
 
+# Two encodes of the voiced signal that differ in their configuration (noise filling), the second taking over at a unit with its audio pre-roll, which states it: a change of
+# configuration inside one stream. name -> (the options of both, the option of the first, the option of the second, the access unit, seconds).
+JOINED = {"xaac-fd-config-change": (["-usac:1", "-ccfl_idx:1", "-esbr:0", "-br:24000", "-rap:1000"], "-nf:1", "-nf:0", 14, 3)}
+
+# The files that start at a random access point of one encode, whose pre-roll units state a length too short for their bytes: name -> (options, the unit they start at); the voiced signal at
+# 16 kHz, three seconds, mono, eight units. Which part of a unit the cut falls in differs from run to run: in the committed files, a fill element's and a channel element's.
+CUT = {"xaac-fd-preroll-cut-fill": (["-usac:1", "-ccfl_idx:1", "-esbr:0", "-br:64000", "-rap:1000"], 28),
+       "xaac-fd-preroll-cut-audio": (["-usac:1", "-ccfl_idx:1", "-esbr:0", "-br:64000", "-rap:1000"], 14)}
+
 # The cases whose signal is longer than two seconds: name -> seconds.
-SECONDS = {"xaac-mps212-lpd": 3, "xaac-lpd-random-access": 3, "xaac-switched-random-access": 3}
+SECONDS = {"xaac-mps212-lpd": 3, "xaac-lpd-random-access": 3, "xaac-switched-random-access": 3, "xaac-switched-random-access-no-sbr": 3}
+
+# The cases with the voiced signal at 16 kHz: the encoder takes no linear prediction core without SBR at 48 kHz.
+VOICED = {"xaac-switched-random-access-no-sbr"}
 
 # The cases whose DRC configuration is libxaac's sample file as it stands.
 DRC_UNCUT = {"xaac-drc-sets"}
@@ -199,12 +213,16 @@ CUT_PREROLL = {
 
 # Cuts of xaac-switched-random-access (the units are numbered from 0, as in the manifests' descriptions) at its independent unit 45 (a linear prediction unit), with the audio pre-roll rebuilt from the access units of the numbers given: unit 43 is an
 # independent linear prediction unit that states Previous Core 1, unit 2 a frequency domain unit, unit 3 a linear prediction unit after it (it states Previous Core 0).
-# name -> (the committed file, unit, the pre-roll units, frame length, channels). The first has a linear prediction frame, a frequency domain frame and a linear prediction frame that
+# name -> (the committed file, unit, the pre-roll units, the access units the file ends before (None: the source's end), frame length, channels). The first has a linear prediction frame, a frequency domain frame and a linear prediction frame that
 # starts from its own filter: only what eSBR carries over is left out of the measurements. The second has the first unit only, so unit 0 depends on state before the pre-roll: it is written and left out of the measurements. (The carry of unit 43 is
-# short, so the first does not tell the rule that a frame of the frequency domain core ends the taint of the frame before it from its absence; UsacLpdWithheldTests holds the rule.)
+# short, so the first tells the rule that a frame of the frequency domain core ends the taint of the frame before it from its absence only by a first unit that follows a linear prediction
+# frame: the two files that end with a frequency domain frame hold it for a first unit of either core. xaac-switched-preroll-ends-fd-lpd is the source's unit 45 (linear prediction) with units 43 and 2 as its
+# pre-roll, xaac-switched-preroll-ends-fd-fd its unit 0 (frequency domain) with the same two, and the four units after it.
 PREROLL_PICKS = {
-    "xaac-switched-cut-preroll": ("xaac-switched-random-access", 45, [43, 2, 3], 2048, 2),
-    "xaac-switched-cut-preroll-one": ("xaac-switched-random-access", 45, [43], 2048, 2),
+    "xaac-switched-cut-preroll": ("xaac-switched-random-access", 45, [43, 2, 3], None, 2048, 2),
+    "xaac-switched-cut-preroll-one": ("xaac-switched-random-access", 45, [43], None, 2048, 2),
+    "xaac-switched-preroll-ends-fd-lpd": ("xaac-switched-random-access", 45, [43, 2], 50, 2048, 2),
+    "xaac-switched-preroll-ends-fd-fd": ("xaac-switched-random-access", 0, [43, 2], 5, 2048, 2),
 }
 
 
@@ -339,6 +357,15 @@ def signal(path, channels, seconds=2):
     subprocess.run(["ffmpeg", "-loglevel", "error", "-y", "-f", "lavfi", "-i", source, "-f", "lavfi", "-i", noise, "-filter_complex", "amix=inputs=2:duration=first,volume=2", "-c:a", "pcm_s16le", str(path)], check=True)
 
 
+def voice(path, seconds):
+    """A mono signal at 16 kHz that the encoder codes as speech (FFmpeg): harmonics of a pitch that swings around 150 Hz, gated twice a second, in pink noise."""
+    phase = "(2*PI*150*t-60*cos(2*PI*t))"
+    harmonics = "+".join(f"{level}*sin({number}*{phase})" for number, level in [(1, 0.5), (2, 0.4), (3, 0.45), (4, 0.25), (5, 0.2), (6, 0.15), (8, 0.12), (10, 0.08), (12, 0.05)])
+    source = f"aevalsrc=0.3*({harmonics})*lt(mod(t\\,0.5)\\,0.35):s=16000:d={seconds}:c=mono"
+    noise = f"anoisesrc=color=pink:amplitude=0.03:duration={seconds}:sample_rate=16000"
+    subprocess.run(["ffmpeg", "-loglevel", "error", "-y", "-f", "lavfi", "-i", source, "-f", "lavfi", "-i", noise, "-filter_complex", "amix=inputs=2:duration=first,volume=2", "-c:a", "pcm_s16le", str(path)], check=True)
+
+
 def encode(encoder, wav, options, directory, channels=2, cut=True):
     out = directory / "out.es"
     meta = directory / "out.txt"
@@ -369,10 +396,11 @@ def derive(out):
         config, units = read_units(out / f"{source}.m4a")
         (out / f"{name}.m4a").write_bytes(mp4(config, preroll_copies(units, at)[at:], 48000, frame, channels))
         print(f"{name}: {len(units) - at} access units")
-    for name, (source, at, picks, frame, channels) in PREROLL_PICKS.items():
+    for name, (source, at, picks, end, frame, channels) in PREROLL_PICKS.items():
         config, units = read_units(out / f"{source}.m4a")
-        (out / f"{name}.m4a").write_bytes(mp4(config, preroll_picks(units, at, picks)[at:], 48000, frame, channels))
-        print(f"{name}: {len(units) - at} access units")
+        cut = preroll_picks(units, at, picks)[at:end]
+        (out / f"{name}.m4a").write_bytes(mp4(config, cut, 48000, frame, channels))
+        print(f"{name}: {len(cut)} access units")
     for name, (source, number, at, channels) in PVC_MODE_3.items():
         data = (out / f"{source}.m4a").read_bytes()
         stsz = data.index(b"stsz") + 8
@@ -412,15 +440,34 @@ def main():
             if args.only and name not in args.only:
                 continue
             seconds = SECONDS.get(name, 2)
-            wav = directory / f"{channels}-{seconds}.wav"
+            voiced = name in VOICED
+            rate = 16000 if voiced else 48000
+            wav = directory / f"{channels}-{seconds}-{rate}.wav"
             if not wav.exists():
-                signal(wav, channels, seconds)
+                voice(wav, seconds) if voiced else signal(wav, channels, seconds)
             config, units = encode(pathlib.Path(args.encoder).resolve(), wav, options, directory, channels, name not in DRC_UNCUT)
             index = (config[1] >> 4) if False else None
-            rate = 48000
             frame = 1024 if "-ccfl_idx:1" in options else 768 if "-ccfl_idx:0" in options else 2048 if "-ccfl_idx:3" in options or "-ccfl_idx:2" in options else 4096
             (out / f"{name}.m4a").write_bytes(mp4(config, units, rate, frame, channels))
             print(f"{name}: {len(units)} access units, {sum(len(u) for u in units)} bytes")
+        for name, (options, first, second, at, seconds) in JOINED.items():
+            if args.only and name not in args.only:
+                continue
+            wav = directory / f"joined-{seconds}.wav"
+            voice(wav, seconds)
+            encoder = pathlib.Path(args.encoder).resolve()
+            config, units = encode(encoder, wav, [*options, first], directory, 1)
+            _, after = encode(encoder, wav, [*options, second], directory, 1)
+            (out / f"{name}.m4a").write_bytes(mp4(config, units[:at] + after[at:], 16000, 1024, 1))
+            print(f"{name}: {len(after)} access units")
+        for name, (options, at) in CUT.items():
+            if args.only and name not in args.only:
+                continue
+            wav = directory / "cut.wav"
+            voice(wav, 3)
+            config, units = encode(pathlib.Path(args.encoder).resolve(), wav, options, directory, 1)
+            (out / f"{name}.m4a").write_bytes(mp4(config, units[at:at + 8], 16000, 1024, 1))
+            print(f"{name}: {len(units)} access units")
 
 
 if __name__ == "__main__":

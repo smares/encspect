@@ -11,7 +11,7 @@ fails the run (exit status 1); --record writes the outcomes of this run into the
 
     python3 scripts/fixtures/check_flac_test_bench.py [--analyzer PATH] [--record]
 
---analyzer is the CLI (default src/Encspect.Cli/bin/Release/net10.0/encspect).
+--analyzer is the CLI (default src/Encspect.Cli/bin/Release/net11.0/encspect).
 """
 
 import json
@@ -74,7 +74,7 @@ def write(pins):
 
 
 def main(arguments):
-    analyzer = ROOT / "src" / "Encspect.Cli" / "bin" / "Release" / "net10.0" / "encspect"
+    analyzer = ROOT / "src" / "Encspect.Cli" / "bin" / "Release" / "net11.0" / "encspect"
     record = "--record" in arguments
     arguments = [a for a in arguments if a != "--record"]
     if arguments[:1] == ["--analyzer"] and len(arguments) == 2:

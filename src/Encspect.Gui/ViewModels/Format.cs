@@ -14,7 +14,7 @@ public static class Format
     public static string Duration(double seconds)
     {
         // Rounded first, so 59.96 s reads as a minute rather than "0:60.0".
-        double tenths = Math.Round(seconds, 1, MidpointRounding.AwayFromZero);
+        double tenths = DecimalRounding.Round(seconds, 1, MidpointRounding.AwayFromZero);
         if (tenths < 60)
         {
             return "0:" + tenths.ToString("00.0", Invariant);
