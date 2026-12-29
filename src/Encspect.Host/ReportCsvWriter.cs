@@ -62,7 +62,7 @@ public static class ReportCsvWriter
 
     // Rounded half to even, as the statistics in the report are.
     private static string? Fixed(double? value, int decimals) =>
-        value is { } number ? Math.Round(number, decimals, MidpointRounding.ToEven).ToString("F" + decimals, CultureInfo.InvariantCulture) : null;
+        value is { } number ? DecimalRounding.Round(number, decimals).ToString("F" + decimals, CultureInfo.InvariantCulture) : null;
 
     // numeric: the indexes of the fields the writer formats from numbers (counts, Fixed, the measured figures). A number cannot start a
     // formula (its first character is a digit, or a minus sign followed by a digit), so the guard against formulas skips it and a

@@ -4,7 +4,7 @@
 
     crosscheck_musepack_pcm.py [--pcmdump CMD] [--ffmpeg PATH] [--keep DIR] [--work DIR] [FILE ...]
 
-CMD runs a built tests/Encspect.PcmDump, for example "dotnet tests/Encspect.PcmDump/bin/Release/net10.0/Encspect.PcmDump.dll" (the default is that path relative to
+CMD runs a built tests/Encspect.PcmDump, for example "dotnet tests/Encspect.PcmDump/bin/Release/net11.0/Encspect.PcmDump.dll" (the default is that path relative to
 the repository). With no FILE the script takes every file of tests/fixtures/musepack.
 
 For each file:
@@ -40,7 +40,7 @@ import work_folder  # noqa: E402
 
 ROOT = HERE.parents[1]
 FIXTURES = ROOT / "tests" / "fixtures" / "musepack"
-DEFAULT_PCMDUMP = "dotnet " + str(ROOT / "tests" / "Encspect.PcmDump" / "bin" / "Release" / "net10.0" / "Encspect.PcmDump.dll")
+DEFAULT_PCMDUMP = "dotnet " + str(ROOT / "tests" / "Encspect.PcmDump" / "bin" / "Release" / "net11.0" / "Encspect.PcmDump.dll")
 
 # The positions only libmpcdec has, by file: [first, end) of samples at the coded stage.
 # - sv8-truncated.mpc: the audio packet the data cuts short holds whole frames, which libmpcdec decodes as far as the data holds them; the analyzer counts the packet's frames as lost.
@@ -113,6 +113,7 @@ FFMPEG_COUNT_DIFFERS = {
 # noise-substituted channels (has_noise); the run fails where the two differ.
 FFMPEG_NOISE = frozenset((
     "external-mpcenc-apetag.mpc", "external-mpcenc-chapters.mpc", "external-mpcenc-no-ei-no-st.mpc", "external-mpcenc-packets.mpc", "external-mpcenc-pns.mpc",
+    "external-mpcenc131-pns.mpc", "external-mpcenc131-telephone-mono.mpc",
     "external-mpcenc-radio-48k.mpc", "external-mpcenc-replaygain.mpc", "external-mpcenc-telephone-mono.mpc", "external-mppenc-extra-frame.mpc", "external-mppenc-pns.mpc",
     "external-mppenc-telephone-mono.mpc", "sv7-gapless-frame-missing-ape.mpc", "sv7-last-frame-samples-differ.mpc", "sv8-after-audio.mpc", "sv8-audio-packets-extra.mpc",
     "sv8-chapter-items-cut.mpc", "sv8-chapter-tag-cut.mpc", "sv8-chapter-truncated.mpc", "sv8-many-unknown-first.mpc", "sv8-no-replaygain.mpc", "sv8-packet-damaged.mpc",

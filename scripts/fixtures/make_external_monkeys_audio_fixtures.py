@@ -5,7 +5,7 @@ They come from mac, the console tool of the Monkey's Audio SDK 13.44, built from
 (fast to insane), 8, 16, 24 and 32-bit integer and 32-bit floating point audio, 1 to 9 channels with the channel masks of the stored WAV header, several sample
 rates, frames of every size the levels use (a file with a full frame of the highest level holds 1,179,648 samples), digital silence and identical channels (which the encoder stores as special
 frames), a silent channel, WAV headers with chunks before and after the audio, an AIFF, a BW64 and a Wave64 source, and an APEv2 and an ID3v1 tag, and the seven-channel file once more as SDK 13.42 wrote it. The inputs are
-deterministic signals written by monkeys_audio_signal.py.
+deterministic signals written by monkeys_audio_signal.py. The external-many-frames-* files hold 20 frames that mac wrote one at a time (MANY_FRAMES below).
 
 The encoder's output depends on its version, so the files are committed and --manifests-only recomputes the manifests from them without the encoder.
 Each manifest is worked out by monkeys_audio_model.py from the file, with the audio that the decoder must give back (hashed from the signal that went into
@@ -105,6 +105,15 @@ FIXTURES = {
     "id3v1-tag": (("wav", "music", 44100, 2, 16, SHORT), ["-c2000", "-t", TAGS, "TAGONLY-L"]),
 }
 
+# Files of many short frames: name: (signal, rate, channels, bits, frames, samples of a frame, level). Each frame is what mac writes for that stretch of the
+# signal alone (frames are coded independently), and monkeys_audio_model.build puts them into one file that states the stretch's length as its blocks per
+# frame, which mac itself does not: it writes 73,728 or more. mac -V verifies the file.
+MANY_FRAMES = {
+    "many-frames-16-stereo": ("music", 44100, 2, 16, 20, 4096, 2000),
+    "many-frames-extra-high-16-stereo": ("music", 44100, 2, 16, 20, 4096, 4000),
+    "many-frames-24-mono": ("music", 44100, 1, 24, 20, 4096, 2000),
+}
+
 TOOL = f"mac, the console tool of the Monkey's Audio SDK {monkeys_audio_tool.VERSION}, built from {monkeys_audio_tool.NAME}"
 TOOL_1342 = f"mac, the console tool of the Monkey's Audio SDK {monkeys_audio_tool.VERSION_1342}, built from {monkeys_audio_tool.NAME_1342}"
 # Fixtures written by SDK 13.42, which (as every SDK before 13.44) did not code the seventh channel of a file of seven channels.
@@ -192,6 +201,52 @@ def build_manifest(path, encoder, spec, findings):
     return result
 
 
+def many_signal(signal, channels, bits, frames, length):
+    """The samples of a file of many frames, in the layout of decoded_pcm_md5: "music" over more samples than are taken, so that its noise starts at the
+    seventeenth frame."""
+    return sig.canonical(signal, 44100, channels, frames * length * 6 // 5, bits)[:frames * length * channels * (bits // 8)]
+
+
+def wav_of(pcm, rate, channels, bits):
+    fmt = sig.wave_format(channels, rate, bits, None)
+    chunks = b"fmt " + len(fmt).to_bytes(4, "little") + fmt + b"data" + len(pcm).to_bytes(4, "little") + pcm
+    return b"RIFF" + (4 + len(chunks)).to_bytes(4, "little") + b"WAVE" + chunks
+
+
+def encode_many(name, work):
+    signal, rate, channels, bits, frames, length, level = MANY_FRAMES[name]
+    pcm = many_signal(signal, channels, bits, frames, length)
+    size = length * channels * (bits // 8)
+    stream = []
+    for f in range(frames):
+        (work / "in.wav").write_bytes(wav_of(pcm[f * size:(f + 1) * size], rate, channels, bits))
+        target = work / "out.ape"
+        target.unlink(missing_ok=True)
+        code, text = monkeys_audio_tool.run(MAC, work / "in.wav", target, f"-c{level}")
+        if code != 0:
+            raise SystemExit(f"mac failed for {name}: {text}")
+        data = target.read_bytes()
+        a = m.parse(data)
+        stream.append(m.frame_data(data, a, 0))
+    header = wav_of(pcm, rate, channels, bits)[:-len(pcm)]
+    (OUT / f"external-{name}.ape").write_bytes(m.build(stream, level, bits, channels, rate, length, length, header_data=header))
+    return {"tool": f"{TOOL}, a frame at a time, put together by monkeys_audio_model.py", "arguments": [f"-c{level}"],
+            "input": {"kind": "wav", "signal": signal, "rate": rate, "channels": channels, "bits": bits, "samples": frames * length}}
+
+
+def many_manifest(name, encoder):
+    signal, rate, channels, bits, frames, length, level = MANY_FRAMES[name]
+    data = (OUT / f"external-{name}.ape").read_bytes()
+    a = m.parse(data)
+    result = m.manifest(data, a, [{"name": "Monkey's Audio", "offset": 0, "length": len(data)}], encoder, [],
+                        {"md5": hashlib.md5(many_signal(signal, channels, bits, frames, length)).hexdigest()},
+                        {"status": "decoded", "checked": frames, "failed": 0, "samples": frames * length, "findings": []}, stored_crcs=frames)
+    result["crosscheck"] = {"mac_verify": True, "samples": frames * length}
+    result["description"] = (f"{frames} frames of {length:,} samples each, {bits}-bit {'stereo' if channels == 2 else 'mono'} at compression level {level}, each "
+                             "frame of another stretch of the signal: what a damaged frame does to the frames after it can be seen (MeasuredBoundTests).")
+    return result
+
+
 def manifest_path(path):
     return path.with_name(path.name.rsplit(".", 1)[0] + ".expected.json")
 
@@ -223,6 +278,16 @@ def main():
             else:
                 encoder = encode(name, spec, arguments, pathlib.Path(work))
             manifest_path(path).write_text(m.dump(build_manifest(path, encoder, spec, findings_of(name))), encoding="utf-8")
+            count += 1
+        for name in MANY_FRAMES:
+            path = OUT / f"external-{name}.ape"
+            if only_manifests or (chosen and name not in chosen):
+                if not path.exists() or not manifest_path(path).exists():
+                    raise SystemExit(f"No fixture or manifest for {name}; run the script without --manifests-only.")
+                encoder = json.loads(manifest_path(path).read_text(encoding="utf-8"))["encoder"]
+            else:
+                encoder = encode_many(name, pathlib.Path(work))
+            manifest_path(path).write_text(m.dump(many_manifest(name, encoder)), encoding="utf-8")
             count += 1
     print(f"Wrote {count} {'manifests' if only_manifests else 'fixtures'} to {OUT}")
 

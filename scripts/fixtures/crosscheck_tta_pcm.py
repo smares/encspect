@@ -4,7 +4,7 @@
 
     crosscheck_tta_pcm.py [--pcmdump CMD] [--tta PATH] [--ffmpeg PATH] [--keep DIR] [FILE ...]
 
-CMD runs a built tests/Encspect.PcmDump, for example "dotnet tests/Encspect.PcmDump/bin/Release/net10.0/Encspect.PcmDump.dll" (the default is that
+CMD runs a built tests/Encspect.PcmDump, for example "dotnet tests/Encspect.PcmDump/bin/Release/net11.0/Encspect.PcmDump.dll" (the default is that
 path relative to the repository). PATH is a libtta-c 2.3 `tta` (libtta_tool.build() builds it from the pinned archive when --tta is not given; the
 program is a black box, its source is not read: docs/design/decoders.md, decision 10). With no FILE the script takes the encoder-written TTA fixtures
 (tests/fixtures/tta/external-*.tta) and the TTA tracks of Matroska (tests/fixtures/matroska/external-*tta*.mka).
@@ -40,7 +40,7 @@ import libtta_tool  # noqa: E402
 
 ROOT = HERE.parents[1]
 FIXTURES = ROOT / "tests" / "fixtures"
-DEFAULT_PCMDUMP = "dotnet " + str(ROOT / "tests" / "Encspect.PcmDump" / "bin" / "Release" / "net10.0" / "Encspect.PcmDump.dll")
+DEFAULT_PCMDUMP = "dotnet " + str(ROOT / "tests" / "Encspect.PcmDump" / "bin" / "Release" / "net11.0" / "Encspect.PcmDump.dll")
 FORMATS = {8: ("int8", "s8"), 16: ("int16", "s16le"), 24: ("int24", "s24le")}
 PASSWORDS = {"external-libtta-16-stereo-password.tta": "secret"}
 

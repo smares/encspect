@@ -30,11 +30,11 @@ Written by `scripts/fixtures/make_fixture_readmes.py`; do not edit it. Every fol
 - [`flac/damaged-units`](flac/damaged-units/README.md): 1 fixture. Files whose stored checksum of one unit was changed, so that unit fails its check while its data stays intact (docs/design/damaged-units.md).
 - [`flac/hydrogenaudio`](flac/hydrogenaudio/README.md): 3 fixtures. Files of the HydrogenAudio decoder test packs (MIT; copyright HydrogenAudio) whose cases no other fixture covers.
 - [`flac/sample-kit`](flac/sample-kit/README.md): 1 fixture. A selection of the files of a private sample kit, imported without running an encoder.
-- [`fuzz`](fuzz/README.md): 105 fixtures. Inputs the fuzzer (`tests/Encspect.Fuzz`) once failed on, kept as regression inputs of `FuzzRegressionTests`; the name starts with the format. Covers several formats and has no manifests.
+- [`fuzz`](fuzz/README.md): 106 fixtures. Inputs the fuzzer (`tests/Encspect.Fuzz`) once failed on, kept as regression inputs of `FuzzRegressionTests`; the name starts with the format. Covers several formats and has no manifests.
 - [`matroska`](matroska/README.md): 274 fixtures. Matroska and WebM.
 - [`matroska/damaged-units`](matroska/damaged-units/README.md): 8 fixtures. Files whose stored checksum of one unit was changed, so that unit fails its check while its data stays intact (docs/design/damaged-units.md).
 - [`measurement`](measurement/README.md): 215 fixtures. Signals, encoder-written lossy files decoded and stored as FLAC, and resampled files, each with the figures the measurements must give (`.measure.json`). Covers several formats.
-- [`monkeys-audio`](monkeys-audio/README.md): 180 fixtures, 175 without a description. Monkey's Audio.
+- [`monkeys-audio`](monkeys-audio/README.md): 183 fixtures, 175 without a description. Monkey's Audio.
 - [`monkeys-audio/hydrogenaudio`](monkeys-audio/hydrogenaudio/README.md): 2 fixtures. Files of the HydrogenAudio decoder test packs (MIT; copyright HydrogenAudio) whose cases no other fixture covers.
 - [`mp4`](mp4/README.md): 361 fixtures. MP4 and AAC.
 - [`mp4/hydrogenaudio`](mp4/hydrogenaudio/README.md): 4 fixtures. Files of the HydrogenAudio decoder test packs (MIT; copyright HydrogenAudio) whose cases no other fixture covers.
@@ -53,7 +53,7 @@ Written by `scripts/fixtures/make_fixture_readmes.py`; do not edit it. Every fol
 - [`mpeg-audio/sample-kit`](mpeg-audio/sample-kit/README.md): 15 fixtures. A selection of the files of a private sample kit, imported without running an encoder.
 - [`mpeg-audio/stats`](mpeg-audio/stats/README.md): 9 fixtures. MPEG audio.
 - [`mpeg-audio/vbr`](mpeg-audio/vbr/README.md): 73 fixtures. MPEG audio.
-- [`musepack`](musepack/README.md): 100 fixtures, 100 without a description. Musepack.
+- [`musepack`](musepack/README.md): 103 fixtures, 100 without a description. Musepack.
 - [`ogg`](ogg/README.md): 199 fixtures, 151 without a description. Ogg, Speex, Vorbis, Opus.
 - [`ogg/damaged-units`](ogg/damaged-units/README.md): 3 fixtures. Files whose stored checksum of one unit was changed, so that unit fails its check while its data stays intact (docs/design/damaged-units.md).
 - [`ogg/fuzz`](ogg/fuzz/README.md): 3 fixtures. Inputs the fuzzer once failed on in Ogg streams, kept as regression inputs. No manifests.
@@ -63,7 +63,7 @@ Written by `scripts/fixtures/make_fixture_readmes.py`; do not edit it. Every fol
 - [`tags`](tags/README.md): 164 fixtures. Tags.
 - [`tak`](tak/README.md): 57 fixtures, 55 without a description. TAK.
 - [`truehd`](truehd/README.md): 91 fixtures, 39 without a description. Dolby TrueHD and MLP.
-- [`tta`](tta/README.md): 73 fixtures, 28 without a description. TTA.
+- [`tta`](tta/README.md): 75 fixtures, 28 without a description. TTA.
 - [`wav`](wav/README.md): 304 fixtures, 253 without a description. WAV, Wave64 and AIFF.
 - [`wav/hydrogenaudio`](wav/hydrogenaudio/README.md): 2 fixtures. Files of the HydrogenAudio decoder test packs (MIT; copyright HydrogenAudio) whose cases no other fixture covers.
 - [`wavpack`](wavpack/README.md): 204 fixtures, 101 without a description. WavPack.

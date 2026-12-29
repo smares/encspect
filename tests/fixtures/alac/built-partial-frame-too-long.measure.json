@@ -4,7 +4,7 @@
     "reason": "1 frame was not decoded, and the decoder delivered 5,904 samples against the 5,904 it counted as decoded",
     "samples": 5904,
     "firstPosition": 0,
-    "lostSamples": 5000,
+    "lostSamples": 4096,
     "gaps": 1,
     "sampleRate": 44100,
     "channels": 2,
@@ -412,7 +412,7 @@
         "spans": 370,
         "silentSpans": 0,
         "thinSpans": 0,
-        "shortSpans": 4,
+        "shortSpans": 2,
         "distribution": [
           {
             "lowBitsUnused": 0,
@@ -475,21 +475,21 @@
       }
     },
     "spectrogram": {
-      "columns": 6,
+      "columns": 5,
       "rows": 512,
       "hopsPerColumn": 1,
       "hopSamples": 2048,
       "unit": "dB",
       "valueOffset": 200,
       "noData": 0,
-      "power": "sha256:59eca8e461ca2def3fa904870e3914cb27a48b6933a90c7b932a14bc71961152"
+      "power": "sha256:782adc9e57b29f27ce9d235cf31ac061659dec1a64c2c92ebceb309365605f89"
     },
     "waveform": {
-      "columns": 6,
+      "columns": 5,
       "channels": 2,
       "unit": "16-bit sample codes",
-      "minimum": "sha256:f8ac6a30f47365ee923463835c622e70c8a15b4450cfb2dd56f3ac74a942420a",
-      "maximum": "sha256:00cdb0cdbe2f6cd16391bc2a066358b6b8030ccc5c8a45f0c803a6dba418b057"
+      "minimum": "sha256:0e8fbc0f02aa7ddf4fdee5a07e61c4cdfe9c30addc1a7c03ede10df34f2d42b1",
+      "maximum": "sha256:e5402c3ded85611c79ba73214241a4571b470f89ed1df3ad36d6235458b60aa7"
     }
   },
   "findings": []

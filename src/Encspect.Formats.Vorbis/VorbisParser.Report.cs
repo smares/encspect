@@ -280,7 +280,7 @@ public sealed partial class VorbisParser
                 {
                     double average = _blockBytes[kind] / (double)count;
                     sizes.Add(kind == 1 ? "Long Blocks" : "Short Blocks", start, length,
-                        $"{_smallest[kind]} to {_largest[kind]} bytes, {Math.Round(average, 1, MidpointRounding.ToEven).ToString("F1", CultureInfo.InvariantCulture)} on average", Explain.PacketSizesPerBlock);
+                        $"{_smallest[kind]} to {_largest[kind]} bytes, {DecimalRounding.Round(average, 1).ToString("F1", CultureInfo.InvariantCulture)} on average", Explain.PacketSizesPerBlock);
                 }
             }
 
@@ -335,7 +335,7 @@ public sealed partial class VorbisParser
         }
 
         private static string Share(long count, long total, string singular, string plural) =>
-            $"{Count(count, singular, plural)} ({Math.Round(count * 100.0 / total, 1, MidpointRounding.ToEven).ToString("F1", CultureInfo.InvariantCulture)}%)";
+            $"{Count(count, singular, plural)} ({DecimalRounding.Round(count * 100.0 / total, 1).ToString("F1", CultureInfo.InvariantCulture)}%)";
 
         private static readonly Category[] BlockSizeCategories =
         [
@@ -444,7 +444,7 @@ public sealed partial class VorbisParser
 
             double[] starts = Enumerable.Range(0, seconds.Count).Select(s => (double)s).ToArray();
             double[] rates = seconds
-                .Select(s => s.Samples > 0 ? Math.Round(s.Bits * (double)Rate / s.Samples / 1000, 1, MidpointRounding.ToEven) : 0)
+                .Select(s => s.Samples > 0 ? DecimalRounding.Round(s.Bits * (double)Rate / s.Samples / 1000, 1) : 0)
                 .ToArray();
             var bitrate = new Series("Bitrate", "kbps", SeriesAxis.FrameOffset, offsets, bitrates) { Description = SeriesText.Bitrate, Concept = GraphConcept.BitDistribution, Quantity = "Bitrate" };
             TimeIndex? time = perSecond ? new TimeIndex(starts, firstUnits.ToArray()) : null;

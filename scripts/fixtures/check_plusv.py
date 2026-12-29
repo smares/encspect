@@ -25,7 +25,7 @@ import plusv_tool
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]
 FIXTURES = ROOT / "tests" / "fixtures" / "mpeg-audio" / "mp3v"
-DUMP = ROOT / "tests" / "Encspect.PcmDump" / "bin" / "Release" / "net10.0" / "Encspect.PcmDump.dll"
+DUMP = ROOT / "tests" / "Encspect.PcmDump" / "bin" / "Release" / "net11.0" / "Encspect.PcmDump.dll"
 # The program's delay at the output rate less Encspect's.
 SHIFT = 4
 # Below level 188 the program's noise is this much louder than the formula of 4.1.1 gives from its own noise at 188 (measured: the same factor at any level).

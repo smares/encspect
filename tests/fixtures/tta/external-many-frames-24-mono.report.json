@@ -1,0 +1,1528 @@
+[
+  {
+    "schemaVersion": 1,
+    "tool": {
+      "name": "encspect",
+      "version": "(build)"
+    },
+    "source": "external-many-frames-24-mono.tta",
+    "root": {
+      "name": "File",
+      "value": "TTA",
+      "offset": 0,
+      "length": 191520,
+      "children": [
+        {
+          "name": "TTA",
+          "kind": "Stream",
+          "offset": 0,
+          "length": 191427,
+          "children": [
+            {
+              "name": "Header",
+              "offset": 0,
+              "length": 22,
+              "children": [
+                {
+                  "name": "Signature",
+                  "value": "TTA1",
+                  "offset": 0,
+                  "length": 4
+                },
+                {
+                  "name": "Audio Format",
+                  "value": 1,
+                  "offset": 4,
+                  "length": 2
+                },
+                {
+                  "name": "Channels",
+                  "value": 1,
+                  "unit": "channels",
+                  "offset": 6,
+                  "length": 2
+                },
+                {
+                  "name": "Bits Per Sample",
+                  "value": 24,
+                  "unit": "bits",
+                  "offset": 8,
+                  "length": 2
+                },
+                {
+                  "name": "Sample Rate",
+                  "value": 4000,
+                  "unit": "Hz",
+                  "offset": 10,
+                  "length": 4
+                },
+                {
+                  "name": "Samples",
+                  "value": 75222,
+                  "unit": "samples",
+                  "offset": 14,
+                  "length": 4
+                },
+                {
+                  "name": "CRC-32",
+                  "value": 2126273096,
+                  "offset": 18,
+                  "length": 4
+                },
+                {
+                  "name": "Computed CRC-32",
+                  "value": 2126273096,
+                  "offset": 18,
+                  "length": 4
+                },
+                {
+                  "name": "IsCrc32Valid",
+                  "value": true,
+                  "offset": 18,
+                  "length": 4
+                }
+              ]
+            },
+            {
+              "name": "Seek Table",
+              "value": 18,
+              "unit": "entries",
+              "offset": 22,
+              "length": 76,
+              "children": [
+                {
+                  "name": "Seek Points",
+                  "value": 18,
+                  "unit": "entries",
+                  "offset": 22,
+                  "length": 72,
+                  "children": [
+                    {
+                      "name": "Seek Point",
+                      "value": 9693,
+                      "unit": "bytes",
+                      "offset": 22,
+                      "length": 4
+                    },
+                    {
+                      "name": "Seek Point",
+                      "value": 10156,
+                      "unit": "bytes",
+                      "offset": 26,
+                      "length": 4
+                    },
+                    {
+                      "name": "Seek Point",
+                      "value": 10146,
+                      "unit": "bytes",
+                      "offset": 30,
+                      "length": 4
+                    },
+                    {
+                      "name": "Seek Point",
+                      "value": 9957,
+                      "unit": "bytes",
+                      "offset": 34,
+                      "length": 4
+                    },
+                    {
+                      "name": "Seek Point",
+                      "value": 9852,
+                      "unit": "bytes",
+                      "offset": 38,
+                      "length": 4
+                    },
+                    {
+                      "name": "Seek Point",
+                      "value": 9497,
+                      "unit": "bytes",
+                      "offset": 42,
+                      "length": 4
+                    },
+                    {
+                      "name": "Seek Point",
+                      "value": 9562,
+                      "unit": "bytes",
+                      "offset": 46,
+                      "length": 4
+                    },
+                    {
+                      "name": "Seek Point",
+                      "value": 9695,
+                      "unit": "bytes",
+                      "offset": 50,
+                      "length": 4
+                    },
+                    {
+                      "name": "Seek Point",
+                      "value": 9782,
+                      "unit": "bytes",
+                      "offset": 54,
+                      "length": 4
+                    },
+                    {
+                      "name": "Seek Point",
+                      "value": 10092,
+                      "unit": "bytes",
+                      "offset": 58,
+                      "length": 4
+                    },
+                    {
+                      "name": "Seek Point",
+                      "value": 10362,
+                      "unit": "bytes",
+                      "offset": 62,
+                      "length": 4
+                    },
+                    {
+                      "name": "Seek Point",
+                      "value": 9961,
+                      "unit": "bytes",
+                      "offset": 66,
+                      "length": 4
+                    },
+                    {
+                      "name": "Seek Point",
+                      "value": 11841,
+                      "unit": "bytes",
+                      "offset": 70,
+                      "length": 4
+                    },
+                    {
+                      "name": "Seek Point",
+                      "value": 12140,
+                      "unit": "bytes",
+                      "offset": 74,
+                      "length": 4
+                    },
+                    {
+                      "name": "Seek Point",
+                      "value": 12502,
+                      "unit": "bytes",
+                      "offset": 78,
+                      "length": 4
+                    },
+                    {
+                      "name": "Seek Point",
+                      "value": 11997,
+                      "unit": "bytes",
+                      "offset": 82,
+                      "length": 4
+                    },
+                    {
+                      "name": "Seek Point",
+                      "value": 11859,
+                      "unit": "bytes",
+                      "offset": 86,
+                      "length": 4
+                    },
+                    {
+                      "name": "Seek Point",
+                      "value": 12235,
+                      "unit": "bytes",
+                      "offset": 90,
+                      "length": 4
+                    }
+                  ]
+                },
+                {
+                  "name": "CRC-32",
+                  "value": 1368907713,
+                  "offset": 94,
+                  "length": 4
+                },
+                {
+                  "name": "Computed CRC-32",
+                  "value": 1368907713,
+                  "offset": 94,
+                  "length": 4
+                },
+                {
+                  "name": "IsCrc32Valid",
+                  "value": true,
+                  "offset": 94,
+                  "length": 4
+                }
+              ]
+            },
+            {
+              "name": "Writer",
+              "value": "FFmpeg (Lavf60.16.100)",
+              "offset": 0,
+              "length": 191427,
+              "children": [
+                {
+                  "name": "Confidence",
+                  "value": "Low",
+                  "offset": 0,
+                  "length": 191427
+                },
+                {
+                  "name": "Evidence",
+                  "value": "APEv2 Encoder item at 0x2EBE3 names \"Lavf60.16.100\"",
+                  "offset": 0,
+                  "length": 191427
+                }
+              ]
+            },
+            {
+              "name": "Statistics",
+              "kind": "Statistics",
+              "offset": 0,
+              "length": 191427,
+              "children": [
+                {
+                  "name": "Frames",
+                  "value": 18,
+                  "unit": "frames",
+                  "offset": 0,
+                  "length": 191427
+                },
+                {
+                  "name": "Samples",
+                  "value": 75222,
+                  "unit": "samples",
+                  "offset": 0,
+                  "length": 191427
+                },
+                {
+                  "name": "Duration",
+                  "value": 18.8055,
+                  "unit": "s",
+                  "offset": 0,
+                  "length": 191427
+                },
+                {
+                  "name": "Sample Rate",
+                  "value": 4000,
+                  "unit": "Hz",
+                  "offset": 0,
+                  "length": 191427
+                },
+                {
+                  "name": "Frame Length",
+                  "value": 4179,
+                  "unit": "samples",
+                  "offset": 0,
+                  "length": 191427
+                },
+                {
+                  "name": "Channels",
+                  "value": 1,
+                  "unit": "channels",
+                  "offset": 0,
+                  "length": 191427
+                },
+                {
+                  "name": "Channel Layout",
+                  "value": "mono (front center)",
+                  "offset": 0,
+                  "length": 191427
+                },
+                {
+                  "name": "Bits Per Sample",
+                  "value": 24,
+                  "unit": "bits",
+                  "offset": 0,
+                  "length": 191427
+                },
+                {
+                  "name": "Verified Frame Checksums",
+                  "value": 18,
+                  "unit": "frames",
+                  "offset": 0,
+                  "length": 191427
+                },
+                {
+                  "name": "Average Bitrate",
+                  "value": 81.39278402594985,
+                  "unit": "kbps",
+                  "offset": 0,
+                  "length": 191427
+                },
+                {
+                  "name": "Bitrate Mode",
+                  "value": "variable",
+                  "offset": 0,
+                  "length": 191427
+                },
+                {
+                  "name": "Smallest Frame",
+                  "value": 9497,
+                  "unit": "bytes",
+                  "offset": 0,
+                  "length": 191427
+                },
+                {
+                  "name": "Largest Frame",
+                  "value": 12502,
+                  "unit": "bytes",
+                  "offset": 0,
+                  "length": 191427
+                },
+                {
+                  "name": "Minimum Bitrate",
+                  "value": 72.72170375687963,
+                  "unit": "kbps",
+                  "offset": 0,
+                  "length": 191427
+                },
+                {
+                  "name": "Maximum Bitrate",
+                  "value": 95.7319932998325,
+                  "unit": "kbps",
+                  "offset": 0,
+                  "length": 191427
+                },
+                {
+                  "name": "Bitrate Distribution",
+                  "offset": 0,
+                  "length": 191427,
+                  "children": [
+                    {
+                      "name": "64 to 95 kbps",
+                      "value": "18 frames (100.0%)",
+                      "offset": 0,
+                      "length": 191427
+                    }
+                  ]
+                },
+                {
+                  "name": "Compression Ratio",
+                  "offset": 0,
+                  "length": 191427,
+                  "children": [
+                    {
+                      "name": "Lowest",
+                      "value": 75.8,
+                      "unit": "%",
+                      "offset": 0,
+                      "length": 191427
+                    },
+                    {
+                      "name": "Overall",
+                      "value": 84.8,
+                      "unit": "%",
+                      "offset": 0,
+                      "length": 191427
+                    },
+                    {
+                      "name": "Highest",
+                      "value": 99.7,
+                      "unit": "%",
+                      "offset": 0,
+                      "length": 191427
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "name": "Frame",
+              "kind": "Frame",
+              "value": 4179,
+              "unit": "samples",
+              "offset": 98,
+              "length": 9693,
+              "children": [
+                {
+                  "name": "Frame Data",
+                  "value": 9689,
+                  "unit": "bytes",
+                  "offset": 98,
+                  "length": 9689
+                },
+                {
+                  "name": "CRC-32",
+                  "value": 3985123025,
+                  "offset": 9787,
+                  "length": 4
+                },
+                {
+                  "name": "Computed CRC-32",
+                  "value": 3985123025,
+                  "offset": 9787,
+                  "length": 4
+                },
+                {
+                  "name": "IsCrc32Valid",
+                  "value": true,
+                  "offset": 9787,
+                  "length": 4
+                }
+              ]
+            },
+            {
+              "name": "Frame",
+              "kind": "Frame",
+              "value": 4179,
+              "unit": "samples",
+              "offset": 9791,
+              "length": 10156,
+              "children": [
+                {
+                  "name": "Frame Data",
+                  "value": 10152,
+                  "unit": "bytes",
+                  "offset": 9791,
+                  "length": 10152
+                },
+                {
+                  "name": "CRC-32",
+                  "value": 235514248,
+                  "offset": 19943,
+                  "length": 4
+                },
+                {
+                  "name": "Computed CRC-32",
+                  "value": 235514248,
+                  "offset": 19943,
+                  "length": 4
+                },
+                {
+                  "name": "IsCrc32Valid",
+                  "value": true,
+                  "offset": 19943,
+                  "length": 4
+                }
+              ]
+            },
+            {
+              "name": "Frame",
+              "kind": "Frame",
+              "value": 4179,
+              "unit": "samples",
+              "offset": 19947,
+              "length": 10146,
+              "children": [
+                {
+                  "name": "Frame Data",
+                  "value": 10142,
+                  "unit": "bytes",
+                  "offset": 19947,
+                  "length": 10142
+                },
+                {
+                  "name": "CRC-32",
+                  "value": 3975959820,
+                  "offset": 30089,
+                  "length": 4
+                },
+                {
+                  "name": "Computed CRC-32",
+                  "value": 3975959820,
+                  "offset": 30089,
+                  "length": 4
+                },
+                {
+                  "name": "IsCrc32Valid",
+                  "value": true,
+                  "offset": 30089,
+                  "length": 4
+                }
+              ]
+            },
+            {
+              "name": "Frame",
+              "kind": "Frame",
+              "value": 4179,
+              "unit": "samples",
+              "offset": 30093,
+              "length": 9957,
+              "children": [
+                {
+                  "name": "Frame Data",
+                  "value": 9953,
+                  "unit": "bytes",
+                  "offset": 30093,
+                  "length": 9953
+                },
+                {
+                  "name": "CRC-32",
+                  "value": 279685240,
+                  "offset": 40046,
+                  "length": 4
+                },
+                {
+                  "name": "Computed CRC-32",
+                  "value": 279685240,
+                  "offset": 40046,
+                  "length": 4
+                },
+                {
+                  "name": "IsCrc32Valid",
+                  "value": true,
+                  "offset": 40046,
+                  "length": 4
+                }
+              ]
+            },
+            {
+              "name": "Frame",
+              "kind": "Frame",
+              "value": 4179,
+              "unit": "samples",
+              "offset": 40050,
+              "length": 9852,
+              "children": [
+                {
+                  "name": "Frame Data",
+                  "value": 9848,
+                  "unit": "bytes",
+                  "offset": 40050,
+                  "length": 9848
+                },
+                {
+                  "name": "CRC-32",
+                  "value": 1610653803,
+                  "offset": 49898,
+                  "length": 4
+                },
+                {
+                  "name": "Computed CRC-32",
+                  "value": 1610653803,
+                  "offset": 49898,
+                  "length": 4
+                },
+                {
+                  "name": "IsCrc32Valid",
+                  "value": true,
+                  "offset": 49898,
+                  "length": 4
+                }
+              ]
+            },
+            {
+              "name": "Frame",
+              "kind": "Frame",
+              "value": 4179,
+              "unit": "samples",
+              "offset": 49902,
+              "length": 9497,
+              "children": [
+                {
+                  "name": "Frame Data",
+                  "value": 9493,
+                  "unit": "bytes",
+                  "offset": 49902,
+                  "length": 9493
+                },
+                {
+                  "name": "CRC-32",
+                  "value": 2288640047,
+                  "offset": 59395,
+                  "length": 4
+                },
+                {
+                  "name": "Computed CRC-32",
+                  "value": 2288640047,
+                  "offset": 59395,
+                  "length": 4
+                },
+                {
+                  "name": "IsCrc32Valid",
+                  "value": true,
+                  "offset": 59395,
+                  "length": 4
+                }
+              ]
+            },
+            {
+              "name": "Frame",
+              "kind": "Frame",
+              "value": 4179,
+              "unit": "samples",
+              "offset": 59399,
+              "length": 9562,
+              "children": [
+                {
+                  "name": "Frame Data",
+                  "value": 9558,
+                  "unit": "bytes",
+                  "offset": 59399,
+                  "length": 9558
+                },
+                {
+                  "name": "CRC-32",
+                  "value": 127612331,
+                  "offset": 68957,
+                  "length": 4
+                },
+                {
+                  "name": "Computed CRC-32",
+                  "value": 127612331,
+                  "offset": 68957,
+                  "length": 4
+                },
+                {
+                  "name": "IsCrc32Valid",
+                  "value": true,
+                  "offset": 68957,
+                  "length": 4
+                }
+              ]
+            },
+            {
+              "name": "Frame",
+              "kind": "Frame",
+              "value": 4179,
+              "unit": "samples",
+              "offset": 68961,
+              "length": 9695,
+              "children": [
+                {
+                  "name": "Frame Data",
+                  "value": 9691,
+                  "unit": "bytes",
+                  "offset": 68961,
+                  "length": 9691
+                },
+                {
+                  "name": "CRC-32",
+                  "value": 1200302164,
+                  "offset": 78652,
+                  "length": 4
+                },
+                {
+                  "name": "Computed CRC-32",
+                  "value": 1200302164,
+                  "offset": 78652,
+                  "length": 4
+                },
+                {
+                  "name": "IsCrc32Valid",
+                  "value": true,
+                  "offset": 78652,
+                  "length": 4
+                }
+              ]
+            },
+            {
+              "name": "Frame",
+              "kind": "Frame",
+              "value": 4179,
+              "unit": "samples",
+              "offset": 78656,
+              "length": 9782,
+              "children": [
+                {
+                  "name": "Frame Data",
+                  "value": 9778,
+                  "unit": "bytes",
+                  "offset": 78656,
+                  "length": 9778
+                },
+                {
+                  "name": "CRC-32",
+                  "value": 4215094799,
+                  "offset": 88434,
+                  "length": 4
+                },
+                {
+                  "name": "Computed CRC-32",
+                  "value": 4215094799,
+                  "offset": 88434,
+                  "length": 4
+                },
+                {
+                  "name": "IsCrc32Valid",
+                  "value": true,
+                  "offset": 88434,
+                  "length": 4
+                }
+              ]
+            },
+            {
+              "name": "Frame",
+              "kind": "Frame",
+              "value": 4179,
+              "unit": "samples",
+              "offset": 88438,
+              "length": 10092,
+              "children": [
+                {
+                  "name": "Frame Data",
+                  "value": 10088,
+                  "unit": "bytes",
+                  "offset": 88438,
+                  "length": 10088
+                },
+                {
+                  "name": "CRC-32",
+                  "value": 817578450,
+                  "offset": 98526,
+                  "length": 4
+                },
+                {
+                  "name": "Computed CRC-32",
+                  "value": 817578450,
+                  "offset": 98526,
+                  "length": 4
+                },
+                {
+                  "name": "IsCrc32Valid",
+                  "value": true,
+                  "offset": 98526,
+                  "length": 4
+                }
+              ]
+            },
+            {
+              "name": "Frame",
+              "kind": "Frame",
+              "value": 4179,
+              "unit": "samples",
+              "offset": 98530,
+              "length": 10362,
+              "children": [
+                {
+                  "name": "Frame Data",
+                  "value": 10358,
+                  "unit": "bytes",
+                  "offset": 98530,
+                  "length": 10358
+                },
+                {
+                  "name": "CRC-32",
+                  "value": 881926597,
+                  "offset": 108888,
+                  "length": 4
+                },
+                {
+                  "name": "Computed CRC-32",
+                  "value": 881926597,
+                  "offset": 108888,
+                  "length": 4
+                },
+                {
+                  "name": "IsCrc32Valid",
+                  "value": true,
+                  "offset": 108888,
+                  "length": 4
+                }
+              ]
+            },
+            {
+              "name": "Frame",
+              "kind": "Frame",
+              "value": 4179,
+              "unit": "samples",
+              "offset": 108892,
+              "length": 9961,
+              "children": [
+                {
+                  "name": "Frame Data",
+                  "value": 9957,
+                  "unit": "bytes",
+                  "offset": 108892,
+                  "length": 9957
+                },
+                {
+                  "name": "CRC-32",
+                  "value": 1262227754,
+                  "offset": 118849,
+                  "length": 4
+                },
+                {
+                  "name": "Computed CRC-32",
+                  "value": 1262227754,
+                  "offset": 118849,
+                  "length": 4
+                },
+                {
+                  "name": "IsCrc32Valid",
+                  "value": true,
+                  "offset": 118849,
+                  "length": 4
+                }
+              ]
+            },
+            {
+              "name": "Frame",
+              "kind": "Frame",
+              "value": 4179,
+              "unit": "samples",
+              "offset": 118853,
+              "length": 11841,
+              "children": [
+                {
+                  "name": "Frame Data",
+                  "value": 11837,
+                  "unit": "bytes",
+                  "offset": 118853,
+                  "length": 11837
+                },
+                {
+                  "name": "CRC-32",
+                  "value": 3104683930,
+                  "offset": 130690,
+                  "length": 4
+                },
+                {
+                  "name": "Computed CRC-32",
+                  "value": 3104683930,
+                  "offset": 130690,
+                  "length": 4
+                },
+                {
+                  "name": "IsCrc32Valid",
+                  "value": true,
+                  "offset": 130690,
+                  "length": 4
+                }
+              ]
+            },
+            {
+              "name": "Frame",
+              "kind": "Frame",
+              "value": 4179,
+              "unit": "samples",
+              "offset": 130694,
+              "length": 12140,
+              "children": [
+                {
+                  "name": "Frame Data",
+                  "value": 12136,
+                  "unit": "bytes",
+                  "offset": 130694,
+                  "length": 12136
+                },
+                {
+                  "name": "CRC-32",
+                  "value": 1583764522,
+                  "offset": 142830,
+                  "length": 4
+                },
+                {
+                  "name": "Computed CRC-32",
+                  "value": 1583764522,
+                  "offset": 142830,
+                  "length": 4
+                },
+                {
+                  "name": "IsCrc32Valid",
+                  "value": true,
+                  "offset": 142830,
+                  "length": 4
+                }
+              ]
+            },
+            {
+              "name": "Frame",
+              "kind": "Frame",
+              "value": 4179,
+              "unit": "samples",
+              "offset": 142834,
+              "length": 12502,
+              "children": [
+                {
+                  "name": "Frame Data",
+                  "value": 12498,
+                  "unit": "bytes",
+                  "offset": 142834,
+                  "length": 12498
+                },
+                {
+                  "name": "CRC-32",
+                  "value": 1444158781,
+                  "offset": 155332,
+                  "length": 4
+                },
+                {
+                  "name": "Computed CRC-32",
+                  "value": 1444158781,
+                  "offset": 155332,
+                  "length": 4
+                },
+                {
+                  "name": "IsCrc32Valid",
+                  "value": true,
+                  "offset": 155332,
+                  "length": 4
+                }
+              ]
+            },
+            {
+              "name": "Frame",
+              "kind": "Frame",
+              "value": 4179,
+              "unit": "samples",
+              "offset": 155336,
+              "length": 11997,
+              "children": [
+                {
+                  "name": "Frame Data",
+                  "value": 11993,
+                  "unit": "bytes",
+                  "offset": 155336,
+                  "length": 11993
+                },
+                {
+                  "name": "CRC-32",
+                  "value": 4225591619,
+                  "offset": 167329,
+                  "length": 4
+                },
+                {
+                  "name": "Computed CRC-32",
+                  "value": 4225591619,
+                  "offset": 167329,
+                  "length": 4
+                },
+                {
+                  "name": "IsCrc32Valid",
+                  "value": true,
+                  "offset": 167329,
+                  "length": 4
+                }
+              ]
+            },
+            {
+              "name": "Frame",
+              "kind": "Frame",
+              "value": 4179,
+              "unit": "samples",
+              "offset": 167333,
+              "length": 11859,
+              "children": [
+                {
+                  "name": "Frame Data",
+                  "value": 11855,
+                  "unit": "bytes",
+                  "offset": 167333,
+                  "length": 11855
+                },
+                {
+                  "name": "CRC-32",
+                  "value": 1048337248,
+                  "offset": 179188,
+                  "length": 4
+                },
+                {
+                  "name": "Computed CRC-32",
+                  "value": 1048337248,
+                  "offset": 179188,
+                  "length": 4
+                },
+                {
+                  "name": "IsCrc32Valid",
+                  "value": true,
+                  "offset": 179188,
+                  "length": 4
+                }
+              ]
+            },
+            {
+              "name": "Frame",
+              "kind": "Frame",
+              "value": 4179,
+              "unit": "samples",
+              "offset": 179192,
+              "length": 12235,
+              "children": [
+                {
+                  "name": "Frame Data",
+                  "value": 12231,
+                  "unit": "bytes",
+                  "offset": 179192,
+                  "length": 12231
+                },
+                {
+                  "name": "CRC-32",
+                  "value": 1496578873,
+                  "offset": 191423,
+                  "length": 4
+                },
+                {
+                  "name": "Computed CRC-32",
+                  "value": 1496578873,
+                  "offset": 191423,
+                  "length": 4
+                },
+                {
+                  "name": "IsCrc32Valid",
+                  "value": true,
+                  "offset": 191423,
+                  "length": 4
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "name": "APE",
+          "kind": "Tag",
+          "value": "2.0",
+          "offset": 191427,
+          "length": 93,
+          "children": [
+            {
+              "name": "Header",
+              "offset": 191427,
+              "length": 32,
+              "children": [
+                {
+                  "name": "Preamble",
+                  "value": "APETAGEX",
+                  "offset": 191427,
+                  "length": 8
+                },
+                {
+                  "name": "Version",
+                  "value": 2000,
+                  "offset": 191435,
+                  "length": 4
+                },
+                {
+                  "name": "Tag Size",
+                  "value": 61,
+                  "offset": 191439,
+                  "length": 4
+                },
+                {
+                  "name": "Item Count",
+                  "value": 1,
+                  "offset": 191443,
+                  "length": 4
+                },
+                {
+                  "name": "Flags",
+                  "value": 2684354560,
+                  "offset": 191447,
+                  "length": 4,
+                  "children": [
+                    {
+                      "name": "HasHeader",
+                      "value": true,
+                      "offset": 191447,
+                      "length": 4
+                    },
+                    {
+                      "name": "HasFooter",
+                      "value": true,
+                      "offset": 191447,
+                      "length": 4
+                    },
+                    {
+                      "name": "IsHeader",
+                      "value": true,
+                      "offset": 191447,
+                      "length": 4
+                    },
+                    {
+                      "name": "IsReadOnly",
+                      "value": false,
+                      "offset": 191447,
+                      "length": 4
+                    }
+                  ]
+                },
+                {
+                  "name": "Reserved",
+                  "offset": 191451,
+                  "length": 8
+                }
+              ]
+            },
+            {
+              "name": "Items",
+              "value": 1,
+              "unit": "items",
+              "offset": 191459,
+              "length": 29,
+              "children": [
+                {
+                  "name": "encoder",
+                  "value": "Lavf60.16.100",
+                  "offset": 191459,
+                  "length": 29,
+                  "children": [
+                    {
+                      "name": "Size",
+                      "value": 13,
+                      "offset": 191459,
+                      "length": 4
+                    },
+                    {
+                      "name": "Flags",
+                      "value": 0,
+                      "offset": 191463,
+                      "length": 4,
+                      "children": [
+                        {
+                          "name": "IsReadOnly",
+                          "value": false,
+                          "offset": 191463,
+                          "length": 4
+                        },
+                        {
+                          "name": "Item Type",
+                          "value": "Text",
+                          "offset": 191463,
+                          "length": 4
+                        }
+                      ]
+                    },
+                    {
+                      "name": "Key",
+                      "value": "encoder",
+                      "offset": 191467,
+                      "length": 7
+                    },
+                    {
+                      "name": "Value",
+                      "value": "Lavf60.16.100",
+                      "offset": 191475,
+                      "length": 13
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "name": "Footer",
+              "offset": 191488,
+              "length": 32,
+              "children": [
+                {
+                  "name": "Preamble",
+                  "value": "APETAGEX",
+                  "offset": 191488,
+                  "length": 8
+                },
+                {
+                  "name": "Version",
+                  "value": 2000,
+                  "offset": 191496,
+                  "length": 4
+                },
+                {
+                  "name": "Tag Size",
+                  "value": 61,
+                  "offset": 191500,
+                  "length": 4
+                },
+                {
+                  "name": "Item Count",
+                  "value": 1,
+                  "offset": 191504,
+                  "length": 4
+                },
+                {
+                  "name": "Flags",
+                  "value": 2147483648,
+                  "offset": 191508,
+                  "length": 4,
+                  "children": [
+                    {
+                      "name": "HasHeader",
+                      "value": true,
+                      "offset": 191508,
+                      "length": 4
+                    },
+                    {
+                      "name": "HasFooter",
+                      "value": true,
+                      "offset": 191508,
+                      "length": 4
+                    },
+                    {
+                      "name": "IsHeader",
+                      "value": false,
+                      "offset": 191508,
+                      "length": 4
+                    },
+                    {
+                      "name": "IsReadOnly",
+                      "value": false,
+                      "offset": 191508,
+                      "length": 4
+                    }
+                  ]
+                },
+                {
+                  "name": "Reserved",
+                  "offset": 191512,
+                  "length": 8
+                }
+              ]
+            },
+            {
+              "name": "Detection",
+              "value": "High",
+              "offset": 191427,
+              "length": 93,
+              "children": [
+                {
+                  "name": "Evidence",
+                  "value": "\"APETAGEX\" footer with version 2000 and a size that fits the file",
+                  "offset": 191488,
+                  "length": 32
+                },
+                {
+                  "name": "Evidence",
+                  "value": "Header agrees with the footer",
+                  "offset": 191427,
+                  "length": 32
+                },
+                {
+                  "name": "Evidence",
+                  "value": "1 item ends exactly where the size says",
+                  "offset": 191459,
+                  "length": 29
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "streams": [
+      {
+        "nodes": [
+          [
+            0
+          ]
+        ],
+        "codec": "TTA",
+        "codingClass": "lossless",
+        "sampleRate": 4000,
+        "channels": 1,
+        "channelMode": "Mono",
+        "channelLayout": [
+          "front center"
+        ],
+        "channelLayoutName": "mono",
+        "bitsPerSample": 24,
+        "samples": 75222,
+        "duration": 18.8055,
+        "averageBitrate": 81.39278402594985,
+        "isVbr": true,
+        "verification": {
+          "isVerified": true,
+          "decoding": "notRequested",
+          "decodedSamples": 0,
+          "checksums": [
+            {
+              "name": "header CRC-32",
+              "covers": "header",
+              "coversAllAudio": false,
+              "stored": 1,
+              "checked": 1,
+              "failed": 0
+            },
+            {
+              "name": "seek table CRC-32",
+              "covers": "header",
+              "coversAllAudio": false,
+              "stored": 1,
+              "checked": 1,
+              "failed": 0
+            },
+            {
+              "name": "frame CRC-32",
+              "covers": "codedData",
+              "coversAllAudio": true,
+              "stored": 18,
+              "checked": 18,
+              "failed": 0
+            }
+          ]
+        },
+        "writer": "FFmpeg (Lavf60.16.100)",
+        "writerConfidence": "Low",
+        "series": [
+          {
+            "name": "Bitrate",
+            "unit": "kbps",
+            "axis": "frameOffset",
+            "concept": "bitDistribution",
+            "quantity": "Bitrate",
+            "x": [
+              98,
+              9791,
+              19947,
+              30093,
+              40050,
+              49902,
+              59399,
+              68961,
+              78656,
+              88438,
+              98530,
+              108892,
+              118853,
+              130694,
+              142834,
+              155336,
+              167333,
+              179192
+            ],
+            "values": [
+              74.22254127781765,
+              77.76788705431922,
+              77.69131371141421,
+              76.24407753050968,
+              75.44005743000717,
+              72.72170375687963,
+              73.21943048576215,
+              74.23785594639865,
+              74.90404402967216,
+              77.2778176597272,
+              79.34529791816223,
+              76.27470686767168,
+              90.67049533381193,
+              92.96003828667145,
+              95.7319932998325,
+              91.86503948312993,
+              90.80832735104092,
+              93.68748504426897
+            ]
+          },
+          {
+            "name": "Bitrate Over Time",
+            "unit": "kbps",
+            "axis": "seconds",
+            "concept": "bitDistribution",
+            "quantity": "Bitrate",
+            "x": [
+              0,
+              1,
+              2,
+              3,
+              4,
+              5,
+              6,
+              7,
+              8,
+              9,
+              10,
+              11,
+              12,
+              13,
+              14,
+              15,
+              16,
+              17
+            ],
+            "values": [
+              74,
+              78,
+              78,
+              76,
+              75,
+              73,
+              73,
+              74,
+              75,
+              77,
+              79,
+              76,
+              91,
+              93,
+              96,
+              92,
+              91,
+              94
+            ]
+          },
+          {
+            "name": "Compression Ratio",
+            "unit": "%",
+            "axis": "frameOffset",
+            "concept": "bitDistribution",
+            "quantity": "Compression Ratio",
+            "x": [
+              98,
+              9791,
+              19947,
+              30093,
+              40050,
+              49902,
+              59399,
+              68961,
+              78656,
+              88438,
+              98530,
+              108892,
+              118853,
+              130694,
+              142834,
+              155336,
+              167333,
+              179192
+            ],
+            "values": [
+              77.3,
+              81,
+              80.9,
+              79.4,
+              78.6,
+              75.8,
+              76.3,
+              77.3,
+              78,
+              80.5,
+              82.7,
+              79.5,
+              94.4,
+              96.8,
+              99.7,
+              95.7,
+              94.6,
+              97.6
+            ]
+          },
+          {
+            "name": "Compression Ratio Over Time",
+            "unit": "%",
+            "axis": "seconds",
+            "concept": "bitDistribution",
+            "quantity": "Compression Ratio",
+            "x": [
+              0,
+              1,
+              2,
+              3,
+              4,
+              5,
+              6,
+              7,
+              8,
+              9,
+              10,
+              11,
+              12,
+              13,
+              14,
+              15,
+              16,
+              17
+            ],
+            "values": [
+              77.3,
+              81,
+              80.9,
+              79.4,
+              78.6,
+              75.8,
+              76.3,
+              77.3,
+              78,
+              80.5,
+              82.7,
+              79.5,
+              94.4,
+              96.8,
+              99.7,
+              95.7,
+              94.6,
+              97.6
+            ]
+          }
+        ]
+      }
+    ],
+    "findings": []
+  }
+]

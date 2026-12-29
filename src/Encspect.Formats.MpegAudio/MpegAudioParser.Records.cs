@@ -68,13 +68,15 @@ public sealed partial class MpegAudioParser
     {
         for (int i = 0; i < count; i++)
         {
-            if (!IsWellFormedRun(blocks, position, 1, 0))
+            blocks.TryReadUInt32(position, out uint raw);
+            var header = new MpegHeader(raw);
+            // As the record holds the frame: with the padding bit set it can state more bytes than the record, the file's last one more than the file.
+            if (!IsWellFormedFrame(blocks.Read(position, FrameBytes(header)), header, allowsRealEncoderValues: false))
             {
                 return false;
             }
 
-            blocks.TryReadUInt32(position, out uint raw);
-            position += RecordBytes(new MpegHeader(raw));
+            position += RecordBytes(header);
         }
 
         return true;

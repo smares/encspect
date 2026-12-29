@@ -1196,14 +1196,14 @@
                         },
                         {
                           "name": "Samples",
-                          "value": 10904,
+                          "value": 10000,
                           "unit": "samples",
                           "offset": 605,
                           "length": 21532
                         },
                         {
                           "name": "Duration",
-                          "value": 0.2472562358276644,
+                          "value": 0.22675736961451248,
                           "unit": "s",
                           "offset": 605,
                           "length": 21532
@@ -1395,7 +1395,7 @@
                         },
                         {
                           "name": "Average Bitrate",
-                          "value": 696.6699926632429,
+                          "value": 759.64896,
                           "unit": "kbps",
                           "offset": 605,
                           "length": 21532
@@ -1446,7 +1446,7 @@
                               "length": 21532
                             },
                             {
-                              "name": "704 to 735 kbps",
+                              "name": "864 to 895 kbps",
                               "value": "1 frame (33.3%)",
                               "offset": 605,
                               "length": 21532
@@ -1473,7 +1473,7 @@
                             },
                             {
                               "name": "Overall",
-                              "value": 49.4,
+                              "value": 53.8,
                               "unit": "%",
                               "offset": 605,
                               "length": 21532
@@ -1766,7 +1766,7 @@
                         {
                           "name": "Frame",
                           "kind": "Frame",
-                          "value": 5000,
+                          "value": 4096,
                           "unit": "samples",
                           "offset": 5380,
                           "length": 10090,
@@ -2361,9 +2361,9 @@
         ],
         "channelLayoutName": "stereo",
         "bitsPerSample": 16,
-        "samples": 10904,
-        "duration": 0.2472562358276644,
-        "averageBitrate": 696.6699926632429,
+        "samples": 10000,
+        "duration": 0.22675736961451248,
+        "averageBitrate": 759.64896,
         "isVbr": true,
         "playbackGroup": 1,
         "series": [
@@ -2380,7 +2380,7 @@
             ],
             "values": [
               411.2841796875,
-              711.9504000000001,
+              869.080078125,
               1300.95
             ]
           },
@@ -2394,7 +2394,7 @@
               0
             ],
             "values": [
-              697
+              760
             ]
           },
           {
@@ -2410,7 +2410,7 @@
             ],
             "values": [
               29.1,
-              50.4,
+              61.6,
               92.2
             ]
           },
@@ -2424,7 +2424,7 @@
               0
             ],
             "values": [
-              49.4
+              53.8
             ]
           },
           {
@@ -2528,7 +2528,7 @@
       {
         "severity": "Warning",
         "code": "alac.partial-frame-too-long",
-        "message": "Element 1 of the frame at 0x1504 states 5000 samples, more than the frame length of 4096 in the cookie, which the reference decoder's buffers hold.",
+        "message": "Element 1 of the frame at 0x1504 states 5000 samples, more than the frame length of 4096 in the cookie, which the reference decoder's buffers hold. The frame is counted with the frame length.",
         "offset": 5380,
         "length": 10090,
         "path": [

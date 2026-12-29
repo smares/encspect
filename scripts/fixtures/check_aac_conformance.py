@@ -39,8 +39,8 @@ ROOT = HERE.parents[1]
 MANIFEST = ROOT / "tests" / "conformance" / "aac-conformance.json"
 STRUCTURE_ZIP = "https://standards.iso.org/iso-iec/14496/-26/ed-2/en/compressedMp4.zip"
 REFERENCE_ZIP = "https://standards.iso.org/iso-iec/14496/-26/ed-2/en/referencesWav.zip"
-DEFAULT_CLI = str(ROOT / "src" / "Encspect.Cli" / "bin" / "Release" / "net10.0" / "encspect")
-DEFAULT_PCMDUMP = "dotnet " + str(ROOT / "tests" / "Encspect.PcmDump" / "bin" / "Release" / "net10.0" / "Encspect.PcmDump.dll")
+DEFAULT_CLI = str(ROOT / "src" / "Encspect.Cli" / "bin" / "Release" / "net11.0" / "encspect")
+DEFAULT_PCMDUMP = "dotnet " + str(ROOT / "tests" / "Encspect.PcmDump" / "bin" / "Release" / "net11.0" / "Encspect.PcmDump.dll")
 
 
 def addresses(entry):

@@ -1,0 +1,1248 @@
+[
+  {
+    "schemaVersion": 1,
+    "tool": {
+      "name": "encspect",
+      "version": "(build)"
+    },
+    "source": "external-many-frames-16-stereo.ape",
+    "root": {
+      "name": "File",
+      "value": "Monkey's Audio",
+      "offset": 0,
+      "length": 122788,
+      "children": [
+        {
+          "name": "Monkey's Audio",
+          "kind": "Stream",
+          "offset": 0,
+          "length": 122788,
+          "children": [
+            {
+              "name": "Descriptor",
+              "offset": 0,
+              "length": 52,
+              "children": [
+                {
+                  "name": "Signature",
+                  "value": "MAC ",
+                  "offset": 0,
+                  "length": 4
+                },
+                {
+                  "name": "File Version",
+                  "value": "3.99",
+                  "offset": 4,
+                  "length": 2
+                },
+                {
+                  "name": "Program Version",
+                  "value": "13.42",
+                  "offset": 6,
+                  "length": 2
+                },
+                {
+                  "name": "Descriptor Bytes",
+                  "value": 52,
+                  "unit": "bytes",
+                  "offset": 8,
+                  "length": 4
+                },
+                {
+                  "name": "Header Bytes",
+                  "value": 24,
+                  "unit": "bytes",
+                  "offset": 12,
+                  "length": 4
+                },
+                {
+                  "name": "Seek Table Bytes",
+                  "value": 80,
+                  "unit": "bytes",
+                  "offset": 16,
+                  "length": 4
+                },
+                {
+                  "name": "WAV Header Data Bytes",
+                  "value": 44,
+                  "unit": "bytes",
+                  "offset": 20,
+                  "length": 4
+                },
+                {
+                  "name": "Frame Data Bytes",
+                  "value": 122588,
+                  "unit": "bytes",
+                  "offset": 24,
+                  "length": 8
+                },
+                {
+                  "name": "WAV Terminating Data Bytes",
+                  "value": 0,
+                  "unit": "bytes",
+                  "offset": 32,
+                  "length": 4
+                },
+                {
+                  "name": "MD5",
+                  "value": "1fa18a87f7ce8e736922be0815dbbe6a",
+                  "offset": 36,
+                  "length": 16
+                },
+                {
+                  "name": "Computed MD5",
+                  "value": "1fa18a87f7ce8e736922be0815dbbe6a",
+                  "offset": 36,
+                  "length": 16
+                },
+                {
+                  "name": "IsMd5Valid",
+                  "value": true,
+                  "offset": 36,
+                  "length": 16
+                }
+              ]
+            },
+            {
+              "name": "Header",
+              "offset": 52,
+              "length": 24,
+              "children": [
+                {
+                  "name": "Compression Level",
+                  "value": "normal (2000)",
+                  "offset": 52,
+                  "length": 2
+                },
+                {
+                  "name": "Format Flags",
+                  "value": 0,
+                  "offset": 54,
+                  "length": 2
+                },
+                {
+                  "name": "Format Flags Set",
+                  "value": "none",
+                  "offset": 54,
+                  "length": 2
+                },
+                {
+                  "name": "Blocks Per Frame",
+                  "value": 4096,
+                  "unit": "samples",
+                  "offset": 56,
+                  "length": 4
+                },
+                {
+                  "name": "Final Frame Blocks",
+                  "value": 4096,
+                  "unit": "samples",
+                  "offset": 60,
+                  "length": 4
+                },
+                {
+                  "name": "Total Frames",
+                  "value": 20,
+                  "unit": "frames",
+                  "offset": 64,
+                  "length": 4
+                },
+                {
+                  "name": "Bits Per Sample",
+                  "value": 16,
+                  "unit": "bits",
+                  "offset": 68,
+                  "length": 2
+                },
+                {
+                  "name": "Channels",
+                  "value": 2,
+                  "unit": "channels",
+                  "offset": 70,
+                  "length": 2
+                },
+                {
+                  "name": "Sample Rate",
+                  "value": 44100,
+                  "unit": "Hz",
+                  "offset": 72,
+                  "length": 4
+                }
+              ]
+            },
+            {
+              "name": "Seek Table",
+              "value": 20,
+              "unit": "entries",
+              "offset": 76,
+              "length": 80,
+              "children": [
+                {
+                  "name": "Frame Offset",
+                  "value": 200,
+                  "unit": "bytes",
+                  "offset": 76,
+                  "length": 4
+                },
+                {
+                  "name": "Frame Offset",
+                  "value": 4560,
+                  "unit": "bytes",
+                  "offset": 80,
+                  "length": 4
+                },
+                {
+                  "name": "Frame Offset",
+                  "value": 8956,
+                  "unit": "bytes",
+                  "offset": 84,
+                  "length": 4
+                },
+                {
+                  "name": "Frame Offset",
+                  "value": 12104,
+                  "unit": "bytes",
+                  "offset": 88,
+                  "length": 4
+                },
+                {
+                  "name": "Frame Offset",
+                  "value": 15988,
+                  "unit": "bytes",
+                  "offset": 92,
+                  "length": 4
+                },
+                {
+                  "name": "Frame Offset",
+                  "value": 20504,
+                  "unit": "bytes",
+                  "offset": 96,
+                  "length": 4
+                },
+                {
+                  "name": "Frame Offset",
+                  "value": 24424,
+                  "unit": "bytes",
+                  "offset": 100,
+                  "length": 4
+                },
+                {
+                  "name": "Frame Offset",
+                  "value": 27400,
+                  "unit": "bytes",
+                  "offset": 104,
+                  "length": 4
+                },
+                {
+                  "name": "Frame Offset",
+                  "value": 31712,
+                  "unit": "bytes",
+                  "offset": 108,
+                  "length": 4
+                },
+                {
+                  "name": "Frame Offset",
+                  "value": 36136,
+                  "unit": "bytes",
+                  "offset": 112,
+                  "length": 4
+                },
+                {
+                  "name": "Frame Offset",
+                  "value": 39468,
+                  "unit": "bytes",
+                  "offset": 116,
+                  "length": 4
+                },
+                {
+                  "name": "Frame Offset",
+                  "value": 43052,
+                  "unit": "bytes",
+                  "offset": 120,
+                  "length": 4
+                },
+                {
+                  "name": "Frame Offset",
+                  "value": 47540,
+                  "unit": "bytes",
+                  "offset": 124,
+                  "length": 4
+                },
+                {
+                  "name": "Frame Offset",
+                  "value": 51724,
+                  "unit": "bytes",
+                  "offset": 128,
+                  "length": 4
+                },
+                {
+                  "name": "Frame Offset",
+                  "value": 54708,
+                  "unit": "bytes",
+                  "offset": 132,
+                  "length": 4
+                },
+                {
+                  "name": "Frame Offset",
+                  "value": 58852,
+                  "unit": "bytes",
+                  "offset": 136,
+                  "length": 4
+                },
+                {
+                  "name": "Frame Offset",
+                  "value": 63348,
+                  "unit": "bytes",
+                  "offset": 140,
+                  "length": 4
+                },
+                {
+                  "name": "Frame Offset",
+                  "value": 78208,
+                  "unit": "bytes",
+                  "offset": 144,
+                  "length": 4
+                },
+                {
+                  "name": "Frame Offset",
+                  "value": 93072,
+                  "unit": "bytes",
+                  "offset": 148,
+                  "length": 4
+                },
+                {
+                  "name": "Frame Offset",
+                  "value": 107924,
+                  "unit": "bytes",
+                  "offset": 152,
+                  "length": 4
+                }
+              ]
+            },
+            {
+              "name": "WAV Header Data",
+              "value": "44 bytes, a RIFF WAVE header",
+              "offset": 156,
+              "length": 44,
+              "children": [
+                {
+                  "name": "Format Tag",
+                  "value": "0x0001 (PCM)",
+                  "offset": 176,
+                  "length": 2
+                },
+                {
+                  "name": "Channels",
+                  "value": 2,
+                  "unit": "channels",
+                  "offset": 178,
+                  "length": 2
+                }
+              ]
+            },
+            {
+              "name": "Encoder",
+              "value": "Monkey's Audio 13.42",
+              "offset": 0,
+              "length": 52,
+              "children": [
+                {
+                  "name": "Confidence",
+                  "value": "High",
+                  "offset": 0,
+                  "length": 52
+                },
+                {
+                  "name": "Evidence",
+                  "value": "The descriptor's program version field states 13.42, the version of the program that wrote the file",
+                  "offset": 0,
+                  "length": 52
+                }
+              ]
+            },
+            {
+              "name": "Statistics",
+              "kind": "Statistics",
+              "offset": 0,
+              "length": 122788,
+              "children": [
+                {
+                  "name": "Frames",
+                  "value": 20,
+                  "unit": "frames",
+                  "offset": 0,
+                  "length": 122788
+                },
+                {
+                  "name": "Samples",
+                  "value": 81920,
+                  "unit": "samples",
+                  "offset": 0,
+                  "length": 122788
+                },
+                {
+                  "name": "Duration",
+                  "value": 1.8575963718820863,
+                  "unit": "s",
+                  "offset": 0,
+                  "length": 122788
+                },
+                {
+                  "name": "Sample Rate",
+                  "value": 44100,
+                  "unit": "Hz",
+                  "offset": 0,
+                  "length": 122788
+                },
+                {
+                  "name": "Channels",
+                  "value": 2,
+                  "unit": "channels",
+                  "offset": 0,
+                  "length": 122788
+                },
+                {
+                  "name": "Channel Layout",
+                  "value": "stereo (front left, front right)",
+                  "offset": 0,
+                  "length": 122788
+                },
+                {
+                  "name": "Bits Per Sample",
+                  "value": 16,
+                  "unit": "bits",
+                  "offset": 0,
+                  "length": 122788
+                },
+                {
+                  "name": "Compression Level",
+                  "value": "normal (2000)",
+                  "offset": 0,
+                  "length": 122788
+                },
+                {
+                  "name": "Stored Frame Checksums",
+                  "value": 20,
+                  "unit": "frames",
+                  "offset": 0,
+                  "length": 122788
+                },
+                {
+                  "name": "Descriptor MD5",
+                  "value": "matches",
+                  "offset": 0,
+                  "length": 122788
+                },
+                {
+                  "name": "Average Bitrate",
+                  "value": 527.9424609375,
+                  "unit": "kbps",
+                  "offset": 0,
+                  "length": 122788
+                },
+                {
+                  "name": "Bitrate Mode",
+                  "value": "variable",
+                  "offset": 0,
+                  "length": 122788
+                },
+                {
+                  "name": "Smallest Frame",
+                  "value": 2976,
+                  "unit": "bytes",
+                  "offset": 0,
+                  "length": 122788
+                },
+                {
+                  "name": "Largest Frame",
+                  "value": 14864,
+                  "unit": "bytes",
+                  "offset": 0,
+                  "length": 122788
+                },
+                {
+                  "name": "Minimum Bitrate",
+                  "value": 256.33125,
+                  "unit": "kbps",
+                  "offset": 0,
+                  "length": 122788
+                },
+                {
+                  "name": "Maximum Bitrate",
+                  "value": 1280.278125,
+                  "unit": "kbps",
+                  "offset": 0,
+                  "length": 122788
+                },
+                {
+                  "name": "Bitrate Distribution",
+                  "offset": 0,
+                  "length": 122788,
+                  "children": [
+                    {
+                      "name": "256 to 287 kbps",
+                      "value": "4 frames (20.0%)",
+                      "offset": 0,
+                      "length": 122788
+                    },
+                    {
+                      "name": "288 to 319 kbps",
+                      "value": "1 frame (5.0%)",
+                      "offset": 0,
+                      "length": 122788
+                    },
+                    {
+                      "name": "320 to 351 kbps",
+                      "value": "2 frames (10.0%)",
+                      "offset": 0,
+                      "length": 122788
+                    },
+                    {
+                      "name": "352 to 383 kbps",
+                      "value": "6 frames (30.0%)",
+                      "offset": 0,
+                      "length": 122788
+                    },
+                    {
+                      "name": "384 to 415 kbps",
+                      "value": "3 frames (15.0%)",
+                      "offset": 0,
+                      "length": 122788
+                    },
+                    {
+                      "name": "1248 to 1279 kbps",
+                      "value": "2 frames (10.0%)",
+                      "offset": 0,
+                      "length": 122788
+                    },
+                    {
+                      "name": "1280 to 1311 kbps",
+                      "value": "2 frames (10.0%)",
+                      "offset": 0,
+                      "length": 122788
+                    }
+                  ]
+                },
+                {
+                  "name": "Compression Ratio",
+                  "offset": 0,
+                  "length": 122788,
+                  "children": [
+                    {
+                      "name": "Lowest",
+                      "value": 18.2,
+                      "unit": "%",
+                      "offset": 0,
+                      "length": 122788
+                    },
+                    {
+                      "name": "Overall",
+                      "value": 37.4,
+                      "unit": "%",
+                      "offset": 0,
+                      "length": 122788
+                    },
+                    {
+                      "name": "Highest",
+                      "value": 90.7,
+                      "unit": "%",
+                      "offset": 0,
+                      "length": 122788
+                    }
+                  ]
+                },
+                {
+                  "name": "Stereo Coding",
+                  "value": 20,
+                  "unit": "frames",
+                  "offset": 0,
+                  "length": 122788,
+                  "children": [
+                    {
+                      "name": "Mid/side stereo",
+                      "value": "20 frames (100.0%)",
+                      "offset": 0,
+                      "length": 122788
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "name": "Frame",
+              "kind": "Frame",
+              "value": 4096,
+              "unit": "samples",
+              "offset": 200,
+              "length": 4360,
+              "children": [
+                {
+                  "name": "Frame CRC",
+                  "value": 2098793279,
+                  "offset": 200,
+                  "length": 4
+                },
+                {
+                  "name": "Range-Coded Data",
+                  "value": 4356,
+                  "unit": "bytes",
+                  "offset": 204,
+                  "length": 4356
+                }
+              ]
+            },
+            {
+              "name": "Frame",
+              "kind": "Frame",
+              "value": 4096,
+              "unit": "samples",
+              "offset": 4560,
+              "length": 4396,
+              "children": [
+                {
+                  "name": "Frame CRC",
+                  "value": 1992676963,
+                  "offset": 4560,
+                  "length": 4
+                },
+                {
+                  "name": "Range-Coded Data",
+                  "value": 4392,
+                  "unit": "bytes",
+                  "offset": 4564,
+                  "length": 4392
+                }
+              ]
+            },
+            {
+              "name": "Frame",
+              "kind": "Frame",
+              "value": 4096,
+              "unit": "samples",
+              "offset": 8956,
+              "length": 3148,
+              "children": [
+                {
+                  "name": "Frame CRC",
+                  "value": 1328013420,
+                  "offset": 8956,
+                  "length": 4
+                },
+                {
+                  "name": "Range-Coded Data",
+                  "value": 3144,
+                  "unit": "bytes",
+                  "offset": 8960,
+                  "length": 3144
+                }
+              ]
+            },
+            {
+              "name": "Frame",
+              "kind": "Frame",
+              "value": 4096,
+              "unit": "samples",
+              "offset": 12104,
+              "length": 3884,
+              "children": [
+                {
+                  "name": "Frame CRC",
+                  "value": 543412218,
+                  "offset": 12104,
+                  "length": 4
+                },
+                {
+                  "name": "Range-Coded Data",
+                  "value": 3880,
+                  "unit": "bytes",
+                  "offset": 12108,
+                  "length": 3880
+                }
+              ]
+            },
+            {
+              "name": "Frame",
+              "kind": "Frame",
+              "value": 4096,
+              "unit": "samples",
+              "offset": 15988,
+              "length": 4516,
+              "children": [
+                {
+                  "name": "Frame CRC",
+                  "value": 1995753540,
+                  "offset": 15988,
+                  "length": 4
+                },
+                {
+                  "name": "Range-Coded Data",
+                  "value": 4512,
+                  "unit": "bytes",
+                  "offset": 15992,
+                  "length": 4512
+                }
+              ]
+            },
+            {
+              "name": "Frame",
+              "kind": "Frame",
+              "value": 4096,
+              "unit": "samples",
+              "offset": 20504,
+              "length": 3920,
+              "children": [
+                {
+                  "name": "Frame CRC",
+                  "value": 1366931292,
+                  "offset": 20504,
+                  "length": 4
+                },
+                {
+                  "name": "Range-Coded Data",
+                  "value": 3916,
+                  "unit": "bytes",
+                  "offset": 20508,
+                  "length": 3916
+                }
+              ]
+            },
+            {
+              "name": "Frame",
+              "kind": "Frame",
+              "value": 4096,
+              "unit": "samples",
+              "offset": 24424,
+              "length": 2976,
+              "children": [
+                {
+                  "name": "Frame CRC",
+                  "value": 1257988089,
+                  "offset": 24424,
+                  "length": 4
+                },
+                {
+                  "name": "Range-Coded Data",
+                  "value": 2972,
+                  "unit": "bytes",
+                  "offset": 24428,
+                  "length": 2972
+                }
+              ]
+            },
+            {
+              "name": "Frame",
+              "kind": "Frame",
+              "value": 4096,
+              "unit": "samples",
+              "offset": 27400,
+              "length": 4312,
+              "children": [
+                {
+                  "name": "Frame CRC",
+                  "value": 1654648551,
+                  "offset": 27400,
+                  "length": 4
+                },
+                {
+                  "name": "Range-Coded Data",
+                  "value": 4308,
+                  "unit": "bytes",
+                  "offset": 27404,
+                  "length": 4308
+                }
+              ]
+            },
+            {
+              "name": "Frame",
+              "kind": "Frame",
+              "value": 4096,
+              "unit": "samples",
+              "offset": 31712,
+              "length": 4424,
+              "children": [
+                {
+                  "name": "Frame CRC",
+                  "value": 2106848420,
+                  "offset": 31712,
+                  "length": 4
+                },
+                {
+                  "name": "Range-Coded Data",
+                  "value": 4420,
+                  "unit": "bytes",
+                  "offset": 31716,
+                  "length": 4420
+                }
+              ]
+            },
+            {
+              "name": "Frame",
+              "kind": "Frame",
+              "value": 4096,
+              "unit": "samples",
+              "offset": 36136,
+              "length": 3332,
+              "children": [
+                {
+                  "name": "Frame CRC",
+                  "value": 535156756,
+                  "offset": 36136,
+                  "length": 4
+                },
+                {
+                  "name": "Range-Coded Data",
+                  "value": 3328,
+                  "unit": "bytes",
+                  "offset": 36140,
+                  "length": 3328
+                }
+              ]
+            },
+            {
+              "name": "Frame",
+              "kind": "Frame",
+              "value": 4096,
+              "unit": "samples",
+              "offset": 39468,
+              "length": 3584,
+              "children": [
+                {
+                  "name": "Frame CRC",
+                  "value": 938773617,
+                  "offset": 39468,
+                  "length": 4
+                },
+                {
+                  "name": "Range-Coded Data",
+                  "value": 3580,
+                  "unit": "bytes",
+                  "offset": 39472,
+                  "length": 3580
+                }
+              ]
+            },
+            {
+              "name": "Frame",
+              "kind": "Frame",
+              "value": 4096,
+              "unit": "samples",
+              "offset": 43052,
+              "length": 4488,
+              "children": [
+                {
+                  "name": "Frame CRC",
+                  "value": 1571502212,
+                  "offset": 43052,
+                  "length": 4
+                },
+                {
+                  "name": "Range-Coded Data",
+                  "value": 4484,
+                  "unit": "bytes",
+                  "offset": 43056,
+                  "length": 4484
+                }
+              ]
+            },
+            {
+              "name": "Frame",
+              "kind": "Frame",
+              "value": 4096,
+              "unit": "samples",
+              "offset": 47540,
+              "length": 4184,
+              "children": [
+                {
+                  "name": "Frame CRC",
+                  "value": 478034831,
+                  "offset": 47540,
+                  "length": 4
+                },
+                {
+                  "name": "Range-Coded Data",
+                  "value": 4180,
+                  "unit": "bytes",
+                  "offset": 47544,
+                  "length": 4180
+                }
+              ]
+            },
+            {
+              "name": "Frame",
+              "kind": "Frame",
+              "value": 4096,
+              "unit": "samples",
+              "offset": 51724,
+              "length": 2984,
+              "children": [
+                {
+                  "name": "Frame CRC",
+                  "value": 1268294485,
+                  "offset": 51724,
+                  "length": 4
+                },
+                {
+                  "name": "Range-Coded Data",
+                  "value": 2980,
+                  "unit": "bytes",
+                  "offset": 51728,
+                  "length": 2980
+                }
+              ]
+            },
+            {
+              "name": "Frame",
+              "kind": "Frame",
+              "value": 4096,
+              "unit": "samples",
+              "offset": 54708,
+              "length": 4144,
+              "children": [
+                {
+                  "name": "Frame CRC",
+                  "value": 1847549163,
+                  "offset": 54708,
+                  "length": 4
+                },
+                {
+                  "name": "Range-Coded Data",
+                  "value": 4140,
+                  "unit": "bytes",
+                  "offset": 54712,
+                  "length": 4140
+                }
+              ]
+            },
+            {
+              "name": "Frame",
+              "kind": "Frame",
+              "value": 4096,
+              "unit": "samples",
+              "offset": 58852,
+              "length": 4496,
+              "children": [
+                {
+                  "name": "Frame CRC",
+                  "value": 1452545141,
+                  "offset": 58852,
+                  "length": 4
+                },
+                {
+                  "name": "Range-Coded Data",
+                  "value": 4492,
+                  "unit": "bytes",
+                  "offset": 58856,
+                  "length": 4492
+                }
+              ]
+            },
+            {
+              "name": "Frame",
+              "kind": "Frame",
+              "value": 4096,
+              "unit": "samples",
+              "offset": 63348,
+              "length": 14860,
+              "children": [
+                {
+                  "name": "Frame CRC",
+                  "value": 181595712,
+                  "offset": 63348,
+                  "length": 4
+                },
+                {
+                  "name": "Range-Coded Data",
+                  "value": 14856,
+                  "unit": "bytes",
+                  "offset": 63352,
+                  "length": 14856
+                }
+              ]
+            },
+            {
+              "name": "Frame",
+              "kind": "Frame",
+              "value": 4096,
+              "unit": "samples",
+              "offset": 78208,
+              "length": 14864,
+              "children": [
+                {
+                  "name": "Frame CRC",
+                  "value": 2116383485,
+                  "offset": 78208,
+                  "length": 4
+                },
+                {
+                  "name": "Range-Coded Data",
+                  "value": 14860,
+                  "unit": "bytes",
+                  "offset": 78212,
+                  "length": 14860
+                }
+              ]
+            },
+            {
+              "name": "Frame",
+              "kind": "Frame",
+              "value": 4096,
+              "unit": "samples",
+              "offset": 93072,
+              "length": 14852,
+              "children": [
+                {
+                  "name": "Frame CRC",
+                  "value": 248405036,
+                  "offset": 93072,
+                  "length": 4
+                },
+                {
+                  "name": "Range-Coded Data",
+                  "value": 14848,
+                  "unit": "bytes",
+                  "offset": 93076,
+                  "length": 14848
+                }
+              ]
+            },
+            {
+              "name": "Frame",
+              "kind": "Frame",
+              "value": 4096,
+              "unit": "samples",
+              "offset": 107924,
+              "length": 14864,
+              "children": [
+                {
+                  "name": "Frame CRC",
+                  "value": 347304388,
+                  "offset": 107924,
+                  "length": 4
+                },
+                {
+                  "name": "Range-Coded Data",
+                  "value": 14860,
+                  "unit": "bytes",
+                  "offset": 107928,
+                  "length": 14860
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "streams": [
+      {
+        "nodes": [
+          [
+            0
+          ]
+        ],
+        "codec": "Monkey's Audio",
+        "codingClass": "lossless",
+        "sampleRate": 44100,
+        "channels": 2,
+        "channelMode": "Joint stereo",
+        "channelLayout": [
+          "front left",
+          "front right"
+        ],
+        "channelLayoutName": "stereo",
+        "bitsPerSample": 16,
+        "samples": 81920,
+        "duration": 1.8575963718820863,
+        "averageBitrate": 527.9424609375,
+        "isVbr": true,
+        "verification": {
+          "decoding": "notRequested",
+          "decodedSamples": 0,
+          "checksums": [
+            {
+              "name": "descriptor MD5",
+              "covers": "codedData",
+              "coversAllAudio": true,
+              "stored": 1,
+              "checked": 1,
+              "failed": 0
+            },
+            {
+              "name": "frame CRC-32",
+              "covers": "decodedAudio",
+              "coversAllAudio": true,
+              "stored": 20,
+              "checked": 0,
+              "failed": 0
+            }
+          ]
+        },
+        "encoder": "Monkey's Audio 13.42",
+        "encoderConfidence": "High",
+        "series": [
+          {
+            "name": "Bitrate",
+            "unit": "kbps",
+            "axis": "frameOffset",
+            "concept": "bitDistribution",
+            "quantity": "Bitrate",
+            "x": [
+              200,
+              4560,
+              8956,
+              12104,
+              15988,
+              20504,
+              24424,
+              27400,
+              31712,
+              36136,
+              39468,
+              43052,
+              47540,
+              51724,
+              54708,
+              58852,
+              63348,
+              78208,
+              93072,
+              107924
+            ],
+            "values": [
+              375.5390625,
+              378.63984375,
+              271.14609375,
+              334.53984375,
+              388.97578125,
+              337.640625,
+              256.33125,
+              371.4046875,
+              381.0515625,
+              286.99453125,
+              308.7,
+              386.5640625,
+              360.3796875,
+              257.0203125,
+              356.934375,
+              387.253125,
+              1279.93359375,
+              1280.278125,
+              1279.24453125,
+              1280.278125
+            ]
+          },
+          {
+            "name": "Bitrate Over Time",
+            "unit": "kbps",
+            "axis": "seconds",
+            "concept": "bitDistribution",
+            "quantity": "Bitrate",
+            "x": [
+              0,
+              1
+            ],
+            "values": [
+              336,
+              763
+            ]
+          },
+          {
+            "name": "Compression Ratio",
+            "unit": "%",
+            "axis": "frameOffset",
+            "concept": "bitDistribution",
+            "quantity": "Compression Ratio",
+            "x": [
+              200,
+              4560,
+              8956,
+              12104,
+              15988,
+              20504,
+              24424,
+              27400,
+              31712,
+              36136,
+              39468,
+              43052,
+              47540,
+              51724,
+              54708,
+              58852,
+              63348,
+              78208,
+              93072,
+              107924
+            ],
+            "values": [
+              26.6,
+              26.8,
+              19.2,
+              23.7,
+              27.6,
+              23.9,
+              18.2,
+              26.3,
+              27,
+              20.3,
+              21.9,
+              27.4,
+              25.5,
+              18.2,
+              25.3,
+              27.4,
+              90.7,
+              90.7,
+              90.6,
+              90.7
+            ]
+          },
+          {
+            "name": "Compression Ratio Over Time",
+            "unit": "%",
+            "axis": "seconds",
+            "concept": "bitDistribution",
+            "quantity": "Compression Ratio",
+            "x": [
+              0,
+              1
+            ],
+            "values": [
+              23.8,
+              54.1
+            ]
+          }
+        ],
+        "categorySeries": [
+          {
+            "name": "Stereo Coding",
+            "concept": "stereoCoding",
+            "valueLabel": "frame",
+            "categories": [
+              {
+                "name": "Mid/side stereo",
+                "count": 20
+              },
+              {
+                "name": "Pseudo-stereo",
+                "count": 0
+              },
+              {
+                "name": "Silence",
+                "count": 0
+              }
+            ],
+            "total": 20,
+            "xSeries": "Bitrate",
+            "runs": [
+              [
+                0,
+                20
+              ]
+            ]
+          }
+        ]
+      }
+    ],
+    "findings": []
+  }
+]
