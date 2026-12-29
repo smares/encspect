@@ -8,7 +8,7 @@ The four points [to decide](#to-decide) are decided.
 
 `MeasuredBoundTests` (on `DamageBench`) damages one unit at a time and compares every measured sample with the undamaged decode.
 
-- **Cases:** the lossy decoders, and the lossless ones (WMA Lossless, TrueHD, MLP, FLAC, ALAC, WavPack, TTA, TAK); not Monkey's Audio, of which no fixture has the eight frames a case needs. A lossless decoder is exact, so its cases' bound is 0; a block placed past 2^24 samples counts as uncompared unless it is withheld. Two files are left out: one that states four channels and holds six, and one that lies past that limit undamaged.
+- **Cases:** the lossy decoders, and the lossless ones (WMA Lossless, TrueHD, MLP, FLAC, ALAC, WavPack, TTA, TAK, Monkey's Audio). The Monkey's Audio and TTA cases rest mainly on files made to have many frames (`external-many-frames-*`; a case needs eight). A lossless decoder is exact, so its cases' bound is 0; a block placed past 2^24 samples counts as uncompared unless it is withheld. Two files are left out: one that states four channels and holds six, and one that lies past that limit undamaged.
 - **Flipped bits that nothing shows:** where a damage of several flipped bits is off, the harness decodes every smaller set of those bits, and what a set that nothing shows gives by itself is not counted.
 - **Damages:** a unit the decoder is not handed, a packet the container lost or whose checksum fails with bits flipped, and a unit's bytes in the file zeroed or flipped.
 - **Positions:** units are matched by their place in the file, since a lost unit can move every position after it.
