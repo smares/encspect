@@ -496,12 +496,12 @@ Back to the [index of the folders](../README.md).
 - [`external-lame40-vbr.mp3`](external-lame40-vbr.mp3): MPEG audio; encoder: `lame-4.0 --quiet -V 2`.
   - lame-4.0 --quiet -V 2 on 2 s of tones, noise with clicks and a chord, 44100 Hz, 2 channels.
   - Alongside: [manifest](external-lame40-vbr.expected.json), [report](external-lame40-vbr.report.json), [decode golden](external-lame40-vbr.decode.json).
-- [`external-lame41b1-cbr128.mp3`](external-lame41b1-cbr128.mp3): MPEG audio; encoder: `lame-4.1beta1 --silent --cbr -b 128`.
-  - lame-4.1beta1 --silent --cbr -b 128 on 0.5 s of a quiet 440/660 Hz tone with a click every 50 ms, 44100 Hz, 2 channels.
-  - Alongside: [manifest](external-lame41b1-cbr128.expected.json), [report](external-lame41b1-cbr128.report.json), [decode golden](external-lame41b1-cbr128.decode.json).
-- [`external-lame41b1-cbr64.mp3`](external-lame41b1-cbr64.mp3): MPEG audio; encoder: `lame-4.1beta1 --silent --cbr -b 64`.
-  - lame-4.1beta1 --silent --cbr -b 64 on 1 s of tones and noise with clicks, 44100 Hz, 2 channels.
-  - Alongside: [manifest](external-lame41b1-cbr64.expected.json), [report](external-lame41b1-cbr64.report.json), [decode golden](external-lame41b1-cbr64.decode.json).
+- [`external-lame41-cbr128.mp3`](external-lame41-cbr128.mp3): MPEG audio; encoder: `lame-4.1 --silent --cbr -b 128`.
+  - lame-4.1 --silent --cbr -b 128 on 0.5 s of a quiet 440/660 Hz tone with a click every 50 ms, 44100 Hz, 2 channels.
+  - Alongside: [manifest](external-lame41-cbr128.expected.json), [report](external-lame41-cbr128.report.json), [decode golden](external-lame41-cbr128.decode.json).
+- [`external-lame41-cbr64.mp3`](external-lame41-cbr64.mp3): MPEG audio; encoder: `lame-4.1 --silent --cbr -b 64`.
+  - lame-4.1 --silent --cbr -b 64 on 1 s of tones and noise with clicks, 44100 Hz, 2 channels.
+  - Alongside: [manifest](external-lame41-cbr64.expected.json), [report](external-lame41-cbr64.report.json), [decode golden](external-lame41-cbr64.decode.json).
 - [`external-m3e-48k.mp3`](external-m3e-48k.mp3): MPEG audio; encoder: `m3ec -b 160`.
   - m3ec -b 160 on 2 s of tones, noise with clicks and a chord, 48000 Hz, 2 channels.
   - Alongside: [manifest](external-m3e-48k.expected.json), [report](external-m3e-48k.report.json), [decode golden](external-m3e-48k.decode.json).
