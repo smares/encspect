@@ -1,6 +1,11 @@
+using System.Globalization;
 using System.Reflection;
+using System.Text;
+using Encspect.Core;
 using Encspect.Formats.Aac;
 using Encspect.Formats.Aac.Decoding;
+using Encspect.Host;
+using Encspect.Tests.Decoding;
 using Xunit;
 
 namespace Encspect.Tests.Formats.Aac;
@@ -107,5 +112,67 @@ public class UsacMpsPhaseTests
 
         // 0.75 to the 37th power is the first below 1/32,768.
         Assert.Equal(37, frames);
+    }
+
+    // Unit 7 is the only one that writes the resolution of the second entry (its one set ends in the middle of the frame, so a set is added), and from unit 30 on, long after the
+    // loss's span, every frame reads that entry for its second, kept set, with a phase step between the two thresholds. The units are the fixture's, their MPEG Surround data replaced:
+    // default level differences and correlations, and an inter-channel phase difference of 0 or 45 degrees.
+    [Fact]
+    public void WhatIsMeasuredAfterALostUnitIsTheUndamagedDecodeWhereItsPhaseResolutionIsReadLater()
+    {
+        var bench = new DamageBench("phases.m4a", PhaseStream(), "usac");
+
+        DamageOutcome outcome = bench.Apply(new Damage(DamageKind.LostPacket, 7, 0));
+
+        Assert.True(outcome.LargestInStep <= DamageRule.MaximumFor("usac"), string.Create(CultureInfo.InvariantCulture, $"{outcome.LargestInStep:F1} LSB off"));
+        Assert.InRange(outcome.Uncompared, 0, MeasuredBoundTests.MaximumUncompared);
+    }
+
+    private static byte[] PhaseStream()
+    {
+        byte[] file = File.ReadAllBytes(Path.Combine(Fixtures.FixtureDirectory, "aac", "xhe-fdk-lead-24k.m4a"));
+        var fields = new List<Node>();
+        void Walk(Node node)
+        {
+            if (node.BitOffset is not null)
+            {
+                fields.Add(node);
+            }
+
+            foreach (Node child in node.Children)
+            {
+                Walk(child);
+            }
+        }
+
+        Walk(Analyzer.CreateDefault().Analyze("x.m4a", new MemoryStream(file)).Root);
+        (byte[] entry, List<byte[]> units) = DecoderWorkTests.AacCases.Mp4Units(file);
+        for (int i = 1; i < units.Count; i++)
+        {
+            long start = file.AsSpan().IndexOf(units[i]) * 8L;
+            var inUnit = fields.Where(n => n.Offset * 8 >= start && n.Offset * 8 < start + (units[i].Length * 8L)).ToList();
+            Node data = inUnit.Single(n => n.Name == "MPEG Surround Data");
+            int from = (int)((data.Offset * 8) + data.BitOffset!.Value - start);
+            int to = (int)(inUnit.Max(n => (n.Offset * 8) + n.BitOffset!.Value + n.BitLength!.Value) - start);
+            string bits = string.Concat(units[i].Select(b => Convert.ToString(b, 2).PadLeft(8, '0')));
+
+            // The framing: one set at the frame's end; in unit 7 one set at slot 15; from unit 30 on sets at slots 15 and 31. Then, each frame independent (stated where the unit is
+            // not), CLD and ICC at their default, phase coding with smoothing, IPD coded as one coarse value for all bands (PCM) and kept in a second set, no smoothing of the
+            // matrices, no transient steering.
+            int sets = i >= 30 ? 2 : 1;
+            var frame = new StringBuilder(i == 7 ? "100001111" : sets == 2 ? "10010111111111" : "0000");
+            if (bits[0] == '0')
+            {
+                frame.Append('1');
+            }
+
+            frame.Append('0', 4 * sets).Append("11").Append(sets == 2 ? "1101" : "11").Append("01111").Append(i % 2 == 0 ? "000" : "001").Append('0', 2 * sets).Append('0');
+
+            string unitBits = bits[..from] + frame + bits[(from + data.BitLength!.Value)..to];
+            unitBits = unitBits.PadRight((unitBits.Length + 7) / 8 * 8, '0');
+            units[i] = [.. Enumerable.Range(0, unitBits.Length / 8).Select(k => Convert.ToByte(unitBits.Substring(8 * k, 8), 2))];
+        }
+
+        return LdMpsWithheldTests.MovieOf(entry, units, 2048);
     }
 }
