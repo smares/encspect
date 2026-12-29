@@ -256,3 +256,30 @@ def fetch(addresses, digest, path, sleep=time.sleep):
             if served(address, retry=True):
                 return
     raise SystemExit(f"{path.name}: no address serves the file with SHA-256 {digest}: {'; '.join(f'{a}: {e[1]}' for a, e in errors.items())}")
+
+
+def fetch_commit(source, repository, commit, bundle, digest):
+    """Makes the folder source hold the tree of a git repository at commit, with that commit as the only history. Where the repository
+    does not serve it, it comes from the private repository's copy: bundle, the path of a git bundle of the commit alone (branch
+    "pinned"), with SHA-256 digest. Either way git checks the whole tree against the commit."""
+    def git(*arguments, **options):
+        return subprocess.run(["git", "-C", str(source), *arguments], text=True, env=os.environ | {"GIT_TERMINAL_PROMPT": "0"}, **options)
+
+    if git("rev-parse", "--verify", "-q", "HEAD", capture_output=True).returncode != 0 or not (source / ".git").exists():
+        source.mkdir(parents=True, exist_ok=True)
+        git("init", "-q", check=True)
+        public = git("fetch", "-q", "--depth", "1", repository, commit, stderr=subprocess.PIPE)
+        if public.returncode != 0:
+            copy = source / ".git" / "pinned.bundle"
+            try:
+                fetch([private(bundle)], digest, copy)
+            except SystemExit as error:
+                raise SystemExit(f"{repository} {commit}: {public.stderr.strip()}; and the private copy: {error}") from None
+            print(f"{source.name}: fetched from the private copy after {repository}: {public.stderr.strip()}", file=sys.stderr)
+            # A bundle cannot say that the commit's parents are left out on purpose; the shallow file does.
+            (source / ".git" / "shallow").write_text(commit + "\n")
+            git("fetch", "-q", str(copy), "refs/heads/pinned", check=True)
+        git("checkout", "-q", "--detach", "FETCH_HEAD", check=True)
+    head = git("rev-parse", "HEAD", capture_output=True, check=True).stdout.strip()
+    if head != commit:
+        raise SystemExit(f"{source} is at {head}, not the pinned commit {commit}.")

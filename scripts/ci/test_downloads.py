@@ -253,5 +253,52 @@ downloads._curl(downloads.private("a"), "unused")
         self.assertEqual(result.stdout.splitlines(), ["True", "False", "Authorization: Bearer secret"])
 
 
+class FetchCommitTests(unittest.TestCase):
+    def setUp(self):
+        temporary = tempfile.TemporaryDirectory()
+        self.addCleanup(temporary.cleanup)
+        self.directory = pathlib.Path(temporary.name)
+        self.repository = self.directory / "repository"
+        self.git(self.directory, "init", "-q", str(self.repository))
+        for text in ("first", "second"):
+            (self.repository / "a.txt").write_text(text)
+            self.git(self.repository, "add", "a.txt")
+            self.git(self.repository, "-c", "user.name=a", "-c", "user.email=a@example.invalid", "-c", "commit.gpgsign=false", "commit", "-q", "-m", text)
+        self.commit = self.git(self.repository, "rev-parse", "HEAD")
+        # The bundle of the commit without its parent, as the private repository holds it.
+        shallow = self.directory / "shallow"
+        self.git(self.directory, "clone", "-q", "--depth", "1", self.repository.as_uri(), str(shallow))
+        self.git(shallow, "branch", "pinned")
+        self.bundle = self.directory / "a.bundle"
+        self.git(shallow, "bundle", "create", "-q", str(self.bundle), "refs/heads/pinned")
+
+    def git(self, directory, *arguments):
+        return subprocess.run(["git", "-C", str(directory), *arguments], capture_output=True, text=True, check=True).stdout.strip()
+
+    def fetch_commit(self, repository, commit):
+        def private_copy(addresses, digest, path):
+            self.assertEqual((addresses, digest), ([downloads.private("a.bundle")], "digest"))
+            path.write_bytes(self.bundle.read_bytes())
+            self.used_copy = True
+
+        self.used_copy = False
+        source = self.directory / "source"
+        with mock.patch.object(downloads, "fetch", private_copy), mock.patch.object(sys, "stderr"):
+            downloads.fetch_commit(source, str(repository), commit, "a.bundle", "digest")
+        return (source / "a.txt").read_text()
+
+    def test_the_repository_comes_first(self):
+        self.assertEqual(self.fetch_commit(self.repository.as_uri(), self.commit), "second")
+        self.assertFalse(self.used_copy)
+
+    def test_the_copy_replaces_a_repository_that_is_gone(self):
+        self.assertEqual(self.fetch_commit(self.directory / "gone", self.commit), "second")
+        self.assertTrue(self.used_copy)
+
+    def test_a_copy_of_another_commit_is_refused(self):
+        with self.assertRaises((SystemExit, subprocess.CalledProcessError)):
+            self.fetch_commit(self.directory / "gone", "0" * 40)
+
+
 if __name__ == "__main__":
     unittest.main()
