@@ -687,6 +687,14 @@ class RepositoryTests(unittest.TestCase):
 
 
 class CompanionStreamTests(unittest.TestCase):
+    def test_a_changed_finding_covers_the_findings_of_companions(self):
+        def report(message):
+            return {"root": {"name": "File"}, "streams": [], "findings": [], "companions": [{"findings": [{"code": "a.b", "message": message}]}]}
+
+        change = {"changed": [{"scope": "finding", "code": "a.b", "fields": ["message"]}]}
+        self.assertEqual([], self.check(report("old"), report("new"), change))
+        self.assertTrue(self.check(report("old"), report("new"), {"changed": []}))
+
     def test_a_changed_stream_field_covers_the_streams_of_companions(self):
         def report(mode):
             return {"root": {"name": "File"}, "streams": [], "companions": [{"streams": [{"channelMode": mode}]}]}
