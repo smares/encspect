@@ -138,8 +138,8 @@ def read_problems(manifest, record):
 
 
 def default_files():
-    # The hand-built files of samples beyond the depth are whole coded streams, so FFmpeg reads them too.
-    return sorted(FIXTURES.glob("tak/external-*.tak")) + sorted(FIXTURES.glob("tak/built-samples-out-of-range-*.tak"))
+    # The hand-built files of samples beyond the depth and of fewer valid bits are whole coded streams, so FFmpeg reads them too.
+    return sorted(FIXTURES.glob("tak/external-*.tak")) + sorted(FIXTURES.glob("tak/built-samples-out-of-range-*.tak")) + sorted(FIXTURES.glob("tak/built-valid-bits-*.tak"))
 
 
 def manifest_of(path):

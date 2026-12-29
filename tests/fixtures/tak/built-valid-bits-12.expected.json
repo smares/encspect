@@ -138,5 +138,7 @@
   "script": "scripts/fixtures/make_tak_fixtures.py",
   "change": "the stored WAV header's fmt chunk is made extensible and states 12 valid bits of 16"
  },
- "description": "The stored WAV header's fmt chunk is made extensible and states 12 valid bits of 16."
+ "description": "The stored WAV header's fmt chunk is made extensible and states 12 valid bits of 16.",
+ "decoded_samples": 11024,
+ "decoded_pcm_md5": "dc76bbdadcf459bff752d2f4453b55f2"
 }

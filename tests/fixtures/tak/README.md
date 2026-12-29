@@ -61,7 +61,7 @@ Back to the [index of the folders](../README.md).
   - Alongside: [manifest](built-unknown-object.expected.json), [report](built-unknown-object.report.json), [decode golden](built-unknown-object.decode.json), [provenance](built-unknown-object.tak.provenance.json).
 - [`built-valid-bits-12.tak`](built-valid-bits-12.tak): TAK; hand-built from `external-preset-p2.tak` by `scripts/fixtures/make_tak_fixtures.py`: the stored WAV header's fmt chunk is made extensible and states 12 valid bits of 16.
   - The stored WAV header's fmt chunk is made extensible and states 12 valid bits of 16.
-  - Alongside: [manifest](built-valid-bits-12.expected.json), [report](built-valid-bits-12.report.json), [decode golden](built-valid-bits-12.decode.json), [provenance](built-valid-bits-12.tak.provenance.json).
+  - Alongside: [manifest](built-valid-bits-12.expected.json), [report](built-valid-bits-12.report.json), [decode golden](built-valid-bits-12.decode.json), [measurements](built-valid-bits-12.measure.json), [provenance](built-valid-bits-12.tak.provenance.json).
 
 ## Written by an encoder (42)
 

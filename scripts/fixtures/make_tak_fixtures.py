@@ -197,6 +197,10 @@ def main():
             result["decoded_samples"] = 1000
             # The decoders' canonical layout is signed, at 8 bits too (tak_decoded.py); the MD5 object is over WAVE's unsigned bytes.
             result["decoded_pcm_md5"] = digests[name]
+        elif name.startswith("built-valid-bits"):
+            # The frames are the source's, so the samples are.
+            original = json.loads((OUT / SOURCE.name.replace(".tak", ".expected.json")).read_text(encoding="utf-8"))
+            result["decoded_samples"], result["decoded_pcm_md5"] = original["decoded_samples"], original["decoded_pcm_md5"]
         (OUT / f"{name}.expected.json").write_text(json.dumps(result, indent=1, ensure_ascii=False) + "\n", encoding="utf-8")
         (OUT / f"{name}.tak.provenance.json").write_text(json.dumps({"source": f"written by {SCRIPT}" if name.startswith("built-samples") else f"{SOURCE.name} changed by {SCRIPT}", "change": what, "size": len(data)}, indent=1) + "\n", encoding="utf-8")
     print(f"Wrote {len(built)} files into {OUT}")
