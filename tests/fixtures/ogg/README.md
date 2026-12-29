@@ -579,7 +579,7 @@ Back to the [index of the folders](../README.md).
   - Alongside: [manifest](vorbis-packet-repeated.expected.json), [report](vorbis-packet-repeated.report.json), [decode golden](vorbis-packet-repeated.decode.json).
 - [`vorbis-residue-types-and-modes.ogg`](vorbis-residue-types-and-modes.ogg): Ogg; origin not recorded.
   - A stereo Vorbis stream of one second with what libvorbis' encoder does not write and Vorbis I allows: a codebook of 32 dimensions, three modes, residues of types 0, 1 and 2 and channels with floors and residues of their own. The floors and the codewords are seeded random numbers, so it sounds as noise.
-  - Alongside: [manifest](vorbis-residue-types-and-modes.expected.json).
+  - Alongside: [manifest](vorbis-residue-types-and-modes.expected.json), [report](vorbis-residue-types-and-modes.report.json), [decode golden](vorbis-residue-types-and-modes.decode.json).
 - [`vorbis-setup-invalid.ogg`](vorbis-setup-invalid.ogg): Ogg; origin not recorded.
   - No description yet.
   - Alongside: [manifest](vorbis-setup-invalid.expected.json), [report](vorbis-setup-invalid.report.json), [decode golden](vorbis-setup-invalid.decode.json).
