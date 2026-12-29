@@ -560,6 +560,16 @@ public static class MeasurementText
     public static string AllWithheldMessage(long withheld, long codedSamples, int rate) =>
         $"All {withheld.ToString(CultureInfo.InvariantCulture)} samples the decoder decoded{AllWithheldAmount(withheld, codedSamples, rate)} are withheld from the measurements (see the withheld samples by reason), so none of the stream is measured.";
 
+    public const string AllWithheldReasonStart = "every unit the decoder decoded was withheld from the measurements";
+
+    // Why nothing was measured in that stream.
+    public static string AllWithheldReason(long withheld, long codedSamples, int rate)
+    {
+        string amount = AllWithheldAmount(withheld, codedSamples, rate);
+        string detail = amount.Length == 0 ? string.Empty : $"{amount[2..^1]}; ";
+        return $"{AllWithheldReasonStart}, {withheld.ToString(CultureInfo.InvariantCulture)} {(withheld == 1 ? "sample" : "samples")} ({detail}the withheld counts say why); the rest of the stream's samples are counted as lost";
+    }
+
     // " (0.7 s, 83.3 % of the stream's coded samples)", as far as the rate and the whole are known.
     public static string AllWithheldAmount(long withheld, long codedSamples, int rate)
     {

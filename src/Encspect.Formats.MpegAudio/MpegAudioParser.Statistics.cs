@@ -118,7 +118,7 @@ public sealed partial class MpegAudioParser
             }
         }
 
-        int sampleRate = frames[region.First].Parsed.SampleRate;
+        int sampleRate = frames[FirstFrame(frames, region)].Parsed.SampleRate;
         if (SbrOf(region) is { IsMp3Pro: true } || PlusVOf(region) is { IsDoubled: true })
         {
             // The output of an MP3+V decoder of a half-rate stream and of an mp3PRO decoder has twice the core's rate and so twice its samples (docs/design/mp3pro.md, "Rate and samples in the report").

@@ -182,7 +182,7 @@ Each milestone is something a user can do that they could not do before.
   - Three fixtures made with it (its encoder info packet states 1.31.1), the encoder named with high confidence, and evidence that does not call it "unstable" for its odd minor version.
   - Its libmpcdec, which uses SIMD in the synthesis filter, compared with the decoder once: the same floating-point PCM on all 80 files it decodes. r495 stays the bit-exact reference.
   - Damaged files that crash earlier decoders, if some can be had, as an extra check.
-- **How much damage takes away:** Done (#PR). In 0.6 (the user, 2026-12-29). A count of lost or withheld samples is followed by its time and share, and the article on withheld samples says that what a player does with such a spot is up to it ([cli.md](cli.md)).
+- **How much damage takes away:** Done (#666). In 0.6 (the user, 2026-12-29). A count of lost or withheld samples is followed by its time and share, and the article on withheld samples says that what a player does with such a spot is up to it ([cli.md](cli.md)).
   - Not covered yet: in a cut mp3HD file the `Measured` line leaves out the lost samples past the last MP3 frame, which no gap marks; the `Lost Samples` statistic has them. In 0.6 or later with the lead's decision.
 - **Invalid combinations of MP3 extensions:** Done (#609). In 0.6 (the user, 2026-12-24).
 

@@ -673,7 +673,7 @@ public sealed partial class MpegAudioParser
         {
             node.Add(new Node("Lost Samples", start, length, StreamInfo.LostSamplesValue(Math.Min(samples, lost), samples, header.SampleRate, null))
             {
-                Description = StreamInfo.LostSamplesDescription,
+                Description = ExplainMp3Hd.StatLostSamples,
                 Topic = StreamInfo.LostSamplesTopic,
             });
         }

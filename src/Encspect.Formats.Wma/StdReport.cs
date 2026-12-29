@@ -6,6 +6,11 @@ namespace Encspect.Formats.Wma;
 // The statistics and the series over everything the stream's reader counted.
 internal static class StdReport
 {
+    // The samples before the trims, which a share of the lost ones is of: Coded Samples under Microsoft's rule; off it the samples and the
+    // first frames, which the decoder drops.
+    public static long CodedSamples(StdParameters p, StdStream stream, long samples) =>
+        stream.IsRuleApplicable ? stream.CodedSamples : samples > 0 ? samples + (StdDecodeFeed.DroppedFrames(p) * p.FrameLength) : 0;
+
     public static void AddStatistics(Node statistics, Node parent, StdParameters p, StdStream stream, long samples, double duration, double? averageBitrate, CodecConfiguration? configuration)
     {
         StdTotals totals = stream.Totals;
@@ -24,7 +29,7 @@ internal static class StdReport
         Add("Samples", NodeValue.Integer(samples, "samples"), stream.IsRuleApplicable ? StdText.StatSamplesDecoder : StdText.StatSamples);
         if (stream.LostSamples > 0)
         {
-            Add("Lost Samples", StreamInfo.LostSamplesValue(stream.LostSamples, stream.IsRuleApplicable ? stream.CodedSamples : samples, p.SampleRate), StreamInfo.LostSamplesDescription, topic: StreamInfo.LostSamplesTopic);
+            Add("Lost Samples", StreamInfo.LostSamplesValue(stream.LostSamples, CodedSamples(p, stream, samples), p.SampleRate), StreamInfo.LostSamplesDescription, topic: StreamInfo.LostSamplesTopic);
         }
 
         if (stream.IsRuleApplicable)

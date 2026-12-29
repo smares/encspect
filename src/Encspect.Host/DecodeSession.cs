@@ -504,7 +504,7 @@ internal sealed class DecodeSession : IDecodeSession
 
             if (record.Status == MeasurementStatus.Incomplete)
             {
-                record = record with { Reason = $"{Counts.Of(_framesNotDecoded, "frame was", "frames were")} not decoded, and the decoder delivered {_sink.Received.ToString("N0", CultureInfo.InvariantCulture)} samples against the {_decodedSamples.ToString("N0", CultureInfo.InvariantCulture)} it counted as decoded" };
+                record = record with { Reason = $"{Counts.Of(_framesNotDecoded, "frame was", "frames were")} not decoded, and the decoder delivered {_sink.Received.ToString(CultureInfo.InvariantCulture)} samples against the {_decodedSamples.ToString(CultureInfo.InvariantCulture)} it counted as decoded" };
             }
 
             // The record stays in the report, so its share of the memory bound stays reserved until the analysis ends.
@@ -569,7 +569,7 @@ internal sealed class DecodeSession : IDecodeSession
             record = new StreamMeasurements
             {
                 Status = MeasurementStatus.NotPossible,
-                Reason = $"every unit the decoder decoded was withheld from the measurements, {Counts.Of(counts.Total, "sample", "samples")} (the withheld counts say why); the rest of the stream's samples are counted as lost",
+                Reason = MeasurementText.AllWithheldReason(counts.Total, counts.Total + Math.Max(0, Math.Max(_setup.Samples ?? 0, _hasCodedRange ? _codedEnd : 0) - counts.Total), _setup.Format?.SampleRate ?? 0),
                 WithheldSamples = counts.Total,
                 WithheldByReason = counts,
                 LostSamples = Math.Max(0, Math.Max(_setup.Samples ?? 0, _hasCodedRange ? _codedEnd : 0) - counts.Total),

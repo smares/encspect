@@ -124,7 +124,7 @@ public sealed class WmaStandardParser : ICodecParser
             ChannelLayout = parameters.Channels == 1 ? ChannelLayouts.Mono : ChannelLayouts.Stereo,
             Samples = samples,
             LostSamples = stream.LostSamples,
-            CodedSamples = stream.IsRuleApplicable ? stream.CodedSamples : samples,
+            CodedSamples = StdReport.CodedSamples(parameters, stream, samples),
             Duration = duration,
             AverageBitrate = averageBitrate,
             IsVbr = stream.Distribution.IsVariable(configuration.IsVbr),
