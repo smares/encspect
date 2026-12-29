@@ -1771,7 +1771,7 @@
                                 },
                                 {
                                   "name": "SBR Data Rate",
-                                  "value": "3938 bit/s (3.1% of the stream's bits)",
+                                  "value": "3656 bit/s (2.9% of the stream's bits)",
                                   "offset": 628,
                                   "length": 2010
                                 },
@@ -1782,21 +1782,21 @@
                                   "children": [
                                     {
                                       "name": "Smallest",
-                                      "value": 10,
+                                      "value": 9,
                                       "unit": "bytes",
                                       "offset": 628,
                                       "length": 2010
                                     },
                                     {
                                       "name": "Most Common",
-                                      "value": 10,
+                                      "value": 9,
                                       "unit": "bytes",
                                       "offset": 628,
                                       "length": 2010
                                     },
                                     {
                                       "name": "Largest",
-                                      "value": 11,
+                                      "value": 10,
                                       "unit": "bytes",
                                       "offset": 628,
                                       "length": 2010
@@ -3914,12 +3914,12 @@
               2304
             ],
             "values": [
-              11,
               10,
-              11,
+              9,
               10,
-              11,
-              10
+              9,
+              10,
+              9
             ]
           },
           {
@@ -3932,7 +3932,7 @@
               0
             ],
             "values": [
-              63
+              59
             ]
           },
           {

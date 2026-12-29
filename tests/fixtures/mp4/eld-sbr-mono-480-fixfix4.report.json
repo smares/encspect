@@ -1750,7 +1750,7 @@
                                 },
                                 {
                                   "name": "SBR Data Rate",
-                                  "value": "5333 bit/s (4.3% of the stream's bits)",
+                                  "value": "5133 bit/s (4.1% of the stream's bits)",
                                   "offset": 616,
                                   "length": 932
                                 },
@@ -1768,14 +1768,14 @@
                                     },
                                     {
                                       "name": "Most Common",
-                                      "value": 16,
+                                      "value": 15,
                                       "unit": "bytes",
                                       "offset": 616,
                                       "length": 932
                                     },
                                     {
                                       "name": "Largest",
-                                      "value": 16,
+                                      "value": 15,
                                       "unit": "bytes",
                                       "offset": 616,
                                       "length": 932
@@ -2836,8 +2836,8 @@
             ],
             "values": [
               8,
-              16,
-              16
+              15,
+              15
             ]
           },
           {
@@ -2850,7 +2850,7 @@
               0
             ],
             "values": [
-              40
+              39
             ]
           },
           {

@@ -275,12 +275,12 @@ internal static partial class CodingStatistics
                 }
             }
 
-            if (tally.SbrBytes > 0)
+            if (tally.SbrBits > 0)
             {
-                // Over the duration of the access units that the bytes come from, at the core's rate, as mp3PRO's rate is over the frames that carry SBR data.
+                // Over the duration of the access units that the data comes from, at the core's rate, as mp3PRO's rate is over the frames that carry SBR data.
                 double seconds = (double)tally.SbrSizes.Values.Sum() * setup.FrameLength / setup.SampleRate;
-                long rate = (long)Math.Round(tally.SbrBytes * 8 / seconds, MidpointRounding.ToEven);
-                long share = RoundHalfEven(tally.SbrBytes * 1000, Math.Max(1, bytes));
+                long rate = (long)Math.Round(tally.SbrBits / seconds, MidpointRounding.ToEven);
+                long share = RoundHalfEven(tally.SbrBits * 1000, 8 * Math.Max(1, bytes));
                 sbr.Add(cover("SBR Data Rate", $"{Number(rate)} bit/s ({(share / 10.0).ToString("0.0", CultureInfo.InvariantCulture)}% of the stream's bits)", Explain.StatSbrDataRate, Topics.Sbr));
                 Node size = sbrSizeNode = sbr.Add(cover("SBR Data Size", null, Explain.StatSbrDataSize, Topics.Sbr));
                 size.Add(cover("Smallest", NodeValue.Integer(tally.SbrSizes.Keys.First(), "bytes"), Explain.StatSbrDataSize, null));

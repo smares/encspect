@@ -434,7 +434,7 @@ internal sealed class CodingRecorder(StreamSetup setup)
     private readonly LazySeries _sbrEnvelopes = new("SBR Envelopes", setup.IsUsac ? CodingCategories.SbrEnvelopesUsac : CodingCategories.SbrEnvelopes, "SBR channel");
     private readonly LazySeries _sbrDecisions = new("SBR Decisions", CodingCategories.SbrDecisions, "SBR payload");
     private SbrLists? _sbrLists;
-    private int _unitSbrBytes;
+    private int _unitSbrBits;
     private int _unitCrossover;
     private int _unitUpper;
     private int _unitEnvelopes;
@@ -756,8 +756,8 @@ internal sealed class CodingRecorder(StreamSetup setup)
         }
     }
 
-    // The bytes of one SBR extension payload of the unit, and the replicated range in Hz of the header in force (the highest of the unit's elements).
-    public void SbrSize(int bytes) => _unitSbrBytes += bytes;
+    // The bits of one SBR extension payload of the unit, and the replicated range in Hz of the header in force (the highest of the unit's elements).
+    public void SbrSize(int bits) => _unitSbrBits += bits;
 
     public void SbrEdges(int crossover, int upper)
     {
@@ -916,7 +916,7 @@ internal sealed class CodingRecorder(StreamSetup setup)
         _sbrFrameClasses.End(Count);
         _sbrEnvelopes.End(Count);
         _sbrDecisions.End(Count);
-        if (_sbrLists is null && (_unitSbrBytes > 0 || _unitCrossover > 0 || _unitUpper > 0 || _unitEnvelopes > 0))
+        if (_sbrLists is null && (_unitSbrBits > 0 || _unitCrossover > 0 || _unitUpper > 0 || _unitEnvelopes > 0))
         {
             _sbrLists = new();
         }
@@ -925,12 +925,12 @@ internal sealed class CodingRecorder(StreamSetup setup)
         {
             _sbrLists.Coupling.End(Count);
             _sbrLists.Inverse.End(Count);
-            _sbrLists.Size.End(Count, _unitSbrBytes > 0 ? _unitSbrBytes : -1);
+            _sbrLists.Size.End(Count, _unitSbrBits > 0 ? _unitSbrBits : -1);
             _sbrLists.Crossover.End(Count, _unitCrossover > 0 ? _unitCrossover : -1);
             _sbrLists.Upper.End(Count, _unitUpper > 0 ? _unitUpper : -1);
             _sbrLists.Delta.End(Count, _unitEnvelopes > 0 ? (int)CodingStatistics.RoundHalfEven(_unitTimeCoded * 1000L, _unitEnvelopes) : -1);
         }
-        _unitSbrBytes = 0;
+        _unitSbrBits = 0;
         _unitCrossover = 0;
         _unitUpper = 0;
         _unitEnvelopes = 0;
@@ -1145,7 +1145,7 @@ internal sealed class CodingRecorder(StreamSetup setup)
             }
         }
 
-        Sbr(_sbrLists?.Size, new ValueSeries("SBR Data Size", "bytes", Explain.SbrDataSizeSeries, GraphConcept.BitDistribution) { OverTime = Explain.SbrDataSizeOverTimeSeries, IsSummed = true }, nodes.SbrDataSize);
+        Sbr(_sbrLists?.Size, new ValueSeries("SBR Data Size", "bytes", Explain.SbrDataSizeSeries, GraphConcept.BitDistribution) { OverTime = Explain.SbrDataSizeOverTimeSeries, IsSummed = true, InBits = true }, nodes.SbrDataSize);
         Sbr(_sbrLists?.Crossover, new ValueSeries(SeriesQuantities.SbrCrossover, "Hz", Explain.SbrCrossoverSeries, GraphConcept.CodedBandwidth), nodes.SbrRange);
         Sbr(_sbrLists?.Upper, new ValueSeries("SBR Upper Edge", "Hz", Explain.SbrUpperEdgeSeries, GraphConcept.CodedBandwidth), nodes.SbrRange);
         Sbr(_sbrLists?.Delta, new ValueSeries("SBR Delta Coding", "%", Explain.SbrDeltaSeries, GraphConcept.None) { Divisor = 10, Range = ValueRange.Between(0, 100) }, nodes.SbrDelta);
@@ -1549,7 +1549,7 @@ internal sealed class CodingRecorder(StreamSetup setup)
 
             if (source[i] >= 0)
             {
-                values[n] = source[i] / kind.Divisor;
+                values[n] = kind.InBits ? Sbr.WholeBytes(source[i]) : source[i] / kind.Divisor;
                 if (own is not null)
                 {
                     own[n] = offsets.Span[i];
@@ -1598,7 +1598,7 @@ internal sealed class CodingRecorder(StreamSetup setup)
             if (figure >= 0)
             {
                 starts.Add(time.Starts.Span[interval]);
-                figures.Add(figure / kind.Divisor);
+                figures.Add(kind.InBits ? Sbr.WholeBytes(figure) : figure / kind.Divisor);
             }
         }
 
@@ -1615,7 +1615,7 @@ internal sealed class CodingRecorder(StreamSetup setup)
 }
 
 // What a numeric series of per-unit values is: its name, which is its quantity, its unit and description, the description of the series over time (null where there is none), whether an
-// interval of that one sums the values, and the divisor that turns a stored integer into the series' value.
+// interval of that one sums the values, and the divisor that turns a stored integer into the series' value, or that the values are bits shown as bytes (a sum is rounded once).
 internal sealed record ValueSeries(string Name, string Unit, string Description, GraphConcept Concept)
 {
     public string? OverTime { get; init; }
@@ -1623,6 +1623,8 @@ internal sealed record ValueSeries(string Name, string Unit, string Description,
     public bool IsSummed { get; init; }
 
     public double Divisor { get; init; } = 1;
+
+    public bool InBits { get; init; }
 
     public ValueRange? Range { get; init; }
 }
