@@ -184,6 +184,14 @@ def stream_bytes(found, entry, url=URL):
     return data
 
 
+def verified_bytes(found, entry):
+    """stream_bytes, stopping where what was fetched is not the manifest's stream."""
+    data = stream_bytes(found, entry)
+    if hashlib.sha256(data).hexdigest() != entry["sha256"]:
+        raise SystemExit(f"{entry['file']}: SHA-256 differs from the manifest's")
+    return data
+
+
 def structure_command(found, cli, only, seconds, record=False):
     document = json.loads(MANIFEST.read_text(encoding="utf-8"))
     started = time.monotonic()
@@ -228,7 +236,7 @@ def structure_command(found, cli, only, seconds, record=False):
 def main():
     parser = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     parser.add_argument("command", choices=["list", "manifest", "structure"])
-    parser.add_argument("--cli", default=str(ROOT / "src/Encspect.Cli/bin/Release/net10.0/encspect"))
+    parser.add_argument("--cli", default=str(ROOT / "src/Encspect.Cli/bin/Release/net11.0/encspect"))
     parser.add_argument("--only", default="")
     parser.add_argument("--seconds", type=float, default=0)
     parser.add_argument("--record", action="store_true", help="write the findings the analysis gives into the manifest (for a stream whose findings are explained)")

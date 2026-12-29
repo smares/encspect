@@ -4,7 +4,7 @@
 
     crosscheck_speex_pcm.py [--pcmdump CMD] [--keep DIR] [--work DIR] [FILE ...]
 
-CMD runs a built tests/Encspect.PcmDump, for example "dotnet tests/Encspect.PcmDump/bin/Release/net10.0/Encspect.PcmDump.dll" (the default is that path relative to
+CMD runs a built tests/Encspect.PcmDump, for example "dotnet tests/Encspect.PcmDump/bin/Release/net11.0/Encspect.PcmDump.dll" (the default is that path relative to
 the repository). With no FILE the script takes every Speex file of tests/fixtures/ogg.
 
 For each file:
@@ -36,7 +36,7 @@ import work_folder  # noqa: E402
 
 ROOT = HERE.parents[1]
 FIXTURES = ROOT / "tests" / "fixtures" / "ogg"
-DEFAULT_PCMDUMP = "dotnet " + str(ROOT / "tests" / "Encspect.PcmDump" / "bin" / "Release" / "net10.0" / "Encspect.PcmDump.dll")
+DEFAULT_PCMDUMP = "dotnet " + str(ROOT / "tests" / "Encspect.PcmDump" / "bin" / "Release" / "net11.0" / "Encspect.PcmDump.dll")
 
 # The positions [first, end) that one side has and the other does not, by file and stream index: {"only-analyzer": [...], "only-reference": [...]}. Each is a decision of the
 # analyzer's, not of the decoder:

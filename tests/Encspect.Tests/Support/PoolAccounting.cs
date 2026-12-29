@@ -9,7 +9,7 @@ namespace Encspect.Tests.Support;
 // The bytes the shared array pools (ArrayPool<T>.Shared) have dropped since the accounting started (with the first memory test), which the
 // memory tests add to every reading of the live heap (MemoryTestBase.Collected): a dropped array reads as if it were still there, so the
 // difference of two readings does not depend on when a pool drops one. A pool keeps the arrays returned to it and drops them at a full
-// collection when its clock says so (System.Private.CoreLib's SharedArrayPool<T>.Trim, .NET 10: an array kept for a thread 30 s after the
+// collection when its clock says so (System.Private.CoreLib's SharedArrayPool<T>.Trim: an array kept for a thread 30 s after the
 // first full collection that saw it, 15 s under medium memory pressure, at every full collection under high; one kept for all threads 60 s,
 // then one every 15 s, or after 10 s under high pressure), and drops a returned array at once when the per-core stack it would go to is full.
 // An array returned and dropped between two readings was in neither and is still added to the later one. Under low pressure that needs

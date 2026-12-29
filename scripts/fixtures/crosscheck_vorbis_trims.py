@@ -4,7 +4,7 @@
 
     crosscheck_vorbis_trims.py [--cli CMD] [--ffmpeg PATH] [FILE ...]
 
-CMD runs the built CLI, for example "dotnet src/Encspect.Cli/bin/Release/net10.0/encspect.dll" (the default is that path relative to the repository). With no FILE
+CMD runs the built CLI, for example "dotnet src/Encspect.Cli/bin/Release/net11.0/encspect.dll" (the default is that path relative to the repository). With no FILE
 the script takes every Vorbis file of tests/fixtures/ogg and tests/fixtures/matroska whose only audio stream is one Vorbis stream.
 
 For each file the analyzer's `--measure` figure "samples" (what its measurements keep after the start and end trimming, Matroska's DiscardPadding and Gap Trimming) is
@@ -31,7 +31,7 @@ import vorbis_tool
 HERE = pathlib.Path(__file__).resolve().parent
 ROOT = HERE.parents[1]
 FIXTURES = ROOT / "tests" / "fixtures"
-DEFAULT_CLI = "dotnet " + str(ROOT / "src" / "Encspect.Cli" / "bin" / "Release" / "net10.0" / "encspect.dll")
+DEFAULT_CLI = "dotnet " + str(ROOT / "src" / "Encspect.Cli" / "bin" / "Release" / "net11.0" / "encspect.dll")
 
 # Files where a reference's count is known to differ from the analyzer's, by reference, with what is known. Printed as OPEN; not a failure.
 DIFFERENT = {

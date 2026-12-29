@@ -17,7 +17,7 @@ internal static class VoiceReport
     // "N things (P.P%)": the share of the total with one place, rounded to even on ties, 0 for a total of 0.
     public static string Share(long count, long total, string singular, string plural)
     {
-        double percent = total == 0 ? 0 : Math.Round(count * 100.0 / total, 1, MidpointRounding.ToEven);
+        double percent = total == 0 ? 0 : DecimalRounding.Round(count * 100.0 / total, 1);
         return $"{Count(count, singular, plural)} ({percent.ToString("F1", CultureInfo.InvariantCulture)}%)";
     }
 
@@ -194,7 +194,7 @@ internal static class VoiceReport
             }
 
             x.Add(s);
-            y.Add(Math.Round(bits * (double)rate / samples / 1000, 1, MidpointRounding.ToEven));
+            y.Add(DecimalRounding.Round(bits * (double)rate / samples / 1000, 1));
         }
 
         var perSuperframe = new Series("Bitrate", "kbps", SeriesAxis.FrameOffset, offsets, bitrates)

@@ -379,8 +379,8 @@ public sealed class ReleaseWorkflowTests
         Assert.Contains($"package, version {pin["runtime"]}.", notices, StringComparison.Ordinal);
         Assert.Contains($"| .NET runtime and base class libraries | {pin["runtime"]} |", notices, StringComparison.Ordinal);
 
-        // CI stays on the newest 10.0 SDK.
-        Assert.Contains("dotnet-version: 10.0.x", File.ReadAllText(Path.Combine(Root, ".github", "workflows", "ci.yml")), StringComparison.Ordinal);
+        // CI stays on the newest 11.0 SDK.
+        Assert.Contains("dotnet-version: 11.0.x", File.ReadAllText(Path.Combine(Root, ".github", "workflows", "ci.yml")), StringComparison.Ordinal);
     }
 
     [Fact]

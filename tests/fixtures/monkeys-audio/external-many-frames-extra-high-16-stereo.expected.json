@@ -1,0 +1,323 @@
+{
+ "length": 115696,
+ "descriptor": {
+  "version": 3990,
+  "program": 13420,
+  "descriptor_bytes": 52,
+  "header_bytes": 24,
+  "seek_table_bytes": 80,
+  "header_data_bytes": 44,
+  "frame_data_bytes": 115496,
+  "terminating_bytes": 0,
+  "md5": "72f5c9b231a49272de929aba28934a25",
+  "md5_computed": "72f5c9b231a49272de929aba28934a25"
+ },
+ "header": {
+  "level": 4000,
+  "flags": 0,
+  "blocks_per_frame": 4096,
+  "final_frame_blocks": 4096,
+  "total_frames": 20,
+  "bits_per_sample": 16,
+  "channels": 2,
+  "sample_rate": 44100
+ },
+ "seek_entries": 20,
+ "frames": [
+  {
+   "index": 0,
+   "offset": 200,
+   "length": 3976,
+   "samples": 4096,
+   "crc": "0x7D190B3F",
+   "special": null,
+   "start": 0,
+   "end": 3976
+  },
+  {
+   "index": 1,
+   "offset": 4176,
+   "length": 3868,
+   "samples": 4096,
+   "crc": "0x76C5D663",
+   "special": null,
+   "start": 3976,
+   "end": 7844
+  },
+  {
+   "index": 2,
+   "offset": 8044,
+   "length": 2816,
+   "samples": 4096,
+   "crc": "0x4F27E06C",
+   "special": null,
+   "start": 7844,
+   "end": 10660
+  },
+  {
+   "index": 3,
+   "offset": 10860,
+   "length": 3332,
+   "samples": 4096,
+   "crc": "0x2063CFFA",
+   "special": null,
+   "start": 10660,
+   "end": 13992
+  },
+  {
+   "index": 4,
+   "offset": 14192,
+   "length": 4100,
+   "samples": 4096,
+   "crc": "0x76F4C844",
+   "special": null,
+   "start": 13992,
+   "end": 18092
+  },
+  {
+   "index": 5,
+   "offset": 18292,
+   "length": 3416,
+   "samples": 4096,
+   "crc": "0x5179B75C",
+   "special": null,
+   "start": 18092,
+   "end": 21508
+  },
+  {
+   "index": 6,
+   "offset": 21708,
+   "length": 2700,
+   "samples": 4096,
+   "crc": "0x4AFB5FF9",
+   "special": null,
+   "start": 21508,
+   "end": 24208
+  },
+  {
+   "index": 7,
+   "offset": 24408,
+   "length": 3848,
+   "samples": 4096,
+   "crc": "0x629FEEE7",
+   "special": null,
+   "start": 24208,
+   "end": 28056
+  },
+  {
+   "index": 8,
+   "offset": 28256,
+   "length": 3956,
+   "samples": 4096,
+   "crc": "0x7D93F4A4",
+   "special": null,
+   "start": 28056,
+   "end": 32012
+  },
+  {
+   "index": 9,
+   "offset": 32212,
+   "length": 2968,
+   "samples": 4096,
+   "crc": "0x1FE5D814",
+   "special": null,
+   "start": 32012,
+   "end": 34980
+  },
+  {
+   "index": 10,
+   "offset": 35180,
+   "length": 3096,
+   "samples": 4096,
+   "crc": "0x37F48C71",
+   "special": null,
+   "start": 34980,
+   "end": 38076
+  },
+  {
+   "index": 11,
+   "offset": 38276,
+   "length": 4044,
+   "samples": 4096,
+   "crc": "0x5DAB3884",
+   "special": null,
+   "start": 38076,
+   "end": 42120
+  },
+  {
+   "index": 12,
+   "offset": 42320,
+   "length": 3668,
+   "samples": 4096,
+   "crc": "0x1C7E3B8F",
+   "special": null,
+   "start": 42120,
+   "end": 45788
+  },
+  {
+   "index": 13,
+   "offset": 45988,
+   "length": 2716,
+   "samples": 4096,
+   "crc": "0x4B98A355",
+   "special": null,
+   "start": 45788,
+   "end": 48504
+  },
+  {
+   "index": 14,
+   "offset": 48704,
+   "length": 3648,
+   "samples": 4096,
+   "crc": "0x6E1F5CEB",
+   "special": null,
+   "start": 48504,
+   "end": 52152
+  },
+  {
+   "index": 15,
+   "offset": 52352,
+   "length": 4052,
+   "samples": 4096,
+   "crc": "0x56941475",
+   "special": null,
+   "start": 52152,
+   "end": 56204
+  },
+  {
+   "index": 16,
+   "offset": 56404,
+   "length": 14824,
+   "samples": 4096,
+   "crc": "0x0AD2EE40",
+   "special": null,
+   "start": 56204,
+   "end": 71028
+  },
+  {
+   "index": 17,
+   "offset": 71228,
+   "length": 14832,
+   "samples": 4096,
+   "crc": "0x7E2572FD",
+   "special": null,
+   "start": 71028,
+   "end": 85860
+  },
+  {
+   "index": 18,
+   "offset": 86060,
+   "length": 14820,
+   "samples": 4096,
+   "crc": "0x0ECE5C2C",
+   "special": null,
+   "start": 85860,
+   "end": 100680
+  },
+  {
+   "index": 19,
+   "offset": 100880,
+   "length": 14816,
+   "samples": 4096,
+   "crc": "0x14B371C4",
+   "special": null,
+   "start": 100680,
+   "end": 115496
+  }
+ ],
+ "stream_infos": [
+  {
+   "codec": "Monkey's Audio",
+   "layout": [
+    "front left",
+    "front right"
+   ],
+   "sample_rate": 44100,
+   "channels": 2,
+   "channel_mode": "Joint stereo",
+   "samples": 81920,
+   "lost_samples": 0,
+   "duration": 1.8575963718820863,
+   "bits_per_sample": 16,
+   "average_bitrate": 497.399765625,
+   "encoder": "Monkey's Audio 13.42"
+  }
+ ],
+ "decoded_samples": 81920,
+ "pcm_samples": 81920,
+ "verification": {
+  "default": {
+   "isVerified": null,
+   "decoding": "notRequested",
+   "checksums": [
+    {
+     "name": "descriptor MD5",
+     "covers": "codedData",
+     "coversAllAudio": true,
+     "stored": 1,
+     "checked": 1,
+     "failed": 0
+    },
+    {
+     "name": "frame CRC-32",
+     "covers": "decodedAudio",
+     "coversAllAudio": true,
+     "stored": 20,
+     "checked": 0,
+     "failed": 0
+    }
+   ]
+  },
+  "verify": {
+   "isVerified": true,
+   "decoding": "decoded",
+   "checksums": [
+    {
+     "name": "descriptor MD5",
+     "covers": "codedData",
+     "coversAllAudio": true,
+     "stored": 1,
+     "checked": 1,
+     "failed": 0
+    },
+    {
+     "name": "frame CRC-32",
+     "covers": "decodedAudio",
+     "coversAllAudio": true,
+     "stored": 20,
+     "checked": 20,
+     "failed": 0
+    }
+   ]
+  }
+ },
+ "decode_findings": [],
+ "regions": [
+  {
+   "name": "Monkey's Audio",
+   "offset": 0,
+   "length": 115696
+  }
+ ],
+ "encoder": {
+  "tool": "mac, the console tool of the Monkey's Audio SDK 13.44, built from MAC_1344_SDK.zip, a frame at a time, put together by monkeys_audio_model.py",
+  "arguments": [
+   "-c4000"
+  ],
+  "input": {
+   "kind": "wav",
+   "signal": "music",
+   "rate": 44100,
+   "channels": 2,
+   "bits": 16,
+   "samples": 81920
+  }
+ },
+ "findings": [],
+ "decoded_pcm_md5": "d6c79f4a420c4dbb81ac75ba67177dae",
+ "crosscheck": {
+  "mac_verify": true,
+  "samples": 81920
+ },
+ "description": "20 frames of 4,096 samples each, 16-bit stereo at compression level 4000, each frame of another stretch of the signal: what a damaged frame does to the frames after it can be seen (MeasuredBoundTests)."
+}

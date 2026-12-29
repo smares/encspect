@@ -991,7 +991,7 @@ internal static class Sv8Parser
         int build = f.Data[3];
         Node version = f.Bytes("Encoder Version", 1, 3, $"{major}.{minor}.{build}", Explain.Sv8EncoderVersion, Topics.EncoderDetection);
         version.Add(new Node("Major", f.Offset + 1, 1, NodeValue.Integer(major)) { Description = Explain.VersionMajor });
-        version.Add(new Node("Minor", f.Offset + 2, 1, NodeValue.Integer(minor)) { Description = Explain.VersionMinor });
+        version.Add(new Node("Minor", f.Offset + 2, 1, NodeValue.Integer(minor)) { Description = (major, minor, build) == (1, 31, 1) ? Explain.VersionMinor131 : Explain.VersionMinor });
         version.Add(new Node("Build", f.Offset + 3, 1, NodeValue.Integer(build)) { Description = Explain.VersionBuild });
         version.Add(new Node("Name", f.Offset + 1, 3, MusepackEncoder.Sv8Name(major, minor, build)) { Description = Explain.VersionName });
         state.EncoderVersion ??= ((major, minor, build), WithoutChildren(version));

@@ -249,7 +249,7 @@ public sealed partial class SpeexParser
         private double PacketBitrate(int bytes) => bytes * 8.0 * Rate / SamplesPerPacket / 1000;
 
         private static string Share(long count, long total, string singular, string plural) =>
-            $"{Count(count, singular, plural)} ({Math.Round(count * 100.0 / total, 1, MidpointRounding.ToEven).ToString("F1", CultureInfo.InvariantCulture)}%)";
+            $"{Count(count, singular, plural)} ({DecimalRounding.Round(count * 100.0 / total, 1).ToString("F1", CultureInfo.InvariantCulture)}%)";
 
         private Node? AddPackets()
         {
@@ -315,7 +315,7 @@ public sealed partial class SpeexParser
 
             double[] starts = Enumerable.Range(0, seconds.Count).Select(s => (double)s).ToArray();
             double[] rates = seconds
-                .Select(s => s.Packets > 0 ? Math.Round(s.Bits * (double)Rate / (s.Packets * perPacket) / 1000, 1, MidpointRounding.ToEven) : 0)
+                .Select(s => s.Packets > 0 ? DecimalRounding.Round(s.Bits * (double)Rate / (s.Packets * perPacket) / 1000, 1) : 0)
                 .ToArray();
             var bitrate = new Series("Bitrate", "kbps", SeriesAxis.FrameOffset, offsets, bitrates) { Description = SeriesText.Bitrate, Concept = GraphConcept.BitDistribution, Quantity = "Bitrate" };
             List<Series> series = perSecond ? [bitrate, new("Bitrate Over Time", "kbps", SeriesAxis.Seconds, starts, rates, distribution) { Description = SeriesText.BitrateOverTime, Concept = GraphConcept.BitDistribution, Quantity = "Bitrate" }] : [bitrate];

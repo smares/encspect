@@ -410,7 +410,7 @@ internal sealed class DtsStream(StreamKey key, int firstFrame)
                 int count = Figures.StereoCounts[code];
                 if (count > 0)
                 {
-                    double percent = Math.Round(count * 100.0 / Figures.StereoUnits, 1, MidpointRounding.ToEven);
+                    double percent = DecimalRounding.Round(count * 100.0 / Figures.StereoUnits, 1);
                     Category category = StreamFigures.StereoCodings[code];
                     stereo.Add(cover(category.Name, $"{count} {(count == 1 ? "frame" : "frames")} ({percent.ToString("F1", System.Globalization.CultureInfo.InvariantCulture)}%)", NodeKind.Detail, category.Description, null));
                 }

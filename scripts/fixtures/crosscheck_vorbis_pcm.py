@@ -4,7 +4,7 @@
 
     crosscheck_vorbis_pcm.py [--pcmdump CMD] [--ffmpeg PATH] [--keep DIR] [FILE ...]
 
-CMD runs a built tests/Encspect.PcmDump, for example "dotnet tests/Encspect.PcmDump/bin/Release/net10.0/Encspect.PcmDump.dll" (the default is that path relative to
+CMD runs a built tests/Encspect.PcmDump, for example "dotnet tests/Encspect.PcmDump/bin/Release/net11.0/Encspect.PcmDump.dll" (the default is that path relative to
 the repository). With no FILE the script takes every Ogg file of tests/fixtures/ogg whose first stream is Vorbis.
 
 For each file:
@@ -45,7 +45,7 @@ import vorbis_walk  # noqa: E402
 
 ROOT = HERE.parents[1]
 FIXTURES = ROOT / "tests" / "fixtures"
-DEFAULT_PCMDUMP = "dotnet " + str(ROOT / "tests" / "Encspect.PcmDump" / "bin" / "Release" / "net10.0" / "Encspect.PcmDump.dll")
+DEFAULT_PCMDUMP = "dotnet " + str(ROOT / "tests" / "Encspect.PcmDump" / "bin" / "Release" / "net11.0" / "Encspect.PcmDump.dll")
 
 # The positions only one side has in the fixtures where they differ, by file. vorbis-cut-last-packet.ogg: the file ends inside its last page, whose whole packets the analyzer
 # decodes and libogg drops with the page (the analyzer's own count, 26,816 to 39,936, is the packets of that page). vorbis-end-page-repeated.ogg: libogg reports a hole at the

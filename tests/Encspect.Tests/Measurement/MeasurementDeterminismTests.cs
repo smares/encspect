@@ -686,17 +686,16 @@ public class MeasurementDeterminismTests
         || ((parent.StartsWith("System.Runtime.Intrinsics.", StringComparison.Ordinal) || parent.StartsWith("System.Numerics.", StringComparison.Ordinal)) && name is "Sum" or "Dot")
         || parent == "System.Numerics.Complex"
         || parent is "System.Numerics.Vector`1" or "System.Numerics.Vector"
-        || (parent == "System.MemoryExtensions" && name is "Sum" or "Max" or "Min")
         || (parent == "System.Buffers.ArrayPool`1" && name == "get_Shared");
 
-    // The reductions of System.Linq.Enumerable. Whether one is banned depends on its signature: a sum, maximum, minimum or fold over integers is exact in
+    // The reductions of System.Linq.Enumerable and of System.MemoryExtensions (.NET 11's Max and Min over a span, which an array binds to). Whether one is banned depends on its signature: a sum, maximum, minimum or fold over integers is exact in
     // any order and stays allowed; one whose result, parameters or type arguments hold float, double or Half is a floating-point reduction.
     private static readonly HashSet<string> BannedLinq = ["Sum", "Average", "Max", "Min", "Aggregate", "MaxBy", "MinBy"];
 
     private static readonly System.Text.RegularExpressions.Regex FloatingType = new(@"\b(Double|Single)\b|System\.Half\b", System.Text.RegularExpressions.RegexOptions.CultureInvariant);
 
     internal static bool IsBannedReduction(string parent, string name, Func<IEnumerable<string>> types) =>
-        parent == "System.Linq.Enumerable" && BannedLinq.Contains(name) && types().Any(t => FloatingType.IsMatch(t));
+        parent is "System.Linq.Enumerable" or "System.MemoryExtensions" && BannedLinq.Contains(name) && types().Any(t => FloatingType.IsMatch(t));
 
     // Renders a signature's types in full (System.Func`2<Int32,Double>) so that a floating-point type anywhere in it shows.
     private sealed class FullNameProvider(MetadataReader md) : System.Reflection.Metadata.ISignatureTypeProvider<string, object?>
@@ -1043,7 +1042,7 @@ public class MeasurementDeterminismTests
         IReadOnlyList<string> reductions = BannedCalls(typeof(MeasurementDeterminismTests).Assembly, owner => owner is "Encspect.Tests.Measurement.BannedReductions" or "Encspect.Tests.Measurement.AllowedReductions");
         foreach (string method in new[] { "SumOfDoubles", "SumOfFloats", "SumBySelectorToDouble", "MaxOfDoubles", "MaxBySelectorToDouble", "MinOfHalves", "AverageOfIntegers", "AggregateOfDoubles", "MaxByDoubleKey", "MinOfFloatsBySelector" })
         {
-            Assert.Contains(reductions, f => f.Contains($"BannedReductions::{method} calls System.Linq.Enumerable.", StringComparison.Ordinal));
+            Assert.Contains(reductions, f => f.Contains($"BannedReductions::{method} calls System.", StringComparison.Ordinal));
         }
 
         Assert.DoesNotContain(reductions, f => f.Contains("AllowedReductions::", StringComparison.Ordinal));
