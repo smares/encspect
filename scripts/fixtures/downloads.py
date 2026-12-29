@@ -20,6 +20,7 @@ import re
 import shutil
 import subprocess
 import tempfile
+import typing
 import sys
 import time
 
@@ -259,12 +260,32 @@ def fetch(addresses, digest, path, sleep=time.sleep):
     raise SystemExit(f"{path.name}: no address serves the file with SHA-256 {digest}: {'; '.join(f'{a}: {e[1]}' for a, e in errors.items())}")
 
 
-def fetch_commit(source, repository, commit, bundle, digest):
-    """Makes the folder source hold the tree of a git repository at commit, with that commit as the only history. Where the repository
-    does not serve it, it comes from the private repository's copy: bundle, the path of a git bundle of the commit alone (branch
-    "pinned"), with SHA-256 digest. Either way git checks the whole tree against the commit."""
+class Pin(typing.NamedTuple):
+    """A source fetched from git by its commit, with the private repository's copy of it (fetch_commit)."""
+
+    repository: str | list[str]
+    commit: str
+    bundle: str  # the copy's path in the private repository
+    digest: str
+    tag: str | None = None  # set where the build reads the tag (git describe)
+
+    def fetch(self, source):
+        fetch_commit(source, self.repository, self.commit, self.bundle, self.digest, self.tag)
+
+
+def pin(folder, name, repository, commit, digest, tag=None):
+    """A Pin whose copy is mirrors/tools/<folder>/<name>-<commit>.bundle, the commit cut to 12 digits."""
+    return Pin(repository, commit, f"mirrors/tools/{folder}/{name}-{commit[:12]}.bundle", digest, tag)
+
+
+def fetch_commit(source, repository, commit, bundle, digest, tag=None):
+    """Makes the folder source hold the tree of a git repository at commit, with that commit as the only history. repository may be a
+    list, tried in order; with tag, the tag is fetched too. Where no repository serves them, they come from the private repository's copy:
+    bundle, the path of a git bundle of the commit (branch "pinned") and the tag, with SHA-256 digest. Either way git checks the whole tree
+    against the commit."""
     def git(*arguments, **options):
-        return subprocess.run(["git", "-C", str(source), *arguments], text=True, env=os.environ | {"GIT_TERMINAL_PROMPT": "0"}, **options)
+        return subprocess.run(["git", "-C", str(source), *arguments], text=True,
+                              env=os.environ | {"GIT_TERMINAL_PROMPT": "0", "GIT_LFS_SKIP_SMUDGE": "1"}, **options)
 
     # A run that was stopped can leave half a checkout.
     if not (source / ".git").exists() or git("rev-parse", "--verify", "-q", "HEAD", capture_output=True).stdout.strip() != commit:
@@ -272,19 +293,25 @@ def fetch_commit(source, repository, commit, bundle, digest):
             shutil.rmtree(source)
         source.mkdir(parents=True)
         git("init", "-q", check=True)
-        public = git("fetch", "-q", "--depth", "1", repository, commit, stderr=subprocess.PIPE)
-        if public.returncode != 0:
+        tags = [f"+refs/tags/{tag}:refs/tags/{tag}"] if tag else []
+        failures = []
+        for address in [repository] if isinstance(repository, (str, pathlib.Path)) else repository:
+            public = git("fetch", "-q", "--depth", "1", "--no-tags", str(address), commit, *tags, stderr=subprocess.PIPE)
+            if public.returncode == 0:
+                break
+            failures.append(f"{address} {commit}: {public.stderr.strip()}")
+        else:
             copy = source / ".git" / "pinned.bundle"
             try:
                 fetch([private(bundle)], digest, copy)
             except SystemExit as error:
-                raise SystemExit(f"{repository} {commit}: {public.stderr.strip()}; and the private copy: {error}") from None
-            print(f"{source.name}: fetched from the private copy after {repository}: {public.stderr.strip()}", file=sys.stderr)
+                raise SystemExit(f"{'; '.join(failures)}; and the private copy: {error}") from None
+            print(f"{source.name}: fetched from the private copy after {'; '.join(failures)}", file=sys.stderr)
             # A bundle cannot say that the commit's parents are left out on purpose; the shallow file does.
             (source / ".git" / "shallow").write_text(commit + "\n")
-            git("fetch", "-q", str(copy), "refs/heads/pinned", check=True)
+            git("fetch", "-q", "--no-tags", str(copy), "refs/heads/pinned", *tags, check=True)
             copy.unlink()  # the folder may go to the public Actions cache
-        git("checkout", "-q", "--detach", "FETCH_HEAD", check=True)
+        git("checkout", "-q", "--detach", commit, check=True)
     head = git("rev-parse", "HEAD", capture_output=True, check=True).stdout.strip()
     if head != commit:
         raise SystemExit(f"{source} is at {head}, not the pinned commit {commit}.")

@@ -42,12 +42,15 @@ import check_usac_samples
 import check_wma_samples
 import check_wmavoice_samples
 import conformance_mpeg_audio
+import crosscheck_ac3_oxideav
 import dashif_systems
 import downloads
 import dts_specs
 import ebur128_tool
+import exhale_tool
 import faac_tool
 import faad_trace_tool
+import fdk_tool
 import ffmpeg_sources
 import ffmpeg91_tool
 import ffmpeg_tool
@@ -103,8 +106,30 @@ ROOT = pathlib.Path(__file__).resolve().parents[2]
 ARCHIVE_PAUSE = 5
 
 
-# What the pipeline builds from a git repository: a commit, and a git bundle of it in the private repository.
-COMMIT_TOOLS = (alac_tool, libxaac_tool, faad_trace_tool, ebur128_tool)
+def commits():
+    """(name, repository, commit) of what is fetched by commit and checked by asking the repository for it."""
+    for tool in (alac_tool, libxaac_tool, faad_trace_tool, ebur128_tool, lossywav_tool, oxideav_mp3_tool, flame_tool, r8brain_tool):
+        yield tool.NAME, tool.REPOSITORY, tool.COMMIT
+    for part, (repository, commit, *_) in third_decoders_oxideav.CRATES.items():
+        yield f"oxideav-{part}", repository, commit
+    yield "oxideav-ac3", crosscheck_ac3_oxideav.REPOSITORY, crosscheck_ac3_oxideav.COMMIT
+    for release, (commit, _) in fdk_tool.FDK_RELEASES.items():
+        yield "fdk-aac" if release == "v2.0.2" else f"fdk-aac-{release}", fdk_tool.FDK_REPOSITORY, commit
+    yield "fdkaac", fdk_tool.FDKAAC_REPOSITORY, fdk_tool.FDKAAC_COMMIT
+    yield "hmp3", helix_tool.REPOSITORY, helix_tool.COMMIT
+    yield helix_tool.A1_NAME, helix_tool.A1_REPOSITORY, helix_tool.A1_COMMIT
+    yield "exhale", exhale_tool.REPOSITORY, exhale_tool.COMMIT
+    for tag, commit in aotuv_tool.TAGS.values():
+        yield f"vorbis_aotuv-{tag}", aotuv_tool.REPOSITORY, commit
+
+
+def git_copies():
+    """The private repository's git bundles (downloads.Pin) of everything commits() and the tags name."""
+    for tool in (alac_tool, libxaac_tool, faad_trace_tool, ebur128_tool):
+        yield downloads.Pin(tool.REPOSITORY, tool.COMMIT, tool.BUNDLE_PATH, tool.BUNDLE_SHA256)
+    for tool in (faac_tool, xiph_tool, aotuv_tool, lamex_tool, lossywav_tool, oxideav_mp3_tool, crosscheck_ac3_oxideav, flame_tool,
+                 third_decoders_oxideav, fdk_tool, r8brain_tool, helix_tool, exhale_tool):
+        yield from tool.pins()
 
 
 def sources():
@@ -161,8 +186,10 @@ def sources():
     yield "plusv110-win32bin.zip", plusv_tool.SHA256, plusv_tool.ADDRESSES
     for release in blade_tool.RELEASES.values():
         yield release["archive"], release["sha256"], blade_tool.addresses(release)
-    for tool in COMMIT_TOOLS:
-        yield tool.BUNDLE, tool.BUNDLE_SHA256, [downloads.private(tool.BUNDLE_PATH)]
+    for copy in git_copies():
+        yield copy.bundle.rsplit("/", 1)[1], copy.digest, [downloads.private(copy.bundle)]
+    for version in old_lame_tool.SVN_TREES:
+        yield old_lame_tool.svn_copy(version)
     yield "helix_mp3enc_5.0r11.tar.gz", helix_tool.R11_SHA256, helix_tool.R11_ADDRESSES
     yield musopen_tool.ARCHIVE, musopen_tool.SHA256, musopen_tool.ADDRESSES
     yield "gogo3.12.zip", gogo_tool.SHA256, gogo_tool.ADDRESSES
@@ -228,7 +255,7 @@ def member_name(member):
 def entries():
     """(kind, name, SHA-256 or commit, address) of everything the full run checks: "download" for a file,
     "member" for a file of FFmpeg's release that must be in the archive (the archive's digest and address),
-    "svn" for a LAME tree (its digest is the tree digest), "tag" for a FAAC tag in one repository or a libvorbis tag, "commit" for the commit of Apple's ALAC source, of lossyWAV for POSIX and of the Helix A1 fork."""
+    "svn" for a LAME tree (its digest is the tree digest), "tag" for a FAAC tag in one repository or a libvorbis tag, "commit" for a source fetched by its commit."""
     for name, digest, addresses in sources():
         for address in addresses:
             yield "download", name, digest, address
@@ -243,15 +270,8 @@ def entries():
     for tag, commit in xiph_tool.TAGS.values():
         yield "tag", tag, f"commit:{commit}", f"{xiph_tool.REPOSITORY} refs/tags/{tag}"
     yield "tag", lamex_tool.TAG, f"commit:{lamex_tool.COMMIT}", f"{lamex_tool.REPOSITORY} refs/tags/{lamex_tool.TAG}"
-    for tool in COMMIT_TOOLS:
-        yield "commit", tool.NAME, f"commit:{tool.COMMIT}", f"{tool.REPOSITORY} {tool.COMMIT}"
-    yield "commit", helix_tool.A1_NAME, f"commit:{helix_tool.A1_COMMIT}", f"{helix_tool.A1_REPOSITORY} {helix_tool.A1_COMMIT}"
-    yield "commit", lossywav_tool.NAME, f"commit:{lossywav_tool.COMMIT}", f"{lossywav_tool.REPOSITORY} {lossywav_tool.COMMIT}"
-    yield "commit", oxideav_mp3_tool.NAME, f"commit:{oxideav_mp3_tool.COMMIT}", f"{oxideav_mp3_tool.REPOSITORY} {oxideav_mp3_tool.COMMIT}"
-    yield "commit", flame_tool.NAME, f"commit:{flame_tool.COMMIT}", f"{flame_tool.REPOSITORY} {flame_tool.COMMIT}"
-    for name, repository, commit in third_decoders_oxideav.pins():
+    for name, repository, commit in commits():
         yield "commit", name, f"commit:{commit}", f"{repository} {commit}"
-    yield "commit", r8brain_tool.NAME, f"commit:{r8brain_tool.COMMIT}", f"{r8brain_tool.REPOSITORY} {r8brain_tool.COMMIT}"
 
 
 def listing(selected=None):
@@ -416,55 +436,13 @@ def main():
         for problem in lamex_tool.tag_problems({lamex_address}):
             problems += 1
             print(problem)
-    # The sources the pipeline builds from git are each pinned by one commit, which the repository must still serve.
-    for tool in COMMIT_TOOLS:
-        if wanted_entry(tool.NAME, f"commit:{tool.COMMIT}", f"{tool.REPOSITORY} {tool.COMMIT}"):
-            checked += 1
-            for problem in downloads.commit_problems(tool.REPOSITORY, tool.COMMIT):
-                problems += 1
-                print(problem)
-    # lossyWAV for POSIX is pinned the same way; the check only fetches the commit, nothing of it is read.
-    lossywav_address = f"{lossywav_tool.REPOSITORY} {lossywav_tool.COMMIT}"
-    if wanted_entry(lossywav_tool.NAME, f"commit:{lossywav_tool.COMMIT}", lossywav_address):
-        checked += 1
-        for problem in lossywav_tool.commit_problems({lossywav_address}):
-            problems += 1
-            print(problem)
-    # r8brain-free-src, which resamples the Nyquist edge fixtures, is pinned by its commit the same way.
-    r8brain_address = f"{r8brain_tool.REPOSITORY} {r8brain_tool.COMMIT}"
-    if wanted_entry(r8brain_tool.NAME, f"commit:{r8brain_tool.COMMIT}", r8brain_address):
-        checked += 1
-        for problem in r8brain_tool.commit_problems({r8brain_address}):
-            problems += 1
-            print(problem)
-    # oxideav-mp3, which writes the mixed blocks of the oxideav fixtures, is pinned by its commit (and its lock file, in oxideav_mp3_tool.py) the same way.
-    oxideav_address = f"{oxideav_mp3_tool.REPOSITORY} {oxideav_mp3_tool.COMMIT}"
-    if wanted_entry(oxideav_mp3_tool.NAME, f"commit:{oxideav_mp3_tool.COMMIT}", oxideav_address):
-        checked += 1
-        for problem in oxideav_mp3_tool.commit_problems({oxideav_address}):
-            problems += 1
-            print(problem)
-    # FLAME is pinned by its commit the same way.
-    flame_address = f"{flame_tool.REPOSITORY} {flame_tool.COMMIT}"
-    if wanted_entry(flame_tool.NAME, f"commit:{flame_tool.COMMIT}", flame_address):
-        checked += 1
-        for problem in flame_tool.commit_problems({flame_address}):
-            problems += 1
-            print(problem)
-    # The sources third_decoders.py clones (oxideav-aac, oxideav-dts, FDK AAC) are pinned by their commits the same way.
-    for name, repository, commit in third_decoders_oxideav.pins():
+    # Everything else built from git is pinned by one commit, which the repository must still serve; the check fetches it and reads nothing.
+    for name, repository, commit in commits():
         if wanted_entry(name, f"commit:{commit}", f"{repository} {commit}"):
             checked += 1
-            for problem in third_decoders_oxideav.commit_problems({f"{repository} {commit}"}):
+            for problem in downloads.commit_problems(repository, commit):
                 problems += 1
                 print(problem)
-    # The Helix A1 fork is pinned by its commit the same way.
-    helix_address = f"{helix_tool.A1_REPOSITORY} {helix_tool.A1_COMMIT}"
-    if wanted_entry(helix_tool.A1_NAME, f"commit:{helix_tool.A1_COMMIT}", helix_address):
-        checked += 1
-        for problem in helix_tool.commit_problems({helix_address}):
-            problems += 1
-            print(problem)
     warn = f", {len(warned)} warnings" if warned else ""
     print(f"Checked {checked} entries, {problems} problems{warn}{note}.", file=sys.stderr)
     sys.exit(1 if problems else 0)

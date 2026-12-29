@@ -284,7 +284,7 @@ class FetchCommitTests(unittest.TestCase):
         self.used_copy = False
         source = self.directory / "source"
         with mock.patch.object(downloads, "fetch", private_copy), mock.patch.object(sys, "stderr"):
-            downloads.fetch_commit(source, str(repository), commit, "a.bundle", "digest")
+            downloads.fetch_commit(source, repository, commit, "a.bundle", "digest")
         return (source / "a.txt").read_text()
 
     def test_the_repository_comes_first(self):
@@ -294,6 +294,10 @@ class FetchCommitTests(unittest.TestCase):
     def test_the_copy_replaces_a_repository_that_is_gone(self):
         self.assertEqual(self.fetch_commit(self.directory / "gone", self.commit), "second")
         self.assertTrue(self.used_copy)
+
+    def test_the_next_repository_is_tried_before_the_copy(self):
+        self.assertEqual(self.fetch_commit([str(self.directory / "gone"), self.repository.as_uri()], self.commit), "second")
+        self.assertFalse(self.used_copy)
 
     def test_a_copy_of_another_commit_is_refused(self):
         with self.assertRaises((SystemExit, subprocess.CalledProcessError)):

@@ -36,7 +36,9 @@ releases include (3.92's misses presets.c); the others with their configure scri
 import hashlib
 import pathlib
 import re
+import shutil
 import subprocess
+import sys
 import tarfile
 import tempfile
 import time
@@ -67,6 +69,14 @@ SVN_TREES = {
     "3.98b8": ("lame3_98beta8", "0506dadf68187a0d1e8bb5316de6dbe4558745f2cfa99c1327c121ee5577e669"),
     "3.99a12": ("lame3_99alpha12", "cdfb47c52615be075703158c1fec4fe98ec96d8fe332fc1ec7fabbdf3956555c"),
     "3.99.5": ("RELEASE__3_99_5", "3866504e16f3919cd744fdb8362c5771b981a8516f71155ef3455d2be356f53a"),
+}
+
+# The private repository's copy of each tree as a tar.gz, by its SHA-256, for when svn does not serve the tree.
+SVN_COPIES = {
+    "lame3_94beta": "dd974fa3fd4706b0f633494cffd18d7913b5e0ff4c1358f53d354938e8d03f61",
+    "lame3_98beta8": "555d4494dd1c7e9b888f87d23db11407c44a7025ba9b62c73ec31e2222971983",
+    "lame3_99alpha12": "33a8f59e577fdf4583fa7a1ec030e12479840ef1d240ed24b993c7becc939869",
+    "RELEASE__3_99_5": "cea1b9dfa7963de2a0be5729933c14514a864c6003c4d884910bc3e990954d12",
 }
 
 CFLAGS = "-O2 -w -fcommon -std=gnu89"
@@ -123,16 +133,46 @@ def fetch_tree(url, directory):
             (directory / name).write_bytes(read_url(url + name))
 
 
+def svn_copy(version):
+    """The name, SHA-256 and addresses of the copy of version's tree."""
+    tag = SVN_TREES[version][0]
+    name = f"lame-svn-{tag}.tar.gz"
+    return name, SVN_COPIES[tag], [downloads.private(f"mirrors/tools/encoders/{name}")]
+
+
+def fetch_source(version, source):
+    """Makes source hold the pinned tree of version, from svn or, where svn does not serve it, from the private copy."""
+    digest = SVN_TREES[version][1]
+    source.mkdir()
+    try:
+        fetch_tree(svn_url(version), source)
+        problem = None if tree_digest(source) == digest else f"holds a tree with digest {tree_digest(source)}"
+    except OSError as error:
+        problem = str(error)
+    if problem is None:
+        return
+    shutil.rmtree(source)
+    source.mkdir()
+    name, copy_digest, copy_addresses = svn_copy(version)
+    archive = source.parent / name
+    try:
+        downloads.fetch(copy_addresses, copy_digest, archive)
+    except SystemExit as error:
+        raise SystemExit(f"{svn_url(version)}: {problem}; and the private copy: {error}") from None
+    print(f"{name}: fetched from the private copy after {svn_url(version)}: {problem}", file=sys.stderr)
+    with tarfile.open(archive) as tar:
+        tar.extractall(source, filter="data")
+    if tree_digest(source) != digest:
+        raise SystemExit(f"{name} holds a tree with digest {tree_digest(source)}, expected {digest}")
+
+
 def build(version):
     """Builds the lame front end of version (a key of RELEASES or SVN_TREES) in a temporary directory
     and returns its path."""
     directory = pathlib.Path(tempfile.mkdtemp(prefix=f"lame-{version}-"))
     if version in SVN_TREES:
         source = directory / "lame"
-        source.mkdir()
-        fetch_tree(svn_url(version), source)
-        if tree_digest(source) != SVN_TREES[version][1]:
-            raise SystemExit(f"{svn_url(version)} holds a tree with digest {tree_digest(source)}, expected {SVN_TREES[version][1]}")
+        fetch_source(version, source)
         for script in ("configure", "config.guess", "config.sub", "install-sh", "depcomp", "missing", "mkinstalldirs", "ltmain.sh"):
             if (source / script).exists():
                 (source / script).chmod(0o755)

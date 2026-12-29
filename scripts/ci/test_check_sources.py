@@ -3,6 +3,7 @@
 python3 scripts/ci/test_check_sources.py"""
 
 import pathlib
+import re
 import sys
 import unittest
 
@@ -50,6 +51,32 @@ class PrivateCopyTests(unittest.TestCase):
 
     def test_no_listed_program_has_a_private_copy_or_is_no_longer_pinned(self):
         self.assertEqual(NO_PRIVATE_COPY.keys() - programs_without_copy(), set())
+
+
+# The scripts that run git clone or git fetch themselves, each with why; every other script goes through downloads.fetch_commit, which has
+# the private copy to fall back on.
+GIT_FETCHERS = {"downloads.py": "fetch_commit and commit_problems"}
+
+
+class GitCopyTests(unittest.TestCase):
+    def test_every_source_pinned_by_git_has_a_private_bundle(self):
+        listed = check_sources.listing()
+        bundles = {item["name"].removesuffix(".bundle").rsplit("-", 1)[1] for item in listed
+                   if item["name"].endswith(".bundle") and item["address"].startswith(downloads.PRIVATE)}
+        pinned = {item["sha256"].removeprefix("commit:")[:12] for item in listed if item["kind"] in ("commit", "tag")}
+        self.assertEqual(pinned - bundles, set(), "add the bundle to the tool's pins()")
+
+    def test_every_svn_tree_has_a_private_copy(self):
+        listed = check_sources.listing()
+        copies = {item["name"] for item in listed if item["address"].startswith(downloads.PRIVATE)}
+        for item in listed:
+            if item["kind"] == "svn":
+                self.assertIn(f"lame-svn-{item['name']}.tar.gz", copies)
+
+    def test_no_other_script_fetches_from_git_itself(self):
+        scripts = pathlib.Path(check_sources.__file__).parent.glob("*.py")
+        found = {path.name for path in scripts if re.search(r"""["'](clone|fetch)["']""", path.read_text(encoding="utf-8"))}
+        self.assertEqual(found, GIT_FETCHERS.keys(), "pin the source with downloads.Pin, or list the script with why")
 
 
 class SettleTests(unittest.TestCase):

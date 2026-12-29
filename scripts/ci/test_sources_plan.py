@@ -164,7 +164,7 @@ class ListTests(unittest.TestCase):
             changed = sources_plan.added_or_changed(before, check_sources.listing())
         finally:
             faac.RELEASES[release] = original
-        self.assertEqual(len(changed), len(faac.REPOSITORIES))
+        self.assertEqual(len([item for item in changed if item["kind"] == "tag"]), len(faac.REPOSITORIES))
 
     def test_every_ffmpeg_member_is_an_entry_with_the_archives_digest_and_address(self):
         ffmpeg = check_sources.ffmpeg_sources

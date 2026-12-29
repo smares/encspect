@@ -1,7 +1,8 @@
 """Builds the Helix MP3 Encoder for encoder-written fixtures: hmp3 5.2.4, RealNetworks' encoder with
 HydrogenAudio members' maintenance, from github.com/maikmerten/hmp3 at a pinned commit, and the
 5.0 release (r11, 2005) that RealNetworks published, from the source archive Rarewares keeps,
-checked against a pinned SHA-256.
+checked against a pinned SHA-256. Where a repository no longer serves a commit, it comes from a git bundle in the
+private repository (downloads.fetch_commit).
 
 RealNetworks released the encoder under the RealNetworks Public Source License; it is built for
 encoding this project's own test signals and not redistributed. 5.0 r11 shipped Visual C++ project
@@ -35,16 +36,20 @@ R11_ADDRESSES = [R11_URL, downloads.private("mirrors/tools/encoders/helix_mp3enc
 R11_VERSION = "file-file MPEG Layer III audio encode v5.0 TEST [CML MOD r11]"
 
 
-def build(repository=REPOSITORY, commit=COMMIT):
-    """Clones the pinned commit (the fork's with A1_REPOSITORY and A1_COMMIT) and builds the release binary in a temporary directory."""
+# The SHA-256 of each commit's copy in the private repository, a git bundle.
+BUNDLE_SHA256 = "da04d27b5bd2aec3c25f31c93060332c4811e58fedfd0f72a784c961810a7059"
+A1_BUNDLE_SHA256 = "29d38e8d6e48d3dc18bfb3e7a7ecbf27c15bf9919970dfe08651afb9a7ee4671"
+
+
+def pins():
+    return [downloads.pin("encoders", "hmp3", REPOSITORY, COMMIT, BUNDLE_SHA256),
+            downloads.pin("encoders", "hmp3-a1", A1_REPOSITORY, A1_COMMIT, A1_BUNDLE_SHA256)]
+
+
+def build(a1=False):
+    """Fetches the pinned commit (the fork's with a1) and builds the release binary in a temporary directory."""
     directory = pathlib.Path(tempfile.mkdtemp(prefix="hmp3-"))
-    # Fetched by hash, as commit_problems asks for it, so that a rewritten branch cannot pass the check and fail the build.
-    subprocess.run(["git", "init", "-q", str(directory)], check=True)
-    subprocess.run(["git", "-C", str(directory), "fetch", "-q", "--depth", "1", repository, commit], check=True)
-    subprocess.run(["git", "-C", str(directory), "checkout", "-q", "--detach", "FETCH_HEAD"], check=True)
-    head = subprocess.run(["git", "-C", str(directory), "rev-parse", "HEAD"], capture_output=True, text=True, check=True).stdout.strip()
-    if head != commit:
-        raise SystemExit(f"{directory} is at {head}, not the pinned commit {commit}.")
+    pins()[a1].fetch(directory)
     subprocess.run(["make", "-s", "-j4"], cwd=directory, check=True, capture_output=True)
     binary = directory / "builds" / "release" / "hmp3"
     result = subprocess.run([str(binary)], capture_output=True, text=True)
@@ -55,22 +60,7 @@ def build(repository=REPOSITORY, commit=COMMIT):
 
 
 def build_a1():
-    return build(A1_REPOSITORY, A1_COMMIT)
-
-
-def commit_problems(only=None):
-    """For check_sources.py: the problem, if any, with the repository serving the fork's pinned commit by its hash, which build()
-    fetches the same way; only, if given, is a set of addresses to check."""
-    address = f"{A1_REPOSITORY} {A1_COMMIT}"
-    if only is not None and address not in only:
-        return []
-    with tempfile.TemporaryDirectory(prefix="hmp3-check-") as directory:
-        subprocess.run(["git", "init", "-q", directory], check=True)
-        result = subprocess.run(["git", "-C", directory, "fetch", "-q", "--depth", "1", A1_REPOSITORY, A1_COMMIT], capture_output=True, text=True)
-        if result.returncode != 0:
-            return [f"{address}: {result.stderr.strip().splitlines()[-1] if result.stderr.strip() else f'git exit {result.returncode}'}"]
-        head = subprocess.run(["git", "-C", directory, "rev-parse", "FETCH_HEAD"], capture_output=True, text=True).stdout.strip()
-        return [] if head == A1_COMMIT else [f"{address}: serves {head}"]
+    return build(a1=True)
 
 
 def encode(binary, arguments, source, path, environment=None):

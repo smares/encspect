@@ -72,6 +72,12 @@ TAGS = {
     "b6.03 (2020)": ("beta6.03-2020", "1eda0f0055d307cb2a8d1a878d20e3c499e76e1e"),
 }
 
+# The SHA-256 of each tag's copy in the private repository, a git bundle of its commit.
+BUNDLES = {
+    "beta6.03-2018": "9cb8e8d985be8f359c150dd644a360a715e67ca3cb75d440e11fd49ee0f9ecc0",
+    "beta6.03-2020": "2a56276db108ec9b5cc3956d21e359ed01921cdab1f019741cde4cb1d6382147",
+}
+
 # Rarewares' Windows builds of oggenc 2.88: aoTuV b6.03 (2020) and Lancer's SSE2 build of it.
 RAREWARES = "https://www.rarewares.org/files/ogg/"
 WINDOWS = {
@@ -98,16 +104,19 @@ def fetch(release):
     return path
 
 
-def checkout(release):
-    """The tree of a tagged rebuild, checked out at its pinned commit."""
+def pin(release):
     tag, commit = TAGS[release]
-    directory = CACHE / f"vorbis_aotuv-{tag}"
-    if not directory.exists():
-        subprocess.run(["git", "clone", "-q", REPOSITORY, str(directory)], check=True)
-    subprocess.run(["git", "-C", str(directory), "checkout", "-q", commit], check=True)
-    actual = subprocess.run(["git", "-C", str(directory), "rev-parse", f"{tag}^{{commit}}"], capture_output=True, text=True).stdout.strip()
-    if actual != commit:
-        raise SystemExit(f"{tag} is commit {actual}, not the pinned {commit}")
+    return downloads.pin("encoders", f"vorbis_aotuv-{tag}", REPOSITORY, commit, BUNDLES[tag])
+
+
+def pins():
+    return [pin(release) for release in TAGS]
+
+
+def checkout(release):
+    """The tree of a tagged rebuild at its pinned commit."""
+    directory = CACHE / f"vorbis_aotuv-{TAGS[release][0]}"
+    pin(release).fetch(directory)
     return directory
 
 

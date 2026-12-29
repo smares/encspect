@@ -5,7 +5,8 @@ github.com/knik0/faac, which now redirects there; both serve the same commits of
 
 The commit is the pin, as for fdk_tool.py and exhale_tool.py: git checks the whole tree against it, where a
 tag archive's bytes (GitHub builds it on request) are not promised to stay the same. check_sources.py asks
-both repositories whether each tag still names its commit.
+both repositories whether each tag still names its commit; where neither serves it, the tree comes from a git
+bundle in the private repository (downloads.fetch_commit).
 
 - 1.31.1 builds with autotools (bootstrap, configure, make), 1.40 and later with meson (and ninja); the
   libraries are static, so the front end runs from wherever it is copied to.
@@ -31,7 +32,11 @@ import os
 import pathlib
 import shutil
 import subprocess
+import sys
 import tempfile
+
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
+import downloads  # noqa: E402
 
 REPOSITORIES = ["https://github.com/FreewareAdvancedAudio/faac.git", "https://github.com/knik0/faac.git"]
 
@@ -55,9 +60,29 @@ RELEASES = {
     "3.0": ("faac-3.0", "63f5a05b590b958e263be5a6998de7b8dcfda100", "meson", "FAAC 3.0.0 (faac-3.0)"),
 }
 
+# The SHA-256 of each release's copy in the private repository, a git bundle of the tag and its commit.
+BUNDLES = {
+    "1.31.1": "a589feea20d00fabd6a73f32136398d6dd915110a8b65648ca85bfd897b79b97",
+    "1.40": "c79b5ea42d16377f57ee6838f7208061157fa83751b575c5ff19a89bf37d3d43",
+    "1.50": "bb787d22666c610972fa4af992ec7d08d1d5484a295788976478e0ec466d11d3",
+    "2.0": "cd45d7106a498b0231b2385b9367d1e900b2ba59693e923bb4ad7a48b5fa5b43",
+    "2.1": "06ff2769473d4991a72e5ef8c9b08e7fc08ee69e2aa39bb1e53d5fe0aa844ba4",
+    "2.2": "641604e3b487ae99423609adc3fed61fbd56a6378adaf03d3154d45f7a5242b1",
+    "3.0": "0c08d46a397f0ddc731a01300ddb5d626f9cf479bf3f99e5982a5b5d080c520d",
+}
+
 # Builds of a release with other meson options, named "<version>-<variant>": 3.0 builds its parametric stereo encoder
 # (HE-AAC v2) only with -Dencoder-ps=true, off by default (the release notes: the patents have not expired).
 VARIANTS = {"3.0-ps": ("3.0", ["-Dencoder-ps=true"])}
+
+
+def pin(release):
+    tag, commit, _, _ = RELEASES[release]
+    return downloads.pin("encoders", tag, repositories(tag), commit, BUNDLES[release], tag)
+
+
+def pins():
+    return [pin(release) for release in RELEASES]
 
 
 def tag_problems(only=None):
@@ -86,13 +111,7 @@ def build(version):
     tag, commit, system, banner = RELEASES[release]
     root = pathlib.Path(tempfile.mkdtemp(prefix=f"faac-{version}-"))
     source = root / "src"
-    for repository in repositories(tag):
-        if subprocess.run(["git", "clone", "-q", repository, str(source)], capture_output=True).returncode == 0:
-            break
-        shutil.rmtree(source, ignore_errors=True)
-    else:
-        raise SystemExit(f"no repository serves FAAC {version}")
-    subprocess.run(["git", "-C", str(source), "checkout", "-q", commit], check=True)
+    pin(release).fetch(source)
     if system == "autotools":
         subprocess.run(["./bootstrap"], cwd=source, check=True, capture_output=True)
         subprocess.run(["./configure", "--disable-shared"], cwd=source, check=True, capture_output=True)
