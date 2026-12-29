@@ -6,13 +6,13 @@ TAK.
 
 Scripts of `scripts/fixtures` that write this folder (docs/development.md): `make_windows_tak_fixtures.ps1`, `import_windows_tak_fixtures.py`, `make_tak_fixtures.py`.
 
-- Fixtures: 57.
-- With a manifest: 57, of which without a description: 55.
+- Fixtures: 58.
+- With a manifest: 58, of which without a description: 55.
 - Without a manifest: 0.
 
 Back to the [index of the folders](../README.md).
 
-## Hand-built (15)
+## Hand-built (16)
 
 - [`built-crc-encoder-info.tak`](built-crc-encoder-info.tak): TAK; hand-built from `external-preset-p2.tak` by `scripts/fixtures/make_tak_fixtures.py`: the CRC-24 of the encoder info changed.
   - No description yet.
@@ -59,6 +59,9 @@ Back to the [index of the folders](../README.md).
 - [`built-unknown-object.tak`](built-unknown-object.tak): TAK; hand-built from `external-preset-p2.tak` by `scripts/fixtures/make_tak_fixtures.py`: an object with ID 20 before the End object.
   - No description yet.
   - Alongside: [manifest](built-unknown-object.expected.json), [report](built-unknown-object.report.json), [decode golden](built-unknown-object.decode.json), [provenance](built-unknown-object.tak.provenance.json).
+- [`built-valid-bits-12.tak`](built-valid-bits-12.tak): TAK; hand-built from `external-preset-p2.tak` by `scripts/fixtures/make_tak_fixtures.py`: the stored WAV header's fmt chunk is made extensible and states 12 valid bits of 16.
+  - The stored WAV header's fmt chunk is made extensible and states 12 valid bits of 16.
+  - Alongside: [manifest](built-valid-bits-12.expected.json), [report](built-valid-bits-12.report.json), [decode golden](built-valid-bits-12.decode.json), [measurements](built-valid-bits-12.measure.json), [provenance](built-valid-bits-12.tak.provenance.json).
 
 ## Written by an encoder (42)
 

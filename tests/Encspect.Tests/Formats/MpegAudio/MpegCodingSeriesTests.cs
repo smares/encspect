@@ -275,6 +275,7 @@ public class MpegCodingSeriesTests
                     {
                         "None" => 0,
                         "Forbidden" => 12 * 16,
+                        "Forbidden, without samples" => 0,
                         _ when isLayer1 => 12 * int.Parse(value.Split(' ')[0], System.Globalization.CultureInfo.InvariantCulture),
                         _ => 12 * Layer2SampleBits(int.Parse(value.Split(' ')[0], System.Globalization.CultureInfo.InvariantCulture)),
                     };

@@ -232,6 +232,21 @@ def id3v2_length(data):
     return 0
 
 
+def audio_bits(data, stream, wave):
+    """The bits of audio: the stream info's valid bits where its extension is there, else wValidBitsPerSample of an extensible fmt chunk of the same
+    container in the stored WAV header, where it is fewer and not 0; else the stream info's bits."""
+    bits = stream["bits_per_sample"]
+    if stream.get("valid_bits"):
+        return min(stream["valid_bits"], bits)
+    if wave is None:
+        return bits
+    at = data.find(b"fmt ", 0, len(data))
+    if at < 0 or struct.unpack_from("<H", data, at + 8)[0] != 0xFFFE:
+        return bits
+    container, size, valid = struct.unpack_from("<HHH", data, at + 22)
+    return valid if container == bits and size >= 22 and 0 < valid < bits else bits
+
+
 def manifest(data, extra=None):
     """The manifest of a fixture: the objects, the stream info, the encoder info, the wave data, the last frame info, the end of the stream and the
     findings the analyzer must raise, all worked out here from the bytes."""
@@ -322,7 +337,7 @@ def manifest(data, extra=None):
     if stream is not None:
         rate = stream["sample_rate"]
         result["summary"] = {"codec": stream["codec"], "codec_name": CODECS[stream["codec"]] if stream["codec"] < len(CODECS) else None, "profile": stream["profile"],
-                             "frame_length": stream["frame_length"], "sample_rate": rate, "channels": stream["channels"], "bits_per_sample": stream["bits_per_sample"],
+                             "frame_length": stream["frame_length"], "sample_rate": rate, "channels": stream["channels"], "bits_per_sample": audio_bits(data, stream, result["wave_data"]),
                              "samples": stream["samples"],
                              "encoder": f"TAK {enc['version']}" if enc else ("TAK 1.0" if stream["codec"] == 0 and not any(o["id"] == 4 for o in objects) else None),
                              "preset": enc["name"] if enc else f"-p{stream['profile']} (evaluation unknown)"}

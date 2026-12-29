@@ -409,7 +409,7 @@ class BitStream:
         return (self.value >> (self.size - self.position)) & ((1 << count) - 1)
 
 
-def read_frame(data, offset, available):
+def read_frame(data, offset, available, standard_table=False):
     """What the coding statistics need of the frame at offset, of which available bytes are there:
     its header fields, for Layer III the side information when it fits (ISO/IEC 11172-3 2.4.1.7,
     13818-3 2.4.1.7), and for Layers I and II where the audio data ends."""
@@ -421,6 +421,8 @@ def read_frame(data, offset, available):
         "version": version, "layer": layer, "protected": not (raw >> 16) & 1, "bitrate_index": (raw >> 12) & 15,
         "rate": rates[(raw >> 10) & 3], "padding": (raw >> 9) & 1, "mode": mode, "mode_ext": (raw >> 4) & 3,
         "channels": 1 if mode == 3 else 2,
+        # A free-format Layer II stream that takes ISO/IEC 11172-3's table for free format, as TwoLAME writes it, not the table of its real bitrate.
+        "standard_table": standard_table,
     }
     start = offset + 4 + (2 if coding["protected"] else 0)
     if layer == 3:
@@ -463,7 +465,8 @@ def read_side_info(data, mpeg1, channels):
 def audio_end(frame, coding):
     """Where a Layer I or II frame's samples end, in bits from its start, or None where its
     allocation, scfsi or scalefactors do not fit. Layer I: ISO/IEC 11172-3 2.4.1.5, with the
-    forbidden allocation 15 read as 16-bit samples as mpg123 reads it; Layer II: 2.4.1.6 with the
+    forbidden allocation 15 read as 16-bit samples as mpg123 reads it, or as no samples where the bits
+    those samples would end with are all zero, as Xing's encoder leaves them; Layer II: 2.4.1.6 with the
     allocation tables of Annex B (make_layer2_fixtures.py). Where the samples' end can be given,
     coding["figures"] also holds what the allocation says: the highest subband with an allocation in
     either channel (-1 for none) and each channel's own bits (allocation, scfsi, scalefactors and
@@ -490,13 +493,19 @@ def audio_end(frame, coding):
         end = bits.position + scalefactors
         if end > len(frame) * 8:
             return None
+        forbidden = sum(1 for sb in range(32) for ch in range(channels if sb < bound else 1) if allocation[ch][sb] == 15)
+        total = len(frame) * 8
+        empty = forbidden > 0 and end + samples <= total and not int.from_bytes(frame, "big") >> (total - end - samples) & ((1 << 192 * forbidden) - 1)
+        if empty:
+            samples -= 192 * forbidden
+        coded = lambda a: 0 if a == 0 or (empty and a == 15) else a + 1
         coding["figures"] = figures(allocation, 32, [
             4 * min(bound, 32) + 6 * sum(1 for a in allocation[ch] if a)
-            + 12 * sum(allocation[ch][sb] + 1 for sb in range(bound) if allocation[ch][sb]) for ch in range(channels)])
+            + 12 * sum(coded(allocation[ch][sb]) for sb in range(bound)) for ch in range(channels)])
         return end + samples
     version = "1" if coding["version"] == "MPEG-1" else "2"
     bitrate = BITRATES[(version, 2)][coding["bitrate_index"]]
-    table = layer2.TABLES[layer2.table_for(version, coding["rate"], bitrate, channels, len(frame) - coding["padding"])]
+    table = layer2.TABLES[layer2.table_for(version, coding["rate"], bitrate, channels, None if coding["standard_table"] else len(frame) - coding["padding"])]
     bound = min((coding["mode_ext"] + 1) * 4, len(table)) if joint else len(table)
     allocation = [[0] * len(table) for _ in range(channels)]
     for sb in range(len(table)):

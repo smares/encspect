@@ -142,7 +142,39 @@ internal sealed class Layer12Scale
         }
 
         SampleStart = bits.Position;
+        if (header.Layer == 1)
+        {
+            LeaveOutEmptyAllocation15(frame);
+        }
+
         return bits.Position <= bits.Limit;
+    }
+
+    // Where Xing's frames write no samples for allocation 15 (quantizer 16 here), its subbands count as not allocated (Layer1AudioData.IsEmptyAllocation15).
+    private void LeaveOutEmptyAllocation15(ReadOnlySpan<byte> frame)
+    {
+        const int Forbidden = Layer1AudioData.ForbiddenAllocation + 1;
+        int granule = 0;
+        int count = 0;
+        foreach (byte ba in BitAllocation)
+        {
+            granule += ba;
+            count += ba == Forbidden ? 1 : 0;
+        }
+
+        if (!Layer1AudioData.IsEmptyAllocation15(frame, SampleStart, granule, count))
+        {
+            return;
+        }
+
+        for (int i = 0; i < 2 * Subbands; i++)
+        {
+            if (ScalefactorAllocation[i] == Forbidden)
+            {
+                BitAllocation[i] = 0;
+                Array.Clear(Scalefactor, 3 * i, 3);
+            }
+        }
     }
 
     // Reads the sample codes of the frame into planes (one per channel, PerChannel entries each) as the signed integers minimp3 turns into floats: the code minus

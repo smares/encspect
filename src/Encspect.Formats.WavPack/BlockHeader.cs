@@ -116,9 +116,10 @@ internal readonly struct BlockHeader
     // signature, an even size from 24 bytes to under 1 MiB, the major version 4 and fewer than
     // 0x30000 samples. The minor version is left to a finding, so a block of a version libwavpack
     // refuses still reads as a block.
-    public static bool IsPlausible(ReadOnlySpan<byte> b) =>
+    // isOlderMajorTaken also takes the major versions 1 to 3, for data that begins with such a block (see Source).
+    public static bool IsPlausible(ReadOnlySpan<byte> b, bool isOlderMajorTaken = false) =>
         b.Length >= Length && b[0] == 'w' && b[1] == 'v' && b[2] == 'p' && b[3] == 'k' && (b[4] & 1) == 0 && b[6] < 16 && b[7] == 0
-        && (b[6] != 0 || b[5] != 0 || b[4] >= 24) && b[9] == 4 && b[22] < 3 && b[23] == 0;
+        && (b[6] != 0 || b[5] != 0 || b[4] >= 24) && (b[9] == 4 || (isOlderMajorTaken && b[9] is >= 1 and <= 3)) && b[22] < 3 && b[23] == 0;
 
     public static bool HasSignature(ReadOnlySpan<byte> b) => b.Length >= 4 && b[0] == 'w' && b[1] == 'v' && b[2] == 'p' && b[3] == 'k';
 }

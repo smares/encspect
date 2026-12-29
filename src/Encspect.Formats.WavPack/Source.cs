@@ -18,6 +18,35 @@ internal sealed class Source
     {
         _cache = new BlockCache(reader);
         _peek = new BlockCache(reader);
+        _isOlderMajorTaken = BeginsWithOlderMajor();
+    }
+
+    // libwavpack takes a header of another major version than 4 for no block. Data that begins with a chain of blocks laid out as version 4 lays them
+    // out, but of a version 0x100 to 0x3FF, is read all the same, to say which version it states (wavpack.version-unsupported), as above the range.
+    private readonly bool _isOlderMajorTaken;
+
+    private bool BeginsWithOlderMajor()
+    {
+        Span<byte> bytes = stackalloc byte[BlockHeader.Length];
+        if (End - Start < BlockHeader.Length)
+        {
+            return false;
+        }
+
+        _peek.Read(Start, bytes);
+        if (BlockHeader.IsPlausible(bytes) || !BlockHeader.IsPlausible(bytes, true))
+        {
+            return false;
+        }
+
+        long next = Start + new BlockHeader(bytes).BlockSize;
+        if (next + BlockHeader.Length > End)
+        {
+            return next >= End;
+        }
+
+        _peek.Read(next, bytes);
+        return BlockHeader.IsPlausible(bytes, true);
     }
 
     public long Start => _cache.Start;
@@ -36,7 +65,7 @@ internal sealed class Source
 
         Span<byte> bytes = stackalloc byte[BlockHeader.Length];
         _peek.Read(position, bytes);
-        if (!BlockHeader.IsPlausible(bytes))
+        if (!BlockHeader.IsPlausible(bytes, _isOlderMajorTaken))
         {
             return false;
         }

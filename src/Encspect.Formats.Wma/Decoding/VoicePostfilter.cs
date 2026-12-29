@@ -119,6 +119,42 @@ internal sealed class VoicePostfilter
         _dc1 = 0;
     }
 
+    // The disturbances of a trial decoder (TwinSpan).
+    public void Disturb(int twin)
+    {
+        for (int i = 0; i < _history; i++)
+        {
+            _inverse[i] = (float)(0.1 * TwinSpan.Disturbance(twin, i));
+        }
+
+        for (int i = 0; i < _resynthesis.Length; i++)
+        {
+            _resynthesis[i] = (float)(0.3 * TwinSpan.Disturbance(twin, i));
+        }
+
+        for (int i = 0; i < _tail.Length; i++)
+        {
+            _tail[i] = (float)(0.1 * TwinSpan.Disturbance(twin, i + 1));
+        }
+
+        _gainControl = (float)(1 + (0.5 * TwinSpan.Disturbance(twin, 1)));
+        _dc0 = (float)(0.1 * TwinSpan.Disturbance(twin, 2));
+        _dc1 = (float)(0.1 * TwinSpan.Disturbance(twin, 3));
+    }
+
+    public void Nudge(int twin, int round)
+    {
+        for (int i = 0; i < _history; i++)
+        {
+            _inverse[i] += TwinSpan.Step(twin, round, i, 1) / 32768f;
+        }
+
+        for (int i = 0; i < _resynthesis.Length; i++)
+        {
+            _resynthesis[i] += TwinSpan.Step(twin, round, i, 1) / 32768f;
+        }
+    }
+
     public void Flush()
     {
         Flush(_inverse.AsSpan(0, _history));
