@@ -184,6 +184,14 @@ def stream_bytes(found, entry, url=URL):
     return data
 
 
+def verified_bytes(found, entry):
+    """stream_bytes, stopping where what was fetched is not the manifest's stream."""
+    data = stream_bytes(found, entry)
+    if hashlib.sha256(data).hexdigest() != entry["sha256"]:
+        raise SystemExit(f"{entry['file']}: SHA-256 differs from the manifest's")
+    return data
+
+
 def structure_command(found, cli, only, seconds, record=False):
     document = json.loads(MANIFEST.read_text(encoding="utf-8"))
     started = time.monotonic()

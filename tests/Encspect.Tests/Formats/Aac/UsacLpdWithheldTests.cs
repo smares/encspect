@@ -369,11 +369,14 @@ public class UsacLpdWithheldTests
     // starts with that frame, so the stand-in filter is used, its samples are written, those that may depend on it are left out of the measurements (six units, through the ACELP memory), and the report says why.
     // xaac-switched-cut-preroll.m4a: the pre-roll is a linear prediction unit stating Previous Core 1, a frequency domain unit and a linear prediction unit that starts from its own filter: eSBR
     // carries the first unit's samples over the next two, so one unit is left out, with no finding (cautious: another mean vector changes nothing). xaac-switched-cut-preroll-one.m4a ends with the
-    // first linear prediction unit alone, so the first unit depends on the stand-in, and ACELP hands it on.
+    // first linear prediction unit alone, so the first unit depends on the stand-in, and ACELP hands it on. The two -ends-fd- files have that unit and then a frequency domain unit as their pre-roll,
+    // before a first unit of either core: the frequency domain frame ends the taint, so there is no finding and only what eSBR carries over (two units) is left out.
     [Theory]
     [InlineData("xaac-lpd-cut-preroll.m4a", 12288, true)]
     [InlineData("xaac-switched-cut-preroll.m4a", 2048, false)]
     [InlineData("xaac-switched-cut-preroll-one.m4a", 10240, true)]
+    [InlineData("xaac-switched-preroll-ends-fd-lpd.m4a", 4096, false)]
+    [InlineData("xaac-switched-preroll-ends-fd-fd.m4a", 4096, false)]
     public void TheFirstUnitAfterAPrerollThatStartsFromAnUnknownFilterIsWrittenAndNotMeasured(string name, long leftOut, bool hasFinding)
     {
         byte[] data = File.ReadAllBytes(Path.Combine(Fixtures.FixtureDirectory, "aac", name));
@@ -399,6 +402,19 @@ public class UsacLpdWithheldTests
     public void AFrequencyDomainPrerollFrameEndsThePrerollTaint(bool isLpd, bool kept, bool isTainted, bool expected)
     {
         Assert.Equal(expected, UsacFrameDecoder.NextPreTaint(isLpd, kept, isTainted));
+    }
+
+    // A loss before the unit that carries the audio pre-roll: the pre-roll does not give the linear prediction core's filter, memory and ACELP gain threshold back for certain, so the frames that may
+    // depend on them are left out as after any gap. The figure is the samples left out; MeasuredBoundTests holds the two rules on signal.
+    [Theory]
+    [InlineData("xaac-lpd-random-access.m4a", 16384)]
+    [InlineData("xaac-mps212-lpd.m4a", 30720)]
+    public void TheCoreStateStaysUnknownBehindAPreroll(string name, long leftOut)
+    {
+        byte[] data = File.ReadAllBytes(Path.Combine(Fixtures.FixtureDirectory, "aac", name));
+        DamageOutcome outcome = new DamageBench(name, data, "usac").Apply(new Damage(DamageKind.LostPacket, 44, 1));
+        Assert.Equal(leftOut, outcome.LeftOut);
+        Assert.True(outcome.LargestInStep <= DamageRule.MaximumLsb);
     }
 
     // usac-preroll-dependent.m4a: an audio pre-roll element whose first unit has usacIndependencyFlag 0 (7.18.2 asks for 1).

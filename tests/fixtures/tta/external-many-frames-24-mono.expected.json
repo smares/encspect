@@ -1,0 +1,227 @@
+{
+ "length": 191520,
+ "regions": [
+  {
+   "name": "TTA",
+   "offset": 0,
+   "length": 191427
+  },
+  {
+   "name": "APE",
+   "offset": 191427,
+   "length": 93
+  }
+ ],
+ "header": {
+  "format": 1,
+  "channels": 1,
+  "bits": 24,
+  "rate": 4000,
+  "samples": 75222,
+  "crc": "7ebc5a48",
+  "crc_ok": true
+ },
+ "frame_length": 4179,
+ "table": {
+  "offset": 22,
+  "expected": 18,
+  "entries": [
+   9693,
+   10156,
+   10146,
+   9957,
+   9852,
+   9497,
+   9562,
+   9695,
+   9782,
+   10092,
+   10362,
+   9961,
+   11841,
+   12140,
+   12502,
+   11997,
+   11859,
+   12235
+  ],
+  "crc": "5197dfc1",
+  "crc_ok": true
+ },
+ "frames": [
+  {
+   "offset": 98,
+   "size": 9693,
+   "status": [],
+   "crc": "ed8826d1"
+  },
+  {
+   "offset": 9791,
+   "size": 10156,
+   "status": [],
+   "crc": "0e09a988"
+  },
+  {
+   "offset": 19947,
+   "size": 10146,
+   "status": [],
+   "crc": "ecfc550c"
+  },
+  {
+   "offset": 30093,
+   "size": 9957,
+   "status": [],
+   "crc": "10aba878"
+  },
+  {
+   "offset": 40050,
+   "size": 9852,
+   "status": [],
+   "crc": "6000a06b"
+  },
+  {
+   "offset": 49902,
+   "size": 9497,
+   "status": [],
+   "crc": "8869e02f"
+  },
+  {
+   "offset": 59399,
+   "size": 9562,
+   "status": [],
+   "crc": "079b35ab"
+  },
+  {
+   "offset": 68961,
+   "size": 9695,
+   "status": [],
+   "crc": "478b2854"
+  },
+  {
+   "offset": 78656,
+   "size": 9782,
+   "status": [],
+   "crc": "fb3d3e0f"
+  },
+  {
+   "offset": 88438,
+   "size": 10092,
+   "status": [],
+   "crc": "30bb41d2"
+  },
+  {
+   "offset": 98530,
+   "size": 10362,
+   "status": [],
+   "crc": "349121c5"
+  },
+  {
+   "offset": 108892,
+   "size": 9961,
+   "status": [],
+   "crc": "4b3c112a"
+  },
+  {
+   "offset": 118853,
+   "size": 11841,
+   "status": [],
+   "crc": "b90db79a"
+  },
+  {
+   "offset": 130694,
+   "size": 12140,
+   "status": [],
+   "crc": "5e66542a"
+  },
+  {
+   "offset": 142834,
+   "size": 12502,
+   "status": [],
+   "crc": "56141d3d"
+  },
+  {
+   "offset": 155336,
+   "size": 11997,
+   "status": [],
+   "crc": "fbdd6943"
+  },
+  {
+   "offset": 167333,
+   "size": 11859,
+   "status": [],
+   "crc": "3e7c5b60"
+  },
+  {
+   "offset": 179192,
+   "size": 12235,
+   "status": [],
+   "crc": "5933fb39"
+  }
+ ],
+ "stream_infos": [
+  {
+   "codec": "TTA",
+   "sample_rate": 4000,
+   "channels": 1,
+   "samples": 75222,
+   "lost_samples": 0,
+   "duration": 18.8055,
+   "bits_per_sample": 24,
+   "average_bitrate": 81.39278402594985,
+   "layout": [
+    "front center"
+   ]
+  }
+ ],
+ "verification": {
+  "default": {
+   "isVerified": true,
+   "decoding": "notRequested",
+   "checksums": [
+    {
+     "name": "header CRC-32",
+     "covers": "header",
+     "coversAllAudio": false,
+     "stored": 1,
+     "checked": 1,
+     "failed": 0
+    },
+    {
+     "name": "seek table CRC-32",
+     "covers": "header",
+     "coversAllAudio": false,
+     "stored": 1,
+     "checked": 1,
+     "failed": 0
+    },
+    {
+     "name": "frame CRC-32",
+     "covers": "codedData",
+     "coversAllAudio": true,
+     "stored": 18,
+     "checked": 18,
+     "failed": 0
+    }
+   ]
+  }
+ },
+ "findings": [],
+ "encoder": {
+  "tool": "ffmpeg version 6.1.1-3ubuntu5 Copyright (c) 2000-2023 the FFmpeg developers (ffmpeg package of Ubuntu 24.04)",
+  "arguments": [
+   "-sample_fmt",
+   "s32"
+  ],
+  "input": {
+   "kind": "music",
+   "rate": 4000,
+   "channels": 1,
+   "bits": 24,
+   "samples": 75222
+  }
+ },
+ "decoded_samples": 75222,
+ "decoded_pcm_md5": "d4b968085b5e739d526f2d93971b7764",
+ "decode_findings": [],
+ "description": "18 frames of 4,179 samples at 4,000 Hz, 24-bit mono: what a damaged frame does to the frames after it can be seen (MeasuredBoundTests)."
+}
