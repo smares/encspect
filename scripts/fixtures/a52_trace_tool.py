@@ -30,6 +30,7 @@ SHA256 = "a21d724ab3b3933330194353687df82c475b5dfb997513eef4c25de6c865ec33"
 ADDRESSES = [
     f"https://deb.debian.org/debian/pool/main/a/a52dec/{ARCHIVE}",
     f"http://archive.ubuntu.com/ubuntu/pool/universe/a/a52dec/{ARCHIVE}",
+    downloads.private(f"mirrors/tools/decoders/{ARCHIVE}"),
 ]
 ROOT = pathlib.Path(__file__).resolve().parents[2] / ".cache" / "tools" / "a52-trace"
 HERE = pathlib.Path(__file__).resolve().parent

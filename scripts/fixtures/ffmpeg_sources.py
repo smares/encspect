@@ -47,7 +47,7 @@ import downloads
 VERSION = "6.1.1"
 ARCHIVE = f"ffmpeg-{VERSION}.tar.xz"
 SHA256 = "8684f4b00f94b85461884c3719382f1261f0d9eb3d59640a1f4ac0873616f968"
-ADDRESSES = [f"https://ffmpeg.org/releases/{ARCHIVE}"]
+ADDRESSES = [f"https://ffmpeg.org/releases/{ARCHIVE}", downloads.private(f"mirrors/tools/decoders/{ARCHIVE}")]
 
 FILES = [
     "libavformat/asf.h", "libavformat/asf.c", "libavformat/asfdec_f.c", "libavformat/asfenc.c", "libavformat/asfcrypt.c",

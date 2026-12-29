@@ -22,6 +22,7 @@ SHA256 = "68ba6db2d494dcd4aa6832a40952b88a3d50ca1174ab0ef1e091db16992303c7"
 ADDRESSES = [
     "https://downloads.sourceforge.net/project/tta/tta/libtta/libtta-c-2.3.tar.gz",
     "https://sourceforge.net/projects/tta/files/tta/libtta/libtta-c-2.3.tar.gz/download",
+    downloads.private(f"mirrors/tools/encoders/{NAME}"),
 ]
 VERSION_LINE = "TTA1 lossless audio encoder/decoder, version 2.3"
 

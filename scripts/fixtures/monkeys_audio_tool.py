@@ -33,13 +33,13 @@ import downloads
 
 NAME = "MAC_1344_SDK.zip"
 SHA256 = "0c5c16432552f30ba715de44358b43accdf99b1a81546cd467cd32410f9d954e"
-ADDRESSES = ["https://monkeysaudio.com/files/MAC_1344_SDK.zip"]
+ADDRESSES = ["https://monkeysaudio.com/files/MAC_1344_SDK.zip", downloads.private(f"mirrors/tools/encoders/{NAME}")]
 VERSION = "13.44"
 
 # The previous release, whose encoder does not code the seventh channel of a seven-channel file.
 NAME_1342 = "MAC_1342_SDK.zip"
 SHA256_1342 = "0a763b3592d13183bbd6c04b12eb637d364de16791602733a897b72df8e87326"
-ADDRESSES_1342 = ["https://monkeysaudio.com/files/MAC_1342_SDK.zip"]
+ADDRESSES_1342 = ["https://monkeysaudio.com/files/MAC_1342_SDK.zip", downloads.private(f"mirrors/tools/encoders/{NAME_1342}")]
 VERSION_1342 = "13.42"
 
 

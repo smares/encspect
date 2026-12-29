@@ -34,7 +34,7 @@ CACHE = pathlib.Path(__file__).resolve().parents[2] / ".cache" / "encoders"
 PREFIX = pathlib.Path(tempfile.gettempdir()) / "encspect-wine-acm"
 BASE = "https://www.rarewares.org/rrw/files/"
 
-ACMENC = ("acmenc-0.6.zip", "4c0b172f61ec97912b9854f108bf6273acd02c62b023731a95013bccb04baea5", BASE + "others/acmenc-0.6.zip")
+ACMENC = ("acmenc-0.6.zip", "4c0b172f61ec97912b9854f108bf6273acd02c62b023731a95013bccb04baea5", [BASE + "others/acmenc-0.6.zip", downloads.private("mirrors/tools/encoders/acmenc-0.6.zip")])
 ACMENC_FILES = {"acmenc.exe": "d30a6e329a69148d8ae52a9a04b950375b532ff9e640528bc892e7bdc5407d7b",
                 "libsndfile.dll": "08f9841e969d6c2451e94b9f6af7172765a643a5c84d4ed444ecd122db9cf205",
                 "id3lib.dll": "3c16f05c4fb3a4fb6ac98ee70edcd5f6d790827b43641bdbdfec52aaca2291af",
@@ -82,8 +82,8 @@ def fetch(versions):
     if directory.exists():
         shutil.rmtree(directory)
     directory.mkdir()
-    name, digest, address = ACMENC
-    downloads.fetch([address], digest, CACHE / name)
+    name, digest, addresses = ACMENC
+    downloads.fetch(addresses, digest, CACHE / name)
     with zipfile.ZipFile(io.BytesIO((CACHE / name).read_bytes())) as files:
         for member, member_digest in ACMENC_FILES.items():
             (directory / member).write_bytes(checked(files.read(member), member_digest, member))

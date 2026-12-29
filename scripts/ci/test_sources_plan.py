@@ -168,10 +168,8 @@ class ListTests(unittest.TestCase):
 
     def test_every_ffmpeg_member_is_an_entry_with_the_archives_digest_and_address(self):
         ffmpeg = check_sources.ffmpeg_sources
-        listed = {item["name"]: item for item in check_sources.listing() if item["kind"] == "member"}
-        self.assertEqual(set(listed), {f"{ffmpeg.ARCHIVE}/{m}" for m in ffmpeg.FILES})
-        for item in listed.values():
-            self.assertEqual((item["sha256"], item["address"]), (ffmpeg.SHA256, ffmpeg.ADDRESSES[0]))
+        listed = {(item["name"], item["sha256"], item["address"]) for item in check_sources.listing() if item["kind"] == "member"}
+        self.assertEqual(listed, {(f"{ffmpeg.ARCHIVE}/{m}", ffmpeg.SHA256, address) for m in ffmpeg.FILES for address in ffmpeg.ADDRESSES})
 
     def test_a_new_ffmpeg_member_is_a_changed_entry(self):
         ffmpeg = check_sources.ffmpeg_sources
@@ -181,7 +179,7 @@ class ListTests(unittest.TestCase):
             changed = sources_plan.added_or_changed(before, check_sources.listing())
         finally:
             ffmpeg.FILES.pop()
-        self.assertEqual([item["name"] for item in changed], [f"{ffmpeg.ARCHIVE}/libavcodec/new_member.c"])
+        self.assertEqual([item["name"] for item in changed], [f"{ffmpeg.ARCHIVE}/libavcodec/new_member.c"] * len(ffmpeg.ADDRESSES))
 
     def test_only_selects_exactly_the_given_entries(self):
         everything = check_sources.listing()

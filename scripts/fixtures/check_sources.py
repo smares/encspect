@@ -170,7 +170,7 @@ def sources():
     # cdex.mu refuses GitHub's runners (403, 2026-12-05), so only the private copy is checked; msaudio_tool.py still tries cdex.mu first.
     yield "wmaudioredist.exe", msaudio_tool.REDISTRIBUTABLE_SHA256, msaudio_tool.REDISTRIBUTABLE_ADDRESSES[1:]
     yield m3e_tool.ARCHIVE, m3e_tool.SHA256, m3e_tool.ADDRESSES
-    yield fhg_acm_tool.ACMENC[0], fhg_acm_tool.ACMENC[1], [fhg_acm_tool.ACMENC[2]]
+    yield fhg_acm_tool.ACMENC
     for codec in fhg_acm_tool.CODECS.values():
         yield codec["archive"], codec["sha256"], [codec["address"]]
     for build in lame_win_tool.BUILDS.values():

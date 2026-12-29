@@ -946,6 +946,8 @@ jobs:
           bash scripts/ci/apt_install.sh ffmpeg madplay mpg123 php-cli mediainfo python3-numpy autoconf automake libtool libltdl-dev
 
       - name: Cross-check the MPEG fixtures
+        env:
+          ENCSPECT_PRIVATE_TOKEN: ${{ secrets.ENCSPECT_PRIVATE_TOKEN }}
         run: python3 scripts/fixtures/crosscheck_mpeg_fixtures.py
 
       # ISO's license does not allow redistributing the conformance streams, so they are fetched and checked
@@ -971,10 +973,14 @@ jobs:
 
       # The analyzer's decoded samples equal minimp3's and FFmpeg's within the bounds of docs/development.md ("MPEG audio decoding"), fixture by fixture.
       - name: Compare the decoded PCM of the MPEG fixtures
+        env:
+          ENCSPECT_PRIVATE_TOKEN: ${{ secrets.ENCSPECT_PRIVATE_TOKEN }}
         run: python3 scripts/fixtures/crosscheck_mpeg_pcm.py
 
       # The multichannel decoder's dematrixing and de-normalization equal mctoolamed's for every dematrix procedure and tc_allocation, on the mctoolame fixtures with those fields rewritten.
       - name: Compare the dematrixing of the multichannel fixtures
+        env:
+          ENCSPECT_PRIVATE_TOKEN: ${{ secrets.ENCSPECT_PRIVATE_TOKEN }}
         run: python3 -I scripts/fixtures/crosscheck_mpeg_dematrix.py
 
       # Layer III Coded Bandwidth per frame equals what minimp3's Huffman loop decodes, apart from the differences the script lists.
@@ -983,6 +989,8 @@ jobs:
 
       # Encspect's mp3PRO PCM against mpg123 1.34.1 with dBpoweramp's mp3PRO patch (both pinned, built and run only), within the figures of the script.
       - name: Compare the decoded mp3PRO PCM with the patched mpg123
+        env:
+          ENCSPECT_PRIVATE_TOKEN: ${{ secrets.ENCSPECT_PRIVATE_TOKEN }}
         run: python3 scripts/fixtures/crosscheck_mp3pro_pcm.py
 
       # How FFmpeg and mpg123 trim a stream by a LAME tag: delay plus 529 and padding less 529, with a tag of zeros too, and which encoder strings turn it on.
@@ -1108,6 +1116,8 @@ jobs:
           key: gpac-${{ steps.image.outputs.name }}-${{ runner.arch }}-${{ hashFiles('scripts/fixtures/gpac_tool.py') }}
 
       - name: Build MP4Box
+        env:
+          ENCSPECT_PRIVATE_TOKEN: ${{ secrets.ENCSPECT_PRIVATE_TOKEN }}
         run: |
           python3 scripts/fixtures/gpac_tool.py
           echo "$PWD/.cache/tools/gpac" >> "$GITHUB_PATH"
@@ -1293,6 +1303,8 @@ jobs:
 
       # The floor 1 table of the decoder equals the Vorbis I specification's (section 10.1).
       - name: Check the generated Vorbis tables
+        env:
+          ENCSPECT_PRIVATE_TOKEN: ${{ secrets.ENCSPECT_PRIVATE_TOKEN }}
         run: python3 scripts/fixtures/vorbis_tables.py --check
 
       # The stress streams of the Vorbis review equal what the script writes.
@@ -1301,6 +1313,8 @@ jobs:
 
       # The analyzer's decoded samples equal libvorbis's and FFmpeg's within the bounds of docs/development.md ("Vorbis decoding"), fixture by fixture.
       - name: Compare the decoded PCM of the Vorbis fixtures
+        env:
+          ENCSPECT_PRIVATE_TOKEN: ${{ secrets.ENCSPECT_PRIVATE_TOKEN }}
         run: python3 scripts/fixtures/crosscheck_vorbis_pcm.py
 
       # The stress streams of the Opus decoder equal what the script writes.
@@ -1309,10 +1323,14 @@ jobs:
 
       # The tables of the Opus decoder equal libopus 1.6.1's.
       - name: Check the generated Opus tables
+        env:
+          ENCSPECT_PRIVATE_TOKEN: ${{ secrets.ENCSPECT_PRIVATE_TOKEN }}
         run: python3 scripts/fixtures/opus_tables.py --check
 
       # The analyzer's decoded samples equal libopus's (built without SIMD) and the 12 test vectors of RFC 8251 within the bounds of docs/development.md ("Opus decoding").
       - name: Compare the decoded PCM of the Opus fixtures
+        env:
+          ENCSPECT_PRIVATE_TOKEN: ${{ secrets.ENCSPECT_PRIVATE_TOKEN }}
         run: python3 scripts/fixtures/crosscheck_opus_pcm.py --containers --bits .cache/opus-bits
 
       # The entropy pass ends every packet of the vectors, the random streams and the encoders' files in the final range coder state libopus ends in (RFC 6716, section 6).
@@ -1327,10 +1345,14 @@ jobs:
 
       # The codebooks of the Speex decoder equal libspeex 1.2.1's (the archive pinned in speex_tool.py).
       - name: Check the generated Speex tables
+        env:
+          ENCSPECT_PRIVATE_TOKEN: ${{ secrets.ENCSPECT_PRIVATE_TOKEN }}
         run: python3 scripts/fixtures/speex_tables.py --check
 
       # The analyzer's decoded samples equal libspeex 1.2.1's fixed-point decoder, bit for bit (docs/development.md, "Speex decoding").
       - name: Compare the decoded PCM of the Speex fixtures
+        env:
+          ENCSPECT_PRIVATE_TOKEN: ${{ secrets.ENCSPECT_PRIVATE_TOKEN }}
         run: python3 scripts/fixtures/crosscheck_speex_pcm.py
 
       # What a job downloaded is kept whether it passes or not. A passing job saves the week's key (unless that key was restored
@@ -1412,11 +1434,15 @@ jobs:
 
       # The tables of the Musepack entropy pass and decoder equal libmpcdec's (the r495 and 1.2.6 archives pinned in musepack_tool.py).
       - name: Check the generated Musepack tables
+        env:
+          ENCSPECT_PRIVATE_TOKEN: ${{ secrets.ENCSPECT_PRIVATE_TOKEN }}
         run: python3 scripts/fixtures/musepack_tables.py --check
 
       # The analyzer's decoded samples equal libmpcdec's float output (r495 for versions 7 and 8, 1.2.6 for 4 to 6) and FFmpeg's second column
       # (docs/development.md, "Musepack decoding").
       - name: Compare the decoded PCM of the Musepack fixtures
+        env:
+          ENCSPECT_PRIVATE_TOKEN: ${{ secrets.ENCSPECT_PRIVATE_TOKEN }}
         run: python3 scripts/fixtures/crosscheck_musepack_pcm.py
 
       # What a job downloaded is kept whether it passes or not. A passing job saves the week's key (unless that key was restored
@@ -1480,10 +1506,14 @@ jobs:
           bash scripts/ci/apt_install.sh wavpack ffmpeg mediainfo build-essential python3-numpy
 
       - name: Cross-check the WavPack fixtures
+        env:
+          ENCSPECT_PRIVATE_TOKEN: ${{ secrets.ENCSPECT_PRIVATE_TOKEN }}
         run: python3 scripts/fixtures/crosscheck_wavpack_fixtures.py
 
       # libwavpack 5.6.0 built with its legacy decoder from the pinned source; wvunpack 5.9.0 must refuse these files, FFmpeg and MediaInfo must not name them WavPack.
       - name: Cross-check the WavPack fixtures of versions 1 to 3
+        env:
+          ENCSPECT_PRIVATE_TOKEN: ${{ secrets.ENCSPECT_PRIVATE_TOKEN }}
         run: python3 scripts/fixtures/crosscheck_wavpack_legacy_fixtures.py
 
       # wvunpack --raw-pcm and FFmpeg convert the two DSD fixtures of the modulator; the analyzer's conversion is held to the same figures (docs/design/dsd-to-pcm.md).
@@ -1544,6 +1574,8 @@ jobs:
           bash scripts/ci/apt_install.sh ffmpeg mediainfo build-essential cmake
 
       - name: Cross-check the Monkey's Audio fixtures
+        env:
+          ENCSPECT_PRIVATE_TOKEN: ${{ secrets.ENCSPECT_PRIVATE_TOKEN }}
         run: python3 scripts/fixtures/crosscheck_monkeys_audio_fixtures.py
 
       - uses: ./.github/actions/setup-dotnet
@@ -1557,9 +1589,13 @@ jobs:
       # A real file of version 3.97 from the FFmpeg sample archive, which allows downloading and states no license for redistribution, so it is
       # fetched and checked against its SHA-256 rather than committed (the SDK decodes the versions before 3.99 and no longer writes them).
       - name: Check the real Monkey's Audio sample with mac, ffmpeg, ffprobe and MediaInfo
+        env:
+          ENCSPECT_PRIVATE_TOKEN: ${{ secrets.ENCSPECT_PRIVATE_TOKEN }}
         run: python3 scripts/fixtures/check_monkeys_audio_samples.py .cache/monkeys-audio
 
       - name: Check the analyzer against the real Monkey's Audio sample
+        env:
+          ENCSPECT_PRIVATE_TOKEN: ${{ secrets.ENCSPECT_PRIVATE_TOKEN }}
         run: python3 scripts/fixtures/check_monkeys_audio_samples.py --analyzer src/Encspect.Cli/bin/Release/net11.0/encspect .cache/monkeys-audio
 
       # What a job downloaded is kept whether it passes or not. A passing job saves the week's key (unless that key was restored
@@ -1727,6 +1763,8 @@ jobs:
 
       # The analyzer's decoded samples equal those of `tta -d` and of FFmpeg for every encoder-written file (FFmpeg alone for the 8-bit and 8-channel files).
       - name: Compare the decoded PCM of the TTA fixtures
+        env:
+          ENCSPECT_PRIVATE_TOKEN: ${{ secrets.ENCSPECT_PRIVATE_TOKEN }}
         run: python3 scripts/fixtures/crosscheck_tta_pcm.py
 
       # Restored at the start, saved at the end; a failing job saves under a key of its own, as in the other cross-check jobs.
@@ -1952,6 +1990,8 @@ jobs:
           bash scripts/ci/apt_install.sh ffmpeg mediainfo python3-numpy
 
       - name: Check the WMA tables against FFmpeg's source
+        env:
+          ENCSPECT_PRIVATE_TOKEN: ${{ secrets.ENCSPECT_PRIVATE_TOKEN }}
         run: python3 scripts/fixtures/wma_tables.py --check
 
       - name: Cross-check the ASF and WMA fixtures
@@ -2128,6 +2168,8 @@ jobs:
         run: dotnet build --configuration Release src/Encspect.Cli
 
       - name: Cross-check the AC-3 fixtures
+        env:
+          ENCSPECT_PRIVATE_TOKEN: ${{ secrets.ENCSPECT_PRIVATE_TOKEN }}
         run: python3 scripts/fixtures/crosscheck_ac3_fixtures.py --analyzer src/Encspect.Cli/bin/Release/net11.0/encspect
 
       # The decoder's samples against liba52's (called as a library, its source unread) and FFmpeg's: sample by sample on a copy of each
@@ -2219,6 +2261,8 @@ jobs:
 
       # The generated tables equal what dts_tables.py writes from ETSI TS 102 114 Annex D and, for D.10, from FFmpeg 6.1.1's dcadata.c.
       - name: Check the generated DTS tables
+        env:
+          ENCSPECT_PRIVATE_TOKEN: ${{ secrets.ENCSPECT_PRIVATE_TOKEN }}
         run: python3 scripts/fixtures/dts_tables.py --check
 
       - name: Cross-check the DTS fixtures, the .dtshd files and DTS:X

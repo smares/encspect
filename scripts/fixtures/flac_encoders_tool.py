@@ -27,15 +27,15 @@ GITHUB = "https://codeload.github.com/"
 
 # Name: (archive, SHA-256, addresses).
 SOURCES = {
-    "flaco-0.1.0": ("flaco-0.1.0.tar.gz", "6f4691e02acd4bc7538d4619484907c403b3db49acaf660acd0797ce841fee94", [GITHUB + "jorgeio/flaco/tar.gz/refs/tags/v0.1.0"]),
-    "flaco-0.1.1": ("flaco-0.1.1.tar.gz", "a70aac79169915f912872ce219302272505b0545bd1367d2e96591105e26d2b5", [GITHUB + "jorgeio/flaco/tar.gz/refs/tags/v0.1.1"]),
-    "flake-0.11": ("flake-0.11.tar.bz2", "8dd249888005c2949cb4564f02b6badb34b2a0f408a7ec7ab01e11ceca1b7f19", ["https://sourceforge.net/projects/flake-enc/files/flake/0.11/flake-0.11.tar.bz2/download"]),
-    "flaccid": ("flaccid-777a62f.tar.gz", "9f138f89bb8e6bf05135d2125ddda92cf35fc15b4c027643e6b1f13b1928043e", [GITHUB + "chocolate42/flaccid/tar.gz/777a62f6f7d5f39a77a99fbf1411c87732325a15"]),
-    "flaccid-libflac": ("flaccid-libflac-b614eb6.tar.gz", "fa0cfaca7f55a317a0ba41bb6fd7ae4a38a85f14e977ece3dffd4fcd9e759b41", [GITHUB + "chocolate42/flac/tar.gz/b614eb62bf8d1061b9b66184df4384a455deea7a"]),
-    "flacgpu-0.2.1": ("flacgpu-0.2.1.tar.gz", "5f3d7d14ac9afa123d8964ccde956bcfe3e326e2c8e26dedfd72eb575bf3036c", [GITHUB + "Selur/FlacGPU/tar.gz/refs/tags/0.2.1"]),
-    "flaccl-1.0.0": ("flaccl-1.0.0.tar.gz", "1f3a47bfda5e2acbbd7e3e919ce651f30bfea2a1fdc2a7bb7f50b1525cc74e8e", [GITHUB + "LasmGratel/FLACCL/tar.gz/refs/tags/v1.0.0"]),
-    "cuetools-2.1.6": ("CUETools_2.1.6.zip", "1c4dbaab7bbfbc111f2c2c73321e67a3e948ca60e1e1e04f7381dbad1d75d273", ["https://github.com/gchudov/cuetools.net/releases/download/v2.1.6/CUETools_2.1.6.zip"]),
-    "cuetools-2.2.6": ("CUETools_2.2.6.zip", "103b209502935c911f2162a5babfb21550476413aee13d88187e39783a2a2e32", ["https://github.com/gchudov/cuetools.net/releases/download/v2.2.6/CUETools_2.2.6.zip"]),
+    "flaco-0.1.0": ("flaco-0.1.0.tar.gz", "6f4691e02acd4bc7538d4619484907c403b3db49acaf660acd0797ce841fee94", [GITHUB + "jorgeio/flaco/tar.gz/refs/tags/v0.1.0", downloads.private("mirrors/tools/encoders/flaco-0.1.0.tar.gz")]),
+    "flaco-0.1.1": ("flaco-0.1.1.tar.gz", "a70aac79169915f912872ce219302272505b0545bd1367d2e96591105e26d2b5", [GITHUB + "jorgeio/flaco/tar.gz/refs/tags/v0.1.1", downloads.private("mirrors/tools/encoders/flaco-0.1.1.tar.gz")]),
+    "flake-0.11": ("flake-0.11.tar.bz2", "8dd249888005c2949cb4564f02b6badb34b2a0f408a7ec7ab01e11ceca1b7f19", ["https://sourceforge.net/projects/flake-enc/files/flake/0.11/flake-0.11.tar.bz2/download", downloads.private("mirrors/tools/encoders/flake-0.11.tar.bz2")]),
+    "flaccid": ("flaccid-777a62f.tar.gz", "9f138f89bb8e6bf05135d2125ddda92cf35fc15b4c027643e6b1f13b1928043e", [GITHUB + "chocolate42/flaccid/tar.gz/777a62f6f7d5f39a77a99fbf1411c87732325a15", downloads.private("mirrors/tools/encoders/flaccid-777a62f.tar.gz")]),
+    "flaccid-libflac": ("flaccid-libflac-b614eb6.tar.gz", "fa0cfaca7f55a317a0ba41bb6fd7ae4a38a85f14e977ece3dffd4fcd9e759b41", [GITHUB + "chocolate42/flac/tar.gz/b614eb62bf8d1061b9b66184df4384a455deea7a", downloads.private("mirrors/tools/encoders/flaccid-libflac-b614eb6.tar.gz")]),
+    "flacgpu-0.2.1": ("flacgpu-0.2.1.tar.gz", "5f3d7d14ac9afa123d8964ccde956bcfe3e326e2c8e26dedfd72eb575bf3036c", [GITHUB + "Selur/FlacGPU/tar.gz/refs/tags/0.2.1", downloads.private("mirrors/tools/encoders/flacgpu-0.2.1.tar.gz")]),
+    "flaccl-1.0.0": ("flaccl-1.0.0.tar.gz", "1f3a47bfda5e2acbbd7e3e919ce651f30bfea2a1fdc2a7bb7f50b1525cc74e8e", [GITHUB + "LasmGratel/FLACCL/tar.gz/refs/tags/v1.0.0", downloads.private("mirrors/tools/encoders/flaccl-1.0.0.tar.gz")]),
+    "cuetools-2.1.6": ("CUETools_2.1.6.zip", "1c4dbaab7bbfbc111f2c2c73321e67a3e948ca60e1e1e04f7381dbad1d75d273", ["https://github.com/gchudov/cuetools.net/releases/download/v2.1.6/CUETools_2.1.6.zip", downloads.private("mirrors/tools/encoders/CUETools_2.1.6.zip")]),
+    "cuetools-2.2.6": ("CUETools_2.2.6.zip", "103b209502935c911f2162a5babfb21550476413aee13d88187e39783a2a2e32", ["https://github.com/gchudov/cuetools.net/releases/download/v2.2.6/CUETools_2.2.6.zip", downloads.private("mirrors/tools/encoders/CUETools_2.2.6.zip")]),
     "flacout": ("flacout.exe", "e7c5bc1f416b2463b51a8c5d70f2880c2aae8a074d1013b2e49a39beb27abe47", ["http://advsys.net/ken/util/flacout.exe"]),
 }
 

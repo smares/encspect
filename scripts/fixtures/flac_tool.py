@@ -60,7 +60,7 @@ LEVEL_LINE = re.compile(r"^\s+-[0-8](?:, --(?:compression-level|fast|best)|\s+: 
 
 
 def addresses(archive):
-    return [RELEASES + archive, MIRROR + archive]
+    return [RELEASES + archive, MIRROR + archive, downloads.private(f"mirrors/tools/encoders/{archive}")]
 
 
 def sources():

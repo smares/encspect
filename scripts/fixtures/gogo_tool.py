@@ -23,7 +23,7 @@ import xing_tool
 
 URL = "https://www.rarewares.org/rrw/files/gogo/gogo3.12.zip"
 SHA256 = "aa3c76fc72a796923e8425ad88ecdacd98778e55e83eb6c23269a134cf2e1cef"
-ADDRESSES = [URL]
+ADDRESSES = [URL, downloads.private("mirrors/tools/encoders/gogo3.12.zip")]
 FILES = {"gogo_8hz.exe": "e48dccad4beec1ae03b762c0bc67f675f7b7778e90ac6f7789274ad601a597a6",
          "gogo.dll": "3d18bf40e5b6a49b03f25ed6daa46ecf2f289baa77112c72c75db3d6e2104d36"}
 VERSION = "GOGO-no-coda ver. 3.12"

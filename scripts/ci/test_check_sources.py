@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
-"""Tests of how check_sources.py weighs a failed address: python3 scripts/ci/test_check_sources.py"""
+"""Tests of how check_sources.py weighs a failed address, and that every pinned program has a private copy:
+python3 scripts/ci/test_check_sources.py"""
 
 import pathlib
 import sys
@@ -7,6 +8,7 @@ import unittest
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1] / "fixtures"))
 import check_sources  # noqa: E402
+import downloads  # noqa: E402
 
 WAYBACK = "https://web.archive.org/web/20010611205504id_/http://example.invalid/a.tar.gz"
 ORIGINAL = "https://example.invalid/a.tar.gz"
@@ -18,6 +20,62 @@ def never(name, digest, address):
 
 def always(name, digest, address):
     return True
+
+
+# Pins that are not programs or source packages: samples, test vectors and documents.
+NOT_PROGRAMS = (".wma", ".wmv", ".flac", ".ac3", ".eac3", ".mp4", ".mp2", ".tak", ".ape", ".doc", ".pdf", ".txt", ".html", ".xml")
+NOT_PROGRAM_PARTS = ("opus_testvectors",)
+
+SAYS_NOTHING = "no license text with it says that it may be copied"
+FORBIDDEN = "its license forbids copies"
+WAYBACK_ONLY = "only the Wayback Machine serves it, and no copy has been fetched from there yet"
+NOT_WANTED = "not to be copied, by decision"
+
+# The pinned programs without a private copy, each with why.
+NO_PRIVATE_COPY = {
+    "plusv110-win32bin.zip": NOT_WANTED,
+    "mpg123-1.34.1-mp3pro.patch": NOT_WANTED,
+    "M3E_B099a.zip": FORBIDDEN,
+    "mp3sconsv15.zip": FORBIDDEN,
+    "8hz-mp3_02b.zip": SAYS_NOTHING,
+    "l3codeca.exe": SAYS_NOTHING,
+    "l3codecp-3.3.exe": SAYS_NOTHING,
+    "l3codecp-3.4.exe": SAYS_NOTHING,
+    "flacout.exe": SAYS_NOTHING,
+    "mp2enc.zip": SAYS_NOTHING,
+    "philipsmc.zip": SAYS_NOTHING,
+    "plugger.zip": SAYS_NOTHING,
+    "tompg.zip": SAYS_NOTHING,
+    "uzura1.zip": SAYS_NOTHING,
+    "uzura3.zip": SAYS_NOTHING,
+    **{f"{name}.zip": SAYS_NOTHING for name in (
+        "mppdec", "mppsv4", "mppsv5", "mppenc_1_7_8", "mppenc_1_7_9", "mppenc_1_7_9a", "mppenc_1_7_9c")},
+    **{f"mppenc-windows-{version}.zip": SAYS_NOTHING for version in (
+        "0.90i", "0.90k", "0.90m", "0.90o", "0.90s", "1.0", "1.01j", "1.02", "1.04", "1.05z1", "1.05z2", "1.05z3", "1.06", "1.1",
+        "1.11a", "1.11b", "1.12", "1.13a", "1.13g", "1.14", "1.15f", "1.15i", "1.15r", "1.15t", "1.15u")},
+    **{f"bladeenc-{version}.tar.gz": WAYBACK_ONLY for version in (
+        "080-src-stable", "082-src-stable", "084-src-unstable", "0.92.7-src-stable", "0.93.7-src-unstable-2", "0.94.2-src-stable")},
+}
+
+
+def programs_without_copy():
+    """The names of the pinned files that are programs or source packages and have no private address."""
+    addresses = {}
+    for entry in check_sources.listing():
+        if entry["kind"] == "download":
+            addresses.setdefault((entry["name"], entry["sha256"]), []).append(entry["address"])
+    return {name for (name, _), found in addresses.items()
+            if not name.endswith(NOT_PROGRAMS) and not any(part in name for part in NOT_PROGRAM_PARTS)
+            and not any(address.startswith(downloads.PRIVATE) for address in found)}
+
+
+class PrivateCopyTests(unittest.TestCase):
+    def test_every_pinned_program_has_a_private_copy_or_is_listed_with_a_reason(self):
+        missing = programs_without_copy()
+        self.assertEqual(missing - NO_PRIVATE_COPY.keys(), set(), "add downloads.private(...) as the last address, or list the program")
+
+    def test_no_listed_program_has_a_private_copy_or_is_no_longer_pinned(self):
+        self.assertEqual(NO_PRIVATE_COPY.keys() - programs_without_copy(), set())
 
 
 class SettleTests(unittest.TestCase):

@@ -83,11 +83,11 @@ VENDOR = re.compile(r'(?:ENCODE_VENDOR_STRING\s+|char temp\[\]\s*=\s*)"(AO; aoTu
 
 
 def addresses(archive):
-    return [RAW + archive, PAGES + archive]
+    return [RAW + archive, PAGES + archive, downloads.private(f"mirrors/tools/encoders/{archive}")]
 
 
 def windows_addresses(archive):
-    return [RAREWARES + archive]
+    return [RAREWARES + archive, downloads.private(f"mirrors/tools/encoders/{archive}")]
 
 
 def fetch(release):

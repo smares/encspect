@@ -18,7 +18,8 @@ import tarfile
 import downloads
 
 ARCHIVE = "mpg123-1.34.1.tar.bz2"
-ADDRESSES = (f"https://mpg123.de/download/{ARCHIVE}", f"https://downloads.sourceforge.net/project/mpg123/mpg123/1.34.1/{ARCHIVE}")
+ADDRESSES = (f"https://mpg123.de/download/{ARCHIVE}", f"https://downloads.sourceforge.net/project/mpg123/mpg123/1.34.1/{ARCHIVE}",
+             downloads.private(f"mirrors/tools/decoders/{ARCHIVE}"))
 SHA256 = "e96ff1978a60511fa2e23c06bcd056d81f57e2a11de7d3dcbbaca71975fcb0ad"
 PATCH = "mpg123-1.34.1-mp3pro.patch"
 PATCH_ADDRESSES = (f"https://raw.githubusercontent.com/dbpoweramp/mp3prosurpass/6fde7f8889037316027ad52e16d892e19c3a4d14/{PATCH}",)

@@ -25,7 +25,8 @@ HERE = pathlib.Path(__file__).resolve().parent
 
 WAVPACK = ("wavpack-5.6.0.tar.bz2", "8cbfa15927d29bcf953db35c0cfca7424344ff43ebe4083daf161577fb839cc1",
            ["https://deb.debian.org/debian/pool/main/w/wavpack/wavpack_5.6.0.orig.tar.bz2",
-            downloads.archived("https://www.wavpack.com/wavpack-5.6.0.tar.bz2", "2023")])
+            downloads.archived("https://www.wavpack.com/wavpack-5.6.0.tar.bz2", "2023"),
+            downloads.private("mirrors/tools/encoders/wavpack-5.6.0.tar.bz2")])
 
 # The library's sources as CMakeLists.txt lists them, with DSD (WAVPACK_ENABLE_DSD, on by default) and
 # without the legacy decoder and the assembly.

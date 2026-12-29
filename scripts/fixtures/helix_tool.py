@@ -31,8 +31,7 @@ A1_NAME = f"hmp3-a1-{A1_COMMIT[:12]}"
 
 R11_URL = "https://www.rarewares.org/rrw/files/xing/helix_mp3enc_5.0r11.tar.gz"
 R11_SHA256 = "bd575d86ada10b963c51fa3bf9ffe36ef1e61e667d685f715a5ec5b45e3c338b"
-# No copy of the archive is known besides Rarewares'; the fixtures it writes are committed.
-R11_ADDRESSES = [R11_URL]
+R11_ADDRESSES = [R11_URL, downloads.private("mirrors/tools/encoders/helix_mp3enc_5.0r11.tar.gz")]
 R11_VERSION = "file-file MPEG Layer III audio encode v5.0 TEST [CML MOD r11]"
 
 

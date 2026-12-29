@@ -80,7 +80,8 @@ CONFIGURED_OLD = ("3.95.1", "3.96.1", "3.97", "3.98.4")
 
 def addresses(version):
     return [f"https://downloads.sourceforge.net/project/lame/lame/{version}/lame-{version}.tar.gz",
-            f"https://sourceforge.net/projects/lame/files/lame/{version}/lame-{version}.tar.gz/download"]
+            f"https://sourceforge.net/projects/lame/files/lame/{version}/lame-{version}.tar.gz/download",
+            downloads.private(f"mirrors/tools/encoders/lame-{version}.tar.gz")]
 
 
 def svn_url(version):

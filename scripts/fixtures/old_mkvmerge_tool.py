@@ -35,7 +35,7 @@ RELEASES = {
 def addresses(version):
     archive = RELEASES[version][0]
     url = SITE.format(version=version, archive=archive)
-    return [url, downloads.archived(url, WAYBACK_YEAR[version])]
+    return [url, downloads.archived(url, WAYBACK_YEAR[version]), downloads.private(f"mirrors/tools/muxers/{archive}")]
 
 
 def sources():
