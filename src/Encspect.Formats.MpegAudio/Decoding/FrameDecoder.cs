@@ -40,6 +40,9 @@ internal sealed class FrameDecoder : IFrameDecoder
 
     private readonly DecodeContext _context;
     private readonly MpegHeader _stream;
+
+    // A free-format Layer II stream whose allocation tables follow its real bitrate, as the parser decided.
+    private readonly bool _usesRealBitrateTables;
     private readonly int _channels;
     private readonly int _sampleRate;
     private readonly GranuleSyntax[] _granules = new GranuleSyntax[4];
@@ -79,12 +82,13 @@ internal sealed class FrameDecoder : IFrameDecoder
     private WithholdReason _dependentReason;
     private IPcmSink? _sink;
 
-    public FrameDecoder(DecodeContext context, MpegHeader stream, int channels, MultichannelPlan? plan)
+    public FrameDecoder(DecodeContext context, MpegHeader stream, int channels, MultichannelPlan? plan, bool usesRealBitrateTables = false)
     {
+        _usesRealBitrateTables = usesRealBitrateTables;
         _context = context;
         _stream = stream;
         _plan = plan;
-        _multichannel = plan is null ? null : new MultichannelDecoder(plan);
+        _multichannel = plan is null ? null : new MultichannelDecoder(plan, usesRealBitrateTables);
         _channels = plan?.Channels ?? Math.Clamp(channels, 1, 2);
         _sampleRate = stream.SampleRate;
         _planar = new float[_channels * MaxFrameSamples];
@@ -387,7 +391,11 @@ internal sealed class FrameDecoder : IFrameDecoder
     [MethodImpl(MethodImplOptions.AggressiveOptimization)]
     private void DecodeLayer12(MpegHeader header, ReadOnlySpan<byte> bytes, SampleBuffers lent, int channels)
     {
-        header = header.WithFrameLength(bytes.Length);
+        if (_usesRealBitrateTables)
+        {
+            header = header.WithFrameLength(bytes.Length);
+        }
+
         if (!_layer12.Read(header, bytes))
         {
             throw new InvalidDataException("The allocation and scalefactors run past the frame");

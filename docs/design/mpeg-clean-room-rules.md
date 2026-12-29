@@ -167,7 +167,7 @@ A Layer II frame's bit allocation follows one of four tables in MPEG-1 (ISO/IEC 
 ### Rule
 
 - Not MPEG-1 (MPEG-2 or 2.5): table 4.
-- Free format: B.2a at 48 kHz, B.2b at 44.1 and 32 kHz (the captions of Tables B.2a and B.2b list free format so).
+- Free format: B.2a at 48 kHz, B.2b at 44.1 and 32 kHz (the captions of Tables B.2a and B.2b list free format so). The analyzer takes the table of the real bitrate instead for a stream that reads clearly better with it ([mpeg-audio.md](../formats/mpeg-audio.md)); the writer's `table_for` takes it where the frame's length is given.
 - Otherwise the bitrate per channel is the header's bitrate in kbps over the channels (1 for mono, 2 for every other mode). Its class and the sampling frequency give the table:
 
 | Bitrate per channel | 48 kHz | 44.1 kHz | 32 kHz |

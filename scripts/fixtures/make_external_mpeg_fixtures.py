@@ -582,6 +582,19 @@ FIXTURES = [
      dict(version="1", layer=2, sample_rate=44100, channel_mode="Joint stereo", bitrate=192, info_frame=False, signal="pink-side-12-db", golden_hides=["frames"])),
     ("external-ffmpeg-mp2", ".mp2", 48000, 2, ["ffmpeg", "-v", "error", "-y", "-i", "{in}", "-c:a", "mp2", "-b:a", "192k", "{out}"],
      dict(version="1", layer=2, sample_rate=48000, channel_mode="Stereo", bitrate=192, info_frame=False, signal="music")),
+    # TwoLAME's free format takes ISO/IEC 11172-3's tables for free format (B.2a at 48 kHz, B.2b below) at every bitrate; at these the table of the real bitrate is another.
+    ("external-twolame-free-format-32k", ".mp2", 32000, 2, ["twolame", "--quiet", "--freeformat", "-b", "100", "-m", "s"],
+     dict(version="1", layer=2, sample_rate=32000, channel_mode="Stereo", bitrate=None, free_format=True, info_frame=False, signal="music")),
+    ("external-twolame-free-format-32k-crc", ".mp2", 32000, 2, ["twolame", "--quiet", "--freeformat", "-p", "-b", "100", "-m", "s"],
+     dict(version="1", layer=2, sample_rate=32000, channel_mode="Stereo", bitrate=None, free_format=True, info_frame=False, protected=True, signal="music")),
+    ("external-twolame-free-format-44k", ".mp2", 44100, 2, ["twolame", "--quiet", "--freeformat", "-b", "100", "-m", "s"],
+     dict(version="1", layer=2, sample_rate=44100, channel_mode="Stereo", bitrate=None, free_format=True, info_frame=False, signal="music")),
+    ("external-twolame-free-format-44k-crc", ".mp2", 44100, 2, ["twolame", "--quiet", "--freeformat", "-p", "-b", "100", "-m", "s"],
+     dict(version="1", layer=2, sample_rate=44100, channel_mode="Stereo", bitrate=None, free_format=True, info_frame=False, protected=True, signal="music")),
+    ("external-twolame-free-format-48k", ".mp2", 48000, 2, ["twolame", "--quiet", "--freeformat", "-b", "64", "-m", "s"],
+     dict(version="1", layer=2, sample_rate=48000, channel_mode="Stereo", bitrate=None, free_format=True, info_frame=False, signal="music")),
+    ("external-twolame-free-format-48k-crc", ".mp2", 48000, 2, ["twolame", "--quiet", "--freeformat", "-p", "-b", "64", "-m", "s"],
+     dict(version="1", layer=2, sample_rate=48000, channel_mode="Stereo", bitrate=None, free_format=True, info_frame=False, protected=True, signal="music")),
     ("external-twolame-192-stereo", ".mp2", 48000, 2, ["twolame", "--quiet", "-b", "192", "-m", "s"],
      dict(version="1", layer=2, sample_rate=48000, channel_mode="Stereo", bitrate=192, info_frame=False)),
     # Stereo, because TwoLAME 0.4.0 with -m j picks the mode per frame (joint, then stereo).
@@ -845,7 +858,8 @@ def file_frames(path, manifest):
         if length is None:
             length = free + (((header[2] >> 1) & 1) * (4 if (header[1] >> 1) & 3 == 3 else 1))
         available = min(length, end - offset)
-        coding = stream_stats.read_frame(data, offset, available)
+        command = manifest.get("encoder", {}).get("command", [""])
+        coding = stream_stats.read_frame(data, offset, available, standard_table=command[0] == "twolame" and "--freeformat" in command)
         bitrate = stream_stats.BITRATES[("1" if coding["version"] == "MPEG-1" else "2", coding["layer"])][coding["bitrate_index"]]
         frames.append(stream_stats.FrameInfo(offset, available, coding["version"], ["I", "II", "III"][coding["layer"] - 1], coding["rate"], bitrate,
                                              header=manifest["vbr_header"] if not frames and manifest.get("vbr_header") else None,

@@ -6,15 +6,15 @@ MPEG audio.
 
 Scripts of `scripts/fixtures` that write this folder (docs/development.md): `make_extension_fixtures.py`, `make_mpeg_fixtures.py`, `make_layer2_fixtures.py`, `make_layer3_fixtures.py`, `make_layer3_derived_fixtures.py`, `make_mp3pro_fixtures.py`, `mp3pro_elements.py`, `import_mp3pro_encodes.py`, `make_mp3_surround_fixtures.py`, `import_mp3hd_encodes.py`, `make_plusv_fixtures.py`, `plusv_blocks.py`, `make_vbr_fixtures.py`, `make_stats_fixtures.py`, `make_emphasis_fixtures.py`, `make_external_mpeg_fixtures.py`, `make_dcc_studio_fixtures.py`.
 
-- Fixtures: 267.
-- With a manifest: 267, of which without a description: 0.
+- Fixtures: 273.
+- With a manifest: 273, of which without a description: 0.
 - Without a manifest: 0.
 
 Subfolders: [`damaged-units`](damaged-units/README.md), [`emphasis`](emphasis/README.md), [`extension`](extension/README.md), [`layer2`](layer2/README.md), [`layer3`](layer3/README.md), [`mp3-combinations`](mp3-combinations/README.md), [`mp3-surround`](mp3-surround/README.md), [`mp3hd`](mp3hd/README.md), [`mp3pro`](mp3pro/README.md), [`mp3v`](mp3v/README.md), [`music`](music/README.md), [`sample-kit`](sample-kit/README.md), [`stats`](stats/README.md), [`vbr`](vbr/README.md).
 
 Back to the [index of the folders](../README.md).
 
-## Written by an encoder (196)
+## Written by an encoder (202)
 
 - [`external-8hz-48k.mp3`](external-8hz-48k.mp3): MPEG audio; encoder: `8hz-mp3 -b 160`.
   - 8hz-mp3 -b 160 on 2 s of tones, noise with clicks and a chord, 48000 Hz, 2 channels.
@@ -559,6 +559,24 @@ Back to the [index of the folders](../README.md).
 - [`external-twolame-dual-music.mp2`](external-twolame-dual-music.mp2): MPEG audio Layer II; encoder: `twolame --quiet -b 192 -m d`.
   - twolame --quiet -b 192 -m d on 6 s of tones, noise with clicks and a chord, three times, different in each channel, 44100 Hz, 2 channels.
   - Alongside: [manifest](external-twolame-dual-music.expected.json), [report](external-twolame-dual-music.report.json), [decode golden](external-twolame-dual-music.decode.json).
+- [`external-twolame-free-format-32k.mp2`](external-twolame-free-format-32k.mp2): MPEG audio Layer II; encoder: `twolame --quiet --freeformat -b 100 -m s`.
+  - twolame --quiet --freeformat -b 100 -m s on 2 s of tones, noise with clicks and a chord, 32000 Hz, 2 channels.
+  - Alongside: [manifest](external-twolame-free-format-32k.expected.json), [report](external-twolame-free-format-32k.report.json), [decode golden](external-twolame-free-format-32k.decode.json).
+- [`external-twolame-free-format-32k-crc.mp2`](external-twolame-free-format-32k-crc.mp2): MPEG audio Layer II; encoder: `twolame --quiet --freeformat -p -b 100 -m s`.
+  - twolame --quiet --freeformat -p -b 100 -m s on 2 s of tones, noise with clicks and a chord, 32000 Hz, 2 channels.
+  - Alongside: [manifest](external-twolame-free-format-32k-crc.expected.json), [report](external-twolame-free-format-32k-crc.report.json), [decode golden](external-twolame-free-format-32k-crc.decode.json).
+- [`external-twolame-free-format-44k.mp2`](external-twolame-free-format-44k.mp2): MPEG audio Layer II; encoder: `twolame --quiet --freeformat -b 100 -m s`.
+  - twolame --quiet --freeformat -b 100 -m s on 2 s of tones, noise with clicks and a chord, 44100 Hz, 2 channels.
+  - Alongside: [manifest](external-twolame-free-format-44k.expected.json), [report](external-twolame-free-format-44k.report.json), [decode golden](external-twolame-free-format-44k.decode.json).
+- [`external-twolame-free-format-44k-crc.mp2`](external-twolame-free-format-44k-crc.mp2): MPEG audio Layer II; encoder: `twolame --quiet --freeformat -p -b 100 -m s`.
+  - twolame --quiet --freeformat -p -b 100 -m s on 2 s of tones, noise with clicks and a chord, 44100 Hz, 2 channels.
+  - Alongside: [manifest](external-twolame-free-format-44k-crc.expected.json), [report](external-twolame-free-format-44k-crc.report.json), [decode golden](external-twolame-free-format-44k-crc.decode.json).
+- [`external-twolame-free-format-48k.mp2`](external-twolame-free-format-48k.mp2): MPEG audio Layer II; encoder: `twolame --quiet --freeformat -b 64 -m s`.
+  - twolame --quiet --freeformat -b 64 -m s on 2 s of tones, noise with clicks and a chord, 48000 Hz, 2 channels.
+  - Alongside: [manifest](external-twolame-free-format-48k.expected.json), [report](external-twolame-free-format-48k.report.json), [decode golden](external-twolame-free-format-48k.decode.json).
+- [`external-twolame-free-format-48k-crc.mp2`](external-twolame-free-format-48k-crc.mp2): MPEG audio Layer II; encoder: `twolame --quiet --freeformat -p -b 64 -m s`.
+  - twolame --quiet --freeformat -p -b 64 -m s on 2 s of tones, noise with clicks and a chord, 48000 Hz, 2 channels.
+  - Alongside: [manifest](external-twolame-free-format-48k-crc.expected.json), [report](external-twolame-free-format-48k-crc.report.json), [decode golden](external-twolame-free-format-48k-crc.decode.json).
 - [`external-twolame-joint-pink-b128.mp2`](external-twolame-joint-pink-b128.mp2): MPEG audio Layer II; encoder: `twolame --quiet -b 128 -m j`.
   - twolame --quiet -b 128 -m j on 2 s of stereo pink noise, a mid signal and a side signal as loud (uncorrelated channels), 44100 Hz, 2 channels.
   - Alongside: [manifest](external-twolame-joint-pink-b128.expected.json), [report](external-twolame-joint-pink-b128.report.json), [decode golden](external-twolame-joint-pink-b128.decode.json), [measurements](external-twolame-joint-pink-b128.measure.json).

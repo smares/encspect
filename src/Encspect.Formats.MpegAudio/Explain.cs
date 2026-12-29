@@ -130,6 +130,7 @@ internal static class Explain
     public const string HeaderFrameUnused = "Bytes of the VBR header frame after the header, which hold no audio.";
 
     public const string Layer1Allocation = "Bit allocation: how many bits the samples of each subband take, per channel, with one value for both channels above the intensity stereo bound; 0 means the subband is not coded (ISO/IEC 11172-3 2.4.2.5).";
+    public const string Layer2FreeFormatRealBitrateAllocation = "Bit allocation: for each subband and channel an index into the allocation table the value names. ISO/IEC 11172-3 lists free format with Tables B.2a (48 kHz) and B.2b (44.1 and 32 kHz); this stream's first frames read cleanly, or keep their CRC, only with the table of the bitrate the frame length gives, so that one is taken (2.4.3.3.1).";
     public const string Layer2Allocation = "Bit allocation: for each subband and channel an index into the allocation table the value names, which the bitrate and sample rate select (ISO/IEC 11172-3 2.4.2.6 and 2.4.3.3.1, Tables B.2a to B.2d; ISO/IEC 13818-3 Table B.1 at the lower sampling frequencies).";
     public const string Subband = "One of the 32 subbands of the polyphase filterbank, each an equal slice of the frequency range; subband 0 is the lowest.";
     public const string Layer1ChannelAllocation = "This channel's allocation in the subband: the bits per sample, or None when the subband is not coded. ISO/IEC 11172-3 2.4.2.5 forbids the value 15. Xing's encoder writes it and sends no samples for the subband, only a scalefactor.";

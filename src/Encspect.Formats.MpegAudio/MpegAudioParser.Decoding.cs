@@ -22,6 +22,19 @@ public sealed partial class MpegAudioParser
     internal const string SurroundCodecId = "mp3surround";
 
     // What the feeding of one stream keeps.
+    // The stream's first frame header, and a fifth byte where its free-format frames take the tables of their real bitrate (FreeKbps), which the header does not say.
+    private static MappedBytes ConfigurationOf(StreamState state, long offset, MpegHeader header, long file)
+    {
+        var first = new byte[header.FreeKbps != 0 ? 5 : 4];
+        state.Blocks.ReadInto(offset, first.AsSpan(0, 4));
+        if (first.Length > 4)
+        {
+            first[4] = 1;
+        }
+
+        return new MappedBytes(first, file);
+    }
+
     private sealed partial class DecodeFeed
     {
         private readonly Layer3Walker _walker = new();
@@ -180,14 +193,12 @@ public sealed partial class MpegAudioParser
 
             if (Session is null && !IsCandidate && !_isUndecided)
             {
-                var first = new byte[4];
-                state.Blocks.ReadInto(position, first);
-                Session = state.Context!.StartDecoding(CodecId, new DecodeSetup
+                                Session = state.Context!.StartDecoding(CodecId, new DecodeSetup
                 {
                     Stream = StreamNode ?? state.Context.Root,
                     Channels = header.IsMono ? 1 : 2,
                     BitsPerSample = 32,
-                    Configuration = new MappedBytes(first, position),
+                    Configuration = ConfigurationOf(state, position, header, position),
                     IsLossy = true,
                 });
                 Sessions[StreamStart] = Session;
@@ -362,14 +373,12 @@ public sealed partial class MpegAudioParser
                 var header = entry.Parsed;
                 if (Session is null)
                 {
-                    var first = new byte[4];
-                    state.Blocks.ReadInto(entry.Offset, first);
-                    Session = state.Context!.StartDecoding(CodecId, new DecodeSetup
+                                        Session = state.Context!.StartDecoding(CodecId, new DecodeSetup
                     {
                         Stream = StreamNode ?? state.Context.Root,
                         Channels = header.IsMono ? 1 : 2,
                         BitsPerSample = 32,
-                        Configuration = new MappedBytes(first, state.Build.Map?.FileOf(entry.Offset) ?? entry.Offset),
+                        Configuration = ConfigurationOf(state, entry.Offset, header, state.Build.Map?.FileOf(entry.Offset) ?? entry.Offset),
                         IsLossy = true,
                     });
                     Sessions[StreamStart] = Session;
@@ -443,14 +452,12 @@ public sealed partial class MpegAudioParser
                     var header = entry.Parsed;
                     if (session is null)
                     {
-                        var first = new byte[4];
-                        state.Blocks.ReadInto(entry.Offset, first);
-                        session = state.Context!.StartDecoding(CodecId, new DecodeSetup
+                                                session = state.Context!.StartDecoding(CodecId, new DecodeSetup
                         {
                             Stream = node ?? state.Context.Root,
                             Channels = plan?.Channels ?? (header.IsMono ? 1 : 2),
                             BitsPerSample = 32,
-                            Configuration = new MappedBytes(first, state.Build.Map?.FileOf(entry.Offset) ?? entry.Offset),
+                            Configuration = ConfigurationOf(state, entry.Offset, header, state.Build.Map?.FileOf(entry.Offset) ?? entry.Offset),
                             IsLossy = true,
                             Shared = plan,
                         });
@@ -504,14 +511,12 @@ public sealed partial class MpegAudioParser
                 long file = state.Build.Map?.FileOf(entry.Offset) ?? entry.Offset;
                 if (session is null)
                 {
-                    var first = new byte[4];
-                    state.Blocks.ReadInto(entry.Offset, first);
                     session = state.Context!.StartDecoding(MultilingualCodecId, new DecodeSetup
                     {
                         Stream = state.Build.MultilingualPlaced.TryGetValue(start, out Node? placed) ? placed : stream.Node,
                         Channels = stream.Channels,
                         BitsPerSample = 32,
-                        Configuration = new MappedBytes(first, file),
+                        Configuration = ConfigurationOf(state, entry.Offset, entry.Parsed, file),
                         IsLossy = true,
                         SaysWhenEveryFrameIsLost = true,
                         Shared = plan,
@@ -622,15 +627,13 @@ public sealed partial class MpegAudioParser
                     int scale = plan is not null || plusV is { IsDoubled: true } ? 2 : 1;
                     if (session is null)
                     {
-                        var first = new byte[4];
-                        state.Blocks.ReadInto(entry.Offset, first);
-                        int channels = spatial is not null ? 6 : plus is not null ? (header.IsMono ? 1 : 2) : header.IsMono ? (pro is { HasPseudoStereoLatch: true } && plan is not null ? 2 : 1) : 2;
+                                                int channels = spatial is not null ? 6 : plus is not null ? (header.IsMono ? 1 : 2) : header.IsMono ? (pro is { HasPseudoStereoLatch: true } && plan is not null ? 2 : 1) : 2;
                         session = state.Context!.StartDecoding(spatial is not null ? SurroundCodecId : plan is not null ? Mp3ProCodecId : plus is not null ? PlusVCodecId : CodecId, new DecodeSetup
                         {
                             Stream = node ?? state.Context.Root,
                             Channels = channels,
                             BitsPerSample = 32,
-                            Configuration = new MappedBytes(first, state.Build.Map?.FileOf(entry.Offset) ?? entry.Offset),
+                            Configuration = ConfigurationOf(state, entry.Offset, header, state.Build.Map?.FileOf(entry.Offset) ?? entry.Offset),
                             IsLossy = true,
                             Shared = (object?)spatial ?? (object?)plan ?? plus,
                         });
