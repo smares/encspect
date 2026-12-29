@@ -40,6 +40,34 @@ public class AlacDecoderTests
         return (Analyzer.CreateDefault().Analyze("frames.m4a", new MemoryStream(file), options), sink);
     }
 
+    // A count above the cookie's frame length (a damaged one) would move all later audio: the frame is counted with the frame length and not written.
+    [Theory]
+    [InlineData(80)]
+    [InlineData(0x40000000)]
+    public void AFrameThatStatesMoreThanTheFrameLengthDoesNotMoveTheFramesAfterIt(int stated)
+    {
+        // A channel pair element with the partial and escape flags: 80 samples are all there, 2^30 are cut after the count.
+        byte[] tooLong = stated == 80 ? AlacBuilder.EscapeFrame(2, 16, stated, 64, 7) : AlacBuilder.Frame((1, 3), (0, 4), (0, 12), (1, 1), (0, 2), (1, 1), (stated, 32));
+        byte[] file = AlacBuilder.M4a([AlacBuilder.EscapeFrame(2, 16, 64, 64), tooLong, AlacBuilder.EscapeFrame(2, 16, 64, 64, 11)], AlacBuilder.Cookie());
+        var positions = new List<(long Position, int Length)>();
+        var options = new AnalysisOptions { Decoding = new DecodeOptions { Output = _ => new PositionSink(positions) } };
+
+        Report report = Analyzer.CreateDefault().Analyze("frames.m4a", new MemoryStream(file), options);
+
+        Assert.Equal(192, Assert.Single(report.Streams).Samples);
+        Assert.Contains(report.Findings, f => f.Code == "alac.partial-frame-too-long");
+        Assert.Equal([(0L, 64), (128L, 64)], positions);
+    }
+
+    private sealed class PositionSink(List<(long Position, int Length)> blocks) : IPcmSink
+    {
+        public void Write(PcmBlock block) => blocks.Add((block.Position, block.Length));
+
+        public void End(long samples)
+        {
+        }
+    }
+
     private static int SignExtend(long value, int bits) => (int)(value << (64 - bits) >> (64 - bits));
 
     [Theory]
