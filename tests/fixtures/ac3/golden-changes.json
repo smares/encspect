@@ -6,6 +6,6 @@
   {"scope": "stream", "array": "series", "name": "Spectral Extension Upper Edge"},
   {"scope": "node", "parent": ["AC-3", "Statistics"], "name": "Replicated Range"},
   {"scope": "node", "parent": ["AC-3", "Statistics", "Replicated Range"], "name": "Source Start"},
-  {"scope": "measurement", "path": ["spectrum", "replicatedBands"], "key": "stated"}
+  {"scope": "measurement", "path": ["spectrum", "replicatedBands"], "key": "stated", "goldens": ["tests/fixtures/ac3/ac3-signal-phase-flags.measure.json", "tests/fixtures/ac3/coding-ac3-dual-mono.measure.json", "tests/fixtures/ac3/crc-damaged.measure.json", "tests/fixtures/ac3/damaged-units/external-ffmpeg-eac3-stereo-96k-crc-changed.measure.json", "tests/fixtures/ac3/damaged-units/external-ffmpeg-stereo-192k-crc1-crc2-changed.measure.json", "tests/fixtures/ac3/external-ffmpeg-5.1-448k.measure.json", "tests/fixtures/ac3/external-ffmpeg-mono-96k.measure.json", "tests/fixtures/ac3/external-ffmpeg-stereo-192k.measure.json", "tests/fixtures/ac3/substreams-dependent-crc.measure.json"]}
  ]
 }

@@ -1,6 +1,6 @@
 {
  "goldens": ["tests/fixtures/flac/"],
  "added": [
-  {"scope": "measurement", "path": ["spectrum", "replicatedBands"], "key": "stated"}
+  {"scope": "measurement", "path": ["spectrum", "replicatedBands"], "key": "stated", "goldens": ["tests/fixtures/flac/built-crc16-fails.measure.json", "tests/fixtures/flac/built-residual-bit-flipped.measure.json", "tests/fixtures/flac/damaged-units/external-ogg-24-stereo-spanning-page-crc-changed.measure.json"]}
  ]
 }

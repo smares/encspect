@@ -1,6 +1,6 @@
 {
  "goldens": ["tests/fixtures/wavpack/"],
  "added": [
-  {"scope": "measurement", "path": ["spectrum", "replicatedBands"], "key": "stated"}
+  {"scope": "measurement", "path": ["spectrum", "replicatedBands"], "key": "stated", "goldens": ["tests/fixtures/wavpack/built-audio-bit-flipped.measure.json", "tests/fixtures/wavpack/built-bad-checksum.measure.json", "tests/fixtures/wavpack/built-bitstream-cut.measure.json", "tests/fixtures/wavpack/built-block-crc-changed.measure.json", "tests/fixtures/wavpack/built-checksum-missing.measure.json", "tests/fixtures/wavpack/built-dsd-md5-changed.measure.json", "tests/fixtures/wavpack/built-dsd-stored-mode.measure.json", "tests/fixtures/wavpack/built-stereo-mute-limit.measure.json", "tests/fixtures/wavpack/damaged-units/dsd-modulator-block-crc-changed.measure.json", "tests/fixtures/wavpack/damaged-units/set-block-checksum-changed.measure.json", "tests/fixtures/wavpack/external-dsd-128-modulator-2s.measure.json", "tests/fixtures/wavpack/external-dsd-128.measure.json", "tests/fixtures/wavpack/external-dsd-64-high-md5.measure.json", "tests/fixtures/wavpack/external-dsd-64-high.measure.json", "tests/fixtures/wavpack/external-dsd-64-md5.measure.json", "tests/fixtures/wavpack/external-dsd-64-modulator-2s.measure.json", "tests/fixtures/wavpack/external-dsd-64-mono-md5.measure.json", "tests/fixtures/wavpack/external-dsd-64-mono.measure.json", "tests/fixtures/wavpack/external-dsd-64.measure.json"]}
  ]
 }

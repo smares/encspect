@@ -1,6 +1,6 @@
 {
  "goldens": ["tests/fixtures/truehd/"],
  "added": [
-  {"scope": "measurement", "path": ["spectrum", "replicatedBands"], "key": "stated"}
+  {"scope": "measurement", "path": ["spectrum", "replicatedBands"], "key": "stated", "goldens": ["tests/fixtures/truehd/built-atmos-fourth-substream-damaged.measure.json", "tests/fixtures/truehd/built-audio-bit-flipped.measure.json", "tests/fixtures/truehd/built-mlp-substream-crc-mismatch.measure.json", "tests/fixtures/truehd/built-substream-crc-mismatch.measure.json", "tests/fixtures/truehd/built-substream-parity-mismatch.measure.json"]}
  ]
 }

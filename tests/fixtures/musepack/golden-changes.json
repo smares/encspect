@@ -1,6 +1,6 @@
 {
  "goldens": ["tests/fixtures/musepack/"],
  "added": [
-  {"scope": "measurement", "path": ["spectrum", "replicatedBands"], "key": "stated"}
+  {"scope": "measurement", "path": ["spectrum", "replicatedBands"], "key": "stated", "goldens": ["tests/fixtures/musepack/derived-mppsv5-vbr-as-sv6.measure.json", "tests/fixtures/musepack/external-mpcenc-pns.measure.json", "tests/fixtures/musepack/external-mpcenc-standard.measure.json", "tests/fixtures/musepack/external-mpcenc-telephone-mono.measure.json", "tests/fixtures/musepack/external-mppenc-standard.measure.json", "tests/fixtures/musepack/external-mppsv5-vbr.measure.json", "tests/fixtures/musepack/sv8-packet-damaged.measure.json"]}
  ]
 }
