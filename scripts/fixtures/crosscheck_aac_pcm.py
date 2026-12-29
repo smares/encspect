@@ -336,7 +336,6 @@ FFMPEG_NOTHING = {
     **{name: "observed with ffmpeg 8.0.1: FFmpeg's decoder does not implement the error resilient channel configuration (\"Unknown ER channel configuration " + name[-6:-4] + " is not implemented\")" for name in ("er-lc-channel-configuration-13.m4a", "er-lc-channel-configuration-14.m4a", "er-ld-channel-configuration-13.m4a")},
     "adif.aac": "FFmpeg refuses to open the file (\"End of file\"): an ADIF stream, which its AAC demuxer does not read",
     "junk-around.aac": "FFmpeg refuses to open the file (\"Invalid data found when processing input\"): the stream has junk before it and after it",
-    "cut-start.aac": "FFmpeg refuses to open the file (\"Invalid data found when processing input\"): the file starts inside a frame",
     "coupling.aac": "FFmpeg's decoder does not allocate a coupling channel element (\"channel element 2.0 is not allocated\"), and every block of the file holds one",
     "ltp-dependent-coupling.aac": "FFmpeg's decoder does not allocate a coupling channel element (\"channel element 2.0 is not allocated\"), and every block of the file holds one",
     "crc-blocks.aac": "FFmpeg's decoder rejects every block (\"Reserved bit set\", \"Prediction is not allowed in AAC-LC\"); the cause is not established",

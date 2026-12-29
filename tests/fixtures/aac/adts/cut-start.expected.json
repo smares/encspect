@@ -103,10 +103,9 @@
   ]
  ],
  "crosscheck": {
-  "ffprobe": false,
+  "ffprobe": true,
   "faad": null,
   "skip": {
-   "ffprobe": "ffmpeg's ADTS probe does not look past junk at the start.",
    "faad": "faad2 reads ADTS only from the first byte.",
    "faad_trace": "faad2 reads ADTS only from the first byte."
   }

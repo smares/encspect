@@ -1744,7 +1744,7 @@ def adts_fixtures():
     rows = [(o + len(cut), l) for o, l in rows]
     add("cut-start", "The file starts inside a frame: its bytes are no audio, and the first block after them is left out as after a gap.", data, rows,
         [stream("AAC LC", 44100, 2, "Stereo", len(rows) * 1024, vbr=True)], [["aac.leading-junk", f"{len(cut)} bytes before the first ADTS frame"]],
-        skip={"ffprobe": "ffmpeg's ADTS probe does not look past junk at the start.", "faad": "faad2 reads ADTS only from the first byte.",
+        skip={"faad": "faad2 reads ADTS only from the first byte.",
               "faad_trace": "faad2 reads ADTS only from the first byte."})
 
     # Zero bytes between frames: up to two do not break the chain (the lead, 2026-12-15), three or more are junk, and a run between two streams is a gap.
