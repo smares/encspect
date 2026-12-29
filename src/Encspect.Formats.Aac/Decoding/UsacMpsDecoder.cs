@@ -86,6 +86,9 @@ internal sealed class UsacMpsDecoder
     private int _opdSmoothing;
     private bool _phaseMode;
 
+    // How much of a lost state is left in the smoothed phases (1 is all of it).
+    private float _phaseResidue;
+
     // The matrices: of each parameter set, the frame before's last, and interpolated over the time slots.
     private readonly float[][] _set = new float[Entries][];
     private readonly float[][] _previous = new float[Entries][];
@@ -250,7 +253,10 @@ internal sealed class UsacMpsDecoder
     {
         Array.Fill(_smoothingResidue, 1f);
         _isSmoothingUnknown = true;
+        _phaseResidue = _hasPhaseCoding && _phaseCoding == 1 ? 1 : 0;
     }
+
+    public float PhaseResidue => _phaseResidue;
 
     // Subband-domain temporal processing scales the diffuse signal by energies it holds for 32 slots, which come from the matrices.
     public bool HasSubbandShaping => _temporalShaping == 1;
@@ -305,6 +311,7 @@ internal sealed class UsacMpsDecoder
         _previousSmoothingInverse = 1f / 256f;
         Array.Clear(_smoothingResidue);
         _isSmoothingUnknown = false;
+        _phaseResidue = 0;
         for (int c = 0; c < 2; c++)
         {
             Array.Clear(_hybridHistoryRe[c]);
@@ -1204,6 +1211,7 @@ internal sealed class UsacMpsDecoder
                 _smoothRight[pb] = (int)(_phaseRight[last + pb] * 268435456f) >> 1;
             }
 
+            _phaseResidue = 0;
             return;
         }
 
@@ -1213,6 +1221,7 @@ internal sealed class UsacMpsDecoder
         {
             int threshold = IsIpdCoarse(ps) ? fifty : twentyFive;
             int delta = _slotDiff[ps] * 8388608;
+            _phaseResidue *= MathF.Max(0, 1 - (_slotDiff[ps] / 128f));
             int oneMinusDelta = 1073741824 - delta;
             for (int pb = 0; pb < _bands; pb++)
             {

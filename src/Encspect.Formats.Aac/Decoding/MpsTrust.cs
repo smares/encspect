@@ -19,6 +19,9 @@ internal struct MpsTrust
     // The part of the unknown state of the parameter smoothing that may be left for the matrices to count as rebuilt.
     private const float Residue = 1f / 8192;
 
+    // The same of the smoothed phases, which the upmix's phase rotation follows: they are restated by a frame that does not smooth them, and else decay by the distance of the parameter sets.
+    private const float PhaseResidue = 1f / 32768;
+
     private bool _isLost;
     private bool _isParameterLost;
     private int _tail;
@@ -62,7 +65,7 @@ internal struct MpsTrust
         }
 
 
-        _isLost = _isParameterLost || _slots > 0 || _after > 0 || mps.SmoothingResidue >= Residue;
+        _isLost = _isParameterLost || _slots > 0 || _after > 0 || mps.SmoothingResidue >= Residue || mps.PhaseResidue >= PhaseResidue;
         _slots = isSbrSettling ? Math.Max(_slots, _tail) : Math.Max(0, _slots - timeSlots);
         _after = Math.Max(0, _after - 1);
         return _isLost;
