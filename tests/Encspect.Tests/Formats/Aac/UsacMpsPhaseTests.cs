@@ -1,6 +1,5 @@
 using System.Globalization;
 using System.Reflection;
-using System.Text;
 using Encspect.Core;
 using Encspect.Formats.Aac;
 using Encspect.Formats.Aac.Decoding;
@@ -109,22 +108,28 @@ public class UsacMpsPhaseTests
         Assert.Equal(differs, decoder.PhasesDiffer);
     }
 
-    // A loss in a stream whose phases move by steps under the thresholds, long enough to be measured again after the span. Unit 64 is the only one that writes the resolution of the
-    // second entry (its one set ends in the middle of the frame, so a set is added); from unit 110 on, every frame reads that entry for its second, kept set, with a step between the two
-    // thresholds. The units are the fixture's, units 43 to 64 repeated eight times, their MPEG Surround data replaced: default level differences and correlations, and an inter-channel
-    // phase difference of 0 or 45 degrees.
+    // A loss in a stream long enough to be measured again after the span, whose phases are smoothed wrongly far past the lost phases' own decay. The units are the fixture's, units
+    // 43 to 64 repeated eight times, their MPEG Surround data replaced by one set at the frame's end: default level differences and correlations, smoothing on, and one coarse
+    // inter-channel phase difference for all bands (PCM), in steps of 45 degrees as PhaseSteps lists per unit. A model of the smoothing picked the steps so that the decoder's
+    // smoothed phases after losing unit 64 restart at other units than the undamaged decode's.
     [Fact]
-    public void WhatIsMeasuredAfterALostUnitIsTheUndamagedDecodeWhereItsPhaseResolutionIsReadLater()
+    public void WhatIsMeasuredAfterALostUnitIsTheUndamagedDecodeWhereTheSmoothingRestartsDiffer()
     {
         var bench = new DamageBench("phases.m4a", PhaseStream(), "usac");
 
-        DamageOutcome outcome = bench.Apply(new Damage(DamageKind.LostPacket, 64, 0));
+        DamageOutcome outcome = bench.Apply(new Damage(DamageKind.LostPacket, 64, 1));
 
         Assert.True(outcome.LargestInStep <= DamageRule.MaximumFor("usac"), string.Create(CultureInfo.InvariantCulture, $"{outcome.LargestInStep:F1} LSB off"));
         Assert.InRange(outcome.Uncompared, 0, MeasuredBoundTests.MaximumUncompared);
-        // Measured again between the span's end and the reading units.
+        // Measured again after the span.
         Assert.InRange(outcome.LeftOut, 1, bench.Samples / 2);
     }
+
+    private const string PhaseSteps =
+        "00000000777677777700011111110111100766666665555445544334565555567001112222111110" +
+        "00701122332210012333444555544443333345444445566667707770100000077667667777777777" +
+        "77655433333444333455445554455555544333333222222222210777007766777776666666665544" +
+        "4";
 
     private static byte[] PhaseStream()
     {
@@ -160,17 +165,8 @@ public class UsacMpsPhaseTests
             int to = (int)(inUnit.Max(n => (n.Offset * 8) + n.BitOffset!.Value + n.BitLength!.Value) - start);
             string bits = string.Concat(units[i].Select(b => Convert.ToString(b, 2).PadLeft(8, '0')));
 
-            // The framing: one set at the frame's end; in unit 64 one set at slot 15; from unit 110 on sets at slots 15 and 31. Then, each frame independent (stated where the unit is
-            // not), CLD and ICC at their default, phase coding with smoothing, IPD coded as one coarse value for all bands (PCM) and kept in a second set, no smoothing of the
-            // matrices, no transient steering.
-            int sets = i >= 110 ? 2 : 1;
-            var frame = new StringBuilder(i == 64 ? "100001111" : sets == 2 ? "10010111111111" : "0000");
-            if (bits[0] == '0')
-            {
-                frame.Append('1');
-            }
-
-            frame.Append('0', 4 * sets).Append("11").Append(sets == 2 ? "1101" : "11").Append("01111").Append(i % 2 == 0 ? "000" : "001").Append('0', 2 * sets).Append('0');
+            // One set at the frame's end; where the unit is not independent, the frame says so for itself; CLD and ICC default; phase coding, smoothing on, one coded value.
+            string frame = "0000" + (bits[0] == '0' ? "0" : "") + "00001" + "1" + "11" + "01111" + Convert.ToString(PhaseSteps[i] - '0', 2).PadLeft(3, '0') + "000";
 
             string unitBits = bits[..from] + frame + bits[(from + data.BitLength!.Value)..to];
             unitBits = unitBits.PadRight((unitBits.Length + 7) / 8 * 8, '0');
