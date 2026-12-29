@@ -556,6 +556,9 @@ public sealed partial class VorbisParser
             _audioEnd = Math.Max(_audioEnd, packet.FileEnd);
             _afterGap |= packet.FollowsGap;
 
+            // A damaged packet that reads as none with a block leaves a gap: the next block's overlap is not the undamaged one (docs/design/damaged-units.md).
+            _pendingGap |= packet.FailsChecksum && (record.Flags & PacketFlags.NoBlock) != PacketFlags.None;
+
             // libvorbis loses its count at the packet after one it refuses (the sequence numbers are not consecutive).
             _afterSkipped |= (record.Flags & PacketFlags.NoBlock) != PacketFlags.None;
             switch (record.Flags & PacketFlags.NoBlock)
