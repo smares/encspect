@@ -159,7 +159,7 @@ def check_info(name, manifest, path, problems):
                 p = data[start + offset + size:start + offset + length]
                 major, minor, build = p[1], p[2], p[3]
                 name = m.ei_name(major, minor, build)
-                expected["encoder"] = name.replace("stable ", "--Stable-- ").replace("unstable ", "--Unstable-- ")
+                expected["encoder"] = name.replace("unstable ", "--Unstable-- ").replace("stable ", "--Stable-- ")
         expected["mid/side stereo"] = "on" if header.get("UsesMidSideStereo") == "true" else "off"
     for key, value in expected.items():
         if info.get(key) != value:

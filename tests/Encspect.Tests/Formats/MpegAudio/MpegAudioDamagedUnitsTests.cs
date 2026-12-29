@@ -447,6 +447,36 @@ public class MpegAudioDamagedUnitsTests
         Assert.Equal(frames.Select(f => f.Offset), left.Select(f => f.Offset));
     }
 
+    // Silent frames of 160 and 128 kbps (522 and 417 bytes at 44.1 kHz), with a header of 160 kbps inside the first one at the next frame's length: its frame would end where
+    // the second frame does, past the one that holds it, so it is audio data and not a swallowed frame.
+    [Fact]
+    public void AHeaderInAudioDataThatStatesItsFramesOwnLengthDoesNotCutIt()
+    {
+        static byte[] Silent(byte bitrate, int length) => [0xFF, 0xFB, bitrate, 0x00, .. new byte[length - 4]];
+        byte[] holding = Silent(0xA0, 522);
+        ((byte[])[0xFF, 0xFB, 0xA0, 0x00]).CopyTo(holding, 417);
+        byte[] data = [.. Enumerable.Range(0, 4).SelectMany(_ => Silent(0x90, 417)), .. holding, .. Enumerable.Range(0, 4).SelectMany(_ => Silent(0x90, 417))];
+
+        (Report report, _) = Analyze("silent.mp3", data);
+
+        Assert.DoesNotContain(report.Findings, f => f.Code == "mpeg-audio.frame-cut");
+        Assert.Equal(9, report.Streams[0].Nodes.SelectMany(n => n.Children).Count(n => n.Kind == NodeKind.Frame));
+    }
+
+    // The first frame of a stream that follows another has none of its own before it, as the file's first has not.
+    [Fact]
+    public void AFirstFrameOfALaterStreamThatHoldsTheNextOneIsCut()
+    {
+        byte[] first = File.ReadAllBytes(Path.Combine(Fixtures.FixtureDirectory, "mpeg-audio", "external-twolame-mpeg2-mono.mp2"));
+        byte[] data = [.. first, .. File.ReadAllBytes(Path.Combine(Fixtures.FixtureDirectory, "mpeg-audio", "external-lame-no-reservoir.mp3"))];
+        long[] intact = Offsets(Analyze("joined.mp3", data).Report);
+        data[first.Length + 2] ^= 0x40;
+
+        Assert.Equal(intact, Offsets(Analyze("joined.mp3", data).Report));
+
+        static long[] Offsets(Report report) => [.. report.Streams.SelectMany(s => s.Nodes).SelectMany(n => n.Children).Where(n => n.Kind == NodeKind.Frame).Select(n => n.Offset)];
+    }
+
     // A damaged mp3PRO element lies in the bytes of a frame before the one it belongs to: the frame that holds its start is left out whole, core included.
     [Fact]
     public void TheFrameThatHoldsADamagedMp3ProElementIsLeftOut()
