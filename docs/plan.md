@@ -175,9 +175,9 @@ Each milestone is something a user can do that they could not do before.
 - **Program files taken for MPEG audio:** Done (#641). In 0.6. Binary data such as runs of 0xFF bytes chains as unprotected frames: a chain further in than the start of the data identifies a file only where its frames are well-formed ([mpeg-audio.md](formats/mpeg-audio.md#detection)).
 - **Layer I allocation 15 as Xing's encoder writes it:** Planned. In 0.6. The parser and the decoder read 16-bit samples for it, where the codes of Xing's frames read cleanly with none; check against the source signal ([mpeg-audio.md](formats/mpeg-audio.md#detection)).
 - **TwoLAME free format at 100 kbit/s:** Planned. In 0.6. Its stereo streams at 32 and 44.1 kHz are not recognized, even at the start of the data.
-- **mpcenc 1.31:** Planned. In 0.6 (the user, 2026-12-28). The Musepack release of December 28, 2026 ([source](https://github.com/DEATH923/musepack)).
-  - Fixtures made with it (its encoder info packet states 1.31.1), the encoder named with high confidence, and evidence that does not call it "unstable" for its odd minor version.
-  - Its libmpcdec, which uses SIMD in the synthesis filter, compared with the decoder once; r495 stays the bit-exact reference.
+- **mpcenc 1.31:** Done (#650). In 0.6 (the user, 2026-12-28). mpcenc 1.31.1, whose source was published on December 28, 2026 ([source](https://github.com/DEATH923/musepack)).
+  - Three fixtures made with it (its encoder info packet states 1.31.1), the encoder named with high confidence, and evidence that does not call it "unstable" for its odd minor version.
+  - Its libmpcdec, which uses SIMD in the synthesis filter, compared with the decoder once: the same floating-point PCM on all 80 files it decodes. r495 stays the bit-exact reference.
   - Damaged files that crash earlier decoders, if some can be had, as an extra check.
 - **Invalid combinations of MP3 extensions:** Done (#609). In 0.6 (the user, 2026-12-24).
 

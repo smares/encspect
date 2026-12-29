@@ -141,6 +141,10 @@ internal static partial class MusepackEncoder
             {
                 encoder = Named(cover, "mpcenc 1.30.1", "High", $"The encoder info packet {at} names version 1.30.1, which mpcenc 1.30.1 writes");
             }
+            else if (version is (1, 31, 1))
+            {
+                encoder = Named(cover, "mpcenc 1.31.1", "High", $"The encoder info packet {at} names version 1.31.1, which mpcenc 1.31.1 writes");
+            }
             else if (combined == 116 && version.Build == 0)
             {
                 encoder = Named(cover, "mppenc 1.16, converted to SV8 by mpc2sv8", "High",
@@ -153,8 +157,9 @@ internal static partial class MusepackEncoder
             }
             else
             {
-                encoder = Named(cover, $"mpcenc {written}", "Medium",
-                    $"The encoder info packet {at} names version {written}, which libmpcdec reads as {Sv8Name(version.Major, version.Minor, version.Build)}");
+                // Above 116, libmpcdec only adds "stable" or "unstable" by the minor version's parity, which says nothing the version does not.
+                string reading = combined <= 116 ? $", which libmpcdec reads as {LibmpcdecName(combined)}" : string.Empty;
+                encoder = Named(cover, $"mpcenc {written}", "Medium", $"The encoder info packet {at} names version {written}{reading}");
             }
         }
 
