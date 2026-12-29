@@ -37,6 +37,7 @@ internal static partial class Sbr
             record[SbrRecord.Pair] = pair ? 1 : 0;
             record[SbrRecord.Valid] = 0;
             record[SbrRecord.HasPs] = 0;
+            record[SbrRecord.CarriesPs] = 0;
             record[SbrRecord.Coupling] = 0;
             record[SbrRecord.AmpRes] = header.AmpRes;
             record[SbrRecord.StartFrequency] = header.StartFrequency;
@@ -153,6 +154,7 @@ internal static partial class Sbr
                 if (id == 2)
                 {
                     ps = pair ? PsInPair : bits.Original - 2;
+                    record[SbrRecord.CarriesPs] = pair ? 0 : 1;
                     if (!pair && !psState.IsEmpty)
                     {
                         left -= ReadPs(ref bits, left, record.Slice(SbrRecord.Ps), psState, 2 * header.FrameSlots);
