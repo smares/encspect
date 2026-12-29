@@ -53,8 +53,7 @@ public partial class MeasuredBoundTests(ITestOutputHelper output)
         new("WMA Lossless", "wma-lossless", Packets, ["asf/external-windows-wma92lossless-stereo-44k-16.wma", "asf/external-windows-wma92lossless-*.wma", "matroska/external-ffmpeg-acm-wma-lossless.mka"]),
         new("WMA Voice", "wma-voice", Packets, ["asf/external-windows-wmavoice-cbr-mono-8k-8-speech.wma", "asf/external-windows-wmavoice-*.wma"]),
         new("GSM 6.10", "gsm610", [DamageKind.ZeroedGsmBlock], ["aiff/built-aifc-gsm-random-mono.aifc"]),
-        // Open: above full scale.
-        new("WMA Voice of a steady tone", "wma-voice", Packets, ["asf/external-windows-wmavoice-cbr-mono-16k-16.wma"], 125218),
+        new("WMA Voice of a steady tone", "wma-voice", Packets, ["asf/external-windows-wmavoice-cbr-mono-16k-16.wma"]),
         new("TrueHD", "truehd", OwnChecks, ["truehd/external-truehd-stereo-48k-24.thd", "truehd/external-*.thd"]),
         new("MLP", "mlp", OwnChecks, ["truehd/external-mlp-51-48k-24.mlp", "truehd/external-*.mlp"]),
         new("FLAC", "flac", OwnChecks, ["flac/external-ffmpeg-16-in-24-mid-side-b512.flac", "flac/*.flac"]),
@@ -213,6 +212,14 @@ public partial class MeasuredBoundTests(ITestOutputHelper output)
     // WavPack: a flipped block index, which no CRC covers, places the block before what is written, where the measurements stop.
     [InlineData("wavpack/external-ffmpeg-silence-16-in-24.wv", "wavpack", DamageKind.FlippedUnit, 55, 60802)]
     [InlineData("wavpack/external-ffmpeg-silence-16-in-24.wv", "wavpack", DamageKind.FlippedUnit, 24, 79118)]
+    // WMA Voice's superframes between two damaged packets: the bench knows each by the packet it was read in.
+    [InlineData("asf/external-windows-wmavoice-cbr-mono-8k-4-speech.wma", "wma-voice", DamageKind.LostPacket, 5, 0, 10)]
+    [InlineData("asf/external-windows-wmavoice-cbr-mono-8k-5.wma", "wma-voice", DamageKind.FailedPacket, 6, 38868, 11)]
+    // The last packet lost after another: the superframe the parser holds to the end is not the packet before's. And a first packet lost, on speech, noise and a tone.
+    [InlineData("asf/external-windows-wmavoice-cbr-mono-11k-10-noise.wma", "wma-voice", DamageKind.LostPacket, 1, 0, 6)]
+    [InlineData("asf/external-windows-wmavoice-cbr-mono-8k-8-speech.wma", "wma-voice", DamageKind.LostPacket, 0, 0)]
+    [InlineData("asf/external-windows-wmavoice-cbr-mono-8k-8-noise.wma", "wma-voice", DamageKind.LostPacket, 0, 0)]
+    [InlineData("asf/external-windows-wmavoice-cbr-mono-16k-16.wma", "wma-voice", DamageKind.LostPacket, 0, 0)]
     internal void WhatIsMeasuredAfterThisSeededDamageIsTheUndamagedDecode(string file, string codec, DamageKind kind, int unit, int seed, int second = 0)
     {
         DamageBench bench = Bench(Path.Combine(Fixtures.FixtureDirectory, file), codec);
