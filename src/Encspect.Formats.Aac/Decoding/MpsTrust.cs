@@ -23,6 +23,7 @@ internal struct MpsTrust
     private const float PhaseResidue = 1f / 32768;
 
     private bool _isLost;
+    private bool _hasLost;
     private bool _isParameterLost;
     private int _tail;
     private int _slots;
@@ -59,13 +60,14 @@ internal struct MpsTrust
     // After the unit's upmix: whether the unit is still affected.
     public bool Step(int timeSlots, UsacMpsDecoder mps, bool isSbrSettling)
     {
-        if (!_isLost)
+        _hasLost |= _isLost;
+        if (!_isLost && !(_hasLost && mps.PhasesDiffer))
         {
             return false;
         }
 
 
-        _isLost = _isParameterLost || _slots > 0 || _after > 0 || mps.SmoothingResidue >= Residue || mps.PhaseResidue >= PhaseResidue;
+        _isLost = _isParameterLost || _slots > 0 || _after > 0 || mps.SmoothingResidue >= Residue || mps.PhaseResidue >= PhaseResidue || mps.PhasesDiffer;
         _slots = isSbrSettling ? Math.Max(_slots, _tail) : Math.Max(0, _slots - timeSlots);
         _after = Math.Max(0, _after - 1);
         return _isLost;
