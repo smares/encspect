@@ -435,7 +435,7 @@ Back to the [index of the folders](../README.md).
   - Alongside: [manifest](xaac-lpd-cut-preroll.expected.json), [report](xaac-lpd-cut-preroll.report.json), [decode golden](xaac-lpd-cut-preroll.decode.json).
 - [`xaac-lpd-long.m4a`](xaac-lpd-long.m4a): MP4; encoder: `xaacenc -aot:42 -usac:2 -ccfl_idx:1 -esbr:0 -br:24000`.
   - xaacenc -aot:42 -usac:2 -ccfl_idx:1 -esbr:0 -br:24000 on six seconds of speech-like audio at 16 kHz (make_usac_fixtures.py, speech: pulses at a changing pitch and noise through a changing formant), the linear prediction domain core alone: a lost unit leaves its filter and memory unknown for seconds unless the trial decoders agree; the encoder's output differs from run to run, so this file is committed.
-  - Alongside: [manifest](xaac-lpd-long.expected.json).
+  - Alongside: [manifest](xaac-lpd-long.expected.json), [report](xaac-lpd-long.report.json), [decode golden](xaac-lpd-long.decode.json).
 - [`xaac-lpd-random-access.m4a`](xaac-lpd-random-access.m4a): MP4; encoder: `xaacenc -aot:42 -usac:2 -ccfl_idx:1 -br:24000 -rap:1000`.
   - xaacenc -aot:42 -usac:2 -ccfl_idx:1 -br:24000 -rap:1000 on a synthetic three-second mono signal (make_usac_fixtures.py: noise, tones and clicks): the linear prediction domain core with a random access point every second, so the 46th access unit is independent and carries two pre-roll access units; the encoder's output differs from run to run, so this file is committed and xaac-lpd-cut-preroll derives from it.
   - Alongside: [manifest](xaac-lpd-random-access.expected.json), [report](xaac-lpd-random-access.report.json), [decode golden](xaac-lpd-random-access.decode.json).
