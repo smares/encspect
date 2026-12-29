@@ -1681,6 +1681,29 @@ jobs:
     steps:
       - uses: actions/checkout@v5
 
+      - name: Name the week
+        id: week
+        run: echo "name=$(date -u +%G-W%V)" >> "$GITHUB_OUTPUT"
+
+      # Pinned downloads (source archives, samples) a public address served are kept between runs. The cache is
+      # addressed by the files' SHA-256 and every entry is checked against its pin before use
+      # (scripts/fixtures/downloads.py), so a changed pin downloads the new file; nothing here can hide one.
+      # Files only the private repository served are never put in it: the public Actions cache can be restored by
+      # a pull request from a fork. The key changes with the ISO week and with the manifests, so a job saves one
+      # entry a week, not one per commit; restore-keys finds the last week's.
+      - name: Cache the pinned downloads
+        id: downloads-cache
+        uses: actions/cache/restore@v6
+        with:
+          path: .cache/downloads
+          key: downloads-${{ github.job }}-${{ steps.week.outputs.name }}-${{ hashFiles('tests/conformance/*.json') }}
+          restore-keys: downloads-${{ github.job }}-
+
+      # Each week's entry restores the last one and saves it again; downloads.py touches a file when it uses or
+      # stores it, so what no job has used for a month (a pin that changed) leaves the cache here.
+      - name: Drop downloads nobody has used for a month
+        run: find .cache/downloads -type f -mtime +30 -delete 2>/dev/null || true
+
       # ffmpeg 8.0.1 and MediaInfo 26.01 from Ubuntu 26.04, the versions the script asserts (the manifests were
       # checked with ffmpeg 6.1.1 and MediaInfo 26.01 built from source). No TTA encoder is packaged in Ubuntu: the
       # files of libtta-c 2.3 are committed, and both tools are black boxes here. The PCM check below builds libtta-c 2.3's `tta` from the pinned
@@ -1704,6 +1727,21 @@ jobs:
       - name: Compare the decoded PCM of the TTA fixtures
         run: python3 scripts/fixtures/crosscheck_tta_pcm.py
 
+      # Restored at the start, saved at the end; a failing job saves under a key of its own, as in the other cross-check jobs.
+      - name: Save the pinned downloads
+        if: success() && steps.downloads-cache.outputs.cache-hit != 'true' && hashFiles('.cache/downloads/**') != ''
+        uses: actions/cache/save@v6
+        with:
+          path: .cache/downloads
+          key: downloads-${{ github.job }}-${{ steps.week.outputs.name }}-${{ hashFiles('tests/conformance/*.json') }}
+
+      - name: Save the pinned downloads of a failed job
+        if: (failure() || cancelled()) && hashFiles('.cache/downloads/**') != ''
+        uses: actions/cache/save@v6
+        with:
+          path: .cache/downloads
+          key: downloads-${{ github.job }}-${{ steps.week.outputs.name }}-${{ hashFiles('tests/conformance/*.json') }}-failed-${{ github.run_id }}-${{ github.run_attempt }}
+
   optimfrog-crosscheck:
     name: OptimFROG fixtures agree with OptimFROG's own library and tools
     runs-on: ubuntu-26.04
@@ -1716,6 +1754,29 @@ jobs:
     steps:
       - uses: actions/checkout@v5
 
+      - name: Name the week
+        id: week
+        run: echo "name=$(date -u +%G-W%V)" >> "$GITHUB_OUTPUT"
+
+      # Pinned downloads (source archives, samples) a public address served are kept between runs. The cache is
+      # addressed by the files' SHA-256 and every entry is checked against its pin before use
+      # (scripts/fixtures/downloads.py), so a changed pin downloads the new file; nothing here can hide one.
+      # Files only the private repository served are never put in it: the public Actions cache can be restored by
+      # a pull request from a fork. The key changes with the ISO week and with the manifests, so a job saves one
+      # entry a week, not one per commit; restore-keys finds the last week's.
+      - name: Cache the pinned downloads
+        id: downloads-cache
+        uses: actions/cache/restore@v6
+        with:
+          path: .cache/downloads
+          key: downloads-${{ github.job }}-${{ steps.week.outputs.name }}-${{ hashFiles('tests/conformance/*.json') }}
+          restore-keys: downloads-${{ github.job }}-
+
+      # Each week's entry restores the last one and saves it again; downloads.py touches a file when it uses or
+      # stores it, so what no job has used for a month (a pin that changed) leaves the cache here.
+      - name: Drop downloads nobody has used for a month
+        run: find .cache/downloads -type f -mtime +30 -delete 2>/dev/null || true
+
       # OptimFROG 5.100 for Linux x64 (optimfrog_tool.py, pinned by SHA-256): its SDK library and `ofr --info` are black boxes here. ffprobe and MediaInfo
       # are installed to confirm that neither reads OptimFROG.
       - name: Install ffmpeg and mediainfo
@@ -1725,6 +1786,21 @@ jobs:
 
       - name: Cross-check the OptimFROG fixtures
         run: python3 scripts/fixtures/crosscheck_optimfrog_fixtures.py
+
+      # Restored at the start, saved at the end; a failing job saves under a key of its own, as in the other cross-check jobs.
+      - name: Save the pinned downloads
+        if: success() && steps.downloads-cache.outputs.cache-hit != 'true' && hashFiles('.cache/downloads/**') != ''
+        uses: actions/cache/save@v6
+        with:
+          path: .cache/downloads
+          key: downloads-${{ github.job }}-${{ steps.week.outputs.name }}-${{ hashFiles('tests/conformance/*.json') }}
+
+      - name: Save the pinned downloads of a failed job
+        if: (failure() || cancelled()) && hashFiles('.cache/downloads/**') != ''
+        uses: actions/cache/save@v6
+        with:
+          path: .cache/downloads
+          key: downloads-${{ github.job }}-${{ steps.week.outputs.name }}-${{ hashFiles('tests/conformance/*.json') }}-failed-${{ github.run_id }}-${{ github.run_attempt }}
 
   tak-crosscheck:
     name: TAK fixtures agree with Takc's records, FFmpeg and MediaInfo, and the decoded PCM with Takc's and FFmpeg's
