@@ -1,0 +1,2234 @@
+{
+ "description": "lame-4.1beta1 --silent --cbr -b 128 on 0.5 s of a quiet 440/660 Hz tone with a click every 50 ms, 44100 Hz, 2 channels.",
+ "crosscheck": true,
+ "encoder": {
+  "command": [
+   "lame-4.1beta1",
+   "--silent",
+   "--cbr",
+   "-b",
+   "128"
+  ],
+  "version": "1",
+  "layer": 3,
+  "sample_rate": 44100,
+  "channel_mode": "Joint stereo",
+  "bitrate": 128,
+  "info_frame": true,
+  "program": "LAME 4.1 beta 1 from lame-4.1beta1.tar.gz (SHA-256 e4fa61f7752b1b5cb71eb4c170dab0e713279ec542f844a771b545aa537b45f4)",
+  "signal": "clicks"
+ },
+ "ffprobe_packets": [
+  [
+   417,
+   417
+  ],
+  [
+   834,
+   418
+  ],
+  [
+   1252,
+   418
+  ],
+  [
+   1670,
+   418
+  ],
+  [
+   2088,
+   418
+  ],
+  [
+   2506,
+   418
+  ],
+  [
+   2924,
+   418
+  ],
+  [
+   3342,
+   418
+  ],
+  [
+   3760,
+   418
+  ],
+  [
+   4178,
+   418
+  ],
+  [
+   4596,
+   418
+  ],
+  [
+   5014,
+   418
+  ],
+  [
+   5432,
+   418
+  ],
+  [
+   5850,
+   418
+  ],
+  [
+   6268,
+   418
+  ],
+  [
+   6686,
+   418
+  ],
+  [
+   7104,
+   418
+  ],
+  [
+   7522,
+   418
+  ],
+  [
+   7940,
+   418
+  ],
+  [
+   8358,
+   418
+  ],
+  [
+   8776,
+   418
+  ]
+ ],
+ "findings": [],
+ "minimp3_side_info": [
+  {
+   "offset": 0,
+   "reservoir": 0,
+   "main_data_begin": 0,
+   "granules": [
+    {
+     "part2_3_length": 0,
+     "big_values": 0,
+     "global_gain": 0,
+     "scalefac_compress": 0,
+     "block_type": 0,
+     "scalefac_scale": 0,
+     "count1_table": 0,
+     "table_select": [
+      0,
+      0,
+      0
+     ],
+     "region0_count": 0,
+     "region1_count": 0,
+     "preflag": 0
+    },
+    {
+     "part2_3_length": 0,
+     "big_values": 0,
+     "global_gain": 0,
+     "scalefac_compress": 0,
+     "block_type": 0,
+     "scalefac_scale": 0,
+     "count1_table": 0,
+     "table_select": [
+      0,
+      0,
+      0
+     ],
+     "region0_count": 0,
+     "region1_count": 0,
+     "preflag": 0
+    },
+    {
+     "part2_3_length": 0,
+     "big_values": 0,
+     "global_gain": 0,
+     "scalefac_compress": 0,
+     "block_type": 0,
+     "scalefac_scale": 0,
+     "count1_table": 0,
+     "table_select": [
+      0,
+      0,
+      0
+     ],
+     "region0_count": 0,
+     "region1_count": 0,
+     "preflag": 0,
+     "scfsi": 0
+    },
+    {
+     "part2_3_length": 0,
+     "big_values": 0,
+     "global_gain": 0,
+     "scalefac_compress": 0,
+     "block_type": 0,
+     "scalefac_scale": 0,
+     "count1_table": 0,
+     "table_select": [
+      0,
+      0,
+      0
+     ],
+     "region0_count": 0,
+     "region1_count": 0,
+     "preflag": 0,
+     "scfsi": 0
+    }
+   ]
+  },
+  {
+   "offset": 417,
+   "reservoir": 381,
+   "main_data_begin": 0,
+   "granules": [
+    {
+     "part2_3_length": 545,
+     "big_values": 1,
+     "global_gain": 186,
+     "scalefac_compress": 13,
+     "block_type": 0,
+     "scalefac_scale": 0,
+     "count1_table": 0,
+     "table_select": [
+      1,
+      1,
+      3
+     ],
+     "region0_count": 0,
+     "region1_count": 0,
+     "preflag": 0
+    },
+    {
+     "part2_3_length": 446,
+     "big_values": 26,
+     "global_gain": 139,
+     "scalefac_compress": 2,
+     "block_type": 0,
+     "scalefac_scale": 0,
+     "count1_table": 1,
+     "table_select": [
+      24,
+      27,
+      6
+     ],
+     "region0_count": 1,
+     "region1_count": 5,
+     "preflag": 0
+    },
+    {
+     "part2_3_length": 822,
+     "big_values": 35,
+     "global_gain": 178,
+     "scalefac_compress": 8,
+     "block_type": 0,
+     "scalefac_scale": 0,
+     "count1_table": 0,
+     "table_select": [
+      9,
+      9,
+      12
+     ],
+     "region0_count": 0,
+     "region1_count": 0,
+     "preflag": 0,
+     "scfsi": 0
+    },
+    {
+     "part2_3_length": 444,
+     "big_values": 15,
+     "global_gain": 154,
+     "scalefac_compress": 10,
+     "block_type": 0,
+     "scalefac_scale": 0,
+     "count1_table": 0,
+     "table_select": [
+      6,
+      25,
+      12
+     ],
+     "region0_count": 1,
+     "region1_count": 2,
+     "preflag": 1,
+     "scfsi": 0
+    }
+   ]
+  },
+  {
+   "offset": 834,
+   "reservoir": 98,
+   "main_data_begin": 98,
+   "granules": [
+    {
+     "part2_3_length": 456,
+     "big_values": 53,
+     "global_gain": 148,
+     "scalefac_compress": 15,
+     "block_type": 0,
+     "scalefac_scale": 0,
+     "count1_table": 0,
+     "table_select": [
+      28,
+      26,
+      2
+     ],
+     "region0_count": 2,
+     "region1_count": 3,
+     "preflag": 1
+    },
+    {
+     "part2_3_length": 379,
+     "big_values": 15,
+     "global_gain": 150,
+     "scalefac_compress": 15,
+     "block_type": 0,
+     "scalefac_scale": 0,
+     "count1_table": 0,
+     "table_select": [
+      0,
+      12,
+      27
+     ],
+     "region0_count": 0,
+     "region1_count": 1,
+     "preflag": 1
+    },
+    {
+     "part2_3_length": 415,
+     "big_values": 13,
+     "global_gain": 148,
+     "scalefac_compress": 13,
+     "block_type": 1,
+     "scalefac_scale": 0,
+     "count1_table": 0,
+     "table_select": [
+      27,
+      2
+     ],
+     "mixed_block_flag": 0,
+     "subblock_gain": [
+      0,
+      0,
+      0
+     ],
+     "preflag": 1,
+     "scfsi": 0
+    },
+    {
+     "part2_3_length": 386,
+     "big_values": 45,
+     "global_gain": 165,
+     "scalefac_compress": 13,
+     "block_type": 1,
+     "scalefac_scale": 1,
+     "count1_table": 0,
+     "table_select": [
+      24,
+      2
+     ],
+     "mixed_block_flag": 0,
+     "subblock_gain": [
+      0,
+      0,
+      0
+     ],
+     "preflag": 1,
+     "scfsi": 0
+    }
+   ]
+  },
+  {
+   "offset": 1252,
+   "reservoir": 275,
+   "main_data_begin": 275,
+   "granules": [
+    {
+     "part2_3_length": 1726,
+     "big_values": 264,
+     "global_gain": 166,
+     "scalefac_compress": 0,
+     "block_type": 2,
+     "scalefac_scale": 0,
+     "count1_table": 0,
+     "table_select": [
+      25,
+      20
+     ],
+     "mixed_block_flag": 0,
+     "subblock_gain": [
+      0,
+      0,
+      0
+     ],
+     "preflag": 0
+    },
+    {
+     "part2_3_length": 606,
+     "big_values": 19,
+     "global_gain": 150,
+     "scalefac_compress": 13,
+     "block_type": 2,
+     "scalefac_scale": 0,
+     "count1_table": 0,
+     "table_select": [
+      29,
+      0
+     ],
+     "mixed_block_flag": 0,
+     "subblock_gain": [
+      0,
+      0,
+      0
+     ],
+     "preflag": 0
+    },
+    {
+     "part2_3_length": 669,
+     "big_values": 27,
+     "global_gain": 178,
+     "scalefac_compress": 15,
+     "block_type": 3,
+     "scalefac_scale": 0,
+     "count1_table": 0,
+     "table_select": [
+      24,
+      6
+     ],
+     "mixed_block_flag": 0,
+     "subblock_gain": [
+      0,
+      0,
+      0
+     ],
+     "preflag": 1
+    },
+    {
+     "part2_3_length": 394,
+     "big_values": 13,
+     "global_gain": 149,
+     "scalefac_compress": 13,
+     "block_type": 3,
+     "scalefac_scale": 0,
+     "count1_table": 0,
+     "table_select": [
+      27,
+      2
+     ],
+     "mixed_block_flag": 0,
+     "subblock_gain": [
+      0,
+      0,
+      0
+     ],
+     "preflag": 1
+    }
+   ]
+  },
+  {
+   "offset": 1670,
+   "reservoir": 232,
+   "main_data_begin": 232,
+   "granules": [
+    {
+     "part2_3_length": 401,
+     "big_values": 15,
+     "global_gain": 146,
+     "scalefac_compress": 13,
+     "block_type": 0,
+     "scalefac_scale": 0,
+     "count1_table": 0,
+     "table_select": [
+      28,
+      26,
+      12
+     ],
+     "region0_count": 2,
+     "region1_count": 1,
+     "preflag": 1
+    },
+    {
+     "part2_3_length": 840,
+     "big_values": 208,
+     "global_gain": 130,
+     "scalefac_compress": 0,
+     "block_type": 0,
+     "scalefac_scale": 0,
+     "count1_table": 1,
+     "table_select": [
+      25,
+      30,
+      5
+     ],
+     "region0_count": 2,
+     "region1_count": 4,
+     "preflag": 0
+    },
+    {
+     "part2_3_length": 816,
+     "big_values": 31,
+     "global_gain": 131,
+     "scalefac_compress": 0,
+     "block_type": 1,
+     "scalefac_scale": 0,
+     "count1_table": 0,
+     "table_select": [
+      30,
+      2
+     ],
+     "mixed_block_flag": 0,
+     "subblock_gain": [
+      0,
+      0,
+      0
+     ],
+     "preflag": 0,
+     "scfsi": 0
+    },
+    {
+     "part2_3_length": 947,
+     "big_values": 147,
+     "global_gain": 130,
+     "scalefac_compress": 0,
+     "block_type": 1,
+     "scalefac_scale": 0,
+     "count1_table": 0,
+     "table_select": [
+      30,
+      7
+     ],
+     "mixed_block_flag": 0,
+     "subblock_gain": [
+      0,
+      0,
+      0
+     ],
+     "preflag": 0,
+     "scfsi": 15
+    }
+   ]
+  },
+  {
+   "offset": 2088,
+   "reservoir": 238,
+   "main_data_begin": 238,
+   "granules": [
+    {
+     "part2_3_length": 1596,
+     "big_values": 261,
+     "global_gain": 171,
+     "scalefac_compress": 0,
+     "block_type": 2,
+     "scalefac_scale": 0,
+     "count1_table": 1,
+     "table_select": [
+      24,
+      17
+     ],
+     "mixed_block_flag": 0,
+     "subblock_gain": [
+      0,
+      0,
+      0
+     ],
+     "preflag": 0
+    },
+    {
+     "part2_3_length": 587,
+     "big_values": 19,
+     "global_gain": 151,
+     "scalefac_compress": 15,
+     "block_type": 2,
+     "scalefac_scale": 0,
+     "count1_table": 0,
+     "table_select": [
+      29,
+      0
+     ],
+     "mixed_block_flag": 0,
+     "subblock_gain": [
+      0,
+      0,
+      0
+     ],
+     "preflag": 0
+    },
+    {
+     "part2_3_length": 875,
+     "big_values": 26,
+     "global_gain": 158,
+     "scalefac_compress": 15,
+     "block_type": 3,
+     "scalefac_scale": 0,
+     "count1_table": 0,
+     "table_select": [
+      29,
+      3
+     ],
+     "mixed_block_flag": 0,
+     "subblock_gain": [
+      0,
+      0,
+      0
+     ],
+     "preflag": 0
+    },
+    {
+     "part2_3_length": 547,
+     "big_values": 13,
+     "global_gain": 151,
+     "scalefac_compress": 15,
+     "block_type": 3,
+     "scalefac_scale": 0,
+     "count1_table": 0,
+     "table_select": [
+      30,
+      1
+     ],
+     "mixed_block_flag": 0,
+     "subblock_gain": [
+      0,
+      0,
+      0
+     ],
+     "preflag": 1
+    }
+   ]
+  },
+  {
+   "offset": 2506,
+   "reservoir": 169,
+   "main_data_begin": 169,
+   "granules": [
+    {
+     "part2_3_length": 964,
+     "big_values": 214,
+     "global_gain": 129,
+     "scalefac_compress": 0,
+     "block_type": 0,
+     "scalefac_scale": 0,
+     "count1_table": 0,
+     "table_select": [
+      30,
+      25,
+      7
+     ],
+     "region0_count": 3,
+     "region1_count": 3,
+     "preflag": 0
+    },
+    {
+     "part2_3_length": 364,
+     "big_values": 15,
+     "global_gain": 150,
+     "scalefac_compress": 13,
+     "block_type": 0,
+     "scalefac_scale": 0,
+     "count1_table": 0,
+     "table_select": [
+      15,
+      27,
+      9
+     ],
+     "region0_count": 3,
+     "region1_count": 0,
+     "preflag": 1
+    },
+    {
+     "part2_3_length": 945,
+     "big_values": 45,
+     "global_gain": 132,
+     "scalefac_compress": 0,
+     "block_type": 1,
+     "scalefac_scale": 0,
+     "count1_table": 0,
+     "table_select": [
+      30,
+      6
+     ],
+     "mixed_block_flag": 0,
+     "subblock_gain": [
+      0,
+      0,
+      0
+     ],
+     "preflag": 0,
+     "scfsi": 15
+    },
+    {
+     "part2_3_length": 513,
+     "big_values": 43,
+     "global_gain": 148,
+     "scalefac_compress": 13,
+     "block_type": 1,
+     "scalefac_scale": 0,
+     "count1_table": 0,
+     "table_select": [
+      28,
+      3
+     ],
+     "mixed_block_flag": 0,
+     "subblock_gain": [
+      0,
+      0,
+      0
+     ],
+     "preflag": 1,
+     "scfsi": 0
+    }
+   ]
+  },
+  {
+   "offset": 2924,
+   "reservoir": 202,
+   "main_data_begin": 202,
+   "granules": [
+    {
+     "part2_3_length": 1935,
+     "big_values": 236,
+     "global_gain": 167,
+     "scalefac_compress": 0,
+     "block_type": 2,
+     "scalefac_scale": 0,
+     "count1_table": 0,
+     "table_select": [
+      25,
+      25
+     ],
+     "mixed_block_flag": 0,
+     "subblock_gain": [
+      0,
+      0,
+      0
+     ],
+     "preflag": 0
+    },
+    {
+     "part2_3_length": 572,
+     "big_values": 18,
+     "global_gain": 152,
+     "scalefac_compress": 15,
+     "block_type": 2,
+     "scalefac_scale": 0,
+     "count1_table": 0,
+     "table_select": [
+      29,
+      0
+     ],
+     "mixed_block_flag": 0,
+     "subblock_gain": [
+      0,
+      0,
+      0
+     ],
+     "preflag": 0
+    },
+    {
+     "part2_3_length": 630,
+     "big_values": 18,
+     "global_gain": 145,
+     "scalefac_compress": 15,
+     "block_type": 3,
+     "scalefac_scale": 0,
+     "count1_table": 0,
+     "table_select": [
+      30,
+      1
+     ],
+     "mixed_block_flag": 0,
+     "subblock_gain": [
+      0,
+      0,
+      0
+     ],
+     "preflag": 1
+    },
+    {
+     "part2_3_length": 568,
+     "big_values": 18,
+     "global_gain": 149,
+     "scalefac_compress": 15,
+     "block_type": 3,
+     "scalefac_scale": 0,
+     "count1_table": 0,
+     "table_select": [
+      30,
+      1
+     ],
+     "mixed_block_flag": 0,
+     "subblock_gain": [
+      0,
+      0,
+      0
+     ],
+     "preflag": 1
+    }
+   ]
+  },
+  {
+   "offset": 3342,
+   "reservoir": 120,
+   "main_data_begin": 120,
+   "granules": [
+    {
+     "part2_3_length": 994,
+     "big_values": 214,
+     "global_gain": 129,
+     "scalefac_compress": 0,
+     "block_type": 1,
+     "scalefac_scale": 0,
+     "count1_table": 0,
+     "table_select": [
+      30,
+      5
+     ],
+     "mixed_block_flag": 0,
+     "subblock_gain": [
+      0,
+      0,
+      0
+     ],
+     "preflag": 0
+    },
+    {
+     "part2_3_length": 430,
+     "big_values": 45,
+     "global_gain": 149,
+     "scalefac_compress": 13,
+     "block_type": 1,
+     "scalefac_scale": 0,
+     "count1_table": 0,
+     "table_select": [
+      27,
+      2
+     ],
+     "mixed_block_flag": 0,
+     "subblock_gain": [
+      0,
+      0,
+      0
+     ],
+     "preflag": 1
+    },
+    {
+     "part2_3_length": 1193,
+     "big_values": 263,
+     "global_gain": 147,
+     "scalefac_compress": 13,
+     "block_type": 2,
+     "scalefac_scale": 0,
+     "count1_table": 0,
+     "table_select": [
+      28,
+      19
+     ],
+     "mixed_block_flag": 0,
+     "subblock_gain": [
+      0,
+      0,
+      0
+     ],
+     "preflag": 0
+    },
+    {
+     "part2_3_length": 1207,
+     "big_values": 198,
+     "global_gain": 151,
+     "scalefac_compress": 13,
+     "block_type": 2,
+     "scalefac_scale": 1,
+     "count1_table": 0,
+     "table_select": [
+      27,
+      19
+     ],
+     "mixed_block_flag": 0,
+     "subblock_gain": [
+      0,
+      0,
+      0
+     ],
+     "preflag": 0
+    }
+   ]
+  },
+  {
+   "offset": 3760,
+   "reservoir": 24,
+   "main_data_begin": 24,
+   "granules": [
+    {
+     "part2_3_length": 1014,
+     "big_values": 184,
+     "global_gain": 178,
+     "scalefac_compress": 0,
+     "block_type": 2,
+     "scalefac_scale": 0,
+     "count1_table": 0,
+     "table_select": [
+      15,
+      13
+     ],
+     "mixed_block_flag": 0,
+     "subblock_gain": [
+      0,
+      0,
+      0
+     ],
+     "preflag": 0
+    },
+    {
+     "part2_3_length": 463,
+     "big_values": 18,
+     "global_gain": 139,
+     "scalefac_compress": 0,
+     "block_type": 2,
+     "scalefac_scale": 0,
+     "count1_table": 0,
+     "table_select": [
+      29,
+      0
+     ],
+     "mixed_block_flag": 0,
+     "subblock_gain": [
+      0,
+      0,
+      0
+     ],
+     "preflag": 0
+    },
+    {
+     "part2_3_length": 568,
+     "big_values": 18,
+     "global_gain": 148,
+     "scalefac_compress": 15,
+     "block_type": 3,
+     "scalefac_scale": 0,
+     "count1_table": 0,
+     "table_select": [
+      30,
+      1
+     ],
+     "mixed_block_flag": 0,
+     "subblock_gain": [
+      0,
+      0,
+      0
+     ],
+     "preflag": 1
+    },
+    {
+     "part2_3_length": 791,
+     "big_values": 29,
+     "global_gain": 133,
+     "scalefac_compress": 8,
+     "block_type": 3,
+     "scalefac_scale": 0,
+     "count1_table": 0,
+     "table_select": [
+      30,
+      2
+     ],
+     "mixed_block_flag": 0,
+     "subblock_gain": [
+      0,
+      0,
+      0
+     ],
+     "preflag": 0
+    }
+   ]
+  },
+  {
+   "offset": 4178,
+   "reservoir": 51,
+   "main_data_begin": 51,
+   "granules": [
+    {
+     "part2_3_length": 676,
+     "big_values": 19,
+     "global_gain": 132,
+     "scalefac_compress": 0,
+     "block_type": 1,
+     "scalefac_scale": 0,
+     "count1_table": 0,
+     "table_select": [
+      30,
+      0
+     ],
+     "mixed_block_flag": 0,
+     "subblock_gain": [
+      0,
+      0,
+      0
+     ],
+     "preflag": 0
+    },
+    {
+     "part2_3_length": 403,
+     "big_values": 15,
+     "global_gain": 150,
+     "scalefac_compress": 13,
+     "block_type": 1,
+     "scalefac_scale": 0,
+     "count1_table": 0,
+     "table_select": [
+      27,
+      2
+     ],
+     "mixed_block_flag": 0,
+     "subblock_gain": [
+      0,
+      0,
+      0
+     ],
+     "preflag": 1
+    },
+    {
+     "part2_3_length": 1112,
+     "big_values": 203,
+     "global_gain": 166,
+     "scalefac_compress": 13,
+     "block_type": 2,
+     "scalefac_scale": 1,
+     "count1_table": 0,
+     "table_select": [
+      26,
+      20
+     ],
+     "mixed_block_flag": 0,
+     "subblock_gain": [
+      0,
+      0,
+      0
+     ],
+     "preflag": 0
+    },
+    {
+     "part2_3_length": 1085,
+     "big_values": 204,
+     "global_gain": 169,
+     "scalefac_compress": 12,
+     "block_type": 2,
+     "scalefac_scale": 1,
+     "count1_table": 0,
+     "table_select": [
+      26,
+      20
+     ],
+     "mixed_block_flag": 0,
+     "subblock_gain": [
+      0,
+      0,
+      0
+     ],
+     "preflag": 0
+    }
+   ]
+  },
+  {
+   "offset": 4596,
+   "reservoir": 23,
+   "main_data_begin": 23,
+   "granules": [
+    {
+     "part2_3_length": 1025,
+     "big_values": 205,
+     "global_gain": 174,
+     "scalefac_compress": 0,
+     "block_type": 2,
+     "scalefac_scale": 0,
+     "count1_table": 1,
+     "table_select": [
+      24,
+      13
+     ],
+     "mixed_block_flag": 0,
+     "subblock_gain": [
+      0,
+      0,
+      0
+     ],
+     "preflag": 0
+    },
+    {
+     "part2_3_length": 499,
+     "big_values": 17,
+     "global_gain": 154,
+     "scalefac_compress": 13,
+     "block_type": 2,
+     "scalefac_scale": 1,
+     "count1_table": 0,
+     "table_select": [
+      26,
+      1
+     ],
+     "mixed_block_flag": 0,
+     "subblock_gain": [
+      0,
+      0,
+      0
+     ],
+     "preflag": 0
+    },
+    {
+     "part2_3_length": 601,
+     "big_values": 19,
+     "global_gain": 146,
+     "scalefac_compress": 15,
+     "block_type": 3,
+     "scalefac_scale": 0,
+     "count1_table": 0,
+     "table_select": [
+      30,
+      1
+     ],
+     "mixed_block_flag": 0,
+     "subblock_gain": [
+      0,
+      0,
+      0
+     ],
+     "preflag": 1
+    },
+    {
+     "part2_3_length": 569,
+     "big_values": 19,
+     "global_gain": 143,
+     "scalefac_compress": 15,
+     "block_type": 3,
+     "scalefac_scale": 0,
+     "count1_table": 0,
+     "table_select": [
+      30,
+      1
+     ],
+     "mixed_block_flag": 0,
+     "subblock_gain": [
+      0,
+      0,
+      0
+     ],
+     "preflag": 1
+    }
+   ]
+  },
+  {
+   "offset": 5014,
+   "reservoir": 68,
+   "main_data_begin": 68,
+   "granules": [
+    {
+     "part2_3_length": 545,
+     "big_values": 15,
+     "global_gain": 149,
+     "scalefac_compress": 15,
+     "block_type": 1,
+     "scalefac_scale": 0,
+     "count1_table": 0,
+     "table_select": [
+      30,
+      2
+     ],
+     "mixed_block_flag": 0,
+     "subblock_gain": [
+      0,
+      0,
+      0
+     ],
+     "preflag": 1
+    },
+    {
+     "part2_3_length": 560,
+     "big_values": 18,
+     "global_gain": 149,
+     "scalefac_compress": 15,
+     "block_type": 1,
+     "scalefac_scale": 0,
+     "count1_table": 0,
+     "table_select": [
+      30,
+      1
+     ],
+     "mixed_block_flag": 0,
+     "subblock_gain": [
+      0,
+      0,
+      0
+     ],
+     "preflag": 1
+    },
+    {
+     "part2_3_length": 1521,
+     "big_values": 264,
+     "global_gain": 165,
+     "scalefac_compress": 5,
+     "block_type": 2,
+     "scalefac_scale": 0,
+     "count1_table": 0,
+     "table_select": [
+      26,
+      20
+     ],
+     "mixed_block_flag": 0,
+     "subblock_gain": [
+      0,
+      0,
+      0
+     ],
+     "preflag": 0
+    },
+    {
+     "part2_3_length": 578,
+     "big_values": 18,
+     "global_gain": 150,
+     "scalefac_compress": 13,
+     "block_type": 2,
+     "scalefac_scale": 0,
+     "count1_table": 0,
+     "table_select": [
+      29,
+      1
+     ],
+     "mixed_block_flag": 0,
+     "subblock_gain": [
+      0,
+      0,
+      0
+     ],
+     "preflag": 0
+    }
+   ]
+  },
+  {
+   "offset": 5432,
+   "reservoir": 49,
+   "main_data_begin": 49,
+   "granules": [
+    {
+     "part2_3_length": 1142,
+     "big_values": 175,
+     "global_gain": 180,
+     "scalefac_compress": 13,
+     "block_type": 2,
+     "scalefac_scale": 1,
+     "count1_table": 0,
+     "table_select": [
+      27,
+      17
+     ],
+     "mixed_block_flag": 0,
+     "subblock_gain": [
+      0,
+      0,
+      0
+     ],
+     "preflag": 0
+    },
+    {
+     "part2_3_length": 533,
+     "big_values": 18,
+     "global_gain": 151,
+     "scalefac_compress": 15,
+     "block_type": 2,
+     "scalefac_scale": 0,
+     "count1_table": 0,
+     "table_select": [
+      27,
+      0
+     ],
+     "mixed_block_flag": 0,
+     "subblock_gain": [
+      0,
+      0,
+      0
+     ],
+     "preflag": 0
+    },
+    {
+     "part2_3_length": 576,
+     "big_values": 17,
+     "global_gain": 149,
+     "scalefac_compress": 15,
+     "block_type": 3,
+     "scalefac_scale": 0,
+     "count1_table": 0,
+     "table_select": [
+      30,
+      2
+     ],
+     "mixed_block_flag": 0,
+     "subblock_gain": [
+      0,
+      0,
+      0
+     ],
+     "preflag": 1
+    },
+    {
+     "part2_3_length": 570,
+     "big_values": 18,
+     "global_gain": 145,
+     "scalefac_compress": 15,
+     "block_type": 3,
+     "scalefac_scale": 0,
+     "count1_table": 0,
+     "table_select": [
+      30,
+      1
+     ],
+     "mixed_block_flag": 0,
+     "subblock_gain": [
+      0,
+      0,
+      0
+     ],
+     "preflag": 1
+    }
+   ]
+  },
+  {
+   "offset": 5850,
+   "reservoir": 78,
+   "main_data_begin": 78,
+   "granules": [
+    {
+     "part2_3_length": 565,
+     "big_values": 18,
+     "global_gain": 138,
+     "scalefac_compress": 12,
+     "block_type": 1,
+     "scalefac_scale": 0,
+     "count1_table": 0,
+     "table_select": [
+      30,
+      1
+     ],
+     "mixed_block_flag": 0,
+     "subblock_gain": [
+      0,
+      0,
+      0
+     ],
+     "preflag": 0
+    },
+    {
+     "part2_3_length": 641,
+     "big_values": 26,
+     "global_gain": 134,
+     "scalefac_compress": 5,
+     "block_type": 1,
+     "scalefac_scale": 0,
+     "count1_table": 0,
+     "table_select": [
+      30,
+      2
+     ],
+     "mixed_block_flag": 0,
+     "subblock_gain": [
+      0,
+      0,
+      0
+     ],
+     "preflag": 0
+    },
+    {
+     "part2_3_length": 1692,
+     "big_values": 264,
+     "global_gain": 168,
+     "scalefac_compress": 0,
+     "block_type": 2,
+     "scalefac_scale": 0,
+     "count1_table": 0,
+     "table_select": [
+      25,
+      19
+     ],
+     "mixed_block_flag": 0,
+     "subblock_gain": [
+      0,
+      0,
+      0
+     ],
+     "preflag": 0
+    },
+    {
+     "part2_3_length": 581,
+     "big_values": 17,
+     "global_gain": 151,
+     "scalefac_compress": 15,
+     "block_type": 2,
+     "scalefac_scale": 0,
+     "count1_table": 0,
+     "table_select": [
+      28,
+      0
+     ],
+     "mixed_block_flag": 0,
+     "subblock_gain": [
+      0,
+      0,
+      0
+     ],
+     "preflag": 0
+    }
+   ]
+  },
+  {
+   "offset": 6268,
+   "reservoir": 25,
+   "main_data_begin": 25,
+   "granules": [
+    {
+     "part2_3_length": 597,
+     "big_values": 26,
+     "global_gain": 174,
+     "scalefac_compress": 15,
+     "block_type": 3,
+     "scalefac_scale": 0,
+     "count1_table": 0,
+     "table_select": [
+      15,
+      3
+     ],
+     "mixed_block_flag": 0,
+     "subblock_gain": [
+      0,
+      0,
+      0
+     ],
+     "preflag": 0
+    },
+    {
+     "part2_3_length": 590,
+     "big_values": 26,
+     "global_gain": 174,
+     "scalefac_compress": 15,
+     "block_type": 3,
+     "scalefac_scale": 0,
+     "count1_table": 0,
+     "table_select": [
+      12,
+      3
+     ],
+     "mixed_block_flag": 0,
+     "subblock_gain": [
+      0,
+      0,
+      0
+     ],
+     "preflag": 0
+    },
+    {
+     "part2_3_length": 404,
+     "big_values": 15,
+     "global_gain": 146,
+     "scalefac_compress": 15,
+     "block_type": 0,
+     "scalefac_scale": 0,
+     "count1_table": 0,
+     "table_select": [
+      12,
+      27,
+      12
+     ],
+     "region0_count": 1,
+     "region1_count": 1,
+     "preflag": 1,
+     "scfsi": 0
+    },
+    {
+     "part2_3_length": 418,
+     "big_values": 44,
+     "global_gain": 150,
+     "scalefac_compress": 15,
+     "block_type": 0,
+     "scalefac_scale": 0,
+     "count1_table": 0,
+     "table_select": [
+      1,
+      27,
+      2
+     ],
+     "region0_count": 1,
+     "region1_count": 5,
+     "preflag": 1,
+     "scfsi": 0
+    }
+   ]
+  },
+  {
+   "offset": 6686,
+   "reservoir": 155,
+   "main_data_begin": 155,
+   "granules": [
+    {
+     "part2_3_length": 548,
+     "big_values": 16,
+     "global_gain": 141,
+     "scalefac_compress": 13,
+     "block_type": 1,
+     "scalefac_scale": 0,
+     "count1_table": 0,
+     "table_select": [
+      30,
+      1
+     ],
+     "mixed_block_flag": 0,
+     "subblock_gain": [
+      0,
+      0,
+      0
+     ],
+     "preflag": 0
+    },
+    {
+     "part2_3_length": 554,
+     "big_values": 19,
+     "global_gain": 143,
+     "scalefac_compress": 13,
+     "block_type": 1,
+     "scalefac_scale": 0,
+     "count1_table": 0,
+     "table_select": [
+      30,
+      1
+     ],
+     "mixed_block_flag": 0,
+     "subblock_gain": [
+      0,
+      0,
+      0
+     ],
+     "preflag": 1
+    },
+    {
+     "part2_3_length": 1826,
+     "big_values": 262,
+     "global_gain": 170,
+     "scalefac_compress": 5,
+     "block_type": 2,
+     "scalefac_scale": 0,
+     "count1_table": 0,
+     "table_select": [
+      24,
+      20
+     ],
+     "mixed_block_flag": 0,
+     "subblock_gain": [
+      0,
+      0,
+      0
+     ],
+     "preflag": 0
+    },
+    {
+     "part2_3_length": 256,
+     "big_values": 18,
+     "global_gain": 147,
+     "scalefac_compress": 0,
+     "block_type": 2,
+     "scalefac_scale": 0,
+     "count1_table": 0,
+     "table_select": [
+      27,
+      0
+     ],
+     "mixed_block_flag": 0,
+     "subblock_gain": [
+      0,
+      0,
+      0
+     ],
+     "preflag": 0
+    }
+   ]
+  },
+  {
+   "offset": 7104,
+   "reservoir": 139,
+   "main_data_begin": 139,
+   "granules": [
+    {
+     "part2_3_length": 585,
+     "big_values": 27,
+     "global_gain": 157,
+     "scalefac_compress": 15,
+     "block_type": 3,
+     "scalefac_scale": 0,
+     "count1_table": 0,
+     "table_select": [
+      26,
+      6
+     ],
+     "mixed_block_flag": 0,
+     "subblock_gain": [
+      0,
+      0,
+      0
+     ],
+     "preflag": 1
+    },
+    {
+     "part2_3_length": 572,
+     "big_values": 27,
+     "global_gain": 158,
+     "scalefac_compress": 15,
+     "block_type": 3,
+     "scalefac_scale": 0,
+     "count1_table": 0,
+     "table_select": [
+      25,
+      6
+     ],
+     "mixed_block_flag": 0,
+     "subblock_gain": [
+      0,
+      0,
+      0
+     ],
+     "preflag": 1
+    },
+    {
+     "part2_3_length": 547,
+     "big_values": 18,
+     "global_gain": 133,
+     "scalefac_compress": 0,
+     "block_type": 0,
+     "scalefac_scale": 0,
+     "count1_table": 0,
+     "table_select": [
+      25,
+      30,
+      25
+     ],
+     "region0_count": 1,
+     "region1_count": 1,
+     "preflag": 0,
+     "scfsi": 0
+    },
+    {
+     "part2_3_length": 590,
+     "big_values": 44,
+     "global_gain": 133,
+     "scalefac_compress": 0,
+     "block_type": 0,
+     "scalefac_scale": 0,
+     "count1_table": 0,
+     "table_select": [
+      30,
+      26,
+      5
+     ],
+     "region0_count": 4,
+     "region1_count": 2,
+     "preflag": 0,
+     "scfsi": 0
+    }
+   ]
+  },
+  {
+   "offset": 7522,
+   "reservoir": 234,
+   "main_data_begin": 234,
+   "granules": [
+    {
+     "part2_3_length": 677,
+     "big_values": 44,
+     "global_gain": 138,
+     "scalefac_compress": 0,
+     "block_type": 1,
+     "scalefac_scale": 0,
+     "count1_table": 0,
+     "table_select": [
+      29,
+      3
+     ],
+     "mixed_block_flag": 0,
+     "subblock_gain": [
+      0,
+      0,
+      0
+     ],
+     "preflag": 0
+    },
+    {
+     "part2_3_length": 538,
+     "big_values": 17,
+     "global_gain": 148,
+     "scalefac_compress": 15,
+     "block_type": 1,
+     "scalefac_scale": 0,
+     "count1_table": 0,
+     "table_select": [
+      30,
+      1
+     ],
+     "mixed_block_flag": 0,
+     "subblock_gain": [
+      0,
+      0,
+      0
+     ],
+     "preflag": 1
+    },
+    {
+     "part2_3_length": 1632,
+     "big_values": 235,
+     "global_gain": 173,
+     "scalefac_compress": 5,
+     "block_type": 2,
+     "scalefac_scale": 0,
+     "count1_table": 0,
+     "table_select": [
+      24,
+      18
+     ],
+     "mixed_block_flag": 0,
+     "subblock_gain": [
+      0,
+      0,
+      0
+     ],
+     "preflag": 0
+    },
+    {
+     "part2_3_length": 382,
+     "big_values": 18,
+     "global_gain": 141,
+     "scalefac_compress": 0,
+     "block_type": 2,
+     "scalefac_scale": 0,
+     "count1_table": 0,
+     "table_select": [
+      29,
+      0
+     ],
+     "mixed_block_flag": 0,
+     "subblock_gain": [
+      0,
+      0,
+      0
+     ],
+     "preflag": 0
+    }
+   ]
+  },
+  {
+   "offset": 7940,
+   "reservoir": 212,
+   "main_data_begin": 212,
+   "granules": [
+    {
+     "part2_3_length": 532,
+     "big_values": 14,
+     "global_gain": 139,
+     "scalefac_compress": 13,
+     "block_type": 3,
+     "scalefac_scale": 0,
+     "count1_table": 0,
+     "table_select": [
+      30,
+      2
+     ],
+     "mixed_block_flag": 0,
+     "subblock_gain": [
+      0,
+      0,
+      0
+     ],
+     "preflag": 0
+    },
+    {
+     "part2_3_length": 404,
+     "big_values": 17,
+     "global_gain": 149,
+     "scalefac_compress": 13,
+     "block_type": 3,
+     "scalefac_scale": 0,
+     "count1_table": 0,
+     "table_select": [
+      28,
+      2
+     ],
+     "mixed_block_flag": 0,
+     "subblock_gain": [
+      0,
+      0,
+      0
+     ],
+     "preflag": 1
+    },
+    {
+     "part2_3_length": 419,
+     "big_values": 13,
+     "global_gain": 147,
+     "scalefac_compress": 15,
+     "block_type": 0,
+     "scalefac_scale": 0,
+     "count1_table": 0,
+     "table_select": [
+      15,
+      27,
+      15
+     ],
+     "region0_count": 1,
+     "region1_count": 1,
+     "preflag": 1,
+     "scfsi": 0
+    },
+    {
+     "part2_3_length": 370,
+     "big_values": 17,
+     "global_gain": 149,
+     "scalefac_compress": 13,
+     "block_type": 0,
+     "scalefac_scale": 0,
+     "count1_table": 0,
+     "table_select": [
+      0,
+      3,
+      27
+     ],
+     "region0_count": 0,
+     "region1_count": 1,
+     "preflag": 1,
+     "scfsi": 0
+    }
+   ]
+  },
+  {
+   "offset": 8358,
+   "reservoir": 378,
+   "main_data_begin": 378,
+   "granules": [
+    {
+     "part2_3_length": 670,
+     "big_values": 44,
+     "global_gain": 142,
+     "scalefac_compress": 5,
+     "block_type": 0,
+     "scalefac_scale": 0,
+     "count1_table": 0,
+     "table_select": [
+      24,
+      29,
+      12
+     ],
+     "region0_count": 1,
+     "region1_count": 4,
+     "preflag": 0
+    },
+    {
+     "part2_3_length": 641,
+     "big_values": 53,
+     "global_gain": 150,
+     "scalefac_compress": 13,
+     "block_type": 0,
+     "scalefac_scale": 1,
+     "count1_table": 0,
+     "table_select": [
+      30,
+      26,
+      6
+     ],
+     "region0_count": 4,
+     "region1_count": 2,
+     "preflag": 1
+    },
+    {
+     "part2_3_length": 657,
+     "big_values": 50,
+     "global_gain": 145,
+     "scalefac_compress": 0,
+     "block_type": 0,
+     "scalefac_scale": 0,
+     "count1_table": 1,
+     "table_select": [
+      25,
+      27,
+      12
+     ],
+     "region0_count": 2,
+     "region1_count": 4,
+     "preflag": 0,
+     "scfsi": 0
+    },
+    {
+     "part2_3_length": 681,
+     "big_values": 48,
+     "global_gain": 160,
+     "scalefac_compress": 13,
+     "block_type": 0,
+     "scalefac_scale": 1,
+     "count1_table": 1,
+     "table_select": [
+      26,
+      24,
+      9
+     ],
+     "region0_count": 5,
+     "region1_count": 2,
+     "preflag": 1,
+     "scfsi": 0
+    }
+   ]
+  },
+  {
+   "offset": 8776,
+   "reservoir": 428,
+   "main_data_begin": 192,
+   "granules": [
+    {
+     "part2_3_length": 342,
+     "big_values": 11,
+     "global_gain": 122,
+     "scalefac_compress": 6,
+     "block_type": 0,
+     "scalefac_scale": 1,
+     "count1_table": 0,
+     "table_select": [
+      6,
+      6,
+      3
+     ],
+     "region0_count": 0,
+     "region1_count": 1,
+     "preflag": 1
+    },
+    {
+     "part2_3_length": 159,
+     "big_values": 0,
+     "global_gain": 123,
+     "scalefac_compress": 13,
+     "block_type": 0,
+     "scalefac_scale": 1,
+     "count1_table": 1,
+     "table_select": [
+      1,
+      1,
+      3
+     ],
+     "region0_count": 0,
+     "region1_count": 0,
+     "preflag": 1
+    },
+    {
+     "part2_3_length": 0,
+     "big_values": 0,
+     "global_gain": 210,
+     "scalefac_compress": 0,
+     "block_type": 0,
+     "scalefac_scale": 0,
+     "count1_table": 0,
+     "table_select": [
+      0,
+      0,
+      0
+     ],
+     "region0_count": 0,
+     "region1_count": 0,
+     "preflag": 1,
+     "scfsi": 15
+    },
+    {
+     "part2_3_length": 0,
+     "big_values": 0,
+     "global_gain": 210,
+     "scalefac_compress": 0,
+     "block_type": 0,
+     "scalefac_scale": 0,
+     "count1_table": 0,
+     "table_select": [
+      0,
+      0,
+      0
+     ],
+     "region0_count": 0,
+     "region1_count": 0,
+     "preflag": 1,
+     "scfsi": 15
+    }
+   ]
+  }
+ ],
+ "mp3guessenc": {
+  "blocks": {
+   "long": 24,
+   "switch": 36,
+   "short": 24,
+   "mixed": 0
+  },
+  "mode_extensions": {
+   "0": 8,
+   "2": 13
+  },
+  "global_gain": {
+   "0": [
+    122,
+    210
+   ],
+   "1": [
+    123,
+    210
+   ]
+  },
+  "ancillary": [
+   747,
+   236,
+   511
+  ],
+  "max_main_data_begin": 378,
+  "scalefac_scale_used": true,
+  "scfsi_used": true
+ },
+ "vbr_header_fields": {
+  "Xing": "Info",
+  "Xing/Flags": "0x0000000F",
+  "Xing/Flags/HasFrameCount": "true",
+  "Xing/Flags/HasByteCount": "true",
+  "Xing/Flags/HasToc": "true",
+  "Xing/Flags/HasQuality": "true",
+  "Xing/Frame Count": "21",
+  "Xing/Byte Count": "9194",
+  "Xing/TOC": "100 entries",
+  "Xing/TOC/Entry 0": "0",
+  "Xing/TOC/Entry 1": "12",
+  "Xing/TOC/Entry 50": "134",
+  "Xing/TOC/Entry 99": "255",
+  "Xing/Quality": "57",
+  "LAME Tag": "LAME4.1b",
+  "LAME Tag/Encoder": "LAME4.1b",
+  "LAME Tag/Revision": "0",
+  "LAME Tag/VBR Method": "CBR",
+  "LAME Tag/Lowpass": "17000 Hz",
+  "LAME Tag/Peak": "Unknown",
+  "LAME Tag/Radio Replay Gain": "+7.8 dB",
+  "LAME Tag/Radio Replay Gain/Name": "Radio",
+  "LAME Tag/Radio Replay Gain/Originator": "Determined automatically",
+  "LAME Tag/Audiophile Replay Gain": "Not set",
+  "LAME Tag/Encoding Flags/UsesNsPsytune": "true",
+  "LAME Tag/Encoding Flags/UsesNsSafeJoint": "false",
+  "LAME Tag/Encoding Flags/IsNoGapContinued": "false",
+  "LAME Tag/Encoding Flags/IsNoGapContinuation": "false",
+  "LAME Tag/ATH Type": "4",
+  "LAME Tag/Bitrate": "128 kbps",
+  "LAME Tag/Encoder Delay": "576 samples",
+  "LAME Tag/Encoder Padding": "1566 samples",
+  "LAME Tag/Noise Shaping": "2",
+  "LAME Tag/Stereo Mode": "Joint stereo",
+  "LAME Tag/HasUnwiseSettings": "false",
+  "LAME Tag/Source Sample Rate": "44.1 kHz",
+  "LAME Tag/MP3 Gain": "+0.0 dB",
+  "LAME Tag/Surround": "None",
+  "LAME Tag/Preset": "128 kbps",
+  "LAME Tag/Music Length": "9194 bytes",
+  "LAME Tag/Music CRC": "0xAD95",
+  "LAME Tag/Tag CRC": "0x5428",
+  "LAME Tag/Tag CRC/Computed": "0x5428",
+  "LAME Tag/Music CRC/Computed": "0xAD95"
+ },
+ "vbr_findings": [],
+ "vbr_header": {
+  "type": "Info",
+  "offset": 36,
+  "truncated": false,
+  "flags": 15,
+  "frames": 21,
+  "bytes": 9194,
+  "toc": [
+   0,
+   12,
+   12,
+   12,
+   12,
+   24,
+   24,
+   24,
+   24,
+   24,
+   36,
+   36,
+   36,
+   36,
+   36,
+   48,
+   48,
+   48,
+   48,
+   48,
+   60,
+   60,
+   60,
+   60,
+   73,
+   73,
+   73,
+   73,
+   73,
+   85,
+   85,
+   85,
+   85,
+   85,
+   97,
+   97,
+   97,
+   97,
+   97,
+   109,
+   109,
+   109,
+   109,
+   121,
+   121,
+   121,
+   121,
+   121,
+   134,
+   134,
+   134,
+   134,
+   134,
+   146,
+   146,
+   146,
+   146,
+   146,
+   158,
+   158,
+   158,
+   158,
+   170,
+   170,
+   170,
+   170,
+   170,
+   182,
+   182,
+   182,
+   182,
+   182,
+   195,
+   195,
+   195,
+   195,
+   195,
+   207,
+   207,
+   207,
+   207,
+   219,
+   219,
+   219,
+   219,
+   219,
+   231,
+   231,
+   231,
+   231,
+   231,
+   243,
+   243,
+   243,
+   243,
+   243,
+   255,
+   255,
+   255,
+   255
+  ],
+  "quality": 57,
+  "after_fields": "4c414d45342e31620001aa000000002c4e0000148024061e4e000080000023eaad955428",
+  "lame": {
+   "offset": 156,
+   "encoder": "LAME4.1b",
+   "revision": 0,
+   "method": 1,
+   "lowpass": 170,
+   "peak": 0,
+   "radio_gain": 11342,
+   "audiophile_gain": 0,
+   "flags": 20,
+   "bitrate": 128,
+   "delay": 576,
+   "padding": 1566,
+   "misc": 78,
+   "mp3_gain": 0,
+   "preset_surround": 128,
+   "music_length": 9194,
+   "music_crc": 44437,
+   "tag_crc": 21544,
+   "tag_crc_computed": 21544,
+   "tag_crc_ffmpeg": 21544,
+   "music_length_short": false,
+   "music_crc_computed": 44437
+  },
+  "frame_offset": 0
+ },
+ "detected_encoder": {
+  "name": "LAME 4.1 (beta 1)",
+  "confidence": "High"
+ },
+ "mp3guessenc_encoder_string": "LAME4.1 (beta 1)",
+ "mp3guessenc_stream": {
+  "histogram": {
+   "128": [
+    21,
+    "100.0"
+   ]
+  },
+  "Length": "0:00:00.549",
+  "Data rate": "128.0 kbps",
+  "Number of frames": "21"
+ },
+ "mp3guessenc_guess": "Lame",
+ "enhancement": null,
+ "decoded_samples": {
+  "ffmpeg": 22050,
+  "mpg123": 22050
+ },
+ "statistics": {
+  "Statistics/Channel Modes": "1 mode",
+  "Statistics/Channel Modes/Joint stereo": "21 frames (100.0%)",
+  "Statistics/Stereo Coding": "21 frames",
+  "Statistics/Stereo Coding/Left/right stereo": "8 frames (38.1%)",
+  "Statistics/Stereo Coding/Mid/side stereo": "13 frames (61.9%)",
+  "Statistics/Joint Stereo Modes": "21 frames",
+  "Statistics/Joint Stereo Modes/Left/right stereo": "8 frames (38.1%)",
+  "Statistics/Joint Stereo Modes/Mid/side stereo": "13 frames (61.9%)",
+  "Statistics/Bitrate Distribution/128 kbps/Unpadded": "1 frame of 417 bytes",
+  "Statistics/Bitrate Distribution/128 kbps/Padded": "20 frames of 418 bytes",
+  "Statistics/Block Usage": "84 granules",
+  "Statistics/Block Usage/Long": "24 granules (28.6%)",
+  "Statistics/Block Usage/Start": "18 granules (21.4%)",
+  "Statistics/Block Usage/Short": "24 granules (28.6%)",
+  "Statistics/Block Usage/Stop": "18 granules (21.4%)",
+  "Statistics/Block Sizes": "84 granules",
+  "Statistics/Block Sizes/Long, start and stop": "60 granules (71.4%)",
+  "Statistics/Block Sizes/Short": "24 granules (28.6%)",
+  "Statistics/Global Gain/Channel 0/Minimum": "122",
+  "Statistics/Global Gain/Channel 0/Maximum": "210",
+  "Statistics/Global Gain/Channel 1/Minimum": "123",
+  "Statistics/Global Gain/Channel 1/Maximum": "210",
+  "Statistics/Channel Bit Share/Lowest": "40.5 %",
+  "Statistics/Channel Bit Share/Overall": "61.0 %",
+  "Statistics/Channel Bit Share/Highest": "74.6 %",
+  "Statistics/Ancillary Data": "747 bytes",
+  "Statistics/Ancillary Data/Share": "8.5 %",
+  "Statistics/Ancillary Data/Data Rate": "10.9 kbps",
+  "Statistics/Ancillary Data/Smallest Nonzero Amount": "236 bytes",
+  "Statistics/Ancillary Data/Largest Amount": "511 bytes",
+  "Statistics/UsesPadding": "true",
+  "Statistics/UsesScfsi": "true",
+  "Statistics/UsesScalefactorScaling": "true",
+  "Statistics/Scalefactor Scaling": "11.9 %",
+  "Statistics/Average Main Data Begin": "141.0 bytes",
+  "Statistics/Maximum Main Data Begin": "378 bytes"
+ }
+}

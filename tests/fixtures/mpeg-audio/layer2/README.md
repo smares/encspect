@@ -6,15 +6,15 @@ MPEG audio.
 
 Scripts of `scripts/fixtures` that write this folder (docs/development.md): `make_layer2_fixtures.py`.
 
-- Fixtures: 74.
-- With a manifest: 74, of which without a description: 0.
+- Fixtures: 76.
+- With a manifest: 76, of which without a description: 0.
 - Without a manifest: 0.
 
 Parent folder: [`mpeg-audio`](../README.md).
 
 Back to the [index of the folders](../../README.md).
 
-## Written by an encoder (33)
+## Written by an encoder (35)
 
 - [`external-mctoolame-2-0-lfe.mp2`](external-mctoolame-2-0-lfe.mp2): MPEG audio Layer II; encoder: `mctoolame -C 200 -L`.
   - mctoolame -C 200 -L on 0.5 s of tones of 440/660/550 Hz, one in each channel, 44100 Hz, 3 channels.
@@ -61,6 +61,12 @@ Back to the [index of the folders](../../README.md).
 - [`external-mctoolame-5-1-prediction.mp2`](external-mctoolame-5-1-prediction.mp2): MPEG audio Layer II; encoder: `mctoolame -L -P`.
   - mctoolame -L -P on 0.5 s of a 5.1 tone of 440/660/550/60/330/880 Hz, 44100 Hz, 6 channels.
   - Alongside: [manifest](external-mctoolame-5-1-prediction.expected.json), [report](external-mctoolame-5-1-prediction.report.json), [decode golden](external-mctoolame-5-1-prediction.decode.json).
+- [`external-mp2enc-joint.mp2`](external-mp2enc-joint.mp2): MPEG audio Layer II; encoder: `mp2enc -m j -b 96`.
+  - mp2enc -m j -b 96 on 1 s of tones and noise with clicks, 44100 Hz, 2 channels.
+  - Alongside: [manifest](external-mp2enc-joint.expected.json), [report](external-mp2enc-joint.report.json), [decode golden](external-mp2enc-joint.decode.json).
+- [`external-mp2enc-vbr-crc.mp2`](external-mp2enc-vbr-crc.mp2): MPEG audio Layer II; encoder: `mp2enc -v 3 -e -c`.
+  - mp2enc -v 3 -e -c on 0.5 s of a quiet 440/660 Hz tone with a click every 50 ms, 44100 Hz, 2 channels.
+  - Alongside: [manifest](external-mp2enc-vbr-crc.expected.json), [report](external-mp2enc-vbr-crc.report.json), [decode golden](external-mp2enc-vbr-crc.decode.json).
 - [`external-philips-2-0-lfe.mp2`](external-philips-2-0-lfe.mp2): MPEG audio Layer II; encoder: `pub_enc -C 200 -L`.
   - pub_enc -C 200 -L on 0.5 s of tones of 440/660/550 Hz, one in each channel, 48000 Hz, 3 channels.
   - Alongside: [manifest](external-philips-2-0-lfe.expected.json), [report](external-philips-2-0-lfe.report.json), [decode golden](external-philips-2-0-lfe.decode.json).

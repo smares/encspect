@@ -675,7 +675,7 @@ The channel mode is that of the first audio frame, but a stream that starts with
   | Shine | none | |
   | Xing | none | |
   | BladeEnc or 8hz-MP3 | none (both encoders the rule names) | |
-  | Fraunhofer | Uzura3 0.4b (`external-uzura-mixed-48k`); iTunes' and Nero's encoders count as Fraunhofer's | `uzura3 -m` at 48 kHz |
+  | Fraunhofer | Uzura3 0.4b (`external-uzura-mixed-48k`) and FLAME (`external-flame-cbr64`, `external-flame-cbr128`); iTunes' and Nero's encoders count as Fraunhofer's | `uzura3 -m` at 48 kHz; FLAME at 64 and 128 kbit/s CBR |
   | TwoLAME or Xing | none (both encoders the rule names) | |
 
   - The Fraunhofer line counts Fraunhofer's own codecs (mp3sEncoder, acmenc over l3codeca and l3codecp), its licensees' encoders (iTunes 12.13.12.3, Nero Burning ROM 2026's MP3 plug-in) and Windows 10's wrapper over l3codeca as the rule's own files, which the rule is written for.
@@ -697,6 +697,10 @@ The channel mode is that of the first audio frame, but a stream that starts with
   - l3codecp 3.3 and 3.4 wrote the same frames for the 44.1 kHz stereo file at 128 kbps (the files differ in five bytes, four in the Info frame). Every file has frames of the nominal length with the padding bit never set, so 44.1 kHz at 128 kbps runs at 127.7 kbps. The professional codecs use scalefactor scaling and short blocks and no scfsi, and set neither flag bit; the advanced codec (1.9) sets the original bit.
   - l3codeca 1.9 encoded only 16, 22.05 and 24 kHz files in the trials (it refused 44.1 and 32 kHz, stereo and mono, at 32 and 56 kbps), so its two test files are MPEG-2.
   - The analyzer names the MPEG-1 files "Fraunhofer" (low) by the habit above and the three MPEG-2 files none; mp3guessenc and EncSpot name all of them "FhG (ACM or producer pro)".
+- **Uzura1 and mp2enc 0.10** (`external-uzura1-*` and `external-mp2enc-*`, run under Wine) are not named: neither writes a tag or a string, and no habit in Encspect's test files of them holds against every other encoder's Layer I and Layer II files.
+  - Uzura1 (Layer I) ends the file with one byte, 0x0A, that no frame owns (`mpeg-audio.trailing-data`), as Uzura3 does.
+  - mp2enc 0.10, CDex's fork of tooLAME, mixes stereo and joint stereo frames in its joint stereo mode.
+- **FLAME** (a LAME 4.1 beta 1 build tuned for CBR) writes LAME's tag and is named as the LAME it is built on. In Encspect's test files at 64 and 128 kbit/s it differs from LAME 4.1 beta 1 at the same settings in the low-pass the tag states (18.5 kHz against 11 kHz at 64 kbit/s, where LAME also resamples to 24 kHz), which LAME's own `--lowpass` can set too, so it is not named apart. Its mixed blocks, off by default, have no documented command-line option and no test file.
 - **TwoLAME and Xing** both write scalefactor index 63 into Layer II, which names them together.
 - **Philips' multichannel encoder** (2.5, 1999) is not named either: none of its eighteen test streams uses scalefactor index 63 (`layer2/external-philips-*`).
 - **mctoolame** (01a, the ISO software's multichannel encoder) is not named: none of its fourteen test streams uses scalefactor index 63, so the rule above does not apply, and the stream has no tag or text in ancillary data. What its streams do show is the multichannel extension, which the analyzer reads and verifies by its CRC (`layer2/external-mctoolame-*`).
