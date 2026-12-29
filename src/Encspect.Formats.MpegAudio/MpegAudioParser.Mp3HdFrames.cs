@@ -82,6 +82,9 @@ public sealed partial class MpegAudioParser
         private readonly Mp3HdLines _lines = new();
         private int _computed = -1;
 
+        // The positions a damaged frame wrote are as unknown as a missing one's.
+        public void Lose() => _computed = -2;
+
         // Whether the lines of the last frame computed took an intensity stereo position from before missing frames.
         public bool ReadStalePosition => _lines.HasReadStale;
 

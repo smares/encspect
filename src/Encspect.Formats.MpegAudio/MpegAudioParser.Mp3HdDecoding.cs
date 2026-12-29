@@ -173,6 +173,13 @@ public sealed partial class MpegAudioParser
                 }
 
                 lent.Channel(0)[Mp3HdLentLayout.Tail] = tail;
+
+                // What a failed or suspect unit wrote for later granules to read may be wrong. A stale position alone says nothing about what this unit wrote.
+                if (fails || (isSuspect && !mp3.ReadStalePosition))
+                {
+                    mp3.Lose();
+                }
+
                 int length = u < audio.Count ? (int)entry.Length : lossless?.Length ?? 0;
                 if (bytes.Length < length)
                 {
