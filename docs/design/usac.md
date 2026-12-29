@@ -592,6 +592,7 @@ The spans follow the rule for measured audio after damage ([damaged-units.md](da
 - **The threshold of the phase smoothing** (ϑ of 7.11.2.3: 50° where the IPD data are coarse, 25° where fine) is chosen by a flag that 7.11.2.3 writes without an index, while 7.11.2.1 indexes it by data set.
   - The decoder reads the flag of the data set with the **parameter set's number**.
   - A parameter set added at the frame's end (the last data set does not end the frame) writes the last data set's flag to that number.
+    - A frame without phase data (bsPhaseMode 0) does so too: a stream built to separate the candidates matches FDK AAC only with the last coded flag written there.
   - **Basis:** the text does not settle this, and ISO's reference waveforms do not reach it: on ISO's `Mps_` streams the decoder's output is the same with and without the added set's write. The rule is what a black-box comparison with FDK AAC shows (Sintel at 24 kbit/s, the `xhe-fdk` fixtures and a stream built to separate the candidates).
   - **libxaac differs:** it reads the same number but writes nothing for the added set ([below](#where-libxaac-departs-from-the-standard)).
 <a id="upmix-phases-after-a-loss"></a>

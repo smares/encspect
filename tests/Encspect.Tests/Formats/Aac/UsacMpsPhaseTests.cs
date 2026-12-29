@@ -44,6 +44,20 @@ public class UsacMpsPhaseTests
         Assert.Equal(after, Field<int[][]>(decoder, "_setCoarse")[Ipd][1]);
     }
 
+    // After a loss the resolution the added set takes is not known to be the stream's until a coded set has been read: a frame without phase data takes it from before the loss.
+    [Fact]
+    public void TheSetAddedAfterALossWithoutACodedSetHasAnUnknownResolution()
+    {
+        UsacMpsDecoder decoder = Decoder();
+        decoder.Distrust();
+        Set(decoder, "_sets", 1);
+        Field<int[]>(decoder, "_paramSlots")[0] = 15;
+
+        Call(decoder, "MapKind", Ipd, true);
+
+        Assert.True(Field<bool[]>(decoder, "_isCoarseUnknown")[1]);
+    }
+
     // One frame of one set of 32 slots, smoothing on, with the given inter-channel phase difference in degrees.
     private static void Smoothed(UsacMpsDecoder decoder, float degrees)
     {
