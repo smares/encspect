@@ -246,7 +246,8 @@ public sealed partial class OggParser : IFormatParser
     private static void AddPage(Region region, PageWindow window, in PageHeader header, uint computed, int length, PageStatus status, List<Run> runs)
     {
         int index = region.Pages.Count;
-        if (Assign(region, header, index) is not { } stream)
+        bool isWhole = status == PageStatus.None;
+        if (Assign(region, window, header, index, isWhole) is not { } stream)
         {
             AddUntracked(region, window, header, computed, length, status);
             return;
@@ -273,6 +274,10 @@ public sealed partial class OggParser : IFormatParser
 
         CheckSequence(region, stream, header, ref record);
         CheckGranuleOrder(region, stream, header, index);
+        if (isWhole)
+        {
+            stream.Note(header);
+        }
 
         if ((status & (PageStatus.CrcMismatch | PageStatus.Truncated)) != 0)
         {
@@ -342,7 +347,7 @@ public sealed partial class OggParser : IFormatParser
     // a chain (RFC 3533, section 4: "grouping" puts all beginning-of-stream pages first, "chaining"
     // starts a new group after the last one ends).
     // Null for a page of a stream beyond the region's limit (Region.MaxStreams), which is not followed.
-    private static LogicalStream? Assign(Region region, PageHeader header, int index)
+    private static LogicalStream? Assign(Region region, PageWindow window, PageHeader header, int index, bool isWhole)
     {
         if (header.IsBeginning)
         {
@@ -375,6 +380,11 @@ public sealed partial class OggParser : IFormatParser
         region.LinkHasData = true;
         if (region.BySerial.TryGetValue(header.Serial, out LogicalStream? stream))
         {
+            if (isWhole && region.Streams.Count < region.MaxStreams && StartsAgain(region, window, stream, header))
+            {
+                return Restart(region, stream, header, index);
+            }
+
             if (stream.HasEos)
             {
                 long offset = header.Offset;
@@ -399,6 +409,67 @@ public sealed partial class OggParser : IFormatParser
         LogicalStream started = NewStream(region, header, index, hasBos: false);
         region.Findings.Add(started.Index, Severity.Warning, "ogg.bos-missing", HeaderTypeField(header.Offset), _ =>
             $"The logical stream 0x{header.Serial:X8} starts at 0x{header.Offset:X} without a beginning-of-stream page; its first pages are missing, so decoders may not know its codec.");
+        return started;
+    }
+
+    // The most pages of other streams passed over, and the most pages a stream may have lost, between a page that starts again and the page that confirms it.
+    private const int RestartLookahead = 256;
+
+    private const int RestartLostPages = 16;
+
+    // A page that starts a stream again under the serial number of an earlier one, without its beginning-of-stream page: joined files whose second lost its first pages.
+    // Page sequence number and granule position both go back, to values no page of the stream skipped or held, and the stream's next page in the file goes on from them.
+    // A repeated or moved page, and a stretch of them, is one the stream held or skipped; a single page that only says so has no page that goes on from it.
+    private static bool StartsAgain(Region region, PageWindow window, LogicalStream stream, in PageHeader header)
+    {
+        if (header.Granule == -1 || stream.Newest is not { } newest || header.Granule >= newest.Granule || Follows(newest.Sequence, header.Sequence))
+        {
+            return false;
+        }
+
+        if (stream.Skipped(header.Sequence, header.Granule) || stream.Held(region, header))
+        {
+            return false;
+        }
+
+        long position = header.Offset + header.Length;
+        for (int i = 0; i < RestartLookahead; i++)
+        {
+            if (Pages.Probe(window, position, region.End, out PageHeader next) != PageProbe.Fits || next.Length > region.End - position)
+            {
+                break;
+            }
+
+            if (next.Serial == header.Serial)
+            {
+                return !next.IsBeginning && Follows(header.Sequence, next.Sequence) && next.Sequence - header.Sequence <= RestartLostPages
+                    && (next.Granule == -1 || next.Granule >= header.Granule) && Pages.ComputeCrc(window, next) == next.Crc;
+            }
+
+            position += next.Length;
+        }
+
+        return header.IsEnd && position == region.End;
+    }
+
+    // Whether sequence number b comes after a, as the numbers wrap.
+    internal static bool Follows(uint a, uint b) => unchecked(b - a) is > 0 and < 0x80000000;
+
+    private static LogicalStream Restart(Region region, LogicalStream previous, in PageHeader header, int index)
+    {
+        if (!previous.HasEos && previous.Link == region.Link)
+        {
+            region.OpenInLink--;
+        }
+
+        previous.RestartedAt = header.Offset;
+        LogicalStream started = NewStream(region, header, index, hasBos: false);
+        uint serial = header.Serial;
+        uint sequence = header.Sequence;
+        uint last = previous.Newest!.Value.Sequence;
+        long offset = header.Offset;
+        region.Findings.Add(started.Index, Severity.Warning, "ogg.bos-missing", SequenceField(offset), _ =>
+            $"The page sequence and the granule position of the serial number 0x{serial:X8} start again at 0x{offset:X} (page {sequence} after page {last}), without a beginning-of-stream page: another logical stream begins there, whose first pages are missing, so it is not read with the settings of the one before.");
         return started;
     }
 
@@ -578,7 +649,9 @@ public sealed partial class OggParser : IFormatParser
             if (!stream.HasEos)
             {
                 LogicalStream? next = nextBos[stream.Index];
-                string where = next is not null && !stream.ContinuesAcrossLinks
+                string where = stream.RestartedAt is long restart
+                    ? $"before its serial number starts again at 0x{restart:X}"
+                    : next is not null && !stream.ContinuesAcrossLinks
                     ? $"before the next link of the chain begins at 0x{next.Start:X}"
                     : "before the end of the data, so the file was probably cut short or not finished";
                 string page = (last.Flags & Pages.End) != 0

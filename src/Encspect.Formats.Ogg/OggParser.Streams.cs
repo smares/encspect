@@ -140,6 +140,56 @@ internal sealed class LogicalStream(int index, uint serial, int link, bool hasBo
 
     public PacketAssembler Assembler { get; } = new();
 
+    // The newest whole page with a granule position, by page sequence number.
+    public (uint Sequence, long Granule)? Newest { get; private set; }
+
+    // Where a later stream of the same serial number starts without a beginning-of-stream page.
+    public long? RestartedAt { get; set; }
+
+    // The latest stretches of page sequence numbers that no page before Newest had, with the granule positions around them.
+    private readonly Queue<(uint After, uint Before, long From, long To)> _skipped = new();
+
+    // Sequence number and CRC of every page, filled only once a page may start the stream again.
+    private HashSet<(uint Sequence, uint Crc)>? _held;
+
+    private int _heldPages;
+
+    public void Note(in PageHeader header)
+    {
+        if (header.Granule == -1 || (Newest is { } newest && !OggParser.Follows(newest.Sequence, header.Sequence)))
+        {
+            return;
+        }
+
+        if (Newest is { } last && header.Sequence != unchecked(last.Sequence + 1))
+        {
+            _skipped.Enqueue((last.Sequence, header.Sequence, last.Granule, header.Granule));
+            if (_skipped.Count > 64)
+            {
+                _skipped.Dequeue();
+            }
+        }
+
+        Newest = (header.Sequence, header.Granule);
+    }
+
+    // Whether a page with these numbers is one the stream skipped, arriving late.
+    public bool Skipped(uint sequence, long granule) =>
+        _skipped.Any(s => OggParser.Follows(s.After, sequence) && OggParser.Follows(sequence, s.Before) && granule >= s.From && granule <= s.To);
+
+    // Whether the stream has had this very page, as a page repeated.
+    public bool Held(Region region, in PageHeader header)
+    {
+        _held ??= [];
+        for (; _heldPages < Pages.Count; _heldPages++)
+        {
+            ref readonly PageRecord page = ref region.Pages[Pages[_heldPages]];
+            _held.Add((page.Sequence, page.Crc));
+        }
+
+        return _held.Contains((header.Sequence, header.Crc));
+    }
+
     // The first bytes of its first packet, which name the codec, and where they are.
     public byte[]? Magic { get; set; }
 
