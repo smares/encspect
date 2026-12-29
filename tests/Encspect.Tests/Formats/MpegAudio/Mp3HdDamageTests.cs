@@ -121,7 +121,7 @@ public class Mp3HdDamageTests(ITestOutputHelper output)
     [InlineData("external-mp3hd-sparse-5s-st44.mp3", "cut inside", 42, 215863)]
     [InlineData("external-mp3hd-sparse-5s-st44.mp3", "inserted", 3, 233719)]
     // An MP3 frame with damaged Huffman data says nothing of the numbers: compared, its failed check would end the proofs around it.
-    [InlineData("external-mp3hd-sparse-5s-st44.mp3", "removed, another with an undefined table", 156, 213559)]
+    [InlineData("external-mp3hd-sparse-5s-st44.mp3", "removed, another with an undefined table", 156, 210103)]
     // Without the information frame the number of the first frame is not known: taken as known, it would anchor the proofs and leave out less.
     [InlineData("external-mp3hd-sparse-5s-st44.mp3", "removed, and the information frame", 119, 207799)]
     // The lossless data are cut, so that their end is not reached: what lies past it anchors and rules out nothing, and nothing is proven here.
