@@ -19,9 +19,6 @@ internal struct MpsTrust
     // The part of the unknown state of the parameter smoothing that may be left for the matrices to count as rebuilt.
     private const float Residue = 1f / 8192;
 
-    // The same of the smoothed phases, which the upmix's phase rotation follows: they are restated by a frame that does not smooth them, and else decay by the distance of the parameter sets.
-    private const float PhaseResidue = 1f / 32768;
-
     private bool _isLost;
     private bool _hasLost;
     private bool _isParameterLost;
@@ -42,6 +39,7 @@ internal struct MpsTrust
     // Before the unit's upmix; data is empty where the unit has none. While the parameters are unknown, so is what is smoothed from them.
     public void Read(ReadOnlySpan<int> data, UsacMpsDecoder mps)
     {
+        bool wasParameterLost = _isParameterLost;
         if (_isParameterLost && !data.IsEmpty && UsacMpsDecoder.CodesAcrossFrequency(data))
         {
             _isParameterLost = false;
@@ -55,6 +53,11 @@ internal struct MpsTrust
         {
             mps.Distrust();
         }
+        else if (wasParameterLost)
+        {
+            // The frame that restates the parameters still smooths its phases from the lost ones.
+            mps.DistrustPhases();
+        }
     }
 
     // After the unit's upmix: whether the unit is still affected.
@@ -66,8 +69,7 @@ internal struct MpsTrust
             return false;
         }
 
-
-        _isLost = _isParameterLost || _slots > 0 || _after > 0 || mps.SmoothingResidue >= Residue || mps.PhaseResidue >= PhaseResidue || mps.PhasesDiffer;
+        _isLost = _isParameterLost || _slots > 0 || _after > 0 || mps.SmoothingResidue >= Residue || mps.PhasesDiffer;
         _slots = isSbrSettling ? Math.Max(_slots, _tail) : Math.Max(0, _slots - timeSlots);
         _after = Math.Max(0, _after - 1);
         return _isLost;

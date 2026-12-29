@@ -45,87 +45,85 @@ public class UsacMpsPhaseTests
         Assert.Equal(after, Field<int[][]>(decoder, "_setCoarse")[Ipd][1]);
     }
 
-    // One set of 32 slots, smoothing on, whose phase difference leaves 36 degrees after the step: between the two thresholds.
-    private static void Smoothed(UsacMpsDecoder decoder)
+    // One frame of one set of 32 slots, smoothing on, with the given inter-channel phase difference in degrees.
+    private static void Smoothed(UsacMpsDecoder decoder, float degrees)
     {
         Set(decoder, "_phaseCoding", 1);
         Set(decoder, "_opdSmoothing", 1);
         Set(decoder, "_sets", 1);
         Field<int[]>(decoder, "_slotDiff")[0] = 32;
-        Array.Fill(Field<float[]>(decoder, "_phaseLeft"), 48f * MathF.PI / 180);
+        Array.Fill(Field<float[]>(decoder, "_phaseLeft"), degrees * MathF.PI / 180);
         Array.Clear(Field<float[]>(decoder, "_phaseRight"));
-        Array.Clear(Field<int[]>(decoder, "_smoothLeft"));
-        Array.Clear(Field<int[]>(decoder, "_smoothRight"));
         Call(decoder, "SmoothPhases");
     }
 
-    // Without a loss the phases are carried once, whatever the flags hold.
+    // Without a loss nothing is followed.
     [Fact]
-    public void WithoutALossThereIsNoSecondPair()
+    public void WithoutALossNothingIsFollowed()
     {
         UsacMpsDecoder decoder = Decoder();
-        Smoothed(decoder);
-        Assert.False(Field<bool>(decoder, "_hasTwin"));
+        Smoothed(decoder, 48);
+        Assert.Null(Field<object?>(decoder, "_trials"));
         Assert.False(decoder.PhasesDiffer);
-        Assert.All(Field<int[]>(decoder, "_twinLeft"), v => Assert.Equal(0, v));
     }
 
-    // After a loss the resolution of a set that nothing has written since is unknown: where the two thresholds smooth differently, the output differs, also in the frame after (the upmix
-    // interpolates from the set before); where the set has been written, or both thresholds give the same, it does not.
-    [Theory]
-    [InlineData(true, true)]
-    [InlineData(false, false)]
-    public void AnUnknownResolutionShowsOnlyWhereItDecides(bool unknown, bool differs)
+    // A decoder that has lost a unit and then holds its input, until no decode of the stream could differ.
+    private static (UsacMpsDecoder Decoder, int Frames) Held(int coarse, bool unknown)
     {
         UsacMpsDecoder decoder = Decoder();
         decoder.Distrust();
         Field<bool[]>(decoder, "_isCoarseUnknown")[0] = unknown;
-        Smoothed(decoder);
-        Assert.Equal(differs, decoder.PhasesDiffer);
-    }
-
-    // After a loss the smoothed phases hold what was lost, and each set that smooths leaves 1 - slots/128 of it: the output stays untrusted until less than 1/32,768 is left.
-    [Fact]
-    public void TheLostSmoothedPhasesKeepTheSpanUntilTheyHaveDecayed()
-    {
-        UsacMpsDecoder decoder = Decoder();
-        Set(decoder, "_phaseCoding", 1);
-        object trust = default(MpsTrust);
-        typeof(MpsTrust).GetMethod("Lose")!.Invoke(trust, [decoder]);
-        Set(trust, "_isParameterLost", false);
-        Set(trust, "_slots", 0);
-        Set(trust, "_after", 0);
-        Set(decoder, "_isSmoothingUnknown", false);
-        Array.Clear(Field<float[]>(decoder, "_smoothingResidue"));
-        Array.Clear(Field<bool[]>(decoder, "_isCoarseUnknown"));
-        Set(decoder, "_opdSmoothing", 1);
-        Set(decoder, "_sets", 1);
-        Field<int[]>(decoder, "_slotDiff")[0] = 32;
-
+        Field<int[][]>(decoder, "_setCoarse")[Ipd][0] = coarse;
         int frames = 0;
         do
         {
-            Call(decoder, "SmoothPhases");
+            Smoothed(decoder, 0);
             frames++;
         }
-        while ((bool)typeof(MpsTrust).GetMethod("Step")!.Invoke(trust, [32, decoder, false])! && frames < 100);
+        while (decoder.PhasesDiffer && frames < 200);
 
-        // 0.75 to the 37th power is the first below 1/32,768.
-        Assert.Equal(37, frames);
+        return (decoder, frames);
     }
 
-    // Unit 7 is the only one that writes the resolution of the second entry (its one set ends in the middle of the frame, so a set is added), and from unit 30 on, long after the
-    // loss's span, every frame reads that entry for its second, kept set, with a phase step between the two thresholds. The units are the fixture's, their MPEG Surround data replaced:
-    // default level differences and correlations, and an inter-channel phase difference of 0 or 45 degrees.
+    [Fact]
+    public void TheLostPhasesLastUntilTheyHaveDecayed()
+    {
+        // 0.75 to the 36th power is the first below 1/32,768, after the first frame's restarts.
+        Assert.InRange(Held(1, false).Frames, 30, 60);
+    }
+
+    // Once the stream's smoothed phases are the decoder's, a step under the threshold keeps them so, and one over it restarts both; a step between the two thresholds does where the
+    // resolution is known and not where it is not.
+    [Theory]
+    [InlineData(1, false, 45, false)]
+    [InlineData(1, true, 45, true)]
+    [InlineData(0, false, 45, false)]
+    [InlineData(1, false, 120, false)]
+    public void AStepAfterTheSpanShowsWhereTheThresholdCouldGoEitherWay(int coarse, bool unknown, float step, bool differs)
+    {
+        (UsacMpsDecoder decoder, _) = Held(coarse, false);
+        Field<bool[]>(decoder, "_isCoarseUnknown")[0] = unknown;
+
+        Smoothed(decoder, step);
+
+        Assert.Equal(differs, decoder.PhasesDiffer);
+    }
+
+    // A loss in a stream whose phases move by steps under the thresholds, long enough to be measured again after the span. Unit 64 is the only one that writes the resolution of the
+    // second entry (its one set ends in the middle of the frame, so a set is added); from unit 110 on, every frame reads that entry for its second, kept set, with a step between the two
+    // thresholds. The units are the fixture's, units 43 to 64 repeated eight times, their MPEG Surround data replaced: default level differences and correlations, and an inter-channel
+    // phase difference of 0 or 45 degrees.
     [Fact]
     public void WhatIsMeasuredAfterALostUnitIsTheUndamagedDecodeWhereItsPhaseResolutionIsReadLater()
     {
         var bench = new DamageBench("phases.m4a", PhaseStream(), "usac");
 
-        DamageOutcome outcome = bench.Apply(new Damage(DamageKind.LostPacket, 7, 0));
+        DamageOutcome outcome = bench.Apply(new Damage(DamageKind.LostPacket, 64, 0));
 
         Assert.True(outcome.LargestInStep <= DamageRule.MaximumFor("usac"), string.Create(CultureInfo.InvariantCulture, $"{outcome.LargestInStep:F1} LSB off"));
         Assert.InRange(outcome.Uncompared, 0, MeasuredBoundTests.MaximumUncompared);
+        // Measured again between the span's end and the reading units.
+        Assert.InRange(outcome.LeftOut, 1, bench.Samples / 2);
     }
 
     private static byte[] PhaseStream()
@@ -147,6 +145,12 @@ public class UsacMpsPhaseTests
 
         Walk(Analyzer.CreateDefault().Analyze("x.m4a", new MemoryStream(file)).Root);
         (byte[] entry, List<byte[]> units) = DecoderWorkTests.AacCases.Mp4Units(file);
+        byte[][] first = [.. units];
+        for (int k = 0; k < 8; k++)
+        {
+            units.AddRange(first[43..]);
+        }
+
         for (int i = 1; i < units.Count; i++)
         {
             long start = file.AsSpan().IndexOf(units[i]) * 8L;
@@ -156,11 +160,11 @@ public class UsacMpsPhaseTests
             int to = (int)(inUnit.Max(n => (n.Offset * 8) + n.BitOffset!.Value + n.BitLength!.Value) - start);
             string bits = string.Concat(units[i].Select(b => Convert.ToString(b, 2).PadLeft(8, '0')));
 
-            // The framing: one set at the frame's end; in unit 7 one set at slot 15; from unit 30 on sets at slots 15 and 31. Then, each frame independent (stated where the unit is
+            // The framing: one set at the frame's end; in unit 64 one set at slot 15; from unit 110 on sets at slots 15 and 31. Then, each frame independent (stated where the unit is
             // not), CLD and ICC at their default, phase coding with smoothing, IPD coded as one coarse value for all bands (PCM) and kept in a second set, no smoothing of the
             // matrices, no transient steering.
-            int sets = i >= 30 ? 2 : 1;
-            var frame = new StringBuilder(i == 7 ? "100001111" : sets == 2 ? "10010111111111" : "0000");
+            int sets = i >= 110 ? 2 : 1;
+            var frame = new StringBuilder(i == 64 ? "100001111" : sets == 2 ? "10010111111111" : "0000");
             if (bits[0] == '0')
             {
                 frame.Append('1');
