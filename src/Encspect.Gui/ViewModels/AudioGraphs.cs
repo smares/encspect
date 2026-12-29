@@ -355,10 +355,12 @@ public sealed class SpectrumGraph : AudioGraph
     // "Replicated bands: from 9,518 to 20,413 Hz, matching the rows 6,202 and 11,025 Hz lower, ..." in the replicated-bands view, else null.
     public string? ReplicatedText => View == GraphForm.ReplicatedBands ? "Replicated bands: " + MeasurementText.ReplicatedBands(Spectrum.ReplicatedBands!) : null;
 
-    // The coherence view's start of the run and the parser's stated bound, as lines over frequency; null where there is none.
+    // The coherence view's start of the run, and the parser's stated bound (coherence) or stated start of the replicated band (replicated bands), as lines over frequency; null where
+    // there is none.
     public int? CoherenceStart => View == GraphForm.Coherence && Spectrum.Coherence is { IsFound: true } found ? found.FromFrequency : null;
 
-    public int? StatedBound => View == GraphForm.Coherence ? Spectrum.Coherence?.Stated?.MedianFrequency : null;
+    public int? StatedBound => View == GraphForm.Coherence ? Spectrum.Coherence?.Stated?.MedianFrequency
+        : View == GraphForm.ReplicatedBands ? Spectrum.ReplicatedBands?.Stated?.MedianFrequency : null;
 
     // "Inter-channel coherence: 85 % or more from 2,756 to 17,270 Hz, ..." in the coherence view, else null.
     public string? CoherenceText => View == GraphForm.Coherence ? "Inter-channel coherence: " + MeasurementText.Coherence(Spectrum.Coherence!) : null;

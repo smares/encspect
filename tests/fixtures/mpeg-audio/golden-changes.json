@@ -1,6 +1,6 @@
 {
  "goldens": ["tests/fixtures/mpeg-audio/"],
- "changed": [
-  {"scope": "stream", "fields": ["channelMode"], "reason": "Opus, AAC, Speex and MPEG audio streams of two channels that some frame codes jointly read Joint stereo; AAC with MPEG Surround and no residual reads Parametric stereo."}
+ "added": [
+  {"scope": "measurement", "path": ["spectrum", "replicatedBands"], "key": "stated", "goldens": ["tests/fixtures/mpeg-audio/damaged-units/external-lame-crc-crc-changed.measure.json", "tests/fixtures/mpeg-audio/damaged-units/external-twolame-crc-stereo-crc-changed.measure.json", "tests/fixtures/mpeg-audio/damaged-units/layer1-crc-changed.measure.json", "tests/fixtures/mpeg-audio/external-fhg-acm19-mpeg2.measure.json", "tests/fixtures/mpeg-audio/external-fhg-acm34-mpeg2.measure.json", "tests/fixtures/mpeg-audio/external-lame-forced-ms.measure.json", "tests/fixtures/mpeg-audio/external-lame-joint-music.measure.json", "tests/fixtures/mpeg-audio/external-lame-stereo-music.measure.json", "tests/fixtures/mpeg-audio/external-shine-joint.measure.json", "tests/fixtures/mpeg-audio/external-twolame-joint-pink-b128.measure.json", "tests/fixtures/mpeg-audio/external-twolame-joint-pink-b192.measure.json", "tests/fixtures/mpeg-audio/external-twolame-joint-pink-side-12-db-b128.measure.json", "tests/fixtures/mpeg-audio/external-twolame-joint-pink-side-12-db-b192.measure.json", "tests/fixtures/mpeg-audio/external-xing-joint.measure.json", "tests/fixtures/mpeg-audio/external-xing-mpeg2.measure.json", "tests/fixtures/mpeg-audio/layer2/crc-mismatch.measure.json", "tests/fixtures/mpeg-audio/mpeg1-layer3-crc-mismatch.measure.json", "tests/fixtures/mpeg-audio/music/external-lame-magic-flute-v4.measure.json"]}
  ]
 }

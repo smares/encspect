@@ -584,6 +584,40 @@
                       "length": 4761
                     },
                     {
+                      "name": "SBR Data Rate",
+                      "value": "6288 bit/s (1.5% of the stream's bits)",
+                      "offset": 0,
+                      "length": 4761
+                    },
+                    {
+                      "name": "SBR Data Size",
+                      "offset": 0,
+                      "length": 4761,
+                      "children": [
+                        {
+                          "name": "Smallest",
+                          "value": 9,
+                          "unit": "bytes",
+                          "offset": 0,
+                          "length": 4761
+                        },
+                        {
+                          "name": "Most Common",
+                          "value": 14,
+                          "unit": "bytes",
+                          "offset": 0,
+                          "length": 4761
+                        },
+                        {
+                          "name": "Largest",
+                          "value": 36,
+                          "unit": "bytes",
+                          "offset": 0,
+                          "length": 4761
+                        }
+                      ]
+                    },
+                    {
                       "name": "SBR Decisions",
                       "value": 4,
                       "unit": "SBR payloads",
@@ -905,6 +939,38 @@
             ],
             "values": [
               13781
+            ]
+          },
+          {
+            "name": "SBR Data Size",
+            "unit": "bytes",
+            "axis": "frameOffset",
+            "concept": "bitDistribution",
+            "quantity": "SBR Data Size",
+            "x": [
+              2886,
+              2937,
+              2963,
+              4735
+            ],
+            "values": [
+              36,
+              14,
+              9,
+              14
+            ]
+          },
+          {
+            "name": "SBR Data Size Over Time",
+            "unit": "bytes",
+            "axis": "seconds",
+            "concept": "bitDistribution",
+            "quantity": "SBR Data Size",
+            "x": [
+              0
+            ],
+            "values": [
+              73
             ]
           },
           {

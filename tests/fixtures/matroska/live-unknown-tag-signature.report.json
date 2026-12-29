@@ -1321,6 +1321,18 @@
                           "length": 2267
                         }
                       ]
+                    },
+                    {
+                      "name": "Folded Bands",
+                      "value": "54 bands (25.7%)",
+                      "offset": 187,
+                      "length": 2267
+                    },
+                    {
+                      "name": "Noise-Filled Bands",
+                      "value": "6 bands (2.9%)",
+                      "offset": 187,
+                      "length": 2267
                     }
                   ]
                 },
@@ -1920,6 +1932,76 @@
             ],
             "values": [
               16.3
+            ]
+          },
+          {
+            "name": "Folded Bands",
+            "unit": "%",
+            "axis": "frameOffset",
+            "concept": "codedBandwidth",
+            "quantity": "Folded Bands",
+            "declaredRange": {
+              "minimum": 0,
+              "maximum": 100
+            },
+            "x": [
+              187,
+              233,
+              280,
+              2124,
+              2170,
+              2226,
+              2272,
+              2319,
+              2367,
+              2413
+            ],
+            "values": [
+              28.6,
+              23.8,
+              23.8,
+              28.6,
+              42.9,
+              23.8,
+              33.3,
+              28.6,
+              0,
+              23.8
+            ]
+          },
+          {
+            "name": "Noise-Filled Bands",
+            "unit": "%",
+            "axis": "frameOffset",
+            "concept": "codedBandwidth",
+            "quantity": "Noise-Filled Bands",
+            "declaredRange": {
+              "minimum": 0,
+              "maximum": 100
+            },
+            "x": [
+              187,
+              233,
+              280,
+              2124,
+              2170,
+              2226,
+              2272,
+              2319,
+              2367,
+              2413
+            ],
+            "values": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              28.6,
+              0
             ]
           },
           {

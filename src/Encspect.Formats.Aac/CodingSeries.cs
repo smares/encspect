@@ -123,6 +123,20 @@ internal static class CodingCategories
 
     public static readonly Category[] SbrEnvelopes = EnvelopeCategories(1, 5, Explain.SbrEnvelopeCount, Topics.Sbr);
 
+    public static readonly Category[] SbrCoupling =
+    [
+        new("Coupled", Explain.SbrCoupled) { Topic = Topics.Sbr },
+        new("Uncoupled", Explain.SbrUncoupled) { Topic = Topics.Sbr },
+    ];
+
+    public static readonly Category[] SbrInverseFiltering =
+    [
+        new("Inverse filtering mode 0", Explain.SbrInverseFilteringMode) { Topic = Topics.Sbr },
+        new("Inverse filtering mode 1", Explain.SbrInverseFilteringMode) { Topic = Topics.Sbr },
+        new("Inverse filtering mode 2", Explain.SbrInverseFilteringMode) { Topic = Topics.Sbr },
+        new("Inverse filtering mode 3", Explain.SbrInverseFilteringMode) { Topic = Topics.Sbr },
+    ];
+
     // The decoder's decision for each SBR payload (SbrRecord.Decision), under the name and the order of mp3PRO's counterpart.
     public static readonly Category[] SbrDecisions =
     [
@@ -301,6 +315,16 @@ internal sealed record CodingNodes(Node? WindowSequences, Node? BlockSizes, Node
 
     public Node? SbrDecisions { get; init; }
 
+    public Node? SbrDataSize { get; init; }
+
+    public Node? SbrRange { get; init; }
+
+    public Node? SbrCoupling { get; init; }
+
+    public Node? SbrDelta { get; init; }
+
+    public Node? SbrInverseFiltering { get; init; }
+
     public Node? PsEnvelopes { get; init; }
 
     public Node? PsBands { get; init; }
@@ -409,6 +433,12 @@ internal sealed class CodingRecorder(StreamSetup setup)
     private readonly LazySeries _sbrFrameClasses = new("SBR Frame Classes", setup.ObjectType == 39 ? CodingCategories.SbrFrameClassesLowDelay : setup.IsUsac ? CodingCategories.SbrFrameClassesUsac : CodingCategories.SbrFrameClasses, "SBR channel");
     private readonly LazySeries _sbrEnvelopes = new("SBR Envelopes", setup.IsUsac ? CodingCategories.SbrEnvelopesUsac : CodingCategories.SbrEnvelopes, "SBR channel");
     private readonly LazySeries _sbrDecisions = new("SBR Decisions", CodingCategories.SbrDecisions, "SBR payload");
+    private SbrLists? _sbrLists;
+    private int _unitSbrBits;
+    private int _unitCrossover;
+    private int _unitUpper;
+    private int _unitEnvelopes;
+    private int _unitTimeCoded;
     private readonly LazySeries _psEnvelopes = new("Parametric Stereo Envelopes", CodingCategories.PsEnvelopes, "raw data block");
     private readonly LazySeries _psBands = new("Parametric Stereo Bands", CodingCategories.PsBands, "raw data block");
     private readonly LazySeries _psMixing = new("Parametric Stereo Mixing", CodingCategories.PsMixing, "raw data block");
@@ -695,6 +725,28 @@ internal sealed class CodingRecorder(StreamSetup setup)
             }
         }
 
+        for (int c = 0; c < 2; c++)
+        {
+            if (figures[Sbr.FigureFrameClass + (2 * c)] >= 0)
+            {
+                _unitEnvelopes += figures[Sbr.FigureEnvelopes + (2 * c)];
+            }
+        }
+
+        _unitTimeCoded += figures[Sbr.FigureTimeCoded];
+        if (figures[Sbr.FigureCoupling] >= 0)
+        {
+            (_sbrLists ??= new()).Coupling.Values.Add((byte)(figures[Sbr.FigureCoupling] == 1 ? 0 : 1));
+        }
+
+        for (int mode = 0; mode < 4; mode++)
+        {
+            for (int band = 0; band < figures[Sbr.FigureInverseFiltering + mode]; band++)
+            {
+                (_sbrLists ??= new()).Inverse.Values.Add((byte)mode);
+            }
+        }
+
         if (figures[Sbr.FigurePsEnvelopes] >= 0)
         {
             _psEnvelopes.Values.Add((byte)figures[Sbr.FigurePsEnvelopes]);
@@ -702,6 +754,15 @@ internal sealed class CodingRecorder(StreamSetup setup)
             _psMixing.Values.Add((byte)figures[Sbr.FigurePsMixing]);
             _psPhase.Values.Add((byte)figures[Sbr.FigurePsPhase]);
         }
+    }
+
+    // The bits of one SBR extension payload of the unit, and the replicated range in Hz of the header in force (the highest of the unit's elements).
+    public void SbrSize(int bits) => _unitSbrBits += bits;
+
+    public void SbrEdges(int crossover, int upper)
+    {
+        _unitCrossover = Math.Max(_unitCrossover, crossover);
+        _unitUpper = Math.Max(_unitUpper, upper);
     }
 
     // The indexes of a raw data block's parametric stereo phase differences; a later block of the unit replaces them.
@@ -855,6 +916,25 @@ internal sealed class CodingRecorder(StreamSetup setup)
         _sbrFrameClasses.End(Count);
         _sbrEnvelopes.End(Count);
         _sbrDecisions.End(Count);
+        if (_sbrLists is null && (_unitSbrBits > 0 || _unitCrossover > 0 || _unitUpper > 0 || _unitEnvelopes > 0))
+        {
+            _sbrLists = new();
+        }
+
+        if (_sbrLists is not null)
+        {
+            _sbrLists.Coupling.End(Count);
+            _sbrLists.Inverse.End(Count);
+            _sbrLists.Size.End(Count, _unitSbrBits > 0 ? _unitSbrBits : -1);
+            _sbrLists.Crossover.End(Count, _unitCrossover > 0 ? _unitCrossover : -1);
+            _sbrLists.Upper.End(Count, _unitUpper > 0 ? _unitUpper : -1);
+            _sbrLists.Delta.End(Count, _unitEnvelopes > 0 ? (int)CodingStatistics.RoundHalfEven(_unitTimeCoded * 1000L, _unitEnvelopes) : -1);
+        }
+        _unitSbrBits = 0;
+        _unitCrossover = 0;
+        _unitUpper = 0;
+        _unitEnvelopes = 0;
+        _unitTimeCoded = 0;
         _psEnvelopes.End(Count);
         _psBands.End(Count);
         _psMixing.End(Count);
@@ -1005,6 +1085,8 @@ internal sealed class CodingRecorder(StreamSetup setup)
         Add(_sbrFrameClasses.Builder, nodes.SbrFrameClasses, Explain.SbrFrameClassesSeries, Topics.Sbr);
         Add(_sbrEnvelopes.Builder, nodes.SbrEnvelopes, Explain.SbrEnvelopesSeries, Topics.Sbr);
         Add(_sbrDecisions.Builder, nodes.SbrDecisions, Explain.SbrDecisionsSeries, Topics.Sbr);
+        Add(_sbrLists?.Coupling.Builder, nodes.SbrCoupling, Explain.SbrCouplingSeries, Topics.Sbr);
+        Add(_sbrLists?.Inverse.Builder, nodes.SbrInverseFiltering, Explain.SbrInverseFilteringSeries, Topics.Sbr);
         Add(_psEnvelopes.Builder, nodes.PsEnvelopes, Explain.PsEnvelopesSeries, Topics.ParametricStereo);
         Add(_psBands.Builder, nodes.PsBands, Explain.PsBandsSeries, Topics.ParametricStereo);
         Add(_psMixing.Builder, nodes.PsMixing, Explain.PsMixingSeries, Topics.ParametricStereo);
@@ -1055,6 +1137,18 @@ internal sealed class CodingRecorder(StreamSetup setup)
         AddPitchSeries(offsets, nodes.LtpPitchLag, Explain.LtpPitchLagSeries, setup.ObjectType == 23 ? ValueRange.Between(setup.LongLines, setup.LongLines + 1023) : ValueRange.Between(0, 2047), series, cancellation);
         AddBound(offsets, nodes.IntensityBound, series, cancellation);
         AddBandwidth(offsets, nodes.CodedBandwidth, time, series, cancellation);
+        void Sbr(LazyValues? values, ValueSeries kind, Node? anchor)
+        {
+            if (values?.Values is { } built && nodes.Sbr is not null)
+            {
+                AddValues(built, kind, offsets, anchor ?? nodes.Sbr, time, series, cancellation);
+            }
+        }
+
+        Sbr(_sbrLists?.Size, new ValueSeries("SBR Data Size", "bytes", Explain.SbrDataSizeSeries, GraphConcept.BitDistribution) { OverTime = Explain.SbrDataSizeOverTimeSeries, IsSummed = true, InBits = true }, nodes.SbrDataSize);
+        Sbr(_sbrLists?.Crossover, new ValueSeries(SeriesQuantities.SbrCrossover, "Hz", Explain.SbrCrossoverSeries, GraphConcept.CodedBandwidth), nodes.SbrRange);
+        Sbr(_sbrLists?.Upper, new ValueSeries("SBR Upper Edge", "Hz", Explain.SbrUpperEdgeSeries, GraphConcept.CodedBandwidth), nodes.SbrRange);
+        Sbr(_sbrLists?.Delta, new ValueSeries("SBR Delta Coding", "%", Explain.SbrDeltaSeries, GraphConcept.None) { Divisor = 10, Range = ValueRange.Between(0, 100) }, nodes.SbrDelta);
         AddHertz(_valueHertz, "Last Non-Zero Coefficient", Explain.LastCoefficientSeries, Explain.LastCoefficientOverTimeSeries, offsets, nodes.LastCoefficient, time, series, cancellation);
         AddEscapes(offsets, nodes.Escapes, series, cancellation);
         return categories;
@@ -1420,7 +1514,12 @@ internal sealed class CodingRecorder(StreamSetup setup)
         AddHertz(_hertz, "Coded Bandwidth", Explain.CodedBandwidthSeries, Explain.CodedBandwidthOverTimeSeries, offsets, anchor, time, series, cancellation);
 
     private void AddHertz(ChunkedList<int> hertz, string name, string description, string overTimeDescription, ReadOnlyMemory<double> offsets, Node? anchor, TimeIndex? time, List<Series> series,
-        CancellationToken cancellation)
+        CancellationToken cancellation) =>
+        AddValues(hertz, new ValueSeries(name, "Hz", description, GraphConcept.CodedBandwidth) { OverTime = overTimeDescription }, offsets, anchor, time, series, cancellation);
+
+    // The numeric series of the units that have a value (0 or more; a unit without one holds -1), and where the description of the series over time is given, the figure of each interval:
+    // its highest value, or its sum for a series of sizes.
+    private void AddValues(ChunkedList<int> source, ValueSeries kind, ReadOnlyMemory<double> offsets, Node? anchor, TimeIndex? time, List<Series> series, CancellationToken cancellation)
     {
         int valued = 0;
         for (int i = 0; i < Count; i++)
@@ -1430,7 +1529,7 @@ internal sealed class CodingRecorder(StreamSetup setup)
                 cancellation.ThrowIfCancellationRequested();
             }
 
-            valued += hertz[i] >= 0 ? 1 : 0;
+            valued += source[i] >= 0 ? 1 : 0;
         }
 
         if (valued == 0)
@@ -1448,9 +1547,9 @@ internal sealed class CodingRecorder(StreamSetup setup)
                 cancellation.ThrowIfCancellationRequested();
             }
 
-            if (hertz[i] >= 0)
+            if (source[i] >= 0)
             {
-                values[n] = hertz[i];
+                values[n] = kind.InBits ? Sbr.WholeBytes(source[i]) : source[i] / kind.Divisor;
                 if (own is not null)
                 {
                     own[n] = offsets.Span[i];
@@ -1465,19 +1564,20 @@ internal sealed class CodingRecorder(StreamSetup setup)
             x = own;
         }
 
-        series.Add(new Series(name, "Hz", SeriesAxis.FrameOffset, x, values)
+        series.Add(new Series(kind.Name, kind.Unit, SeriesAxis.FrameOffset, x, values, kind.OverTime is null ? anchor : null)
         {
-            Description = description,
-            Concept = GraphConcept.CodedBandwidth,
-            Quantity = name,
+            Description = kind.Description,
+            Concept = kind.Concept,
+            Quantity = kind.Name,
+            DeclaredRange = kind.Range,
         });
-        if (time is null)
+        if (time is null || kind.OverTime is null)
         {
             return;
         }
 
         var starts = new List<double>();
-        var highest = new List<double>();
+        var figures = new List<double>();
         ReadOnlySpan<int> first = time.FirstUnits.Span;
         for (int interval = 0; interval < first.Length; interval++)
         {
@@ -1486,29 +1586,88 @@ internal sealed class CodingRecorder(StreamSetup setup)
                 cancellation.ThrowIfCancellationRequested();
             }
 
-            int max = -1;
+            long figure = -1;
             for (int unit = first[interval]; unit < (interval + 1 < first.Length ? first[interval + 1] : Count); unit++)
             {
-                max = Math.Max(max, hertz[unit]);
+                if (source[unit] >= 0)
+                {
+                    figure = kind.IsSummed ? Math.Max(figure, 0) + source[unit] : Math.Max(figure, source[unit]);
+                }
             }
 
-            if (max >= 0)
+            if (figure >= 0)
             {
                 starts.Add(time.Starts.Span[interval]);
-                highest.Add(max);
+                figures.Add(kind.InBits ? Sbr.WholeBytes(figure) : figure / kind.Divisor);
             }
         }
 
         if (starts.Count > 0)
         {
-            series.Add(new Series($"{name} Over Time", "Hz", SeriesAxis.Seconds, starts.ToArray(), highest.ToArray(), anchor)
+            series.Add(new Series($"{kind.Name} Over Time", kind.Unit, SeriesAxis.Seconds, starts.ToArray(), figures.ToArray(), anchor)
             {
-                Description = overTimeDescription,
-                Concept = GraphConcept.CodedBandwidth,
-                Quantity = name,
+                Description = kind.OverTime,
+                Concept = kind.Concept,
+                Quantity = kind.Name,
             });
         }
     }
+}
+
+// What a numeric series of per-unit values is: its name, which is its quantity, its unit and description, the description of the series over time (null where there is none), whether an
+// interval of that one sums the values, and the divisor that turns a stored integer into the series' value, or that the values are bits shown as bytes (a sum is rounded once).
+internal sealed record ValueSeries(string Name, string Unit, string Description, GraphConcept Concept)
+{
+    public string? OverTime { get; init; }
+
+    public bool IsSummed { get; init; }
+
+    public double Divisor { get; init; } = 1;
+
+    public bool InBits { get; init; }
+
+    public ValueRange? Range { get; init; }
+}
+
+// The values of a numeric series that exists from the first unit with one, so that a stream without any keeps nothing: the units before it hold -1.
+internal sealed class LazyValues
+{
+    public ChunkedList<int>? Values { get; private set; }
+
+    public void End(int count, int value)
+    {
+        if (Values is null && value < 0)
+        {
+            return;
+        }
+
+        if (Values is null)
+        {
+            Values = new();
+            for (int unit = 0; unit < count; unit++)
+            {
+                Values.Add(-1);
+            }
+        }
+
+        Values.Add(value);
+    }
+}
+
+// The series of an SBR payload's own figures, one group so that a stream without SBR keeps one empty field for them.
+internal sealed class SbrLists
+{
+    public LazySeries Coupling { get; } = new("SBR Coupling", CodingCategories.SbrCoupling, "SBR frame");
+
+    public LazySeries Inverse { get; } = new("SBR Inverse Filtering", CodingCategories.SbrInverseFiltering, "noise floor band");
+
+    public LazyValues Size { get; } = new();
+
+    public LazyValues Crossover { get; } = new();
+
+    public LazyValues Upper { get; } = new();
+
+    public LazyValues Delta { get; } = new();
 }
 
 // A category series that exists from the first unit with a value, so that a stream without any keeps nothing: the units before it get empty units.
