@@ -1771,7 +1771,7 @@
                                 },
                                 {
                                   "name": "SBR Data Rate",
-                                  "value": "4750 bit/s (3.8% of the stream's bits)",
+                                  "value": "4641 bit/s (3.7% of the stream's bits)",
                                   "offset": 628,
                                   "length": 2025
                                 },
@@ -1782,7 +1782,7 @@
                                   "children": [
                                     {
                                       "name": "Smallest",
-                                      "value": 11,
+                                      "value": 10,
                                       "unit": "bytes",
                                       "offset": 628,
                                       "length": 2025
@@ -3606,11 +3606,11 @@
               2316
             ],
             "values": [
+              12,
               13,
               13,
               13,
-              13,
-              11,
+              10,
               13
             ]
           },
@@ -3624,7 +3624,7 @@
               0
             ],
             "values": [
-              76
+              74
             ]
           },
           {

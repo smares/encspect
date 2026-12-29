@@ -157,7 +157,7 @@ internal sealed partial class BlockReader
                     _tally.UsacSbr(figures, channels);
                     _recorder?.UsacSbr(figures, channels);
                     // The whole of the element's SBR data: its header, where it sends one, and UsacSbrData.
-                    SbrSize((bits.Original - start + 7) / 8);
+                    SbrSize(bits.Original - start);
                     SbrBands bands = header.Bands!.Value;
                     _recorder?.SbrEdges(Sbr.EdgeFrequency(bands.Kx, usac.SbrSampleRate), Sbr.EdgeFrequency(bands.K2, usac.SbrSampleRate));
                     _tally.FirstHeader ??= header;

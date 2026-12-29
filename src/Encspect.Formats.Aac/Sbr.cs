@@ -423,6 +423,9 @@ internal static partial class Sbr
         return (Boundaries(k0, first, second), null);
     }
 
+    // The size of SBR data in bytes, to the nearest one with halves up: USAC's and low delay SBR's data do not end on a byte.
+    public static int WholeBytes(long bits) => (int)((bits + 4) / 8);
+
     // A QMF band's lower edge in whole hertz, cut off as mp3PRO's replicated range states its edges.
     public static int EdgeFrequency(int band, int rate) => band * rate / 128;
 

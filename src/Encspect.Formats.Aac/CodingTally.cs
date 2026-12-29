@@ -450,11 +450,12 @@ internal sealed class CodingTally
         }
 
         _unitPhaseCount = 0;
-        if (_unitSbrBytes > 0)
+        if (_unitSbrBits > 0)
         {
-            SbrSizes[_unitSbrBytes] = SbrSizes.GetValueOrDefault(_unitSbrBytes) + 1;
-            SbrBytes += _unitSbrBytes;
-            _unitSbrBytes = 0;
+            int size = Sbr.WholeBytes(_unitSbrBits);
+            SbrSizes[size] = SbrSizes.GetValueOrDefault(size) + 1;
+            SbrBits += _unitSbrBits;
+            _unitSbrBits = 0;
         }
     }
 
@@ -464,7 +465,7 @@ internal sealed class CodingTally
     private SortedDictionary<int, long>? _sbrSizes;
 
     // The channel pairs' payloads by bs_coupling (coupled, uncoupled), the envelopes of the payloads read and those of them coded across time, the noise floor bands by inverse filtering
-    // mode, the bytes of the SBR extension payloads, and the units that carry any by the bytes they hold.
+    // mode, the bits of the SBR extension payloads, and the units that carry any by the bytes they hold, rounded to the nearest.
     public long[] SbrCoupling => _sbrCoupling ??= new long[2];
 
     public long SbrEnvelopesRead { get; private set; }
@@ -473,15 +474,15 @@ internal sealed class CodingTally
 
     public long[] SbrInverseFiltering => _sbrInverseFiltering ??= new long[4];
 
-    public long SbrBytes { get; private set; }
+    public long SbrBits { get; private set; }
 
     public SortedDictionary<int, long> SbrSizes => _sbrSizes ??= [];
 
-    private int _unitSbrBytes;
+    private int _unitSbrBits;
 
-    public void SbrSize(int bytes)
+    public void SbrSize(int bits)
     {
-        _unitSbrBytes += bytes;
+        _unitSbrBits += bits;
     }
 
     // What MPEG-4's and USAC's SBR data both state: the pair's coupling, the envelopes coded across time and the noise floor bands by inverse filtering mode.

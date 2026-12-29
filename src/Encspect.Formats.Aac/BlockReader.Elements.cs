@@ -896,10 +896,10 @@ internal sealed partial class BlockReader
         }
     }
 
-    private void SbrSize(int bytes)
+    private void SbrSize(int bits)
     {
-        _tally!.SbrSize(bytes);
-        _recorder?.SbrSize(bytes);
+        _tally!.SbrSize(bits);
+        _recorder?.SbrSize(bits);
     }
 
     // The decision for a payload that cannot be used (SbrRecord.Decision): the series and the statistics count it for the channels the stream outputs, as they count the payloads read.
@@ -986,7 +986,7 @@ internal sealed partial class BlockReader
         // The whole payload's bytes (cnt of the fill element), its CRC and header included; low delay SBR data states no length and is counted where it is read.
         if (counts && !_setup.HasLowDelaySbr)
         {
-            SbrSize((end - payloadStart + 7) / 8);
+            SbrSize(end - payloadStart);
         }
 
         if (counts && _sbr.TryGetValue(key, out SbrHeader? inForce) && inForce.Bands is { } tables)
@@ -1068,7 +1068,7 @@ internal sealed partial class BlockReader
                 tally.SbrFigures(figures);
                 if (_setup.HasLowDelaySbr)
                 {
-                    SbrSize((_sbrConsumedEnd - payloadStart + 7) / 8);
+                    SbrSize(_sbrConsumedEnd - payloadStart);
                 }
 
                 tally.HasSbrEnhancements |= figures[Sbr.FigureEnhancements] != 0;

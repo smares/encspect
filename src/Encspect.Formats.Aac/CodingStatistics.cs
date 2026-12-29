@@ -452,19 +452,18 @@ internal static partial class CodingStatistics
         return $"{Number(tenths / 10)}.{Number(tenths % 10)}";
     }
 
-    // The patches of the first header, as Figure 4.48 lays them out and mp3PRO's are listed; a master table that cannot be built has none.
-    // The rate and the sizes of the SBR data, over the duration of the access units that the bytes come from (secondsPerUnit each), as mp3PRO's rate is over the frames that carry SBR data;
+    // The rate and the sizes of the SBR data, over the duration of the access units that the data comes from (secondsPerUnit each), as mp3PRO's rate is over the frames that carry SBR data;
     // the Data Size node, or null where no unit has any.
     private static Node? AddSbrData(Func<string, NodeValue?, string, string?, Node> cover, Node sbr, CodingTally tally, double secondsPerUnit, long bytes)
     {
-        if (tally.SbrBytes == 0)
+        if (tally.SbrBits == 0)
         {
             return null;
         }
 
         double seconds = tally.SbrSizes.Values.Sum() * secondsPerUnit;
-        long rate = (long)Math.Round(tally.SbrBytes * 8 / seconds, MidpointRounding.ToEven);
-        long share = RoundHalfEven(tally.SbrBytes * 1000, Math.Max(1, bytes));
+        long rate = (long)Math.Round(tally.SbrBits / seconds, MidpointRounding.ToEven);
+        long share = RoundHalfEven(tally.SbrBits * 1000, 8 * Math.Max(1, bytes));
         sbr.Add(cover("SBR Data Rate", $"{Number(rate)} bit/s ({(share / 10.0).ToString("0.0", CultureInfo.InvariantCulture)}% of the stream's bits)", Explain.StatSbrDataRate, Topics.Sbr));
         Node size = sbr.Add(cover("SBR Data Size", null, Explain.StatSbrDataSize, Topics.Sbr));
         size.Add(cover("Smallest", NodeValue.Integer(tally.SbrSizes.Keys.First(), "bytes"), Explain.StatSbrDataSize, null));
@@ -486,6 +485,7 @@ internal static partial class CodingStatistics
     private static Node AddSbrRange(Func<string, NodeValue?, string, string?, Node> cover, Node sbr, SbrBands bands, int rate) =>
         sbr.Add(cover("Replicated Range", $"{Number(Sbr.EdgeFrequency(bands.Kx, rate))} to {Number(Sbr.EdgeFrequency(bands.K2, rate))} Hz", Explain.StatSbrRange, Topics.ReplicatedBands));
 
+    // The patches of the first header, as Figure 4.48 lays them out and mp3PRO's are listed; a master table that cannot be built has none.
     private static void AddPatches(Func<string, NodeValue?, string, string?, Node> cover, Node range, SbrTables? built, int rate)
     {
         if (built is not { } tables)
