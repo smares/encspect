@@ -29,6 +29,17 @@ public class TakDecoderFixtureTests
         }
     }
 
+    // The files whose measurements a golden pins: the encoder-written ones, and the one whose stored header states fewer valid bits, whose levels stay on the container's.
+    public static TheoryData<string> MeasuredNames
+    {
+        get
+        {
+            TheoryData<string> data = DecodedNames;
+            data.Add("tak/built-valid-bits-12.tak");
+            return data;
+        }
+    }
+
     private static void Golden(string name, string suffix, string actual)
     {
         string path = Fixtures.MpegCompanion(name, suffix);
@@ -162,7 +173,7 @@ public class TakDecoderFixtureTests
     }
 
     [Theory]
-    [MemberData(nameof(DecodedNames))]
+    [MemberData(nameof(MeasuredNames))]
     public void MeasuringAddsWhatTheMeasureGoldenHolds(string name)
     {
         (Report report, _) = Decode(name, new MeasureOptions());

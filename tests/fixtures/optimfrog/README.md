@@ -70,7 +70,7 @@ Back to the [index of the folders](../README.md).
   - Alongside: [manifest](built-tag-lyrics3-and-id3v1.expected.json), [report](built-tag-lyrics3-and-id3v1.report.json).
 - [`built-valid-bits-20.ofr`](built-valid-bits-20.ofr): OptimFROG; hand-built: make_optimfrog_fixtures.py from external-24-stereo.ofr.
   - The stored WAV header of a 24-bit file of the encoder's changed to state 20 valid bits.
-  - Alongside: [manifest](built-valid-bits-20.expected.json).
+  - Alongside: [manifest](built-valid-bits-20.expected.json), [report](built-valid-bits-20.report.json).
 
 ## Written by an encoder (50)
 
