@@ -423,8 +423,7 @@ internal static partial class Sbr
         return (Boundaries(k0, first, second), null);
     }
 
-
-        // A QMF band's lower edge in whole hertz, cut off as mp3PRO's replicated range states its edges.
+    // A QMF band's lower edge in whole hertz, cut off as mp3PRO's replicated range states its edges.
     public static int EdgeFrequency(int band, int rate) => band * rate / 128;
 
     // A QMF band's lower edge in Hz at the SBR rate: 64 bands span half the rate.
