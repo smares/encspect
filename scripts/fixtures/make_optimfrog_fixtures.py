@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Writes the hand-built OptimFROG fixtures in tests/fixtures/optimfrog (built-*.ofr) from the committed external-chunks.ofr, with tags after the blocks and tag-like
-bytes inside a data block (docs/design/tak-optimfrog-headers.md, "Hand-built"), and the damaged pairs of a DualStream .ofs file and its correction file
+bytes inside a data block (docs/design/tak-optimfrog-headers.md, "Hand-built"), a stored header of fewer valid bits (from external-24-stereo.ofr), and the damaged pairs of a DualStream .ofs file and its correction file
 (built-pair-*.ofs, with the .ofc its manifest names as `companion`; docs/design/correction-files.md, "Hand-built"). The blocks are the encoder's; only the bytes
 around them and the payload of one data block are written here. The manifests come from optimfrog_model.py, which reads the specification and not the analyzer.
 
@@ -139,6 +139,16 @@ def main():
         manifest["findings"] += [{"code": code} for code in findings]
         (OUT / name.replace(".ofr", ".expected.json")).write_text(json.dumps(manifest, indent=1, ensure_ascii=False) + "\n", encoding="utf-8")
         print("wrote", name, len(data))
+    # The stored header of external-24-stereo.ofr with wValidBitsPerSample changed to 20 (the HEAD block has no checksum of its own).
+    data = bytearray((OUT / "external-24-stereo.ofr").read_bytes())
+    at = data.index(b"fmt ") + 8 + 18
+    assert data[at:at + 2] == struct.pack("<H", 24)
+    data[at:at + 2] = struct.pack("<H", 20)
+    (OUT / "built-valid-bits-20.ofr").write_bytes(data)
+    manifest = m.manifest(bytes(data), {"encoder": {"built": "make_optimfrog_fixtures.py from external-24-stereo.ofr"}})
+    manifest["description"] = "The stored WAV header of a 24-bit file of the encoder's changed to state 20 valid bits."
+    (OUT / "built-valid-bits-20.expected.json").write_text(json.dumps(manifest, indent=1, ensure_ascii=False) + "\n", encoding="utf-8")
+    print("wrote built-valid-bits-20.ofr", len(data))
     for stem, (main, companion, committed) in PAIRS.items():
         data = main()
         (OUT / f"{stem}.ofs").write_bytes(data)

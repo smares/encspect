@@ -1,6 +1,7 @@
 """Builds LAME-X (Poikosoft's mp3PRO-capable fork of LAME, LGPL) from source, for the fixtures of its VBRX header.
 
-LAME-X is a black box here: its source is cloned from the release tag below into the download cache
+LAME-X is a black box here: its source is fetched at the release tag's commit below (from a git bundle in the
+private repository where the original no longer serves it, downloads.fetch_commit) into the download cache
 (the git-ignored .cache/lamex, or ENCSPECT_DOWNLOAD_CACHE) and built with its Autotools as configure and make; nothing in it
 is read and nothing of it is committed. The build is checked against the commit of the tag and the
 digest of its tree, and the built binary's SHA-256 is recorded in each fixture's manifest, so a
@@ -14,6 +15,10 @@ import os
 import pathlib
 import shutil
 import subprocess
+import sys
+
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
+import downloads  # noqa: E402
 
 REPOSITORY = "https://github.com/jukkapoiko/lame-x-mp3-mp3pro-encoder-poikosoft"
 TAG = "LAME-X-4.1.1"
@@ -23,6 +28,13 @@ TREE_SHA256 = "1b8b358a1c9310fd4519a963a9c328662c31f49ad88cb6d6b76a9f3f08f333b6"
 # The binary built on Ubuntu 26.04 with gcc as it is (BINARY below); a build elsewhere may differ in bytes.
 BINARY = "frontend/lame"
 BINARY_SHA256 = "c9c6e8e0254ee47272dc5cef34fbef98cb655a7a03cccc6cc0c13cff79118c46"
+
+
+BUNDLE_SHA256 = "c927453ecfbacd478a8266ca4b6b484ca2114a50d18265817738fcaef7758167"
+
+
+def pins():
+    return [downloads.pin("encoders", TAG.lower(), REPOSITORY, COMMIT, BUNDLE_SHA256)]
 
 
 def tag_problems(only=None):
@@ -63,20 +75,16 @@ def sha256(path):
 
 
 def build():
-    """The built encoder's path; clones and builds it into the cache the first time."""
+    """The built encoder's path; fetches and builds it into the cache the first time."""
     root = cache_directory()
     source = root / "src"
     binary = source / BINARY
     if binary.exists():
         return binary
+    # A checkout left from another build could hold its outputs.
     if source.exists():
         shutil.rmtree(source)
-    root.mkdir(parents=True, exist_ok=True)
-    env = dict(os.environ, GIT_LFS_SKIP_SMUDGE="1")
-    subprocess.run(["git", "clone", "--depth", "1", "--branch", TAG, REPOSITORY, str(source)], check=True, capture_output=True, env=env)
-    commit = subprocess.run(["git", "-C", str(source), "rev-parse", "HEAD"], check=True, capture_output=True, text=True).stdout.strip()
-    if commit != COMMIT:
-        raise SystemExit(f"{REPOSITORY} tag {TAG} is commit {commit}, expected {COMMIT}")
+    pins()[0].fetch(source)
     if tree_digest(source) != TREE_SHA256:
         raise SystemExit(f"{REPOSITORY} tag {TAG} holds a tree with digest {tree_digest(source)}, expected {TREE_SHA256}")
     # The checkout carries no executable bits; --disable-decoder because the configure script would otherwise ask for libmpg123.

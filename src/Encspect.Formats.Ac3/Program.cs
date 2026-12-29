@@ -1,3 +1,4 @@
+using System.Globalization;
 using Encspect.Core;
 
 namespace Encspect.Formats.Ac3;
@@ -542,7 +543,7 @@ internal sealed class Program(Ac3Analysis.ProgramKey key, int firstFrame)
             statistics.Add(cover(name, value, NodeKind.Detail, description, topic));
 
         NodeValue Blocked(int count) => NodeValue.Integer(count, "blocks", "block");
-        Node? switching = null, coupling = null, rematrixing = null, spectral = null, bandwidth = null;
+        Node? switching = null, coupling = null, rematrixing = null, spectral = null, bandwidth = null, range = null;
 
         if (DependentFrames > 0)
         {
@@ -591,6 +592,12 @@ internal sealed class Program(Ac3Analysis.ProgramKey key, int firstFrame)
             if (key.IsEac3)
             {
                 spectral = Add("Blocks With Spectral Extension", Blocked(SpectralExtension), Explain.StatSpectralExtension, Topics.SpectralExtension);
+                if (Recorder.FirstExtension is { } extension)
+                {
+                    int copyStart = Recorder.ExtensionHertz(extension.CopyStart), begin = Recorder.ExtensionHertz(extension.Begin), end = Recorder.ExtensionHertz(extension.End);
+                    range = Add("Replicated Range", string.Create(CultureInfo.InvariantCulture, $"{begin} to {end} Hz"), Explain.StatReplicatedRange, Topics.ReplicatedBands);
+                    range.Add(cover("Source Start", NodeValue.Integer(copyStart, "Hz"), NodeKind.Detail, Explain.StatSourceStart, null));
+                }
             }
 
             Add("Blocks With Delta Bit Allocation", Blocked(DeltaBitAllocation), Explain.StatDeltaBitAllocation, Topics.AudioBlocks);
@@ -629,7 +636,7 @@ internal sealed class Program(Ac3Analysis.ProgramKey key, int firstFrame)
             }
         }
 
-        coding = new CodingNodes(switching, coupling, rematrixing, spectral, bandwidth);
+        coding = new CodingNodes(switching, coupling, rematrixing, spectral, bandwidth, range);
         return statistics;
     }
 

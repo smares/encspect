@@ -2329,6 +2329,18 @@
                           "length": 1082
                         }
                       ]
+                    },
+                    {
+                      "name": "Folded Bands",
+                      "value": "139 bands (30.1%)",
+                      "offset": 157,
+                      "length": 1082
+                    },
+                    {
+                      "name": "Noise-Filled Bands",
+                      "value": "3 bands (0.6%)",
+                      "offset": 157,
+                      "length": 1082
                     }
                   ]
                 },
@@ -3579,6 +3591,124 @@
             ],
             "values": [
               16.4
+            ]
+          },
+          {
+            "name": "Folded Bands",
+            "unit": "%",
+            "axis": "frameOffset",
+            "concept": "codedBandwidth",
+            "quantity": "Folded Bands",
+            "declaredRange": {
+              "minimum": 0,
+              "maximum": 100
+            },
+            "x": [
+              157,
+              203,
+              306,
+              352,
+              399,
+              447,
+              493,
+              540,
+              588,
+              634,
+              681,
+              729,
+              775,
+              822,
+              870,
+              916,
+              963,
+              1011,
+              1057,
+              1104,
+              1152,
+              1198
+            ],
+            "values": [
+              28.6,
+              23.8,
+              42.9,
+              28.6,
+              28.6,
+              23.8,
+              33.3,
+              28.6,
+              28.6,
+              23.8,
+              33.3,
+              28.6,
+              33.3,
+              33.3,
+              23.8,
+              33.3,
+              28.6,
+              38.1,
+              28.6,
+              33.3,
+              28.6,
+              28.6
+            ]
+          },
+          {
+            "name": "Noise-Filled Bands",
+            "unit": "%",
+            "axis": "frameOffset",
+            "concept": "codedBandwidth",
+            "quantity": "Noise-Filled Bands",
+            "declaredRange": {
+              "minimum": 0,
+              "maximum": 100
+            },
+            "x": [
+              157,
+              203,
+              306,
+              352,
+              399,
+              447,
+              493,
+              540,
+              588,
+              634,
+              681,
+              729,
+              775,
+              822,
+              870,
+              916,
+              963,
+              1011,
+              1057,
+              1104,
+              1152,
+              1198
+            ],
+            "values": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              14.3,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
             ]
           },
           {

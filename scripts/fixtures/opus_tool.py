@@ -28,11 +28,12 @@ import downloads
 
 LIBOPUS_NAME = "opus-1.6.1.tar.gz"
 LIBOPUS_SHA256 = "6ffcb593207be92584df15b32466ed64bbec99109f007c82205f0194572411a1"
-# The release has no GitHub release asset (a tag archive differs), so the mirrors are Xiph's and the Internet Archive's copy.
+# The release has no GitHub release asset (a tag archive differs), so the fallbacks are Xiph's mirror, the Internet Archive's copy and the private repository's.
 LIBOPUS_ADDRESSES = [
     "https://downloads.xiph.org/releases/opus/opus-1.6.1.tar.gz",
     "https://ftp.osuosl.org/pub/xiph/releases/opus/opus-1.6.1.tar.gz",
     downloads.archived("https://downloads.xiph.org/releases/opus/opus-1.6.1.tar.gz", "2026"),
+    downloads.private("mirrors/tools/encoders/opus-1.6.1.tar.gz"),
 ]
 
 # The encoder of the committed external-libopus fixtures.
@@ -41,6 +42,7 @@ ENCODER_SHA256 = "65c1d2f78b9f2fb20082c38cbe47c951ad5839345876e46941612ee87f9a7c
 ENCODER_ADDRESSES = [
     "https://github.com/xiph/opus/releases/download/v1.5.2/opus-1.5.2.tar.gz",
     "https://downloads.xiph.org/releases/opus/opus-1.5.2.tar.gz",
+    downloads.private(f"mirrors/tools/encoders/{ENCODER_NAME}"),
 ]
 
 RFC6716_NAME = "rfc6716.txt"

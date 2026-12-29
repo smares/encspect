@@ -80,6 +80,14 @@ public class SpeexCodingSeriesTests
     }
 
     [Fact]
+    public void Coded_bandwidth_is_the_top_of_the_highest_layer()
+    {
+        StreamInfo stream = Analyze(0, 1, 0);
+        Assert.Equal([4000.0], Values(stream, "Coded Bandwidth"));
+        Assert.Equal([4000.0], Values(stream, "Coded Bandwidth Over Time"));
+    }
+
+    [Fact]
     public void The_pitch_is_the_lag_of_each_subframe_from_17_samples()
     {
         Series pitch = Analyze(0, 0, 0).Series.Single(s => s.Name == "Pitch");

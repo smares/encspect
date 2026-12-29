@@ -54,6 +54,8 @@ internal sealed class Mp3ProFrameDecoder : IFrameDecoder
 
     // A gap, a lost frame or a failed SBR CRC may have taken a header with it; and the next record, if any, that holds an accepted one.
     private bool _isHeaderDoubted;
+    // After a failed element, a frame without a usable header may follow frames that had band replication in the undamaged stream (a header that failed its CRC-8 is not applied), so its chirp factors are not those of a decoder that has seen none.
+    private bool _hasFailedElement;
     private int _nextHeader = -1;
     private int _coreSpan;
     // Why the last frame that failed a check or was in doubt is: what the core's span, the second channel's core span and the chirp factors' it left are withheld for.
@@ -68,6 +70,8 @@ internal sealed class Mp3ProFrameDecoder : IFrameDecoder
     // Two-channel frames that still take the second channel's core state: after a restart of the core, and after a failed core CRC-16 of a two-channel frame.
     private int _lostSecond;
     private int _failedSecond;
+    // Mono frames have lengthened the count above by its one frame.
+    private bool _isFailedSecondExtended;
     // The frame before held core output that depends on that state, so the band replication's delay carries it into this one, whatever its channels.
     private int _lostTail;
     private int _failedTail;
@@ -88,7 +92,10 @@ internal sealed class Mp3ProFrameDecoder : IFrameDecoder
         // The lost frame's own state is intact (a level out of range): a frame right after it that codes across frequency ends the span with its own first frame.
         public bool Tight;
 
-        public void Begin(int minimum) => (Active, Found, Count, At, Minimum, Tight) = (true, false, 0, 0, minimum, false);
+        // Mono frames have lengthened the second channel's span by its one frame.
+        public bool IsExtended;
+
+        public void Begin(int minimum) => (Active, Found, Count, At, Minimum, Tight, IsExtended) = (true, false, 0, 0, minimum, false, false);
     }
 
     public Mp3ProFrameDecoder(DecodeContext context, MpegHeader stream, int channels, Mp3ProPlan plan, bool forComparison)
@@ -181,6 +188,7 @@ internal sealed class Mp3ProFrameDecoder : IFrameDecoder
         SbrCapture? capture = Replay(index);
         bool failsElement = (record.Flags & SbrFlags.CrcFailed) != 0;
         bool failsCrc = frame.Doubt is not null || failsElement;
+        _hasFailedElement |= failsElement;
         if (failsCrc)
         {
             _doubtReason = failsElement ? WithholdReason.ChecksumFailed : frame.Doubt!.Value;
@@ -295,7 +303,7 @@ internal sealed class Mp3ProFrameDecoder : IFrameDecoder
                 (_chirpSpan, _isChirpSpanByFailure) = (3, channel.IsChirpUnsettledByFailure);
             }
 
-            if (isNoHeader)
+            if (isNoHeader && !_hasFailedElement)
             {
                 channel.KnowChirp();
             }
@@ -362,13 +370,21 @@ internal sealed class Mp3ProFrameDecoder : IFrameDecoder
         isCoreSpan |= SecondCore(ref _failedSecond, ref _failedTail, isTwoChannel);
         if (frame.Doubt is not null)
         {
-            _failedSecond = CoreDependentFrames;
+            (_failedSecond, _isFailedSecondExtended) = (CoreDependentFrames, false);
         }
 
-        // Mono frames between a loss and the second channel's next two-channel frames: that channel needs one more of them than the first one did.
-        if (!isTwoChannel && _gapSecond is { Active: true, Minimum: MinimumSpan })
+        // Mono frames between a loss or a failed checksum and the second channel's next two-channel frames leave its core state as it is: that channel needs one two-channel frame more,
+        // once for each span, also where a level out of range or the frames already counted have left the span another length.
+        if (!isTwoChannel && !isFlush && _failedSecond > 0 && !_isFailedSecondExtended)
         {
-            _gapSecond.Minimum++;
+            _failedSecond++;
+            _isFailedSecondExtended = true;
+        }
+
+        if (!isTwoChannel && _gapSecond is { Active: true, IsExtended: false })
+        {
+            _gapSecond.Minimum = Math.Max(_gapSecond.Minimum, _gapSecond.Count) + 1;
+            _gapSecond.IsExtended = true;
         }
 
         if (isTwoChannel)

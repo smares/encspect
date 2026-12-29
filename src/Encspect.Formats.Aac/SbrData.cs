@@ -37,6 +37,7 @@ internal static partial class Sbr
             record[SbrRecord.Pair] = pair ? 1 : 0;
             record[SbrRecord.Valid] = 0;
             record[SbrRecord.HasPs] = 0;
+            record[SbrRecord.CarriesPs] = 0;
             record[SbrRecord.Coupling] = 0;
             record[SbrRecord.AmpRes] = header.AmpRes;
             record[SbrRecord.StartFrequency] = header.StartFrequency;
@@ -153,6 +154,7 @@ internal static partial class Sbr
                 if (id == 2)
                 {
                     ps = pair ? PsInPair : bits.Original - 2;
+                    record[SbrRecord.CarriesPs] = pair ? 0 : 1;
                     if (!pair && !psState.IsEmpty)
                     {
                         left -= ReadPs(ref bits, left, record.Slice(SbrRecord.Ps), psState, 2 * header.FrameSlots);
@@ -177,6 +179,24 @@ internal static partial class Sbr
             figures[FigureEnvelopes] = record[SbrRecord.FirstChannel + SbrRecord.EnvelopeCount];
             figures[FigureFrameClass + 2] = pair ? record[SbrRecord.FirstChannel + SbrRecord.ChannelStride + SbrRecord.FrameClass] : -1;
             figures[FigureEnvelopes + 2] = pair ? record[SbrRecord.FirstChannel + SbrRecord.ChannelStride + SbrRecord.EnvelopeCount] : -1;
+            figures[FigureCoupling] = pair ? record[SbrRecord.Coupling] : -1;
+            int timeCoded = 0;
+            figures.Slice(FigureInverseFiltering, 4).Clear();
+            for (int c = 0; c < (pair ? 2 : 1); c++)
+            {
+                Span<int> channel = Channel(record, c);
+                for (int e = 0; e < channel[SbrRecord.EnvelopeCount]; e++)
+                {
+                    timeCoded += channel[SbrRecord.EnvelopeTime + e];
+                }
+
+                for (int b = 0; b < bands.Noise && (c == 0 || record[SbrRecord.Coupling] == 0); b++)
+                {
+                    figures[FigureInverseFiltering + channel[SbrRecord.InverseFilterMode + b]]++;
+                }
+            }
+
+            figures[FigureTimeCoded] = timeCoded;
             bool hasPs = record[SbrRecord.HasPs] == 1;
             figures[FigurePsEnvelopes] = hasPs ? record[SbrRecord.Ps + SbrRecord.PsEnvelopes] : -1;
             figures[FigurePsIidMode] = hasPs && record[SbrRecord.Ps + SbrRecord.PsEnableIid] != 0 ? record[SbrRecord.Ps + SbrRecord.PsIidMode] : -1;
@@ -195,7 +215,13 @@ internal static partial class Sbr
 
     // What ReadData states of the payload in its figures: the frame class and envelope count of each channel (-1 for a second channel a single channel element does not have), and where
     // the payload carries ps_data its envelope count, the IID and ICC modes (-1 where there is none or the parameter is not enabled), whether the coherence mode selects mixing procedure Rb and whether the extension carries IPD and OPD (-1 where there is no ps_data).
-    public const int Figures = 11;
+    public const int Figures = 17;
+
+    // bs_coupling of a channel pair (-1 for a single channel element), the envelopes of both channels coded across time, and the noise floor bands that each inverse filtering mode, 0 to 3,
+    // has; a coupled pair sends its modes once.
+    public const int FigureCoupling = 11;
+    public const int FigureTimeCoded = 12;
+    public const int FigureInverseFiltering = 13;
 
     // Whether the extended data carries EXTENSION_ID_ESBR, the MPEG-4 SBR Enhancements (ISO/IEC 14496-3 Table 4.118 and Annex 8.A).
     public const int FigureEnhancements = 10;

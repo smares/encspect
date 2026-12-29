@@ -300,7 +300,7 @@ public sealed class WavPackCodecParser : ICodecParser
 
                 if (!header.IsMono && _setStereo.Count < State.MaxSetBlocks)
                 {
-                    _setStereo.Add((header.Flags & BlockHeader.JointStereoFlag) != 0 ? (byte)1 : (byte)0);
+                    _setStereo.Add(State.StereoCodeOf(header));
                 }
             }
 

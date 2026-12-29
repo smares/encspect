@@ -103,8 +103,9 @@ internal static class Reader
         }
         else
         {
+            int blocksBefore = s.Blocks;
             s.Findings.Add(Severity.Warning, "wavpack.data-skipped", () => Nodes.Skipped(s.Records, index), count =>
-                $"{Bytes(to - start)} at 0x{start:X} {(to - start == 1 ? "holds" : "hold")} no block header{(count > 1 ? $", and {Counts.Of(count - 1, "more such stretch", "more such stretches")} {Counts.Agree(count - 1, "does", "do")}" : string.Empty)}; blocks are found again after them.");
+                $"{Bytes(to - start)} at 0x{start:X} {(to - start == 1 ? "holds" : "hold")} no block header{(count > 1 ? $", and {Counts.Of(count - 1, "more such stretch", "more such stretches")} {Counts.Agree(count - 1, "does", "do")}" : string.Empty)}; {(s.Blocks > blocksBefore ? "blocks are found again after" : "no block follows")} {(to - start == 1 && count == 1 ? "it" : "them")}.");
         }
     }
 
@@ -1058,7 +1059,7 @@ internal static class Reader
         s.SetPasses = Math.Max(s.SetPasses, s.BlockPasses);
         if (!header.IsMono && s.SetStereoCodes.Count < State.MaxSetBlocks)
         {
-            s.SetStereoCodes.Add((header.Flags & BlockHeader.JointStereoFlag) != 0 ? (byte)1 : (byte)0);
+            s.SetStereoCodes.Add(State.StereoCodeOf(header));
         }
 
         s.SetChannels += header.IsMono ? 1 : 2;

@@ -319,6 +319,9 @@ public sealed class RawAacParser : IFormatParser
             state.Findings.AddNow(Severity.Warning, "aac.sync-lost", $"ADTS sync is lost for {Counts.Of(length, "byte", "bytes")} at 0x{start:X}.", node);
         }
 
+        // A stream that starts after these bytes starts late; one or two zero bytes hold no frame, so nothing is missing there.
+        state.StartsLate |= length > 2 || ZeroRunEnd(state.Cache, start, end) != end;
+
         if (!leading && state.Logs.Count > 0)
         {
             state.Logs[^1].Log.Feed?.Gap();
@@ -400,6 +403,9 @@ public sealed class RawAacParser : IFormatParser
             region.PceChannels ??= channels;
             region.PceLayout ??= details.Layout;
         }
+
+        // A new stream right after a frame that is damaged may be the rest of the one before, its start lost.
+        state.StartsLate = truncated || cut || details.CrcState == CrcState.Mismatch || details.LostBlocks > 0;
 
         Block first = details.Blocks[0];
         state.Frames.Add(new Frame(position, length, header.Raw)
@@ -1207,7 +1213,7 @@ public sealed class RawAacParser : IFormatParser
         figures.AddLost(found.SbrLostSamples(config));
 
         Node statistics = figures.Statistics((name, value, kind, description) => Cover(name, value, kind, description), "Frame", "Frames", out Node bitrate);
-        CodingNodes nodes = CodingStatistics.Add(statistics, found, config, (name, value, description, topic) => Cover(name, value, NodeKind.Detail, description, topic));
+        CodingNodes nodes = CodingStatistics.Add(statistics, found, config, figures.Bytes, (name, value, description, topic) => Cover(name, value, NodeKind.Detail, description, topic));
         first.Leading.Add(statistics);
 
         (string? encoderName, Confidence? encoderConfidence) = ClaimRoles.Resolved(encoder);
@@ -1431,6 +1437,9 @@ public sealed class RawAacParser : IFormatParser
         // Set once a header would start stream MaxStreams + 1: no further log is made, and the frames after it are not read.
         private bool _isLimited;
 
+        // Whether what lies before the next frame is bytes that may have been frames, or a damaged frame.
+        public bool StartsLate { get; set; }
+
         public bool IsLimited => _isLimited;
 
         // The log of the frame's run of one fixed header, or null past the stream limit.
@@ -1453,6 +1462,11 @@ public sealed class RawAacParser : IFormatParser
                 if (Regions.Count > 0 && Regions[^1].Node is { } stream)
                 {
                     log.Feed = BlockLog.CreateFeed(context, stream, header.Config);
+                    if (StartsLate)
+                    {
+                        // Its first block is taken as one after a gap: the overlap it needs is missing.
+                        log.Feed.Gap();
+                    }
                 }
 
                 Logs.Add((index, header, log));

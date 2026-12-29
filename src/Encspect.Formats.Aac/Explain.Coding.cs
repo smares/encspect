@@ -79,6 +79,16 @@ internal static partial class Explain
     public const string SbrDecisionLost = "SBR payloads whose data is broken (an envelope grid that breaks a rule, data past its fill element) or that carry a header whose frequency tables cannot be built: a decoder that applies SBR does not decode the frame, which is a gap, and the samples after it are withheld from the measurements.";
     public const string SbrDecisionWithheld = "SBR payloads before the first SBR header of their element, or after a header whose frequency tables cannot be built: a decoder that applies SBR decodes the frame as the core alone, and the measurements do not take the core's upsampled output for the stream's. Before the first header the decoder writes the upsampled core, as the standard has it (ISO/IEC 14496-3, 4.5.2.8.2); after a header whose tables cannot be built it does not write the frame's samples.";
     public const string SbrDecisionsSeries = "What a decoder that applies SBR does with each SBR payload: applied, lost or withheld, as the tally of SBR Decisions counts them.";
+    public const string SbrCouplingSeries = "Whether each channel pair's SBR data codes its channels coupled.";
+    public const string SbrInverseFilteringSeries = "The inverse filtering mode of each noise floor band of the SBR data of every channel, as the tally of SBR Inverse Filtering counts them.";
+    public const string SbrCoupled = "The two channels share one envelope grid; the second channel codes the balance between them.";
+    public const string SbrUncoupled = "Each of the two channels has an envelope grid of its own.";
+    public const string SbrInverseFilteringMode = "An inverse filtering mode, 0 to 3, which steers how the decoder treats the tonal character of the source band before it rebuilds the high frequencies (bs_invf_mode, ISO/IEC 14496-3, 4.5.2.8).";
+    public const string SbrDataSizeSeries = "The bytes of the SBR extension payloads (in USAC, of the SBR data, its header included) of each access unit that carries any, rounded to the nearest byte.";
+    public const string SbrDataSizeOverTimeSeries = "The bytes of the SBR extension payloads (in USAC, of the SBR data) of the access units that start in each second of audio, rounded to the nearest byte.";
+    public const string SbrCrossoverSeries = "The lower edge of the replicated range under the header in force, in Hz at the rate of SBR's output.";
+    public const string SbrUpperEdgeSeries = "The upper edge of the replicated range under the header in force, in Hz at the rate of SBR's output.";
+    public const string SbrDeltaSeries = "The share of an access unit's SBR envelopes coded as differences over time.";
     public const string SbrEnvelopesSeries = "The number of envelopes of the SBR data of every channel, as the tally of SBR Envelopes counts them.";
     public const string PsEnvelopeCount = "Raw data blocks whose parametric stereo data states this number of envelopes, the time segments with their own intensity difference and coherence values (ISO/IEC 14496-3, 8.6.4, ps_data); none means the values of the block before are kept.";
     public const string PsEnvelopesSeries = "The number of envelopes of the parametric stereo data of every raw data block that has some, as the tally of Parametric Stereo Envelopes counts them.";

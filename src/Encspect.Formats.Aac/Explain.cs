@@ -9,6 +9,7 @@ internal static class Topics
     public const string AudioSpecificConfig = "audio-specific-config";
     public const string RawDataBlocks = "aac-raw-data-blocks";
     public const string Sbr = "sbr";
+    public const string ReplicatedBands = "replicated-bands";
     public const string ParametricStereo = "parametric-stereo";
     public const string Adts = "adts";
     public const string Usac = "usac";

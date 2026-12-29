@@ -181,7 +181,7 @@
                   "length": 7482,
                   "children": [
                     {
-                      "name": "Left/right stereo",
+                      "name": "Pseudo-stereo",
                       "value": "3 stereo blocks (100.0%)",
                       "offset": 0,
                       "length": 7482
@@ -4241,11 +4241,15 @@
             "categories": [
               {
                 "name": "Left/right stereo",
-                "count": 3
+                "count": 0
               },
               {
                 "name": "Mid/side stereo",
                 "count": 0
+              },
+              {
+                "name": "Pseudo-stereo",
+                "count": 3
               }
             ],
             "total": 3,
@@ -4258,7 +4262,7 @@
             ],
             "runs": [
               [
-                0,
+                2,
                 3
               ]
             ]

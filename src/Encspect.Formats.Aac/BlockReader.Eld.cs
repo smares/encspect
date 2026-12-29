@@ -117,7 +117,7 @@ internal sealed partial class BlockReader
             _sbrConsumedEnd = blockEnd;
             if (_tally is not null)
             {
-                psAt = TallySbr(ref bits, key, header, dataStart, blockEnd, n);
+                psAt = TallySbr(ref bits, key, header, start, dataStart, blockEnd, n);
             }
             else
             {

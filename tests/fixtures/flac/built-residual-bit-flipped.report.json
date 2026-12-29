@@ -4576,7 +4576,7 @@
       {
         "severity": "Warning",
         "code": "flac.subframe-invalid",
-        "message": "The frame at 0x2CEB cannot be read: the subframe of channel 2 has a type the specification reserves.",
+        "message": "The frame at 0x2CEB cannot be read: the subframe of channel 2 has the type code 18, which the specification reserves.",
         "offset": 11499,
         "length": 3124,
         "path": [
