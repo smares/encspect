@@ -32,11 +32,25 @@ def layout(channels, mask):
     return names + ["discrete"] * (channels - len(names))
 
 
-def plausible(data, p):
+# The major versions a header may have: 4, and in data that begins with a block of an older one (version 0x100 to 0x3FF, which the analyzer names as
+# unsupported and libwavpack takes for no block) those too.
+MAJORS = [(4,)]
+
+
+def plausible(data, p, majors=None):
     """libwavpack's header test (read_next_header), with the minor version left out."""
     b = data[p:p + HEADER]
     return (len(b) == HEADER and b[:4] == b"wvpk" and not b[4] & 1 and b[6] < 16 and b[7] == 0 and (b[6] or b[5] or b[4] >= 24)
-            and b[9] == 4 and b[22] < 3 and b[23] == 0)
+            and b[9] in (majors or MAJORS[0]) and b[22] < 3 and b[23] == 0)
+
+
+def set_majors(data, start, end):
+    MAJORS[0] = (4,)
+    older = (1, 2, 3)
+    if plausible(data, start, older):
+        stop = start + header(data, start)["size"]
+        if stop >= end or plausible(data, stop, older):
+            MAJORS[0] = (4, *older)
 
 
 def header(data, p):
@@ -119,6 +133,7 @@ def verifies(entry):
 
 def walk(data, start, end):
     """The entries of data[start:end]: blocks and skipped runs, in file order."""
+    set_majors(data, start, end)
     entries = []
     p = start
     skip = None

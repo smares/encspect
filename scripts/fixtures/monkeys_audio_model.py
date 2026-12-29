@@ -80,6 +80,15 @@ W64_WAVE = bytes.fromhex("77617665F3ACD3118CD100C04F8EDB8A")
 W64_TEXT_TAIL = bytes.fromhex("F3ACD3118CD100C04F8EDB8A")
 
 
+def valid_bits(header_data, bits):
+    """The bits of audio: fewer than the header's where the extensible fmt chunk of the stored RIFF header states fewer valid bits of the same container."""
+    at = header_data.find(b"fmt ")
+    if header_data[:4] != b"RIFF" or at < 0 or len(header_data) < at + 8 + 40 or u16(header_data, at + 8) != 0xFFFE or u16(header_data, at + 22) != bits:
+        return bits
+    valid = u16(header_data, at + 26)
+    return valid if 0 < valid < bits else bits
+
+
 def wav_header(header_data, channels):
     """What the analyzer reads of the stored header data, worked out from the WAVE chunk layout (Multimedia Programming Interface and Data Specifications
     1.0, "WAVE Format Chunk"; Microsoft, WAVEFORMATEXTENSIBLE; for Wave64 the layout of docs/formats/wav.md and the SDK's CW64InputSource): the layout the
@@ -385,7 +394,7 @@ def manifest(data, a, regions, encoder, findings, pcm, decode, frame_limit=64, f
         "samples": samples,
         "lost_samples": lost,
         "duration": samples / a.rate if a.rate else 0,
-        "bits_per_sample": a.bits,
+        "bits_per_sample": valid_bits(a.header_data, a.bits),
         "average_bitrate": bits * a.rate / coded / 1000 if coded and a.rate else None,
         "encoder": f"Monkey's Audio {a.program // 1000}.{a.program % 1000 // 10:02d}" if a.program else f"Monkey's Audio (file version {a.version // 1000}.{a.version % 1000 // 10:02d})",
     }

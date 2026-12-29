@@ -165,7 +165,7 @@ internal static class FrameFigures
     // bound; a 6-bit scalefactor per allocated subband and channel; twelve samples of allocation + 1 bits per allocated
     // subband and channel, one set above the bound. The share of a channel counts its allocations, scalefactors and samples;
     // the shared allocations and samples above the bound belong to neither channel.
-    public static Figure Layer1(ReadOnlySpan<byte> data, MpegHeader header)
+    public static Figure Layer1(ReadOnlySpan<byte> data, MpegHeader header, bool hasEmptyAllocation15 = false)
     {
         int channels = header.IsMono ? 1 : 2;
         int bound = header.ChannelModeBits == 1 ? (header.ModeExtension + 1) * 4 : 32;
@@ -204,7 +204,7 @@ internal static class FrameFigures
             for (int ch = 0; ch < channels; ch++)
             {
                 int value = allocation[(ch * 32) + sb];
-                bits[ch] += value == 0 ? 0 : 12 * (value + 1);
+                bits[ch] += value == 0 || (value == Layer1AudioData.ForbiddenAllocation && hasEmptyAllocation15) ? 0 : 12 * (value + 1);
             }
         }
 

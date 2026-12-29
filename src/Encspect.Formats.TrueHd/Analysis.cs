@@ -257,8 +257,9 @@ internal sealed class Analysis
 
             Records records = R;
             long skipped = part;
+            long unitsBefore = Units;
             Findings.Add(Severity.Warning, "truehd.data-skipped", () => Nodes.Skipped(records, index), count =>
-                $"{Counts.Of(skipped, "byte", "bytes")} at 0x{at:X} {Counts.Agree(skipped, "holds", "hold")} no access unit that checks out{(count > 1 ? $", and {count - 1} more stretches do" : string.Empty)}; the stream is read again from the next major sync that checks out.");
+                $"{Counts.Of(skipped, "byte", "bytes")} at 0x{at:X} {Counts.Agree(skipped, "holds", "hold")} no access unit that checks out{(count > 1 ? $", and {count - 1} more stretches do" : string.Empty)}; {(Units > unitsBefore ? "the stream is read again from the next major sync that checks out" : $"no access unit follows {(skipped == 1 && count == 1 ? "it" : "them")}")}.");
         }
 
         _isAfterUnsupported = false;

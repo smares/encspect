@@ -140,6 +140,11 @@ internal static class HeaderData
             data.Add("Channels", format.ChannelsAt, 2, NodeValue.Integer(format.Channels, "channels", "channel"), Explain.WavChannels, Topics.WaveFormat);
         }
 
+        if (format.ValidBits is { } valid)
+        {
+            data.Add("Valid Bits Per Sample", format.MaskAt - 2, 2, NodeValue.Integer(valid, "bits", "bit"), Explain.WavValidBits, Topics.WaveFormatExtensible);
+        }
+
         if (format.Mask is { } value)
         {
             Node mask = data.Add("Channel Mask", format.MaskAt, 4, NodeValue.Hex(value, 8), Explain.ChannelMask, Topics.WaveFormatExtensible);
