@@ -635,7 +635,7 @@ public sealed partial class MpegAudioParser
             if (t.EnvelopesTotal > 0)
             {
                 region.Nodes.SbrDelta = sbr.Add("SBR Delta Coding", start, length,
-                    Share($"{Number(t.EnvelopesTimeCoded)} of {Number(t.EnvelopesTotal)} envelopes", t.EnvelopesTimeCoded, t.EnvelopesTotal), ExplainSbr.StatDelta, Topics.Sbr);
+                    Share($"{Number(t.EnvelopesTimeCoded)} of {Number(t.EnvelopesTotal)} envelope{(t.EnvelopesTotal == 1 ? string.Empty : "s")}", t.EnvelopesTimeCoded, t.EnvelopesTotal), ExplainSbr.StatDelta, Topics.Sbr);
             }
 
             if (t.PseudoOn + t.PseudoOff > 0)

@@ -295,7 +295,7 @@ internal static partial class CodingStatistics
             sbrCouplingNode = AddCategories(cover, sbr, "SBR Coupling", tally.SbrCoupling, CodingCategories.SbrCoupling, Explain.StatSbrCoupling, Topics.Sbr, "SBR frame");
             if (tally.SbrEnvelopesRead > 0)
             {
-                sbrDeltaNode = sbr.Add(cover("SBR Delta Coding", $"{Number(tally.SbrEnvelopesTimeCoded)} of {Number(tally.SbrEnvelopesRead)} envelopes ({Tenths(tally.SbrEnvelopesTimeCoded, tally.SbrEnvelopesRead)}%)", Explain.StatSbrDelta, Topics.Sbr));
+                sbrDeltaNode = sbr.Add(cover("SBR Delta Coding", $"{Number(tally.SbrEnvelopesTimeCoded)} of {Number(tally.SbrEnvelopesRead)} envelope{(tally.SbrEnvelopesRead == 1 ? string.Empty : "s")} ({Tenths(tally.SbrEnvelopesTimeCoded, tally.SbrEnvelopesRead)}%)", Explain.StatSbrDelta, Topics.Sbr));
             }
 
             psEnvelopesNode = AddCategories(cover, psNode, "Parametric Stereo Envelopes", tally.PsEnvelopeCounts, CodingCategories.PsEnvelopes, Explain.StatPsEnvelopes, Topics.ParametricStereo, "raw data block");
