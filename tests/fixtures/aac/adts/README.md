@@ -114,7 +114,7 @@ Back to the [index of the folders](../../README.md).
   - Alongside: [manifest](crc-stereo-damaged.expected.json), [report](crc-stereo-damaged.report.json), [decode golden](crc-stereo-damaged.decode.json).
 - [`cut-start.aac`](cut-start.aac): AAC; origin not recorded.
   - The file starts inside a frame: its bytes are no audio, and the first block after them is left out as after a gap.
-  - Alongside: [manifest](cut-start.expected.json).
+  - Alongside: [manifest](cut-start.expected.json), [report](cut-start.report.json), [decode golden](cut-start.decode.json).
 - [`damaged-header.aac`](damaged-header.aac): AAC; origin not recorded.
   - Frame 11's sync word is overwritten: its bytes are a gap, and sync is found again at the next frame.
   - Alongside: [manifest](damaged-header.expected.json), [report](damaged-header.report.json), [decode golden](damaged-header.decode.json).
