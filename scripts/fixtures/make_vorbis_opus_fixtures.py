@@ -650,6 +650,131 @@ def vorbis_setup_truncated():
     f.write()
 
 
+def vorbis_residue_types_and_modes():
+    # What no encoder here writes and Vorbis I allows: a codebook of 32 dimensions, three modes, residues of types 0, 1 and 2 and channels with floors and residues of
+    # their own. Every codebook's codewords have one length, so the codeword of an entry is its number, sent from the most significant bit (section 3.2.1).
+    rng = random.Random(0x32D)
+    lengths = [4] * 16
+
+    def books(w):
+        w.put(3, 8)
+        v.codebook(w, 2, [2] * 4)                                                                     # 0: the class words of two partitions
+        v.codebook(w, 32, lengths, lookup=(2, -0.5, 0.0625, 4, 0, [rng.randrange(16) for _ in range(16 * 32)]))  # 1: vectors of 32 values
+        v.codebook(w, 2, lengths, lookup=(1, -0.75, 0.5, 2, 0, [0, 1, 2, 3]))                           # 2: vectors of 2 values
+        v.codebook(w, 1, lengths)                                                                     # 3: floor values
+
+    # Floor 1: one partition of two points with the given X values, multiplier 2.
+    points = [(7, (32, 64)), (7, (24, 80)), (10, (128, 384)), (10, (96, 640))]
+
+    def floors(w):
+        w.put(len(points) - 1, 6)
+        for bits, xs in points:
+            w.put(1, 16)
+            w.put(1, 5)                     # one partition, of class 0
+            w.put(0, 4)
+            w.put(1, 3); w.put(0, 2)        # class 0: two dimensions, no subclasses
+            w.put(3 + 1, 8)
+            w.put(1, 2)
+            w.put(bits, 4)
+            for x in xs:
+                w.put(x, bits)
+
+    # (type, end): partitions of 32, two classes; class 0 has pass 0 with the 2-dimensional book, class 1 pass 0 with the 32-dimensional one and pass 1 with the 2-dimensional one.
+    residue_list = [(0, 128), (1, 128), (2, 1024), (1, 512), (0, 512)]
+    cascades = [{0: 2}, {0: 1, 1: 2}]
+
+    def residues(w):
+        w.put(len(residue_list) - 1, 6)
+        for kind, end in residue_list:
+            w.put(kind, 16)
+            w.put(0, 24); w.put(end, 24); w.put(31, 24)
+            w.put(1, 6); w.put(0, 8)
+            for cascade in cascades:
+                w.put(sum(1 << bit for bit in cascade), 3); w.put(0, 1)
+            for cascade in cascades:
+                for bit in sorted(cascade):
+                    w.put(cascade[bit], 8)
+
+    # Each mapping: the submaps as (floor, residue), one for both channels (then coupled) or one for each.
+    mapping_list = [[(0, 0), (1, 1)], [(2, 2)], [(2, 4), (3, 3)]]
+
+    def mappings(w):
+        w.put(len(mapping_list) - 1, 6)
+        for submaps in mapping_list:
+            w.put(0, 16)
+            w.put(len(submaps) > 1, 1)
+            if len(submaps) > 1:
+                w.put(len(submaps) - 1, 4)
+            w.put(len(submaps) == 1, 1)
+            if len(submaps) == 1:
+                w.put(0, 8); w.put(0, 1); w.put(1, 1)  # one square polar step: channel 0 magnitude, channel 1 angle
+            w.put(0, 2)
+            if len(submaps) > 1:
+                w.put(0, 4); w.put(1, 4)
+            for floor, residue in submaps:
+                w.put(0, 8); w.put(floor, 8); w.put(residue, 8)
+
+    modes = ((0, 0), (1, 1), (1, 2))
+    setup = v.vorbis_setup(2, modes=modes, books=books, floors=floors, residues=residues, mappings=mappings)
+
+    def word(w, entry, bits):
+        for bit in reversed(range(bits)):
+            w.put((entry >> bit) & 1, 1)
+
+    def residue(w, kind, end, half, vectors):
+        partitions = min(end, half * (2 if kind == 2 else 1)) // 32
+        classes = [[rng.randrange(2) for _ in range(partitions)] for _ in range(vectors)]
+        for number in range(2):
+            for first in range(0, partitions, 2):
+                if number == 0:
+                    for chosen in classes:
+                        word(w, chosen[first] * 2 + chosen[first + 1], 2)
+                for partition in range(first, first + 2):
+                    for chosen in classes:
+                        book = cascades[chosen[partition]].get(number)
+                        if book == 1:
+                            word(w, rng.randrange(16), 4)
+                        elif book == 2:
+                            for _ in range(16):
+                                word(w, rng.randrange(16), 4)
+
+    def packet(mode, previous, following):
+        long_block, mapping = modes[mode]
+        w = v.BitWriter()
+        w.put(0, 1)
+        w.put(mode, 2)
+        if long_block:
+            w.put(previous, 1)
+            w.put(following, 1)
+        submaps = mapping_list[mapping]
+        half = (1 << (LONG if long_block else SHORT)) // 2
+        for channel in range(2):
+            w.put(1, 1)
+            w.put(rng.randrange(78, 90), 7)
+            w.put(rng.randrange(78, 90), 7)
+            word(w, rng.randrange(16), 4)
+            word(w, rng.randrange(16), 4)
+        for floor, number in submaps:
+            kind, end = residue_list[number]
+            residue(w, kind, end, half, 2 if len(submaps) == 1 and kind != 2 else 1)
+        return w.bytes()
+
+    # About a second: long blocks of both long modes with runs of short ones.
+    chosen, total = [], 0
+    while total < 44100:
+        chosen.append([1, 2, 1, 0, 0, 0, 2, 1, 2, 2][len(chosen) % 10])
+        total = sum(returned([modes[c][0] for c in chosen]))
+    blocks = [modes[c][0] for c in chosen]
+    audio = [packet(mode, blocks[i - 1] if i else 1, blocks[i + 1] if i + 1 < len(blocks) else 1) for i, mode in enumerate(chosen)]
+    packets, granules = vorbis_stream(2, 44100, blocks, setup=setup, audio=audio, end_trim=sum(returned(blocks)) - 44100)
+    f = single("vorbis-residue-types-and-modes", packets, granules, vorbis_cuts(len(audio)), serial=0x0B0B0020, codec="Vorbis")
+    f.description = ("A stereo Vorbis stream of one second with what libvorbis' encoder does not write and Vorbis I allows: a codebook of 32 dimensions, three modes, residues of "
+                     "types 0, 1 and 2 and channels with floors and residues of their own. The floors and the codewords are seeded random numbers, so it sounds as noise.")
+    f.crosscheck["skip"]["ffprobe"] = ("ffmpeg 8.0.1's native Vorbis decoder refuses the codebook of 32 dimensions (\"Codebook's dimension is invalid (32)\") and its Vorbis parser does not take "
+                                       "three modes; libvorbis 1.3.7 decodes the whole stream")
+    f.write()
+
+
 def book_sets(*books):
     def write(w):
         w.put(len(books) - 1, 8)
@@ -1605,7 +1730,7 @@ def vorbis_packet_ends_in_floors():
 
 FIXTURES = [
     vorbis_mono, vorbis_writer_claims_differ, vorbis_encoder_other_format, vorbis_encoder_vendor_wins, vorbis_encoder_fields, vorbis_stereo, vorbis_surround, vorbis_start_offset, vorbis_start_trim, vorbis_end_trim_large, vorbis_granule_errors, vorbis_packet_repeated, vorbis_granule_midstream, vorbis_granule_extreme, vorbis_empty_carrier, vorbis_end_page_repeated, vorbis_eos_then_eos, vorbis_eos_mid_then_more, vorbis_first_extreme, vorbis_skip_before_first, vorbis_skip_then_small, vorbis_short_start_trim, vorbis_packet_errors,
-    vorbis_ident_invalid, vorbis_header_layout, vorbis_setup_truncated, vorbis_setup_invalid, vorbis_setup_rich, vorbis_codebook_millions, vorbis_vendors,
+    vorbis_ident_invalid, vorbis_header_layout, vorbis_setup_truncated, vorbis_residue_types_and_modes, vorbis_setup_invalid, vorbis_setup_rich, vorbis_codebook_millions, vorbis_vendors,
     opus_toc_configs, opus_cbr, opus_multistream, opus_extensions, opus_extensions_multistream, opus_family255, opus_ambisonics2, opus_ambisonics3, opus_ambisonics3_counts, opus_ambisonics3_dense, opus_head_invalid, opus_granules,
     opus_packets_corrupt, opus_writer_claims_differ, opus_encoder_other_format, opus_encoder_vendor_wins, opus_encoder_fields, opus_tags_variants, opus_r128_gains, opus_r128_invalid,
     vorbis_cut_last_packet, opus_cut_last_packet, opus_empty_frame_tail, opus_multistream_empty_frames,

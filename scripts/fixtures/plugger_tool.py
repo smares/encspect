@@ -23,7 +23,7 @@ CACHE = pathlib.Path(__file__).resolve().parents[2] / ".cache" / "encoders"
 
 ARCHIVE = "plugger.zip"
 SHA256 = "c2fcd5b77603b0b3c5cdc8cd39693ea189c00fd29d383b9c2a46b9246c588c5c"
-ADDRESSES = ["https://www.rarewares.org/rrw/files/mpeg/plugger.zip"]
+ADDRESSES = ["https://www.rarewares.org/rrw/files/mpeg/plugger.zip", downloads.private(f"mirrors/tools/encoders/{ARCHIVE}")]
 BINARIES = {
     "plugger": ("plugger.exe", "Plugger+ v0.4", "10d8d415d2e3ce0cd4729b0fd478f32cfb18b1ff15eedd16ebe717a542343f33"),
     "plugger-pro": ("plugger-pro.exe", "Plugger+ Pro v0.4", "503c74a24e0adc3e177782002bf87ffa0d6230e7175051d76bd1d374fb242681"),

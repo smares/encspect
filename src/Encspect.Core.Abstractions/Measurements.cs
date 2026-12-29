@@ -527,6 +527,23 @@ public sealed record ReplicatedBandsFigures
 
     // The grid bands from 1 kHz up, from low to high (at most 512).
     public IReadOnlyList<ReplicatedBand> Bands { get; init; } = [];
+
+    // The parser's stated start of the band it replicates beside the figure; null where the stream states none.
+    public StatedReplicationStart? Stated { get; init; }
+}
+
+// What a parser states about where the replicated band starts over the units of the stream, set beside the measured start: the series it was read from (SeriesQuantities.SbrCrossover or
+// SpectralExtensionCrossover), the lower median of its values in whole hertz (halves up) and the units that have one.
+public sealed record StatedReplicationStart
+{
+    public required string Quantity { get; init; }
+
+    public int MedianFrequency { get; init; }
+
+    public int Units { get; init; }
+
+    // The measured start minus the stated median, in hertz; null where no start is found.
+    public int? Difference { get; init; }
 }
 
 // A step of the combined spectrum at the Nyquist frequency of a lower common sample rate: where it lies, how large it is, and how far the band

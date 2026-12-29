@@ -206,6 +206,13 @@
                   "length": 2
                 },
                 {
+                  "name": "Valid Bits Per Sample",
+                  "value": 20,
+                  "unit": "bits",
+                  "offset": 118,
+                  "length": 2
+                },
+                {
                   "name": "Channel Mask",
                   "value": 3,
                   "offset": 120,
@@ -290,6 +297,13 @@
                 },
                 {
                   "name": "Bits Per Sample",
+                  "value": 20,
+                  "unit": "bits",
+                  "offset": 0,
+                  "length": 95720
+                },
+                {
+                  "name": "Container Bits Per Sample",
                   "value": 24,
                   "unit": "bits",
                   "offset": 0,
@@ -457,7 +471,7 @@
           "front right"
         ],
         "channelLayoutName": "stereo",
-        "bitsPerSample": 24,
+        "bitsPerSample": 20,
         "samples": 22050,
         "duration": 0.5,
         "averageBitrate": 1529.152,

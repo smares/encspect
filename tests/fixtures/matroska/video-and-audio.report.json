@@ -1507,6 +1507,18 @@
                           "length": 470
                         }
                       ]
+                    },
+                    {
+                      "name": "Folded Bands",
+                      "value": "51 bands (30.4%)",
+                      "offset": 264,
+                      "length": 470
+                    },
+                    {
+                      "name": "Noise-Filled Bands",
+                      "value": "0 bands (0.0%)",
+                      "offset": 264,
+                      "length": 470
                     }
                   ]
                 },
@@ -2006,6 +2018,68 @@
             ],
             "values": [
               16
+            ]
+          },
+          {
+            "name": "Folded Bands",
+            "unit": "%",
+            "axis": "frameOffset",
+            "concept": "codedBandwidth",
+            "quantity": "Folded Bands",
+            "declaredRange": {
+              "minimum": 0,
+              "maximum": 100
+            },
+            "x": [
+              264,
+              310,
+              392,
+              438,
+              520,
+              566,
+              648,
+              694
+            ],
+            "values": [
+              28.6,
+              42.9,
+              28.6,
+              23.8,
+              23.8,
+              33.3,
+              28.6,
+              33.3
+            ]
+          },
+          {
+            "name": "Noise-Filled Bands",
+            "unit": "%",
+            "axis": "frameOffset",
+            "concept": "codedBandwidth",
+            "quantity": "Noise-Filled Bands",
+            "declaredRange": {
+              "minimum": 0,
+              "maximum": 100
+            },
+            "x": [
+              264,
+              310,
+              392,
+              438,
+              520,
+              566,
+              648,
+              694
+            ],
+            "values": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
             ]
           },
           {

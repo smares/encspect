@@ -260,6 +260,12 @@ public sealed partial class OpusParser
                 Add(blocks, "Long", Share(_celtFrames - _transientFrames, _celtFrames, "frame", "frames"), Explain.UsageLong);
                 Add(blocks, "Short", Share(_transientFrames, _celtFrames, "frame", "frames"), Explain.UsageShort);
                 _blockUsageNode = blocks;
+                if (_celtBands > 0)
+                {
+                    _foldedNode = Add(node, "Folded Bands", Share(_foldedBands, _celtBands, "band", "bands"), Explain.FoldedBands, Topics.CeltFolding);
+                    _noiseFilledNode = Add(node, "Noise-Filled Bands", Share(_noiseFilledBands, _celtBands, "band", "bands"), Explain.NoiseFilledBands, Topics.CeltFolding);
+                }
+
                 if (_stereoCelt > 0)
                 {
                     Node stereo = Add(node, "Stereo Coding", NodeValue.Integer(_stereoCelt, "stereo CELT frames", "stereo CELT frame"), Explain.CeltStereo, Topics.OpusCelt);
@@ -386,11 +392,48 @@ public sealed partial class OpusParser
         private Node? _codedBandwidthNode;
         private Node? _pitchNode;
         private Node? _blockUsageNode;
+        private Node? _foldedNode;
+        private Node? _noiseFilledNode;
         private Node? _stereoCodingNode;
         private Node? _boundNode;
         private Node? _modesNode;
         private Node? _frameSizesNode;
         private Node? _channelCodingNode;
+
+        // Each packet's two shares of its CELT bands, in percent, at the packets that have bands. The two series share one x, which is the packets' offsets where every packet has bands.
+        private void AddShareSeries(List<Series> series, double[] offsets)
+        {
+            int packets = Math.Min(offsets.Length, _foldedShares.Count);
+            int n = 0;
+            for (int i = 0; i < packets; i++)
+            {
+                n += _foldedShares[i] != NoShare ? 1 : 0;
+            }
+
+            double[] x = n == offsets.Length ? offsets : new double[n];
+            var folded = new double[n];
+            var noiseFilled = new double[n];
+            for (int i = 0, k = 0; i < packets; i++)
+            {
+                if (i % 4096 == 0)
+                {
+                    context.CancellationToken.ThrowIfCancellationRequested();
+                }
+
+                if (_foldedShares[i] != NoShare)
+                {
+                    x[k] = offsets[i];
+                    folded[k] = _foldedShares[i] / 10.0;
+                    noiseFilled[k++] = _noiseShares[i] / 10.0;
+                }
+            }
+
+            Series Share(string name, string description, double[] values, Node anchor) =>
+                new(name, "%", SeriesAxis.FrameOffset, x, values, anchor) { Description = description, Concept = GraphConcept.CodedBandwidth, Quantity = name, DeclaredRange = ValueRange.Between(0, 100) };
+
+            series.Add(Share("Folded Bands", SeriesText.FoldedBands, folded, _foldedNode!));
+            series.Add(Share("Noise-Filled Bands", SeriesText.NoiseFilledBands, noiseFilled, _noiseFilledNode!));
+        }
 
         private static readonly Category[] ModeCategories =
         [
@@ -602,6 +645,11 @@ public sealed partial class OpusParser
                 {
                     categories.Add(_stereoCoding.Build(offsets, bitrate, _stereoCodingNode, SeriesText.StereoCoding, Topics.OpusCelt));
                 }
+            }
+
+            if (_foldedNode is not null)
+            {
+                AddShareSeries(series, offsets);
             }
 
             if (_boundCount > 0 && _boundNode is not null)

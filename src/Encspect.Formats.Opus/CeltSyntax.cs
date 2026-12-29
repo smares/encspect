@@ -24,6 +24,10 @@ internal struct CeltFacts
     public int DualBands;
     public int IntensityBands;
 
+    // The bands of [Start, End) with a partition that got no pulses and is filled by folding a lower band, and with one filled with noise; a band can be both.
+    public int FoldedBands;
+    public int NoiseFilledBands;
+
     // The frame needs more bits than it holds (celt_decode_with_ec returns OPUS_INTERNAL_ERROR, and the packet is refused).
     public bool IsOverrun;
 
@@ -81,6 +85,10 @@ internal sealed class CeltSyntax
 
     // The band loop's own state (struct band_ctx of bands.c).
     private int _band;
+    private bool _isBandFolded;
+    private bool _isBandNoiseFilled;
+    private int _foldedBands;
+    private int _noiseFilledBands;
     private int _intensity;
     private int _tfChange;
     private int _remainingBits;
@@ -396,6 +404,8 @@ internal sealed class CeltSyntax
         facts.Spread = spread;
         facts.Intensity = intensity;
         facts.CodedBands = codedBands;
+        facts.FoldedBands = _foldedBands;
+        facts.NoiseFilledBands = _noiseFilledBands;
         facts.IsOverrun = dec.Tell() > 8 * len;
         facts.FinalRange = dec.Rng;
         w.Add(dec.Rng);
@@ -822,9 +832,13 @@ internal sealed class CeltSyntax
         int lowbandOffset = 0;
         bool updateLowband = true;
         _intensity = intensity;
+        _foldedBands = 0;
+        _noiseFilledBands = 0;
         for (int i = start; i < end; i++)
         {
             _band = i;
+            _isBandFolded = false;
+            _isBandNoiseFilled = false;
             int n = (m * EBands[i + 1]) - (m * EBands[i]);
             int tell = (int)dec.TellFrac();
             if (i != start)
@@ -905,6 +919,8 @@ internal sealed class CeltSyntax
 
             _collapse[(i * c) + 0] = (byte)xCm;
             _collapse[(i * c) + c - 1] = (byte)yCm;
+            _foldedBands += _isBandFolded ? 1 : 0;
+            _noiseFilledBands += _isBandNoiseFilled ? 1 : 0;
             balance += _pulses[i] + tell;
             updateLowband = b > (n << Bitres);
         }
@@ -1145,11 +1161,13 @@ internal sealed class CeltSyntax
                 else if (!hasLowband)
                 {
                     cm = cmMask;
+                    _isBandNoiseFilled = true;
                     w.Add(1);
                 }
                 else
                 {
                     cm = fill;
+                    _isBandFolded = true;
                     w.Add(2);
                 }
             }

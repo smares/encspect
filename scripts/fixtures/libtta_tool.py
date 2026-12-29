@@ -2,7 +2,7 @@
 TTA1 files (LGPL, not redistributed), pinned by SHA-256.
 
 - libtta-c-2.3.tar.gz from the TTA project's SourceForge downloads (tta.sourceforge.net is the project's site), by the two addresses SourceForge
-  serves it from. The archive builds with its own configure script and make; nothing is patched.
+  serves it from, then the private repository's copy. The archive builds with its own configure script and make; nothing is patched.
 - The source is not read for the parser (docs/design/decoders.md, decision 10): the program is run on inputs the scripts write and what it
   writes is read with the TTA authors' format description. Its usage text is the only documentation used (`tta -h`):
   `tta [-hebd][p password] input_file output_file`, with -e to encode, -d to decode and -ep or -dp to use a password. It encoded the 16 and 24 bit WAVE
@@ -22,6 +22,7 @@ SHA256 = "68ba6db2d494dcd4aa6832a40952b88a3d50ca1174ab0ef1e091db16992303c7"
 ADDRESSES = [
     "https://downloads.sourceforge.net/project/tta/tta/libtta/libtta-c-2.3.tar.gz",
     "https://sourceforge.net/projects/tta/files/tta/libtta/libtta-c-2.3.tar.gz/download",
+    downloads.private(f"mirrors/tools/encoders/{NAME}"),
 ]
 VERSION_LINE = "TTA1 lossless audio encoder/decoder, version 2.3"
 

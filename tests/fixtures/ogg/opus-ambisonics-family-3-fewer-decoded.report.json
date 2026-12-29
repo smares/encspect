@@ -458,6 +458,18 @@
                       ]
                     },
                     {
+                      "name": "Folded Bands",
+                      "value": "600 bands (95.2%)",
+                      "offset": 245,
+                      "length": 1260
+                    },
+                    {
+                      "name": "Noise-Filled Bands",
+                      "value": "0 bands (0.0%)",
+                      "offset": 245,
+                      "length": 1260
+                    },
+                    {
                       "name": "Stereo Coding",
                       "value": 30,
                       "unit": "stereo CELT frames",
@@ -2799,6 +2811,96 @@
             ],
             "values": [
               33.6
+            ]
+          },
+          {
+            "name": "Folded Bands",
+            "unit": "%",
+            "axis": "frameOffset",
+            "concept": "codedBandwidth",
+            "quantity": "Folded Bands",
+            "declaredRange": {
+              "minimum": 0,
+              "maximum": 100
+            },
+            "x": [
+              245,
+              329,
+              413,
+              497,
+              581,
+              665,
+              749,
+              833,
+              917,
+              1001,
+              1085,
+              1169,
+              1253,
+              1337,
+              1421
+            ],
+            "values": [
+              95.2,
+              95.2,
+              95.2,
+              95.2,
+              95.2,
+              95.2,
+              95.2,
+              95.2,
+              95.2,
+              95.2,
+              95.2,
+              95.2,
+              95.2,
+              95.2,
+              95.2
+            ]
+          },
+          {
+            "name": "Noise-Filled Bands",
+            "unit": "%",
+            "axis": "frameOffset",
+            "concept": "codedBandwidth",
+            "quantity": "Noise-Filled Bands",
+            "declaredRange": {
+              "minimum": 0,
+              "maximum": 100
+            },
+            "x": [
+              245,
+              329,
+              413,
+              497,
+              581,
+              665,
+              749,
+              833,
+              917,
+              1001,
+              1085,
+              1169,
+              1253,
+              1337,
+              1421
+            ],
+            "values": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
             ]
           },
           {

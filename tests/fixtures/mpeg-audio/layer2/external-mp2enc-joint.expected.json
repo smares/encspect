@@ -1,0 +1,6150 @@
+{
+ "description": "mp2enc -m j -b 96 on 1 s of tones and noise with clicks, 44100 Hz, 2 channels.",
+ "crosscheck": true,
+ "encoder": {
+  "command": [
+   "mp2enc",
+   "-m",
+   "j",
+   "-b",
+   "96"
+  ],
+  "version": "1",
+  "layer": 2,
+  "sample_rate": 44100,
+  "channel_mode": "Stereo",
+  "bitrate": 96,
+  "info_frame": false,
+  "channel_mode_changes": true,
+  "program": "CDex mp2enc 0.10 under Wine: mp2enc.exe (SHA-256 fb7a52d35344a9d9f8b3a5c973f16fd4f85569222338b03048ab8093d0580783) from mp2enc.zip of rarewares.org (SHA-256 b2314df0527dd722ee17cf71ba8c3ea49a0e320cca296632df9aa8ead343f6bf)",
+  "signal": "short-music"
+ },
+ "ffprobe_packets": [
+  [
+   0,
+   313
+  ],
+  [
+   313,
+   314
+  ],
+  [
+   627,
+   313
+  ],
+  [
+   940,
+   314
+  ],
+  [
+   1254,
+   313
+  ],
+  [
+   1567,
+   314
+  ],
+  [
+   1881,
+   313
+  ],
+  [
+   2194,
+   314
+  ],
+  [
+   2508,
+   313
+  ],
+  [
+   2821,
+   314
+  ],
+  [
+   3135,
+   313
+  ],
+  [
+   3448,
+   314
+  ],
+  [
+   3762,
+   313
+  ],
+  [
+   4075,
+   314
+  ],
+  [
+   4389,
+   313
+  ],
+  [
+   4702,
+   313
+  ],
+  [
+   5015,
+   314
+  ],
+  [
+   5329,
+   313
+  ],
+  [
+   5642,
+   314
+  ],
+  [
+   5956,
+   313
+  ],
+  [
+   6269,
+   314
+  ],
+  [
+   6583,
+   313
+  ],
+  [
+   6896,
+   314
+  ],
+  [
+   7210,
+   313
+  ],
+  [
+   7523,
+   314
+  ],
+  [
+   7837,
+   313
+  ],
+  [
+   8150,
+   314
+  ],
+  [
+   8464,
+   313
+  ],
+  [
+   8777,
+   314
+  ],
+  [
+   9091,
+   313
+  ],
+  [
+   9404,
+   314
+  ],
+  [
+   9718,
+   313
+  ],
+  [
+   10031,
+   313
+  ],
+  [
+   10344,
+   314
+  ],
+  [
+   10658,
+   313
+  ],
+  [
+   10971,
+   314
+  ],
+  [
+   11285,
+   313
+  ],
+  [
+   11598,
+   314
+  ],
+  [
+   11912,
+   313
+  ]
+ ],
+ "findings": [
+  "mpeg-audio.channel-mode-changed"
+ ],
+ "minimp3_side_info": [
+  {
+   "offset": 0,
+   "layer": 2,
+   "bands": 8,
+   "bound": 8,
+   "scale_info_bits": 294,
+   "subbands": [
+    [
+     {
+      "class": 10,
+      "scfsi": 2,
+      "scalefactors": [
+       "0x1.00401p-12",
+       "0x1.00401p-12",
+       "0x1.00401p-12"
+      ]
+     },
+     {
+      "class": 11,
+      "scfsi": 2,
+      "scalefactors": [
+       "0x1.002004p-13",
+       "0x1.002004p-13",
+       "0x1.002004p-13"
+      ]
+     }
+    ],
+    [
+     {
+      "class": 4,
+      "scfsi": 3,
+      "scalefactors": [
+       "0x1.111112p-9",
+       "0x1.b1776p-13",
+       "0x1.b1776p-13"
+      ]
+     },
+     {
+      "class": 4,
+      "scfsi": 2,
+      "scalefactors": [
+       "0x1.b1776p-9",
+       "0x1.b1776p-9",
+       "0x1.b1776p-9"
+      ]
+     }
+    ],
+    [
+     {
+      "class": 19,
+      "scfsi": 0,
+      "scalefactors": [
+       "0x1.c71c72p-13",
+       "0x1.1eb3b8p-18",
+       "0x1.1eb3b8p-21"
+      ]
+     },
+     {
+      "class": 19,
+      "scfsi": 0,
+      "scalefactors": [
+       "0x1.c71c72p-12",
+       "0x1.c71c72p-18",
+       "0x1.1eb3b8p-20"
+      ]
+     }
+    ],
+    [
+     {
+      "class": 19,
+      "scfsi": 0,
+      "scalefactors": [
+       "0x1.6938dp-10",
+       "0x1.c71c72p-17",
+       "0x1.6938dp-21"
+      ]
+     },
+     {
+      "class": 19,
+      "scfsi": 0,
+      "scalefactors": [
+       "0x1.1eb3b8p-10",
+       "0x1.c71c72p-17",
+       "0x1.c71c72p-21"
+      ]
+     }
+    ],
+    [
+     {
+      "class": 19,
+      "scfsi": 2,
+      "scalefactors": [
+       "0x1.6938dp-7",
+       "0x1.6938dp-7",
+       "0x1.6938dp-7"
+      ]
+     },
+     {
+      "class": 19,
+      "scfsi": 2,
+      "scalefactors": [
+       "0x1.6938dp-7",
+       "0x1.6938dp-7",
+       "0x1.6938dp-7"
+      ]
+     }
+    ],
+    [
+     {
+      "class": 18,
+      "scfsi": 3,
+      "scalefactors": [
+       "0x1.020826p-7",
+       "0x1.99999ap-9",
+       "0x1.99999ap-9"
+      ]
+     },
+     {
+      "class": 18,
+      "scfsi": 3,
+      "scalefactors": [
+       "0x1.020826p-7",
+       "0x1.99999ap-9",
+       "0x1.99999ap-9"
+      ]
+     }
+    ],
+    [
+     {
+      "class": 17,
+      "scfsi": 0,
+      "scalefactors": [
+       "0x1.0eea9cp-9",
+       "0x1.555556p-16",
+       "0x1.555556p-19"
+      ]
+     },
+     {
+      "class": 17,
+      "scfsi": 0,
+      "scalefactors": [
+       "0x1.0eea9cp-9",
+       "0x1.555556p-16",
+       "0x1.555556p-19"
+      ]
+     }
+    ],
+    [
+     {
+      "class": 17,
+      "scfsi": 0,
+      "scalefactors": [
+       "0x1.0eea9cp-9",
+       "0x1.ae0d96p-18",
+       "0x1.555556p-20"
+      ]
+     },
+     {
+      "class": 17,
+      "scfsi": 0,
+      "scalefactors": [
+       "0x1.555556p-9",
+       "0x1.0eea9cp-17",
+       "0x1.555556p-20"
+      ]
+     }
+    ]
+   ]
+  },
+  {
+   "offset": 313,
+   "layer": 2,
+   "bands": 8,
+   "bound": 8,
+   "scale_info_bits": 148,
+   "subbands": [
+    [
+     {
+      "class": 12,
+      "scfsi": 2,
+      "scalefactors": [
+       "0x1.001002p-14",
+       "0x1.001002p-14",
+       "0x1.001002p-14"
+      ]
+     },
+     {
+      "class": 13,
+      "scfsi": 2,
+      "scalefactors": [
+       "0x1.0008p-15",
+       "0x1.0008p-15",
+       "0x1.0008p-15"
+      ]
+     }
+    ],
+    [
+     {
+      "class": 5,
+      "scfsi": 2,
+      "scalefactors": [
+       "0x1.a37bc8p-14",
+       "0x1.a37bc8p-14",
+       "0x1.a37bc8p-14"
+      ]
+     },
+     {
+      "class": 5,
+      "scfsi": 2,
+      "scalefactors": [
+       "0x1.a37bc8p-10",
+       "0x1.a37bc8p-10",
+       "0x1.a37bc8p-10"
+      ]
+     }
+    ],
+    [
+     {
+      "class": 17,
+      "scfsi": 2,
+      "scalefactors": [
+       "0x1.0eea9cp-19",
+       "0x1.0eea9cp-19",
+       "0x1.0eea9cp-19"
+      ]
+     },
+     {
+      "class": 17,
+      "scfsi": 2,
+      "scalefactors": [
+       "0x1.555556p-19",
+       "0x1.555556p-19",
+       "0x1.555556p-19"
+      ]
+     }
+    ],
+    [
+     {
+      "class": 17,
+      "scfsi": 2,
+      "scalefactors": [
+       "0x1.555556p-19",
+       "0x1.555556p-19",
+       "0x1.555556p-19"
+      ]
+     },
+     {
+      "class": 18,
+      "scfsi": 2,
+      "scalefactors": [
+       "0x1.99999ap-20",
+       "0x1.99999ap-20",
+       "0x1.99999ap-20"
+      ]
+     }
+    ],
+    [
+     {
+      "class": 7,
+      "scfsi": 2,
+      "scalefactors": [
+       "0x1.99931p-11",
+       "0x1.99931p-11",
+       "0x1.99931p-11"
+      ]
+     },
+     {
+      "class": 7,
+      "scfsi": 2,
+      "scalefactors": [
+       "0x1.99931p-11",
+       "0x1.99931p-11",
+       "0x1.99931p-11"
+      ]
+     }
+    ],
+    [
+     {
+      "class": 4,
+      "scfsi": 2,
+      "scalefactors": [
+       "0x1.111112p-10",
+       "0x1.111112p-10",
+       "0x1.111112p-10"
+      ]
+     },
+     {
+      "class": 4,
+      "scfsi": 2,
+      "scalefactors": [
+       "0x1.111112p-10",
+       "0x1.111112p-10",
+       "0x1.111112p-10"
+      ]
+     }
+    ],
+    [
+     {
+      "class": 0
+     },
+     {
+      "class": 0
+     }
+    ],
+    [
+     {
+      "class": 0
+     },
+     {
+      "class": 0
+     }
+    ]
+   ]
+  },
+  {
+   "offset": 627,
+   "layer": 2,
+   "bands": 8,
+   "bound": 8,
+   "scale_info_bits": 140,
+   "subbands": [
+    [
+     {
+      "class": 12,
+      "scfsi": 2,
+      "scalefactors": [
+       "0x1.001002p-14",
+       "0x1.001002p-14",
+       "0x1.001002p-14"
+      ]
+     },
+     {
+      "class": 13,
+      "scfsi": 2,
+      "scalefactors": [
+       "0x1.0008p-15",
+       "0x1.0008p-15",
+       "0x1.0008p-15"
+      ]
+     }
+    ],
+    [
+     {
+      "class": 5,
+      "scfsi": 2,
+      "scalefactors": [
+       "0x1.a37bc8p-14",
+       "0x1.a37bc8p-14",
+       "0x1.a37bc8p-14"
+      ]
+     },
+     {
+      "class": 6,
+      "scfsi": 2,
+      "scalefactors": [
+       "0x1.9cd336p-11",
+       "0x1.9cd336p-11",
+       "0x1.9cd336p-11"
+      ]
+     }
+    ],
+    [
+     {
+      "class": 0
+     },
+     {
+      "class": 17,
+      "scfsi": 2,
+      "scalefactors": [
+       "0x1.555556p-19",
+       "0x1.555556p-19",
+       "0x1.555556p-19"
+      ]
+     }
+    ],
+    [
+     {
+      "class": 18,
+      "scfsi": 2,
+      "scalefactors": [
+       "0x1.451988p-20",
+       "0x1.451988p-20",
+       "0x1.451988p-20"
+      ]
+     },
+     {
+      "class": 18,
+      "scfsi": 2,
+      "scalefactors": [
+       "0x1.99999ap-20",
+       "0x1.99999ap-20",
+       "0x1.99999ap-20"
+      ]
+     }
+    ],
+    [
+     {
+      "class": 7,
+      "scfsi": 2,
+      "scalefactors": [
+       "0x1.99931p-11",
+       "0x1.99931p-11",
+       "0x1.99931p-11"
+      ]
+     },
+     {
+      "class": 7,
+      "scfsi": 2,
+      "scalefactors": [
+       "0x1.99931p-11",
+       "0x1.99931p-11",
+       "0x1.99931p-11"
+      ]
+     }
+    ],
+    [
+     {
+      "class": 4,
+      "scfsi": 2,
+      "scalefactors": [
+       "0x1.111112p-10",
+       "0x1.111112p-10",
+       "0x1.111112p-10"
+      ]
+     },
+     {
+      "class": 4,
+      "scfsi": 2,
+      "scalefactors": [
+       "0x1.111112p-10",
+       "0x1.111112p-10",
+       "0x1.111112p-10"
+      ]
+     }
+    ],
+    [
+     {
+      "class": 0
+     },
+     {
+      "class": 0
+     }
+    ],
+    [
+     {
+      "class": 0
+     },
+     {
+      "class": 0
+     }
+    ]
+   ]
+  },
+  {
+   "offset": 940,
+   "layer": 2,
+   "bands": 8,
+   "bound": 8,
+   "scale_info_bits": 148,
+   "subbands": [
+    [
+     {
+      "class": 12,
+      "scfsi": 2,
+      "scalefactors": [
+       "0x1.001002p-14",
+       "0x1.001002p-14",
+       "0x1.001002p-14"
+      ]
+     },
+     {
+      "class": 13,
+      "scfsi": 2,
+      "scalefactors": [
+       "0x1.0008p-15",
+       "0x1.0008p-15",
+       "0x1.0008p-15"
+      ]
+     }
+    ],
+    [
+     {
+      "class": 5,
+      "scfsi": 2,
+      "scalefactors": [
+       "0x1.a37bc8p-14",
+       "0x1.a37bc8p-14",
+       "0x1.a37bc8p-14"
+      ]
+     },
+     {
+      "class": 5,
+      "scfsi": 2,
+      "scalefactors": [
+       "0x1.a37bc8p-10",
+       "0x1.a37bc8p-10",
+       "0x1.a37bc8p-10"
+      ]
+     }
+    ],
+    [
+     {
+      "class": 17,
+      "scfsi": 2,
+      "scalefactors": [
+       "0x1.555556p-19",
+       "0x1.555556p-19",
+       "0x1.555556p-19"
+      ]
+     },
+     {
+      "class": 17,
+      "scfsi": 2,
+      "scalefactors": [
+       "0x1.ae0d96p-19",
+       "0x1.ae0d96p-19",
+       "0x1.ae0d96p-19"
+      ]
+     }
+    ],
+    [
+     {
+      "class": 18,
+      "scfsi": 2,
+      "scalefactors": [
+       "0x1.99999ap-20",
+       "0x1.99999ap-20",
+       "0x1.99999ap-20"
+      ]
+     },
+     {
+      "class": 17,
+      "scfsi": 2,
+      "scalefactors": [
+       "0x1.555556p-19",
+       "0x1.555556p-19",
+       "0x1.555556p-19"
+      ]
+     }
+    ],
+    [
+     {
+      "class": 7,
+      "scfsi": 2,
+      "scalefactors": [
+       "0x1.99931p-11",
+       "0x1.99931p-11",
+       "0x1.99931p-11"
+      ]
+     },
+     {
+      "class": 7,
+      "scfsi": 2,
+      "scalefactors": [
+       "0x1.99931p-11",
+       "0x1.99931p-11",
+       "0x1.99931p-11"
+      ]
+     }
+    ],
+    [
+     {
+      "class": 4,
+      "scfsi": 2,
+      "scalefactors": [
+       "0x1.111112p-10",
+       "0x1.111112p-10",
+       "0x1.111112p-10"
+      ]
+     },
+     {
+      "class": 4,
+      "scfsi": 2,
+      "scalefactors": [
+       "0x1.111112p-10",
+       "0x1.111112p-10",
+       "0x1.111112p-10"
+      ]
+     }
+    ],
+    [
+     {
+      "class": 0
+     },
+     {
+      "class": 0
+     }
+    ],
+    [
+     {
+      "class": 0
+     },
+     {
+      "class": 0
+     }
+    ]
+   ]
+  },
+  {
+   "offset": 1254,
+   "layer": 2,
+   "bands": 8,
+   "bound": 8,
+   "scale_info_bits": 148,
+   "subbands": [
+    [
+     {
+      "class": 12,
+      "scfsi": 2,
+      "scalefactors": [
+       "0x1.001002p-14",
+       "0x1.001002p-14",
+       "0x1.001002p-14"
+      ]
+     },
+     {
+      "class": 13,
+      "scfsi": 2,
+      "scalefactors": [
+       "0x1.0008p-15",
+       "0x1.0008p-15",
+       "0x1.0008p-15"
+      ]
+     }
+    ],
+    [
+     {
+      "class": 5,
+      "scfsi": 2,
+      "scalefactors": [
+       "0x1.a37bc8p-14",
+       "0x1.a37bc8p-14",
+       "0x1.a37bc8p-14"
+      ]
+     },
+     {
+      "class": 5,
+      "scfsi": 2,
+      "scalefactors": [
+       "0x1.a37bc8p-10",
+       "0x1.a37bc8p-10",
+       "0x1.a37bc8p-10"
+      ]
+     }
+    ],
+    [
+     {
+      "class": 17,
+      "scfsi": 2,
+      "scalefactors": [
+       "0x1.0eea9cp-19",
+       "0x1.0eea9cp-19",
+       "0x1.0eea9cp-19"
+      ]
+     },
+     {
+      "class": 17,
+      "scfsi": 2,
+      "scalefactors": [
+       "0x1.555556p-19",
+       "0x1.555556p-19",
+       "0x1.555556p-19"
+      ]
+     }
+    ],
+    [
+     {
+      "class": 18,
+      "scfsi": 2,
+      "scalefactors": [
+       "0x1.99999ap-20",
+       "0x1.99999ap-20",
+       "0x1.99999ap-20"
+      ]
+     },
+     {
+      "class": 17,
+      "scfsi": 2,
+      "scalefactors": [
+       "0x1.0eea9cp-19",
+       "0x1.0eea9cp-19",
+       "0x1.0eea9cp-19"
+      ]
+     }
+    ],
+    [
+     {
+      "class": 7,
+      "scfsi": 2,
+      "scalefactors": [
+       "0x1.99931p-11",
+       "0x1.99931p-11",
+       "0x1.99931p-11"
+      ]
+     },
+     {
+      "class": 7,
+      "scfsi": 2,
+      "scalefactors": [
+       "0x1.99931p-11",
+       "0x1.99931p-11",
+       "0x1.99931p-11"
+      ]
+     }
+    ],
+    [
+     {
+      "class": 4,
+      "scfsi": 2,
+      "scalefactors": [
+       "0x1.111112p-10",
+       "0x1.111112p-10",
+       "0x1.111112p-10"
+      ]
+     },
+     {
+      "class": 4,
+      "scfsi": 2,
+      "scalefactors": [
+       "0x1.111112p-10",
+       "0x1.111112p-10",
+       "0x1.111112p-10"
+      ]
+     }
+    ],
+    [
+     {
+      "class": 0
+     },
+     {
+      "class": 0
+     }
+    ],
+    [
+     {
+      "class": 0
+     },
+     {
+      "class": 0
+     }
+    ]
+   ]
+  },
+  {
+   "offset": 1567,
+   "layer": 2,
+   "bands": 8,
+   "bound": 8,
+   "scale_info_bits": 140,
+   "subbands": [
+    [
+     {
+      "class": 12,
+      "scfsi": 2,
+      "scalefactors": [
+       "0x1.001002p-14",
+       "0x1.001002p-14",
+       "0x1.001002p-14"
+      ]
+     },
+     {
+      "class": 13,
+      "scfsi": 2,
+      "scalefactors": [
+       "0x1.0008p-15",
+       "0x1.0008p-15",
+       "0x1.0008p-15"
+      ]
+     }
+    ],
+    [
+     {
+      "class": 5,
+      "scfsi": 2,
+      "scalefactors": [
+       "0x1.a37bc8p-14",
+       "0x1.a37bc8p-14",
+       "0x1.a37bc8p-14"
+      ]
+     },
+     {
+      "class": 6,
+      "scfsi": 2,
+      "scalefactors": [
+       "0x1.9cd336p-11",
+       "0x1.9cd336p-11",
+       "0x1.9cd336p-11"
+      ]
+     }
+    ],
+    [
+     {
+      "class": 0
+     },
+     {
+      "class": 18,
+      "scfsi": 2,
+      "scalefactors": [
+       "0x1.020826p-19",
+       "0x1.020826p-19",
+       "0x1.020826p-19"
+      ]
+     }
+    ],
+    [
+     {
+      "class": 18,
+      "scfsi": 2,
+      "scalefactors": [
+       "0x1.99999ap-20",
+       "0x1.99999ap-20",
+       "0x1.99999ap-20"
+      ]
+     },
+     {
+      "class": 18,
+      "scfsi": 2,
+      "scalefactors": [
+       "0x1.99999ap-20",
+       "0x1.99999ap-20",
+       "0x1.99999ap-20"
+      ]
+     }
+    ],
+    [
+     {
+      "class": 7,
+      "scfsi": 2,
+      "scalefactors": [
+       "0x1.99931p-11",
+       "0x1.99931p-11",
+       "0x1.99931p-11"
+      ]
+     },
+     {
+      "class": 7,
+      "scfsi": 2,
+      "scalefactors": [
+       "0x1.99931p-11",
+       "0x1.99931p-11",
+       "0x1.99931p-11"
+      ]
+     }
+    ],
+    [
+     {
+      "class": 4,
+      "scfsi": 2,
+      "scalefactors": [
+       "0x1.111112p-10",
+       "0x1.111112p-10",
+       "0x1.111112p-10"
+      ]
+     },
+     {
+      "class": 4,
+      "scfsi": 2,
+      "scalefactors": [
+       "0x1.111112p-10",
+       "0x1.111112p-10",
+       "0x1.111112p-10"
+      ]
+     }
+    ],
+    [
+     {
+      "class": 0
+     },
+     {
+      "class": 0
+     }
+    ],
+    [
+     {
+      "class": 0
+     },
+     {
+      "class": 0
+     }
+    ]
+   ]
+  },
+  {
+   "offset": 1881,
+   "layer": 2,
+   "bands": 8,
+   "bound": 8,
+   "scale_info_bits": 148,
+   "subbands": [
+    [
+     {
+      "class": 12,
+      "scfsi": 2,
+      "scalefactors": [
+       "0x1.001002p-14",
+       "0x1.001002p-14",
+       "0x1.001002p-14"
+      ]
+     },
+     {
+      "class": 13,
+      "scfsi": 2,
+      "scalefactors": [
+       "0x1.0008p-15",
+       "0x1.0008p-15",
+       "0x1.0008p-15"
+      ]
+     }
+    ],
+    [
+     {
+      "class": 5,
+      "scfsi": 2,
+      "scalefactors": [
+       "0x1.a37bc8p-14",
+       "0x1.a37bc8p-14",
+       "0x1.a37bc8p-14"
+      ]
+     },
+     {
+      "class": 5,
+      "scfsi": 2,
+      "scalefactors": [
+       "0x1.a37bc8p-10",
+       "0x1.a37bc8p-10",
+       "0x1.a37bc8p-10"
+      ]
+     }
+    ],
+    [
+     {
+      "class": 17,
+      "scfsi": 2,
+      "scalefactors": [
+       "0x1.555556p-19",
+       "0x1.555556p-19",
+       "0x1.555556p-19"
+      ]
+     },
+     {
+      "class": 17,
+      "scfsi": 2,
+      "scalefactors": [
+       "0x1.ae0d96p-19",
+       "0x1.ae0d96p-19",
+       "0x1.ae0d96p-19"
+      ]
+     }
+    ],
+    [
+     {
+      "class": 18,
+      "scfsi": 2,
+      "scalefactors": [
+       "0x1.99999ap-20",
+       "0x1.99999ap-20",
+       "0x1.99999ap-20"
+      ]
+     },
+     {
+      "class": 17,
+      "scfsi": 2,
+      "scalefactors": [
+       "0x1.ae0d96p-19",
+       "0x1.ae0d96p-19",
+       "0x1.ae0d96p-19"
+      ]
+     }
+    ],
+    [
+     {
+      "class": 7,
+      "scfsi": 2,
+      "scalefactors": [
+       "0x1.99931p-11",
+       "0x1.99931p-11",
+       "0x1.99931p-11"
+      ]
+     },
+     {
+      "class": 7,
+      "scfsi": 2,
+      "scalefactors": [
+       "0x1.99931p-11",
+       "0x1.99931p-11",
+       "0x1.99931p-11"
+      ]
+     }
+    ],
+    [
+     {
+      "class": 4,
+      "scfsi": 2,
+      "scalefactors": [
+       "0x1.111112p-10",
+       "0x1.111112p-10",
+       "0x1.111112p-10"
+      ]
+     },
+     {
+      "class": 4,
+      "scfsi": 2,
+      "scalefactors": [
+       "0x1.111112p-10",
+       "0x1.111112p-10",
+       "0x1.111112p-10"
+      ]
+     }
+    ],
+    [
+     {
+      "class": 0
+     },
+     {
+      "class": 0
+     }
+    ],
+    [
+     {
+      "class": 0
+     },
+     {
+      "class": 0
+     }
+    ]
+   ]
+  },
+  {
+   "offset": 2194,
+   "layer": 2,
+   "bands": 8,
+   "bound": 8,
+   "scale_info_bits": 140,
+   "subbands": [
+    [
+     {
+      "class": 12,
+      "scfsi": 2,
+      "scalefactors": [
+       "0x1.001002p-14",
+       "0x1.001002p-14",
+       "0x1.001002p-14"
+      ]
+     },
+     {
+      "class": 13,
+      "scfsi": 2,
+      "scalefactors": [
+       "0x1.0008p-15",
+       "0x1.0008p-15",
+       "0x1.0008p-15"
+      ]
+     }
+    ],
+    [
+     {
+      "class": 5,
+      "scfsi": 2,
+      "scalefactors": [
+       "0x1.a37bc8p-14",
+       "0x1.a37bc8p-14",
+       "0x1.a37bc8p-14"
+      ]
+     },
+     {
+      "class": 6,
+      "scfsi": 2,
+      "scalefactors": [
+       "0x1.9cd336p-11",
+       "0x1.9cd336p-11",
+       "0x1.9cd336p-11"
+      ]
+     }
+    ],
+    [
+     {
+      "class": 18,
+      "scfsi": 2,
+      "scalefactors": [
+       "0x1.99999ap-20",
+       "0x1.99999ap-20",
+       "0x1.99999ap-20"
+      ]
+     },
+     {
+      "class": 0
+     }
+    ],
+    [
+     {
+      "class": 18,
+      "scfsi": 2,
+      "scalefactors": [
+       "0x1.451988p-20",
+       "0x1.451988p-20",
+       "0x1.451988p-20"
+      ]
+     },
+     {
+      "class": 18,
+      "scfsi": 2,
+      "scalefactors": [
+       "0x1.451988p-20",
+       "0x1.451988p-20",
+       "0x1.451988p-20"
+      ]
+     }
+    ],
+    [
+     {
+      "class": 7,
+      "scfsi": 2,
+      "scalefactors": [
+       "0x1.99931p-11",
+       "0x1.99931p-11",
+       "0x1.99931p-11"
+      ]
+     },
+     {
+      "class": 7,
+      "scfsi": 2,
+      "scalefactors": [
+       "0x1.99931p-11",
+       "0x1.99931p-11",
+       "0x1.99931p-11"
+      ]
+     }
+    ],
+    [
+     {
+      "class": 4,
+      "scfsi": 2,
+      "scalefactors": [
+       "0x1.111112p-10",
+       "0x1.111112p-10",
+       "0x1.111112p-10"
+      ]
+     },
+     {
+      "class": 4,
+      "scfsi": 2,
+      "scalefactors": [
+       "0x1.111112p-10",
+       "0x1.111112p-10",
+       "0x1.111112p-10"
+      ]
+     }
+    ],
+    [
+     {
+      "class": 0
+     },
+     {
+      "class": 0
+     }
+    ],
+    [
+     {
+      "class": 0
+     },
+     {
+      "class": 0
+     }
+    ]
+   ]
+  },
+  {
+   "offset": 2508,
+   "layer": 2,
+   "bands": 8,
+   "bound": 8,
+   "scale_info_bits": 140,
+   "subbands": [
+    [
+     {
+      "class": 12,
+      "scfsi": 2,
+      "scalefactors": [
+       "0x1.001002p-14",
+       "0x1.001002p-14",
+       "0x1.001002p-14"
+      ]
+     },
+     {
+      "class": 13,
+      "scfsi": 2,
+      "scalefactors": [
+       "0x1.0008p-15",
+       "0x1.0008p-15",
+       "0x1.0008p-15"
+      ]
+     }
+    ],
+    [
+     {
+      "class": 5,
+      "scfsi": 2,
+      "scalefactors": [
+       "0x1.a37bc8p-14",
+       "0x1.a37bc8p-14",
+       "0x1.a37bc8p-14"
+      ]
+     },
+     {
+      "class": 6,
+      "scfsi": 2,
+      "scalefactors": [
+       "0x1.9cd336p-11",
+       "0x1.9cd336p-11",
+       "0x1.9cd336p-11"
+      ]
+     }
+    ],
+    [
+     {
+      "class": 0
+     },
+     {
+      "class": 17,
+      "scfsi": 2,
+      "scalefactors": [
+       "0x1.ae0d96p-19",
+       "0x1.ae0d96p-19",
+       "0x1.ae0d96p-19"
+      ]
+     }
+    ],
+    [
+     {
+      "class": 18,
+      "scfsi": 2,
+      "scalefactors": [
+       "0x1.451988p-20",
+       "0x1.451988p-20",
+       "0x1.451988p-20"
+      ]
+     },
+     {
+      "class": 18,
+      "scfsi": 2,
+      "scalefactors": [
+       "0x1.99999ap-20",
+       "0x1.99999ap-20",
+       "0x1.99999ap-20"
+      ]
+     }
+    ],
+    [
+     {
+      "class": 7,
+      "scfsi": 2,
+      "scalefactors": [
+       "0x1.99931p-11",
+       "0x1.99931p-11",
+       "0x1.99931p-11"
+      ]
+     },
+     {
+      "class": 7,
+      "scfsi": 2,
+      "scalefactors": [
+       "0x1.99931p-11",
+       "0x1.99931p-11",
+       "0x1.99931p-11"
+      ]
+     }
+    ],
+    [
+     {
+      "class": 4,
+      "scfsi": 2,
+      "scalefactors": [
+       "0x1.111112p-10",
+       "0x1.111112p-10",
+       "0x1.111112p-10"
+      ]
+     },
+     {
+      "class": 4,
+      "scfsi": 2,
+      "scalefactors": [
+       "0x1.111112p-10",
+       "0x1.111112p-10",
+       "0x1.111112p-10"
+      ]
+     }
+    ],
+    [
+     {
+      "class": 0
+     },
+     {
+      "class": 0
+     }
+    ],
+    [
+     {
+      "class": 0
+     },
+     {
+      "class": 0
+     }
+    ]
+   ]
+  },
+  {
+   "offset": 2821,
+   "layer": 2,
+   "bands": 8,
+   "bound": 8,
+   "scale_info_bits": 140,
+   "subbands": [
+    [
+     {
+      "class": 12,
+      "scfsi": 2,
+      "scalefactors": [
+       "0x1.001002p-14",
+       "0x1.001002p-14",
+       "0x1.001002p-14"
+      ]
+     },
+     {
+      "class": 13,
+      "scfsi": 2,
+      "scalefactors": [
+       "0x1.0008p-15",
+       "0x1.0008p-15",
+       "0x1.0008p-15"
+      ]
+     }
+    ],
+    [
+     {
+      "class": 5,
+      "scfsi": 2,
+      "scalefactors": [
+       "0x1.a37bc8p-14",
+       "0x1.a37bc8p-14",
+       "0x1.a37bc8p-14"
+      ]
+     },
+     {
+      "class": 6,
+      "scfsi": 2,
+      "scalefactors": [
+       "0x1.9cd336p-11",
+       "0x1.9cd336p-11",
+       "0x1.9cd336p-11"
+      ]
+     }
+    ],
+    [
+     {
+      "class": 0
+     },
+     {
+      "class": 18,
+      "scfsi": 2,
+      "scalefactors": [
+       "0x1.451988p-19",
+       "0x1.451988p-19",
+       "0x1.451988p-19"
+      ]
+     }
+    ],
+    [
+     {
+      "class": 18,
+      "scfsi": 2,
+      "scalefactors": [
+       "0x1.99999ap-20",
+       "0x1.99999ap-20",
+       "0x1.99999ap-20"
+      ]
+     },
+     {
+      "class": 18,
+      "scfsi": 2,
+      "scalefactors": [
+       "0x1.451988p-20",
+       "0x1.451988p-20",
+       "0x1.451988p-20"
+      ]
+     }
+    ],
+    [
+     {
+      "class": 7,
+      "scfsi": 2,
+      "scalefactors": [
+       "0x1.99931p-11",
+       "0x1.99931p-11",
+       "0x1.99931p-11"
+      ]
+     },
+     {
+      "class": 7,
+      "scfsi": 2,
+      "scalefactors": [
+       "0x1.99931p-11",
+       "0x1.99931p-11",
+       "0x1.99931p-11"
+      ]
+     }
+    ],
+    [
+     {
+      "class": 4,
+      "scfsi": 2,
+      "scalefactors": [
+       "0x1.111112p-10",
+       "0x1.111112p-10",
+       "0x1.111112p-10"
+      ]
+     },
+     {
+      "class": 4,
+      "scfsi": 2,
+      "scalefactors": [
+       "0x1.111112p-10",
+       "0x1.111112p-10",
+       "0x1.111112p-10"
+      ]
+     }
+    ],
+    [
+     {
+      "class": 0
+     },
+     {
+      "class": 0
+     }
+    ],
+    [
+     {
+      "class": 0
+     },
+     {
+      "class": 0
+     }
+    ]
+   ]
+  },
+  {
+   "offset": 3135,
+   "layer": 2,
+   "bands": 8,
+   "bound": 8,
+   "scale_info_bits": 148,
+   "subbands": [
+    [
+     {
+      "class": 12,
+      "scfsi": 2,
+      "scalefactors": [
+       "0x1.001002p-14",
+       "0x1.001002p-14",
+       "0x1.001002p-14"
+      ]
+     },
+     {
+      "class": 13,
+      "scfsi": 2,
+      "scalefactors": [
+       "0x1.0008p-15",
+       "0x1.0008p-15",
+       "0x1.0008p-15"
+      ]
+     }
+    ],
+    [
+     {
+      "class": 5,
+      "scfsi": 2,
+      "scalefactors": [
+       "0x1.a37bc8p-14",
+       "0x1.a37bc8p-14",
+       "0x1.a37bc8p-14"
+      ]
+     },
+     {
+      "class": 5,
+      "scfsi": 2,
+      "scalefactors": [
+       "0x1.a37bc8p-10",
+       "0x1.a37bc8p-10",
+       "0x1.a37bc8p-10"
+      ]
+     }
+    ],
+    [
+     {
+      "class": 17,
+      "scfsi": 2,
+      "scalefactors": [
+       "0x1.555556p-19",
+       "0x1.555556p-19",
+       "0x1.555556p-19"
+      ]
+     },
+     {
+      "class": 17,
+      "scfsi": 2,
+      "scalefactors": [
+       "0x1.ae0d96p-19",
+       "0x1.ae0d96p-19",
+       "0x1.ae0d96p-19"
+      ]
+     }
+    ],
+    [
+     {
+      "class": 18,
+      "scfsi": 2,
+      "scalefactors": [
+       "0x1.99999ap-20",
+       "0x1.99999ap-20",
+       "0x1.99999ap-20"
+      ]
+     },
+     {
+      "class": 17,
+      "scfsi": 2,
+      "scalefactors": [
+       "0x1.555556p-19",
+       "0x1.555556p-19",
+       "0x1.555556p-19"
+      ]
+     }
+    ],
+    [
+     {
+      "class": 7,
+      "scfsi": 2,
+      "scalefactors": [
+       "0x1.99931p-11",
+       "0x1.99931p-11",
+       "0x1.99931p-11"
+      ]
+     },
+     {
+      "class": 7,
+      "scfsi": 2,
+      "scalefactors": [
+       "0x1.99931p-11",
+       "0x1.99931p-11",
+       "0x1.99931p-11"
+      ]
+     }
+    ],
+    [
+     {
+      "class": 4,
+      "scfsi": 2,
+      "scalefactors": [
+       "0x1.111112p-10",
+       "0x1.111112p-10",
+       "0x1.111112p-10"
+      ]
+     },
+     {
+      "class": 4,
+      "scfsi": 2,
+      "scalefactors": [
+       "0x1.111112p-10",
+       "0x1.111112p-10",
+       "0x1.111112p-10"
+      ]
+     }
+    ],
+    [
+     {
+      "class": 0
+     },
+     {
+      "class": 0
+     }
+    ],
+    [
+     {
+      "class": 0
+     },
+     {
+      "class": 0
+     }
+    ]
+   ]
+  },
+  {
+   "offset": 3448,
+   "layer": 2,
+   "bands": 8,
+   "bound": 8,
+   "scale_info_bits": 146,
+   "subbands": [
+    [
+     {
+      "class": 12,
+      "scfsi": 2,
+      "scalefactors": [
+       "0x1.001002p-14",
+       "0x1.001002p-14",
+       "0x1.001002p-14"
+      ]
+     },
+     {
+      "class": 13,
+      "scfsi": 2,
+      "scalefactors": [
+       "0x1.0008p-15",
+       "0x1.0008p-15",
+       "0x1.0008p-15"
+      ]
+     }
+    ],
+    [
+     {
+      "class": 5,
+      "scfsi": 2,
+      "scalefactors": [
+       "0x1.a37bc8p-14",
+       "0x1.a37bc8p-14",
+       "0x1.a37bc8p-14"
+      ]
+     },
+     {
+      "class": 6,
+      "scfsi": 2,
+      "scalefactors": [
+       "0x1.9cd336p-11",
+       "0x1.9cd336p-11",
+       "0x1.9cd336p-11"
+      ]
+     }
+    ],
+    [
+     {
+      "class": 17,
+      "scfsi": 2,
+      "scalefactors": [
+       "0x1.555556p-19",
+       "0x1.555556p-19",
+       "0x1.555556p-19"
+      ]
+     },
+     {
+      "class": 0
+     }
+    ],
+    [
+     {
+      "class": 18,
+      "scfsi": 3,
+      "scalefactors": [
+       "0x1.99999ap-21",
+       "0x1.99999ap-20",
+       "0x1.99999ap-20"
+      ]
+     },
+     {
+      "class": 18,
+      "scfsi": 2,
+      "scalefactors": [
+       "0x1.451988p-20",
+       "0x1.451988p-20",
+       "0x1.451988p-20"
+      ]
+     }
+    ],
+    [
+     {
+      "class": 7,
+      "scfsi": 2,
+      "scalefactors": [
+       "0x1.99931p-11",
+       "0x1.99931p-11",
+       "0x1.99931p-11"
+      ]
+     },
+     {
+      "class": 7,
+      "scfsi": 2,
+      "scalefactors": [
+       "0x1.99931p-11",
+       "0x1.99931p-11",
+       "0x1.99931p-11"
+      ]
+     }
+    ],
+    [
+     {
+      "class": 4,
+      "scfsi": 2,
+      "scalefactors": [
+       "0x1.111112p-10",
+       "0x1.111112p-10",
+       "0x1.111112p-10"
+      ]
+     },
+     {
+      "class": 4,
+      "scfsi": 2,
+      "scalefactors": [
+       "0x1.111112p-10",
+       "0x1.111112p-10",
+       "0x1.111112p-10"
+      ]
+     }
+    ],
+    [
+     {
+      "class": 0
+     },
+     {
+      "class": 0
+     }
+    ],
+    [
+     {
+      "class": 0
+     },
+     {
+      "class": 0
+     }
+    ]
+   ]
+  },
+  {
+   "offset": 3762,
+   "layer": 2,
+   "bands": 8,
+   "bound": 8,
+   "scale_info_bits": 140,
+   "subbands": [
+    [
+     {
+      "class": 12,
+      "scfsi": 2,
+      "scalefactors": [
+       "0x1.001002p-14",
+       "0x1.001002p-14",
+       "0x1.001002p-14"
+      ]
+     },
+     {
+      "class": 13,
+      "scfsi": 2,
+      "scalefactors": [
+       "0x1.0008p-15",
+       "0x1.0008p-15",
+       "0x1.0008p-15"
+      ]
+     }
+    ],
+    [
+     {
+      "class": 5,
+      "scfsi": 2,
+      "scalefactors": [
+       "0x1.a37bc8p-14",
+       "0x1.a37bc8p-14",
+       "0x1.a37bc8p-14"
+      ]
+     },
+     {
+      "class": 6,
+      "scfsi": 2,
+      "scalefactors": [
+       "0x1.9cd336p-11",
+       "0x1.9cd336p-11",
+       "0x1.9cd336p-11"
+      ]
+     }
+    ],
+    [
+     {
+      "class": 0
+     },
+     {
+      "class": 17,
+      "scfsi": 2,
+      "scalefactors": [
+       "0x1.555556p-19",
+       "0x1.555556p-19",
+       "0x1.555556p-19"
+      ]
+     }
+    ],
+    [
+     {
+      "class": 18,
+      "scfsi": 2,
+      "scalefactors": [
+       "0x1.99999ap-20",
+       "0x1.99999ap-20",
+       "0x1.99999ap-20"
+      ]
+     },
+     {
+      "class": 18,
+      "scfsi": 2,
+      "scalefactors": [
+       "0x1.99999ap-20",
+       "0x1.99999ap-20",
+       "0x1.99999ap-20"
+      ]
+     }
+    ],
+    [
+     {
+      "class": 7,
+      "scfsi": 2,
+      "scalefactors": [
+       "0x1.99931p-11",
+       "0x1.99931p-11",
+       "0x1.99931p-11"
+      ]
+     },
+     {
+      "class": 7,
+      "scfsi": 2,
+      "scalefactors": [
+       "0x1.99931p-11",
+       "0x1.99931p-11",
+       "0x1.99931p-11"
+      ]
+     }
+    ],
+    [
+     {
+      "class": 4,
+      "scfsi": 2,
+      "scalefactors": [
+       "0x1.111112p-10",
+       "0x1.111112p-10",
+       "0x1.111112p-10"
+      ]
+     },
+     {
+      "class": 4,
+      "scfsi": 2,
+      "scalefactors": [
+       "0x1.111112p-10",
+       "0x1.111112p-10",
+       "0x1.111112p-10"
+      ]
+     }
+    ],
+    [
+     {
+      "class": 0
+     },
+     {
+      "class": 0
+     }
+    ],
+    [
+     {
+      "class": 0
+     },
+     {
+      "class": 0
+     }
+    ]
+   ]
+  },
+  {
+   "offset": 4075,
+   "layer": 2,
+   "bands": 8,
+   "bound": 8,
+   "scale_info_bits": 148,
+   "subbands": [
+    [
+     {
+      "class": 12,
+      "scfsi": 2,
+      "scalefactors": [
+       "0x1.001002p-14",
+       "0x1.001002p-14",
+       "0x1.001002p-14"
+      ]
+     },
+     {
+      "class": 13,
+      "scfsi": 2,
+      "scalefactors": [
+       "0x1.0008p-15",
+       "0x1.0008p-15",
+       "0x1.0008p-15"
+      ]
+     }
+    ],
+    [
+     {
+      "class": 5,
+      "scfsi": 2,
+      "scalefactors": [
+       "0x1.a37bc8p-14",
+       "0x1.a37bc8p-14",
+       "0x1.a37bc8p-14"
+      ]
+     },
+     {
+      "class": 5,
+      "scfsi": 2,
+      "scalefactors": [
+       "0x1.a37bc8p-10",
+       "0x1.a37bc8p-10",
+       "0x1.a37bc8p-10"
+      ]
+     }
+    ],
+    [
+     {
+      "class": 17,
+      "scfsi": 2,
+      "scalefactors": [
+       "0x1.555556p-19",
+       "0x1.555556p-19",
+       "0x1.555556p-19"
+      ]
+     },
+     {
+      "class": 17,
+      "scfsi": 2,
+      "scalefactors": [
+       "0x1.555556p-19",
+       "0x1.555556p-19",
+       "0x1.555556p-19"
+      ]
+     }
+    ],
+    [
+     {
+      "class": 18,
+      "scfsi": 2,
+      "scalefactors": [
+       "0x1.99999ap-20",
+       "0x1.99999ap-20",
+       "0x1.99999ap-20"
+      ]
+     },
+     {
+      "class": 17,
+      "scfsi": 2,
+      "scalefactors": [
+       "0x1.555556p-19",
+       "0x1.555556p-19",
+       "0x1.555556p-19"
+      ]
+     }
+    ],
+    [
+     {
+      "class": 7,
+      "scfsi": 2,
+      "scalefactors": [
+       "0x1.99931p-11",
+       "0x1.99931p-11",
+       "0x1.99931p-11"
+      ]
+     },
+     {
+      "class": 7,
+      "scfsi": 2,
+      "scalefactors": [
+       "0x1.99931p-11",
+       "0x1.99931p-11",
+       "0x1.99931p-11"
+      ]
+     }
+    ],
+    [
+     {
+      "class": 4,
+      "scfsi": 2,
+      "scalefactors": [
+       "0x1.111112p-10",
+       "0x1.111112p-10",
+       "0x1.111112p-10"
+      ]
+     },
+     {
+      "class": 4,
+      "scfsi": 2,
+      "scalefactors": [
+       "0x1.111112p-10",
+       "0x1.111112p-10",
+       "0x1.111112p-10"
+      ]
+     }
+    ],
+    [
+     {
+      "class": 0
+     },
+     {
+      "class": 0
+     }
+    ],
+    [
+     {
+      "class": 0
+     },
+     {
+      "class": 0
+     }
+    ]
+   ]
+  },
+  {
+   "offset": 4389,
+   "layer": 2,
+   "bands": 8,
+   "bound": 8,
+   "scale_info_bits": 148,
+   "subbands": [
+    [
+     {
+      "class": 12,
+      "scfsi": 2,
+      "scalefactors": [
+       "0x1.001002p-14",
+       "0x1.001002p-14",
+       "0x1.001002p-14"
+      ]
+     },
+     {
+      "class": 13,
+      "scfsi": 2,
+      "scalefactors": [
+       "0x1.0008p-15",
+       "0x1.0008p-15",
+       "0x1.0008p-15"
+      ]
+     }
+    ],
+    [
+     {
+      "class": 5,
+      "scfsi": 2,
+      "scalefactors": [
+       "0x1.a37bc8p-14",
+       "0x1.a37bc8p-14",
+       "0x1.a37bc8p-14"
+      ]
+     },
+     {
+      "class": 5,
+      "scfsi": 2,
+      "scalefactors": [
+       "0x1.a37bc8p-10",
+       "0x1.a37bc8p-10",
+       "0x1.a37bc8p-10"
+      ]
+     }
+    ],
+    [
+     {
+      "class": 17,
+      "scfsi": 2,
+      "scalefactors": [
+       "0x1.0eea9cp-19",
+       "0x1.0eea9cp-19",
+       "0x1.0eea9cp-19"
+      ]
+     },
+     {
+      "class": 17,
+      "scfsi": 2,
+      "scalefactors": [
+       "0x1.ae0d96p-19",
+       "0x1.ae0d96p-19",
+       "0x1.ae0d96p-19"
+      ]
+     }
+    ],
+    [
+     {
+      "class": 18,
+      "scfsi": 2,
+      "scalefactors": [
+       "0x1.99999ap-20",
+       "0x1.99999ap-20",
+       "0x1.99999ap-20"
+      ]
+     },
+     {
+      "class": 17,
+      "scfsi": 2,
+      "scalefactors": [
+       "0x1.555556p-19",
+       "0x1.555556p-19",
+       "0x1.555556p-19"
+      ]
+     }
+    ],
+    [
+     {
+      "class": 7,
+      "scfsi": 2,
+      "scalefactors": [
+       "0x1.99931p-11",
+       "0x1.99931p-11",
+       "0x1.99931p-11"
+      ]
+     },
+     {
+      "class": 7,
+      "scfsi": 2,
+      "scalefactors": [
+       "0x1.99931p-11",
+       "0x1.99931p-11",
+       "0x1.99931p-11"
+      ]
+     }
+    ],
+    [
+     {
+      "class": 4,
+      "scfsi": 2,
+      "scalefactors": [
+       "0x1.111112p-10",
+       "0x1.111112p-10",
+       "0x1.111112p-10"
+      ]
+     },
+     {
+      "class": 4,
+      "scfsi": 2,
+      "scalefactors": [
+       "0x1.111112p-10",
+       "0x1.111112p-10",
+       "0x1.111112p-10"
+      ]
+     }
+    ],
+    [
+     {
+      "class": 0
+     },
+     {
+      "class": 0
+     }
+    ],
+    [
+     {
+      "class": 0
+     },
+     {
+      "class": 0
+     }
+    ]
+   ]
+  },
+  {
+   "offset": 4702,
+   "layer": 2,
+   "bands": 8,
+   "bound": 8,
+   "scale_info_bits": 140,
+   "subbands": [
+    [
+     {
+      "class": 12,
+      "scfsi": 2,
+      "scalefactors": [
+       "0x1.001002p-14",
+       "0x1.001002p-14",
+       "0x1.001002p-14"
+      ]
+     },
+     {
+      "class": 13,
+      "scfsi": 2,
+      "scalefactors": [
+       "0x1.0008p-15",
+       "0x1.0008p-15",
+       "0x1.0008p-15"
+      ]
+     }
+    ],
+    [
+     {
+      "class": 5,
+      "scfsi": 2,
+      "scalefactors": [
+       "0x1.a37bc8p-14",
+       "0x1.a37bc8p-14",
+       "0x1.a37bc8p-14"
+      ]
+     },
+     {
+      "class": 6,
+      "scfsi": 2,
+      "scalefactors": [
+       "0x1.9cd336p-11",
+       "0x1.9cd336p-11",
+       "0x1.9cd336p-11"
+      ]
+     }
+    ],
+    [
+     {
+      "class": 17,
+      "scfsi": 2,
+      "scalefactors": [
+       "0x1.0eea9cp-19",
+       "0x1.0eea9cp-19",
+       "0x1.0eea9cp-19"
+      ]
+     },
+     {
+      "class": 0
+     }
+    ],
+    [
+     {
+      "class": 18,
+      "scfsi": 2,
+      "scalefactors": [
+       "0x1.99999ap-20",
+       "0x1.99999ap-20",
+       "0x1.99999ap-20"
+      ]
+     },
+     {
+      "class": 18,
+      "scfsi": 2,
+      "scalefactors": [
+       "0x1.99999ap-20",
+       "0x1.99999ap-20",
+       "0x1.99999ap-20"
+      ]
+     }
+    ],
+    [
+     {
+      "class": 7,
+      "scfsi": 2,
+      "scalefactors": [
+       "0x1.99931p-11",
+       "0x1.99931p-11",
+       "0x1.99931p-11"
+      ]
+     },
+     {
+      "class": 7,
+      "scfsi": 2,
+      "scalefactors": [
+       "0x1.99931p-11",
+       "0x1.99931p-11",
+       "0x1.99931p-11"
+      ]
+     }
+    ],
+    [
+     {
+      "class": 4,
+      "scfsi": 2,
+      "scalefactors": [
+       "0x1.111112p-10",
+       "0x1.111112p-10",
+       "0x1.111112p-10"
+      ]
+     },
+     {
+      "class": 4,
+      "scfsi": 2,
+      "scalefactors": [
+       "0x1.111112p-10",
+       "0x1.111112p-10",
+       "0x1.111112p-10"
+      ]
+     }
+    ],
+    [
+     {
+      "class": 0
+     },
+     {
+      "class": 0
+     }
+    ],
+    [
+     {
+      "class": 0
+     },
+     {
+      "class": 0
+     }
+    ]
+   ]
+  },
+  {
+   "offset": 5015,
+   "layer": 2,
+   "bands": 8,
+   "bound": 8,
+   "scale_info_bits": 140,
+   "subbands": [
+    [
+     {
+      "class": 12,
+      "scfsi": 2,
+      "scalefactors": [
+       "0x1.001002p-14",
+       "0x1.001002p-14",
+       "0x1.001002p-14"
+      ]
+     },
+     {
+      "class": 13,
+      "scfsi": 2,
+      "scalefactors": [
+       "0x1.0008p-15",
+       "0x1.0008p-15",
+       "0x1.0008p-15"
+      ]
+     }
+    ],
+    [
+     {
+      "class": 5,
+      "scfsi": 2,
+      "scalefactors": [
+       "0x1.a37bc8p-14",
+       "0x1.a37bc8p-14",
+       "0x1.a37bc8p-14"
+      ]
+     },
+     {
+      "class": 6,
+      "scfsi": 2,
+      "scalefactors": [
+       "0x1.9cd336p-11",
+       "0x1.9cd336p-11",
+       "0x1.9cd336p-11"
+      ]
+     }
+    ],
+    [
+     {
+      "class": 0
+     },
+     {
+      "class": 18,
+      "scfsi": 2,
+      "scalefactors": [
+       "0x1.451988p-20",
+       "0x1.451988p-20",
+       "0x1.451988p-20"
+      ]
+     }
+    ],
+    [
+     {
+      "class": 18,
+      "scfsi": 2,
+      "scalefactors": [
+       "0x1.99999ap-20",
+       "0x1.99999ap-20",
+       "0x1.99999ap-20"
+      ]
+     },
+     {
+      "class": 18,
+      "scfsi": 2,
+      "scalefactors": [
+       "0x1.451988p-20",
+       "0x1.451988p-20",
+       "0x1.451988p-20"
+      ]
+     }
+    ],
+    [
+     {
+      "class": 7,
+      "scfsi": 2,
+      "scalefactors": [
+       "0x1.99931p-11",
+       "0x1.99931p-11",
+       "0x1.99931p-11"
+      ]
+     },
+     {
+      "class": 7,
+      "scfsi": 2,
+      "scalefactors": [
+       "0x1.99931p-11",
+       "0x1.99931p-11",
+       "0x1.99931p-11"
+      ]
+     }
+    ],
+    [
+     {
+      "class": 4,
+      "scfsi": 2,
+      "scalefactors": [
+       "0x1.111112p-10",
+       "0x1.111112p-10",
+       "0x1.111112p-10"
+      ]
+     },
+     {
+      "class": 4,
+      "scfsi": 2,
+      "scalefactors": [
+       "0x1.111112p-10",
+       "0x1.111112p-10",
+       "0x1.111112p-10"
+      ]
+     }
+    ],
+    [
+     {
+      "class": 0
+     },
+     {
+      "class": 0
+     }
+    ],
+    [
+     {
+      "class": 0
+     },
+     {
+      "class": 0
+     }
+    ]
+   ]
+  },
+  {
+   "offset": 5329,
+   "layer": 2,
+   "bands": 8,
+   "bound": 8,
+   "scale_info_bits": 148,
+   "subbands": [
+    [
+     {
+      "class": 12,
+      "scfsi": 2,
+      "scalefactors": [
+       "0x1.001002p-14",
+       "0x1.001002p-14",
+       "0x1.001002p-14"
+      ]
+     },
+     {
+      "class": 13,
+      "scfsi": 2,
+      "scalefactors": [
+       "0x1.0008p-15",
+       "0x1.0008p-15",
+       "0x1.0008p-15"
+      ]
+     }
+    ],
+    [
+     {
+      "class": 5,
+      "scfsi": 2,
+      "scalefactors": [
+       "0x1.a37bc8p-14",
+       "0x1.a37bc8p-14",
+       "0x1.a37bc8p-14"
+      ]
+     },
+     {
+      "class": 5,
+      "scfsi": 2,
+      "scalefactors": [
+       "0x1.a37bc8p-10",
+       "0x1.a37bc8p-10",
+       "0x1.a37bc8p-10"
+      ]
+     }
+    ],
+    [
+     {
+      "class": 17,
+      "scfsi": 2,
+      "scalefactors": [
+       "0x1.555556p-19",
+       "0x1.555556p-19",
+       "0x1.555556p-19"
+      ]
+     },
+     {
+      "class": 17,
+      "scfsi": 2,
+      "scalefactors": [
+       "0x1.ae0d96p-19",
+       "0x1.ae0d96p-19",
+       "0x1.ae0d96p-19"
+      ]
+     }
+    ],
+    [
+     {
+      "class": 18,
+      "scfsi": 2,
+      "scalefactors": [
+       "0x1.99999ap-20",
+       "0x1.99999ap-20",
+       "0x1.99999ap-20"
+      ]
+     },
+     {
+      "class": 17,
+      "scfsi": 2,
+      "scalefactors": [
+       "0x1.555556p-19",
+       "0x1.555556p-19",
+       "0x1.555556p-19"
+      ]
+     }
+    ],
+    [
+     {
+      "class": 7,
+      "scfsi": 2,
+      "scalefactors": [
+       "0x1.99931p-11",
+       "0x1.99931p-11",
+       "0x1.99931p-11"
+      ]
+     },
+     {
+      "class": 7,
+      "scfsi": 2,
+      "scalefactors": [
+       "0x1.99931p-11",
+       "0x1.99931p-11",
+       "0x1.99931p-11"
+      ]
+     }
+    ],
+    [
+     {
+      "class": 4,
+      "scfsi": 2,
+      "scalefactors": [
+       "0x1.111112p-10",
+       "0x1.111112p-10",
+       "0x1.111112p-10"
+      ]
+     },
+     {
+      "class": 4,
+      "scfsi": 2,
+      "scalefactors": [
+       "0x1.111112p-10",
+       "0x1.111112p-10",
+       "0x1.111112p-10"
+      ]
+     }
+    ],
+    [
+     {
+      "class": 0
+     },
+     {
+      "class": 0
+     }
+    ],
+    [
+     {
+      "class": 0
+     },
+     {
+      "class": 0
+     }
+    ]
+   ]
+  },
+  {
+   "offset": 5642,
+   "layer": 2,
+   "bands": 8,
+   "bound": 8,
+   "scale_info_bits": 154,
+   "subbands": [
+    [
+     {
+      "class": 12,
+      "scfsi": 2,
+      "scalefactors": [
+       "0x1.001002p-14",
+       "0x1.001002p-14",
+       "0x1.001002p-14"
+      ]
+     },
+     {
+      "class": 13,
+      "scfsi": 2,
+      "scalefactors": [
+       "0x1.0008p-15",
+       "0x1.0008p-15",
+       "0x1.0008p-15"
+      ]
+     }
+    ],
+    [
+     {
+      "class": 5,
+      "scfsi": 2,
+      "scalefactors": [
+       "0x1.a37bc8p-14",
+       "0x1.a37bc8p-14",
+       "0x1.a37bc8p-14"
+      ]
+     },
+     {
+      "class": 5,
+      "scfsi": 2,
+      "scalefactors": [
+       "0x1.a37bc8p-10",
+       "0x1.a37bc8p-10",
+       "0x1.a37bc8p-10"
+      ]
+     }
+    ],
+    [
+     {
+      "class": 17,
+      "scfsi": 2,
+      "scalefactors": [
+       "0x1.0eea9cp-19",
+       "0x1.0eea9cp-19",
+       "0x1.0eea9cp-19"
+      ]
+     },
+     {
+      "class": 17,
+      "scfsi": 1,
+      "scalefactors": [
+       "0x1.555556p-19",
+       "0x1.555556p-19",
+       "0x1.ae0d96p-19"
+      ]
+     }
+    ],
+    [
+     {
+      "class": 18,
+      "scfsi": 2,
+      "scalefactors": [
+       "0x1.451988p-20",
+       "0x1.451988p-20",
+       "0x1.451988p-20"
+      ]
+     },
+     {
+      "class": 17,
+      "scfsi": 2,
+      "scalefactors": [
+       "0x1.0eea9cp-19",
+       "0x1.0eea9cp-19",
+       "0x1.0eea9cp-19"
+      ]
+     }
+    ],
+    [
+     {
+      "class": 7,
+      "scfsi": 2,
+      "scalefactors": [
+       "0x1.99931p-11",
+       "0x1.99931p-11",
+       "0x1.99931p-11"
+      ]
+     },
+     {
+      "class": 7,
+      "scfsi": 2,
+      "scalefactors": [
+       "0x1.99931p-11",
+       "0x1.99931p-11",
+       "0x1.99931p-11"
+      ]
+     }
+    ],
+    [
+     {
+      "class": 4,
+      "scfsi": 2,
+      "scalefactors": [
+       "0x1.111112p-10",
+       "0x1.111112p-10",
+       "0x1.111112p-10"
+      ]
+     },
+     {
+      "class": 4,
+      "scfsi": 2,
+      "scalefactors": [
+       "0x1.111112p-10",
+       "0x1.111112p-10",
+       "0x1.111112p-10"
+      ]
+     }
+    ],
+    [
+     {
+      "class": 0
+     },
+     {
+      "class": 0
+     }
+    ],
+    [
+     {
+      "class": 0
+     },
+     {
+      "class": 0
+     }
+    ]
+   ]
+  },
+  {
+   "offset": 5956,
+   "layer": 2,
+   "bands": 8,
+   "bound": 8,
+   "scale_info_bits": 148,
+   "subbands": [
+    [
+     {
+      "class": 12,
+      "scfsi": 2,
+      "scalefactors": [
+       "0x1.001002p-14",
+       "0x1.001002p-14",
+       "0x1.001002p-14"
+      ]
+     },
+     {
+      "class": 13,
+      "scfsi": 2,
+      "scalefactors": [
+       "0x1.0008p-15",
+       "0x1.0008p-15",
+       "0x1.0008p-15"
+      ]
+     }
+    ],
+    [
+     {
+      "class": 5,
+      "scfsi": 2,
+      "scalefactors": [
+       "0x1.a37bc8p-14",
+       "0x1.a37bc8p-14",
+       "0x1.a37bc8p-14"
+      ]
+     },
+     {
+      "class": 5,
+      "scfsi": 2,
+      "scalefactors": [
+       "0x1.a37bc8p-10",
+       "0x1.a37bc8p-10",
+       "0x1.a37bc8p-10"
+      ]
+     }
+    ],
+    [
+     {
+      "class": 17,
+      "scfsi": 2,
+      "scalefactors": [
+       "0x1.555556p-19",
+       "0x1.555556p-19",
+       "0x1.555556p-19"
+      ]
+     },
+     {
+      "class": 17,
+      "scfsi": 2,
+      "scalefactors": [
+       "0x1.ae0d96p-19",
+       "0x1.ae0d96p-19",
+       "0x1.ae0d96p-19"
+      ]
+     }
+    ],
+    [
+     {
+      "class": 18,
+      "scfsi": 2,
+      "scalefactors": [
+       "0x1.99999ap-20",
+       "0x1.99999ap-20",
+       "0x1.99999ap-20"
+      ]
+     },
+     {
+      "class": 17,
+      "scfsi": 2,
+      "scalefactors": [
+       "0x1.555556p-19",
+       "0x1.555556p-19",
+       "0x1.555556p-19"
+      ]
+     }
+    ],
+    [
+     {
+      "class": 7,
+      "scfsi": 2,
+      "scalefactors": [
+       "0x1.99931p-11",
+       "0x1.99931p-11",
+       "0x1.99931p-11"
+      ]
+     },
+     {
+      "class": 7,
+      "scfsi": 2,
+      "scalefactors": [
+       "0x1.99931p-11",
+       "0x1.99931p-11",
+       "0x1.99931p-11"
+      ]
+     }
+    ],
+    [
+     {
+      "class": 4,
+      "scfsi": 2,
+      "scalefactors": [
+       "0x1.111112p-10",
+       "0x1.111112p-10",
+       "0x1.111112p-10"
+      ]
+     },
+     {
+      "class": 4,
+      "scfsi": 2,
+      "scalefactors": [
+       "0x1.111112p-10",
+       "0x1.111112p-10",
+       "0x1.111112p-10"
+      ]
+     }
+    ],
+    [
+     {
+      "class": 0
+     },
+     {
+      "class": 0
+     }
+    ],
+    [
+     {
+      "class": 0
+     },
+     {
+      "class": 0
+     }
+    ]
+   ]
+  },
+  {
+   "offset": 6269,
+   "layer": 2,
+   "bands": 8,
+   "bound": 8,
+   "scale_info_bits": 148,
+   "subbands": [
+    [
+     {
+      "class": 12,
+      "scfsi": 2,
+      "scalefactors": [
+       "0x1.001002p-14",
+       "0x1.001002p-14",
+       "0x1.001002p-14"
+      ]
+     },
+     {
+      "class": 13,
+      "scfsi": 2,
+      "scalefactors": [
+       "0x1.0008p-15",
+       "0x1.0008p-15",
+       "0x1.0008p-15"
+      ]
+     }
+    ],
+    [
+     {
+      "class": 5,
+      "scfsi": 2,
+      "scalefactors": [
+       "0x1.a37bc8p-14",
+       "0x1.a37bc8p-14",
+       "0x1.a37bc8p-14"
+      ]
+     },
+     {
+      "class": 5,
+      "scfsi": 2,
+      "scalefactors": [
+       "0x1.a37bc8p-10",
+       "0x1.a37bc8p-10",
+       "0x1.a37bc8p-10"
+      ]
+     }
+    ],
+    [
+     {
+      "class": 17,
+      "scfsi": 2,
+      "scalefactors": [
+       "0x1.0eea9cp-19",
+       "0x1.0eea9cp-19",
+       "0x1.0eea9cp-19"
+      ]
+     },
+     {
+      "class": 17,
+      "scfsi": 2,
+      "scalefactors": [
+       "0x1.0eea9cp-19",
+       "0x1.0eea9cp-19",
+       "0x1.0eea9cp-19"
+      ]
+     }
+    ],
+    [
+     {
+      "class": 17,
+      "scfsi": 2,
+      "scalefactors": [
+       "0x1.555556p-19",
+       "0x1.555556p-19",
+       "0x1.555556p-19"
+      ]
+     },
+     {
+      "class": 18,
+      "scfsi": 2,
+      "scalefactors": [
+       "0x1.020826p-19",
+       "0x1.020826p-19",
+       "0x1.020826p-19"
+      ]
+     }
+    ],
+    [
+     {
+      "class": 7,
+      "scfsi": 2,
+      "scalefactors": [
+       "0x1.99931p-11",
+       "0x1.99931p-11",
+       "0x1.99931p-11"
+      ]
+     },
+     {
+      "class": 7,
+      "scfsi": 2,
+      "scalefactors": [
+       "0x1.99931p-11",
+       "0x1.99931p-11",
+       "0x1.99931p-11"
+      ]
+     }
+    ],
+    [
+     {
+      "class": 4,
+      "scfsi": 2,
+      "scalefactors": [
+       "0x1.111112p-10",
+       "0x1.111112p-10",
+       "0x1.111112p-10"
+      ]
+     },
+     {
+      "class": 4,
+      "scfsi": 2,
+      "scalefactors": [
+       "0x1.111112p-10",
+       "0x1.111112p-10",
+       "0x1.111112p-10"
+      ]
+     }
+    ],
+    [
+     {
+      "class": 0
+     },
+     {
+      "class": 0
+     }
+    ],
+    [
+     {
+      "class": 0
+     },
+     {
+      "class": 0
+     }
+    ]
+   ]
+  },
+  {
+   "offset": 6583,
+   "layer": 2,
+   "bands": 8,
+   "bound": 8,
+   "scale_info_bits": 148,
+   "subbands": [
+    [
+     {
+      "class": 12,
+      "scfsi": 2,
+      "scalefactors": [
+       "0x1.001002p-14",
+       "0x1.001002p-14",
+       "0x1.001002p-14"
+      ]
+     },
+     {
+      "class": 13,
+      "scfsi": 2,
+      "scalefactors": [
+       "0x1.0008p-15",
+       "0x1.0008p-15",
+       "0x1.0008p-15"
+      ]
+     }
+    ],
+    [
+     {
+      "class": 5,
+      "scfsi": 2,
+      "scalefactors": [
+       "0x1.a37bc8p-14",
+       "0x1.a37bc8p-14",
+       "0x1.a37bc8p-14"
+      ]
+     },
+     {
+      "class": 5,
+      "scfsi": 2,
+      "scalefactors": [
+       "0x1.a37bc8p-10",
+       "0x1.a37bc8p-10",
+       "0x1.a37bc8p-10"
+      ]
+     }
+    ],
+    [
+     {
+      "class": 17,
+      "scfsi": 2,
+      "scalefactors": [
+       "0x1.0eea9cp-19",
+       "0x1.0eea9cp-19",
+       "0x1.0eea9cp-19"
+      ]
+     },
+     {
+      "class": 17,
+      "scfsi": 2,
+      "scalefactors": [
+       "0x1.ae0d96p-19",
+       "0x1.ae0d96p-19",
+       "0x1.ae0d96p-19"
+      ]
+     }
+    ],
+    [
+     {
+      "class": 18,
+      "scfsi": 2,
+      "scalefactors": [
+       "0x1.99999ap-20",
+       "0x1.99999ap-20",
+       "0x1.99999ap-20"
+      ]
+     },
+     {
+      "class": 17,
+      "scfsi": 2,
+      "scalefactors": [
+       "0x1.0eea9cp-19",
+       "0x1.0eea9cp-19",
+       "0x1.0eea9cp-19"
+      ]
+     }
+    ],
+    [
+     {
+      "class": 7,
+      "scfsi": 2,
+      "scalefactors": [
+       "0x1.99931p-11",
+       "0x1.99931p-11",
+       "0x1.99931p-11"
+      ]
+     },
+     {
+      "class": 7,
+      "scfsi": 2,
+      "scalefactors": [
+       "0x1.99931p-11",
+       "0x1.99931p-11",
+       "0x1.99931p-11"
+      ]
+     }
+    ],
+    [
+     {
+      "class": 4,
+      "scfsi": 2,
+      "scalefactors": [
+       "0x1.111112p-10",
+       "0x1.111112p-10",
+       "0x1.111112p-10"
+      ]
+     },
+     {
+      "class": 4,
+      "scfsi": 2,
+      "scalefactors": [
+       "0x1.111112p-10",
+       "0x1.111112p-10",
+       "0x1.111112p-10"
+      ]
+     }
+    ],
+    [
+     {
+      "class": 0
+     },
+     {
+      "class": 0
+     }
+    ],
+    [
+     {
+      "class": 0
+     },
+     {
+      "class": 0
+     }
+    ]
+   ]
+  },
+  {
+   "offset": 6896,
+   "layer": 2,
+   "bands": 8,
+   "bound": 8,
+   "scale_info_bits": 140,
+   "subbands": [
+    [
+     {
+      "class": 12,
+      "scfsi": 2,
+      "scalefactors": [
+       "0x1.001002p-14",
+       "0x1.001002p-14",
+       "0x1.001002p-14"
+      ]
+     },
+     {
+      "class": 13,
+      "scfsi": 2,
+      "scalefactors": [
+       "0x1.0008p-15",
+       "0x1.0008p-15",
+       "0x1.0008p-15"
+      ]
+     }
+    ],
+    [
+     {
+      "class": 5,
+      "scfsi": 2,
+      "scalefactors": [
+       "0x1.a37bc8p-14",
+       "0x1.a37bc8p-14",
+       "0x1.a37bc8p-14"
+      ]
+     },
+     {
+      "class": 6,
+      "scfsi": 2,
+      "scalefactors": [
+       "0x1.9cd336p-11",
+       "0x1.9cd336p-11",
+       "0x1.9cd336p-11"
+      ]
+     }
+    ],
+    [
+     {
+      "class": 0
+     },
+     {
+      "class": 18,
+      "scfsi": 2,
+      "scalefactors": [
+       "0x1.99999ap-20",
+       "0x1.99999ap-20",
+       "0x1.99999ap-20"
+      ]
+     }
+    ],
+    [
+     {
+      "class": 18,
+      "scfsi": 2,
+      "scalefactors": [
+       "0x1.451988p-20",
+       "0x1.451988p-20",
+       "0x1.451988p-20"
+      ]
+     },
+     {
+      "class": 18,
+      "scfsi": 2,
+      "scalefactors": [
+       "0x1.99999ap-20",
+       "0x1.99999ap-20",
+       "0x1.99999ap-20"
+      ]
+     }
+    ],
+    [
+     {
+      "class": 7,
+      "scfsi": 2,
+      "scalefactors": [
+       "0x1.99931p-11",
+       "0x1.99931p-11",
+       "0x1.99931p-11"
+      ]
+     },
+     {
+      "class": 7,
+      "scfsi": 2,
+      "scalefactors": [
+       "0x1.99931p-11",
+       "0x1.99931p-11",
+       "0x1.99931p-11"
+      ]
+     }
+    ],
+    [
+     {
+      "class": 4,
+      "scfsi": 2,
+      "scalefactors": [
+       "0x1.111112p-10",
+       "0x1.111112p-10",
+       "0x1.111112p-10"
+      ]
+     },
+     {
+      "class": 4,
+      "scfsi": 2,
+      "scalefactors": [
+       "0x1.111112p-10",
+       "0x1.111112p-10",
+       "0x1.111112p-10"
+      ]
+     }
+    ],
+    [
+     {
+      "class": 0
+     },
+     {
+      "class": 0
+     }
+    ],
+    [
+     {
+      "class": 0
+     },
+     {
+      "class": 0
+     }
+    ]
+   ]
+  },
+  {
+   "offset": 7210,
+   "layer": 2,
+   "bands": 8,
+   "bound": 8,
+   "scale_info_bits": 148,
+   "subbands": [
+    [
+     {
+      "class": 12,
+      "scfsi": 2,
+      "scalefactors": [
+       "0x1.001002p-14",
+       "0x1.001002p-14",
+       "0x1.001002p-14"
+      ]
+     },
+     {
+      "class": 13,
+      "scfsi": 2,
+      "scalefactors": [
+       "0x1.0008p-15",
+       "0x1.0008p-15",
+       "0x1.0008p-15"
+      ]
+     }
+    ],
+    [
+     {
+      "class": 5,
+      "scfsi": 2,
+      "scalefactors": [
+       "0x1.a37bc8p-14",
+       "0x1.a37bc8p-14",
+       "0x1.a37bc8p-14"
+      ]
+     },
+     {
+      "class": 5,
+      "scfsi": 2,
+      "scalefactors": [
+       "0x1.a37bc8p-10",
+       "0x1.a37bc8p-10",
+       "0x1.a37bc8p-10"
+      ]
+     }
+    ],
+    [
+     {
+      "class": 17,
+      "scfsi": 2,
+      "scalefactors": [
+       "0x1.0eea9cp-19",
+       "0x1.0eea9cp-19",
+       "0x1.0eea9cp-19"
+      ]
+     },
+     {
+      "class": 17,
+      "scfsi": 2,
+      "scalefactors": [
+       "0x1.555556p-19",
+       "0x1.555556p-19",
+       "0x1.555556p-19"
+      ]
+     }
+    ],
+    [
+     {
+      "class": 18,
+      "scfsi": 2,
+      "scalefactors": [
+       "0x1.99999ap-20",
+       "0x1.99999ap-20",
+       "0x1.99999ap-20"
+      ]
+     },
+     {
+      "class": 17,
+      "scfsi": 2,
+      "scalefactors": [
+       "0x1.0eea9cp-19",
+       "0x1.0eea9cp-19",
+       "0x1.0eea9cp-19"
+      ]
+     }
+    ],
+    [
+     {
+      "class": 7,
+      "scfsi": 2,
+      "scalefactors": [
+       "0x1.99931p-11",
+       "0x1.99931p-11",
+       "0x1.99931p-11"
+      ]
+     },
+     {
+      "class": 7,
+      "scfsi": 2,
+      "scalefactors": [
+       "0x1.99931p-11",
+       "0x1.99931p-11",
+       "0x1.99931p-11"
+      ]
+     }
+    ],
+    [
+     {
+      "class": 4,
+      "scfsi": 2,
+      "scalefactors": [
+       "0x1.111112p-10",
+       "0x1.111112p-10",
+       "0x1.111112p-10"
+      ]
+     },
+     {
+      "class": 4,
+      "scfsi": 2,
+      "scalefactors": [
+       "0x1.111112p-10",
+       "0x1.111112p-10",
+       "0x1.111112p-10"
+      ]
+     }
+    ],
+    [
+     {
+      "class": 0
+     },
+     {
+      "class": 0
+     }
+    ],
+    [
+     {
+      "class": 0
+     },
+     {
+      "class": 0
+     }
+    ]
+   ]
+  },
+  {
+   "offset": 7523,
+   "layer": 2,
+   "bands": 8,
+   "bound": 8,
+   "scale_info_bits": 148,
+   "subbands": [
+    [
+     {
+      "class": 12,
+      "scfsi": 2,
+      "scalefactors": [
+       "0x1.001002p-14",
+       "0x1.001002p-14",
+       "0x1.001002p-14"
+      ]
+     },
+     {
+      "class": 13,
+      "scfsi": 2,
+      "scalefactors": [
+       "0x1.0008p-15",
+       "0x1.0008p-15",
+       "0x1.0008p-15"
+      ]
+     }
+    ],
+    [
+     {
+      "class": 5,
+      "scfsi": 2,
+      "scalefactors": [
+       "0x1.a37bc8p-14",
+       "0x1.a37bc8p-14",
+       "0x1.a37bc8p-14"
+      ]
+     },
+     {
+      "class": 5,
+      "scfsi": 2,
+      "scalefactors": [
+       "0x1.a37bc8p-10",
+       "0x1.a37bc8p-10",
+       "0x1.a37bc8p-10"
+      ]
+     }
+    ],
+    [
+     {
+      "class": 17,
+      "scfsi": 2,
+      "scalefactors": [
+       "0x1.555556p-19",
+       "0x1.555556p-19",
+       "0x1.555556p-19"
+      ]
+     },
+     {
+      "class": 17,
+      "scfsi": 2,
+      "scalefactors": [
+       "0x1.ae0d96p-19",
+       "0x1.ae0d96p-19",
+       "0x1.ae0d96p-19"
+      ]
+     }
+    ],
+    [
+     {
+      "class": 18,
+      "scfsi": 2,
+      "scalefactors": [
+       "0x1.020826p-19",
+       "0x1.020826p-19",
+       "0x1.020826p-19"
+      ]
+     },
+     {
+      "class": 17,
+      "scfsi": 2,
+      "scalefactors": [
+       "0x1.ae0d96p-19",
+       "0x1.ae0d96p-19",
+       "0x1.ae0d96p-19"
+      ]
+     }
+    ],
+    [
+     {
+      "class": 7,
+      "scfsi": 2,
+      "scalefactors": [
+       "0x1.99931p-11",
+       "0x1.99931p-11",
+       "0x1.99931p-11"
+      ]
+     },
+     {
+      "class": 7,
+      "scfsi": 2,
+      "scalefactors": [
+       "0x1.99931p-11",
+       "0x1.99931p-11",
+       "0x1.99931p-11"
+      ]
+     }
+    ],
+    [
+     {
+      "class": 4,
+      "scfsi": 2,
+      "scalefactors": [
+       "0x1.111112p-10",
+       "0x1.111112p-10",
+       "0x1.111112p-10"
+      ]
+     },
+     {
+      "class": 4,
+      "scfsi": 2,
+      "scalefactors": [
+       "0x1.111112p-10",
+       "0x1.111112p-10",
+       "0x1.111112p-10"
+      ]
+     }
+    ],
+    [
+     {
+      "class": 0
+     },
+     {
+      "class": 0
+     }
+    ],
+    [
+     {
+      "class": 0
+     },
+     {
+      "class": 0
+     }
+    ]
+   ]
+  },
+  {
+   "offset": 7837,
+   "layer": 2,
+   "bands": 8,
+   "bound": 8,
+   "scale_info_bits": 140,
+   "subbands": [
+    [
+     {
+      "class": 12,
+      "scfsi": 2,
+      "scalefactors": [
+       "0x1.001002p-14",
+       "0x1.001002p-14",
+       "0x1.001002p-14"
+      ]
+     },
+     {
+      "class": 13,
+      "scfsi": 2,
+      "scalefactors": [
+       "0x1.0008p-15",
+       "0x1.0008p-15",
+       "0x1.0008p-15"
+      ]
+     }
+    ],
+    [
+     {
+      "class": 5,
+      "scfsi": 2,
+      "scalefactors": [
+       "0x1.a37bc8p-14",
+       "0x1.a37bc8p-14",
+       "0x1.a37bc8p-14"
+      ]
+     },
+     {
+      "class": 6,
+      "scfsi": 2,
+      "scalefactors": [
+       "0x1.9cd336p-11",
+       "0x1.9cd336p-11",
+       "0x1.9cd336p-11"
+      ]
+     }
+    ],
+    [
+     {
+      "class": 17,
+      "scfsi": 2,
+      "scalefactors": [
+       "0x1.0eea9cp-19",
+       "0x1.0eea9cp-19",
+       "0x1.0eea9cp-19"
+      ]
+     },
+     {
+      "class": 0
+     }
+    ],
+    [
+     {
+      "class": 18,
+      "scfsi": 2,
+      "scalefactors": [
+       "0x1.99999ap-20",
+       "0x1.99999ap-20",
+       "0x1.99999ap-20"
+      ]
+     },
+     {
+      "class": 18,
+      "scfsi": 2,
+      "scalefactors": [
+       "0x1.451988p-20",
+       "0x1.451988p-20",
+       "0x1.451988p-20"
+      ]
+     }
+    ],
+    [
+     {
+      "class": 7,
+      "scfsi": 2,
+      "scalefactors": [
+       "0x1.99931p-11",
+       "0x1.99931p-11",
+       "0x1.99931p-11"
+      ]
+     },
+     {
+      "class": 7,
+      "scfsi": 2,
+      "scalefactors": [
+       "0x1.99931p-11",
+       "0x1.99931p-11",
+       "0x1.99931p-11"
+      ]
+     }
+    ],
+    [
+     {
+      "class": 4,
+      "scfsi": 2,
+      "scalefactors": [
+       "0x1.111112p-10",
+       "0x1.111112p-10",
+       "0x1.111112p-10"
+      ]
+     },
+     {
+      "class": 4,
+      "scfsi": 2,
+      "scalefactors": [
+       "0x1.111112p-10",
+       "0x1.111112p-10",
+       "0x1.111112p-10"
+      ]
+     }
+    ],
+    [
+     {
+      "class": 0
+     },
+     {
+      "class": 0
+     }
+    ],
+    [
+     {
+      "class": 0
+     },
+     {
+      "class": 0
+     }
+    ]
+   ]
+  },
+  {
+   "offset": 8150,
+   "layer": 2,
+   "bands": 8,
+   "bound": 4,
+   "scale_info_bits": 234,
+   "subbands": [
+    [
+     {
+      "class": 11,
+      "scfsi": 2,
+      "scalefactors": [
+       "0x1.002004p-13",
+       "0x1.002004p-13",
+       "0x1.002004p-13"
+      ]
+     },
+     {
+      "class": 12,
+      "scfsi": 2,
+      "scalefactors": [
+       "0x1.001002p-14",
+       "0x1.001002p-14",
+       "0x1.001002p-14"
+      ]
+     }
+    ],
+    [
+     {
+      "class": 19,
+      "scfsi": 2,
+      "scalefactors": [
+       "0x1.1eb3b8p-11",
+       "0x1.1eb3b8p-11",
+       "0x1.1eb3b8p-11"
+      ]
+     },
+     {
+      "class": 4,
+      "scfsi": 1,
+      "scalefactors": [
+       "0x1.b1776p-9",
+       "0x1.b1776p-9",
+       "0x1.b1776p-8"
+      ]
+     }
+    ],
+    [
+     {
+      "class": 19,
+      "scfsi": 1,
+      "scalefactors": [
+       "0x1.1eb3b8p-21",
+       "0x1.1eb3b8p-21",
+       "0x1.1eb3b8p-11"
+      ]
+     },
+     {
+      "class": 19,
+      "scfsi": 1,
+      "scalefactors": [
+       "0x1.c71c72p-21",
+       "0x1.c71c72p-21",
+       "0x1.6938dp-12"
+      ]
+     }
+    ],
+    [
+     {
+      "class": 19,
+      "scfsi": 1,
+      "scalefactors": [
+       "0x1.6938dp-21",
+       "0x1.6938dp-21",
+       "0x1.1eb3b8p-12"
+      ]
+     },
+     {
+      "class": 19,
+      "scfsi": 0,
+      "scalefactors": [
+       "0x1.1eb3b8p-21",
+       "0x1.c71c72p-21",
+       "0x1.1eb3b8p-9"
+      ]
+     }
+    ],
+    [
+     {
+      "class": 7,
+      "scfsi": 2,
+      "scalefactors": [
+       "0x1.99931p-11",
+       "0x1.99931p-11",
+       "0x1.99931p-11"
+      ]
+     },
+     {
+      "class": 7,
+      "scfsi": 2,
+      "scalefactors": [
+       "0x1.99931p-11",
+       "0x1.99931p-11",
+       "0x1.99931p-11"
+      ]
+     }
+    ],
+    [
+     {
+      "class": 4,
+      "scfsi": 2,
+      "scalefactors": [
+       "0x1.111112p-10",
+       "0x1.111112p-10",
+       "0x1.111112p-10"
+      ]
+     },
+     {
+      "class": 4,
+      "scfsi": 2,
+      "scalefactors": [
+       "0x1.111112p-10",
+       "0x1.111112p-10",
+       "0x1.111112p-10"
+      ]
+     }
+    ],
+    [
+     {
+      "class": 4,
+      "scfsi": 1,
+      "scalefactors": [
+       "0x1.b1776p-22",
+       "0x1.b1776p-22",
+       "0x1.111112p-10"
+      ]
+     },
+     {
+      "class": 4,
+      "scfsi": 1,
+      "scalefactors": [
+       "0x1.111112p-21",
+       "0x1.111112p-21",
+       "0x1.111112p-11"
+      ]
+     }
+    ],
+    [
+     {
+      "class": 19,
+      "scfsi": 1,
+      "scalefactors": [
+       "0x1.c71c72p-22",
+       "0x1.c71c72p-22",
+       "0x1.6938dp-10"
+      ]
+     },
+     {
+      "class": 19,
+      "scfsi": 0,
+      "scalefactors": [
+       "0x1.c71c72p-22",
+       "0x1.6938dp-21",
+       "0x1.1eb3b8p-13"
+      ]
+     }
+    ]
+   ]
+  },
+  {
+   "offset": 8464,
+   "layer": 2,
+   "bands": 8,
+   "bound": 8,
+   "scale_info_bits": 210,
+   "subbands": [
+    [
+     {
+      "class": 6,
+      "scfsi": 3,
+      "scalefactors": [
+       "0x1.9cd336p-10",
+       "0x1.041042p-11",
+       "0x1.041042p-11"
+      ]
+     },
+     {
+      "class": 6,
+      "scfsi": 0,
+      "scalefactors": [
+       "0x1.47a8d4p-9",
+       "0x1.47a8d4p-12",
+       "0x1.47a8d4p-11"
+      ]
+     }
+    ],
+    [
+     {
+      "class": 5,
+      "scfsi": 2,
+      "scalefactors": [
+       "0x1.08421p-10",
+       "0x1.08421p-10",
+       "0x1.08421p-10"
+      ]
+     },
+     {
+      "class": 5,
+      "scfsi": 3,
+      "scalefactors": [
+       "0x1.a37bc8p-9",
+       "0x1.08421p-10",
+       "0x1.08421p-10"
+      ]
+     }
+    ],
+    [
+     {
+      "class": 4,
+      "scfsi": 2,
+      "scalefactors": [
+       "0x1.111112p-9",
+       "0x1.111112p-9",
+       "0x1.111112p-9"
+      ]
+     },
+     {
+      "class": 19,
+      "scfsi": 2,
+      "scalefactors": [
+       "0x1.1eb3b8p-8",
+       "0x1.1eb3b8p-8",
+       "0x1.1eb3b8p-8"
+      ]
+     }
+    ],
+    [
+     {
+      "class": 19,
+      "scfsi": 2,
+      "scalefactors": [
+       "0x1.c71c72p-9",
+       "0x1.c71c72p-9",
+       "0x1.c71c72p-9"
+      ]
+     },
+     {
+      "class": 19,
+      "scfsi": 2,
+      "scalefactors": [
+       "0x1.1eb3b8p-8",
+       "0x1.1eb3b8p-8",
+       "0x1.1eb3b8p-8"
+      ]
+     }
+    ],
+    [
+     {
+      "class": 19,
+      "scfsi": 2,
+      "scalefactors": [
+       "0x1.6938dp-9",
+       "0x1.6938dp-9",
+       "0x1.6938dp-9"
+      ]
+     },
+     {
+      "class": 19,
+      "scfsi": 2,
+      "scalefactors": [
+       "0x1.1eb3b8p-8",
+       "0x1.1eb3b8p-8",
+       "0x1.1eb3b8p-8"
+      ]
+     }
+    ],
+    [
+     {
+      "class": 19,
+      "scfsi": 3,
+      "scalefactors": [
+       "0x1.6938dp-8",
+       "0x1.1eb3b8p-9",
+       "0x1.1eb3b8p-9"
+      ]
+     },
+     {
+      "class": 19,
+      "scfsi": 2,
+      "scalefactors": [
+       "0x1.c71c72p-9",
+       "0x1.c71c72p-9",
+       "0x1.c71c72p-9"
+      ]
+     }
+    ],
+    [
+     {
+      "class": 19,
+      "scfsi": 2,
+      "scalefactors": [
+       "0x1.c71c72p-9",
+       "0x1.c71c72p-9",
+       "0x1.c71c72p-9"
+      ]
+     },
+     {
+      "class": 19,
+      "scfsi": 2,
+      "scalefactors": [
+       "0x1.6938dp-9",
+       "0x1.6938dp-9",
+       "0x1.6938dp-9"
+      ]
+     }
+    ],
+    [
+     {
+      "class": 19,
+      "scfsi": 2,
+      "scalefactors": [
+       "0x1.6938dp-9",
+       "0x1.6938dp-9",
+       "0x1.6938dp-9"
+      ]
+     },
+     {
+      "class": 19,
+      "scfsi": 2,
+      "scalefactors": [
+       "0x1.1eb3b8p-8",
+       "0x1.1eb3b8p-8",
+       "0x1.1eb3b8p-8"
+      ]
+     }
+    ]
+   ]
+  },
+  {
+   "offset": 8777,
+   "layer": 2,
+   "bands": 8,
+   "bound": 8,
+   "scale_info_bits": 270,
+   "subbands": [
+    [
+     {
+      "class": 6,
+      "scfsi": 0,
+      "scalefactors": [
+       "0x1.041042p-11",
+       "0x1.47a8d4p-11",
+       "0x1.9cd336p-8"
+      ]
+     },
+     {
+      "class": 6,
+      "scfsi": 1,
+      "scalefactors": [
+       "0x1.47a8d4p-11",
+       "0x1.47a8d4p-11",
+       "0x1.9cd336p-8"
+      ]
+     }
+    ],
+    [
+     {
+      "class": 4,
+      "scfsi": 1,
+      "scalefactors": [
+       "0x1.b1776p-10",
+       "0x1.b1776p-10",
+       "0x1.b1776p-7"
+      ]
+     },
+     {
+      "class": 4,
+      "scfsi": 0,
+      "scalefactors": [
+       "0x1.580adep-10",
+       "0x1.111112p-9",
+       "0x1.b1776p-7"
+      ]
+     }
+    ],
+    [
+     {
+      "class": 4,
+      "scfsi": 1,
+      "scalefactors": [
+       "0x1.111112p-9",
+       "0x1.111112p-9",
+       "0x1.111112p-7"
+      ]
+     },
+     {
+      "class": 4,
+      "scfsi": 0,
+      "scalefactors": [
+       "0x1.b1776p-10",
+       "0x1.111112p-9",
+       "0x1.b1776p-8"
+      ]
+     }
+    ],
+    [
+     {
+      "class": 19,
+      "scfsi": 1,
+      "scalefactors": [
+       "0x1.c71c72p-9",
+       "0x1.c71c72p-9",
+       "0x1.c71c72p-8"
+      ]
+     },
+     {
+      "class": 19,
+      "scfsi": 2,
+      "scalefactors": [
+       "0x1.6938dp-8",
+       "0x1.6938dp-8",
+       "0x1.6938dp-8"
+      ]
+     }
+    ],
+    [
+     {
+      "class": 19,
+      "scfsi": 1,
+      "scalefactors": [
+       "0x1.1eb3b8p-9",
+       "0x1.1eb3b8p-9",
+       "0x1.c71c72p-8"
+      ]
+     },
+     {
+      "class": 19,
+      "scfsi": 2,
+      "scalefactors": [
+       "0x1.6938dp-8",
+       "0x1.6938dp-8",
+       "0x1.6938dp-8"
+      ]
+     }
+    ],
+    [
+     {
+      "class": 19,
+      "scfsi": 2,
+      "scalefactors": [
+       "0x1.6938dp-8",
+       "0x1.6938dp-8",
+       "0x1.6938dp-8"
+      ]
+     },
+     {
+      "class": 19,
+      "scfsi": 1,
+      "scalefactors": [
+       "0x1.6938dp-9",
+       "0x1.6938dp-9",
+       "0x1.1eb3b8p-7"
+      ]
+     }
+    ],
+    [
+     {
+      "class": 19,
+      "scfsi": 2,
+      "scalefactors": [
+       "0x1.c71c72p-9",
+       "0x1.c71c72p-9",
+       "0x1.c71c72p-9"
+      ]
+     },
+     {
+      "class": 19,
+      "scfsi": 1,
+      "scalefactors": [
+       "0x1.1eb3b8p-9",
+       "0x1.1eb3b8p-9",
+       "0x1.1eb3b8p-8"
+      ]
+     }
+    ],
+    [
+     {
+      "class": 19,
+      "scfsi": 2,
+      "scalefactors": [
+       "0x1.1eb3b8p-8",
+       "0x1.1eb3b8p-8",
+       "0x1.1eb3b8p-8"
+      ]
+     },
+     {
+      "class": 19,
+      "scfsi": 0,
+      "scalefactors": [
+       "0x1.1eb3b8p-8",
+       "0x1.1eb3b8p-9",
+       "0x1.1eb3b8p-8"
+      ]
+     }
+    ]
+   ]
+  },
+  {
+   "offset": 9091,
+   "layer": 2,
+   "bands": 8,
+   "bound": 8,
+   "scale_info_bits": 186,
+   "subbands": [
+    [
+     {
+      "class": 6,
+      "scfsi": 2,
+      "scalefactors": [
+       "0x1.041042p-11",
+       "0x1.041042p-11",
+       "0x1.041042p-11"
+      ]
+     },
+     {
+      "class": 6,
+      "scfsi": 2,
+      "scalefactors": [
+       "0x1.47a8d4p-11",
+       "0x1.47a8d4p-11",
+       "0x1.47a8d4p-11"
+      ]
+     }
+    ],
+    [
+     {
+      "class": 5,
+      "scfsi": 2,
+      "scalefactors": [
+       "0x1.4cf1bep-10",
+       "0x1.4cf1bep-10",
+       "0x1.4cf1bep-10"
+      ]
+     },
+     {
+      "class": 5,
+      "scfsi": 2,
+      "scalefactors": [
+       "0x1.a37bc8p-11",
+       "0x1.a37bc8p-11",
+       "0x1.a37bc8p-11"
+      ]
+     }
+    ],
+    [
+     {
+      "class": 19,
+      "scfsi": 2,
+      "scalefactors": [
+       "0x1.6938dp-9",
+       "0x1.6938dp-9",
+       "0x1.6938dp-9"
+      ]
+     },
+     {
+      "class": 4,
+      "scfsi": 2,
+      "scalefactors": [
+       "0x1.580adep-9",
+       "0x1.580adep-9",
+       "0x1.580adep-9"
+      ]
+     }
+    ],
+    [
+     {
+      "class": 4,
+      "scfsi": 2,
+      "scalefactors": [
+       "0x1.b1776p-9",
+       "0x1.b1776p-9",
+       "0x1.b1776p-9"
+      ]
+     },
+     {
+      "class": 19,
+      "scfsi": 2,
+      "scalefactors": [
+       "0x1.c71c72p-9",
+       "0x1.c71c72p-9",
+       "0x1.c71c72p-9"
+      ]
+     }
+    ],
+    [
+     {
+      "class": 19,
+      "scfsi": 2,
+      "scalefactors": [
+       "0x1.c71c72p-9",
+       "0x1.c71c72p-9",
+       "0x1.c71c72p-9"
+      ]
+     },
+     {
+      "class": 19,
+      "scfsi": 2,
+      "scalefactors": [
+       "0x1.c71c72p-9",
+       "0x1.c71c72p-9",
+       "0x1.c71c72p-9"
+      ]
+     }
+    ],
+    [
+     {
+      "class": 19,
+      "scfsi": 2,
+      "scalefactors": [
+       "0x1.c71c72p-9",
+       "0x1.c71c72p-9",
+       "0x1.c71c72p-9"
+      ]
+     },
+     {
+      "class": 19,
+      "scfsi": 2,
+      "scalefactors": [
+       "0x1.c71c72p-9",
+       "0x1.c71c72p-9",
+       "0x1.c71c72p-9"
+      ]
+     }
+    ],
+    [
+     {
+      "class": 19,
+      "scfsi": 2,
+      "scalefactors": [
+       "0x1.6938dp-9",
+       "0x1.6938dp-9",
+       "0x1.6938dp-9"
+      ]
+     },
+     {
+      "class": 19,
+      "scfsi": 1,
+      "scalefactors": [
+       "0x1.6938dp-9",
+       "0x1.6938dp-9",
+       "0x1.c71c72p-9"
+      ]
+     }
+    ],
+    [
+     {
+      "class": 19,
+      "scfsi": 2,
+      "scalefactors": [
+       "0x1.6938dp-8",
+       "0x1.6938dp-8",
+       "0x1.6938dp-8"
+      ]
+     },
+     {
+      "class": 19,
+      "scfsi": 2,
+      "scalefactors": [
+       "0x1.1eb3b8p-8",
+       "0x1.1eb3b8p-8",
+       "0x1.1eb3b8p-8"
+      ]
+     }
+    ]
+   ]
+  },
+  {
+   "offset": 9404,
+   "layer": 2,
+   "bands": 8,
+   "bound": 8,
+   "scale_info_bits": 192,
+   "subbands": [
+    [
+     {
+      "class": 6,
+      "scfsi": 2,
+      "scalefactors": [
+       "0x1.47a8d4p-11",
+       "0x1.47a8d4p-11",
+       "0x1.47a8d4p-11"
+      ]
+     },
+     {
+      "class": 6,
+      "scfsi": 1,
+      "scalefactors": [
+       "0x1.041042p-12",
+       "0x1.041042p-12",
+       "0x1.041042p-11"
+      ]
+     }
+    ],
+    [
+     {
+      "class": 5,
+      "scfsi": 2,
+      "scalefactors": [
+       "0x1.a37bc8p-11",
+       "0x1.a37bc8p-11",
+       "0x1.a37bc8p-11"
+      ]
+     },
+     {
+      "class": 6,
+      "scfsi": 2,
+      "scalefactors": [
+       "0x1.47a8d4p-11",
+       "0x1.47a8d4p-11",
+       "0x1.47a8d4p-11"
+      ]
+     }
+    ],
+    [
+     {
+      "class": 19,
+      "scfsi": 2,
+      "scalefactors": [
+       "0x1.c71c72p-9",
+       "0x1.c71c72p-9",
+       "0x1.c71c72p-9"
+      ]
+     },
+     {
+      "class": 19,
+      "scfsi": 3,
+      "scalefactors": [
+       "0x1.1eb3b8p-8",
+       "0x1.6938dp-9",
+       "0x1.6938dp-9"
+      ]
+     }
+    ],
+    [
+     {
+      "class": 19,
+      "scfsi": 2,
+      "scalefactors": [
+       "0x1.6938dp-9",
+       "0x1.6938dp-9",
+       "0x1.6938dp-9"
+      ]
+     },
+     {
+      "class": 19,
+      "scfsi": 2,
+      "scalefactors": [
+       "0x1.c71c72p-9",
+       "0x1.c71c72p-9",
+       "0x1.c71c72p-9"
+      ]
+     }
+    ],
+    [
+     {
+      "class": 19,
+      "scfsi": 2,
+      "scalefactors": [
+       "0x1.c71c72p-9",
+       "0x1.c71c72p-9",
+       "0x1.c71c72p-9"
+      ]
+     },
+     {
+      "class": 19,
+      "scfsi": 2,
+      "scalefactors": [
+       "0x1.6938dp-9",
+       "0x1.6938dp-9",
+       "0x1.6938dp-9"
+      ]
+     }
+    ],
+    [
+     {
+      "class": 19,
+      "scfsi": 2,
+      "scalefactors": [
+       "0x1.c71c72p-9",
+       "0x1.c71c72p-9",
+       "0x1.c71c72p-9"
+      ]
+     },
+     {
+      "class": 19,
+      "scfsi": 2,
+      "scalefactors": [
+       "0x1.c71c72p-9",
+       "0x1.c71c72p-9",
+       "0x1.c71c72p-9"
+      ]
+     }
+    ],
+    [
+     {
+      "class": 19,
+      "scfsi": 2,
+      "scalefactors": [
+       "0x1.c71c72p-9",
+       "0x1.c71c72p-9",
+       "0x1.c71c72p-9"
+      ]
+     },
+     {
+      "class": 19,
+      "scfsi": 2,
+      "scalefactors": [
+       "0x1.c71c72p-9",
+       "0x1.c71c72p-9",
+       "0x1.c71c72p-9"
+      ]
+     }
+    ],
+    [
+     {
+      "class": 19,
+      "scfsi": 2,
+      "scalefactors": [
+       "0x1.c71c72p-9",
+       "0x1.c71c72p-9",
+       "0x1.c71c72p-9"
+      ]
+     },
+     {
+      "class": 19,
+      "scfsi": 2,
+      "scalefactors": [
+       "0x1.c71c72p-9",
+       "0x1.c71c72p-9",
+       "0x1.c71c72p-9"
+      ]
+     }
+    ]
+   ]
+  },
+  {
+   "offset": 9718,
+   "layer": 2,
+   "bands": 8,
+   "bound": 8,
+   "scale_info_bits": 210,
+   "subbands": [
+    [
+     {
+      "class": 6,
+      "scfsi": 2,
+      "scalefactors": [
+       "0x1.041042p-11",
+       "0x1.041042p-11",
+       "0x1.041042p-11"
+      ]
+     },
+     {
+      "class": 6,
+      "scfsi": 2,
+      "scalefactors": [
+       "0x1.47a8d4p-11",
+       "0x1.47a8d4p-11",
+       "0x1.47a8d4p-11"
+      ]
+     }
+    ],
+    [
+     {
+      "class": 5,
+      "scfsi": 2,
+      "scalefactors": [
+       "0x1.4cf1bep-10",
+       "0x1.4cf1bep-10",
+       "0x1.4cf1bep-10"
+      ]
+     },
+     {
+      "class": 5,
+      "scfsi": 1,
+      "scalefactors": [
+       "0x1.a37bc8p-11",
+       "0x1.a37bc8p-11",
+       "0x1.4cf1bep-10"
+      ]
+     }
+    ],
+    [
+     {
+      "class": 4,
+      "scfsi": 2,
+      "scalefactors": [
+       "0x1.111112p-9",
+       "0x1.111112p-9",
+       "0x1.111112p-9"
+      ]
+     },
+     {
+      "class": 19,
+      "scfsi": 2,
+      "scalefactors": [
+       "0x1.c71c72p-9",
+       "0x1.c71c72p-9",
+       "0x1.c71c72p-9"
+      ]
+     }
+    ],
+    [
+     {
+      "class": 19,
+      "scfsi": 2,
+      "scalefactors": [
+       "0x1.c71c72p-9",
+       "0x1.c71c72p-9",
+       "0x1.c71c72p-9"
+      ]
+     },
+     {
+      "class": 19,
+      "scfsi": 3,
+      "scalefactors": [
+       "0x1.1eb3b8p-8",
+       "0x1.1eb3b8p-9",
+       "0x1.1eb3b8p-9"
+      ]
+     }
+    ],
+    [
+     {
+      "class": 19,
+      "scfsi": 2,
+      "scalefactors": [
+       "0x1.6938dp-9",
+       "0x1.6938dp-9",
+       "0x1.6938dp-9"
+      ]
+     },
+     {
+      "class": 19,
+      "scfsi": 2,
+      "scalefactors": [
+       "0x1.1eb3b8p-8",
+       "0x1.1eb3b8p-8",
+       "0x1.1eb3b8p-8"
+      ]
+     }
+    ],
+    [
+     {
+      "class": 19,
+      "scfsi": 2,
+      "scalefactors": [
+       "0x1.c71c72p-9",
+       "0x1.c71c72p-9",
+       "0x1.c71c72p-9"
+      ]
+     },
+     {
+      "class": 19,
+      "scfsi": 3,
+      "scalefactors": [
+       "0x1.c71c72p-10",
+       "0x1.c71c72p-9",
+       "0x1.c71c72p-9"
+      ]
+     }
+    ],
+    [
+     {
+      "class": 19,
+      "scfsi": 1,
+      "scalefactors": [
+       "0x1.1eb3b8p-9",
+       "0x1.1eb3b8p-9",
+       "0x1.1eb3b8p-8"
+      ]
+     },
+     {
+      "class": 19,
+      "scfsi": 2,
+      "scalefactors": [
+       "0x1.c71c72p-9",
+       "0x1.c71c72p-9",
+       "0x1.c71c72p-9"
+      ]
+     }
+    ],
+    [
+     {
+      "class": 19,
+      "scfsi": 3,
+      "scalefactors": [
+       "0x1.c71c72p-9",
+       "0x1.6938dp-9",
+       "0x1.6938dp-9"
+      ]
+     },
+     {
+      "class": 19,
+      "scfsi": 2,
+      "scalefactors": [
+       "0x1.c71c72p-9",
+       "0x1.c71c72p-9",
+       "0x1.c71c72p-9"
+      ]
+     }
+    ]
+   ]
+  },
+  {
+   "offset": 10031,
+   "layer": 2,
+   "bands": 8,
+   "bound": 8,
+   "scale_info_bits": 186,
+   "subbands": [
+    [
+     {
+      "class": 7,
+      "scfsi": 2,
+      "scalefactors": [
+       "0x1.020408p-12",
+       "0x1.020408p-12",
+       "0x1.020408p-12"
+      ]
+     },
+     {
+      "class": 6,
+      "scfsi": 2,
+      "scalefactors": [
+       "0x1.9cd336p-12",
+       "0x1.9cd336p-12",
+       "0x1.9cd336p-12"
+      ]
+     }
+    ],
+    [
+     {
+      "class": 5,
+      "scfsi": 2,
+      "scalefactors": [
+       "0x1.4cf1bep-10",
+       "0x1.4cf1bep-10",
+       "0x1.4cf1bep-10"
+      ]
+     },
+     {
+      "class": 5,
+      "scfsi": 2,
+      "scalefactors": [
+       "0x1.08421p-10",
+       "0x1.08421p-10",
+       "0x1.08421p-10"
+      ]
+     }
+    ],
+    [
+     {
+      "class": 19,
+      "scfsi": 2,
+      "scalefactors": [
+       "0x1.c71c72p-9",
+       "0x1.c71c72p-9",
+       "0x1.c71c72p-9"
+      ]
+     },
+     {
+      "class": 19,
+      "scfsi": 2,
+      "scalefactors": [
+       "0x1.6938dp-9",
+       "0x1.6938dp-9",
+       "0x1.6938dp-9"
+      ]
+     }
+    ],
+    [
+     {
+      "class": 19,
+      "scfsi": 2,
+      "scalefactors": [
+       "0x1.1eb3b8p-8",
+       "0x1.1eb3b8p-8",
+       "0x1.1eb3b8p-8"
+      ]
+     },
+     {
+      "class": 19,
+      "scfsi": 2,
+      "scalefactors": [
+       "0x1.c71c72p-9",
+       "0x1.c71c72p-9",
+       "0x1.c71c72p-9"
+      ]
+     }
+    ],
+    [
+     {
+      "class": 19,
+      "scfsi": 1,
+      "scalefactors": [
+       "0x1.6938dp-9",
+       "0x1.6938dp-9",
+       "0x1.1eb3b8p-8"
+      ]
+     },
+     {
+      "class": 19,
+      "scfsi": 2,
+      "scalefactors": [
+       "0x1.1eb3b8p-8",
+       "0x1.1eb3b8p-8",
+       "0x1.1eb3b8p-8"
+      ]
+     }
+    ],
+    [
+     {
+      "class": 19,
+      "scfsi": 2,
+      "scalefactors": [
+       "0x1.1eb3b8p-8",
+       "0x1.1eb3b8p-8",
+       "0x1.1eb3b8p-8"
+      ]
+     },
+     {
+      "class": 19,
+      "scfsi": 2,
+      "scalefactors": [
+       "0x1.6938dp-9",
+       "0x1.6938dp-9",
+       "0x1.6938dp-9"
+      ]
+     }
+    ],
+    [
+     {
+      "class": 19,
+      "scfsi": 2,
+      "scalefactors": [
+       "0x1.1eb3b8p-8",
+       "0x1.1eb3b8p-8",
+       "0x1.1eb3b8p-8"
+      ]
+     },
+     {
+      "class": 19,
+      "scfsi": 2,
+      "scalefactors": [
+       "0x1.c71c72p-9",
+       "0x1.c71c72p-9",
+       "0x1.c71c72p-9"
+      ]
+     }
+    ],
+    [
+     {
+      "class": 19,
+      "scfsi": 2,
+      "scalefactors": [
+       "0x1.c71c72p-9",
+       "0x1.c71c72p-9",
+       "0x1.c71c72p-9"
+      ]
+     },
+     {
+      "class": 19,
+      "scfsi": 2,
+      "scalefactors": [
+       "0x1.6938dp-9",
+       "0x1.6938dp-9",
+       "0x1.6938dp-9"
+      ]
+     }
+    ]
+   ]
+  },
+  {
+   "offset": 10344,
+   "layer": 2,
+   "bands": 8,
+   "bound": 8,
+   "scale_info_bits": 264,
+   "subbands": [
+    [
+     {
+      "class": 5,
+      "scfsi": 0,
+      "scalefactors": [
+       "0x1.4cf1bep-11",
+       "0x1.4cf1bep-10",
+       "0x1.4cf1bep-7"
+      ]
+     },
+     {
+      "class": 6,
+      "scfsi": 0,
+      "scalefactors": [
+       "0x1.9cd336p-12",
+       "0x1.041042p-11",
+       "0x1.47a8d4p-8"
+      ]
+     }
+    ],
+    [
+     {
+      "class": 5,
+      "scfsi": 1,
+      "scalefactors": [
+       "0x1.08421p-10",
+       "0x1.08421p-10",
+       "0x1.4cf1bep-7"
+      ]
+     },
+     {
+      "class": 5,
+      "scfsi": 0,
+      "scalefactors": [
+       "0x1.08421p-10",
+       "0x1.4cf1bep-10",
+       "0x1.08421p-7"
+      ]
+     }
+    ],
+    [
+     {
+      "class": 19,
+      "scfsi": 3,
+      "scalefactors": [
+       "0x1.c71c72p-10",
+       "0x1.6938dp-8",
+       "0x1.6938dp-8"
+      ]
+     },
+     {
+      "class": 19,
+      "scfsi": 1,
+      "scalefactors": [
+       "0x1.6938dp-9",
+       "0x1.6938dp-9",
+       "0x1.6938dp-7"
+      ]
+     }
+    ],
+    [
+     {
+      "class": 19,
+      "scfsi": 0,
+      "scalefactors": [
+       "0x1.6938dp-9",
+       "0x1.c71c72p-9",
+       "0x1.c71c72p-8"
+      ]
+     },
+     {
+      "class": 19,
+      "scfsi": 2,
+      "scalefactors": [
+       "0x1.1eb3b8p-8",
+       "0x1.1eb3b8p-8",
+       "0x1.1eb3b8p-8"
+      ]
+     }
+    ],
+    [
+     {
+      "class": 19,
+      "scfsi": 2,
+      "scalefactors": [
+       "0x1.1eb3b8p-8",
+       "0x1.1eb3b8p-8",
+       "0x1.1eb3b8p-8"
+      ]
+     },
+     {
+      "class": 19,
+      "scfsi": 1,
+      "scalefactors": [
+       "0x1.1eb3b8p-8",
+       "0x1.1eb3b8p-8",
+       "0x1.1eb3b8p-7"
+      ]
+     }
+    ],
+    [
+     {
+      "class": 19,
+      "scfsi": 1,
+      "scalefactors": [
+       "0x1.c71c72p-9",
+       "0x1.c71c72p-9",
+       "0x1.c71c72p-8"
+      ]
+     },
+     {
+      "class": 19,
+      "scfsi": 1,
+      "scalefactors": [
+       "0x1.1eb3b8p-8",
+       "0x1.1eb3b8p-8",
+       "0x1.c71c72p-8"
+      ]
+     }
+    ],
+    [
+     {
+      "class": 19,
+      "scfsi": 2,
+      "scalefactors": [
+       "0x1.c71c72p-9",
+       "0x1.c71c72p-9",
+       "0x1.c71c72p-9"
+      ]
+     },
+     {
+      "class": 19,
+      "scfsi": 2,
+      "scalefactors": [
+       "0x1.1eb3b8p-8",
+       "0x1.1eb3b8p-8",
+       "0x1.1eb3b8p-8"
+      ]
+     }
+    ],
+    [
+     {
+      "class": 19,
+      "scfsi": 2,
+      "scalefactors": [
+       "0x1.1eb3b8p-8",
+       "0x1.1eb3b8p-8",
+       "0x1.1eb3b8p-8"
+      ]
+     },
+     {
+      "class": 19,
+      "scfsi": 2,
+      "scalefactors": [
+       "0x1.1eb3b8p-8",
+       "0x1.1eb3b8p-8",
+       "0x1.1eb3b8p-8"
+      ]
+     }
+    ]
+   ]
+  },
+  {
+   "offset": 10658,
+   "layer": 2,
+   "bands": 8,
+   "bound": 8,
+   "scale_info_bits": 204,
+   "subbands": [
+    [
+     {
+      "class": 6,
+      "scfsi": 2,
+      "scalefactors": [
+       "0x1.041042p-11",
+       "0x1.041042p-11",
+       "0x1.041042p-11"
+      ]
+     },
+     {
+      "class": 6,
+      "scfsi": 2,
+      "scalefactors": [
+       "0x1.47a8d4p-11",
+       "0x1.47a8d4p-11",
+       "0x1.47a8d4p-11"
+      ]
+     }
+    ],
+    [
+     {
+      "class": 6,
+      "scfsi": 3,
+      "scalefactors": [
+       "0x1.47a8d4p-12",
+       "0x1.47a8d4p-11",
+       "0x1.47a8d4p-11"
+      ]
+     },
+     {
+      "class": 5,
+      "scfsi": 2,
+      "scalefactors": [
+       "0x1.08421p-10",
+       "0x1.08421p-10",
+       "0x1.08421p-10"
+      ]
+     }
+    ],
+    [
+     {
+      "class": 19,
+      "scfsi": 2,
+      "scalefactors": [
+       "0x1.1eb3b8p-8",
+       "0x1.1eb3b8p-8",
+       "0x1.1eb3b8p-8"
+      ]
+     },
+     {
+      "class": 19,
+      "scfsi": 2,
+      "scalefactors": [
+       "0x1.c71c72p-9",
+       "0x1.c71c72p-9",
+       "0x1.c71c72p-9"
+      ]
+     }
+    ],
+    [
+     {
+      "class": 19,
+      "scfsi": 2,
+      "scalefactors": [
+       "0x1.c71c72p-9",
+       "0x1.c71c72p-9",
+       "0x1.c71c72p-9"
+      ]
+     },
+     {
+      "class": 19,
+      "scfsi": 2,
+      "scalefactors": [
+       "0x1.c71c72p-9",
+       "0x1.c71c72p-9",
+       "0x1.c71c72p-9"
+      ]
+     }
+    ],
+    [
+     {
+      "class": 19,
+      "scfsi": 3,
+      "scalefactors": [
+       "0x1.c71c72p-10",
+       "0x1.c71c72p-9",
+       "0x1.c71c72p-9"
+      ]
+     },
+     {
+      "class": 19,
+      "scfsi": 1,
+      "scalefactors": [
+       "0x1.6938dp-9",
+       "0x1.6938dp-9",
+       "0x1.c71c72p-9"
+      ]
+     }
+    ],
+    [
+     {
+      "class": 19,
+      "scfsi": 2,
+      "scalefactors": [
+       "0x1.1eb3b8p-8",
+       "0x1.1eb3b8p-8",
+       "0x1.1eb3b8p-8"
+      ]
+     },
+     {
+      "class": 19,
+      "scfsi": 2,
+      "scalefactors": [
+       "0x1.c71c72p-9",
+       "0x1.c71c72p-9",
+       "0x1.c71c72p-9"
+      ]
+     }
+    ],
+    [
+     {
+      "class": 19,
+      "scfsi": 1,
+      "scalefactors": [
+       "0x1.6938dp-9",
+       "0x1.6938dp-9",
+       "0x1.c71c72p-9"
+      ]
+     },
+     {
+      "class": 19,
+      "scfsi": 2,
+      "scalefactors": [
+       "0x1.c71c72p-9",
+       "0x1.c71c72p-9",
+       "0x1.c71c72p-9"
+      ]
+     }
+    ],
+    [
+     {
+      "class": 19,
+      "scfsi": 2,
+      "scalefactors": [
+       "0x1.1eb3b8p-8",
+       "0x1.1eb3b8p-8",
+       "0x1.1eb3b8p-8"
+      ]
+     },
+     {
+      "class": 19,
+      "scfsi": 2,
+      "scalefactors": [
+       "0x1.c71c72p-9",
+       "0x1.c71c72p-9",
+       "0x1.c71c72p-9"
+      ]
+     }
+    ]
+   ]
+  },
+  {
+   "offset": 10971,
+   "layer": 2,
+   "bands": 8,
+   "bound": 8,
+   "scale_info_bits": 180,
+   "subbands": [
+    [
+     {
+      "class": 6,
+      "scfsi": 2,
+      "scalefactors": [
+       "0x1.9cd336p-12",
+       "0x1.9cd336p-12",
+       "0x1.9cd336p-12"
+      ]
+     },
+     {
+      "class": 6,
+      "scfsi": 2,
+      "scalefactors": [
+       "0x1.041042p-11",
+       "0x1.041042p-11",
+       "0x1.041042p-11"
+      ]
+     }
+    ],
+    [
+     {
+      "class": 6,
+      "scfsi": 2,
+      "scalefactors": [
+       "0x1.041042p-11",
+       "0x1.041042p-11",
+       "0x1.041042p-11"
+      ]
+     },
+     {
+      "class": 5,
+      "scfsi": 2,
+      "scalefactors": [
+       "0x1.4cf1bep-10",
+       "0x1.4cf1bep-10",
+       "0x1.4cf1bep-10"
+      ]
+     }
+    ],
+    [
+     {
+      "class": 19,
+      "scfsi": 2,
+      "scalefactors": [
+       "0x1.6938dp-9",
+       "0x1.6938dp-9",
+       "0x1.6938dp-9"
+      ]
+     },
+     {
+      "class": 19,
+      "scfsi": 2,
+      "scalefactors": [
+       "0x1.6938dp-9",
+       "0x1.6938dp-9",
+       "0x1.6938dp-9"
+      ]
+     }
+    ],
+    [
+     {
+      "class": 19,
+      "scfsi": 2,
+      "scalefactors": [
+       "0x1.6938dp-9",
+       "0x1.6938dp-9",
+       "0x1.6938dp-9"
+      ]
+     },
+     {
+      "class": 19,
+      "scfsi": 2,
+      "scalefactors": [
+       "0x1.c71c72p-9",
+       "0x1.c71c72p-9",
+       "0x1.c71c72p-9"
+      ]
+     }
+    ],
+    [
+     {
+      "class": 4,
+      "scfsi": 2,
+      "scalefactors": [
+       "0x1.111112p-9",
+       "0x1.111112p-9",
+       "0x1.111112p-9"
+      ]
+     },
+     {
+      "class": 19,
+      "scfsi": 2,
+      "scalefactors": [
+       "0x1.c71c72p-9",
+       "0x1.c71c72p-9",
+       "0x1.c71c72p-9"
+      ]
+     }
+    ],
+    [
+     {
+      "class": 19,
+      "scfsi": 2,
+      "scalefactors": [
+       "0x1.c71c72p-9",
+       "0x1.c71c72p-9",
+       "0x1.c71c72p-9"
+      ]
+     },
+     {
+      "class": 19,
+      "scfsi": 2,
+      "scalefactors": [
+       "0x1.6938dp-9",
+       "0x1.6938dp-9",
+       "0x1.6938dp-9"
+      ]
+     }
+    ],
+    [
+     {
+      "class": 19,
+      "scfsi": 2,
+      "scalefactors": [
+       "0x1.c71c72p-9",
+       "0x1.c71c72p-9",
+       "0x1.c71c72p-9"
+      ]
+     },
+     {
+      "class": 19,
+      "scfsi": 2,
+      "scalefactors": [
+       "0x1.c71c72p-9",
+       "0x1.c71c72p-9",
+       "0x1.c71c72p-9"
+      ]
+     }
+    ],
+    [
+     {
+      "class": 19,
+      "scfsi": 2,
+      "scalefactors": [
+       "0x1.c71c72p-9",
+       "0x1.c71c72p-9",
+       "0x1.c71c72p-9"
+      ]
+     },
+     {
+      "class": 19,
+      "scfsi": 2,
+      "scalefactors": [
+       "0x1.c71c72p-9",
+       "0x1.c71c72p-9",
+       "0x1.c71c72p-9"
+      ]
+     }
+    ]
+   ]
+  },
+  {
+   "offset": 11285,
+   "layer": 2,
+   "bands": 8,
+   "bound": 8,
+   "scale_info_bits": 204,
+   "subbands": [
+    [
+     {
+      "class": 6,
+      "scfsi": 2,
+      "scalefactors": [
+       "0x1.041042p-11",
+       "0x1.041042p-11",
+       "0x1.041042p-11"
+      ]
+     },
+     {
+      "class": 6,
+      "scfsi": 2,
+      "scalefactors": [
+       "0x1.041042p-11",
+       "0x1.041042p-11",
+       "0x1.041042p-11"
+      ]
+     }
+    ],
+    [
+     {
+      "class": 5,
+      "scfsi": 2,
+      "scalefactors": [
+       "0x1.08421p-10",
+       "0x1.08421p-10",
+       "0x1.08421p-10"
+      ]
+     },
+     {
+      "class": 5,
+      "scfsi": 2,
+      "scalefactors": [
+       "0x1.08421p-10",
+       "0x1.08421p-10",
+       "0x1.08421p-10"
+      ]
+     }
+    ],
+    [
+     {
+      "class": 19,
+      "scfsi": 0,
+      "scalefactors": [
+       "0x1.c71c72p-10",
+       "0x1.6938dp-9",
+       "0x1.6938dp-8"
+      ]
+     },
+     {
+      "class": 4,
+      "scfsi": 2,
+      "scalefactors": [
+       "0x1.580adep-9",
+       "0x1.580adep-9",
+       "0x1.580adep-9"
+      ]
+     }
+    ],
+    [
+     {
+      "class": 19,
+      "scfsi": 2,
+      "scalefactors": [
+       "0x1.c71c72p-9",
+       "0x1.c71c72p-9",
+       "0x1.c71c72p-9"
+      ]
+     },
+     {
+      "class": 19,
+      "scfsi": 3,
+      "scalefactors": [
+       "0x1.6938dp-10",
+       "0x1.1eb3b8p-8",
+       "0x1.1eb3b8p-8"
+      ]
+     }
+    ],
+    [
+     {
+      "class": 19,
+      "scfsi": 2,
+      "scalefactors": [
+       "0x1.c71c72p-9",
+       "0x1.c71c72p-9",
+       "0x1.c71c72p-9"
+      ]
+     },
+     {
+      "class": 19,
+      "scfsi": 2,
+      "scalefactors": [
+       "0x1.c71c72p-9",
+       "0x1.c71c72p-9",
+       "0x1.c71c72p-9"
+      ]
+     }
+    ],
+    [
+     {
+      "class": 19,
+      "scfsi": 2,
+      "scalefactors": [
+       "0x1.c71c72p-9",
+       "0x1.c71c72p-9",
+       "0x1.c71c72p-9"
+      ]
+     },
+     {
+      "class": 19,
+      "scfsi": 2,
+      "scalefactors": [
+       "0x1.c71c72p-9",
+       "0x1.c71c72p-9",
+       "0x1.c71c72p-9"
+      ]
+     }
+    ],
+    [
+     {
+      "class": 19,
+      "scfsi": 2,
+      "scalefactors": [
+       "0x1.6938dp-9",
+       "0x1.6938dp-9",
+       "0x1.6938dp-9"
+      ]
+     },
+     {
+      "class": 19,
+      "scfsi": 2,
+      "scalefactors": [
+       "0x1.c71c72p-9",
+       "0x1.c71c72p-9",
+       "0x1.c71c72p-9"
+      ]
+     }
+    ],
+    [
+     {
+      "class": 19,
+      "scfsi": 2,
+      "scalefactors": [
+       "0x1.1eb3b8p-8",
+       "0x1.1eb3b8p-8",
+       "0x1.1eb3b8p-8"
+      ]
+     },
+     {
+      "class": 19,
+      "scfsi": 3,
+      "scalefactors": [
+       "0x1.c71c72p-9",
+       "0x1.1eb3b8p-9",
+       "0x1.1eb3b8p-9"
+      ]
+     }
+    ]
+   ]
+  },
+  {
+   "offset": 11598,
+   "layer": 2,
+   "bands": 8,
+   "bound": 8,
+   "scale_info_bits": 192,
+   "subbands": [
+    [
+     {
+      "class": 6,
+      "scfsi": 2,
+      "scalefactors": [
+       "0x1.9cd336p-12",
+       "0x1.9cd336p-12",
+       "0x1.9cd336p-12"
+      ]
+     },
+     {
+      "class": 6,
+      "scfsi": 2,
+      "scalefactors": [
+       "0x1.47a8d4p-11",
+       "0x1.47a8d4p-11",
+       "0x1.47a8d4p-11"
+      ]
+     }
+    ],
+    [
+     {
+      "class": 5,
+      "scfsi": 2,
+      "scalefactors": [
+       "0x1.08421p-10",
+       "0x1.08421p-10",
+       "0x1.08421p-10"
+      ]
+     },
+     {
+      "class": 6,
+      "scfsi": 0,
+      "scalefactors": [
+       "0x1.47a8d4p-12",
+       "0x1.47a8d4p-11",
+       "0x1.47a8d4p-12"
+      ]
+     }
+    ],
+    [
+     {
+      "class": 19,
+      "scfsi": 2,
+      "scalefactors": [
+       "0x1.c71c72p-9",
+       "0x1.c71c72p-9",
+       "0x1.c71c72p-9"
+      ]
+     },
+     {
+      "class": 19,
+      "scfsi": 2,
+      "scalefactors": [
+       "0x1.6938dp-9",
+       "0x1.6938dp-9",
+       "0x1.6938dp-9"
+      ]
+     }
+    ],
+    [
+     {
+      "class": 19,
+      "scfsi": 2,
+      "scalefactors": [
+       "0x1.c71c72p-9",
+       "0x1.c71c72p-9",
+       "0x1.c71c72p-9"
+      ]
+     },
+     {
+      "class": 19,
+      "scfsi": 2,
+      "scalefactors": [
+       "0x1.1eb3b8p-8",
+       "0x1.1eb3b8p-8",
+       "0x1.1eb3b8p-8"
+      ]
+     }
+    ],
+    [
+     {
+      "class": 19,
+      "scfsi": 2,
+      "scalefactors": [
+       "0x1.c71c72p-9",
+       "0x1.c71c72p-9",
+       "0x1.c71c72p-9"
+      ]
+     },
+     {
+      "class": 19,
+      "scfsi": 2,
+      "scalefactors": [
+       "0x1.c71c72p-9",
+       "0x1.c71c72p-9",
+       "0x1.c71c72p-9"
+      ]
+     }
+    ],
+    [
+     {
+      "class": 19,
+      "scfsi": 2,
+      "scalefactors": [
+       "0x1.c71c72p-9",
+       "0x1.c71c72p-9",
+       "0x1.c71c72p-9"
+      ]
+     },
+     {
+      "class": 19,
+      "scfsi": 2,
+      "scalefactors": [
+       "0x1.6938dp-9",
+       "0x1.6938dp-9",
+       "0x1.6938dp-9"
+      ]
+     }
+    ],
+    [
+     {
+      "class": 19,
+      "scfsi": 2,
+      "scalefactors": [
+       "0x1.c71c72p-9",
+       "0x1.c71c72p-9",
+       "0x1.c71c72p-9"
+      ]
+     },
+     {
+      "class": 19,
+      "scfsi": 2,
+      "scalefactors": [
+       "0x1.1eb3b8p-8",
+       "0x1.1eb3b8p-8",
+       "0x1.1eb3b8p-8"
+      ]
+     }
+    ],
+    [
+     {
+      "class": 19,
+      "scfsi": 2,
+      "scalefactors": [
+       "0x1.6938dp-9",
+       "0x1.6938dp-9",
+       "0x1.6938dp-9"
+      ]
+     },
+     {
+      "class": 19,
+      "scfsi": 2,
+      "scalefactors": [
+       "0x1.c71c72p-9",
+       "0x1.c71c72p-9",
+       "0x1.c71c72p-9"
+      ]
+     }
+    ]
+   ]
+  },
+  {
+   "offset": 11912,
+   "layer": 2,
+   "bands": 8,
+   "bound": 8,
+   "scale_info_bits": 348,
+   "subbands": [
+    [
+     {
+      "class": 5,
+      "scfsi": 0,
+      "scalefactors": [
+       "0x1.08421p-10",
+       "0x1.4cf1bep-9",
+       "0x1.a37bc8p-11"
+      ]
+     },
+     {
+      "class": 5,
+      "scfsi": 0,
+      "scalefactors": [
+       "0x1.a37bc8p-11",
+       "0x1.4cf1bep-9",
+       "0x1.08421p-10"
+      ]
+     }
+    ],
+    [
+     {
+      "class": 4,
+      "scfsi": 0,
+      "scalefactors": [
+       "0x1.111112p-9",
+       "0x1.b1776p-8",
+       "0x1.580adep-10"
+      ]
+     },
+     {
+      "class": 5,
+      "scfsi": 0,
+      "scalefactors": [
+       "0x1.4cf1bep-11",
+       "0x1.a37bc8p-9",
+       "0x1.4cf1bep-11"
+      ]
+     }
+    ],
+    [
+     {
+      "class": 19,
+      "scfsi": 0,
+      "scalefactors": [
+       "0x1.c71c72p-10",
+       "0x1.c71c72p-8",
+       "0x1.6938dp-9"
+      ]
+     },
+     {
+      "class": 19,
+      "scfsi": 0,
+      "scalefactors": [
+       "0x1.6938dp-9",
+       "0x1.6938dp-8",
+       "0x1.1eb3b8p-9"
+      ]
+     }
+    ],
+    [
+     {
+      "class": 19,
+      "scfsi": 0,
+      "scalefactors": [
+       "0x1.6938dp-9",
+       "0x1.1eb3b8p-7",
+       "0x1.6938dp-9"
+      ]
+     },
+     {
+      "class": 19,
+      "scfsi": 0,
+      "scalefactors": [
+       "0x1.c71c72p-10",
+       "0x1.6938dp-7",
+       "0x1.1eb3b8p-8"
+      ]
+     }
+    ],
+    [
+     {
+      "class": 19,
+      "scfsi": 0,
+      "scalefactors": [
+       "0x1.1eb3b8p-9",
+       "0x1.1eb3b8p-8",
+       "0x1.1eb3b8p-9"
+      ]
+     },
+     {
+      "class": 19,
+      "scfsi": 3,
+      "scalefactors": [
+       "0x1.6938dp-9",
+       "0x1.6938dp-8",
+       "0x1.6938dp-8"
+      ]
+     }
+    ],
+    [
+     {
+      "class": 19,
+      "scfsi": 0,
+      "scalefactors": [
+       "0x1.c71c72p-10",
+       "0x1.1eb3b8p-7",
+       "0x1.6938dp-9"
+      ]
+     },
+     {
+      "class": 19,
+      "scfsi": 0,
+      "scalefactors": [
+       "0x1.6938dp-9",
+       "0x1.1eb3b8p-7",
+       "0x1.1eb3b8p-9"
+      ]
+     }
+    ],
+    [
+     {
+      "class": 19,
+      "scfsi": 2,
+      "scalefactors": [
+       "0x1.1eb3b8p-8",
+       "0x1.1eb3b8p-8",
+       "0x1.1eb3b8p-8"
+      ]
+     },
+     {
+      "class": 19,
+      "scfsi": 3,
+      "scalefactors": [
+       "0x1.6938dp-9",
+       "0x1.c71c72p-8",
+       "0x1.c71c72p-8"
+      ]
+     }
+    ],
+    [
+     {
+      "class": 19,
+      "scfsi": 0,
+      "scalefactors": [
+       "0x1.c71c72p-10",
+       "0x1.6938dp-8",
+       "0x1.6938dp-9"
+      ]
+     },
+     {
+      "class": 19,
+      "scfsi": 0,
+      "scalefactors": [
+       "0x1.6938dp-9",
+       "0x1.c71c72p-8",
+       "0x1.c71c72p-9"
+      ]
+     }
+    ]
+   ]
+  }
+ ],
+ "vbr_header": null,
+ "detected_encoder": null,
+ "mp3guessenc_encoder_string": null,
+ "mp3guessenc_stream": {
+  "histogram": {
+   "96": [
+    39,
+    "100.0"
+   ]
+  },
+  "Length": "0:00:01.019",
+  "Data rate": "96.0 kbps",
+  "Number of frames": "39"
+ },
+ "mp3guessenc_guess": null,
+ "enhancement": null,
+ "statistics": {
+  "Statistics/Channel Modes": "2 modes",
+  "Statistics/Channel Modes/Stereo": "38 frames (97.4%)",
+  "Statistics/Channel Modes/Joint stereo": "1 frame (2.6%)",
+  "Statistics/Stereo Coding": "39 frames",
+  "Statistics/Stereo Coding/Left/right stereo": "38 frames (97.4%)",
+  "Statistics/Stereo Coding/Intensity stereo": "1 frame (2.6%)",
+  "Statistics/Intensity Stereo Bounds": "1 frame",
+  "Statistics/Intensity Stereo Bounds/Bands 4 to 31": "1 frame (100.0%)",
+  "Statistics/Bitrate Distribution/96 kbps/Unpadded": "21 frames of 313 bytes",
+  "Statistics/Bitrate Distribution/96 kbps/Padded": "18 frames of 314 bytes",
+  "Statistics/Coded Bandwidth/Lowest": "4134 Hz",
+  "Statistics/Coded Bandwidth/Most Common": "4134 Hz",
+  "Statistics/Coded Bandwidth/Highest": "5512 Hz",
+  "Statistics/Channel Bit Share/Lowest": "46.7 %",
+  "Statistics/Channel Bit Share/Overall": "49.2 %",
+  "Statistics/Channel Bit Share/Highest": "51.2 %",
+  "Statistics/Ancillary Data": "30 bytes",
+  "Statistics/Ancillary Data/Share": "0.2 %",
+  "Statistics/Ancillary Data/Data Rate": "0.2 kbps",
+  "Statistics/Ancillary Data/Smallest Nonzero Amount": "1 byte",
+  "Statistics/Ancillary Data/Largest Amount": "2 bytes",
+  "Statistics/UsesPadding": "true"
+ }
+}

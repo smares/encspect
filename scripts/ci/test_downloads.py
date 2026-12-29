@@ -3,6 +3,7 @@
 
 import os
 import pathlib
+import subprocess
 import sys
 import tempfile
 import unittest
@@ -226,6 +227,81 @@ class FetchTests(Case):
         with self.assertRaises(SystemExit):
             self.fetch([RESET, RESET], [self.FIRST, self.SECOND])
         self.assertEqual(self.sleeps, [])
+
+
+class TokenTests(unittest.TestCase):
+    def test_the_token_is_used_but_no_child_process_inherits_it(self):
+        # A fresh interpreter, since the token is taken when downloads is imported.
+        script = """
+import subprocess, sys
+sys.path.insert(0, sys.argv[1])
+import downloads
+run = subprocess.run
+print(downloads.has_token(downloads.private("a")))
+print(run([sys.executable, "-c", "import os; print('ENCSPECT_PRIVATE_TOKEN' in os.environ)"], capture_output=True, text=True).stdout.strip())
+
+def curl(arguments, **options):
+    print(options["input"].strip())
+    return run([sys.executable, "-c", ""])
+
+downloads.subprocess.run = curl
+downloads._curl(downloads.private("a"), "unused")
+"""
+        fixtures = str(pathlib.Path(__file__).resolve().parents[1] / "fixtures")
+        result = subprocess.run([sys.executable, "-c", script, fixtures], env=os.environ | {downloads.TOKEN: "secret"},
+                                capture_output=True, text=True, check=True)
+        self.assertEqual(result.stdout.splitlines(), ["True", "False", "Authorization: Bearer secret"])
+
+
+class FetchCommitTests(unittest.TestCase):
+    def setUp(self):
+        temporary = tempfile.TemporaryDirectory()
+        self.addCleanup(temporary.cleanup)
+        self.directory = pathlib.Path(temporary.name)
+        self.repository = self.directory / "repository"
+        self.git(self.directory, "init", "-q", str(self.repository))
+        for text in ("first", "second"):
+            (self.repository / "a.txt").write_text(text)
+            self.git(self.repository, "add", "a.txt")
+            self.git(self.repository, "-c", "user.name=a", "-c", "user.email=a@example.invalid", "-c", "commit.gpgsign=false", "commit", "-q", "-m", text)
+        self.commit = self.git(self.repository, "rev-parse", "HEAD")
+        # The bundle of the commit without its parent, as the private repository holds it.
+        shallow = self.directory / "shallow"
+        self.git(self.directory, "clone", "-q", "--depth", "1", self.repository.as_uri(), str(shallow))
+        self.git(shallow, "branch", "pinned")
+        self.bundle = self.directory / "a.bundle"
+        self.git(shallow, "bundle", "create", "-q", str(self.bundle), "refs/heads/pinned")
+
+    def git(self, directory, *arguments):
+        return subprocess.run(["git", "-C", str(directory), *arguments], capture_output=True, text=True, check=True).stdout.strip()
+
+    def fetch_commit(self, repository, commit):
+        def private_copy(addresses, digest, path):
+            self.assertEqual((addresses, digest), ([downloads.private("a.bundle")], "digest"))
+            path.write_bytes(self.bundle.read_bytes())
+            self.used_copy = True
+
+        self.used_copy = False
+        source = self.directory / "source"
+        with mock.patch.object(downloads, "fetch", private_copy), mock.patch.object(sys, "stderr"):
+            downloads.fetch_commit(source, repository, commit, "a.bundle", "digest")
+        return (source / "a.txt").read_text()
+
+    def test_the_repository_comes_first(self):
+        self.assertEqual(self.fetch_commit(self.repository.as_uri(), self.commit), "second")
+        self.assertFalse(self.used_copy)
+
+    def test_the_copy_replaces_a_repository_that_is_gone(self):
+        self.assertEqual(self.fetch_commit(self.directory / "gone", self.commit), "second")
+        self.assertTrue(self.used_copy)
+
+    def test_the_next_repository_is_tried_before_the_copy(self):
+        self.assertEqual(self.fetch_commit([str(self.directory / "gone"), self.repository.as_uri()], self.commit), "second")
+        self.assertFalse(self.used_copy)
+
+    def test_a_copy_of_another_commit_is_refused(self):
+        with self.assertRaises((SystemExit, subprocess.CalledProcessError)):
+            self.fetch_commit(self.directory / "gone", "0" * 40)
 
 
 if __name__ == "__main__":

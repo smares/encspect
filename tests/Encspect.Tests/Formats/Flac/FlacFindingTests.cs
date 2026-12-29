@@ -296,7 +296,65 @@ public class FlacFindingTests
         Report report = Analyzer.CreateDefault().Analyze("order.flac", new MemoryStream(file));
 
         Finding finding = Assert.Single(report.Findings, f => f.Code == "flac.subframe-invalid");
-        Assert.Contains("predictor order above the block size", finding.Message, StringComparison.Ordinal);
+        Assert.Contains("has the predictor order 20, which is above the block size", finding.Message, StringComparison.Ordinal);
+    }
+
+    // Bytes 2 and 3 of a frame header that states one code no header may (RFC 9639, section 9.1), with a CRC-8 that holds or does not.
+    [Theory]
+    [InlineData(0x19, 0x09, true, "the bit after the sample size")]
+    [InlineData(0x09, 0x08, true, "the block size code 0")]
+    [InlineData(0x1F, 0x08, true, "the sample rate code 15")]
+    [InlineData(0x19, 0xB8, true, "the channel assignment code 11")]
+    [InlineData(0x19, 0x06, true, "the bit depth code 3")]
+    [InlineData(0x19, 0xB8, false, null)]
+    public void SkippedBytesThatBeginWithAnInvalidHeaderNameTheField(int second, int third, bool isCrcRight, string? named)
+    {
+        byte[] header = [0xFF, 0xF8, (byte)second, (byte)third, 0x00];
+        byte crc = FlacBuilder.Crc8(header);
+        byte[] file = [.. FlacBuilder.Marker, .. FlacBuilder.Block(0, FlacBuilder.StreamInfo(16, 44100, 1, 16, 32), isLast: true), .. header, (byte)(isCrcRight ? crc : crc ^ 1),
+            .. new byte[8], .. FlacBuilder.ConstantFrame(1, 16, 44100, 1, 16), .. FlacBuilder.ConstantFrame(2, 16, 44100, 1, 16)];
+
+        Report report = Analyzer.CreateDefault().Analyze("header.flac", new MemoryStream(file));
+
+        Finding finding = Assert.Single(report.Findings, f => f.Code == "flac.data-skipped");
+        if (named is null)
+        {
+            Assert.DoesNotContain("frame header", finding.Message, StringComparison.Ordinal);
+        }
+        else
+        {
+            Assert.Contains(named, finding.Message, StringComparison.Ordinal);
+        }
+    }
+
+    [Fact]
+    public void SkippedBytesThatStateABlockOf65536SamplesNameIt()
+    {
+        byte[] header = [0xFF, 0xF8, 0x79, 0x08, 0x00, 0xFF, 0xFF];
+        byte[] file = [.. FlacBuilder.Marker, .. FlacBuilder.Block(0, FlacBuilder.StreamInfo(16, 44100, 1, 16, 16), isLast: true), .. header, FlacBuilder.Crc8(header),
+            .. new byte[8], .. FlacBuilder.ConstantFrame(1, 16, 44100, 1, 16)];
+
+        Report report = Analyzer.CreateDefault().Analyze("block.flac", new MemoryStream(file));
+
+        Finding finding = Assert.Single(report.Findings, f => f.Code == "flac.data-skipped");
+        Assert.Contains("a block of 65,536 samples", finding.Message, StringComparison.Ordinal);
+    }
+
+    [Theory]
+    [InlineData(1, "hold no frame; no frame follows them.")]
+    [InlineData(2, "hold no frame; frames are found again after them.")]
+    public void SkippedBytesSayWhetherAFrameFollows(int framesAfter, string said)
+    {
+        // With 1, the zeros close the file.
+        byte[] first = FlacBuilder.ConstantFrame(0, 16, 44100, 1, 16);
+        byte[] zeros = new byte[20];
+        byte[] file = [.. FlacBuilder.Marker, .. FlacBuilder.Block(0, FlacBuilder.StreamInfo(16, 44100, 1, 16, 32), isLast: true), .. first, .. zeros,
+            .. framesAfter == 2 ? FlacBuilder.ConstantFrame(1, 16, 44100, 1, 16) : []];
+
+        Report report = Analyzer.CreateDefault().Analyze("end.flac", new MemoryStream(file));
+
+        Finding finding = Assert.Single(report.Findings, f => f.Code == "flac.data-skipped");
+        Assert.Contains(said, finding.Message, StringComparison.Ordinal);
     }
 
     [Fact]

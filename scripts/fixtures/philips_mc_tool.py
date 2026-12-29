@@ -34,7 +34,7 @@ CACHE = pathlib.Path(__file__).resolve().parents[2] / ".cache" / "encoders"
 
 ARCHIVE = "philipsmc.zip"
 SHA256 = "bd14ec2180ca3b7be1b5d54d0ece15c50a77b448bfa6652456f6aab611936924"
-ADDRESSES = ["https://www.rarewares.org/rrw/files/mpeg/philipsmc.zip"]
+ADDRESSES = ["https://www.rarewares.org/rrw/files/mpeg/philipsmc.zip", downloads.private(f"mirrors/tools/encoders/{ARCHIVE}")]
 
 
 def fetch():

@@ -5,9 +5,10 @@ the mp3PRO samples, other encoders' xHE-AAC and HE-AAC files, mctoolamed, and th
 BladeEnc's and Helix's 5.0 sources. Each has its original address and, where
 one works, a fallback: the copy the Internet Archive's Wayback Machine keeps, or another mirror. The
 SHA-256 decides whether a copy is the right file, so any address is safe to try. The files the
-repository may not or does not hold (the ISO streams, the mp3PRO samples and the xHE-AAC samples)
-have a last copy in the project's private repository, smares/encspect-private, which needs a read-only token in the
-ENCSPECT_PRIVATE_TOKEN environment variable; without it, that address is skipped. check_sources.py, which a scheduled workflow
+repository may not or does not hold (the ISO streams, the mp3PRO samples and the xHE-AAC samples),
+and most programs and source packages, have a last copy in the project's private
+repository, smares/encspect-private, which needs a read-only token in the ENCSPECT_PRIVATE_TOKEN
+environment variable; without it, that address is skipped. check_sources.py, which a scheduled workflow
 runs, downloads every file from every address, so a source that disappears is noticed while its
 copies still work.
 """
@@ -18,6 +19,8 @@ import pathlib
 import re
 import shutil
 import subprocess
+import tempfile
+import typing
 import sys
 import time
 
@@ -28,6 +31,9 @@ WAYBACK = "https://web.archive.org/web/{timestamp}id_/{url}"
 
 PRIVATE = "https://raw.githubusercontent.com/smares/encspect-private/main/"
 TOKEN = "ENCSPECT_PRIVATE_TOKEN"
+# Taken out of the environment, so that no configure script, make or downloaded program that a script starts inherits it. A
+# Python script that another one starts and that downloads therefore has to be given it.
+_token = os.environ.pop(TOKEN, None)
 
 
 def archived(url, timestamp):
@@ -41,7 +47,7 @@ def private(path):
 
 def has_token(url):
     """Whether url can be tried: any public address, and the private repository's with a token."""
-    return not url.startswith(PRIVATE) or bool(os.environ.get(TOKEN))
+    return not url.startswith(PRIVATE) or bool(_token)
 
 
 # These servers refuse curl's own user agent, so their addresses name a browser's.
@@ -160,7 +166,7 @@ def download(url, path, sleep=time.sleep):
 def _curl(url, path):
     """One curl run: None when it worked, else (exit code, last line of its error message)."""
     # The token reaches curl on its standard input, not its command line, which other processes can read.
-    header = f"Authorization: Bearer {os.environ[TOKEN]}\n" if url.startswith(PRIVATE) else ""
+    header = f"Authorization: Bearer {_token}\n" if url.startswith(PRIVATE) else ""
     # A server that stops sending mid-transfer would otherwise hold curl until the job's timeout: below
     # 1 KB/s for a minute, or 15 minutes in all, counts as an error and is retried.
     agent = ["-A", BROWSER] if url.startswith(BROWSER_PREFIXES) else []
@@ -252,3 +258,72 @@ def fetch(addresses, digest, path, sleep=time.sleep):
             if served(address, retry=True):
                 return
     raise SystemExit(f"{path.name}: no address serves the file with SHA-256 {digest}: {'; '.join(f'{a}: {e[1]}' for a, e in errors.items())}")
+
+
+class Pin(typing.NamedTuple):
+    """A source fetched from git by its commit, with the private repository's copy of it (fetch_commit)."""
+
+    repository: str | list[str]
+    commit: str
+    bundle: str  # the copy's path in the private repository
+    digest: str
+    tag: str | None = None  # set where the build reads the tag (git describe)
+
+    def fetch(self, source):
+        fetch_commit(source, self.repository, self.commit, self.bundle, self.digest, self.tag)
+
+
+def pin(folder, name, repository, commit, digest, tag=None):
+    """A Pin whose copy is mirrors/tools/<folder>/<name>-<commit>.bundle, the commit cut to 12 digits."""
+    return Pin(repository, commit, f"mirrors/tools/{folder}/{name}-{commit[:12]}.bundle", digest, tag)
+
+
+def fetch_commit(source, repository, commit, bundle, digest, tag=None):
+    """Makes the folder source hold the tree of a git repository at commit, with that commit as the only history. repository may be a
+    list, tried in order; with tag, the tag is fetched too. Where no repository serves them, they come from the private repository's copy:
+    bundle, the path of a git bundle of the commit (branch "pinned") and the tag, with SHA-256 digest. Either way git checks the whole tree
+    against the commit."""
+    def git(*arguments, **options):
+        return subprocess.run(["git", "-C", str(source), *arguments], text=True,
+                              env=os.environ | {"GIT_TERMINAL_PROMPT": "0", "GIT_LFS_SKIP_SMUDGE": "1"}, **options)
+
+    # A run that was stopped can leave half a checkout.
+    if not (source / ".git").exists() or git("rev-parse", "--verify", "-q", "HEAD", capture_output=True).stdout.strip() != commit:
+        if source.exists():
+            shutil.rmtree(source)
+        source.mkdir(parents=True)
+        git("init", "-q", check=True)
+        tags = [f"+refs/tags/{tag}:refs/tags/{tag}"] if tag else []
+        failures = []
+        for address in [repository] if isinstance(repository, (str, pathlib.Path)) else repository:
+            public = git("fetch", "-q", "--depth", "1", "--no-tags", str(address), commit, *tags, stderr=subprocess.PIPE)
+            if public.returncode == 0:
+                break
+            failures.append(f"{address} {commit}: {public.stderr.strip()}")
+        else:
+            copy = source / ".git" / "pinned.bundle"
+            try:
+                fetch([private(bundle)], digest, copy)
+            except SystemExit as error:
+                raise SystemExit(f"{'; '.join(failures)}; and the private copy: {error}") from None
+            print(f"{source.name}: fetched from the private copy after {'; '.join(failures)}", file=sys.stderr)
+            # A bundle cannot say that the commit's parents are left out on purpose; the shallow file does.
+            (source / ".git" / "shallow").write_text(commit + "\n")
+            git("fetch", "-q", "--no-tags", str(copy), "refs/heads/pinned", *tags, check=True)
+            copy.unlink()  # the folder may go to the public Actions cache
+        git("checkout", "-q", "--detach", commit, check=True)
+    head = git("rev-parse", "HEAD", capture_output=True, check=True).stdout.strip()
+    if head != commit:
+        raise SystemExit(f"{source} is at {head}, not the pinned commit {commit}.")
+
+
+def commit_problems(repository, commit):
+    """For check_sources.py: the problem, if any, with the repository serving the pinned commit."""
+    with tempfile.TemporaryDirectory(prefix="commit-check-") as directory:
+        subprocess.run(["git", "init", "-q", directory], check=True)
+        result = subprocess.run(["git", "-C", directory, "fetch", "-q", "--depth", "1", repository, commit], capture_output=True, text=True,
+                                env=os.environ | {"GIT_TERMINAL_PROMPT": "0"})
+        if result.returncode != 0:
+            return [f"{repository} {commit}: {result.stderr.strip().splitlines()[-1] if result.stderr.strip() else f'git exit {result.returncode}'}"]
+        head = subprocess.run(["git", "-C", directory, "rev-parse", "FETCH_HEAD"], capture_output=True, text=True).stdout.strip()
+        return [] if head == commit else [f"{repository} {commit}: serves {head}"]

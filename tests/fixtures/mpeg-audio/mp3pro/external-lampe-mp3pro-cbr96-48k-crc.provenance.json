@@ -1,0 +1,30 @@
+{
+ "description": "An encode of LAmPE 4.1 (-P -b 96 -p) of 38,401 samples per channel, 2 channels at 48000 Hz: a 48 kHz source with a CRC-16 on every frame. No header frame and no tag.",
+ "encoder": {
+  "tool": "LAmPE 4.1 (lampe.exe, a LAME 4.1 build that encodes mp3PRO with -P), run under Wine as a black box",
+  "binary_sha256": "8c5d2faae6e116ad6caba0515a4d6c7423565037df06117afc0f2ece539b981d",
+  "command": [
+   "lampe.exe",
+   "-S",
+   "-P",
+   "-b",
+   "96",
+   "-p",
+   "<source>.wav",
+   "external-lampe-mp3pro-cbr96-48k-crc.mp3"
+  ]
+ },
+ "input": {
+  "name": "st48-brief.wav",
+  "frames": 38401,
+  "channels": 2,
+  "rate": 48000,
+  "sha256": "7f955e1ca56a9c904a1ba60c710fd045a7495139b12fed9fa79e62f3d66362c8",
+  "generator": "source_wave() in make_vbrx_fixtures.py: tones at 440 Hz (+110 Hz per channel) and 3 kHz with seeded noise"
+ },
+ "file": {
+  "bytes": 10368,
+  "sha256": "868d7b460aaddc6651e97b37d2a136acd64c2b982cd5c3cfde195e67aa209e66"
+ },
+ "reproducible": true
+}

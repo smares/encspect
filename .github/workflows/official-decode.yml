@@ -106,14 +106,21 @@ jobs:
 
       # The version fdk_tool.py pins (v2.0.2), built from the commit of its tag; the harness is compiled against its own headers. The probe found 2.0.2, 2.0.3 and
       # 3.0.0 identical on every file (open question 6).
+      # The source comes first, in a step of its own: it may come from the private repository, and the build must not see that token.
+      - name: Fetch the FDK AAC 2.0.2 source
+        env:
+          ENCSPECT_PRIVATE_TOKEN: ${{ secrets.ENCSPECT_PRIVATE_TOKEN }}
+        run: |
+          set -euo pipefail
+          if [ ! -d build/inst-v2.0.2/lib ]; then
+            python3 -I -c "import pathlib, sys; sys.path.insert(0, 'scripts/fixtures'); import fdk_tool; fdk_tool.fdk_pin().fetch(pathlib.Path('build/fdk-v2.0.2'))"
+          fi
+
       - name: Build FDK AAC 2.0.2 and its harness
         run: |
           set -euo pipefail
           commit="$(python3 -I -c "import sys; sys.path.insert(0, 'scripts/fixtures'); import fdk_tool; print(fdk_tool.FDK_COMMIT)")"
           if [ ! -d build/inst-v2.0.2/lib ]; then
-            git clone -q https://github.com/mstorsjo/fdk-aac build/fdk-v2.0.2
-            git -C build/fdk-v2.0.2 checkout -q "$commit"
-            test "$(git -C build/fdk-v2.0.2 rev-parse HEAD)" = "$commit"
             cmake -S build/fdk-v2.0.2 -B build/fdk-v2.0.2/build -DCMAKE_BUILD_TYPE=Release -DBUILD_SHARED_LIBS=ON -DBUILD_PROGRAMS=OFF > /dev/null
             cmake --build build/fdk-v2.0.2/build -j4 > /dev/null
             cmake --install build/fdk-v2.0.2/build --prefix "$PWD/build/inst-v2.0.2" > /dev/null
@@ -379,7 +386,19 @@ jobs:
             build/inst-v2.0.2
             build/inst-v2.0.3
             build/inst-v3.0.0
-          key: fdk-aac-801f67f-716f439-a68a51a-${{ runner.os }}-ubuntu26-gcc15
+          key: fdk-aac-all-${{ hashFiles('scripts/fixtures/fdk_tool.py') }}-${{ runner.os }}-ubuntu26-gcc15
+
+      # The sources come first, in a step of their own: they may come from the private repository, and the build must not see that token.
+      - name: Fetch the FDK AAC sources
+        env:
+          ENCSPECT_PRIVATE_TOKEN: ${{ secrets.ENCSPECT_PRIVATE_TOKEN }}
+        run: |
+          set -euo pipefail
+          for name in v2.0.2 v2.0.3 v3.0.0; do
+            if [ ! -d "build/inst-$name/lib" ]; then
+              python3 -I -c "import pathlib, sys; sys.path.insert(0, 'scripts/fixtures'); import fdk_tool; fdk_tool.fdk_pin(sys.argv[1]).fetch(pathlib.Path('build/fdk-' + sys.argv[1]))" "$name"
+            fi
+          done
 
       # The three FDK AAC versions of open question 6, each built from the commit of its tag. The harness is compiled
       # against each version's own headers.
@@ -389,12 +408,9 @@ jobs:
           mkdir -p build/bin out
           : > out/build-info.txt
           gcc --version | head -1 >> out/build-info.txt
-          for entry in v2.0.2=801f67f671929311e0c9952c5f92d6e147c7b003 v2.0.3=716f4394641d53f0d79c9ddac3fa93b03a49f278 v3.0.0=a68a51aa45d86a43c7b228e3d45624af09dcdd8d; do
-            name=${entry%%=*}; commit=${entry##*=}
+          for name in v2.0.2 v2.0.3 v3.0.0; do
+            commit="$(python3 -I -c "import sys; sys.path.insert(0, 'scripts/fixtures'); import fdk_tool; print(fdk_tool.FDK_RELEASES[sys.argv[1]][0])" "$name")"
             if [ ! -d "build/inst-$name/lib" ]; then
-              git clone -q https://github.com/mstorsjo/fdk-aac "build/fdk-$name"
-              git -C "build/fdk-$name" checkout -q "$commit"
-              test "$(git -C build/fdk-$name rev-parse HEAD)" = "$commit"
               cmake -S "build/fdk-$name" -B "build/fdk-$name/build" -DCMAKE_BUILD_TYPE=Release -DBUILD_SHARED_LIBS=ON -DBUILD_PROGRAMS=OFF > /dev/null
               cmake --build "build/fdk-$name/build" -j4 > /dev/null
               cmake --install "build/fdk-$name/build" --prefix "$PWD/build/inst-$name" > /dev/null

@@ -1,0 +1,113 @@
+{
+ "description": "The file starts inside a frame: its bytes are no audio, and the first block after them is left out as after a gap.",
+ "length": 669,
+ "format": "AAC",
+ "boxes": [],
+ "streams": [
+  {
+   "codec": "AAC LC",
+   "sample_rate": 44100,
+   "channels": 2,
+   "channel_mode": "Stereo",
+   "channel_layout": [
+    "front left",
+    "front right"
+   ],
+   "samples": 19456,
+   "is_vbr": true
+  }
+ ],
+ "units": [
+  [
+   12,
+   21
+  ],
+  [
+   33,
+   18
+  ],
+  [
+   51,
+   15
+  ],
+  [
+   66,
+   53
+  ],
+  [
+   119,
+   50
+  ],
+  [
+   169,
+   47
+  ],
+  [
+   216,
+   44
+  ],
+  [
+   260,
+   41
+  ],
+  [
+   301,
+   38
+  ],
+  [
+   339,
+   35
+  ],
+  [
+   374,
+   32
+  ],
+  [
+   406,
+   28
+  ],
+  [
+   434,
+   25
+  ],
+  [
+   459,
+   22
+  ],
+  [
+   481,
+   19
+  ],
+  [
+   500,
+   16
+  ],
+  [
+   516,
+   54
+  ],
+  [
+   570,
+   51
+  ],
+  [
+   621,
+   48
+  ]
+ ],
+ "fields": {},
+ "findings": [
+  [
+   "aac.leading-junk",
+   "12 bytes before the first ADTS frame"
+  ]
+ ],
+ "crosscheck": {
+  "ffprobe": true,
+  "faad": null,
+  "skip": {
+   "faad": "faad2 reads ADTS only from the first byte.",
+   "faad_trace": "faad2 reads ADTS only from the first byte."
+  }
+ }
+}

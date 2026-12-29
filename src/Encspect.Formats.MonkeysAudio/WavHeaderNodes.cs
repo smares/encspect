@@ -18,6 +18,11 @@ internal static class WavHeaderNodes
             count = data.Add("Channels", format.ChannelsAt, 2, NodeValue.Integer(format.Channels, "channels", "channel"), Explain.WavChannels);
         }
 
+        if (format.ValidBits is { } valid)
+        {
+            data.Add("Valid Bits Per Sample", format.MaskAt - 2, 2, NodeValue.Integer(valid, "bits", "bit"), Explain.WavValidBits, Topics.WaveFormatExtensible);
+        }
+
         if (format.Mask is { } value)
         {
             mask = data.Add("Channel Mask", format.MaskAt, 4, NodeValue.Hex(value, 8), Explain.WavChannelMask, Topics.WaveFormatExtensible);

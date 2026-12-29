@@ -33,6 +33,8 @@ public class TraitLookalikeTests
     // What the table of the docs lists, as "rule: fixture" in order.
     private static readonly string[] Listed =
     [
+        "Fraunhofer: external-flame-cbr128.mp3",
+        "Fraunhofer: external-flame-cbr64.mp3",
         "Fraunhofer: external-uzura-mixed-48k.mp3",
     ];
 
@@ -77,7 +79,7 @@ public class TraitLookalikeTests
     public void TheLinesNameTheListedEncodersAndSettings()
     {
         Assert.Equal(
-            "Encspect's test file of Uzura3 0.4b (MPEG-1 at 48 kHz, with mixed blocks) matches these habits too",
+            "Encspect's test files of Uzura3 0.4b (MPEG-1 at 48 kHz, with mixed blocks) and FLAME (MPEG-1 at 44.1 kHz, 64 and 128 kbit/s CBR) match these habits too",
             MpegAudioParser.TraitLookalikes["Fraunhofer"]);
     }
 

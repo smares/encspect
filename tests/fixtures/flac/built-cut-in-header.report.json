@@ -2496,7 +2496,7 @@
       {
         "severity": "Warning",
         "code": "flac.data-skipped",
-        "message": "3 bytes at 0x4499 hold no frame; frames are found again after them.",
+        "message": "3 bytes at 0x4499 hold no frame; no frame follows them.",
         "offset": 17561,
         "length": 3,
         "path": [
