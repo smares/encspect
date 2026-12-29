@@ -122,7 +122,7 @@ public class DccStudioTests
     {
         Analyzer analyzer = Analyzer.CreateDefault();
         string[] others = [.. System.IO.Directory.EnumerateFiles(Fixtures.FixtureDirectory, "*", SearchOption.AllDirectories)
-            .Where(p => Path.GetExtension(p) is not (".json" or ".md" or ".mpp"))];
+            .Where(p => Path.GetExtension(p) is not (".json" or ".md" or ".mpp") && !Path.GetFileName(p).StartsWith("dcc-studio-", StringComparison.Ordinal))];
 
         Assert.True(others.Length > 1000);
         Assert.All(others, path => Assert.NotEqual("DCC-Studio", analyzer.DetectFormat(path)));
@@ -162,6 +162,14 @@ public class DccStudioTests
     {
         using var stream = new MemoryStream(File.ReadAllBytes(External44)[..length]);
         Assert.Equal(isFound, Analyzer.CreateDefault().DetectFormat("file", stream) == "DCC-Studio");
+    }
+
+    // At 48 kHz a record is the frame alone: a padding bit on the last one states four bytes past the end of the file.
+    [Fact]
+    public void APaddingBitOnTheLastRecordDoesNotReadPastTheFile()
+    {
+        using var stream = new MemoryStream(File.ReadAllBytes(Path.Combine(Fixtures.FixtureDirectory, "fuzz", "dcc-studio-padding-bit-on-the-last-record.bin")));
+        Assert.Equal("DCC-Studio", Analyzer.CreateDefault().DetectFormat("file", stream));
     }
 
     // A rate field that disagrees needs three records; one that is no rate is never a DCC-Studio file.

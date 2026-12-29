@@ -79,6 +79,12 @@ internal sealed class LosslessDecodeFeed : IFrameFeed
     // A lost frame is one frame whatever follows it: Lossless has no unfinished-frame tail, so isUnfinished is ignored.
     public void Lost(long count, bool isUnfinished = false)
     {
+        // A lost frame is a loss like a gap: what follows it may be read from bits that are no frame start until a packet's seekable bit is set.
+        if (count > 0)
+        {
+            _latch.Loss();
+        }
+
         for (long i = 0; i < count; i++)
         {
             long first = _next++ * _parameters.FrameLength;
