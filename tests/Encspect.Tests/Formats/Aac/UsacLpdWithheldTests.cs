@@ -435,7 +435,7 @@ public class UsacLpdWithheldTests
 
     private static StreamMeasurements Measurements(byte[] data) => Analyze(data, "usac.m4a").Streams.Single().Measurements!;
 
-    private static int[] Slot(int[] parts, int[] lines, int setOneMode, bool isFirst)
+    internal static int[] Slot(int[] parts, int[] lines, int setOneMode, bool isFirst)
     {
         var slot = new int[BlockRecord.Stride];
         for (int i = 0; i < 4; i++)
