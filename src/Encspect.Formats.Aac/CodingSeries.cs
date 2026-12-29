@@ -598,6 +598,8 @@ internal sealed class CodingRecorder(StreamSetup setup)
         }
 
         _pvc.Add(figures[Sbr.FigureUsacPvc] != 0 ? (byte)0 : (byte)1);
+        SbrChoices(figures);
+        _unitEnvelopes += figures[Sbr.FigureUsacPvc] == 0 ? figures[Sbr.FigureUsacEnvelopes] : 0;
         _unitPitch = Math.Max(_unitPitch, figures[Sbr.FigureUsacPitch]);
         _unitInterTes += figures[Sbr.FigureUsacInterTes];
         _unitInterTesEnvelopes += figures[Sbr.FigureUsacEnvelopes];
@@ -733,6 +735,18 @@ internal sealed class CodingRecorder(StreamSetup setup)
             }
         }
 
+        SbrChoices(figures);
+        if (figures[Sbr.FigurePsEnvelopes] >= 0)
+        {
+            _psEnvelopes.Values.Add((byte)figures[Sbr.FigurePsEnvelopes]);
+            _psBands.Values.Add((byte)CodingTally.PsBandClass(figures));
+            _psMixing.Values.Add((byte)figures[Sbr.FigurePsMixing]);
+            _psPhase.Values.Add((byte)figures[Sbr.FigurePsPhase]);
+        }
+    }
+
+    private void SbrChoices(ReadOnlySpan<int> figures)
+    {
         _unitTimeCoded += figures[Sbr.FigureTimeCoded];
         if (figures[Sbr.FigureCoupling] >= 0)
         {
@@ -746,17 +760,9 @@ internal sealed class CodingRecorder(StreamSetup setup)
                 (_sbrLists ??= new()).Inverse.Values.Add((byte)mode);
             }
         }
-
-        if (figures[Sbr.FigurePsEnvelopes] >= 0)
-        {
-            _psEnvelopes.Values.Add((byte)figures[Sbr.FigurePsEnvelopes]);
-            _psBands.Values.Add((byte)CodingTally.PsBandClass(figures));
-            _psMixing.Values.Add((byte)figures[Sbr.FigurePsMixing]);
-            _psPhase.Values.Add((byte)figures[Sbr.FigurePsPhase]);
-        }
     }
 
-    // The bits of one SBR extension payload of the unit, and the replicated range in Hz of the header in force (the highest of the unit's elements).
+    // The bits of one SBR extension payload of the unit (in USAC, of one element's SBR data), and the replicated range in Hz of the header in force (the highest of the unit's elements).
     public void SbrSize(int bits) => _unitSbrBits += bits;
 
     public void SbrEdges(int crossover, int upper)

@@ -55,4 +55,23 @@ public class AacSbrFigureTests
         Assert.All(stream.Series.Single(s => s.Name == "SBR Crossover").Values.ToArray(), v => Assert.Equal(crossover, v));
         Assert.All(stream.Series.Single(s => s.Name == "SBR Upper Edge").Values.ToArray(), v => Assert.Equal(upper, v));
     }
+
+    // xHE-AAC states the same figures: the size of an element's SBR data is that of its "SBR" node in bits, a unit's sum rounded to the nearest byte once, and a pre-roll's data is not counted again.
+    [Theory]
+    [InlineData("aac/xaac-esbr-2-1.m4a")]
+    [InlineData("aac/xhe-fdk-stereo-16k.m4a")]
+    public void The_usac_sizes_agree_with_the_sbr_data_of_each_access_unit(string name)
+    {
+        Report report = Fixtures.AnalyzeMpeg(name);
+        StreamInfo stream = Assert.Single(report.Streams);
+
+        List<double> sizes = Nodes(report.Root).Where(n => n.Name == "Access Unit")
+            .Select(unit => Nodes(unit).Except(Nodes(unit).Where(n => n.Name == "Pre-Roll Access Unit").SelectMany(Nodes)).Where(n => n.Name == "SBR" && n.Children.Any(c => c.Name == "SBR Data")).Sum(n => n.BitLength!.Value))
+            .Where(bits => bits > 0)
+            .Select(bits => Math.Floor((bits + 4) / 8.0))
+            .ToList();
+
+        Assert.NotEmpty(sizes);
+        Assert.Equal(sizes, stream.Series.Single(s => s.Name == "SBR Data Size").Values.ToArray());
+    }
 }

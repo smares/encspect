@@ -226,6 +226,9 @@ internal sealed class CodingTally
     public void UsacSbr(ReadOnlySpan<int> figures, int channels)
     {
         UsacSbrFrames++;
+        SbrChoices(figures);
+        // A PVC frame's envelopes are predicted, not coded across time or frequency.
+        SbrEnvelopesRead += figures[Sbr.FigureUsacPvc] == 0 ? figures[Sbr.FigureUsacEnvelopes] : 0;
         for (int c = 0; c < channels; c++)
         {
             UsacSbrFrameClasses[figures[Sbr.FigureFrameClass + (2 * c)]]++;
@@ -482,6 +485,21 @@ internal sealed class CodingTally
         _unitSbrBits += bits;
     }
 
+    // What MPEG-4's and USAC's SBR data both state: the pair's coupling, the envelopes coded across time and the noise floor bands by inverse filtering mode.
+    private void SbrChoices(ReadOnlySpan<int> figures)
+    {
+        SbrEnvelopesTimeCoded += figures[Sbr.FigureTimeCoded];
+        if (figures[Sbr.FigureCoupling] >= 0)
+        {
+            SbrCoupling[figures[Sbr.FigureCoupling] == 1 ? 0 : 1]++;
+        }
+
+        for (int mode = 0; mode < 4; mode++)
+        {
+            SbrInverseFiltering[mode] += figures[Sbr.FigureInverseFiltering + mode];
+        }
+    }
+
     // The figures Sbr.ReadData states of a payload.
     public void SbrFigures(ReadOnlySpan<int> figures)
     {
@@ -495,17 +513,7 @@ internal sealed class CodingTally
             }
         }
 
-        SbrEnvelopesTimeCoded += figures[Sbr.FigureTimeCoded];
-        if (figures[Sbr.FigureCoupling] >= 0)
-        {
-            SbrCoupling[figures[Sbr.FigureCoupling] == 1 ? 0 : 1]++;
-        }
-
-        for (int mode = 0; mode < 4; mode++)
-        {
-            SbrInverseFiltering[mode] += figures[Sbr.FigureInverseFiltering + mode];
-        }
-
+        SbrChoices(figures);
         if (figures[Sbr.FigurePsEnvelopes] >= 0)
         {
             PsEnvelopeCounts[figures[Sbr.FigurePsEnvelopes]]++;

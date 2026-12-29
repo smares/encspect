@@ -84,8 +84,8 @@ internal static partial class Explain
     public const string SbrCoupled = "The two channels share one envelope grid; the second channel codes the balance between them.";
     public const string SbrUncoupled = "Each of the two channels has an envelope grid of its own.";
     public const string SbrInverseFilteringMode = "An inverse filtering mode, 0 to 3, which steers how the decoder treats the tonal character of the source band before it rebuilds the high frequencies (bs_invf_mode, ISO/IEC 14496-3, 4.5.2.8).";
-    public const string SbrDataSizeSeries = "The bytes of the SBR extension payloads of each access unit that carries any, rounded to the nearest byte.";
-    public const string SbrDataSizeOverTimeSeries = "The bytes of the SBR extension payloads of the access units that start in each second of audio, rounded to the nearest byte.";
+    public const string SbrDataSizeSeries = "The bytes of the SBR extension payloads (in USAC, of the SBR data, its header included) of each access unit that carries any, rounded to the nearest byte.";
+    public const string SbrDataSizeOverTimeSeries = "The bytes of the SBR extension payloads (in USAC, of the SBR data) of the access units that start in each second of audio, rounded to the nearest byte.";
     public const string SbrCrossoverSeries = "The lower edge of the replicated range under the header in force, in Hz at the rate of SBR's output.";
     public const string SbrUpperEdgeSeries = "The upper edge of the replicated range under the header in force, in Hz at the rate of SBR's output.";
     public const string SbrDeltaSeries = "The share of an access unit's SBR envelopes coded as differences over time.";

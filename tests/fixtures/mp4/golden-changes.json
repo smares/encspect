@@ -6,8 +6,6 @@
   {"scope": "stream", "array": "series", "name": "SBR Crossover"},
   {"scope": "stream", "array": "series", "name": "SBR Upper Edge"},
   {"scope": "stream", "array": "series", "name": "SBR Delta Coding"},
-  {"scope": "stream", "array": "series", "name": "Folded Bands"},
-  {"scope": "stream", "array": "series", "name": "Noise-Filled Bands"},
   {"scope": "stream", "array": "categorySeries", "name": "SBR Inverse Filtering"},
   {"scope": "stream", "array": "categorySeries", "name": "SBR Coupling"},
   {"scope": "node", "parent": ["MP4", "mdat", "Track 1 Samples", "AAC", "Statistics", "SBR"], "name": "SBR Data Rate"},
@@ -16,9 +14,7 @@
   {"scope": "node", "parent": ["MP4", "mdat", "Track 1 Samples", "AAC", "Statistics", "SBR", "SBR Data Size"], "name": "Most Common"},
   {"scope": "node", "parent": ["MP4", "mdat", "Track 1 Samples", "AAC", "Statistics", "SBR", "SBR Data Size"], "name": "Largest"},
   {"scope": "node", "parent": ["MP4", "mdat", "Track 1 Samples", "AAC", "Statistics", "SBR"], "name": "SBR Inverse Filtering"},
-  {"scope": "node", "parent": ["MP4", "mdat", "Track 1 Samples", "AAC", "Statistics", "SBR", "SBR Inverse Filtering"], "name": "Inverse filtering mode 0"},
-  {"scope": "node", "parent": ["MP4", "mdat", "Track 1 Samples", "AAC", "Statistics", "SBR", "SBR Inverse Filtering"], "name": "Inverse filtering mode 1"},
-  {"scope": "node", "parent": ["MP4", "mdat", "Track 1 Samples", "AAC", "Statistics", "SBR", "SBR Inverse Filtering"], "name": "Inverse filtering mode 2"},
+  {"scope": "node", "parent": ["MP4", "mdat", "Track 1 Samples", "AAC", "Statistics", "SBR", "SBR Inverse Filtering"], "name": "Inverse filtering mode 3"},
   {"scope": "node", "parent": ["MP4", "mdat", "Track 1 Samples", "AAC", "Statistics", "SBR"], "name": "SBR Delta Coding"},
   {"scope": "node", "parent": ["MP4", "mdat", "Track 1 Samples", "AAC", "Statistics", "SBR"], "name": "Replicated Range"},
   {"scope": "node", "parent": ["MP4", "mdat", "Track 1 Samples", "AAC", "Statistics", "SBR", "Replicated Range"], "name": "Patches"},
@@ -28,12 +24,8 @@
   {"scope": "node", "parent": ["MP4", "mdat", "Track 1 Samples", "AAC", "Statistics", "SBR", "Replicated Range", "Patches", "Patch 2"], "name": "Source QMF Band"},
   {"scope": "node", "parent": ["MP4", "mdat", "Track 1 Samples", "AAC", "Statistics", "SBR", "Replicated Range", "Patches"], "name": "Patch 3"},
   {"scope": "node", "parent": ["MP4", "mdat", "Track 1 Samples", "AAC", "Statistics", "SBR", "Replicated Range", "Patches", "Patch 3"], "name": "Source QMF Band"},
+  {"scope": "node", "parent": ["MP4", "mdat", "Track 1 Samples", "AAC", "Statistics", "SBR", "SBR Inverse Filtering"], "name": "Inverse filtering mode 0"},
   {"scope": "node", "parent": ["MP4", "mdat", "Track 1 Samples", "AAC", "Statistics", "SBR"], "name": "SBR Coupling"},
-  {"scope": "node", "parent": ["MP4", "mdat", "Track 1 Samples", "AAC", "Statistics", "SBR", "SBR Coupling"], "name": "Coupled"},
-  {"scope": "node", "parent": ["MP4", "mdat", "Track 1 Samples", "AAC", "Statistics", "SBR", "SBR Coupling"], "name": "Uncoupled"},
-  {"scope": "node", "parent": ["MP4", "mdat", "Track 1 Samples", "Statistics"], "name": "Folded Bands"},
-  {"scope": "node", "parent": ["MP4", "mdat", "Track 1 Samples", "Statistics"], "name": "Noise-Filled Bands"},
-  {"scope": "node", "parent": ["MP4", "mdat", "Track 1 Samples", "AAC", "Statistics", "SBR", "Replicated Range", "Patches"], "name": "Patch 4"},
-  {"scope": "node", "parent": ["MP4", "mdat", "Track 1 Samples", "AAC", "Statistics", "SBR", "Replicated Range", "Patches", "Patch 4"], "name": "Source QMF Band"}
+  {"scope": "node", "parent": ["MP4", "mdat", "Track 1 Samples", "AAC", "Statistics", "SBR", "SBR Coupling"], "name": "Uncoupled"}
  ]
 }
