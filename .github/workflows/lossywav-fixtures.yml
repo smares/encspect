@@ -29,6 +29,8 @@ jobs:
 
       - name: Build lossyWAV for POSIX
         id: lossywav
+        env:
+          ENCSPECT_PRIVATE_TOKEN: ${{ secrets.ENCSPECT_PRIVATE_TOKEN }}
         run: |
           path=$(python3 scripts/fixtures/lossywav_tool.py "$RUNNER_TEMP/lossywav")
           g++ --version | head -n 1
