@@ -166,6 +166,18 @@ public partial class MeasuredBoundTests(ITestOutputHelper output)
     [Theory]
     [InlineData("mpeg-audio/external-lame-crc-tag.mp3", "mpeg-audio", DamageKind.FlippedUnit, 12, 378)]
     [InlineData("mpeg-audio/external-lame380w-cbr.mp3", "mpeg-audio", DamageKind.FlippedUnit, 50, 1557)]
+    // Layer I: a damaged header splits the stream, which starts again after frames that fail their CRC-16.
+    [InlineData("mpeg-audio/external-xing-layer1.mp1", "mpeg-audio", DamageKind.FlippedUnit, 166, 7878)]
+    [InlineData("mpeg-audio/external-xing-layer1.mp1", "mpeg-audio", DamageKind.FlippedUnit, 168, 81052)]
+    // mp3HD: lines that damage changed can pass their check, where another check fails over bytes of the same or a neighboring frame.
+    [InlineData("mpeg-audio/mp3hd/external-mp3hd-opposite-st44.mp3", "mp3hd", DamageKind.FlippedUnit, 6, 49257)]
+    [InlineData("mpeg-audio/mp3hd/external-mp3hd-mo48-cbr64.mp3", "mp3hd", DamageKind.FlippedUnit, 5, 32045)]
+    [InlineData("mpeg-audio/mp3hd/external-mp3hd-high-st32-cbr80.mp3", "mp3hd", DamageKind.FlippedUnit, 4, 81750)]
+    [InlineData("mpeg-audio/mp3hd/external-mp3hd-mo48-cbr64.mp3", "mp3hd", DamageKind.FlippedUnit, 18, 73713)]
+    [InlineData("mpeg-audio/mp3hd/external-mp3hd-high-st32-cbr80.mp3", "mp3hd", DamageKind.FlippedUnit, 1, 55784)]
+    [InlineData("mpeg-audio/mp3hd/external-mp3hd-opposite-st44.mp3", "mp3hd", DamageKind.FlippedUnit, 3, 43273)]
+    [InlineData("mpeg-audio/mp3hd/external-mp3hd-opposite-st44.mp3", "mp3hd", DamageKind.FlippedUnit, 5, 65588)]
+    [InlineData("mpeg-audio/mp3hd/external-mp3hd-st44-title.mp3", "mp3hd", DamageKind.FlippedUnit, 9, 94687)]
     // A flipped bsid makes the frame one of another program: the AC-3 stream it is missing from follows a gap.
     [InlineData("ac3/external-aften-stereo-192k-blocksw.ac3", "ac-3", DamageKind.FlippedUnit, 5, 816)]
     // A failed packet that reads as no audio is skipped, and what follows it follows a gap.
@@ -188,6 +200,42 @@ public partial class MeasuredBoundTests(ITestOutputHelper output)
 
         Assert.True(outcome.LargestInStep <= DamageRule.MaximumFor(codec), string.Create(CultureInfo.InvariantCulture, $"{outcome.LargestInStep:F1} LSB off"));
         Assert.InRange(outcome.Uncompared, 0, MaximumUncompared);
+    }
+
+    // A flipped bit of the bitrate field makes the stream's first frame hold the next one exactly: cut there, as later frames are, by the spacing of the frame after.
+    [Theory]
+    [InlineData("external-lame-no-reservoir.mp3")]
+    [InlineData("external-twolame-mpeg2-mono.mp2")]
+    [InlineData("external-twolame-crc-stereo.mp2")]
+    [InlineData("external-xing-layer1.mp1")]
+    public void WhatIsMeasuredAfterAFirstFrameThatHoldsTheNextIsTheUndamagedDecode(string file)
+    {
+        string path = Path.Combine(Fixtures.FixtureDirectory, "mpeg-audio", file);
+        var bench = new DamageBench(path, File.ReadAllBytes(path), "mpeg-audio") { Bits = [17] };
+
+        DamageOutcome outcome = bench.Apply(new Damage(DamageKind.FlippedUnit, 0, 0));
+
+        Assert.True(outcome.LargestInStep <= DamageRule.MaximumLsb, string.Create(CultureInfo.InvariantCulture, $"{outcome.LargestInStep:F1} LSB off"));
+    }
+
+    // As above, with the false headers in the audio data saying that they carry no CRC-16, so that none fails: the stream is still the one of two starts back.
+    [Fact]
+    public void WhatIsMeasuredAfterASplitThatNoCheckShowsIsTheUndamagedDecode()
+    {
+        byte[] file = File.ReadAllBytes(Path.Combine(Fixtures.FixtureDirectory, "mpeg-audio/external-xing-layer1.mp1"));
+        for (int i = 0; i + 1 < file.Length; i++)
+        {
+            if (file[i] == 0xFF && file[i + 1] == 0xFE)
+            {
+                file[i + 1] = 0xFF;
+            }
+        }
+
+        var bench = new DamageBench("external-xing-layer1.mp1", file, "mpeg-audio") { Bits = [14, 19] };
+
+        DamageOutcome outcome = bench.Apply(new Damage(DamageKind.FlippedUnit, 168, 0));
+
+        Assert.True(outcome.LargestInStep <= DamageRule.MaximumLsb, string.Create(CultureInfo.InvariantCulture, $"{outcome.LargestInStep:F1} LSB off"));
     }
 
     [Theory]
