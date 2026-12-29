@@ -73,6 +73,10 @@ public sealed partial class MpegAudioParser
         private bool _isUndecided;
         private int _held;
 
+        // The first headers of the current stream and of the one before it.
+        private MpegHeader? _startHeader;
+        private MpegHeader? _earlierStartHeader;
+
         // The first frames of all streams, and of those decoded as MP3 Surround (docs/design/mp3-surround.md, "The decision").
         private readonly List<int> _starts = [];
         private readonly HashSet<int> _surroundStarts = [];
@@ -105,12 +109,21 @@ public sealed partial class MpegAudioParser
         public SurroundScan? SurroundOf(StreamState state, int start, int end) =>
             _surroundStarts.Contains(start) ? state.Build.SurroundScans.FirstOrDefault(s => s.Records[0].Frame >= start && s.Records[0].Frame < end) : null;
 
+        // The most frames of another stream that a damaged header leaves between the two parts of one.
+        private const int MaximumSplitFrames = 2;
+
         public void StartStream(StreamState state, int index, Node? node, MpegHeader header, bool isVbrHeader)
         {
             Settle(state, index);
             _starts.Add(index);
             // The first stream too: bytes before it that are no frame's can be its damaged first frames. A stream that starts with its VBR header frame starts whole.
-            bool isAfterGap = PendingGap && !isVbrHeader && !FollowsPadding(state, index);
+            // A stream also starts after damage where the frame before it fails its CRC-16, or where it goes on as the stream two starts back after at most two frames of
+            // another: a damaged header splits a stream so, and the decoder that starts here lacks the state that the lost frames would have left, as after lost sync.
+            // A frame only cut short does not say so: a new stream cuts an intact one.
+            bool isBack = _earlierStartHeader is { } earlier && header.IsSameStream(earlier) && index - StreamStart <= MaximumSplitFrames;
+            bool followsDamage = index > 0 && (isBack || state.Build.Frames[index - 1] is { IsGap: false, FailsCrc: true });
+            (_earlierStartHeader, _startHeader) = (_startHeader, header);
+            bool isAfterGap = !isVbrHeader && (followsDamage || (PendingGap && !FollowsPadding(state, index)));
             if (isAfterGap)
             {
                 _afterGap.Add(index);

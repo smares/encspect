@@ -113,6 +113,7 @@ FFMPEG_COUNT_DIFFERS = {
 # noise-substituted channels (has_noise); the run fails where the two differ.
 FFMPEG_NOISE = frozenset((
     "external-mpcenc-apetag.mpc", "external-mpcenc-chapters.mpc", "external-mpcenc-no-ei-no-st.mpc", "external-mpcenc-packets.mpc", "external-mpcenc-pns.mpc",
+    "external-mpcenc131-pns.mpc", "external-mpcenc131-telephone-mono.mpc",
     "external-mpcenc-radio-48k.mpc", "external-mpcenc-replaygain.mpc", "external-mpcenc-telephone-mono.mpc", "external-mppenc-extra-frame.mpc", "external-mppenc-pns.mpc",
     "external-mppenc-telephone-mono.mpc", "sv7-gapless-frame-missing-ape.mpc", "sv7-last-frame-samples-differ.mpc", "sv8-after-audio.mpc", "sv8-audio-packets-extra.mpc",
     "sv8-chapter-items-cut.mpc", "sv8-chapter-tag-cut.mpc", "sv8-chapter-truncated.mpc", "sv8-many-unknown-first.mpc", "sv8-no-replaygain.mpc", "sv8-packet-damaged.mpc",

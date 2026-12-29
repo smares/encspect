@@ -1,0 +1,750 @@
+[
+  {
+    "schemaVersion": 1,
+    "tool": {
+      "name": "encspect",
+      "version": "(build)"
+    },
+    "source": "external-mpcenc131-telephone-mono.mpc",
+    "root": {
+      "name": "File",
+      "value": "Musepack",
+      "offset": 0,
+      "length": 6677,
+      "children": [
+        {
+          "name": "Musepack SV8",
+          "kind": "Stream",
+          "offset": 0,
+          "length": 6677,
+          "children": [
+            {
+              "name": "Magic",
+              "value": "MPCK",
+              "offset": 0,
+              "length": 4
+            },
+            {
+              "name": "Encoder",
+              "value": "mpcenc 1.31.1",
+              "offset": 0,
+              "length": 6677,
+              "children": [
+                {
+                  "name": "Confidence",
+                  "value": "High",
+                  "offset": 0,
+                  "length": 6677
+                },
+                {
+                  "name": "Evidence",
+                  "value": "The encoder info packet at 0x22 names version 1.31.1, which mpcenc 1.31.1 writes",
+                  "offset": 0,
+                  "length": 6677
+                }
+              ]
+            },
+            {
+              "name": "Statistics",
+              "kind": "Statistics",
+              "offset": 0,
+              "length": 6677,
+              "children": [
+                {
+                  "name": "Audio Packets",
+                  "value": 1,
+                  "unit": "packets",
+                  "offset": 0,
+                  "length": 6677
+                },
+                {
+                  "name": "Frames",
+                  "value": 58,
+                  "unit": "frames",
+                  "offset": 0,
+                  "length": 6677
+                },
+                {
+                  "name": "Coded Samples",
+                  "value": 66816,
+                  "unit": "samples",
+                  "offset": 0,
+                  "length": 6677
+                },
+                {
+                  "name": "Start Trimming",
+                  "value": 481,
+                  "unit": "samples",
+                  "offset": 0,
+                  "length": 6677
+                },
+                {
+                  "name": "Samples",
+                  "value": 66150,
+                  "unit": "samples",
+                  "offset": 0,
+                  "length": 6677
+                },
+                {
+                  "name": "Duration",
+                  "value": 1.5,
+                  "unit": "s",
+                  "offset": 0,
+                  "length": 6677
+                },
+                {
+                  "name": "Average Bitrate",
+                  "value": 34.97058189655173,
+                  "unit": "kbps",
+                  "offset": 0,
+                  "length": 6677
+                },
+                {
+                  "name": "Bitrate Mode",
+                  "value": "variable",
+                  "offset": 0,
+                  "length": 6677
+                },
+                {
+                  "name": "Smallest Packet",
+                  "value": 6623,
+                  "unit": "bytes",
+                  "offset": 0,
+                  "length": 6677
+                },
+                {
+                  "name": "Largest Packet",
+                  "value": 6623,
+                  "unit": "bytes",
+                  "offset": 0,
+                  "length": 6677
+                },
+                {
+                  "name": "Minimum Bitrate",
+                  "value": 34.97058189655173,
+                  "unit": "kbps",
+                  "offset": 0,
+                  "length": 6677
+                },
+                {
+                  "name": "Maximum Bitrate",
+                  "value": 34.97058189655173,
+                  "unit": "kbps",
+                  "offset": 0,
+                  "length": 6677
+                },
+                {
+                  "name": "Bitrate Distribution",
+                  "offset": 0,
+                  "length": 6677,
+                  "children": [
+                    {
+                      "name": "32 to 63 kbps",
+                      "value": "1 packet (100.0%)",
+                      "offset": 0,
+                      "length": 6677
+                    }
+                  ]
+                },
+                {
+                  "name": "Coded Bandwidth",
+                  "offset": 0,
+                  "length": 6677,
+                  "children": [
+                    {
+                      "name": "Lowest",
+                      "value": 10336,
+                      "unit": "Hz",
+                      "offset": 0,
+                      "length": 6677
+                    },
+                    {
+                      "name": "Most Common",
+                      "value": 10336,
+                      "unit": "Hz",
+                      "offset": 0,
+                      "length": 6677
+                    },
+                    {
+                      "name": "Highest",
+                      "value": 10336,
+                      "unit": "Hz",
+                      "offset": 0,
+                      "length": 6677
+                    }
+                  ]
+                },
+                {
+                  "name": "Verified Header Checksums",
+                  "value": 1,
+                  "unit": "headers",
+                  "offset": 0,
+                  "length": 6677
+                },
+                {
+                  "name": "Stereo Coding",
+                  "value": 58,
+                  "unit": "frames",
+                  "offset": 0,
+                  "length": 6677,
+                  "children": [
+                    {
+                      "name": "Mid/side stereo",
+                      "value": "58 frames (100.0%)",
+                      "offset": 0,
+                      "length": 6677
+                    }
+                  ]
+                },
+                {
+                  "name": "Subband Stereo Coding",
+                  "value": 414,
+                  "unit": "subbands",
+                  "offset": 0,
+                  "length": 6677,
+                  "children": [
+                    {
+                      "name": "Mid/Side",
+                      "value": "414 subbands (100.0%)",
+                      "offset": 0,
+                      "length": 6677
+                    },
+                    {
+                      "name": "Left/Right",
+                      "value": "0 subbands (0.0%)",
+                      "offset": 0,
+                      "length": 6677
+                    }
+                  ]
+                },
+                {
+                  "name": "Noise-Substituted Channels",
+                  "value": 102,
+                  "unit": "subband channels",
+                  "offset": 0,
+                  "length": 6677
+                }
+              ]
+            },
+            {
+              "name": "Stream Header",
+              "value": "SH",
+              "offset": 4,
+              "length": 14,
+              "children": [
+                {
+                  "name": "Key",
+                  "value": "SH",
+                  "offset": 4,
+                  "length": 2
+                },
+                {
+                  "name": "Size",
+                  "value": 14,
+                  "unit": "bytes",
+                  "offset": 6,
+                  "length": 1
+                },
+                {
+                  "name": "CRC",
+                  "value": 1408622239,
+                  "offset": 7,
+                  "length": 4,
+                  "children": [
+                    {
+                      "name": "Check",
+                      "value": "verified",
+                      "offset": 7,
+                      "length": 4
+                    }
+                  ]
+                },
+                {
+                  "name": "Stream Version",
+                  "value": 8,
+                  "offset": 11,
+                  "length": 1
+                },
+                {
+                  "name": "Sample Count",
+                  "value": 66150,
+                  "unit": "samples",
+                  "offset": 12,
+                  "length": 3
+                },
+                {
+                  "name": "Beginning Silence",
+                  "value": 0,
+                  "unit": "samples",
+                  "offset": 15,
+                  "length": 1
+                },
+                {
+                  "name": "Sample Rate",
+                  "value": 44100,
+                  "unit": "Hz",
+                  "offset": 16,
+                  "length": 1,
+                  "bitOffset": 0,
+                  "bitLength": 3
+                },
+                {
+                  "name": "Max Used Bands",
+                  "value": 14,
+                  "offset": 16,
+                  "length": 1,
+                  "bitOffset": 3,
+                  "bitLength": 5
+                },
+                {
+                  "name": "Channels",
+                  "value": 1,
+                  "offset": 17,
+                  "length": 1,
+                  "bitOffset": 0,
+                  "bitLength": 4
+                },
+                {
+                  "name": "UsesMidSideStereo",
+                  "value": true,
+                  "offset": 17,
+                  "length": 1,
+                  "bitOffset": 4,
+                  "bitLength": 1
+                },
+                {
+                  "name": "Audio Block Frames",
+                  "value": 64,
+                  "unit": "frames",
+                  "offset": 17,
+                  "length": 1,
+                  "bitOffset": 5,
+                  "bitLength": 3
+                }
+              ]
+            },
+            {
+              "name": "ReplayGain",
+              "value": "RG",
+              "offset": 18,
+              "length": 12,
+              "children": [
+                {
+                  "name": "Key",
+                  "value": "RG",
+                  "offset": 18,
+                  "length": 2
+                },
+                {
+                  "name": "Size",
+                  "value": 12,
+                  "unit": "bytes",
+                  "offset": 20,
+                  "length": 1
+                },
+                {
+                  "name": "Version",
+                  "value": 1,
+                  "offset": 21,
+                  "length": 1
+                },
+                {
+                  "name": "Title Gain",
+                  "value": 0,
+                  "unit": "dB",
+                  "offset": 22,
+                  "length": 2
+                },
+                {
+                  "name": "Title Peak",
+                  "value": 0,
+                  "unit": "dB",
+                  "offset": 24,
+                  "length": 2
+                },
+                {
+                  "name": "Album Gain",
+                  "value": 0,
+                  "unit": "dB",
+                  "offset": 26,
+                  "length": 2
+                },
+                {
+                  "name": "Album Peak",
+                  "value": 0,
+                  "unit": "dB",
+                  "offset": 28,
+                  "length": 2
+                }
+              ]
+            },
+            {
+              "name": "Encoder Info",
+              "value": "EI",
+              "offset": 30,
+              "length": 7,
+              "children": [
+                {
+                  "name": "Key",
+                  "value": "EI",
+                  "offset": 30,
+                  "length": 2
+                },
+                {
+                  "name": "Size",
+                  "value": 7,
+                  "unit": "bytes",
+                  "offset": 32,
+                  "length": 1
+                },
+                {
+                  "name": "Profile",
+                  "value": 7,
+                  "offset": 33,
+                  "length": 1,
+                  "bitOffset": 0,
+                  "bitLength": 7,
+                  "children": [
+                    {
+                      "name": "Name",
+                      "value": "Telephone",
+                      "offset": 33,
+                      "length": 1,
+                      "bitOffset": 0,
+                      "bitLength": 7
+                    },
+                    {
+                      "name": "Quality",
+                      "value": 2,
+                      "offset": 33,
+                      "length": 1,
+                      "bitOffset": 0,
+                      "bitLength": 7
+                    }
+                  ]
+                },
+                {
+                  "name": "UsesNoiseSubstitution",
+                  "value": true,
+                  "offset": 33,
+                  "length": 1,
+                  "bitOffset": 7,
+                  "bitLength": 1
+                },
+                {
+                  "name": "Encoder Version",
+                  "value": "1.31.1",
+                  "offset": 34,
+                  "length": 3,
+                  "children": [
+                    {
+                      "name": "Major",
+                      "value": 1,
+                      "offset": 34,
+                      "length": 1
+                    },
+                    {
+                      "name": "Minor",
+                      "value": 31,
+                      "offset": 35,
+                      "length": 1
+                    },
+                    {
+                      "name": "Build",
+                      "value": 1,
+                      "offset": 36,
+                      "length": 1
+                    },
+                    {
+                      "name": "Name",
+                      "value": "unstable 1.31.1",
+                      "offset": 34,
+                      "length": 3
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "name": "Seek Table Offset",
+              "value": "SO",
+              "offset": 37,
+              "length": 8,
+              "children": [
+                {
+                  "name": "Key",
+                  "value": "SO",
+                  "offset": 37,
+                  "length": 2
+                },
+                {
+                  "name": "Size",
+                  "value": 8,
+                  "unit": "bytes",
+                  "offset": 39,
+                  "length": 1
+                },
+                {
+                  "name": "Offset",
+                  "value": 6631,
+                  "unit": "bytes",
+                  "offset": 40,
+                  "length": 2
+                },
+                {
+                  "name": "Padding",
+                  "value": 3,
+                  "unit": "bytes",
+                  "offset": 42,
+                  "length": 3
+                }
+              ]
+            },
+            {
+              "name": "Audio Packet",
+              "kind": "Frame",
+              "value": "58 frames, 6623 bytes",
+              "offset": 45,
+              "length": 6623,
+              "children": [
+                {
+                  "name": "Key",
+                  "value": "AP",
+                  "offset": 45,
+                  "length": 2
+                },
+                {
+                  "name": "Size",
+                  "value": 6623,
+                  "unit": "bytes",
+                  "offset": 47,
+                  "length": 2
+                },
+                {
+                  "name": "Audio Frames",
+                  "value": 58,
+                  "unit": "frames",
+                  "offset": 49,
+                  "length": 6619
+                }
+              ]
+            },
+            {
+              "name": "Seek Table",
+              "value": "ST",
+              "offset": 6668,
+              "length": 6,
+              "children": [
+                {
+                  "name": "Key",
+                  "value": "ST",
+                  "offset": 6668,
+                  "length": 2
+                },
+                {
+                  "name": "Size",
+                  "value": 6,
+                  "unit": "bytes",
+                  "offset": 6670,
+                  "length": 1
+                },
+                {
+                  "name": "Seek Count",
+                  "value": 1,
+                  "unit": "entries",
+                  "offset": 6671,
+                  "length": 1
+                },
+                {
+                  "name": "Seek Distance",
+                  "value": 2,
+                  "unit": "audio packets",
+                  "offset": 6672,
+                  "length": 1,
+                  "bitOffset": 0,
+                  "bitLength": 4
+                },
+                {
+                  "name": "Entries",
+                  "value": 1,
+                  "unit": "entries",
+                  "offset": 6672,
+                  "length": 2,
+                  "children": [
+                    {
+                      "name": "Entry",
+                      "value": 45,
+                      "unit": "bytes",
+                      "offset": 6672,
+                      "length": 2,
+                      "bitOffset": 4,
+                      "bitLength": 8
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "name": "Stream End",
+              "value": "SE",
+              "offset": 6674,
+              "length": 3,
+              "children": [
+                {
+                  "name": "Key",
+                  "value": "SE",
+                  "offset": 6674,
+                  "length": 2
+                },
+                {
+                  "name": "Size",
+                  "value": 3,
+                  "unit": "bytes",
+                  "offset": 6676,
+                  "length": 1
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "streams": [
+      {
+        "nodes": [
+          [
+            0
+          ]
+        ],
+        "codec": "Musepack SV8",
+        "codingClass": "lossy",
+        "sampleRate": 44100,
+        "channels": 1,
+        "channelMode": "Mono",
+        "channelLayout": [
+          "front center"
+        ],
+        "channelLayoutName": "mono",
+        "samples": 66150,
+        "duration": 1.5,
+        "averageBitrate": 34.97058189655173,
+        "isVbr": true,
+        "verification": {
+          "isLossy": true,
+          "decoding": "notRequested",
+          "decodedSamples": 0,
+          "checksums": [
+            {
+              "name": "stream header CRC-32",
+              "covers": "header",
+              "coversAllAudio": false,
+              "stored": 1,
+              "checked": 1,
+              "failed": 0
+            }
+          ]
+        },
+        "encoder": "mpcenc 1.31.1",
+        "encoderConfidence": "High",
+        "series": [
+          {
+            "name": "Bitrate",
+            "unit": "kbps",
+            "axis": "frameOffset",
+            "concept": "bitDistribution",
+            "quantity": "Bitrate",
+            "x": [
+              45
+            ],
+            "values": [
+              34.97058189655173
+            ]
+          },
+          {
+            "name": "Bitrate Over Time",
+            "unit": "kbps",
+            "axis": "seconds",
+            "concept": "bitDistribution",
+            "quantity": "Bitrate",
+            "x": [
+              0
+            ],
+            "values": [
+              35
+            ]
+          },
+          {
+            "name": "Noise-Substituted Channels",
+            "unit": "channels",
+            "axis": "frameOffset",
+            "quantity": "Noise-Substituted Channels",
+            "x": [
+              45
+            ],
+            "values": [
+              102
+            ]
+          },
+          {
+            "name": "Coded Bandwidth",
+            "unit": "Hz",
+            "axis": "frameOffset",
+            "concept": "codedBandwidth",
+            "quantity": "Coded Bandwidth",
+            "x": [
+              45
+            ],
+            "values": [
+              10336
+            ]
+          },
+          {
+            "name": "Coded Bandwidth Over Time",
+            "unit": "Hz",
+            "axis": "seconds",
+            "concept": "codedBandwidth",
+            "quantity": "Coded Bandwidth",
+            "x": [
+              0
+            ],
+            "values": [
+              10336
+            ]
+          }
+        ],
+        "categorySeries": [
+          {
+            "name": "Stereo Coding",
+            "concept": "stereoCoding",
+            "valueLabel": "frame",
+            "categories": [
+              {
+                "name": "Left/right stereo",
+                "count": 0
+              },
+              {
+                "name": "Mid/side stereo",
+                "count": 58
+              }
+            ],
+            "total": 58,
+            "xSeries": "Bitrate",
+            "valueCounts": [
+              [
+                58,
+                1
+              ]
+            ],
+            "runs": [
+              [
+                1,
+                58
+              ]
+            ]
+          }
+        ]
+      }
+    ],
+    "findings": []
+  }
+]

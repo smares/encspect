@@ -113,7 +113,7 @@ public partial class MeasuredBoundTests
                 {
                     DamageOutcome o = benches[path]!.Apply(damage);
                     revealed += o.IsRevealed ? 1 : 0;
-                    if (o.IsRevealed && (o.LargestInStep > bound || o.Uncompared > MaximumUncompared))
+                    if (o.IsRevealed && (o.LargestInStep > Math.Min(bound, DamageRule.MaximumFor(one.Codec)) || o.Uncompared > MaximumUncompared))
                     {
                         run.Findings.Enqueue(new Finding(one, row, o.LargestInStep, o.Uncompared));
                     }

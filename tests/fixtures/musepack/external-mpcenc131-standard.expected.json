@@ -1,0 +1,83 @@
+{
+ "description": "SV8 from mpcenc 1.31.1 at --standard, 44.1 kHz stereo: an encoder info packet whose minor version is odd.",
+ "length": 23989,
+ "version": 8,
+ "packets": [
+  [
+   4,
+   14,
+   "SH"
+  ],
+  [
+   18,
+   12,
+   "RG"
+  ],
+  [
+   30,
+   7,
+   "EI"
+  ],
+  [
+   37,
+   8,
+   "SO"
+  ],
+  [
+   45,
+   23935,
+   "AP"
+  ],
+  [
+   23980,
+   6,
+   "ST"
+  ],
+  [
+   23986,
+   3,
+   "SE"
+  ]
+ ],
+ "header": {
+  "Sample Count": "66150 samples",
+  "Beginning Silence": "0 samples",
+  "Channels": "2",
+  "Max Used Bands": "28",
+  "UsesMidSideStereo": "true",
+  "Audio Block Frames": "64 frames"
+ },
+ "frames": 58,
+ "stream_infos": [
+  {
+   "codec": "Musepack SV8",
+   "sample_rate": 44100,
+   "channels": 2,
+   "samples": 66150,
+   "average_bitrate": 126.38092672413792,
+   "duration": 1.5,
+   "encoder": "mpcenc 1.31.1",
+   "encoder_confidence": "High"
+  }
+ ],
+ "regions": [
+  {
+   "name": "Musepack SV8",
+   "offset": 0,
+   "length": 23989
+  }
+ ],
+ "encoder": {
+  "tool": "MPC Encoder 1.31.1 --unstable-- (github.com/DEATH923/musepack, commit 020348212676d6d7f6992ac1d876c9b4abaffe28)",
+  "arguments": [
+   "--standard"
+  ],
+  "rate": 44100,
+  "channels": 2,
+  "samples": 66150
+ },
+ "findings": [],
+ "crosscheck": {
+  "valid": true
+ }
+}

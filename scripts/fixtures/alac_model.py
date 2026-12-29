@@ -603,7 +603,8 @@ def walk_frame(data, cookie_):
                 element["header_read"] = True
                 out["channels"] += used
                 if not stopped:
-                    out["samples"] = num_samples
+                    # A frame holds no more than the cookie's frame length, where that is one a decoder is designed for.
+                    out["samples"] = min(num_samples, cookie_samples) if 0 < cookie_samples <= 1 << 20 else num_samples
                 if escape:
                     element["channels"] = []
                     if shifted:

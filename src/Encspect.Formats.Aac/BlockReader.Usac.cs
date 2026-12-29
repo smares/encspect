@@ -23,6 +23,17 @@ internal sealed partial class BlockReader
     private byte[]? _activeUsacConfig;
     private bool _prerollSwitch;
 
+    // Whether the container's checksum over the unit read next fails.
+    public bool IsFailedUnit { get; set; }
+
+    // Set where such a unit states another configuration, which may be the damage's or the stream's from there on, until a unit that passes its checksum states one.
+    private bool _isConfigUnknown;
+
+    // The audio elements read to their end in the unit read now, and whether a pre-roll unit of it broke inside one, which leaves the state the unit starts from unknown.
+    private int _audioElementsRead;
+    private bool _isPreRollLost;
+    private bool _isFillCut;
+
     // Set where an audio pre-roll element carries a UsacConfig that is read but cannot be walked (no element, or more channel streams than the walk takes): libxaac rebuilds the decoder
     // with it, so this unit and every one after it would be read with the wrong syntax, and none is read.
     private bool _usacUnreadable;
@@ -106,6 +117,7 @@ internal sealed partial class BlockReader
     private BlockResult RunUsac(ref AacBits bits, Node? root)
     {
         _prerollSwitch = _isReplay && _replayRebuilt;
+        _isPreRollLost = false;
         _usacUnreadable = _isReplay ? _replayUnreadable : _usacUnreadable;
         // A block read again has the setup the first reading ended with, which already holds what its scan found; a scan under that setup could take another configuration (the first one ran
         // under the setup before it), so the first reading's outcome is the one restored.
@@ -203,6 +215,7 @@ internal sealed partial class BlockReader
             else
             {
                 UsacChannelElement(ref bits, root, layout, elementIndex, start, ref channel);
+                _audioElementsRead++;
             }
 
             elementIndex++;
@@ -280,7 +293,7 @@ internal sealed partial class BlockReader
         record[BlockRecord.LpdHeader..].Clear();
         record[BlockRecord.UsacCoreMode] = coreMode;
         record[BlockRecord.UsacUnit] = _usacUnit;
-        record[BlockRecord.UsacRebuild] = _prerollSwitch ? 1 : 0;
+        record[BlockRecord.UsacRebuild] = (_prerollSwitch ? BlockRecord.UsacRebuilds : 0) | (_isConfigUnknown ? BlockRecord.UsacConfigUnknown : 0) | (_isPreRollLost ? BlockRecord.UsacPreRollLost : 0);
     }
 
     private Span<int> UsacSlot(UsacIcs ics, int at, int length) => _store is not null && ics.Slot >= 0 ? _store.At(ics.Slot).Slice(at, length) : default;
@@ -1180,7 +1193,28 @@ internal sealed partial class BlockReader
         _recorder?.UsacStream(0, ics.NoiseLevel > 0);
     }
 
-    // UsacExtElement (Table 31): whether it is present, its length and its payload, which is read by length where it has no syntax of its own here.
+    // Whether what is left of the unit is the payload of a fill element: at least four whole bytes of one value, fill_byte's '10100101' (ISO/IEC 23003-3 6.2.4 says they should be) or the
+    // '10101001' libxaac writes (iusace_write_fill_ele), and the bits after the last whole one the start of another.
+    private static bool IsFillToTheEnd(AacBits bits)
+    {
+        if (bits.OriginalEnd - bits.Original < 32)
+        {
+            return false;
+        }
+
+        int fillByte = (int)bits.Read(8);
+        while (bits.OriginalEnd - bits.Original >= 8)
+        {
+            if (bits.Read(8) != fillByte)
+            {
+                return false;
+            }
+        }
+
+        int rest = bits.OriginalEnd - bits.Original;
+        return fillByte is 0xA5 or 0xA9 && (rest == 0 || bits.Read(rest) == fillByte >> (8 - rest));
+    }
+
     private void UsacExtensionElement(ref AacBits bits, Node? parent, UsacElementLayout layout, int elementIndex, int start)
     {
         Node? n = Scratch();
@@ -1209,6 +1243,7 @@ internal sealed partial class BlockReader
 
                 if (bits.Original + (length * 8) > bits.OriginalEnd)
                 {
+                    _isFillCut = layout.ExtensionType == 0 && !defaultLength && IsFillToTheEnd(bits);
                     throw new BlockError("aac.usac-extension-past-end", "holds a payload longer than the bytes left in its access unit", null);
                 }
 
