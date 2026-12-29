@@ -238,10 +238,10 @@ Back to the [index of the folders](../README.md).
   - Alongside: [manifest](external-libtta-24-stereo-lossywav.expected.json), [report](external-libtta-24-stereo-lossywav.report.json), [decode golden](external-libtta-24-stereo-lossywav.decode.json), [measurements](external-libtta-24-stereo-lossywav.measure.json).
 - [`external-many-frames-16-stereo.tta`](external-many-frames-16-stereo.tta): TTA; encoder: ffmpeg version 6.1.1-3ubuntu5 Copyright (c) 2000-2023 the FFmpeg developers (ffmpeg package of Ubuntu 24.04).
   - 18 frames of 4,179 samples at 4,000 Hz, 16-bit stereo: what a damaged frame does to the frames after it can be seen (MeasuredBoundTests).
-  - Alongside: [manifest](external-many-frames-16-stereo.expected.json).
+  - Alongside: [manifest](external-many-frames-16-stereo.expected.json), [report](external-many-frames-16-stereo.report.json), [decode golden](external-many-frames-16-stereo.decode.json), [measurements](external-many-frames-16-stereo.measure.json).
 - [`external-many-frames-24-mono.tta`](external-many-frames-24-mono.tta): TTA; encoder: ffmpeg version 6.1.1-3ubuntu5 Copyright (c) 2000-2023 the FFmpeg developers (ffmpeg package of Ubuntu 24.04).
   - 18 frames of 4,179 samples at 4,000 Hz, 24-bit mono: what a damaged frame does to the frames after it can be seen (MeasuredBoundTests).
-  - Alongside: [manifest](external-many-frames-24-mono.expected.json).
+  - Alongside: [manifest](external-many-frames-24-mono.expected.json), [report](external-many-frames-24-mono.report.json), [decode golden](external-many-frames-24-mono.decode.json), [measurements](external-many-frames-24-mono.measure.json).
 
 ## Other files
 
