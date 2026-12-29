@@ -54,6 +54,7 @@ public class UsacMpsPhaseTests
         Set(trust, "_isParameterLost", false);
         Set(trust, "_slots", 0);
         Set(trust, "_after", 0);
+        Set(decoder, "_isSmoothingUnknown", false);
         Array.Clear(Field<float[]>(decoder, "_smoothingResidue"));
         Set(decoder, "_opdSmoothing", 1);
         Set(decoder, "_sets", 1);
