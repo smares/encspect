@@ -80,6 +80,10 @@ public sealed partial class MpegAudioParser
         private readonly int[] _counts = new int[4];
         private readonly GranuleSyntax[] _granules = new GranuleSyntax[4];
         private readonly Mp3HdLines _lines = new();
+        private int _computed = -1;
+
+        // Whether the lines of the last frame computed took an intensity stereo position from before missing frames.
+        public bool ReadStalePosition => _lines.HasReadStale;
 
         public Mp3HdFrameLines Result { get; } = new();
 
@@ -98,6 +102,13 @@ public sealed partial class MpegAudioParser
                 return false;
             }
 
+            // Intensity stereo positions carry over, so frames missing before this one leave them unknown.
+            if ((index != _computed && index != _computed + 1) || (frames[index] > 0 && state.Build.Frames[frames[index] - 1].IsGap))
+            {
+                _lines.Lose();
+            }
+
+            _lines.ClearStaleRead();
             ref readonly Entry entry = ref state.Build.Frames[frames[index]];
             MpegHeader header = entry.Parsed;
             bool isDamaged = false;
@@ -143,6 +154,7 @@ public sealed partial class MpegAudioParser
             }
 
             Result.Summarize();
+            _computed = index;
             return true;
         }
     }
