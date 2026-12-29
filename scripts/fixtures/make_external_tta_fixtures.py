@@ -53,6 +53,9 @@ FIXTURES = {
     "32000-stereo-last-frame-one-sample": (("music", 32000, 2, 16, 66873), []),
     "96000-mono": (("music", 96000, 1, 24, 210000), ["-sample_fmt", "s32"]),
     "192000-mono": (("music", 192000, 1, 24, 220000), ["-sample_fmt", "s32"]),
+    # 18 frames (4,179 samples each at 4,000 Hz), so that a damaged frame has many after it: what MeasuredBoundTests damages.
+    "many-frames-16-stereo": (("music", 4000, 2, 16, 75222), []),
+    "many-frames-24-mono": (("music", 4000, 1, 24, 75222), ["-sample_fmt", "s32"]),
     "16-stereo-whole-frames": (("music", 44100, 2, 16, 92160), []),
     "16-stereo-one-frame": (("music", 44100, 2, 16, 5000), []),
     "16-silent": (("silent", 44100, 2, 16, 100000), []),
@@ -166,6 +169,9 @@ def build_manifest(path, encoder, name):
                "decode_findings": [{"code": "decode.not-possible"}] if "-ep" in encoder["arguments"] else []}
     result = m.manifest(data, 0, end, tags, {"encoder": encoder, **decoded})
     result["findings"] += TAG_FINDINGS.get(name, [])
+    if name.startswith("many-frames-"):
+        result["description"] = (f"{len(result['frames'])} frames of {spec[1] * 256 // 245:,} samples at {spec[1]:,} Hz, {spec[3]}-bit {'stereo' if spec[2] == 2 else 'mono'}: "
+                                 "what a damaged frame does to the frames after it can be seen (MeasuredBoundTests).")
     return result
 
 
