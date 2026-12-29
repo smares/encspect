@@ -187,6 +187,8 @@ public partial class MeasuredBoundTests(ITestOutputHelper output)
     [InlineData("mpeg-audio/mp3hd/built-mp3hd-block-types-st48.mp3", "mp3hd", DamageKind.ZeroedUnit, 4, 0, 5)]
     // Free format: a zeroed frame before the last one, which the frame before it took in, is no change of the frame length.
     [InlineData("mpeg-audio/external-lame-free-format.mp3", "mpeg-audio", DamageKind.ZeroedUnit, 18, 0, 20)]
+    // The same a frame earlier: three headers are left at the new spacing, and the frame of the last is cut at the end.
+    [InlineData("mpeg-audio/external-lame-free-format-640.mp3", "mpeg-audio", DamageKind.ZeroedUnit, 17, 0, 19)]
     // Positions a damaged frame wrote, read by a later granule.
     [InlineData("mpeg-audio/mp3hd/built-mp3hd-block-types-st48.mp3", "mp3hd", DamageKind.FlippedUnit, 6, 1062)]
     [InlineData("mpeg-audio/mp3hd/built-mp3hd-block-types-st48.mp3", "mp3hd", DamageKind.FlippedUnit, 6, 249)]

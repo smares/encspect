@@ -161,10 +161,11 @@ public sealed partial class MpegAudioParser
                 // "Checksum failed" where a check failed (the MP3 frame's CRC-16, this lossless frame's or a later one's), "damaged data" for every other ground.
                 bool isReached = u < audio.Count && isBesideFailed[u];
                 bool failsCheck = fails || isReached || (u < audio.Count && entry.FailsCrc) || (lossless is not null && isBeforeFailed[u - 1]);
-                bool isSuspect = isThere && u < audio.Count && (entry.FailsCrc || entry.IsInDoubt || mp3.IsDamaged || mp3.ReadStalePosition || isAcrossGap || IsOtherMode(u - 1) || IsOtherMode(u + 1) || IsDamagedAfter(state.Build.Frames, audio[u])
+                bool isDoubted = isThere && u < audio.Count && (entry.FailsCrc || entry.IsInDoubt || mp3.IsDamaged || isAcrossGap || IsOtherMode(u - 1) || IsOtherMode(u + 1) || IsDamagedAfter(state.Build.Frames, audio[u])
                     || isReached || stream.Proven?[u] == false);
 
-                isSuspect |= lossless is not null && isBeforeFailed[u - 1];
+                isDoubted |= lossless is not null && isBeforeFailed[u - 1];
+                bool isSuspect = isDoubted || (isThere && u < audio.Count && mp3.ReadStalePosition);
                 int tail = fails || isSuspect ? Mp3HdLentLayout.LineReach : 0;
                 if (u > 0 && !hasResidual && sample < to)
                 {
@@ -175,7 +176,7 @@ public sealed partial class MpegAudioParser
                 lent.Channel(0)[Mp3HdLentLayout.Tail] = tail;
 
                 // What a failed or suspect unit wrote for later granules to read may be wrong. A stale position alone says nothing about what this unit wrote.
-                if (fails || (isSuspect && !mp3.ReadStalePosition))
+                if (fails || isDoubted)
                 {
                     mp3.Lose();
                 }
