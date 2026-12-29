@@ -58,6 +58,8 @@ import hz8_mp3_tool
 import lamex_tool
 import msaudio_tool
 import oxideav_mp3_tool
+import flame_tool
+import mp2enc_tool
 import third_decoders_oxideav
 import uzura_tool
 import cro2_tool
@@ -160,6 +162,8 @@ def sources():
     yield plugger_tool.ARCHIVE, plugger_tool.SHA256, plugger_tool.ADDRESSES
     yield hz8_mp3_tool.ARCHIVE, hz8_mp3_tool.SHA256, hz8_mp3_tool.ADDRESSES
     yield uzura_tool.ARCHIVE, uzura_tool.SHA256, uzura_tool.ADDRESSES
+    yield uzura_tool.LAYER1_ARCHIVE, uzura_tool.LAYER1_SHA256, uzura_tool.LAYER1_ADDRESSES
+    yield mp2enc_tool.ARCHIVE, mp2enc_tool.SHA256, mp2enc_tool.ADDRESSES
     yield cro2_tool.ARCHIVE, cro2_tool.SHA256, cro2_tool.ADDRESSES
     for _version in msaudio_tool.VERSIONS.values():
         yield _version["archive"], _version["sha256"], _version["addresses"]
@@ -237,6 +241,7 @@ def entries():
     yield "commit", helix_tool.A1_NAME, f"commit:{helix_tool.A1_COMMIT}", f"{helix_tool.A1_REPOSITORY} {helix_tool.A1_COMMIT}"
     yield "commit", lossywav_tool.NAME, f"commit:{lossywav_tool.COMMIT}", f"{lossywav_tool.REPOSITORY} {lossywav_tool.COMMIT}"
     yield "commit", oxideav_mp3_tool.NAME, f"commit:{oxideav_mp3_tool.COMMIT}", f"{oxideav_mp3_tool.REPOSITORY} {oxideav_mp3_tool.COMMIT}"
+    yield "commit", flame_tool.NAME, f"commit:{flame_tool.COMMIT}", f"{flame_tool.REPOSITORY} {flame_tool.COMMIT}"
     for name, repository, commit in third_decoders_oxideav.pins():
         yield "commit", name, f"commit:{commit}", f"{repository} {commit}"
     yield "commit", r8brain_tool.NAME, f"commit:{r8brain_tool.COMMIT}", f"{r8brain_tool.REPOSITORY} {r8brain_tool.COMMIT}"
@@ -437,6 +442,13 @@ def main():
     if wanted_entry(oxideav_mp3_tool.NAME, f"commit:{oxideav_mp3_tool.COMMIT}", oxideav_address):
         checked += 1
         for problem in oxideav_mp3_tool.commit_problems({oxideav_address}):
+            problems += 1
+            print(problem)
+    # FLAME is pinned by its commit the same way.
+    flame_address = f"{flame_tool.REPOSITORY} {flame_tool.COMMIT}"
+    if wanted_entry(flame_tool.NAME, f"commit:{flame_tool.COMMIT}", flame_address):
+        checked += 1
+        for problem in flame_tool.commit_problems({flame_address}):
             problems += 1
             print(problem)
     # The sources third_decoders.py clones (oxideav-aac, oxideav-dts, FDK AAC) are pinned by their commits the same way.

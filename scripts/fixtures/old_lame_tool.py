@@ -27,6 +27,8 @@ release marker in the tag's nine bytes of version, "LAME3.101"; 4.0 bumped the m
 make room and writes "LAME4.0 " and a NUL byte. Both compute the tag's CRCs with a new
 slicing-by-8 routine, which gives the same values.
 
+4.1 comes from its release tarball too.
+
 3.90.1, 3.91 and 3.92 predate a libtool that knows x86-64, so they are built with the Makefile.unix their
 releases include (3.92's misses presets.c); the others with their configure scripts.
 """
@@ -53,10 +55,11 @@ RELEASES = {
     "3.98.4": "ac3144c76617223a9be4aaa3e28a66b51bcab28141050c3af04cb06836f772c8",
     "3.101": "7578af6eebd578b2bd64e468fac4ae1f03670a7e028166e67f855674b9b6aeac",
     "4.0": "3df5124d5ad3a98312ffd7ba6a9b36230e4f8a3e66d3ce0f425e336c32d216eb",
+    "4.1": "9e429838b6f7d222c1c8b13aba22adf51a3dbb5e85ef835a1a9dc3d17967bb11",
 }
 BANNERS = {"3.90.1": "LAME version 3.90 ", "3.91": "LAME version 3.91 ", "3.92": "LAME version 3.92 ", "3.93.1": "LAME version 3.93 ", "3.95.1": "LAME version 3.95 ", "3.96.1": "LAME version 3.96.1 ", "3.97": "version 3.97 (", "3.98.4": "version 3.98.4 (", "3.94b1": "LAME version 3.94 (beta 1",
            "3.98b8": "version 3.98 (beta 8,", "3.99a12": "version 3.99 (alpha 12,", "3.99.5": "version 3.99.5 (",
-           "3.101": "version 3.101 (", "4.0": "version 4.0 ("}
+           "3.101": "version 3.101 (", "4.0": "version 4.0 (", "4.1": "version 4.1 (https"}
 
 # The versions built from a tag of the Subversion repository: the tag and the digest of its tree.
 SVN_TREES = {
@@ -69,7 +72,7 @@ SVN_TREES = {
 CFLAGS = "-O2 -w -fcommon -std=gnu89"
 
 # The releases after 3.100, built with their own configure scripts.
-CONFIGURED = ("3.101", "4.0")
+CONFIGURED = ("3.101", "4.0", "4.1")
 
 # 3.95.1 to 3.98.4, which have configure scripts too and need nothing the machine lacks; 3.95.1 calls itself 3.95.
 CONFIGURED_OLD = ("3.95.1", "3.96.1", "3.97", "3.98.4")

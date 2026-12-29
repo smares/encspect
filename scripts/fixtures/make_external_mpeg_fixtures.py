@@ -3,7 +3,8 @@
 libmp3lame, libshine and its own MP2 encoder, the Helix MP3 Encoder 5.2.4, its A1 re-coding fork and 5.0 r11 (helix_tool.py),
 Fraunhofer's MP3 Surround encoder 1.5 (fhg_tool.py), which also writes plain MP3, VBRI headers and
 Original File Length (OFL) blocks, Xing's tompg 3.0 under Wine (xing_tool.py), the first external
-source of Layer I here, CrO2 0.5.0 built from source (cro2_tool.py, the second), BladeEnc 0.80 to 0.94.2 (blade_tool.py), LAME 3.90.1 to 3.94 beta 1, 3.98 beta 8, 3.99 alpha 12,
+source of Layer I here, CrO2 0.5.0 built from source (cro2_tool.py, the second), Uzura1 under Wine (uzura_tool.py),
+CDex's mp2enc 0.10 under Wine (mp2enc_tool.py), FLAME and LAME 4.1 built from source (flame_tool.py, old_lame_tool.py), BladeEnc 0.80 to 0.94.2 (blade_tool.py), LAME 3.90.1 to 3.94 beta 1, 3.98 beta 8, 3.99 alpha 12,
 3.99.5, 3.101 and 4.0 built from source (old_lame_tool.py), the Windows builds of LAME 3.91 and HydrogenAudio's 3.90.3 under Wine
 (lame_win_tool.py) and Gogo-no-coda 3.12 under Wine (gogo_tool.py). Besides a tone, some encode two seconds of tones, noise, clicks
 and a chord, which give each encoder's habits room to show, or silence.
@@ -90,6 +91,8 @@ import fhg_tool
 import gogo_tool
 import hz8_mp3_tool
 import uzura_tool
+import flame_tool
+import mp2enc_tool
 import oxideav_mp3_tool
 import lame_win_tool
 import m3e_tool
@@ -202,6 +205,10 @@ def mpg123_frame_count(path, samples_per_frame, channels):
 
 OXIDEAV_PROGRAM = "oxideav-mp3 0.1.4, commit 9c8508ecef43080d155950c161bd7ab0dafff345, through scripts/fixtures/oxideav_mp3_encode.rs (force_mixed_blocks_for_testing: every granule is a mixed block)"
 UZURA_PROGRAM = "Uzura3 0.4b under Wine: uzura3.exe (SHA-256 e8a58ea11df48f814783ed9f2429e60131766cac869e8b7c004eaf573b79511c) from uzura3.zip of rarewares.org (SHA-256 22b4bf9aa77547d9c0af49a35ea0efb1c2dcd1dabc23c56e8d845dada9e616e3)"
+UZURA1_PROGRAM = "Uzura1 under Wine: uzura1.exe (SHA-256 b70d8b71389c0c4032fccb5e321a36f48dfb904d13544c4fa644702eddb8325f) from uzura1.zip of rarewares.org (SHA-256 fca04fe2043b51febecba2c625bc42e89454029f31f1e48c6f9f2c74a0c8dfcf)"
+MP2ENC_PROGRAM = "CDex mp2enc 0.10 under Wine: mp2enc.exe (SHA-256 fb7a52d35344a9d9f8b3a5c973f16fd4f85569222338b03048ab8093d0580783) from mp2enc.zip of rarewares.org (SHA-256 b2314df0527dd722ee17cf71ba8c3ea49a0e320cca296632df9aa8ead343f6bf)"
+FLAME_PROGRAM = f"FLAME, commit {flame_tool.COMMIT} of github.com/marcoarment/flame, built with its configure script"
+LAME41_PROGRAM = f"LAME 4.1 from lame-4.1.tar.gz (SHA-256 {old_lame_tool.RELEASES['4.1']})"
 
 FIXTURES = [
     # name, extension, input rate, input channels, command (input and output appended), settings
@@ -747,6 +754,25 @@ FIXTURES = [
      dict(version="1", layer=3, sample_rate=44100, channel_mode="Joint stereo", bitrate=128, info_frame=False, channel_mode_changes=True, guessenc_skips_frames=True, trailing_byte=True, program=UZURA_PROGRAM, signal="clicks")),
     ("external-uzura-mixed-48k", ".mp3", 48000, 2, ["uzura3", "-m"],
      dict(version="1", layer=3, sample_rate=48000, channel_mode="Joint stereo", bitrate=128, info_frame=False, trailing_byte=True, program=UZURA_PROGRAM, signal="music")),
+    # Uzura1, the Layer I encoder of Uzura3's author.
+    ("external-uzura1-layer1-stereo", ".mp1", 44100, 2, ["uzura1", "-b", "8"],
+     dict(version="1", layer=1, sample_rate=44100, channel_mode="Stereo", bitrate=256, info_frame=False, trailing_byte=True, program=UZURA1_PROGRAM, signal="short-music")),
+    ("external-uzura1-layer1-crc", ".mp1", 44100, 2, ["uzura1", "-b", "14", "-crc", "-c", "-o"],
+     dict(version="1", layer=1, sample_rate=44100, channel_mode="Stereo", bitrate=448, info_frame=False, protected=True, trailing_byte=True, program=UZURA1_PROGRAM, signal="clicks")),
+    # CDex's mp2enc 0.10, a tooLAME fork. Joint stereo at 96 kbit/s: at 128 the first frame alone is joint stereo, which ffprobe skips.
+    ("layer2/external-mp2enc-joint", ".mp2", 44100, 2, ["mp2enc", "-m", "j", "-b", "96"],
+     dict(version="1", layer=2, sample_rate=44100, channel_mode="Stereo", bitrate=96, info_frame=False, channel_mode_changes=True, program=MP2ENC_PROGRAM, signal="short-music")),
+    ("layer2/external-mp2enc-vbr-crc", ".mp2", 44100, 2, ["mp2enc", "-v", "3", "-e", "-c"],
+     dict(version="1", layer=2, sample_rate=44100, channel_mode="Stereo", bitrate=None, info_frame=False, protected=True, program=MP2ENC_PROGRAM, signal="clicks")),
+    # FLAME (built on LAME 4.1 beta 1) and LAME 4.1, at the same settings. At 64 kbit/s LAME resamples to 24 kHz, which FLAME does not; at 128 kbit/s the click signal switches to short blocks.
+    ("external-flame-cbr64", ".mp3", 44100, 2, ["flame", "--silent", "--cbr", "-b", "64"],
+     dict(version="1", layer=3, sample_rate=44100, channel_mode="Joint stereo", bitrate=64, info_frame=True, program=FLAME_PROGRAM, signal="short-music")),
+    ("external-lame41-cbr64", ".mp3", 44100, 2, ["lame-4.1", "--silent", "--cbr", "-b", "64"],
+     dict(version="2", layer=3, sample_rate=24000, channel_mode="Joint stereo", bitrate=64, info_frame=True, program=LAME41_PROGRAM, signal="short-music")),
+    ("external-flame-cbr128", ".mp3", 44100, 2, ["flame", "--silent", "--cbr", "-b", "128"],
+     dict(version="1", layer=3, sample_rate=44100, channel_mode="Joint stereo", bitrate=128, info_frame=True, program=FLAME_PROGRAM, signal="clicks")),
+    ("external-lame41-cbr128", ".mp3", 44100, 2, ["lame-4.1", "--silent", "--cbr", "-b", "128"],
+     dict(version="1", layer=3, sample_rate=44100, channel_mode="Joint stereo", bitrate=128, info_frame=True, program=LAME41_PROGRAM, signal="clicks")),
     ("external-m3e-cbr", ".mp3", 44100, 2, ["m3ec", "-b", "128"],
      dict(version="1", layer=3, sample_rate=44100, channel_mode="Joint stereo", bitrate=128, info_frame=False, signal="clicks")),
     ("external-m3e-vbr", ".mp3", 44100, 2, ["m3ec", "-v", "1"],
@@ -1148,7 +1174,10 @@ def detected_encoder(command, tag, settings, rows, path):
     if command[0] == "oxideav-mp3":
         # Its LAME tag holds "LAMEoxav1", which the analyzer shows as written: the tag names LAME, its version field the crate's own string.
         return {"name": "LAME oxav1", "confidence": "High"}
-    if command[0].startswith("lame-"):
+    if command[0] in ("uzura1", "mp2enc"):
+        # No trait of their frames holds against every other Layer I and Layer II fixture.
+        return None
+    if command[0] == "flame" or command[0].startswith("lame-"):
         lame = tag.get("lame") if tag else None
         string = guessenc_tag_lines(path).get("Encoder string")
         if lame is None and tag is not None and tag.get("encoder_string", "").startswith("LAME"):
@@ -1357,6 +1386,15 @@ def encode(command, source, path, temp):
     if command[0] == "uzura3":
         uzura_tool.encode(UZURA_ENCODER[0], command[1:], source, path)
         return
+    if command[0] == "uzura1":
+        uzura_tool.encode_layer1(UZURA1_ENCODER[0], command[1:], source, path)
+        return
+    if command[0] == "mp2enc":
+        mp2enc_tool.encode(MP2ENC_ENCODER[0], command[1:], source, path)
+        return
+    if command[0] == "flame":
+        subprocess.run([str(FLAME_ENCODER[0]), *command[1:], str(source), str(path)], check=True)
+        return
     if command[0] == "m3ec":
         m3e_tool.encode(M3E_ENCODER[0], command[1:], source, path)
         return
@@ -1469,6 +1507,9 @@ PHILIPS_ENCODER = []
 PLUGGER_ENCODERS = {}
 HZ8_ENCODER = []
 UZURA_ENCODER = []
+UZURA1_ENCODER = []
+MP2ENC_ENCODER = []
+FLAME_ENCODER = []
 OXIDEAV_ENCODER = []
 M3E_ENCODER = []
 FHG_ACM_DIRECTORY = []
@@ -1525,11 +1566,17 @@ def main(names):
         OXIDEAV_ENCODER.append(oxideav_mp3_tool.build())
     if "uzura3" in heads:
         UZURA_ENCODER.append(uzura_tool.fetch())
+    if "uzura1" in heads:
+        UZURA1_ENCODER.append(uzura_tool.fetch_layer1())
+    if "mp2enc" in heads:
+        MP2ENC_ENCODER.append(mp2enc_tool.fetch())
+    if "flame" in heads:
+        FLAME_ENCODER.append(flame_tool.build())
     if "m3ec" in heads:
         M3E_ENCODER.append(m3e_tool.fetch())
     if acm := sorted(h[len("acmenc-"):] for h in heads if h.startswith("acmenc-")):
         FHG_ACM_DIRECTORY.append(fhg_acm_tool.fetch(acm))
-    for version in ("3.90.1", "3.91", "3.92", "3.93.1", "3.94b1", "3.95.1", "3.96.1", "3.97", "3.98.4", "3.98b8", "3.99a12", "3.99.5", "3.101", "4.0"):
+    for version in ("3.90.1", "3.91", "3.92", "3.93.1", "3.94b1", "3.95.1", "3.96.1", "3.97", "3.98.4", "3.98b8", "3.99a12", "3.99.5", "3.101", "4.0", "4.1"):
         if "lame-" + version in heads:
             OLD_LAME[version] = old_lame_tool.build(version)
     for version in lame_win_tool.BUILDS:
