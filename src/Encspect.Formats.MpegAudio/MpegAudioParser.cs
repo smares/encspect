@@ -1843,7 +1843,8 @@ public sealed partial class MpegAudioParser : IFormatParser, ICodecParser
     }
 
     // Whether a free-format length measured at position is that of a frame and of the lost ones after it, not a change (ISO/IEC 11172-3 2.4.2.3 requires a fixed bitrate): it is a
-    // multiple of the length so far, to a padding slot a frame, and headers still stand at that length further on.
+    // multiple of the length so far, to a padding slot a frame, and headers still stand at that length further on, or none stands at the measured length after the
+    // next one: a zeroed frame leaves no header, so near the end the two frames at a multiple are all there is, which is no change of length.
     private static bool IsLostFreeFrame(BlockReader blocks, long position, MpegHeader header, int freeLength, int measured, long end)
     {
         if (freeLength <= 0)
@@ -1858,7 +1859,7 @@ public sealed partial class MpegAudioParser : IFormatParser, ICodecParser
         }
 
         long next = blocks.Hop(position + header.FrameLength(measured));
-        return blocks.Advance(next, freeLength) >= end || HasHeadersAt(blocks, next, header, freeLength, frames, 1, end);
+        return blocks.Advance(next, freeLength) >= end || HasHeadersAt(blocks, next, header, freeLength, frames, 1, end) || !HasHeadersAt(blocks, next, header, measured, 0, 1, end);
     }
 
     // The exception to "a header only counts as sync when a chain of frames follows it": a Xing, Info or VBRI header frame at position, where
