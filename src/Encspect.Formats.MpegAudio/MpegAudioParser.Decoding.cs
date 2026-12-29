@@ -193,7 +193,7 @@ public sealed partial class MpegAudioParser
 
             if (Session is null && !IsCandidate && !_isUndecided)
             {
-                                Session = state.Context!.StartDecoding(CodecId, new DecodeSetup
+                Session = state.Context!.StartDecoding(CodecId, new DecodeSetup
                 {
                     Stream = StreamNode ?? state.Context.Root,
                     Channels = header.IsMono ? 1 : 2,
@@ -373,7 +373,7 @@ public sealed partial class MpegAudioParser
                 var header = entry.Parsed;
                 if (Session is null)
                 {
-                                        Session = state.Context!.StartDecoding(CodecId, new DecodeSetup
+                    Session = state.Context!.StartDecoding(CodecId, new DecodeSetup
                     {
                         Stream = StreamNode ?? state.Context.Root,
                         Channels = header.IsMono ? 1 : 2,
@@ -452,7 +452,7 @@ public sealed partial class MpegAudioParser
                     var header = entry.Parsed;
                     if (session is null)
                     {
-                                                session = state.Context!.StartDecoding(CodecId, new DecodeSetup
+                        session = state.Context!.StartDecoding(CodecId, new DecodeSetup
                         {
                             Stream = node ?? state.Context.Root,
                             Channels = plan?.Channels ?? (header.IsMono ? 1 : 2),
@@ -627,7 +627,7 @@ public sealed partial class MpegAudioParser
                     int scale = plan is not null || plusV is { IsDoubled: true } ? 2 : 1;
                     if (session is null)
                     {
-                                                int channels = spatial is not null ? 6 : plus is not null ? (header.IsMono ? 1 : 2) : header.IsMono ? (pro is { HasPseudoStereoLatch: true } && plan is not null ? 2 : 1) : 2;
+                        int channels = spatial is not null ? 6 : plus is not null ? (header.IsMono ? 1 : 2) : header.IsMono ? (pro is { HasPseudoStereoLatch: true } && plan is not null ? 2 : 1) : 2;
                         session = state.Context!.StartDecoding(spatial is not null ? SurroundCodecId : plan is not null ? Mp3ProCodecId : plus is not null ? PlusVCodecId : CodecId, new DecodeSetup
                         {
                             Stream = node ?? state.Context.Root,
