@@ -114,8 +114,8 @@ public class Mp3ProChannelSpanTests
             }
         }
 
-        // The failed frame and the three after it, and the first three stereo frames after the mono ones.
-        Assert.Equal([.. Enumerable.Range(damaged, 4), .. Enumerable.Range(damaged + 1 + Mono, 3)], Enumerable.Range(0, frames.Length).Where(i => withheld[i]));
+        // The failed frame and the three after it, and the first four stereo frames after the mono ones, one more than the failed frame's own count.
+        Assert.Equal([.. Enumerable.Range(damaged, 4), .. Enumerable.Range(damaged + 1 + Mono, 4)], Enumerable.Range(0, frames.Length).Where(i => withheld[i]));
     }
 
     private const string Stereo = "sample-kit/external-nero-rom-mp3pro-cbr64.mp3";

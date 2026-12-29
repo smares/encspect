@@ -65,7 +65,11 @@ def main():
             command = ["-P", *settings]
             description = (f"An encode of LAmPE 4.1 ({' '.join(command)}) of {frames:,} samples per channel, {channels} channel{'s' if channels > 1 else ''} at {rate} Hz: "
                            f"{why}. No header frame and no tag.")
-            vbrx.write_json(OUT / f"{stem}.expected.json", vbrx.manifest_of(path, data, analyzer, description, TOOL, header=False))
+            manifest = vbrx.manifest_of(path, data, analyzer, description, TOOL, header=False)
+            if "-p" in settings:
+                # LAmPE's CRC-16 matches on no frame, and mp3guessenc leaves out the frames whose CRC fails.
+                manifest["encoder"]["guessenc_skips_frames"] = True
+            vbrx.write_json(OUT / f"{stem}.expected.json", manifest)
             vbrx.write_json(OUT / f"{stem}.provenance.json", {
                 "description": description,
                 "encoder": {"tool": "LAmPE 4.1 (lampe.exe, a LAME 4.1 build that encodes mp3PRO with -P), run under Wine as a black box",
