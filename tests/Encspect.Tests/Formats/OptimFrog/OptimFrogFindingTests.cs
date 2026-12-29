@@ -20,6 +20,16 @@ public class OptimFrogFindingTests
 
     private static Finding Single(Report report, string code) => Assert.Single(report.Findings, f => f.Code == code);
 
+    [Fact]
+    public void FewerValidBitsInTheStoredHeaderAreTheBitsPerSample()
+    {
+        byte[] wav = Builder.Wav(format: Builder.Format(2, 44100, tag: 0xFFFE, validBits: 12));
+
+        Report report = Analyze(Builder.File(Builder.MainBlock(), Builder.Head(wav), Builder.Comp(88200)));
+
+        Assert.Equal(12, report.Streams.Single().BitsPerSample);
+    }
+
     // The files that raise each code, for FindingCoverageTests to find the code in this file and for the tests below to hold each to its finding.
     [Fact]
     public void AStandardFileRaisesNoFinding()

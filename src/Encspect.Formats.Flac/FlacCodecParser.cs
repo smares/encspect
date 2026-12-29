@@ -316,7 +316,7 @@ public sealed class FlacCodecParser : ICodecParser
             HeaderFault fault = FrameHeader.TryRead(data, out FrameHeader header, FrameScanner.MayCountSamples(s.Info));
             if (fault is not (HeaderFault.None or HeaderFault.Crc8))
             {
-                Invalid(packet, "does not start with a frame header");
+                Invalid(packet, "does not start with a frame header", FrameHeader.DescribeInvalidCode(data));
                 return;
             }
 
@@ -379,9 +379,9 @@ public sealed class FlacCodecParser : ICodecParser
             _isGranuleReadingOpen = false;
         }
 
-        private void Invalid(MappedBytes packet, string reason)
+        private void Invalid(MappedBytes packet, string reason, string? detail = null)
         {
-            s.AddSkipped(packet.FileStart, packet.FileEnd - packet.FileStart);
+            s.AddSkipped(packet.FileStart, packet.FileEnd - packet.FileStart, detail);
             s.Findings.Add(Severity.Warning, "flac.ogg-packet-invalid", s.Stream, _ => $"The packet at 0x{packet.FileStart:X} {reason}, so it is not read as a frame.");
         }
     }

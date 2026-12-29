@@ -6,15 +6,15 @@ FLAC.
 
 Scripts of `scripts/fixtures` that write this folder (docs/development.md): `make_flac_fixtures.py`, `make_external_flac_encoder_fixtures.py`, `make_external_flac_fixtures.py`.
 
-- Fixtures: 281.
-- With a manifest: 281, of which without a description: 173.
+- Fixtures: 282.
+- With a manifest: 282, of which without a description: 173.
 - Without a manifest: 0.
 
 Subfolders: [`damaged-units`](damaged-units/README.md), [`hydrogenaudio`](hydrogenaudio/README.md), [`sample-kit`](sample-kit/README.md).
 
 Back to the [index of the folders](../README.md).
 
-## Hand-built (77)
+## Hand-built (78)
 
 - [`built-bit-depth-changes.flac`](built-bit-depth-changes.flac): FLAC; hand-built.
   - A stereo file of five frames of which the third and fourth code 24 bits and the others 16, as STREAMINFO states; its MD5 is over every frame in its own depth. The 24-bit frames are decoded and hashed but not written.
@@ -28,6 +28,9 @@ Back to the [index of the folders](../README.md).
 - [`built-blocks-repeated.flac`](built-blocks-repeated.flac): FLAC; hand-built.
   - Two seek tables, two Vorbis comments and two cue sheets.
   - Alongside: [manifest](built-blocks-repeated.expected.json), [report](built-blocks-repeated.report.json), [decode golden](built-blocks-repeated.decode.json).
+- [`built-channel-code-reserved.flac`](built-channel-code-reserved.flac): FLAC; hand-built.
+  - The third frame's header states the reserved channel assignment code 11, with its CRC-8 and CRC-16 computed over it, so the frame is not one and its bytes are skipped.
+  - Alongside: [manifest](built-channel-code-reserved.expected.json), [report](built-channel-code-reserved.report.json), [decode golden](built-channel-code-reserved.decode.json).
 - [`built-channel-count-changes.flac`](built-channel-count-changes.flac): FLAC; hand-built.
   - A 16-bit file of five frames of which the third and fourth are mono and the others stereo, as STREAMINFO states; its MD5 is over every frame in its own layout. The mono frames are decoded and hashed but not written.
   - Alongside: [manifest](built-channel-count-changes.expected.json), [report](built-channel-count-changes.report.json), [decode golden](built-channel-count-changes.decode.json).

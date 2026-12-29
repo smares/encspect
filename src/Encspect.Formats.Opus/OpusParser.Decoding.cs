@@ -14,6 +14,7 @@ public sealed partial class OpusParser
 
     // A packet that has no intensity stereo bound: no CELT frame with intensity stereo, or one that was not walked.
     private const ushort NoBound = ushort.MaxValue;
+    private const ushort NoShare = ushort.MaxValue;
 
     private static readonly Category[] BlockSizeCategories =
     [
@@ -61,6 +62,13 @@ public sealed partial class OpusParser
         private readonly CategorySeriesBuilder _blockUsage = new("Block Sizes", BlockSizeCategories, "frame", concept: GraphConcept.BlockSwitching);
         private readonly CategorySeriesBuilder _stereoCoding = new("Stereo Coding", StereoCategories, "frame", concept: GraphConcept.StereoCoding);
         private readonly ChunkedList<ushort> _bounds = new();
+
+        // Of the CELT frames that are not silence: their bands, those filled by folding and by noise, and each packet's two shares in tenths of a percent (NoShare where it has no band).
+        private long _celtBands;
+        private long _foldedBands;
+        private long _noiseFilledBands;
+        private readonly ChunkedList<ushort> _foldedShares = new();
+        private readonly ChunkedList<ushort> _noiseShares = new();
         private int _boundCount;
         private ushort _lowestBound = NoBound;
         private ushort _highestBound;
@@ -78,6 +86,12 @@ public sealed partial class OpusParser
 
         private string ModeOf(OpusHead head) => CodesTogether && head.ChannelMode == ChannelLayouts.ModeName(ChannelLayouts.Stereo) ? "Joint stereo" : head.ChannelMode;
 
+        private void AddNoShares()
+        {
+            _foldedShares.Add(NoShare);
+            _noiseShares.Add(NoShare);
+        }
+
         private void NoteHead(MappedBytes packet, OpusHead head)
         {
             _headBytes = packet.Span[..Math.Min(head.Length, packet.Length)].ToArray();
@@ -93,6 +107,7 @@ public sealed partial class OpusParser
                 _blockUsage.Add([]);
                 _stereoCoding.Add([]);
                 _bounds.Add(NoBound);
+                AddNoShares();
                 return;
             }
 
@@ -132,6 +147,7 @@ public sealed partial class OpusParser
                     _blockUsage.Add([]);
                     _stereoCoding.Add([]);
                     _bounds.Add(NoBound);
+                    AddNoShares();
                     if (isOverrun && _isRedundancyOverrun)
                     {
                         _findings.Add(Severity.Warning, "opus.redundancy-overrun", () => PacketNode(_records, index), count =>
@@ -150,6 +166,7 @@ public sealed partial class OpusParser
                 _blockUsage.Add([]);
                 _stereoCoding.Add([]);
                 _bounds.Add(NoBound);
+                AddNoShares();
             }
 
             _areWalkersStale = unreadable;
@@ -178,6 +195,9 @@ public sealed partial class OpusParser
             long redundantFrames = 0;
             long celtFrames = 0;
             long transientFrames = 0;
+            long bands = 0;
+            long folded = 0;
+            long noiseFilled = 0;
             long stereoCelt = 0;
             Span<long> stereoFrames = stackalloc long[4];
             ushort lowest = NoBound;
@@ -224,6 +244,13 @@ public sealed partial class OpusParser
                             blockCodes[blocks++] = facts.Celt.IsTransient ? (byte)1 : (byte)0;
                         }
 
+                        if (!facts.Celt.IsSilence)
+                        {
+                            bands += facts.Celt.End - facts.Celt.Start;
+                            folded += facts.Celt.FoldedBands;
+                            noiseFilled += facts.Celt.NoiseFilledBands;
+                        }
+
                         if (facts.Celt.Channels == 2 && !facts.Celt.IsSilence)
                         {
                             stereoCelt++;
@@ -251,6 +278,9 @@ public sealed partial class OpusParser
             _hasSilkStereo |= silkStereo;
             _redundantFrames += redundantFrames;
             _celtFrames += celtFrames;
+            _celtBands += bands;
+            _foldedBands += folded;
+            _noiseFilledBands += noiseFilled;
             _transientFrames += transientFrames;
             _stereoCelt += stereoCelt;
             for (int k = 0; k < 4; k++)
@@ -262,6 +292,8 @@ public sealed partial class OpusParser
             _blockUsage.Add(blockCodes[..blocks]);
             _stereoCoding.Add(stereoCodes[..Math.Min(stereos, stereoCodes.Length)]);
             _bounds.Add(bound);
+            _foldedShares.Add(bands == 0 ? NoShare : (ushort)(((folded * 2000L) + bands) / (2 * bands)));
+            _noiseShares.Add(bands == 0 ? NoShare : (ushort)(((noiseFilled * 2000L) + bands) / (2 * bands)));
             _boundCount += bound == NoBound ? 0 : 1;
             foreach (short lag in _packetLags)
             {

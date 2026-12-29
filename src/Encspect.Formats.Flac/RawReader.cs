@@ -177,6 +177,7 @@ internal static class RawReader
     {
         long end = source.End;
         long skipFrom = -1;
+        string? skipReason = null;
         int step = 0;
 
         // Started before the first walk, so that it stores its samples in the session's buffers. A header that agrees with STREAMINFO gives
@@ -239,7 +240,7 @@ internal static class RawReader
             {
                 if (skipFrom >= 0)
                 {
-                    s.AddSkipped(skipFrom, position - skipFrom);
+                    s.AddSkipped(skipFrom, position - skipFrom, skipReason);
                     skipFrom = -1;
                 }
 
@@ -254,14 +255,19 @@ internal static class RawReader
                 continue;
             }
 
-            skipFrom = skipFrom < 0 ? position : skipFrom;
+            if (skipFrom < 0)
+            {
+                skipFrom = position;
+                skipReason = scanner.DescribeUnread(position, attempt);
+            }
+
             long found = scanner.FindNext(position + 1, end);
             position = found < 0 ? end : found;
         }
 
         if (skipFrom >= 0)
         {
-            s.AddSkipped(skipFrom, end - skipFrom);
+            s.AddSkipped(skipFrom, end - skipFrom, skipReason);
         }
     }
 }

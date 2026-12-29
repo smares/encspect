@@ -111,6 +111,9 @@ internal struct SubframeFacts
     public SubframeType Type;
     public SubframeFault Fault;
 
+    // What the faulty field states (a code, a count or an order), for the finding; 0 where the fault names no field.
+    public int FaultValue;
+
     // Bits from the start of the frame.
     public int StartBit;
     public int EndBit;
@@ -184,6 +187,7 @@ internal static class SubframeSyntax
         }
         else
         {
+            facts.FaultValue = code;
             return Fail(ref bits, facts, SubframeFault.ReservedType);
         }
 
@@ -193,6 +197,7 @@ internal static class SubframeSyntax
             facts.WastedBits = zeros + 1;
             if (zeros >= sampleBits || facts.WastedBits >= sampleBits)
             {
+                facts.FaultValue = facts.WastedBits;
                 return Fail(ref bits, facts, SubframeFault.WastedBits);
             }
         }
@@ -259,6 +264,7 @@ internal static class SubframeSyntax
             default:
                 if (facts.Order > blockSize)
                 {
+                    facts.FaultValue = facts.Order;
                     return Fail(ref bits, facts, SubframeFault.Order);
                 }
 
@@ -286,6 +292,7 @@ internal static class SubframeSyntax
                     int precisionCode = (int)bits.Read(4);
                     if (precisionCode == 15)
                     {
+                        facts.FaultValue = precisionCode;
                         return Fail(ref bits, facts, SubframeFault.Precision);
                     }
 
@@ -293,6 +300,7 @@ internal static class SubframeSyntax
                     facts.Shift = bits.ReadSigned(5);
                     if (facts.Shift < 0)
                     {
+                        facts.FaultValue = facts.Shift;
                         return Fail(ref bits, facts, SubframeFault.Shift);
                     }
 
@@ -351,6 +359,7 @@ internal static class SubframeSyntax
         int method = (int)bits.Read(2);
         if (method > 1)
         {
+            facts.FaultValue = method;
             return SubframeFault.ResidualMethod;
         }
 
@@ -360,6 +369,7 @@ internal static class SubframeSyntax
         int partitions = 1 << partitionOrder;
         if ((blockSize & (partitions - 1)) != 0 || (blockSize >> partitionOrder) < facts.Order)
         {
+            facts.FaultValue = partitionOrder;
             return SubframeFault.PartitionOrder;
         }
 

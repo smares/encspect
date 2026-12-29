@@ -32,7 +32,7 @@ internal static class CodingCategories
 }
 
 // The statistics nodes the coding series are anchored to; null where the program has none.
-internal sealed record CodingNodes(Node? BlockSwitching, Node? Coupling, Node? Rematrixing, Node? SpectralExtension, Node? CodedBandwidth);
+internal sealed record CodingNodes(Node? BlockSwitching, Node? Coupling, Node? Rematrixing, Node? SpectralExtension, Node? CodedBandwidth, Node? ReplicatedRange = null);
 
 // Records the coding series of a program while its frames are read: the flags of every audio block read of each program frame (the
 // independent frame's blocks, then each dependent frame's, one byte each), and the coded bandwidth of the program frame. The block
@@ -53,6 +53,13 @@ internal sealed class CodingRecorder
     private int _unitEnd = 255;
     private int _longest;
 
+    // Spectral extension's sub-bands of each unit (copy start, begin, end; 255 for a unit without), kept from the first unit that uses it.
+    private ChunkedList<byte>[]? _spx;
+    private readonly int[] _unitSpx = [-1, -1, -1];
+
+    // The sub-bands of the first unit that uses spectral extension, for the statistics node.
+    public (int CopyStart, int Begin, int End)? FirstExtension { get; private set; }
+
     // Units ended so far.
     public int Count { get; private set; }
 
@@ -70,6 +77,17 @@ internal sealed class CodingRecorder
         {
             _blocks.Add(result.BlockFlags[block]);
             _unitBlocks++;
+            if ((result.BlockFlags[block] & FrameResult.BlockSpectralExtension) != 0)
+            {
+                // The three of one block, the unit's first with the highest upper edge.
+                if (result.SpxEnds[block] > _unitSpx[2])
+                {
+                    _unitSpx[0] = result.SpxCopyStarts[block];
+                    _unitSpx[1] = result.SpxBegins[block];
+                    _unitSpx[2] = result.SpxEnds[block];
+                }
+            }
+
             if (result.BlockEnds[block] != 255)
             {
                 _unitEnd = _unitEnd == 255 ? result.BlockEnds[block] : Math.Max(_unitEnd, result.BlockEnds[block]);
@@ -86,6 +104,7 @@ internal sealed class CodingRecorder
         }
 
         _unitEnd = 255;
+        Array.Fill(_unitSpx, -1);
     }
 
     public void EndUnit()
@@ -100,6 +119,29 @@ internal sealed class CodingRecorder
             Bandwidths[hertz] = Bandwidths.GetValueOrDefault(hertz) + 1;
         }
 
+        if (_spx is null && _unitSpx[0] >= 0)
+        {
+            _spx = [new(), new(), new()];
+            for (int unit = 0; unit < Count; unit++)
+            {
+                foreach (ChunkedList<byte> bands in _spx)
+                {
+                    bands.Add(255);
+                }
+            }
+        }
+
+        if (_spx is not null)
+        {
+            for (int i = 0; i < 3; i++)
+            {
+                _spx[i].Add((byte)(_unitSpx[i] < 0 ? 255 : _unitSpx[i]));
+            }
+
+            FirstExtension ??= _unitSpx[0] >= 0 ? (_unitSpx[0], _unitSpx[1], _unitSpx[2]) : null;
+        }
+
+        Array.Fill(_unitSpx, -1);
         _unitBlocks = 0;
         _unitEnd = 255;
         Count++;
@@ -185,12 +227,58 @@ internal sealed class CodingRecorder
         }
 
         AddBandwidth(offsets, nodes.CodedBandwidth, time, series, cancellation);
+        AddExtension(offsets, nodes.ReplicatedRange ?? nodes.SpectralExtension, series, cancellation);
 
         // The flags are only needed to make the series; the recorder lives with the program, so they are let go.
         _blocks = new();
         _lengths = new();
         _ends = new();
+        _spx = null;
         return categories;
+    }
+
+    // The frequency of the first bin of a spectral extension sub-band (A/52 Annex E: bin 25 + 12 sub-bands), cut off as mp3PRO's replicated range states its edges.
+    public int ExtensionHertz(int subband) => (int)((long)(25 + (12 * subband)) * _key.SampleRate / 512);
+
+    // "Spectral Extension Source Start", "Spectral Extension Crossover" and "Spectral Extension Upper Edge" per unit that uses spectral extension.
+    private void AddExtension(ReadOnlyMemory<double> offsets, Node? anchor, List<Series> series, CancellationToken cancellation)
+    {
+        if (_spx is null || anchor is null)
+        {
+            return;
+        }
+
+        (string Name, string Description)[] kinds =
+        [
+            ("Spectral Extension Source Start", Explain.ExtensionSourceStartSeries),
+            (SeriesQuantities.SpectralExtensionCrossover, Explain.ExtensionCrossoverSeries),
+            ("Spectral Extension Upper Edge", Explain.ExtensionUpperEdgeSeries),
+        ];
+        for (int kind = 0; kind < kinds.Length; kind++)
+        {
+            var x = new List<double>();
+            var values = new List<double>();
+            for (int unit = 0; unit < Count; unit++)
+            {
+                if (unit % 4096 == 0)
+                {
+                    cancellation.ThrowIfCancellationRequested();
+                }
+
+                if (_spx[kind][unit] != 255)
+                {
+                    x.Add(offsets.Span[unit]);
+                    values.Add(ExtensionHertz(_spx[kind][unit]));
+                }
+            }
+
+            series.Add(new Series(kinds[kind].Name, "Hz", SeriesAxis.FrameOffset, x.Count == offsets.Length ? offsets : x.ToArray(), values.ToArray(), anchor)
+            {
+                Description = kinds[kind].Description,
+                Concept = GraphConcept.CodedBandwidth,
+                Quantity = kinds[kind].Name,
+            });
+        }
     }
 
     // "Coded Bandwidth" per unit, at the units that have a value, and "Coded Bandwidth Over Time", each second's highest.

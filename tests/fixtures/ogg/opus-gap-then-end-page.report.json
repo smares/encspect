@@ -444,6 +444,18 @@
                           "length": 428
                         }
                       ]
+                    },
+                    {
+                      "name": "Folded Bands",
+                      "value": "108 bands (92.3%)",
+                      "offset": 160,
+                      "length": 428
+                    },
+                    {
+                      "name": "Noise-Filled Bands",
+                      "value": "0 bands (0.0%)",
+                      "offset": 160,
+                      "length": 428
                     }
                   ]
                 },
@@ -1644,6 +1656,72 @@
             ],
             "values": [
               16.4
+            ]
+          },
+          {
+            "name": "Folded Bands",
+            "unit": "%",
+            "axis": "frameOffset",
+            "concept": "codedBandwidth",
+            "quantity": "Folded Bands",
+            "declaredRange": {
+              "minimum": 0,
+              "maximum": 100
+            },
+            "x": [
+              160,
+              201,
+              242,
+              283,
+              355,
+              396,
+              437,
+              478,
+              547
+            ],
+            "values": [
+              92.3,
+              92.3,
+              92.3,
+              92.3,
+              92.3,
+              92.3,
+              92.3,
+              92.3,
+              92.3
+            ]
+          },
+          {
+            "name": "Noise-Filled Bands",
+            "unit": "%",
+            "axis": "frameOffset",
+            "concept": "codedBandwidth",
+            "quantity": "Noise-Filled Bands",
+            "declaredRange": {
+              "minimum": 0,
+              "maximum": 100
+            },
+            "x": [
+              160,
+              201,
+              242,
+              283,
+              355,
+              396,
+              437,
+              478,
+              547
+            ],
+            "values": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
             ]
           },
           {

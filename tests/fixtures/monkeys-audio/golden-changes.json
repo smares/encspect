@@ -1,6 +1,6 @@
 {
  "goldens": ["tests/fixtures/monkeys-audio/"],
- "changed": [
-  {"scope": "stream", "fields": ["channelMode"], "reason": "The channel mode of two channels is Stereo or Joint stereo."}
+ "added": [
+  {"scope": "measurement", "path": ["spectrum", "replicatedBands"], "key": "stated", "goldens": ["tests/fixtures/monkeys-audio/built-24-bit-frame-crc-changed.measure.json", "tests/fixtures/monkeys-audio/built-frame-crc-changed.measure.json", "tests/fixtures/monkeys-audio/built-old-3830-crc-changed.measure.json", "tests/fixtures/monkeys-audio/built-old-3850-checksum-changed.measure.json", "tests/fixtures/monkeys-audio/built-old-3860-crc-changed.measure.json"]}
  ]
 }
