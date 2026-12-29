@@ -227,7 +227,7 @@ internal sealed class FrameDecoder : IFrameDecoder
 
             if (facts.Fault != SubframeFault.None)
             {
-                throw new InvalidDataException(State.Describe(facts.Fault, c));
+                throw new InvalidDataException(State.Describe(facts.Fault, c, facts.FaultValue));
             }
         }
     }

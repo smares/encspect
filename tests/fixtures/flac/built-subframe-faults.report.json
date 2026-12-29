@@ -4230,7 +4230,7 @@
       {
         "severity": "Warning",
         "code": "flac.subframe-invalid",
-        "message": "The frame at 0x112 cannot be read: the subframe of channel 1 has a type the specification reserves.",
+        "message": "The frame at 0x112 cannot be read: the subframe of channel 1 has the type code 2, which the specification reserves.",
         "offset": 274,
         "length": 9,
         "path": [
@@ -4254,7 +4254,7 @@
       {
         "severity": "Warning",
         "code": "flac.subframe-invalid",
-        "message": "The frame at 0x30B cannot be read: the subframe of channel 1 states as many wasted bits as the sample has bits.",
+        "message": "The frame at 0x30B cannot be read: the subframe of channel 1 states 16 wasted bits, as many as a sample has bits or more.",
         "offset": 779,
         "length": 11,
         "path": [
@@ -4266,7 +4266,7 @@
       {
         "severity": "Warning",
         "code": "flac.subframe-invalid",
-        "message": "The frame at 0x414 cannot be read: the subframe of channel 1 states the forbidden coefficient precision.",
+        "message": "The frame at 0x414 cannot be read: the subframe of channel 1 states the coefficient precision code 15, which the specification forbids.",
         "offset": 1044,
         "length": 14,
         "path": [
@@ -4278,7 +4278,7 @@
       {
         "severity": "Warning",
         "code": "flac.subframe-invalid",
-        "message": "The frame at 0x523 cannot be read: the subframe of channel 1 states a negative coefficient shift.",
+        "message": "The frame at 0x523 cannot be read: the subframe of channel 1 states the coefficient shift -1, and a shift may not be negative.",
         "offset": 1315,
         "length": 15,
         "path": [
@@ -4290,7 +4290,7 @@
       {
         "severity": "Warning",
         "code": "flac.subframe-invalid",
-        "message": "The frame at 0x636 cannot be read: the subframe of channel 1 has a residual coding method the specification reserves.",
+        "message": "The frame at 0x636 cannot be read: the subframe of channel 1 has the residual coding method 2, which the specification reserves.",
         "offset": 1590,
         "length": 12,
         "path": [
@@ -4302,7 +4302,7 @@
       {
         "severity": "Warning",
         "code": "flac.subframe-invalid",
-        "message": "The frame at 0x748 cannot be read: the subframe of channel 1 has a partition order that the block size does not divide into.",
+        "message": "The frame at 0x748 cannot be read: the subframe of channel 1 has the partition order 9, which does not divide the block into partitions that each hold the predictor order's samples.",
         "offset": 1864,
         "length": 12,
         "path": [

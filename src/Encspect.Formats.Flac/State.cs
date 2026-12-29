@@ -285,14 +285,14 @@ internal sealed class State
         }
     }
 
-    public void AddSkipped(long offset, long length)
+    public void AddSkipped(long offset, long length, string? reason = null)
     {
         int index = Entries.Count;
         Entries.Add(new Entry { Kind = EntryKind.Skipped, Offset = offset, Length = length, Detail = -1 });
         UnreadBytes += length;
         Records records = Records;
         Findings.Add(Severity.Warning, "flac.data-skipped", () => Nodes.Skipped(records, index), count =>
-            $"{Counts.Of(length, "byte", "bytes")} at 0x{offset:X} {Counts.Agree(length, "holds", "hold")} no frame{(count > 1 ? $", and {Counts.Of(count - 1, "more such stretch", "more such stretches")} {Counts.Agree(count - 1, "does", "do")}" : string.Empty)}; frames are found again after {(length == 1 ? "it" : "them")}.");
+            $"{Counts.Of(length, "byte", "bytes")} at 0x{offset:X} {Counts.Agree(length, "holds", "hold")} no frame{(count > 1 ? $", and {Counts.Of(count - 1, "more such stretch", "more such stretches")} {Counts.Agree(count - 1, "does", "do")}" : string.Empty)}; frames are found again after {(length == 1 ? "it" : "them")}.{(reason is null ? string.Empty : $" {reason}")}");
     }
 
     private void TrackAdaptive(in FrameHeader header, long first, bool followsGap)
@@ -651,8 +651,9 @@ internal sealed class State
             UnreadableFrames++;
             SubframeFault fault = walk.Fault;
             int channel = walk.FaultChannel;
+            int value = walk.FaultValue;
             Findings.Add(Severity.Warning, "flac.subframe-invalid", () => Nodes.Frame(records, index), count =>
-                $"The frame at 0x{offset:X} cannot be read: {Describe(fault, channel)}{(count > 1 ? $"; {Counts.Of(count - 1, "more frame", "more frames")} {Counts.Agree(count - 1, "fails", "fail")} the same way" : string.Empty)}.", fault.ToString());
+                $"The frame at 0x{offset:X} cannot be read: {Describe(fault, channel, value)}{(count > 1 ? $"; {Counts.Of(count - 1, "more frame", "more frames")} {Counts.Agree(count - 1, "fails", "fail")} the same way" : string.Empty)}.", fault.ToString());
         }
 
         if (bytes.IsOpaque)
@@ -710,17 +711,17 @@ internal sealed class State
         }
     }
 
-    public static string Describe(SubframeFault fault, int channel) => fault == SubframeFault.EndsBeforeCrc ? "the data ends before the CRC-16 of the frame" : $"the subframe of channel {channel + 1} {fault switch
+    public static string Describe(SubframeFault fault, int channel, int value) => fault == SubframeFault.EndsBeforeCrc ? "the data ends before the CRC-16 of the frame" : $"the subframe of channel {channel + 1} {fault switch
     {
         SubframeFault.Overrun => "runs past the data",
         SubframeFault.ReservedBit => "starts with a bit the specification reserves as 0",
-        SubframeFault.ReservedType => "has a type the specification reserves",
-        SubframeFault.WastedBits => "states as many wasted bits as the sample has bits",
-        SubframeFault.Order => "has a predictor order above the block size",
-        SubframeFault.Precision => "states the forbidden coefficient precision",
-        SubframeFault.Shift => "states a negative coefficient shift",
-        SubframeFault.ResidualMethod => "has a residual coding method the specification reserves",
-        SubframeFault.PartitionOrder => "has a partition order that the block size does not divide into",
+        SubframeFault.ReservedType => $"has the type code {value}, which the specification reserves",
+        SubframeFault.WastedBits => $"states {value} wasted bits, as many as a sample has bits or more",
+        SubframeFault.Order => $"has the predictor order {value}, which is above the block size",
+        SubframeFault.Precision => $"states the coefficient precision code {value}, which the specification forbids",
+        SubframeFault.Shift => $"states the coefficient shift {value}, and a shift may not be negative",
+        SubframeFault.ResidualMethod => $"has the residual coding method {value}, which the specification reserves",
+        SubframeFault.PartitionOrder => $"has the partition order {value}, which does not divide the block into partitions that each hold the predictor order's samples",
         SubframeFault.ResidualOverflow => "has a Rice code whose value does not fit 32 bits",
         SubframeFault.TooLong => "is not over after 16 MiB, the most STREAMINFO can state for a frame",
         _ => "is damaged",
