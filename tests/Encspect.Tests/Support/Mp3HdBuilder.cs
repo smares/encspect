@@ -71,13 +71,15 @@ internal sealed class Mp3HdBuilder
     private static byte[] Encode => File.ReadAllBytes(Path.Combine(Fixtures.FixtureDirectory, "mpeg-audio/mp3hd/external-mp3hd-st44-cbr128.mp3"));
 
     // The encode's audio frames and lossless frames, copies times over, for a long stream whose checks hold but once in each copy (timing tests).
-    public static byte[] Repeated(int copies)
+    // shift turns the lossless frames of each copy by that many, so that no check holds beside the MP3 frame it lies with.
+    public static byte[] Repeated(int copies, int shift = 0)
     {
         byte[] audio = Audio[417..];
-        var one = new List<byte>(FixtureFrames[..(int)FixtureFrameSizes.Take(39).Sum()]);
 
         // The frame of one granule that ends the encode gives way to its first frame, so that both lists have 40 frames.
-        one.AddRange(FixtureFrames[..(int)FixtureFrameSizes[0]]);
+        byte[] frames = FixtureFrames;
+        byte[][] each = Enumerable.Range(0, 40).Select(i => i % 39).Select(i => frames[(int)FixtureFrameSizes.Take(i).Sum()..(int)FixtureFrameSizes.Take(i + 1).Sum()]).ToArray();
+        byte[] one = [.. Enumerable.Range(shift, 40).SelectMany(i => each[i % 40])];
         byte[] mp3 = [.. Audio[..417], .. Enumerable.Repeat(audio, copies).SelectMany(a => a)];
         var builder = new Mp3HdBuilder
         {

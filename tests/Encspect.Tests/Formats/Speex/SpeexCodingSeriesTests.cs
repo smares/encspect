@@ -70,6 +70,15 @@ public class SpeexCodingSeriesTests
 
     private static double[] Values(StreamInfo stream, string name) => stream.Series.Single(s => s.Name == name).Values.ToArray();
 
+    [Theory]
+    [InlineData(2, true, "Joint stereo")]
+    [InlineData(2, false, "Stereo")]
+    [InlineData(1, true, "Mono")]
+    public void Two_channels_are_joint_stereo_where_packets_carry_the_intensity_stereo_requests(int channels, bool request, string expected)
+    {
+        Assert.Equal(expected, Analyze(0, 1, 0, channels, request).ChannelMode);
+    }
+
     [Fact]
     public void Coded_bandwidth_is_the_top_of_the_highest_layer()
     {

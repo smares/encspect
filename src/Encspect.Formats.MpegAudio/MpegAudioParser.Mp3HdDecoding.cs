@@ -62,7 +62,6 @@ public sealed partial class MpegAudioParser
             long heldSinceGap = long.MaxValue / 2;
             long position = 0;
             int units = Math.Max(audio.Count, stream.Frames.Count + 1);
-            BitArray? proven = stream.IsMp3SizeOff ? ProvenFrames(stream.Frames) : null;
             BitArray isBeforeFailed = UncheckedBeforeFailed(stream.Frames);
             for (int u = 0; u < units; u++)
             {
@@ -153,15 +152,15 @@ public sealed partial class MpegAudioParser
                 // Without its lossless frame the core is written alone, and left out of the measurements. A wrong MP3 line reaches the five granules after its own,
                 // a residual only the next one.
                 // A wrong CRC, damaged Huffman data, a change of the channel mode beside the frame (the encoder makes none), main data from before lost sync, and
-                // lost sync or main data that overlap right after the frame say that the MP3 lines may be wrong. So may the number of a frame that no later check
-                // proves, where the MP3 sizes do not fit.
+                // lost sync or main data that overlap right after the frame say that the MP3 lines may be wrong. So may the number of a frame that the checks around it
+                // do not prove, where the MP3 sizes do not fit or numbers changed.
                 bool isAcrossGap = u < audio.Count && entry.MainDataBegin > heldSinceGap;
                 heldSinceGap += u < audio.Count && isThere ? entry.Length - 4 - (entry.Parsed.IsProtected ? 2 : 0) - entry.DataLength : 0;
                 bool IsOtherMode(int v) => v >= 0 && v < audio.Count && audio[v] >= 0 && state.Build.Frames[audio[v]].Parsed.ChannelModeBits != entry.Parsed.ChannelModeBits;
                 // "Checksum failed" where a check failed (the MP3 frame's CRC-16, this lossless frame's or a later one's), "damaged data" for every other ground.
                 bool failsCheck = fails || (u < audio.Count && entry.FailsCrc) || (lossless is not null && isBeforeFailed[u - 1]);
                 bool isSuspect = isThere && u < audio.Count && (entry.FailsCrc || entry.IsInDoubt || mp3.IsDamaged || isAcrossGap || IsOtherMode(u - 1) || IsOtherMode(u + 1) || IsDamagedAfter(state.Build.Frames, audio[u])
-                    || (u > 0 && u - 1 < stream.Frames.Count && proven?[u - 1] == false));
+                    || stream.Proven?[u] == false);
 
                 isSuspect |= lossless is not null && isBeforeFailed[u - 1];
                 int tail = fails || isSuspect ? Mp3HdLentLayout.LineReach : 0;
@@ -217,37 +216,6 @@ public sealed partial class MpegAudioParser
 
         ref readonly Entry next = ref frames[index + 1];
         return next.IsGap || (!next.HasMainData && !next.IsTruncated && !next.IsVbrHeader);
-    }
-
-    // The bits of telling checks that prove an MP3 frame's number. 16 were too few for a periodic signal, whose wrong lines can meet a short check.
-    private const int ProofBits = 32;
-
-    // Per lossless frame, whether checks at and after it hold, without a failed one between, that would not hold beside the MP3 frame before, for ProofBits bits
-    // together: a frame removed or repeated before it would make such checks fail. Checks of silence and of a constant signal hold beside either frame.
-    private static BitArray ProvenFrames(ChunkedList<Mp3HdFrame> frames)
-    {
-        var proven = new BitArray(frames.Count);
-        int bits = 0;
-        for (int i = frames.Count - 1; i >= 0; i--)
-        {
-            Mp3HdFrame frame = frames[i];
-            for (int g = frame.IsLost ? -1 : frame.Granules - 1; g >= 0; g--)
-            {
-                Mp3HdGranule granule = frame.Granule(g);
-                if (granule.Check == Mp3HdCheck.Fails)
-                {
-                    bits = 0;
-                }
-                else if (granule.IsTelling)
-                {
-                    bits = Math.Min(ProofBits, bits + granule.CheckBits);
-                }
-            }
-
-            proven[i] = bits == ProofBits;
-        }
-
-        return proven;
     }
 
     // Per lossless frame, whether it has a granule without a check and a failed one follows, with only such frames between: the damage may start in the first of
