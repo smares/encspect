@@ -222,7 +222,7 @@ Back to the [index of the folders](../README.md).
   - Alongside: [manifest](eac3-signal-spx.expected.json), [report](eac3-signal-spx.report.json), [decode golden](eac3-signal-spx.decode.json).
 - [`eac3-signal-spx-long.eac3`](eac3-signal-spx-long.eac3): E-AC-3; origin not recorded.
   - Sixty-three 2/0 E-AC-3 frames at 48 kHz (2 s) with the spectral extension of eac3-signal-spx in every frame and block: from bin 73 to 157, copied from bin 37, the default band structure, coordinates sent once per frame, no attenuation filter, mantissas of a seed of their own in every frame and the blend 31, so that only the copy and its scaling remain (A/52 Annex E 3.6). The decoded spectrum repeats the rows 3,375 Hz lower from 6,844 Hz up, and 5,625 Hz lower after the copy wraps.
-  - Alongside: [manifest](eac3-signal-spx-long.expected.json), [report](eac3-signal-spx-long.report.json), [decode golden](eac3-signal-spx-long.decode.json).
+  - Alongside: [manifest](eac3-signal-spx-long.expected.json), [report](eac3-signal-spx-long.report.json), [decode golden](eac3-signal-spx-long.decode.json), [measurements](eac3-signal-spx-long.measure.json).
 - [`eac3-signal-spx-noise.eac3`](eac3-signal-spx-noise.eac3): E-AC-3; origin not recorded.
   - The same twelve 2/0 E-AC-3 frames with other seeds and a random blend in every set of coordinates, so that the extension blends in noise (A/52 Annex E 3.6.4.2).
   - Alongside: [manifest](eac3-signal-spx-noise.expected.json), [report](eac3-signal-spx-noise.report.json), [decode golden](eac3-signal-spx-noise.decode.json).

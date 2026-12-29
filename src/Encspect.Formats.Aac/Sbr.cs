@@ -425,5 +425,8 @@ internal static partial class Sbr
 
 
     // A QMF band's lower edge in Hz at the SBR rate: 64 bands span half the rate.
+    // A QMF band's lower edge in whole hertz, cut off as mp3PRO's replicated range states its edges.
+    public static int EdgeFrequency(int band, int rate) => band * rate / 128;
+
     public static int BandFrequency(int band, int rate) => (int)Math.Round(band * rate / 128.0, MidpointRounding.AwayFromZero);
 }

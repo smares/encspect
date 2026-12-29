@@ -1749,6 +1749,40 @@
                                   "length": 932
                                 },
                                 {
+                                  "name": "SBR Data Rate",
+                                  "value": "5333 bit/s (4.3% of the stream's bits)",
+                                  "offset": 616,
+                                  "length": 932
+                                },
+                                {
+                                  "name": "SBR Data Size",
+                                  "offset": 616,
+                                  "length": 932,
+                                  "children": [
+                                    {
+                                      "name": "Smallest",
+                                      "value": 8,
+                                      "unit": "bytes",
+                                      "offset": 616,
+                                      "length": 932
+                                    },
+                                    {
+                                      "name": "Most Common",
+                                      "value": 16,
+                                      "unit": "bytes",
+                                      "offset": 616,
+                                      "length": 932
+                                    },
+                                    {
+                                      "name": "Largest",
+                                      "value": 16,
+                                      "unit": "bytes",
+                                      "offset": 616,
+                                      "length": 932
+                                    }
+                                  ]
+                                },
+                                {
                                   "name": "SBR Frame Classes",
                                   "value": 3,
                                   "unit": "SBR channels",
@@ -1800,6 +1834,27 @@
                                   ]
                                 },
                                 {
+                                  "name": "SBR Inverse Filtering",
+                                  "value": 12,
+                                  "unit": "noise floor bands",
+                                  "offset": 616,
+                                  "length": 932,
+                                  "children": [
+                                    {
+                                      "name": "Inverse filtering mode 0",
+                                      "value": "12 noise floor bands (100.0%)",
+                                      "offset": 616,
+                                      "length": 932
+                                    }
+                                  ]
+                                },
+                                {
+                                  "name": "SBR Delta Coding",
+                                  "value": "0 of 9 envelopes (0.0%)",
+                                  "offset": 616,
+                                  "length": 932
+                                },
+                                {
                                   "name": "Start Frequency",
                                   "value": "5 (QMF band 13, about 4875 Hz)",
                                   "offset": 616,
@@ -1822,6 +1877,71 @@
                                   "value": "3 dB",
                                   "offset": 616,
                                   "length": 932
+                                },
+                                {
+                                  "name": "Replicated Range",
+                                  "value": "4875 to 16875 Hz",
+                                  "offset": 616,
+                                  "length": 932,
+                                  "children": [
+                                    {
+                                      "name": "Patches",
+                                      "value": 3,
+                                      "unit": "patches",
+                                      "offset": 616,
+                                      "length": 932,
+                                      "children": [
+                                        {
+                                          "name": "Patch 1",
+                                          "value": 11,
+                                          "unit": "bands",
+                                          "offset": 616,
+                                          "length": 932,
+                                          "children": [
+                                            {
+                                              "name": "Source QMF Band",
+                                              "value": 1,
+                                              "unit": "QMF band",
+                                              "offset": 616,
+                                              "length": 932
+                                            }
+                                          ]
+                                        },
+                                        {
+                                          "name": "Patch 2",
+                                          "value": 10,
+                                          "unit": "bands",
+                                          "offset": 616,
+                                          "length": 932,
+                                          "children": [
+                                            {
+                                              "name": "Source QMF Band",
+                                              "value": 2,
+                                              "unit": "QMF band",
+                                              "offset": 616,
+                                              "length": 932
+                                            }
+                                          ]
+                                        },
+                                        {
+                                          "name": "Patch 3",
+                                          "value": 11,
+                                          "unit": "bands",
+                                          "offset": 616,
+                                          "length": 932,
+                                          "children": [
+                                            {
+                                              "name": "Source QMF Band",
+                                              "value": 2,
+                                              "unit": "QMF band",
+                                              "offset": 616,
+                                              "length": 932
+                                            }
+                                          ]
+                                        }
+                                      ]
+                                    }
+                                  ]
                                 },
                                 {
                                   "name": "HasHeaderChanges",
@@ -2704,6 +2824,90 @@
             ]
           },
           {
+            "name": "SBR Data Size",
+            "unit": "bytes",
+            "axis": "frameOffset",
+            "concept": "bitDistribution",
+            "quantity": "SBR Data Size",
+            "x": [
+              616,
+              922,
+              1235
+            ],
+            "values": [
+              8,
+              16,
+              16
+            ]
+          },
+          {
+            "name": "SBR Data Size Over Time",
+            "unit": "bytes",
+            "axis": "seconds",
+            "concept": "bitDistribution",
+            "quantity": "SBR Data Size",
+            "x": [
+              0
+            ],
+            "values": [
+              40
+            ]
+          },
+          {
+            "name": "SBR Crossover",
+            "unit": "Hz",
+            "axis": "frameOffset",
+            "concept": "codedBandwidth",
+            "quantity": "SBR Crossover",
+            "x": [
+              616,
+              922,
+              1235
+            ],
+            "values": [
+              4875,
+              4875,
+              4875
+            ]
+          },
+          {
+            "name": "SBR Upper Edge",
+            "unit": "Hz",
+            "axis": "frameOffset",
+            "concept": "codedBandwidth",
+            "quantity": "SBR Upper Edge",
+            "x": [
+              616,
+              922,
+              1235
+            ],
+            "values": [
+              16875,
+              16875,
+              16875
+            ]
+          },
+          {
+            "name": "SBR Delta Coding",
+            "unit": "%",
+            "axis": "frameOffset",
+            "quantity": "SBR Delta Coding",
+            "declaredRange": {
+              "minimum": 0,
+              "maximum": 100
+            },
+            "x": [
+              616,
+              922,
+              1235
+            ],
+            "values": [
+              0,
+              0,
+              0
+            ]
+          },
+          {
             "name": "Last Non-Zero Coefficient",
             "unit": "Hz",
             "axis": "frameOffset",
@@ -2951,6 +3155,45 @@
               [
                 0,
                 3
+              ]
+            ],
+            "seconds": [
+              0
+            ]
+          },
+          {
+            "name": "SBR Inverse Filtering",
+            "valueLabel": "noise floor band",
+            "categories": [
+              {
+                "name": "Inverse filtering mode 0",
+                "count": 12
+              },
+              {
+                "name": "Inverse filtering mode 1",
+                "count": 0
+              },
+              {
+                "name": "Inverse filtering mode 2",
+                "count": 0
+              },
+              {
+                "name": "Inverse filtering mode 3",
+                "count": 0
+              }
+            ],
+            "total": 12,
+            "xSeries": "Bitrate",
+            "valueCounts": [
+              [
+                4,
+                3
+              ]
+            ],
+            "runs": [
+              [
+                0,
+                12
               ]
             ],
             "seconds": [

@@ -178,6 +178,21 @@
                   "length": 1600
                 },
                 {
+                  "name": "Replicated Range",
+                  "value": "6843 to 10218 Hz",
+                  "offset": 0,
+                  "length": 1600,
+                  "children": [
+                    {
+                      "name": "Source Start",
+                      "value": 2343,
+                      "unit": "Hz",
+                      "offset": 0,
+                      "length": 1600
+                    }
+                  ]
+                },
+                {
                   "name": "Blocks With Delta Bit Allocation",
                   "value": 0,
                   "unit": "blocks",
@@ -4883,6 +4898,63 @@
             ],
             "values": [
               6844
+            ]
+          },
+          {
+            "name": "Spectral Extension Source Start",
+            "unit": "Hz",
+            "axis": "frameOffset",
+            "concept": "codedBandwidth",
+            "quantity": "Spectral Extension Source Start",
+            "x": [
+              0,
+              400,
+              800,
+              1200
+            ],
+            "values": [
+              2343,
+              2343,
+              2343,
+              2343
+            ]
+          },
+          {
+            "name": "Spectral Extension Crossover",
+            "unit": "Hz",
+            "axis": "frameOffset",
+            "concept": "codedBandwidth",
+            "quantity": "Spectral Extension Crossover",
+            "x": [
+              0,
+              400,
+              800,
+              1200
+            ],
+            "values": [
+              6843,
+              6843,
+              6843,
+              6843
+            ]
+          },
+          {
+            "name": "Spectral Extension Upper Edge",
+            "unit": "Hz",
+            "axis": "frameOffset",
+            "concept": "codedBandwidth",
+            "quantity": "Spectral Extension Upper Edge",
+            "x": [
+              0,
+              400,
+              800,
+              1200
+            ],
+            "values": [
+              10218,
+              10218,
+              10218,
+              10218
             ]
           }
         ],

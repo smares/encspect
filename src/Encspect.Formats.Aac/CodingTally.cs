@@ -447,6 +447,38 @@ internal sealed class CodingTally
         }
 
         _unitPhaseCount = 0;
+        if (_unitSbrBytes > 0)
+        {
+            SbrSizes[_unitSbrBytes] = SbrSizes.GetValueOrDefault(_unitSbrBytes) + 1;
+            SbrBytes += _unitSbrBytes;
+            _unitSbrBytes = 0;
+        }
+    }
+
+    // Made on first use: a file can hold hundreds of streams without SBR.
+    private long[]? _sbrCoupling;
+    private long[]? _sbrInverseFiltering;
+    private SortedDictionary<int, long>? _sbrSizes;
+
+    // The channel pairs' payloads by bs_coupling (coupled, uncoupled), the envelopes of the payloads read and those of them coded across time, the noise floor bands by inverse filtering
+    // mode, the bytes of the SBR extension payloads, and the units that carry any by the bytes they hold.
+    public long[] SbrCoupling => _sbrCoupling ??= new long[2];
+
+    public long SbrEnvelopesRead { get; private set; }
+
+    public long SbrEnvelopesTimeCoded { get; private set; }
+
+    public long[] SbrInverseFiltering => _sbrInverseFiltering ??= new long[4];
+
+    public long SbrBytes { get; private set; }
+
+    public SortedDictionary<int, long> SbrSizes => _sbrSizes ??= [];
+
+    private int _unitSbrBytes;
+
+    public void SbrSize(int bytes)
+    {
+        _unitSbrBytes += bytes;
     }
 
     // The figures Sbr.ReadData states of a payload.
@@ -458,7 +490,19 @@ internal sealed class CodingTally
             {
                 SbrFrameClasses[figures[Sbr.FigureFrameClass + (2 * c)]]++;
                 SbrEnvelopeCounts[figures[Sbr.FigureEnvelopes + (2 * c)]]++;
+                SbrEnvelopesRead += figures[Sbr.FigureEnvelopes + (2 * c)];
             }
+        }
+
+        SbrEnvelopesTimeCoded += figures[Sbr.FigureTimeCoded];
+        if (figures[Sbr.FigureCoupling] >= 0)
+        {
+            SbrCoupling[figures[Sbr.FigureCoupling] == 1 ? 0 : 1]++;
+        }
+
+        for (int mode = 0; mode < 4; mode++)
+        {
+            SbrInverseFiltering[mode] += figures[Sbr.FigureInverseFiltering + mode];
         }
 
         if (figures[Sbr.FigurePsEnvelopes] >= 0)

@@ -658,10 +658,11 @@ public sealed partial class GraphView
             context.DrawGeometry(null, pen, path);
         }
 
-        // The coherence view draws the start of the run, and the parser's stated bound in another hue, each as a dashed line with its frequency.
-        if (graph.View == GraphForm.Coherence)
+        // The coherence and replicated-bands views draw the start of their run or stretch, and the parser's stated frequency in another hue, each as a dashed line with its frequency.
+        if (graph.View is GraphForm.Coherence or GraphForm.ReplicatedBands)
         {
-            (int? Hertz, int Slot)[] marks = [(graph.CoherenceStart, 0), (graph.StatedBound, 1)];
+            bool isCoherence = graph.View == GraphForm.Coherence;
+            (int? Hertz, int Slot)[] marks = [(isCoherence ? graph.CoherenceStart : graph.ReplicatedStart, 0), (graph.StatedBound, 1)];
             foreach ((int? hertz, int slot) in marks)
             {
                 if (hertz is not { } at)
@@ -670,22 +671,12 @@ public sealed partial class GraphView
                 }
 
                 double x = Math.Round(plot.Left + (at / (double)Math.Max(1, graph.NyquistHertz) * plot.Width)) + 0.5;
-                Color color = slot == 0 ? hues[0] : hues[1];
-                context.DrawLine(new Pen(new ImmutableSolidColorBrush(color), 1.25, new DashStyle([4, 3], 0)), new Point(x, plot.Top), new Point(x, plot.Bottom));
+                IBrush color = slot == 1 ? new ImmutableSolidColorBrush(hues[1]) : isCoherence ? new ImmutableSolidColorBrush(hues[0]) : Palette.Foreground(this);
+                context.DrawLine(new Pen(color, 1.25, new DashStyle([4, 3], 0)), new Point(x, plot.Top), new Point(x, plot.Bottom));
                 FormattedText label = Text((slot == 0 ? "start " : "stated ") + AudioGraph.Hertz(at), AxisSize, Palette.Foreground(this));
                 double start = x + 6 + label.Width <= plot.Right ? x + 6 : x - 6 - label.Width;
                 context.DrawText(label, new Point(start, plot.Top + 2 + (slot * (label.Height + 2))));
             }
-        }
-
-        // The replicated-bands view draws the start of the highest stretch as a dashed line with its frequency.
-        if (graph.ReplicatedStart is { } replicatedStart)
-        {
-            double x = Math.Round(plot.Left + (replicatedStart / (double)Math.Max(1, graph.NyquistHertz) * plot.Width)) + 0.5;
-            context.DrawLine(new Pen(Palette.Foreground(this), 1.25, new DashStyle([4, 3], 0)), new Point(x, plot.Top), new Point(x, plot.Bottom));
-            FormattedText label = Text("start " + AudioGraph.Hertz(replicatedStart), AxisSize, Palette.Foreground(this));
-            double start = x + 6 + label.Width <= plot.Right ? x + 6 : x - 6 - label.Width;
-            context.DrawText(label, new Point(start, plot.Top + 2));
         }
 
         if (graph.View is not (GraphForm.MidSide or GraphForm.Coherence or GraphForm.ReplicatedBands) && graph.Cutoff is { } cutoff)

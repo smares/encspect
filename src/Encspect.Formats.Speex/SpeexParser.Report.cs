@@ -214,6 +214,7 @@ public sealed partial class SpeexParser
             }
 
             AddCodingStatistics(node);
+            AddBandwidthStatistics(node);
 
             return distribution;
         }
