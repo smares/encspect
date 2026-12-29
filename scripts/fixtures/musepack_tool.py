@@ -30,7 +30,7 @@
   builds of 0.90f, the 1.05z3 archive a build that calls itself 1.06 alpha.
 
 mppenc is under the LGPL 2.1 and libmpcdec under a BSD license; the Win32 builds are freeware. None of
-them is redistributed.
+them is committed to this repository.
 """
 
 import io
@@ -150,7 +150,7 @@ def build_frames(directory=None):
 
 
 def rarewares_addresses(archive):
-    return [RAREWARES + archive]
+    return [RAREWARES + archive, downloads.private(f"mirrors/tools/encoders/{archive}")]
 
 
 def sources():

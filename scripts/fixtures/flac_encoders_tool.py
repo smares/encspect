@@ -36,7 +36,7 @@ SOURCES = {
     "flaccl-1.0.0": ("flaccl-1.0.0.tar.gz", "1f3a47bfda5e2acbbd7e3e919ce651f30bfea2a1fdc2a7bb7f50b1525cc74e8e", [GITHUB + "LasmGratel/FLACCL/tar.gz/refs/tags/v1.0.0", downloads.private("mirrors/tools/encoders/flaccl-1.0.0.tar.gz")]),
     "cuetools-2.1.6": ("CUETools_2.1.6.zip", "1c4dbaab7bbfbc111f2c2c73321e67a3e948ca60e1e1e04f7381dbad1d75d273", ["https://github.com/gchudov/cuetools.net/releases/download/v2.1.6/CUETools_2.1.6.zip", downloads.private("mirrors/tools/encoders/CUETools_2.1.6.zip")]),
     "cuetools-2.2.6": ("CUETools_2.2.6.zip", "103b209502935c911f2162a5babfb21550476413aee13d88187e39783a2a2e32", ["https://github.com/gchudov/cuetools.net/releases/download/v2.2.6/CUETools_2.2.6.zip", downloads.private("mirrors/tools/encoders/CUETools_2.2.6.zip")]),
-    "flacout": ("flacout.exe", "e7c5bc1f416b2463b51a8c5d70f2880c2aae8a074d1013b2e49a39beb27abe47", ["http://advsys.net/ken/util/flacout.exe"]),
+    "flacout": ("flacout.exe", "e7c5bc1f416b2463b51a8c5d70f2880c2aae8a074d1013b2e49a39beb27abe47", ["http://advsys.net/ken/util/flacout.exe", downloads.private("mirrors/tools/encoders/flacout.exe")]),
 }
 
 

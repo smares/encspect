@@ -172,7 +172,7 @@ def sources():
     yield m3e_tool.ARCHIVE, m3e_tool.SHA256, m3e_tool.ADDRESSES
     yield fhg_acm_tool.ACMENC
     for codec in fhg_acm_tool.CODECS.values():
-        yield codec["archive"], codec["sha256"], [codec["address"]]
+        yield codec["archive"], codec["sha256"], codec["addresses"]
     for build in lame_win_tool.BUILDS.values():
         yield build["archive"], build["sha256"], build["addresses"]
     for version, digest in old_lame_tool.RELEASES.items():

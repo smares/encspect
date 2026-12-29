@@ -2862,7 +2862,6 @@ The checks rely on old tools and on files the repository may not hold. Vendored 
   - **Without a copy,** each listed with its reason in `scripts/ci/test_check_sources.py`, which fails on a program pin that has neither:
     - the PlusV programs and the mpg123 mp3PRO patch, by decision;
     - M3E and Fraunhofer's MP3 Surround encoder, whose licenses forbid copies;
-    - programs with no license text that says they may be copied: Fraunhofer's ACM codecs, the closed Musepack builds of the SV4 to SV7 encoders and decoder, and several other old Windows encoders;
     - six BladeEnc source releases that only the Wayback Machine serves, which refused the download when the copies were made.
   - **Pinned by git,** not as a file, and so without a copy: the sources fetched by commit or tag (FAAC, libvorbis, LAME-X, ALAC, libxaac and the others `check_sources.py --list` shows as `commit` or `tag`) and LAME's svn trees.
 - **Pinned downloads:** everything still downloaded is pinned by its SHA-256 and falls back to the Wayback Machine's copy where one exists (`downloads.py`). The weekly `sources` workflow checks every address (`check_sources.py`; a pull request checks the ones it adds or changes), and that FAAC's repositories still serve each release tag at its pinned commit.

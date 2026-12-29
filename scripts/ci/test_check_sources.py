@@ -26,7 +26,6 @@ def always(name, digest, address):
 NOT_PROGRAMS = (".wma", ".wmv", ".flac", ".ac3", ".eac3", ".mp4", ".mp2", ".tak", ".ape", ".doc", ".pdf", ".txt", ".html", ".xml")
 NOT_PROGRAM_PARTS = ("opus_testvectors",)
 
-SAYS_NOTHING = "no license text with it says that it may be copied"
 FORBIDDEN = "its license forbids copies"
 WAYBACK_ONLY = "only the Wayback Machine serves it, and no copy has been fetched from there yet"
 NOT_WANTED = "not to be copied, by decision"
@@ -37,22 +36,6 @@ NO_PRIVATE_COPY = {
     "mpg123-1.34.1-mp3pro.patch": NOT_WANTED,
     "M3E_B099a.zip": FORBIDDEN,
     "mp3sconsv15.zip": FORBIDDEN,
-    "8hz-mp3_02b.zip": SAYS_NOTHING,
-    "l3codeca.exe": SAYS_NOTHING,
-    "l3codecp-3.3.exe": SAYS_NOTHING,
-    "l3codecp-3.4.exe": SAYS_NOTHING,
-    "flacout.exe": SAYS_NOTHING,
-    "mp2enc.zip": SAYS_NOTHING,
-    "philipsmc.zip": SAYS_NOTHING,
-    "plugger.zip": SAYS_NOTHING,
-    "tompg.zip": SAYS_NOTHING,
-    "uzura1.zip": SAYS_NOTHING,
-    "uzura3.zip": SAYS_NOTHING,
-    **{f"{name}.zip": SAYS_NOTHING for name in (
-        "mppdec", "mppsv4", "mppsv5", "mppenc_1_7_8", "mppenc_1_7_9", "mppenc_1_7_9a", "mppenc_1_7_9c")},
-    **{f"mppenc-windows-{version}.zip": SAYS_NOTHING for version in (
-        "0.90i", "0.90k", "0.90m", "0.90o", "0.90s", "1.0", "1.01j", "1.02", "1.04", "1.05z1", "1.05z2", "1.05z3", "1.06", "1.1",
-        "1.11a", "1.11b", "1.12", "1.13a", "1.13g", "1.14", "1.15f", "1.15i", "1.15r", "1.15t", "1.15u")},
     **{f"bladeenc-{version}.tar.gz": WAYBACK_ONLY for version in (
         "080-src-stable", "082-src-stable", "084-src-unstable", "0.92.7-src-stable", "0.93.7-src-unstable-2", "0.94.2-src-stable")},
 }
