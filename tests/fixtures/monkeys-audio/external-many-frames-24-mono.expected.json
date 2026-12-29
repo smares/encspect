@@ -1,0 +1,322 @@
+{
+ "length": 125784,
+ "descriptor": {
+  "version": 3990,
+  "program": 13420,
+  "descriptor_bytes": 52,
+  "header_bytes": 24,
+  "seek_table_bytes": 80,
+  "header_data_bytes": 68,
+  "frame_data_bytes": 125560,
+  "terminating_bytes": 0,
+  "md5": "ab635d63ffc82c9f0424cd973a86a148",
+  "md5_computed": "ab635d63ffc82c9f0424cd973a86a148"
+ },
+ "header": {
+  "level": 2000,
+  "flags": 0,
+  "blocks_per_frame": 4096,
+  "final_frame_blocks": 4096,
+  "total_frames": 20,
+  "bits_per_sample": 24,
+  "channels": 1,
+  "sample_rate": 44100
+ },
+ "seek_entries": 20,
+ "frames": [
+  {
+   "index": 0,
+   "offset": 224,
+   "length": 5648,
+   "samples": 4096,
+   "crc": "0x5FA8F68C",
+   "special": null,
+   "start": 0,
+   "end": 5648
+  },
+  {
+   "index": 1,
+   "offset": 5872,
+   "length": 5592,
+   "samples": 4096,
+   "crc": "0x3058AAE9",
+   "special": null,
+   "start": 5648,
+   "end": 11240
+  },
+  {
+   "index": 2,
+   "offset": 11464,
+   "length": 3432,
+   "samples": 4096,
+   "crc": "0x36C5E302",
+   "special": null,
+   "start": 11240,
+   "end": 14672
+  },
+  {
+   "index": 3,
+   "offset": 14896,
+   "length": 4976,
+   "samples": 4096,
+   "crc": "0x6FD8D5E7",
+   "special": null,
+   "start": 14672,
+   "end": 19648
+  },
+  {
+   "index": 4,
+   "offset": 19872,
+   "length": 5820,
+   "samples": 4096,
+   "crc": "0x0AD0C7DC",
+   "special": null,
+   "start": 19648,
+   "end": 25468
+  },
+  {
+   "index": 5,
+   "offset": 25692,
+   "length": 5020,
+   "samples": 4096,
+   "crc": "0x369290D8",
+   "special": null,
+   "start": 25468,
+   "end": 30488
+  },
+  {
+   "index": 6,
+   "offset": 30712,
+   "length": 3512,
+   "samples": 4096,
+   "crc": "0x1E6E5836",
+   "special": null,
+   "start": 30488,
+   "end": 34000
+  },
+  {
+   "index": 7,
+   "offset": 34224,
+   "length": 5500,
+   "samples": 4096,
+   "crc": "0x5D693A1F",
+   "special": null,
+   "start": 34000,
+   "end": 39500
+  },
+  {
+   "index": 8,
+   "offset": 39724,
+   "length": 5704,
+   "samples": 4096,
+   "crc": "0x14F08CC3",
+   "special": null,
+   "start": 39500,
+   "end": 45204
+  },
+  {
+   "index": 9,
+   "offset": 45428,
+   "length": 3744,
+   "samples": 4096,
+   "crc": "0x08E565F6",
+   "special": null,
+   "start": 45204,
+   "end": 48948
+  },
+  {
+   "index": 10,
+   "offset": 49172,
+   "length": 4560,
+   "samples": 4096,
+   "crc": "0x612AC55D",
+   "special": null,
+   "start": 48948,
+   "end": 53508
+  },
+  {
+   "index": 11,
+   "offset": 53732,
+   "length": 5732,
+   "samples": 4096,
+   "crc": "0x0BAD6066",
+   "special": null,
+   "start": 53508,
+   "end": 59240
+  },
+  {
+   "index": 12,
+   "offset": 59464,
+   "length": 5308,
+   "samples": 4096,
+   "crc": "0x58242AF2",
+   "special": null,
+   "start": 59240,
+   "end": 64548
+  },
+  {
+   "index": 13,
+   "offset": 64772,
+   "length": 3368,
+   "samples": 4096,
+   "crc": "0x250E7E97",
+   "special": null,
+   "start": 64548,
+   "end": 67916
+  },
+  {
+   "index": 14,
+   "offset": 68140,
+   "length": 5324,
+   "samples": 4096,
+   "crc": "0x49B94CE9",
+   "special": null,
+   "start": 67916,
+   "end": 73240
+  },
+  {
+   "index": 15,
+   "offset": 73464,
+   "length": 5768,
+   "samples": 4096,
+   "crc": "0x3C953ADC",
+   "special": null,
+   "start": 73240,
+   "end": 79008
+  },
+  {
+   "index": 16,
+   "offset": 79232,
+   "length": 11656,
+   "samples": 4096,
+   "crc": "0x5A100D63",
+   "special": null,
+   "start": 79008,
+   "end": 90664
+  },
+  {
+   "index": 17,
+   "offset": 90888,
+   "length": 11636,
+   "samples": 4096,
+   "crc": "0x07A90FA2",
+   "special": null,
+   "start": 90664,
+   "end": 102300
+  },
+  {
+   "index": 18,
+   "offset": 102524,
+   "length": 11632,
+   "samples": 4096,
+   "crc": "0x47F784CC",
+   "special": null,
+   "start": 102300,
+   "end": 113932
+  },
+  {
+   "index": 19,
+   "offset": 114156,
+   "length": 11628,
+   "samples": 4096,
+   "crc": "0x0135AB90",
+   "special": null,
+   "start": 113932,
+   "end": 125560
+  }
+ ],
+ "stream_infos": [
+  {
+   "codec": "Monkey's Audio",
+   "layout": [
+    "front center"
+   ],
+   "sample_rate": 44100,
+   "channels": 1,
+   "channel_mode": "Mono",
+   "samples": 81920,
+   "lost_samples": 0,
+   "duration": 1.8575963718820863,
+   "bits_per_sample": 24,
+   "average_bitrate": 540.741796875,
+   "encoder": "Monkey's Audio 13.42"
+  }
+ ],
+ "decoded_samples": 81920,
+ "pcm_samples": 81920,
+ "verification": {
+  "default": {
+   "isVerified": null,
+   "decoding": "notRequested",
+   "checksums": [
+    {
+     "name": "descriptor MD5",
+     "covers": "codedData",
+     "coversAllAudio": true,
+     "stored": 1,
+     "checked": 1,
+     "failed": 0
+    },
+    {
+     "name": "frame CRC-32",
+     "covers": "decodedAudio",
+     "coversAllAudio": true,
+     "stored": 20,
+     "checked": 0,
+     "failed": 0
+    }
+   ]
+  },
+  "verify": {
+   "isVerified": true,
+   "decoding": "decoded",
+   "checksums": [
+    {
+     "name": "descriptor MD5",
+     "covers": "codedData",
+     "coversAllAudio": true,
+     "stored": 1,
+     "checked": 1,
+     "failed": 0
+    },
+    {
+     "name": "frame CRC-32",
+     "covers": "decodedAudio",
+     "coversAllAudio": true,
+     "stored": 20,
+     "checked": 20,
+     "failed": 0
+    }
+   ]
+  }
+ },
+ "decode_findings": [],
+ "regions": [
+  {
+   "name": "Monkey's Audio",
+   "offset": 0,
+   "length": 125784
+  }
+ ],
+ "encoder": {
+  "tool": "mac, the console tool of the Monkey's Audio SDK 13.44, built from MAC_1344_SDK.zip, a frame at a time, put together by monkeys_audio_model.py",
+  "arguments": [
+   "-c2000"
+  ],
+  "input": {
+   "kind": "wav",
+   "signal": "music",
+   "rate": 44100,
+   "channels": 1,
+   "bits": 24,
+   "samples": 81920
+  }
+ },
+ "findings": [],
+ "decoded_pcm_md5": "46cd5aa2c4632edc1736bb13050572a6",
+ "crosscheck": {
+  "mac_verify": true,
+  "samples": 81920
+ },
+ "description": "20 frames of 4,096 samples each, 24-bit mono at compression level 2000, each frame of another stretch of the signal: what a damaged frame does to the frames after it can be seen (MeasuredBoundTests)."
+}

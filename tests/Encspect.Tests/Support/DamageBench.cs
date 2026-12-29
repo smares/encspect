@@ -129,11 +129,31 @@ internal sealed class DamageBench
 
         public int Sessions;
 
+        public bool GoesBack;
+
+        public bool StopsGoingBack { get; init; }
+
         public long Next;
 
         public sealed class At(Run run, long offset) : IPcmSink
         {
-            public void Write(PcmBlock block) => run.WriteAt(block, block.Position + offset);
+            private long _received;
+            private bool _isStopped;
+
+            // As the measurer does (StreamMeasurer): a block that begins before the end of the one before it ends the measuring, so nothing from it on is measured.
+            // A file that goes back without damage is compared whole, since a damage that takes the step back away would leave nothing to compare with.
+            public void Write(PcmBlock block)
+            {
+                run.GoesBack |= block.Position < _received;
+                _isStopped |= run.StopsGoingBack && block.Position < _received;
+                if (_isStopped)
+                {
+                    return;
+                }
+
+                _received = block.Position + block.Length;
+                run.WriteAt(block, block.Position + offset);
+            }
 
             public void End(long samples)
             {
@@ -190,7 +210,21 @@ internal sealed class DamageBench
 
         public void End(long samples)
         {
-            FarMeasured = _far.Sum(far => far.To - far.From - LeftOut.Sum(o => Math.Max(0, Math.Min(far.To, o.To) - Math.Max(far.From, o.From))));
+            // The withheld spans can overlap, so their union is taken off: added up they could make the count negative and hide another block's.
+            FarMeasured = _far.Sum(far =>
+            {
+                long measured = far.To - far.From;
+                long covered = far.From;
+                foreach ((long from, long to) in LeftOut.OrderBy(o => o.From))
+                {
+                    long start = Math.Max(covered, from);
+                    long end = Math.Min(far.To, to);
+                    measured -= Math.Max(0, end - start);
+                    covered = Math.Max(covered, end);
+                }
+
+                return measured;
+            });
             foreach ((long from, long to) in LeftOut)
             {
                 for (long i = from; i < Math.Min(to, Length); i++)
@@ -221,7 +255,8 @@ internal sealed class DamageBench
 
     private Run Decode(byte[] file, Damage? damage, Steps? steps, bool keepsState = false)
     {
-        var run = new Run();
+        // The undamaged decode is made first, and never stops.
+        var run = new Run { StopsGoingBack = _intact is { GoesBack: false } };
         IDecoder[] decoders = [.. DefaultParsers.Decoders.Select(d => d.Id == _codec ? new Watched(d is PlusVDecoder ? RepeatingNoise : d is Mp3ProDecoder ? new Mp3ProDecoder { ForComparison = true } : d, run, damage is { Kind: DamageKind.LostUnit } lost ? lost.Hits : [], steps, keepsState) : d)];
         ICodecParser[] codecs = [.. DefaultParsers.Codecs.Select(c => new DamagedPackets(c, run, damage, damage is null ? null : AlsoLost, Flip))];
         var analyzer = new Analyzer(DefaultParsers.Tags, DefaultParsers.Formats, codecs, decoders);
@@ -304,7 +339,9 @@ internal sealed class DamageBench
         return plain with { LargestInStep = best.Largest, Need = best.Need, LastPast = best.LastPast };
     }
 
-    private bool Reveals(Run damaged) => damaged.Frames.Count != _intact.Frames.Count || !Flagged(damaged).SequenceEqual(Flagged(_intact));
+    // A lossless decoder's checksums over decoded audio (Monkey's Audio, WavPack, mp3HD) flag no frame in the parser: what shows such a damage is what the decoder leaves out.
+    private bool Reveals(Run damaged) => damaged.Frames.Count != _intact.Frames.Count || !Flagged(damaged).SequenceEqual(Flagged(_intact))
+        || (_bound == 0 && !damaged.LeftOut.SequenceEqual(_intact.LeftOut));
 
     // The decodes with only some of the flipped bits, of those sets that nothing shows (a bit in data no check covers, or two that cancel in a check's sum): what they give by
     // themselves is damage nothing reveals, whatever the other bits show. The flips are at most a few, so every set is tried.
