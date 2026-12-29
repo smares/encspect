@@ -1,3 +1,6 @@
+using Encspect.Core;
+using Encspect.Host;
+
 namespace Encspect.Tests.Measurement;
 
 public class MeasurementAmountTests
