@@ -264,6 +264,7 @@ Left out after one lost packet in the 12 files at default bitrates (median and 9
 | mp3HD's numbering | build | try the numbers in a small window and at the table's MP3 places, and take the one whose checks agree; if several do, measure only proven units, as today |
 | WavPack 3 with a correction file | build | if `crc2` fails or the correction file ends early, decode again without it, measure that audio by its own `crc`, and report it |
 | Cut Matroska file with Windows Media Audio | build | if the Segment's stated size runs past the end of the file and the cut lies in a Cluster, the codec parser is told that audio is missing at the end. A cut in the Cues or Tags has lost none |
+| Two joined HE-AAC files of the same ADTS header, the second's first frame (its SBR header) lost | open | it reads as one stream that lost a change of header, so the first file's SBR header is taken for the second's frames: far off until its first own header |
 | Matroska cut right after the Cues with more data stated behind | open | the Segment's stated size says more would follow, but not whether audio; the last frames are measured as at the end of the stream |
 
 ## MPEG audio, as built
