@@ -581,12 +581,6 @@ public sealed class AacCodecParser : ICodecParser
                 var where = new UnitBytes(packet.FileStart, packet.Length, ranges.Count > 1 ? ranges : null);
                 Blocks.IsFailedUnit = packet.FailsChecksum;
                 (skeleton, BlockResult result) = Blocks.Read(packet.Span, 0, packet.Length * 8, where, () => UnitNodeAt(packet, ranges), report: !packet.IsCut);
-                // Before the decoder takes the unit's record.
-                if (result.Ok && _config is { IsUsac: true } && result.End < packet.Length * 8)
-                {
-                    Blocks.TrailingBytes();
-                }
-
                 if (Blocks.Feed is { } feed && packet.Length > 0)
                 {
                     if (result.Ok)

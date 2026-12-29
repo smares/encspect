@@ -32,33 +32,6 @@ internal sealed partial class BlockReader
     // The audio elements read to their end in the unit read now, and whether a pre-roll unit of it broke inside one, which leaves the state the unit starts from unknown.
     private int _audioElementsRead;
     private bool _isPreRollLost;
-
-    // A unit was lost and no sound unit has stated the configuration since.
-    private bool _isAfterLoss;
-
-    // Since then a unit did not end as its syntax demands. A lost unit's pre-roll may have changed the configuration, which the units after it are then still read with, so it counts
-    // as unknown until a unit states it (docs/design/measured-bound.md).
-    private bool _isConfigDoubted;
-
-    // Units held bytes after their last element before any loss: the encoder's habit, and no sign of another configuration.
-    private bool _hasTrailingBytes;
-
-    // The unit read last holds bytes after its last element.
-    public void TrailingBytes()
-    {
-        if (!_isAfterLoss)
-        {
-            _hasTrailingBytes = true;
-        }
-        else if (!_hasTrailingBytes)
-        {
-            _isConfigDoubted = true;
-            for (int slot = 0; slot < (_store?.Slots ?? 0); slot++)
-            {
-                _store!.At(slot)[BlockRecord.UsacRebuild] |= BlockRecord.UsacConfigDoubted;
-            }
-        }
-    }
     private bool _isFillCut;
 
     // Set where an audio pre-roll element carries a UsacConfig that is read but cannot be walked (no element, or more channel streams than the walk takes): libxaac rebuilds the decoder
@@ -170,8 +143,6 @@ internal sealed partial class BlockReader
         {
 
             error.Node ??= root?.Children.Count > 0 ? root.Children[^1] : null;
-            // A unit that depends on the one before it is expected after a loss, whatever the configuration.
-            _isConfigDoubted |= _isAfterLoss && error.Code != "aac.usac-dependent-without-context";
             CountDamaged();
             return new BlockResult(false, bits.Original, Packed(), _hasSbr, _hasPs, error);
         }
@@ -179,7 +150,6 @@ internal sealed partial class BlockReader
         {
 
             var error = new BlockError("aac.element-past-end", "ends before its last element", null, toEnd: true) { Element = "access unit" };
-            _isConfigDoubted |= _isAfterLoss;
             CountDamaged();
             return new BlockResult(false, bits.Original, Packed(), _hasSbr, _hasPs, error);
         }
@@ -323,7 +293,7 @@ internal sealed partial class BlockReader
         record[BlockRecord.LpdHeader..].Clear();
         record[BlockRecord.UsacCoreMode] = coreMode;
         record[BlockRecord.UsacUnit] = _usacUnit;
-        record[BlockRecord.UsacRebuild] = (_prerollSwitch ? BlockRecord.UsacRebuilds : 0) | (_isConfigUnknown ? BlockRecord.UsacConfigUnknown : 0) | (_isPreRollLost ? BlockRecord.UsacPreRollLost : 0) | (_isConfigDoubted ? BlockRecord.UsacConfigDoubted : 0);
+        record[BlockRecord.UsacRebuild] = (_prerollSwitch ? BlockRecord.UsacRebuilds : 0) | (_isConfigUnknown ? BlockRecord.UsacConfigUnknown : 0) | (_isPreRollLost ? BlockRecord.UsacPreRollLost : 0);
     }
 
     private Span<int> UsacSlot(UsacIcs ics, int at, int length) => _store is not null && ics.Slot >= 0 ? _store.At(ics.Slot).Slice(at, length) : default;

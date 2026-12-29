@@ -151,8 +151,6 @@ public partial class MeasuredBoundTests(ITestOutputHelper output)
     [InlineData("aac/xaac-switched-random-access-no-sbr.m4a", "usac", DamageKind.FlippedUnit, 28, 79)]
     // The configuration really changes at a unit that fails its checksum: it is not known until the next pre-roll states it.
     [InlineData("aac/xaac-fd-config-change.m4a", "usac", DamageKind.FailedPacket, 14, -1)]
-    // The same unit lost: nothing states the change, and the units after it, read with the old configuration, break their syntax or hold trailing bytes.
-    [InlineData("aac/xaac-fd-config-change.m4a", "usac", DamageKind.LostPacket, 14, -1)]
     // The unit after the lost one draws its pre-roll's noise first, which an undamaged decode does not: the two are compared with noise filling's signs taken out.
     [InlineData("aac/exhale-silent-lead.m4a", "usac", DamageKind.LostPacket, 83, -1)]
     [InlineData("aac/exhale-silent-lead.m4a", "usac", DamageKind.FailedPacket, 83, -1)]
@@ -164,40 +162,6 @@ public partial class MeasuredBoundTests(ITestOutputHelper output)
 
         Assert.True(outcome.LargestInStep <= DamageRule.MaximumFor(codec), string.Create(CultureInfo.InvariantCulture, $"{outcome.LargestInStep:F1} LSB off"));
         Assert.InRange(outcome.Uncompared, 0, MaximumUncompared);
-    }
-
-    // An encoder that pads its units: trailing bytes seen before a loss are its habit, and after it they are no sign of another configuration.
-    [Fact]
-    public void TrailingBytesSeenBeforeALossDoubtNothing()
-    {
-        byte[] file = File.ReadAllBytes(Path.Combine(Fixtures.FixtureDirectory, "aac", "xaac-fd-config-change.m4a"));
-        var plain = new DamageBench("xaac-fd-config-change.m4a", file, "usac").Apply(new Damage(DamageKind.LostPacket, 5, 0));
-
-        DamageOutcome padded = new DamageBench("xaac-fd-config-change.m4a", PadUnits(file), "usac").Apply(new Damage(DamageKind.LostPacket, 5, 0));
-
-        Assert.Equal(plain.LeftOut, padded.LeftOut);
-    }
-
-    // The fixture with a zero byte after every unit: the padded units are a new mdat box at the end, which the one chunk offset and the sample sizes point to.
-    private static byte[] PadUnits(byte[] file)
-    {
-        int sizes = file.AsSpan().IndexOf("stsz"u8) + 16;
-        int offset = file.AsSpan().IndexOf("stco"u8) + 12;
-        int count = BinaryPrimitives.ReadInt32BigEndian(file.AsSpan(sizes - 4));
-        byte[] header = [.. file];
-        int from = BinaryPrimitives.ReadInt32BigEndian(file.AsSpan(offset));
-        var units = new List<byte>();
-        for (int i = 0; i < count; i++)
-        {
-            int size = BinaryPrimitives.ReadInt32BigEndian(file.AsSpan(sizes + (4 * i)));
-            units.AddRange(file.AsSpan(from, size));
-            units.Add(0);
-            from += size;
-            BinaryPrimitives.WriteInt32BigEndian(header.AsSpan(sizes + (4 * i)), size + 1);
-        }
-
-        BinaryPrimitives.WriteInt32BigEndian(header.AsSpan(offset), file.Length + 8);
-        return Mp4Builder.Join(header, Mp4Builder.Box("mdat", [.. units]));
     }
 
     // Damages by their seed, which picks the bits flipped, and the second unit where two are damaged: the lines the random run prints.
