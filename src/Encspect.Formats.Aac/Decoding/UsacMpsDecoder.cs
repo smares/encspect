@@ -94,6 +94,7 @@ internal sealed class UsacMpsDecoder
     private readonly float[][] _previous = new float[Entries][];
     private readonly float[][] _perSlot = new float[Entries][];
     private readonly float[] _phaseLeft = new float[MaxSets * Bands];
+    private readonly bool[] _isIpdCoarse = new bool[MaxSets];
     private readonly float[] _phaseRight = new float[MaxSets * Bands];
     private readonly float[] _phaseLeftPrevious = new float[Bands];
     private readonly float[] _phaseRightPrevious = new float[Bands];
@@ -491,6 +492,8 @@ internal sealed class UsacMpsDecoder
         }
         else
         {
+            // No IPD data (bsPhaseMode 0): every parameter set takes the default, so the resolution and the modes of an earlier frame's data do not stay.
+            Array.Clear(_modes[MpsRecord.Ipd]);
             for (int pb = 0; pb < _phaseBands; pb++)
             {
                 _lastData[MpsRecord.Ipd][pb] = 0;
@@ -881,6 +884,21 @@ internal sealed class UsacMpsDecoder
             }
         }
 
+        if (kind == MpsRecord.Ipd)
+        {
+            // The smoothing threshold follows the resolution of the IPD data each parameter set's values come from (ISO/IEC 23003-3 7.11.2.1 and 7.11.2.3): a kept or interpolated set has the earlier data's,
+            // and the set added at the frame's end has the last one's.
+            for (int i = 0; i < _sets; i++)
+            {
+                _isIpdCoarse[i] = coarse[i] != 0;
+            }
+
+            if (extended)
+            {
+                _isIpdCoarse[_sets] = _isIpdCoarse[_sets - 1];
+            }
+        }
+
         for (int i = 0; i < _sets; i++)
         {
             if (coarse[i] == 1)
@@ -1219,7 +1237,7 @@ internal sealed class UsacMpsDecoder
         const int twentyFive = 58563533;
         for (int ps = 0; ps < _sets; ps++)
         {
-            int threshold = IsIpdCoarse(ps) ? fifty : twentyFive;
+            int threshold = _isIpdCoarse[ps] ? fifty : twentyFive;
             int delta = _slotDiff[ps] * 8388608;
             _phaseResidue *= MathF.Max(0, 1 - (_slotDiff[ps] / 128f));
             int oneMinusDelta = 1073741824 - delta;
@@ -1291,9 +1309,6 @@ internal sealed class UsacMpsDecoder
             }
         }
     }
-
-    // libxaac reads bsQuantCoarseIpd by the number of the parameter set where the data sets are numbered (a quirk kept as it is).
-    private bool IsIpdCoarse(int ps) => ps < MaxSets && _setCoarse[MpsRecord.Ipd][ps] != 0;
 
     private static int MultiplyShift(int a, int b) => (int)(((long)a * b) >> 32) << 1;
 
