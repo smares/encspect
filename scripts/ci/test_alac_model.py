@@ -82,10 +82,10 @@ def a_second_partial_count_replaces_the_first():
 
 
 @case
-def a_partial_count_above_the_frame_length():  # the decoder's buffers hold the frame length; the walk goes on and says so
+def a_partial_count_above_the_frame_length():  # the decoder's buffers hold the frame length: counted with it, the walk goes on and says so
     w = frame(lambda w: single(w, 5000, True), M.write_end)
     r = M.walk_frame(w.data(), cookie(1))
-    assert r["status"] == "ok" and r["samples"] == 5000 and r["too_long"] == 0
+    assert r["status"] == "ok" and r["samples"] == 4096 and r["too_long"] == 0
 
 
 @case
