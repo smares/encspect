@@ -1303,8 +1303,6 @@ jobs:
 
       # The floor 1 table of the decoder equals the Vorbis I specification's (section 10.1).
       - name: Check the generated Vorbis tables
-        env:
-          ENCSPECT_PRIVATE_TOKEN: ${{ secrets.ENCSPECT_PRIVATE_TOKEN }}
         run: python3 scripts/fixtures/vorbis_tables.py --check
 
       # The stress streams of the Vorbis review equal what the script writes.
@@ -1594,8 +1592,6 @@ jobs:
         run: python3 scripts/fixtures/check_monkeys_audio_samples.py .cache/monkeys-audio
 
       - name: Check the analyzer against the real Monkey's Audio sample
-        env:
-          ENCSPECT_PRIVATE_TOKEN: ${{ secrets.ENCSPECT_PRIVATE_TOKEN }}
         run: python3 scripts/fixtures/check_monkeys_audio_samples.py --analyzer src/Encspect.Cli/bin/Release/net11.0/encspect .cache/monkeys-audio
 
       # What a job downloaded is kept whether it passes or not. A passing job saves the week's key (unless that key was restored

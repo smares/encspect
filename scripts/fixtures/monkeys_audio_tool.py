@@ -1,7 +1,7 @@
 """The Monkey's Audio source the fixtures and checks are built from: SDK 13.44 (MAC_1344_SDK.zip), pinned by SHA-256.
 
 - The archive is on monkeysaudio.com (Matthew T. Ashland's site), under the 3-clause BSD license of its License.txt. The
-  Internet Archive's Wayback Machine had no copy of this release yet when it was pinned, so the site is the only address;
+  Internet Archive's Wayback Machine had no copy of this release yet when it was pinned, so the fallback is the copy in the private repository;
   check_sources.py, which a scheduled workflow runs, says when it stops serving it.
   The source is not redistributed; its license allows it, and the parts of Encspect's decoder that follow it carry its notice
   (THIRD-PARTY-NOTICES.md).

@@ -2858,7 +2858,7 @@ The checks rely on old tools and on files the repository may not hold. Vendored 
   - `xiph_tool.py --vendors` needs a git clone and is a manual check, not part of the Ogg cross-check job; `check_sources.py` watches the seven tags. `crosscheck_vorbis_pcm.py` compares the analyzer's PCM with libvorbis's on each fixture.
 - **Encoders only regenerate committed fixtures,** so losing one stops new fixtures, not the checks.
 - **Vendored tools:** minimp3, mp3guessenc and EncSpot are built from the sources in `third_party` (see its README), so the checks do not depend on a download or a distribution's package version.
-- **Private copies of the programs:** every pinned program or source package has a last copy in the private repository (`mirrors/tools/`), listed as the last address in its script (`downloads.private`), so a source that disappears does not stop a build. The repository uses no Git LFS. Samples, test vectors and documents follow their own rules above and below.
+- **Private copies of the programs:** every pinned program or source package has a last copy in the private repository (`mirrors/tools/`), listed as the last address in its script (`downloads.private`), so a source that disappears does not stop a build. Copied are those whose license allows copies or says nothing about them (several archives hold no license text). The repository uses no Git LFS. Samples, test vectors and documents follow their own rules above and below.
   - **Without a copy,** each listed with its reason in `scripts/ci/test_check_sources.py`, which fails on a program pin that has neither:
     - the PlusV programs and the mpg123 mp3PRO patch, by decision;
     - M3E and Fraunhofer's MP3 Surround encoder, whose licenses forbid copies;

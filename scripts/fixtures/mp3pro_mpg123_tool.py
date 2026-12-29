@@ -5,7 +5,7 @@ into the download cache (the git-ignored .cache/mp3pro-mpg123, or ENCSPECT_DOWNL
 Autotools; neither is read, nothing of them is committed, and the output of patch, autoreconf, configure and make goes to a log that is not shown, since a
 compiler quotes source in its messages. A failed step reports its exit status and the log's path only.
 
-    mpg123 1.34.1: https://mpg123.de, the release archive (SourceForge as the second address)
+    mpg123 1.34.1: https://mpg123.de, the release archive (SourceForge as the second address, the private repository as the last)
     the patch: https://github.com/dbpoweramp/mp3prosurpass at commit 6fde7f8889037316027ad52e16d892e19c3a4d14
 """
 

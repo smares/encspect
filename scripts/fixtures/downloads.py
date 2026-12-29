@@ -29,6 +29,9 @@ WAYBACK = "https://web.archive.org/web/{timestamp}id_/{url}"
 
 PRIVATE = "https://raw.githubusercontent.com/smares/encspect-private/main/"
 TOKEN = "ENCSPECT_PRIVATE_TOKEN"
+# Taken out of the environment, so that no configure script, make or downloaded program that a script starts inherits it. A
+# Python script that another one starts and that downloads therefore has to be given it.
+_token = os.environ.pop(TOKEN, None)
 
 
 def archived(url, timestamp):
@@ -42,7 +45,7 @@ def private(path):
 
 def has_token(url):
     """Whether url can be tried: any public address, and the private repository's with a token."""
-    return not url.startswith(PRIVATE) or bool(os.environ.get(TOKEN))
+    return not url.startswith(PRIVATE) or bool(_token)
 
 
 # These servers refuse curl's own user agent, so their addresses name a browser's.
@@ -161,7 +164,7 @@ def download(url, path, sleep=time.sleep):
 def _curl(url, path):
     """One curl run: None when it worked, else (exit code, last line of its error message)."""
     # The token reaches curl on its standard input, not its command line, which other processes can read.
-    header = f"Authorization: Bearer {os.environ[TOKEN]}\n" if url.startswith(PRIVATE) else ""
+    header = f"Authorization: Bearer {_token}\n" if url.startswith(PRIVATE) else ""
     # A server that stops sending mid-transfer would otherwise hold curl until the job's timeout: below
     # 1 KB/s for a minute, or 15 minutes in all, counts as an error and is retried.
     agent = ["-A", BROWSER] if url.startswith(BROWSER_PREFIXES) else []

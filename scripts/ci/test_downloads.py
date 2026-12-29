@@ -3,6 +3,7 @@
 
 import os
 import pathlib
+import subprocess
 import sys
 import tempfile
 import unittest
@@ -226,6 +227,30 @@ class FetchTests(Case):
         with self.assertRaises(SystemExit):
             self.fetch([RESET, RESET], [self.FIRST, self.SECOND])
         self.assertEqual(self.sleeps, [])
+
+
+class TokenTests(unittest.TestCase):
+    def test_the_token_is_used_but_no_child_process_inherits_it(self):
+        # A fresh interpreter, since the token is taken when downloads is imported.
+        script = """
+import subprocess, sys
+sys.path.insert(0, sys.argv[1])
+import downloads
+run = subprocess.run
+print(downloads.has_token(downloads.private("a")))
+print(run([sys.executable, "-c", "import os; print('ENCSPECT_PRIVATE_TOKEN' in os.environ)"], capture_output=True, text=True).stdout.strip())
+
+def curl(arguments, **options):
+    print(options["input"].strip())
+    return run([sys.executable, "-c", ""])
+
+downloads.subprocess.run = curl
+downloads._curl(downloads.private("a"), "unused")
+"""
+        fixtures = str(pathlib.Path(__file__).resolve().parents[1] / "fixtures")
+        result = subprocess.run([sys.executable, "-c", script, fixtures], env=os.environ | {downloads.TOKEN: "secret"},
+                                capture_output=True, text=True, check=True)
+        self.assertEqual(result.stdout.splitlines(), ["True", "False", "Authorization: Bearer secret"])
 
 
 if __name__ == "__main__":

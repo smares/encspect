@@ -28,7 +28,7 @@ import downloads
 
 LIBOPUS_NAME = "opus-1.6.1.tar.gz"
 LIBOPUS_SHA256 = "6ffcb593207be92584df15b32466ed64bbec99109f007c82205f0194572411a1"
-# The release has no GitHub release asset (a tag archive differs), so the mirrors are Xiph's and the Internet Archive's copy.
+# The release has no GitHub release asset (a tag archive differs), so the fallbacks are Xiph's mirror, the Internet Archive's copy and the private repository's.
 LIBOPUS_ADDRESSES = [
     "https://downloads.xiph.org/releases/opus/opus-1.6.1.tar.gz",
     "https://ftp.osuosl.org/pub/xiph/releases/opus/opus-1.6.1.tar.gz",

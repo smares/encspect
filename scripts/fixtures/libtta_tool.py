@@ -2,7 +2,7 @@
 TTA1 files (LGPL, not redistributed), pinned by SHA-256.
 
 - libtta-c-2.3.tar.gz from the TTA project's SourceForge downloads (tta.sourceforge.net is the project's site), by the two addresses SourceForge
-  serves it from. The archive builds with its own configure script and make; nothing is patched.
+  serves it from, then the private repository's copy. The archive builds with its own configure script and make; nothing is patched.
 - The source is not read for the parser (docs/design/decoders.md, decision 10): the program is run on inputs the scripts write and what it
   writes is read with the TTA authors' format description. Its usage text is the only documentation used (`tta -h`):
   `tta [-hebd][p password] input_file output_file`, with -e to encode, -d to decode and -ep or -dp to use a password. It encoded the 16 and 24 bit WAVE

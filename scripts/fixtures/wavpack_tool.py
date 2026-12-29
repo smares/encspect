@@ -3,7 +3,7 @@ package of Ubuntu 24.04 that writes the fixtures, pinned by SHA-256.
 
 - wavpack-5.6.0.tar.bz2, the release tarball of wavpack.com (David Bryant's site), which no longer serves it
   since it moved to 5.9.0. Debian's orig tarball of the package (deb.debian.org) is the same file, and the
-  Wayback Machine's copy of the site's serves as the fallback. The source is not redistributed; its BSD
+  Wayback Machine's copy of the site's serves as a fallback. The source is not redistributed; its BSD
   license allows it.
 - wavpack_blocks, a small program (wavpack_blocks.c) linked with libwavpack's own sources, which prints
   what the library reads from a file: its figures, every block read_next_header finds with the verdict
