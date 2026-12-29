@@ -26,7 +26,7 @@ Written by `scripts/fixtures/make_fixture_readmes.py`; do not edit it. Every fol
 - [`asf/sample-kit`](asf/sample-kit/README.md): 12 fixtures. A selection of the files of a private sample kit, imported without running an encoder.
 - [`dcc-studio`](dcc-studio/README.md): 20 fixtures. MPEG audio.
 - [`dts`](dts/README.md): 239 fixtures. DTS and DTS-HD files.
-- [`flac`](flac/README.md): 281 fixtures, 173 without a description. FLAC.
+- [`flac`](flac/README.md): 282 fixtures, 173 without a description. FLAC.
 - [`flac/damaged-units`](flac/damaged-units/README.md): 1 fixture. Files whose stored checksum of one unit was changed, so that unit fails its check while its data stays intact (docs/design/damaged-units.md).
 - [`flac/hydrogenaudio`](flac/hydrogenaudio/README.md): 3 fixtures. Files of the HydrogenAudio decoder test packs (MIT; copyright HydrogenAudio) whose cases no other fixture covers.
 - [`flac/sample-kit`](flac/sample-kit/README.md): 1 fixture. A selection of the files of a private sample kit, imported without running an encoder.
@@ -36,7 +36,7 @@ Written by `scripts/fixtures/make_fixture_readmes.py`; do not edit it. Every fol
 - [`measurement`](measurement/README.md): 215 fixtures. Signals, encoder-written lossy files decoded and stored as FLAC, and resampled files, each with the figures the measurements must give (`.measure.json`). Covers several formats.
 - [`monkeys-audio`](monkeys-audio/README.md): 183 fixtures, 175 without a description. Monkey's Audio.
 - [`monkeys-audio/hydrogenaudio`](monkeys-audio/hydrogenaudio/README.md): 2 fixtures. Files of the HydrogenAudio decoder test packs (MIT; copyright HydrogenAudio) whose cases no other fixture covers.
-- [`mp4`](mp4/README.md): 361 fixtures. MP4 and AAC.
+- [`mp4`](mp4/README.md): 362 fixtures. MP4 and AAC.
 - [`mp4/hydrogenaudio`](mp4/hydrogenaudio/README.md): 4 fixtures. Files of the HydrogenAudio decoder test packs (MIT; copyright HydrogenAudio) whose cases no other fixture covers.
 - [`mpeg-audio`](mpeg-audio/README.md): 267 fixtures. MPEG audio.
 - [`mpeg-audio/damaged-units`](mpeg-audio/damaged-units/README.md): 3 fixtures. Files whose stored checksum of one unit was changed, so that unit fails its check while its data stays intact (docs/design/damaged-units.md).
@@ -66,7 +66,7 @@ Written by `scripts/fixtures/make_fixture_readmes.py`; do not edit it. Every fol
 - [`tta`](tta/README.md): 75 fixtures, 28 without a description. TTA.
 - [`wav`](wav/README.md): 304 fixtures, 253 without a description. WAV, Wave64 and AIFF.
 - [`wav/hydrogenaudio`](wav/hydrogenaudio/README.md): 2 fixtures. Files of the HydrogenAudio decoder test packs (MIT; copyright HydrogenAudio) whose cases no other fixture covers.
-- [`wavpack`](wavpack/README.md): 204 fixtures, 101 without a description. WavPack.
+- [`wavpack`](wavpack/README.md): 205 fixtures, 101 without a description. WavPack.
 - [`wavpack/damaged-units`](wavpack/damaged-units/README.md): 2 fixtures. Files whose stored checksum of one unit was changed, so that unit fails its check while its data stays intact (docs/design/damaged-units.md).
 - [`wavpack/hydrogenaudio`](wavpack/hydrogenaudio/README.md): 2 fixtures. Files of the HydrogenAudio decoder test packs (MIT; copyright HydrogenAudio) whose cases no other fixture covers.
 - [`wavpack/legacy`](wavpack/legacy/README.md): 160 fixtures, 155 without a description. WavPack 1 to 3 (and 4.31).
