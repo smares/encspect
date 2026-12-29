@@ -1184,6 +1184,8 @@ jobs:
 
       # DASH-IF's registry of DRM system IDs, held by its SHA-256, and the table that names the pssh boxes' systems.
       - name: Check the table of DRM systems against DASH-IF's registry
+        env:
+          ENCSPECT_PRIVATE_TOKEN: ${{ secrets.ENCSPECT_PRIVATE_TOKEN }}
         run: python3 scripts/fixtures/dashif_systems.py .cache/dashif
 
       # Fraunhofer's, the ISO conformance streams' and one more exhale file, which the exhale layout
@@ -1785,6 +1787,8 @@ jobs:
           bash scripts/ci/apt_install.sh ffmpeg mediainfo
 
       - name: Cross-check the OptimFROG fixtures
+        env:
+          ENCSPECT_PRIVATE_TOKEN: ${{ secrets.ENCSPECT_PRIVATE_TOKEN }}
         run: python3 scripts/fixtures/crosscheck_optimfrog_fixtures.py
 
       # Restored at the start, saved at the end; a failing job saves under a key of its own, as in the other cross-check jobs.
@@ -1967,6 +1971,8 @@ jobs:
       # The analyzer's decoded samples of the fixtures of WMA versions 1 and 2 equal FFmpeg's within the bounds of docs/development.md ("WMA versions 1 and 2 decoding"); Microsoft's
       # decoder is compared where a Windows run's samples are given (windows-wma-decode.yml).
       - name: Compare the decoded PCM of the WMA fixtures
+        env:
+          ENCSPECT_PRIVATE_TOKEN: ${{ secrets.ENCSPECT_PRIVATE_TOKEN }}
         run: python3 scripts/fixtures/crosscheck_wma_pcm.py
 
       # Real Windows Media Audio Voice files (ten from Microsoft's Windows Media 9 Speech Codec samples and an ASF video file with a Voice
