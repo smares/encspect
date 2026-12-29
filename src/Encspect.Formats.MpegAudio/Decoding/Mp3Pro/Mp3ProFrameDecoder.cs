@@ -368,6 +368,12 @@ internal sealed class Mp3ProFrameDecoder : IFrameDecoder
             _failedSecond = CoreDependentFrames;
         }
 
+        // Mono frames leave the second channel's core state as it is, so a failed checksum's count of two-channel frames starts again after them, with one more, as after a loss (below).
+        if (!isTwoChannel && !isFlush && _failedSecond > 0)
+        {
+            _failedSecond = CoreDependentFrames + 1;
+        }
+
         // Mono frames between a loss and the second channel's next two-channel frames: that channel needs one more of them than the first one did.
         if (!isTwoChannel && _gapSecond is { Active: true, Minimum: MinimumSpan })
         {
