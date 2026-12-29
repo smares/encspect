@@ -154,7 +154,16 @@ def cases():
     wave_at = 4 + len(stream_info) + len(last_frame) + len(encoder_info)
     sync_like = header(127, 160, reserved=1) + bytes(160)
     unknown = header(20, 10) + bytes(10)
+    # The stored header's fmt chunk made extensible, stating 12 valid bits of 16; the wave data object and the RIFF size are written anew.
+    head_size = int.from_bytes(wave_data[4:7], "little")
+    wav, footer = wave_data[10:10 + head_size], wave_data[10 + head_size:-3]
+    at = wav.index(b"fmt ") + 8
+    extensible = struct.pack("<H", 0xFFFE) + wav[at + 2:at + 16] + struct.pack("<HHI", 22, 12, 3) + bytes.fromhex("0100000000001000800000aa00389b71")
+    wav = b"RIFF" + struct.pack("<I", struct.unpack_from("<I", wav, 4)[0] + 24) + wav[8:at - 4] + struct.pack("<I", 40) + extensible + wav[at + 16:]
+    fewer_valid = metadata_object(3, len(wav).to_bytes(3, "little") + wave_data[7:10] + wav + footer)
+
     return {
+        "built-valid-bits-12": (make({3: fewer_valid}), "the stored WAV header's fmt chunk is made extensible and states 12 valid bits of 16"),
         "built-crc-stream-info": (make({1: with_crc_flipped(stream_info)}), "the CRC-24 of the stream info changed"),
         "built-crc-encoder-info": (make({4: with_crc_flipped(encoder_info)}), "the CRC-24 of the encoder info changed"),
         "built-crc-last-frame-info": (make({7: with_crc_flipped(last_frame)}), "the CRC-24 of the last frame info changed, so there is no declared end"),
@@ -181,13 +190,17 @@ def main():
         (OUT / f"{name}.tak").write_bytes(data)
         source = "nothing: written by the script" if name.startswith("built-samples") else SOURCE.name
         extra = {"built": {"from": source, "script": SCRIPT, "change": what}}
-        if name.startswith("built-samples"):
+        if name.startswith(("built-samples", "built-valid-bits")):
             extra["description"] = what[0].upper() + what[1:] + "."
         result = m.manifest(data, extra)
         if name in digests:
             result["decoded_samples"] = 1000
             # The decoders' canonical layout is signed, at 8 bits too (tak_decoded.py); the MD5 object is over WAVE's unsigned bytes.
             result["decoded_pcm_md5"] = digests[name]
+        elif name.startswith("built-valid-bits"):
+            # The frames are the source's, so the samples are.
+            original = json.loads((OUT / SOURCE.name.replace(".tak", ".expected.json")).read_text(encoding="utf-8"))
+            result["decoded_samples"], result["decoded_pcm_md5"] = original["decoded_samples"], original["decoded_pcm_md5"]
         (OUT / f"{name}.expected.json").write_text(json.dumps(result, indent=1, ensure_ascii=False) + "\n", encoding="utf-8")
         (OUT / f"{name}.tak.provenance.json").write_text(json.dumps({"source": f"written by {SCRIPT}" if name.startswith("built-samples") else f"{SOURCE.name} changed by {SCRIPT}", "change": what, "size": len(data)}, indent=1) + "\n", encoding="utf-8")
     print(f"Wrote {len(built)} files into {OUT}")

@@ -1207,7 +1207,7 @@ public sealed class RawAacParser : IFormatParser
         figures.AddLost(found.SbrLostSamples(config));
 
         Node statistics = figures.Statistics((name, value, kind, description) => Cover(name, value, kind, description), "Frame", "Frames", out Node bitrate);
-        CodingNodes nodes = CodingStatistics.Add(statistics, found, config, (name, value, description, topic) => Cover(name, value, NodeKind.Detail, description, topic));
+        CodingNodes nodes = CodingStatistics.Add(statistics, found, config, figures.Bytes, (name, value, description, topic) => Cover(name, value, NodeKind.Detail, description, topic));
         first.Leading.Add(statistics);
 
         (string? encoderName, Confidence? encoderConfidence) = ClaimRoles.Resolved(encoder);

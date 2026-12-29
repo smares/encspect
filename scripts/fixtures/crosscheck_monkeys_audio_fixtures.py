@@ -212,13 +212,15 @@ def check_decode(name, manifest, path, mac, work, problems):
         return
     info = manifest["stream_infos"][0]
     is_float = bool(manifest["header"]["flags"] & 4096)
+    # The samples are held as the header counts them, which can be more bits than the audio has.
+    container = manifest["header"].get("bits_per_sample", info["bits_per_sample"])
     try:
         written = out.read_bytes()
         if any(f["code"] == "monkeys-audio.wav-header-damaged" for f in manifest["findings"]):
             # The stored header data is no complete WAVE header, so what mac writes is that and the samples, which follow it.
-            raw = canonical(written[manifest["descriptor"]["header_data_bytes"]:], info["bits_per_sample"], is_float)
+            raw = canonical(written[manifest["descriptor"]["header_data_bytes"]:], container, is_float)
         else:
-            raw = canonical(aiff_data(written, info["bits_per_sample"]) if written[:4] == b"FORM" else wav_data(written), info["bits_per_sample"], is_float)
+            raw = canonical(aiff_data(written, container) if written[:4] == b"FORM" else wav_data(written), container, is_float)
     except ValueError as error:
         problems.append(f"mac -d writes a file that is no WAVE file with samples: {error}")
         return
@@ -253,7 +255,7 @@ def ffmpeg_reads(manifest, data):
     info = manifest["stream_infos"][0]
     if info["channels"] > 2:
         return "FFmpeg decodes mono and stereo only"
-    if info["bits_per_sample"] not in (8, 16, 24):
+    if manifest["header"].get("bits_per_sample", info["bits_per_sample"]) not in (8, 16, 24):
         return "FFmpeg decodes 8, 16 and 24 bits only"
     if manifest["header"]["flags"] & 4096 or data[:4] == b"MACF":
         return "FFmpeg does not read floating-point files"
@@ -271,7 +273,7 @@ def ffmpeg_reads(manifest, data):
 
 def check_ffmpeg(name, manifest, path, problems):
     info = manifest["stream_infos"][0]
-    bits = info["bits_per_sample"]
+    bits = manifest["header"].get("bits_per_sample", info["bits_per_sample"])
     reason = ffmpeg_reads(manifest, path.read_bytes())
     if reason:
         skip(name, "FFmpeg", reason)

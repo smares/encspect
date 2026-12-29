@@ -52,6 +52,13 @@ internal sealed class FrameResult
 
     public byte[] BlockEnds { get; } = new byte[6];
 
+    // The copy start, begin and end sub-bands of spectral extension in each block read that has it in use (spxstrtf, the begin and the end sub-band, A/52 Annex E 2.3.3); 0 for a block without.
+    public byte[] SpxCopyStarts { get; } = new byte[6];
+
+    public byte[] SpxBegins { get; } = new byte[6];
+
+    public byte[] SpxEnds { get; } = new byte[6];
+
     public int DynamicRangeBlocks { get; set; }
 
     // What a frame states for "DRC Gain" and "Compression Gain", the lowest gain in hundredths of a dB (None where it states none): dynrng
@@ -194,6 +201,9 @@ internal sealed class FrameResult
         c.Loudness.AddRange(Loudness);
         BlockFlags.CopyTo(c.BlockFlags, 0);
         BlockEnds.CopyTo(c.BlockEnds, 0);
+        SpxCopyStarts.CopyTo(c.SpxCopyStarts, 0);
+        SpxBegins.CopyTo(c.SpxBegins, 0);
+        SpxEnds.CopyTo(c.SpxEnds, 0);
         ExponentStrategies.CopyTo(c.ExponentStrategies, 0);
         return c;
     }
@@ -207,6 +217,9 @@ internal sealed class FrameResult
         BlockSwitchBlocks = 0;
         Array.Clear(BlockFlags);
         Array.Fill(BlockEnds, (byte)255);
+        Array.Clear(SpxCopyStarts);
+        Array.Clear(SpxBegins);
+        Array.Clear(SpxEnds);
         DynamicRangeBlocks = 0;
         DynamicRangeLowest = None;
         CompreStart = -1;

@@ -629,6 +629,18 @@
                           "length": 80
                         }
                       ]
+                    },
+                    {
+                      "name": "Folded Bands",
+                      "value": "12 bands (28.6%)",
+                      "offset": 204,
+                      "length": 80
+                    },
+                    {
+                      "name": "Noise-Filled Bands",
+                      "value": "0 bands (0.0%)",
+                      "offset": 204,
+                      "length": 80
                     }
                   ]
                 },
@@ -814,6 +826,44 @@
             ],
             "values": [
               16
+            ]
+          },
+          {
+            "name": "Folded Bands",
+            "unit": "%",
+            "axis": "frameOffset",
+            "concept": "codedBandwidth",
+            "quantity": "Folded Bands",
+            "declaredRange": {
+              "minimum": 0,
+              "maximum": 100
+            },
+            "x": [
+              204,
+              244
+            ],
+            "values": [
+              28.6,
+              28.6
+            ]
+          },
+          {
+            "name": "Noise-Filled Bands",
+            "unit": "%",
+            "axis": "frameOffset",
+            "concept": "codedBandwidth",
+            "quantity": "Noise-Filled Bands",
+            "declaredRange": {
+              "minimum": 0,
+              "maximum": 100
+            },
+            "x": [
+              204,
+              244
+            ],
+            "values": [
+              0,
+              0
             ]
           },
           {

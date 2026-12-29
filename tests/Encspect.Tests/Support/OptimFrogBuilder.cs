@@ -86,7 +86,7 @@ internal static class OptimFrogBuilder
         return header;
     }
 
-    public static byte[] Format(int channels, uint rate, int tag = 1, uint? mask = null, int cbSize = 22)
+    public static byte[] Format(int channels, uint rate, int tag = 1, uint? mask = null, int cbSize = 22, int validBits = 16)
     {
         var bytes = new List<byte>();
         bytes.AddRange(BitConverter.GetBytes((ushort)tag));
@@ -100,7 +100,7 @@ internal static class OptimFrogBuilder
             bytes.AddRange(BitConverter.GetBytes((ushort)cbSize));
             if (cbSize >= 22)
             {
-                bytes.AddRange(BitConverter.GetBytes((ushort)16));
+                bytes.AddRange(BitConverter.GetBytes((ushort)validBits));
                 bytes.AddRange(BitConverter.GetBytes(mask ?? 3));
                 bytes.AddRange(new byte[16]);
             }
