@@ -1737,6 +1737,16 @@ def adts_fixtures():
         skip={"ffprobe": "ffmpeg's ADTS probe does not look past junk at the start.", "faad": "faad2 reads ADTS only from the first byte.",
               "faad_trace": "faad2 reads ADTS only from the first byte."})
 
+    # A file cut inside a frame: the stream starts late, and its first block, whose overlap is missing, is left out as after a gap.
+    cut = frames[10][len(frames[10]) // 2:]
+    data, rows = concat(frames[11:31])
+    data = cut + data
+    rows = [(o + len(cut), l) for o, l in rows]
+    add("cut-start", "The file starts inside a frame: its bytes are no audio, and the first block after them is left out as after a gap.", data, rows,
+        [stream("AAC LC", 44100, 2, "Stereo", len(rows) * 1024, vbr=True)], [["aac.leading-junk", f"{len(cut)} bytes before the first ADTS frame"]],
+        skip={"ffprobe": "ffmpeg's ADTS probe does not look past junk at the start.", "faad": "faad2 reads ADTS only from the first byte.",
+              "faad_trace": "faad2 reads ADTS only from the first byte."})
+
     # Zero bytes between frames: up to two do not break the chain (the lead, 2026-12-15), three or more are junk, and a run between two streams is a gap.
     def laid(pieces):
         """The data of frames and runs of zero bytes laid one after another: the frames' and the zero runs' (offset, length)."""
