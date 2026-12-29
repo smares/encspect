@@ -210,7 +210,21 @@ internal sealed class DamageBench
 
         public void End(long samples)
         {
-            FarMeasured = _far.Sum(far => far.To - far.From - LeftOut.Sum(o => Math.Max(0, Math.Min(far.To, o.To) - Math.Max(far.From, o.From))));
+            // The withheld spans can overlap, so their union is taken off: added up they could make the count negative and hide another block's.
+            FarMeasured = _far.Sum(far =>
+            {
+                long measured = far.To - far.From;
+                long covered = far.From;
+                foreach ((long from, long to) in LeftOut.OrderBy(o => o.From))
+                {
+                    long start = Math.Max(covered, from);
+                    long end = Math.Min(far.To, to);
+                    measured -= Math.Max(0, end - start);
+                    covered = Math.Max(covered, end);
+                }
+
+                return measured;
+            });
             foreach ((long from, long to) in LeftOut)
             {
                 for (long i = from; i < Math.Min(to, Length); i++)
