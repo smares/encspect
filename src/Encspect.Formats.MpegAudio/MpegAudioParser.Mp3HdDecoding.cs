@@ -154,17 +154,18 @@ public sealed partial class MpegAudioParser
                 // a residual only the next one.
                 // A wrong CRC, damaged Huffman data, a change of the channel mode beside the frame (the encoder makes none), main data from before lost sync, and
                 // lost sync or main data that overlap right after the frame say that the MP3 lines may be wrong. So may the number of a frame that the checks around it
-                // do not prove, where the MP3 sizes do not fit or numbers changed.
+                // do not prove, where the MP3 sizes do not fit or numbers changed. An intensity stereo position read from before missing frames shows in no check.
                 bool isAcrossGap = u < audio.Count && entry.MainDataBegin > heldSinceGap;
                 heldSinceGap += u < audio.Count && isThere ? MainDataBytes(entry) : 0;
                 bool IsOtherMode(int v) => v >= 0 && v < audio.Count && audio[v] >= 0 && state.Build.Frames[audio[v]].Parsed.ChannelModeBits != entry.Parsed.ChannelModeBits;
                 // "Checksum failed" where a check failed (the MP3 frame's CRC-16, this lossless frame's or a later one's), "damaged data" for every other ground.
                 bool isReached = u < audio.Count && isBesideFailed[u];
                 bool failsCheck = fails || isReached || (u < audio.Count && entry.FailsCrc) || (lossless is not null && isBeforeFailed[u - 1]);
-                bool isSuspect = isThere && u < audio.Count && (entry.FailsCrc || entry.IsInDoubt || mp3.IsDamaged || isAcrossGap || IsOtherMode(u - 1) || IsOtherMode(u + 1) || IsDamagedAfter(state.Build.Frames, audio[u])
+                bool isDoubted = isThere && u < audio.Count && (entry.FailsCrc || entry.IsInDoubt || mp3.IsDamaged || isAcrossGap || IsOtherMode(u - 1) || IsOtherMode(u + 1) || IsDamagedAfter(state.Build.Frames, audio[u])
                     || isReached || stream.Proven?[u] == false);
 
-                isSuspect |= lossless is not null && isBeforeFailed[u - 1];
+                isDoubted |= lossless is not null && isBeforeFailed[u - 1];
+                bool isSuspect = isDoubted || (isThere && u < audio.Count && mp3.ReadStalePosition);
                 int tail = fails || isSuspect ? Mp3HdLentLayout.LineReach : 0;
                 if (u > 0 && !hasResidual && sample < to)
                 {
@@ -173,6 +174,13 @@ public sealed partial class MpegAudioParser
                 }
 
                 lent.Channel(0)[Mp3HdLentLayout.Tail] = tail;
+
+                // What a failed or suspect unit wrote for later granules to read may be wrong. A stale position alone says nothing about what this unit wrote.
+                if (fails || isDoubted)
+                {
+                    mp3.Lose();
+                }
+
                 int length = u < audio.Count ? (int)entry.Length : lossless?.Length ?? 0;
                 if (bytes.Length < length)
                 {

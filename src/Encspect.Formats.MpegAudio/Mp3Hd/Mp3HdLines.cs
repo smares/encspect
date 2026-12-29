@@ -25,6 +25,23 @@ internal sealed class Mp3HdLines
     private bool _hasLongBlock;
     private bool _hasShortBlock;
 
+    // The positions not read again since a lost frame: the lost frame may have written others.
+    private readonly bool[] _isLongStale = new bool[LongBands];
+    private readonly bool[] _isShortStale = new bool[ShortBands * 3];
+
+    // Whether a granule since Lose or the last ClearStaleRead was given intensity stereo by a stale position. Its lines may be wrong, and no check shows it: intensity
+    // stereo splits the left channel's line in two, and another position keeps their sum.
+    public bool HasReadStale { get; private set; }
+
+    public void ClearStaleRead() => HasReadStale = false;
+
+    // Frames of the stream are missing before the next one.
+    public void Lose()
+    {
+        _isLongStale.AsSpan().Fill(true);
+        _isShortStale.AsSpan().Fill(true);
+    }
+
     public Mp3HdLines()
     {
         _longPositions.AsSpan().Fill(IllegalPosition);
@@ -158,15 +175,22 @@ internal sealed class Mp3HdLines
             bool usesIntensity;
             int position;
             int illegal = IllegalPosition;
+            bool isStale;
             if (isLong)
             {
                 usesIntensity = isIntensity && band >= rightLong && (!isLeftMixed || isRightOnlyLong);
-                position = band >= LongBands - 1 ? (rightLong == LongBands - 1 ? 0 : _longPositions[LongBands - 2]) : _longPositions[band];
+                bool isFixed = band >= LongBands - 1 && rightLong == LongBands - 1;
+                int from = Math.Min(band, LongBands - 2);
+                position = isFixed ? 0 : _longPositions[from];
+                isStale = !isFixed && _isLongStale[from];
             }
             else
             {
                 usesIntensity = isIntensity && band >= rightWindows[window];
-                position = band >= ShortBands - 1 ? (rightWindows[window] == ShortBands - 1 ? 0 : _shortPositions[((ShortBands - 2) * 3) + window]) : _shortPositions[(band * 3) + window];
+                bool isFixed = band >= ShortBands - 1 && rightWindows[window] == ShortBands - 1;
+                int from = (Math.Min(band, ShortBands - 2) * 3) + window;
+                position = isFixed ? 0 : _shortPositions[from];
+                isStale = !isFixed && _isShortStale[from];
                 if (band == ShortBands - 1 && rightWindows[2] == ShortBands - 1)
                 {
                     illegal = 1;
@@ -181,6 +205,7 @@ internal sealed class Mp3HdLines
                 continue;
             }
 
+            HasReadStale |= usesIntensity && isStale;
             if (usesIntensity && position != illegal)
             {
                 if (position > IllegalPosition)
@@ -296,11 +321,14 @@ internal sealed class Mp3HdLines
             if (entry < r.LongBandCount)
             {
                 _longPositions[Math.Min(entry, LongBands - 1)] = scalefactors[entry];
+                _isLongStale[Math.Min(entry, LongBands - 1)] = false;
             }
             else
             {
                 int band = ((entry - r.LongBandCount) / 3) + (r.LongBandCount > 0 ? 3 : 0);
-                _shortPositions[(Math.Min(band, ShortBands - 1) * 3) + ((entry - r.LongBandCount) % 3)] = scalefactors[entry];
+                int at = (Math.Min(band, ShortBands - 1) * 3) + ((entry - r.LongBandCount) % 3);
+                _shortPositions[at] = scalefactors[entry];
+                _isShortStale[at] = false;
             }
         }
 

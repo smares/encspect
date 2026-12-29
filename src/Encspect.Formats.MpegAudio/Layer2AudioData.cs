@@ -148,7 +148,10 @@ internal sealed class Layer2AudioData
         int channels = header.IsMono ? 1 : 2;
         int subbands = Tables[table].Length;
         int bound = header.ChannelModeBits == 1 ? Math.Min((header.ModeExtension + 1) * 4, subbands) : subbands;
-        var audio = new Layer2AudioData(table, channels, bound);
+        var audio = new Layer2AudioData(table, channels, bound)
+        {
+            IsRealBitrateTable = header.IsFreeFormat && table != TableFor(header with { FreeKbps = 0 }),
+        };
         var bits = new BitReader(data);
         bits.Read(16);
         bits.Read(16);
@@ -238,12 +241,15 @@ internal sealed class Layer2AudioData
         }
     }
 
+    // A free-format frame that takes the table of its real bitrate where ISO/IEC 11172-3 lists another for free format.
+    public bool IsRealBitrateTable { get; private set; }
+
     // A truncated or overflowing frame cuts the samples off at its last byte.
     public IEnumerable<Node> ToNodes(long frameOffset, long frameLength)
     {
         int end = (int)Math.Min(End, frameLength * 8);
         Node allocation = Span("Bit Allocation", frameOffset, AllocationStart, ScfsiStart, $"Table {TableNames[TableIndex]}", NodeKind.SideInfo,
-            Explain.Layer2Allocation, Topics.SubbandCoding);
+            IsRealBitrateTable ? Explain.Layer2FreeFormatRealBitrateAllocation : Explain.Layer2Allocation, Topics.SubbandCoding);
         Node scfsi = Span("SCFSI", frameOffset, ScfsiStart, ScalefactorStart, kind: NodeKind.SideInfo, description: Explain.Layer2Scfsi, topic: Topics.SubbandCoding);
         Node scalefactors = Span("Scalefactors", frameOffset, ScalefactorStart, SampleStart, kind: NodeKind.SideInfo,
             description: Explain.Layer2Scalefactors, topic: Topics.SubbandCoding);

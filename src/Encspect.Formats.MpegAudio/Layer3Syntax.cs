@@ -422,6 +422,10 @@ internal static class Layer3Syntax
         }
 
         scalefactors[offset] = scalefactors[offset + 1] = scalefactors[offset + 2] = 0;
+
+        // The bands past those the scalefactors give are read where the other channel's granule has more bands (long here, short there, with intensity stereo). They
+        // are 0, not what an earlier granule or a lost frame left.
+        positions[offset..].Clear();
     }
 
     // Reads the Huffman-coded values of one granule and channel into values (576 entries, zero outside what the regions code), following
