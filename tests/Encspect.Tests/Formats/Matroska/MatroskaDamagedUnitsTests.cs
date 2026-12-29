@@ -219,6 +219,42 @@ public class MatroskaDamagedUnitsTests
         Assert.DoesNotContain(report.Findings, f => f.Code is "decode.failed" or "measure.failed");
     }
 
+    // A wrong CRC-32 alone, the bytes being sound: every packet is decoded as without it, also where it lies wholly inside a frame longer than a packet and so starts
+    // and ends none (WMA Professional's long frames, WMA Lossless). One Cluster per packet, each in turn with a wrong CRC-32.
+    [Theory]
+    [InlineData("asf/external-windows-wma10pro-cbr-stereo-44k-48-av-long-frames.wma", 0x0162)]
+    [InlineData("asf/external-windows-wma92lossless-5.1-48k-24.wma", 0x0163)]
+    [InlineData("asf/external-windows-wma92lossless-stereo-44k-24.wma", 0x0163)]
+    public void AWrongCrcOverSoundWindowsMediaPacketsChangesNoSample(string fixture, int tag)
+    {
+        byte[] properties = AsfBuilder.Take(fixture, tag).StreamProperties;
+        byte[] format = properties[78..(78 + System.Buffers.Binary.BinaryPrimitives.ReadInt32LittleEndian(properties.AsSpan(64)))];
+        List<byte[]> objects = AsfBuilder.Objects(fixture, tag);
+        byte[] audio = MatroskaBuilder.Element(0xE1, MatroskaBuilder.Element(0xB5, ToBigEndianDouble(44100)), MatroskaBuilder.Unsigned(0x9F, 2));
+        byte[] entry = MatroskaBuilder.Element(0xAE, MatroskaBuilder.Unsigned(0xD7, 1), MatroskaBuilder.Unsigned(0x73C5, 1), MatroskaBuilder.Unsigned(0x83, 2), MatroskaBuilder.Text(0x86, "A_MS/ACM"),
+            MatroskaBuilder.Element(0x63A2, format), audio);
+
+        string Pcm(int failing)
+        {
+            var parts = new List<byte[]> { MatroskaBuilder.Info(), MatroskaBuilder.Element(0x1654AE6B, entry) };
+            for (int i = 0; i < objects.Count; i++)
+            {
+                byte[] body = MatroskaBuilder.Concat(MatroskaBuilder.Unsigned(0xE7, (ulong)i * 20), MatroskaBuilder.SimpleBlock(1, 0, objects[i]));
+                uint crc = Crc32(body) ^ (i == failing ? 0x55u : 0u);
+                byte[] element = [0xBF, 0x84, (byte)crc, (byte)(crc >> 8), (byte)(crc >> 16), (byte)(crc >> 24)];
+                parts.Add(MatroskaBuilder.Element(0x1F43B675, MatroskaBuilder.Concat(element, body)));
+            }
+
+            (Report report, string pcm) = Analyze("wma-clusters.mka", MatroskaBuilder.File([.. parts]), measure: false);
+            Assert.Equal(failing >= 0, report.Findings.Any(f => f.Code == "matroska.crc-mismatch"));
+            return pcm;
+        }
+
+        string intact = Pcm(-1);
+
+        Assert.Equal([], Enumerable.Range(0, objects.Count).Where(i => Pcm(i) != intact));
+    }
+
     // PCM keeps no state, so a Cluster whose CRC-32 fails withholds exactly its own sample frames, not the 64 KiB slices the packets are handed on in: the Clusters before and
     // after it, whose CRC-32 holds, are measured whole, also where a sample frame spans the packets of two Clusters.
     [Theory]
