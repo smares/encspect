@@ -5,7 +5,7 @@ using Xunit.Abstractions;
 
 namespace Encspect.Tests.Decoding;
 
-// One unit lost, or failing its checksum, at places spread over the fixtures of every lossy decoder: what is measured after it is within 4 LSB of 16 bits of the undamaged decode
+// One unit lost, or failing its checksum, at places spread over the fixtures of every lossy decoder and of the lossless ones: what is measured after it is within 4 LSB of 16 bits of the undamaged decode
 // (docs/design/measured-bound.md). The committed run tries a few places of a few files; MEASURED_BOUND_PLACES tries that many places of each kind in every file the case names, MEASURED_BOUND_REPORT
 // writes a line per damage to a file, and MEASURED_BOUND_CASE keeps one case. MeasuredBoundTests.Random.cs draws places at random instead.
 public partial class MeasuredBoundTests(ITestOutputHelper output)
@@ -50,10 +50,18 @@ public partial class MeasuredBoundTests(ITestOutputHelper output)
         new("xHE-AAC", "usac", Packets, ["aac/exhale-sbr.m4a", "aac/exhale*.m4a", "aac/xaac-*.m4a", "aac/xhe-*.m4a"]),
         new("WMA Standard", "wma", Packets, ["asf/external-windows-wma92-cbr-stereo-44k-128.wma", "asf/external-windows-wma92-*.wma", "asf/external-msaudio-*.wma", "asf/external-ffmpeg-wma*.wma"]),
         new("WMA Professional", "wma-pro", Packets, ["asf/external-windows-wma10pro-cbr-stereo-44k-128.wma", "asf/external-windows-wma10pro-*.wma"]),
+        new("WMA Lossless", "wma-lossless", Packets, ["asf/external-windows-wma92lossless-stereo-44k-16.wma", "asf/external-windows-wma92lossless-*.wma", "matroska/external-ffmpeg-acm-wma-lossless.mka"]),
         new("WMA Voice", "wma-voice", Packets, ["asf/external-windows-wmavoice-cbr-mono-8k-8-speech.wma", "asf/external-windows-wmavoice-*.wma"]),
         new("GSM 6.10", "gsm610", [DamageKind.ZeroedGsmBlock], ["aiff/built-aifc-gsm-random-mono.aifc"]),
         // Open: above full scale.
         new("WMA Voice of a steady tone", "wma-voice", Packets, ["asf/external-windows-wmavoice-cbr-mono-16k-16.wma"], 125218),
+        new("TrueHD", "truehd", OwnChecks, ["truehd/external-truehd-stereo-48k-24.thd", "truehd/external-*.thd"]),
+        new("MLP", "mlp", OwnChecks, ["truehd/external-mlp-51-48k-24.mlp", "truehd/external-*.mlp"]),
+        new("FLAC", "flac", OwnChecks, ["flac/external-ffmpeg-16-in-24-mid-side-b512.flac", "flac/*.flac"]),
+        new("ALAC", "alac", Packets, ["alac/external-alacconvert-16-stereo.m4a", "alac/*.m4a", "alac/*.mka"]),
+        new("WavPack", "wavpack", OwnChecks, ["wavpack/external-lossless-16-stereo-small-blocks.wv", "wavpack/*.wv"]),
+        new("TTA", "tta", OwnChecks, ["tta/built-many-small-frames.tta", "tta/*.tta"]),
+        new("TAK", "tak", OwnChecks, ["tak/external-pair-noisy-p4m.tak", "tak/*.tak"]),
         new("mp3PRO", "mp3pro", OwnChecks, ["mpeg-audio/mp3pro/external-lamex-mp3pro-vbr-v2-stereo.mp3", "mpeg-audio/mp3pro/external-*.mp3"]),
         new("MP3+V", "mp3v", OwnChecks, ["mpeg-audio/mp3v/external-plusv-44k-stereo-cbr64.mp3", "mpeg-audio/mp3v/*.mp3"]),
         new("mp3HD", "mp3hd", OwnChecks, ["mpeg-audio/mp3hd/external-mp3hd-clicks-st44-cbr128.mp3", "mpeg-audio/mp3hd/*.mp3"]),
@@ -62,10 +70,19 @@ public partial class MeasuredBoundTests(ITestOutputHelper output)
 
     public static TheoryData<string> Names => [.. Cases.Select(c => c.Name)];
 
+    // Files whose damage the harness cannot judge.
+    private static readonly string[] Unjudged =
+    [
+        // States four channels and holds six: with two mono blocks lost the wrong statement fits what is left, and the channels are others than the undamaged decode's.
+        "wavpack/built-channel-info-four.wv",
+        // Its blocks lie past 2^31, further out than the harness holds, without any damage.
+        "flac/built-old-variable-past-2-31.flac",
+    ];
+
     // A file that an open case names is left to that case.
     private static string[] FilesOf(Case one, bool isSweep) =>
         [.. (isSweep ? one.Files : one.Files.Take(1)).SelectMany(name => Directory.GetFiles(Path.Combine(Fixtures.FixtureDirectory, Path.GetDirectoryName(name)!), Path.GetFileName(name)).Order(StringComparer.Ordinal)).Distinct()
-            .Except(Cases.Where(c => c.Known > 0 && c != one).SelectMany(c => c.Files).Select(name => Path.Combine(Fixtures.FixtureDirectory, Path.GetDirectoryName(name)!, Path.GetFileName(name))))];
+            .Except(Cases.Where(c => c.Known > 0 && c != one).SelectMany(c => c.Files).Concat(Unjudged).Select(name => Path.Combine(Fixtures.FixtureDirectory, Path.GetDirectoryName(name)!, Path.GetFileName(name))))];
 
     // The AIFF-C file's frames of GSM 6.10, 30 times over: every one is a valid frame wherever it stands.
     private static byte[] Longer(byte[] file)
@@ -132,7 +149,7 @@ public partial class MeasuredBoundTests(ITestOutputHelper output)
 
         DamageOutcome outcome = bench.Apply(new Damage(kind, unit, 0));
 
-        Assert.True(outcome.LargestInStep <= DamageRule.MaximumLsb, string.Create(CultureInfo.InvariantCulture, $"{outcome.LargestInStep:F1} LSB off"));
+        Assert.True(outcome.LargestInStep <= DamageRule.MaximumFor(codec), string.Create(CultureInfo.InvariantCulture, $"{outcome.LargestInStep:F1} LSB off"));
         Assert.InRange(outcome.Uncompared, 0, MaximumUncompared);
     }
 
@@ -153,15 +170,27 @@ public partial class MeasuredBoundTests(ITestOutputHelper output)
     [InlineData("mpeg-audio/mp3hd/external-mp3hd-opposite-st44.mp3", "mp3hd", DamageKind.FlippedUnit, 3, 43273)]
     [InlineData("mpeg-audio/mp3hd/external-mp3hd-opposite-st44.mp3", "mp3hd", DamageKind.FlippedUnit, 5, 65588)]
     [InlineData("mpeg-audio/mp3hd/external-mp3hd-st44-title.mp3", "mp3hd", DamageKind.FlippedUnit, 9, 94687)]
+    // A flipped bsid makes the frame one of another program: the AC-3 stream it is missing from follows a gap.
+    [InlineData("ac3/external-aften-stereo-192k-blocksw.ac3", "ac-3", DamageKind.FlippedUnit, 5, 816)]
+    // A failed packet that reads as no audio is skipped, and what follows it follows a gap.
+    [InlineData("ogg/external-oggenc-managed.ogg", "vorbis", DamageKind.FailedPacket, 9, 65704)]
+    // A failed packet of WMA Professional loses its frames, and what follows them follows a gap.
+    [InlineData("asf/external-windows-wma10pro-cbr-5.1-48k-384.wma", "wma-pro", DamageKind.FailedPacket, 5, 44243)]
     // Two packets lost: what the decoder writes right after the second gap is compared where the first one has moved it.
     [InlineData("asf/external-windows-wma92-cbr-stereo-44k-192.wma", "wma", DamageKind.LostPacket, 4, 97705, 6)]
+    // WMA Lossless: the run of the last packet, held after a frame failed in it, was read again at the end of the stream.
+    [InlineData("asf/external-windows-wma92lossless-stereo-44k-16.wma", "wma-lossless", DamageKind.FailedPacket, 14, 48387)]
+    // WMA Lossless: after a lost frame a frame of raw samples read from bits that are no frame start was written, the decoder not yet waiting for a seekable packet.
+    [InlineData("asf/external-windows-wma92lossless-stereo-44k-16-latency-enc100.wma", "wma-lossless", DamageKind.FailedPacket, 17, 4955)]
+    // mp3HD: two of the four flipped bits cancel in a granule check's sum, so that what they give is damage nothing shows.
+    [InlineData("mpeg-audio/mp3hd/external-mp3hd-comment-mo44-cbr64.mp3", "mp3hd", DamageKind.FlippedUnit, 3, 68806)]
     internal void WhatIsMeasuredAfterThisSeededDamageIsTheUndamagedDecode(string file, string codec, DamageKind kind, int unit, int seed, int second = 0)
     {
         DamageBench bench = Bench(Path.Combine(Fixtures.FixtureDirectory, file), codec);
 
         DamageOutcome outcome = bench.Apply(new Damage(kind, unit, seed, second));
 
-        Assert.True(outcome.LargestInStep <= DamageRule.MaximumLsb, string.Create(CultureInfo.InvariantCulture, $"{outcome.LargestInStep:F1} LSB off"));
+        Assert.True(outcome.LargestInStep <= DamageRule.MaximumFor(codec), string.Create(CultureInfo.InvariantCulture, $"{outcome.LargestInStep:F1} LSB off"));
         Assert.InRange(outcome.Uncompared, 0, MaximumUncompared);
     }
 
@@ -261,7 +290,7 @@ public partial class MeasuredBoundTests(ITestOutputHelper output)
 
         Assert.True(tried > 0, $"{name}: no file");
         Assert.True(uncompared <= MaximumUncompared, summary + "\n" + string.Join("\n", lines));
-        Assert.True(worst <= Math.Max(DamageRule.MaximumLsb, one.Known), summary + "\n" + string.Join("\n", lines));
-        Assert.True(one.Known == 0 || worst > DamageRule.MaximumLsb, $"{name} keeps the rule now: its Known goes");
+        Assert.True(worst <= Math.Max(DamageRule.MaximumFor(one.Codec), one.Known), summary + "\n" + string.Join("\n", lines));
+        Assert.True(one.Known == 0 || worst > DamageRule.MaximumFor(one.Codec), $"{name} keeps the rule now: its Known goes");
     }
 }
