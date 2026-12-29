@@ -692,8 +692,8 @@ class CompanionStreamTests(unittest.TestCase):
             return {"root": {"name": "File"}, "streams": [], "findings": [], "companions": [{"findings": [{"code": "a.b", "message": message}]}]}
 
         change = {"changed": [{"scope": "finding", "code": "a.b", "fields": ["message"]}]}
-        self.assertEqual([], self.check(report("old"), report("new"), change))
-        self.assertTrue(self.check(report("old"), report("new"), {"changed": []}))
+        self.assertEqual(golden_additions.check_golden([report("old")], [report("new")], change), [])
+        self.assertTrue(golden_additions.check_golden([report("old")], [report("new")], {}))
 
     def test_a_changed_stream_field_covers_the_streams_of_companions(self):
         def report(mode):
