@@ -1,0 +1,29 @@
+{
+ "description": "An encode of LAmPE 4.1 (-P -b 32) of 34,561 samples per channel, 1 channel at 44100 Hz: mono. No header frame and no tag.",
+ "encoder": {
+  "tool": "LAmPE 4.1 (lampe.exe, a LAME 4.1 build that encodes mp3PRO with -P), run under Wine as a black box",
+  "binary_sha256": "8c5d2faae6e116ad6caba0515a4d6c7423565037df06117afc0f2ece539b981d",
+  "command": [
+   "lampe.exe",
+   "-S",
+   "-P",
+   "-b",
+   "32",
+   "<source>.wav",
+   "external-lampe-mp3pro-cbr32-mono.mp3"
+  ]
+ },
+ "input": {
+  "name": "mo44-brief.wav",
+  "frames": 34561,
+  "channels": 1,
+  "rate": 44100,
+  "sha256": "ca83210e6ff7b2964c50abc4c28196cbc12c0ca6bc8ac395cce10e5f373db78a",
+  "generator": "source_wave() in make_vbrx_fixtures.py: tones at 440 Hz (+110 Hz per channel) and 3 kHz with seeded noise"
+ },
+ "file": {
+  "bytes": 3444,
+  "sha256": "71fbdbfb9f046a5eb6581db2f11990d5cf1933d05656faa703f55abdede6b359"
+ },
+ "reproducible": true
+}

@@ -1,0 +1,207 @@
+{
+ "description": "An encode of LAME-X 4.1.1 (--mp3pro --mp3pro-lc-stereo -b48) of 34,561 samples per channel, 2 channels at 44100 Hz: low-complexity stereo. A VBRI header and a VBRX header in the first frame.",
+ "crosscheck": true,
+ "encoder": {
+  "tool": "LAME-X 4.1.1 (LAME eXtended 4.1), built from source, as a black box",
+  "info_frame": true,
+  "version": "2",
+  "layer": 3,
+  "sample_rate": 22050,
+  "channel_mode": "Mono",
+  "protected": false,
+  "emphasis": "None",
+  "bitrate": 48
+ },
+ "ffprobe_packets": [
+  [
+   208,
+   156
+  ],
+  [
+   364,
+   157
+  ],
+  [
+   521,
+   157
+  ],
+  [
+   678,
+   157
+  ],
+  [
+   835,
+   156
+  ],
+  [
+   991,
+   157
+  ],
+  [
+   1148,
+   157
+  ],
+  [
+   1305,
+   157
+  ],
+  [
+   1462,
+   156
+  ],
+  [
+   1618,
+   157
+  ],
+  [
+   1775,
+   157
+  ],
+  [
+   1932,
+   157
+  ],
+  [
+   2089,
+   156
+  ],
+  [
+   2245,
+   157
+  ],
+  [
+   2402,
+   157
+  ],
+  [
+   2559,
+   157
+  ],
+  [
+   2716,
+   156
+  ],
+  [
+   2872,
+   157
+  ],
+  [
+   3029,
+   157
+  ],
+  [
+   3186,
+   156
+  ],
+  [
+   3342,
+   157
+  ],
+  [
+   3499,
+   157
+  ],
+  [
+   3656,
+   157
+  ],
+  [
+   3813,
+   156
+  ],
+  [
+   3969,
+   157
+  ],
+  [
+   4126,
+   157
+  ],
+  [
+   4283,
+   157
+  ],
+  [
+   4440,
+   156
+  ],
+  [
+   4596,
+   157
+  ],
+  [
+   4753,
+   157
+  ],
+  [
+   4910,
+   157
+  ],
+  [
+   5067,
+   156
+  ],
+  [
+   5223,
+   157
+  ]
+ ],
+ "vbr_header_fields": {
+  "VBRI/Version": "1",
+  "VBRI/Delay": "0",
+  "VBRI/Quality": "100",
+  "VBRI/Byte Count": "5380",
+  "VBRI/Frame Count": "34",
+  "VBRI/TOC Entries": "34",
+  "VBRI/TOC Scale": "1",
+  "VBRI/TOC Entry Size": "2 bytes",
+  "VBRI/Frames Per TOC Entry": "1",
+  "VBRX/Version": "1",
+  "VBRX/Length": "56 bytes",
+  "VBRX/Sample Count": "34561 samples",
+  "VBRX/Quality": "60",
+  "VBRX": "VBRX",
+  "VBRX/LAME Tag/Encoder": "LAMEX4.1",
+  "VBRX/LAME Tag/Encoder Delay": "1057 samples",
+  "VBRX/LAME Tag/Encoder Padding": "670 samples",
+  "VBRX/LAME Tag/Tag CRC": "0x0A8B"
+ },
+ "vbr_findings": [],
+ "findings": [
+  "mpeg-audio.mp3pro"
+ ],
+ "statistics": {
+  "Statistics/Channel Modes": "1 mode",
+  "Statistics/Channel Modes/Mono": "33 frames (100.0%)",
+  "Statistics/Stereo Coding": "33 frames",
+  "Statistics/Stereo Coding/Mono": "33 frames (100.0%)",
+  "Statistics/Bitrate Distribution/48 kbps/Unpadded": "9 frames of 156 bytes",
+  "Statistics/Bitrate Distribution/48 kbps/Padded": "24 frames of 157 bytes",
+  "Statistics/Block Usage": "33 granules",
+  "Statistics/Block Usage/Long": "27 granules (81.8%)",
+  "Statistics/Block Usage/Start": "2 granules (6.1%)",
+  "Statistics/Block Usage/Short": "2 granules (6.1%)",
+  "Statistics/Block Usage/Stop": "2 granules (6.1%)",
+  "Statistics/Block Sizes": "33 granules",
+  "Statistics/Block Sizes/Long, start and stop": "31 granules (93.9%)",
+  "Statistics/Block Sizes/Short": "2 granules (6.1%)",
+  "Statistics/Global Gain/Channel 0/Minimum": "174",
+  "Statistics/Global Gain/Channel 0/Maximum": "210",
+  "Statistics/Ancillary Data": "1127 bytes",
+  "Statistics/Ancillary Data/Share": "21.8 %",
+  "Statistics/Ancillary Data/Data Rate": "10.5 kbps",
+  "Statistics/Ancillary Data/Smallest Nonzero Amount": "10 bytes",
+  "Statistics/Ancillary Data/Largest Amount": "144 bytes",
+  "Statistics/UsesPadding": "true",
+  "Statistics/UsesScfsi": "false",
+  "Statistics/UsesScalefactorScaling": "true",
+  "Statistics/Scalefactor Scaling": "18.2 %",
+  "Statistics/Average Main Data Begin": "45.9 bytes",
+  "Statistics/Maximum Main Data Begin": "64 bytes"
+ },
+ "detected_encoder": {
+  "name": "LAME-X 4.1",
+  "confidence": "High"
+ },
+ "enhancement": "mp3PRO"
+}

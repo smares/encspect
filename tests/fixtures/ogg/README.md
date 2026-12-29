@@ -6,8 +6,8 @@ Ogg, Speex, Vorbis, Opus.
 
 Scripts of `scripts/fixtures` that write this folder (docs/development.md): `make_ogg_fixtures.py`, `make_vorbis_opus_fixtures.py`, `make_external_ogg_fixtures.py`, `make_external_vorbis_opus_fixtures.py`.
 
-- Fixtures: 199.
-- With a manifest: 199, of which without a description: 151.
+- Fixtures: 200.
+- With a manifest: 200, of which without a description: 151.
 - Without a manifest: 0.
 
 Subfolders: [`damaged-units`](damaged-units/README.md), [`fuzz`](fuzz/README.md), [`hydrogenaudio`](hydrogenaudio/README.md), [`sample-kit`](sample-kit/README.md).
@@ -299,7 +299,7 @@ Back to the [index of the folders](../README.md).
   - No description yet.
   - Alongside: [manifest](external-speexenc-wb-vbr.expected.json), [report](external-speexenc-wb-vbr.report.json), [decode golden](external-speexenc-wb-vbr.decode.json).
 
-## Origin not recorded (105)
+## Origin not recorded (106)
 
 - [`bad-crc.spx`](bad-crc.spx): Ogg Speex; origin not recorded.
   - No description yet.
@@ -577,6 +577,9 @@ Back to the [index of the folders](../README.md).
 - [`vorbis-packet-repeated.ogg`](vorbis-packet-repeated.ogg): Ogg; origin not recorded.
   - No description yet.
   - Alongside: [manifest](vorbis-packet-repeated.expected.json), [report](vorbis-packet-repeated.report.json), [decode golden](vorbis-packet-repeated.decode.json).
+- [`vorbis-residue-types-and-modes.ogg`](vorbis-residue-types-and-modes.ogg): Ogg; origin not recorded.
+  - A stereo Vorbis stream of one second with what libvorbis' encoder does not write and Vorbis I allows: a codebook of 32 dimensions, three modes, residues of types 0, 1 and 2 and channels with floors and residues of their own. The floors and the codewords are seeded random numbers, so it sounds as noise.
+  - Alongside: [manifest](vorbis-residue-types-and-modes.expected.json), [report](vorbis-residue-types-and-modes.report.json), [decode golden](vorbis-residue-types-and-modes.decode.json).
 - [`vorbis-setup-invalid.ogg`](vorbis-setup-invalid.ogg): Ogg; origin not recorded.
   - No description yet.
   - Alongside: [manifest](vorbis-setup-invalid.expected.json), [report](vorbis-setup-invalid.report.json), [decode golden](vorbis-setup-invalid.decode.json).
