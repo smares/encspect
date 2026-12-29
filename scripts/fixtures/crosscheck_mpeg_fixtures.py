@@ -245,7 +245,7 @@ def decodes_to_silence(path, manifest):
         # 3-B.2b give B.2b below 48000 Hz, as libmad reads it.
         del commands["ffmpeg"]
         if first["Header/Layer"] == "II":
-            # A free-format frame takes the table of its real bitrate (the lead, 2026-12-15); mpg123 reads B.2a at every rate and libmad B.2a at 48000 Hz and B.2b
+            # These silent files' free-format frames read only with the table of their real bitrate; mpg123 reads B.2a at every rate and libmad B.2a at 48000 Hz and B.2b
             # below, so each is left out where that is not the frame's table.
             import make_layer2_fixtures as layer2
             rate = int(first["Header/Sample Rate"].split()[0])
@@ -1422,6 +1422,8 @@ def free_format_table_differs(manifest):
     """Whether a free-format Layer II frame takes another allocation table than B.2a at 48000 Hz and B.2b below, the one the fixtures had before 2026-12-15. minimp3 and mp3guessenc were observed to read these files differently from the manifest; the cause is not checked."""
     first = manifest["frames"][0]
     if first["fields"]["Header/Bitrate"] != "free" or first["fields"]["Header/Layer"] != "II":
+        return False
+    if manifest.get("encoder", {}).get("command", [""])[0] == "twolame":
         return False
     import make_layer2_fixtures as layer2
     rate = int(first["fields"]["Header/Sample Rate"].split()[0])

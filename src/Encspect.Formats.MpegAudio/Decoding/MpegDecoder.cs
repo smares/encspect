@@ -32,6 +32,8 @@ public sealed class MpegDecoder : IDecoder
             throw new InvalidDataException("The stream's first frame header is not valid");
         }
 
-        return new FrameDecoder(context, header, context.Setup.Channels, context.Setup.Shared as MultichannelPlan);
+        // A fifth byte of the configuration says that a free-format stream takes the tables of its real bitrate (MpegAudioParser.ConfigurationOf).
+        bool usesRealBitrateTables = configuration.Length > 4 && configuration.Span[4] != 0;
+        return new FrameDecoder(context, header, context.Setup.Channels, context.Setup.Shared as MultichannelPlan, usesRealBitrateTables);
     }
 }

@@ -120,7 +120,13 @@ R13 = (
     "FFmpeg differs from the analyzer in a stream whose channel mode changes every few frames (mpeg-audio.channel-mode-changed), the core of MP3+V here; observed only, and the cause was not traced. "
     "minimp3 gives no comparison, since its output changes its channel count; the entry covers the whole file")
 
+R16 = (
+    "the file's frames with the forbidden bit allocation 15 are read with no samples for it, as Xing's encoder writes them (docs/formats/mpeg-audio.md, Layer I audio data), and "
+    "{reference} reads 16-bit samples, which leaves the rest of the frame's samples out of place. The fixture's source signal decides for the analyzer's reading; the entry covers "
+    "the whole file")
+
 EXPLAINED = {
+    "external-xing-layer1.mp1": {"ffmpeg": R16.format(reference="FFmpeg"), "minimp3": R16.format(reference="minimp3")},
     "handbuilt-plusv-mixed-channels.mp3": {"ffmpeg": R13},
     "layer1-steps-32k-switch-none.mp1": {"ffmpeg": R12},
     "layer1-steps-32k-switch-j17.mp1": {"ffmpeg": R12 + "; " + R9.format(reference="FFmpeg")},
@@ -334,7 +340,8 @@ MINIMP3_NOTHING = {
 # The files FFmpeg decodes nothing of (it exits with an error or writes no sample), each with the reason. A listed file it decodes, and an unlisted file it does not, fails the run.
 FFMPEG_NOTHING = {
     **{name: "FFmpeg does not read free format (docs/development.md, the mpg123 frame counts of free-format streams)" for name in (
-        "external-lame-free-format-640.mp3", "external-lame-free-format-tag.mp3", "external-lame-free-format.mp3", "free-format-length-change.mp3", "free-format-no-main-data.mp3",
+        "external-lame-free-format-640.mp3", "external-lame-free-format-tag.mp3", "external-twolame-free-format-32k.mp2", "external-twolame-free-format-32k-crc.mp2", "external-twolame-free-format-44k.mp2", "external-twolame-free-format-44k-crc.mp2", "external-twolame-free-format-48k.mp2", "external-twolame-free-format-48k-crc.mp2",
+        "external-lame-free-format.mp3", "free-format-length-change.mp3", "free-format-no-main-data.mp3",
         "mpeg1-layer3-free-format.mp3", "mpeg2-layer3-free-format.mp3", "mpeg25-layer3-free-format.mp3", "free-format-statistics.mp3", "free-format-44100-crc-mismatch.mp2",
         "free-format-44100.mp2", "free-format-48000.mp2", "free-format-mode-switching.mp2", "free-format-zero-bytes.mp2", "free-format-undefined-scalefactor.mp2", "mpeg1-layer1-free-format-padded.mp1", "mpeg1-layer1-free-format.mp1")},
     "lone-frame-after-junk.mp3": "FFmpeg takes no frame of a single frame without a chain after junk",

@@ -95,6 +95,7 @@ public sealed partial class MpegAudioParser : IFormatParser, ICodecParser
         int verified = 0;
         long next = position;
         MpegHeader header = first;
+        bool isReal = first.IsFreeFormat && UsesRealBitrateTables(blocks, position, freeLength, end);
         while (frames < SniffResult.MaxFrames)
         {
             int length = header.FrameLength(freeLength);
@@ -104,7 +105,7 @@ public sealed partial class MpegAudioParser : IFormatParser, ICodecParser
             }
 
             frames++;
-            if (header.IsProtected && FrameCrcHolds(blocks, next, header, length))
+            if (header.IsProtected && FrameCrcHolds(blocks, next, header, length, isReal))
             {
                 verified++;
             }
@@ -602,7 +603,11 @@ public sealed partial class MpegAudioParser : IFormatParser, ICodecParser
             state.Reservoir.NoteLoss();
         }
         int length = build.AreRecords ? FrameBytes(header) : header.FrameLength(freeLength);
-        header = header.WithFrameLength(length);
+        if (state.UsesRealBitrateTables(header, position, freeLength, end))
+        {
+            header = header.WithFrameLength(length);
+        }
+
         long available = Math.Min(length, end - position);
         bool isComplete = available == length && !isDamaged;
         int stored = -1;
@@ -625,7 +630,8 @@ public sealed partial class MpegAudioParser : IFormatParser, ICodecParser
         // Where Layer I and II audio data ends, in bits from the frame's start, for the statistics.
         int audioEnd = -1;
         Layer2Record? layer2 = header.Layer == 2 ? ReadLayer2(blocks, position, available, length, header, ref computed, findings, out audioEnd) : null;
-        byte[]? layer1 = header.Layer == 1 ? ReadLayer1(blocks, position, available, length, header, findings, out audioEnd) : null;
+        bool hasEmptyAllocation15 = false;
+        byte[]? layer1 = header.Layer == 1 ? ReadLayer1(blocks, position, available, length, header, findings, out audioEnd, out hasEmptyAllocation15) : null;
         byte[]? vbrFrame = HasVbrMagic(blocks, position, available, header) ? blocks.Read(position, (int)available) : null;
         VbrHeader? vbr = vbrFrame is null ? null : VbrHeader.TryRead(vbrFrame, header);
 
@@ -699,7 +705,7 @@ public sealed partial class MpegAudioParser : IFormatParser, ICodecParser
         }
         else if (layer1 is not null)
         {
-            frame = frame with { Data = build.Store.Add(layer1), DataKind = FrameData.Layer1, DataLength = layer1.Length };
+            frame = frame with { Data = build.Store.Add(layer1), DataKind = hasEmptyAllocation15 ? FrameData.Layer1EmptyAllocation15 : FrameData.Layer1, DataLength = layer1.Length };
         }
 
         // The streams are the runs AddStreams makes of the frames: a frame starts one where it is not of the stream the frame before it is.
@@ -1042,9 +1048,9 @@ public sealed partial class MpegAudioParser : IFormatParser, ICodecParser
         {
             AddLayer2(children, frame, header, build);
         }
-        else if (frame.DataKind == FrameData.Layer1)
+        else if (frame.DataKind is FrameData.Layer1 or FrameData.Layer1EmptyAllocation15)
         {
-            var audio = Layer1AudioData.Read(build.Store.Span(frame.Data, frame.DataLength).ToArray(), header);
+            var audio = Layer1AudioData.Read(build.Store.Span(frame.Data, frame.DataLength).ToArray(), header, frame.DataKind == FrameData.Layer1EmptyAllocation15);
             children.AddRange(audio.ToNodes(frame.Offset, frame.Length));
             long ancillary = frame.Offset + ((audio.End + 7) / 8);
             if (frame.End > ancillary)
@@ -1170,16 +1176,18 @@ public sealed partial class MpegAudioParser : IFormatParser, ICodecParser
     // audioEnd: where its samples end, in bits from the frame's start, or int.MaxValue where its
     // allocation and scalefactors do not fit.
     private static byte[]? ReadLayer1(BlockReader blocks, long position, long available, int length, MpegHeader header, FindingCollector findings,
-        out int audioEnd)
+        out int audioEnd, out bool hasEmptyAllocation15)
     {
         byte[] bytes = blocks.Read(position, (int)available);
         var audio = Layer1AudioData.Read(bytes, header);
+        hasEmptyAllocation15 = audio.HasEmptyAllocation15;
         bool hasScalefactors = audio.SampleStart <= bytes.Length * 8;
         audioEnd = hasScalefactors ? audio.End : int.MaxValue;
         foreach ((int ch, int sb) in audio.Coded().Where(c => hasScalefactors && audio.Allocation[c.Channel, c.Subband] == Layer1AudioData.ForbiddenAllocation).Take(1))
         {
+            string read = audio.HasEmptyAllocation15 ? " No samples follow for it, only a scalefactor, and none are decoded; one known encoder, Xing's, writes it so." : "";
             findings.Add(Severity.Warning, "mpeg-audio.allocation-forbidden", audio.AllocationNode(position, ch, sb), count =>
-                $"{Frames(count, "uses", "use")} the bit allocation 15, which ISO/IEC 11172-3 forbids for Layer I and libmad rejects, the first at {findings.At(position)}.");
+                $"{Frames(count, "uses", "use")} the bit allocation 15, which ISO/IEC 11172-3 forbids for Layer I and libmad rejects, the first at {findings.At(position)}.{read}");
         }
 
         foreach ((int ch, int sb) in Enumerable.Range(0, audio.Channels).SelectMany(ch => Enumerable.Range(0, Layer1AudioData.Subbands).Select(sb => (ch, sb)))
@@ -2048,6 +2056,7 @@ public sealed partial class MpegAudioParser : IFormatParser, ICodecParser
     // free format is a curiosity, one of them must be protected and have the CRC its header says (ISO/IEC 11172-3 2.4.1.4, 2.4.3.1).
     private static bool IsCredibleFreeFormat(BlockReader blocks, long position, MpegHeader first, int freeLength, long end)
     {
+        bool isReal = UsesRealBitrateTables(blocks, position, freeLength, end);
         var protectedFrames = new List<bool>();
         int count = 0;
         long next = position;
@@ -2056,7 +2065,7 @@ public sealed partial class MpegAudioParser : IFormatParser, ICodecParser
         {
             if (header.IsProtected)
             {
-                protectedFrames.Add(FrameCrcHolds(blocks, next, header, header.FrameLength(freeLength)));
+                protectedFrames.Add(FrameCrcHolds(blocks, next, header, header.FrameLength(freeLength), isReal));
             }
 
             next += header.FrameLength(freeLength);
@@ -2075,8 +2084,8 @@ public sealed partial class MpegAudioParser : IFormatParser, ICodecParser
         // Layers I and II are silent when their allocation is all zero, which any run of zero bytes under a repeating header is; only a CRC
         // that holds says such a frame was written as one.
         bool crcHolds = protectedFrames.Contains(true);
-        return count > 0 && IsWellFormedRun(blocks, position, count, freeLength)
-            && (crcHolds || (protectedFrames.Count == 0 && (first.Layer == 3 || (first.Layer == 2 && HoldsLayer2Audio(blocks, position, count, freeLength)))));
+        return count > 0 && IsWellFormedRun(blocks, position, count, freeLength, isReal)
+            && (crcHolds || (protectedFrames.Count == 0 && (first.Layer == 3 || (first.Layer == 2 && HoldsLayer2Audio(blocks, position, count, freeLength, isReal)))));
     }
 
     // How many of the count frames of a chain without a CRC must be well-formed for the sniff to accept it: three, or all of a shorter
@@ -2120,7 +2129,7 @@ public sealed partial class MpegAudioParser : IFormatParser, ICodecParser
     // Whether every one of count well-formed Layer II frames from position allocates bits to some subband, and there are at least three of them: a
     // frame without a CRC whose allocation codes audio and whose coded samples fit the frame and name possible sample combinations is more
     // than a header repeating at a distance, where the zero bytes of padding would make a silent frame and random bytes one with grouped sample codewords no combination of samples gives (TwoLAME and Xing write scalefactor index 63, so it says nothing).
-    private static bool HoldsLayer2Audio(BlockReader blocks, long position, int count, int freeLength)
+    private static bool HoldsLayer2Audio(BlockReader blocks, long position, int count, int freeLength, bool isReal)
     {
         if (count < 3)
         {
@@ -2132,7 +2141,12 @@ public sealed partial class MpegAudioParser : IFormatParser, ICodecParser
             blocks.TryReadUInt32(position, out uint raw);
             var header = new MpegHeader(raw);
             int length = header.FrameLength(freeLength);
-            var audio = Layer2AudioData.Read(blocks.Read(position, length), header.WithFrameLength(length));
+            if (isReal)
+            {
+                header = header.WithFrameLength(length);
+            }
+
+            var audio = Layer2AudioData.Read(blocks.Read(position, length), header);
             bool allocates = false;
             for (int ch = 0; ch < audio.Allocation.GetLength(0) && !allocates; ch++)
             {
@@ -2142,7 +2156,7 @@ public sealed partial class MpegAudioParser : IFormatParser, ICodecParser
                 }
             }
 
-            if (!allocates || audio.End > length * 8 || !UsesOnlySampleCodes(blocks.Read(position, length), header.WithFrameLength(length)))
+            if (!allocates || audio.End > length * 8 || !UsesOnlySampleCodes(blocks.Read(position, length), header))
             {
                 return false;
             }
@@ -2184,8 +2198,8 @@ public sealed partial class MpegAudioParser : IFormatParser, ICodecParser
             {
                 foreach ((int ch, int sb) in layer1.Coded())
                 {
-                    // Read with no samples for allocation 15: of the other subbands of external-xing-layer1's 138 frames with it, no
-                    // code is all ones that way, and 15 read as 16-bit samples puts such codes in every one of them.
+                    // Read with no samples for allocation 15, as Xing writes it: of the other subbands of external-xing-layer1's 138 frames with it,
+                    // no code is all ones that way, and 15 read as 16-bit samples puts such codes in every one of them.
                     int allocation = layer1.Allocation[ch, sb];
                     int width = allocation + 1;
                     if (allocation is not (0 or Layer1AudioData.ForbiddenAllocation) && !IsLevel(width, (1 << width) - 1))
@@ -2230,10 +2244,11 @@ public sealed partial class MpegAudioParser : IFormatParser, ICodecParser
     }
 
     // Whether the CRC of the protected frame at position is the one its header and bit allocation give (Layer II needs its allocation tables).
-    private static bool FrameCrcHolds(BlockReader blocks, long position, MpegHeader header, int length)
+    private static bool FrameCrcHolds(BlockReader blocks, long position, MpegHeader header, int length, bool isReal) =>
+        HoldsCrc(blocks.Read(position, length), isReal ? header.WithFrameLength(length) : header);
+
+    private static bool HoldsCrc(byte[] bytes, MpegHeader header)
     {
-        header = header.WithFrameLength(length);
-        byte[] bytes = blocks.Read(position, length);
         if (bytes.Length < 6)
         {
             return false;
@@ -2252,14 +2267,14 @@ public sealed partial class MpegAudioParser : IFormatParser, ICodecParser
     }
 
     // Whether count consecutive frames from position are each well-formed (IsWellFormedFrame).
-    private static bool IsWellFormedRun(BlockReader blocks, long position, int count, int freeLength)
+    private static bool IsWellFormedRun(BlockReader blocks, long position, int count, int freeLength, bool isReal = false)
     {
         for (int i = 0; i < count; i++)
         {
             blocks.TryReadUInt32(position, out uint raw);
             var header = new MpegHeader(raw);
             int length = header.FrameLength(freeLength);
-            if (!IsWellFormedFrame(blocks.Read(position, length), header.WithFrameLength(length), allowsRealEncoderValues: false))
+            if (!IsWellFormedFrame(blocks.Read(position, length), isReal ? header.WithFrameLength(length) : header, allowsRealEncoderValues: false))
             {
                 return false;
             }
@@ -2321,6 +2336,9 @@ public sealed partial class MpegAudioParser : IFormatParser, ICodecParser
 
         // The bytes of a DCC-Studio record after its frame, which are no loss of sync either.
         Filling,
+
+        // As Layer1, in a frame whose allocation 15 has no samples (Layer1AudioData.HasEmptyAllocation15), which the stored bytes do not reach far enough to show.
+        Layer1EmptyAllocation15,
     }
 
     // A frame or, with a zero header (never a valid one), a gap, in 48 bytes: all a region keeps per
@@ -2527,6 +2545,26 @@ public sealed partial class MpegAudioParser : IFormatParser, ICodecParser
         public ParseContext? Context { get; set; }
 
         public DecodeFeed Feed { get; } = new();
+
+        // Whether the free-format Layer II stream of the frame before takes the tables of its real bitrate.
+        private bool _usesRealBitrate;
+
+        // Decided at a stream's first frame and kept for every frame of it, over gaps, damage and a changed frame length, so that the parser reads the stream as the
+        // decode session, which starts with it, was configured.
+        public bool UsesRealBitrateTables(MpegHeader header, long position, int freeLength, long end)
+        {
+            if (!header.IsFreeFormat || header.Layer != 2)
+            {
+                return false;
+            }
+
+            if (Feed.Previous is not { } previous || !header.IsSameStream(previous))
+            {
+                _usesRealBitrate = MpegAudioParser.UsesRealBitrateTables(Blocks, position, freeLength, end);
+            }
+
+            return _usesRealBitrate;
+        }
 
         // The lossless frames of mp3HD that belong to a stream.
         public Mp3HdStream? Mp3Hd { get; set; }

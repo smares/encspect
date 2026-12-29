@@ -62,7 +62,11 @@ MP1, MP2 and MP3 (MPEG-1, MPEG-2 and MPEG-2.5, Layers I to III).
 
 - Bit allocation per subband and channel (one above the joint stereo bound), the scalefactors, the length of the samples and the ancillary data after them (ISO/IEC 11172-3 2.4.1.5 and 2.4.2.5).
 - Warnings:
-  - the forbidden allocation 15: libmad rejects the frame, mpg123 reads 16-bit samples, as the report does;
+  - the forbidden allocation 15 (ISO/IEC 11172-3 2.4.2.5): libmad rejects the frame, and mpg123, minimp3 and FFmpeg read 16-bit samples, as the report and the decoder do,
+    but for a frame as Xing's encoder writes it: it writes a scalefactor and no samples, and leaves the room of 16-bit samples as zero bits at the end of the other samples. A frame whose
+    16-bit reading fits and ends with that many zero bits is read with no samples for those subbands, which stay silent: a 16-bit sample is 0 only at negative full scale, so
+    samples that are there leave no such run. Checked against the source of the fixture `external-xing-layer1`: with no samples its 3,300 Hz tone comes out 31 to 53 dB above the
+    error, with 16-bit samples 9 dB below it. Its 440 Hz tone lies in the subband with allocation 15 and is not in the file;
   - scalefactor index 63;
   - audio data longer than the frame.
 
@@ -89,7 +93,13 @@ MP1, MP2 and MP3 (MPEG-1, MPEG-2 and MPEG-2.5, Layers I to III).
 ### Layer II audio data and multichannel
 
 - **Bit allocation** per subband and channel from the allocation tables: ISO/IEC 11172-3 Tables B.2a to B.2d (2.4.3.3.1 selects among them), and Table B.1 of ISO/IEC 13818-3 (2.4.3.1) for the lower sampling rates.
-  - A free-format frame takes the table of its real bitrate, which its length gives: the bitrate per channel and the sampling frequency select it as for any frame (ISO/IEC 11172-3 2.4.3.3.1), and the frame's mode counts, so 288 bytes at 48 kHz are 96 kbps, 48 per channel in stereo and joint stereo (B.2c) and 96 in mono (B.2a). A cut frame takes the table of the length its header declares; the table of the header's index 0 (B.2a at 48 kHz and B.2b at the other rates, as the captions say) stands only where no length is known, such as a candidate length while the frame length of a free-format stream is searched for.
+  - **Free format (Layer II):** ISO/IEC 11172-3 lists free format with Tables B.2a (48 kHz) and B.2b (44.1 and 32 kHz), and TwoLAME writes so at every bitrate. Some streams take the table of their real bitrate instead, which the frame length gives (288 bytes at 48 kHz are 96 kbps, so B.2c in stereo), as HydrogenAudio's free-format test file does. The frame does not name its table, so each stream is read both ways and the standard's table stays unless the other one reads clearly better.
+    - **One decision per stream,** taken at its first frame and kept over damage, gaps and a changed frame length, as the decoder reads the stream with it too. A new stream starts where the version, the layer, the sample rate or free format itself changes. Two free-format streams of one version and sample rate joined back to back are one stream, and the second is read with the first's table.
+    - **What counts:** only frames whose two tables differ. A frame speaks for a table where only that one reads it: by the CRC of a protected frame where one of the two gives the stored value, and otherwise by whether allocation, scalefactors and samples end inside the frame and no sample code is forbidden. Where any frame of the stream holds a CRC, only the CRCs count.
+    - **Threshold:** the real bitrate's table is taken when its frames outnumber the other's by 3, a net count (at most 200 frames are read). Damaged frames that speak against a table are outweighed by the others.
+    - **Measured** on 288 streams of TwoLAME 0.4.0 (music signal, 32, 44.1 and 48 kHz, all four modes, 32 to 384 kbps, with and without CRC) and the same number of settings rewritten to the real bitrate's table: of the 168 and 96 whose tables differ, every stream read the right table and no frame spoke for the wrong one. At worst the third frame for the right table was the 5th (TwoLAME, 32 kHz mono, 32 kbps) and the 3rd (real bitrate); HydrogenAudio's file needs 3.
+    - **Left with the standard's table:** a stream with fewer than 3 frames that tell the tables apart, such as a very short or silent one.
+    - A detail: the allocation node's description says so where the real bitrate's table is taken. A cut frame takes the table of the length its header declares.
   - The decoder reads the allocation with the same bitrate.
   - Also read: scfsi and scalefactors, the length of the sample data and where the ancillary data starts. The same tables let Layer II CRCs be verified.
 - **Warnings:**
@@ -226,7 +236,7 @@ MP1, MP2 and MP3 (MPEG-1, MPEG-2 and MPEG-2.5, Layers I to III).
 - Sniffing gives class 90 for a stream start: a valid header followed by two more frames of the same stream, or whose one or two frames end exactly at the end of the data. It reports where the chain starts, its frames (up to 16) and how many of them pass the CRC their header gives (ISO/IEC 11172-3 2.4.1.4). The start of the data is after any tags and zero bytes.
 - A chain without a CRC (not free format) further in than the start of the data is class 90 only when at least three of its counted frames, or all of a shorter chain, are well-formed, and 30 (`frames not well-formed`) otherwise. In a chain of three whose last frame no header follows, although the data goes on, two are enough: other data cuts that frame (a packet header of a program stream, a chunk size of HTTP). A frame is well-formed when:
   - in Layers I and II, its audio data fits the frame, and every sample codeword is a value its quantizer writes: below the number of levels, so never all ones where that is 2^n - 1 (Layer I: ISO/IEC 11172-3 C.1.5.1.7, informative, "the all 1 code is used for the synchronization word"; Layer II: the numbers of levels of Tables B.2 and B.4), and below the cube of the levels for a grouped codeword.
-  - The forbidden Layer I allocation 15 passes where the frame fits it as 16-bit samples, with the codes read as if it had no samples: Xing's encoder writes it (fixture `external-xing-layer1`, 138 of its 228 frames).
+  - The forbidden Layer I allocation 15 passes where the frame fits it as 16-bit samples, with the codes read as if it had no samples, as Xing's encoder writes it (fixture `external-xing-layer1`, 138 of its 228 frames).
   - in Layer III, its side information fits the frame and the bit reservoir and is consistent; stereo block types that differ and scfsi with short blocks, which only libmad rejects, do not count.
   - Scalefactor index 63 and the reserved emphasis do not count: real encoders write the former, and the latter says nothing about the audio.
   - Silent frames are well-formed, so no audio is asked for. A damaged frame among the counted ones does not count against the chain.
