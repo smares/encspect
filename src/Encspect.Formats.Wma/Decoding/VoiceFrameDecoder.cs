@@ -234,7 +234,9 @@ internal sealed class VoiceFrameDecoder : IFrameDecoder
                 }
             }
         }
-        else if (_isConcealedUnknown)
+
+        // Also in the superframe in which the trial decoders agree: their agreement says nothing of pulses concealed with a gain that is still unknown.
+        if (!_span.IsOpen && _isConcealedUnknown)
         {
             unmeasured = samples;
             OpenSpan(_spanReason);

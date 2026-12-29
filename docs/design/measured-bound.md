@@ -8,8 +8,10 @@ The four points [to decide](#to-decide) are decided.
 
 `MeasuredBoundTests` (on `DamageBench`) damages one unit at a time and compares every measured sample with the undamaged decode.
 
+- **Cases:** the lossy decoders, and the lossless ones (WMA Lossless, TrueHD, MLP, FLAC, ALAC, WavPack, TTA, TAK, Monkey's Audio). The Monkey's Audio and TTA cases rest mainly on files made to have many frames (`external-many-frames-*`; a case needs eight). A lossless decoder is exact, so its cases' bound is 0; a block placed past 2^24 samples counts as uncompared unless it is withheld. Two files are left out: one that states four channels and holds six, and one that lies past that limit undamaged.
+- **Flipped bits that nothing shows:** where a damage of several flipped bits is off, the harness decodes every smaller set of those bits, and what a set that nothing shows gives by itself is not counted.
 - **Damages:** a unit the decoder is not handed, a packet the container lost or whose checksum fails with bits flipped, and a unit's bytes in the file zeroed or flipped.
-- **Positions:** units are matched by their place in the file, since a lost unit can move every position after it.
+- **Positions:** units are matched by their place in the file, since a lost unit can move every position after it. A block that begins before the end of the one before it (a flipped WavPack block index) ends the harness's decode there, as it ends the measuring ([spectral-analysis.md](spectral-analysis.md)), unless the undamaged file goes back too.
 - **Noise:** the undamaged decode runs a second time with its noise generators, and the phases of its generated sines, set at every unit to the damaged decode's. What still differs is counted. mp3PRO is decoded without noise, and MP3+V with noise that repeats per frame.
 - **Committed run:** 12 places per kind of damage in one file per case, a few seconds in all. A case that breaks the rule states today's largest difference (`Known`), and the test fails once the case keeps the rule, so that the figure goes.
 - **Sweep:** `MEASURED_BOUND_PLACES` (places per kind, in every file of the case), `MEASURED_BOUND_CASE` (one case) and `MEASURED_BOUND_REPORT` (a file for one line per damage).
@@ -22,7 +24,7 @@ The committed run and the sweep try places chosen in advance. The nightly run dr
 - **Seed:** new in every run, printed in the log and the report. A seed gives each case the same sequence of damages, each once, on every machine while the fixtures are the same; a slower machine gets less far in it. A case that has run every damage it can draw ends before its share is used.
 - **Report only:** a measured sample more than 4 LSB off, or one with nothing to compare with, is listed in the log, the job summary (also the artifact `random-damage`) and as warnings, largest first, at most 100 of each case, the cases that are open last and their files left to them. Each line repeats its damage, so that it can become a committed case.
 - **Red:** an exception, a damage without a result after five minutes, a case without a single damage, or no report.
-- **Shown by the stream:** a damage counts as shown, and its samples as bound by the rule, when the damaged stream has another number of units or other units are flagged. A unit that swallows the next one exactly (a flipped bitrate bit) counts so, although nothing in the file says so.
+- **Shown by the stream:** a damage counts as shown, and its samples as bound by the rule, when the damaged stream has another number of units or other units are flagged. A unit that swallows the next one exactly (a flipped bitrate bit) counts so, although nothing in the file says so. In a lossless codec a damage also counts as shown when the decoder leaves out other samples than in the undamaged decode, which is how a checksum over decoded audio shows one (Monkey's Audio, WavPack, mp3HD).
 - **Covered:** the kinds of damage above in the kinds of streams the fixtures hold, no others: a coding tool, a configuration or a length that no fixture has is not tried, and neither are damages of other shapes, such as bytes inserted or cut.
 
 ## Survey

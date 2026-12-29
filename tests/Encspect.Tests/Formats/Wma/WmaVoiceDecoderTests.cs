@@ -1,5 +1,7 @@
 using System.Security.Cryptography;
 using Encspect.Core;
+using Encspect.Formats.Wma;
+using Encspect.Formats.Wma.Decoding;
 using Encspect.Host;
 using Encspect.Tests.Support;
 
@@ -230,6 +232,161 @@ public class WmaVoiceDecoderTests
         Assert.True(m.WithheldByReason[WithholdReason.ChecksumFailed] > 0, $"failing {failing}: {m.WithheldSamples} against {before.WithheldSamples}");
         Assert.True(m.WithheldSamples >= before.WithheldSamples, $"failing {failing}: {m.WithheldSamples} against {before.WithheldSamples}");
         Assert.DoesNotContain(report.Findings, f => f.Code is "decode.failed" or "parse.failed" or "measure.failed");
+    }
+
+    // Pulses concealed with a silence gain a loss has left unknown, in the superframe in which the trial decoders agree: that superframe's gain is as unknown as before, so it is left out
+    // and the trials start again. No real file of the project conceals pulses, so the records of one are crafted: its first superframe ends in a silence frame of a loud gain, and the frame
+    // that is concealed takes the place of the last one of the superframe in which the trials agree.
+    [Fact]
+    public void ConcealedPulsesWithAnUnknownGainInTheSuperframeThatEndsTheTrialsAreNotMeasured()
+    {
+        (DecodeSetup setup, List<int[]> records, Node node) = Records("asf/external-windows-wmavoice-cbr-mono-8k-5-speech.wma");
+        var parameters = (VoiceParameters)setup.Shared!;
+        int stages = parameters.LspCount == 16 ? 5 : 4;
+        List<int[]> values = [.. records, .. records, .. records];
+        foreach (int[] v in values)
+        {
+            v[1] = 480;
+        }
+
+        values[0] = WithLastFrame(values[0], stages, [0, 128]);
+        int tried = 0;
+        for (int lost = 1; lost < values.Count - 80; lost += 3)
+        {
+            int end = Math.Min(values.Count, lost + 120);
+            (float[] _, bool[] measured) = Feed(setup, node, values, lost, end);
+            int first = Array.IndexOf(measured, true, (lost + 1) * 480);
+            if (first < 0 || first % 480 is 0 or >= 320)
+            {
+                continue;
+            }
+
+            List<int[]> crafted = [.. values];
+            crafted[first / 480] = WithLastFrame(values[first / 480], stages, [2, 34, 34, 9, 3772, 29, 0, 96, 2532, 7, 1, 49]);
+            (float[] intact, bool[] _) = Feed(setup, node, crafted, -1, end);
+            (float[] damaged, bool[] now) = Feed(setup, node, crafted, lost, end);
+            tried++;
+            for (int i = (lost + 1) * 480; i < end * 480; i++)
+            {
+                if (now[i])
+                {
+                    Assert.True(Math.Abs(damaged[i] - intact[i]) * 32768 <= 4, $"lost {lost}: sample {i} is {Math.Abs(damaged[i] - intact[i]) * 32768} LSB off");
+                }
+            }
+        }
+
+        Assert.True(tried > 0);
+    }
+
+    // The record with its third frame replaced.
+    private static int[] WithLastFrame(int[] record, int stages, int[] frame)
+    {
+        bool residual = record[2] != 0;
+        int at = 3 + (residual ? stages + 4 : 0);
+        for (int f = 0; f < 2; f++)
+        {
+            at += residual ? 0 : stages;
+            byte[] descriptor = VoiceTables.FrameDescriptors[record[at++]];
+            at += descriptor[2] == 1 ? 2 : 0;
+            at += descriptor[3] switch { 0 => 1, 2 => 9, _ => descriptor[0] * ((descriptor[2] == 2 ? 1 : 0) + (descriptor[3] == 1 ? 2 : 11 + descriptor[4])) };
+        }
+
+        return [.. record[..(residual ? at : at + stages)], .. frame];
+    }
+
+    // The values the parser hands the decoder for each superframe of a file, and what it was opened with.
+    private static (DecodeSetup Setup, List<int[]> Records, Node Node) Records(string name)
+    {
+        var capture = new Capture(DefaultParsers.Decoders.Single(d => d.Id == "wma-voice"));
+        var analyzer = new Analyzer(DefaultParsers.Tags, DefaultParsers.Formats, DefaultParsers.Codecs, [capture]);
+        using var file = new MemoryStream(Read(name));
+        analyzer.Analyze(name, file, new AnalysisOptions { Decoding = new DecodeOptions { Output = _ => new Collect() } });
+        return (capture.Setup!, capture.Records, capture.Node!);
+    }
+
+    // Decodes the records up to end, the one at lost left out; the samples by position and whether each is measured.
+    private static (float[] Samples, bool[] Measured) Feed(DecodeSetup setup, Node node, List<int[]> records, int lost, int end)
+    {
+        var samples = new float[end * 480];
+        var measured = new bool[end * 480];
+        var leftOut = new List<(long First, long Length)>();
+        int[] lent = [];
+        var context = new DecodeContext(setup, CancellationToken.None, (_, _, _, _, _) => { }, _ => new Sink(block =>
+        {
+            block.Floats[..block.Length].CopyTo(samples.AsSpan((int)block.Position));
+            measured.AsSpan((int)block.Position, block.Length).Fill(true);
+            foreach ((long first, long length) in leftOut)
+            {
+                for (long i = Math.Max(first, block.Position); i < Math.Min(first + length, block.Position + block.Length); i++)
+                {
+                    measured[i] = false;
+                }
+            }
+
+            leftOut.Clear();
+        }), _ => { }, () => new SampleBuffers(lent, default, 1, lent.Length), (_, _, _) => { }, (first, length, _) => leftOut.Add((first, length)));
+        IFrameDecoder decoder = new WmaVoiceDecoder().Open(context);
+        for (int i = 0; i < end; i++)
+        {
+            if (i == lost)
+            {
+                continue;
+            }
+
+            lent = [.. records[i]];
+            decoder.Decode(new CodedFrame(new MappedBytes(new byte[4], 0), "Superframe", i * 480L, 480) { IsWalked = true, FollowsGap = i == lost + 1 && lost >= 0, Node = node });
+        }
+
+        return (samples, measured);
+    }
+
+    private sealed class Sink(Action<PcmBlock> write) : IPcmSink
+    {
+        public void Write(PcmBlock block) => write(block);
+
+        public void End(long samples)
+        {
+        }
+    }
+
+    // Keeps what the decoder behind it is handed.
+    private sealed class Capture(IDecoder real) : IDecoder
+    {
+        public DecodeSetup? Setup { get; private set; }
+
+        public Node? Node { get; private set; }
+
+        public List<int[]> Records { get; } = [];
+
+        public string Id => real.Id;
+
+        public long WorkPerInputByte => real.WorkPerInputByte;
+
+        public bool DeclaresChecksums => real.DeclaresChecksums;
+
+        public IFrameDecoder Open(DecodeContext context)
+        {
+            Setup = context.Setup;
+            return new Frames(this, real.Open(context), context);
+        }
+
+        private sealed class Frames(Capture capture, IFrameDecoder decoder, DecodeContext context) : IFrameDecoder
+        {
+            public int Decode(in CodedFrame frame)
+            {
+                if (frame.IsWalked && !context.LentBuffers.IsEmpty)
+                {
+                    int[] record = context.LentBuffers.Narrow.ToArray();
+                    record[0] = 0;
+                    capture.Records.Add(record);
+                    capture.Node = frame.Node;
+                }
+
+                return decoder.Decode(frame);
+            }
+
+            public IReadOnlyList<ChecksumResult> Finish(DecodeEnd end) => decoder.Finish(end);
+        }
     }
 
     private static uint Crc(byte[] data)
