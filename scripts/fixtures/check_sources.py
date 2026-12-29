@@ -154,8 +154,6 @@ def sources():
     yield "plusv110-win32bin.zip", plusv_tool.SHA256, [plusv_tool.URL]
     for release in blade_tool.RELEASES.values():
         yield release["archive"], release["sha256"], blade_tool.addresses(release)
-        if "tar" in release:
-            yield release["tar"]["archive"], release["tar"]["sha256"], [downloads.private(release["tar"]["private"])]
     yield "helix_mp3enc_5.0r11.tar.gz", helix_tool.R11_SHA256, helix_tool.R11_ADDRESSES
     yield musopen_tool.ARCHIVE, musopen_tool.SHA256, musopen_tool.ADDRESSES
     yield "gogo3.12.zip", gogo_tool.SHA256, gogo_tool.ADDRESSES

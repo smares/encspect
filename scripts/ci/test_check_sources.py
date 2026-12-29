@@ -27,7 +27,6 @@ NOT_PROGRAMS = (".wma", ".wmv", ".flac", ".ac3", ".eac3", ".mp4", ".mp2", ".tak"
 NOT_PROGRAM_PARTS = ("opus_testvectors",)
 
 FORBIDDEN = "its license forbids copies"
-WAYBACK_ONLY = "only the Wayback Machine serves it, and no copy has been fetched from there yet"
 NOT_WANTED = "not to be copied, by decision"
 
 # The pinned programs without a private copy, each with why.
@@ -36,8 +35,6 @@ NO_PRIVATE_COPY = {
     "mpg123-1.34.1-mp3pro.patch": NOT_WANTED,
     "M3E_B099a.zip": FORBIDDEN,
     "mp3sconsv15.zip": FORBIDDEN,
-    **{f"bladeenc-{version}.tar.gz": WAYBACK_ONLY for version in (
-        "080-src-stable", "082-src-stable", "084-src-unstable", "0.92.7-src-stable", "0.93.7-src-unstable-2", "0.94.2-src-stable")},
 }
 
 
