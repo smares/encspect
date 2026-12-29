@@ -1,6 +1,11 @@
 {
  "goldens": ["tests/fixtures/wavpack/"],
+ "renamed": [
+  {"parent": ["WavPack", "Statistics", "Stereo Coding"], "from": "Left/right stereo", "to": "Pseudo-stereo", "reason": "WavPack blocks with false stereo are counted as Pseudo-stereo, a category of their own.", "goldens": ["tests/fixtures/wavpack/external-hybrid-false-stereo-b2.report.json", "tests/fixtures/wavpack/external-hybrid-false-stereo-b4.report.json"]}
+ ],
  "changed": [
-  {"scope": "stream", "fields": ["channelMode"], "reason": "The channel mode of two channels is Stereo or Joint stereo."}
+  {"scope": "stream", "array": "categorySeries", "name": "Stereo Coding", "fields": ["categories"], "reason": "WavPack blocks with false stereo are counted as Pseudo-stereo, a category of their own."},
+  {"scope": "stream", "array": "categorySeries", "name": "Stereo Coding", "fields": ["runs"], "reason": "WavPack blocks with false stereo are counted as Pseudo-stereo, a category of their own.", "goldens": ["tests/fixtures/wavpack/external-hybrid-false-stereo-b2.report.json", "tests/fixtures/wavpack/external-hybrid-false-stereo-b4.report.json"]},
+  {"scope": "finding", "code": "wavpack.data-skipped", "fields": ["message"], "reason": "The message no longer says that blocks follow where none does.", "goldens": ["tests/fixtures/wavpack/built-trailing-garbage.report.json"]}
  ]
 }

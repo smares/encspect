@@ -1,6 +1,6 @@
 {
  "goldens": ["tests/fixtures/matroska/"],
  "changed": [
-  {"scope": "stream", "fields": ["channelMode"], "reason": "Opus, AAC, Speex and MPEG audio streams of two channels that some frame codes jointly read Joint stereo; AAC with MPEG Surround and no residual reads Parametric stereo."}
+  {"scope": "stream", "array": "categorySeries", "name": "Stereo Coding", "fields": ["categories"], "reason": "WavPack blocks with false stereo are counted as Pseudo-stereo, a category of their own."}
  ]
 }

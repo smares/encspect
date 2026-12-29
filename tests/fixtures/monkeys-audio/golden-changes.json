@@ -1,6 +1,11 @@
 {
  "goldens": ["tests/fixtures/monkeys-audio/"],
+ "added": [
+  {"scope": "node", "parent": ["Monkey's Audio", "WAV Header Data"], "name": "Valid Bits Per Sample", "reason": "The valid bits of the stored WAV header are read."},
+  {"scope": "node", "parent": ["Monkey's Audio", "Statistics"], "name": "Container Bits Per Sample", "reason": "The header states 20 valid bits in a container of 24.", "goldens": ["tests/fixtures/monkeys-audio/hydrogenaudio/02_bitdepth-20bit_c2000.report.json"]}
+ ],
  "changed": [
-  {"scope": "stream", "fields": ["channelMode"], "reason": "The channel mode of two channels is Stereo or Joint stereo."}
+  {"path": ["Monkey's Audio", "Statistics", "Bits Per Sample"], "fields": ["value"], "reason": "The header states 20 valid bits in a container of 24.", "goldens": ["tests/fixtures/monkeys-audio/hydrogenaudio/02_bitdepth-20bit_c2000.report.json"]},
+  {"scope": "stream", "fields": ["bitsPerSample"], "reason": "The header states 20 valid bits in a container of 24.", "goldens": ["tests/fixtures/monkeys-audio/hydrogenaudio/02_bitdepth-20bit_c2000.report.json"]}
  ]
 }
