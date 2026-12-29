@@ -1,6 +1,6 @@
 # One bound for measured audio after damage
 
-Status: survey and design, for the 0.6 item of the [plan](../plan.md). The rule is stated in [damaged-units.md](damaged-units.md): after a lost unit or a failed checksum, a sample is measured again only once it is within 4 LSB of 16 bits of the undamaged decode. The survey below is the state before the parts; parts 1 to 5 and 7, and WMA Voice of part 8, are built ([parts](#parts-and-order)).
+Status: survey and design, for the 0.6 item of the [plan](../plan.md). The rule is stated in [damaged-units.md](damaged-units.md): after a lost unit or a failed checksum, a sample is measured again only once it is within 4 LSB of 16 bits of the undamaged decode. The survey below is the state before the parts; parts 1 to 5, 7 and 8 are built ([parts](#parts-and-order)).
 
 The four points [to decide](#to-decide) are decided.
 
@@ -173,6 +173,20 @@ So the test rests on 6,472 of 13,383 Opus cuts and 2,617 of 7,320 Speex cuts. Th
 
 **WMA Voice** (built) has the same helper and the same two further disturbances. After a lost superframe the decoder still writes nothing for the first 0.65 s; measuring starts again only once the trial decoders have also agreed, and after a failed checksum once they have agreed, with no fixed span. Superframes with a silence frame (comfort noise) add nothing to the 100 ms. Where the trials never agree, the rest of the stream is left out. On a steady tone that can be everything: on the 3 s file of a 16 kHz tone nothing is measured again up to its end. With that file's packets looped to 63 s (a loop that swells to 7.5 times full scale, so weak evidence) measuring resumed 6.2 to 9.0 s after the loss, where the written decode had been within 4 LSB since 0.7 to 2.9 s after it. No fixed wait ends the trials: nothing bounds the error on such a signal. Pulses concealed with a silence gain that no silence frame has written since the loss open the span again. GSM 6.10 does not get the trials (above).
 
+**xHE-AAC's linear prediction domain core** (built) has the same helper and the same two further disturbances, but only to end a wait that is already there sooner: the core's rules for what depends on the lost filter and memory stay, and measuring starts earlier where the trial decoders agree. Blocks under 256 LSB add nothing to the 100 ms, so silence and digital zero end no wait. The trials start after the first frame that follows one of this core, since the frame after a gap builds the memories anew (from the other core's tail) and would wipe the disturbance out of the trial decoders too; and not while units still depend on one that failed its checksum. A lost first unit has no trials, as at the start of a stream.
+
+Measured, one damaged unit per run, lost and failed, against the decoder without the trials:
+
+| Files | Cuts | Off before / now | Left out before, s: median / largest | Left out now, s: median / largest |
+| --- | ---: | ---: | ---: | ---: |
+| ISO/IEC 23003-3 linear prediction domain conformance streams (18, not committed), lost unit | 358 | 0 / 0 | 0.43 / 60.72 | 0.43 / 1.84 |
+| The same, failed unit | 358 | 0 / 0 | 2.40 / 60.72 | 1.68 / 4.96 |
+| The committed xHE-AAC fixtures | 4,286 | 3 / 3 | 0.17 / 5.63 | 0.17 / 5.63 |
+
+- The gain is in long runs of ACELP frames: the streams that left out up to a minute after a lost unit leave out under 2 s.
+- On the committed files only `xaac-lpd-long.m4a` changes (72 cuts shorter, none longer; lost units: median 2.8 s before, 1.3 s now). The 3 cuts off are the same without the trials (`exhale-silent-lead.m4a`, unit 83; `xaac-fd-config-change.m4a`, unit 14) and are not of this core's wait.
+- On 20 uncommitted encodes of libxaac's encoder (speech, a steady tone, a quiet start and a silent middle, each with the linear prediction core alone, switched with the frequency domain core, with audio pre-roll, under SBR and under MPEG Surround; 800 cuts) none was off and none longer. With the linear prediction core alone or with pre-roll the median fell from 1.4 s to 1.0 s; the largest stayed 7.4 s (the first unit lost). The switched, SBR and MPEG Surround encodes did not change: the other core, SBR's and MPEG Surround's own waits decide there, and the steady tone settles before the trials agree.
+
 Measured, one damaged unit per run, every unit from the fourth packet on, lost and failed, on the 8 committed Windows files and the 11 of `wmavoice-samples.json`, with the comfort noise of both decodes read from one place (its place follows a count that a loss shifts, which is outside the rule) and each superframe compared with the one read from the same packet:
 
 | Signals | Cuts | Off before | Off now | Left out now, s: median | mean | largest | Before: median, largest |
@@ -252,7 +266,7 @@ Left out after one lost packet in the 12 files at default bitrates (median and 9
 | --- | --- | --- |
 | A failed unit's header (AAC-ELD v2, 7 of 60 flips, 27.7 s) | not built | it would have the parser read the units after a failed one twice and pick the header by how they end, so that a checksum changes what the parser reads and reports; the gain is for flipped bits in a header alone |
 | Failed CRC-16 in streams of mono and stereo frames | built | the frame starts the second channel's span whatever mode it reads, in the MPEG decoder, mp3PRO and MP3+V |
-| ACELP with an unknown gain (26.6 LSB) and the endless taint (61 s where 0.3 s differ) | build | the trial decodes above, in place of the taint. `xhe-fdk-mono-rap1` (608 LSB) is probably the same cause. Not tried on xHE-AAC yet |
+| ACELP with an unknown gain (26.6 LSB) and the endless taint (61 s where 0.3 s differ) | build | the trial decodes above, in place of the taint. `xhe-fdk-mono-rap1` (608 LSB) is probably the same cause. Built (part 8), beside the taint instead of in its place |
 | MPEG Surround parameters (30 s where nothing differs) | not built | trusting each kind of parameter on its own, once coded across frequency, left out as much as before (ISO's MPEG Surround 2-1-2 and low delay streams): the streams code a kind along time until an independent frame |
 | PVC units (13 s where nothing differed) | built | a PVC unit ends the wait with its noise floor and a stated prediction filter id; it codes no envelope, so the envelope values stay unknown, and a later unit whose first envelope is coded along time starts the wait again (up to 5,461 LSB without that, in crafted streams). Not tried: a switch of PVC in the linear prediction core right after a loss, where the core's own wait is the longer one. Where the crossover falls after a PVC frame with a variable border, the bands it uncovers in that border's slots hold what an earlier frame wrote (the standard generates them with the crossover of the frame before), so after a damage such a frame is left out (up to 7,015 LSB otherwise, in crafted streams). ISO's PVC streams: 175 s left out becomes 32 s over 48 damaged units, none off |
 | Chirp factors of noise bands the header does not have (30 LSB) | built | each noise band stays unknown until a frame that uses it has a factor that no longer depends on the lost one; a later header that brings a band back read its stale memory, seconds after the damage (ISO's low delay SBR, `er_eld_sbr_gh_1_48`). The six `er_eld_sbr_gh` streams leave out about twice as much |
@@ -333,7 +347,7 @@ Each part takes its cases' `Known` out of the test. All but the last are indepen
     - Left out after one damaged frame in WMA. Medians at 200 places for each fixture, lost and failed frame: WMA Standard 46 ms and 46 ms; WMA Professional 43 ms and 43 ms, and in its 32 kbit/s mode 0.66 s after a failed one. At most: WMA Standard 151 ms (its first packet lost) and 64 ms; WMA Professional 0.12 s and 0.09 s, but in its 32 kbit/s mode 1.11 s and 1.17 s.
 6. **mp3HD's numbering.** Designed in [mp3hd.md](mp3hd.md#11-numbering-after-lost-or-repeated-mp3-frames). Built.
 7. **WavPack 3.** Built.
-8. **WMA Voice and xHE-AAC's ACELP,** after part 1, with its helper. WMA Voice is built.
+8. **WMA Voice and xHE-AAC's ACELP,** after part 1, with its helper. Built.
 
 At the end [damaged-units.md](damaged-units.md) and the table in [lossy-decoders.md](lossy-decoders.md#withheld-output) get the figure of each format.
 
