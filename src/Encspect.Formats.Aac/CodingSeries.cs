@@ -433,12 +433,7 @@ internal sealed class CodingRecorder(StreamSetup setup)
     private readonly LazySeries _sbrFrameClasses = new("SBR Frame Classes", setup.ObjectType == 39 ? CodingCategories.SbrFrameClassesLowDelay : setup.IsUsac ? CodingCategories.SbrFrameClassesUsac : CodingCategories.SbrFrameClasses, "SBR channel");
     private readonly LazySeries _sbrEnvelopes = new("SBR Envelopes", setup.IsUsac ? CodingCategories.SbrEnvelopesUsac : CodingCategories.SbrEnvelopes, "SBR channel");
     private readonly LazySeries _sbrDecisions = new("SBR Decisions", CodingCategories.SbrDecisions, "SBR payload");
-    private readonly LazySeries _sbrCoupling = new("SBR Coupling", CodingCategories.SbrCoupling, "SBR frame");
-    private readonly LazySeries _sbrInverse = new("SBR Inverse Filtering", CodingCategories.SbrInverseFiltering, "noise floor band");
-    private readonly LazyValues _sbrSize = new();
-    private readonly LazyValues _sbrCrossover = new();
-    private readonly LazyValues _sbrUpper = new();
-    private readonly LazyValues _sbrDelta = new();
+    private SbrLists? _sbrLists;
     private int _unitSbrBytes;
     private int _unitCrossover;
     private int _unitUpper;
@@ -741,14 +736,14 @@ internal sealed class CodingRecorder(StreamSetup setup)
         _unitTimeCoded += figures[Sbr.FigureTimeCoded];
         if (figures[Sbr.FigureCoupling] >= 0)
         {
-            _sbrCoupling.Values.Add((byte)(figures[Sbr.FigureCoupling] == 1 ? 0 : 1));
+            (_sbrLists ??= new()).Coupling.Values.Add((byte)(figures[Sbr.FigureCoupling] == 1 ? 0 : 1));
         }
 
         for (int mode = 0; mode < 4; mode++)
         {
             for (int band = 0; band < figures[Sbr.FigureInverseFiltering + mode]; band++)
             {
-                _sbrInverse.Values.Add((byte)mode);
+                (_sbrLists ??= new()).Inverse.Values.Add((byte)mode);
             }
         }
 
@@ -921,12 +916,20 @@ internal sealed class CodingRecorder(StreamSetup setup)
         _sbrFrameClasses.End(Count);
         _sbrEnvelopes.End(Count);
         _sbrDecisions.End(Count);
-        _sbrCoupling.End(Count);
-        _sbrInverse.End(Count);
-        _sbrSize.End(Count, _unitSbrBytes > 0 ? _unitSbrBytes : -1);
-        _sbrCrossover.End(Count, _unitCrossover > 0 ? _unitCrossover : -1);
-        _sbrUpper.End(Count, _unitUpper > 0 ? _unitUpper : -1);
-        _sbrDelta.End(Count, _unitEnvelopes > 0 ? (int)CodingStatistics.RoundHalfEven(_unitTimeCoded * 1000L, _unitEnvelopes) : -1);
+        if (_sbrLists is null && (_unitSbrBytes > 0 || _unitCrossover > 0 || _unitUpper > 0 || _unitEnvelopes > 0))
+        {
+            _sbrLists = new();
+        }
+
+        if (_sbrLists is not null)
+        {
+            _sbrLists.Coupling.End(Count);
+            _sbrLists.Inverse.End(Count);
+            _sbrLists.Size.End(Count, _unitSbrBytes > 0 ? _unitSbrBytes : -1);
+            _sbrLists.Crossover.End(Count, _unitCrossover > 0 ? _unitCrossover : -1);
+            _sbrLists.Upper.End(Count, _unitUpper > 0 ? _unitUpper : -1);
+            _sbrLists.Delta.End(Count, _unitEnvelopes > 0 ? (int)CodingStatistics.RoundHalfEven(_unitTimeCoded * 1000L, _unitEnvelopes) : -1);
+        }
         _unitSbrBytes = 0;
         _unitCrossover = 0;
         _unitUpper = 0;
@@ -1082,8 +1085,8 @@ internal sealed class CodingRecorder(StreamSetup setup)
         Add(_sbrFrameClasses.Builder, nodes.SbrFrameClasses, Explain.SbrFrameClassesSeries, Topics.Sbr);
         Add(_sbrEnvelopes.Builder, nodes.SbrEnvelopes, Explain.SbrEnvelopesSeries, Topics.Sbr);
         Add(_sbrDecisions.Builder, nodes.SbrDecisions, Explain.SbrDecisionsSeries, Topics.Sbr);
-        Add(_sbrCoupling.Builder, nodes.SbrCoupling, Explain.SbrCouplingSeries, Topics.Sbr);
-        Add(_sbrInverse.Builder, nodes.SbrInverseFiltering, Explain.SbrInverseFilteringSeries, Topics.Sbr);
+        Add(_sbrLists?.Coupling.Builder, nodes.SbrCoupling, Explain.SbrCouplingSeries, Topics.Sbr);
+        Add(_sbrLists?.Inverse.Builder, nodes.SbrInverseFiltering, Explain.SbrInverseFilteringSeries, Topics.Sbr);
         Add(_psEnvelopes.Builder, nodes.PsEnvelopes, Explain.PsEnvelopesSeries, Topics.ParametricStereo);
         Add(_psBands.Builder, nodes.PsBands, Explain.PsBandsSeries, Topics.ParametricStereo);
         Add(_psMixing.Builder, nodes.PsMixing, Explain.PsMixingSeries, Topics.ParametricStereo);
@@ -1134,18 +1137,18 @@ internal sealed class CodingRecorder(StreamSetup setup)
         AddPitchSeries(offsets, nodes.LtpPitchLag, Explain.LtpPitchLagSeries, setup.ObjectType == 23 ? ValueRange.Between(setup.LongLines, setup.LongLines + 1023) : ValueRange.Between(0, 2047), series, cancellation);
         AddBound(offsets, nodes.IntensityBound, series, cancellation);
         AddBandwidth(offsets, nodes.CodedBandwidth, time, series, cancellation);
-        void Sbr(LazyValues values, ValueSeries kind, Node? anchor)
+        void Sbr(LazyValues? values, ValueSeries kind, Node? anchor)
         {
-            if (values.Values is { } built && nodes.Sbr is not null)
+            if (values?.Values is { } built && nodes.Sbr is not null)
             {
                 AddValues(built, kind, offsets, anchor ?? nodes.Sbr, time, series, cancellation);
             }
         }
 
-        Sbr(_sbrSize, new ValueSeries("SBR Data Size", "bytes", Explain.SbrDataSizeSeries, GraphConcept.BitDistribution) { OverTime = Explain.SbrDataSizeOverTimeSeries, IsSummed = true }, nodes.SbrDataSize);
-        Sbr(_sbrCrossover, new ValueSeries(SeriesQuantities.SbrCrossover, "Hz", Explain.SbrCrossoverSeries, GraphConcept.CodedBandwidth), nodes.SbrRange);
-        Sbr(_sbrUpper, new ValueSeries("SBR Upper Edge", "Hz", Explain.SbrUpperEdgeSeries, GraphConcept.CodedBandwidth), nodes.SbrRange);
-        Sbr(_sbrDelta, new ValueSeries("SBR Delta Coding", "%", Explain.SbrDeltaSeries, GraphConcept.None) { Divisor = 10, Range = ValueRange.Between(0, 100) }, nodes.SbrDelta);
+        Sbr(_sbrLists?.Size, new ValueSeries("SBR Data Size", "bytes", Explain.SbrDataSizeSeries, GraphConcept.BitDistribution) { OverTime = Explain.SbrDataSizeOverTimeSeries, IsSummed = true }, nodes.SbrDataSize);
+        Sbr(_sbrLists?.Crossover, new ValueSeries(SeriesQuantities.SbrCrossover, "Hz", Explain.SbrCrossoverSeries, GraphConcept.CodedBandwidth), nodes.SbrRange);
+        Sbr(_sbrLists?.Upper, new ValueSeries("SBR Upper Edge", "Hz", Explain.SbrUpperEdgeSeries, GraphConcept.CodedBandwidth), nodes.SbrRange);
+        Sbr(_sbrLists?.Delta, new ValueSeries("SBR Delta Coding", "%", Explain.SbrDeltaSeries, GraphConcept.None) { Divisor = 10, Range = ValueRange.Between(0, 100) }, nodes.SbrDelta);
         AddHertz(_valueHertz, "Last Non-Zero Coefficient", Explain.LastCoefficientSeries, Explain.LastCoefficientOverTimeSeries, offsets, nodes.LastCoefficient, time, series, cancellation);
         AddEscapes(offsets, nodes.Escapes, series, cancellation);
         return categories;
@@ -1647,6 +1650,22 @@ internal sealed class LazyValues
 
         Values.Add(value);
     }
+}
+
+// The series of an SBR payload's own figures, one group so that a stream without SBR keeps one empty field for them.
+internal sealed class SbrLists
+{
+    public LazySeries Coupling { get; } = new("SBR Coupling", CodingCategories.SbrCoupling, "SBR frame");
+
+    public LazySeries Inverse { get; } = new("SBR Inverse Filtering", CodingCategories.SbrInverseFiltering, "noise floor band");
+
+    public LazyValues Size { get; } = new();
+
+    public LazyValues Crossover { get; } = new();
+
+    public LazyValues Upper { get; } = new();
+
+    public LazyValues Delta { get; } = new();
 }
 
 // A category series that exists from the first unit with a value, so that a stream without any keeps nothing: the units before it get empty units.

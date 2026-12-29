@@ -454,19 +454,24 @@ internal sealed class CodingTally
         }
     }
 
+    // Made on first use: a file can hold hundreds of streams without SBR.
+    private long[]? _sbrCoupling;
+    private long[]? _sbrInverseFiltering;
+    private SortedDictionary<int, long>? _sbrSizes;
+
     // The channel pairs' payloads by bs_coupling (coupled, uncoupled), the envelopes of the payloads read and those of them coded across time, the noise floor bands by inverse filtering
     // mode, the bytes of the SBR extension payloads, and the units that carry any by the bytes they hold.
-    public long[] SbrCoupling { get; } = new long[2];
+    public long[] SbrCoupling => _sbrCoupling ??= new long[2];
 
     public long SbrEnvelopesRead { get; private set; }
 
     public long SbrEnvelopesTimeCoded { get; private set; }
 
-    public long[] SbrInverseFiltering { get; } = new long[4];
+    public long[] SbrInverseFiltering => _sbrInverseFiltering ??= new long[4];
 
     public long SbrBytes { get; private set; }
 
-    public SortedDictionary<int, long> SbrSizes { get; } = [];
+    public SortedDictionary<int, long> SbrSizes => _sbrSizes ??= [];
 
     private int _unitSbrBytes;
 

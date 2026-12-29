@@ -391,26 +391,39 @@ public sealed partial class OpusParser
         // to 0.1 kbps.
         private Node? _codedBandwidthNode;
         private Node? _pitchNode;
-        // A packet's share of its CELT bands, in percent, at the packets that have bands.
-        private Series ShareSeries(string name, string description, double[] offsets, ChunkedList<ushort> shares, Node anchor)
+        // Each packet's two shares of its CELT bands, in percent, at the packets that have bands. The two series share one x, which is the packets' offsets where every packet has bands.
+        private void AddShareSeries(List<Series> series, double[] offsets)
         {
-            var x = new List<double>();
-            var y = new List<double>();
-            for (int i = 0; i < Math.Min(offsets.Length, shares.Count); i++)
+            int packets = Math.Min(offsets.Length, _foldedShares.Count);
+            int n = 0;
+            for (int i = 0; i < packets; i++)
+            {
+                n += _foldedShares[i] != NoShare ? 1 : 0;
+            }
+
+            double[] x = n == offsets.Length ? offsets : new double[n];
+            var folded = new double[n];
+            var noiseFilled = new double[n];
+            for (int i = 0, k = 0; i < packets; i++)
             {
                 if (i % 4096 == 0)
                 {
                     context.CancellationToken.ThrowIfCancellationRequested();
                 }
 
-                if (shares[i] != NoShare)
+                if (_foldedShares[i] != NoShare)
                 {
-                    x.Add(offsets[i]);
-                    y.Add(shares[i] / 10.0);
+                    x[k] = offsets[i];
+                    folded[k] = _foldedShares[i] / 10.0;
+                    noiseFilled[k++] = _noiseShares[i] / 10.0;
                 }
             }
 
-            return new Series(name, "%", SeriesAxis.FrameOffset, x.ToArray(), y.ToArray(), anchor) { Description = description, Concept = GraphConcept.CodedBandwidth, Quantity = name, DeclaredRange = ValueRange.Between(0, 100) };
+            Series Share(string name, string description, double[] values, Node anchor) =>
+                new(name, "%", SeriesAxis.FrameOffset, x, values, anchor) { Description = description, Concept = GraphConcept.CodedBandwidth, Quantity = name, DeclaredRange = ValueRange.Between(0, 100) };
+
+            series.Add(Share("Folded Bands", SeriesText.FoldedBands, folded, _foldedNode!));
+            series.Add(Share("Noise-Filled Bands", SeriesText.NoiseFilledBands, noiseFilled, _noiseFilledNode!));
         }
 
         private Node? _blockUsageNode;
@@ -636,8 +649,7 @@ public sealed partial class OpusParser
 
             if (_foldedNode is not null)
             {
-                series.Add(ShareSeries("Folded Bands", SeriesText.FoldedBands, offsets, _foldedShares, _foldedNode));
-                series.Add(ShareSeries("Noise-Filled Bands", SeriesText.NoiseFilledBands, offsets, _noiseShares, _noiseFilledNode!));
+                AddShareSeries(series, offsets);
             }
 
             if (_boundCount > 0 && _boundNode is not null)
