@@ -14,39 +14,56 @@ internal sealed class UsacLpdTrial(int lines, int sampleRate)
     private readonly UsacLpd[] _twins = [new(lines, sampleRate), new(lines, sampleRate)];
     private readonly float[][] _outputs = [new float[lines], new float[lines]];
     private bool _isAgreed;
+    private bool _isPending;
+    private bool _isRunning;
 
     // Whether the twins run beside the frame about to be decoded. Call before the written core decodes it. While the units still depend on one that failed its checksum (isUntrusted), the core
-    // is distrusted anew at each of them: the trials start when that is over, from the state it has then.
-    public bool Prepare(UsacLpd lpd, bool isAtStart, bool isUntrusted)
+    // is distrusted anew at each of them: the trials start when that is over, from the state it has then. A frame that does not follow one of this core (afterLpd is false, as the first one after a
+    // gap) builds the memories anew from the other core's tail, which would wipe the disturbance out of the twins too: they start after it, so what that frame guessed stays in question.
+    public bool Prepare(UsacLpd lpd, bool isAtStart, bool isUntrusted, bool afterLpd)
     {
-        if (isUntrusted)
-        {
-            _isAgreed = false;
-            return false;
-        }
-
         if (lpd.TakeDistrusted())
         {
+            _isPending = true;
+            _isRunning = false;
             _isAgreed = false;
-            if (!isAtStart)
-            {
-                for (int t = 0; t < TwinSpan.Twins; t++)
-                {
-                    _twins[t].CopyFrom(lpd);
-                    _twins[t].Disturb(t);
-                }
-
-                _span.Open();
-            }
         }
         else if (_isAgreed)
         {
             // Agreement ends with a frame's last sample: the core trusts its state from the next frame on.
             _isAgreed = false;
+            _isRunning = false;
             lpd.Trust();
         }
 
-        return !isAtStart && _span.IsOpen;
+        if (isAtStart)
+        {
+            _isPending = false;
+            return false;
+        }
+
+        if (isUntrusted || !afterLpd)
+        {
+            // Trials under way are void: they start again from the core's state after this frame.
+            _isPending |= _isRunning;
+            _isRunning = false;
+            return false;
+        }
+
+        if (_isPending)
+        {
+            for (int t = 0; t < TwinSpan.Twins; t++)
+            {
+                _twins[t].CopyFrom(lpd);
+                _twins[t].Disturb(t);
+            }
+
+            _span.Open();
+            _isPending = false;
+            _isRunning = true;
+        }
+
+        return _isRunning && _span.IsOpen;
     }
 
     // Decodes the frame with the twins, seed being the noise generator's before the written core's decode, and compares.

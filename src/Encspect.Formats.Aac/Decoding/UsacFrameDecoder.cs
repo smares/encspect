@@ -1382,7 +1382,7 @@ internal sealed class UsacFrameDecoder : IFrameDecoder
         }
 
         UsacLpdTrial trial = _lpdTrials[ch] ??= new UsacLpdTrial(_lines, _config.SampleRate);
-        bool isTried = trial.Prepare(lpd, _isAtStart[ch] || lpd.IsFromStartUp, _fail.IsUntrusted);
+        bool isTried = trial.Prepare(lpd, _isAtStart[ch] || lpd.IsFromStartUp, _fail.IsUntrusted, _prevLpd[ch]);
         uint seed = _seed[ch];
         lpd.Decode(slot, ref _seed[ch], _prevLpd[ch], _tail[ch], _lastSequence[ch] == 2, output, _isAtStart[ch]);
         for (int i = 0; i < output.Length; i++)

@@ -38,11 +38,11 @@ public class UsacLpdTrialTests
         uint seed = 0x3039;
         for (int frame = 0; frame < 200; frame++)
         {
-            bool isTried = trial.Prepare(lpd, isAtStart: false, isUntrusted: false);
+            bool isTried = trial.Prepare(lpd, isAtStart: false, isUntrusted: false, afterLpd: frame > 0);
             uint before = seed;
-            lpd.Decode(silence, ref seed, false, tail, false, output);
-            // Still running, so the trials have not agreed and the core was never told to trust its state.
-            Assert.True(isTried, $"frame {frame}");
+            lpd.Decode(silence, ref seed, frame > 0, tail, false, output);
+            // Still running, so the trials have not agreed and the core was never told to trust its state. The first frame builds its memories anew: no trials beside it.
+            Assert.Equal(frame > 0, isTried);
             // In the units of 16-bit PCM, as the core writes; the trials compare what the frame decoder scales down.
             // Under the 256 LSB of the blocks the trials do not count.
             Assert.All(output, sample => Assert.InRange(sample, -255f, 255f));
@@ -51,7 +51,10 @@ public class UsacLpdTrialTests
                 output[i] *= 1f / 32768f;
             }
 
-            trial.Compare(silence, before, false, tail, false, output);
+            if (isTried)
+            {
+                trial.Compare(silence, before, true, tail, false, output);
+            }
         }
     }
 }
