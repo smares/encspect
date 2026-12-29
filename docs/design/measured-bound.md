@@ -183,7 +183,9 @@ Measured, one damaged unit per run, lost and failed, against the decoder without
 | The same, failed unit | 358 | 0 / 0 | 2.40 / 60.72 | 1.68 / 4.96 |
 | The committed xHE-AAC fixtures | 4,286 | 1 / 1 | 0.17 / 5.63 | 0.17 / 5.63 |
 
-- The gain is in long runs of ACELP frames: the streams that left out up to a minute after a lost unit leave out under 2 s.
+- The largest values hold for the table's own cuts, and other cuts go higher: the review's sample of the same conformance streams (652 lost and 344 failed units) left out at most 3.1 s after a lost unit (61.8 s before) and 5.4 s after a failed one (61.0 s).
+- The gain is in long runs of ACELP frames: the streams that left out up to a minute after a lost unit leave out a few seconds at most.
+- The trial decoders are built at the first loss that leaves the core something to end, and their setup is charged to the trial budget: a stream without damage pays nothing for them.
 - On the committed files only `xaac-lpd-long.m4a` changes (72 cuts shorter, none longer; lost units: median 2.8 s before, 1.3 s now). The cut off is the same without the trials and is not of this core's wait (below).
 - **Open:** `xaac-fd-config-change.m4a`, unit 14 lost: up to 15,549 LSB over the 11,264 samples up to the next pre-roll (0.7 s). The configuration changes at that unit (noise filling), and only its pre-roll says so, so the units after the gap are read and decoded under the old one. A failed unit 14 is safe: the configuration counts as unknown until the next pre-roll. Leaving out up to the next pre-roll after every lost unit would cost that much in undisturbed streams too, so it is not done.
 - The two other cuts an earlier sweep listed (`exhale-silent-lead.m4a`, unit 83 lost or failed, 6,298 LSB) were the comparison's own, from noise drawn for the pre-roll (above): 0 LSB with the signs off.

@@ -1,4 +1,6 @@
+using Encspect.Core;
 using Encspect.Formats.Aac.Decoding;
+using Encspect.Host;
 using Encspect.Tests.Decoding;
 using Encspect.Tests.Support;
 
@@ -25,6 +27,20 @@ public class UsacLpdTrialTests
         Assert.True(outcome.LargestInStep <= DamageRule.MaximumLsb, $"{outcome.LargestInStep} LSB off");
     }
 
+    // The trial decoders are built at a loss: a stream without damage charges no trial work.
+    [Fact]
+    public void AStreamWithoutDamageRunsNoTrials()
+    {
+        var decoder = new CountingDecoder(new UsacDecoder());
+        var analyzer = new Analyzer(DefaultParsers.Tags, DefaultParsers.Formats, DefaultParsers.Codecs, [.. DefaultParsers.Decoders.Select(d => d is UsacDecoder ? decoder : d)]);
+
+        using FileStream file = File.OpenRead(Path.Combine(Fixtures.FixtureDirectory, "aac", "xaac-lpd-long.m4a"));
+        analyzer.Analyze("xaac-lpd-long.m4a", file, new AnalysisOptions { Decoding = new DecodeOptions { Output = _ => new Encspect.Tests.Decoding.DecoderWorkTests.NullSink() } });
+
+        Assert.True(decoder.Units > 0);
+        Assert.Equal(0, decoder.TrialUnits);
+    }
+
     // Trial decoders agree in silence whatever the core's memory holds, so silence ends no wait.
     [Fact]
     public void SilenceEndsNoWait()
@@ -38,7 +54,7 @@ public class UsacLpdTrialTests
         uint seed = 0x3039;
         for (int frame = 0; frame < 200; frame++)
         {
-            bool isTried = trial.Prepare(lpd, isAtStart: false, isUntrusted: false, afterLpd: frame > 0);
+            bool isTried = trial.Prepare(lpd, lpd.TakeDistrusted(), isAtStart: false, isUntrusted: false, afterLpd: frame > 0);
             uint before = seed;
             lpd.Decode(silence, ref seed, frame > 0, tail, false, output);
             // Still running, so the trials have not agreed and the core was never told to trust its state. The first frame builds its memories anew: no trials beside it.

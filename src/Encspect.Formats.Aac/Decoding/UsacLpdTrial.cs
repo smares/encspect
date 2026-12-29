@@ -17,12 +17,24 @@ internal sealed class UsacLpdTrial(int lines, int sampleRate)
     private bool _isPending;
     private bool _isRunning;
 
-    // Whether the twins run beside the frame about to be decoded. Call before the written core decodes it. While the units still depend on one that failed its checksum (isUntrusted), the core
+    // The written core starts over (UsacLpd.Reset), and so do the twins, which stay built.
+    public void Reset()
+    {
+        _isAgreed = false;
+        _isPending = false;
+        _isRunning = false;
+        foreach (UsacLpd twin in _twins)
+        {
+            twin.Reset();
+        }
+    }
+
+    // Whether the twins run beside the frame about to be decoded. Call before the written core decodes it, isDistrusted saying what its TakeDistrusted just answered. While the units still depend on one that failed its checksum (isUntrusted), the core
     // is distrusted anew at each of them: the trials start when that is over, from the state it has then. A frame that does not follow one of this core (afterLpd is false, as the first one after a
     // gap) builds the memories anew from the other core's tail, which would wipe the disturbance out of the twins too: they start after it, so what that frame guessed stays in question.
-    public bool Prepare(UsacLpd lpd, bool isAtStart, bool isUntrusted, bool afterLpd)
+    public bool Prepare(UsacLpd lpd, bool isDistrusted, bool isAtStart, bool isUntrusted, bool afterLpd)
     {
-        if (lpd.TakeDistrusted())
+        if (isDistrusted)
         {
             _isPending = true;
             _isRunning = false;
