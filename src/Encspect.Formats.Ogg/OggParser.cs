@@ -422,7 +422,7 @@ public sealed partial class OggParser : IFormatParser
     // A repeated or moved page, and a stretch of them, is one the stream held or skipped; a single page that only says so has no page that goes on from it.
     private static bool StartsAgain(Region region, PageWindow window, LogicalStream stream, in PageHeader header)
     {
-        if (header.Granule == -1 || stream.Newest is not { } newest || header.Granule >= newest.Granule || Follows(newest.Sequence, header.Sequence))
+        if (header.Granule < 0 || stream.Newest is not { } newest || header.Granule >= newest.Granule || Follows(newest.Sequence, header.Sequence))
         {
             return false;
         }
