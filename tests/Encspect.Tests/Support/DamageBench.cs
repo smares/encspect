@@ -127,6 +127,8 @@ internal sealed class DamageBench
 
         public int DamagedPacket { get; set; } = int.MaxValue;
 
+        public HashSet<int> LostPackets { get; } = [];
+
         public long Length { get; private set; }
 
         // Every decoding session of the codec is watched: the next one's positions count on from a place of its own, so that both decodes keep them apart.
@@ -415,7 +417,8 @@ internal sealed class DamageBench
             foreach (IGrouping<int, Frame> ours in _intact.Frames.GroupBy(f => f.Packet))
             {
                 Frame[] others = byPacket.GetValueOrDefault(ours.Key) ?? [];
-                int behind = ours.Key < damaged.DamagedPacket ? 0 : ours.Count() - others.Length;
+                // Where the packet itself is lost, what is still numbered as its own is what the parser held to the end, its first superframe.
+                int behind = ours.Key < damaged.DamagedPacket || damaged.LostPackets.Contains(ours.Key) ? 0 : ours.Count() - others.Length;
                 units.AddRange(ours.Select((_, i) => i - behind >= 0 && i - behind < others.Length ? others[i - behind] : null));
             }
         }
@@ -605,6 +608,7 @@ internal sealed class DamageBench
                 if (index == alsoLost || (damage is { Kind: DamageKind.LostPacket } d && d.Hits.Contains(index)))
                 {
                     isLost = true;
+                    run.LostPackets.Add(index);
                     run.DamagedPacket = Math.Min(run.DamagedPacket, index);
                     run.DamagedAt = run.DamagedAt == 0 ? packet.FileStart : run.DamagedAt;
                 }
@@ -626,8 +630,8 @@ internal sealed class DamageBench
                 }
             }
 
-            // What the parser still holds is read after the last packet: its superframes are not that packet's.
-            run.Packet = run.Packets;
+            // What the parser still holds is read after the last packet, as the packet that follows it would have read it first.
+            run.Packet++;
         }
 
         private static MappedBytes Copy(MappedBytes packet, ReadOnlyMemory<byte> data, bool followsGap, bool fails) => new(data, packet.FileRanges(), packet.FileEnd)
