@@ -1,9 +1,9 @@
 {
- "description": "lame-4.1beta1 --silent --cbr -b 128 on 0.5 s of a quiet 440/660 Hz tone with a click every 50 ms, 44100 Hz, 2 channels.",
+ "description": "lame-4.1 --silent --cbr -b 128 on 0.5 s of a quiet 440/660 Hz tone with a click every 50 ms, 44100 Hz, 2 channels.",
  "crosscheck": true,
  "encoder": {
   "command": [
-   "lame-4.1beta1",
+   "lame-4.1",
    "--silent",
    "--cbr",
    "-b",
@@ -15,7 +15,7 @@
   "channel_mode": "Joint stereo",
   "bitrate": 128,
   "info_frame": true,
-  "program": "LAME 4.1 beta 1 from lame-4.1beta1.tar.gz (SHA-256 e4fa61f7752b1b5cb71eb4c170dab0e713279ec542f844a771b545aa537b45f4)",
+  "program": "LAME 4.1 from lame-4.1.tar.gz (SHA-256 9e429838b6f7d222c1c8b13aba22adf51a3dbb5e85ef835a1a9dc3d17967bb11)",
   "signal": "clicks"
  },
  "ffprobe_packets": [
@@ -2002,8 +2002,8 @@
   "Xing/TOC/Entry 50": "134",
   "Xing/TOC/Entry 99": "255",
   "Xing/Quality": "57",
-  "LAME Tag": "LAME4.1b",
-  "LAME Tag/Encoder": "LAME4.1b",
+  "LAME Tag": "LAME4.1 ",
+  "LAME Tag/Encoder": "LAME4.1 ",
   "LAME Tag/Revision": "0",
   "LAME Tag/VBR Method": "CBR",
   "LAME Tag/Lowpass": "17000 Hz",
@@ -2028,10 +2028,10 @@
   "LAME Tag/Surround": "None",
   "LAME Tag/Preset": "128 kbps",
   "LAME Tag/Music Length": "9194 bytes",
-  "LAME Tag/Music CRC": "0xAD95",
-  "LAME Tag/Tag CRC": "0x5428",
-  "LAME Tag/Tag CRC/Computed": "0x5428",
-  "LAME Tag/Music CRC/Computed": "0xAD95"
+  "LAME Tag/Music CRC": "0x8A35",
+  "LAME Tag/Tag CRC": "0xA632",
+  "LAME Tag/Tag CRC/Computed": "0xA632",
+  "LAME Tag/Music CRC/Computed": "0x8A35"
  },
  "vbr_findings": [],
  "vbr_header": {
@@ -2144,10 +2144,10 @@
    255
   ],
   "quality": 57,
-  "after_fields": "4c414d45342e31620001aa000000002c4e0000148024061e4e000080000023eaad955428",
+  "after_fields": "4c414d45342e31200001aa000000002c4e0000148024061e4e000080000023ea8a35a632",
   "lame": {
    "offset": 156,
-   "encoder": "LAME4.1b",
+   "encoder": "LAME4.1 ",
    "revision": 0,
    "method": 1,
    "lowpass": 170,
@@ -2162,20 +2162,20 @@
    "mp3_gain": 0,
    "preset_surround": 128,
    "music_length": 9194,
-   "music_crc": 44437,
-   "tag_crc": 21544,
-   "tag_crc_computed": 21544,
-   "tag_crc_ffmpeg": 21544,
+   "music_crc": 35381,
+   "tag_crc": 42546,
+   "tag_crc_computed": 42546,
+   "tag_crc_ffmpeg": 42546,
    "music_length_short": false,
-   "music_crc_computed": 44437
+   "music_crc_computed": 35381
   },
   "frame_offset": 0
  },
  "detected_encoder": {
-  "name": "LAME 4.1 (beta 1)",
+  "name": "LAME 4.1",
   "confidence": "High"
  },
- "mp3guessenc_encoder_string": "LAME4.1 (beta 1)",
+ "mp3guessenc_encoder_string": "LAME4.1",
  "mp3guessenc_stream": {
   "histogram": {
    "128": [

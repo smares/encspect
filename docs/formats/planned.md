@@ -213,7 +213,7 @@ The details of the plan's items that are not formats and have no design of their
 
 ### Open-source MPEG encoders, among them the first that write mixed blocks
 
-- **What:** encodes from open-source MPEG audio encoders, among them the first that write Layer III mixed blocks (ISO/IEC 11172-3 2.4.2.7, `mixed_block_flag`). Uzura3 0.4b and OxideAV's MP3 encoder came as fixtures with #457 ([mpeg-audio.md](mpeg-audio.md#decoding)); Uzura1 and mp2enc came as fixtures too, with FLAME and LAME 4.1 beta 1.
+- **What:** encodes from open-source MPEG audio encoders, among them the first that write Layer III mixed blocks (ISO/IEC 11172-3 2.4.2.7, `mixed_block_flag`). Uzura3 0.4b and OxideAV's MP3 encoder came as fixtures with #457 ([mpeg-audio.md](mpeg-audio.md#decoding)); Uzura1 and mp2enc came as fixtures too, with FLAME and LAME 4.1.
 - **Encoders:**
   - Uzura3 (2002, Rarewares), an open-source Fortran MP3 encoder: done (#457), version 0.4b run under Wine; it writes mixed blocks.
   - Uzura1 (2002, Rarewares), an open-source Fortran Layer I encoder: done; a further encoder, not for mixed blocks.
