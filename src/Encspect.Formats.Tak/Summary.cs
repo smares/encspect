@@ -400,8 +400,8 @@ internal static class Summary
             statistics.Add(Cover("Channel Layout", ChannelLayouts.Describe(layout), Explain.StatLayout, Topics.Channels));
         }
 
-        // The stream info's own valid bits, where its extension is there, else those of the stored WAV header.
-        int audioBits = info.HasExtension && info.ValidBitsPerSample > 0 && info.ValidBitsPerSample < info.BitsPerSample ? info.ValidBitsPerSample
+        // The stream info's own valid bits wherever its extension is there (more than the container's count as all); the stored WAV header's only where it is not.
+        int audioBits = info.HasExtension ? Math.Min(info.ValidBitsPerSample, info.BitsPerSample)
             : r.WaveDataObject?.WavHeader?.Format?.AudioBits(info.BitsPerSample) ?? info.BitsPerSample;
         statistics.Add(Cover("Bits Per Sample", NodeValue.Integer(audioBits, "bits", "bit"), Explain.StatBits));
         if (audioBits != info.BitsPerSample)

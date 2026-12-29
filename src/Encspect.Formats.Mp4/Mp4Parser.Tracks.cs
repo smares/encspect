@@ -725,10 +725,12 @@ public sealed partial class Mp4Parser
     {
         var ranges = new List<ByteRange>();
         long outside = 0;
+        long beforeData = 0;
         long outsideMdat = 0;
         long empty = 0;
         var other = new SortedDictionary<uint, long>();
         (long Offset, long Size)? firstOutside = null;
+        (long Offset, long Size)? firstBeforeData = null;
         (long Offset, long Size)? firstOutsideMdat = null;
         (long Offset, long Size)? firstCut = null;
         long index = 0;
@@ -757,6 +759,13 @@ public sealed partial class Mp4Parser
 
             (long Offset, long Size) sample = (entry.Offset, entry.Size);
             long present = Present(state, sample);
+            if (present == 0 && sample.Size > 0 && sample.Offset < state.Reader.Start)
+            {
+                beforeData += entry.Count;
+                firstBeforeData ??= sample;
+                continue;
+            }
+
             if (present == 0 && sample.Size > 0)
             {
                 outside += entry.Count;
@@ -826,15 +835,20 @@ public sealed partial class Mp4Parser
                 track.Entries[(int)other.Keys.First() - 1].Node);
         }
 
+        if (firstBeforeData is { } early)
+        {
+            state.Findings.AddNow(Severity.Warning, "mp4.sample-outside-file",
+                $"{Samples(beforeData)} of track {track.Id} {Counts.Agree(beforeData, "lies", "lie")} before the MP4 data, the first at 0x{early.Offset:X} with {Counts.Of(early.Size, "byte", "bytes")}; "
+                + $"{Counts.Agree(beforeData, "it is", "they are")} not analyzed.{UnmovedOffsets(state, early.Offset)}", table);
+        }
+
         if (firstOutside is { } cut)
         {
-            bool isBefore = cut.Offset < state.Reader.Start;
             state.Findings.AddNow(Severity.Warning, "mp4.sample-outside-file",
-                $"{Samples(outside)} of track {track.Id} {Counts.Agree(outside, "lies", "lie")} {(isBefore ? "before the MP4 data" : "outside the file")}, the first at 0x{cut.Offset:X} with {Counts.Of(cut.Size, "byte", "bytes")}; "
+                $"{Samples(outside)} of track {track.Id} {Counts.Agree(outside, "lies", "lie")} outside the file, the first at 0x{cut.Offset:X} with {Counts.Of(cut.Size, "byte", "bytes")}; "
                 + (firstCut is { } partial
                     ? $"the sample at 0x{partial.Offset:X} starts in the file, so it is analyzed as far as the file goes and its samples are lost; the others are not analyzed."
-                    : "they are not analyzed.")
-                + (isBefore ? UnmovedOffsets(state, cut.Offset) : string.Empty), table);
+                    : "they are not analyzed."), table);
         }
 
         if (empty > 0)

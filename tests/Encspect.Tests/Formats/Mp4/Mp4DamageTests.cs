@@ -17,6 +17,31 @@ public class Mp4DamageTests
 
     private static Report Analyze(byte[] data) => Analyzer.CreateDefault().Analyze("damage.m4a", new MemoryStream(data));
 
+    // A tag longer than moov in front of a file whose offsets were not moved, and a last chunk offset past the end: samples before the MP4 data and past the end of the file, each with its own words.
+    [Fact]
+    public void SamplesBeforeTheMp4DataAndPastTheEndAreCountedApart()
+    {
+        byte[] fixture = System.IO.File.ReadAllBytes(Path.Combine(Fixtures.FixtureDirectory, "mp4", "chunk-offsets-before-id3v2.m4a"));
+        const int OldTag = 35;
+        const int Padding = 1000;
+        byte[] tag = [.. "ID3"u8, 4, 0, 0, 0, 0, Padding >> 7, Padding & 0x7F, .. new byte[Padding]];
+
+        byte[] data = [.. tag, .. fixture.AsSpan(OldTag)];
+        // The last chunk offset of the stco box (its count, then the offsets) points past the end of the file.
+        int table = data.AsSpan().IndexOf("stco"u8) + 8;
+        int chunks = System.Buffers.Binary.BinaryPrimitives.ReadInt32BigEndian(data.AsSpan(table));
+        System.Buffers.Binary.BinaryPrimitives.WriteUInt32BigEndian(data.AsSpan(table + (4 * chunks)), 0x7FFFFFFF);
+
+        Report report = Analyze(data);
+
+        string[] found = [.. report.Findings.Where(f => f.Code == "mp4.sample-outside-file").Select(f => f.Message)];
+        Assert.Equal(2, found.Length);
+        Assert.Contains("before the MP4 data", found[0], StringComparison.Ordinal);
+        Assert.DoesNotContain("outside the file", found[0], StringComparison.Ordinal);
+        Assert.Contains("outside the file", found[1], StringComparison.Ordinal);
+        Assert.DoesNotContain("before the MP4 data", found[1], StringComparison.Ordinal);
+    }
+
     // The finding is raised on the node of the box of the given type, the first such box in the file, or on a node inside it. Where a box is damaged in two places the first is checked.
     private static Finding Raised(byte[] data, string code, string box)
     {
