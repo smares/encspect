@@ -125,9 +125,7 @@ def commits():
 
 def git_copies():
     """The private repository's git bundles (downloads.Pin) of everything commits() and the tags name."""
-    for tool in (alac_tool, libxaac_tool, faad_trace_tool, ebur128_tool):
-        yield downloads.Pin(tool.REPOSITORY, tool.COMMIT, tool.BUNDLE_PATH, tool.BUNDLE_SHA256)
-    for tool in (faac_tool, xiph_tool, aotuv_tool, lamex_tool, lossywav_tool, oxideav_mp3_tool, crosscheck_ac3_oxideav, flame_tool,
+    for tool in (alac_tool, libxaac_tool, faad_trace_tool, ebur128_tool, faac_tool, xiph_tool, aotuv_tool, lamex_tool, lossywav_tool, oxideav_mp3_tool, crosscheck_ac3_oxideav, flame_tool,
                  third_decoders_oxideav, fdk_tool, r8brain_tool, helix_tool, exhale_tool):
         yield from tool.pins()
 

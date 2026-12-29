@@ -26,10 +26,6 @@ import downloads  # noqa: E402
 REPOSITORY = "https://github.com/macosforge/alac.git"
 COMMIT = "c38887c5c5e64a4b31108733bd79ca9b2496d987"
 NAME = f"alac-{COMMIT[:12]}"
-# The private repository's copy: a git bundle of the commit, for when the repository is gone.
-BUNDLE = f"{NAME}.bundle"
-BUNDLE_PATH = f"mirrors/tools/decoders/{BUNDLE}"
-BUNDLE_SHA256 = "811aab6d2db19efa57d31fd2fb10026b15df074bc549f67b7e1c1cbdb685e7d6"
 
 # The files of the codec library and of the utility, as codec/makefile and convert-utility/makefile name them.
 CODEC_C = ["ALACBitUtilities.c", "ag_dec.c", "ag_enc.c", "dp_dec.c", "dp_enc.c", "matrix_dec.c", "matrix_enc.c", "EndianPortable.c"]
@@ -37,10 +33,16 @@ CODEC_CPP = ["ALACDecoder.cpp", "ALACEncoder.cpp"]
 UTILITY_CPP = ["main.cpp", "CAFFileALAC.cpp"]
 
 
+def pins():
+    # The private repository's copy is a git bundle of the commit, for when the repository is gone.
+    return [downloads.pin("decoders", "alac", REPOSITORY, COMMIT,
+                          "811aab6d2db19efa57d31fd2fb10026b15df074bc549f67b7e1c1cbdb685e7d6")]
+
+
 def fetch(directory):
     """The source tree at the pinned commit, in a folder of directory: fetched with the commit as the only history, and checked against the pin."""
     source = pathlib.Path(directory) / NAME
-    downloads.fetch_commit(source, REPOSITORY, COMMIT, BUNDLE_PATH, BUNDLE_SHA256)
+    pins()[0].fetch(source)
     return source
 
 

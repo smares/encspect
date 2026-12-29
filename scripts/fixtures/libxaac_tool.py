@@ -24,16 +24,18 @@ import downloads  # noqa: E402
 REPOSITORY = "https://github.com/ittiam-systems/libxaac.git"
 COMMIT = "2fbadd57bca46693b7a077bcf1513131106d960c"
 NAME = f"libxaac-{COMMIT[:12]}"
-# The private repository's copy: a git bundle of the commit, for when the repository is gone.
-BUNDLE = f"{NAME}.bundle"
-BUNDLE_PATH = f"mirrors/tools/decoders/{BUNDLE}"
-BUNDLE_SHA256 = "6bf2095afeaef8688268d9b49175c8cb4a039c4dd7cdddd9e1659b706aad361d"
+
+
+def pins():
+    # The private repository's copy is a git bundle of the commit, for when the repository is gone.
+    return [downloads.pin("decoders", "libxaac", REPOSITORY, COMMIT,
+                          "6bf2095afeaef8688268d9b49175c8cb4a039c4dd7cdddd9e1659b706aad361d")]
 
 
 def fetch(directory):
     """The source tree at the pinned commit, in a folder of directory: fetched with the commit as the only history, and checked against the pin."""
     source = pathlib.Path(directory) / NAME
-    downloads.fetch_commit(source, REPOSITORY, COMMIT, BUNDLE_PATH, BUNDLE_SHA256)
+    pins()[0].fetch(source)
     return source
 
 

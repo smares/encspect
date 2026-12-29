@@ -17,11 +17,13 @@ import downloads  # noqa: E402
 REPOSITORY = "https://github.com/jiixyj/libebur128"
 COMMIT = "67b33abe1558160ed76ada1322329b0e9e058b02"  # tag v1.2.6
 NAME = f"libebur128-{COMMIT[:12]}"
-# The private repository's copy: a git bundle of the commit, for when the repository is gone.
-BUNDLE = f"{NAME}.bundle"
-BUNDLE_PATH = f"mirrors/tools/decoders/{BUNDLE}"
-BUNDLE_SHA256 = "9d3a11aeb137c93b35cb9ee9beb21752937c2dd798ca40876fdcbfe9dc35d2ea"
 ROOT = pathlib.Path(__file__).resolve().parents[2]
+
+
+def pins():
+    # The private repository's copy is a git bundle of the commit, for when the repository is gone.
+    return [downloads.pin("decoders", "libebur128", REPOSITORY, COMMIT,
+                          "9d3a11aeb137c93b35cb9ee9beb21752937c2dd798ca40876fdcbfe9dc35d2ea")]
 
 
 def build(directory):
@@ -32,7 +34,7 @@ def build(directory):
         return driver
     source = directory / "libebur128"
     directory.mkdir(parents=True, exist_ok=True)
-    downloads.fetch_commit(source, REPOSITORY, COMMIT, BUNDLE_PATH, BUNDLE_SHA256)
+    pins()[0].fetch(source)
     subprocess.run(["gcc", "-O2", "-I", str(source / "ebur128"), "-I", str(source / "ebur128" / "queue"), str(source / "ebur128" / "ebur128.c"),
                     str(ROOT / "scripts" / "fixtures" / "ebur128_driver.c"), "-lm", "-o", str(driver)], check=True)
     return driver

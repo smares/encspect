@@ -27,10 +27,15 @@ jobs:
           bash scripts/ci/apt_update.sh
           bash scripts/ci/apt_install.sh flac wavpack g++ make cmake
 
-      - name: Build lossyWAV for POSIX
-        id: lossywav
+      # In a step of its own: the source may come from the private repository, and the build must not see that token.
+      - name: Fetch the lossyWAV for POSIX source
         env:
           ENCSPECT_PRIVATE_TOKEN: ${{ secrets.ENCSPECT_PRIVATE_TOKEN }}
+        run: |
+          python3 -I -c "import pathlib, sys; sys.path.insert(0, 'scripts/fixtures'); import lossywav_tool as tool; tool.pins()[0].fetch(pathlib.Path(sys.argv[1]) / tool.NAME)" "$RUNNER_TEMP/lossywav"
+
+      - name: Build lossyWAV for POSIX
+        id: lossywav
         run: |
           path=$(python3 scripts/fixtures/lossywav_tool.py "$RUNNER_TEMP/lossywav")
           g++ --version | head -n 1

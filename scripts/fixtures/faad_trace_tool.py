@@ -31,13 +31,15 @@ import downloads  # noqa: E402
 REPOSITORY = "https://github.com/knik0/faad2"
 COMMIT = "216f00e8ddba6f2c64caf481a04f1ddd78b93e78"  # tag 2.11.1
 NAME = f"faad2-{COMMIT[:12]}"
-# The private repository's copy: a git bundle of the commit, for when the repository is gone.
-BUNDLE = f"{NAME}.bundle"
-BUNDLE_PATH = f"mirrors/tools/decoders/{BUNDLE}"
-BUNDLE_SHA256 = "2d23eb64bce7c1a6710f8b6135eed72adad218314d8af5a5e6e16c215081e567"
 ROOT = pathlib.Path(__file__).resolve().parents[2] / ".cache" / "tools" / "faad2-trace"
 
 PATCH = pathlib.Path(__file__).with_name("faad_trace.patch")
+
+
+def pins():
+    # The private repository's copy is a git bundle of the commit, for when the repository is gone.
+    return [downloads.pin("decoders", "faad2", REPOSITORY, COMMIT,
+                          "2d23eb64bce7c1a6710f8b6135eed72adad218314d8af5a5e6e16c215081e567")]
 
 
 def build():
@@ -48,7 +50,7 @@ def build():
     wanted = hashlib.sha256(COMMIT.encode() + PATCH.read_bytes()).hexdigest()
     if binary.exists() and stamp.exists() and stamp.read_text() == wanted:
         return binary
-    downloads.fetch_commit(ROOT, REPOSITORY, COMMIT, BUNDLE_PATH, BUNDLE_SHA256)
+    pins()[0].fetch(ROOT)
     # Takes the patch of an earlier build out again.
     subprocess.run(["git", "-C", str(ROOT), "checkout", "-q", "--force", COMMIT], check=True)
     # git apply fails, and the build with it, where faad2's sources no longer have the code the trace follows.

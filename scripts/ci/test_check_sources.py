@@ -2,6 +2,7 @@
 """Tests of how check_sources.py weighs a failed address, and that every pinned program has a private copy:
 python3 scripts/ci/test_check_sources.py"""
 
+import importlib
 import pathlib
 import re
 import sys
@@ -72,6 +73,19 @@ class GitCopyTests(unittest.TestCase):
         for item in listed:
             if item["kind"] == "svn":
                 self.assertIn(f"lame-svn-{item['name']}.tar.gz", copies)
+
+    def test_every_script_with_a_pin_is_listed(self):
+        listed = {copy.bundle for copy in check_sources.git_copies()}
+        checked = {item["sha256"].removeprefix("commit:")[:12] for item in check_sources.listing() if item["kind"] in ("commit", "tag")}
+        for path in pathlib.Path(check_sources.__file__).parent.glob("*.py"):
+            text = path.read_text(encoding="utf-8")
+            if path.name == "downloads.py":
+                continue
+            self.assertNotRegex(text, r"\bfetch_commit\(", f"{path.name}: pin the source with downloads.pin in pins()")
+            if path.name != "check_sources.py" and re.search(r"\bdownloads\.[Pp]in\(", text):
+                for copy in importlib.import_module(path.stem).pins():
+                    self.assertIn(copy.bundle, listed, f"{path.name}: add it to git_copies() in check_sources.py")
+                    self.assertIn(copy.commit[:12], checked, f"{path.name}: add it to commits() in check_sources.py")
 
     def test_no_other_script_fetches_from_git_itself(self):
         scripts = pathlib.Path(check_sources.__file__).parent.glob("*.py")
