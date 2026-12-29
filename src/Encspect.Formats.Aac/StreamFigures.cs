@@ -341,7 +341,7 @@ internal sealed class StreamFigures(int sampleRate)
         {
             statistics.Add(cover("Minimum Buffer Fullness", NodeValue.Integer(_fullnessMinimum, "words per channel", "word per channel"), NodeKind.Detail, Explain.StatMinimumFullness));
             _fullnessNode = statistics.Add(cover("Maximum Buffer Fullness", NodeValue.Integer(_fullnessMaximum, "words per channel", "word per channel"), NodeKind.Detail, Explain.StatMaximumFullness));
-            statistics.Add(cover("Average Buffer Fullness", NodeValue.Decimal(Math.Round((double)_fullnessSum / _fullnessCount, 1, MidpointRounding.ToEven), 1, "words per channel"), NodeKind.Detail, Explain.StatAverageFullness));
+            statistics.Add(cover("Average Buffer Fullness", NodeValue.Decimal(DecimalRounding.Round((double)_fullnessSum / _fullnessCount, 1), 1, "words per channel"), NodeKind.Detail, Explain.StatAverageFullness));
         }
 
         if (VariableSignaling > 0)

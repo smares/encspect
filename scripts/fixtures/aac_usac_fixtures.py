@@ -4,7 +4,7 @@ and where a tool's values would have to be arithmetic-coded (a spectrum that esc
 come from a seeded generator whose seed `python3 aac_usac_fixtures.py --search <case>` finds (it runs the CLI named by ENCSPECT_CLI on candidates until the case's finding
 appears); the seeds found are the SEEDS table, so the files regenerate byte for byte. make_mp4_fixtures.py writes them with the others.
 
-    ENCSPECT_CLI=src/Encspect.Cli/bin/Release/net10.0/encspect python3 scripts/fixtures/aac_usac_fixtures.py --search <case> [first seed] [last seed]
+    ENCSPECT_CLI=src/Encspect.Cli/bin/Release/net11.0/encspect python3 scripts/fixtures/aac_usac_fixtures.py --search <case> [first seed] [last seed]
 """
 
 import json

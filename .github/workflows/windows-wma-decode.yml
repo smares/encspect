@@ -78,7 +78,7 @@ jobs:
 
       - uses: ./.github/actions/setup-dotnet
         with:
-          dotnet-version: 10.0.x
+          dotnet-version: 11.0.x
 
       - name: Build the probe
         shell: bash
@@ -213,7 +213,7 @@ jobs:
           for f in "$RUNNER_TEMP"/wma1-samples/*.asf; do ./probe-bin/wma-decode-probe.exe wma-pcm "$RUNNER_TEMP/wma1-pcm" "$f" 2>&1 | tee -a decode-out/wma1-microsoft/records.txt; done
           (cd "$RUNNER_TEMP/wma1-pcm" && sha256sum *.f32) | tee decode-out/wma1-microsoft/microsoft-pcm-sha256.txt
           dotnet build tests/Encspect.PcmDump -c Release -v q
-          python scripts/fixtures/crosscheck_wma_pcm.py --samples "$RUNNER_TEMP/wma1-samples" --microsoft "$RUNNER_TEMP/wma1-pcm" --samples-only --pcmdump "dotnet $(cygpath -m "$PWD")/tests/Encspect.PcmDump/bin/Release/net10.0/Encspect.PcmDump.dll" 2>&1 | tee decode-out/wma1-microsoft/crosscheck.txt
+          python scripts/fixtures/crosscheck_wma_pcm.py --samples "$RUNNER_TEMP/wma1-samples" --microsoft "$RUNNER_TEMP/wma1-pcm" --samples-only --pcmdump "dotnet $(cygpath -m "$PWD")/tests/Encspect.PcmDump/bin/Release/net11.0/Encspect.PcmDump.dll" 2>&1 | tee decode-out/wma1-microsoft/crosscheck.txt
 
       # The public WMA Voice files that differ from FFmpeg's output, and voice-cache-overflow.asf (docs/development.md, "Where our samples differ from Microsoft's"): counts, hashes and ratios only.
       - name: Figures of the public Voice files
@@ -224,7 +224,7 @@ jobs:
         run: |
           mkdir -p decode-out/voice-public
           dotnet build tests/Encspect.PcmDump -c Release -v q
-          python scripts/fixtures/windows/voice_public_figures.py ./probe-bin/wma-decode-probe.exe tests/Encspect.PcmDump/bin/Release/net10.0/Encspect.PcmDump.dll "$RUNNER_TEMP/voice-public" 2>&1 | tee decode-out/voice-public/figures.txt
+          python scripts/fixtures/windows/voice_public_figures.py ./probe-bin/wma-decode-probe.exe tests/Encspect.PcmDump/bin/Release/net11.0/Encspect.PcmDump.dll "$RUNNER_TEMP/voice-public" 2>&1 | tee decode-out/voice-public/figures.txt
 
       - name: Compare with the analyzer and ffmpeg
         if: ${{ always() && github.event.inputs.probes != 'true' && github.event.inputs.lossless_probe != 'true' && github.event.inputs.gap_probe != 'true' && github.event.inputs.exponent_probe != 'true' && github.event.inputs.long_probe != 'true' }}

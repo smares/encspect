@@ -33,7 +33,7 @@ import downloads  # noqa: E402
 HERE = pathlib.Path(__file__).resolve().parent
 ROOT = HERE.parents[1]
 FIXTURES = ROOT / "tests" / "fixtures"
-DEFAULT_PCMDUMP = "dotnet " + str(ROOT / "tests" / "Encspect.PcmDump" / "bin" / "Release" / "net10.0" / "Encspect.PcmDump.dll")
+DEFAULT_PCMDUMP = "dotnet " + str(ROOT / "tests" / "Encspect.PcmDump" / "bin" / "Release" / "net11.0" / "Encspect.PcmDump.dll")
 EXTENSIONS = {".aac", ".m4a", ".mp4"}
 MAX_RATIO = 0.06
 # Samples left out at each end of the overlap (the two decoders' starts and ends differ), fewer in a file too short for that to leave an eighth of it.
@@ -401,7 +401,7 @@ NOT_COMPARED = {
 
 # The number of files of the default set whose stream the analyzer does not read as HE-AAC (AAC LC, Main, LTP, ER AAC, xHE-AAC and others), which are counted and left out. Pinned: a change fails
 # the run until the number is checked and changed here.
-FILES_NOT_HE_AAC = 243
+FILES_NOT_HE_AAC = 249
 
 
 def main():

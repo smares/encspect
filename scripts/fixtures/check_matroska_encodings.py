@@ -36,7 +36,7 @@ import make_matroska_fixtures as f
 import matroska_encodings_model as reference
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]
-CLI_DLL = ROOT / "src" / "Encspect.Cli" / "bin" / "Release" / "net10.0" / "encspect.dll"
+CLI_DLL = ROOT / "src" / "Encspect.Cli" / "bin" / "Release" / "net11.0" / "encspect.dll"
 CODES = {f"matroska.{c}" for c in (
     "encoding-order", "encoding-hidden", "encryption-ignored", "encryption-none", "encryption-missing", "encryption-covers-nothing", "aes-settings-not-aes",
     "track-encrypted", "track-encoding-not-read", "codec-private-encrypted", "codec-private-not-read", "codec-private-invalid", "codec-private-missing",

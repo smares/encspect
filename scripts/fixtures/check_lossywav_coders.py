@@ -33,7 +33,7 @@ sys.path.insert(0, str(HERE))
 import make_lossywav_fixtures as ml  # noqa: E402
 
 ROOT = HERE.parents[1]
-DEFAULT_ENCSPECT = "dotnet " + str(ROOT / "src" / "Encspect.Cli" / "bin" / "Release" / "net10.0" / "encspect.dll")
+DEFAULT_ENCSPECT = "dotnet " + str(ROOT / "src" / "Encspect.Cli" / "bin" / "Release" / "net11.0" / "encspect.dll")
 
 
 def plain_wav(path, frames, rate):

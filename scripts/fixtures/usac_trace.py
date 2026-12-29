@@ -71,7 +71,7 @@ def analyzer_elements(encspect, path):
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--xaacdec", default="/home/user/encspect/.cache/usac/trace-build/xaacdec")
-    parser.add_argument("--encspect", default=str(pathlib.Path(__file__).resolve().parents[2] / "src/Encspect.Cli/bin/Release/net10.0/encspect"))
+    parser.add_argument("--encspect", default=str(pathlib.Path(__file__).resolve().parents[2] / "src/Encspect.Cli/bin/Release/net11.0/encspect"))
     parser.add_argument("file")
     args = parser.parse_args()
     theirs = libxaac_elements(args.xaacdec, args.file)

@@ -35,7 +35,7 @@ sys.path.insert(0, str(HERE))
 ROOT = HERE.parents[1]
 FIXTURES = ROOT / "tests" / "fixtures"
 CACHE = pathlib.Path(os.environ.get("ENCSPECT_DOWNLOAD_CACHE") or ROOT / ".cache")
-DEFAULT_PCMDUMP = f"dotnet {ROOT / 'tests' / 'Encspect.PcmDump' / 'bin' / 'Release' / 'net10.0' / 'Encspect.PcmDump.dll'}"
+DEFAULT_PCMDUMP = f"dotnet {ROOT / 'tests' / 'Encspect.PcmDump' / 'bin' / 'Release' / 'net11.0' / 'Encspect.PcmDump.dll'}"
 LAG_LIMIT = 4096
 
 
