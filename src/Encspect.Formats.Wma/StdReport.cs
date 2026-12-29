@@ -24,7 +24,7 @@ internal static class StdReport
         Add("Samples", NodeValue.Integer(samples, "samples"), stream.IsRuleApplicable ? StdText.StatSamplesDecoder : StdText.StatSamples);
         if (stream.LostSamples > 0)
         {
-            Add("Lost Samples", NodeValue.Integer(stream.LostSamples, "samples"), StreamInfo.LostSamplesDescription, topic: StreamInfo.LostSamplesTopic);
+            Add("Lost Samples", StreamInfo.LostSamplesValue(stream.LostSamples, stream.IsRuleApplicable ? stream.CodedSamples : samples, p.SampleRate), StreamInfo.LostSamplesDescription, topic: StreamInfo.LostSamplesTopic);
         }
 
         if (stream.IsRuleApplicable)

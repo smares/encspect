@@ -373,7 +373,7 @@ internal static class Summary
         statistics.Add(Cover3("Samples", NodeValue.Integer(samples, "samples", "sample"), Explain.StatSamples));
         if (lost > 0)
         {
-            statistics.Add(cover("Lost Samples", NodeValue.Integer(lost, "samples", "sample"), StreamInfo.LostSamplesDescription, StreamInfo.LostSamplesTopic));
+            statistics.Add(cover("Lost Samples", StreamInfo.LostSamplesValue(lost, samples, rate), StreamInfo.LostSamplesDescription, StreamInfo.LostSamplesTopic));
         }
 
         statistics.Add(Cover3("Duration", NodeValue.Decimal(duration, 3, "s"), Explain.StatDuration));

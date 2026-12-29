@@ -517,7 +517,7 @@ public sealed class WavPackCodecParser : ICodecParser
             statistics.Add(Stat("Samples", NodeValue.Integer(_samples, "samples", "sample"), Explain.StatSamples));
             if (_lost > 0)
             {
-                statistics.Add(Stat("Lost Samples", NodeValue.Integer(_lost * (first.IsDsd ? 8 : 1), first.IsDsd ? "bits" : "samples", first.IsDsd ? "bit" : "sample"), StreamInfo.LostSamplesDescription, StreamInfo.LostSamplesTopic));
+                statistics.Add(Stat("Lost Samples", StreamInfo.LostSamplesValue(_lost * (first.IsDsd ? 8 : 1), _samples * (first.IsDsd ? 8 : 1), _rate, first.IsDsd ? "bits" : "samples"), StreamInfo.LostSamplesDescription, StreamInfo.LostSamplesTopic));
             }
 
             statistics.Add(Stat("Duration", NodeValue.Decimal(duration, 3, "s"), Explain.StatDuration));

@@ -111,6 +111,8 @@ internal sealed class DecodeSession : IDecodeSession
     public void LeaveOutMeasurements(string reason, WithholdReason withheldAs)
     {
         ArgumentException.ThrowIfNullOrEmpty(reason);
+        // Taken before the record is dropped: the one that takes its place has no rate.
+        int rate = _record?.SampleRate > 0 ? _record.SampleRate : _setup.Format?.SampleRate ?? 0;
         if (!TryDropMeasurements())
         {
             return;
@@ -118,13 +120,13 @@ internal sealed class DecodeSession : IDecodeSession
 
         long withheld = _decodedSamples + _withheldSamples;
         long lost = Math.Max(0, (_setup.Samples ?? 0) - withheld);
-        string amount = MeasurementText.AmountSuffix(withheld, withheld + lost, _record!.SampleRate > 0 ? _record.SampleRate : _setup.Format?.SampleRate ?? 0);
+        string amount = MeasurementText.AllWithheldAmount(withheld, withheld + lost, rate);
         var byReason = new long[WithholdReasons.Count];
         byReason[(int)withheldAs] = withheld;
         Replace(new StreamMeasurements
         {
             Status = MeasurementStatus.NotPossible,
-            Reason = withheld == 0 ? reason : $"{reason}; all {withheld.ToString("N0", CultureInfo.InvariantCulture)} decoded samples{amount} are withheld ({WithholdReasons.Text(withheldAs)})",
+            Reason = withheld == 0 ? reason : $"{reason}; all {withheld.ToString(CultureInfo.InvariantCulture)} decoded samples{amount} are withheld ({WithholdReasons.Text(withheldAs)})",
             WithheldSamples = withheld,
             WithheldByReason = WithheldCounts.From(byReason),
             LostSamples = lost,
@@ -567,14 +569,13 @@ internal sealed class DecodeSession : IDecodeSession
             record = new StreamMeasurements
             {
                 Status = MeasurementStatus.NotPossible,
-                Reason = "every unit the decoder decoded was withheld from the measurements (the withheld counts say why); the rest of the stream's samples are counted as lost",
+                Reason = $"every unit the decoder decoded was withheld from the measurements, {Counts.Of(counts.Total, "sample", "samples")} (the withheld counts say why); the rest of the stream's samples are counted as lost",
                 WithheldSamples = counts.Total,
                 WithheldByReason = counts,
                 LostSamples = Math.Max(0, Math.Max(_setup.Samples ?? 0, _hasCodedRange ? _codedEnd : 0) - counts.Total),
                 Channels = _setup.Channels,
             };
-            string amount = MeasurementText.AmountSuffix(counts.Total, counts.Total + record.LostSamples, _setup.Format?.SampleRate ?? 0);
-            Add(Severity.Info, "measure.all-withheld", $"The decoder withheld all {counts.Total.ToString("N0", CultureInfo.InvariantCulture)} samples{amount} it decoded from the measurements (see the withheld samples by reason), so none of the stream is measured.", null, 1);
+            Add(Severity.Info, MeasurementText.AllWithheldFinding, MeasurementText.AllWithheldMessage(counts.Total, counts.Total + record.LostSamples, _setup.Format?.SampleRate ?? 0), null, 1);
         }
         else if (_setup.SaysWhenEveryFrameIsLost && _status == DecodeStatus.Decoded && !_isEnded && !_isFailed && _framesDecoded == 0 && _framesUnreadable > 0 && _framesUnreadable == _framesNotDecoded
             && !run.IsStopRequested && !run.IsOutOfBudget && !run.HasSinkFailure)

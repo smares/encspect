@@ -15,14 +15,14 @@ public class MeasurementAmountTests
     [InlineData(44_100, 0, 44_100, "1.0 s")]
     [InlineData(44_100, 100, 44_100, "1.0 s")]
     public void ACountOfLostSamplesHasItsTimeAndShare(long samples, long whole, int rate, string expected) =>
-        Assert.Equal(expected, MeasurementText.Amount(samples, whole, rate));
+        Assert.Equal(expected, StreamInfo.Amount(samples, whole, rate));
 
     [Fact]
     public void NothingLostHasNoTimeOrShare()
     {
-        Assert.Null(MeasurementText.Amount(0, 100, 44_100));
-        Assert.Null(MeasurementText.Amount(100, 0, 0));
-        Assert.Equal(string.Empty, MeasurementText.AmountSuffix(0, 100, 44_100));
+        Assert.Null(StreamInfo.Amount(0, 100, 44_100));
+        Assert.Null(StreamInfo.Amount(100, 0, 0));
+        Assert.Equal(string.Empty, StreamInfo.AmountSuffix(0, 100, 44_100));
     }
 
     [Fact]
@@ -41,8 +41,8 @@ public class MeasurementAmountTests
 
         string line = MeasurementText.Lines(measurements, false)[0].Text;
 
-        Assert.Contains("34,048 samples (0.7 s, 34.0 %) withheld (", line, StringComparison.Ordinal);
-        Assert.Contains("15,616 ", line, StringComparison.Ordinal);
+        Assert.Contains("34048 samples (0.7 s, 34.0 %) withheld (", line, StringComparison.Ordinal);
+        Assert.Contains("15616 ", line, StringComparison.Ordinal);
     }
 
     [Fact]

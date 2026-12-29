@@ -55,7 +55,7 @@ public sealed record MeasurementLine(MeasurementFigure Figure, string Name, stri
 // How measurements read: the lines under a stream's "Verified:" line, and the units of the integers the model holds.
 public static class MeasurementText
 {
-    public const string MeasuredDescription = "What the host computed from the stream's decoded audio, as the decoder wrote it before any trimming. These figures are measured, not written by the file's creator. The lost samples here are the positions between the first and the last unit the parser handed over that no decoded block covers, a stage after the stream's own lost samples, which the parser counts without decoding. A share beside a count of lost or withheld samples is of the positions measured, lost and withheld.";
+    public const string MeasuredDescription = "What the host computed from the stream's decoded audio, as the decoder wrote it before any trimming. These figures are measured, not written by the file's creator. The lost samples here are the positions between the first and the last unit the parser handed over that no decoded block covers, a stage after the stream's own lost samples, which the parser counts without decoding. A share beside a count of lost or withheld samples is of the coded samples: those measured, lost, withheld and trimmed.";
 
     public const string SpectralCutoffDescription = "The frequency where the frames' own steps end, found by walking up from the largest step of the average spectrum: never below that step, and equal to it on a sharp edge. It comes with the size of the step, where the transition to it starts and how many of the frames with signal show a step there. It is a measured edge, not the lowpass frequency an encoder states.";
 
@@ -419,39 +419,12 @@ public static class MeasurementText
         }
     }
 
-    // A share in tenths of a percent, rounded to the nearest with halves up, from integers.
-    public static long ShareTenths(long part, long whole) => whole <= 0 ? 0 : (long)(((UInt128)(ulong)part * 2000 + (ulong)whole) / ((UInt128)(ulong)whole * 2));
+    public static long ShareTenths(long part, long whole) => StreamInfo.ShareTenths(part, whole);
 
     public static string Share(long part, long whole)
     {
         long tenths = ShareTenths(part, whole);
         return $"{(tenths / 10).ToString(CultureInfo.InvariantCulture)}.{(tenths % 10).ToString(CultureInfo.InvariantCulture)}%";
-    }
-
-    // What follows a count of lost or withheld samples: " (0.8 s, 34.1 %)", the time where the rate is known and the share where the whole is
-    // known and holds the part; empty without either. A time or share that is not nothing never reads as 0.
-    public static string AmountSuffix(long samples, long whole, int rate)
-    {
-        string? amount = Amount(samples, whole, rate);
-        return amount is null ? string.Empty : $" ({amount})";
-    }
-
-    public static string? Amount(long samples, long whole, int rate)
-    {
-        if (samples <= 0)
-        {
-            return null;
-        }
-
-        string? time = rate <= 0 ? null : (Int128)samples * 10 < rate ? "less than 0.1 s" : $"{Seconds(samples, rate)} s";
-        string? share = null;
-        if (whole >= samples)
-        {
-            long tenths = ShareTenths(samples, whole);
-            share = tenths == 0 ? "less than 0.1 %" : tenths == 1000 && samples < whole ? "more than 99.9 %" : Percent((int)tenths);
-        }
-
-        return time is null ? share : share is null ? time : $"{time}, {share}";
     }
 
     // The channels' names: their speakers where the stream states distinct ones, otherwise "channel 1", "channel 2".
@@ -552,7 +525,7 @@ public static class MeasurementText
         string text = $"{duration}{(isLossy || m.IsOfLossyAudio ? " (lossy stream)" : string.Empty)} of {channels}{(m.Conversion is { } conversion ? "; " + ConversionText(conversion) : string.Empty)}";
         if (m.Gaps > 0 && (m.LostSamples > 0 || m.WithheldSamples == 0))
         {
-            text += $"; {Counts.Of(m.Gaps, "gap", "gaps")} skipped {Plural(m.LostSamples, "sample", "samples")}{AmountSuffix(m.LostSamples, Positions(m), m.SampleRate)}";
+            text += $"; {Counts.Of(m.Gaps, "gap", "gaps")} skipped {Counts.Of(m.LostSamples, "sample", "samples")}{StreamInfo.AmountSuffix(m.LostSamples, Positions(m), m.SampleRate)}";
         }
 
         if (m.WithheldSamples > 0)
@@ -564,10 +537,10 @@ public static class MeasurementText
 
         if (m.TrimmedSamples > 0)
         {
-            text += $"; {Plural(m.TrimmedSamples, "sample", "samples")} trimmed";
+            text += $"; {Counts.Of(m.TrimmedSamples, "sample", "samples")} trimmed";
             if (m.InnerTrimmedSamples > 0)
             {
-                text += $" ({Grouped(m.InnerTrimmedSamples)} inside the stream)";
+                text += $" ({m.InnerTrimmedSamples} inside the stream)";
             }
         }
 
@@ -580,12 +553,31 @@ public static class MeasurementText
         };
     }
 
+    public const string AllWithheldFinding = "measure.all-withheld";
+
+    // The finding of a stream whose decoder withheld all it decoded. The share is of the stream's coded samples (the withheld and the lost ones),
+    // said so, since "all" already says what share of the decoded ones they are.
+    public static string AllWithheldMessage(long withheld, long codedSamples, int rate) =>
+        $"All {withheld.ToString(CultureInfo.InvariantCulture)} samples the decoder decoded{AllWithheldAmount(withheld, codedSamples, rate)} are withheld from the measurements (see the withheld samples by reason), so none of the stream is measured.";
+
+    // " (0.7 s, 83.3 % of the stream's coded samples)", as far as the rate and the whole are known.
+    public static string AllWithheldAmount(long withheld, long codedSamples, int rate)
+    {
+        string?[] parts =
+        [
+            StreamInfo.Amount(withheld, 0, rate),
+            StreamInfo.Amount(withheld, codedSamples, 0) is { } share ? $"{share} of the stream's coded samples" : null,
+        ];
+        string text = string.Join(", ", parts.Where(p => p is not null));
+        return text.Length == 0 ? string.Empty : $" ({text})";
+    }
+
     // "400 samples withheld (checksum failed)": the withheld samples with their reasons, as the text line and the GUI's caption say them.
     public static string WithheldText(StreamMeasurements m) =>
-        $"{Plural(m.WithheldSamples, "sample", "samples")}{AmountSuffix(m.WithheldSamples, Positions(m), m.SampleRate)} withheld ({WithheldReasonsText(m)})";
+        $"{Counts.Of(m.WithheldSamples, "sample", "samples")}{StreamInfo.AmountSuffix(m.WithheldSamples, Positions(m), m.SampleRate)} withheld ({WithheldReasonsText(m)})";
 
-    // The samples per channel the record covers: what a share of lost or withheld samples is a share of.
-    private static long Positions(StreamMeasurements m) => m.Samples + m.LostSamples + m.WithheldSamples;
+    // The coded samples the record covers, the trimmed ones included: what a share of lost or withheld samples is a share of.
+    private static long Positions(StreamMeasurements m) => m.Samples + m.LostSamples + m.WithheldSamples + m.TrimmedSamples;
 
     // The reasons of the withheld samples: the one reason alone, or each with its count.
     private static string WithheldReasonsText(StreamMeasurements m)
@@ -595,7 +587,7 @@ public static class MeasurementText
         {
             if (m.WithheldByReason[(WithholdReason)i] > 0)
             {
-                parts.Add($"{Grouped(m.WithheldByReason[(WithholdReason)i])} {WithholdReasons.Text((WithholdReason)i)}");
+                parts.Add(string.Create(CultureInfo.InvariantCulture, $"{m.WithheldByReason[(WithholdReason)i]} {WithholdReasons.Text((WithholdReason)i)}"));
             }
         }
 
@@ -812,10 +804,5 @@ public static class MeasurementText
         return string.Create(CultureInfo.InvariantCulture, $"{sign}{magnitude / 10:N0}.{magnitude % 10}");
     }
 
-    // Samples at a rate as seconds with one decimal, by integer arithmetic.
-    public static string Seconds(long samples, int rate)
-    {
-        UInt128 tenths = (UInt128)(ulong)samples * 10 / (ulong)rate;
-        return string.Create(CultureInfo.InvariantCulture, $"{(ulong)(tenths / 10):N0}.{(ulong)(tenths % 10)}");
-    }
+    public static string Seconds(long samples, int rate) => StreamInfo.Seconds(samples, rate);
 }

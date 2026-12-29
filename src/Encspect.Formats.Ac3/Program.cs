@@ -535,7 +535,7 @@ internal sealed class Program(Ac3Analysis.ProgramKey key, int firstFrame)
         {
             if (LostSamples > 0)
             {
-                node.Add(cover("Lost Samples", NodeValue.Integer(LostSamples, "samples", "sample"), NodeKind.Detail, StreamInfo.LostSamplesDescription, StreamInfo.LostSamplesTopic));
+                node.Add(cover("Lost Samples", StreamInfo.LostSamplesValue(LostSamples, Figures.Samples, Figures.SampleRate), NodeKind.Detail, StreamInfo.LostSamplesDescription, StreamInfo.LostSamplesTopic));
             }
         });
         Node Add(string name, NodeValue value, string description, string? topic = null) =>
