@@ -270,6 +270,8 @@ internal sealed class UsacMpsDecoder
     // Whether, in any set of the last frame, its first set's start included (the upmix interpolates from there), the stream's decode could have other smoothed phases.
     public bool PhasesDiffer { get; private set; }
 
+    public bool IsFollowingPhases => _trials is not null && _phaseCoding == 1;
+
     // Subband-domain temporal processing scales the diffuse signal by energies it holds for 32 slots, which come from the matrices.
     public bool HasSubbandShaping => _temporalShaping == 1;
 
