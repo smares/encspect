@@ -627,8 +627,8 @@ public sealed partial class Mp4Parser
         {
             // 8.9.3.1: a description of version 3 is essential, and a reader must not process a track with an essential one it does not apply.
             state.Findings.Add(Severity.Info, "mp4.essential-sample-group", node, times => times == 1
-                ? $"The sgpd box at 0x{node.Offset:X} marks its {grouping} sample group essential, and Encspect does not apply that grouping: ISO/IEC 14496-12 8.9.3.1 tells a reader that does not to leave the track alone. Encspect analyzes it."
-                : $"{Counts.Number(times)} sgpd boxes mark sample groups essential that Encspect does not apply, first the {grouping} one at 0x{node.Offset:X}: ISO/IEC 14496-12 8.9.3.1 tells a reader that does not to leave the track alone. Encspect analyzes it.");
+                ? $"The sgpd box at 0x{node.Offset:X} marks its {grouping.TrimEnd()} sample group essential, and Encspect does not apply that grouping: ISO/IEC 14496-12 8.9.3.1 tells a reader that does not to leave the track alone. Encspect analyzes it."
+                : $"{Counts.Number(times)} sgpd boxes mark sample groups essential that Encspect does not apply, first the {grouping.TrimEnd()} one at 0x{node.Offset:X}: ISO/IEC 14496-12 8.9.3.1 tells a reader that does not to leave the track alone. Encspect analyzes it.");
         }
 
         // seig descriptions of a later version are not read; the other groupings are read with the layout of version 2.
