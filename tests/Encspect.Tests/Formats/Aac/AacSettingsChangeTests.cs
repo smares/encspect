@@ -88,14 +88,14 @@ public class AacSettingsChangeTests
         Assert.Equal(record, RecordPacking.Unpack(ahead.Take(true)[0].Record!));
     }
 
-    // AAC-ELD's header can be in force from the AudioSpecificConfig alone: a lost unit may still have changed it.
+    // AAC-ELD's header can be in force from the AudioSpecificConfig alone: a lost unit may still have changed it, and the first unit after it may state the changed one.
     [Fact]
     public void AHeaderThatNoUnitStatedIsWaitedForAfterALoss()
     {
         var ahead = new SettingsAhead();
         ahead.Note(Sbr, Headers((0, false, 5)));
 
-        ahead.Lose(Sbr, Headers((0, false, 5)));
+        ahead.Lose(Sbr, Headers((0, true, 6)));
 
         Assert.True(ahead.IsWaiting);
         Assert.True(ahead.Ask(Headers((0, true, 6))));
