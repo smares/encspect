@@ -323,7 +323,7 @@ internal static partial class Legacy
             {
                 Node size = node.Children[^1];
                 findings.Add(Severity.Info, "wavpack.legacy-header-size", size, _ =>
-                    $"The header states a size of {header.Size}; the encoders write {LegacyLayout.HeaderLength(header.Version) - 8} for version {header.Version}, the header's size less its first 8 bytes. No reader uses it.");
+                    $"The header states a size of {Counts.Number(header.Size)}; the encoders write {LegacyLayout.HeaderLength(header.Version) - 8} for version {header.Version}, the header's size less its first 8 bytes. No reader uses it.");
             }
         }
 

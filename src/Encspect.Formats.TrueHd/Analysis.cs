@@ -259,7 +259,7 @@ internal sealed class Analysis
             long skipped = part;
             long unitsBefore = Units;
             Findings.Add(Severity.Warning, "truehd.data-skipped", () => Nodes.Skipped(records, index), count =>
-                $"{Counts.Of(skipped, "byte", "bytes")} at 0x{at:X} {Counts.Agree(skipped, "holds", "hold")} no access unit that checks out{(count > 1 ? $", and {count - 1} more stretches do" : string.Empty)}; {(Units > unitsBefore ? "the stream is read again from the next major sync that checks out" : $"no access unit follows {(skipped == 1 && count == 1 ? "it" : "them")}")}.");
+                $"{Counts.Of(skipped, "byte", "bytes")} at 0x{at:X} {Counts.Agree(skipped, "holds", "hold")} no access unit that checks out{(count > 1 ? $", and {Counts.Number(count - 1)} more stretches do" : string.Empty)}; {(Units > unitsBefore ? "the stream is read again from the next major sync that checks out" : $"no access unit follows {(skipped == 1 && count == 1 ? "it" : "them")}")}.");
         }
 
         _isAfterUnsupported = false;
@@ -367,7 +367,7 @@ internal sealed class Analysis
                 HasGap = true;
                 _isGapPending = true;
                 Findings.Add(Severity.Info, "truehd.unsupported", () => Nodes.Unit(records, index), count =>
-                    $"{(count == 1 ? "An access unit follows" : $"{count} access units follow")} a unit that uses what the analyzer does not read and carry no major sync, so {(count == 1 ? "it is" : "they are")} not read either; the first is at 0x{offset:X}.", "units after");
+                    $"{(count == 1 ? "An access unit follows" : $"{Counts.Number(count)} access units follow")} a unit that uses what the analyzer does not read and carry no major sync, so {(count == 1 ? "it is" : "they are")} not read either; the first is at 0x{offset:X}.", "units after");
             }
             else if (_hasSynced && _isAfterEndOfStream)
             {
@@ -482,7 +482,7 @@ internal sealed class Analysis
                 {
                     UnitProblems problem = flag;
                     Findings.Add(Severity.Warning, "truehd.directory-invalid", () => Nodes.Unit(records, index), count =>
-                        $"The substream directory of the access unit at 0x{offset:X} {DescribeDirectory(problem)}{(count > 1 ? $"; {count - 1} more access units have the same fault" : string.Empty)}.", problem.ToString());
+                        $"The substream directory of the access unit at 0x{offset:X} {DescribeDirectory(problem)}{(count > 1 ? $"; {Counts.Number(count - 1)} more access units have the same fault" : string.Empty)}.", problem.ToString());
                 }
             }
 
@@ -648,7 +648,7 @@ internal sealed class Analysis
     private void CheckSixteenChannels(SixteenChannelMeaning meaning, long offset, int index)
     {
         Records records = R;
-        string At(int count) => count > 1 ? $"; {count - 1} more major syncs do too" : string.Empty;
+        string At(int count) => count > 1 ? $"; {Counts.Number(count - 1)} more major syncs do too" : string.Empty;
         if (meaning.Illegal is { } illegal)
         {
             Findings.Add(Severity.Warning, "truehd.sixteen-channel-invalid", () => Nodes.MajorSyncOf(records, index), count =>
@@ -684,7 +684,7 @@ internal sealed class Analysis
             if (isFollowed)
             {
                 Findings.Add(Severity.Info, "truehd.stream-parameters-change", () => Nodes.MajorSyncOf(records, index), count =>
-                    $"The major sync at 0x{offset + 4:X} changes the stream's channel assignments or bit depth from the earlier ones{(count > 1 ? $"; {count - 1} more major syncs change the stream's parameters" : string.Empty)}; the decoder goes on while the channel count stays the same, and the lossless check at the sync is not compared.", "layout");
+                    $"The major sync at 0x{offset + 4:X} changes the stream's channel assignments or bit depth from the earlier ones{(count > 1 ? $"; {Counts.Number(count - 1)} more major syncs change the stream's parameters" : string.Empty)}; the decoder goes on while the channel count stays the same, and the lossless check at the sync is not compared.", "layout");
             }
             else
             {
@@ -727,7 +727,7 @@ internal sealed class Analysis
             int info = sync.SubstreamInfo;
             int extended = sync.ExtendedSubstreamInfo;
             Findings.Add(Severity.Info, "truehd.unexpected-value", () => Nodes.MajorSyncOf(records, index), count =>
-                $"The major sync at 0x{offset + 4:X} has the substream info 0x{info:X2}, which Dolby TrueHD (MLP), High-level bitstream description, 7 February 2018, section 4.2, does not permit with the extended substream info {extended} in a stream of more than three substreams{(count > 1 ? $"; {count - 1} more major syncs do the same" : string.Empty)}.", "substream info");
+                $"The major sync at 0x{offset + 4:X} has the substream info 0x{info:X2}, which Dolby TrueHD (MLP), High-level bitstream description, 7 February 2018, section 4.2, does not permit with the extended substream info {extended} in a stream of more than three substreams{(count > 1 ? $"; {Counts.Number(count - 1)} more major syncs do the same" : string.Empty)}.", "substream info");
         }
 
         if (sync.SignalsAtmos && !SignalsAtmos)
@@ -833,7 +833,7 @@ internal sealed class Analysis
                     // The fourth substream is not read, so the unit stays readable.
                     int unread = k;
                     Findings.Add(Severity.Warning, "truehd.substream-end-invalid", () => Nodes.SubstreamOf(records, index, unread), count2 =>
-                        $"Substream {unread} of the access unit at 0x{offset:X} is too short for its parity byte and CRC-8, which are not compared{(count2 > 1 ? $"; {count2 - 1} more substreams are" : string.Empty)}.", "fourth substream check data");
+                        $"Substream {unread} of the access unit at 0x{offset:X} is too short for its parity byte and CRC-8, which are not compared{(count2 > 1 ? $"; {Counts.Number(count2 - 1)} more substreams are" : string.Empty)}.", "fourth substream check data");
                 }
                 else
                 {
@@ -1200,7 +1200,7 @@ internal sealed class Analysis
         };
         Severity severity = isUnsupported ? Severity.Info : Severity.Warning;
         Findings.Add(severity, code, () => Nodes.SubstreamOf(records, index, k), count =>
-            $"Substream {k} of the access unit at 0x{offset:X} cannot be read: {SubstreamFaults.Describe(fault)}{(count > 1 ? $"; {count - 1} more substreams fail the same way" : string.Empty)}; the unit and the ones after it, up to the next major sync, are not read{(isUnsupported ? ", and that is not damage" : string.Empty)}.", fault.ToString());
+            $"Substream {k} of the access unit at 0x{offset:X} cannot be read: {SubstreamFaults.Describe(fault)}{(count > 1 ? $"; {Counts.Number(count - 1)} more substreams fail the same way" : string.Empty)}; the unit and the ones after it, up to the next major sync, are not read{(isUnsupported ? ", and that is not damage" : string.Empty)}.", fault.ToString());
     }
 
     // Findings about what a substream read says without breaking a rule: padding, reserved use and the block size check.

@@ -903,7 +903,7 @@ internal sealed partial class FileReader
                     && (track.OutputSamplingFrequency is null || RoundedRate(track.OutputSamplingFrequency) == stream.CoreSampleRate));
             if (!rateMatches)
             {
-                string stated = track.SamplingFrequency is { } rate ? rate.ToString("0.###", CultureInfo.InvariantCulture) : "none";
+                string stated = track.SamplingFrequency is { } rate ? rate.ToString("#,0.###", CultureInfo.InvariantCulture) : "none";
                 _findings.AddNow(Severity.Warning, "matroska.sample-rate-differs",
                     $"{label} states a sampling frequency of {stated} Hz{(track.OutputSamplingFrequency is { } output ? $" and an output sampling frequency of {output.ToString("#,0.###", CultureInfo.InvariantCulture)} Hz" : string.Empty)}, but its {stream.Codec} frames are coded at {Counts.Number(stream.SampleRate)} Hz.",
                     track.SamplingFrequencyNode ?? track.AudioNode ?? track.Node);

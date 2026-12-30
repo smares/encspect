@@ -177,7 +177,7 @@ public sealed partial class Mp4Parser
             {
                 long offsetAt = f.Position;
                 uint offset = (uint)f.Take(4);
-                entry?.Add(new Node("Composition Offset", offsetAt, 4, NodeValue.Integer(version == 1 ? (int)offset : offset)) { Description = Explain.RunCompositionOffset });
+                entry?.Add(new Node("Composition Offset", offsetAt, 4, NodeValue.Count(version == 1 ? (int)offset : offset)) { Description = Explain.RunCompositionOffset });
             }
 
             if (entry is not null)

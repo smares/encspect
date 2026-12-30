@@ -50,7 +50,7 @@ internal sealed class StdBlockSeries
         var categories = new Category[Math.Max(1, p.SizeCount)];
         for (int k = 0; k < categories.Length; k++)
         {
-            categories[k] = new Category($"{p.BlockLength(k).ToString(CultureInfo.InvariantCulture)} samples", StdText.CategoryBlockSize) { Topic = Topics.BlockSwitching };
+            categories[k] = new Category($"{Counts.Number(p.BlockLength(k))} samples", StdText.CategoryBlockSize) { Topic = Topics.BlockSwitching };
         }
 
         return categories;

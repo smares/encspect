@@ -347,7 +347,7 @@ internal sealed partial class LegacyStreamDecoder : IFrameDecoder
         if (_isEof && _done < _total)
         {
             _context.AddFinding(Severity.Warning, "wavpack.legacy-data-ended",
-                $"The bitstream's {Counts.Of(bitstreamBytes, "byte", "bytes")} hold {Counts.Of(_done, "sample", "samples")} of each channel, but the header states {_total}; the stream ends early.",
+                $"The bitstream's {Counts.Of(bitstreamBytes, "byte", "bytes")} hold {Counts.Of(_done, "sample", "samples")} of each channel, but the header states {Counts.Number(_total)}; the stream ends early.",
                 BitstreamNode());
         }
         else if (_isComplete && !_hitEnd)

@@ -269,7 +269,7 @@ public sealed partial class VorbisParser
             if (packet.EndPosition is { } position && position != 0 && packet.EndPositionField is { } field)
             {
                 _findings.Add(Severity.Warning, "vorbis.header-granule", field, _ =>
-                    $"The page that ends the {header} header has the granule position {position}, where pages of headers have 0 (Vorbis I specification, section A.2).");
+                    $"The page that ends the {header} header has the granule position {Counts.Number(position)}, where pages of headers have 0 (Vorbis I specification, section A.2).");
             }
         }
 

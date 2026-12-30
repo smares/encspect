@@ -535,7 +535,7 @@ public sealed partial class SpeexParser
             if (trim > SamplesPerPacket)
             {
                 _findings.Add(Severity.Warning, "speex.end-trimming-large", field, _ =>
-                    $"The last granule position, {position} at 0x{field.Offset:X}, cuts {Count(trim, "sample", "samples")} from the end, more than the {SamplesPerPacket} of the last packet; speexdec trims only within the last packet.");
+                    $"The last granule position, {Counts.Number(position)} at 0x{field.Offset:X}, cuts {Count(trim, "sample", "samples")} from the end, more than the {Counts.Number(SamplesPerPacket)} of the last packet; speexdec trims only within the last packet.");
             }
 
             return trim;

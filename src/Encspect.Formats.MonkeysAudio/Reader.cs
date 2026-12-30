@@ -282,7 +282,7 @@ internal static class Reader
         {
             int level = h.CompressionLevel;
             f.Add(Severity.Warning, "monkeys-audio.compression-level", () => Field("Compression Level"), _ =>
-                $"The header states compression level {Counts.Number(level)}, which is none of 1000 (fast) to 5000 (insane); the SDK builds no predictors for it, so the frames cannot be decoded.");
+                $"The header states compression level {level}, which is none of 1000 (fast) to 5000 (insane); the SDK builds no predictors for it, so the frames cannot be decoded.");
         }
 
         if (h.TotalFrames == 0)

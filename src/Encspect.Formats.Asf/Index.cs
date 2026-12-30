@@ -58,8 +58,8 @@ public sealed partial class AsfParser
                 if (i < MaxIndexEntryNodes)
                 {
                     Node entry = node.Add("Index Entry", at, 6, $"packet {Counts.Number(number)}, {Plural(entryPackets, "packet", "packets")}", Explain.IndexEntry);
-                    entry.Add("Packet Number", at, 4, NodeValue.Integer(number), Explain.IndexPacketNumber);
-                    entry.Add("Packet Count", at + 4, 2, NodeValue.Integer(entryPackets), Explain.IndexPacketCount);
+                    entry.Add("Packet Number", at, 4, NodeValue.Count(number), Explain.IndexPacketNumber);
+                    entry.Add("Packet Count", at + 4, 2, NodeValue.Count(entryPackets), Explain.IndexPacketCount);
                 }
             }
 
@@ -196,7 +196,7 @@ public sealed partial class AsfParser
                 f.Reader.CancellationToken.ThrowIfCancellationRequested();
                 if (f.Remaining < 4)
                 {
-                    state.Findings.AddNow(Severity.Warning, "asf.index-size", $"The {name} counts {blockCount} index blocks, but its data holds {b}.", node.Children[^1]);
+                    state.Findings.AddNow(Severity.Warning, "asf.index-size", $"The {name} counts {Counts.Number(blockCount)} index blocks, but its data holds {Counts.Number(b)}.", node.Children[^1]);
                     break;
                 }
 
@@ -345,7 +345,7 @@ public sealed partial class AsfParser
 
             if (oversizedBlocks > 0)
             {
-                state.Findings.AddNow(Severity.Warning, "asf.index-size", $"{oversizedBlocks} index blocks of the {name} count more entries than its data leaves room for (the first is the node it points to).", oversizedNode ?? further ?? node, (int)Math.Min(oversizedBlocks, int.MaxValue));
+                state.Findings.AddNow(Severity.Warning, "asf.index-size", $"{Counts.Number(oversizedBlocks)} index blocks of the {name} count more entries than its data leaves room for (the first is the node it points to).", oversizedNode ?? further ?? node, (int)Math.Min(oversizedBlocks, int.MaxValue));
             }
 
             if (outsideOffsets > 0)

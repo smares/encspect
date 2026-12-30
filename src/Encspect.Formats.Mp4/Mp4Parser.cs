@@ -352,7 +352,7 @@ public sealed partial class Mp4Parser : IFormatParser
             {
                 if (topLevel && header.End > reader.End)
                 {
-                    state.Findings.AddNow(Severity.Warning, "mp4.truncated", $"The {header.Type} box at 0x{position:X} declares {Counts.Of(header.Size, "byte", "bytes")}, but the file ends after {reader.End - position}.", node);
+                    state.Findings.AddNow(Severity.Warning, "mp4.truncated", $"The {header.Type} box at 0x{position:X} declares {Counts.Of(header.Size, "byte", "bytes")}, but the file ends after {Counts.Number(reader.End - position)}.", node);
                 }
                 else
                 {

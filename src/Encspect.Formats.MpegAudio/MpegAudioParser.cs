@@ -802,11 +802,11 @@ public sealed partial class MpegAudioParser : IFormatParser, ICodecParser
         if (available < length && isCut)
         {
             findings.Add(Severity.Warning, "mpeg-audio.frame-cut", FindingNode(frame), count =>
-                $"{Frames(count, "ends", "end")} where the next frame starts, before the length {(count == 1 ? "its" : "their")} header gives: the frame was cut or its header is damaged. The first at {findings.At(position)} has {available} of its {Counts.Number(length)} bytes.");
+                $"{Frames(count, "ends", "end")} where the next frame starts, before the length {(count == 1 ? "its" : "their")} header gives: the frame was cut or its header is damaged. The first at {findings.At(position)} has {Counts.Number(available)} of its {Counts.Number(length)} bytes.");
         }
         else if (available < length)
         {
-            findings.AddNow(Severity.Warning, "mpeg-audio.frame-truncated", $"The last frame at {findings.At(position)} has {available} of its {Counts.Of(length, "byte", "bytes")}.", FindingNode(frame));
+            findings.AddNow(Severity.Warning, "mpeg-audio.frame-truncated", $"The last frame at {findings.At(position)} has {Counts.Number(available)} of its {Counts.Of(length, "byte", "bytes")}.", FindingNode(frame));
         }
 
         return frame;

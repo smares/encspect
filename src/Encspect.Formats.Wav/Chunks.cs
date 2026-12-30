@@ -241,7 +241,7 @@ internal static class Chunks
             ulong size = ((ulong)high << 32) | low;
             bool isId = Walker.IsFourCc(idBytes);
             string id = System.Text.Encoding.Latin1.GetString(idBytes);
-            entries!.Add(new Node($"Entry {i}", at, 12, $"{Fields.Clean(id)}, {size.ToString(CultureInfo.InvariantCulture)} bytes") { Description = Explain.Ds64Entry, Topic = topic });
+            entries!.Add(new Node($"Entry {i}", at, 12, $"{Fields.Clean(id)}, {Counts.Number(size)} bytes") { Description = Explain.Ds64Entry, Topic = topic });
             if (isId)
             {
                 table.TryAdd(id, size);

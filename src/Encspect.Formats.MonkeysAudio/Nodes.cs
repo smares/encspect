@@ -242,7 +242,7 @@ internal static class Nodes
         int next = 32;
         if (h.PeakLevel is { } peak)
         {
-            node.Add("Peak Level", at + next, 4, NodeValue.Integer(peak), Explain.PeakLevel, Topics.File);
+            node.Add("Peak Level", at + next, 4, NodeValue.Count(peak), Explain.PeakLevel, Topics.File);
             next += 4;
         }
 

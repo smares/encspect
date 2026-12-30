@@ -173,7 +173,7 @@ internal static class Nodes
         var unitHeader = new Node("Unit Header", offset, Math.Min(4, length)) { Description = Explain.UnitHeader, Topic = Topics.AccessUnits };
         unitHeader.Add(Field("Check Nibble", offset, 0, 4, NodeValue.Hex(header >> 28, 1), Explain.CheckNibble, Topics.AccessUnits));
         unitHeader.Add(Field("Unit Length", offset, 4, 16, NodeValue.Integer(e.Length, "bytes"), Explain.UnitLength, Topics.AccessUnits));
-        unitHeader.Add(new Node("Input Timing", offset + 2, 2, NodeValue.Integer(header & 0xFFFF)) { Description = Explain.InputTiming, Topic = Topics.AccessUnits });
+        unitHeader.Add(new Node("Input Timing", offset + 2, 2, NodeValue.Count(header & 0xFFFF)) { Description = Explain.InputTiming, Topic = Topics.AccessUnits });
         children.Add(unitHeader);
         UnitDetail? detail = r.DetailOf(index);
         if (detail is null || length < 8)
@@ -489,7 +489,7 @@ internal static class Nodes
         var node = Node.FromBits("Restart Header", substreamOffset, s, s + h.TotalBits, null, NodeKind.Detail, Explain.RestartHeader, Topics.RestartHeader);
         node.Add(Field("Restart Sync", substreamOffset, s, s + 13, NodeValue.Hex(RestartHeader.Sync, 4), Explain.RestartSync, Topics.RestartHeader));
         node.Add(Field("Noise Type", substreamOffset, s + 13, s + 14, NodeValue.Integer(h.NoiseType), Explain.NoiseType, Topics.Rematrixing));
-        node.Add(Field("Output Timing", substreamOffset, s + 14, s + 30, NodeValue.Integer(h.OutputTiming), Explain.OutputTiming, Topics.RestartHeader));
+        node.Add(Field("Output Timing", substreamOffset, s + 14, s + 30, NodeValue.Count(h.OutputTiming), Explain.OutputTiming, Topics.RestartHeader));
         node.Add(Field("First Coded Channel", substreamOffset, s + 30, s + 34, NodeValue.Integer(h.FirstChannel), Explain.FirstCodedChannel, Topics.Substreams));
         node.Add(Field("Last Coded Channel", substreamOffset, s + 34, s + 38, NodeValue.Integer(h.LastChannel), Explain.LastCodedChannel, Topics.Substreams));
         node.Add(Field("Last Matrix Channel", substreamOffset, s + 38, s + 42, NodeValue.Integer(h.LastMatrixChannel), Explain.LastMatrixChannel, Topics.Substreams));

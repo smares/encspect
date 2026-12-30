@@ -51,11 +51,11 @@ internal static class LosslessReport
         Node Add(string name, NodeValue figure, string description, string? topic = null) =>
             statistics.Add(name, parent.Offset, parent.Length, figure, description, topic);
 
-        Add("Packets", NodeValue.Integer(reader.Packets), ProExplain.StatPackets, Topics.WmaPackets);
+        Add("Packets", NodeValue.Count(reader.Packets), ProExplain.StatPackets, Topics.WmaPackets);
         Add("Frames", NodeValue.Count(frames), ProExplain.StatFrames);
         if (reader.InvalidFrames > 0)
         {
-            Add("Invalid Frames", NodeValue.Integer(reader.InvalidFrames), ProExplain.StatInvalidFrames);
+            Add("Invalid Frames", NodeValue.Count(reader.InvalidFrames), ProExplain.StatInvalidFrames);
         }
 
         Add("Frame Length", NodeValue.Integer(p.FrameLength, "samples"), ProExplain.StatFrameLength);
@@ -98,11 +98,11 @@ internal static class LosslessReport
             }
         }
 
-        Add("Frames Spanning Packets", NodeValue.Integer(reader.SpanningFrames), ProExplain.StatFramesSpanningPackets, Topics.WmaPackets);
-        Add("Most Frames in a Packet", NodeValue.Integer(reader.MostFramesInPacket), ProExplain.StatMostFramesInPacket, Topics.WmaPackets);
+        Add("Frames Spanning Packets", NodeValue.Count(reader.SpanningFrames), ProExplain.StatFramesSpanningPackets, Topics.WmaPackets);
+        Add("Most Frames in a Packet", NodeValue.Count(reader.MostFramesInPacket), ProExplain.StatMostFramesInPacket, Topics.WmaPackets);
         Add("HasLengthPrefix", NodeValue.Boolean(p.HasLengthPrefix), ProExplain.StatHasLengthPrefix, Topics.WmaPackets);
         Add("Most Subframes in a Frame", NodeValue.Integer(p.MaxSubframes), ProExplain.StatMostSubframes, Topics.WmaSubframes);
-        Add("Subframes", NodeValue.Integer(tally.Subframes), ProExplain.StatSubframes, Topics.WmaSubframes);
+        Add("Subframes", NodeValue.Count(tally.Subframes), ProExplain.StatSubframes, Topics.WmaSubframes);
         Node sizeNode = Add("Subframe Sizes", NodeValue.Integer(tally.Sizes.Count(n => n > 0), "sizes", "size"), ProExplain.StatSubframeSizes, Topics.WmaSubframes);
         for (int k = 0; k < tally.Sizes.Length; k++)
         {
@@ -116,16 +116,16 @@ internal static class LosslessReport
         Add("Seekable Subframes", NodeValue.Text(WmaText.Share(tally.Seekable, tally.Subframes, "subframe", "subframes")), LosslessExplain.StatSeekable, Topics.WmaLosslessSubframes);
         Add("Raw PCM Subframes", NodeValue.Text(WmaText.Share(tally.RawPcm, tally.Subframes, "subframe", "subframes")), LosslessExplain.StatRawPcm, Topics.WmaLosslessSubframes);
         Add("Coded Channel Subframes", NodeValue.Text(WmaText.Share(tally.CodedChannels, tally.CodableChannelSubframes, "channel subframe", "channel subframes")), LosslessExplain.StatCodedChannels, Topics.WmaLosslessSubframes);
-        Add("Escape-Coded Residuals", NodeValue.Integer(tally.Escapes), LosslessExplain.StatEscapes, Topics.WmaLosslessSubframes);
-        Add("Transient Channel Subframes", NodeValue.Integer(tally.Transients), LosslessExplain.StatTransients, Topics.WmaLosslessSubframes);
-        Add("Subframes with Zero Low Bits", NodeValue.Integer(tally.ZeroLowBitSubframes), LosslessExplain.StatZeroLowBits, Topics.WastedBits);
+        Add("Escape-Coded Residuals", NodeValue.Count(tally.Escapes), LosslessExplain.StatEscapes, Topics.WmaLosslessSubframes);
+        Add("Transient Channel Subframes", NodeValue.Count(tally.Transients), LosslessExplain.StatTransients, Topics.WmaLosslessSubframes);
+        Add("Subframes with Zero Low Bits", NodeValue.Count(tally.ZeroLowBitSubframes), LosslessExplain.StatZeroLowBits, Topics.WastedBits);
         reader.Stereo?.AddTo(statistics, (name, value, description, topic) => new Node(name, parent.Offset, parent.Length, value) { Description = description, Topic = topic }, LosslessExplain.StatStereoCoding, Topics.MidSide, "Frame", "Frames");
 
-        Add("Seekable Subframes with a Recursive Filter", NodeValue.Integer(tally.RecursiveFilters), LosslessExplain.StatRecursive, Topics.WmaLosslessSubframes);
-        Add("Seekable Subframes with a Multichannel Filter", NodeValue.Integer(tally.MultichannelFilters), LosslessExplain.StatMultichannel, Topics.WmaLosslessSubframes);
+        Add("Seekable Subframes with a Recursive Filter", NodeValue.Count(tally.RecursiveFilters), LosslessExplain.StatRecursive, Topics.WmaLosslessSubframes);
+        Add("Seekable Subframes with a Multichannel Filter", NodeValue.Count(tally.MultichannelFilters), LosslessExplain.StatMultichannel, Topics.WmaLosslessSubframes);
         if (p.HasLpcFlags)
         {
-            Add("Subframes with an LPC Filter", NodeValue.Integer(tally.LpcFilters), LosslessExplain.StatLpc, Topics.WmaLosslessSubframes);
+            Add("Subframes with an LPC Filter", NodeValue.Count(tally.LpcFilters), LosslessExplain.StatLpc, Topics.WmaLosslessSubframes);
         }
 
         if (tally.Seekable > 0 && tally.MinFilters <= tally.MaxFilters)

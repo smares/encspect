@@ -101,7 +101,7 @@ public sealed partial class AsfParser
                 {
                     bool hasBytes = collected > 0;
                     findings?.Add(Severity.Warning, "asf.object-incomplete", streamNumber, hasBytes ? "next" : "next-empty", anchor, n =>
-                        $"{(n == 1 ? "A media object of stream" : $"{n} media objects of stream")} {streamNumber} {(n == 1 ? "ends" : "end")} before all of its bytes arrive: the next one starts first. {Handed(n, hasBytes)}");
+                        $"{(n == 1 ? "A media object of stream" : $"{Counts.Number(n)} media objects of stream")} {streamNumber} {(n == 1 ? "ends" : "end")} before all of its bytes arrive: the next one starts first. {Handed(n, hasBytes)}");
                     if (hasBytes)
                     {
                         yield return new MappedBytes(data.AsMemory(0, collected), ranges) { IsCut = true, FollowsGap = objectGap };
@@ -145,7 +145,7 @@ public sealed partial class AsfParser
                     if (size == 0 || size > MaxMediaObject)
                     {
                         findings?.Add(Severity.Warning, "asf.object-size-invalid", streamNumber, anchor, n =>
-                            $"{(n == 1 ? "A media object of stream" : $"{n} media objects of stream")} {streamNumber} state{(n == 1 ? "s" : string.Empty)} a size of 0 or more than {Counts.Number(MaxMediaObject)} bytes; {(n == 1 ? "it is" : "they are")} not followed.");
+                            $"{(n == 1 ? "A media object of stream" : $"{Counts.Number(n)} media objects of stream")} {streamNumber} state{(n == 1 ? "s" : string.Empty)} a size of 0 or more than {Counts.Number(MaxMediaObject)} bytes; {(n == 1 ? "it is" : "they are")} not followed.");
                         followsGap = true;
                         continue;
                     }
@@ -164,7 +164,7 @@ public sealed partial class AsfParser
                 else if (data is null || payload.ObjectNumber != number || offset != collected)
                 {
                     findings?.Add(Severity.Warning, "asf.fragment-order", streamNumber, anchor, n =>
-                        $"{(n == 1 ? "A fragment of a media object of stream" : $"{n} fragments of media objects of stream")} {streamNumber} {(n == 1 ? "does" : "do")} not continue the object before {(n == 1 ? "it" : "them")}; {(n == 1 ? "it is" : "they are")} dropped.");
+                        $"{(n == 1 ? "A fragment of a media object of stream" : $"{Counts.Number(n)} fragments of media objects of stream")} {streamNumber} {(n == 1 ? "does" : "do")} not continue the object before {(n == 1 ? "it" : "them")}; {(n == 1 ? "it is" : "they are")} dropped.");
                     followsGap = true;
                     continue;
                 }
@@ -206,12 +206,12 @@ public sealed partial class AsfParser
             if (isEndOfFile)
             {
                 findings?.Add(Severity.Warning, "asf.object-incomplete", streamNumber, hasBytes ? "file" : "file-empty", anchor, n =>
-                    $"{(n == 1 ? "A media object of stream" : $"{n} media objects of stream")} {streamNumber} {(n == 1 ? "ends" : "end")} before all of its bytes arrive: the file ends inside {(n == 1 ? "it" : "them")}. {Handed(n, hasBytes)}");
+                    $"{(n == 1 ? "A media object of stream" : $"{Counts.Number(n)} media objects of stream")} {streamNumber} {(n == 1 ? "ends" : "end")} before all of its bytes arrive: the file ends inside {(n == 1 ? "it" : "them")}. {Handed(n, hasBytes)}");
             }
             else
             {
                 findings?.Add(Severity.Warning, "asf.object-incomplete", streamNumber, hasBytes ? "end" : "end-empty", anchor, n =>
-                    $"{(n == 1 ? "A media object of stream" : $"{n} media objects of stream")} {streamNumber} {(n == 1 ? "ends" : "end")} before all of its bytes arrive: the data ends first. {Handed(n, hasBytes)}");
+                    $"{(n == 1 ? "A media object of stream" : $"{Counts.Number(n)} media objects of stream")} {streamNumber} {(n == 1 ? "ends" : "end")} before all of its bytes arrive: the data ends first. {Handed(n, hasBytes)}");
             }
 
             if (hasBytes)

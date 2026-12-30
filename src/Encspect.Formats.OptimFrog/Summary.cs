@@ -293,12 +293,12 @@ internal static class Summary
 
         if (pattern == complete)
         {
-            string blocks = complete == 1 ? "the data block has" : $"all {complete} data blocks have";
+            string blocks = complete == 1 ? "the data block has" : $"all {Counts.Number(complete)} data blocks have";
             return (new StreamClaim(StreamClaim.LossyPart, "DualStream", Confidence.Low,
                 $"The reserved field of {blocks} the low byte 0x01, as in every .ofs file of OptimFROG 5.100 in Encspect's test files"), null);
         }
 
-        string none = complete == 1 ? "the data block has another low byte than 0x01" : $"none of the {complete} data blocks has the low byte 0x01";
+        string none = complete == 1 ? "the data block has another low byte than 0x01" : $"none of the {Counts.Number(complete)} data blocks has the low byte 0x01";
         return (null, new StreamClaim(StreamClaim.LossyPart, "DualStream", Confidence.Low, $"the reserved field of {none}, as in a lossless file"));
     }
 

@@ -404,7 +404,7 @@ public sealed partial class Mp4Parser
             uint offset = (uint)f.Take(4);
             var entry = new Node("Entry", at, 8, $"{Counts.Number(samples)} × {Counts.Number(version == 1 ? (int)offset : (long)offset)}") { Description = Explain.CompositionEntry };
             entry.Add(new Node("Sample Count", at, 4, NodeValue.Count(samples)) { Description = Explain.CompositionRunCount });
-            entry.Add(new Node("Sample Offset", at + 4, 4, NodeValue.Integer(version == 1 ? (int)offset : offset)) { Description = Explain.CompositionOffset });
+            entry.Add(new Node("Sample Offset", at + 4, 4, NodeValue.Count(version == 1 ? (int)offset : offset)) { Description = Explain.CompositionOffset });
             node.Add(entry);
         }
 
@@ -426,9 +426,9 @@ public sealed partial class Mp4Parser
             entries.Add((first, samples, description));
             if (i < MaxListedEntries)
             {
-                var entry = new Node("Entry", at, 12, $"from chunk {first}: {samples} {(samples == 1 ? "sample" : "samples")}, description {description}") { Description = Explain.ChunkEntry };
-                entry.Add(new Node("First Chunk", at, 4, NodeValue.Integer(first)) { Description = Explain.FirstChunk });
-                entry.Add(new Node("Samples per Chunk", at + 4, 4, NodeValue.Integer(samples)) { Description = Explain.SamplesPerChunk });
+                var entry = new Node("Entry", at, 12, $"from chunk {Counts.Number(first)}: {Counts.Of(samples, "sample", "samples")}, description {description}") { Description = Explain.ChunkEntry };
+                entry.Add(new Node("First Chunk", at, 4, NodeValue.Count(first)) { Description = Explain.FirstChunk });
+                entry.Add(new Node("Samples per Chunk", at + 4, 4, NodeValue.Count(samples)) { Description = Explain.SamplesPerChunk });
                 entry.Add(new Node("Sample Description Index", at + 8, 4, NodeValue.Integer(description)) { Description = Explain.SampleDescriptionIndex });
                 node.Add(entry);
             }
