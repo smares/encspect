@@ -182,6 +182,7 @@ public sealed class WmaLosslessParser : ICodecParser
             ChannelLayout = WmaStreams.Layout(p.ChannelMask, p.Channels),
             Samples = reader.Samples,
             LostSamples = reader.LostSamples,
+            CodedSamples = reader.CodedSamples,
             Duration = duration,
             AverageBitrate = duration > 0 ? p.BlockAlignment * 8.0 * reader.FullPackets / duration / 1000 : null,
             IsVbr = reader.Distribution.IsVariable(configuration.IsVbr),

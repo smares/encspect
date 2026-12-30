@@ -214,7 +214,7 @@ internal static class Summary
             statistics.Add(cover("Samples", NodeValue.Integer(samples, "samples", "sample"), isStated ? Explain.StatSamplesStated : Explain.StatSamples, null));
             if (s.Lost > 0)
             {
-                statistics.Add(cover("Lost Samples", NodeValue.Integer(s.Lost, "samples", "sample"), StreamInfo.LostSamplesDescription, Topics.SamplesAndLostSamples));
+                statistics.Add(cover("Lost Samples", StreamInfo.LostSamplesValue(s.Lost, samples, rate), StreamInfo.LostSamplesDescription, Topics.SamplesAndLostSamples));
             }
             statistics.Add(cover("Duration", NodeValue.Decimal(duration, 3, "s"), Explain.StatDuration, null));
             statistics.Add(cover("Sample Rate", NodeValue.Integer(rate, "Hz"), Explain.StatRate, null));

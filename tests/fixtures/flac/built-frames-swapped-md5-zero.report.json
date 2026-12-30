@@ -4810,7 +4810,7 @@
       {
         "severity": "Warning",
         "code": "flac.sample-number-discontinuity",
-        "message": "The frame at 0x2CEB starts at sample 8192, but the frame before it ends at 4096: 4096 samples are missing, and 2 more frames break the sequence.",
+        "message": "The frame at 0x2CEB starts at sample 8192, but the frame before it ends at 4096: 4096 samples are missing (less than 0.1 s), and 2 more frames break the sequence.",
         "offset": 11499,
         "length": 2938,
         "path": [

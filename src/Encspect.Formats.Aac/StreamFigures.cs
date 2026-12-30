@@ -63,6 +63,9 @@ internal sealed class StreamFigures(int sampleRate)
     }
 
     // A unit that counts its declared samples only: a packet the container cut is in no unit count, size or bitrate.
+    // The samples before the end trim.
+    public long CodedSamples => Samples + Trimmed;
+
     public void AddSamples(long samples) => Samples += samples;
 
     // A unit that counts its declared samples but whose bytes are not a unit's to count (an ADIF block that breaks, whose extent is unknown).
@@ -317,7 +320,7 @@ internal sealed class StreamFigures(int sampleRate)
         statistics.Add(cover("Samples", NodeValue.Integer(Samples, "samples", "sample"), NodeKind.Detail, Explain.StatSamples));
         if (Lost > 0)
         {
-            Node node = cover("Lost Samples", NodeValue.Integer(Lost, "samples", "sample"), NodeKind.Detail, StreamInfo.LostSamplesDescription);
+            Node node = cover("Lost Samples", StreamInfo.LostSamplesValue(Lost, CodedSamples, sampleRate), NodeKind.Detail, StreamInfo.LostSamplesDescription);
             statistics.Add(new Node(node.Name, node.Offset, node.Length, node.Value) { Kind = node.Kind, Ranges = node.Ranges, Description = node.Description, Topic = Topics.SamplesAndLostSamples });
         }
         if (Trimmed > 0)

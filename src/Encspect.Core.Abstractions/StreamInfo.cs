@@ -1,3 +1,5 @@
+using System.Globalization;
+
 namespace Encspect.Core;
 
 // One audio stream as its format defines it, in typed figures for file lists, batch summaries and
@@ -54,6 +56,9 @@ public sealed record StreamInfo
 
     public long Samples { get; init; }
 
+    // The samples before the stream's trims (Coded Samples), where the parser counts them apart from Samples; null where they are Samples.
+    public long? CodedSamples { get; init; }
+
     // The samples per channel that the units counted in Samples declare and the parser could not show to be whole: units cut by the end
     // of the data, units whose syntax breaks, and units that cannot be read until the stream's next sync point
     // (docs/design/samples-definition.md). A figure from the parser, without decoding, at the coded stage, so it is part of the coded
@@ -66,9 +71,51 @@ public sealed record StreamInfo
 
     // What the "Lost Samples" statistic says, for the parsers that report it. A figure with its basis, never a verdict about the audio.
     public const string LostSamplesDescription =
-        "The samples per channel that the stream's units declare and that could not be read as whole units, counted before any trim, so they need not lie inside the stream's samples: the declared samples of units cut short by the end of the data, the next unit or their container, units that break the syntax, and units that cannot be read until the stream's next sync point.";
+        "The samples per channel that the stream's units declare and that could not be read as whole units, counted before any trim, so they need not lie inside the stream's samples: the declared samples of units cut short by the end of the data, the next unit or their container, units that break the syntax, and units that cannot be read until the stream's next sync point. The time beside the count is that of the samples and the share is of the coded samples, before any trim.";
 
     public const string LostSamplesTopic = "samples-and-lost-samples";
+
+    // The "Lost Samples" statistic's value: the count, with its time and share of the coded samples as its note.
+    public static NodeValue LostSamplesValue(long lost, long codedSamples, long rate, string? unit = "samples")
+    {
+        NodeValue value = NodeValue.Integer(lost, unit);
+        return Amount(lost, codedSamples, rate) is { } amount ? value.WithNote(amount) : value;
+    }
+
+    // What follows a count of lost, missing or withheld samples: " (0.8 s, 34.1 %)", or nothing.
+    public static string AmountSuffix(long samples, long whole, long rate) => Amount(samples, whole, rate) is { } amount ? $" ({amount})" : string.Empty;
+
+    // The time of a count of samples where the rate is known, and its share where the whole is known and holds it; null without either. A time
+    // or share that is not nothing never reads as 0.
+    public static string? Amount(long samples, long whole, long rate)
+    {
+        if (samples <= 0)
+        {
+            return null;
+        }
+
+        string? time = rate <= 0 ? null : (Int128)samples * 10 < rate ? "less than 0.1 s" : $"{Seconds(samples, rate)} s";
+        string? share = null;
+        if (whole >= samples)
+        {
+            long tenths = ShareTenths(samples, whole);
+            share = tenths == 0 ? "less than 0.1 %"
+                : tenths == 1000 && samples < whole ? "more than 99.9 %"
+                : string.Create(CultureInfo.InvariantCulture, $"{tenths / 10}.{tenths % 10} %");
+        }
+
+        return time is null ? share : share is null ? time : $"{time}, {share}";
+    }
+
+    // Samples at a rate as seconds with one decimal, by integer arithmetic.
+    public static string Seconds(long samples, long rate)
+    {
+        UInt128 tenths = (UInt128)(ulong)samples * 10 / (ulong)rate;
+        return string.Create(CultureInfo.InvariantCulture, $"{(ulong)(tenths / 10):N0}.{(ulong)(tenths % 10)}");
+    }
+
+    // A share in tenths of a percent, rounded to the nearest with halves up, from integers.
+    public static long ShareTenths(long part, long whole) => whole <= 0 ? 0 : (long)(((UInt128)(ulong)part * 2000 + (ulong)whole) / ((UInt128)(ulong)whole * 2));
 
     // In seconds.
     public double Duration { get; init; }

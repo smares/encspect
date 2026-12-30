@@ -789,7 +789,7 @@ public class MpegFixtureTests
     {
         foreach (JsonProperty field in fields.EnumerateObject())
         {
-            string? actual = Fixtures.Resolve(node, field.Name).FirstOrDefault()?.Value?.ToString();
+            string? actual = Fixtures.StatedText(Fixtures.Resolve(node, field.Name).FirstOrDefault()?.Value);
             Assert.True(field.Value.GetString() == actual, $"{node.Name} at {node.Offset}, field {field.Name}: \"{actual}\", expected \"{field.Value.GetString()}\"");
         }
     }

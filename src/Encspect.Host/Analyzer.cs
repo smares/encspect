@@ -302,8 +302,24 @@ public sealed partial class Analyzer
 
         streams = streams.Select(s => StatedLevels.Attach(s, paths, shown) with { CodingClass = CodingClasses.Of(s), NodePaths = s.Nodes.Select(paths.Find).ToList(), Measurements = StatedBound.Attach(s, WithChannelReason(s, decodeRun?.RecordFor(s) ?? s.Measurements)) }).ToList();
         progress?.Report(reader.Length);
-        return new Report(source, root, ordered, streams, detection, companions);
+        return new Report(source, root, WithStreamRates(ordered, streams), WithStreamRates(streams), detection, companions);
     }
+
+    // The reason of a stream whose decoder withheld all gets its time the same way.
+    private static List<StreamInfo> WithStreamRates(IReadOnlyList<StreamInfo> streams) =>
+        streams.Select(s =>
+            s.SampleRate > 0 && s.Measurements is { WithheldSamples: > 0 } m && m.Reason?.StartsWith(MeasurementText.AllWithheldReasonStart, StringComparison.Ordinal) == true
+                ? s with { Measurements = m with { Reason = MeasurementText.AllWithheldReason(m.WithheldSamples, m.WithheldSamples + m.LostSamples, s.SampleRate) } }
+                : s).ToList();
+
+    // Most parsers give the decoding no sample rate, so the all-withheld finding gets its time here, from the stream of the node it points at.
+    private static List<Finding> WithStreamRates(List<Finding> findings, IReadOnlyList<StreamInfo> streams) =>
+        findings.Select(f =>
+            f.Code == MeasurementText.AllWithheldFinding
+                && streams.FirstOrDefault(s => s.SampleRate > 0 && f.Node is { } node && s.Nodes.Contains(node))
+                    is { Measurements: { WithheldSamples: > 0 } m } stream
+                ? f with { Message = MeasurementText.AllWithheldMessage(m.WithheldSamples, m.WithheldSamples + m.LostSamples, stream.SampleRate) }
+                : f).ToList();
 
     // A decoder may output fewer channels than the stream declares (the base stereo of an MPEG-2 multichannel stream); the measurement says so.
     private static StreamMeasurements? WithChannelReason(StreamInfo stream, StreamMeasurements? record) =>

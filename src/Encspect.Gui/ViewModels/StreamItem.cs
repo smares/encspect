@@ -56,7 +56,7 @@ public sealed class StreamItem(StreamInfo stream)
 
             if (Stream.LostSamples > 0)
             {
-                parts.Add(Format.Count(Stream.LostSamples, "lost sample", "lost samples"));
+                parts.Add(Format.Count(Stream.LostSamples, "lost sample", "lost samples") + StreamInfo.AmountSuffix(Stream.LostSamples, Stream.CodedSamples ?? Stream.Samples, Stream.SampleRate));
             }
 
             if (Stream.AverageBitrate is { } bitrate)

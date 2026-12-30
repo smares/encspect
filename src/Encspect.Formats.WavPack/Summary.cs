@@ -295,7 +295,7 @@ internal static partial class Summary
         statistics.Add(cover("Samples", NodeValue.Integer(samples, isDsd ? "bits" : "samples", isDsd ? "bit" : "sample"), isDsd ? Explain.StatSamplesDsd : Explain.StatSamples, null));
         if (lost > 0)
         {
-            statistics.Add(cover("Lost Samples", NodeValue.Integer(lost, isDsd ? "bits" : "samples", isDsd ? "bit" : "sample"), StreamInfo.LostSamplesDescription, StreamInfo.LostSamplesTopic));
+            statistics.Add(cover("Lost Samples", StreamInfo.LostSamplesValue(lost, samples, nativeRate, isDsd ? "bits" : "samples"), StreamInfo.LostSamplesDescription, StreamInfo.LostSamplesTopic));
         }
 
         statistics.Add(Cover3("Duration", NodeValue.Decimal(duration, 3, "s"), Explain.StatDuration));
