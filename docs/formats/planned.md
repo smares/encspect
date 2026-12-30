@@ -16,7 +16,7 @@ The order follows three rules: what is missing in the formats already read comes
 ### mp3HD
 
 - **What:** Fraunhofer's lossless extension of MP3: an ordinary MP3 stream plus a lossless residual in its ID3v2 tag.
-- **Status:** the tag's data are sized, their header, table and lossless frames read and the frames' checks compared with the MP3 frames ([mpeg-audio.md](mpeg-audio.md#mp3hd)); the decoder is designed, in four steps, of which the first two are built ([mp3hd.md](../design/mp3hd.md#10-steps)).
+- **Status:** the tag's data are sized, their header, table and lossless frames read and the frames' checks compared with the MP3 frames ([mpeg-audio.md](mpeg-audio.md#mp3hd)); the decoder is built, in the four steps of the design ([mp3hd.md](../design/mp3hd.md#10-steps)).
 - **Scope:** decoding the lossless data with the MP3 frames to the original samples.
 - **Fixtures:** encodes of the project's own signals with Fraunhofer's mp3HD tools 1.5.0 (Linux), in `tests/fixtures/mpeg-audio/mp3hd`, and hand-built tags.
 

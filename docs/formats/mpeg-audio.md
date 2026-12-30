@@ -824,6 +824,5 @@ MP4 (one sample per frame or several), Matroska (`A_MPEG/L1`, `L2`, `L3`, also w
 - Layer II samples and Layer III Huffman values are not shown as nodes; the report holds figures from them (Coded Bandwidth), not the values.
 - The Layer III intensity stereo bound is the frame's lowest intensity band in any granule: which granule or how many granules use intensity stereo is not reported, and the bound is read from the walk's quantized values, not from decoded audio.
 - **mp3PRO's band replication** is decoded where the stream passes the evidence test and the first-frame gate ([mp3PRO decoding](#mp3pro-decoding)); a stream the gate refuses decodes as its MP3 core. Out of scope for the reading: the meaning of the 2-bit "Frame Field" and the values of the slot-coded block, which the report shows without a meaning.
-- **MP3+V's high band** is read but not yet decoded.
 - **MP3 Surround's coherence values** are read and shown but not applied, as Fraunhofer's decoder does not apply them ([mp3-surround.md](../design/mp3-surround.md)).
 - **mp3HD's extra layers** (high resolution, surround, extension) are sized and not read. Before audio the encoder does not write mp3HD for (Layer I or II, MPEG-2 or 2.5), and before MP3 Surround or MP3+V, the host adds the warning `mp3hd.unexpected-stream`.
