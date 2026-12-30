@@ -35,7 +35,7 @@ public sealed partial class Mp4Parser
                 f.Count32(node, "Entries", Explain.DataEntries);
                 if (state.IsInMediaInformation && state.Track is { DataReferences: null } referring)
                 {
-                    referring.DataReferences = DataReferences(state, f.Position, f.End);
+                    referring.DataReferences = DataReferences(state, node, f.Position, f.End);
                 }
 
                 ReadChildren(state, node, f.Position, f.End, depth + 1);
@@ -444,20 +444,32 @@ public sealed partial class Mp4Parser
 
     // 8.7.2: where each entry of a track's dref box says the media data is, in the entries' order, from 1: this file (flag 1, and any type the analyzer does not
     // know), another file (url or urn without that flag) or an imda box (imdt and snim), whose offsets count from the box's payload.
-    private static List<DataPlace> DataReferences(State state, long position, long end)
+    private static List<DataPlace> DataReferences(State state, Node dref, long position, long end)
     {
         var places = new List<DataPlace>();
         while (position < end && places.Count < ushort.MaxValue && ReadHeader(state.Reader, position, end) is { } header && header.End > position)
         {
             state.Context.CancellationToken.ThrowIfCancellationRequested();
             var fields = new BoxFields(state.Reader, header.PayloadStart, Math.Min(header.End, end));
-            places.Add(header.Type switch
+            DataPlace place = header.Type switch
             {
                 "imdt" => DataPlace.ImdaById,
                 "snim" => DataPlace.ImdaByFragment,
                 "url " or "urn " when fields.Remaining >= 4 && (fields.Take(4) & 1) == 0 => DataPlace.OtherFile,
                 _ => DataPlace.ThisFile,
-            });
+            };
+
+            // 8.7.2.3: a url entry without the flag holds its location; one without it names no other file.
+            if (place == DataPlace.OtherFile && header.Type == "url " && (fields.Remaining == 0 || fields.Take(1) == 0))
+            {
+                place = DataPlace.ThisFile;
+                int number = places.Count + 1;
+                state.Findings.Add(Severity.Warning, "mp4.data-reference-no-location", dref, times => times == 1
+                    ? $"Data reference {number} of the dref box at 0x{dref.Offset:X} is a url entry with neither the same-file flag nor a location, which ISO/IEC 14496-12 8.7.2.3 requires; it is read as this file."
+                    : $"{Counts.Number(times)} url entries have neither the same-file flag nor a location, which ISO/IEC 14496-12 8.7.2.3 requires, first data reference {number} of the dref box at 0x{dref.Offset:X}; they are read as this file.");
+            }
+
+            places.Add(place);
             position = header.End;
         }
 
