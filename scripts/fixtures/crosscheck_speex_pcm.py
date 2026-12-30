@@ -43,10 +43,11 @@ DEFAULT_PCMDUMP = "dotnet " + str(ROOT / "tests" / "Encspect.PcmDump" / "bin" / 
 # - After a gap the analyzer starts its decoder over and withholds the next 20 frames (docs/design/lossy-decoders.md, "As built: Speex"); libspeex goes on from the state it has.
 # - A packet the analyzer's parser calls corrupt is lost whole, including the frames before the fault, which libspeex decodes.
 # - libogg, which speexdec reads with, drops a page whose checksum fails and a page that ends the file short, which the analyzer's Ogg parser keeps.
-# - speex_pcm starts one decoder for a serial number, so a chain whose second link repeats it is decoded as the first link's audio.
+# - speex_pcm starts one decoder for a serial number, so a chain whose second link repeats it is decoded as the first link's audio, and so are the pages of a joined stream without its first pages, which the analyzer reads as a stream of its own with no codec.
 EXPECTED = {
     "bad-crc.spx#0": {"only-analyzer": [[1600, 4800]]},
     "chained-same-serial.ogg#0": {"only-reference": [[3360, 6720]]},
+    "restart-without-headers.spx#0": {"only-reference": [[6400, 10400]]},
     "continuation-errors.spx#0": {"only-reference": [[800, 3200]]},
     "sequence-gap.spx#0": {"only-reference": [[1600, 4800]]},
     "frames-corrupt.spx#0": {"only-reference": [[640, 1120], [1280, 1760], [2080, 3040]]},
