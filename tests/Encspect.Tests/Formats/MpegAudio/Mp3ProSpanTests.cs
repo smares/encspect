@@ -1,6 +1,6 @@
+using System.Text.RegularExpressions;
 using Encspect.Core;
 using Encspect.Formats.MpegAudio.Mp3Pro;
-using System.Text.RegularExpressions;
 using Encspect.Host;
 
 namespace Encspect.Tests.Formats.MpegAudio;
