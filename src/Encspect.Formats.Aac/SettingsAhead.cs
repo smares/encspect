@@ -20,6 +20,9 @@ internal sealed class SettingsAhead
 
     // The header of each SBR element (by the slot of its first channel stream) as the last unit that stated it did.
     private readonly Dictionary<int, int[]> _headers = [];
+
+    // The elements whose header has been stated again, unchanged, since the last loss.
+    private readonly HashSet<int> _restated = [];
     private readonly List<DecodeFeed.Held> _units = [];
     private readonly List<byte[]?> _records = [];
     private int _bytes;
@@ -39,6 +42,7 @@ internal sealed class SettingsAhead
     {
         _isUsac = config.Usac is not null;
         IsWaiting |= _isUsac || (config.IsSbrSignaled && _headers.Count > 0);
+        _restated.Clear();
     }
 
     // Whether the unit, and those that waited before it, are to be doubted without waiting for a statement. breaksSyntax: the unit's own bytes do not read.
@@ -87,7 +91,8 @@ internal sealed class SettingsAhead
         return units;
     }
 
-    // Whether the unit states the settings, and then whether they differ from those in force; null where it states none.
+    // Whether the settings differ from those in force, once the units have told: true as soon as one states another, false when every SBR element has stated its header again (each
+    // may do so in a unit of its own); null before that.
     public bool? Ask(ReadOnlySpan<int> record)
     {
         if (record.IsEmpty)
@@ -101,17 +106,21 @@ internal sealed class SettingsAhead
             return (rebuild & BlockRecord.UsacStatesConfig) != 0 ? (rebuild & BlockRecord.UsacRebuilds) != 0 : null;
         }
 
-        bool? differs = null;
         for (int s = 0; s < record[BlockRecord.SbrSlots]; s++)
         {
             ReadOnlySpan<int> slot = Slot(record, s);
             if (slot[SbrRecord.HasHeader] != 0 && slot[SbrRecord.Valid] == 1 && _headers.TryGetValue(slot[SbrRecord.ChannelSlot], out int[]? header))
             {
-                differs = differs is true || !slot.Slice(SbrRecord.AmpRes, HeaderLength).SequenceEqual(header);
+                if (!slot.Slice(SbrRecord.AmpRes, HeaderLength).SequenceEqual(header))
+                {
+                    return true;
+                }
+
+                _restated.Add(slot[SbrRecord.ChannelSlot]);
             }
         }
 
-        return differs;
+        return _restated.Count > 0 && _restated.Count == _headers.Count ? false : null;
     }
 
     // Keeps the headers in force in a unit which is handed over, which its values hold whether it states them or not: low delay SBR's may be stated by the AudioSpecificConfig alone.

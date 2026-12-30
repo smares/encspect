@@ -100,6 +100,22 @@ public class AacSettingsChangeTests
         Assert.True(ahead.Ask(Headers((0, true, 6))));
     }
 
+    // Each element states its own header: one that is unchanged says nothing about the next one's.
+    [Fact]
+    public void TheWaitLastsUntilEveryElementHasStatedItsHeader()
+    {
+        var ahead = new SettingsAhead();
+        ahead.Note(Sbr, Headers((0, true, 5), (1, true, 5)));
+        ahead.Lose(Sbr);
+
+        Assert.Null(ahead.Ask(Headers((0, true, 5), (1, false, 5))));
+        Assert.True(ahead.Ask(Headers((0, false, 5), (1, true, 6))));
+
+        ahead.Lose(Sbr);
+        Assert.Null(ahead.Ask(Headers((1, true, 5))));
+        Assert.False(ahead.Ask(Headers((0, true, 5))));
+    }
+
     private static DecodeConfig Sbr => new(39, 24000, 6, 512, true, false, null);
 
     // A block's values with one channel stream and an SBR payload per header: the slot of its element, whether the unit states the header, and its start frequency.
