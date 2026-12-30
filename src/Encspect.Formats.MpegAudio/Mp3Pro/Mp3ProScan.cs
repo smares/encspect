@@ -54,6 +54,9 @@ internal enum SbrFlags : ushort
 
     // The element's continuity bit is 0.
     ContinuityClear = 512,
+
+    // The last element before this record that could be read and passes its CRC has a continuity bit of 0.
+    FollowsContinuityClear = 1024,
 }
 
 // One frame's record: where its segment is, what became of it, and the figures the series and statistics take from it.
@@ -241,6 +244,9 @@ internal sealed class Mp3ProScan(int coreRate)
 
     private bool _isAfterVbrHeader;
 
+    // Kept here so that the decoder need not walk back to the last readable element (FollowsContinuityClear).
+    private bool _lastReadClearsContinuity;
+
     private int _beforeFrames;
 
     public int LastFrame { get; set; }
@@ -352,6 +358,16 @@ internal sealed class Mp3ProScan(int coreRate)
         {
             // A frame lost to its border has read its grid, so the next frame's border is still checked against where it ended.
             ResetAfterLost(keepsBorder: record.Reason == SbrReason.Border);
+        }
+
+        if (_lastReadClearsContinuity)
+        {
+            record.Flags |= SbrFlags.FollowsContinuityClear;
+        }
+
+        if ((record.Flags & (SbrFlags.Readable | SbrFlags.CrcFailed)) == SbrFlags.Readable)
+        {
+            _lastReadClearsContinuity = (record.Flags & SbrFlags.ContinuityClear) != 0;
         }
 
         if (KeepsRecords)
