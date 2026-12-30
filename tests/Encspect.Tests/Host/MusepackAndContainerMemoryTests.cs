@@ -443,7 +443,7 @@ public sealed class MusepackAndContainerMemoryTests(ITestOutputHelper output) : 
         (Report report, long kept, long peak, string where) = MeasureExcess("unknown.mpc", Sv8EmptyPackets(packets, "XX"u8), warmUp);
 
         Assert.Equal("Musepack SV8", report.Streams.Single().Codec);
-        Assert.Contains(report.Findings, f => f.Code == "musepack.key-unknown" && f.Message.StartsWith("4000000 packets", StringComparison.Ordinal));
+        Assert.Contains(report.Findings, f => f.Code == "musepack.key-unknown" && f.Message.StartsWith("4,000,000 packets", StringComparison.Ordinal));
         double keptPerPacket = (kept - fewerKept) / (double)(packets - fewer);
         double peakPerPacket = (peak - fewerPeak) / (double)(packets - fewer);
         Output.WriteLine($"{fewerKept} and {kept} bytes kept, {fewerPeak} and {peak} bytes held above the start and end: {Hundredths(keptPerPacket)} and {Hundredths(peakPerPacket)} per further packet");
