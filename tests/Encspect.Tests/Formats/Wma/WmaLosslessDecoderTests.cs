@@ -313,6 +313,10 @@ public class WmaLosslessDecoderTests
         (string code, string message, int count) = Assert.Single(direct.Findings);
         Assert.Equal("wma.sample-out-of-range", code);
         Assert.Equal(2 * Direct.F, count);
+        // No encoder's input is outside the depth: the frame is damaged, and so is the state the frames up to the next seekable subframe decode from.
+        direct.Record = StatefulFrame;
+        direct.Decode(Direct.F);
+        Assert.Equal([(0L, (long)Direct.F), (Direct.F, Direct.F)], direct.LeftOut);
         Assert.Contains("outside the 16 bits per sample that the stream's header states; the first is at sample position 0 of channel 1", message, StringComparison.Ordinal);
     }
 
