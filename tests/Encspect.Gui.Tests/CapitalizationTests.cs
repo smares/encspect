@@ -23,15 +23,6 @@ public sealed class CapitalizationTests
     // Words that keep their own spelling where a spec or product name starts with a lowercase letter.
     private static readonly HashSet<string> OwnSpelling = new(StringComparer.Ordinal) { "mid/side" };
 
-    // Whole labels that legitimately break the rule, with the reason.
-    // The names of AC-3's and FLAC's tally nodes are text from the analysis, which keeps its own spelling; the series carry them (docs/design/coding-graphs.md,
-    // "Names across formats").
-    private static readonly HashSet<string> Exceptions = new(StringComparer.Ordinal)
-    {
-        "Blocks with Block Switching", "Blocks with Coupling", "Blocks with Rematrixing", "Blocks with Spectral Extension",
-        "Rice with 5-Bit Parameters", "Subframes with Wasted Bits",
-    };
-
     [Theory]
     [InlineData("Include Subfolders", true)]
     [InlineData("Include subfolders", false)]
@@ -363,7 +354,7 @@ public sealed class CapitalizationTests
 
     private static void AssertTitleCase(IEnumerable<string> labels)
     {
-        string[] wrong = [.. labels.Distinct().Where(l => !Exceptions.Contains(l) && !IsTitleCase(l))];
+        string[] wrong = [.. labels.Distinct().Where(l => !IsTitleCase(l))];
         Assert.NotEmpty(labels);
         Assert.True(wrong.Length == 0, "Not in Title Case: " + string.Join(", ", wrong.Select(l => $"\"{l}\"")));
     }
