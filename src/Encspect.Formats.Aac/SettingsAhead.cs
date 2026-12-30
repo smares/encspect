@@ -114,7 +114,7 @@ internal sealed class SettingsAhead
         return differs;
     }
 
-    // Keeps the headers that a unit which is handed over states.
+    // Keeps the headers in force in a unit which is handed over, which its values hold whether it states them or not: low delay SBR's may be stated by the AudioSpecificConfig alone.
     public void Note(DecodeConfig config, ReadOnlySpan<int> record)
     {
         if (record.IsEmpty || !config.IsSbrSignaled || config.Usac is not null)
@@ -125,7 +125,7 @@ internal sealed class SettingsAhead
         for (int s = 0; s < record[BlockRecord.SbrSlots]; s++)
         {
             ReadOnlySpan<int> slot = Slot(record, s);
-            if (slot[SbrRecord.HasHeader] == 0 || slot[SbrRecord.Valid] != 1)
+            if (slot[SbrRecord.Valid] != 1)
             {
                 continue;
             }

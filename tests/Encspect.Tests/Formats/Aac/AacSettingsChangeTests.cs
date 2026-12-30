@@ -87,6 +87,39 @@ public class AacSettingsChangeTests
         Assert.Equal(record, RecordPacking.Unpack(ahead.Take(true)[0].Record!));
     }
 
+    // AAC-ELD's header can be in force from the AudioSpecificConfig alone: a lost unit may still have changed it.
+    [Fact]
+    public void AHeaderThatNoUnitStatedIsWaitedForAfterALoss()
+    {
+        var ahead = new SettingsAhead();
+        ahead.Note(Sbr, Headers((0, false, 5)));
+
+        ahead.Lose(Sbr);
+
+        Assert.True(ahead.IsWaiting);
+        Assert.True(ahead.Ask(Headers((0, true, 6))));
+    }
+
+    private static DecodeConfig Sbr => new(39, 24000, 6, 512, true, false, null);
+
+    // A block's values with one channel stream and an SBR payload per header: the slot of its element, whether the unit states the header, and its start frequency.
+    private static int[] Headers(params (int Slot, bool States, int StartFrequency)[] headers)
+    {
+        var record = new int[(1 + headers.Length) * BlockRecord.Stride];
+        record[BlockRecord.Slots] = 1;
+        record[BlockRecord.SbrSlots] = headers.Length;
+        for (int i = 0; i < headers.Length; i++)
+        {
+            Span<int> slot = record.AsSpan((1 + i) * BlockRecord.Stride, BlockRecord.Stride);
+            slot[SbrRecord.ChannelSlot] = headers[i].Slot;
+            slot[SbrRecord.HasHeader] = headers[i].States ? 1 : 0;
+            slot[SbrRecord.Valid] = 1;
+            slot[SbrRecord.StartFrequency] = headers[i].StartFrequency;
+        }
+
+        return record;
+    }
+
     private static byte[] Read(string name) => File.ReadAllBytes(Path.Combine(Fixtures.FixtureDirectory, "aac", name));
 
     // The bytes of the first count ADTS frames.
