@@ -27,6 +27,7 @@ internal sealed class DecodeFeed
     private RecordStore _store = new();
     private readonly Stack<RecordStore> _spare = new();
     private readonly Queue<Held> _held = new();
+    private readonly SettingsAhead _ahead = new();
     private IDecodeSession? _session;
     private long _next;
     private long _pendingLost;
@@ -159,9 +160,61 @@ internal sealed class DecodeFeed
 
         var unit = new Held(frame, nodeName, node, first, _followsGap, failsChecksum, false, null);
         _followsGap = false;
+        Submit(unit, record);
+    }
+
+    // The settings a unit does not state are those of the units before it, and a lost unit may have taken a change of them with it (docs/design/measured-bound.md): after a loss the
+    // units wait for the next statement of the settings, and where that one differs, they are handed over in doubt. record: the unit's values, which the store holds; Record is null then.
+    private void Submit(Held unit, ReadOnlySpan<int> record)
+    {
+        if (unit.FollowsGap)
+        {
+            _ahead.Lose(_config);
+        }
+
+        if (_ahead.IsWaiting && _ahead.Ask(record) is { } differs)
+        {
+            Release(differs);
+        }
+
+        if (_ahead.IsWaiting)
+        {
+            _ahead.Hold(unit with { Record = record.IsEmpty ? null : record.ToArray() });
+            if (_ahead.IsFull)
+            {
+                Release(false);
+            }
+
+            return;
+        }
+
+        if (!unit.IsLost && !unit.FailsChecksum && !unit.Frame.FailsChecksum)
+        {
+            _ahead.Note(_config, record);
+        }
+
+        Forward(unit, record);
+    }
+
+    private void Release(bool isDoubted)
+    {
+        foreach (Held held in _ahead.Take())
+        {
+            if (isDoubted && held.Record is { } values)
+            {
+                values[BlockRecord.BlockFlags] |= BlockRecord.BlockSettingsDoubted;
+            }
+
+            Forward(held, held.Record);
+        }
+    }
+
+    private void Forward(Held unit, ReadOnlySpan<int> record)
+    {
         if (_hold > 0)
         {
-            Enqueue(unit with { Record = replaying ? replay : overflow ? null : record.ToArray() });
+            // Values that the store holds are copied, for the units after this one are walked into it.
+            Enqueue(unit.Record is null && !record.IsEmpty ? unit with { Record = record.ToArray() } : unit);
             return;
         }
 
@@ -291,6 +344,8 @@ internal sealed class DecodeFeed
             _pendingLost = 0;
         }
 
+        // Settings that are not stated again doubt nothing.
+        Release(false);
         while (_held.Count > 0)
         {
             Give(_held.Dequeue());
@@ -310,13 +365,7 @@ internal sealed class DecodeFeed
 
         var unit = new Held(frame, nodeName, node, first, _followsGap, false, true, null);
         _followsGap = true;
-        if (_hold > 0)
-        {
-            Enqueue(unit);
-            return;
-        }
-
-        Give(unit);
+        Submit(unit, default);
     }
 
     private void StartSession(MappedBytes frame, string nodeName, Node? node, long first)
@@ -398,5 +447,5 @@ internal sealed class DecodeFeed
 
     private sealed record Pending(PendingKind Kind, MappedBytes? Frame, string NodeName, Node? Node, bool FailsChecksum, int[]? Record);
 
-    private sealed record Held(MappedBytes Frame, string NodeName, Node? Node, long First, bool FollowsGap, bool FailsChecksum, bool IsLost, int[]? Record);
+    internal sealed record Held(MappedBytes Frame, string NodeName, Node? Node, long First, bool FollowsGap, bool FailsChecksum, bool IsLost, int[]? Record);
 }

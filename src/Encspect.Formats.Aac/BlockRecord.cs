@@ -82,6 +82,9 @@ internal static class BlockRecord
     public const int UsacConfigUnknown = 2;
     public const int UsacPreRollLost = 4;
 
+    // The unit's audio pre-roll element states a UsacConfig that was read: whether it differs from the one in force is UsacRebuilds.
+    public const int UsacStatesConfig = 8;
+
     // Slot 0 only: how many slots of MPEG Surround 2-1-2 frames (MpsRecord) follow the SBR payloads' slots.
     public const int MpsSlots = 30;
     public const int UsacFlagPredictionDirection = 1;
@@ -178,6 +181,9 @@ internal static class BlockRecord
 
     // The same before the stream's first accepted SBR header: the decoder writes the core upsampled, as it does for a payload before the first header, and the measurements leave it out.
     public const int BlockNoSbrBeforeHeader = 32;
+
+    // A unit after a loss, before a statement of the settings (SBR's header, xHE-AAC's UsacConfig) that differs from the one it was read with (SettingsAhead).
+    public const int BlockSettingsDoubted = 64;
 }
 
 // The slots of the block being read, in an array of the reader's own that the block log copies into the buffers the session lends.
