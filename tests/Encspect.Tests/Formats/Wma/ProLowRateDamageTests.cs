@@ -53,6 +53,35 @@ public class ProLowRateDamageTests
         Assert.Equal(0, (first + length) % Frame);
     }
 
+    // A frame cut at its packet's end, whose rest the next packet's count of 0 leaves out: the packets are all there, in order.
+    [Theory]
+    [InlineData("sangle")]
+    [InlineData("iclicks")]
+    public void WhatIsMeasuredAroundAFrameDroppedByACountOfZeroIsTheUndamagedDecode(string name)
+    {
+        WmaStream stream = WmaStream.LoadPro($"asf/external-windows-wma10pro-cbr-32k-{name}.wma");
+        (Dictionary<long, (float L, float R)> whole, _) = Decode(Read(name));
+        var again = stream.WithFrameDroppedByACountOfZero(-1)!.Objects;
+        Assert.Fail(string.Join("; ", Enumerable.Range(0, Math.Min(again.Count, stream.Objects.Count)).Where(k => !again[k].AsSpan().SequenceEqual(stream.Objects[k])).Take(4).Select(k => { int at = again[k].AsSpan().CommonPrefixLength(stream.Objects[k]); return $"obj {k} byte {at}: {stream.Objects[k][at]:X2} {again[k][at]:X2}"; })) + $" counts {stream.Objects.Count} {again.Count}");
+        Check(whole, stream.ToAsf(), "as it is");
+        Check(whole, stream.WithFrameDroppedByACountOfZero(-1)!.ToAsf(), "nothing dropped");
+        int tried = 0;
+        for (int lost = 1; lost < 60; lost++)
+        {
+            if (stream.WithFrameDroppedByACountOfZero(lost) is not { } damaged)
+            {
+                continue;
+            }
+
+            tried++;
+            byte[] file = damaged.ToAsf();
+            Assert.Contains(Analyzer.CreateDefault().Analyze("damaged.wma", new MemoryStream(file)).Findings, f => f.Code == "wma.frame-dropped");
+            Check(whole, file, $"frame {lost} dropped");
+        }
+
+        Assert.True(tried > 2, $"{tried} frames cross a packet's end");
+    }
+
     private static void Check(Dictionary<long, (float L, float R)> whole, byte[] data, string what)
     {
         (Dictionary<long, (float L, float R)> written, List<(long First, long Length)> held) = Decode(data);

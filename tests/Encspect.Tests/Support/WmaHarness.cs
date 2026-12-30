@@ -51,64 +51,9 @@ internal sealed class WmaStream(List<byte[]> objects, AudioFormat format, byte[]
     // (docs/design/wma-pro-format.md, "Frames without the length prefix").
     public WmaStream WithoutLengthPrefix(bool isLastTrailerSet = false)
     {
-        int width = 31 - int.LeadingZeroCount(Format.BlockAlign) + 4;
+        int width = CountWidth;
         int headerBits = 6 + width;
-        var frames = new List<List<bool>>();
-        List<bool>? open = null;
-        int openLength = 0;
-        foreach (byte[] packet in Objects)
-        {
-            Assert.Equal(Format.BlockAlign, packet.Length);
-            var payload = new List<bool>();
-            for (int bit = headerBits; bit < packet.Length * 8; bit++)
-            {
-                payload.Add(GetBits(packet, bit, 1) != 0);
-            }
-
-            // The walk of make_wma_pro_variants.py (ProFile.walk): a frame that crosses into the packet ends where its length prefix says, whatever
-            // the count states (it may cover the payload); frames follow until a prefix of 0, one the packet cannot hold, or a trailer bit of 0.
-            int count = (int)GetBits(packet, 6, width);
-            int position = count;
-            bool isCovered = false;
-            if (open is not null)
-            {
-                int remaining = openLength - open.Count;
-                open.AddRange(payload.GetRange(0, remaining));
-                frames.Add(open);
-                position = remaining;
-                isCovered = count >= payload.Count;
-                open = null;
-            }
-
-            while (!isCovered && payload.Count - position > width)
-            {
-                int length = 0;
-                for (int i = 0; i < width; i++)
-                {
-                    length = (length << 1) | (payload[position + i] ? 1 : 0);
-                }
-
-                if (length == 0)
-                {
-                    break;
-                }
-
-                if (length > payload.Count - position)
-                {
-                    open = payload.GetRange(position, payload.Count - position);
-                    openLength = length;
-                    break;
-                }
-
-                frames.Add(payload.GetRange(position, length));
-                bool isTrailerSet = payload[position + length - 1];
-                position += length;
-                if (!isTrailerSet)
-                {
-                    break;
-                }
-            }
-        }
+        List<List<bool>> frames = Frames();
 
         var stripped = new List<bool>();
         var starts = new List<int>();
@@ -151,6 +96,152 @@ internal sealed class WmaStream(List<byte[]> objects, AudioFormat format, byte[]
         byte[] data = (byte[])Data.Clone();
         data[14] &= 0xBF;
         return new WmaStream(objects, Format, data);
+    }
+
+    private int CountWidth => 31 - int.LeadingZeroCount(Format.BlockAlign) + 4;
+
+    private static int Number(List<bool> bits) => bits.Aggregate(0, (value, bit) => (value << 1) | (bit ? 1 : 0));
+
+    // The frames of a Professional stream with the length prefix, each with its prefix and trailer bit.
+    private List<List<bool>> Frames()
+    {
+        int width = CountWidth;
+        int headerBits = 6 + width;
+        var frames = new List<List<bool>>();
+        List<bool>? open = null;
+        int openLength = 0;
+        foreach (byte[] packet in Objects)
+        {
+            Assert.Equal(Format.BlockAlign, packet.Length);
+            var payload = new List<bool>();
+            for (int bit = headerBits; bit < packet.Length * 8; bit++)
+            {
+                payload.Add(GetBits(packet, bit, 1) != 0);
+            }
+
+            // The walk of make_wma_pro_variants.py (ProFile.walk): a frame that crosses into the packet ends where its length prefix says, whatever
+            // the count states (it may cover the payload); frames follow until a prefix of 0, one the packet cannot hold, or a trailer bit of 0.
+            int count = (int)GetBits(packet, 6, width);
+            int position = count;
+            bool isCovered = false;
+            if (open is not null)
+            {
+                // A length prefix can itself cross into the packet (frame_bits of wma_pro_stream.py).
+                if (openLength == 0)
+                {
+                    openLength = Number([.. open, .. payload.Take(width - open.Count)]);
+                }
+
+                if (openLength > 0)
+                {
+                    int remaining = openLength - open.Count;
+                    open.AddRange(payload.GetRange(0, remaining));
+                    frames.Add(open);
+                    position = remaining;
+                    isCovered = count >= payload.Count;
+                }
+
+                open = null;
+            }
+
+            while (!isCovered && position < payload.Count)
+            {
+                int length = payload.Count - position < width ? 0 : Number(payload.GetRange(position, width));
+                if (length == 0 && payload.Count - position >= width)
+                {
+                    break;
+                }
+
+                if (length == 0 || length > payload.Count - position)
+                {
+                    open = payload.GetRange(position, payload.Count - position);
+                    openLength = length;
+                    break;
+                }
+
+                frames.Add(payload.GetRange(position, length));
+                bool isTrailerSet = payload[position + length - 1];
+                position += length;
+                if (!isTrailerSet)
+                {
+                    break;
+                }
+            }
+        }
+
+        return frames;
+    }
+
+    // The same frames cut into packets again, but frame `lost` ends where its packet does, and the next packet states that none of its bits finish it
+    // (make_wma_pro_variants.py packs the same way). Null where the frame fits in the rest of its packet.
+    public WmaStream? WithFrameDroppedByACountOfZero(int lost)
+    {
+        int width = CountWidth;
+        int size = (Format.BlockAlign * 8) - 6 - width;
+        List<List<bool>> frames = Frames();
+        var packets = new List<(int Count, List<bool> Payload)>();
+        var payload = new List<bool>();
+        int carry = 0;
+        for (int i = 0; i < frames.Count; i++)
+        {
+            if (size - payload.Count <= width)
+            {
+                packets.Add((carry, payload));
+                (payload, carry) = ([], 0);
+            }
+
+            int left = size - payload.Count;
+            int after = left - frames[i].Count;
+            List<bool> frame = [.. frames[i].Take(frames[i].Count - 1), after > width && i + 1 < frames.Count];
+            if (i == lost)
+            {
+                if (after >= 0)
+                {
+                    return null;
+                }
+
+                packets.Add((carry, [.. payload, .. frame.Take(left)]));
+                (payload, carry) = ([], 0);
+            }
+            else if (after >= 0)
+            {
+                payload.AddRange(frame);
+            }
+            else
+            {
+                packets.Add((carry, [.. payload, .. frame.Take(left)]));
+                (payload, carry) = (frame[left..], -after);
+            }
+        }
+
+        packets.Add((carry, payload));
+        var objects = packets.Select((packet, k) =>
+        {
+            var bytes = new byte[Format.BlockAlign];
+            SetBits(bytes, 0, 4, (uint)(k & 15));
+            SetBits(bytes, 4, 2, 2);
+            SetBits(bytes, 6, width, (uint)Math.Min(packet.Count, size));
+            for (int i = 0; i < packet.Payload.Count; i++)
+            {
+                SetBits(bytes, 6 + width + i, 1, packet.Payload[i] ? 1u : 0);
+            }
+
+            return bytes;
+        }).ToList();
+        return new WmaStream(objects, Format, Data);
+    }
+
+    // The stream as an ASF file, one media object to a data packet.
+    public byte[] ToAsf()
+    {
+        byte[] properties = AsfBuilder.StreamProperties(1, Format.FormatTag, Format.Channels, Format.SampleRate, Format.BytesPerSecond, Format.BlockAlign, Format.BitsPerSample, Data);
+        List<byte[]> packets = [.. Objects.Select((o, i) =>
+        {
+            byte[] packet = AsfBuilder.Packet(23 + Format.BlockAlign, 1, i & 0xFF, 0, (uint)o.Length, (uint)i * 100);
+            o.CopyTo(packet, 23);
+            return packet;
+        })];
+        return AsfBuilder.Assemble(properties, 23 + Format.BlockAlign, packets);
     }
 
     public CodecContext RunPro() => Run(new WmaProParser());

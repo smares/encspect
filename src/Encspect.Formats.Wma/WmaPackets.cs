@@ -559,6 +559,7 @@ internal sealed class WmaPacketReader
         // here and would write no sound packet's frames until the next seekable packet.
         if (packet.FailsChecksum && _framesInCall == 0 && !_isLossless && !_isHeld)
         {
+            _reader.Lose();
             Feed?.Gap();
         }
     }
@@ -654,7 +655,17 @@ internal sealed class WmaPacketReader
         }
         else if (count == 0 && !_isHeld)
         {
+            // The run dropped holds a frame only where the trailer bit before it announced one, and is padding otherwise.
+            long before = DroppedFrames;
             DropSaved();
+            if (DroppedFrames > before)
+            {
+                _reader.Lose();
+                _findings.Add(Severity.Warning, "wma.frame-dropped", () => PacketNode(packet), n =>
+                    n == 1
+                        ? "A packet states that none of its bits finish the frame before, but the packet before ends in the start of a frame; a decoder drops that frame."
+                        : $"{Counts.Number(n)} packets state that none of their bits finish the frame before, but the packets before them end in the start of a frame; a decoder drops these frames.");
+            }
         }
         else
         {
