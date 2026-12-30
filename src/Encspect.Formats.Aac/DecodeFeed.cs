@@ -177,9 +177,9 @@ internal sealed class DecodeFeed
             Release(differs);
         }
 
-        _ahead.Read(unit.Reading);
         if (_ahead.IsWaiting)
         {
+            _ahead.Read(unit.Reading);
             _ahead.Hold(unit, record);
             if (_ahead.IsFull)
             {

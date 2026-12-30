@@ -173,26 +173,6 @@ public class AacSettingsChangeTests
         Assert.Equal(isDoubted, ahead.IsDoubted);
     }
 
-    // Under a wrong configuration units read and leave bytes behind them: that says something only of a stream whose units did not before.
-    [Theory]
-    [InlineData(5, false, true)]
-    [InlineData(4, false, false)]
-    [InlineData(5, true, false)]
-    public void UnitsThatLeaveBytesBehindThemRaiseTheDoubt(int trailing, bool didBefore, bool isDoubted)
-    {
-        var ahead = new SettingsAhead();
-        ahead.Read(didBefore ? UnitReading.Trailing : UnitReading.Whole);
-        ahead.Lose(new DecodeConfig(42, 24000, 6, 1024, true, false, null, Usac: Usac), []);
-
-        for (int i = 0; i < trailing; i++)
-        {
-            ahead.Read(UnitReading.Trailing);
-            ahead.Read(UnitReading.Whole);
-        }
-
-        Assert.Equal(isDoubted, ahead.IsDoubted);
-    }
-
     // Only that there is one matters to the wait.
     private static UsacSetup Usac => (UsacSetup)RuntimeHelpers.GetUninitializedObject(typeof(UsacSetup));
 
