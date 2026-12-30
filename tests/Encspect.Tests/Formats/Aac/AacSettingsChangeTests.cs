@@ -112,6 +112,19 @@ public class AacSettingsChangeTests
         Assert.True(ahead.Ask(Headers((0, true, 6))));
     }
 
+    // A unit that states the changed header and then breaks leaves it in force in the units after it, which the wait must not take for the one to compare with.
+    [Fact]
+    public void ASecondLossDuringTheWaitKeepsTheHeaderComparedWith()
+    {
+        var ahead = new SettingsAhead();
+        ahead.Note(Sbr, Headers((0, true, 5)));
+        ahead.Lose(Sbr, []);
+
+        ahead.Lose(Sbr, Headers((0, false, 6)));
+
+        Assert.True(ahead.Ask(Headers((0, true, 6))));
+    }
+
     // Each element states its own header: one that is unchanged says nothing about the next one's.
     [Fact]
     public void TheWaitLastsUntilEveryElementHasStatedItsHeader()

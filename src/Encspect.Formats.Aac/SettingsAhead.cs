@@ -42,7 +42,12 @@ internal sealed class SettingsAhead
     public void Lose(DecodeConfig config, ReadOnlySpan<int> record)
     {
         _isUsac = config.Usac is not null;
-        Note(config, record, false);
+        if (!IsWaiting)
+        {
+            // While units wait, the header compared with stays: what a unit after a later loss holds may be the changed one.
+            Note(config, record, false);
+        }
+
         IsWaiting |= _isUsac || (config.IsSbrSignaled && _headers.Count > 0);
         _restated.Clear();
     }
