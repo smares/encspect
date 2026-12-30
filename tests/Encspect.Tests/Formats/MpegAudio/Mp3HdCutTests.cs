@@ -66,7 +66,7 @@ public class Mp3HdCutTests
         Node lost = statistics.Children.Single(n => n.Name == "Lost Samples");
         Assert.Equal(8353, info.LostSamples);
         Assert.Equal(info.LostSamples, lost.Value!.AsInteger());
-        Assert.Equal("8353 (0.1 s, 69.6 %)", lost.Value.ToString());
+        Assert.Equal("8,353 (0.1 s, 69.6 %)", lost.Value.ToString());
     }
 
     [Fact]

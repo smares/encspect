@@ -111,7 +111,7 @@ public class AlacDecoderFixtureTests
         StreamMeasurements measured = Assert.Single(report.Streams).Measurements!;
         Assert.True(measured.WithheldByReason[WithholdReason.DamagedData] > 0);
         Assert.Contains($"outside the {bits} bits per sample", finding.Message, StringComparison.Ordinal);
-        Assert.Contains("at sample position 1001 of channel 1, in the frame", finding.Message, StringComparison.Ordinal);
+        Assert.Contains("at sample position 1,001 of channel 1, in the frame", finding.Message, StringComparison.Ordinal);
         JsonElement manifest = Fixtures.LoadMpegManifest(name);
         Assert.Equal(manifest.GetProperty("frames")[0].GetProperty("offset").GetInt64(), finding.Node!.Offset);
         Assert.Equal(manifest.GetProperty("frames")[0].GetProperty("size").GetInt64(), finding.Node.Length);
