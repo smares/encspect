@@ -223,7 +223,8 @@ internal sealed class LosslessFrameDecoder : IFrameDecoder
             return 0;
         }
 
-        // Frames left unread before this one (CodedFrame.IsInDoubt) leave the state it decodes from in doubt, as a failed container check does for the frames after it.
+        // Frames left unread before this one (CodedFrame.IsInDoubt) leave the state it decodes from in doubt. The host leaves such a frame out whole; the span set here
+        // carries the doubt into the frames after it, where it holds no seekable subframe, as a failed container check does.
         if (frame.IsInDoubt)
         {
             _spanDoubt = WithholdReason.DamagedData;
@@ -252,7 +253,15 @@ internal sealed class LosslessFrameDecoder : IFrameDecoder
             Array.Copy(_output[c], 0, _planar, c * _frame, _frame);
         }
 
+        long outside = _outOfRange.Count;
         _outOfRange.Confine(_planar, _frame, _channels, written, _bits, frame.FirstSample, frame);
+        // No encoder's input lies outside the depth: a frame that decodes beyond it is damaged, and so is the state it leaves to the frames up to the next seekable subframe.
+        if (_outOfRange.Count > outside)
+        {
+            _context.WithholdFromMeasurements(frame.FirstSample, written, WithholdReason.DamagedData);
+            _spanDoubt ??= WithholdReason.DamagedData;
+        }
+
         _sink.Write(new PcmBlock(frame.FirstSample, written, _channels, _frame, _planar));
         return written;
     }
