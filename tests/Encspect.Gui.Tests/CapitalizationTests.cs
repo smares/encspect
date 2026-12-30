@@ -28,8 +28,8 @@ public sealed class CapitalizationTests
     // "Names across formats").
     private static readonly HashSet<string> Exceptions = new(StringComparer.Ordinal)
     {
-        "Blocks With Block Switching", "Blocks With Coupling", "Blocks With Rematrixing", "Blocks With Spectral Extension",
-        "Rice With 5-Bit Parameters", "Subframes With Wasted Bits",
+        "Blocks with Block Switching", "Blocks with Coupling", "Blocks with Rematrixing", "Blocks with Spectral Extension",
+        "Rice with 5-Bit Parameters", "Subframes with Wasted Bits",
     };
 
     [Theory]
@@ -187,8 +187,8 @@ public sealed class CapitalizationTests
             }
         }
 
-        Assert.Contains("Blocks With Block Switching", labels);
-        Assert.Contains("Blocks With Spectral Extension", labels);
+        Assert.Contains("Blocks with Block Switching", labels);
+        Assert.Contains("Blocks with Spectral Extension", labels);
         Assert.Contains("Coded Bandwidth", labels);
         AssertTitleCase(labels);
         window.Close();

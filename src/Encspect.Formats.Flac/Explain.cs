@@ -223,8 +223,8 @@ internal static class Explain
     public const string SubframeTypesSeries = "The type of each subframe of a frame: constant, verbatim, fixed predictor or linear predictor (RFC 9639, section 9.2.1), as the tally of Subframe Types counts them; a frame the analyzer cannot read to its end has none.";
     public const string FixedOrdersSeries = "The order of each fixed predictor subframe of a frame (RFC 9639, sections 9.2.1 and 9.2.5), as the tally of Fixed Predictor Orders counts them; a subframe of another type has none.";
     public const string PartitionOrdersSeries = "The partition order of the residual of each fixed or linear predictor subframe of a frame (RFC 9639, section 9.2.7), as the tally of Partition Orders counts them.";
-    public const string RiceSeries = "Whether the residual of each fixed or linear predictor subframe uses Rice parameters of 4 or of 5 bits (RFC 9639, section 9.2.7), as the tally of Rice With 5-Bit Parameters counts them.";
-    public const string WastedSeries = "Whether each subframe of a frame states wasted bits (RFC 9639, section 9.2.2), as the tally of Subframes With Wasted Bits counts them.";
+    public const string RiceSeries = "Whether the residual of each fixed or linear predictor subframe uses Rice parameters of 4 or of 5 bits (RFC 9639, section 9.2.7), as the tally of Rice with 5-Bit Parameters counts them.";
+    public const string WastedSeries = "Whether each subframe of a frame states wasted bits (RFC 9639, section 9.2.2), as the tally of Subframes with Wasted Bits counts them.";
     public const string CategoryRice4 = "Residuals coded with partitioned Rice codes whose parameters have 4 bits (RFC 9639, section 9.2.7).";
     public const string CategoryRice5 = "Residuals coded with partitioned Rice codes whose parameters have 5 bits (RFC 9639, section 9.2.7).";
     public const string CategoryWasted = "Subframes that state wasted bits: low bits that are zero in every sample and are left out (RFC 9639, section 9.2.2).";

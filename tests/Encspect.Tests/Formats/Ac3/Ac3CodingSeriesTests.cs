@@ -58,7 +58,7 @@ public class Ac3CodingSeriesTests
             // A series exists where its tally node does.
             Node statistics = StatisticsOf(report, stream);
             Node? read = Child(statistics, "Audio Blocks Read");
-            string[] expected = [.. new[] { "Blocks With Block Switching", "Blocks With Coupling", "Blocks With Rematrixing", "Blocks With Spectral Extension" }.Where(n => Child(statistics, n) is not null)];
+            string[] expected = [.. new[] { "Blocks with Block Switching", "Blocks with Coupling", "Blocks with Rematrixing", "Blocks with Spectral Extension" }.Where(n => Child(statistics, n) is not null)];
             Assert.Equal(expected, stream.CategorySeries.Select(s => s.Name));
             if (read is not null && CountOf(read) == 0)
             {
@@ -78,9 +78,9 @@ public class Ac3CodingSeriesTests
                 {
                     Func<Block, bool> flag = series.Name switch
                     {
-                        "Blocks With Block Switching" => b => b.Switched,
-                        "Blocks With Coupling" => b => b.Coupled,
-                        "Blocks With Rematrixing" => b => b.Rematrixed,
+                        "Blocks with Block Switching" => b => b.Switched,
+                        "Blocks with Coupling" => b => b.Coupled,
+                        "Blocks with Rematrixing" => b => b.Rematrixed,
                         _ => b => b.SpectralExtension,
                     };
                     List<int> codes = [.. blocks.Select(b => flag(b) ? 0 : 1)];
@@ -152,8 +152,8 @@ public class Ac3CodingSeriesTests
             Assert.Equal(units.Length, bandwidth.Values.Length);
             for (int u = 0; u < units.Length; u++)
             {
-                foreach ((string key, string series) in new[] { ("switching", "Blocks With Block Switching"), ("coupling", "Blocks With Coupling"),
-                    ("rematrixing", "Blocks With Rematrixing"), ("spectral", "Blocks With Spectral Extension") })
+                foreach ((string key, string series) in new[] { ("switching", "Blocks with Block Switching"), ("coupling", "Blocks with Coupling"),
+                    ("rematrixing", "Blocks with Rematrixing"), ("spectral", "Blocks with Spectral Extension") })
                 {
                     CategorySeries? found = stream.CategorySeries.FirstOrDefault(c => c.Name == series);
                     if (found is null || !units[u].TryGetProperty(key, out JsonElement expected))
@@ -180,7 +180,7 @@ public class Ac3CodingSeriesTests
         Report report = Fixtures.AnalyzeMpeg("ac3/external-ffmpeg-stereo-192k.ac3");
         StreamInfo stream = Assert.Single(report.Streams);
 
-        Assert.Equal(["Blocks With Block Switching", "Blocks With Coupling", "Blocks With Rematrixing"], stream.CategorySeries.Select(s => s.Name));
+        Assert.Equal(["Blocks with Block Switching", "Blocks with Coupling", "Blocks with Rematrixing"], stream.CategorySeries.Select(s => s.Name));
         Assert.Equal([GraphConcept.BlockSwitching, GraphConcept.StereoCoding, GraphConcept.StereoCoding], stream.CategorySeries.Select(s => s.Concept));
         Assert.Equal(["With block switching", "Without block switching"], stream.CategorySeries[0].Categories.Select(c => c.Name));
         Assert.Equal(["With coupling", "Without coupling"], stream.CategorySeries[1].Categories.Select(c => c.Name));
@@ -206,10 +206,10 @@ public class Ac3CodingSeriesTests
     public void A_mono_stream_has_block_switching_only_and_a_1_plus_1_stream_has_no_coupling_or_rematrixing()
     {
         StreamInfo mono = Assert.Single(Fixtures.AnalyzeMpeg("ac3/external-ffmpeg-mono-96k.ac3").Streams);
-        Assert.Equal(["Blocks With Block Switching"], mono.CategorySeries.Select(s => s.Name));
+        Assert.Equal(["Blocks with Block Switching"], mono.CategorySeries.Select(s => s.Name));
 
         StreamInfo dual = Assert.Single(Fixtures.AnalyzeMpeg("ac3/coding-ac3-dual-mono.ac3").Streams);
-        Assert.Equal(["Blocks With Block Switching"], dual.CategorySeries.Select(s => s.Name));
+        Assert.Equal(["Blocks with Block Switching"], dual.CategorySeries.Select(s => s.Name));
         Assert.Equal([3L, 9L], dual.CategorySeries[0].Counts);
     }
 
@@ -218,7 +218,7 @@ public class Ac3CodingSeriesTests
     {
         StreamInfo stream = Assert.Single(Fixtures.AnalyzeMpeg("ac3/coding-eac3-blocks.eac3").Streams);
 
-        Assert.Equal(["Blocks With Block Switching", "Blocks With Coupling", "Blocks With Rematrixing", "Blocks With Spectral Extension"], stream.CategorySeries.Select(s => s.Name));
+        Assert.Equal(["Blocks with Block Switching", "Blocks with Coupling", "Blocks with Rematrixing", "Blocks with Spectral Extension"], stream.CategorySeries.Select(s => s.Name));
         Assert.Equal(GraphConcept.CodedBandwidth, stream.CategorySeries[3].Concept);
         Assert.All(stream.CategorySeries, s => Assert.Equal(0, s.ValuesPerUnit));
         Assert.Equal([6, 6, 3, 2, 1, 6], Enumerable.Range(0, 6).Select(stream.CategorySeries[0].ValueCount));
@@ -231,7 +231,7 @@ public class Ac3CodingSeriesTests
     {
         // Each configuration of the dependent substreams is a stream of its own, so the four program frames are four streams of one unit each.
         IReadOnlyList<StreamInfo> streams = Fixtures.AnalyzeMpeg("ac3/coding-eac3-dependent.eac3").Streams;
-        CategorySeries[] rematrixing = [.. streams.Select(stream => stream.CategorySeries.Single(s => s.Name == "Blocks With Rematrixing"))];
+        CategorySeries[] rematrixing = [.. streams.Select(stream => stream.CategorySeries.Single(s => s.Name == "Blocks with Rematrixing"))];
 
         Assert.Equal([12, 6, 1, 12], rematrixing.Select(s => s.ValueCount(0)));
         Assert.Equal(31, rematrixing.Sum(s => s.Total));
@@ -252,12 +252,12 @@ public class Ac3CodingSeriesTests
         {
             StreamInfo stream = report.Streams[i];
             Node statistics = StatisticsOf(report, stream);
-            Assert.Equal(["Blocks With Block Switching", "Blocks With Coupling", "Blocks With Rematrixing"], stream.CategorySeries.Select(s => s.Name));
+            Assert.Equal(["Blocks with Block Switching", "Blocks with Coupling", "Blocks with Rematrixing"], stream.CategorySeries.Select(s => s.Name));
             // The AC-3 stream has the fixed layout of six, the E-AC-3 streams a variable one.
             Assert.All(stream.CategorySeries, s => Assert.Equal(i == 1 ? 6 : 0, s.ValuesPerUnit));
             Assert.All(stream.CategorySeries, s => Assert.Equal(expected[i], Enumerable.Range(0, expected[i].Length).Select(s.ValueCount)));
             Assert.All(stream.CategorySeries, s => Assert.Equal(CountOf(Child(statistics, "Audio Blocks Read")!), s.Total));
-            Assert.Equal(CountOf(Child(statistics, "Blocks With Block Switching")!), stream.CategorySeries[0].Counts[0]);
+            Assert.Equal(CountOf(Child(statistics, "Blocks with Block Switching")!), stream.CategorySeries[0].Counts[0]);
             switched[i] = stream.CategorySeries[0].Counts[0];
         }
 

@@ -126,11 +126,11 @@ internal static class Metadata
         node.Add(unknown("Maximum Frame Size", 11, 3, info.MaxFrameSize, Explain.MaxFrameSize));
         node.Add(map.Bits("Sample Rate", (4 + 10) * 8, ((4 + 10) * 8) + 20, NodeValue.Integer(info.SampleRate, "Hz"), Explain.StreamInfoSampleRate, Topics.StreamInfo));
         node.Add(map.Bits("Channels", ((4 + 12) * 8) + 4, ((4 + 12) * 8) + 7, NodeValue.Integer(info.Channels, "channels"), Explain.StreamInfoChannels, Topics.StreamInfo));
-        node.Add(map.Bits("Bits Per Sample", ((4 + 12) * 8) + 7, ((4 + 13) * 8) + 4, NodeValue.Integer(info.BitsPerSample, "bits"), Explain.StreamInfoBits, Topics.StreamInfo));
+        node.Add(map.Bits("Bits per Sample", ((4 + 12) * 8) + 7, ((4 + 13) * 8) + 4, NodeValue.Integer(info.BitsPerSample, "bits"), Explain.StreamInfoBits, Topics.StreamInfo));
         node.Add(map.Bits("Total Samples", ((4 + 13) * 8) + 4, (4 + 18) * 8, info.TotalSamples == 0 ? "unknown" : NodeValue.Integer(info.TotalSamples, "samples"),
             info.TotalSamples == 0 ? Explain.TotalSamplesUnknown : Explain.TotalSamples, Topics.StreamInfo));
         bool isZero = StreamInfoBlock.IsMd5Unknown(body);
-        Node md5 = node.Add(map.Bytes("MD5 Signature", 4 + StreamInfoBlock.Md5Offset, StreamInfoBlock.Md5Length, isZero ? "not stored" : Convert.ToHexStringLower(StreamInfoBlock.Md5(body)),
+        Node md5 = node.Add(map.Bytes("MD5 Checksum", 4 + StreamInfoBlock.Md5Offset, StreamInfoBlock.Md5Length, isZero ? "not stored" : Convert.ToHexStringLower(StreamInfoBlock.Md5(body)),
             isZero ? Explain.Md5NotStored : Explain.Md5, Topics.Verification));
         if (index == 0)
         {

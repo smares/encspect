@@ -570,28 +570,28 @@ internal sealed class Program(Ac3Analysis.ProgramKey key, int firstFrame)
             Add("Bit Stream Mode", string.Join("; ", _bsmods.Select(b => $"{b} ({Ac3Names.ServiceType(b, key.Acmod)})")), Explain.StatBsmod);
         }
 
-        CompressionAnchor = Add("Frames With Compression Gain", NodeValue.Integer(CompressionFrames, "frames", "frame"), Explain.StatCompression, Topics.DialogueNormalization);
+        CompressionAnchor = Add("Frames with Compression Gain", NodeValue.Integer(CompressionFrames, "frames", "frame"), Explain.StatCompression, Topics.DialogueNormalization);
         Add("Failed Frame Checksums", NodeValue.Integer(CrcErrors, "frames", "frame"), Explain.StatCrcErrors, Topics.Crc);
         Add("Audio Blocks", Blocked(Blocks), Explain.StatBlocks, Topics.AudioBlocks);
         Add("Audio Blocks Read", Blocked(BlocksRead), Explain.StatBlocksRead, Topics.AudioBlocks);
         if (BlocksRead > 0)
         {
-            switching = Add("Blocks With Block Switching", Blocked(BlockSwitching), Explain.StatBlockSwitching, Topics.AudioBlocks);
-            DrcAnchor = Add("Blocks With Dynamic Range Gain", Blocked(DynamicRange), Explain.StatDynamicRange, Topics.DialogueNormalization);
+            switching = Add("Blocks with Block Switching", Blocked(BlockSwitching), Explain.StatBlockSwitching, Topics.AudioBlocks);
+            DrcAnchor = Add("Blocks with Dynamic Range Gain", Blocked(DynamicRange), Explain.StatDynamicRange, Topics.DialogueNormalization);
             if (key.Acmod >= 2)
             {
-                coupling = Add("Blocks With Coupling", Blocked(Coupling), Explain.StatCoupling, Topics.Coupling);
+                coupling = Add("Blocks with Coupling", Blocked(Coupling), Explain.StatCoupling, Topics.Coupling);
             }
 
             if (key.Acmod == 2)
             {
-                rematrixing = Add("Blocks With Rematrixing", Blocked(Rematrixing), Explain.StatRematrixing, Topics.Rematrixing);
+                rematrixing = Add("Blocks with Rematrixing", Blocked(Rematrixing), Explain.StatRematrixing, Topics.Rematrixing);
                 Add("Bands Coded as Sum/Difference", $"{RematrixedBands} of {RematrixingBands}", Explain.StatRematrixedBands, Topics.Rematrixing);
             }
 
             if (key.IsEac3)
             {
-                spectral = Add("Blocks With Spectral Extension", Blocked(SpectralExtension), Explain.StatSpectralExtension, Topics.SpectralExtension);
+                spectral = Add("Blocks with Spectral Extension", Blocked(SpectralExtension), Explain.StatSpectralExtension, Topics.SpectralExtension);
                 if (Recorder.FirstExtension is { } extension)
                 {
                     int copyStart = Recorder.ExtensionHertz(extension.CopyStart), begin = Recorder.ExtensionHertz(extension.Begin), end = Recorder.ExtensionHertz(extension.End);
@@ -600,7 +600,7 @@ internal sealed class Program(Ac3Analysis.ProgramKey key, int firstFrame)
                 }
             }
 
-            Add("Blocks With Delta Bit Allocation", Blocked(DeltaBitAllocation), Explain.StatDeltaBitAllocation, Topics.AudioBlocks);
+            Add("Blocks with Delta Bit Allocation", Blocked(DeltaBitAllocation), Explain.StatDeltaBitAllocation, Topics.AudioBlocks);
             Node strategies = Add("Exponent Strategies", NodeValue.Integer(_strategies.Sum(), "exponent sets", "exponent set"), Explain.StatExponentStrategies, Topics.AudioBlocks);
             string[] names = ["D15", "D25", "D45", "Reuse"];
             for (int i = 0; i < 4; i++)
@@ -623,8 +623,8 @@ internal sealed class Program(Ac3Analysis.ProgramKey key, int firstFrame)
         if (EmdfContainers > 0 || ExtensionFrames > 0)
         {
             Add("EMDF Containers", NodeValue.Integer(EmdfContainers, "containers", "container"), Explain.StatEmdfContainers, Topics.ObjectAudio);
-            Add("Frames With Object Audio", NodeValue.Integer(JocFrames, "frames", "frame"), Explain.StatObjectAudioFrames, Topics.ObjectAudio);
-            Add("Frames With Extension Type A", NodeValue.Integer(ExtensionFrames, "frames", "frame"), Explain.StatExtensionFrames, Topics.ObjectAudio);
+            Add("Frames with Object Audio", NodeValue.Integer(JocFrames, "frames", "frame"), Explain.StatObjectAudioFrames, Topics.ObjectAudio);
+            Add("Frames with Extension Type A", NodeValue.Integer(ExtensionFrames, "frames", "frame"), Explain.StatExtensionFrames, Topics.ObjectAudio);
             if (MaxObjects > 0)
             {
                 Add("JOC Object Count", Range(MinObjects, MaxObjects, "objects", "object"), Explain.StatObjectCount, Topics.ObjectAudio);

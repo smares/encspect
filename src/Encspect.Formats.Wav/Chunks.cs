@@ -60,7 +60,7 @@ internal sealed record ChunkSpec(string? Name, string Description, string? Topic
         ["ICRD"] = "Creation Date",
         ["ICRP"] = "Cropped",
         ["IDIM"] = "Dimensions",
-        ["IDPI"] = "Dots Per Inch",
+        ["IDPI"] = "Dots per Inch",
         ["IENG"] = "Engineer",
         ["IGNR"] = "Genre",
         ["IKEY"] = "Keywords",

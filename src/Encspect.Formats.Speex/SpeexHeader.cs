@@ -65,7 +65,7 @@ internal sealed record SpeexHeader(string Version, int VersionId, int HeaderSize
         header.Add(Node.FromMapped("Bitrate", packet, 52, 56, Bitrate == -1 ? "-1 (not given)" : NodeValue.Integer(Bitrate, "bps"), description: Explain.Bitrate));
         header.Add(Node.FromMapped("Frame Size", packet, 56, 60, NodeValue.Integer(FrameSize, "samples", "sample"), description: Explain.FrameSize));
         header.Add(Node.FromMapped("IsVbr", packet, 60, 64, Vbr is 0 or 1 ? NodeValue.Boolean(Vbr == 1) : NodeValue.Integer(Vbr), description: Explain.IsVbr, topic: Topics.BitrateModes));
-        header.Add(Node.FromMapped("Frames Per Packet", packet, 64, 68, NodeValue.Integer(FramesPerPacket), description: Explain.FramesPerPacket));
+        header.Add(Node.FromMapped("Frames per Packet", packet, 64, 68, NodeValue.Integer(FramesPerPacket), description: Explain.FramesPerPacket));
         header.Add(Node.FromMapped("Extra Headers", packet, 68, 72, NodeValue.Integer(ExtraHeaders), description: Explain.ExtraHeaders));
         header.Add(Node.FromMapped("Reserved 1", packet, 72, 76, NodeValue.Integer(Reserved1), description: Explain.Reserved));
         header.Add(Node.FromMapped("Reserved 2", packet, 76, 80, NodeValue.Integer(Reserved2), description: Explain.Reserved));

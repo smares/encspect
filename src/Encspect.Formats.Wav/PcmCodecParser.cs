@@ -51,7 +51,7 @@ public sealed class PcmCodecParser : ICodecParser
             statistics.Add(Cover("Channel Layout", ChannelLayouts.Describe(layout), Explain.StatLayout, Topics.ChannelLayouts));
         }
 
-        statistics.Add(Cover("Bits Per Sample", NodeValue.Integer(coding.ContainerBits, "bits", "bit"), Explain.StatBits, Topics.PcmSamples));
+        statistics.Add(Cover("Bits per Sample", NodeValue.Integer(coding.ContainerBits, "bits", "bit"), Explain.StatBits, Topics.PcmSamples));
         statistics.Add(Cover("Sample Format", SampleFormat(coding), Explain.StatSampleFormat, Topics.PcmSamples));
         statistics.Add(Cover("Byte Order", coding.IsBigEndian ? "big-endian" : "little-endian", Explain.PcmByteOrder, Topics.PcmSamples));
         if (bitrate is not null)

@@ -308,7 +308,7 @@ internal static partial class Summary
 
         if (bits is { } sampleBits)
         {
-            statistics.Add(Cover3("Bits Per Sample", NodeValue.Integer(sampleBits, "bits", "bit"), isDsd ? Explain.StatBitsDsd : Explain.StatBits));
+            statistics.Add(Cover3("Bits per Sample", NodeValue.Integer(sampleBits, "bits", "bit"), isDsd ? Explain.StatBitsDsd : Explain.StatBits));
         }
 
         statistics.Add(cover("IsLossless", NodeValue.Boolean(isLossless), Explain.StatIsLossless, Topics.Hybrid));

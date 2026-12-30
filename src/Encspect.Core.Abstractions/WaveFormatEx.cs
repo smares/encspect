@@ -113,10 +113,10 @@ public sealed record WaveFormatEx
         parent.Add(node);
         node.Add(Node.FromMapped("Format Tag", data, 0, 2, NodeValue.Text(WaveFormatNames.Show(Tag)), description: Descriptions.FormatTag, topic: Topic));
         node.Add(Node.FromMapped("Channels", data, 2, 4, NodeValue.Integer(Channels), description: Descriptions.Channels));
-        node.Add(Node.FromMapped("Samples Per Second", data, 4, 8, NodeValue.Integer(SampleRate, "Hz"), description: Descriptions.SamplesPerSecond));
-        node.Add(Node.FromMapped("Average Bytes Per Second", data, 8, 12, NodeValue.Integer(BytesPerSecond, "bytes/s"), description: Descriptions.AverageBytesPerSecond));
+        node.Add(Node.FromMapped("Samples per Second", data, 4, 8, NodeValue.Integer(SampleRate, "Hz"), description: Descriptions.SamplesPerSecond));
+        node.Add(Node.FromMapped("Average Bytes per Second", data, 8, 12, NodeValue.Integer(BytesPerSecond, "bytes/s"), description: Descriptions.AverageBytesPerSecond));
         node.Add(Node.FromMapped("Block Alignment", data, 12, 14, NodeValue.Integer(BlockAlign, "bytes", "byte"), description: Descriptions.BlockAlignment));
-        node.Add(Node.FromMapped("Bits Per Sample", data, 14, 16, NodeValue.Integer(Bits, "bits", "bit"), description: Descriptions.BitsPerSample));
+        node.Add(Node.FromMapped("Bits per Sample", data, 14, 16, NodeValue.Integer(Bits, "bits", "bit"), description: Descriptions.BitsPerSample));
         codecSpecific = null;
         if (StatedExtraSize is not { } stated)
         {
@@ -131,7 +131,7 @@ public sealed record WaveFormatEx
         node.Add(Node.FromMapped("Codec Specific Data Size", data, 16, 18, NodeValue.Integer(stated, "bytes", "byte"), description: Descriptions.CodecSpecificDataSize, topic: Topic));
         if (ValidBits is { } valid && ChannelMask is { } mask && SubFormat is { } sub)
         {
-            node.Add(Node.FromMapped("Valid Bits Per Sample", data, 18, 20, NodeValue.Integer(valid, "bits", "bit"), description: Descriptions.ValidBitsPerSample));
+            node.Add(Node.FromMapped("Valid Bits per Sample", data, 18, 20, NodeValue.Integer(valid, "bits", "bit"), description: Descriptions.ValidBitsPerSample));
             node.Add(Node.FromMapped("Channel Mask", data, 20, 24, NodeValue.Hex(mask, 8), description: Descriptions.ChannelMask, topic: "channel-layouts"));
             string? known = WaveFormatRoutes.TagOfSubFormat(sub) is { } tag ? WaveFormatNames.NameOf(tag) ?? "unlisted coding"
                 : WaveFormatRoutes.BFormatTagOfSubFormat(sub) is { } b ? $"Ambisonic B-format {WaveFormatNames.NameOf(b)}" : WaveFormatRoutes.NamedSubFormat(sub)?.Name;

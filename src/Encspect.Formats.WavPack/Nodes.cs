@@ -161,7 +161,7 @@ internal static partial class Nodes
         Node Bits(string name, int first, int last, NodeValue value, string description, string? topic = null) =>
             Node.FromBits(name, offset, first, last, value, NodeKind.Detail, description, topic, BitOrder.LeastSignificantFirst);
 
-        flags.Add(Bits("Bytes Per Sample", 0, 2, NodeValue.Integer(h.BytesPerSample, "bytes", "byte"), Explain.BytesPerSample));
+        flags.Add(Bits("Bytes per Sample", 0, 2, NodeValue.Integer(h.BytesPerSample, "bytes", "byte"), Explain.BytesPerSample));
         flags.Add(Bit("IsMono", 2, Explain.IsMono));
         flags.Add(Bit("IsHybrid", 3, Explain.IsHybrid, Topics.Hybrid));
         flags.Add(Bit("UsesJointStereo", 4, Explain.UsesJointStereo, Topics.MidSideStereo));

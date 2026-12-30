@@ -114,7 +114,7 @@ internal sealed class StreamFigures(int sampleRate)
                 }
             }
 
-            _switching ??= new CategorySeriesBuilder("Subframes With Block Switching", BlockSwitchingCategories, "subframe", 0, concept: GraphConcept.BlockSwitching);
+            _switching ??= new CategorySeriesBuilder("Subframes with Block Switching", BlockSwitchingCategories, "subframe", 0, concept: GraphConcept.BlockSwitching);
             while (_switching.Count < _points.Count)
             {
                 _switching.Add(ReadOnlySpan<byte>.Empty);

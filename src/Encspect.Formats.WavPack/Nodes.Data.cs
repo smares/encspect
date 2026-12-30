@@ -373,7 +373,7 @@ internal static partial class Nodes
 
         if (length >= 4)
         {
-            data.Add(Field(at + 3, 1, "Channels In Layout", NodeValue.Integer(config.LayoutChannels, "channels", "channel"), Explain.LayoutChannels, Topics.Channels));
+            data.Add(Field(at + 3, 1, "Channels in Layout", NodeValue.Integer(config.LayoutChannels, "channels", "channel"), Explain.LayoutChannels, Topics.Channels));
         }
 
         if (length > 4)
@@ -483,10 +483,10 @@ internal static partial class Nodes
         chunk.Add(Field(at + 4, 4, "Sample Rate", NodeValue.Integer(BinaryPrimitives.ReadUInt32LittleEndian(f[4..]), "Hz"), Explain.WaveSampleRate, Topics.Wrapper));
         chunk.Add(Field(at + 8, 4, "Byte Rate", NodeValue.Integer(BinaryPrimitives.ReadUInt32LittleEndian(f[8..]), "bytes/s"), Explain.WaveByteRate, Topics.Wrapper));
         chunk.Add(Field(at + 12, 2, "Block Align", NodeValue.Integer(BinaryPrimitives.ReadUInt16LittleEndian(f[12..]), "bytes", "byte"), Explain.WaveBlockAlign, Topics.Wrapper));
-        chunk.Add(Field(at + 14, 2, "Bits Per Sample", NodeValue.Integer(BinaryPrimitives.ReadUInt16LittleEndian(f[14..]), "bits", "bit"), Explain.WaveBits, Topics.Wrapper));
+        chunk.Add(Field(at + 14, 2, "Bits per Sample", NodeValue.Integer(BinaryPrimitives.ReadUInt16LittleEndian(f[14..]), "bits", "bit"), Explain.WaveBits, Topics.Wrapper));
         if (tag == 0xFFFE && f.Length >= 40 && size >= 40)
         {
-            chunk.Add(Field(at + 18, 2, "Valid Bits Per Sample", NodeValue.Integer(BinaryPrimitives.ReadUInt16LittleEndian(f[18..]), "bits", "bit"), Explain.WaveValidBits, Topics.Wrapper));
+            chunk.Add(Field(at + 18, 2, "Valid Bits per Sample", NodeValue.Integer(BinaryPrimitives.ReadUInt16LittleEndian(f[18..]), "bits", "bit"), Explain.WaveValidBits, Topics.Wrapper));
             chunk.Add(Field(at + 20, 4, "Channel Mask", NodeValue.Hex(BinaryPrimitives.ReadUInt32LittleEndian(f[20..]), 8), Explain.WaveChannelMask, Topics.Channels));
             ushort subFormat = BinaryPrimitives.ReadUInt16LittleEndian(f[24..]);
             chunk.Add(Field(at + 24, 16, "Sub-format", subFormat switch { 1 => "PCM", 3 => "IEEE float", _ => $"0x{subFormat:X4}" }, Explain.WaveSubFormat, Topics.Wrapper));

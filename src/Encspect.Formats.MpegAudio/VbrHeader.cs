@@ -979,7 +979,7 @@ internal sealed class VbrHeader
         node.Add(Field("TOC Entries", 14, 2, NodeValue.Integer(UInt16At(p + 14)), Explain.VbriTocEntries));
         node.Add(Field("TOC Scale", 16, 2, NodeValue.Integer(scale), Explain.VbriTocScale));
         node.Add(Field("TOC Entry Size", 18, 2, NodeValue.Integer(entrySize, "bytes"), Explain.VbriEntrySize));
-        node.Add(Field("Frames Per TOC Entry", 20, 2, NodeValue.Integer(UInt16At(p + 20)), Explain.VbriFramesPerEntry));
+        node.Add(Field("Frames per TOC Entry", 20, 2, NodeValue.Integer(UInt16At(p + 20)), Explain.VbriFramesPerEntry));
         int count = entrySize is >= 1 and <= 4 ? TocLength / entrySize : 0;
         Node toc = node.Add(new Node("TOC", frameOffset + TocOffset, TocLength, NodeValue.Integer(count, "entries")) { Description = Explain.VbriToc });
         for (int i = 0; i < count; i++)

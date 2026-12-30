@@ -249,7 +249,7 @@ internal static class Summary
 
         if (bits is not null)
         {
-            statistics.Add(Cover("Bits Per Sample", NodeValue.Integer(bits.Value, "bits", "bit"), Explain.StatBits, Topics.PcmSamples));
+            statistics.Add(Cover("Bits per Sample", NodeValue.Integer(bits.Value, "bits", "bit"), Explain.StatBits, Topics.PcmSamples));
         }
 
         if (type is { IsLinear: true })

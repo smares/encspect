@@ -336,12 +336,12 @@ internal static class DataChunks
         {
             if (bits is not null)
             {
-                statistics.Add(Cover("Bits Per Sample", NodeValue.Integer(bits.Value, "bits", "bit"), Explain.StatBits, Topics.PcmSamples));
+                statistics.Add(Cover("Bits per Sample", NodeValue.Integer(bits.Value, "bits", "bit"), Explain.StatBits, Topics.PcmSamples));
             }
 
             if (format.Bits != bits && format.Bits > 0)
             {
-                statistics.Add(Cover("Container Bits Per Sample", NodeValue.Integer(format.Bits, "bits", "bit"), Explain.StatContainerBits, Topics.Extensible));
+                statistics.Add(Cover("Container Bits per Sample", NodeValue.Integer(format.Bits, "bits", "bit"), Explain.StatContainerBits, Topics.Extensible));
             }
 
             statistics.Add(Cover("Sample Format", SampleFormat(coding, format.Bits), Explain.StatSampleFormat, Topics.PcmSamples));

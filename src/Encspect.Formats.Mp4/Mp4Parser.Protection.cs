@@ -107,7 +107,7 @@ public sealed partial class Mp4Parser
 
         int isProtected = f.U8(node, "Default IsProtected", Explain.DefaultIsProtected);
         node.Children[^1].Value = isProtected <= 1 ? NodeValue.Boolean(isProtected == 1) : NodeValue.Integer(isProtected);
-        int ivSize = f.U8(node, "Default Per Sample IV Size", Explain.DefaultIvSize, unit: "bytes");
+        int ivSize = f.U8(node, "Default per Sample IV Size", Explain.DefaultIvSize, unit: "bytes");
         long kidAt = f.Position;
         byte[] kid = f.TakeBytes(16);
         node.Add(new Node("Default KID", kidAt, 16, ProtectionSystems.Text(ProtectionSystems.FromBytes(kid))) { Description = Explain.DefaultKid });

@@ -100,7 +100,7 @@ internal static class LosslessReport
 
         Add("Frames Spanning Packets", NodeValue.Integer(reader.SpanningFrames), ProExplain.StatFramesSpanningPackets, Topics.WmaPackets);
         Add("Most Frames in a Packet", NodeValue.Integer(reader.MostFramesInPacket), ProExplain.StatMostFramesInPacket, Topics.WmaPackets);
-        Add("Has Length Prefix", NodeValue.Boolean(p.HasLengthPrefix), ProExplain.StatHasLengthPrefix, Topics.WmaPackets);
+        Add("HasLengthPrefix", NodeValue.Boolean(p.HasLengthPrefix), ProExplain.StatHasLengthPrefix, Topics.WmaPackets);
         Add("Most Subframes in a Frame", NodeValue.Integer(p.MaxSubframes), ProExplain.StatMostSubframes, Topics.WmaSubframes);
         Add("Subframes", NodeValue.Integer(tally.Subframes), ProExplain.StatSubframes, Topics.WmaSubframes);
         Node sizeNode = Add("Subframe Sizes", NodeValue.Integer(tally.Sizes.Count(n => n > 0), "sizes", "size"), ProExplain.StatSubframeSizes, Topics.WmaSubframes);

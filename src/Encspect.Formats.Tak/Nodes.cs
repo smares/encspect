@@ -103,7 +103,7 @@ internal static class Nodes
         node.Add(Bits("Samples", at, 14, 49, NodeValue.Integer(info.Samples, "samples", "sample"), Explain.SampleCount));
         node.Add(Bits("Data Type", at, 49, 52, info.DataType == 0 ? "PCM" : $"reserved ({info.DataType})", Explain.DataType));
         node.Add(Bits("Sample Rate", at, 52, 70, NodeValue.Integer(info.SampleRate, "Hz"), Explain.SampleRate));
-        node.Add(Bits("Bits Per Sample", at, 70, 75, NodeValue.Integer(info.BitsPerSample, "bits", "bit"), Explain.BitsPerSample));
+        node.Add(Bits("Bits per Sample", at, 70, 75, NodeValue.Integer(info.BitsPerSample, "bits", "bit"), Explain.BitsPerSample));
         node.Add(Bits("Channels", at, 75, 79, NodeValue.Integer(info.Channels, "channels", "channel"), Explain.Channels));
         node.Add(Bits("HasExtension", at, 79, 80, NodeValue.Boolean(info.HasExtension), Explain.HasExtension));
         if (!info.HasExtension)
@@ -111,7 +111,7 @@ internal static class Nodes
             return;
         }
 
-        node.Add(Bits("Valid Bits Per Sample", at, 80, 85, NodeValue.Integer(info.ValidBitsPerSample, "bits", "bit"), Explain.ValidBits));
+        node.Add(Bits("Valid Bits per Sample", at, 80, 85, NodeValue.Integer(info.ValidBitsPerSample, "bits", "bit"), Explain.ValidBits));
         node.Add(Bits("HasSpeakerAssignment", at, 85, 86, NodeValue.Boolean(info.HasSpeakerAssignment), Explain.HasSpeakerAssignment));
         if (!info.HasSpeakerAssignment)
         {

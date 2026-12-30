@@ -216,10 +216,10 @@ internal static class Nodes
         node.Add("Compression Level", at, 2, $"{ApeHeader.LevelName(h.CompressionLevel)} ({h.CompressionLevel})", Explain.CompressionLevel, Topics.Prediction);
         node.Add("Format Flags", at + 2, 2, NodeValue.Hex((long)h.Flags, 4), Explain.FormatFlags, Topics.File);
         node.Add("Format Flags Set", at + 2, 2, FlagNames(h.Flags), Explain.FormatFlagNames, Topics.File);
-        node.Add("Blocks Per Frame", at + 4, 4, NodeValue.Integer(h.BlocksPerFrame, "samples", "sample"), Explain.BlocksPerFrame, Topics.Frames);
+        node.Add("Blocks per Frame", at + 4, 4, NodeValue.Integer(h.BlocksPerFrame, "samples", "sample"), Explain.BlocksPerFrame, Topics.Frames);
         node.Add("Final Frame Blocks", at + 8, 4, NodeValue.Integer(h.FinalFrameBlocks, "samples", "sample"), Explain.FinalFrameBlocks, Topics.Frames);
         node.Add("Total Frames", at + 12, 4, NodeValue.Integer(h.TotalFrames, "frames", "frame"), Explain.TotalFrames, Topics.Frames);
-        node.Add("Bits Per Sample", at + 16, 2, NodeValue.Integer(h.BitsPerSample, "bits"), Explain.BitsPerSample);
+        node.Add("Bits per Sample", at + 16, 2, NodeValue.Integer(h.BitsPerSample, "bits"), Explain.BitsPerSample);
         node.Add("Channels", at + 18, 2, NodeValue.Integer(h.Channels, "channels", "channel"), Explain.Channels, Topics.MidSideStereo);
         node.Add("Sample Rate", at + 20, 4, NodeValue.Integer(h.SampleRate, "Hz"), Explain.SampleRate);
         return node;

@@ -198,10 +198,10 @@ public class AsfFixtureTests
             Node node = properties.First(p => p.Children.Single(c => c.Name == "Flags").Children.Single(c => c.Name == "Stream Number").Value?.AsInteger() == entry.GetProperty("number").GetInt32());
             Node format = node.Children.Single(c => c.Name == "Type-Specific Data");
             Assert.Equal(entry.GetProperty("channels").GetInt32(), (int)format.Children.Single(c => c.Name == "Channels").Value!.AsInteger()!);
-            Assert.Equal(entry.GetProperty("rate").GetInt32(), (int)format.Children.Single(c => c.Name == "Samples Per Second").Value!.AsInteger()!);
-            Assert.Equal(entry.GetProperty("avg_bytes").GetInt32(), (int)format.Children.Single(c => c.Name == "Average Bytes Per Second").Value!.AsInteger()!);
+            Assert.Equal(entry.GetProperty("rate").GetInt32(), (int)format.Children.Single(c => c.Name == "Samples per Second").Value!.AsInteger()!);
+            Assert.Equal(entry.GetProperty("avg_bytes").GetInt32(), (int)format.Children.Single(c => c.Name == "Average Bytes per Second").Value!.AsInteger()!);
             Assert.Equal(entry.GetProperty("block_align").GetInt32(), (int)format.Children.Single(c => c.Name == "Block Alignment").Value!.AsInteger()!);
-            Assert.Equal(entry.GetProperty("bits").GetInt32(), (int)format.Children.Single(c => c.Name == "Bits Per Sample").Value!.AsInteger()!);
+            Assert.Equal(entry.GetProperty("bits").GetInt32(), (int)format.Children.Single(c => c.Name == "Bits per Sample").Value!.AsInteger()!);
             Assert.StartsWith($"0x{entry.GetProperty("tag").GetInt32():X4}", format.Children.Single(c => c.Name == "Format Tag").Value!.ToString(), StringComparison.Ordinal);
             if (entry.GetProperty("tag").GetInt32() != 0xFFFE && entry.TryGetProperty("codec_data", out JsonElement codec) && codec.GetString()!.Length > 0)
             {

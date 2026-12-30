@@ -46,10 +46,10 @@ public class WavFixtureTests
         const string name = "wav/external-pcm-s16-stereo-44100.wav";
         Assert.Equal("0x0001 (PCM)", Text(name, "RIFF/Format Chunk/Format Tag"));
         Assert.Equal(2, Field(name, "RIFF/Format Chunk/Channels").Value?.AsInteger());
-        Assert.Equal(44100, Field(name, "RIFF/Format Chunk/Samples Per Second").Value?.AsInteger());
-        Assert.Equal(176400, Field(name, "RIFF/Format Chunk/Average Bytes Per Second").Value?.AsInteger());
+        Assert.Equal(44100, Field(name, "RIFF/Format Chunk/Samples per Second").Value?.AsInteger());
+        Assert.Equal(176400, Field(name, "RIFF/Format Chunk/Average Bytes per Second").Value?.AsInteger());
         Assert.Equal(4, Field(name, "RIFF/Format Chunk/Block Alignment").Value?.AsInteger());
-        Assert.Equal(16, Field(name, "RIFF/Format Chunk/Bits Per Sample").Value?.AsInteger());
+        Assert.Equal(16, Field(name, "RIFF/Format Chunk/Bits per Sample").Value?.AsInteger());
         Assert.Equal("PCM, 2 channels, 44100 Hz, 16 bits", Text(name, "RIFF/Format Chunk"));
     }
 
@@ -58,7 +58,7 @@ public class WavFixtureTests
     {
         const string name = "wav/external-pcm-s16-5.1-48000.wav";
         Assert.Equal("0xFFFE (extensible)", Text(name, "RIFF/Format Chunk/Format Tag"));
-        Assert.Equal(16, Field(name, "RIFF/Format Chunk/Valid Bits Per Sample").Value?.AsInteger());
+        Assert.Equal(16, Field(name, "RIFF/Format Chunk/Valid Bits per Sample").Value?.AsInteger());
         Node mask = Field(name, "RIFF/Format Chunk/Channel Mask");
         Assert.Equal(0x3FUL, mask.Value?.AsUnsigned());
         Assert.Equal("front left, front right, front center, LFE, back left, back right", mask.Children.Single().Value?.ToString());
@@ -74,7 +74,7 @@ public class WavFixtureTests
         Report report = Fixtures.AnalyzeMpeg("wav/built-pcm-24-bit-extensible-in-32.wav");
         StreamInfo stream = Assert.Single(report.Streams);
         Assert.Equal(24, stream.BitsPerSample);
-        Assert.Equal(32, Fixtures.Resolve(report.Root, "RIFF/Data Chunk/Statistics/Container Bits Per Sample").Single().Value?.AsInteger());
+        Assert.Equal(32, Fixtures.Resolve(report.Root, "RIFF/Data Chunk/Statistics/Container Bits per Sample").Single().Value?.AsInteger());
     }
 
     [Fact]
@@ -122,7 +122,7 @@ public class WavFixtureTests
         const string name = "wav/built-riffx-pcm-16.wav";
         Report report = Fixtures.AnalyzeMpeg(name);
         Assert.Equal("RIFX", report.Root.Children.Single().Name);
-        Assert.Equal(44100, Field(name, "RIFX/Format Chunk/Samples Per Second").Value?.AsInteger());
+        Assert.Equal(44100, Field(name, "RIFX/Format Chunk/Samples per Second").Value?.AsInteger());
         Assert.Equal("big-endian", Text(name, "RIFX/Data Chunk/Statistics/Byte Order"));
         Assert.Equal(20, Assert.Single(report.Streams).Samples * 2);
     }
@@ -265,7 +265,7 @@ public class WavFixtureTests
         Assert.Equal("256, 0", Text(ms, "RIFF/Format Chunk/Coefficients/Coefficient Set 0"));
         Assert.Equal("460, -208", Text(ms, "RIFF/Format Chunk/Coefficients/Coefficient Set 5"));
         const string ima = "wav/external-adpcm-ima.wav";
-        Assert.Equal(1017, Field(ima, "RIFF/Format Chunk/Samples Per Block").Value?.AsInteger());
+        Assert.Equal(1017, Field(ima, "RIFF/Format Chunk/Samples per Block").Value?.AsInteger());
         const string mp3 = "wav/external-mp3-in-wav-stereo.wav";
         Assert.Equal("1 (MPEG)", Text(mp3, "RIFF/Format Chunk/Identifier"));
         Assert.Equal(1152, Field(mp3, "RIFF/Format Chunk/Block Size").Value?.AsInteger());
@@ -394,7 +394,7 @@ public class WavFixtureTests
         Assert.Equal("e06d802c-db46-11cf-b4d1-00805f6cbbea (AC-3)", Text("wav/built-extensible-dolby-ac3.wav", "RIFF/Format Chunk/Sub-Format"));
         Assert.Equal("a7fb87af-2d02-42fb-a4d4-05cd93843bdd (E-AC-3)", Text("wav/built-extensible-dolby-digital-plus.wav", "RIFF/Format Chunk/Sub-Format"));
         Assert.Equal("e06d802b-db46-11cf-b4d1-00805f6cbbea (MPEG-2 audio)", Text("wav/built-extensible-mpeg2-audio.wav", "RIFF/Format Chunk/Sub-Format"));
-        Assert.Equal("Samples Per Block", Field("wav/built-extensible-samples-per-block.wav", "RIFF/Format Chunk/Samples Per Block").Name);
+        Assert.Equal("Samples per Block", Field("wav/built-extensible-samples-per-block.wav", "RIFF/Format Chunk/Samples per Block").Name);
     }
 
     [Fact]

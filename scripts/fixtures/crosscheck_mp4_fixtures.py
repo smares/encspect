@@ -852,7 +852,7 @@ def check_mediainfo_pcm(tally, track, node):
         return
     tally.compare("format", track.get("Format"), "PCM")
     statistics = mi.child(node, "Statistics")
-    if mi.value(statistics, "Bits Per Sample") != 8:
+    if mi.value(statistics, "Bits per Sample") != 8:
         tally.compare("byte order", track.get("Format_Settings_Endianness"), "Little" if mi.value(statistics, "Byte Order") == "little-endian" else "Big")
 
 

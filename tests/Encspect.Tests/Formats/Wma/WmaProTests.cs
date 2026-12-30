@@ -144,7 +144,7 @@ public class WmaProTests
         Assert.Equal(83L, WmaStream.Child(subframe, "Quantization Step").Value!.AsInteger());
         Assert.Equal("a new set, step 2", WmaStream.Child(subframe, "Scale Factors (channel 1)").Value!.ToString());
         Assert.Equal("yes, yes", WmaStream.Child(subframe, "Coefficients Sent").Value!.ToString());
-        Assert.True(WmaStream.Child(frame, "Has More Frames").Value!.AsBoolean());
+        Assert.True(WmaStream.Child(frame, "HasMoreFrames").Value!.AsBoolean());
         Assert.Equal(1L, WmaStream.Child(frame, "Frame Padding").Value!.AsInteger());
     }
 
@@ -651,7 +651,7 @@ public class WmaProTests
         CodecContext context = stream.RunPro();
         Node node = WmaStream.StreamNode(context);
         Assert.Empty(context.Findings);
-        Assert.Equal("false", WmaStream.Statistic(node, "Has Length Prefix"));
+        Assert.Equal("false", WmaStream.Statistic(node, "HasLengthPrefix"));
         Assert.Equal(frames.ToString(), WmaStream.Statistic(node, "Frames"));
         Assert.Equal($"{samples} samples", WmaStream.Statistic(node, "Samples"));
         Assert.Equal(WmaStream.Statistic(WmaStream.StreamNode(original.RunPro()), "Trimmed Samples"), WmaStream.Statistic(node, "Trimmed Samples"));
@@ -829,7 +829,7 @@ public class WmaProTests
     private static readonly string[] SourceStatistics =
     [
         "Frames", "Samples", "Trimmed Samples", "Frames Spanning Packets", "Most Subframes in a Frame", "Subframes", "Subframe Sizes", "Channels per Subframe", "Channel Groups",
-        "Bands Transformed", "Frames with a Postprocessing Transform", "Frames With Dynamic Range Gain", "Trimmed Frames", "Subframes with an Extended Header",
+        "Bands Transformed", "Frames with a Postprocessing Transform", "Frames with Dynamic Range Gain", "Trimmed Frames", "Subframes with an Extended Header",
         "Subframes with Vector Counts", "Coded Channel Subframes", "Scale Factors Sent", "Scale Factors as Differences", "Second Coefficient Codebook",
         "Smallest Quantization Step", "Largest Quantization Step", "Non-Zero Coefficients", "Escape-Coded Coefficients",
     ];
@@ -855,7 +855,7 @@ public class WmaProTests
     {
         Node source = Fixtures.AnalyzeMpeg(WmaStream.Pro).Streams[0].Nodes[0];
         Node derived = Fixtures.AnalyzeMpeg("asf/derived-windows-wma10pro-stereo-44k-128-no-length-prefix.asf").Streams[0].Nodes[0];
-        Assert.Equal("false", WmaStream.Statistic(derived, "Has Length Prefix"));
+        Assert.Equal("false", WmaStream.Statistic(derived, "HasLengthPrefix"));
         foreach (string name in SourceStatistics.Where(n => n != "Frames Spanning Packets"))
         {
             Assert.Equal(WmaStream.Statistic(source, name), WmaStream.Statistic(derived, name));
@@ -903,7 +903,7 @@ public class WmaProTests
         Assert.DoesNotContain(context.Findings, f => f.Code == "parse.failed");
         Node node = WmaStream.StreamNode(context);
         Assert.All(WmaStream.Child(node, "Packets").Children, p => Assert.Equal("not read", p.Value!.ToString()));
-        Assert.Equal("false", WmaStream.Statistic(node, "Has Length Prefix"));
+        Assert.Equal("false", WmaStream.Statistic(node, "HasLengthPrefix"));
     }
 
     // More media objects than the reader keeps records for are counted and not read.

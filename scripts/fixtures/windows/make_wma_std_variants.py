@@ -79,7 +79,7 @@ def structure(report):
         raise Unreadable("no statistics")
     values = {c["name"]: c["value"] for c in stats["children"]}
     f = int(values["Frame Length"])
-    reservoir = values["Uses Bit Reservoir"] is True
+    reservoir = values["UsesBitReservoir"] is True
     if "Invalid Frames" in values:
         raise Unreadable("invalid frames")
     superframes = []

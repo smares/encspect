@@ -287,12 +287,12 @@ public sealed partial class OpusParser
 
             if (_redundantFrames > 0)
             {
-                Add(node, "Frames With Redundancy", NodeValue.Integer(_redundantFrames), Explain.RedundantFrames, Topics.OpusModes);
+                Add(node, "Frames with Redundancy", NodeValue.Integer(_redundantFrames), Explain.RedundantFrames, Topics.OpusModes);
             }
 
             if (_emptyFrames > 0)
             {
-                Add(node, "Frames Without Data", NodeValue.Integer(_emptyFrames), Explain.EmptyFrames);
+                Add(node, "Frames without Data", NodeValue.Integer(_emptyFrames), Explain.EmptyFrames);
             }
 
             if (_padding > 0)

@@ -33,7 +33,7 @@ internal sealed class CodingSeries
     private readonly long _sampleRate;
     private readonly UnitCategoryTally _stereo = new("Stereo Coding", StereoCodings, "frame", GraphConcept.StereoCoding);
     private readonly UnitCategoryTally _types = new("Subframe Types", Types, "subframe", GraphConcept.Prediction, isVariable: true);
-    private readonly UnitCategoryTally _wasted = new("Channels With Wasted Bits", Wasted, "channel", GraphConcept.None, isVariable: true);
+    private readonly UnitCategoryTally _wasted = new("Channels with Wasted Bits", Wasted, "channel", GraphConcept.None, isVariable: true);
     private readonly ChunkedList<ushort> _orders = new();
     private readonly ChunkedList<ushort> _precisions = new();
 

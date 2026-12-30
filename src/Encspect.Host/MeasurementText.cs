@@ -352,8 +352,8 @@ public static class MeasurementText
     private static void AddFloatBitDepth(List<MeasurementLine> lines, ChannelLevels stream, IReadOnlyList<ChannelLevels> channels, List<string> names)
     {
         {
-            lines.Add(new MeasurementLine(MeasurementFigure.HasOnly16BitValues, "Has Only 16-Bit Values", YesNo(stream.HasOnly16BitValues, channels.Select(c => c.HasOnly16BitValues), names), HasOnly16BitValuesDescription, BitDepthUsageTopic));
-            lines.Add(new MeasurementLine(MeasurementFigure.HasOnly24BitValues, "Has Only 24-Bit Values", YesNo(stream.HasOnly24BitValues, channels.Select(c => c.HasOnly24BitValues), names), HasOnly24BitValuesDescription, BitDepthUsageTopic));
+            lines.Add(new MeasurementLine(MeasurementFigure.HasOnly16BitValues, "HasOnly16BitValues", YesNo(stream.HasOnly16BitValues, channels.Select(c => c.HasOnly16BitValues), names), HasOnly16BitValuesDescription, BitDepthUsageTopic));
+            lines.Add(new MeasurementLine(MeasurementFigure.HasOnly24BitValues, "HasOnly24BitValues", YesNo(stream.HasOnly24BitValues, channels.Select(c => c.HasOnly24BitValues), names), HasOnly24BitValuesDescription, BitDepthUsageTopic));
         }
     }
 

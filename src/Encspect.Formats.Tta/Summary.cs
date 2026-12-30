@@ -239,7 +239,7 @@ internal static class Summary
 
         if (bits > 0)
         {
-            statistics.Add(Cover3("Bits Per Sample", NodeValue.Integer(bits, "bits", "bit"), Explain.StatBits));
+            statistics.Add(Cover3("Bits per Sample", NodeValue.Integer(bits, "bits", "bit"), Explain.StatBits));
         }
 
         statistics.Add(cover("Verified Frame Checksums", NodeValue.Integer(s.Frames - s.CrcFailures, "frames", "frame"), Explain.StatFrameChecksums, Topics.Crc));

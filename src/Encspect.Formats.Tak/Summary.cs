@@ -197,7 +197,7 @@ internal static class Summary
         if (info.BitsPerSampleCode > 16)
         {
             int value = info.BitsPerSampleCode;
-            s.Findings.Add(Severity.Info, "tak.value-undefined", StreamField("Bits Per Sample"), _ => $"The bits per sample code {value} is outside 0 to 16 (8 to 24 bits).", "sample-bits");
+            s.Findings.Add(Severity.Info, "tak.value-undefined", StreamField("Bits per Sample"), _ => $"The bits per sample code {value} is outside 0 to 16 (8 to 24 bits).", "sample-bits");
         }
 
         if (info.SampleRate > Layout.SampleRateMax)
@@ -210,7 +210,7 @@ internal static class Summary
         {
             int value = info.ValidBitsPerSample;
             int bits = info.BitsPerSample;
-            s.Findings.Add(Severity.Info, "tak.value-undefined", StreamField("Valid Bits Per Sample"), _ => $"The valid bits per sample, {value}, exceed the {bits} bits of a sample.", "valid-bits");
+            s.Findings.Add(Severity.Info, "tak.value-undefined", StreamField("Valid Bits per Sample"), _ => $"The valid bits per sample, {value}, exceed the {bits} bits of a sample.", "valid-bits");
         }
 
         if (r.HasEncoderInfo && r.Evaluation == 3)
@@ -403,10 +403,10 @@ internal static class Summary
         // The stream info's own valid bits wherever its extension is there (more than the container's count as all); the stored WAV header's only where it is not.
         int audioBits = info.HasExtension ? Math.Min(info.ValidBitsPerSample, info.BitsPerSample)
             : r.WaveDataObject?.WavHeader?.Format?.AudioBits(info.BitsPerSample) ?? info.BitsPerSample;
-        statistics.Add(Cover("Bits Per Sample", NodeValue.Integer(audioBits, "bits", "bit"), Explain.StatBits));
+        statistics.Add(Cover("Bits per Sample", NodeValue.Integer(audioBits, "bits", "bit"), Explain.StatBits));
         if (audioBits != info.BitsPerSample)
         {
-            statistics.Add(Cover("Container Bits Per Sample", NodeValue.Integer(info.BitsPerSample, "bits", "bit"), Explain.StatContainerBits));
+            statistics.Add(Cover("Container Bits per Sample", NodeValue.Integer(info.BitsPerSample, "bits", "bit"), Explain.StatContainerBits));
         }
         StreamFigures? figures = frames.Figures is { Units: > 0 } measured ? measured : null;
         double? bitrate;

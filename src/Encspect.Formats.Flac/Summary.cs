@@ -310,7 +310,7 @@ internal static partial class Summary
 
         if (bits > 0)
         {
-            statistics.Add(Cover3("Bits Per Sample", NodeValue.Integer(bits, "bits"), Explain.StatBits));
+            statistics.Add(Cover3("Bits per Sample", NodeValue.Integer(bits, "bits"), Explain.StatBits));
         }
 
         if (s.Frames > 0)
@@ -358,7 +358,7 @@ internal static partial class Summary
                 precisionNode = statistics.Add(cover("Coefficient Precision", s.LpcPrecisionMin == s.LpcPrecisionMax ? NodeValue.Integer(s.LpcPrecisionMin, "bits") : $"{s.LpcPrecisionMin} to {s.LpcPrecisionMax} bits", Explain.StatPrecision, Topics.LinearPrediction));
             }
 
-            wastedNode = statistics.Add(cover("Subframes With Wasted Bits", Share(s.WastedSubframes, s.Subframes), Explain.StatWasted, Topics.WastedBits));
+            wastedNode = statistics.Add(cover("Subframes with Wasted Bits", Share(s.WastedSubframes, s.Subframes), Explain.StatWasted, Topics.WastedBits));
             s.Wasted.AddTo(statistics, cover, Wording, Topics.WastedBits);
             if (s.ResidualSubframes > 0)
             {
@@ -373,7 +373,7 @@ internal static partial class Summary
 
                 statistics.Add(orders);
                 partitionNode = orders;
-                methodNode = statistics.Add(cover("Rice With 5-Bit Parameters", Share(s.Rice2Subframes, s.ResidualSubframes), Explain.StatRice2, Topics.RiceCoding));
+                methodNode = statistics.Add(cover("Rice with 5-Bit Parameters", Share(s.Rice2Subframes, s.ResidualSubframes), Explain.StatRice2, Topics.RiceCoding));
                 escapedNode = statistics.Add(cover("Escaped Partitions", NodeValue.Integer(s.EscapedPartitions, "partitions", "partition"), Explain.EscapedPartitionsStat, Topics.RiceCoding));
             }
         }
@@ -398,7 +398,7 @@ internal static partial class Summary
         if (s.Info is not null)
         {
             bool unknown = StreamInfoBlock.IsMd5Unknown(s.InfoBytes!.Span);
-            statistics.Add(cover("MD5 Signature", unknown ? "not stored" : Convert.ToHexStringLower(StreamInfoBlock.Md5(s.InfoBytes!.Span)), Explain.StatMd5, Topics.Verification));
+            statistics.Add(cover("MD5 Checksum", unknown ? "not stored" : Convert.ToHexStringLower(StreamInfoBlock.Md5(s.InfoBytes!.Span)), Explain.StatMd5, Topics.Verification));
         }
 
         Node Covered(string name, NodeValue? value, string description) => cover(name, value, description, null);

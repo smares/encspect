@@ -67,7 +67,7 @@ internal sealed class ProNodes(StreamData data, ProParameters parameters)
                 case Tag.Postprocessing:
                     long postBits = trace.Get();
                     bool first = trace.Get() != 0;
-                    children.Add(At("Has Postprocessing Transform", cursor, postBits, NodeValue.Boolean(first), ProExplain.PostprocessingTransform));
+                    children.Add(At("HasPostprocessingTransform", cursor, postBits, NodeValue.Boolean(first), ProExplain.PostprocessingTransform));
                     cursor += postBits;
                     break;
                 case Tag.DynamicRange:
@@ -97,7 +97,7 @@ internal sealed class ProNodes(StreamData data, ProParameters parameters)
                     cursor += padding;
                     break;
                 case Tag.Trailer:
-                    children.Add(At("Has More Frames", cursor, 1, NodeValue.Boolean(trace.Get() != 0), ProExplain.MoreFrames));
+                    children.Add(At("HasMoreFrames", cursor, 1, NodeValue.Boolean(trace.Get() != 0), ProExplain.MoreFrames));
                     cursor += 1;
                     break;
                 default:
@@ -334,7 +334,7 @@ internal sealed class ProNodes(StreamData data, ProParameters parameters)
                     cursor += bits;
                     break;
                 case Tag.LosslessBit:
-                    nodes.Add(N("Is Lossless", cursor, 1, NodeValue.Boolean(trace.Get() != 0), ProExplain.LosslessBit, Topics.WmaSubframes));
+                    nodes.Add(N("IsLossless", cursor, 1, NodeValue.Boolean(trace.Get() != 0), ProExplain.LosslessBit, Topics.WmaSubframes));
                     cursor += 1;
                     break;
                 case Tag.LosslessHead:

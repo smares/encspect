@@ -168,7 +168,7 @@ public class UsacDrcFigureTests
 
         Assert.Contains("DRC Sets", names);
         Assert.Contains("Loudness (Stated)", names);
-        Assert.Contains("Units With DRC Gain", names);
+        Assert.Contains("Units with DRC Gain", names);
     }
 
     private static IEnumerable<Node> Flatten(Node n) => new[] { n }.Concat(n.Children.SelectMany(Flatten));

@@ -253,7 +253,7 @@ internal static class Reader
         if (h.BitsPerSample is not (8 or 16 or 24 or 32))
         {
             int bits = h.BitsPerSample;
-            f.Add(Severity.Warning, "monkeys-audio.bits-per-sample", () => Field("Bits Per Sample"), _ =>
+            f.Add(Severity.Warning, "monkeys-audio.bits-per-sample", () => Field("Bits per Sample"), _ =>
                 $"The header states {bits} bits per sample; the encoder writes 8, 16, 24 or 32, and the decoder writes samples of no other size.");
         }
 
@@ -266,7 +266,7 @@ internal static class Reader
         {
             uint stated = h.BlocksPerFrame;
             long maximum = h.MaximumBlocksPerFrame;
-            f.Add(Severity.Warning, "monkeys-audio.blocks-per-frame", () => Field("Blocks Per Frame"), _ =>
+            f.Add(Severity.Warning, "monkeys-audio.blocks-per-frame", () => Field("Blocks per Frame"), _ =>
                 stated == 0 ? "The header states 0 samples in a frame; the SDK refuses such a file." : $"The header states {stated} samples in a frame, more than the {maximum} the SDK accepts at this level.");
         }
 

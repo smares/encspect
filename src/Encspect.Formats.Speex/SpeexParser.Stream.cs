@@ -207,7 +207,7 @@ public sealed partial class SpeexParser
 
             if (header.FramesPerPacket is < 1 or > 10)
             {
-                _findings.Add(Severity.Warning, "speex.frames-per-packet", Field("Frames Per Packet"), _ =>
+                _findings.Add(Severity.Warning, "speex.frames-per-packet", Field("Frames per Packet"), _ =>
                     $"The header gives {Counts.Of(header.FramesPerPacket, "frame", "frames")} per packet; Speex packs 1 to 10.");
             }
 

@@ -54,7 +54,7 @@ internal static class StdReport
             stream.Distribution.AddTo(statistics, (name, value, description) => new Node(name, parent.Offset, parent.Length, value) { Description = description, Topic = Topics.WmaStandard }, "Frame", "Frames", configuration?.IsVbr);
         }
 
-        Add("Uses Bit Reservoir", NodeValue.Boolean(p.UsesBitReservoir), StdText.StatUsesBitReservoir);
+        Add("UsesBitReservoir", NodeValue.Boolean(p.UsesBitReservoir), StdText.StatUsesBitReservoir);
         if (p.UsesBitReservoir)
         {
             Add("Frames per Superframe", NodeValue.Integer(stream.MaxFramesPerSuperframe), StdText.StatFramesPerSuperframe);
@@ -84,8 +84,8 @@ internal static class StdReport
         }
 
         Add("Exponent Coding", p.UsesScaleFactorExponents ? "scale factor codes" : "line spectral pairs", StdText.StatExponentCoding);
-        Add("Uses Variable Block Length", NodeValue.Boolean(p.UsesVariableBlocks), StdText.StatUsesVariableBlockLength);
-        Add("Uses Noise Substitution", NodeValue.Boolean(p.UsesNoiseSubstitution), StdText.StatUsesNoiseSubstitution);
+        Add("UsesVariableBlockLength", NodeValue.Boolean(p.UsesVariableBlocks), StdText.StatUsesVariableBlockLength);
+        Add("UsesNoiseSubstitution", NodeValue.Boolean(p.UsesNoiseSubstitution), StdText.StatUsesNoiseSubstitution);
         Add("Blocks", NodeValue.Integer(totals.Blocks), StdText.StatBlocks);
 
         int seen = totals.BySize.Count(c => c > 0);

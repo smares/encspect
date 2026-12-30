@@ -181,7 +181,7 @@ public sealed record LevelReference(int Level, string Unit);  // hundredths: -23
 - **The value of a frame** is the lowest gain it states, over the core's RANGE and the coefficients of every active asset ([decision 7](#decisions)). This is the rule of [drc-loudness.md](drc-loudness.md#decisions) (decision 3), and a stream without a core gets its series from it.
 - **Revision 2 codes** (7.5.3.4) replace an asset's nuDRCCode, as that clause says; they are read today as nodes, and the lowest of them is the asset's value.
 - **Left out:** nuDRC2ChDmixCode, which applies to the embedded stereo downmix only, and the codes for mixing.
-- **Statistic:** "Frames With Dynamic Range Coefficients" counts a frame with either source, and its description says so.
+- **Statistic:** "Frames with Dynamic Range Coefficients" counts a frame with either source, and its description says so.
 - **Survey:** the row "DRC Gain over time, DTS" of [coding-graphs.md](coding-graphs.md) is extended with the substream in the same change.
 
 ### WMA Professional, later

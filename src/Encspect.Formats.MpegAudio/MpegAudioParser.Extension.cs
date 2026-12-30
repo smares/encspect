@@ -324,7 +324,7 @@ public sealed partial class MpegAudioParser
         }
 
         Node extensionNode = node.Add(new Node("Extension Bitstream", start, length) { Description = Explain.ExtensionStatistics, Topic = Topics.ExtensionBitstream });
-        extensionNode.Add("Frames With an Extension", start, length, NodeValue.Integer(paired, "frames", "frame"), Explain.ExtensionPaired);
+        extensionNode.Add("Frames with an Extension", start, length, NodeValue.Integer(paired, "frames", "frame"), Explain.ExtensionPaired);
         extensionNode.Add("Header-Only Frames", start, length, NodeValue.Integer(headerOnly, "frames", "frame"), Explain.ExtensionHeaderOnly);
         Node size2 = extensionNode.Add(new Node("Extension Frame Size", start, length) { Description = Explain.ExtensionFrameSize });
         size2.Add("Smallest", start, length, NodeValue.Integer(sizes.Keys.First(), "bytes", "byte"), Explain.ExtensionSizeSmallest);

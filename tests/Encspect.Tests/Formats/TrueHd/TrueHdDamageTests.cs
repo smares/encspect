@@ -255,7 +255,7 @@ public class TrueHdDamageTests
 
         static IEnumerable<(Node Node, Node Parent)> Pairs(Node parent) => parent.Children.SelectMany(c => Pairs(c).Prepend((c, parent)));
         (Node Node, Node Parent)[] pairs = [.. Pairs(report.Root)];
-        Assert.Contains(pairs, p => p.Node.Name == "16-Channel Presentation In" && p.Parent.Name == "Extended Substream Info");
+        Assert.Contains(pairs, p => p.Node.Name == "16-Channel Presentation in" && p.Parent.Name == "Extended Substream Info");
         Assert.All(pairs, p => Assert.True(p.Node.Offset >= p.Parent.Offset && p.Node.End <= p.Parent.End, $"{p.Node.Name} is outside {p.Parent.Name}."));
     }
 

@@ -615,7 +615,7 @@ public sealed partial class MpegAudioParser
             AddPatches(range, "Patches", b, start, length);
             if (scan.UsesPatchField && Mp3ProBands.Build(h, rate, 1, out _) is { } alternate)
             {
-                AddPatches(range, "Patches With Patch Field", alternate, start, length);
+                AddPatches(range, "Patches with Patch Field", alternate, start, length);
             }
             sbr.Add("HasHeaderChanges", start, length, NodeValue.Boolean(scan.Headers.Any(x => !x.SameTables(h))), ExplainSbr.StatHeaderChanges);
         }

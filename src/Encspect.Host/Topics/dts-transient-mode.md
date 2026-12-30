@@ -11,4 +11,4 @@ references: ETSI TS 102 114 V1.6.1 (2019-08), 5.5.1 (TMODE, SCALES), 5.6, Annex 
 
 Subbands with no bits allocated and the high-frequency subbands that are vector quantized never have a TMODE, and a subframe of a single subsubframe has none.
 
-**What you see.** The analyzer counts the subframes in which any subband of any channel has TMODE above 0 as "Subframes With Block Switching", beside the subframes read, and graphs it for each subframe. The name follows the other formats; DTS does not switch the transform.
+**What you see.** The analyzer counts the subframes in which any subband of any channel has TMODE above 0 as "Subframes with Block Switching", beside the subframes read, and graphs it for each subframe. The name follows the other formats; DTS does not switch the transform.

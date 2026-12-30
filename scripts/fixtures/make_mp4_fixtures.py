@@ -835,7 +835,7 @@ def quicktime():
     v2 = Box(b"mp4a", bytes(6) + u16(1) + u16(2) + u16(0) + u32(0) + u16(3) + u16(16) + struct.pack(">h", -2) + u16(0) + u32(0x10000) + v2_extra,
              [box("wave", b"", box("frma", b"mp4a"), esds(0x40, lc), terminator)])
     for name, entry, version, fields in [
-        ("quicktime-sound-v1", v1, 1, {STSD + "/Samples Per Packet": "1024", STSD + "/Version": "1"}),
+        ("quicktime-sound-v1", v1, 1, {STSD + "/Samples per Packet": "1024", STSD + "/Version": "1"}),
         ("quicktime-sound-v2", v2, 2, {STSD + "/Audio Sample Rate": "44100.000 Hz", STSD + "/Audio Channels": "2", STSD + "/Version": "2"}),
     ]:
         track = Track(1, samples, 44100, 2, entry)

@@ -165,9 +165,9 @@ internal sealed class AncillaryData
 
         if (gains)
         {
-            GainField(r, "Downmix Gain To 5 Channels");
+            GainField(r, "Downmix Gain to 5 Channels");
             r.Skip(1);
-            GainField(r, "Downmix Gain To 2 Channels");
+            GainField(r, "Downmix Gain to 2 Channels");
             r.Skip(1);
         }
 

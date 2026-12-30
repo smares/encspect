@@ -698,7 +698,7 @@ def build_object_audio():
                     "AC-3/Frame[1]/Audio Block[2]/Skip Field/EMDF Container/Payload[1]/JOC Header/JOC Object Count": "15 objects",
                     "AC-3/Frame[1]/Audio Block[2]/Skip Field/EMDF Container/Protection/Primary Protection Length": "2 (32 bits)",
                     "AC-3/Frame[1]/Audio Block[2]/Skip Field/EMDF Container/Protection/Secondary Protection Length": "1 (8 bits)",
-                    "AC-3/Statistics/Frames With Object Audio": "4 frames",
+                    "AC-3/Statistics/Frames with Object Audio": "4 frames",
                     "AC-3/Statistics/JOC Object Count": "15 objects"},
             crosscheck={"ffprobe": True, "decode": True, "skip_insertion": False,
                         "skip": {"skip_insertion": "The frames already hold skip fields, which the rewrite does not combine with its own."}})

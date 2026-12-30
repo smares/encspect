@@ -233,7 +233,7 @@ internal sealed partial class FileReader
             if (stated is { } statedRate && format.SampleRate != RoundedRate(track.SamplingFrequency) && format.SampleRate != RoundedRate(track.OutputSamplingFrequency))
             {
                 _findings.AddNow(Severity.Warning, "matroska.waveformat-differs",
-                    $"{label} states a sampling frequency of {statedRate.ToString("0.###", CultureInfo.InvariantCulture)} Hz in its Audio element, but its WAVEFORMATEX states {format.SampleRate} Hz; {used}.", wave.Children.First(c => c.Name == "Samples Per Second"));
+                    $"{label} states a sampling frequency of {statedRate.ToString("0.###", CultureInfo.InvariantCulture)} Hz in its Audio element, but its WAVEFORMATEX states {format.SampleRate} Hz; {used}.", wave.Children.First(c => c.Name == "Samples per Second"));
             }
         }
 

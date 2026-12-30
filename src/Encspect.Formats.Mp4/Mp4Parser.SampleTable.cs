@@ -97,10 +97,10 @@ public sealed partial class Mp4Parser
         entry.IsChannelCountBinding = !quickTime && version == 1;
         if (quickTime && version == 1 && f.Remaining >= 16)
         {
-            f.U32(node, "Samples Per Packet", Explain.SamplesPerPacket);
-            f.U32(node, "Bytes Per Packet", Explain.BytesPerPacket);
-            f.U32(node, "Bytes Per Frame", Explain.BytesPerFrame);
-            f.U32(node, "Bytes Per Sample", Explain.BytesPerSample);
+            f.U32(node, "Samples per Packet", Explain.SamplesPerPacket);
+            f.U32(node, "Bytes per Packet", Explain.BytesPerPacket);
+            f.U32(node, "Bytes per Frame", Explain.BytesPerFrame);
+            f.U32(node, "Bytes per Sample", Explain.BytesPerSample);
         }
         else if (quickTime && version == 2 && f.Remaining >= 36)
         {
@@ -111,10 +111,10 @@ public sealed partial class Mp4Parser
             entry.SampleRate = double.IsFinite(rate) ? rate : 0;
             entry.Channels = (int)Math.Min(f.U32(node, "Audio Channels", Explain.AudioChannels), int.MaxValue);
             f.Field(node, "Always 0x7F000000", 4, Explain.AlwaysValue, v => NodeValue.Hex((long)v, 8));
-            uint bits = f.U32(node, "Bits Per Channel", Explain.BitsPerChannel);
+            uint bits = f.U32(node, "Bits per Channel", Explain.BitsPerChannel);
             uint flags = (uint)f.Field(node, "Format Flags", 4, Explain.FormatFlags, v => NodeValue.Hex((long)v, 8));
-            uint bytesPerPacket = f.U32(node, "Bytes Per Audio Packet", Explain.BytesPerAudioPacket);
-            uint framesPerPacket = f.U32(node, "Frames Per Audio Packet", Explain.FramesPerAudioPacket);
+            uint bytesPerPacket = f.U32(node, "Bytes per Audio Packet", Explain.BytesPerAudioPacket);
+            uint framesPerPacket = f.U32(node, "Frames per Audio Packet", Explain.FramesPerAudioPacket);
             entry.LpcmFormat = (flags, bits, bytesPerPacket, framesPerPacket);
         }
 
@@ -253,7 +253,7 @@ public sealed partial class Mp4Parser
                     int flags = (int)body.Field(node, "Flags", 1, Explain.EsFlags, v => NodeValue.Hex((long)v, 2));
                     if ((flags & 0x80) != 0)
                     {
-                        body.U16(node, "Depends On ES ID", Explain.DependsOnEsId);
+                        body.U16(node, "Depends on ES ID", Explain.DependsOnEsId);
                     }
 
                     if ((flags & 0x40) != 0)
@@ -428,7 +428,7 @@ public sealed partial class Mp4Parser
             {
                 var entry = new Node("Entry", at, 12, $"from chunk {first}: {samples} {(samples == 1 ? "sample" : "samples")}, description {description}") { Description = Explain.ChunkEntry };
                 entry.Add(new Node("First Chunk", at, 4, NodeValue.Integer(first)) { Description = Explain.FirstChunk });
-                entry.Add(new Node("Samples Per Chunk", at + 4, 4, NodeValue.Integer(samples)) { Description = Explain.SamplesPerChunk });
+                entry.Add(new Node("Samples per Chunk", at + 4, 4, NodeValue.Integer(samples)) { Description = Explain.SamplesPerChunk });
                 entry.Add(new Node("Sample Description Index", at + 8, 4, NodeValue.Integer(description)) { Description = Explain.SampleDescriptionIndex });
                 node.Add(entry);
             }

@@ -593,10 +593,10 @@ public sealed partial class AsfParser
     {
         ushort tag = f.Word("Format Tag", Explain.FormatTag, v => FormatTagValue(v), Topics.WaveFormat);
         ushort channels = f.Word("Channels", Explain.Channels);
-        uint rate = f.Dword("Samples Per Second", Explain.SamplesPerSecond, "Hz");
-        uint average = f.Dword("Average Bytes Per Second", Explain.AverageBytesPerSecond, "bytes/s");
+        uint rate = f.Dword("Samples per Second", Explain.SamplesPerSecond, "Hz");
+        uint average = f.Dword("Average Bytes per Second", Explain.AverageBytesPerSecond, "bytes/s");
         ushort align = f.Word("Block Alignment", Explain.BlockAlignment, "bytes");
-        ushort bits = f.Word("Bits Per Sample", Explain.BitsPerSample, "bits");
+        ushort bits = f.Word("Bits per Sample", Explain.BitsPerSample, "bits");
         int extra = 0;
         int? valid = null;
         uint? mask = null;
@@ -616,7 +616,7 @@ public sealed partial class AsfParser
                 // WAVEFORMATEXTENSIBLE: the valid bits, the channel mask and the sub-format GUID,
                 // whose first 32 bits are the format tag of the coding.
                 long extensionStart = f.Position;
-                valid = f.Word("Valid Bits Per Sample", Explain.ValidBitsPerSample, "bits");
+                valid = f.Word("Valid Bits per Sample", Explain.ValidBitsPerSample, "bits");
                 mask = f.Dword("Channel Mask", Explain.ChannelMask, v => NodeValue.Hex(v, 8), Topics.ChannelLayouts);
                 sub = f.Guid("Sub-Format", Explain.SubFormat);
                 if (extra > 22)

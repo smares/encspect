@@ -43,7 +43,7 @@ internal static class CommandLine
                                 checksums that cover decoded audio, for the codings that have a
                                 decoder. Slower than the default analysis, which compares only the
                                 checksums over coded data. A stream whose coding has no decoder
-                                says so. With --csv, fills Is Verified.
+                                says so. With --csv, fills IsVerified.
 
         Measurements:
           --measure [<kinds>]   Decode, verify and measure each file's audio, for the codings
@@ -53,7 +53,7 @@ internal static class CommandLine
                                 loudness range, maximum momentary and short-term loudness) and
                                 the true peak. Kinds, comma-separated: spectrum, levels,
                                 loudness, true-peak, replicated-bands. Costs more than
-                                --verify. With --csv, fills Is Verified, Spectral Cutoff,
+                                --verify. With --csv, fills IsVerified, Spectral Cutoff,
                                 Replicated Bands From, Sample Peak, Maximum True Peak Level,
                                 Integrated Loudness and Loudness Range.
           --measure-grids       As --measure, and write the spectrogram and waveform grids into

@@ -155,7 +155,7 @@ public class WavPackLegacyFixtureTests
             Assert.Equal(format.GetProperty("channels").GetInt64(), Integer(fmt, "Channels"));
             Assert.Equal(format.GetProperty("sample_rate").GetInt64(), Integer(fmt, "Sample Rate"));
             Assert.Equal(format.GetProperty("block_align").GetInt64(), Integer(fmt, "Block Align"));
-            Assert.Equal(format.GetProperty("bits_per_sample").GetInt64(), Integer(fmt, "Bits Per Sample"));
+            Assert.Equal(format.GetProperty("bits_per_sample").GetInt64(), Integer(fmt, "Bits per Sample"));
         }
 
         Assert.Equal(wav.GetProperty("data_size").GetInt64(), Integer(nodes.Single(c => c.Name == "data Chunk"), "Size"));

@@ -400,7 +400,7 @@ internal sealed class DtsStream(StreamKey key, int firstFrame)
         if (Figures.SubframesRead > 0)
         {
             Add("Subframes Read", NodeValue.Integer(Figures.SubframesRead, "subframes", "subframe"), Explain.StatSubframesRead, Topics.Subframes);
-            Figures.SwitchingNode = Add("Subframes With Block Switching", NodeValue.Integer(Figures.SubframesSwitched, "subframes", "subframe"), Explain.StatBlockSwitching, Topics.TransientMode);
+            Figures.SwitchingNode = Add("Subframes with Block Switching", NodeValue.Integer(Figures.SubframesSwitched, "subframes", "subframe"), Explain.StatBlockSwitching, Topics.TransientMode);
         }
         if (Figures.StereoUnits > 0)
         {
@@ -464,17 +464,17 @@ internal sealed class DtsStream(StreamKey key, int firstFrame)
 
         if (key.HasCore)
         {
-            Node extensions = Add("Frames With Extension", Counted(XchFrames + X96Frames + XxchFrames), Explain.StatExtensions, Topics.CoreExtensions);
+            Node extensions = Add("Frames with Extension", Counted(XchFrames + X96Frames + XxchFrames), Explain.StatExtensions, Topics.CoreExtensions);
             extensions.Add(cover("XCh", Counted(XchFrames), NodeKind.Detail, Explain.StatExtensions, Topics.CoreExtensions));
             extensions.Add(cover("X96", Counted(X96Frames), NodeKind.Detail, Explain.StatExtensions, Topics.CoreExtensions));
             extensions.Add(cover("XXCH", Counted(XxchFrames), NodeKind.Detail, Explain.StatExtensions, Topics.CoreExtensions));
         }
 
-        Figures.RangeNode = Add("Frames With Dynamic Range Coefficients", Counted(DynamicRangeFrames), Explain.StatDynamicRange, Topics.DynamicRange);
+        Figures.RangeNode = Add("Frames with Dynamic Range Coefficients", Counted(DynamicRangeFrames), Explain.StatDynamicRange, Topics.DynamicRange);
         if (key.HasCore)
         {
-            Add("Frames With Time Stamps", Counted(TimeStampFrames), Explain.StatFlags, Topics.CoreFrames);
-            Add("Frames With Auxiliary Data", Counted(AuxiliaryFrames), Explain.StatFlags, Topics.CoreFrames);
+            Add("Frames with Time Stamps", Counted(TimeStampFrames), Explain.StatFlags, Topics.CoreFrames);
+            Add("Frames with Auxiliary Data", Counted(AuxiliaryFrames), Explain.StatFlags, Topics.CoreFrames);
             Add("Stored Frame Checksums", Counted(CrcFrames), Explain.StatStoredChecksums, Topics.Crc);
         }
 

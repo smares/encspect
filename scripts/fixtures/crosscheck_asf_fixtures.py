@@ -720,7 +720,7 @@ def pro_rule_samples(report, frames, length):
 def flushed_frames(report, stream):
     """The numbers of the frames ffmpeg never reads: those that start in the last packet of a Professional stream without the length prefix,
     which the analyzer reads after the last packet from the run it leaves (ffmpeg reads a packet's frames when the next packet arrives)."""
-    if named(report, "Has Length Prefix", stream["name"]) is not False:
+    if named(report, "HasLengthPrefix", stream["name"]) is not False:
         return set()
     packets = next((c for c in stream.get("children", []) if c["name"] == "Packets"), {}).get("children", [])
     frames = next((c for c in stream.get("children", []) if c["name"] == "Frames"), {}).get("children", [])

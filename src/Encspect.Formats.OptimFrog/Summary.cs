@@ -392,10 +392,10 @@ internal static class Summary
         int audioBits = source.Headers.Values.Select(h => h.Format).FirstOrDefault(f => f?.ValidBits is not null)?.AudioBits(m.BitsPerSample) ?? m.BitsPerSample;
         if (m.BitsPerSample > 0)
         {
-            statistics.Add(Cover3("Bits Per Sample", NodeValue.Integer(audioBits, "bits", "bit"), Explain.StatBits));
+            statistics.Add(Cover3("Bits per Sample", NodeValue.Integer(audioBits, "bits", "bit"), Explain.StatBits));
             if (audioBits != m.BitsPerSample)
             {
-                statistics.Add(Cover3("Container Bits Per Sample", NodeValue.Integer(m.BitsPerSample, "bits", "bit"), Explain.StatContainerBits));
+                statistics.Add(Cover3("Container Bits per Sample", NodeValue.Integer(m.BitsPerSample, "bits", "bit"), Explain.StatContainerBits));
             }
         }
 

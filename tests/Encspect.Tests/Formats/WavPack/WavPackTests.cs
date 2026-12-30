@@ -689,7 +689,7 @@ public class WavPackTests
         Report report = AnalyzeFixture("built-shift-too-large.wv");
         Assert.Contains(report.Findings, f => f.Code == "wavpack.flags-invalid" && f.Message.Contains("-23", StringComparison.Ordinal));
         Assert.Null(report.Streams.Single().BitsPerSample);
-        Assert.Null(Statistic(report, "Bits Per Sample"));
+        Assert.Null(Statistic(report, "Bits per Sample"));
     }
 
     // libwavpack keeps the first channel info that gives channels and checks a later one for its length only (read_channel_info),

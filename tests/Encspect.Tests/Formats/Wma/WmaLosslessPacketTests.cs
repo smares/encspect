@@ -295,10 +295,10 @@ public class WmaLosslessPacketTests
         WmaStream stream = WmaStream.LoadLossless();
         stream.Data[1] = 0x01;
         CodecContext context = stream.RunLossless();
-        Node size = Find(context.Parent, "Bits Per Sample Low Byte");
+        Node size = Find(context.Parent, "Bits per Sample Low Byte");
         Assert.Equal(16L, size.Value!.AsInteger());
         Assert.Equal(1, size.Length);
-        Node high = Find(context.Parent, "Bits Per Sample High Byte");
+        Node high = Find(context.Parent, "Bits per Sample High Byte");
         Assert.Equal(size.Offset + 1, high.Offset);
         Assert.Equal(1, high.Length);
     }

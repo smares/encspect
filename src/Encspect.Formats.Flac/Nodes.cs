@@ -30,7 +30,7 @@ internal static class Nodes
 
     // The MD5 field of a STREAMINFO block, equal to the node the parser builds, for a finding of the decoder.
     public static Node Md5Field(MappedBytes configuration) =>
-        Node.FromMapped("MD5 Signature", configuration, StreamInfoBlock.Md5Offset, StreamInfoBlock.Md5Offset + StreamInfoBlock.Md5Length, null, description: Explain.Md5, topic: Topics.Verification);
+        Node.FromMapped("MD5 Checksum", configuration, StreamInfoBlock.Md5Offset, StreamInfoBlock.Md5Offset + StreamInfoBlock.Md5Length, null, description: Explain.Md5, topic: Topics.Verification);
 
     // The frame's node, or the field of its header the name gives.
     public static Node HeaderField(Records r, int index, string name) => Frame(r, index).Children.First(c => c.Name == "Frame Header").Children.First(c => c.Name == name);

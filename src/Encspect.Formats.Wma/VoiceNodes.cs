@@ -151,7 +151,7 @@ internal sealed class VoiceNodes
         else
         {
             Part("Packet Sequence Number", 0, 4, NodeValue.Integer(packet.Sequence), VoiceExplain.PacketSequenceNumber, Topics.WmaVoice);
-            Part("Has Residual LSPs", 4, 5, NodeValue.Boolean(packet.HasResidualLsps), VoiceExplain.HasResidualLsps, Topics.WmaVoice);
+            Part("HasResidualLsps", 4, 5, NodeValue.Boolean(packet.HasResidualLsps), VoiceExplain.HasResidualLsps, Topics.WmaVoice);
             if (packet.Kind == VoicePacketKind.InvalidHeader)
             {
                 Unread(packet.HeaderBits, bits);
@@ -416,14 +416,14 @@ internal sealed class VoiceNodes
         }
 
         int at = 0;
-        Add("Is Speech", at, 1, NodeValue.Boolean(sf.Outcome != VoiceOutcome.Music), VoiceExplain.IsSpeech);
+        Add("IsSpeech", at, 1, NodeValue.Boolean(sf.Outcome != VoiceOutcome.Music), VoiceExplain.IsSpeech);
         if (sf.Outcome == VoiceOutcome.Music)
         {
             return children;
         }
 
         at = 1;
-        Add("Has Sample Count", at, 1, NodeValue.Boolean(sf.HasSampleCount), VoiceExplain.HasSampleCount);
+        Add("HasSampleCount", at, 1, NodeValue.Boolean(sf.HasSampleCount), VoiceExplain.HasSampleCount);
         at = 2;
         if (sf.HasSampleCount)
         {

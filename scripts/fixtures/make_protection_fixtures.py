@@ -136,7 +136,7 @@ def common_encryption():
         "and a system ID the registry does not list. The 30 samples are pseudo-random bytes, so the stream is described from the sample entry alone.",
         encrypted_aac_entry(*cenc_sinf()), extra_moov=[widevine, playready, unknown], scheme_name=SCHEMES[b"cenc"], systems=[WIDEVINE, PLAYREADY, UNKNOWN],
         fields={schm_path + "/Scheme Type": "cenc", schm_path + "/Scheme Version": "65536", SINF + "/frma/Format": "mp4a", TENC: "protected by default",
-                TENC + "/Default IsProtected": "true", TENC + "/Default Per Sample IV Size": "8 bytes", TENC + "/Default KID": KID_TEXT,
+                TENC + "/Default IsProtected": "true", TENC + "/Default per Sample IV Size": "8 bytes", TENC + "/Default KID": KID_TEXT,
                 "MP4/moov/pssh": "Widevine Content Protection", "MP4/moov/pssh/System ID": f"{WIDEVINE} (Widevine Content Protection)",
                 "MP4/moov/pssh/Data Size": "18 bytes", "MP4/moov/pssh[1]": "Microsoft PlayReady", "MP4/moov/pssh[1]/KID Count": "2",
                 "MP4/moov/pssh[1]/KID": KID_TEXT, "MP4/moov/pssh[2]": UNKNOWN, "MP4/moov/pssh[2]/System ID": UNKNOWN,
@@ -155,9 +155,9 @@ def common_encryption():
         if options.get("version") == 1:
             fields.update({TENC + "/Default Crypt Byte Block": "1 block", TENC + "/Default Skip Byte Block": "9 blocks"})
         if "constant_iv" in options:
-            fields.update({TENC + "/Default Per Sample IV Size": "0 bytes", TENC + "/Default Constant IV Size": "16 bytes", TENC + "/Default Constant IV": CONSTANT_IV.hex()})
+            fields.update({TENC + "/Default per Sample IV Size": "0 bytes", TENC + "/Default Constant IV Size": "16 bytes", TENC + "/Default Constant IV": CONSTANT_IV.hex()})
         else:
-            fields[TENC + "/Default Per Sample IV Size"] = f"{options.get('iv_size', 8)} bytes"
+            fields[TENC + "/Default per Sample IV Size"] = f"{options.get('iv_size', 8)} bytes"
         out.append(encrypted(tag, f"AAC LC protected with {scheme.decode()}, {text}", encrypted_aac_entry(*cenc_sinf(scheme, **options)), scheme_name=SCHEMES[scheme],
                              fields=fields, crosscheck={"ffprobe": True, "mp4box": True, "faad": None, "encryption": {"ffprobe": True, "mediainfo": "Encrypted"},
                                                         "skip": {"faad": "faad2 reads clear AAC only and rejects the encrypted sample entry."}}))

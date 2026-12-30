@@ -218,10 +218,10 @@ public sealed class WmaVoiceParser : ICodecParser
         void Bit(int first, int width, NodeValue value, string name, string description) =>
             node.Add(Node.FromBits(name, offset, first, first + width, value, description: description, topic: Topics.WmaVoice, order: BitOrder.LeastSignificantFirst));
 
-        Bit(0, 1, NodeValue.Boolean((flags & 1) != 0), "Uses Postfilter", VoiceExplain.FlagPostfilter);
+        Bit(0, 1, NodeValue.Boolean((flags & 1) != 0), "UsesPostfilter", VoiceExplain.FlagPostfilter);
         Bit(1, 1, NodeValue.Integer((flags >> 1) & 1), "Unread Flag", VoiceExplain.FlagUnread);
         Bit(2, 4, NodeValue.Integer((flags >> 2) & 15), "Denoise Strength", VoiceExplain.FlagDenoiseStrength);
-        Bit(6, 1, NodeValue.Boolean((flags & 0x40) != 0), "Uses Denoise Tilt Correction", VoiceExplain.FlagDenoiseTilt);
+        Bit(6, 1, NodeValue.Boolean((flags & 0x40) != 0), "UsesDenoiseTiltCorrection", VoiceExplain.FlagDenoiseTilt);
         Bit(7, 4, NodeValue.Integer((flags >> 7) & 15), "DC Level", VoiceExplain.FlagDcLevel);
         Bit(11, 1, NodeValue.Integer((flags >> 11) & 1), "Unread Flag", VoiceExplain.FlagUnread);
         Bit(12, 1, NodeValue.Integer((flags & 0x1000) != 0 ? 16 : 10), "LSP Count", VoiceExplain.FlagLspCount);

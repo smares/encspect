@@ -135,10 +135,10 @@ internal static class Summary
         int audioBits = s.Wav?.AudioBits(h.BitsPerSample) ?? h.BitsPerSample;
         if (h.BitsPerSample > 0)
         {
-            statistics.Add(Cover("Bits Per Sample", NodeValue.Integer(audioBits, "bits"), Explain.StatBits));
+            statistics.Add(Cover("Bits per Sample", NodeValue.Integer(audioBits, "bits"), Explain.StatBits));
             if (audioBits != h.BitsPerSample)
             {
-                statistics.Add(Cover("Container Bits Per Sample", NodeValue.Integer(h.BitsPerSample, "bits"), Explain.StatContainerBits));
+                statistics.Add(Cover("Container Bits per Sample", NodeValue.Integer(h.BitsPerSample, "bits"), Explain.StatContainerBits));
             }
         }
 

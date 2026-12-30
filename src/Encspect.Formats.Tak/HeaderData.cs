@@ -142,7 +142,7 @@ internal static class HeaderData
 
         if (format.ValidBits is { } valid)
         {
-            data.Add("Valid Bits Per Sample", format.MaskAt - 2, 2, NodeValue.Integer(valid, "bits", "bit"), Explain.WavValidBits, Topics.WaveFormatExtensible);
+            data.Add("Valid Bits per Sample", format.MaskAt - 2, 2, NodeValue.Integer(valid, "bits", "bit"), Explain.WavValidBits, Topics.WaveFormatExtensible);
         }
 
         if (format.Mask is { } value)

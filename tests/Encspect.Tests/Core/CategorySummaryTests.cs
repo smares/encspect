@@ -12,7 +12,7 @@ public class CategorySummaryTests
         {
           "series": {
             "Block Usage": { "form": "entries", "anchor": "Block Usage", "denominator": "Block Usage" },
-            "Blocks With Coupling": { "form": "flag", "anchor": "Blocks With Coupling", "denominator": "Audio Blocks Read" },
+            "Blocks with Coupling": { "form": "flag", "anchor": "Blocks with Coupling", "denominator": "Audio Blocks Read" },
             "Joint Stereo Modes": { "form": "entries", "anchor": "Joint Stereo Modes", "denominator": "Frames", "findings": ["mpeg-audio.streams-limited"] }
           }
         }
@@ -104,19 +104,19 @@ public class CategorySummaryTests
         var stream = new Node("Stream", 0, 100) { Kind = NodeKind.Stream };
         var statistics = new Node("Statistics", 0, 100) { Kind = NodeKind.Statistics };
         var read = new Node("Audio Blocks Read", 0, 100, NodeValue.Integer(12, "blocks", "block"));
-        var coupling = new Node("Blocks With Coupling", 0, 100, NodeValue.Integer(5, "blocks", "block"));
+        var coupling = new Node("Blocks with Coupling", 0, 100, NodeValue.Integer(5, "blocks", "block"));
         root.Add(stream);
         stream.Add(statistics);
         statistics.Add(read);
         statistics.Add(coupling);
-        CategorySeries series = FlagSeries("Blocks With Coupling", with: 5, without: 7, coupling);
+        CategorySeries series = FlagSeries("Blocks with Coupling", with: 5, without: 7, coupling);
         Report report = new("a.ac3", root, [], [new StreamInfo { Nodes = [stream], Codec = "Test", CategorySeries = [series] }]);
 
         Assert.Empty(CategorySummary.Parse(Table).Check(report));
 
-        CategorySeries wrong = FlagSeries("Blocks With Coupling", with: 4, without: 8, coupling);
+        CategorySeries wrong = FlagSeries("Blocks with Coupling", with: 4, without: 8, coupling);
         Report broken = new("a.ac3", root, [], [new StreamInfo { Nodes = [stream], Codec = "Test", CategorySeries = [wrong] }]);
-        Assert.Equal("Blocks With Coupling: With coupling is 4 in the series and 5 in the tally", Assert.Single(CategorySummary.Parse(Table).Check(broken)));
+        Assert.Equal("Blocks with Coupling: With coupling is 4 in the series and 5 in the tally", Assert.Single(CategorySummary.Parse(Table).Check(broken)));
     }
 
     [Fact]

@@ -468,7 +468,7 @@ public sealed partial class AsfParser
             Fields.Bits(flagsNode, "Reserved", flagsAt, 4, 28, NodeValue.Hex(flags >> 4, 8), Explain.FlagsReserved);
             info.Number = f.Word("Stream Number", Explain.ExtendedStreamNumber);
             f.Word("Stream Language ID Index", Explain.StreamLanguageIdIndex);
-            f.Qword("Average Time Per Frame", Explain.AverageTimePerFrame, v => NodeValue.Decimal(v / 10_000.0, 3, "ms"));
+            f.Qword("Average Time per Frame", Explain.AverageTimePerFrame, v => NodeValue.Decimal(v / 10_000.0, 3, "ms"));
             ushort names = f.Word("Stream Name Count", Explain.StreamNameCount);
             ushort systems = f.Word("Payload Extension System Count", Explain.PayloadExtensionSystemCount);
             node.Value = $"stream {info.Number}";

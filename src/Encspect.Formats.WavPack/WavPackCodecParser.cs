@@ -534,7 +534,7 @@ public sealed class WavPackCodecParser : ICodecParser
             int? bits = first.IsDsd ? 1 : first.IsFloat ? 32 : shifted > 0 ? shifted : null;
             if (bits is { } sampleBits)
             {
-                statistics.Add(Stat("Bits Per Sample", NodeValue.Integer(sampleBits, "bits", "bit"), first.IsDsd ? Explain.StatBitsDsd : Explain.StatBits));
+                statistics.Add(Stat("Bits per Sample", NodeValue.Integer(sampleBits, "bits", "bit"), first.IsDsd ? Explain.StatBitsDsd : Explain.StatBits));
             }
 
             bool isLossless = !first.IsHybrid && !_hasLossyBlocks;

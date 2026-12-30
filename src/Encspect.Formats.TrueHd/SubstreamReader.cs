@@ -936,7 +936,7 @@ internal ref struct SubstreamReader
             hasEnd = true;
             if (_log is not null)
             {
-                _log.Open("End Of Stream Marker", markerAt, Explain.EndOfStream, Topics.Substreams);
+                _log.Open("End of Stream Marker", markerAt, Explain.EndOfStream, Topics.Substreams);
                 _log.Field("Dropped Samples", markerAt + 16, markerAt + 32, NodeValue.Integer(dropped, "samples"), Explain.DroppedSamples, Topics.Substreams);
                 _log.Close(markerAt + 32, NodeValue.Hex(0xD234, 4));
             }

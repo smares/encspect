@@ -411,7 +411,7 @@ internal static partial class Legacy
 
             if (f.Bits is < 16 or > 24)
             {
-                findings.Add(Severity.Warning, "wavpack.legacy-wav-format-unsupported", At("Bits Per Sample"), _ => $"The stored WAV header has {Counts.Of(f.Bits, "bit", "bits")} a sample; libwavpack takes 16 to 24.", "bits");
+                findings.Add(Severity.Warning, "wavpack.legacy-wav-format-unsupported", At("Bits per Sample"), _ => $"The stored WAV header has {Counts.Of(f.Bits, "bit", "bits")} a sample; libwavpack takes 16 to 24.", "bits");
             }
 
             if (f.Channels is 1 or 2 && (f.BlockAlign / f.Channels > 3 || f.BlockAlign % f.Channels != 0 || f.BlockAlign / f.Channels < (f.Bits + 7) / 8))

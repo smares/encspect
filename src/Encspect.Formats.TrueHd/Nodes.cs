@@ -334,8 +334,8 @@ internal static class Nodes
             _ => "illegal (0)",
         };
         string six = ((s.SubstreamInfo >> 2) & 3) switch { 1 => "a copy of the 2-channel presentation", 2 => "substream 1", 3 => "substreams 0 and 1", _ => "illegal (0)" };
-        node.Add(Field("8-Channel Presentation In", offset, 137, 140, eight, Explain.EightChannelSubstreams, Topics.Substreams));
-        node.Add(Field("6-Channel Presentation In", offset, 140, 142, six, Explain.SixChannelSubstreams, Topics.Substreams));
+        node.Add(Field("8-Channel Presentation in", offset, 137, 140, eight, Explain.EightChannelSubstreams, Topics.Substreams));
+        node.Add(Field("6-Channel Presentation in", offset, 140, 142, six, Explain.SixChannelSubstreams, Topics.Substreams));
     }
 
     public static Node SyncNode(long offset, in MajorSync s)
@@ -364,7 +364,7 @@ internal static class Nodes
             if ((s.SubstreamInfo & 0x80) != 0)
             {
                 string carried = s.ExtendedSubstreamInfo switch { 0 => "substream 3", 1 => "substreams 2 and 3", 2 => "substreams 1, 2 and 3", _ => "substreams 0, 1, 2 and 3" };
-                extended.Add(Field("16-Channel Presentation In", offset, 134, 136, carried, Explain.SixteenChannelSubstreams, Topics.Substreams));
+                extended.Add(Field("16-Channel Presentation in", offset, 134, 136, carried, Explain.SixteenChannelSubstreams, Topics.Substreams));
             }
 
             AddSubstreamInfo(substreams, offset, s);

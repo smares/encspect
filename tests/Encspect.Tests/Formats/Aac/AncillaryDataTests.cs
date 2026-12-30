@@ -88,8 +88,8 @@ public class AncillaryDataTests
         Assert.True(a.IsCompressionOn);
         Assert.Equal(0x4B, a.CompressionValue);
         Assert.Equal(0xBD, a.SecondSync);
-        Assert.Equal(-1575, a.Fields.Single(f => f.Name == "Downmix Gain To 5 Channels").Value);
-        Assert.Equal(25, a.Fields.Single(f => f.Name == "Downmix Gain To 2 Channels").Value);
+        Assert.Equal(-1575, a.Fields.Single(f => f.Name == "Downmix Gain to 5 Channels").Value);
+        Assert.Equal(25, a.Fields.Single(f => f.Name == "Downmix Gain to 2 Channels").Value);
         Assert.Equal(14, a.Fields.Single(f => f.Name == "22.2 LFE Mix Level").Value);
         foreach (string name in new[] { "Downmix C Level", "Downmix D Level", "Downmix E Level", "Downmix F Level", "Downmix G Level" })
         {
@@ -204,7 +204,7 @@ public class AacDrcSeriesTests
         Assert.Equal("dB", series.Unit);
         Assert.Equal([-10, -2, 0, -6, -4, -1.5, -31.75], series.Values.ToArray());
         Assert.Equal(7, series.X.Length);
-        Assert.Equal("Frames With Dynamic Range Gain", series.Anchor!.Name);
+        Assert.Equal("Frames with Dynamic Range Gain", series.Anchor!.Name);
         Assert.Contains(report.Findings, f => f.Code == "aac.drc-interpolation-reserved" && f.Path is not null && f.Severity == Severity.Info);
     }
 
