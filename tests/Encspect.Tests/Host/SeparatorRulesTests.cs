@@ -1,11 +1,13 @@
 using System.Text.Json;
 using System.Text.RegularExpressions;
+using Encspect.Core;
 
 namespace Encspect.Tests.Host;
 
-// The plan's "Thousands separators in text for people": a number from 1,000 on has a comma in every finding and every text value, over every golden
-// report (a finding's text is the same in the text report and in JSON). JSON's own numbers, offsets in hexadecimal and tags' contents are not text
-// here; what else stays plain is taken out below by its form, or listed with the reason.
+// The plan's "Thousands separators in text for people": a number from 1,000 on has a comma in every finding, reason, name and value. Checked over every
+// golden (report, decode and measure) here, and over the rendered text report of every fixture, typed values included, by CrossFormatNamingTests
+// (ProblemsInTextReport). JSON's own numbers, offsets in hexadecimal and tags' contents are not text here; what else stays plain is taken out below by
+// its form, or listed with the reason.
 public partial class SeparatorRulesTests
 {
     // Forms whose digits are not a count.
@@ -14,7 +16,8 @@ public partial class SeparatorRulesTests
         + @"|\b(ISO/IEC|IEC|ISO|ITU-R|ITU-T|RFC|EBU Tech|Tech|SMPTE|AES|ETSI TS|TS|ATSC|EIA|CEA|issue) ?(BS\.|R\.?)?[0-9]{3,}(-\d+)*(-Y)?(:\d{4})?|\bA/52(:\d{4})?" // a standard or an issue
         + @"|\b\d{5}-\d\b|/Cor \d:\d{4}" // a part of a standard, a corrigendum
         + @"|\b[0-9A-F]*[A-F][0-9A-F]*\b" // hexadecimal digits
-        + @"|\b[01]{4,}\b" // bits
+        + @"|\b0[01]{3,}\b" // bits, which no count begins with a 0
+        + @"|\bfill bytes [01]{8}\b" // bits
         + @"|\b\d{4}-\d\d-\d\d|\b\d\d/\d\d/\d{4}|\b(\d{1,2} )?(January|February|March|April|May|June|July|August|September|October|November|December) \d{4}\b|\b[A-Z][a-z]{2} +\d{1,2} \d{4}" // dates
         + @"|\b2726318400 \(version 1 of AIFF-C\)" // the time stamp that names AIFF-C's version
         + @"|-?\b\d+(, -?\d+)+\b", // a list of values, where a comma would join them
@@ -30,39 +33,122 @@ public partial class SeparatorRulesTests
     {
         ["aiff.format-version-unknown"] = "a version number",
         ["monkeys-audio.compression-level"] = "the encoder's settings are named by their numbers",
+        ["mp4.sample-description-index"] = "an index into a table",
         ["ogg.codec-unknown"] = "the packet's first bytes in hexadecimal",
         ["tag.rejected"] = "a version number",
     };
 
-    // Text values, by the node's name, that hold a plain number, with the reason.
+    // Values, by the node's name, that hold a plain number, with the reason: text values and typed ones that stay plain.
     private static readonly Dictionary<string, string> Values = new(StringComparer.Ordinal)
     {
+        ["Channel 0"] = "bits",
+        ["Channel 1"] = "bits",
+        ["Channel Reordering"] = "bits",
+        ["Code Page"] = "a code",
+        ["Coupling Band Structure"] = "bits",
+        ["Phase Flags"] = "bits",
+        ["Spectral Extension Band Structure"] = "bits",
         ["Coding History"] = "text the file holds",
         ["Coefficients"] = "a list of values, which may hold one",
         ["Compression Level"] = "the encoder's setting",
         ["Copyright Chunk"] = "text the file holds",
         ["Creation Date Chunk"] = "text the file holds",
         ["Creation Time"] = "seconds since 1904 and their date",
-        ["Date and Time"] = "a date",
+        ["CueClusterPosition"] = "a byte position",
+        ["CueRelativePosition"] = "a byte position",
+        ["Delta Value"] = "a codebook's coded value",
         ["Description 1"] = "a code",
         ["Encoder"] = "a version and its date",
+        ["Error"] = "a value of the decoder's state the block codes",
         ["Evidence"] = "a quoted vendor string",
         ["Format Version Chunk"] = "a version number",
+        ["Frame Offset"] = "a byte offset",
         ["Frame Sizes"] = "a list of sizes, which may hold one",
+        ["Group Description Index"] = "an index into a table",
+        ["Huffman Offset"] = "a coded value",
         ["Index Entry"] = "a byte offset",
         ["Label"] = "a code",
-        ["Modification Time"] = "seconds since 1904 and their date",
+        ["Last Frame Bit Offset"] = "a bit offset",
+        ["Last Frame Position"] = "a byte offset",
+        ["Left Error"] = "a value of the decoder's state the block codes",
+        ["Left Shaping Accumulator"] = "a value of the decoder's state the block codes",
+        ["Left Shaping Delta"] = "a value of the decoder's state the block codes",
+        ["Left Slow Level"] = "a value of the decoder's state the block codes",
+        ["Left Weight"] = "a decoding weight the block codes",
+        ["Length Code"] = "a code",
         ["Media Catalog Number"] = "an ID",
+        ["Media Object Number"] = "an ID",
+        ["Median 1"] = "a value of the decoder's state the block codes",
+        ["Median 2"] = "a value of the decoder's state the block codes",
+        ["Median 3"] = "a value of the decoder's state the block codes",
+        ["Mid Slow Level"] = "a value of the decoder's state the block codes",
+        ["Mid Weight"] = "a decoding weight the block codes",
+        ["Modification Time"] = "seconds since 1904 and their date",
+        ["Offset"] = "a byte offset",
+        ["Offset Into Media Object"] = "a byte offset",
+        ["Quality"] = "the quality code the header states",
+        ["Right Error"] = "a value of the decoder's state the block codes",
+        ["Right Shaping Accumulator"] = "a value of the decoder's state the block codes",
+        ["Right Shaping Delta"] = "a value of the decoder's state the block codes",
+        ["Right Slow Level"] = "a value of the decoder's state the block codes",
+        ["Right Weight"] = "a decoding weight the block codes",
+        ["Sample Description Index"] = "an index into a table",
+        ["Scheme Version"] = "a version number",
+        ["SeekPosition"] = "a byte position",
+        ["Sequence"] = "a sequence number",
+        ["Shaping Accumulator"] = "a value of the decoder's state the block codes",
+        ["Shaping Delta"] = "a value of the decoder's state the block codes",
+        ["Side Bitrate Accumulator"] = "a value of the decoder's state the block codes",
+        ["Side Slow Level"] = "a value of the decoder's state the block codes",
+        ["Side Weight"] = "a decoding weight the block codes",
+        ["Slow Level"] = "a value of the decoder's state the block codes",
+        ["Stream ID"] = "an ID",
+        ["Stream Offset"] = "a byte offset",
         ["Text"] = "text the file holds",
+        ["Timestamp"] = "a version stamp",
+        ["Track Number"] = "an ID",
+        ["Unused"] = "bits the format leaves unused",
+        ["Version"] = "a version number",
+        ["Weight"] = "a decoding weight the block codes",
         ["Writer"] = "a version or a date the writer put",
         ["WritingApp"] = "a version the writer put",
     };
+
+    // The lines of a text report that holds no tags that hold a plain number, by the node's name (or the finding's code). The first line and the
+    // headings of companion files are file names.
+    internal static IEnumerable<(string Key, string Line)> ProblemsInTextReport(Report report, string text)
+    {
+        var series = report.Streams.SelectMany(s => s.Series).Select(s => s.Name).ToHashSet(StringComparer.Ordinal);
+        foreach (string line in text.Split('\n').Skip(1))
+        {
+            string trimmed = line.Trim();
+            if (report.Companions.Any(c => trimmed.StartsWith(c.Report.Source, StringComparison.Ordinal)))
+            {
+                continue;
+            }
+
+            Match finding = FindingLine().Match(trimmed);
+            int colon = trimmed.IndexOf(": ", StringComparison.Ordinal);
+            string key = finding.Success ? finding.Groups[1].Value : colon < 0 ? trimmed : trimmed[..colon];
+            string rest = finding.Success ? finding.Groups[2].Value : trimmed;
+            Dictionary<string, string> exceptions = finding.Success ? Findings : Values;
+
+            // A series is the list of its values.
+            if (!series.Contains(key) && IsProblem(key, rest, exceptions))
+            {
+                yield return (key, trimmed);
+            }
+        }
+    }
+
+    [GeneratedRegex(@"^\[(?:Info|Warning|Error)\] ([a-z0-9.-]+): (.*)$", RegexOptions.CultureInvariant)]
+    private static partial Regex FindingLine();
 
     [Fact]
     public void NumbersInEveryGoldenHaveSeparators()
     {
         var problems = new SortedDictionary<string, string>(StringComparer.Ordinal);
-        foreach (string path in Directory.EnumerateFiles(Fixtures.FixtureDirectory, "*.report.json", SearchOption.AllDirectories))
+        foreach (string path in new[] { "*.report.json", "*.decode.json", "*.measure.json" }.SelectMany(p => Directory.EnumerateFiles(Fixtures.FixtureDirectory, p, SearchOption.AllDirectories)))
         {
             using var golden = JsonDocument.Parse(File.ReadAllBytes(path), new JsonDocumentOptions { MaxDepth = 512 });
             Visit(golden.RootElement, problems);
@@ -101,6 +187,17 @@ public partial class SeparatorRulesTests
                     Check(finding.GetProperty("code").GetString()!, finding.GetProperty("message").GetString()!, Findings, problems);
                 }
             }
+            else if (property.Name == "reason" && property.Value.ValueKind == JsonValueKind.String)
+            {
+                Check("reason", property.Value.GetString()!, Values, problems);
+            }
+            else if (property.Name == "categories")
+            {
+                foreach (JsonElement category in property.Value.EnumerateArray())
+                {
+                    Check("category name", category.GetProperty("name").GetString()!, Values, problems);
+                }
+            }
             else
             {
                 Visit(property.Value, problems);
@@ -115,6 +212,7 @@ public partial class SeparatorRulesTests
             return;
         }
 
+        Check("name", node.GetProperty("name").GetString()!, Values, problems);
         if (node.TryGetProperty("value", out JsonElement value) && value.ValueKind == JsonValueKind.String)
         {
             Check(node.GetProperty("name").GetString()!, value.GetString()!, Values, problems);
@@ -131,10 +229,13 @@ public partial class SeparatorRulesTests
 
     private static void Check(string key, string text, Dictionary<string, string> exceptions, SortedDictionary<string, string> problems)
     {
-        // "Channel 1 Subframes" lists a frame's subframe sizes, which may be one.
-        if (!exceptions.ContainsKey(key) && !key.EndsWith(" Subframes", StringComparison.Ordinal) && PlainRun().IsMatch(PlainForms().Replace(text, "_")))
+        if (IsProblem(key, text, exceptions))
         {
             problems.TryAdd(key, text);
         }
     }
+
+    // "Channel 1 Subframes" lists a frame's subframe sizes, which may be one.
+    private static bool IsProblem(string key, string text, Dictionary<string, string> exceptions) =>
+        !exceptions.ContainsKey(key) && !key.EndsWith(" Subframes", StringComparison.Ordinal) && PlainRun().IsMatch(PlainForms().Replace(text, "_"));
 }

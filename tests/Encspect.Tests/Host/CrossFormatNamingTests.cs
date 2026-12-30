@@ -220,9 +220,10 @@ public partial class CrossFormatNamingTests
     }
 
     [Fact]
-    public void AUnitInTheWholeReportReadsInTheSingularForOne()
+    public void AUnitInTheWholeReportReadsInTheSingularForOneAndNumbersHaveSeparators()
     {
         var problems = new List<string>();
+        var plain = new SortedDictionary<string, string>(StringComparer.Ordinal);
         foreach (string name in DescriptionTests.FixtureNames())
         {
             Report report = Fixtures.AnalyzeMpeg(name);
@@ -240,8 +241,21 @@ public partial class CrossFormatNamingTests
                     problems.Add($"{name}: \"{problem}\" in {line.Trim()}");
                 }
             }
+
+            // The separators are a rule of what the analyzer writes, not of the contents of tags.
+            text.Clear();
+            using (var writer = new StringWriter(text))
+            {
+                ReportTextWriter.Write(report, writer, showOffsets: false, new ReportFilter(ReportSections.Tags), explain: false);
+            }
+
+            foreach ((string key, string line) in SeparatorRulesTests.ProblemsInTextReport(report, text.ToString()))
+            {
+                plain.TryAdd(key, $"{name}: {line}");
+            }
         }
 
         Assert.True(problems.Count == 0, string.Join("\n", problems.Distinct().Take(40)));
+        Assert.True(plain.Count == 0, $"{plain.Count} keys\n{string.Join('\n', plain.Select(p => $"{p.Key} | {p.Value}"))}");
     }
 }
