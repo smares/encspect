@@ -404,13 +404,13 @@ Each milestone is something a user can do that they could not do before.
   - Done (#635): the channel mode of two channels is "Stereo" or "Joint stereo" in FLAC, WavPack, Monkey's Audio and Musepack, as MP3 has it: "Joint stereo" where the stream uses it at all. "Stereo Coding" keeps the exact shares.
   - Done (#638): the same wording in Vorbis (coupling), TrueHD and MLP (matrices, as "Stereo Coding" counts them), TTA (always "Joint stereo"), ALAC, TAK, WMA Standard, Pro and Lossless (WMA Voice "Mono"; "Parametric stereo" for WMA Pro, by AAC's rule), with WMA Lossless's bits per sample in the stream info and "Multichannel" for WMA Pro and Lossless with more than two channels. OptimFROG stays "Stereo", as its coding is not public.
   - Done (#645): the same wording in Opus (SILK and hybrid stereo frames, and CELT frames that are not left/right), AAC (channel pairs coded together; "Parametric stereo" for the PS tool and where MPEG Surround 2-1-2 has no residual; a program config element of one channel pair element like channel configuration 2), Speex (packets with the intensity stereo requests) and MP1, MP2 and MP3 (any frame whose header says joint stereo; mp3HD also by "Lossless Stereo Coding"). AC-3 and DTS keep "2/0".
-  - Done, after the AAC, MPEG audio and Opus work, since it moves goldens of nearly every format:
+  - Done (#673):
     - node and statistic names follow the Title Case rule with "with", "without", "per", "of", "in", "to" and "on" lowercase ("Subframes with Wasted Bits", "Bits per Sample"); names that quote a specification's field or a tag's key keep their spelling; a test over all goldens keeps it so;
     - yes/no names are one word ("UsesBitReservoir", not "Uses Bit Reservoir"; also "Has Length Prefix" and "Is Speech");
     - "MD5 Signature" becomes "MD5 Checksum";
     - Musepack's "Subband Stereo Coding" entries "Mid/Side" and "Left/Right" become "Mid/side stereo" and "Left/right stereo";
     - the old and new names go into the table of names in [development.md](development.md), and the readers of the old names (cross-checks, scripts, tests, the GUI, CSV columns, topics) change with them.
-- **Thousands separators in text for people:** Done, with the names of statistics above, since both change nearly every golden. In 0.6 (the user, 2026-12-30). Today the GUI's counts and most measurement figures are written with separators (16,000 Hz), statistics, field values and most findings without (34048).
+- **Thousands separators in text for people:** Done (#673). In 0.6 (the user, 2026-12-30). Before, the GUI's counts and most measurement figures were written with separators (16,000 Hz), statistics, field values and most findings without (34048).
   - With separators: numbers from 1,000 on in the text report, the GUI, findings and reasons, through one shared helper.
   - Without: numbers in JSON and CSV, offsets, version numbers, years, IDs and codes, and the original content of tags.
   - A test keeps a finding or a statistic from writing its own form.
