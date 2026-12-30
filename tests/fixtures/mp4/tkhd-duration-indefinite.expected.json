@@ -1,6 +1,6 @@
 {
- "description": "A tkhd duration of all ones, which means indefinite: it is not compared with the edits' sum.",
- "length": 1306,
+ "description": "A tkhd duration of all ones without an edit list and with an mdhd duration of all ones: allowed (ISO/IEC 14496-12 8.3.2.3), so nothing is said.",
+ "length": 1270,
  "format": "MP4",
  "boxes": [
   [
@@ -11,7 +11,7 @@
   [
    "moov",
    28,
-   687
+   651
   ],
   [
    "moov/mvhd",
@@ -21,7 +21,7 @@
   [
    "moov/trak",
    144,
-   571
+   535
   ],
   [
    "moov/trak/tkhd",
@@ -29,98 +29,88 @@
    92
   ],
   [
-   "moov/trak/edts",
-   244,
-   36
-  ],
-  [
-   "moov/trak/edts/elst",
-   252,
-   28
-  ],
-  [
    "moov/trak/mdia",
-   280,
+   244,
    435
   ],
   [
    "moov/trak/mdia/mdhd",
-   288,
+   252,
    32
   ],
   [
    "moov/trak/mdia/hdlr",
-   320,
+   284,
    45
   ],
   [
    "moov/trak/mdia/minf",
-   365,
+   329,
    350
   ],
   [
    "moov/trak/mdia/minf/smhd",
-   373,
+   337,
    16
   ],
   [
    "moov/trak/mdia/minf/dinf",
-   389,
+   353,
    36
   ],
   [
    "moov/trak/mdia/minf/dinf/dref",
-   397,
+   361,
    28
   ],
   [
    "moov/trak/mdia/minf/dinf/dref/url ",
-   413,
+   377,
    12
   ],
   [
    "moov/trak/mdia/minf/stbl",
-   425,
+   389,
    290
   ],
   [
    "moov/trak/mdia/minf/stbl/stsd",
-   433,
+   397,
    106
   ],
   [
    "moov/trak/mdia/minf/stbl/stsd/mp4a",
-   449,
+   413,
    90
   ],
   [
    "moov/trak/mdia/minf/stbl/stsd/mp4a/esds",
-   485,
+   449,
    54
   ],
   [
    "moov/trak/mdia/minf/stbl/stts",
-   539,
+   503,
    24
   ],
   [
    "moov/trak/mdia/minf/stbl/stsc",
-   563,
+   527,
    28
   ],
   [
    "moov/trak/mdia/minf/stbl/stsz",
-   591,
+   555,
    100
   ],
   [
    "moov/trak/mdia/minf/stbl/stco",
-   691,
+   655,
    24
   ],
   [
    "mdat",
-   715,
+   679,
    591
   ]
  ],
@@ -140,83 +130,83 @@
  ],
  "units": [
   [
-   723,
+   687,
    6
   ],
   [
-   729,
+   693,
    45
   ],
   [
-   774,
+   738,
    42
   ],
   [
-   816,
+   780,
    39
   ],
   [
-   855,
+   819,
    36
   ],
   [
-   891,
+   855,
    33
   ],
   [
-   924,
+   888,
    30
   ],
   [
-   954,
+   918,
    27
   ],
   [
-   981,
+   945,
    24
   ],
   [
-   1005,
+   969,
    20
   ],
   [
-   1025,
+   989,
    17
   ],
   [
-   1042,
+   1006,
    14
   ],
   [
-   1056,
+   1020,
    11
   ],
   [
-   1067,
+   1031,
    8
   ],
   [
-   1075,
+   1039,
    46
   ],
   [
-   1121,
+   1085,
    43
   ],
   [
-   1164,
+   1128,
    40
   ],
   [
-   1204,
+   1168,
    37
   ],
   [
-   1241,
+   1205,
    34
   ],
   [
-   1275,
+   1239,
    31
   ]
  ],
@@ -227,9 +217,7 @@
   "mp4box": false,
   "faad": null,
   "skip": {
-   "all": "a damaged or oddly built file, which tools read in their own ways",
-   "mediainfo": "MediaInfo gives a tkhd duration of all ones as one unit more than its figure."
-  },
-  "mediainfo": false
+   "all": "a damaged or oddly built file, which tools read in their own ways"
+  }
  }
 }

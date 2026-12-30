@@ -1,0 +1,228 @@
+{
+ "description": "A track whose ctts box delays every sample by 1,024 and whose mdhd duration counts it, as ISO/IEC 14496-12 8.4.2.3 recommends: no mismatch with stts.",
+ "length": 1294,
+ "format": "MP4",
+ "boxes": [
+  [
+   "ftyp",
+   0,
+   28
+  ],
+  [
+   "moov",
+   28,
+   675
+  ],
+  [
+   "moov/mvhd",
+   36,
+   108
+  ],
+  [
+   "moov/trak",
+   144,
+   559
+  ],
+  [
+   "moov/trak/tkhd",
+   152,
+   92
+  ],
+  [
+   "moov/trak/mdia",
+   244,
+   459
+  ],
+  [
+   "moov/trak/mdia/mdhd",
+   252,
+   32
+  ],
+  [
+   "moov/trak/mdia/hdlr",
+   284,
+   45
+  ],
+  [
+   "moov/trak/mdia/minf",
+   329,
+   374
+  ],
+  [
+   "moov/trak/mdia/minf/smhd",
+   337,
+   16
+  ],
+  [
+   "moov/trak/mdia/minf/dinf",
+   353,
+   36
+  ],
+  [
+   "moov/trak/mdia/minf/dinf/dref",
+   361,
+   28
+  ],
+  [
+   "moov/trak/mdia/minf/dinf/dref/url ",
+   377,
+   12
+  ],
+  [
+   "moov/trak/mdia/minf/stbl",
+   389,
+   314
+  ],
+  [
+   "moov/trak/mdia/minf/stbl/stsd",
+   397,
+   106
+  ],
+  [
+   "moov/trak/mdia/minf/stbl/stsd/mp4a",
+   413,
+   90
+  ],
+  [
+   "moov/trak/mdia/minf/stbl/stsd/mp4a/esds",
+   449,
+   54
+  ],
+  [
+   "moov/trak/mdia/minf/stbl/stts",
+   503,
+   24
+  ],
+  [
+   "moov/trak/mdia/minf/stbl/stsc",
+   527,
+   28
+  ],
+  [
+   "moov/trak/mdia/minf/stbl/stsz",
+   555,
+   100
+  ],
+  [
+   "moov/trak/mdia/minf/stbl/stco",
+   655,
+   24
+  ],
+  [
+   "moov/trak/mdia/minf/stbl/ctts",
+   679,
+   24
+  ],
+  [
+   "mdat",
+   703,
+   591
+  ]
+ ],
+ "streams": [
+  {
+   "codec": "AAC LC",
+   "sample_rate": 44100,
+   "channels": 2,
+   "channel_mode": "Stereo",
+   "channel_layout": [
+    "front left",
+    "front right"
+   ],
+   "samples": 20480,
+   "is_vbr": true
+  }
+ ],
+ "units": [
+  [
+   711,
+   6
+  ],
+  [
+   717,
+   45
+  ],
+  [
+   762,
+   42
+  ],
+  [
+   804,
+   39
+  ],
+  [
+   843,
+   36
+  ],
+  [
+   879,
+   33
+  ],
+  [
+   912,
+   30
+  ],
+  [
+   942,
+   27
+  ],
+  [
+   969,
+   24
+  ],
+  [
+   993,
+   20
+  ],
+  [
+   1013,
+   17
+  ],
+  [
+   1030,
+   14
+  ],
+  [
+   1044,
+   11
+  ],
+  [
+   1055,
+   8
+  ],
+  [
+   1063,
+   46
+  ],
+  [
+   1109,
+   43
+  ],
+  [
+   1152,
+   40
+  ],
+  [
+   1192,
+   37
+  ],
+  [
+   1229,
+   34
+  ],
+  [
+   1263,
+   31
+  ]
+ ],
+ "fields": {},
+ "findings": [],
+ "crosscheck": {
+  "ffprobe": false,
+  "mp4box": false,
+  "faad": null,
+  "skip": {
+   "all": "a damaged or oddly built file, which tools read in their own ways"
+  }
+ }
+}

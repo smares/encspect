@@ -2136,7 +2136,7 @@ def compressed_movie():
 
 def write_fixture(directory, name, data, manifest):
     directory.mkdir(parents=True, exist_ok=True)
-    path = directory / (name if "." in name else name + (".mp4" if manifest.get("boxes") and name in ("fragmented", "fragmented-edit-list", "fragmented-edit-open", "fragmented-edit-beyond-media", "fragmented-edit-tfhd-duration", "fragmented-edit-run-durations", "fragmented-edit-decode-time", "mp3-in-mp4", "mp3-two-chunks-gap") else ".m4a"))
+    path = directory / (name if "." in name else name + (".mp4" if manifest.get("boxes") and name in ("fragmented", "fragmented-edit-list", "fragmented-edit-open", "fragmented-edit-open-whole-mdhd", "fragmented-edit-open-decode-time", "fragmented-edit-open-dwell", "fragmented-edit-beyond-media", "fragmented-edit-tfhd-duration", "fragmented-edit-run-durations", "fragmented-edit-decode-time", "mp3-in-mp4", "mp3-two-chunks-gap") else ".m4a"))
     if "." not in name and name.startswith("quicktime"):
         path = directory / (name + ".mov")
     path.write_bytes(data)
