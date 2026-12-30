@@ -442,7 +442,9 @@ public sealed partial class OggParser : IFormatParser
 
             if (next.Serial == header.Serial)
             {
-                return !next.IsBeginning && Follows(header.Sequence, next.Sequence) && next.Sequence - header.Sequence <= RestartLostPages
+                // The stream going on past its newest page, as after one odd page, confirms nothing.
+                bool isStreamGoingOn = Follows(newest.Sequence, next.Sequence) && (next.Granule == -1 || next.Granule >= newest.Granule);
+                return !isStreamGoingOn && !next.IsBeginning && Follows(header.Sequence, next.Sequence) && next.Sequence - header.Sequence <= RestartLostPages
                     && (next.Granule == -1 || next.Granule >= header.Granule) && Pages.ComputeCrc(window, next) == next.Crc;
             }
 

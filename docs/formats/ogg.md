@@ -21,7 +21,7 @@ The Ogg container (RFC 3533). Its codecs have their own pages: [Speex](speex.md)
   - **A joined stream without its first pages:** where the next file repeats the serial number (RFC 3533 forbids it) and its beginning-of-stream page is lost, its pages would be read with the headers of the stream before, which can name other codebooks or another channel count. A page starts a new logical stream instead (`ogg.bos-missing`) where all of this holds:
     - it passes its CRC, and both its page sequence number and its granule position go back, compared with the newest page of the stream that passed its CRC and has a granule position;
     - the stream neither skipped its sequence number at such a granule position (a page that arrives late) nor held the very page before (a repeated page);
-    - the stream's next page in the file passes its CRC and follows it by at most 16 page numbers (or it is the file's last page and carries the end-of-stream flag).
+    - the stream's next page in the file passes its CRC and follows it by at most 16 page numbers without going on from the newest one (or it is the file's last page and carries the end-of-stream flag).
 
     The new stream has no identification header, so its codec is unknown and nothing of it is decoded or measured; the next beginning-of-stream page starts a stream as usual. A gap, a wrapped sequence number, a stream cut at its start and pages moved, swapped or repeated within one stream start nothing.
 - **Codecs:** each stream's packets go to the codec parser its first packet names.
