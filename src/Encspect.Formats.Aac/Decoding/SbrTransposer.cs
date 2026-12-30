@@ -194,6 +194,7 @@ internal sealed class SbrTransposer
     }
 
     // ixheaacd_hbe_repl_spec (the ratio 4:1): the patches past the largest transposition factor copy the bands just under that factor's patch end, from the top down.
+    [MethodImpl(MethodImplOptions.AggressiveOptimization)]
     private void ReplicateSpectrum(float[] re, float[] im, int outStart)
     {
         int patches = 0;

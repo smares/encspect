@@ -1818,11 +1818,9 @@ internal sealed partial class FrameDecoder : IFrameDecoder
         }
     }
 
-    // The filter bank (4.6.11): the inverse MDCT of the window or windows, the window shape of the sequence, and the overlap-add with the previous window's second half, into the
-    // channel's samples; the second half of this window's output is kept.
-    [MethodImpl(MethodImplOptions.AggressiveOptimization)]
     // The inverse MDCT of ER AAC ELD (4.6.20.2): the DCT-IV of the lines extended to 4 frames of samples, x[n] = -(1/N) * sum spec[k] cos(2 pi/N (n + n0)(k + 1/2)) with N = 2 lines and
     // n0 = (-N/2 + 1)/2, windowed by w_LD of four frames, and each frame's output is the sum of the first frame of its own window and the later frames of the three before.
+    [MethodImpl(MethodImplOptions.AggressiveOptimization)]
     private void SynthesizeEld(int ch, Span<float> output, float[] overlap, bool silent)
     {
         int lines = _lines;
@@ -1860,6 +1858,9 @@ internal sealed partial class FrameDecoder : IFrameDecoder
         block.Slice(lines, 3 * lines).CopyTo(overlap);
     }
 
+    // The filter bank (4.6.11): the inverse MDCT of the window or windows, the window shape of the sequence, and the overlap-add with the previous window's second half, into the
+    // channel's samples; the second half of this window's output is kept.
+    [MethodImpl(MethodImplOptions.AggressiveOptimization)]
     private void Synthesize(int ch, ReadOnlySpan<int> slot)
     {
         Span<float> output = _planar.AsSpan(ch * _lines, _lines);
