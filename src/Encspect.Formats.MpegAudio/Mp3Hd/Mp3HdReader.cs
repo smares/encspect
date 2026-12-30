@@ -443,14 +443,14 @@ internal sealed class Mp3HdReader(TagPayload payload, ParseContext context)
 
         int losslessWidth = (head[0] & 3) + 1;
         int mp3Width = ((head[0] >> 2) & 3) + 1;
-        if (losslessWidth == 1 || (head[1] & 0x80) != 0)
+        if (losslessWidth == 1)
         {
-            string why = losslessWidth == 1 ? "gives its lossless entries a width of 1 byte, which the format does not have" : "gives a number of entries with its top bit set";
-            context.AddFinding(Severity.Warning, "mp3hd.header-invalid", $"The frame access table {why}, so it is not read.", layer);
+            context.AddFinding(Severity.Warning, "mp3hd.header-invalid", "The frame access table gives its lossless entries a width of 1 byte, which the format does not have, so it is not read.", layer);
             return false;
         }
 
-        int count = (head[1] << 8) | head[2];
+        // The top bit is no part of the count: with it set the table is not used, but its length still says where the frames start.
+        int count = ((head[1] & 0x7F) << 8) | head[2];
         long perEntry = ((long)((head[3] << 8) | head[4]) << 15) | (uint)(((head[5] << 8) | head[6]) & 0x7FFF);
         int entryBytes = losslessWidth + (mp3Width > 1 ? mp3Width : 0);
         long tableLength = head.Length + ((long)count * entryBytes);
@@ -463,6 +463,13 @@ internal sealed class Mp3HdReader(TagPayload payload, ParseContext context)
         var bytes = new byte[tableLength - head.Length];
         payload.Read(start + head.Length, bytes);
         int mp3Bytes = mp3Width > 1 ? count * mp3Width : 0;
+        if ((head[1] & 0x80) != 0)
+        {
+            context.AddFinding(Severity.Warning, "mp3hd.header-invalid", "The frame access table gives a number of entries with its top bit set, so the table is not used.", layer);
+            _position = start + tableLength;
+            return true;
+        }
+
         if (!TryEntries(bytes.AsSpan(0, mp3Bytes), mp3Width > 1 ? mp3Width : 1, out long[] mp3Entries)
             || !TryEntries(bytes.AsSpan(mp3Bytes), losslessWidth, out long[] losslessEntries))
         {

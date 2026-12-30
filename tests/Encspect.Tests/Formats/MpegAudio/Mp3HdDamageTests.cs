@@ -220,13 +220,31 @@ public class Mp3HdDamageTests(ITestOutputHelper output)
     {
         byte[] file = File.ReadAllBytes(Path.Combine(Fixtures.FixtureDirectory, "mpeg-audio", "mp3hd", "external-mp3hd-chord-st48-vbr2.mp3"));
         Node[] frames = Analyzer.CreateDefault().Analyze("intact.mp3", new MemoryStream(file)).Root.Children.Single(n => n.Name == "MPEG Audio").Children.Where(n => n.Name == "Frame").ToArray();
-        byte[] damaged = [.. file[..(int)frames[0].Offset], .. Enumerable.Repeat((byte)0x55, 10), .. file[(int)frames[1].Offset..]];
+        // frames[0] is the information frame.
+        byte[] damaged = [.. file[..(int)frames[1].Offset], .. Enumerable.Repeat((byte)0x55, 10), .. file[(int)frames[2].Offset..]];
 
         Report report = Analyzer.CreateDefault().Analyze("damaged.mp3", new MemoryStream(damaged));
 
         Assert.Contains(report.Findings, f => f.Code == "mp3hd.frames-renumbered");
         Assert.DoesNotContain(report.Findings, f => f.Code == "mp3hd.not-decoded");
         Assert.StartsWith("mp3HD", Assert.Single(report.Streams).Codec, StringComparison.Ordinal);
+    }
+
+    private static IEnumerable<Node> Descendants(Node node) => node.Children.SelectMany(c => new[] { c }.Concat(Descendants(c)));
+
+    // One flipped bit in the entry count drops the table, not the lossless frames behind it.
+    [Fact]
+    public void An_entry_count_with_its_top_bit_set_drops_the_table_alone()
+    {
+        byte[] file = File.ReadAllBytes(Path.Combine(Fixtures.FixtureDirectory, "mpeg-audio", "mp3hd", "external-mp3hd-chord-st48-vbr2.mp3"));
+        Node table = Descendants(Analyzer.CreateDefault().Analyze("intact.mp3", new MemoryStream(file)).Root).Single(n => n.Name == "Frame Access Table");
+        file[(int)table.Offset + 1] ^= 0x80;
+
+        Report report = Analyzer.CreateDefault().Analyze("damaged.mp3", new MemoryStream(file));
+
+        Assert.Contains("top bit", Assert.Single(report.Findings, f => f.Code == "mp3hd.header-invalid").Message, StringComparison.Ordinal);
+        Assert.StartsWith("mp3HD", Assert.Single(report.Streams).Codec, StringComparison.Ordinal);
+        Assert.DoesNotContain(report.Findings, f => f.Code == "mp3hd.not-decoded");
     }
 
     [Fact]
