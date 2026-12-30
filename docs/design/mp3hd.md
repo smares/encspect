@@ -139,7 +139,8 @@ The first frames alone are not enough: many recordings start with silence. Sizes
 
 ### 3. What "verified" may claim
 
-- **What a check covers:** the low 4 to 12 bits of one sum over the granule's lines and residuals. A random change passes one check in 16 to one in 4,096. Large lines are often multiples of a power of two, so a changed gain can pass more often. The mapping, the transform and the samples are not covered.
+- **What a check covers:** the low 4 to 11 bits of one sum over the granule's lines and residuals. The mapping, the transform and the samples are not covered.
+- **How often damage passes:** a random sum would pass one check in 16 to one in 2,048, but damage does not give a random sum. A flipped sign bit changes the sum by twice the line, and large lines are often multiples of a power of two, as they are under a changed gain, so the low bits can stay as they were. Measured with 2,400 single bit flips in the main data of eight encodes of encoder 1.5.0: 1,707 failed a check, 14 more showed only by samples beyond 16 bits, and 266 failed nothing and left measured samples more than 4 LSB off. That is 1 in 7.5 of the flips that damage the output, and 1 in 4 on the noise encode (71 of 299).
 - **What the format lacks:** a checksum of the samples or of the whole file. One optional header field may be a checksum of the MP3 data; the encoder leaves it out in every file seen, and how to compute it is unknown.
 
 So:
