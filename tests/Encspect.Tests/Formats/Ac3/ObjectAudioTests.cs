@@ -8,7 +8,7 @@ namespace Encspect.Tests.Formats.Ac3;
 // reports. The hand-built fixtures come from make_ac3_fixtures.py (build_object_audio).
 public class ObjectAudioTests
 {
-    private static string? Value(Report report, string path) => Fixtures.Resolve(report.Root, path).FirstOrDefault()?.Value?.ToString();
+    private static string? Value(Report report, string path) => Fixtures.Plain(Fixtures.Resolve(report.Root, path).FirstOrDefault()?.Value?.ToString());
 
     private static Report Analyze(string fixture) => Fixtures.AnalyzeMpeg($"ac3/{fixture}");
 

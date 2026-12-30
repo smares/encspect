@@ -221,7 +221,7 @@ public class AsfFindingTests
         Report report = Analyzer.CreateDefault().Analyze("list.asf", new MemoryStream(File.ReadAllBytes(Path.Combine(Fixtures.FixtureDirectory, "asf", "script-commands-markers.asf"))));
         Node commands = FindNode(report.Root, "Script Command Object")!;
         Assert.Equal(["URL: http://example.invalid/a at 0 ms", "FILENAME: next.asf at 1500 ms", "caption: Chorus \u00e9\u4e2d at 1500 ms", ":  at 4000000000 ms"],
-            commands.Children.Where(c => c.Name == "Command").Select(c => c.Value!.ToString()).ToArray());
+            commands.Children.Where(c => c.Name == "Command").Select(c => Fixtures.Plain(c.Value!.ToString())).ToArray());
         Node markers = FindNode(report.Root, "Marker Object")!;
         Assert.Equal(["Intro", "", "Verse \u00e9\u4e2d", "Outro"], markers.Children.Where(c => c.Name == "Marker").Select(c => c.Value!.ToString()).ToArray());
         Assert.All(commands.Children.Concat(markers.Children).SelectMany(c => c.Children), c => Assert.False(string.IsNullOrEmpty(c.Description)));

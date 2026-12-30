@@ -198,7 +198,7 @@ public class MpegFixtureTests
                 int sideInfoIndex = children.ToList().FindIndex(c => c.Name == "Side Info");
                 Assert.Equal(
                     data.EnumerateArray().Select(d => $"{d.GetProperty("name").GetString()}@{d.GetProperty("offset").GetInt64()}+{d.GetProperty("length").GetInt64()}: {d.GetProperty("value").GetString()}"),
-                    children.Skip(sideInfoIndex + 1).Select(c => $"{c.Name}@{c.Offset}+{c.Length}: {c.Value}"));
+                    children.Skip(sideInfoIndex + 1).Select(c => $"{c.Name}@{c.Offset}+{c.Length}: {Fixtures.Plain(c.Value?.ToString())}"));
             }
         }
 
@@ -753,10 +753,10 @@ public class MpegFixtureTests
             Assert.Equal(wanted.GetProperty("sample_rate").GetInt32(), stream.SampleRate);
             Assert.Equal(wanted.GetProperty("samples").GetInt64(), stream.Samples);
             Assert.Equal(wanted.TryGetProperty("lost_samples", out JsonElement lost) ? lost.GetInt64() : 0, stream.LostSamples);
-            Assert.Equal(wanted.GetProperty("duration").GetString(), NodeValue.Decimal(Math.Round(stream.Duration, 3, MidpointRounding.ToEven), 3, "s").ToString());
+            Assert.Equal(wanted.GetProperty("duration").GetString(), Fixtures.Plain(NodeValue.Decimal(Math.Round(stream.Duration, 3, MidpointRounding.ToEven), 3, "s").ToString()));
             Assert.Equal(
                 wanted.TryGetProperty("average_bitrate", out JsonElement bitrate) ? bitrate.GetString() : null,
-                stream.AverageBitrate is { } kbps ? NodeValue.Decimal(Math.Round(kbps, 1, MidpointRounding.ToEven), 1, "kbps").ToString() : null);
+                stream.AverageBitrate is { } kbps ? Fixtures.Plain(NodeValue.Decimal(Math.Round(kbps, 1, MidpointRounding.ToEven), 1, "kbps").ToString()) : null);
             if (wanted.TryGetProperty("is_vbr", out JsonElement isVbr))
             {
                 Assert.Equal(isVbr.GetBoolean(), stream.IsVbr);

@@ -93,7 +93,7 @@ public class MusepackFixtureTests
         CheckStreamInfos(manifest.GetProperty("stream_infos"), report.Streams);
         if (manifest.TryGetProperty("coded_samples", out JsonElement coded))
         {
-            Assert.Equal(coded.GetInt64(), Descendants(report.Root).Single(n => n.Name == "Coded Samples").Value is { } value ? long.Parse(value.ToString()!.Split(' ')[0], System.Globalization.CultureInfo.InvariantCulture) : -1);
+            Assert.Equal(coded.GetInt64(), Descendants(report.Root).Single(n => n.Name == "Coded Samples").Value is { } value ? long.Parse(Fixtures.Plain(value.ToString()!).Split(' ')[0], System.Globalization.CultureInfo.InvariantCulture) : -1);
         }
 
         CheckFindings(manifest.GetProperty("findings"), report.Findings);

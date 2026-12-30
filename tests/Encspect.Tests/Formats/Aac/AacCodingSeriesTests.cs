@@ -298,7 +298,7 @@ public class AacCodingSeriesTests
         Node anchor = bandwidthOverTime.Anchor;
         Assert.Equal(["Lowest", "Most Common", "Highest"], anchor.Children.Select(c => c.Name));
         Assert.Equal($"{bandwidth.Values.Span.ToArray().Min():0} Hz", Fixtures.Plain(anchor.Children[0].Value!.ToString()));
-        Assert.Equal($"{bandwidth.Values.Span.ToArray().Max():0} Hz", anchor.Children[2].Value!.ToString());
+        Assert.Equal($"{bandwidth.Values.Span.ToArray().Max():0} Hz", Fixtures.Plain(anchor.Children[2].Value!.ToString()));
         Assert.True(bandwidth.X.Span.SequenceEqual(bitrate.X.Span));
     }
 

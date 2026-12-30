@@ -28,7 +28,7 @@ public class SharedTallyTests
         distribution.AddTo(statistics, Cover, "Frame", "Frames");
 
         Node bins = Named(statistics, "Bitrate Distribution");
-        Assert.Equal(["0 to 31 kbps", "32 to 63 kbps", "64 to 95 kbps", "32000 kbps and more"], bins.Children.Select(c => c.Name));
+        Assert.Equal(["0 to 31 kbps", "32 to 63 kbps", "64 to 95 kbps", "32,000 kbps and more"], bins.Children.Select(c => c.Name));
         Assert.Equal(["2 frames (33.3%)", "2 frames (33.3%)", "1 frame (16.7%)", "1 frame (16.7%)"], bins.Children.Select(c => c.Value!.ToString()));
         Assert.Equal(6, distribution.Units);
         Assert.Equal(40_000, distribution.Maximum);

@@ -1310,7 +1310,7 @@ public class SamplesDefinitionTests
 
     // The Frames figure of the statistics: the units counted, which leave out a sample the container cut.
     private static long FrameCount(Report report) =>
-        long.Parse(Nodes(report.Root).First(n => n.Name == "Statistics").Children.First(c => c.Name == "Frames").Value!.ToString()!.Split(' ')[0], CultureInfo.InvariantCulture);
+        long.Parse(Fixtures.Plain(Nodes(report.Root).First(n => n.Name == "Statistics").Children.First(c => c.Name == "Frames").Value!.ToString()!).Split(' ')[0], CultureInfo.InvariantCulture);
 
     [Fact]
     public void TheTopicOfLostSamplesIsServed()
