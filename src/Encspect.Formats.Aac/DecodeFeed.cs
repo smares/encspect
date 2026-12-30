@@ -164,7 +164,7 @@ internal sealed class DecodeFeed
     }
 
     // The settings a unit does not state are those of the units before it, and a lost or failed unit may have taken a change of them with it (docs/design/measured-bound.md): after it the
-    // units wait for the next statement of the settings, and where that one differs, they are handed over in doubt. record: the unit's values, which the store holds; Record is null then.
+    // units wait for the next statement of the settings, and where that one differs, or after a failed unit whatever it states, they are handed over in doubt. record: the unit's values, which the store holds; Record is null then.
     private void Submit(Held unit, ReadOnlySpan<int> record)
     {
         if (unit.FollowsGap)
@@ -174,6 +174,7 @@ internal sealed class DecodeFeed
 
         // A unit that failed its checksum states nothing that can be relied on, and a change it held may be hidden from the units after it.
         bool isFailed = !unit.IsLost && (unit.FailsChecksum || unit.Frame.FailsChecksum);
+        _ahead.Count(record, !unit.IsLost && !isFailed);
         if (_ahead.IsWaiting && !isFailed && _ahead.Ask(record) is { } differs)
         {
             Release(differs ? 0 : null);
@@ -190,8 +191,8 @@ internal sealed class DecodeFeed
 
             if (_ahead.IsFull)
             {
-                // Units in doubt are handed over and the wait goes on: the doubt lasts until a statement, or until units that read to their end take it back.
-                Release(_ahead.DoubtedAtEnd, _ahead.DoubtedAtEnd is null);
+                // Units in doubt by what they read as are handed over and the wait goes on: the doubt lasts until a statement, or until units that read to their end take it back.
+                Release(_ahead.DoubtedAtEnd, _ahead.DoubtedFrom is null);
             }
 
             return;

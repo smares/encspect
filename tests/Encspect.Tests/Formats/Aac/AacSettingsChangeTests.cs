@@ -59,6 +59,59 @@ public class AacSettingsChangeTests
         Assert.InRange(outcome.LargestInStep, 0, DamageRule.MaximumLsb);
     }
 
+    // A header that changes in the failed unit and changes back: the next one equals the one in force before it, and the units between are still the changed ones.
+    [Theory]
+    [InlineData(5)]
+    [InlineData(1162)]
+    public void AfterAFailedUnitAHeaderThatEqualsTheOneBeforeDoesNotShowThatNothingChanged(int bit)
+    {
+        (byte[] entry, List<byte[]> units) = DecoderWorkTests.AacCases.Mp4Units(Read("windows-hev2-m4a-cbr-st44.m4a"));
+        List<byte[]> joined = [.. units.Take(18), units[19], units[20], units[0], .. units.Skip(4).Take(4), .. units.Skip(4).Take(4)];
+        var bench = new DamageBench("joined.m4a", LdMpsWithheldTests.MovieOf(entry, joined, 2048), "aac") { Bits = [bit] };
+
+        DamageOutcome outcome = bench.Apply(new Damage(DamageKind.FailedPacket, 8, 1));
+
+        Assert.InRange(outcome.LargestInStep, 0, DamageRule.MaximumLsb);
+    }
+
+    [Theory]
+    [InlineData(16)]
+    [InlineData(17)]
+    public void AUnitLostWhileAFailedOneIsWaitedForKeepsTheUnitsBeforeItOut(int lost)
+    {
+        var bench = new DamageBench("windows-hev2-m4a-cbr-st44.m4a", Read("windows-hev2-m4a-cbr-st44.m4a"), "aac") { Bits = [5], AlsoLost = lost };
+
+        DamageOutcome outcome = bench.Apply(new Damage(DamageKind.FailedPacket, 8, 1));
+
+        Assert.InRange(outcome.LargestInStep, 0, DamageRule.MaximumLsb);
+    }
+
+    // A unit that failed waits only where a header has been stated twice, and not longer ago than a wait lasts.
+    [Theory]
+    [InlineData(1, 0, false)]
+    [InlineData(2, 0, true)]
+    [InlineData(2, SettingsAhead.MaxUnits - 1, true)]
+    [InlineData(2, SettingsAhead.MaxUnits, false)]
+    public void AFailedUnitWaitsOnlyWhereAHeaderWasRestatedNotLongAgo(int statements, int unitsSince, bool isWaiting)
+    {
+        var ahead = new SettingsAhead();
+        for (int i = 0; i < statements; i++)
+        {
+            ahead.Count(Headers((0, true, 5)), true);
+        }
+
+        for (int i = 0; i < unitsSince; i++)
+        {
+            ahead.Count(Headers((0, false, 5)), true);
+        }
+
+        // The failed unit.
+        ahead.Count(Headers((0, false, 5)), false);
+        ahead.Fail(Sbr);
+
+        Assert.Equal(isWaiting, ahead.IsWaiting);
+    }
+
     // The second encode states its configuration once, in the lost unit: only that the units after it do not read shows the change.
     [Fact]
     public void AfterALostConfigurationThatIsNotStatedAgainUnitsThatDoNotReadLeaveTheRestOut()
