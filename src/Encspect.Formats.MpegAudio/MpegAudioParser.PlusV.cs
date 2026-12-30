@@ -50,7 +50,7 @@ public sealed partial class MpegAudioParser
     private static double SineHertz(int f, int outputRate) => RoundHalfEven((Int128)(128 + f) * outputRate * 10, 512) / 10.0;
 
     // The level v of a step of r dB: an amplitude of 2^((v r - 188) / 12) of a quarter of full scale (the specification's 6 dB is a factor of
-    // 2), so v r - 212 sixteenths of an octave of amplitude, 20 log10(2) / 12 = 0.50171666 dB, below a full-scale sine. In tenths of a dB.
+    // 2), so v r - 212 twelfths of an octave of amplitude, 20 log10(2) / 12 = 0.50171666 dB, below a full-scale sine. In tenths of a dB.
     // Below 0 for every level (v r is at most 191), so the magnitude is rounded.
     private static long LevelTenths(int v, int step) => -RoundHalfEven((Int128)(212 - v * step) * 501716659, 100000000);
 

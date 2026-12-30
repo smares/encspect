@@ -791,6 +791,7 @@ public sealed partial class MpegAudioParser
             _surroundLimit = -1;
             _previousEnd = null;
             _hasPrevious = false;
+            (_proEnd, _proIndex) = (-1, -1);
         }
 
         // The previous frame's element cannot be read. A cut frame is left out of the statistics (R5), so it has no decision.
