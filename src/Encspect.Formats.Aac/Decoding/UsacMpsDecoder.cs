@@ -90,6 +90,14 @@ internal sealed class UsacMpsDecoder
     private readonly float[][] _set = new float[Entries][];
     private readonly float[][] _previous = new float[Entries][];
     private readonly float[][] _perSlot = new float[Entries][];
+    // What a loss leaves unknown of the phase smoothing, from the first loss on (null before): the states the stream's decode could be in, and per parameter set number whether
+    // the resolution is the stream's.
+    private MpsPhaseTrials? _trials;
+    private readonly bool[] _isCoarseUnknown = new bool[MaxSets];
+    private bool _isPreviousCoarseUnknown;
+
+    // The most sets a frame with phase data has had since the loss: the stored IPD modes of the later ones are from before it.
+    private int _phaseSetsSinceLoss;
     private readonly float[] _phaseLeft = new float[MaxSets * Bands];
     private readonly float[] _phaseRight = new float[MaxSets * Bands];
     private readonly float[] _phaseLeftPrevious = new float[Bands];
@@ -250,7 +258,23 @@ internal sealed class UsacMpsDecoder
     {
         Array.Fill(_smoothingResidue, 1f);
         _isSmoothingUnknown = true;
+        DistrustPhases();
     }
+
+    // The same of the phase smoothing alone.
+    public void DistrustPhases()
+    {
+        _trials ??= new MpsPhaseTrials();
+        _trials.Lose();
+        Array.Fill(_isCoarseUnknown, true);
+        _isPreviousCoarseUnknown = true;
+        _phaseSetsSinceLoss = 0;
+    }
+
+    // Whether, in any set of the last frame, its first set's start included (the upmix interpolates from there), the stream's decode could have other smoothed phases.
+    public bool PhasesDiffer { get; private set; }
+
+    public bool IsFollowingPhases => _trials is not null && _phaseCoding == 1;
 
     // Subband-domain temporal processing scales the diffuse signal by energies it holds for 32 slots, which come from the matrices.
     public bool HasSubbandShaping => _temporalShaping == 1;
@@ -304,6 +328,10 @@ internal sealed class UsacMpsDecoder
         Array.Clear(_previousSmoothingData);
         _previousSmoothingInverse = 1f / 256f;
         Array.Clear(_smoothingResidue);
+        _trials = null;
+        Array.Clear(_isCoarseUnknown);
+        _isPreviousCoarseUnknown = false;
+        PhasesDiffer = false;
         _isSmoothingUnknown = false;
         for (int c = 0; c < 2; c++)
         {
@@ -563,6 +591,15 @@ internal sealed class UsacMpsDecoder
             int coarse = first[MpsRecord.Coarse];
             int stride = first[MpsRecord.Stride];
             _setCoarse[kind][setIndex] = coarse;
+            if (kind == MpsRecord.Ipd)
+            {
+                _isCoarseUnknown[setIndex] = false;
+                if (pair)
+                {
+                    _isCoarseUnknown[setIndex + 1] = false;
+                }
+            }
+
             _setStride[kind][setIndex] = stride;
             if (pair)
             {
@@ -835,6 +872,7 @@ internal sealed class UsacMpsDecoder
         Span<int> coarse = stackalloc int[MaxSets];
         Span<int> map = stackalloc int[Bands + 2];
         int setIndex = 0;
+        bool isLastUnknown = false;
         for (int i = 0; i < _sets; i++)
         {
             interpolate[i] = false;
@@ -846,11 +884,18 @@ internal sealed class UsacMpsDecoder
                     Array.Clear(index, at, _bands);
                     Array.Clear(previous, 0, _bands);
                     _coarsePrevious[kind] = 0;
+                    isLastUnknown = false;
+                    if (kind == MpsRecord.Ipd)
+                    {
+                        _isPreviousCoarseUnknown = false;
+                    }
+
                     break;
                 case 1:
                 case 2:
                     Array.Copy(previous, 0, index, at, _bands);
                     coarse[i] = _coarsePrevious[kind];
+                    isLastUnknown = _isPreviousCoarseUnknown;
                     interpolate[i] = modes[i] == 2;
                     break;
                 default:
@@ -869,9 +914,37 @@ internal sealed class UsacMpsDecoder
                     Array.Copy(index, at, previous, 0, _bands);
                     _coarsePrevious[kind] = _setCoarse[kind][setIndex];
                     coarse[i] = _setCoarse[kind][setIndex];
+                    if (kind == MpsRecord.Ipd)
+                    {
+                        isLastUnknown = _isCoarseUnknown[setIndex];
+                        _isPreviousCoarseUnknown = isLastUnknown;
+                    }
+
                     setIndex++;
                     break;
             }
+        }
+
+        if (kind == MpsRecord.Ipd)
+        {
+            // A frame without phase data walks the stored modes. Past the sets a frame with phase data has had since the loss, they are from before it.
+            if (_phaseMode)
+            {
+                _phaseSetsSinceLoss = Math.Max(_phaseSetsSinceLoss, _sets);
+            }
+            else if (_trials is not null && _sets > _phaseSetsSinceLoss)
+            {
+                isLastUnknown = true;
+                _isPreviousCoarseUnknown = true;
+            }
+        }
+
+        // The set added at the frame's end has the last one's resolution, by the number the threshold of the phase smoothing is read with (IsIpdCoarse). libxaac leaves that entry as it was; FDK AAC's
+        // output, as a black box, is this decoder's.
+        if (kind == MpsRecord.Ipd && extended)
+        {
+            _setCoarse[kind][_sets] = coarse[_sets - 1];
+            _isCoarseUnknown[_sets] = isLastUnknown;
         }
 
         for (int i = 0; i < _sets; i++)
@@ -1190,11 +1263,13 @@ internal sealed class UsacMpsDecoder
     [MethodImpl(MethodImplOptions.AggressiveOptimization)]
     private void SmoothPhases()
     {
+        PhasesDiffer = false;
         if (!_hasPhaseCoding || _phaseCoding != 1)
         {
             return;
         }
 
+        PhasesDiffer = TrialsDiffer();
         int last = (_sets - 1) * Bands;
         if (_opdSmoothing == 0)
         {
@@ -1202,6 +1277,7 @@ internal sealed class UsacMpsDecoder
             {
                 _smoothLeft[pb] = (int)(_phaseLeft[last + pb] * 268435456f) >> 1;
                 _smoothRight[pb] = (int)(_phaseRight[last + pb] * 268435456f) >> 1;
+                _trials?.Restate(pb);
             }
 
             return;
@@ -1212,78 +1288,109 @@ internal sealed class UsacMpsDecoder
         for (int ps = 0; ps < _sets; ps++)
         {
             int threshold = IsIpdCoarse(ps) ? fifty : twentyFive;
-            int delta = _slotDiff[ps] * 8388608;
-            int oneMinusDelta = 1073741824 - delta;
+            bool unknown = _trials is not null && _isCoarseUnknown[ps];
             for (int pb = 0; pb < _bands; pb++)
             {
                 int l = (int)(_phaseLeft[(ps * Bands) + pb] * 268435456f) >> 1;
                 int r = (int)(_phaseRight[(ps * Bands) + pb] * 268435456f) >> 1;
-                while (l > _smoothLeft[pb] + PiQ27)
-                {
-                    l -= 2 * PiQ27;
-                }
-
-                while (l < _smoothLeft[pb] - PiQ27)
-                {
-                    l += 2 * PiQ27;
-                }
-
-                while (r > _smoothRight[pb] + PiQ27)
-                {
-                    r -= 2 * PiQ27;
-                }
-
-                while (r < _smoothRight[pb] - PiQ27)
-                {
-                    r += 2 * PiQ27;
-                }
-
-                _smoothLeft[pb] = (MultiplyShift(delta, l) + MultiplyShift(oneMinusDelta, _smoothLeft[pb])) << 1;
-                _smoothRight[pb] = (MultiplyShift(delta, r) + MultiplyShift(oneMinusDelta, _smoothRight[pb])) << 1;
-                int tmp = (l - r) - (_smoothLeft[pb] - _smoothRight[pb]);
-                while (tmp > PiQ27)
-                {
-                    tmp -= 2 * PiQ27;
-                }
-
-                while (tmp < -PiQ27)
-                {
-                    tmp += 2 * PiQ27;
-                }
-
-                if (Math.Abs(tmp) > threshold)
-                {
-                    _smoothLeft[pb] = l;
-                    _smoothRight[pb] = r;
-                }
-
-                while (_smoothLeft[pb] > 2 * PiQ27)
-                {
-                    _smoothLeft[pb] -= 2 * PiQ27;
-                }
-
-                while (_smoothLeft[pb] < 0)
-                {
-                    _smoothLeft[pb] += 2 * PiQ27;
-                }
-
-                while (_smoothRight[pb] > 2 * PiQ27)
-                {
-                    _smoothRight[pb] -= 2 * PiQ27;
-                }
-
-                while (_smoothRight[pb] < 0)
-                {
-                    _smoothRight[pb] += 2 * PiQ27;
-                }
-
+                _trials?.Step(pb, _smoothLeft[pb], _smoothRight[pb], l, r, _slotDiff[ps], unknown ? twentyFive : threshold, unknown ? fifty : threshold);
+                SmoothPhase(ref _smoothLeft[pb], ref _smoothRight[pb], l, r, _slotDiff[ps], threshold);
                 _phaseLeft[(ps * Bands) + pb] = (_smoothLeft[pb] << 1) * OneByQ28;
                 _phaseRight[(ps * Bands) + pb] = (_smoothRight[pb] << 1) * OneByQ28;
             }
+
+            PhasesDiffer |= TrialsDiffer();
         }
     }
 
-    // libxaac reads bsQuantCoarseIpd by the number of the parameter set where the data sets are numbered (a quirk kept as it is).
+    private bool TrialsDiffer()
+    {
+        if (_trials is null)
+        {
+            return false;
+        }
+
+        for (int pb = 0; pb < _bands; pb++)
+        {
+            if (_trials.Differs(pb, _smoothLeft[pb], _smoothRight[pb]))
+            {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    // One step of the smoothing of one band's two phases toward l and r, which the threshold switches off where the difference between them moves too fast (ISO/IEC 23003-3 7.11.2.3).
+    // Returns how far the phase difference moved, which the threshold is compared with.
+    internal static int SmoothPhase(ref int smoothLeft, ref int smoothRight, int l, int r, int slots, int threshold)
+    {
+        int delta = slots * 8388608;
+        int oneMinusDelta = 1073741824 - delta;
+        while (l > smoothLeft + PiQ27)
+        {
+            l -= 2 * PiQ27;
+        }
+
+        while (l < smoothLeft - PiQ27)
+        {
+            l += 2 * PiQ27;
+        }
+
+        while (r > smoothRight + PiQ27)
+        {
+            r -= 2 * PiQ27;
+        }
+
+        while (r < smoothRight - PiQ27)
+        {
+            r += 2 * PiQ27;
+        }
+
+        smoothLeft = (MultiplyShift(delta, l) + MultiplyShift(oneMinusDelta, smoothLeft)) << 1;
+        smoothRight = (MultiplyShift(delta, r) + MultiplyShift(oneMinusDelta, smoothRight)) << 1;
+        int tmp = (l - r) - (smoothLeft - smoothRight);
+        while (tmp > PiQ27)
+        {
+            tmp -= 2 * PiQ27;
+        }
+
+        while (tmp < -PiQ27)
+        {
+            tmp += 2 * PiQ27;
+        }
+
+        int moved = Math.Abs(tmp);
+        if (moved > threshold)
+        {
+            smoothLeft = l;
+            smoothRight = r;
+        }
+
+        while (smoothLeft > 2 * PiQ27)
+        {
+            smoothLeft -= 2 * PiQ27;
+        }
+
+        while (smoothLeft < 0)
+        {
+            smoothLeft += 2 * PiQ27;
+        }
+
+        while (smoothRight > 2 * PiQ27)
+        {
+            smoothRight -= 2 * PiQ27;
+        }
+
+        while (smoothRight < 0)
+        {
+            smoothRight += 2 * PiQ27;
+        }
+
+        return moved;
+    }
+
+    // bsQuantCoarseIpd is read by the number of the parameter set where the data sets are numbered, as libxaac does and FDK AAC's output shows (a quirk kept as it is).
     private bool IsIpdCoarse(int ps) => ps < MaxSets && _setCoarse[MpsRecord.Ipd][ps] != 0;
 
     private static int MultiplyShift(int a, int b) => (int)(((long)a * b) >> 32) << 1;

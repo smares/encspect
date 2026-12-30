@@ -117,6 +117,22 @@ public class UsacMpsTests
         Assert.NotNull(Run(new Writer().Put(0, 2).Put(0, 2), Config(phaseBands: MpsRecord.MaxBands + 1, phase: true), independent: true).Error);
     }
 
+    // A configuration without phase bands (bsOttBandsPhase 0), which a damaged unit can still give phase data: two-dimensional codewords have no values to pair.
+    [Theory]
+    [InlineData(0)]
+    [InlineData(1)]
+    public void TwoDimensionalPhaseCodewordsWithoutBandsAreAnError(int pair)
+    {
+        var writer = new Writer().Put(0, 2).Put(0, 2);
+        writer.Put(1, 1).Put(0, 1).Put(3, 2); // phase data, coded
+        writer.Put(pair, 1).Put(0, 1).Put(0, 2).Put(0, 1); // pair, coarse, stride, not PCM
+        writer.Put(1, 1).Put(1, 1).Put(0, 32); // two dimensions
+
+        (string? error, _, _, _) = Run(writer, Config(phaseBands: 0, phase: true), independent: true);
+
+        Assert.Equal("two-dimensional codewords for a data set without bands", error);
+    }
+
     // ISO/IEC 23003-3 Table 63: allowDiffTimeBack follows the index of the coded data set. A frame coded on its own whose first parameter set sends nothing has no bsDiffType bit (frequency or time) in the data of its
     // second one, which is the first coded set.
     [Fact]

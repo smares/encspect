@@ -122,6 +122,8 @@ internal sealed class UsacFrameDecoder : IFrameDecoder
     private readonly float[][] _upmixRe;
     private readonly float[][] _upmixIm;
     private const int MpsUnits = 500;
+    // More while the phases are followed after a loss (MpsPhaseTrials), for its most states in every band of nine parameter sets.
+    private const int MpsPhaseUnits = 100;
 
     // Frames withheld after a gap where MPEG Surround 2-1-2 runs: the upmix matrices ramp up from zero and the smoothing and decorrelator states converge (decided by the lead on 2026-12-08
     // from the curve of docs/design/usac.md, "As built: MPEG Surround 2-1-2": the difference from an undisturbed decode is at most 1 percent of the peak from the fifth frame on).
@@ -870,7 +872,7 @@ internal sealed class UsacFrameDecoder : IFrameDecoder
                 units += SbrUnits * samples;
                 if (_mps[e] is not null)
                 {
-                    units += (long)MpsUnits * 2 * _outputLines * (primes ? Math.Max(1, CountUnits(record, slots)) : 1);
+                    units += (long)(MpsUnits + (_mps[e]!.IsFollowingPhases ? MpsPhaseUnits : 0)) * 2 * _outputLines * (primes ? Math.Max(1, CountUnits(record, slots)) : 1);
                 }
                 if (_setup.Elements[e].HarmonicSbr)
                 {
