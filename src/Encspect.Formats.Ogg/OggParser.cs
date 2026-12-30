@@ -532,7 +532,7 @@ public sealed partial class OggParser : IFormatParser
                 region.Findings.Add(stream.Index, Severity.Warning, "ogg.sequence-gap", SequenceField(offset), count =>
                     count == 1
                         ? $"The page sequence of the logical stream 0x{stream.Serial:X8} jumps from {last} to {sequence} at 0x{offset:X}, so {missing} {(missing == 1 ? "page is" : "pages are")} missing."
-                        : $"The page sequence of the logical stream 0x{stream.Serial:X8} has {Counts.Number(count)} gaps, so pages are missing; the first at 0x{offset:X}, from {Counts.Number(last)} to {Counts.Number(sequence)}.");
+                        : $"The page sequence of the logical stream 0x{stream.Serial:X8} has {Counts.Number(count)} gaps, so pages are missing; the first at 0x{offset:X}, from {last} to {sequence}.");
             }
             else
             {

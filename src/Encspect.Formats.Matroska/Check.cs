@@ -214,7 +214,7 @@ internal sealed partial class FileReader
             if (absolute < segment.DataStart || absolute >= segment.DeclaredEnd)
             {
                 _findings.Add(Severity.Warning, "matroska.seek-position", node, count =>
-                    $"{(count == 1 ? "A Seek entry points" : $"{Counts.Number(count)} Seek entries point")} outside the Segment (RFC 9559, section 5.1.1.1.2); the first names the {name} at position {Counts.Number(position)}, which is not in the {Bytes(segment.DeclaredEnd - segment.DataStart)} of the Segment.");
+                    $"{(count == 1 ? "A Seek entry points" : $"{Counts.Number(count)} Seek entries point")} outside the Segment (RFC 9559, section 5.1.1.1.2); the first names the {name} at position {position}, which is not in the {Bytes(segment.DeclaredEnd - segment.DataStart)} of the Segment.");
                 continue;
             }
 
@@ -227,7 +227,7 @@ internal sealed partial class FileReader
             if (Ebml.TryReadHeader(_reader, absolute, segment.End, segment.Document!.ReadIdLength, segment.Document.ReadSizeLength, out ElementHeader header) != HeaderProblem.None || header.Id != id)
             {
                 _findings.Add(Severity.Warning, "matroska.seek-position", node, count =>
-                    $"{(count == 1 ? "A Seek entry does" : $"{Counts.Number(count)} Seek entries do")} not point at the element {(count == 1 ? "it names" : "they name")} (RFC 9559, section 5.1.1.1.2); the first names the {name} at position {Counts.Number(position)}, where the Segment has no such element.");
+                    $"{(count == 1 ? "A Seek entry does" : $"{Counts.Number(count)} Seek entries do")} not point at the element {(count == 1 ? "it names" : "they name")} (RFC 9559, section 5.1.1.1.2); the first names the {name} at position {position}, where the Segment has no such element.");
             }
         }
     }
