@@ -442,7 +442,7 @@ internal sealed class DecodeFeed
 
         if (unit.IsLost)
         {
-            _session.Decode(new CodedFrame(unit.Frame, unit.NodeName, unit.First, _config.OutputLength) { IsUnreadable = true, FollowsGap = unit.FollowsGap, Node = unit.Node });
+            _session.Decode(new CodedFrame(unit.Frame, unit.NodeName, unit.First, _config.OutputLength) { IsUnreadable = true, FollowsGap = unit.FollowsGap, Node = unit.Node, ReleasedBytes = unit.ReleasedBytes });
             return;
         }
 
@@ -458,6 +458,7 @@ internal sealed class DecodeFeed
             FollowsGap = unit.FollowsGap,
             FailsChecksum = unit.FailsChecksum || unit.Frame.FailsChecksum,
             Node = unit.Node,
+            ReleasedBytes = unit.ReleasedBytes,
         });
     }
 
@@ -468,5 +469,8 @@ internal sealed class DecodeFeed
     internal sealed record Held(MappedBytes Frame, string NodeName, Node? Node, long First, bool FollowsGap, bool FailsChecksum, bool IsLost, int[]? Record)
     {
         public bool BreaksSyntax { get; init; }
+
+        // The bytes Frame held before the unit waited (CodedFrame.ReleasedBytes).
+        public int ReleasedBytes { get; init; }
     }
 }

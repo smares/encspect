@@ -1,3 +1,5 @@
+using Encspect.Core;
+
 namespace Encspect.Formats.Aac;
 
 // The look-ahead of DecodeFeed after a loss, to the next statement of the settings that only some units state: SBR's header (ISO/IEC 14496-3 4.4.2.8) and, in xHE-AAC, the
@@ -50,9 +52,16 @@ internal sealed class SettingsAhead
         return _isDoubted;
     }
 
+    // A unit that waits keeps no bytes: the decoder takes what it decodes from the values, and needs of the bytes only where they lie.
     public void Hold(DecodeFeed.Held unit)
     {
-        _units.Add(unit);
+        MappedBytes frame = unit.Frame;
+        _units.Add(unit with
+        {
+            Frame = MappedBytes.Opaque(ReadOnlyMemory<byte>.Empty, frame.FileStart, frame.FileEnd),
+            FailsChecksum = unit.FailsChecksum || frame.FailsChecksum,
+            ReleasedBytes = frame.Length,
+        });
         _values += unit.Record?.Length ?? 0;
     }
 

@@ -1,4 +1,6 @@
 using System.Globalization;
+using Encspect.Core;
+using Encspect.Formats.Aac;
 using Encspect.Tests.Decoding;
 using Xunit;
 
@@ -46,6 +48,17 @@ public class AacSettingsChangeTests
         DamageOutcome outcome = bench.Apply(new Damage(DamageKind.FlippedUnit, 28, 1));
 
         Assert.Equal(3072, outcome.LeftOut);
+    }
+
+    [Fact]
+    public void AUnitThatWaitsKeepsNoneOfItsBytes()
+    {
+        var ahead = new SettingsAhead();
+
+        ahead.Hold(new DecodeFeed.Held(new MappedBytes(new byte[4_000_000], 100), "Access Unit", null, 0, false, false, false, null));
+        DecodeFeed.Held held = Assert.Single(ahead.Take(true));
+
+        Assert.Equal((0, 4_000_000, 100L, 4_000_100L), (held.Frame.Length, held.ReleasedBytes, held.Frame.FileStart, held.Frame.FileEnd));
     }
 
     private static byte[] Read(string name) => File.ReadAllBytes(Path.Combine(Fixtures.FixtureDirectory, "aac", name));
