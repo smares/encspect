@@ -45,7 +45,7 @@ internal static class VoiceReport
         }
 
         long frames = t.Superframes * VoiceParameters.FramesPerSuperframe;
-        Add("Frames", NodeValue.Integer(frames), VoiceExplain.StatFrames);
+        Add("Frames", NodeValue.Count(frames), VoiceExplain.StatFrames);
         Add("Frame Length", NodeValue.Integer(VoiceParameters.FrameSamples, "samples"), VoiceExplain.StatFrameLength);
         Add("Samples", NodeValue.Integer(t.Samples, "samples"), VoiceExplain.StatSamples);
         if (t.LostSamples > 0)

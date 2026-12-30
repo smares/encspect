@@ -134,7 +134,7 @@ internal sealed class SetupDecoder
         }
 
         Node dimensionsNode = Field("Dimensions", 16, v => NodeValue.Integer(v), Explain.Dimensions, out int dimensions);
-        Field("Entries", 24, v => NodeValue.Integer(v), Explain.Entries, out int entries);
+        Field("Entries", 24, v => NodeValue.Count(v), Explain.Entries, out int entries);
 
         // libvorbis 1.3.7 (codebook.c, vorbis_staticbook_unpack) refuses books this large.
         if (ILog(dimensions) + ILog(entries) > 24)

@@ -54,7 +54,7 @@ internal static class Nodes
                 node.Add(Bytes("MD5", at, 16, Convert.ToHexStringLower(md5), Explain.Md5Digest, Topics.Metadata));
                 break;
             case Layout.LastFrameInfo when r.LastFrameObject == o:
-                node.Add(Bytes("Last Frame Position", at, 5, NodeValue.Integer(r.LastFramePosition, "bytes", "byte"), Explain.LastFramePosition));
+                node.Add(Bytes("Last Frame Position", at, 5, NodeValue.Offset(r.LastFramePosition), Explain.LastFramePosition));
                 node.Add(Bytes("Last Frame Size", at + 5, 3, NodeValue.Integer(r.LastFrameSize, "bytes", "byte"), Explain.LastFrameSize));
                 break;
             case Layout.Padding:

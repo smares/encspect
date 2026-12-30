@@ -52,7 +52,7 @@ internal static class LosslessReport
             statistics.Add(name, parent.Offset, parent.Length, figure, description, topic);
 
         Add("Packets", NodeValue.Integer(reader.Packets), ProExplain.StatPackets, Topics.WmaPackets);
-        Add("Frames", NodeValue.Integer(frames), ProExplain.StatFrames);
+        Add("Frames", NodeValue.Count(frames), ProExplain.StatFrames);
         if (reader.InvalidFrames > 0)
         {
             Add("Invalid Frames", NodeValue.Integer(reader.InvalidFrames), ProExplain.StatInvalidFrames);

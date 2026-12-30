@@ -131,7 +131,7 @@ public sealed partial class MpegAudioParser
         long start = Math.Min(region.AudioStart, cutStart);
         long length = Math.Max(region.AudioEnd, cutEnd) - start;
         Node node = new("Statistics", start, length, $"{FramesText(audio)}, {DurationText(ticks + lostTicks)}") { Kind = NodeKind.Statistics, Description = Explain.Statistics };
-        Add("Frames", NodeValue.Integer(audio), Explain.StatFrames);
+        Add("Frames", NodeValue.Count(audio), Explain.StatFrames);
         Add("Samples", NodeValue.Integer(samples), Explain.StatSamples);
         if (lost > 0)
         {
@@ -262,14 +262,14 @@ public sealed partial class MpegAudioParser
                 : node.Add(new Node("VBR Header", from, span, scope) { Description = Explain.HeaderCounts, Topic = Topics.XingHeader });
             if (header.FrameCount is { } claimedFrames)
             {
-                counts!.Add("Claimed Frames", from, span, NodeValue.Integer(claimedFrames), Explain.ClaimedFrames);
-                counts.Add("Counted Frames", from, span, NodeValue.Integer(covered.Frames), Explain.CountedFrames);
+                counts!.Add("Claimed Frames", from, span, NodeValue.Count(claimedFrames), Explain.ClaimedFrames);
+                counts.Add("Counted Frames", from, span, NodeValue.Count(covered.Frames), Explain.CountedFrames);
             }
 
             if (header.ByteCount is { } claimedBytes)
             {
-                counts!.Add("Claimed Bytes", from, span, NodeValue.Integer(claimedBytes), Explain.ClaimedBytes);
-                counts.Add("Counted Bytes", from, span, NodeValue.Integer(frame.Length + covered.Bytes), Explain.CountedBytes);
+                counts!.Add("Claimed Bytes", from, span, NodeValue.Count(claimedBytes), Explain.ClaimedBytes);
+                counts.Add("Counted Bytes", from, span, NodeValue.Count(frame.Length + covered.Bytes), Explain.CountedBytes);
             }
 
             if (header.HasLameTag && (!header.HasVbrx || header.IsVbrxBlockValid))
@@ -294,7 +294,7 @@ public sealed partial class MpegAudioParser
                 long count = isExact && factor == 2 ? (long)header.VbrxSamples : (covered.Samples - header.EncoderDelay - header.EncoderPadding) * factor;
                 if (count >= 0)
                 {
-                    gapless.Add("Sample Count", from, span, NodeValue.Integer(count), countText);
+                    gapless.Add("Sample Count", from, span, NodeValue.Count(count), countText);
                     gapless.Add("Duration", from, span, Duration(count * (Clock / (frame.Parsed.SampleRate * factor))), Explain.GaplessDuration);
                 }
 

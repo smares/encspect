@@ -660,7 +660,7 @@ public sealed partial class MpegAudioParser
         double coreKbps = core * 8.0 * Clock / (coded * 1000.0);
         double losslessKbps = lossless * 8.0 * Clock / (coded * 1000.0);
         result.AverageKbps = coreKbps + losslessKbps;
-        node.Add(Make("Samples", NodeValue.Integer(samples), ExplainMp3Hd.StatSamples));
+        node.Add(Make("Samples", NodeValue.Count(samples), ExplainMp3Hd.StatSamples));
         // As the stream states them: the MP3 stream's cut frames and, in a cut stream, the samples past its last frame.
         long lost = Mp3HdSamplesPastMp3(result);
         for (int i = region.First; i < (region.End ?? frames.Count); i++)
@@ -678,7 +678,7 @@ public sealed partial class MpegAudioParser
             });
         }
 
-        node.Add(Make("Coded Samples", NodeValue.Integer(decoded), ExplainMp3Hd.StatCodedSamples));
+        node.Add(Make("Coded Samples", NodeValue.Count(decoded), ExplainMp3Hd.StatCodedSamples));
         node.Add(Make("Duration", Duration((long)((Int128)samples * Clock / header.SampleRate)), ExplainMp3Hd.StatDuration));
         node.Add(Make("Bitrate Mode", result.Audio.Count == 1 ? "unknown" : result.IsVbr ? "variable" : "constant", ExplainMp3Hd.StatBitrateMode));
         node.Add(Make("Average Bitrate", Kbps(result.AverageKbps), ExplainMp3Hd.StatAverageBitrate));

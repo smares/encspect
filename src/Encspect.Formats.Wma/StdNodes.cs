@@ -274,7 +274,7 @@ internal sealed class StdNodes(StdParameters parameters, StdStream stream)
 
         if (record.BitOffset >= 0)
         {
-            node.Add(Bits("Last Frame Bit Offset", 8, 8 + w, NodeValue.Integer(record.BitOffset, "bits"), StdText.LastFrameBitOffset, Topics.WmaBitReservoir));
+            node.Add(Bits("Last Frame Bit Offset", 8, 8 + w, NodeValue.Offset(record.BitOffset, "bits"), StdText.LastFrameBitOffset, Topics.WmaBitReservoir));
             if (record.State is SuperframeState.Read or SuperframeState.Middle && record.BitOffset > 0)
             {
                 node.Add(Bits("Frame End", 8 + w, 8 + w + record.BitOffset, NodeValue.Integer(record.BitOffset, "bits"), StdText.FrameEnd, Topics.WmaBitReservoir));

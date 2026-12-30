@@ -53,7 +53,7 @@ public sealed partial class Mp4Parser
     private static void SampleDescription(State state, Node node, BoxHeader header, BoxFields f, int depth)
     {
         int version = FullBox(node, f).Version;
-        uint count = f.U32(node, "Entries", Explain.SampleEntryCount);
+        uint count = f.Count32(node, "Entries", Explain.SampleEntryCount);
         ReadChildren(state, node, f.Position, header.End, depth + 1, custom: (s, n, h, fields, d) => SampleEntryBox(s, n, h, fields, d, version),
             naming: h => new BoxName(h.Type, NodeKind.Detail, Explain.SampleEntry(h.Type), Topics.OfEntry(h.Type)));
         int read = node.Children.Count(c => c.Children.Any(k => k.Name == "Data Reference Index"));
@@ -97,7 +97,7 @@ public sealed partial class Mp4Parser
         entry.IsChannelCountBinding = !quickTime && version == 1;
         if (quickTime && version == 1 && f.Remaining >= 16)
         {
-            f.U32(node, "Samples per Packet", Explain.SamplesPerPacket);
+            f.Count32(node, "Samples per Packet", Explain.SamplesPerPacket);
             f.U32(node, "Bytes per Packet", Explain.BytesPerPacket);
             f.U32(node, "Bytes per Frame", Explain.BytesPerFrame);
             f.U32(node, "Bytes per Sample", Explain.BytesPerSample);
@@ -114,7 +114,7 @@ public sealed partial class Mp4Parser
             uint bits = f.U32(node, "Bits per Channel", Explain.BitsPerChannel);
             uint flags = (uint)f.Field(node, "Format Flags", 4, Explain.FormatFlags, v => NodeValue.Hex((long)v, 8));
             uint bytesPerPacket = f.U32(node, "Bytes per Audio Packet", Explain.BytesPerAudioPacket);
-            uint framesPerPacket = f.U32(node, "Frames per Audio Packet", Explain.FramesPerAudioPacket);
+            uint framesPerPacket = f.Count32(node, "Frames per Audio Packet", Explain.FramesPerAudioPacket);
             entry.LpcmFormat = (flags, bits, bytesPerPacket, framesPerPacket);
         }
 
@@ -362,7 +362,7 @@ public sealed partial class Mp4Parser
     private static void TimeToSample(State state, Node node, BoxFields f)
     {
         FullBox(node, f);
-        uint count = f.U32(node, "Entries", Explain.TimeToSampleEntries);
+        uint count = f.Count32(node, "Entries", Explain.TimeToSampleEntries);
         var entries = new List<(uint Count, uint Delta)>();
         long start = f.Position;
         ulong samples = 0;
@@ -377,8 +377,8 @@ public sealed partial class Mp4Parser
             if (i < MaxListedEntries)
             {
                 var entry = new Node("Entry", at, 8, $"{samplesInRun} × {delta}") { Description = Explain.TimeToSampleEntry };
-                entry.Add(new Node("Sample Count", at, 4, NodeValue.Integer(samplesInRun)) { Description = Explain.RunSampleCount });
-                entry.Add(new Node("Sample Delta", at + 4, 4, NodeValue.Integer(delta)) { Description = Explain.SampleDelta });
+                entry.Add(new Node("Sample Count", at, 4, NodeValue.Count(samplesInRun)) { Description = Explain.RunSampleCount });
+                entry.Add(new Node("Sample Delta", at + 4, 4, NodeValue.Count(delta)) { Description = Explain.SampleDelta });
                 node.Add(entry);
             }
         });
@@ -395,7 +395,7 @@ public sealed partial class Mp4Parser
     private static void CompositionOffsets(Node node, BoxFields f)
     {
         int version = FullBox(node, f).Version;
-        uint count = f.U32(node, "Entries", Explain.CompositionEntries);
+        uint count = f.Count32(node, "Entries", Explain.CompositionEntries);
         long start = f.Position;
         for (uint i = 0; i < count && f.Remaining >= 8 && i < MaxListedEntries; i++)
         {
@@ -403,7 +403,7 @@ public sealed partial class Mp4Parser
             uint samples = (uint)f.Take(4);
             uint offset = (uint)f.Take(4);
             var entry = new Node("Entry", at, 8, $"{samples} × {(version == 1 ? (int)offset : offset)}") { Description = Explain.CompositionEntry };
-            entry.Add(new Node("Sample Count", at, 4, NodeValue.Integer(samples)) { Description = Explain.CompositionRunCount });
+            entry.Add(new Node("Sample Count", at, 4, NodeValue.Count(samples)) { Description = Explain.CompositionRunCount });
             entry.Add(new Node("Sample Offset", at + 4, 4, NodeValue.Integer(version == 1 ? (int)offset : offset)) { Description = Explain.CompositionOffset });
             node.Add(entry);
         }
@@ -415,7 +415,7 @@ public sealed partial class Mp4Parser
     private static void SampleToChunk(State state, Node node, BoxFields f)
     {
         FullBox(node, f);
-        uint count = f.U32(node, "Entries", Explain.ChunkEntries);
+        uint count = f.Count32(node, "Entries", Explain.ChunkEntries);
         var entries = new List<(uint, uint, uint)>();
         long start = f.Position;
         ReadEntries(state, node, f, count, 12, "entries", (b, i, at) =>
@@ -446,7 +446,7 @@ public sealed partial class Mp4Parser
     {
         FullBox(node, f);
         uint size = f.U32(node, "Sample Size", Explain.ConstantSampleSize, unit: "bytes");
-        uint count = f.U32(node, "Sample Count", Explain.SampleCount);
+        uint count = f.Count32(node, "Sample Count", Explain.SampleCount);
         node.Value = size != 0 ? $"{Counts.Of(count, "sample", "samples")} of {Counts.Of(size, "byte", "bytes")}" : NodeValue.Integer(count, "samples", "sample");
         int[]? sizes = null;
         if (size == 0)
@@ -480,7 +480,7 @@ public sealed partial class Mp4Parser
         FullBox(node, f);
         f.Skip(3);
         int field = f.U8(node, "Field Size", Explain.FieldSize, unit: "bits");
-        uint count = f.U32(node, "Sample Count", Explain.SampleCount);
+        uint count = f.Count32(node, "Sample Count", Explain.SampleCount);
         node.Value = NodeValue.Integer(count, "samples", "sample");
         if (field is not (4 or 8 or 16))
         {
@@ -520,7 +520,7 @@ public sealed partial class Mp4Parser
     private static void ChunkOffsets(State state, Node node, BoxFields f, int size)
     {
         FullBox(node, f);
-        uint count = f.U32(node, "Entries", Explain.ChunkOffsetEntries);
+        uint count = f.Count32(node, "Entries", Explain.ChunkOffsetEntries);
         var offsets = new long[Math.Min(count, f.Remaining / size)];
         long start = f.Position;
         ReadEntries(state, node, f, count, size, "chunk offsets", (b, i, at) =>
@@ -545,7 +545,7 @@ public sealed partial class Mp4Parser
     private static void SyncSamples(State state, Node node, BoxFields f)
     {
         FullBox(node, f);
-        uint count = f.U32(node, "Entries", Explain.SyncSampleEntries);
+        uint count = f.Count32(node, "Entries", Explain.SyncSampleEntries);
         node.Value = NodeValue.Integer(count, "sync samples", "sync sample");
         long start = f.Position;
 
@@ -555,7 +555,7 @@ public sealed partial class Mp4Parser
         {
             if (i < MaxListedEntries)
             {
-                numbers[i] = f.U32(node, "Sample Number", Explain.SyncSampleNumber);
+                numbers[i] = f.Count32(node, "Sample Number", Explain.SyncSampleNumber);
             }
             else
             {
@@ -612,7 +612,7 @@ public sealed partial class Mp4Parser
             f.U32(node, "Default Sample Description Index", Explain.DefaultSampleDescriptionIndex);
         }
 
-        uint count = f.U32(node, "Entries", Explain.GroupDescriptionEntries);
+        uint count = f.Count32(node, "Entries", Explain.GroupDescriptionEntries);
         node.Value = $"{grouping} ({GroupingName(grouping)})";
         CheckGroupPlacement(state, node);
         bool isSeig = grouping == "seig";
@@ -747,7 +747,7 @@ public sealed partial class Mp4Parser
             f.U32(node, "Grouping Type Parameter", Explain.GroupingTypeParameter);
         }
 
-        uint count = f.U32(node, "Entries", Explain.SampleToGroupEntries);
+        uint count = f.Count32(node, "Entries", Explain.SampleToGroupEntries);
         long start = f.Position;
 
         // The runs of the audio pre-roll group are kept whole, for the codec parser's comparison with the units' own pre-roll (as many as the box holds room for).
@@ -764,7 +764,7 @@ public sealed partial class Mp4Parser
             }
 
             var entry = new Node("Entry", at, 8, $"{Counts.Of(samples, "sample", "samples")} in group {index}") { Description = Explain.SampleToGroupEntry };
-            entry.Add(new Node("Sample Count", at, 4, NodeValue.Integer(samples)) { Description = Explain.GroupSampleCount });
+            entry.Add(new Node("Sample Count", at, 4, NodeValue.Count(samples)) { Description = Explain.GroupSampleCount });
             entry.Add(new Node("Group Description Index", at + 4, 4, NodeValue.Integer(index)) { Description = Explain.GroupDescriptionIndex });
             node.Add(entry);
         }

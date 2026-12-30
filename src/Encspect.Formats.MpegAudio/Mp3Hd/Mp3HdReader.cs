@@ -227,7 +227,7 @@ internal sealed class Mp3HdReader(TagPayload payload, ParseContext context)
             int extra = ((offset[1] & 0x0F) << 7) | (offset[2] >> 1);
             _data.StartOffset = (frames * 1152L) + extra;
             Node node = NewNode("Start Offset", _position, 3, NodeValue.Integer(_data.StartOffset, "samples"), ExplainMp3Hd.StartOffset);
-            node.Add(NewNode("Frames", _position, 2, NodeValue.Integer(frames), ExplainMp3Hd.StartFrames));
+            node.Add(NewNode("Frames", _position, 2, NodeValue.Count(frames), ExplainMp3Hd.StartFrames));
             node.Add(NewNode("Samples", _position + 1, 2, NodeValue.Integer(extra), ExplainMp3Hd.StartSamples));
             fields.Add(node);
             _position += 3;

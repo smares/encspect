@@ -311,7 +311,7 @@ public sealed partial class OggParser
         if (stream.LastGranulePage >= 0)
         {
             ref readonly PageRecord page = ref region.Pages[stream.LastGranulePage];
-            node.Add(new Node("Last Granule Position", page.Offset + 6, 8, NodeValue.Integer(page.Granule))
+            node.Add(new Node("Last Granule Position", page.Offset + 6, 8, NodeValue.Count(page.Granule))
             {
                 Description = Explain.LastGranulePosition,
                 Topic = Topics.GranulePosition,

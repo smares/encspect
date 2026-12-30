@@ -205,7 +205,7 @@ internal static class Chunks
 
     public static void SoundData(State s, Fields f, Node chunk, long length)
     {
-        uint offset = f.Dword("Offset", Explain.SsndOffset, "bytes", Topics.SoundData);
+        uint offset = f.Dword("Offset", Explain.SsndOffset, v => NodeValue.Offset(v), Topics.SoundData);
         uint blockSize = f.Dword("Block Size", Explain.SsndBlockSize, "bytes", Topics.SoundData);
         long dataLength = f.Remaining;
         if (s.Sound is not null)

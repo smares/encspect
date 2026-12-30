@@ -1008,7 +1008,9 @@ internal static class Sv8Parser
             return;
         }
 
-        state.SeekOffsets.Add((index, packet.Offset + offset, f.Node.Children.First(c => c.Name == "Offset")));
+        Node offsetNode = f.Node.Children.First(c => c.Name == "Offset");
+        offsetNode.Value = NodeValue.Offset(offset);
+        state.SeekOffsets.Add((index, packet.Offset + offset, offsetNode));
         f.Padding(state, position, "SO");
     }
 

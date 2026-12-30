@@ -143,7 +143,7 @@ public sealed partial class OpusParser
                 parent.Add(new Node(name, start, length, value) { Ranges = spread, Description = description, Topic = topic });
 
             Add(node, "Packets", NodeValue.Integer(_wholePackets), Explain.Packets);
-            Add(node, "Frames", NodeValue.Integer(_frames), Explain.Frames);
+            Add(node, "Frames", NodeValue.Count(_frames), Explain.Frames);
             Add(node, "Coded Samples", NodeValue.Integer(_decoded, "samples", "sample"), Explain.CodedSamples, Topics.OpusToc);
             if (HasHead)
             {

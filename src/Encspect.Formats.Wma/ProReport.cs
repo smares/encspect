@@ -119,7 +119,7 @@ internal static class ProReport
             statistics.Add(name, parent.Offset, parent.Length, figure, description, topic);
 
         Add("Packets", NodeValue.Integer(reader.Packets), ProExplain.StatPackets, Topics.WmaPackets);
-        Add("Frames", NodeValue.Integer(frames), ProExplain.StatFrames);
+        Add("Frames", NodeValue.Count(frames), ProExplain.StatFrames);
         if (reader.InvalidFrames > reader.NotReadFrames)
         {
             Add("Invalid Frames", NodeValue.Integer(reader.InvalidFrames - reader.NotReadFrames), ProExplain.StatInvalidFrames);
@@ -248,8 +248,8 @@ internal static class ProReport
             Add("Largest Quantization Step", NodeValue.Integer(tally.MaxStep), ProExplain.StatLargestStep, Topics.WmaScaleFactors);
         }
 
-        Add("Non-Zero Coefficients", NodeValue.Integer(tally.NonZero), ProExplain.StatNonZero, Topics.WmaCoefficients);
-        Add("Escape-Coded Coefficients", NodeValue.Integer(tally.Escapes), ProExplain.StatEscapes, Topics.WmaCoefficients);
+        Add("Non-Zero Coefficients", NodeValue.Count(tally.NonZero), ProExplain.StatNonZero, Topics.WmaCoefficients);
+        Add("Escape-Coded Coefficients", NodeValue.Count(tally.Escapes), ProExplain.StatEscapes, Topics.WmaCoefficients);
         if (tally.Damaged > 0)
         {
             Add("Damaged Coefficient Codes", NodeValue.Integer(tally.Damaged), ProExplain.StatDamaged, Topics.WmaCoefficients);

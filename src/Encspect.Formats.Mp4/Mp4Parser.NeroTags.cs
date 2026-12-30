@@ -116,7 +116,7 @@ public sealed partial class Mp4Parser
 
     private static void NeroFieldList(State state, Node node, BoxHeader header, BoxFields f)
     {
-        uint count = f.U32(node, "Entries", Explain.NeroFieldCount);
+        uint count = f.Count32(node, "Entries", Explain.NeroFieldCount);
         node.Value = NodeValue.Integer(count, "fields", "field");
         int read = 0;
         for (; read < count && f.Remaining > 0; read++)

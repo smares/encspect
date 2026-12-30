@@ -149,7 +149,7 @@ internal static class Nodes
     {
         Entry e = r.Entries[index];
         long raw = e.Start + r.WordStart - r.Junk;
-        return new Node("Frame Offset", r.SeekTableAt + (4L * index), 4, NodeValue.Integer((uint)raw, "bytes", "byte")) { Description = Explain.SeekEntry, Topic = Topics.SeekTable };
+        return new Node("Frame Offset", r.SeekTableAt + (4L * index), 4, NodeValue.Offset((uint)raw)) { Description = Explain.SeekEntry, Topic = Topics.SeekTable };
     }
 
     public static Node SeekTable(Records r, long length, int entries) =>

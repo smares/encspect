@@ -679,7 +679,7 @@ internal sealed class VbrHeader
         position += (flags & 1) != 0 ? 4 : 0;
         if (ByteCount is { } bytes)
         {
-            node.Add(Field("Byte Count", position, 4, NodeValue.Integer(bytes), Explain.ByteCount));
+            node.Add(Field("Byte Count", position, 4, NodeValue.Count(bytes), Explain.ByteCount));
         }
 
         if (TocOffset >= 0)
@@ -974,7 +974,7 @@ internal sealed class VbrHeader
         node.Add(Field("Version", 0, 2, NodeValue.Integer(UInt16At(p)), Explain.VbriVersion));
         node.Add(Field("Delay", 2, 2, NodeValue.Integer(UInt16At(p + 2)), Explain.VbriDelay));
         node.Add(Field("Quality", 4, 2, NodeValue.Integer(UInt16At(p + 4)), Explain.VbriQuality));
-        node.Add(Field("Byte Count", 6, 4, NodeValue.Integer(ByteCount!.Value), Explain.ByteCount));
+        node.Add(Field("Byte Count", 6, 4, NodeValue.Count(ByteCount!.Value), Explain.ByteCount));
         node.Add(Field("Frame Count", 10, 4, NodeValue.Integer(FrameCount.Value), Explain.FrameCount));
         node.Add(Field("TOC Entries", 14, 2, NodeValue.Integer(UInt16At(p + 14)), Explain.VbriTocEntries));
         node.Add(Field("TOC Scale", 16, 2, NodeValue.Integer(scale), Explain.VbriTocScale));

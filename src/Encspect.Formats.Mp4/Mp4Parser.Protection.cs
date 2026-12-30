@@ -172,7 +172,7 @@ public sealed partial class Mp4Parser
         {
             if (version == 1)
             {
-                uint count = f.U32(node, "KID Count", Explain.PsshKidCount);
+                uint count = f.Count32(node, "KID Count", Explain.PsshKidCount);
                 long room = f.Remaining / 16;
                 if (count > room)
                 {
@@ -223,7 +223,7 @@ public sealed partial class Mp4Parser
         MarkProtecting(state);
         uint flags = FullBox(node, f).Flags;
         node.Add(Node.FromBits("UsesSubsampleEncryption", node.Children[^1].Offset + 2, 6, 7, NodeValue.Boolean((flags & 2) != 0), description: Explain.UsesSubsampleEncryption));
-        uint count = f.U32(node, "Sample Count", Explain.SencSampleCount);
+        uint count = f.Count32(node, "Sample Count", Explain.SencSampleCount);
         node.Value = NodeValue.Integer(count, "samples", "sample");
         if (f.Remaining > 0)
         {
@@ -282,7 +282,7 @@ public sealed partial class Mp4Parser
         MarkIfEncryptionInformation(state, node, f, flags);
 
         int fixedSize = f.U8(node, "Default Sample Info Size", Explain.DefaultSampleInfoSize, unit: "bytes");
-        uint count = f.U32(node, "Sample Count", Explain.SaizSampleCount);
+        uint count = f.Count32(node, "Sample Count", Explain.SaizSampleCount);
         node.Value = NodeValue.Integer(count, "samples", "sample");
         if (fixedSize == 0)
         {
@@ -304,7 +304,7 @@ public sealed partial class Mp4Parser
         (int version, uint flags) = FullBoxOrMarkProtecting(state, node, f);
         MarkIfEncryptionInformation(state, node, f, flags);
 
-        uint count = f.U32(node, "Entries", Explain.SaioEntries);
+        uint count = f.Count32(node, "Entries", Explain.SaioEntries);
         node.Value = NodeValue.Integer(count, "entries", "entry");
         int width = version == 1 ? 8 : 4;
         long room = f.Remaining / width;

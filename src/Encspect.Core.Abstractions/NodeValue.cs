@@ -17,17 +17,23 @@ public enum NodeValueKind
 // ToString gives the text the report shows ("128 kbps", "0.261 s", "0x1A2B", "true"). Values that
 // are names, descriptions or mixed text ("255 (none)") are Text; a string converts to one
 // implicitly, so text values stay terse where nodes are built.
+// An Integer or Decimal with a unit is written with thousands separators ("44,100 Hz") and one without is plain, for IDs, codes and checksums;
+// Count marks a unitless count and Offset a byte offset. JSON and CSV write the number itself, plain.
 public sealed class NodeValue : IEquatable<NodeValue>, ISpanFormattable
 {
-    private static readonly NodeValue True = new(NodeValueKind.Boolean, null, 1, 0, 0, null, null, false);
-    private static readonly NodeValue False = new(NodeValueKind.Boolean, null, 0, 0, 0, null, null, false);
+    private static readonly NodeValue True = new(NodeValueKind.Boolean, null, 1, 0, 0, null, null, false, false);
+    private static readonly NodeValue False = new(NodeValueKind.Boolean, null, 0, 0, 0, null, null, false, false);
 
     private readonly string? _text;
     private readonly long _integer;
     private readonly double _decimal;
     private readonly string? _singularUnit;
+    private readonly byte _flags;
 
-    private NodeValue(NodeValueKind kind, string? text, long integer, double number, int digits, string? unit, string? singularUnit, bool showsSign)
+    private const int SignFlag = 1;
+    private const int GroupFlag = 2;
+
+    private NodeValue(NodeValueKind kind, string? text, long integer, double number, int digits, string? unit, string? singularUnit, bool showsSign, bool groups)
     {
         Kind = kind;
         _text = text;
@@ -36,7 +42,7 @@ public sealed class NodeValue : IEquatable<NodeValue>, ISpanFormattable
         Digits = digits;
         Unit = unit;
         _singularUnit = singularUnit;
-        ShowsSign = showsSign;
+        _flags = (byte)((showsSign ? SignFlag : 0) | (groups ? GroupFlag : 0));
     }
 
     public NodeValueKind Kind { get; }
@@ -52,18 +58,29 @@ public sealed class NodeValue : IEquatable<NodeValue>, ISpanFormattable
     public int Digits { get; }
 
     // Whether a Decimal shows a plus sign when it is not negative ("+1.5 dB").
-    public bool ShowsSign { get; }
+    public bool ShowsSign => (_flags & SignFlag) != 0;
+
+    // Whether an Integer's or Decimal's text has thousands separators.
+    public bool GroupsDigits => (_flags & GroupFlag) != 0;
 
     public static NodeValue Text(string text)
     {
         ArgumentNullException.ThrowIfNull(text);
-        return new NodeValue(NodeValueKind.Text, text, 0, 0, 0, null, null, false);
+        return new NodeValue(NodeValueKind.Text, text, 0, 0, 0, null, null, false, false);
     }
 
     // A unit that counts things in the plural reads in the singular for one ("1 byte", "2 bytes"): the plural nouns the reports count in, so that a
     // call needs the three-argument form only for a unit not listed here. The unit itself, which JSON writes, stays as given.
-    public static NodeValue Integer(long value, string? unit = null) =>
-        new(NodeValueKind.Integer, null, value, 0, 0, unit, unit is not null && Singulars.TryGetValue(unit, out string? singular) ? singular : null, false);
+    public static NodeValue Integer(long value, string? unit = null) => Number(value, unit, groups: unit is not null);
+
+    // A count with no unit in its name ("1,152" samples of a field named "Samples"), with thousands separators.
+    public static NodeValue Count(long value) => Number(value, null, groups: true);
+
+    // A byte offset or a position, without separators.
+    public static NodeValue Offset(long value, string unit = "bytes") => Number(value, unit, groups: false);
+
+    private static NodeValue Number(long value, string? unit, bool groups) =>
+        new(NodeValueKind.Integer, null, value, 0, 0, unit, unit is not null && Singulars.TryGetValue(unit, out string? singular) ? singular : null, false, groups);
 
     // The plural units that read in the singular for one, and their singulars.
     public static IReadOnlyDictionary<string, string> SingularUnits => Singulars;
@@ -126,7 +143,7 @@ public sealed class NodeValue : IEquatable<NodeValue>, ISpanFormattable
     {
         ArgumentNullException.ThrowIfNull(unit);
         ArgumentNullException.ThrowIfNull(singularUnit);
-        return new NodeValue(NodeValueKind.Integer, null, value, 0, 0, unit, singularUnit, false);
+        return new NodeValue(NodeValueKind.Integer, null, value, 0, 0, unit, singularUnit, false, true);
     }
 
     // The value as computed; the report shows it rounded to decimals.
@@ -139,7 +156,7 @@ public sealed class NodeValue : IEquatable<NodeValue>, ISpanFormattable
             throw new ArgumentOutOfRangeException(nameof(value), "A decimal value must be finite.");
         }
 
-        return new NodeValue(NodeValueKind.Decimal, null, 0, value, decimals, unit, null, showsSign);
+        return new NodeValue(NodeValueKind.Decimal, null, 0, value, decimals, unit, null, showsSign, unit is not null);
     }
 
     public NodeValue WithNote(string note)
@@ -150,7 +167,7 @@ public sealed class NodeValue : IEquatable<NodeValue>, ISpanFormattable
             throw new InvalidOperationException("Only an Integer value takes a note.");
         }
 
-        return new NodeValue(Kind, _text, _integer, _decimal, Digits, Unit, _singularUnit, ShowsSign) { Note = note };
+        return new NodeValue(Kind, _text, _integer, _decimal, Digits, Unit, _singularUnit, ShowsSign, GroupsDigits) { Note = note };
     }
 
     public static NodeValue Boolean(bool value) => value ? True : False;
@@ -167,7 +184,7 @@ public sealed class NodeValue : IEquatable<NodeValue>, ISpanFormattable
     {
         ArgumentOutOfRangeException.ThrowIfNegative(digits);
         ArgumentOutOfRangeException.ThrowIfGreaterThan(digits, 16);
-        return new NodeValue(NodeValueKind.Hex, null, unchecked((long)value), 0, digits, null, null, false);
+        return new NodeValue(NodeValueKind.Hex, null, unchecked((long)value), 0, digits, null, null, false, false);
     }
 
     [return: NotNullIfNotNull(nameof(text))]
@@ -201,7 +218,7 @@ public sealed class NodeValue : IEquatable<NodeValue>, ISpanFormattable
     public override string ToString() => Kind switch
     {
         NodeValueKind.Text => _text!,
-        NodeValueKind.Integer => WithNoteAfter(WithUnit(_integer.ToString(CultureInfo.InvariantCulture), _integer == 1 && _singularUnit is not null ? _singularUnit : Unit)),
+        NodeValueKind.Integer => WithNoteAfter(WithUnit(_integer.ToString(IntegerFormat, CultureInfo.InvariantCulture), _integer == 1 && _singularUnit is not null ? _singularUnit : Unit)),
         NodeValueKind.Decimal => WithUnit(FormatDecimal(), Unit),
         NodeValueKind.Boolean => _integer != 0 ? "true" : "false",
         _ => "0x" + Unsigned.ToString("X" + Digits.ToString(CultureInfo.InvariantCulture), CultureInfo.InvariantCulture),
@@ -222,7 +239,7 @@ public sealed class NodeValue : IEquatable<NodeValue>, ISpanFormattable
                     && Unsigned.TryFormat(destination[charsWritten..], out int hexWritten, Digits switch { 2 => "X2", 4 => "X4", 8 => "X8", _ => "X" + Digits.ToString(CultureInfo.InvariantCulture) }, CultureInfo.InvariantCulture)
                     && Advance(ref charsWritten, hexWritten);
             case NodeValueKind.Integer:
-                return _integer.TryFormat(destination, out charsWritten, default, CultureInfo.InvariantCulture)
+                return _integer.TryFormat(destination, out charsWritten, IntegerFormat, CultureInfo.InvariantCulture)
                     && AppendUnit(destination, ref charsWritten, _integer == 1 && _singularUnit is not null ? _singularUnit : Unit)
                     && (Note is null || (Append(destination, ref charsWritten, " (") && Append(destination, ref charsWritten, Note) && Append(destination, ref charsWritten, ")")));
             default:
@@ -235,11 +252,13 @@ public sealed class NodeValue : IEquatable<NodeValue>, ISpanFormattable
 
     public bool Equals(NodeValue? other) =>
         other is not null && Kind == other.Kind && _text == other._text && _integer == other._integer && _decimal.Equals(other._decimal)
-        && Digits == other.Digits && Unit == other.Unit && _singularUnit == other._singularUnit && ShowsSign == other.ShowsSign && Note == other.Note;
+        && Digits == other.Digits && Unit == other.Unit && _singularUnit == other._singularUnit && _flags == other._flags && Note == other.Note;
 
     public override bool Equals(object? obj) => obj is NodeValue other && Equals(other);
 
     public override int GetHashCode() => HashCode.Combine(Kind, _text, _integer, _decimal, Digits, Unit);
+
+    private string? IntegerFormat => GroupsDigits ? "N0" : null;
 
     // A Hex value holds its 64 bits in _integer.
     private ulong Unsigned => unchecked((ulong)_integer);
@@ -248,7 +267,7 @@ public sealed class NodeValue : IEquatable<NodeValue>, ISpanFormattable
     {
         // Zero is never shown as "-0.0".
         double value = _decimal == 0 ? 0 : _decimal;
-        string text = value.ToString("F" + Digits.ToString(CultureInfo.InvariantCulture), CultureInfo.InvariantCulture);
+        string text = value.ToString((GroupsDigits ? "N" : "F") + Digits.ToString(CultureInfo.InvariantCulture), CultureInfo.InvariantCulture);
         return ShowsSign && value >= 0 ? "+" + text : text;
     }
 

@@ -672,7 +672,7 @@ public sealed partial class AsfParser
             if (offsetWidth > 0)
             {
                 Field(payload.IsCompressed ? "Presentation Time" : "Offset Into Media Object", offsetWidth,
-                    NodeValue.Integer(payload.OffsetOrTime, payload.IsCompressed ? "ms" : "bytes"), payload.IsCompressed ? Explain.CompressedPresentationTime : Explain.OffsetIntoMediaObject);
+                    payload.IsCompressed ? NodeValue.Integer(payload.OffsetOrTime, "ms") : NodeValue.Offset(payload.OffsetOrTime), payload.IsCompressed ? Explain.CompressedPresentationTime : Explain.OffsetIntoMediaObject);
             }
 
             if (replicatedWidth > 0)

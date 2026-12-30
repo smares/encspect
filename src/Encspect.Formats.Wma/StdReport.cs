@@ -19,7 +19,7 @@ internal static class StdReport
             (to ?? statistics).Add(new Node(name, parent.Offset, parent.Length, value) { Description = description, Topic = topic ?? Topics.WmaStandard });
 
         Add("Superframes", NodeValue.Integer(stream.Superframes.Count), StdText.StatSuperframes);
-        Add("Frames", NodeValue.Integer(stream.FramesRead), StdText.StatFrames);
+        Add("Frames", NodeValue.Count(stream.FramesRead), StdText.StatFrames);
         if (stream.InvalidFrames > 0)
         {
             Add("Invalid Frames", NodeValue.Integer(stream.InvalidFrames), StdText.StatInvalidFrames);
@@ -118,8 +118,8 @@ internal static class StdReport
             Add("Largest Total Gain", NodeValue.Integer(totals.LargestGain), StdText.StatLargestGain);
         }
 
-        Add("Non-Zero Coefficients", NodeValue.Integer(totals.NonZero), StdText.StatNonZero);
-        Add("Escape-Coded Coefficients", NodeValue.Integer(totals.Escapes), StdText.StatEscapes);
+        Add("Non-Zero Coefficients", NodeValue.Count(totals.NonZero), StdText.StatNonZero);
+        Add("Escape-Coded Coefficients", NodeValue.Count(totals.Escapes), StdText.StatEscapes);
         stream.Blocks.AddBandwidthTo(statistics, (name, value, description, topic) => new Node(name, parent.Offset, parent.Length, value) { Description = description, Topic = topic ?? Topics.WmaStandard });
         stream.Blocks.AddNoiseLevelTo(statistics, (name, value, description, topic) => new Node(name, parent.Offset, parent.Length, value) { Description = description, Topic = topic ?? Topics.WmaStandard });
     }

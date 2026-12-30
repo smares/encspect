@@ -269,7 +269,7 @@ internal static class Metadata
             if (i < DetailedSeekPoints)
             {
                 pointNode.Add(map.Bytes("Sample Number", start, 8, isPlaceholder ? "placeholder" : NodeValue.Integer((long)Math.Min(sample, long.MaxValue), "samples"), Explain.SeekSampleNumber, Topics.SeekTable));
-                pointNode.Add(map.Bytes("Stream Offset", start + 8, 8, NodeValue.Integer((long)Math.Min(BinaryPrimitives.ReadUInt64BigEndian(point[8..]), long.MaxValue), "bytes"), Explain.SeekOffset, Topics.SeekTable));
+                pointNode.Add(map.Bytes("Stream Offset", start + 8, 8, NodeValue.Offset((long)Math.Min(BinaryPrimitives.ReadUInt64BigEndian(point[8..]), long.MaxValue)), Explain.SeekOffset, Topics.SeekTable));
                 pointNode.Add(map.Bytes("Frame Samples", start + 16, 2, NodeValue.Integer(BinaryPrimitives.ReadUInt16BigEndian(point[16..]), "samples"), Explain.SeekFrameSamples, Topics.SeekTable));
             }
 

@@ -920,7 +920,7 @@ public sealed partial class AsfParser
                 long at = f.Position;
                 var entry = new Node("Marker", at, 0) { Description = Explain.MarkerEntry };
                 var m = new Fields(f.Reader, entry);
-                m.Qword("Offset", Explain.MarkerOffset, "bytes");
+                m.Qword("Offset", Explain.MarkerOffset, v => v <= long.MaxValue ? NodeValue.Offset((long)v) : NodeValue.Hex(v, 16));
                 m.Qword("Presentation Time", Explain.MarkerPresentationTime, Fields.Seconds);
                 ushort entryLength = m.Word("Entry Length", Explain.MarkerEntryLength, "bytes");
                 m.Dword("Send Time", Explain.MarkerSendTime, "ms");
@@ -1167,7 +1167,7 @@ public sealed partial class AsfParser
         var unreadSystems = new List<string>();
         Body(state, node, f, 26, () =>
         {
-            ushort count = f.Word("Content Encryption Records Count", Explain.ContentEncryptionRecordsCount);
+            ushort count = f.Word("Content Encryption Records Count", Explain.ContentEncryptionRecordsCount, v => NodeValue.Count(v));
             node.Value = NodeValue.Integer(count, "records", "record");
             int recordNodes = 0;
             bool stopped = false;
@@ -1217,7 +1217,7 @@ public sealed partial class AsfParser
                     Guid id = r.Guid("System ID", Explain.EncryptionSystemId, AsfGuids.EncryptionSystemName);
                     system = AsfGuids.EncryptionSystemName(id) ?? ProtectionSystems.Describe(id);
                     r.Dword("System Version", Explain.EncryptionSystemVersion);
-                    ushort objects = r.Word("Encrypted Object Record Count", Explain.EncryptedObjectRecordCount);
+                    ushort objects = r.Word("Encrypted Object Record Count", Explain.EncryptedObjectRecordCount, v => NodeValue.Count(v));
                     for (int j = 0; j < objects; j++)
                     {
                         if (++recordNodes > MaxListEntries)

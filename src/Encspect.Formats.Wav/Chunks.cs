@@ -430,8 +430,8 @@ internal static class Chunks
                 cue.Add("Name", at, 4, NodeValue.Integer(name), Explain.CueName, Topics.CuePoints);
                 cue.Add("Position", at + 4, 4, NodeValue.Integer(position, "samples"), Explain.CuePosition, Topics.CuePoints);
                 cue.Add("Chunk ID", at + 8, 4, fccChunk, Explain.CueChunkId, Topics.CuePoints);
-                cue.Add("Chunk Start", at + 12, 4, NodeValue.Integer(chunkStart, "bytes", "byte"), Explain.CueChunkStart, Topics.CuePoints);
-                cue.Add("Block Start", at + 16, 4, NodeValue.Integer(blockStart, "bytes", "byte"), Explain.CueBlockStart, Topics.CuePoints);
+                cue.Add("Chunk Start", at + 12, 4, NodeValue.Offset(chunkStart), Explain.CueChunkStart, Topics.CuePoints);
+                cue.Add("Block Start", at + 16, 4, NodeValue.Offset(blockStart), Explain.CueBlockStart, Topics.CuePoints);
                 cue.Add("Sample Offset", at + 20, 4, NodeValue.Integer(sampleOffset, "samples"), Explain.CueSampleOffset, Topics.CuePoints);
                 table!.Add(cue);
             }

@@ -319,7 +319,7 @@ public sealed partial class AsfParser
 
                         for (int s = 0; s < offsetsPerEntry; s++)
                         {
-                            entry.Add("Offset", offsetAt + (4L * s), 4, offsets[s] == 0xFFFFFFFF ? NodeValue.Text("0xFFFFFFFF (invalid)") : NodeValue.Integer(offsets[s], "bytes"), Explain.IndexOffset);
+                            entry.Add("Offset", offsetAt + (4L * s), 4, offsets[s] == 0xFFFFFFFF ? NodeValue.Text("0xFFFFFFFF (invalid)") : NodeValue.Offset(offsets[s]), Explain.IndexOffset);
                         }
                     }
                 }

@@ -838,7 +838,7 @@ public sealed class RawAacParser : IFormatParser
                 long at = offset + AdtsHeader.Length + (2 * i);
                 if (at + 2 <= frame.Offset + frame.Length)
                 {
-                    nodes.Add(new Node("Raw Data Block Position", at, 2, NodeValue.Integer(details.Positions[i], "bytes")) { Description = Explain.RawDataBlockPosition });
+                    nodes.Add(new Node("Raw Data Block Position", at, 2, NodeValue.Offset(details.Positions[i])) { Description = Explain.RawDataBlockPosition });
                 }
             }
         }

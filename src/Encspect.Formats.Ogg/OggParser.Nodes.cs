@@ -77,7 +77,7 @@ public sealed partial class OggParser
         }
 
         fields.Add(flags);
-        fields.Add(new Node("Granule Position", offset + 6, 8, NodeValue.Integer(page.Granule))
+        fields.Add(new Node("Granule Position", offset + 6, 8, NodeValue.Count(page.Granule))
         {
             Description = page.Granule == -1 ? Explain.GranuleNone : Explain.GranulePosition,
             Topic = Topics.GranulePosition,

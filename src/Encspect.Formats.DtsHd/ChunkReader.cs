@@ -297,7 +297,7 @@ internal static class ChunkReader
 
     private static void Table(Cursor c, bool hasInterval, string entriesDescription, string? intervalDescription, string sizeDescription, string dataDescription)
     {
-        long entries = c.Number("Entries", 4, entriesDescription, null);
+        long entries = c.Number("Entries", 4, entriesDescription, null, isCount: true);
         if (hasInterval)
         {
             c.Number("Interval", 2, intervalDescription!, "frames");
@@ -320,7 +320,7 @@ internal static class ChunkReader
     private static void BitShaving(Cursor c)
     {
         c.Number("Audio Presentation Index", 1, Explain.BitShavingIndex, null);
-        long entries = c.Number("Entries", 4, Explain.BitShavingEntries, null);
+        long entries = c.Number("Entries", 4, Explain.BitShavingEntries, null, isCount: true);
         long need = entries * 5;
         long available = Math.Min(c.Remaining, need);
         if (available > 0)
@@ -426,7 +426,7 @@ internal static class ChunkReader
             return node;
         }
 
-        public long Number(string name, int bytes, string description, string? unit)
+        public long Number(string name, int bytes, string description, string? unit, bool isCount = false)
         {
             if (!Has(bytes))
             {
@@ -441,7 +441,7 @@ internal static class ChunkReader
             }
 
             long number = (long)Math.Min(value, long.MaxValue);
-            Add(new Node(name, Offset(at), bytes, unit is null ? NodeValue.Integer(number) : NodeValue.Integer(number, unit)) { Description = description, Topic = Topics.File });
+            Add(new Node(name, Offset(at), bytes, unit is null ? (isCount ? NodeValue.Count(number) : NodeValue.Integer(number)) : NodeValue.Integer(number, unit)) { Description = description, Topic = Topics.File });
             return number;
         }
 

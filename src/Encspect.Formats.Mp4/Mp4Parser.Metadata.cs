@@ -32,7 +32,7 @@ public sealed partial class Mp4Parser
     private static void Keys(State state, Node node, BoxFields f)
     {
         FullBox(node, f);
-        uint count = f.U32(node, "Entries", Explain.KeyEntries);
+        uint count = f.Count32(node, "Entries", Explain.KeyEntries);
         for (uint i = 0; i < count && f.Remaining >= 8 && i < MaxListedEntries; i++)
         {
             long at = f.Position;
