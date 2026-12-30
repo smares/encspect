@@ -129,6 +129,45 @@ public class MpegFreeFormatDetectionTests
         Assert.True(allocated < 200_000_000, $"Rejecting the chains allocated {allocated:N0} bytes.");
     }
 
+    // Random bytes that hold no header and, as an allocation, need more bits than a frame has.
+    private static byte[] RandomBody(Random random, int length)
+    {
+        byte[] bytes = new byte[length];
+        random.NextBytes(bytes);
+        return [.. bytes.Select(b => (byte)Math.Min(b | 0x92, 0xFE))];
+    }
+
+    // The bytes as a free-format Layer II frame at 44.1 kHz whose CRC holds under the standard's table or the one of its real bitrate.
+    private static byte[] Layer2Frame(byte[] bytes, bool isReal)
+    {
+        const uint raw = 0xFFFC0000;
+        BinaryPrimitives.WriteUInt32BigEndian(bytes, raw);
+        var header = new MpegHeader(raw);
+        var audio = Layer2AudioData.Read(bytes, isReal ? header.WithFrameLength(bytes.Length) : header);
+        ushort crc = Crc16.ComputeBits(bytes, audio.AllocationStart, audio.ScalefactorStart - audio.AllocationStart, Crc16.ComputeBits(bytes, 16, 16));
+        BinaryPrimitives.WriteUInt16BigEndian(bytes.AsSpan(4), crc);
+        return bytes;
+    }
+
+    // Two of every three frames of the first half are damaged: each chain in it is searched and ends soon, and the many short searches do not use up the limit.
+    [Fact]
+    public void AStreamDamagedInManyPlacesIsStillFoundThroughItsRealBitratesTable()
+    {
+        const int length = 256;
+        var random = new Random(5);
+        byte[] data = [.. Enumerable.Range(0, 300).SelectMany(frame =>
+        {
+            bool isDamaged = frame < 200 && frame % 3 != 0;
+            byte[] bytes = isDamaged ? RandomBody(random, length) : new byte[length];
+            bytes[6] |= 0x10;
+            bytes = Layer2Frame(bytes, isReal: true);
+            bytes[4] ^= (byte)(isDamaged ? 0x55 : 0);
+            return bytes;
+        })];
+
+        Assert.Equal(90, Sniff(data));
+    }
+
     // Made so that nearly every chain's frames hold their CRC under one table and the other in turn, and no search decides: only the limit on the
     // searches bounds them (1.4 GB and a second; 19 GB and ten seconds without it).
     [Fact]
@@ -139,19 +178,8 @@ public class MpegFreeFormatDetectionTests
         byte[] data = new byte[1 << 20];
         for (int frame = 0; frame < data.Length / length; frame++)
         {
-            byte[] bytes = new byte[length];
-            random.NextBytes(bytes);
-            bytes = [.. bytes.Select(b => (byte)Math.Min(b | 0x92, 0xFE))];
-            uint raw = 0xFFFC0000;
-            BinaryPrimitives.WriteUInt32BigEndian(bytes, raw);
-            if (frame % 17 == 0)
-            {
-                var header = new MpegHeader(raw);
-                var audio = Layer2AudioData.Read(bytes, frame % 34 == 0 ? header.WithFrameLength(length) : header);
-                ushort crc = Crc16.ComputeBits(bytes, audio.AllocationStart, audio.ScalefactorStart - audio.AllocationStart, Crc16.ComputeBits(bytes, 16, 16));
-                BinaryPrimitives.WriteUInt16BigEndian(bytes.AsSpan(4), crc);
-            }
-
+            byte[] bytes = Layer2Frame(RandomBody(random, length), isReal: frame % 34 == 0);
+            bytes[4] ^= (byte)(frame % 17 == 0 ? 0 : 0x55);
             bytes.CopyTo(data, frame * length);
         }
 
