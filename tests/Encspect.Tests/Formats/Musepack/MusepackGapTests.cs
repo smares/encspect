@@ -62,8 +62,9 @@ public class MusepackGapTests
         StreamMeasurements m = info.Measurements!;
         Assert.DoesNotContain(findings, f => f.Code is "parse.failed" or "decode.failed");
         Assert.Equal(info.Samples, m.Samples + m.LostSamples + m.WithheldSamples);
-        Assert.Equal(480, m.WithheldSamples);
-        Assert.Equal(m.WithheldSamples, m.WithheldByReason.AfterGap);
+        // The frames of the packet before the one that fails, and the filters' history after the gap.
+        Assert.Equal(3 * 1152, m.WithheldByReason[WithholdReason.DamagedData]);
+        Assert.Equal(480, m.WithheldByReason.AfterGap);
     }
 
     [Fact]
@@ -97,5 +98,20 @@ public class MusepackGapTests
         Assert.True(m.LostSamples > 0);
         Assert.Equal(480, m.WithheldSamples);
         Assert.Equal(m.WithheldSamples, m.WithheldByReason.AfterGap);
+    }
+
+    // The frames of an SV8 packet have no lengths of their own: 16 bytes overwritten inside a packet decode to garbage in the frames before the one where the walk fails.
+    [Fact]
+    public void TheFramesBeforeTheOneThatFailsInAnSv8PacketAreNotMeasured()
+    {
+        byte[] file = File.ReadAllBytes(Path.Combine(Fixtures.FixtureDirectory, "musepack", "external-mpcenc-packets.mpc"));
+        StreamInfo undamaged = Measure(file, out _);
+        ReadOnlySpan<byte> noise = [0xB8, 0x59, 0x1C, 0xE7, 0x52, 0x4A, 0xB7, 0x06, 0x2D, 0x98, 0xE0, 0x42, 0x25, 0x2A, 0xAE, 0x30];
+        noise.CopyTo(file.AsSpan(4992));
+        StreamInfo stream = Measure(file, out IReadOnlyList<Finding> findings);
+
+        Assert.Single(findings, f => f.Code == "musepack.packet-length-mismatch");
+        Assert.True(stream.Measurements!.WithheldByReason[WithholdReason.DamagedData] > 0);
+        Assert.True(stream.Measurements.Levels!.Stream.SamplePeakTenths <= undamaged.Measurements!.Levels!.Stream.SamplePeakTenths);
     }
 }
