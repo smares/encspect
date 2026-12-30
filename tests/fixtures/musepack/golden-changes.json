@@ -4,6 +4,10 @@
  ],
  "reason": "The rules of tests/fixtures/golden-changes.json, and Musepack's two entries under Subband Stereo Coding read as in the other formats.",
  "separators": true,
+ "addedUnits": {
+  "Size": "bytes",
+  "Tag Size": "bytes"
+ },
  "renamedTexts": {
   "16-Channel Presentation In": "16-Channel Presentation in",
   "6-Channel Presentation In": "6-Channel Presentation in",
