@@ -10,6 +10,10 @@ public sealed partial class MpegAudioParser
     internal const int FreeTableLookAhead = 200;
     internal const int FreeTableMargin = 3;
 
+    // The most searches in one sniff, and in one parse: as many as the streams a report keeps. After them the standard's tables stay, so that data made of
+    // thousands of chains or streams does not cost a search for each.
+    private const int MaxTableSearches = MaxStreams;
+
     // How many frame lengths a lost header is looked past.
     private const int FreeTableResyncReach = 4;
 
