@@ -507,7 +507,8 @@ internal sealed class DecodeSession : IDecodeSession
 
             if (record.Status == MeasurementStatus.Incomplete)
             {
-                record = record with { Reason = $"{Counts.Of(_framesNotDecoded, "frame was", "frames were")} not decoded, and the decoder delivered {Counts.Number(_sink.Received)} samples against the {Counts.Number(_decodedSamples)} it counted as decoded" };
+                string delivered = _sink.Received == _decodedSamples ? "" : $", and the decoder delivered {Counts.Number(_sink.Received)} samples against the {Counts.Number(_decodedSamples)} it counted as decoded";
+                record = record with { Reason = $"{Counts.Of(_framesNotDecoded, "frame was", "frames were")} not decoded{delivered}" };
             }
 
             // The record stays in the report, so its share of the memory bound stays reserved until the analysis ends.
