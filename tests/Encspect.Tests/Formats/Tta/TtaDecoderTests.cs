@@ -307,6 +307,25 @@ public class TtaDecoderTests
         Assert.Equal((0L, (long)sink.Channels[0].Count), (m.Samples, m.WithheldSamples));
     }
 
+    // The bits per sample of the header changed from 16 to 17 (byte 8, bit 0): the frames' CRC-32s hold and their codes read to the end, but with another filter and predictor.
+    [Theory]
+    [InlineData(1L << 23)]
+    [InlineData(0L)]
+    public void WhatIsReadAtAnotherDepthIsNotMeasured(long maxHeld)
+    {
+        byte[] file = File.ReadAllBytes(Path.Combine(Fixtures.FixtureDirectory, "tta/external-16-stereo.tta"));
+        file[8] ^= 1;
+        var analyzer = new Analyzer(DefaultParsers.Tags, DefaultParsers.Formats, DefaultParsers.Codecs, [new TtaDecoder(maxHeld)]);
+        var sink = new CollectingSink();
+
+        Report report = analyzer.Analyze("test.tta", new MemoryStream(file), new AnalysisOptions { Decoding = new DecodeOptions { Output = sink.Declare, Measure = new MeasureOptions() } });
+
+        Assert.Contains(report.Findings, f => f.Code == "tta.sample-out-of-range");
+        StreamMeasurements m = report.Streams[0].Measurements!;
+        Assert.Equal((0L, 100_000L), (m.Samples, m.WithheldByReason[WithholdReason.DamagedData]));
+        Assert.Equal(100_000, sink.Channels[0].Count);
+    }
+
     [Fact]
     public void BytesAfterAFramesCodesAreReportedAndTheSamplesStillDecode()
     {

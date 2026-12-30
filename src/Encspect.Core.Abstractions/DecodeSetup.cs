@@ -90,7 +90,7 @@ public readonly record struct CodedFrame(MappedBytes Bytes, string NodeName, lon
 
     // No checksum failed, but what the unit decodes is in doubt (docs/design/measured-bound.md): main data from a frame that cannot be read or from before lost sync, a frame
     // that does not end where the next one starts, one without a CRC-16 whose channel mode differs from its neighbors', a cut FLAC frame, an ALAC frame that shows what no
-    // encoder writes, or a WMA Lossless frame after unread ones. It is treated as FailsChecksum is, with the reason "damaged data"; where both hold, the unit is
+    // encoder known writes, or a WMA Lossless frame after unread ones. It is treated as FailsChecksum is, with the reason "damaged data"; where both hold, the unit is
     // "checksum failed".
     public bool IsInDoubt { get; init; }
 

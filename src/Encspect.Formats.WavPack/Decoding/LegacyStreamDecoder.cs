@@ -195,8 +195,8 @@ internal sealed partial class LegacyStreamDecoder : IFrameDecoder
                 });
                 // Lossless versions 1 to 3 shift their words up unchecked; the CRC is over the words before.
                 _outOfRange.Confine(_output, BatchSamples, _channels, got, _info.OutputBits, _done, frame, unit: _bitstreamNode ??= BitstreamNode());
-                // Versions 1 and 2 state no CRC, and their lossless words are not clamped: a sample outside the depth is what reveals damage.
-                if (_version < 3 && _outOfRange.Count > 0)
+                // Versions 1 and 2 state no CRC, and that of version 3 is not compared without a sample count. Their lossless words are not clamped: a sample outside the depth is what reveals damage.
+                if ((_version < 3 || _info.HasNoSampleCount) && _outOfRange.Count > 0)
                 {
                     _info.UnprovenReason = "decoded samples lie outside the bits per sample, which shows damage that nothing places";
                 }

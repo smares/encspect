@@ -61,6 +61,9 @@ internal sealed class FrameDecoder : IFrameDecoder
     private int[] _held = [];
     private int _decoded;
     private readonly OutOfRangeSamples _outOfRange = new();
+
+    // Confines the samples of a frame that is read a second time, which _outOfRange has counted.
+    private readonly OutOfRangeSamples _again = new();
     private readonly string _depthFrom;
 
     public FrameDecoder(DecodeContext context, uint sampleRate, int channels, int bitsPerSample, long maxHeldSamples = DefaultMaxHeldSamples)
@@ -115,6 +118,7 @@ internal sealed class FrameDecoder : IFrameDecoder
         }
 
         long consumed;
+        long outside = _outOfRange.Count;
         try
         {
             consumed = DecodeCodes(frame, coded, samples, isHeld ? Output.Hold : Output.None);
@@ -131,6 +135,12 @@ internal sealed class FrameDecoder : IFrameDecoder
 
             DecodeCodes(frame, coded, samples, Output.Sink);
             throw;
+        }
+
+        // No encoder's input lies outside the depth: the header states another depth or channel count than the one the frame was coded with, which its CRC-32 does not show.
+        if (_outOfRange.Count > outside)
+        {
+            _context.WithholdFromMeasurements(frame.FirstSample, samples, WithholdReason.DamagedData);
         }
 
         if (isHeld)
@@ -175,6 +185,7 @@ internal sealed class FrameDecoder : IFrameDecoder
             long possible = Math.Max(1, ((8L * (coded.Length - bits.ConsumedBytes)) + 8) / _channels);
             _context.AddWork(checked(_perSample * _channels * Math.Min(count, possible)));
             DecodeChunk(ref bits, count);
+            (output == Output.Sink ? _again : _outOfRange).Confine(_output, _chunk, _channels, count, 8 * _depth, frame.FirstSample + _decoded, frame);
             if (output == Output.Hold)
             {
                 for (int c = 0; c < _channels; c++)
@@ -202,11 +213,8 @@ internal sealed class FrameDecoder : IFrameDecoder
         }
     }
 
-    private void Write(in CodedFrame frame, Span<int> planes, int stride, int done, int count)
-    {
-        _outOfRange.Confine(planes, stride, _channels, count, 8 * _depth, frame.FirstSample + done, frame);
+    private void Write(in CodedFrame frame, Span<int> planes, int stride, int done, int count) =>
         _sink!.Write(new PcmBlock(frame.FirstSample + done, count, _channels, stride, planes[..((stride * (_channels - 1)) + count)]));
-    }
 
     public IReadOnlyList<ChecksumResult> Finish(DecodeEnd end)
     {

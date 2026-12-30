@@ -126,7 +126,7 @@ The channel mode of two channels is always "Joint stereo": TTA1 codes each chann
   - a frame of more than 64 MiB is not read into memory and not decoded (`tta.frame-not-decoded`, Info).
 - **Samples outside the bit depth.** A decoded sample can leave the depth of its bytes (8 times the bytes per sample), which no encoder writes.
   - As for [FLAC](flac.md#decoding), such a sample is written as its low bits, sign-extended, which is what the TTA authors' decoder writes. One `tta.sample-out-of-range` warning per stream counts the samples and points at the frame of the first.
-  - TTA's frame CRC-32 is over the coded bytes and no checksum is over the decoded audio, so none holds or fails for this and nothing is withheld.
+  - TTA's frame CRC-32 is over the coded bytes and no checksum is over the decoded audio, so none fails for this. Only a damaged header or coded data no encoder writes gives it, so the frame is withheld as "damaged data". A frame read with a wrong bit depth in which every sample stays inside it is measured.
   - Fixtures: `built-samples-out-of-range-16` and `-24` (`make_tta_fixtures.py`).
 - **Memory:** a frame is held whole while it is decoded (at most 64 MiB); the output is written in blocks of at most 65,536 samples over all channels; the state is a few hundred bytes for each channel.
 - **Work:** `DecodeContext.AddWork` is charged before the work: 16 units a byte of the frame's coded data, and for each sample of each channel the fixed work of `DecodeWork.ForSample` plus 34 (the filter: 8 taps to predict and 8 to update and step, at 1.5 units a tap; the predictor and the decorrelation, 10).
