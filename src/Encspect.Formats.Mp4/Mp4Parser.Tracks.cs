@@ -1040,7 +1040,8 @@ public sealed partial class Mp4Parser
         }
     }
 
-    // mdhd's duration is the sum of the media's sample durations (8.4.2.3); tkhd's is the track's
+    // mdhd's duration is compared with the sum of the media's sample durations (8.4.2.3 recommends the latest composition time plus that sample's duration,
+    // which is that sum without composition offsets); tkhd's is the track's
     // presentation, in the movie's timescale: the edit list's segments where there is one, else the
     // media's duration (8.3.2.3).
     private static void CheckDurations(State state, Track track)

@@ -480,7 +480,7 @@ public sealed class AacCodecParser : ICodecParser
 
         public (string Text, int Index)? Signature { get; private set; }
 
-        // A sample the container puts in an audio pre-roll group (MappedBytes.RollDistance, ISO/IEC 14496-12 10.3) is one a decoder can start at, and a unit of that kind states
+        // A sample the container puts in an audio pre-roll group (MappedBytes.RollDistance, ISO/IEC 14496-12 10.1) is one a decoder can start at, and a unit of that kind states
         // usacIndependencyFlag 1. The group need not hold every independent unit: ISO/IEC 23003-3's conformance streams leave out those that carry their own audio pre-roll element.
         private void CheckPreRollGroup(MappedBytes packet, IReadOnlyList<ByteRange> ranges, byte independent)
         {

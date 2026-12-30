@@ -2,8 +2,8 @@ using Encspect.Core;
 
 namespace Encspect.Formats.Mp4;
 
-// Protected tracks: the sample entries enca and encv (ISO/IEC 14496-12 8.12.1) whose sinf box names the
-// original format (frma, 8.12.2), the scheme (schm, 8.12.5) and the scheme's data (schi, 8.12.6), which
+// Protected tracks: the sample entries enca and encv (ISO/IEC 14496-12 13.4.2) whose sinf box names the
+// original format (frma, 13.4.3), the scheme (schm, 13.4.6) and the scheme's data (schi, 13.4.7), which
 // for Common Encryption (ISO/IEC 23001-7) is the track encryption box tenc; the pssh boxes that name the
 // DRM systems; senc, saiz and saio, which carry the samples' initialization vectors; and the entries of
 // iTunes protection (drms, drmi) and Audible (aavd, with an adrm box), whose boxes are read as far as a
@@ -50,7 +50,7 @@ public sealed partial class Mp4Parser
 
     private static bool IsProtectedEntry(string format) => format is "enca" or "encv" or "encs" or "enct" or "encm" or "encf" or "encu" or "encp" or "enc3" or "drms" or "drmi" or "aavd";
 
-    // ISO/IEC 14496-12 8.12.2.
+    // ISO/IEC 14496-12 13.4.3.
     private static void OriginalFormat(State state, Node node, BoxFields f)
     {
         node.Value = f.FourCc(node, "Format", Explain.OriginalFormat);
@@ -61,7 +61,7 @@ public sealed partial class Mp4Parser
         }
     }
 
-    // 8.12.5: scheme_type, scheme_version and, with flag 1, a URI.
+    // 13.4.6: scheme_type, scheme_version and, with flag 1, a URI.
     private static void SchemeType(State state, Node node, BoxFields f)
     {
         uint flags = FullBox(node, f).Flags;
@@ -438,12 +438,12 @@ public sealed partial class Mp4Parser
 
             if (protection.OriginalFormat is null)
             {
-                state.Findings.AddNow(Severity.Warning, "mp4.protected-entry-no-frma", $"The sinf box of the {entry.Format} sample entry at 0x{entry.Node.Offset:X} has no frma box, so the original format is not stated (ISO/IEC 14496-12 8.12.1).", protection.SinfNode ?? entry.Node);
+                state.Findings.AddNow(Severity.Warning, "mp4.protected-entry-no-frma", $"The sinf box of the {entry.Format} sample entry at 0x{entry.Node.Offset:X} has no frma box, so the original format is not stated (ISO/IEC 14496-12 13.4.2).", protection.SinfNode ?? entry.Node);
             }
 
             if (protection.SchemeType is null)
             {
-                state.Findings.AddNow(Severity.Warning, "mp4.protected-entry-no-schm", $"The sinf box of the {entry.Format} sample entry at 0x{entry.Node.Offset:X} has no schm box, so the scheme is not stated (ISO/IEC 14496-12 8.12.1).", protection.SinfNode ?? entry.Node);
+                state.Findings.AddNow(Severity.Warning, "mp4.protected-entry-no-schm", $"The sinf box of the {entry.Format} sample entry at 0x{entry.Node.Offset:X} has no schm box, so the scheme is not stated (ISO/IEC 14496-12 13.4.2).", protection.SinfNode ?? entry.Node);
             }
             else if (ProtectsByCommonEncryption(protection.SchemeType) && protection.Encryption is null)
             {

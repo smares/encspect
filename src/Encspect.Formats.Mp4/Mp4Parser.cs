@@ -701,7 +701,7 @@ public sealed partial class Mp4Parser : IFormatParser
         }
     }
 
-    // ISO/IEC 14496-12 4.3 (ftyp): the major brand, its version and the compatible brands.
+    // ISO/IEC 14496-12 5.2 (ftyp): the major brand, its version and the compatible brands.
     private static void FileType(State state, Node node, BoxHeader header, BoxFields f)
     {
         string major = f.FourCc(node, "Major Brand", Explain.MajorBrand);
@@ -722,7 +722,7 @@ public sealed partial class Mp4Parser : IFormatParser
 
             if (header.Offset != state.Reader.Start)
             {
-                state.Findings.AddNow(Severity.Warning, "mp4.ftyp-not-first", $"The ftyp box at 0x{header.Offset:X} is not the first box, as ISO/IEC 14496-12 4.3 requires.", node);
+                state.Findings.AddNow(Severity.Warning, "mp4.ftyp-not-first", $"The ftyp box at 0x{header.Offset:X} is not the first box, as ISO/IEC 14496-12 5.2 requires.", node);
             }
 
             state.MajorBrand = major;

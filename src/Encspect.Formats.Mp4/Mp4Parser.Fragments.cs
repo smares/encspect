@@ -2,7 +2,7 @@ using Encspect.Core;
 
 namespace Encspect.Formats.Mp4;
 
-// Movie fragments (ISO/IEC 14496-12 8.8) and the segment index (8.16.3): a moof box's track
+// Movie fragments (ISO/IEC 14496-12 8.8) and the segment index (8.14.3): a moof box's track
 // fragments place runs of samples, whose sizes come from the run, the track fragment header or the
 // track's defaults in mvex, at offsets from a base: the base the fragment header states, else the
 // moof box (the default-base-is-moof flag, and the first track fragment of a moof), else where the
@@ -332,7 +332,7 @@ public sealed partial class Mp4Parser
 
     private static ulong Saturate(ulong a, ulong b) => a + b < a ? ulong.MaxValue : a + b;
 
-    // 8.16.3: references to subsegments with their sizes, durations and stream access points.
+    // 8.14.3: references to subsegments with their sizes, durations and stream access points.
     private static void SegmentIndex(Node node, BoxFields f, int size)
     {
         f.U32(node, "Reference ID", Explain.ReferenceId);

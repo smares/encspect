@@ -2,6 +2,8 @@
 
 MP4, M4A, M4B, 3GP and QuickTime files.
 
+**Edition:** ISO/IEC 14496-12 clause and table numbers in this file, the code and the topics are those of the 2026 edition (the eighth).
+
 ## What is read
 
 Box by box:

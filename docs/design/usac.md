@@ -114,7 +114,7 @@ Given on 2026-11-30 and stated in the terms the lead fixed the same day (decisio
 
 ### Not checked
 
-- **The roll distance against the pre-roll units.** In seven of ISO/IEC 23003-3's conformance streams that hold a `prol` group and AudioPreRoll elements (`Ext_1_c1_I-foo-0`, `-24`, `Ext_1_c3_I-foo-0`, `Ext_2_c1_I-foo-0LnDrc1`, `-0Ln`, `Ext_2_c1_Ln` and `Cct_1_c0_CAc`, which has no pre-roll), the group's roll distance equals the number of pre-roll access units the streams' audio pre-roll elements carry (1; 2 in `Ext_1_c3_I-foo-0`), the units in the group carry no pre-roll payload of their own, and no dependent unit is in it. The walk checks only the last; a check of the distance needs a citable clause of ISO/IEC 14496-12 or 23003-3, which no copy at hand gives (the lead's decision, 2026-12-01).
+- **The roll distance against the pre-roll units.** In seven of ISO/IEC 23003-3's conformance streams that hold a `prol` group and AudioPreRoll elements (`Ext_1_c1_I-foo-0`, `-24`, `Ext_1_c3_I-foo-0`, `Ext_2_c1_I-foo-0LnDrc1`, `-0Ln`, `Ext_2_c1_Ln` and `Cct_1_c0_CAc`, which has no pre-roll), the group's roll distance equals the number of pre-roll access units the streams' audio pre-roll elements carry (1; 2 in `Ext_1_c3_I-foo-0`), the units in the group carry no pre-roll payload of their own, and no dependent unit is in it. The walk checks only the last; ISO/IEC 14496-12:2026 10.1.1 and 10.1.3 give what a check of the distance would cite (a `prol` member can be decoded on its own, its distance is positive, and the output is right only after decoding that many samples); the check is not built (the lead's decision of 2026-12-01 waited for such a clause).
 
 ## Where libxaac departs from the standard
 

@@ -17,7 +17,7 @@ This is the description in the form of [truehd-format.md](truehd-format.md) and 
 
 **Read (permissive):** MediaInfoLib v26.01, `Source/MediaInfo/Multiple/File_Mpeg4_Elements.cpp` (`26de2881…3e8d`), BSD-2-Clause: the sample entry codes it names as encrypted, and its readers of `sinf`, `frma`, `schi` and `schm`. It reads no `drmi`, `aavd` or `adrm`. Where it agrees with an LGPL source, it is cited below as the second source; the implementer may read it.
 
-**Specifications (not read for this text, cited for the implementer):** ISO/IEC 14496-12, 8.12 (the protection scheme information box `sinf` and its `frma`, `schm` and `schi` boxes, and how a protected sample entry replaces the original entry's code); Apple's QuickTime File Format, "Sound sample descriptions" (versions 0, 1 and 2 of the sound sample entry).
+**Specifications (not read for this text, cited for the implementer):** ISO/IEC 14496-12, 13.4 (the protection scheme information box `sinf` and its `frma`, `schm` and `schi` boxes, and how a protected sample entry replaces the original entry's code); Apple's QuickTime File Format, "Sound sample descriptions" (versions 0, 1 and 2 of the sound sample entry).
 
 **Tools run as black boxes:** ffprobe 6.1.1 (Ubuntu build), MediaInfo 24.01 (command line), MP4Box from GPAC 2.2.1 (`-info` and `-diso`). GStreamer and VLC are not installed and were not run.
 
@@ -39,7 +39,7 @@ Three mutations of these, made in the session's scratch folder and not committed
 
 ## Protected sample entries in general
 
-ISO/IEC 14496-12 8.12 describes the mechanism the iTunes entries follow: a protected track keeps its original sample entry, its code is replaced by one that marks it as protected, and a `sinf` box appended to the entry's boxes names the original code in `frma`. Every source reads `drms`, `drmi` and `aavd` with the layout of the entry they replace; none of them reads a field that the original entry does not have, outside the boxes described below.
+ISO/IEC 14496-12 13.4 describes the mechanism the iTunes entries follow: a protected track keeps its original sample entry, its code is replaced by one that marks it as protected, and a `sinf` box appended to the entry's boxes names the original code in `frma`. Every source reads `drms`, `drmi` and `aavd` with the layout of the entry they replace; none of them reads a field that the original entry does not have, outside the boxes described below.
 
 ## The `drms` entry
 
@@ -50,10 +50,10 @@ ISO/IEC 14496-12 8.12 describes the mechanism the iTunes entries follow: a prote
 | Box | Inside | Content |
 | --- | --- | --- |
 | `esds` | `drms` | the original entry's elementary stream descriptor, unchanged (AAC object type 0x40, audio object type 2 in the fixture) |
-| `sinf` | `drms` | the protection scheme information (14496-12 8.12.1), holding the boxes below |
-| `frma` | `sinf` | 4 bytes: the original format's code, `mp4a` (14496-12 8.12.2) |
-| `schm` | `sinf` | the scheme type box (14496-12 8.12.5); no source names the scheme type that iTunes writes, and the fixture has none |
-| `schi` | `sinf` | the scheme information (14496-12 8.12.6), a container of the four atoms below |
+| `sinf` | `drms` | the protection scheme information (14496-12 13.4.2), holding the boxes below |
+| `frma` | `sinf` | 4 bytes: the original format's code, `mp4a` (14496-12 13.4.3) |
+| `schm` | `sinf` | the scheme type box (14496-12 13.4.6); no source names the scheme type that iTunes writes, and the fixture has none |
+| `schi` | `sinf` | the scheme information (14496-12 13.4.7), a container of the four atoms below |
 | `user`, `key `, `iviv`, `priv` | `schi` | the DRM atoms of iTunes protection; no source gives their sizes or contents |
 
 **How each source reads it:**
@@ -69,7 +69,7 @@ ISO/IEC 14496-12 8.12 describes the mechanism the iTunes entries follow: a prote
 
 **What it is:** the video sample entry of a track protected by iTunes, named by VLC and GStreamer.
 
-**Layout:** that of a visual sample entry (the 8 bytes of the sample entry, the fields of the visual sample description up to depth and color table, then boxes), with a `sinf` box inside as for `drms`, by 14496-12 8.12; no source reads the `sinf` of a `drmi` entry specifically.
+**Layout:** that of a visual sample entry (the 8 bytes of the sample entry, the fields of the visual sample description up to depth and color table, then boxes), with a `sinf` box inside as for `drms`, by 14496-12 13.4; no source reads the `sinf` of a `drmi` entry specifically.
 
 **How each source reads it:**
 
@@ -177,7 +177,7 @@ The lead narrowed the copyleft rule on 2026-11-27 ([CLAUDE.md](../../CLAUDE.md),
 | `ItunesProtectionBox` (389 to 399) | shows the payload as one block of bytes that is not read | no: VLC's reader reads nothing and only warns; showing an unknown payload by size is the parser's general way with boxes it does not read | the four names `user`, `key `, `iviv`, `priv` and that they sit in `schi`: VLC's `libmp4.c` and `libmp4.h` (MediaInfo skips `schi` whole and names none of them) |
 | `AudibleDrm` (401 to 421) | checks the payload against 88 bytes first, then lays out four parts, then the rest as unread data | no: FFmpeg checks no size, reads past a short box and ignores bytes past 88; GStreamer reads no field. The four consecutive parts are the layout itself, not a reader's structure | the part sizes 8, 56, 4 and 20: FFmpeg's `mov.c`; the positions of the 20-byte checksum are checked by ffprobe, whose logged "file checksum" equals payload bytes 68 to 87 of `audible-aavd.m4a`; the 8, 56 and 4 split is in `mov.c` only (no black box can check it without activation bytes); the names "drm blob" and "file checksum" are ffprobe's messages; the short-box finding is the analyzer's own rule |
 | `Mp4Parser.Movie.cs` 114 to 118 | reads `adrm` only inside an `aavd` entry, and the four atoms only inside `sinf` | no: FFmpeg reads `adrm` anywhere (ffprobe on the `mp4a` mutation), VLC accepts the atoms under any parent, GStreamer requires `adrm` as a direct child and never reads the atoms. The placement is a fact the analyzer chose to rely on | `adrm` in `aavd`: GStreamer's `qtdemux.c` and the fixtures; the atoms in `schi`: VLC's `libmp4.c` |
-| `Mp4Parser.State.cs` 244 to 246 (`EffectiveFormat`) | the original format from `frma`, else `mp4a` for `aavd`, else the entry code | no: the `frma` step is 14496-12 8.12 and is the opposite of FFmpeg, which ignores `frma` for `drms`; the `aavd` fallback is one fact, not a reader's flow | `aavd` carries AAC in the layout of `mp4a`: GStreamer's `qtdemux.c`; checked by ffprobe and MP4Box, which read the entry as audio with its `esds` |
+| `Mp4Parser.State.cs` 244 to 246 (`EffectiveFormat`) | the original format from `frma`, else `mp4a` for `aavd`, else the entry code | no: the `frma` step is 14496-12 13.4 and is the opposite of FFmpeg, which ignores `frma` for `drms`; the `aavd` fallback is one fact, not a reader's flow | `aavd` carries AAC in the layout of `mp4a`: GStreamer's `qtdemux.c`; checked by ffprobe and MP4Box, which read the entry as audio with its `esds` |
 | `Explain.cs` 178 to 182 and 444 to 450 | descriptions | no (text) | as the rows above; `drms` as "iTunes": MediaInfo's `File_Mpeg4_Elements.cpp` (BSD); `drmi`: VLC's `libmp4.c` (MediaInfo does not name it); see the corrections below |
 | [itunes-and-audible-protection.md](../../src/Encspect.Host/Topics/itunes-and-audible-protection.md) | article | no (text) | as the rows above |
 | `make_protection_fixtures.py` (`itunes()`, `audible()`, `adrm-short`) | builds boxes from the layouts | no: no source writes these structures | as the rows above; see the corrections below |
@@ -197,7 +197,7 @@ Under the narrowed rule no region needs a rewrite (see [Logic check](#logic-chec
 **Safe:**
 
 - This description.
-- ISO/IEC 14496-12 (8.12) and Apple's QTFF.
+- ISO/IEC 14496-12 (13.4) and Apple's QTFF.
 - MediaInfoLib's `File_Mpeg4_Elements.cpp` (BSD-2-Clause).
 - The ISO BMFF parts of the MP4 parser: every file of `src/Encspect.Formats.Mp4` but the regions below, including the Common Encryption parts of `Mp4Parser.Protection.cs` (scheme, `tenc`, `pssh`, `senc`, `saiz`, `saio`, the `seig` group, the protection decision) and the names of `Mp4Parser.SampleTable.cs` 151-153, which the goldens show.
 - The fixtures and their golden reports, expected results and decode records (`tests/fixtures/mp4/*`), and `make_protection_fixtures.py` outside the regions below (its box helpers and the Common Encryption builders).

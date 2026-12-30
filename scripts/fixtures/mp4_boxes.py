@@ -506,7 +506,7 @@ def frma(original):
 
 
 def schm(scheme, version=0x10000, uri=None):
-    """ISO/IEC 14496-12 8.12.5: the scheme type, its version and, with flag 1, a URI."""
+    """ISO/IEC 14496-12 13.4.6: the scheme type, its version and, with flag 1, a URI."""
     return fullbox("schm", 0, 1 if uri else 0, scheme + u32(version) + (uri + b"\0" if uri else b""))
 
 

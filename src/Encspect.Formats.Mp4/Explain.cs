@@ -66,9 +66,9 @@ internal static class Explain
     public const string Version = "The version of the box's layout. Version 1 usually widens times and durations to 64 bits (ISO/IEC 14496-12 4.2).";
     public const string Flags = "24 bits of flags whose meaning depends on the box type (ISO/IEC 14496-12 4.2).";
 
-    public const string MajorBrand = "The brand, a four-character code, of the specification the file best follows, such as M4A for Apple audio or isom for the ISO base media format (ISO/IEC 14496-12 4.3).";
-    public const string MinorVersion = "The version of the major brand; informative only (ISO/IEC 14496-12 4.3).";
-    public const string CompatibleBrand = "A brand whose specification the file also follows; a reader that knows one of the brands can read the file (ISO/IEC 14496-12 4.3).";
+    public const string MajorBrand = "The brand, a four-character code, of the specification the file best follows, such as M4A for Apple audio or isom for the ISO base media format (ISO/IEC 14496-12 5.2).";
+    public const string MinorVersion = "The version of the major brand; informative only (ISO/IEC 14496-12 5.2).";
+    public const string CompatibleBrand = "A brand whose specification the file also follows; a reader that knows one of the brands can read the file (ISO/IEC 14496-12 5.2).";
 
     public const string CreationTime = "When the media was created, in seconds since midnight, January 1, 1904, UTC. Many writers leave it 0 (ISO/IEC 14496-12 8.2.2.3).";
     public const string ModificationTime = "When the media was last changed, in seconds since midnight, January 1, 1904, UTC (ISO/IEC 14496-12 8.2.2.3).";
@@ -77,7 +77,7 @@ internal static class Explain
     public const string Rate = "The preferred playback rate, 1.0 for normal speed (ISO/IEC 14496-12 8.2.2.3).";
     public const string MovieVolume = "The preferred playback volume, 1.0 for full volume (ISO/IEC 14496-12 8.2.2.3).";
     public const string Matrix = "A transformation matrix for video: how to scale, rotate and place the picture. Audio-only files carry the identity matrix (ISO/IEC 14496-12 8.2.2.3).";
-    public const string NextTrackId = "The ID a new track added to the file would take: one more than the largest in use (ISO/IEC 14496-12 8.2.2.3).";
+    public const string NextTrackId = "An ID for a track added to the file, larger than the largest in use; all ones means a writer must search for a free ID (ISO/IEC 14496-12 8.2.2.3).";
 
     public const string IsEnabled = "Whether the track is enabled, flag 1 of the track header. A disabled track is not played (ISO/IEC 14496-12 8.3.2.3).";
     public const string TrackId = "The number that identifies the track in this file, unique and never 0 (ISO/IEC 14496-12 8.3.2.3).";
@@ -89,7 +89,7 @@ internal static class Explain
     public const string Height = "The visual height of the track, 0 for audio (ISO/IEC 14496-12 8.3.2.3).";
 
     public const string MediaTimescale = "The number of time units per second for the media's durations and the sample tables' times. Audio tracks usually take their sample rate (ISO/IEC 14496-12 8.4.2.3).";
-    public const string MediaDuration = "The length of the media in its own timescale: the sum of its samples' durations, before any edit list (ISO/IEC 14496-12 8.4.2.3).";
+    public const string MediaDuration = "The length of the media in its own timescale, before any edit list: the standard recommends the latest composition time plus that sample's duration, which is the sum of the samples' durations where there are no composition offsets (ISO/IEC 14496-12 8.4.2.3, 8.6.1.2).";
     public const string Language = "The language of the media, three letters of ISO 639-2/T packed in 5 bits each, or below 0x400 a Macintosh language code, which QuickTime uses (ISO/IEC 14496-12 8.4.2.3; QuickTime File Format, Language code values).";
     public const string Quality = "QuickTime's playback quality for the media; ISO/IEC 14496-12 makes these 16 bits pre_defined and 0.";
 
@@ -110,7 +110,7 @@ internal static class Explain
 
     public const string SampleEntryCount = "The number of sample descriptions that follow; each sample points to one through the sample-to-chunk table (ISO/IEC 14496-12 8.5.2).";
     public const string SampleEntryReserved = "Six reserved bytes that open every sample entry, set to zero (ISO/IEC 14496-12 8.5.2.2).";
-    public const string DataReferenceIndex = "Which data reference holds the samples that use this description, counted from 1 (ISO/IEC 14496-12 8.5.2.2).";
+    public const string DataReferenceIndex = "Which data reference holds the samples that use this description, counted from 1 (ISO/IEC 14496-12 8.5.2.3).";
     public const string SampleEntryData = "The rest of the sample description, which the analyzer does not read for this kind of track.";
     public const string SoundVersion = "The version of QuickTime's sound sample description: 0, or 1 and 2, which add fields. ISO/IEC 14496-12 keeps these bytes reserved for MP4 (QuickTime File Format, Sound sample descriptions).";
     public const string RevisionLevel = "QuickTime's revision level of the sound description, 0 (QuickTime File Format, Sound sample descriptions).";
@@ -148,9 +148,9 @@ internal static class Explain
     public const string Url = "A URL where the stream's data is (ISO/IEC 14496-1 7.2.6.5).";
     public const string OcrEsId = "The ID of the stream whose clock this stream follows (ISO/IEC 14496-1 7.2.6.5).";
     public const string ObjectTypeIndication = "The coding of the stream: 0x40 for MPEG-4 audio, with the object type in its AudioSpecificConfig, 0x66 to 0x68 for MPEG-2 AAC, 0x69 and 0x6B for MPEG-2 and MPEG-1 audio (ISO/IEC 14496-1 7.2.6.6; MP4 registration authority).";
-    public const string SchemeType = "The protection scheme, a four-character code such as cenc for Common Encryption's AES-CTR (ISO/IEC 14496-12 8.12.5; the MP4 registration authority lists the codes).";
-    public const string SchemeVersion = "The version of the scheme; Common Encryption files write 0x00010000 (ISO/IEC 14496-12 8.12.5).";
-    public const string SchemeUri = "A URI where more about the scheme can be found, present where flag 1 is set (ISO/IEC 14496-12 8.12.5).";
+    public const string SchemeType = "The protection scheme, a four-character code such as cenc for Common Encryption's AES-CTR (ISO/IEC 14496-12 13.4.6; the MP4 registration authority lists the codes).";
+    public const string SchemeVersion = "The version of the scheme; Common Encryption files write 0x00010000 (ISO/IEC 14496-12 13.4.6).";
+    public const string SchemeUri = "A URI where more about the scheme can be found, present where flag 1 is set (ISO/IEC 14496-12 13.4.6).";
     public const string CryptByteBlock = "In a pattern scheme (cens, cbcs), how many 16-byte blocks of each pattern are encrypted; 0 with a skip of 0 means every block (ISO/IEC 23001-7).";
     public const string SkipByteBlock = "In a pattern scheme (cens, cbcs), how many 16-byte blocks of each pattern are left in the clear after the encrypted ones (ISO/IEC 23001-7).";
     public const string DefaultIsProtected = "Whether the track's samples are encrypted unless a sample group says otherwise; false means the samples are in the clear by default, so that only the samples a sample group marks as protected are encrypted (ISO/IEC 23001-7).";
@@ -171,7 +171,7 @@ internal static class Explain
     public const string DefaultSampleInfoSize = "The size in bytes of every sample's auxiliary information, or 0 where the sizes are listed one by one (ISO/IEC 14496-12 8.7.8).";
     public const string SaizSampleCount = "The number of samples the box gives auxiliary information sizes for (ISO/IEC 14496-12 8.7.8).";
     public const string SaizSizes = "The size in bytes of each sample's auxiliary information, one byte per sample (ISO/IEC 14496-12 8.7.8).";
-    public const string SaioEntries = "The number of offsets that follow, one for each chunk or one for the whole run (ISO/IEC 14496-12 8.7.9).";
+    public const string SaioEntries = "The number of offsets that follow: one, or one for each chunk, or in a track fragment one for each run (ISO/IEC 14496-12 8.7.9.3).";
     public const string SaioOffset = "Where a chunk's or run's auxiliary information starts, relative to the file or fragment as the box's context says (ISO/IEC 14496-12 8.7.9).";
     public const string SampleEncryptionGroupEntry = "A group of samples with their own encryption parameters, which override the track's defaults (ISO/IEC 23001-7).";
     public const string GroupIsProtected = "Whether the samples of the group are encrypted (ISO/IEC 23001-7).";
@@ -207,10 +207,10 @@ internal static class Explain
     public const string ChnlElevation = "elevation: the explicit speaker's height in degrees above the listener's plane (ISO/IEC 14496-12 12.2.4).";
     public const string ChnlOmittedChannels = "omittedChannelsMap: the defined layout's channels the track leaves out, one bit each, the lowest bit for its first channel (ISO/IEC 14496-12 12.2.4).";
     public const string ChnlObjectCount = "object_count: how many audio objects the track carries (ISO/IEC 14496-12 12.2.4).";
-    public const string BtrtBufferSize = "The size of the decoder's buffer the stream needs, in bytes (ISO/IEC 14496-12 8.5.2.2).";
-    public const string BtrtMaxBitrate = "The highest bitrate over any one-second window, in bits per second (ISO/IEC 14496-12 8.5.2.2).";
-    public const string BtrtAverageBitrate = "The average bitrate over the whole stream, in bits per second (ISO/IEC 14496-12 8.5.2.2).";
-    public const string OriginalFormat = "The four-character code of the sample entry's format before it was wrapped, such as mp4a (ISO/IEC 14496-12 8.12.2).";
+    public const string BtrtBufferSize = "The size of the decoder's buffer the stream needs, in bytes (ISO/IEC 14496-12 8.5.2.3).";
+    public const string BtrtMaxBitrate = "The highest bitrate over any one-second window, in bits per second (ISO/IEC 14496-12 8.5.2.3).";
+    public const string BtrtAverageBitrate = "The average bitrate over the whole stream, in bits per second (ISO/IEC 14496-12 8.5.2.3).";
+    public const string OriginalFormat = "The four-character code of the sample entry's format before it was wrapped, such as mp4a (ISO/IEC 14496-12 13.4.3).";
 
     public const string TimeToSampleEntries = "The number of runs in the table, each a count of samples that share one duration (ISO/IEC 14496-12 8.6.1.2).";
     public const string TimeToSampleEntry = "A run of consecutive samples that last the same time (ISO/IEC 14496-12 8.6.1.2).";
@@ -219,7 +219,7 @@ internal static class Explain
     public const string CompositionEntries = "The number of runs of samples that share one composition offset (ISO/IEC 14496-12 8.6.1.3).";
     public const string CompositionEntry = "A run of consecutive samples whose composition time is offset from their decoding time by the same amount (ISO/IEC 14496-12 8.6.1.3).";
     public const string CompositionRunCount = "The number of consecutive samples in this run (ISO/IEC 14496-12 8.6.1.3).";
-    public const string CompositionOffset = "How much later than its decoding time a sample is presented, in the media's timescale; used by video whose frames are coded out of order (ISO/IEC 14496-12 8.6.1.3).";
+    public const string CompositionOffset = "How much later than its decoding time a sample is presented, in the media's timescale; used by video whose frames are coded out of order. Version 1 of the box allows a negative offset, which presents the sample earlier (ISO/IEC 14496-12 8.6.1.3).";
     public const string ChunkEntries = "The number of entries in the table, each the first of a run of chunks that hold the same number of samples (ISO/IEC 14496-12 8.7.4).";
     public const string ChunkEntry = "From this chunk on, until the next entry's first chunk, every chunk holds this many samples with this description (ISO/IEC 14496-12 8.7.4).";
     public const string FirstChunk = "The first chunk this entry applies to, counted from 1 (ISO/IEC 14496-12 8.7.4).";
@@ -238,12 +238,12 @@ internal static class Explain
     public const string GroupingType = "The kind of sample group, such as roll for AAC's dependency on the access unit before (ISO/IEC 14496-12 8.9.2, 8.9.3).";
     public const string GroupingTypeParameter = "A further subdivision of the grouping type (ISO/IEC 14496-12 8.9.2).";
     public const string DefaultLength = "The length of every group description in bytes, 0 where each states its own (ISO/IEC 14496-12 8.9.3).";
-    public const string DefaultSampleDescriptionIndex = "The group description that samples outside every listed group belong to (ISO/IEC 14496-12 8.9.3).";
+    public const string DefaultGroupDescriptionIndex = "The group description that samples outside every listed group belong to (ISO/IEC 14496-12 8.9.3).";
     public const string GroupDescriptionEntries = "The number of group descriptions that follow (ISO/IEC 14496-12 8.9.3).";
     public const string DescriptionLength = "The length of the group description that follows, in bytes (ISO/IEC 14496-12 8.9.3).";
     public const string GroupDescription = "One group description, whose contents depend on the grouping type (ISO/IEC 14496-12 8.9.3).";
     public const string RollEntry = "A roll recovery or pre-roll description: how many samples around a sample a decoder needs (ISO/IEC 14496-12 10.1).";
-    public const string RollDistance = "The number of samples (access units) a decoder must decode to play a sample of this group correctly; -1 means it needs the one before, as with AAC (ISO/IEC 14496-12 10.1).";
+    public const string RollDistance = "The number of samples (access units) a decoder must decode to play a sample of this group correctly: negative for samples before the group's sample, so -1 means it needs the one before, as with AAC, and positive for samples after it (ISO/IEC 14496-12 10.1).";
     public const string SampleToGroupEntries = "The number of runs of samples in the table (ISO/IEC 14496-12 8.9.2).";
     public const string SampleToGroupEntry = "A run of consecutive samples that belong to the same group description (ISO/IEC 14496-12 8.9.2).";
     public const string GroupSampleCount = "The number of consecutive samples in this run (ISO/IEC 14496-12 8.9.2).";
@@ -325,18 +325,18 @@ internal static class Explain
     public const string RunSampleSize = "The sample's size in bytes (ISO/IEC 14496-12 8.8.8).";
     public const string RunSampleFlags = "The sample's flags: its dependencies and whether it is a sync sample (ISO/IEC 14496-12 8.8.8).";
     public const string RunCompositionOffset = "How much later than its decoding time the sample is presented (ISO/IEC 14496-12 8.8.8).";
-    public const string ReferenceId = "The stream this segment index describes (ISO/IEC 14496-12 8.16.3).";
-    public const string SidxTimescale = "The time units per second of the segment index's times (ISO/IEC 14496-12 8.16.3).";
-    public const string EarliestPresentationTime = "The presentation time of the first sample the index covers (ISO/IEC 14496-12 8.16.3).";
-    public const string FirstOffset = "The distance from the end of this box to the first referenced subsegment (ISO/IEC 14496-12 8.16.3).";
-    public const string ReferenceCount = "The number of subsegments the index lists (ISO/IEC 14496-12 8.16.3).";
-    public const string Reference = "One subsegment: its size, duration and where a player can start in it (ISO/IEC 14496-12 8.16.3).";
-    public const string ReferenceType = "Whether the reference points to media (0) or to another segment index (1) (ISO/IEC 14496-12 8.16.3).";
-    public const string ReferencedSize = "The size of the referenced subsegment in bytes (ISO/IEC 14496-12 8.16.3).";
-    public const string SubsegmentDuration = "The length of the referenced subsegment (ISO/IEC 14496-12 8.16.3).";
-    public const string StartsWithSap = "Whether the subsegment starts with a stream access point, where decoding can start (ISO/IEC 14496-12 8.16.3).";
-    public const string SapType = "The kind of stream access point, 1 to 6, 0 where unknown (ISO/IEC 14496-12 8.16.3).";
-    public const string SapDeltaTime = "How far into the subsegment its first stream access point lies (ISO/IEC 14496-12 8.16.3).";
+    public const string ReferenceId = "The stream this segment index describes (ISO/IEC 14496-12 8.14.3).";
+    public const string SidxTimescale = "The time units per second of the segment index's times (ISO/IEC 14496-12 8.14.3).";
+    public const string EarliestPresentationTime = "The presentation time of the first sample the index covers (ISO/IEC 14496-12 8.14.3).";
+    public const string FirstOffset = "The distance from the end of this box to the first referenced subsegment (ISO/IEC 14496-12 8.14.3).";
+    public const string ReferenceCount = "The number of subsegments the index lists (ISO/IEC 14496-12 8.14.3).";
+    public const string Reference = "One subsegment: its size, duration and where a player can start in it (ISO/IEC 14496-12 8.14.3).";
+    public const string ReferenceType = "Whether the reference points to media (0) or to another segment index (1) (ISO/IEC 14496-12 8.14.3).";
+    public const string ReferencedSize = "The size of the referenced subsegment in bytes (ISO/IEC 14496-12 8.14.3).";
+    public const string SubsegmentDuration = "The length of the referenced subsegment (ISO/IEC 14496-12 8.14.3).";
+    public const string StartsWithSap = "Whether the subsegment starts with a stream access point, where decoding can start (ISO/IEC 14496-12 8.14.3).";
+    public const string SapType = "The kind of stream access point, 1 to 6, 0 where unknown (ISO/IEC 14496-12 8.14.3).";
+    public const string SapDeltaTime = "How far into the subsegment its first stream access point lies (ISO/IEC 14496-12 8.14.3).";
     public const string TfraTrackId = "The track whose random access points the table lists (ISO/IEC 14496-12 8.8.10).";
     public const string LengthSizes = "The sizes of the track fragment, run and sample numbers that follow in each entry, coded in two bits each (ISO/IEC 14496-12 8.8.10).";
     public const string TfraEntries = "The number of random access points listed (ISO/IEC 14496-12 8.8.10).";
@@ -357,7 +357,7 @@ internal static class Explain
     public const string EditSamples = "The samples the edit list presents: its segment duration, converted to the media's timescale.";
     public const string EditPadding = "The samples left after the edit list's end: the padding in the last access units, which a player trims.";
     public const string GaplessRoll = "The roll distance the track's roll group gives: how many access units a decoder needs before the one it plays (ISO/IEC 14496-12 10.1).";
-    public const string GaplessPreRoll = "The pre-roll distance the track's pre-roll group gives: how many access units a decoder needs before it reaches full quality (ISO/IEC 14496-12, audio pre-roll).";
+    public const string GaplessPreRoll = "The pre-roll distance the track's pre-roll group gives: how many access units a decoder needs before it reaches full quality (ISO/IEC 14496-12 10.1).";
     public const string SmpbGaplessDelay = "The encoder delay that Apple's iTunSMPB states for the track.";
     public const string SmpbGaplessSamples = "The source's length in samples that Apple's iTunSMPB states.";
     public const string SmpbGaplessPadding = "The padding that Apple's iTunSMPB states for the track.";
@@ -365,11 +365,12 @@ internal static class Explain
     public const string UnknownBox = "A box the analyzer does not know; its type is a four-character code registered by a specification or chosen by a writer.";
     public const string UnknownItem = "An iTunes metadata item the analyzer does not name; its type is a four-character code, and it holds one or more data atoms (Apple iTunes metadata).";
 
-    // ISO/IEC 14496-12, 14496-14, the QuickTime File Format and Apple's iTunes metadata, by box type.
+    // ISO/IEC 14496-12, 14496-14, the QuickTime File Format and Apple's iTunes metadata, by box type. Clause and table numbers of ISO/IEC 14496-12 in the code and
+    // the topics are those of the 2026 edition (eighth edition).
     public static string Box(string type) => type switch
     {
-        "ftyp" => "File type box: the brand of the specification the file follows, its version and the other brands it is compatible with, so a reader can tell whether it can play the file (ISO/IEC 14496-12 4.3).",
-        "styp" => "Segment type box: the brands of a media segment that is sent on its own, in place of ftyp (ISO/IEC 14496-12 8.16.2).",
+        "ftyp" => "File type box: the brand of the specification the file follows, its version and the other brands it is compatible with, so a reader can tell whether it can play the file (ISO/IEC 14496-12 5.2).",
+        "styp" => "Segment type box: the brands of a media segment that is sent on its own, in place of ftyp (ISO/IEC 14496-12 8.14.2).",
         "moov" => "Movie box: the description of the whole presentation, its header, tracks and metadata. It holds no media itself; its sample tables point into the media data (ISO/IEC 14496-12 8.2.1).",
         "mvhd" => "Movie header: when the movie was made, the timescale its durations count in, the duration of its longest track, and its playback rate and volume (ISO/IEC 14496-12 8.2.2).",
         "trak" => "Track box: one stream of the presentation, such as an audio track, with its header, edits and media (ISO/IEC 14496-12 8.3.1).",
@@ -383,7 +384,7 @@ internal static class Explain
         "minf" => "Media information box: the header of the track's kind of media, the data references and the sample table (ISO/IEC 14496-12 8.4.4).",
         "smhd" => "Sound media header: the audio track's balance between the speakers (ISO/IEC 14496-12 12.2.2).",
         "vmhd" => "Video media header: how a video track is drawn (ISO/IEC 14496-12 12.1.2).",
-        "nmhd" => "Null media header: the media header of a track that is neither audio nor video (ISO/IEC 14496-12 8.4.5.2).",
+        "nmhd" => "Null media header: the media header of a track whose media type has none of its own (ISO/IEC 14496-12 8.4.5.2).",
         "gmhd" => "QuickTime's base media information header, for tracks such as text, chapters or timecode (QuickTime File Format, Base media information atom).",
         "dinf" => "Data information box: holds the data references that say where the track's media data is (ISO/IEC 14496-12 8.7.1).",
         "dref" => "Data reference box: the places the track's media data can be, this file or another one (ISO/IEC 14496-12 8.7.2).",
@@ -402,14 +403,14 @@ internal static class Explain
         "sdtp" => "Independent and disposable samples box: which samples depend on others (ISO/IEC 14496-12 8.6.4).",
         "sgpd" => "Sample group description: the properties a group of samples shares, such as the roll distance of AAC access units (ISO/IEC 14496-12 8.9.3).",
         "sbgp" => "Sample to group: which samples belong to which group description (ISO/IEC 14496-12 8.9.2).",
-        "csgp" => "Compact sample to group: a compact form of the sample-to-group table (ISO/IEC 14496-12).",
+        "csgp" => "Compact sample to group: a compact form of the sample-to-group table (ISO/IEC 14496-12 8.9.5).",
         "esds" => "Elementary stream descriptor box: the MPEG-4 descriptors of the stream, with the decoder's configuration, for AAC the AudioSpecificConfig (ISO/IEC 14496-14 5.6).",
         "sbtd" => "Source bit depth box: a box in the audio sample entries of afconvert's M4A files, with the bit depth of the audio that was encoded as text (\"I16\" for 16-bit integers). It is not part of ISO/IEC 14496-12 or 14496-14.",
         "btrt" => "Bitrate box: the decoder's buffer size and the stream's maximum and average bitrate (ISO/IEC 14496-12 8.5.2.2).",
         "chan" => "QuickTime channel layout: which speaker each channel feeds, as Core Audio's AudioChannelLayout: a layout tag, a channel bitmap or a description per channel (QuickTime File Format, Audio channel layout atom).",
         "chnl" => "Channel layout box: whether the track carries channels or objects, and which speaker each channel feeds, as a channel configuration of ISO/IEC 23091-3 or a speaker position per channel (ISO/IEC 14496-12 12.2.4).",
         "wave" => "QuickTime sound decompression parameters: extensions of a sound sample description, such as an original format and an esds box (QuickTime File Format, Sound sample description extensions).",
-        "frma" => "Original format box: the format of a sample entry that is wrapped, as in QuickTime's wave atom or a protected entry (ISO/IEC 14496-12 8.12.2).",
+        "frma" => "Original format box: the format of a sample entry that is wrapped, as in QuickTime's wave atom or a protected entry (ISO/IEC 14496-12 13.4.3).",
         "mvex" => "Movie extends box: says the file has movie fragments after moov, and gives the tracks' defaults for them (ISO/IEC 14496-12 8.8.1).",
         "mehd" => "Movie extends header: the length of the whole fragmented presentation (ISO/IEC 14496-12 8.8.2).",
         "trex" => "Track extends box: a track's defaults for the samples of its fragments (ISO/IEC 14496-12 8.8.3).",
@@ -419,7 +420,7 @@ internal static class Explain
         "tfhd" => "Track fragment header: the track, the base the data offsets count from, and the defaults for the fragment's samples (ISO/IEC 14496-12 8.8.7).",
         "tfdt" => "Track fragment decode time: the decoding time of the fragment's first sample (ISO/IEC 14496-12 8.8.12).",
         "trun" => "Track fragment run: a run of samples stored back to back, with each one's size and duration where the defaults do not hold (ISO/IEC 14496-12 8.8.8).",
-        "sidx" => "Segment index: the subsegments of a stream with their sizes and durations, for streaming (ISO/IEC 14496-12 8.16.3).",
+        "sidx" => "Segment index: the subsegments of a stream with their sizes and durations, for streaming (ISO/IEC 14496-12 8.14.3).",
         "mfra" => "Movie fragment random access box: where in the fragments a player can start, at the end of the file (ISO/IEC 14496-12 8.8.9).",
         "tfra" => "Track fragment random access box: a track's samples a player can start at, with their times and fragments (ISO/IEC 14496-12 8.8.10).",
         "mfro" => "Movie fragment random access offset: the size of the mfra box, so a reader finds it from the end of the file (ISO/IEC 14496-12 8.8.11).",
@@ -430,7 +431,7 @@ internal static class Explain
         "tlou" => "Track loudness box: the loudness and peak levels stated for the track, per DRC set and downmix (ISO/IEC 23003-4 Table I.3).",
         "alou" => "Album loudness box: the loudness and peak levels stated for the album (ISO/IEC 23003-4 Table I.3).",
         "udta" => "User data box: information about the movie or track that players do not need, such as metadata (ISO/IEC 14496-12 8.10.1).",
-        "meta" => "Metadata box: metadata whose format its handler names, such as Apple's iTunes metadata (ISO/IEC 14496-12 8.11.1).",
+        "meta" => "Metadata box: metadata whose format its handler box, where it has one, names, such as Apple's iTunes metadata (ISO/IEC 14496-12 8.11.1).",
         "keys" => "Metadata keys: the names of the QuickTime metadata items, which items refer to by index (QuickTime File Format, Metadata item keys atom).",
         "ilst" => "Metadata item list: the file's tags, one box per item, each with its value in a data atom (QuickTime File Format, Metadata item list atom; Apple iTunes metadata).",
         "data" => "Data atom: one value of a metadata item, with its type and locale (QuickTime File Format, Data atom).",
@@ -440,7 +441,7 @@ internal static class Explain
         "chpl" => "Nero's chapter list: chapter start times and titles, as Nero's tools write them.",
         "iods" => "Initial object descriptor: the MPEG-4 systems description of the presentation, mostly profile levels (ISO/IEC 14496-14 5.1).",
         "uuid" => "Extension box: a box of a type that a UUID names instead of a registered four-character code (ISO/IEC 14496-12 4.2).",
-        "schm" => "Scheme type box: the protection scheme, a four-character code such as cenc, its version and optionally a URI (ISO/IEC 14496-12 8.12.5).",
+        "schm" => "Scheme type box: the protection scheme, a four-character code such as cenc, its version and optionally a URI (ISO/IEC 14496-12 13.4.6).",
         "tenc" => "Track encryption box: the track's default encryption parameters: whether its samples are protected, the size of their initialization vectors, the default key ID and, where samples carry no vector, a constant one (ISO/IEC 23001-7).",
         "pssh" => "Protection system specific header box: the data one DRM system needs to get the keys, named by the system's ID (ISO/IEC 23001-7).",
         "senc" => "Sample encryption box: the initialization vector and subsample ranges of each sample of a track or track fragment (ISO/IEC 23001-7).",
@@ -448,13 +449,13 @@ internal static class Explain
         "saio" => "Sample auxiliary information offsets: where the auxiliary information of the samples lies (ISO/IEC 14496-12 8.7.9; ISO/IEC 23001-7).",
         "adrm" => "Audible's DRM box in an aavd sample entry: a blob that FFmpeg decrypts with the account's activation bytes, and a checksum (FFmpeg's libavformat/mov.c, mov_read_adrm).",
         "user" or "key " or "iviv" or "priv" => "A box of iTunes protection in the scheme information of a drms entry; VLC's libmp4.c lists it as one of the DRM atoms and skips it, and its content is not described by any source the analyzer follows.",
-        "enca" => "Encrypted audio sample entry: audio whose samples are protected; its sinf box names the original format and the scheme (ISO/IEC 14496-12 8.12).",
-        "encv" => "Encrypted video sample entry: video whose samples are protected; its sinf box names the original format and the scheme (ISO/IEC 14496-12 8.12).",
+        "enca" => "Encrypted audio sample entry: audio whose samples are protected; its sinf box names the original format and the scheme (ISO/IEC 14496-12 13.4).",
+        "encv" => "Encrypted video sample entry: video whose samples are protected; its sinf box names the original format and the scheme (ISO/IEC 14496-12 13.4).",
         "drms" => "The iTunes protected audio sample entry, laid out like the original entry, with the original format in its sinf box; MediaInfo reports its encryption as iTunes and VLC does not play it.",
         "drmi" => "The iTunes protected video sample entry; VLC's libmp4.c reads it as protected.",
         "aavd" => "Audible's protected audio sample entry, laid out like mp4a with an esds box and an adrm box (GStreamer's qtdemux reads it so).",
-        "sinf" => "Protection scheme information: how a protected track's samples are encrypted and what their original format was (ISO/IEC 14496-12 8.12.1).",
-        "schi" => "Scheme information box: the data of a protection scheme (ISO/IEC 14496-12 8.12).",
+        "sinf" => "Protection scheme information: how a protected track's samples are encrypted and what their original format was (ISO/IEC 14496-12 13.4.2).",
+        "schi" => "Scheme information box: the data of a protection scheme (ISO/IEC 14496-12 13.4).",
         "pdin" => "Progressive download information: download rates and the initial delays they need for playback (ISO/IEC 14496-12 8.1.3).",
         "mp4a" => "MPEG-4 audio sample entry: audio coded by an MPEG audio codec, usually AAC, whose configuration its esds box holds (ISO/IEC 14496-14 5.6).",
         "ac-3" => "AC-3 sample entry: Dolby Digital audio, one syncframe per sample, configured by its dac3 box (ETSI TS 102 366 F.3).",

@@ -581,9 +581,9 @@ public sealed partial class Mp4Parser
         MoreEntries(node, count, start + (MaxListedEntries * 4L), Math.Min(f.End, start + (count * 4L)));
     }
 
-    // 8.9.3: sample group descriptions; for the roll and pre-roll groups of audio (10.1 and 10.3),
+    // 8.9.3: sample group descriptions; for the roll and pre-roll groups of audio (10.1),
     // the roll distance in samples, negative for samples a decoder must decode before. The layout is that of ISO/IEC 14496-12's SampleGroupDescriptionBox (8.9.3):
-    // default_length from version 1, default_sample_description_index from version 2, and an entry length where default_length is 0.
+    // default_length from version 1, default_group_description_index from version 2, and an entry length where default_length is 0.
     // The seig descriptions of Common Encryption are read for what they say: any that protects, cannot be read, or is of a version unknown,
     // wherever the box lies, is taken to say that the track's samples are protected.
     private static void SampleGroupDescription(State state, Node node, BoxFields f)
@@ -609,7 +609,7 @@ public sealed partial class Mp4Parser
         uint defaultLength = version >= 1 ? f.U32(node, "Default Length", Explain.DefaultLength, unit: "bytes") : 0;
         if (version >= 2)
         {
-            f.U32(node, "Default Sample Description Index", Explain.DefaultSampleDescriptionIndex);
+            f.U32(node, "Default Group Description Index", Explain.DefaultGroupDescriptionIndex);
         }
 
         uint count = f.Count32(node, "Entries", Explain.GroupDescriptionEntries);

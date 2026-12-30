@@ -2,7 +2,7 @@
 id: iso-base-media-format
 title: The ISO base media file format (MP4)
 related: mp4-sample-tables, fragmented-mp4, edit-lists-and-priming, itunes-metadata, sound-check
-references: ISO/IEC 14496-12 4.2, 4.3, 8.1.1, 8.2.1; ISO/IEC 14496-14; QuickTime File Format
+references: ISO/IEC 14496-12:2026 4.2, 5.2, 8.1.1, 8.2.1; ISO/IEC 14496-14; QuickTime File Format
 ---
 
 **The structure.** An MP4 file is a run of boxes. Each box starts with a 32-bit size and a four-character type, such as `moov` or `mdat`, followed by its contents; a size of 1 means a 64-bit size follows, and 0 means the box runs to the end of the file. Container boxes hold further boxes, so the file forms a tree. The format grew out of Apple's QuickTime, whose atoms are the same structure, and MP4, M4A, M4B and .mov files all share it. The `ftyp` box at the start names the brands the file follows, such as M4A.
