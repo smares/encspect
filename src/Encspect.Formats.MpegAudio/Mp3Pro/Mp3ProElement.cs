@@ -107,7 +107,6 @@ internal enum SbrFault
     None,
     Overrun,
     Grid,
-    TooManyValues,
     BlockRange,
     ExtendedData,
     Length,
@@ -444,7 +443,7 @@ internal static class Mp3ProElement
     }
 
     // The envelopes of one channel; false where a codeword does not decode.
-    private static bool ReadEnvelopes(ref SbrBits bits, SbrChannel channel, Mp3ProBands tables, int amplitude, bool isBalance, ref int values)
+    private static bool ReadEnvelopes(ref SbrBits bits, SbrChannel channel, Mp3ProBands tables, int amplitude, bool isBalance)
     {
         SbrGrid grid = channel.Grid;
         var result = new int[grid.Envelopes][];
@@ -455,7 +454,6 @@ internal static class Mp3ProElement
         {
             int bands = grid.Resolutions[e] == 1 ? tables.HighBands : tables.LowBands;
             var row = new int[bands];
-            values += bands;
             if (channel.EnvelopeDirections[e] == 0)
             {
                 row[0] = bits.Read(fixedWidth);
@@ -485,10 +483,10 @@ internal static class Mp3ProElement
         return !bits.Overrun;
     }
 
-    private static bool TracedEnvelopes(ref SbrBits bits, SbrChannel channel, int index, Mp3ProBands tables, int amplitude, bool isBalance, ref int values, SbrTrace? trace)
+    private static bool TracedEnvelopes(ref SbrBits bits, SbrChannel channel, int index, Mp3ProBands tables, int amplitude, bool isBalance, SbrTrace? trace)
     {
         int at = bits.Position;
-        bool read = ReadEnvelopes(ref bits, channel, tables, amplitude, isBalance, ref values);
+        bool read = ReadEnvelopes(ref bits, channel, tables, amplitude, isBalance);
         trace?.Add("Envelope Data", index, at, bits.Position);
         return read;
     }
@@ -738,11 +736,10 @@ internal static class Mp3ProElement
             }
         }
 
-        int values = 0;
         if (data.Coupled)
         {
-            if (!TracedEnvelopes(ref bits, channelData[0], 0, tables, amplitude, false, ref values, trace) || !TracedNoise(ref bits, channelData[0], 0, tables, false, trace)
-                || !TracedEnvelopes(ref bits, channelData[1], 1, tables, amplitude, true, ref values, trace) || !TracedNoise(ref bits, channelData[1], 1, tables, true, trace))
+            if (!TracedEnvelopes(ref bits, channelData[0], 0, tables, amplitude, false, trace) || !TracedNoise(ref bits, channelData[0], 0, tables, false, trace)
+                || !TracedEnvelopes(ref bits, channelData[1], 1, tables, amplitude, true, trace) || !TracedNoise(ref bits, channelData[1], 1, tables, true, trace))
             {
                 fault = bits.Overrun ? SbrFault.Overrun : SbrFault.Huffman;
                 return null;
@@ -753,7 +750,7 @@ internal static class Mp3ProElement
             bool ok = true;
             for (int c = 0; c < channels && ok; c++)
             {
-                ok = TracedEnvelopes(ref bits, channelData[c], c, tables, amplitude, false, ref values, trace);
+                ok = TracedEnvelopes(ref bits, channelData[c], c, tables, amplitude, false, trace);
             }
 
             for (int c = 0; c < channels && ok; c++)
@@ -766,12 +763,6 @@ internal static class Mp3ProElement
                 fault = bits.Overrun ? SbrFault.Overrun : SbrFault.Huffman;
                 return null;
             }
-        }
-
-        if (values > 192 * channels)
-        {
-            fault = SbrFault.TooManyValues;
-            return null;
         }
 
         for (int c = 0; c < channels; c++)

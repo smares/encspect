@@ -404,7 +404,6 @@ public sealed partial class MpegAudioParser
     {
         SbrFault.Overrun => "data that ends past the element",
         SbrFault.Grid => "a time grid outside its limits (borders, envelope count or pointer)",
-        SbrFault.TooManyValues => "more than 192 envelope values",
         SbrFault.BlockRange => "a slot-coded block with a range code of 0",
         SbrFault.ExtendedData => "extended data that runs past the element",
         SbrFault.Length => "bits that do not end at the element's length",
