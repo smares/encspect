@@ -27,6 +27,27 @@ public class AacSettingsChangeTests
         AssertMeasuredWithinBound(LdMpsWithheldTests.MovieOf(entry, units, 2048), "joined.m4a", DamageKind.LostPacket, Math.Min(40, first.Count));
     }
 
+    // The second encode states its configuration once, in the lost unit: only that the units after it do not read shows the change.
+    [Fact]
+    public void AfterALostConfigurationThatIsNotStatedAgainUnitsThatDoNotReadLeaveTheRestOut()
+    {
+        (byte[] entry, List<byte[]> first) = DecoderWorkTests.AacCases.Mp4Units(Read("xaac-drc-mono.m4a"));
+        (_, List<byte[]> second) = DecoderWorkTests.AacCases.Mp4Units(Read("xaac-esbr-copy-up-mono.m4a"));
+
+        AssertMeasuredWithinBound(LdMpsWithheldTests.MovieOf(entry, [.. first.Take(30), .. second.Take(80)], 2048), "joined.m4a", DamageKind.LostPacket, 30, "usac");
+    }
+
+    // A damaged unit after a loss does not read either: one alone shows nothing about the configuration.
+    [Fact]
+    public void OneDamagedUnitAfterALossDoesNotTakeTheRestOfTheStream()
+    {
+        var bench = new DamageBench("xaac-fd-mono.m4a", Read("xaac-fd-mono.m4a"), "usac") { AlsoLost = 12 };
+
+        DamageOutcome outcome = bench.Apply(new Damage(DamageKind.FlippedUnit, 28, 1));
+
+        Assert.Equal(3072, outcome.LeftOut);
+    }
+
     private static byte[] Read(string name) => File.ReadAllBytes(Path.Combine(Fixtures.FixtureDirectory, "aac", name));
 
     // The bytes of the first count ADTS frames.
@@ -41,10 +62,10 @@ public class AacSettingsChangeTests
         return Math.Min(at, file.Length);
     }
 
-    private static void AssertMeasuredWithinBound(byte[] file, string name, DamageKind kind, int unit)
+    private static void AssertMeasuredWithinBound(byte[] file, string name, DamageKind kind, int unit, string codec = "aac")
     {
-        DamageOutcome outcome = new DamageBench(name, file, "aac").Apply(new Damage(kind, unit, 1));
+        DamageOutcome outcome = new DamageBench(name, file, codec).Apply(new Damage(kind, unit, 1));
 
-        Assert.True(outcome.LargestInStep <= DamageRule.MaximumFor("aac"), string.Create(CultureInfo.InvariantCulture, $"{outcome.LargestInStep:F1} LSB off"));
+        Assert.True(outcome.LargestInStep <= DamageRule.MaximumFor(codec), string.Create(CultureInfo.InvariantCulture, $"{outcome.LargestInStep:F1} LSB off"));
     }
 }
