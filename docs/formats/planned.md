@@ -119,6 +119,8 @@ In this order.
 - **Decoder:** a follow-up after the parser, with a design of its own (the lead, 2026-11-16); the specification is not free.
 - **Conformance:** ISO/IEC 23008-9:2023's bitstreams are free on ISO's maintenance portal (`MPEG-H_3D_audio_conformanceData.zip`, 1.7 GB: 161 MHAS streams, 113 MB, each with its reference output as WAV, and `ConformanceTables.xlsx`), for the parser's tests and the decoder's PCM check.
 - **Fraunhofer's decoder:** `mpeghdec` (github.com/Fraunhofer-IIS/mpeghdec) is under the Software License for The Fraunhofer FDK MPEG-H Software, which grants no patent license and allows use only for purposes that patent licenses authorize (checked 2026-12-07). As with FDK AAC, its code is not read or followed; built from source, it can serve as a black-box reference decoder for the PCM check, next to the conformance references.
+- **Ittiam's decoder:** `libmpegh` (github.com/ittiam-systems/libmpegh) decodes the Low Complexity profile. Its `LICENSE` has the terms of the BSD 3-Clause Clear License; its `LICENSE2` adds that the software may be used only for purposes that patent licenses authorize (checked 2026-12-30). It serves as a second black-box decoder; whether its code may be read is decided with the decoder's design.
+- **Which of the two is the first reference:** probably `mpeghdec`. A user report on HydrogenAudio calls a player's decoder built on it faster than one built on Ittiam's, with floating-point output without a limiter and support for `mha1`; not checked here. Both are measured against the conformance references first.
 
 ### Formats without a specification
 
