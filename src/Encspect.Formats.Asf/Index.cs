@@ -28,7 +28,7 @@ public sealed partial class AsfParser
             long fit = f.Remaining / 6;
             if (count > fit)
             {
-                state.Findings.AddNow(Severity.Warning, "asf.index-size", $"The Simple Index Object counts {Counts.Of(count, "entry", "entries")}, but its size leaves room for {fit}.", countNode);
+                state.Findings.AddNow(Severity.Warning, "asf.index-size", $"The Simple Index Object counts {Counts.Of(count, "entry", "entries")}, but its size leaves room for {Counts.Number(fit)}.", countNode);
             }
 
             long listed = Math.Min(count, fit);
@@ -72,7 +72,7 @@ public sealed partial class AsfParser
             if (listed > 0 && maxPackets != largest)
             {
                 state.Findings.AddNow(Severity.Warning, "asf.index-max-packets",
-                    $"The Simple Index Object gives {maxPackets} as the largest packet count, but its largest entry is {largest} (section 6.1).", node.Children.First(c => c.Name == "Maximum Packet Count"));
+                    $"The Simple Index Object gives {Counts.Number(maxPackets)} as the largest packet count, but its largest entry is {Counts.Number(largest)} (section 6.1).", node.Children.First(c => c.Name == "Maximum Packet Count"));
             }
 
             if (!ordered)

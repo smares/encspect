@@ -173,7 +173,7 @@ internal sealed class VoiceStream
                 int available = sf.Available;
                 int needed = sf.Needed;
                 _findings.Add(Severity.Info, "wma.voice-unfinished", () => _superframeNode(index),
-                    _ => $"The last packet ends with {Counts.Of(available, "bit", "bits")} that begin a superframe needing {needed} or more, and no packet follows to finish it; a decoder drops them.");
+                    _ => $"The last packet ends with {Counts.Of(available, "bit", "bits")} that begin a superframe needing {Counts.Number(needed)} or more, and no packet follows to finish it; a decoder drops them.");
             }
             else if (sf.Outcome != VoiceOutcome.Read)
             {
@@ -548,15 +548,15 @@ internal sealed class VoiceStream
             {
                 _findings.Add(Severity.Info, "wma.voice-spillover-after-music", () => _packetNode(index),
                     count => count == 1
-                        ? $"A packet states spillover bits ({spillover}) of a superframe that began in the packet before, and that packet's superframes were lost to a superframe of music, which a decoder cannot read: it drops the rest of the media object, the start of this superframe with it, and skips the bits."
-                        : $"{Counts.Number(count)} packets state spillover bits (the first has {spillover}) of a superframe that began in the packet before, and that packet's superframes were lost to a superframe of music, which a decoder cannot read: it drops the rest of the media object, the start of this superframe with it, and skips the bits.");
+                        ? $"A packet states spillover bits ({Counts.Number(spillover)}) of a superframe that began in the packet before, and that packet's superframes were lost to a superframe of music, which a decoder cannot read: it drops the rest of the media object, the start of this superframe with it, and skips the bits."
+                        : $"{Counts.Number(count)} packets state spillover bits (the first has {Counts.Number(spillover)}) of a superframe that began in the packet before, and that packet's superframes were lost to a superframe of music, which a decoder cannot read: it drops the rest of the media object, the start of this superframe with it, and skips the bits.");
             }
             else
             {
                 _findings.Add(Severity.Warning, "wma.voice-spillover-orphan", () => _packetNode(index),
                     count => count == 1
-                        ? $"A packet states spillover bits ({spillover}) of a superframe that began in the packet before, and no start is left from it (the first packet, a packet that could not be read, a media object with no header, or a superframe that began exactly at its end); a decoder skips them."
-                        : $"{Counts.Number(count)} packets state spillover bits (the first has {spillover}) of a superframe that began in the packet before, and no start is left from it (the first packet, a packet that could not be read, a media object with no header, or a superframe that began exactly at its end); a decoder skips them.");
+                        ? $"A packet states spillover bits ({Counts.Number(spillover)}) of a superframe that began in the packet before, and no start is left from it (the first packet, a packet that could not be read, a media object with no header, or a superframe that began exactly at its end); a decoder skips them."
+                        : $"{Counts.Number(count)} packets state spillover bits (the first has {Counts.Number(spillover)}) of a superframe that began in the packet before, and no start is left from it (the first packet, a packet that could not be read, a media object with no header, or a superframe that began exactly at its end); a decoder skips them.");
             }
         }
 
@@ -736,19 +736,19 @@ internal sealed class VoiceStream
                     ? $"A frame's type code is one that the frame type table gives no type, so the superframe fails; a decoder drops {x}."
                     : $"{Counts.Number(count)} frames' type codes are one that the frame type table gives no type, so the superframes fail; a decoder drops {x}.",
                 _ => one
-                    ? $"A superframe needs more bits than the packets give it ({needed} for {available}); a decoder drops {x}."
-                    : $"{Counts.Number(count)} superframes need more bits than the packets give them (the first needs {needed} for {available}); a decoder drops {x}.",
+                    ? $"A superframe needs more bits than the packets give it ({Counts.Number(needed)} for {Counts.Number(available)}); a decoder drops {x}."
+                    : $"{Counts.Number(count)} superframes need more bits than the packets give them (the first needs {Counts.Number(needed)} for {Counts.Number(available)}); a decoder drops {x}.",
             };
         });
     }
 
     private static string ShortMessage(int align, int count) => count == 1
-        ? $"A unit of the stream's data holds fewer bytes than the block alignment of {align}; a decoder takes it for the rest of a packet and reads no header in it: it drops the superframe that goes on from the packet before, and takes a superframe or the start of one from the bytes only where the packet before counted more superframes than it held, or none (FFmpeg's decoder)."
-        : $"{Counts.Number(count)} units of the stream's data hold fewer bytes than the block alignment of {align}; a decoder takes them for the rest of a packet and reads no header in them: it drops the superframe that goes on from the packet before, and takes a superframe or the start of one from the bytes only where the packet before counted more superframes than it held, or none (FFmpeg's decoder).";
+        ? $"A unit of the stream's data holds fewer bytes than the block alignment of {Counts.Number(align)}; a decoder takes it for the rest of a packet and reads no header in it: it drops the superframe that goes on from the packet before, and takes a superframe or the start of one from the bytes only where the packet before counted more superframes than it held, or none (FFmpeg's decoder)."
+        : $"{Counts.Number(count)} units of the stream's data hold fewer bytes than the block alignment of {Counts.Number(align)}; a decoder takes them for the rest of a packet and reads no header in them: it drops the superframe that goes on from the packet before, and takes a superframe or the start of one from the bytes only where the packet before counted more superframes than it held, or none (FFmpeg's decoder).";
 
     private static string LongMessage(int align, int lead, int count) => count == 1
         ? $"A media object is not a whole number of blocks of {Counts.Number(align)} bytes ({Counts.Number(lead)} bytes before its whole blocks); a decoder cuts blocks from the end of a media object, so it takes those bytes for the rest of a packet with no header, as for a media object shorter than a block."
-        : $"{count} media objects are not a whole number of blocks of {Counts.Number(align)} bytes (the first has {Counts.Number(lead)} bytes before them); a decoder cuts blocks from the end of a media object, so it takes those bytes for the rest of a packet with no header, as for a media object shorter than a block.";
+        : $"{Counts.Number(count)} media objects are not a whole number of blocks of {Counts.Number(align)} bytes (the first has {Counts.Number(lead)} bytes before them); a decoder cuts blocks from the end of a media object, so it takes those bytes for the rest of a packet with no header, as for a media object shorter than a block.";
 
     // Reads the bits of the bytes given as the data, up to the bit end; beyond it zeros.
     private ref struct BitSource(ReadOnlySpan<byte> data, int end)

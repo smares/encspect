@@ -48,7 +48,7 @@ public sealed partial class AsfParser
             if (hasPrevious && SkipsAhead(previousNumber, next, NumberWidth(numberType)))
             {
                 findings?.Add(Severity.Warning, "asf.object-missing", streamNumber, anchor, n =>
-                    $"{(n == 1 ? "A media object number of stream" : $"{n} media object numbers of stream")} {streamNumber} {(n == 1 ? "skips" : "skip")} ahead, so media objects are missing from the file; {(n == 1 ? "the object" : "the objects")} after the gap {(n == 1 ? "is" : "are")} handed to the codec's parser flagged as following a loss.");
+                    $"{(n == 1 ? "A media object number of stream" : $"{Counts.Number(n)} media object numbers of stream")} {streamNumber} {(n == 1 ? "skips" : "skip")} ahead, so media objects are missing from the file; {(n == 1 ? "the object" : "the objects")} after the gap {(n == 1 ? "is" : "are")} handed to the codec's parser flagged as following a loss.");
                 followsGap = true;
             }
 
@@ -173,7 +173,7 @@ public sealed partial class AsfParser
                 if (take < payload.DataLength)
                 {
                     findings?.Add(Severity.Warning, "asf.fragment-overrun", streamNumber, anchor, n =>
-                        $"{(n == 1 ? "A fragment" : $"{n} fragments")} of stream {streamNumber} {(n == 1 ? "holds" : "hold")} more bytes than the media object's size leaves; the rest is dropped.");
+                        $"{(n == 1 ? "A fragment" : $"{Counts.Number(n)} fragments")} of stream {streamNumber} {(n == 1 ? "holds" : "hold")} more bytes than the media object's size leaves; the rest is dropped.");
                 }
 
                 if (data!.Length < collected + take)

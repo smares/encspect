@@ -180,7 +180,7 @@ internal sealed class SetupDecoder
                 current += number;
                 if (current > entries)
                 {
-                    Node node = Close($"{Count(current, "entry", "entries")}, {current - entries} more than the codebook has");
+                    Node node = Close($"{Count(current, "entry", "entries")}, {Counts.Number(current - entries)} more than the codebook has");
                     throw new SetupStop(Invalid, $"The ordered codeword lengths of codebook {index} cover {Count(current, "entry", "entries")}, more than its {Counts.Number(entries)}; decoders refuse the setup header.", node);
                 }
 

@@ -347,7 +347,7 @@ internal static class Chunks
             Node target = table ?? chunk;
             int stated = count;
             int held = listed;
-            s.Findings.Add(Severity.Warning, "aiff.marker-count-mismatch", target, _ => $"The Marker Chunk states {Counts.Of(stated, "marker", "markers")}, but its data holds {held}.");
+            s.Findings.Add(Severity.Warning, "aiff.marker-count-mismatch", target, _ => $"The Marker Chunk states {Counts.Of(stated, "marker", "markers")}, but its data holds {Counts.Number(held)}.");
         }
 
         if (isDuplicate)
@@ -451,7 +451,7 @@ internal static class Chunks
             Node target = table ?? chunk;
             int stated = count;
             int held = listed;
-            s.Findings.Add(Severity.Warning, "aiff.comment-count-mismatch", target, _ => $"The Comments Chunk states {Counts.Of(stated, "comment", "comments")}, but its data holds {held}.");
+            s.Findings.Add(Severity.Warning, "aiff.comment-count-mismatch", target, _ => $"The Comments Chunk states {Counts.Of(stated, "comment", "comments")}, but its data holds {Counts.Number(held)}.");
         }
 
         if (f.Remaining > 0)

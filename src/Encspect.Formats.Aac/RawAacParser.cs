@@ -288,7 +288,7 @@ public sealed class RawAacParser : IFormatParser
             : $"The file has more than {Counts.Number(MaxFrames)} ADTS frames and gaps in {Counts.Number(count)} places; the frames after the limit {countedMany} but have no node, and the graphs and statistics cover the frames before them; bytes that are not such frames are skipped or not analyzed.");
     }
 
-    private static string Plural(long count, string noun) => count == 1 ? $"1 {noun}" : $"{count} {noun}s";
+    private static string Plural(long count, string noun) => count == 1 ? $"1 {noun}" : $"{Counts.Number(count)} {noun}s";
 
     // Zero bytes between two frames of a chain are no loss of sync: the stream goes on, and a decoder gets no gap.
     private static void AddZeroBytes(State state, long start, long end)
@@ -338,7 +338,7 @@ public sealed class RawAacParser : IFormatParser
         var node = new Node("Frame", position, length, header.Summary(length)) { Kind = NodeKind.Frame, Description = Explain.AdtsFrame };
         if (truncated)
         {
-            state.Findings.AddNow(Severity.Warning, "aac.frame-truncated", $"The last ADTS frame at 0x{position:X} has {length} of its {Counts.Of(header.FrameLength, "byte", "bytes")}.", node);
+            state.Findings.AddNow(Severity.Warning, "aac.frame-truncated", $"The last ADTS frame at 0x{position:X} has {Counts.Number(length)} of its {Counts.Of(header.FrameLength, "byte", "bytes")}.", node);
         }
 
         if (cut)
@@ -1089,7 +1089,7 @@ public sealed class RawAacParser : IFormatParser
                 string channels = !IsOneChannelAsStereo ? string.Empty
                     : HasPs ? " Its channel configuration 2 is that of the output too: each block holds one channel, which parametric stereo makes two."
                     : " Its channel configuration 2 does not fit the blocks either: each holds one channel.";
-                return $"The ADTS header states {Counts.Number(Rate)} Hz, which is the output rate where it has to state the core's: {Failed} of the first {Counts.Number(Read)} raw data blocks cannot be read at that rate, and all {Counts.Number(Read)} read to their end at {Counts.Number(Rate / 2)} Hz, "
+                return $"The ADTS header states {Counts.Number(Rate)} Hz, which is the output rate where it has to state the core's: {Counts.Number(Failed)} of the first {Counts.Number(Read)} raw data blocks cannot be read at that rate, and all {Counts.Number(Read)} read to their end at {Counts.Number(Rate / 2)} Hz, "
                     + $"{Counts.Number(Sbr)} of them with SBR data.{channels} The codec, sampling rate, channels and frame and coding figures here follow the header, as a decoder has to: the core runs at {Counts.Number(Rate / 2)} Hz, so the audio lasts twice as long as the duration shown, at half the bitrate.";
             }
         }

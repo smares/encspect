@@ -65,7 +65,7 @@ internal sealed class FrameDecoder : IFrameDecoder
         if ((long)Math.Max(n, frame.Samples) * channels > FlacDecoder.MaxSamplesPerFrame)
         {
             _isIncomplete = true;
-            _context.AddFinding(Severity.Info, "decode.frame-too-large", $"The frame at 0x{frame.Bytes.FileStart:X} has more samples than the {FlacDecoder.MaxSamplesPerFrame} over all channels that the largest legal frame holds, so it is not decoded.", FrameNode(frame));
+            _context.AddFinding(Severity.Info, "decode.frame-too-large", $"The frame at 0x{frame.Bytes.FileStart:X} has more samples than the {Counts.Number(FlacDecoder.MaxSamplesPerFrame)} over all channels that the largest legal frame holds, so it is not decoded.", FrameNode(frame));
             return 0;
         }
 

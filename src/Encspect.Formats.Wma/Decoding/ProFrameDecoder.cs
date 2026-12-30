@@ -218,7 +218,7 @@ internal sealed class ProFrameDecoder : IFrameDecoder
         {
             string which = _extendedSubframes == 1
                 ? $"1 of {Counts.Of(_decodedSubframes, "decoded subframe", "decoded subframes")} has an extended header that is not rebuilt, in the frame at 0x{_firstExtendedOffset:X}."
-                : $"{_extendedSubframes} of {_decodedSubframes} decoded subframes have an extended header that is not rebuilt, first in the frame at 0x{_firstExtendedOffset:X}.";
+                : $"{Counts.Number(_extendedSubframes)} of {Counts.Number(_decodedSubframes)} decoded subframes have an extended header that is not rebuilt, first in the frame at 0x{_firstExtendedOffset:X}.";
             string why = _p.HasUpperBandLayer
                 ? $"{(_extendedSubframes == 1 ? "Its" : "Their")} header options or codes are ones Microsoft's encoder was not seen to write."
                 : "The stream's codec-specific data, channel count, sampling rate or frame length are not those of the form Encspect rebuilds.";

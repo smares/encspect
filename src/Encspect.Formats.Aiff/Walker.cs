@@ -80,7 +80,7 @@ internal static class Walker
                 Node rest = parent.Add(new Node("Chunks Not Shown", position, end - position, NodeValue.Integer(end - position, "bytes", "byte")) { Description = Explain.ChunksNotShown, Topic = Topics.Container });
                 long from = position;
                 s.Findings.Add(Severity.Warning, "aiff.node-limit", rest, _ =>
-                    $"The tree holds {MaxNodes} nodes, the most the report builds; the chunks from 0x{from:X} on are not read.");
+                    $"The tree holds {Counts.Number(MaxNodes)} nodes, the most the report builds; the chunks from 0x{from:X} on are not read.");
                 return end;
             }
 
@@ -176,8 +176,8 @@ internal static class Walker
             if (Single.Contains(id) && s.Counts[id] > 1)
             {
                 s.Findings.Add(Severity.Warning, "aiff.chunk-repeated", chunk, n => id == "CHAN"
-                    ? $"The FORM holds {n + 1} CHAN chunks; no document defines the chunk for AIFF files, and the analyzer uses only the first."
-                    : $"The FORM holds {n + 1} {id.TrimEnd()} chunks, but the specification allows one; the first is used.", id);
+                    ? $"The FORM holds {Counts.Number(n + 1)} CHAN chunks; no document defines the chunk for AIFF files, and the analyzer uses only the first."
+                    : $"The FORM holds {Counts.Number(n + 1)} {id.TrimEnd()} chunks, but the specification allows one; the first is used.", id);
             }
 
             if (isPlaceholder)

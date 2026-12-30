@@ -154,7 +154,7 @@ internal sealed class FrameSyntax
         int limit = info.Codec == 2 ? 2 : 6;
         if (info.Channels > limit)
         {
-            return $"the stream info states {Counts.Of(info.Channels, "channel", "channels")}; the decoder takes up to {limit} for the codec {info.Codec}";
+            return $"the stream info states {Counts.Of(info.Channels, "channel", "channels")}; the decoder takes up to {Counts.Number(limit)} for the codec {info.Codec}";
         }
 
         return Layout.IsFrameSizeValid(info.FrameSizeType, info.SampleRate) ? null : "the stream info states a frame size that is not valid for its sample rate, so the frames' lengths are not known";
@@ -472,14 +472,14 @@ internal sealed class FrameSyntax
         {
             if (order > previousLength)
             {
-                throw new InvalidDataException($"A subframe continues from {Counts.Number(order)} values, but the one before it has {previousLength}");
+                throw new InvalidDataException($"A subframe continues from {Counts.Number(order)} values, but the one before it has {Counts.Number(previousLength)}");
             }
         }
         else
         {
             if (order > length)
             {
-                throw new InvalidDataException($"A subframe of {Counts.Number(length)} values has a filter of order {order}");
+                throw new InvalidDataException($"A subframe of {Counts.Number(length)} values has a filter of order {Counts.Number(order)}");
             }
 
             record.WarmOrder = (int)bits.Read(2);

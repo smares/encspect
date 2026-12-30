@@ -48,7 +48,7 @@ internal static class Feeding
             long index = firstTooLarge;
             long count = tooLarge;
             s.Findings.Add(Severity.Info, "tta.frame-not-decoded", () => Nodes.Frame(records, (int)index), _ =>
-                $"Frame {index} holds more than the {MaxDecodedFrameBytes >> 20} MiB the analyzer reads into memory to decode a frame, so it is not decoded{(count > 1 ? $"; {Counts.Of(count - 1, "more frame is", "more frames are")} not either" : string.Empty)}.", count);
+                $"Frame {Counts.Number(index)} holds more than the {MaxDecodedFrameBytes >> 20} MiB the analyzer reads into memory to decode a frame, so it is not decoded{(count > 1 ? $"; {Counts.Of(count - 1, "more frame is", "more frames are")} not either" : string.Empty)}.", count);
         }
     }
 
@@ -69,7 +69,7 @@ internal static class Feeding
             if (isTooLarge && !packet.IsCut)
             {
                 s.Findings.Add(Severity.Info, "tta.frame-not-decoded", () => index < Records.MaxEntries ? Nodes.Frame(records, index) : s.Stream, count =>
-                    $"Frame {index} holds more than the {MaxDecodedFrameBytes >> 20} MiB the analyzer reads into memory to decode a frame, so it is not decoded{(count > 1 ? $"; {Counts.Of(count - 1, "more frame is", "more frames are")} not either" : string.Empty)}.");
+                    $"Frame {Counts.Number(index)} holds more than the {MaxDecodedFrameBytes >> 20} MiB the analyzer reads into memory to decode a frame, so it is not decoded{(count > 1 ? $"; {Counts.Of(count - 1, "more frame is", "more frames are")} not either" : string.Empty)}.");
             }
 
             session.Decode(new CodedFrame(new MappedBytes(ReadOnlyMemory<byte>.Empty, packet.FileStart), FrameName, first, samples) { IsUnreadable = true, FollowsGap = packet.FollowsGap });

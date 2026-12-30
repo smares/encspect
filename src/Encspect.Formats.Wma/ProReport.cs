@@ -107,7 +107,7 @@ internal static class ProReport
     public static Node Statistics(ProParameters p, WmaPacketReader reader, ProTally tally, Node parent, double duration, CodecConfiguration? configuration, ProFigures? figures = null)
     {
         long frames = reader.Data.Frames.Count;
-        string value = string.Create(CultureInfo.InvariantCulture, $"{Counts.Of(frames, "frame", "frames")}, {duration:0.000} s");
+        string value = string.Create(CultureInfo.InvariantCulture, $"{Counts.Of(frames, "frame", "frames")}, {Counts.Number(duration, 3)} s");
         var statistics = new Node("Statistics", parent.Offset, parent.Length, NodeValue.Text(value))
         {
             Kind = NodeKind.Statistics,

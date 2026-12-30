@@ -441,12 +441,12 @@ internal sealed partial class FileReader
         if (found == 0)
         {
             _findings.Add(Severity.Warning, "matroska.group-no-block", () => new Node("BlockGroup", group.Offset, end - group.Offset), count =>
-                $"{(count == 1 ? "A BlockGroup holds" : $"{count} BlockGroups hold")} no Block, which RFC 9559 requires (section 5.1.3.5.1); the first is at 0x{group.Offset:X}.");
+                $"{(count == 1 ? "A BlockGroup holds" : $"{Counts.Number(count)} BlockGroups hold")} no Block, which RFC 9559 requires (section 5.1.3.5.1); the first is at 0x{group.Offset:X}.");
         }
         else if (found > 1)
         {
             _findings.Add(Severity.Warning, "matroska.group-multiple-blocks", () => new Node("BlockGroup", group.Offset, end - group.Offset), count =>
-                $"{(count == 1 ? "A BlockGroup holds" : $"{count} BlockGroups hold")} more than one Block, where RFC 9559 allows one (section 5.1.3.5.1); the first is at 0x{group.Offset:X}.");
+                $"{(count == 1 ? "A BlockGroup holds" : $"{Counts.Number(count)} BlockGroups hold")} more than one Block, where RFC 9559 allows one (section 5.1.3.5.1); the first is at 0x{group.Offset:X}.");
         }
 
         return item;

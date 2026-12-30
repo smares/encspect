@@ -256,7 +256,7 @@ internal static class Chunks
             uint stated = count;
             long held = fit;
             s.Findings.Add(Severity.Warning, "wav.ds64-table-length", target, _ =>
-                $"The ds64 chunk states {Counts.Of(stated, "table entry", "table entries")}, but its data holds room for {held}.");
+                $"The ds64 chunk states {Counts.Of(stated, "table entry", "table entries")}, but its data holds room for {Counts.Number(held)}.");
         }
 
         if (f.Remaining > 0)
@@ -371,7 +371,7 @@ internal static class Chunks
             int stated = raw;
             s.Findings.Add(Severity.Warning, "wav.bext-loudness-out-of-range", field, count => count == 1
                 ? $"The {name} of the bext chunk is {stated}, outside its valid range and not 0x7FFF, the value for not used (EBU Tech 3285, section 2.4), so it is ignored."
-                : $"{count} loudness values of the bext chunk are outside their valid range and not 0x7FFF, the value for not used (EBU Tech 3285, section 2.4), the first the {name} of {Counts.Number(stated)}; they are ignored.");
+                : $"{Counts.Number(count)} loudness values of the bext chunk are outside their valid range and not 0x7FFF, the value for not used (EBU Tech 3285, section 2.4), the first the {name} of {Counts.Number(stated)}; they are ignored.");
         }
         else if (version >= 2 && raw != 0x7FFF)
         {
@@ -443,7 +443,7 @@ internal static class Chunks
             uint stated = count;
             long held = fit;
             s.Findings.Add(Severity.Warning, "wav.cue-count-mismatch", target, _ =>
-                $"The cue chunk states {Counts.Of(stated, "cue point", "cue points")}, but its data holds room for {held}.");
+                $"The cue chunk states {Counts.Of(stated, "cue point", "cue points")}, but its data holds room for {Counts.Number(held)}.");
         }
 
         if (isDuplicate)
@@ -484,7 +484,7 @@ internal static class Chunks
             uint stated = count;
             long held = fit;
             s.Findings.Add(Severity.Warning, "wav.playlist-count-mismatch", target, _ =>
-                $"The playlist chunk states {Counts.Of(stated, "segment", "segments")}, but its data holds room for {held}.");
+                $"The playlist chunk states {Counts.Of(stated, "segment", "segments")}, but its data holds room for {Counts.Number(held)}.");
         }
 
         if (f.Remaining > 0)
@@ -718,7 +718,7 @@ internal static class Chunks
         if (count >= 2)
         {
             s.Findings.Add(Severity.Warning, "wav.xml-chunk-repeated", chunk, n =>
-                $"The file holds {n + 1} {id} chunks, but ITU-R BS.2088 section 9 allows no more than one of each XML chunk.", id);
+                $"The file holds {Counts.Number(n + 1)} {id} chunks, but ITU-R BS.2088 section 9 allows no more than one of each XML chunk.", id);
         }
     }
 

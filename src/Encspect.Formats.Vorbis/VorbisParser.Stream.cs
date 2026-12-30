@@ -492,7 +492,7 @@ public sealed partial class VorbisParser
             _parent.Add(_setup.Node);
             foreach (Problem problem in _setup.Problems)
             {
-                _findings.Add(problem.Severity, problem.Code, problem.Node, count => count == 1 ? problem.Message : $"{problem.Message} ({count} such problems in the setup header.)");
+                _findings.Add(problem.Severity, problem.Code, problem.Node, count => count == 1 ? problem.Message : $"{problem.Message} ({Counts.Number(count)} such problems in the setup header.)");
             }
 
             // Section A.2: the setup header ends its page, so the first audio packet starts a new one.

@@ -474,7 +474,7 @@ internal sealed class Id3v2FrameDecoder
                 Severity.Info,
                 "id3v2.text-after-terminator",
                 filled > 1
-                    ? $"Frame {_id} has {filled} strings separated by terminators; ID3v2.{_major} section 4.2 says to ignore what follows the first, and ID3v2.4 separates values this way. Each string is shown."
+                    ? $"Frame {_id} has {Counts.Number(filled)} strings separated by terminators; ID3v2.{_major} section 4.2 says to ignore what follows the first, and ID3v2.4 separates values this way. Each string is shown."
                     : $"Frame {_id} has data after a terminated empty string; ID3v2.{_major} section 4.2 says to ignore what follows the first terminator, and ID3v2.4 separates values this way. It is shown.",
                 _frame));
         }

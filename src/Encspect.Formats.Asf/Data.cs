@@ -204,7 +204,7 @@ public sealed partial class AsfParser
         Node? counted = totalNode;
         if (!state.IsBroadcast && (long)total != figures.PacketCount && counted is not null)
         {
-            state.Findings.AddNow(Severity.Warning, "asf.packet-count", $"The Data Object counts {Counts.Of(total, "packet", "packets")}, but it holds {figures.PacketCount}.", counted);
+            state.Findings.AddNow(Severity.Warning, "asf.packet-count", $"The Data Object counts {Counts.Of(total, "packet", "packets")}, but it holds {Counts.Number(figures.PacketCount)}.", counted);
         }
     }
 
@@ -463,7 +463,7 @@ public sealed partial class AsfParser
             };
             dataNode.Add(rest);
             state.Findings.AddNow(Severity.Info, "asf.packets-undetailed",
-                $"The Data Object holds {Counts.Of(figures.PacketCount, "packet", "packets")}; the first {count} are described packet by packet, the {undetailed} after them are counted and their media objects still analyzed.", rest);
+                $"The Data Object holds {Counts.Of(figures.PacketCount, "packet", "packets")}; the first {Counts.Number(count)} are described packet by packet, the {Counts.Number(undetailed)} after them are counted and their media objects still analyzed.", rest);
         }
 
         if (figures.UnusedStart >= 0 && figures.UnusedStart < end)

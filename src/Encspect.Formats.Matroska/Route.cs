@@ -202,7 +202,7 @@ internal sealed partial class FileReader
         if (format.IsDataCut)
         {
             _findings.AddNow(Severity.Warning, "matroska.codec-private-invalid",
-                $"The WAVEFORMATEX of {label} states {Counts.Of(format.StatedExtraSize ?? 0, "byte", "bytes")} of codec-specific data, but {format.HeldExtraSize} follow; they are read as far as they go.",
+                $"The WAVEFORMATEX of {label} states {Counts.Of(format.StatedExtraSize ?? 0, "byte", "bytes")} of codec-specific data, but {Counts.Number(format.HeldExtraSize)} follow; they are read as far as they go.",
                 wave.Children.FirstOrDefault(c => c.Name == "Codec Specific Data Size") ?? wave);
         }
         else if (format.Tag == WaveFormatRoutes.Extensible && format.SubFormat is null)
@@ -225,7 +225,7 @@ internal sealed partial class FileReader
             if ((ulong)format.Channels != (track.Channels ?? 1))
             {
                 _findings.AddNow(Severity.Warning, "matroska.waveformat-differs",
-                    $"{label} states {Counts.Of(track.Channels ?? 1, "channel", "channels")} in its Audio element, but its WAVEFORMATEX states {format.Channels}; {used}.", wave.Children.First(c => c.Name == "Channels"));
+                    $"{label} states {Counts.Of(track.Channels ?? 1, "channel", "channels")} in its Audio element, but its WAVEFORMATEX states {Counts.Number(format.Channels)}; {used}.", wave.Children.First(c => c.Name == "Channels"));
             }
 
             double? stated = track.SamplingFrequency is { } rate && Codecs.IsRate(rate) ? rate
@@ -914,7 +914,7 @@ internal sealed partial class FileReader
             if (stream.Channels != 0 && (ulong)stream.Channels != stated2 && (ulong)stream.CoreChannels != stated2 && !parametric)
             {
                 _findings.AddNow(Severity.Warning, "matroska.channels-differ",
-                    $"{label} states {stated2} {(stated2 == 1 ? "channel" : "channels")}, but its {stream.Codec} frames hold {stream.Channels}.", track.ChannelsNode ?? track.AudioNode ?? track.Node);
+                    $"{label} states {Counts.Number(stated2)} {(stated2 == 1 ? "channel" : "channels")}, but its {stream.Codec} frames hold {Counts.Number(stream.Channels)}.", track.ChannelsNode ?? track.AudioNode ?? track.Node);
             }
         }
     }

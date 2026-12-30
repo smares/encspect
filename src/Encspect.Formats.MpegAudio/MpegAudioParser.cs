@@ -1110,7 +1110,7 @@ public sealed partial class MpegAudioParser : IFormatParser, ICodecParser
     private static void AddMainData(List<Node> children, int index, in Entry frame, long dataStart, BuildContext build)
     {
         ChunkedList<MainDataRun> runs = build.Runs;
-        NodeValue own = frame.Earlier > 0 ? $"{Counts.Bytes(frame.MainDataLength)}, {frame.Earlier} of them in earlier frames" : Bytes(frame.MainDataLength);
+        NodeValue own = frame.Earlier > 0 ? $"{Counts.Bytes(frame.MainDataLength)}, {Counts.Number(frame.Earlier)} of them in earlier frames" : Bytes(frame.MainDataLength);
         int first = children.Count;
         bool hasOwn = false;
         long cursor = dataStart;
@@ -1508,7 +1508,7 @@ public sealed partial class MpegAudioParser : IFormatParser, ICodecParser
         {
             findings.Add(Severity.Warning, "mpeg-audio.main-data-begin-exceeds-buffer",
                 Layer3SideInfo.Span("Main Data Begin", offset, info.MainDataBegin.Bit, info.MainDataBegin.Bit + info.MainDataBegin.Length), count =>
-                    $"{Frames(count, "reaches", "reach")} back further for main data than the analyzer's limit, one frame at the highest bitrate at the stream's own sampling frequency (ISO/IEC 11172-3 sets a buffer of 7,680 bits, one frame at 320 kbps and 48 kHz, and says only that it \"should be constrained\" at the lower sampling frequencies, which the analyzer reads as that scaling): the first at {findings.At(position)} has a main_data_begin of {Counts.Of(mainDataBegin, "byte", "bytes")} where at most {Math.Max(buffer - frameLength, 0)} {Counts.Agree(Math.Max(buffer - frameLength, 0), "is", "are")} allowed. Encoders such as LAME exceed it, and decoders accept it.");
+                    $"{Frames(count, "reaches", "reach")} back further for main data than the analyzer's limit, one frame at the highest bitrate at the stream's own sampling frequency (ISO/IEC 11172-3 sets a buffer of 7,680 bits, one frame at 320 kbps and 48 kHz, and says only that it \"should be constrained\" at the lower sampling frequencies, which the analyzer reads as that scaling): the first at {findings.At(position)} has a main_data_begin of {Counts.Of(mainDataBegin, "byte", "bytes")} where at most {Counts.Number(Math.Max(buffer - frameLength, 0))} {Counts.Agree(Math.Max(buffer - frameLength, 0), "is", "are")} allowed. Encoders such as LAME exceed it, and decoders accept it.");
         }
     }
 

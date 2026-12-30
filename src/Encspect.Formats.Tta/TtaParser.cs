@@ -275,7 +275,7 @@ public sealed class TtaParser : IFormatParser
         {
             long listed = entries;
             s.Findings.Add(Severity.Warning, "tta.seek-table-truncated", () => s.TableNode!, _ =>
-                $"The data ends inside the seek table: it holds {listed} of the {Counts.Of(expected, "entry", "entries")} the header's sample count calls for{(listed == expected ? ", but not the CRC-32 after them" : string.Empty)}.");
+                $"The data ends inside the seek table: it holds {Counts.Number(listed)} of the {Counts.Of(expected, "entry", "entries")} the header's sample count calls for{(listed == expected ? ", but not the CRC-32 after them" : string.Empty)}.");
         }
 
         s.TableNode = Nodes.SeekTable(records);

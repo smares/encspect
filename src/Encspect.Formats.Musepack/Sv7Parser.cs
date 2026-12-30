@@ -144,7 +144,7 @@ internal static class Sv7Parser
             var cut = new Node("Musepack SV7", start, end - start) { Kind = NodeKind.Stream, Description = Explain.Sv7Stream, Topic = Topics.Sv7Stream };
             Node header = cut.Add(new Node("Header", start, end - start) { Description = Explain.Header, Topic = Topics.Sv7Stream });
             parent.Add(cut);
-            context.AddFinding(Severity.Warning, "musepack.header-truncated", $"The SV7 header needs {Counts.Of(HeaderBytes, "byte", "bytes")}; the data holds {end - start}.", header);
+            context.AddFinding(Severity.Warning, "musepack.header-truncated", $"The SV7 header needs {Counts.Of(HeaderBytes, "byte", "bytes")}; the data holds {Counts.Number(end - start)}.", header);
             return;
         }
 
@@ -698,7 +698,7 @@ internal static class Sv7Parser
         else if (counted < h.Frames)
         {
             state.Findings.AddNow(Severity.Warning, "musepack.frames-missing",
-                $"The header counts {Counts.Of(h.Frames, "frame", "frames")}, but the data holds {counted} whole ones.", header.Children.First(c => c.Name == "Frame Count"));
+                $"The header counts {Counts.Of(h.Frames, "frame", "frames")}, but the data holds {Counts.Number(counted)} whole ones.", header.Children.First(c => c.Name == "Frame Count"));
         }
 
         if (state.ExtraMissing)

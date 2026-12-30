@@ -179,7 +179,7 @@ internal static class Values
         }
         catch (ArgumentOutOfRangeException)
         {
-            return $"{nanoseconds} ns after 2001-01-01T00:00:00Z";
+            return $"{Counts.Number(nanoseconds)} ns after 2001-01-01T00:00:00Z";
         }
     }
 }

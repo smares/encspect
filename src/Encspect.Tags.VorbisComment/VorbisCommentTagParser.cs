@@ -132,7 +132,7 @@ public sealed class VorbisCommentTagParser : ITagParser
             if (_confidence == Confidence.High)
             {
                 ByteRange first = data.FileRanges(0, position)[0];
-                _evidence.Add(new Evidence($"The vendor string and {parsed} {(parsed == 1 ? "comment" : "comments")} fit the data", first.Offset, first.Length));
+                _evidence.Add(new Evidence($"The vendor string and {Counts.Number(parsed)} {(parsed == 1 ? "comment" : "comments")} fit the data", first.Offset, first.Length));
             }
 
             // A finding without a node of its own points at the tag.
@@ -166,7 +166,7 @@ public sealed class VorbisCommentTagParser : ITagParser
                 }
 
                 int start = position;
-                if (ReadLength(bytes, ref position, null, $"comment {index + 1} of {count}") is not { } length)
+                if (ReadLength(bytes, ref position, null, $"comment {Counts.Number(index + 1)} of {Counts.Number(count)}") is not { } length)
                 {
                     return index;
                 }
@@ -177,7 +177,7 @@ public sealed class VorbisCommentTagParser : ITagParser
                     uint number = index + 1;
                     int remaining = bytes.Length - position;
                     Problem(() => RecordNode(cut), "vorbis-comment.length-overrun",
-                        _ => $"Comment {number} of {count} declares {Count(length, "byte", "bytes")}, but only {remaining} remain; the comments end there.", Confidence.Low);
+                        _ => $"Comment {Counts.Number(number)} of {Counts.Number(count)} declares {Count(length, "byte", "bytes")}, but only {Counts.Number(remaining)} remain; the comments end there.", Confidence.Low);
                     _records.Add(cut);
                     position = bytes.Length;
                     return index + 1;
@@ -203,7 +203,7 @@ public sealed class VorbisCommentTagParser : ITagParser
             if (!Utf8.IsValid(text))
             {
                 Problem(() => RecordNode(record), "vorbis-comment.not-utf8",
-                    count => $"{(count == 1 ? "A comment is" : $"{count} comments are")} not valid UTF-8, which the Vorbis comment requires; the invalid bytes are shown as U+FFFD.", Confidence.Medium);
+                    count => $"{(count == 1 ? "A comment is" : $"{Counts.Number(count)} comments are")} not valid UTF-8, which the Vorbis comment requires; the invalid bytes are shown as U+FFFD.", Confidence.Medium);
             }
 
             // Section 5.2.2: "A case-insensitive field name that may consist of ASCII 0x20 through
@@ -211,14 +211,14 @@ public sealed class VorbisCommentTagParser : ITagParser
             if (separator < 0)
             {
                 Problem(() => RecordNode(record), "vorbis-comment.no-separator",
-                    count => $"{(count == 1 ? $"The comment \"{Shorten(Decode(TextOf(record)))}\" has" : $"{count} comments have")} no '=' between a field name and a value; readers skip {(count == 1 ? "it" : "them")}.", Confidence.Medium);
+                    count => $"{(count == 1 ? $"The comment \"{Shorten(Decode(TextOf(record)))}\" has" : $"{Counts.Number(count)} comments have")} no '=' between a field name and a value; readers skip {(count == 1 ? "it" : "them")}.", Confidence.Medium);
             }
             else if (!isFieldName)
             {
                 Problem(() => RecordNode(record), "vorbis-comment.invalid-field-name",
                     count => count == 1
                         ? $"The field name \"{Shorten(Decode(TextOf(record)[..separator]))}\" is {(separator == 0 ? "empty" : "not made of ASCII 0x20 to 0x7D")}, which the Vorbis comment requires."
-                        : $"{count} field names are empty or not made of ASCII 0x20 to 0x7D, which the Vorbis comment requires; the first is \"{Shorten(Decode(TextOf(record)[..separator]))}\".", Confidence.Medium);
+                        : $"{Counts.Number(count)} field names are empty or not made of ASCII 0x20 to 0x7D, which the Vorbis comment requires; the first is \"{Shorten(Decode(TextOf(record)[..separator]))}\".", Confidence.Medium);
             }
             else if (Ascii.EqualsIgnoreCase(text[..separator], "ENCODER"u8) && separator + 1 < text.Length && _encoderFields++ < MaxEncoderClaims)
             {
@@ -330,7 +330,7 @@ public sealed class VorbisCommentTagParser : ITagParser
             position = end;
             if (!fits)
             {
-                Problem(() => node, "vorbis-comment.length-overrun", _ => $"The length of {what} is {Count(length, "byte", "bytes")}, but only {node.Length} remain; the comment ends there.", Confidence.Low);
+                Problem(() => node, "vorbis-comment.length-overrun", _ => $"The length of {what} is {Count(length, "byte", "bytes")}, but only {Counts.Number(node.Length)} remain; the comment ends there.", Confidence.Low);
                 return null;
             }
 

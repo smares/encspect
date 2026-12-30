@@ -222,7 +222,7 @@ public sealed partial class MpegAudioParser
                     : $"{Counts.Of(stream.Bytes, "byte", "bytes")} of ancillary data carry its spectral band replication data";
                 string message = name == "mp3PRO"
                     ? $"The stream is mp3PRO: {carried}. Decoders without mp3PRO support play only the MP3 core at {Counts.Number(header.SampleRate)} Hz, without the high frequencies."
-                    : $"The stream is MP3 Surround: its {Counts.Of(stream.Bytes, "byte", "bytes")} of ancillary data hold {Counts.Of(surround!.Verified + surround.Failed, "element", "elements")} of spatial data, {surround.Verified} of them with a CRC-12 that holds, from which an MP3 Surround decoder restores 5.1 channels. {(isDecodedAsSurround
+                    : $"The stream is MP3 Surround: its {Counts.Of(stream.Bytes, "byte", "bytes")} of ancillary data hold {Counts.Of(surround!.Verified + surround.Failed, "element", "elements")} of spatial data, {Counts.Number(surround.Verified)} of them with a CRC-12 that holds, from which an MP3 Surround decoder restores 5.1 channels. {(isDecodedAsSurround
                         ? "They are decoded and measured here; decoders without MP3 Surround support play only the stereo downmix."
                         : "Only the stereo downmix is decoded here, as decoders without MP3 Surround support play it.")}";
                 state.Findings.AddNow(Severity.Info, name == "mp3PRO" ? "mpeg-audio.mp3pro" : "mpeg-audio.mp3-surround", message, node);

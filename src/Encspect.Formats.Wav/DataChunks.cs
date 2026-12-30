@@ -22,7 +22,7 @@ internal static class DataChunks
 
         if (s.Data is not null)
         {
-            s.Findings.Add(Severity.Warning, "wav.data-repeated", chunk, n => $"The file holds {n + 1} data chunks; the first one is the audio and the others are not counted.");
+            s.Findings.Add(Severity.Warning, "wav.data-repeated", chunk, n => $"The file holds {Counts.Number(n + 1)} data chunks; the first one is the audio and the others are not counted.");
             return;
         }
 
@@ -254,7 +254,7 @@ internal static class DataChunks
             int stated = format.Channels;
             int found = stream.Channels;
             s.Findings.Add(Severity.Warning, "wav.format-differs-from-stream", s.FormatChunkNode ?? s.Container, _ =>
-                $"The fmt chunk states {Counts.Of(stated, "channel", "channels")}, but the {stream.Codec} stream has {found}.");
+                $"The fmt chunk states {Counts.Of(stated, "channel", "channels")}, but the {stream.Codec} stream has {Counts.Number(found)}.");
         }
         else if (stream.SampleRate > 0 && format.SampleRate > 0 && stream.SampleRate != format.SampleRate && stream.CoreSampleRate != format.SampleRate)
         {

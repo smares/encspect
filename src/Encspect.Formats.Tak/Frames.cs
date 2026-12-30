@@ -424,7 +424,7 @@ internal static class FrameWalker
         {
             f.HasGap = true;
             s.Findings.Add(Severity.Warning, "tak.frame-number-discontinuity", At(frame), count =>
-                $"The frame at 0x{offset:X} has the number {number}, but {(isFirst ? "the first frame has the number 0" : $"the number after the frame before it is {expected}")}{(count > 1 ? $"; {Counts.Of(count - 1, "more frame", "more frames")} {Counts.Agree(count - 1, "breaks", "break")} the sequence" : string.Empty)}.");
+                $"The frame at 0x{offset:X} has the number {Counts.Number(number)}, but {(isFirst ? "the first frame has the number 0" : $"the number after the frame before it is {Counts.Number(expected)}")}{(count > 1 ? $"; {Counts.Of(count - 1, "more frame", "more frames")} {Counts.Agree(count - 1, "breaks", "break")} the sequence" : string.Empty)}.");
         }
 
         if (header.Fault == HeaderFault.Crc)
@@ -468,7 +468,7 @@ internal static class FrameWalker
         if (!isRecorded && index == FrameFacts.MaxEntries)
         {
             s.Findings.Add(Severity.Warning, "tak.frames-limit", () => s.Stream, _ =>
-                $"The stream holds more than {Counts.Number(FrameFacts.MaxEntries)} frames; the report keeps the first {FrameFacts.MaxEntries}. The rest are counted and their CRC-24s compared, but they have no nodes, and the graphs and the bitrate figures cover the frames before them.");
+                $"The stream holds more than {Counts.Number(FrameFacts.MaxEntries)} frames; the report keeps the first {Counts.Number(FrameFacts.MaxEntries)}. The rest are counted and their CRC-24s compared, but they have no nodes, and the graphs and the bitrate figures cover the frames before them.");
         }
     }
 }

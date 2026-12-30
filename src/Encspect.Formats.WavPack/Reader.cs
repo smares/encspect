@@ -493,7 +493,7 @@ internal static class Reader
                 {
                     int length = data.Length;
                     s.Findings.Add(Severity.Warning, "wavpack.decorr-terms-invalid", () => Nodes.SubBlock(s.Records, entry, index), count =>
-                        $"The decorrelation terms at 0x{at:X} are {(length > Decode.MaxTerms ? $"{length} passes, more than the {Decode.MaxTerms} libwavpack takes" : "not all valid (1 to 8, 17, 18 and, for stereo, -1 to -3)")}{(count > 1 ? $" ({Counts.Of(count, "block", "blocks")})" : string.Empty)}; libwavpack refuses the block.");
+                        $"The decorrelation terms at 0x{at:X} are {(length > Decode.MaxTerms ? $"{Counts.Number(length)} passes, more than the {Counts.Number(Decode.MaxTerms)} libwavpack takes" : "not all valid (1 to 8, 17, 18 and, for stereo, -1 to -3)")}{(count > 1 ? $" ({Counts.Of(count, "block", "blocks")})" : string.Empty)}; libwavpack refuses the block.");
                 }
                 else
                 {
@@ -1035,7 +1035,7 @@ internal static class Reader
                 if (index > expected)
                 {
                     s.Findings.Add(Severity.Warning, "wavpack.block-index-gap", () => Nodes.HeaderField(s.Records, entry, "Block Index"), count =>
-                        $"The block at 0x{offset:X} begins at sample {Counts.Number(index)}, but the block before it ends at sample {Counts.Number(expected)}: {Counts.Of(index - expected, "sample", "samples")} {Counts.Agree(index - expected, "is", "are")} missing{StreamInfo.AmountSuffix((index - expected) * s.FiguresScale, 0, NativeRate(s))}{(count > 1 ? $" ({count} such gaps)" : string.Empty)}.");
+                        $"The block at 0x{offset:X} begins at sample {Counts.Number(index)}, but the block before it ends at sample {Counts.Number(expected)}: {Counts.Of(index - expected, "sample", "samples")} {Counts.Agree(index - expected, "is", "are")} missing{StreamInfo.AmountSuffix((index - expected) * s.FiguresScale, 0, NativeRate(s))}{(count > 1 ? $" ({Counts.Number(count)} such gaps)" : string.Empty)}.");
                 }
                 else
                 {

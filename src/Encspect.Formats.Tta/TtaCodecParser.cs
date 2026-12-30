@@ -81,7 +81,7 @@ public sealed class TtaCodecParser : ICodecParser
             long expected = header.FrameCount;
             long found = state.Listed;
             state.Findings.Add(Severity.Warning, "tta.frame-count-differs", state.Stream, _ =>
-                $"The header's {Counts.Of(header.Samples, "sample", "samples")} at {Counts.Number(header.SampleRate)} Hz call for {Counts.Of(expected, "frame", "frames")}, but the container holds {found}.");
+                $"The header's {Counts.Of(header.Samples, "sample", "samples")} at {Counts.Number(header.SampleRate)} Hz call for {Counts.Of(expected, "frame", "frames")}, but the container holds {Counts.Number(found)}.");
         }
 
         if (start < 0)

@@ -393,7 +393,7 @@ internal sealed class BlockContents
         if (Decode.Terms(data, isMono) is not { } terms)
         {
             throw new InvalidDataException(data.Length > Decode.MaxTerms
-                ? $"The decorrelation terms are {data.Length} passes, more than the {Decode.MaxTerms} libwavpack takes"
+                ? $"The decorrelation terms are {Counts.Number(data.Length)} passes, more than the {Counts.Number(Decode.MaxTerms)} libwavpack takes"
                 : "The decorrelation terms are not all valid (1 to 8, 17, 18 and, for stereo, -1 to -3)");
         }
 

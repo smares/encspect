@@ -165,7 +165,7 @@ public sealed class Lyrics3TagParser : ITagParser
         long start = sizeStart - size;
         if (size < Begin.Length || start < reader.Start || !reader.MatchesAt(start, Begin))
         {
-            return TagProbe.Reject(marker, $"the size field {size} does not point at LYRICSBEGIN");
+            return TagProbe.Reject(marker, $"the size field {Counts.Number(size)} does not point at LYRICSBEGIN");
         }
 
         byte[] data = reader.ReadBytesAt(start, (int)size);

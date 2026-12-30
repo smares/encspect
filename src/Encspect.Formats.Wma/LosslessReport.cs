@@ -40,7 +40,7 @@ internal static class LosslessReport
     public static Node Statistics(LosslessParameters p, WmaPacketReader reader, LosslessTally tally, Node parent, double duration, CodecConfiguration? configuration)
     {
         long frames = reader.FramesRead;
-        string value = string.Create(CultureInfo.InvariantCulture, $"{Counts.Of(frames, "frame", "frames")}, {duration:0.000} s");
+        string value = string.Create(CultureInfo.InvariantCulture, $"{Counts.Of(frames, "frame", "frames")}, {Counts.Number(duration, 3)} s");
         var statistics = new Node("Statistics", parent.Offset, parent.Length, NodeValue.Text(value))
         {
             Kind = NodeKind.Statistics,

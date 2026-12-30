@@ -26,11 +26,11 @@ public partial class SeparatorRulesTests
         + @"|\b2726318400 \(version 1 of AIFF-C\)" // the time stamp that names AIFF-C's version
         + @"|-?\b\d+(, -?\d+)+\b", // a list of values, where a comma would join them
         RegexOptions.CultureInvariant)]
-    private static partial Regex PlainForms();
+    internal static partial Regex PlainForms();
 
     // Four or more digits in a row that are not part of a word, a version, a grouped number or a decimal fraction.
     [GeneratedRegex(@"(?<![\w.#-])(?<!\d,)\d{4,}(?!\w)", RegexOptions.CultureInvariant)]
-    private static partial Regex PlainRun();
+    internal static partial Regex PlainRun();
 
     // Findings whose text holds a plain number, with the reason.
     private static readonly Dictionary<string, string> Findings = new(StringComparer.Ordinal)

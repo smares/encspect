@@ -245,7 +245,7 @@ public sealed class Id3v2TagParser : ITagParser
                 state.Findings.Add(new Finding(
                     Severity.Warning,
                     "id3v2.padding-size-mismatch",
-                    $"The extended header declares {Counts.Of(expected, "byte", "bytes")} of padding, but the tag has {padding}.",
+                    $"The extended header declares {Counts.Of(expected, "byte", "bytes")} of padding, but the tag has {Counts.Number(padding)}.",
                     tag));
             }
 
@@ -545,7 +545,7 @@ public sealed class Id3v2TagParser : ITagParser
         if (size is not (6 or 10))
         {
             body.Skip(size);
-            AddExtendedHeaderProblem(state, start, body.FilePosition, $"The extended header size is {size}; ID3v2.3 allows only 6 or 10.");
+            AddExtendedHeaderProblem(state, start, body.FilePosition, $"The extended header size is {Counts.Number(size)}; ID3v2.3 allows only 6 or 10.");
             return null;
         }
 
@@ -609,7 +609,7 @@ public sealed class Id3v2TagParser : ITagParser
         long size = Syncsafe(sizeBytes.Span, 0);
         if (size < 6)
         {
-            AddExtendedHeaderProblem(state, start, body.FilePosition, $"The extended header size is {size}; ID3v2.4 requires at least 6.");
+            AddExtendedHeaderProblem(state, start, body.FilePosition, $"The extended header size is {Counts.Number(size)}; ID3v2.4 requires at least 6.");
             return null;
         }
 
@@ -710,7 +710,7 @@ public sealed class Id3v2TagParser : ITagParser
         string[] textSize =
         [
             "No restrictions",
-            "No more than 1024 characters",
+            "No more than 1,024 characters",
             "No more than 128 characters",
             "No more than 30 characters",
         ];
@@ -754,7 +754,7 @@ public sealed class Id3v2TagParser : ITagParser
             state.Findings.Add(new Finding(
                 Severity.Warning,
                 "id3v2.frame-duplicate",
-                $"The tag holds {group.Count()} {group.Key} frames, where ID3v2.{state.Major} allows one; the second at 0x{second.Offset:X}.",
+                $"The tag holds {Counts.Number(group.Count())} {group.Key} frames, where ID3v2.{state.Major} allows one; the second at 0x{second.Offset:X}.",
                 second));
         }
 
@@ -765,7 +765,7 @@ public sealed class Id3v2TagParser : ITagParser
             state.Findings.Add(new Finding(
                 Severity.Warning,
                 "id3v2.frame-duplicate",
-                $"The tag holds {group.Count()} {second.Frame.Name} frames with {same}, where ID3v2.{state.Major} allows one; the second at 0x{second.Frame.Offset:X}.",
+                $"The tag holds {Counts.Number(group.Count())} {second.Frame.Name} frames with {same}, where ID3v2.{state.Major} allows one; the second at 0x{second.Frame.Offset:X}.",
                 second.Frame));
         }
     }
@@ -852,7 +852,7 @@ public sealed class Id3v2TagParser : ITagParser
             int longest = frame.Children.Where(c => c.Name == "Description").Select(c => Characters(c.Value?.ToString())).Append(text).Max();
             if (longest > maxCharacters)
             {
-                Violation($"strings to {maxCharacters} characters, but frame {frame.Name} at 0x{frame.Offset:X} holds one of {longest}", frame);
+                Violation($"strings to {Counts.Number(maxCharacters)} characters, but frame {frame.Name} at 0x{frame.Offset:X} holds one of {Counts.Number(longest)}", frame);
             }
 
             // "-->" links to an image instead of holding one (ID3v2.4 frames section 4.14).
@@ -880,7 +880,7 @@ public sealed class Id3v2TagParser : ITagParser
                 };
                 if (!fits)
                 {
-                    Violation($"images to {limit}, but frame APIC at 0x{frame.Offset:X} holds one of {width}x{height}", frame);
+                    Violation($"images to {limit}, but frame APIC at 0x{frame.Offset:X} holds one of {Counts.Number(width)}x{Counts.Number(height)}", frame);
                 }
             }
         }
@@ -1046,7 +1046,7 @@ public sealed class Id3v2TagParser : ITagParser
             findings.Add(new Finding(
                 Severity.Warning,
                 "id3v2.frame-too-large",
-                $"Frame {id} at 0x{frameStart:X} declares {Counts.Of(frameSize, "byte", "bytes")}, but only {readTotal} remain in the tag.",
+                $"Frame {id} at 0x{frameStart:X} declares {Counts.Of(frameSize, "byte", "bytes")}, but only {Counts.Number(readTotal)} remain in the tag.",
                 frame));
         }
 
@@ -1226,7 +1226,7 @@ public sealed class Id3v2TagParser : ITagParser
             state.Findings.Add(new Finding(Severity.Info, "id3v2.frame-compressed", $"Frame {id} is zlib-compressed and decompresses to more than the decode limit of {Counts.Of(MaxDecodedFrameBytes, "byte", "bytes")}; its content is not decoded.", frame));
             if (declared is { } small && small <= MaxDecodedFrameBytes)
             {
-                state.Findings.Add(new Finding(Severity.Warning, "id3v2.decompressed-size-mismatch", $"Frame {id} at 0x{frame.Offset:X} declares {Counts.Of(small, "byte", "bytes")} in its {field}, but decompresses to more than {MaxDecodedFrameBytes}.", frame));
+                state.Findings.Add(new Finding(Severity.Warning, "id3v2.decompressed-size-mismatch", $"Frame {id} at 0x{frame.Offset:X} declares {Counts.Of(small, "byte", "bytes")} in its {field}, but decompresses to more than {Counts.Number(MaxDecodedFrameBytes)}.", frame));
             }
 
             return null;
@@ -1234,7 +1234,7 @@ public sealed class Id3v2TagParser : ITagParser
 
         if (declared is { } size && size != output.Length)
         {
-            state.Findings.Add(new Finding(Severity.Warning, "id3v2.decompressed-size-mismatch", $"Frame {id} at 0x{frame.Offset:X} declares {Counts.Of(size, "byte", "bytes")} in its {field}, but decompresses to {output.Length}.", frame));
+            state.Findings.Add(new Finding(Severity.Warning, "id3v2.decompressed-size-mismatch", $"Frame {id} at 0x{frame.Offset:X} declares {Counts.Of(size, "byte", "bytes")} in its {field}, but decompresses to {Counts.Number(output.Length)}.", frame));
         }
 
         state.Findings.Add(new Finding(Severity.Info, "id3v2.frame-compressed", $"Frame {id} is zlib-compressed; its content is shown decompressed, with every field pointing at the compressed data.", frame));

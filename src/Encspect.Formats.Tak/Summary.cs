@@ -96,7 +96,7 @@ internal static class Summary
                 {
                     Layout.End => "no data",
                     Layout.StreamInfo => $"{Counts.Number(Layout.StreamInfoSizeMin)} to {Counts.Number(Layout.StreamInfoSizeMax)} bytes",
-                    Layout.WaveData => $"{Counts.Number(Layout.WaveDataFixed)} bytes and the header and footer sizes it states ({o.HeaderSize} and {o.FooterSize})",
+                    Layout.WaveData => $"{Counts.Number(Layout.WaveDataFixed)} bytes and the header and footer sizes it states ({Counts.Number(o.HeaderSize)} and {Counts.Number(o.FooterSize)})",
                     Layout.EncoderInfo => $"{Counts.Number(Layout.EncoderInfoSize)} bytes",
                     Layout.Md5 => $"{Counts.Number(Layout.Md5Size)} bytes",
                     _ => $"{Counts.Number(Layout.LastFrameInfoSize)} bytes",
@@ -203,7 +203,7 @@ internal static class Summary
         if (info.SampleRate > Layout.SampleRateMax)
         {
             int value = info.SampleRate;
-            s.Findings.Add(Severity.Info, "tak.value-undefined", StreamField("Sample Rate"), _ => $"The sample rate {Counts.Number(value)} Hz is outside 6000 to {Counts.Number(Layout.SampleRateMax)} Hz.", "sample-rate");
+            s.Findings.Add(Severity.Info, "tak.value-undefined", StreamField("Sample Rate"), _ => $"The sample rate {Counts.Number(value)} Hz is outside 6,000 to {Counts.Number(Layout.SampleRateMax)} Hz.", "sample-rate");
         }
 
         if (info.HasExtension && (info.ValidBitsPerSample > info.BitsPerSample))

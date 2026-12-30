@@ -552,7 +552,7 @@ internal sealed class DtsStream(StreamKey key, int firstFrame)
 
     private static string RateText(int code) => code switch
     {
-        22 => "1411.2 kbps",
+        22 => "1,411.2 kbps",
         <= 24 => $"{Counts.Number(Tables.RateTenths(code) / 10)} kbps",
         Tables.RateOpen => "open",
         Tables.RateVariable => "variable (30)",

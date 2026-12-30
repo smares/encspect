@@ -33,7 +33,7 @@ public sealed partial class AsfParser
             if (count++ >= MaxTopLevelObjects)
             {
                 Node rest = file.Add(new Node("Unparsed Data", position, reader.End - position, NodeValue.Integer(reader.End - position, "bytes")) { Description = Explain.UnparsedData });
-                state.Findings.AddNow(Severity.Warning, "asf.too-many-objects", $"The file holds more than {MaxTopLevelObjects} top-level objects; the rest, from 0x{position:X}, is not read.", rest);
+                state.Findings.AddNow(Severity.Warning, "asf.too-many-objects", $"The file holds more than {Counts.Number(MaxTopLevelObjects)} top-level objects; the rest, from 0x{position:X}, is not read.", rest);
                 position = reader.End;
                 break;
             }
@@ -223,7 +223,7 @@ public sealed partial class AsfParser
             if (declared != state.HeaderObjects)
             {
                 state.Findings.AddNow(Severity.Warning, "asf.header-object-count",
-                    $"The Header Object counts {Counts.Of(declared, "object", "objects")}, but it holds {state.HeaderObjects} (the Header Extension Object counts as one, section 3.1).", node.Children.FirstOrDefault(c => c.Name == "Number of Header Objects") ?? node);
+                    $"The Header Object counts {Counts.Of(declared, "object", "objects")}, but it holds {Counts.Number(state.HeaderObjects)} (the Header Extension Object counts as one, section 3.1).", node.Children.FirstOrDefault(c => c.Name == "Number of Header Objects") ?? node);
             }
         }
     }
@@ -470,7 +470,7 @@ public sealed partial class AsfParser
             }
         });
 
-        node.Value = node.Length >= 104 ? $"{state.PlayDuration / 10_000_000.0:F3} s" : null;
+        node.Value = node.Length >= 104 ? $"{Counts.Number(state.PlayDuration / 10_000_000.0, 3)} s" : null;
     }
 
     // ---- Stream Properties Object (section 3.3) ----
@@ -509,7 +509,7 @@ public sealed partial class AsfParser
             if (typeLength > remaining)
             {
                 state.Findings.AddNow(Severity.Warning, "asf.stream-data-length",
-                    $"Stream {entry.Number} states {Counts.Of(typeLength, "byte", "bytes")} of type-specific data, but the object holds {remaining} after its fixed fields.", typeLengthNode);
+                    $"Stream {entry.Number} states {Counts.Of(typeLength, "byte", "bytes")} of type-specific data, but the object holds {Counts.Number(remaining)} after its fixed fields.", typeLengthNode);
             }
 
             if (typeBytes > 0)
@@ -521,7 +521,7 @@ public sealed partial class AsfParser
             if (errorLength > f.Remaining)
             {
                 state.Findings.AddNow(Severity.Warning, "asf.stream-data-length",
-                    $"Stream {entry.Number} states {Counts.Of(errorLength, "byte", "bytes")} of error correction data, but the object holds {f.Remaining} after its type-specific data.", errorLengthNode);
+                    $"Stream {entry.Number} states {Counts.Of(errorLength, "byte", "bytes")} of error correction data, but the object holds {Counts.Number(f.Remaining)} after its type-specific data.", errorLengthNode);
             }
 
             if (errorBytes > 0)
@@ -607,7 +607,7 @@ public sealed partial class AsfParser
             if (extra > f.Remaining)
             {
                 state.Findings.AddNow(Severity.Warning, "asf.waveformat-extra",
-                    $"Stream {entry.Number}'s WAVEFORMATEX states {Counts.Of(extra, "byte", "bytes")} of codec-specific data, but {f.Remaining} follow; they are read as far as they go.", f.Node.Children[^1]);
+                    $"Stream {entry.Number}'s WAVEFORMATEX states {Counts.Of(extra, "byte", "bytes")} of codec-specific data, but {Counts.Number(f.Remaining)} follow; they are read as far as they go.", f.Node.Children[^1]);
                 extra = (int)f.Remaining;
             }
 
@@ -695,7 +695,7 @@ public sealed partial class AsfParser
             entry.Spread = new SpreadAudio(span, packet, chunk, silence);
             if (silence > spread.Remaining)
             {
-                state.Findings.AddNow(Severity.Warning, "asf.spread-silence", $"Stream {entry.Number}'s spread audio data states {Counts.Of(silence, "byte", "bytes")} of silence data, but {spread.Remaining} follow.", data.Children[^1]);
+                state.Findings.AddNow(Severity.Warning, "asf.spread-silence", $"Stream {entry.Number}'s spread audio data states {Counts.Of(silence, "byte", "bytes")} of silence data, but {Counts.Number(spread.Remaining)} follow.", data.Children[^1]);
                 silence = (ushort)spread.Remaining;
             }
 
@@ -744,7 +744,7 @@ public sealed partial class AsfParser
             if (size != available)
             {
                 state.Findings.AddNow(Severity.Warning, "asf.extension-size",
-                    $"The Header Extension Object states {Counts.Of(size, "byte", "bytes")} of data, but its size leaves {available}; the specification makes the two equal (section 3.4).", node.Children[^1]);
+                    $"The Header Extension Object states {Counts.Of(size, "byte", "bytes")} of data, but its size leaves {Counts.Number(available)}; the specification makes the two equal (section 3.4).", node.Children[^1]);
             }
 
             if (size != 0 && size < ObjectHeaderSize)
@@ -784,13 +784,13 @@ public sealed partial class AsfParser
             {
                 if (i == MaxListEntries)
                 {
-                    TooManyEntries(state, node, f, $"{count} codec entries", "from");
+                    TooManyEntries(state, node, f, $"{Counts.Number(count)} codec entries", "from");
                     break;
                 }
 
                 if (f.Remaining < 10)
                 {
-                    state.Findings.AddNow(Severity.Warning, "asf.codec-list-count", $"The Codec List Object counts {Counts.Of(count, "entry", "entries")}, but its data holds {i}.", node.Children[^1]);
+                    state.Findings.AddNow(Severity.Warning, "asf.codec-list-count", $"The Codec List Object counts {Counts.Of(count, "entry", "entries")}, but its data holds {Counts.Number(i)}.", node.Children[^1]);
                     break;
                 }
 
@@ -836,13 +836,13 @@ public sealed partial class AsfParser
             {
                 if (i == MaxListEntries)
                 {
-                    TooManyEntries(state, node, f, $"{typeCount} command types", "from");
+                    TooManyEntries(state, node, f, $"{Counts.Number(typeCount)} command types", "from");
                     return;
                 }
 
                 if (f.Remaining < 2)
                 {
-                    state.Findings.AddNow(Severity.Warning, "asf.command-count", $"The Script Command Object counts {Counts.Of(typeCount, "command type", "command types")}, but its data holds {i}.", node.Children[^1]);
+                    state.Findings.AddNow(Severity.Warning, "asf.command-count", $"The Script Command Object counts {Counts.Of(typeCount, "command type", "command types")}, but its data holds {Counts.Number(i)}.", node.Children[^1]);
                     return;
                 }
 
@@ -854,13 +854,13 @@ public sealed partial class AsfParser
             {
                 if (i == MaxListEntries)
                 {
-                    TooManyEntries(state, node, f, $"{commands} commands", "from");
+                    TooManyEntries(state, node, f, $"{Counts.Number(commands)} commands", "from");
                     break;
                 }
 
                 if (f.Remaining < 8)
                 {
-                    state.Findings.AddNow(Severity.Warning, "asf.command-count", $"The Script Command Object counts {Counts.Of(commands, "command", "commands")}, but its data holds {i}.", node.Children[^1]);
+                    state.Findings.AddNow(Severity.Warning, "asf.command-count", $"The Script Command Object counts {Counts.Of(commands, "command", "commands")}, but its data holds {Counts.Number(i)}.", node.Children[^1]);
                     break;
                 }
 
@@ -881,7 +881,7 @@ public sealed partial class AsfParser
                 node.Add(shown);
                 if (typeIndex >= types.Count)
                 {
-                    state.Findings.AddNow(Severity.Warning, "asf.command-type-index", $"A script command at 0x{at:X} names command type {typeIndex}, but the object lists {types.Count}.", shown);
+                    state.Findings.AddNow(Severity.Warning, "asf.command-type-index", $"A script command at 0x{at:X} names command type {typeIndex}, but the object lists {Counts.Number(types.Count)}.", shown);
                 }
             }
         });
@@ -907,13 +907,13 @@ public sealed partial class AsfParser
             {
                 if (i == MaxListEntries)
                 {
-                    TooManyEntries(state, node, f, $"{count} markers", "from");
+                    TooManyEntries(state, node, f, $"{Counts.Number(count)} markers", "from");
                     break;
                 }
 
                 if (f.Remaining < MarkerEntryMinimum)
                 {
-                    state.Findings.AddNow(Severity.Warning, "asf.marker-count", $"The Marker Object counts {Counts.Of(count, "marker", "markers")}, but its data holds {i}.", node.Children[^1]);
+                    state.Findings.AddNow(Severity.Warning, "asf.marker-count", $"The Marker Object counts {Counts.Of(count, "marker", "markers")}, but its data holds {Counts.Number(i)}.", node.Children[^1]);
                     break;
                 }
 
@@ -938,7 +938,7 @@ public sealed partial class AsfParser
                 if (entryLength != expected)
                 {
                     state.Findings.AddNow(Severity.Warning, "asf.marker-entry-length",
-                        $"A marker at 0x{at:X} states an entry length of {Counts.Of(entryLength, "byte", "bytes")}; its send time, flags, description length and description take {expected} (section 3.7).", shown);
+                        $"A marker at 0x{at:X} states an entry length of {Counts.Of(entryLength, "byte", "bytes")}; its send time, flags, description length and description take {Counts.Number(expected)} (section 3.7).", shown);
                 }
             }
         });
@@ -1050,7 +1050,7 @@ public sealed partial class AsfParser
             uint length = f.Dword("Error Correction Data Length", Explain.ErrorCorrectionDataLength, "bytes");
             if (length > f.Remaining)
             {
-                state.Findings.AddNow(Severity.Warning, "asf.object-truncated", $"The Error Correction Object states {Counts.Of(length, "byte", "bytes")} of data, but {f.Remaining} follow.", node.Children[^1]);
+                state.Findings.AddNow(Severity.Warning, "asf.object-truncated", $"The Error Correction Object states {Counts.Of(length, "byte", "bytes")} of data, but {Counts.Number(f.Remaining)} follow.", node.Children[^1]);
                 length = (uint)f.Remaining;
             }
 
@@ -1268,7 +1268,7 @@ public sealed partial class AsfParser
                     uint dataSize = r.Dword("Data Size", Explain.EncryptionDataSize, "bytes");
                     if (dataSize > r.Remaining)
                     {
-                        state.Findings.AddNow(Severity.Warning, "asf.encryption-data-size", $"A content encryption record of the Advanced Content Encryption Object gives {Counts.Of(dataSize, "byte", "bytes")} of data, but {r.Remaining} remain in the object.", entry.Children[^1]);
+                        state.Findings.AddNow(Severity.Warning, "asf.encryption-data-size", $"A content encryption record of the Advanced Content Encryption Object gives {Counts.Of(dataSize, "byte", "bytes")} of data, but {Counts.Number(r.Remaining)} remain in the object.", entry.Children[^1]);
                     }
 
                     r.Bytes("Data", Math.Min(dataSize, r.Remaining), Explain.EncryptionData);

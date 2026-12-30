@@ -131,7 +131,7 @@ internal static class Summary
             bool isContained = s.IsContained;
             Node at = s.TableNode ?? stream;
             s.Findings.Add(Severity.Warning, "tta.entries-limit", at, _ =>
-                $"{(isContained ? "The container holds" : "The seek table lists")} {Counts.Of(listed, isContained ? "frame" : "entry", isContained ? "frames" : "entries")}, more than the {Records.MaxEntries} the report keeps; the rest are counted and their CRC-32s compared, "
+                $"{(isContained ? "The container holds" : "The seek table lists")} {Counts.Of(listed, isContained ? "frame" : "entry", isContained ? "frames" : "entries")}, more than the {Counts.Number(Records.MaxEntries)} the report keeps; the rest are counted and their CRC-32s compared, "
                 + "but they have no nodes, and the graphs and the bitrate figures cover the frames before them.");
         }
     }

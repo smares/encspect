@@ -123,7 +123,7 @@ public sealed class Ac3CodecParser(string id) : ICodecParser
                 else
                 {
                     analysis.Findings.Add(Severity.Warning, "ac-3.sample-not-frame", () => new Node("Gap", gapAt, rest), count =>
-                        $"{(count == 1 ? "A sample holds" : $"{count} samples hold")} bytes that are no syncframe where one should start, first at {analysis.At(gapAt)}.");
+                        $"{(count == 1 ? "A sample holds" : $"{Counts.Number(count)} samples hold")} bytes that are no syncframe where one should start, first at {analysis.At(gapAt)}.");
                 }
 
                 analysis.Frames.Add(Ac3Analysis.Frame.Gap(gapAt, bytes.Length - position));

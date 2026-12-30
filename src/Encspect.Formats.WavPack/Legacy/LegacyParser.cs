@@ -197,7 +197,7 @@ internal static partial class Legacy
 
         if (header.Bits > short.MaxValue)
         {
-            return $"The bit limit or hybrid target of {header.Bits} is more than a signed 16-bit field holds; Encspect does not decode it";
+            return $"The bit limit or hybrid target of {Counts.Number(header.Bits)} is more than a signed 16-bit field holds; Encspect does not decode it";
         }
 
         if (header.IsVersion3 && !layout.IsRaw && format is { } fmt && ((header.Flags & LegacyHeader.MonoFlag) != 0) != (fmt.Channels == 1))

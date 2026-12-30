@@ -201,7 +201,7 @@ internal static class Summary
         {
             long counted = r.Counted;
             s.Findings.Add(Severity.Warning, "optimfrog.blocks-limit", stream, _ =>
-                $"The file holds {Counts.Number(counted)} blocks, more than the {Records.MaxBlocks} the report keeps; the rest are counted and their CRC-32s compared, but they have no nodes, and the graphs and the bitrate figures cover the blocks before them.");
+                $"The file holds {Counts.Number(counted)} blocks, more than the {Counts.Number(Records.MaxBlocks)} the report keeps; the rest are counted and their CRC-32s compared, but they have no nodes, and the graphs and the bitrate figures cover the blocks before them.");
         }
 
         if (r.Main is not { } main)
@@ -266,7 +266,7 @@ internal static class Summary
             long held = s.CompSamples;
             long stated = main.Samples;
             s.Findings.Add(Severity.Warning, "optimfrog.samples-mismatch", () => MainNode("Total Samples"), _ =>
-                $"The data blocks hold {Counts.Of(held, "sample", "samples")} over all channels, but the main block states {stated}; a block is missing, or the file ends at a block boundary.");
+                $"The data blocks hold {Counts.Of(held, "sample", "samples")} over all channels, but the main block states {Counts.Number(stated)}; a block is missing, or the file ends at a block boundary.");
         }
 
         if (!s.HasHead && s.CutBlocks == 0)

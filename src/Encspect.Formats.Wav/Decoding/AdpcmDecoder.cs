@@ -116,7 +116,7 @@ public sealed class AdpcmDecoder : IDecoder
             long total = count * _coding.Channels;
             if (total > 1 << 24)
             {
-                throw new InvalidDataException($"The slice holds {Counts.Of(total, "sample", "samples")} over all channels, more than the {1 << 24} the decoder takes at once");
+                throw new InvalidDataException($"The slice holds {Counts.Of(total, "sample", "samples")} over all channels, more than the {Counts.Number(1 << 24)} the decoder takes at once");
             }
 
             _context.AddWork((DecodeWork.ForSample(2) + WorkPerSample) * total);

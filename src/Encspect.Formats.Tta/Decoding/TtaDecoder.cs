@@ -76,7 +76,7 @@ public sealed class TtaDecoder : IDecoder
 
         if (format.Channels > ushort.MaxValue)
         {
-            throw new InvalidDataException($"The container states {Counts.Number(format.Channels)} channels; the decoder takes 1 to {ushort.MaxValue}");
+            throw new InvalidDataException($"The container states {Counts.Number(format.Channels)} channels; the decoder takes 1 to {Counts.Number(ushort.MaxValue)}");
         }
 
         if (format.Channels < 1 || format.SampleRate <= 0)

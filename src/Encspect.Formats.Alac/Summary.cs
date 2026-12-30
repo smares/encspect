@@ -80,7 +80,7 @@ internal static class Summary
             long listed = s.Listed;
             Node at = s.Stream;
             s.Findings.Add(Severity.Warning, "alac.entries-limit", at, _ =>
-                $"The container holds {Counts.Of(listed, "frame", "frames")}, more than the {Records.MaxEntries} the report keeps; the rest are read and counted, but they have no nodes, and the graphs and the bitrate figures cover the frames before them.");
+                $"The container holds {Counts.Of(listed, "frame", "frames")}, more than the {Counts.Number(Records.MaxEntries)} the report keeps; the rest are read and counted, but they have no nodes, and the graphs and the bitrate figures cover the frames before them.");
         }
     }
 

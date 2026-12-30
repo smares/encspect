@@ -374,7 +374,7 @@ internal sealed class Analysis
                 HasGap = true;
                 _isGapPending = true;
                 Findings.Add(Severity.Info, "truehd.units-after-end-of-stream", () => Nodes.Unit(records, index), count =>
-                    $"{(count == 1 ? "An access unit follows" : $"{count} access units follow")} an end of stream marker without a major sync, so {(count == 1 ? "it" : "they")} cannot be read; the first is at 0x{offset:X}.");
+                    $"{(count == 1 ? "An access unit follows" : $"{Counts.Number(count)} access units follow")} an end of stream marker without a major sync, so {(count == 1 ? "it" : "they")} cannot be read; the first is at 0x{offset:X}.");
             }
             else if (_hasSynced)
             {
@@ -387,13 +387,13 @@ internal sealed class Analysis
 
                 LoseUnit(memory, offset, _sync);
                 Findings.Add(Severity.Warning, "truehd.units-after-damage", () => Nodes.Unit(records, index), count =>
-                    $"{(count == 1 ? "An access unit follows" : $"{count} access units follow")} damage and carry no major sync, so the stream cannot be read until the next major sync, at the first of them at 0x{offset:X}.");
+                    $"{(count == 1 ? "An access unit follows" : $"{Counts.Number(count)} access units follow")} damage and carry no major sync, so the stream cannot be read until the next major sync, at the first of them at 0x{offset:X}.");
             }
             else
             {
                 LeadingUnits++;
                 Findings.Add(Severity.Info, "truehd.units-before-major-sync", () => Nodes.Unit(records, index), count =>
-                    $"{(count == 1 ? "An access unit comes" : $"{count} access units come")} before the first major sync, so the number of substreams and the sampling rate are not known; {(count == 1 ? "it is" : "they are")} skipped, as in a stream cut out of a longer one.");
+                    $"{(count == 1 ? "An access unit comes" : $"{Counts.Number(count)} access units come")} before the first major sync, so the number of substreams and the sampling rate are not known; {(count == 1 ? "it is" : "they are")} skipped, as in a stream cut out of a longer one.");
             }
 
             return;
@@ -416,7 +416,7 @@ internal sealed class Analysis
                     ushort stored = sync.StoredCrc;
                     ushort computed = sync.ComputedCrc;
                     Findings.Add(Severity.Warning, "truehd.major-sync-crc-mismatch", () => Nodes.MajorSyncOf(records, index), count =>
-                        $"The major sync at 0x{offset + 4:X} has the CRC 0x{stored:X4}, but 0x{computed:X4} is computed over it{(count > 1 ? $"; {count - 1} more major syncs differ" : string.Empty)}; the unit cannot be read.");
+                        $"The major sync at 0x{offset + 4:X} has the CRC 0x{stored:X4}, but 0x{computed:X4} is computed over it{(count > 1 ? $"; {Counts.Number(count - 1)} more major syncs differ" : string.Empty)}; the unit cannot be read.");
                 }
 
                 if (sync.Problem != SyncProblem.None)
@@ -424,14 +424,14 @@ internal sealed class Analysis
                     status |= UnitStatus.SyncInvalid;
                     SyncProblem problem = sync.Problem;
                     Findings.Add(Severity.Warning, "truehd.major-sync-invalid", () => Nodes.MajorSyncOf(records, index), count =>
-                        $"The major sync at 0x{offset + 4:X} {DescribeSync(problem)}{(count > 1 ? $"; {count - 1} more major syncs have the same fault" : string.Empty)}; the unit cannot be read.", problem.ToString());
+                        $"The major sync at 0x{offset + 4:X} {DescribeSync(problem)}{(count > 1 ? $"; {Counts.Number(count - 1)} more major syncs have the same fault" : string.Empty)}; the unit cannot be read.", problem.ToString());
                 }
             }
             else
             {
                 status |= UnitStatus.SyncInvalid;
                 Findings.Add(Severity.Warning, "truehd.major-sync-invalid", () => Nodes.MajorSyncOf(records, index), count =>
-                    $"The major sync at 0x{offset + 4:X} is cut short by the end of its unit{(count > 1 ? $"; {count - 1} more major syncs are" : string.Empty)}.", nameof(SyncProblem.TooShort));
+                    $"The major sync at 0x{offset + 4:X} is cut short by the end of its unit{(count > 1 ? $"; {Counts.Number(count - 1)} more major syncs are" : string.Empty)}.", nameof(SyncProblem.TooShort));
             }
 
             isUnreadable = layout.Sync is not { IsUsable: true };
@@ -444,7 +444,7 @@ internal sealed class Analysis
                     isUnreadable = true;
                     isUnsupported = true;
                     Findings.Add(Severity.Info, "truehd.unsupported", () => Nodes.MajorSyncOf(records, index), count =>
-                        $"The major sync at 0x{offset + 4:X} gives the two MLP channel groups different sampling rates, which the analyzer does not read; FFmpeg's decoder does not support it either{(count > 1 ? $"; {count - 1} more major syncs do the same" : string.Empty)}. The unit and the ones after it, up to the next major sync the analyzer reads, are not read.", "group rates");
+                        $"The major sync at 0x{offset + 4:X} gives the two MLP channel groups different sampling rates, which the analyzer does not read; FFmpeg's decoder does not support it either{(count > 1 ? $"; {Counts.Number(count - 1)} more major syncs do the same" : string.Empty)}. The unit and the ones after it, up to the next major sync the analyzer reads, are not read.", "group rates");
                 }
                 else
                 {
@@ -470,7 +470,7 @@ internal sealed class Analysis
                     ParityFailures++;
                     status |= UnitStatus.ParityFails;
                     Findings.Add(Severity.Warning, "truehd.parity-mismatch", () => Nodes.Unit(records, index), count =>
-                        $"The parity of the unit header and substream directory of the access unit at 0x{offset:X} does not come out right{(count > 1 ? $"; {count - 1} more access units differ" : string.Empty)}; the unit cannot be read.");
+                        $"The parity of the unit header and substream directory of the access unit at 0x{offset:X} does not come out right{(count > 1 ? $"; {Counts.Number(count - 1)} more access units differ" : string.Empty)}; the unit cannot be read.");
                 }
             }
 
@@ -694,7 +694,7 @@ internal sealed class Analysis
                         ? "the decoder does not follow such a change, so the audio of the stretch from this sync on is not decoded"
                         : "the decoder was opened with these parameters and goes on";
                 Findings.Add(Severity.Info, "truehd.stream-parameters-change", () => Nodes.MajorSyncOf(records, index), count =>
-                    $"The major sync at 0x{offset + 4:X} changes the stream's format, sampling rate or substream count from the earlier ones{(count > 1 ? $"; {count - 1} more major syncs change the stream's parameters" : string.Empty)}; {effect}, and the duration counts each stretch at its own sampling rate.", "format");
+                    $"The major sync at 0x{offset + 4:X} changes the stream's format, sampling rate or substream count from the earlier ones{(count > 1 ? $"; {Counts.Number(count - 1)} more major syncs change the stream's parameters" : string.Empty)}; {effect}, and the duration counts each stretch at its own sampling rate.", "format");
             }
         }
 
@@ -719,7 +719,7 @@ internal sealed class Analysis
         {
             int signature = sync.Signature;
             Findings.Add(Severity.Info, "truehd.unexpected-value", () => Nodes.MajorSyncOf(records, index), count =>
-                $"The major sync at 0x{offset + 4:X} has the signature 0x{signature:X4}, but Encspect's test files have 0xB752 (apart from one crafted to differ){(count > 1 ? $"; {count - 1} more major syncs differ" : string.Empty)}; the analyzer does not use the signature.", "signature");
+                $"The major sync at 0x{offset + 4:X} has the signature 0x{signature:X4}, but Encspect's test files have 0xB752 (apart from one crafted to differ){(count > 1 ? $"; {Counts.Number(count - 1)} more major syncs differ" : string.Empty)}; the analyzer does not use the signature.", "signature");
         }
 
         if (sync.IsTrueHd && sync.SubstreamCount > 3 && !sync.IsSubstreamInfoPermitted)
@@ -861,7 +861,7 @@ internal sealed class Analysis
 
                         int substream = k;
                         Findings.Add(Severity.Warning, "truehd.substream-parity-mismatch", () => Nodes.SubstreamOf(records, index, substream), count2 =>
-                            $"The parity byte of substream {substream} of the access unit at 0x{offset:X} does not make the XOR of the substream's bytes 0xA9{(count2 > 1 ? $"; {count2 - 1} more substreams differ" : string.Empty)}.");
+                            $"The parity byte of substream {substream} of the access unit at 0x{offset:X} does not make the XOR of the substream's bytes 0xA9{(count2 > 1 ? $"; {Counts.Number(count2 - 1)} more substreams differ" : string.Empty)}.");
                     }
 
                     if (!isCrcValid)
@@ -875,7 +875,7 @@ internal sealed class Analysis
 
                         int substream = k;
                         Findings.Add(Severity.Warning, "truehd.substream-crc-mismatch", () => Nodes.SubstreamOf(records, index, substream), count2 =>
-                            $"The CRC-8 of substream {substream} of the access unit at 0x{offset:X} differs from the one computed over the substream's bytes{(count2 > 1 ? $"; {count2 - 1} more substreams differ" : string.Empty)}.");
+                            $"The CRC-8 of substream {substream} of the access unit at 0x{offset:X} differs from the one computed over the substream's bytes{(count2 > 1 ? $"; {Counts.Number(count2 - 1)} more substreams differ" : string.Empty)}.");
                     }
                 }
             }
@@ -937,7 +937,7 @@ internal sealed class Analysis
                     byte stored = restart.StoredCrc;
                     byte computed = restart.ComputedCrc;
                     Findings.Add(Severity.Warning, "truehd.restart-header-crc-mismatch", () => Nodes.SubstreamOf(records, index, substream), count2 =>
-                        $"The restart header in substream {substream} of the access unit at 0x{offset:X} has the CRC-8 0x{stored:X2}, but 0x{computed:X2} is computed over it{(count2 > 1 ? $"; {count2 - 1} more restart headers differ" : string.Empty)}.");
+                        $"The restart header in substream {substream} of the access unit at 0x{offset:X} has the CRC-8 0x{stored:X2}, but 0x{computed:X2} is computed over it{(count2 > 1 ? $"; {Counts.Number(count2 - 1)} more restart headers differ" : string.Empty)}.");
                 }
                 else
                 {
@@ -997,7 +997,7 @@ internal sealed class Analysis
                 int dropped = top.Tail.DroppedSamples;
                 int held = top.Samples;
                 Findings.Add(Severity.Info, "truehd.unit-short", () => Nodes.SubstreamOf(records, index, read - 1), _ =>
-                    $"The end of stream marker in the access unit at 0x{offset:X} drops {Counts.Of(dropped, "sample", "samples")}, more than the {held} the unit holds.", "drops");
+                    $"The end of stream marker in the access unit at 0x{offset:X} drops {Counts.Of(dropped, "sample", "samples")}, more than the {Counts.Number(held)} the unit holds.", "drops");
             }
 
             for (int k = 0; k < read - 1; k++)
@@ -1008,7 +1008,7 @@ internal sealed class Analysis
                     int samples = _walks[k]!.Samples;
                     int topSamples = top.Samples;
                     Findings.Add(Severity.Info, "truehd.unit-short", () => Nodes.SubstreamOf(records, index, substream), _ =>
-                        $"Substream {substream} of the access unit at 0x{offset:X} holds {Counts.Of(samples, "sample", "samples")}, but the highest substream read holds {topSamples}.", "differ");
+                        $"Substream {Counts.Number(substream)} of the access unit at 0x{offset:X} holds {Counts.Of(samples, "sample", "samples")}, but the highest substream read holds {Counts.Number(topSamples)}.", "differ");
                     break;
                 }
             }
@@ -1018,7 +1018,7 @@ internal sealed class Analysis
                 status |= UnitStatus.Short;
                 int held = top.Samples;
                 Findings.Add(Severity.Info, "truehd.unit-short", () => Nodes.Unit(records, index), _ =>
-                    $"The access unit at 0x{offset:X} holds {Counts.Of(held, "sample", "samples")} of each channel, fewer than the {n} its sampling rate gives, and no end of stream marker ends the stream there.", "short");
+                    $"The access unit at 0x{offset:X} holds {Counts.Of(held, "sample", "samples")} of each channel, fewer than the {Counts.Number(n)} its sampling rate gives, and no end of stream marker ends the stream there.", "short");
             }
 
             if (layout.TrailingBytes > 0)
@@ -1035,7 +1035,7 @@ internal sealed class Analysis
                 {
                     ExtraDataFailures++;
                     Findings.Add(Severity.Warning, "truehd.extra-data-parity-mismatch", () => Nodes.Unit(records, index), count =>
-                        $"The parity byte of the EXTRA_DATA of the access unit at 0x{offset:X} differs from the one computed over its data and padding{(count > 1 ? $"; {count - 1} more access units differ" : string.Empty)}.");
+                        $"The parity byte of the EXTRA_DATA of the access unit at 0x{offset:X} differs from the one computed over its data and padding{(count > 1 ? $"; {Counts.Number(count - 1)} more access units differ" : string.Empty)}.");
                 }
 
                 if (extraData == ExtraDataKind.None)
