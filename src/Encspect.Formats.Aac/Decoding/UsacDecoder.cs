@@ -11,6 +11,10 @@ public sealed class UsacDecoder : IDecoder
     // For the tests that compare a damaged stream's decode with the undamaged one: noise filling and SBR's noise floor and sinusoids, whose state a gap restarts, are left out of the output.
     internal bool ForComparison { get; init; }
 
+    // For the same tests where they count what differs: the lines the frequency domain core's noise filling fills keep their level and take no random sign (TCX's keep theirs). A unit after a gap draws its pre-roll's noise first,
+    // which the undamaged decode does not, so setting the generators alike at each unit's start cannot align the two.
+    internal bool FillsWithoutSigns { get; init; }
+
     public string Id => DecodeFeed.UsacCodecId;
 
     public bool DeclaresChecksums => false;
@@ -37,6 +41,6 @@ public sealed class UsacDecoder : IDecoder
             throw new InvalidDataException("The configuration of the xHE-AAC stream is not one its access units can be decoded with");
         }
 
-        return new UsacFrameDecoder(context, config, usac) { ForComparison = ForComparison };
+        return new UsacFrameDecoder(context, config, usac) { ForComparison = ForComparison, FillsWithoutSigns = FillsWithoutSigns };
     }
 }

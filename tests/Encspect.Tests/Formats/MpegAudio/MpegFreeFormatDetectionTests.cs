@@ -114,4 +114,17 @@ public class MpegFreeFormatDetectionTests
         Assert.Equal("WAV", report.Root.Value?.ToString());
         Assert.DoesNotContain(report.Findings, f => f.Code is "format.weak-candidate" or "format.unrecognized");
     }
+
+    // Frames of another format can hold thousands of chains with a free-format Layer II header: the search for the tables, which reads up to 200 frames of a chain,
+    // must not run for each of them (20 GB and ten seconds for this file, 60 MB without).
+    [Fact]
+    public void ManyFreeFormatChainsInOtherDataCostLittleToReject()
+    {
+        byte[] data = FlacBuilder.LpcStream(40_000);
+        Sniff(data);
+        long before = GC.GetAllocatedBytesForCurrentThread();
+        Assert.True(Sniff(data) < 90);
+        long allocated = GC.GetAllocatedBytesForCurrentThread() - before;
+        Assert.True(allocated < 200_000_000, $"Rejecting the chains allocated {allocated:N0} bytes.");
+    }
 }

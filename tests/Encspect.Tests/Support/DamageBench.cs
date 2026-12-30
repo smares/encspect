@@ -1,6 +1,7 @@
 using System.Collections;
 using System.Reflection;
 using Encspect.Core;
+using Encspect.Formats.Aac.Decoding;
 using Encspect.Formats.MpegAudio.Decoding;
 using Encspect.Host;
 
@@ -270,7 +271,7 @@ internal sealed class DamageBench
     {
         // The undamaged decode is made first, and never stops.
         var run = new Run { StopsGoingBack = _intact is { GoesBack: false } };
-        IDecoder[] decoders = [.. DefaultParsers.Decoders.Select(d => d.Id == _codec ? new Watched(d is PlusVDecoder ? RepeatingNoise : d is Mp3ProDecoder ? new Mp3ProDecoder { ForComparison = true } : d, run, damage is { Kind: DamageKind.LostUnit } lost ? lost.Hits : [], steps, keepsState) : d)];
+        IDecoder[] decoders = [.. DefaultParsers.Decoders.Select(d => d.Id == _codec ? new Watched(d is PlusVDecoder ? RepeatingNoise : d is Mp3ProDecoder ? new Mp3ProDecoder { ForComparison = true } : d is UsacDecoder ? new UsacDecoder { FillsWithoutSigns = true } : d, run, damage is { Kind: DamageKind.LostUnit } lost ? lost.Hits : [], steps, keepsState) : d)];
         ICodecParser[] codecs = [.. DefaultParsers.Codecs.Select(c => new DamagedPackets(c, run, damage, damage is null ? null : AlsoLost, Flip))];
         var analyzer = new Analyzer(DefaultParsers.Tags, DefaultParsers.Formats, codecs, decoders);
         Report report = analyzer.Analyze(_name, new MemoryStream(file), new AnalysisOptions
