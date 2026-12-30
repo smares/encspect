@@ -47,8 +47,8 @@ public class WmaLosslessTests
         Assert.Equal([0L, 4028L, 6179L, 7613L], packets.Children.Take(4).Select(p => WmaStream.Child(p, "Bits of Previous Frame").Value!.AsInteger()!.Value));
         Assert.Equal([true, false, false, true], packets.Children.Take(4).Select(p => WmaStream.Child(p, "HasSeekableFrameInPacket").Value!.AsBoolean()!.Value));
         Assert.Equal("1 subframe, 37493 bits", Fixtures.Plain(frames.Children[0].Value!.ToString()));
-        Assert.Equal("1 subframe, 36834 bits", frames.Children[1].Value!.ToString());
-        Assert.Equal("1 subframe, 36678 bits", frames.Children[2].Value!.ToString());
+        Assert.Equal("1 subframe, 36834 bits", Fixtures.Plain(frames.Children[1].Value!.ToString()));
+        Assert.Equal("1 subframe, 36678 bits", Fixtures.Plain(frames.Children[2].Value!.ToString()));
         Assert.Equal("Frame Start", packets.Children[0].Children.Last(c => c.Name.StartsWith("Frame", StringComparison.Ordinal)).Name);
         Assert.True(WmaStream.Child(frames.Children[0], "HasMoreFrames").Value!.AsBoolean());
         Assert.True(WmaStream.Child(frames.Children[1], "HasMoreFrames").Value!.AsBoolean());
