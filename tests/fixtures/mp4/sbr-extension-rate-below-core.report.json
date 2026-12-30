@@ -363,7 +363,7 @@
                             },
                             {
                               "name": "Duration",
-                              "value": "12288 (0.557 s)",
+                              "value": "12,288 (0.557 s)",
                               "offset": 276,
                               "length": 4
                             },
@@ -974,7 +974,7 @@
                                 },
                                 {
                                   "name": "stts",
-                                  "value": "12 samples, 12288 (0.557 s)",
+                                  "value": "12 samples, 12,288 (0.557 s)",
                                   "offset": 502,
                                   "length": 24,
                                   "children": [
@@ -1011,7 +1011,7 @@
                                     },
                                     {
                                       "name": "Entry",
-                                      "value": "12 × 1024",
+                                      "value": "12 × 1,024",
                                       "offset": 518,
                                       "length": 8,
                                       "children": [
@@ -1081,7 +1081,7 @@
                                           "length": 4
                                         },
                                         {
-                                          "name": "Samples Per Chunk",
+                                          "name": "Samples per Chunk",
                                           "value": 6,
                                           "offset": 546,
                                           "length": 4
@@ -1798,7 +1798,7 @@
                                 },
                                 {
                                   "name": "SBR Data Rate",
-                                  "value": "2842 bit/s (11.0% of the stream's bits)",
+                                  "value": "2,842 bit/s (11.0% of the stream's bits)",
                                   "offset": 654,
                                   "length": 1800
                                 },
@@ -1913,13 +1913,13 @@
                                 },
                                 {
                                   "name": "Start Frequency",
-                                  "value": "5 (QMF band 14, about 4823 Hz)",
+                                  "value": "5 (QMF band 14, about 4,823 Hz)",
                                   "offset": 654,
                                   "length": 1800
                                 },
                                 {
                                   "name": "Stop Frequency",
-                                  "value": "9 (QMF band 47, about 16193 Hz)",
+                                  "value": "9 (QMF band 47, about 16,193 Hz)",
                                   "offset": 654,
                                   "length": 1800
                                 },
@@ -1937,7 +1937,7 @@
                                 },
                                 {
                                   "name": "Replicated Range",
-                                  "value": "4823 to 16192 Hz",
+                                  "value": "4,823 to 16,192 Hz",
                                   "offset": 654,
                                   "length": 1800,
                                   "children": [
@@ -7625,7 +7625,7 @@
       {
         "severity": "Warning",
         "code": "aac.sbr-extension-rate-below-core",
-        "message": "The extension sample rate of 11025 Hz is below the core's 22050 Hz, which SBR does not define (ISO/IEC 14496-3 1.6.5 gives the core rate or twice it); the stream is read as AAC at the core rate with no band replication.",
+        "message": "The extension sample rate of 11,025 Hz is below the core's 22,050 Hz, which SBR does not define (ISO/IEC 14496-3 1.6.5 gives the core rate or twice it); the stream is read as AAC at the core rate with no band replication.",
         "offset": 492,
         "length": 4,
         "path": [

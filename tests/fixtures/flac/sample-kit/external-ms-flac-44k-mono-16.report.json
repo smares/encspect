@@ -107,7 +107,7 @@
                   "bitLength": 3
                 },
                 {
-                  "name": "Bits Per Sample",
+                  "name": "Bits per Sample",
                   "value": 16,
                   "unit": "bits",
                   "offset": 20,
@@ -125,7 +125,7 @@
                   "bitLength": 36
                 },
                 {
-                  "name": "MD5 Signature",
+                  "name": "MD5 Checksum",
                   "value": "08e5fa4314eee1cfa0c811d9cd42dc20",
                   "offset": 26,
                   "length": 16
@@ -414,7 +414,7 @@
                   "length": 294030
                 },
                 {
-                  "name": "Bits Per Sample",
+                  "name": "Bits per Sample",
                   "value": 16,
                   "unit": "bits",
                   "offset": 0,
@@ -532,7 +532,7 @@
                   "length": 294030
                 },
                 {
-                  "name": "Subframes With Wasted Bits",
+                  "name": "Subframes with Wasted Bits",
                   "value": "0 subframes (0.0%)",
                   "offset": 0,
                   "length": 294030
@@ -583,7 +583,7 @@
                   ]
                 },
                 {
-                  "name": "Rice With 5-Bit Parameters",
+                  "name": "Rice with 5-Bit Parameters",
                   "value": "0 subframes (0.0%)",
                   "offset": 0,
                   "length": 294030
@@ -616,7 +616,7 @@
                   "length": 294030
                 },
                 {
-                  "name": "MD5 Signature",
+                  "name": "MD5 Checksum",
                   "value": "08e5fa4314eee1cfa0c811d9cd42dc20",
                   "offset": 0,
                   "length": 294030
@@ -42474,7 +42474,7 @@
             ]
           },
           {
-            "name": "Rice With 5-Bit Parameters",
+            "name": "Rice with 5-Bit Parameters",
             "valueLabel": "subframe",
             "categories": [
               {
@@ -42510,7 +42510,7 @@
             ]
           },
           {
-            "name": "Subframes With Wasted Bits",
+            "name": "Subframes with Wasted Bits",
             "valueLabel": "subframe",
             "categories": [
               {

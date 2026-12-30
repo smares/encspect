@@ -141,7 +141,7 @@
                   "children": [
                     {
                       "name": "TrackEntry",
-                      "value": "audio, A_OPUS, 1 channel, 48000 Hz",
+                      "value": "audio, A_OPUS, 1 channel, 48,000 Hz",
                       "offset": 114,
                       "length": 71,
                       "children": [
@@ -1393,7 +1393,7 @@
       {
         "severity": "Info",
         "code": "matroska.r128-gain-invalid",
-        "message": "R128_TRACK_GAIN holds no integer from -32768 to 32767 in at most 6 characters (RFC 7845, section 5.2.1): \"1.5\".",
+        "message": "R128_TRACK_GAIN holds no integer from -32,768 to 32,767 in at most 6 characters (RFC 7845, section 5.2.1): \"1.5\".",
         "offset": 381,
         "length": 6,
         "path": [

@@ -475,7 +475,7 @@
                     },
                     {
                       "name": "Surround Data Rate",
-                      "value": "15227 bit/s (9.5% of the stream's bits)",
+                      "value": "15,227 bit/s (9.5% of the stream's bits)",
                       "offset": 0,
                       "length": 18792
                     },
@@ -1884,7 +1884,7 @@
       {
         "severity": "Info",
         "code": "mpeg-audio.mp3-surround",
-        "message": "The stream is MP3 Surround: its 4110 bytes of ancillary data hold 36 elements of spatial data, 36 of them with a CRC-12 that holds, from which an MP3 Surround decoder restores 5.1 channels. They are decoded and measured here; decoders without MP3 Surround support play only the stereo downmix.",
+        "message": "The stream is MP3 Surround: its 4,110 bytes of ancillary data hold 36 elements of spatial data, 36 of them with a CRC-12 that holds, from which an MP3 Surround decoder restores 5.1 channels. They are decoded and measured here; decoders without MP3 Surround support play only the stereo downmix.",
         "offset": 0,
         "length": 18792,
         "path": [

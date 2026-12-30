@@ -140,7 +140,7 @@
                     },
                     {
                       "name": "Duration",
-                      "value": "1500 (1.500 s)",
+                      "value": "1,500 (1.500 s)",
                       "offset": 60,
                       "length": 4
                     },
@@ -277,7 +277,7 @@
                         },
                         {
                           "name": "Duration",
-                          "value": "1500 (1.500 s)",
+                          "value": "1,500 (1.500 s)",
                           "offset": 201,
                           "length": 4
                         },
@@ -383,7 +383,7 @@
                               "children": [
                                 {
                                   "name": "Segment Duration",
-                                  "value": "1500 (1.500 s)",
+                                  "value": "1,500 (1.500 s)",
                                   "offset": 289,
                                   "length": 4
                                 },
@@ -477,7 +477,7 @@
                             },
                             {
                               "name": "Duration",
-                              "value": "67174 (1.523 s)",
+                              "value": "67,174 (1.523 s)",
                               "offset": 333,
                               "length": 4
                             },
@@ -1260,7 +1260,7 @@
                                                       "length": 1
                                                     },
                                                     {
-                                                      "name": "Default Per Sample IV Size",
+                                                      "name": "Default per Sample IV Size",
                                                       "value": 16,
                                                       "unit": "bytes",
                                                       "offset": 611,
@@ -1284,7 +1284,7 @@
                                 },
                                 {
                                   "name": "stts",
-                                  "value": "66 samples, 67174 (1.523 s)",
+                                  "value": "66 samples, 67,174 (1.523 s)",
                                   "offset": 628,
                                   "length": 32,
                                   "children": [
@@ -1321,7 +1321,7 @@
                                     },
                                     {
                                       "name": "Entry",
-                                      "value": "65 × 1024",
+                                      "value": "65 × 1,024",
                                       "offset": 644,
                                       "length": 8,
                                       "children": [
@@ -1411,7 +1411,7 @@
                                           "length": 4
                                         },
                                         {
-                                          "name": "Samples Per Chunk",
+                                          "name": "Samples per Chunk",
                                           "value": 21,
                                           "offset": 680,
                                           "length": 4
@@ -1437,7 +1437,7 @@
                                           "length": 4
                                         },
                                         {
-                                          "name": "Samples Per Chunk",
+                                          "name": "Samples per Chunk",
                                           "value": 3,
                                           "offset": 692,
                                           "length": 4

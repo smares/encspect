@@ -79,7 +79,7 @@
                 },
                 {
                   "name": "Speex Header",
-                  "value": "Ultra-wideband, 32000 Hz",
+                  "value": "Ultra-wideband, 32,000 Hz",
                   "offset": 28,
                   "length": 80,
                   "children": [
@@ -153,7 +153,7 @@
                       "length": 4
                     },
                     {
-                      "name": "Frames Per Packet",
+                      "name": "Frames per Packet",
                       "value": 1,
                       "offset": 92,
                       "length": 4
@@ -10552,7 +10552,7 @@
                 {
                   "name": "Page",
                   "kind": "Frame",
-                  "value": "serial 0x25401D51, sequence 2, granule 29091",
+                  "value": "serial 0x25401D51, sequence 2, granule 29,091",
                   "offset": 168,
                   "length": 4213,
                   "children": [
@@ -11250,7 +11250,7 @@
                 {
                   "name": "Page",
                   "kind": "Frame",
-                  "value": "serial 0x25401D51, sequence 3, granule 48000, end of stream",
+                  "value": "serial 0x25401D51, sequence 3, granule 48,000, end of stream",
                   "offset": 4381,
                   "length": 2757,
                   "children": [

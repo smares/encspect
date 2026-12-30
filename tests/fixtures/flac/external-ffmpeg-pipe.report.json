@@ -106,7 +106,7 @@
                   "bitLength": 3
                 },
                 {
-                  "name": "Bits Per Sample",
+                  "name": "Bits per Sample",
                   "value": 16,
                   "unit": "bits",
                   "offset": 20,
@@ -123,7 +123,7 @@
                   "bitLength": 36
                 },
                 {
-                  "name": "MD5 Signature",
+                  "name": "MD5 Checksum",
                   "value": "not stored",
                   "offset": 26,
                   "length": 16
@@ -407,7 +407,7 @@
                   "length": 51595
                 },
                 {
-                  "name": "Bits Per Sample",
+                  "name": "Bits per Sample",
                   "value": 16,
                   "unit": "bits",
                   "offset": 0,
@@ -501,7 +501,7 @@
                   "length": 51595
                 },
                 {
-                  "name": "Subframes With Wasted Bits",
+                  "name": "Subframes with Wasted Bits",
                   "value": "0 subframes (0.0%)",
                   "offset": 0,
                   "length": 51595
@@ -546,7 +546,7 @@
                   ]
                 },
                 {
-                  "name": "Rice With 5-Bit Parameters",
+                  "name": "Rice with 5-Bit Parameters",
                   "value": "0 subframes (0.0%)",
                   "offset": 0,
                   "length": 51595
@@ -579,7 +579,7 @@
                   "length": 51595
                 },
                 {
-                  "name": "MD5 Signature",
+                  "name": "MD5 Checksum",
                   "value": "not stored",
                   "offset": 0,
                   "length": 51595
@@ -637,13 +637,13 @@
                       "length": 51595
                     },
                     {
-                      "name": "1120 to 1151 kbps",
+                      "name": "1,120 to 1,151 kbps",
                       "value": "1 frame (16.7%)",
                       "offset": 0,
                       "length": 51595
                     },
                     {
-                      "name": "1184 to 1215 kbps",
+                      "name": "1,184 to 1,215 kbps",
                       "value": "2 frames (33.3%)",
                       "offset": 0,
                       "length": 51595
@@ -4697,7 +4697,7 @@
             ]
           },
           {
-            "name": "Rice With 5-Bit Parameters",
+            "name": "Rice with 5-Bit Parameters",
             "valueLabel": "subframe",
             "categories": [
               {
@@ -4725,7 +4725,7 @@
             ]
           },
           {
-            "name": "Subframes With Wasted Bits",
+            "name": "Subframes with Wasted Bits",
             "valueLabel": "subframe",
             "categories": [
               {
@@ -4759,7 +4759,7 @@
       {
         "severity": "Info",
         "code": "flac.total-samples-unknown",
-        "message": "STREAMINFO does not say how many samples the stream holds (the count is 0, as an encoder writes it when it cannot seek back); the frames hold 24000.",
+        "message": "STREAMINFO does not say how many samples the stream holds (the count is 0, as an encoder writes it when it cannot seek back); the frames hold 24,000.",
         "offset": 26,
         "length": 16,
         "path": [

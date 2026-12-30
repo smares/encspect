@@ -73,7 +73,7 @@
                   "length": 8917
                 },
                 {
-                  "name": "Bits Per Sample",
+                  "name": "Bits per Sample",
                   "value": 24,
                   "unit": "bits",
                   "offset": 0,
@@ -222,25 +222,25 @@
                   "length": 8917,
                   "children": [
                     {
-                      "name": "992 to 1023 kbps",
+                      "name": "992 to 1,023 kbps",
                       "value": "1 run (25.0%)",
                       "offset": 0,
                       "length": 8917
                     },
                     {
-                      "name": "1056 to 1087 kbps",
+                      "name": "1,056 to 1,087 kbps",
                       "value": "1 run (25.0%)",
                       "offset": 0,
                       "length": 8917
                     },
                     {
-                      "name": "1088 to 1119 kbps",
+                      "name": "1,088 to 1,119 kbps",
                       "value": "1 run (25.0%)",
                       "offset": 0,
                       "length": 8917
                     },
                     {
-                      "name": "1152 to 1183 kbps",
+                      "name": "1,152 to 1,183 kbps",
                       "value": "1 run (25.0%)",
                       "offset": 0,
                       "length": 8917
@@ -616,7 +616,7 @@
       {
         "severity": "Warning",
         "code": "truehd.data-skipped",
-        "message": "1131 bytes at 0x910 hold no access unit that checks out; the stream is read again from the next major sync that checks out.",
+        "message": "1,131 bytes at 0x910 hold no access unit that checks out; the stream is read again from the next major sync that checks out.",
         "offset": 2320,
         "length": 1131,
         "path": [

@@ -39,7 +39,7 @@
             },
             {
               "name": "Format Chunk",
-              "value": "PCM, 2 channels, 48000 Hz, 16 bits",
+              "value": "PCM, 2 channels, 48,000 Hz, 16 bits",
               "offset": 12,
               "length": 24,
               "children": [
@@ -70,14 +70,14 @@
                   "length": 2
                 },
                 {
-                  "name": "Samples Per Second",
+                  "name": "Samples per Second",
                   "value": 48000,
                   "unit": "Hz",
                   "offset": 24,
                   "length": 4
                 },
                 {
-                  "name": "Average Bytes Per Second",
+                  "name": "Average Bytes per Second",
                   "value": 192000,
                   "unit": "bytes/s",
                   "offset": 28,
@@ -91,7 +91,7 @@
                   "length": 2
                 },
                 {
-                  "name": "Bits Per Sample",
+                  "name": "Bits per Sample",
                   "value": 16,
                   "unit": "bits",
                   "offset": 34,
@@ -1053,7 +1053,7 @@
                     {
                       "name": "Frame",
                       "kind": "Frame",
-                      "value": "MPEG-2 Layer II, 64 kbps, 24000 Hz, Stereo",
+                      "value": "MPEG-2 Layer II, 64 kbps, 24,000 Hz, Stereo",
                       "offset": 86,
                       "length": 384,
                       "children": [
@@ -2764,7 +2764,7 @@
                     {
                       "name": "Frame",
                       "kind": "Frame",
-                      "value": "MPEG-2 Layer II, 64 kbps, 24000 Hz, Stereo",
+                      "value": "MPEG-2 Layer II, 64 kbps, 24,000 Hz, Stereo",
                       "offset": 9302,
                       "length": 384,
                       "children": [
@@ -4492,7 +4492,7 @@
                     {
                       "name": "Frame",
                       "kind": "Frame",
-                      "value": "MPEG-2 Layer II, 64 kbps, 24000 Hz, Stereo",
+                      "value": "MPEG-2 Layer II, 64 kbps, 24,000 Hz, Stereo",
                       "offset": 18518,
                       "length": 384,
                       "children": [
@@ -6397,7 +6397,7 @@
       {
         "severity": "Info",
         "code": "wav.iec61937-in-pcm",
-        "message": "The data holds 3 data-bursts of IEC 61937 with MPEG-2 Layer II frames, as S/PDIF passthrough writes them, not samples; the fmt chunk describes the carrier (16 bits, 2 channels at 48000 Hz), and the stream is read as MPEG-2 Layer II.",
+        "message": "The data holds 3 data-bursts of IEC 61937 with MPEG-2 Layer II frames, as S/PDIF passthrough writes them, not samples; the fmt chunk describes the carrier (16 bits, 2 channels at 48,000 Hz), and the stream is read as MPEG-2 Layer II.",
         "offset": 78,
         "length": 27648,
         "path": [

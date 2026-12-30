@@ -9672,7 +9672,7 @@
       {
         "severity": "Info",
         "code": "aac.implicit-sbr",
-        "message": "ADTS cannot signal SBR or PS explicitly, but 12 of 12 raw data blocks hold SBR data: the stream is HE-AAC, signaled only implicitly, with an output rate of 44100 Hz. Decoders without SBR play the AAC LC core at 22050 Hz.",
+        "message": "ADTS cannot signal SBR or PS explicitly, but 12 of 12 raw data blocks hold SBR data: the stream is HE-AAC, signaled only implicitly, with an output rate of 44,100 Hz. Decoders without SBR play the AAC LC core at 22,050 Hz.",
         "offset": 0,
         "length": 91,
         "path": [

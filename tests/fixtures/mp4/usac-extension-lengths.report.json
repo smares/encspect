@@ -363,7 +363,7 @@
                             },
                             {
                               "name": "Duration",
-                              "value": "8192 (0.186 s)",
+                              "value": "8,192 (0.186 s)",
                               "offset": 276,
                               "length": 4
                             },
@@ -892,7 +892,7 @@
                                                             },
                                                             {
                                                               "name": "UsacConfig",
-                                                              "value": "44100 Hz, 1024 samples per frame",
+                                                              "value": "44,100 Hz, 1,024 samples per frame",
                                                               "offset": 494,
                                                               "length": 8,
                                                               "bitOffset": 3,
@@ -909,7 +909,7 @@
                                                                 },
                                                                 {
                                                                   "name": "Core SBR Frame Length Index",
-                                                                  "value": "1 (1024 samples, no SBR)",
+                                                                  "value": "1 (1,024 samples, no SBR)",
                                                                   "offset": 495,
                                                                   "length": 1,
                                                                   "bitOffset": 0,
@@ -1134,7 +1134,7 @@
                                 },
                                 {
                                   "name": "stts",
-                                  "value": "8 samples, 8192 (0.186 s)",
+                                  "value": "8 samples, 8,192 (0.186 s)",
                                   "offset": 508,
                                   "length": 24,
                                   "children": [
@@ -1171,7 +1171,7 @@
                                     },
                                     {
                                       "name": "Entry",
-                                      "value": "8 × 1024",
+                                      "value": "8 × 1,024",
                                       "offset": 524,
                                       "length": 8,
                                       "children": [
@@ -1241,7 +1241,7 @@
                                           "length": 4
                                         },
                                         {
-                                          "name": "Samples Per Chunk",
+                                          "name": "Samples per Chunk",
                                           "value": 8,
                                           "offset": 552,
                                           "length": 4
@@ -1617,7 +1617,7 @@
                               "children": [
                                 {
                                   "name": "fill",
-                                  "value": "16 payloads, 1632 bytes",
+                                  "value": "16 payloads, 1,632 bytes",
                                   "offset": 640,
                                   "length": 1680
                                 }

@@ -115,7 +115,7 @@
                   "children": [
                     {
                       "name": "TrackEntry",
-                      "value": "audio, A_PCM/INT/LIT, 2 channels, 48000 Hz",
+                      "value": "audio, A_PCM/INT/LIT, 2 channels, 48,000 Hz",
                       "offset": 110,
                       "length": 47,
                       "children": [
@@ -560,7 +560,7 @@
                       "length": 274
                     },
                     {
-                      "name": "Bits Per Sample",
+                      "name": "Bits per Sample",
                       "value": 16,
                       "unit": "bits",
                       "offset": 172,
@@ -666,7 +666,7 @@
       {
         "severity": "Info",
         "code": "matroska.webm-timestamp-scale",
-        "message": "The TimestampScale is 500000 ns, where the WebM Container Guidelines set 1,000,000 (a tick of a millisecond).",
+        "message": "The TimestampScale is 500,000 ns, where the WebM Container Guidelines set 1,000,000 (a tick of a millisecond).",
         "offset": 36,
         "length": 410,
         "path": [

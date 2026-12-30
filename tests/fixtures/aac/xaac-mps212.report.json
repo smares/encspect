@@ -134,7 +134,7 @@
                     },
                     {
                       "name": "Duration",
-                      "value": "90112 (1.877 s)",
+                      "value": "90,112 (1.877 s)",
                       "offset": 56,
                       "length": 4
                     },
@@ -243,7 +243,7 @@
                         },
                         {
                           "name": "Duration",
-                          "value": "90112 (1.877 s)",
+                          "value": "90,112 (1.877 s)",
                           "offset": 176,
                           "length": 4
                         },
@@ -357,7 +357,7 @@
                             },
                             {
                               "name": "Duration",
-                              "value": "90112 (1.877 s)",
+                              "value": "90,112 (1.877 s)",
                               "offset": 272,
                               "length": 4
                             },
@@ -886,7 +886,7 @@
                                                             },
                                                             {
                                                               "name": "UsacConfig",
-                                                              "value": "48000 Hz, 2048 samples per frame",
+                                                              "value": "48,000 Hz, 2,048 samples per frame",
                                                               "offset": 490,
                                                               "length": 23,
                                                               "bitOffset": 3,
@@ -903,7 +903,7 @@
                                                                 },
                                                                 {
                                                                   "name": "Core SBR Frame Length Index",
-                                                                  "value": "3 (1024 core samples, 2:1 SBR, 2048 output samples)",
+                                                                  "value": "3 (1,024 core samples, 2:1 SBR, 2,048 output samples)",
                                                                   "offset": 491,
                                                                   "length": 1,
                                                                   "bitOffset": 0,
@@ -1466,7 +1466,7 @@
                                 },
                                 {
                                   "name": "stts",
-                                  "value": "44 samples, 90112 (1.877 s)",
+                                  "value": "44 samples, 90,112 (1.877 s)",
                                   "offset": 519,
                                   "length": 24,
                                   "children": [
@@ -1503,7 +1503,7 @@
                                     },
                                     {
                                       "name": "Entry",
-                                      "value": "44 × 2048",
+                                      "value": "44 × 2,048",
                                       "offset": 535,
                                       "length": 8,
                                       "children": [
@@ -1573,7 +1573,7 @@
                                           "length": 4
                                         },
                                         {
-                                          "name": "Samples Per Chunk",
+                                          "name": "Samples per Chunk",
                                           "value": 44,
                                           "offset": 563,
                                           "length": 4
@@ -2207,7 +2207,7 @@
                                 },
                                 {
                                   "name": "audio pre-roll",
-                                  "value": "44 payloads, 1926 bytes",
+                                  "value": "44 payloads, 1,926 bytes",
                                   "offset": 795,
                                   "length": 24631
                                 }
@@ -2582,7 +2582,7 @@
                                 },
                                 {
                                   "name": "SBR Data Rate",
-                                  "value": "1392 bit/s (1.3% of the stream's bits)",
+                                  "value": "1,392 bit/s (1.3% of the stream's bits)",
                                   "offset": 795,
                                   "length": 24631
                                 },
@@ -2637,7 +2637,7 @@
                                 },
                                 {
                                   "name": "Replicated Range",
-                                  "value": "9000 to 20250 Hz",
+                                  "value": "9,000 to 20,250 Hz",
                                   "offset": 795,
                                   "length": 24631,
                                   "children": [
@@ -2770,7 +2770,7 @@
                         {
                           "name": "Access Unit",
                           "kind": "Frame",
-                          "value": "2528 bytes, EXT, CPE, EXT, independent",
+                          "value": "2,528 bytes, EXT, CPE, EXT, independent",
                           "offset": 795,
                           "length": 2528,
                           "children": [
@@ -2833,7 +2833,7 @@
                                     },
                                     {
                                       "name": "Pre-Roll Configuration",
-                                      "value": "48000 Hz, 3 elements",
+                                      "value": "48,000 Hz, 3 elements",
                                       "offset": 799,
                                       "length": 24,
                                       "bitOffset": 3,

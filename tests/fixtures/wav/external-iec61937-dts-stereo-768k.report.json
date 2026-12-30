@@ -39,7 +39,7 @@
             },
             {
               "name": "Format Chunk",
-              "value": "PCM, 2 channels, 48000 Hz, 16 bits",
+              "value": "PCM, 2 channels, 48,000 Hz, 16 bits",
               "offset": 12,
               "length": 24,
               "children": [
@@ -70,14 +70,14 @@
                   "length": 2
                 },
                 {
-                  "name": "Samples Per Second",
+                  "name": "Samples per Second",
                   "value": 48000,
                   "unit": "Hz",
                   "offset": 24,
                   "length": 4
                 },
                 {
-                  "name": "Average Bytes Per Second",
+                  "name": "Average Bytes per Second",
                   "value": 192000,
                   "unit": "bytes/s",
                   "offset": 28,
@@ -91,7 +91,7 @@
                   "length": 2
                 },
                 {
-                  "name": "Bits Per Sample",
+                  "name": "Bits per Sample",
                   "value": 16,
                   "unit": "bits",
                   "offset": 34,
@@ -1044,7 +1044,7 @@
                           "length": 20488
                         },
                         {
-                          "name": "Subframes With Block Switching",
+                          "name": "Subframes with Block Switching",
                           "value": 0,
                           "unit": "subframes",
                           "offset": 70,
@@ -1111,7 +1111,7 @@
                           "length": 20488
                         },
                         {
-                          "name": "Frames With Extension",
+                          "name": "Frames with Extension",
                           "value": 0,
                           "unit": "frames",
                           "offset": 70,
@@ -1141,21 +1141,21 @@
                           ]
                         },
                         {
-                          "name": "Frames With Dynamic Range Coefficients",
+                          "name": "Frames with Dynamic Range Coefficients",
                           "value": 0,
                           "unit": "frames",
                           "offset": 70,
                           "length": 20488
                         },
                         {
-                          "name": "Frames With Time Stamps",
+                          "name": "Frames with Time Stamps",
                           "value": 0,
                           "unit": "frames",
                           "offset": 70,
                           "length": 20488
                         },
                         {
-                          "name": "Frames With Auxiliary Data",
+                          "name": "Frames with Auxiliary Data",
                           "value": 0,
                           "unit": "frames",
                           "offset": 70,
@@ -1212,13 +1212,13 @@
                     {
                       "name": "Frame",
                       "kind": "Frame",
-                      "value": "2/0, 1024 bytes",
+                      "value": "2/0, 1,024 bytes",
                       "offset": 86,
                       "length": 1024,
                       "children": [
                         {
                           "name": "Core Substream",
-                          "value": "2/0, 48000 Hz",
+                          "value": "2/0, 48,000 Hz",
                           "offset": 86,
                           "length": 1024,
                           "children": [
@@ -2090,13 +2090,13 @@
                     {
                       "name": "Frame",
                       "kind": "Frame",
-                      "value": "2/0, 1024 bytes",
+                      "value": "2/0, 1,024 bytes",
                       "offset": 2134,
                       "length": 1024,
                       "children": [
                         {
                           "name": "Core Substream",
-                          "value": "2/0, 48000 Hz",
+                          "value": "2/0, 48,000 Hz",
                           "offset": 2134,
                           "length": 1024,
                           "children": [
@@ -2951,13 +2951,13 @@
                     {
                       "name": "Frame",
                       "kind": "Frame",
-                      "value": "2/0, 1024 bytes",
+                      "value": "2/0, 1,024 bytes",
                       "offset": 4182,
                       "length": 1024,
                       "children": [
                         {
                           "name": "Core Substream",
-                          "value": "2/0, 48000 Hz",
+                          "value": "2/0, 48,000 Hz",
                           "offset": 4182,
                           "length": 1024,
                           "children": [
@@ -3786,13 +3786,13 @@
                     {
                       "name": "Frame",
                       "kind": "Frame",
-                      "value": "2/0, 1024 bytes",
+                      "value": "2/0, 1,024 bytes",
                       "offset": 6230,
                       "length": 1024,
                       "children": [
                         {
                           "name": "Core Substream",
-                          "value": "2/0, 48000 Hz",
+                          "value": "2/0, 48,000 Hz",
                           "offset": 6230,
                           "length": 1024,
                           "children": [
@@ -4638,13 +4638,13 @@
                     {
                       "name": "Frame",
                       "kind": "Frame",
-                      "value": "2/0, 1024 bytes",
+                      "value": "2/0, 1,024 bytes",
                       "offset": 8278,
                       "length": 1024,
                       "children": [
                         {
                           "name": "Core Substream",
-                          "value": "2/0, 48000 Hz",
+                          "value": "2/0, 48,000 Hz",
                           "offset": 8278,
                           "length": 1024,
                           "children": [
@@ -5482,13 +5482,13 @@
                     {
                       "name": "Frame",
                       "kind": "Frame",
-                      "value": "2/0, 1024 bytes",
+                      "value": "2/0, 1,024 bytes",
                       "offset": 10326,
                       "length": 1024,
                       "children": [
                         {
                           "name": "Core Substream",
-                          "value": "2/0, 48000 Hz",
+                          "value": "2/0, 48,000 Hz",
                           "offset": 10326,
                           "length": 1024,
                           "children": [
@@ -6309,13 +6309,13 @@
                     {
                       "name": "Frame",
                       "kind": "Frame",
-                      "value": "2/0, 1024 bytes",
+                      "value": "2/0, 1,024 bytes",
                       "offset": 12374,
                       "length": 1024,
                       "children": [
                         {
                           "name": "Core Substream",
-                          "value": "2/0, 48000 Hz",
+                          "value": "2/0, 48,000 Hz",
                           "offset": 12374,
                           "length": 1024,
                           "children": [
@@ -7203,13 +7203,13 @@
                     {
                       "name": "Frame",
                       "kind": "Frame",
-                      "value": "2/0, 1024 bytes",
+                      "value": "2/0, 1,024 bytes",
                       "offset": 14422,
                       "length": 1024,
                       "children": [
                         {
                           "name": "Core Substream",
-                          "value": "2/0, 48000 Hz",
+                          "value": "2/0, 48,000 Hz",
                           "offset": 14422,
                           "length": 1024,
                           "children": [
@@ -8047,13 +8047,13 @@
                     {
                       "name": "Frame",
                       "kind": "Frame",
-                      "value": "2/0, 1024 bytes",
+                      "value": "2/0, 1,024 bytes",
                       "offset": 16470,
                       "length": 1024,
                       "children": [
                         {
                           "name": "Core Substream",
-                          "value": "2/0, 48000 Hz",
+                          "value": "2/0, 48,000 Hz",
                           "offset": 16470,
                           "length": 1024,
                           "children": [
@@ -8908,13 +8908,13 @@
                     {
                       "name": "Frame",
                       "kind": "Frame",
-                      "value": "2/0, 1024 bytes",
+                      "value": "2/0, 1,024 bytes",
                       "offset": 18518,
                       "length": 1024,
                       "children": [
                         {
                           "name": "Core Substream",
-                          "value": "2/0, 48000 Hz",
+                          "value": "2/0, 48,000 Hz",
                           "offset": 18518,
                           "length": 1024,
                           "children": [
@@ -9954,7 +9954,7 @@
             ]
           },
           {
-            "name": "Subframes With Block Switching",
+            "name": "Subframes with Block Switching",
             "concept": "blockSwitching",
             "valueLabel": "subframe",
             "categories": [
@@ -9992,7 +9992,7 @@
       {
         "severity": "Info",
         "code": "wav.iec61937-in-pcm",
-        "message": "The data holds 10 data-bursts of IEC 61937 with DTS type I frames, as S/PDIF passthrough writes them, not samples; the fmt chunk describes the carrier (16 bits, 2 channels at 48000 Hz), and the stream is read as DTS.",
+        "message": "The data holds 10 data-bursts of IEC 61937 with DTS type I frames, as S/PDIF passthrough writes them, not samples; the fmt chunk describes the carrier (16 bits, 2 channels at 48,000 Hz), and the stream is read as DTS.",
         "offset": 78,
         "length": 20480,
         "path": [

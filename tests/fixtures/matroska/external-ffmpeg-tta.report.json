@@ -253,7 +253,7 @@
                     },
                     {
                       "name": "TrackEntry",
-                      "value": "audio, A_TTA1, 1 channel, 44100 Hz",
+                      "value": "audio, A_TTA1, 1 channel, 44,100 Hz",
                       "offset": 304,
                       "length": 78,
                       "children": [
@@ -720,7 +720,7 @@
                       "length": 20499
                     },
                     {
-                      "name": "Bits Per Sample",
+                      "name": "Bits per Sample",
                       "value": 16,
                       "unit": "bits",
                       "offset": 543,
@@ -981,7 +981,7 @@
       {
         "severity": "Info",
         "code": "tta.last-frame-samples-ambiguous",
-        "message": "The codes of the last frame end in its last byte after any of 44099 to 44100 samples, since codes of a bit fit the padding; the analyzer counts 44100, the nearest to what the container's length leaves.",
+        "message": "The codes of the last frame end in its last byte after any of 44,099 to 44,100 samples, since codes of a bit fit the padding; the analyzer counts 44,100, the nearest to what the container's length leaves.",
         "offset": 543,
         "length": 20499,
         "path": [

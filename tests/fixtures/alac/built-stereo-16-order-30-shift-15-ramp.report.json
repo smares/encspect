@@ -363,7 +363,7 @@
                             },
                             {
                               "name": "Duration",
-                              "value": "6144 (0.139 s)",
+                              "value": "6,144 (0.139 s)",
                               "offset": 276,
                               "length": 4
                             },
@@ -852,7 +852,7 @@
                                 },
                                 {
                                   "name": "stts",
-                                  "value": "3 samples, 6144 (0.139 s)",
+                                  "value": "3 samples, 6,144 (0.139 s)",
                                   "offset": 485,
                                   "length": 24,
                                   "children": [
@@ -889,7 +889,7 @@
                                     },
                                     {
                                       "name": "Entry",
-                                      "value": "3 × 2048",
+                                      "value": "3 × 2,048",
                                       "offset": 501,
                                       "length": 8,
                                       "children": [
@@ -959,7 +959,7 @@
                                           "length": 4
                                         },
                                         {
-                                          "name": "Samples Per Chunk",
+                                          "name": "Samples per Chunk",
                                           "value": 3,
                                           "offset": 529,
                                           "length": 4
@@ -1196,7 +1196,7 @@
                           "length": 13719
                         },
                         {
-                          "name": "Bits Per Sample",
+                          "name": "Bits per Sample",
                           "value": 16,
                           "unit": "bits",
                           "offset": 597,

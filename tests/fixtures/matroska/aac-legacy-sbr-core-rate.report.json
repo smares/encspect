@@ -115,7 +115,7 @@
                   "children": [
                     {
                       "name": "TrackEntry",
-                      "value": "audio, A_AAC/MPEG4/LC/SBR, 2 channels, 22050 Hz",
+                      "value": "audio, A_AAC/MPEG4/LC/SBR, 2 channels, 22,050 Hz",
                       "offset": 114,
                       "length": 48,
                       "children": [
@@ -1690,7 +1690,7 @@
                             },
                             {
                               "name": "SBR Data Rate",
-                              "value": "12662 bit/s (35.5% of the stream's bits)",
+                              "value": "12,662 bit/s (35.5% of the stream's bits)",
                               "offset": 178,
                               "length": 2561
                             },
@@ -1811,13 +1811,13 @@
                             },
                             {
                               "name": "Start Frequency",
-                              "value": "5 (QMF band 14, about 4823 Hz)",
+                              "value": "5 (QMF band 14, about 4,823 Hz)",
                               "offset": 178,
                               "length": 2561
                             },
                             {
                               "name": "Stop Frequency",
-                              "value": "9 (QMF band 47, about 16193 Hz)",
+                              "value": "9 (QMF band 47, about 16,193 Hz)",
                               "offset": 178,
                               "length": 2561
                             },
@@ -1835,7 +1835,7 @@
                             },
                             {
                               "name": "Replicated Range",
-                              "value": "4823 to 16192 Hz",
+                              "value": "4,823 to 16,192 Hz",
                               "offset": 178,
                               "length": 2561,
                               "children": [

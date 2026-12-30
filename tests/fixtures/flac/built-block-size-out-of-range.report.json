@@ -107,7 +107,7 @@
                   "bitLength": 3
                 },
                 {
-                  "name": "Bits Per Sample",
+                  "name": "Bits per Sample",
                   "value": 16,
                   "unit": "bits",
                   "offset": 20,
@@ -125,7 +125,7 @@
                   "bitLength": 36
                 },
                 {
-                  "name": "MD5 Signature",
+                  "name": "MD5 Checksum",
                   "value": "6339e0d8d1e5dc3bc3b480ecfe393edb",
                   "offset": 26,
                   "length": 16
@@ -415,7 +415,7 @@
                   "length": 51950
                 },
                 {
-                  "name": "Bits Per Sample",
+                  "name": "Bits per Sample",
                   "value": 16,
                   "unit": "bits",
                   "offset": 0,
@@ -530,7 +530,7 @@
                   "length": 51950
                 },
                 {
-                  "name": "Subframes With Wasted Bits",
+                  "name": "Subframes with Wasted Bits",
                   "value": "0 subframes (0.0%)",
                   "offset": 0,
                   "length": 51950
@@ -563,7 +563,7 @@
                   ]
                 },
                 {
-                  "name": "Rice With 5-Bit Parameters",
+                  "name": "Rice with 5-Bit Parameters",
                   "value": "0 subframes (0.0%)",
                   "offset": 0,
                   "length": 51950
@@ -590,7 +590,7 @@
                   "length": 51950
                 },
                 {
-                  "name": "MD5 Signature",
+                  "name": "MD5 Checksum",
                   "value": "6339e0d8d1e5dc3bc3b480ecfe393edb",
                   "offset": 0,
                   "length": 51950
@@ -660,7 +660,7 @@
                       "length": 51950
                     },
                     {
-                      "name": "1184 to 1215 kbps",
+                      "name": "1,184 to 1,215 kbps",
                       "value": "2 frames (33.3%)",
                       "offset": 0,
                       "length": 51950
@@ -4675,7 +4675,7 @@
             ]
           },
           {
-            "name": "Rice With 5-Bit Parameters",
+            "name": "Rice with 5-Bit Parameters",
             "valueLabel": "subframe",
             "categories": [
               {
@@ -4703,7 +4703,7 @@
             ]
           },
           {
-            "name": "Subframes With Wasted Bits",
+            "name": "Subframes with Wasted Bits",
             "valueLabel": "subframe",
             "categories": [
               {
@@ -4737,7 +4737,7 @@
       {
         "severity": "Warning",
         "code": "flac.block-size-out-of-range",
-        "message": "The frame at 0x2070 has 4096 samples, more than the 2048 STREAMINFO gives as the largest block size.",
+        "message": "The frame at 0x2070 has 4,096 samples, more than the 2,048 STREAMINFO gives as the largest block size.",
         "offset": 8304,
         "length": 3195,
         "path": [
@@ -4749,7 +4749,7 @@
       {
         "severity": "Warning",
         "code": "flac.sample-number-discontinuity",
-        "message": "The frame at 0x2CEB starts at sample 2048, but the frame before it ends at 4096: the frames overlap or are out of order, and 4 more frames break the sequence.",
+        "message": "The frame at 0x2CEB starts at sample 2,048, but the frame before it ends at 4,096: the frames overlap or are out of order, and 4 more frames break the sequence.",
         "offset": 11499,
         "length": 3124,
         "path": [

@@ -105,7 +105,7 @@
                   "bitLength": 3
                 },
                 {
-                  "name": "Bits Per Sample",
+                  "name": "Bits per Sample",
                   "value": 16,
                   "unit": "bits",
                   "offset": 20,
@@ -123,7 +123,7 @@
                   "bitLength": 36
                 },
                 {
-                  "name": "MD5 Signature",
+                  "name": "MD5 Checksum",
                   "value": "not stored",
                   "offset": 26,
                   "length": 16
@@ -192,7 +192,7 @@
                   "length": 150
                 },
                 {
-                  "name": "Bits Per Sample",
+                  "name": "Bits per Sample",
                   "value": 16,
                   "unit": "bits",
                   "offset": 0,
@@ -252,7 +252,7 @@
                   ]
                 },
                 {
-                  "name": "Subframes With Wasted Bits",
+                  "name": "Subframes with Wasted Bits",
                   "value": "0 subframes (0.0%)",
                   "offset": 0,
                   "length": 150
@@ -272,7 +272,7 @@
                   "length": 150
                 },
                 {
-                  "name": "MD5 Signature",
+                  "name": "MD5 Checksum",
                   "value": "not stored",
                   "offset": 0,
                   "length": 150
@@ -1909,7 +1909,7 @@
             ]
           },
           {
-            "name": "Subframes With Wasted Bits",
+            "name": "Subframes with Wasted Bits",
             "valueLabel": "subframe",
             "categories": [
               {
@@ -1943,7 +1943,7 @@
       {
         "severity": "Warning",
         "code": "flac.total-samples-mismatch",
-        "message": "STREAMINFO says the stream holds 1280 samples, but its frames hold 288, 992 fewer.",
+        "message": "STREAMINFO says the stream holds 1,280 samples, but its frames hold 288, 992 fewer.",
         "offset": 0,
         "length": 150,
         "path": [
@@ -1967,7 +1967,7 @@
       {
         "severity": "Warning",
         "code": "flac.sample-number-discontinuity",
-        "message": "The frame at 0x36 starts at sample 1024, but the frame before it ends at 32: 992 samples are missing (less than 0.1 s).",
+        "message": "The frame at 0x36 starts at sample 1,024, but the frame before it ends at 32: 992 samples are missing (less than 0.1 s).",
         "offset": 54,
         "length": 12,
         "path": [

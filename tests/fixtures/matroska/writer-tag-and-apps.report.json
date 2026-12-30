@@ -115,7 +115,7 @@
                   "children": [
                     {
                       "name": "TrackEntry",
-                      "value": "audio, A_PCM/INT/LIT, 2 channels, 48000 Hz",
+                      "value": "audio, A_PCM/INT/LIT, 2 channels, 48,000 Hz",
                       "offset": 94,
                       "length": 47,
                       "children": [
@@ -174,7 +174,7 @@
                     },
                     {
                       "name": "TrackEntry",
-                      "value": "audio, A_AAC/MPEG4/LC, 2 channels, 44100 Hz",
+                      "value": "audio, A_AAC/MPEG4/LC, 2 channels, 44,100 Hz",
                       "offset": 141,
                       "length": 44,
                       "children": [
@@ -1128,7 +1128,7 @@
                       "length": 274
                     },
                     {
-                      "name": "Bits Per Sample",
+                      "name": "Bits per Sample",
                       "value": 16,
                       "unit": "bits",
                       "offset": 200,

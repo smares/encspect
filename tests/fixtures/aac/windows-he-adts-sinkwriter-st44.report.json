@@ -641,7 +641,7 @@
                     },
                     {
                       "name": "SBR Data Rate",
-                      "value": "5254 bit/s (0.6% of the stream's bits)",
+                      "value": "5,254 bit/s (0.6% of the stream's bits)",
                       "offset": 0,
                       "length": 9467
                     },
@@ -1827,7 +1827,7 @@
       {
         "severity": "Warning",
         "code": "aac.header-rate-not-core",
-        "message": "The ADTS header states 44100 Hz, which is the output rate where it has to state the core's: 16 of the first 16 raw data blocks cannot be read at that rate, and all 16 read to their end at 22050 Hz, 16 of them with SBR data. The codec, sampling rate, channels and frame and coding figures here follow the header, as a decoder has to: the core runs at 22050 Hz, so the audio lasts twice as long as the duration shown, at half the bitrate.",
+        "message": "The ADTS header states 44,100 Hz, which is the output rate where it has to state the core's: 16 of the first 16 raw data blocks cannot be read at that rate, and all 16 read to their end at 22,050 Hz, 16 of them with SBR data. The codec, sampling rate, channels and frame and coding figures here follow the header, as a decoder has to: the core runs at 22,050 Hz, so the audio lasts twice as long as the duration shown, at half the bitrate.",
         "offset": 0,
         "length": 328,
         "count": 1

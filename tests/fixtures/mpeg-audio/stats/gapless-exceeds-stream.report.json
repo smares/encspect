@@ -417,7 +417,7 @@
             {
               "name": "Frame",
               "kind": "Frame",
-              "value": "MPEG-1 Layer III, 128 kbps, 44100 Hz, Joint stereo",
+              "value": "MPEG-1 Layer III, 128 kbps, 44,100 Hz, Joint stereo",
               "offset": 0,
               "length": 417,
               "children": [
@@ -1400,7 +1400,7 @@
             {
               "name": "Frame",
               "kind": "Frame",
-              "value": "MPEG-1 Layer III, 128 kbps, 44100 Hz, Joint stereo",
+              "value": "MPEG-1 Layer III, 128 kbps, 44,100 Hz, Joint stereo",
               "offset": 417,
               "length": 417,
               "children": [
@@ -1997,7 +1997,7 @@
             {
               "name": "Frame",
               "kind": "Frame",
-              "value": "MPEG-1 Layer III, 128 kbps, 44100 Hz, Joint stereo",
+              "value": "MPEG-1 Layer III, 128 kbps, 44,100 Hz, Joint stereo",
               "offset": 834,
               "length": 418,
               "children": [
@@ -2594,7 +2594,7 @@
             {
               "name": "Frame",
               "kind": "Frame",
-              "value": "MPEG-1 Layer III, 128 kbps, 44100 Hz, Joint stereo",
+              "value": "MPEG-1 Layer III, 128 kbps, 44,100 Hz, Joint stereo",
               "offset": 1252,
               "length": 418,
               "children": [
@@ -3612,7 +3612,7 @@
       {
         "severity": "Warning",
         "code": "mpeg-audio.gapless-exceeds-stream",
-        "message": "The LAME tag of 1 frame gives an encoder delay and padding of 5000 samples, more than the 3456 of the stream after it; the first at 0x0.",
+        "message": "The LAME tag of 1 frame gives an encoder delay and padding of 5,000 samples, more than the 3,456 of the stream after it; the first at 0x0.",
         "offset": 0,
         "length": 417,
         "path": [

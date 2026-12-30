@@ -292,14 +292,14 @@
                           "length": 2
                         },
                         {
-                          "name": "Samples Per Second",
+                          "name": "Samples per Second",
                           "value": 8000,
                           "unit": "Hz",
                           "offset": 216,
                           "length": 4
                         },
                         {
-                          "name": "Average Bytes Per Second",
+                          "name": "Average Bytes per Second",
                           "value": 16000,
                           "unit": "bytes/s",
                           "offset": 220,
@@ -313,7 +313,7 @@
                           "length": 2
                         },
                         {
-                          "name": "Bits Per Sample",
+                          "name": "Bits per Sample",
                           "value": 16,
                           "unit": "bits",
                           "offset": 226,
@@ -443,14 +443,14 @@
                           "length": 2
                         },
                         {
-                          "name": "Samples Per Second",
+                          "name": "Samples per Second",
                           "value": 8000,
                           "unit": "Hz",
                           "offset": 312,
                           "length": 4
                         },
                         {
-                          "name": "Average Bytes Per Second",
+                          "name": "Average Bytes per Second",
                           "value": 16000,
                           "unit": "bytes/s",
                           "offset": 316,
@@ -464,7 +464,7 @@
                           "length": 2
                         },
                         {
-                          "name": "Bits Per Sample",
+                          "name": "Bits per Sample",
                           "value": 16,
                           "unit": "bits",
                           "offset": 322,
@@ -729,7 +729,7 @@
                     },
                     {
                       "name": "Command",
-                      "value": "URL: http://example.invalid/ at 1000 ms",
+                      "value": "URL: http://example.invalid/ at 1,000 ms",
                       "offset": 594,
                       "length": 56,
                       "children": [
@@ -763,7 +763,7 @@
                     },
                     {
                       "name": "Command",
-                      "value": "FILENAME: next.asf at 2000 ms",
+                      "value": "FILENAME: next.asf at 2,000 ms",
                       "offset": 650,
                       "length": 26,
                       "children": [
@@ -1254,7 +1254,7 @@
                     },
                     {
                       "name": "Bitrate Record",
-                      "value": "stream 1: 16000 bps",
+                      "value": "stream 1: 16,000 bps",
                       "offset": 1082,
                       "length": 6,
                       "children": [
@@ -1295,7 +1295,7 @@
                     },
                     {
                       "name": "Bitrate Record",
-                      "value": "stream 2: 16000 bps",
+                      "value": "stream 2: 16,000 bps",
                       "offset": 1088,
                       "length": 6,
                       "children": [

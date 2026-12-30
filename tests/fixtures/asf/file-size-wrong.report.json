@@ -292,14 +292,14 @@
                           "length": 2
                         },
                         {
-                          "name": "Samples Per Second",
+                          "name": "Samples per Second",
                           "value": 8000,
                           "unit": "Hz",
                           "offset": 216,
                           "length": 4
                         },
                         {
-                          "name": "Average Bytes Per Second",
+                          "name": "Average Bytes per Second",
                           "value": 16000,
                           "unit": "bytes/s",
                           "offset": 220,
@@ -313,7 +313,7 @@
                           "length": 2
                         },
                         {
-                          "name": "Bits Per Sample",
+                          "name": "Bits per Sample",
                           "value": 16,
                           "unit": "bits",
                           "offset": 226,
@@ -1127,7 +1127,7 @@
                           "length": 306
                         },
                         {
-                          "name": "Bits Per Sample",
+                          "name": "Bits per Sample",
                           "value": 16,
                           "unit": "bits",
                           "offset": 276,
@@ -1193,7 +1193,7 @@
       {
         "severity": "Warning",
         "code": "asf.file-size",
-        "message": "The File Properties Object gives the file size as 1000 bytes, but the file holds 582.",
+        "message": "The File Properties Object gives the file size as 1,000 bytes, but the file holds 582.",
         "offset": 70,
         "length": 8,
         "path": [

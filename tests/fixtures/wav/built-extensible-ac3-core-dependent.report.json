@@ -39,7 +39,7 @@
             },
             {
               "name": "Format Chunk",
-              "value": "AC-3, 4 channels, 48000 Hz",
+              "value": "AC-3, 4 channels, 48,000 Hz",
               "offset": 12,
               "length": 48,
               "children": [
@@ -70,14 +70,14 @@
                   "length": 2
                 },
                 {
-                  "name": "Samples Per Second",
+                  "name": "Samples per Second",
                   "value": 48000,
                   "unit": "Hz",
                   "offset": 24,
                   "length": 4
                 },
                 {
-                  "name": "Average Bytes Per Second",
+                  "name": "Average Bytes per Second",
                   "value": 0,
                   "unit": "bytes/s",
                   "offset": 28,
@@ -91,7 +91,7 @@
                   "length": 2
                 },
                 {
-                  "name": "Bits Per Sample",
+                  "name": "Bits per Sample",
                   "value": 0,
                   "unit": "bits",
                   "offset": 34,
@@ -105,7 +105,7 @@
                   "length": 2
                 },
                 {
-                  "name": "Samples Per Block",
+                  "name": "Samples per Block",
                   "value": 0,
                   "unit": "samples",
                   "offset": 38,
@@ -299,7 +299,7 @@
                           "length": 1088
                         },
                         {
-                          "name": "Frames With Compression Gain",
+                          "name": "Frames with Compression Gain",
                           "value": 1,
                           "unit": "frames",
                           "offset": 80,
@@ -327,28 +327,28 @@
                           "length": 1088
                         },
                         {
-                          "name": "Blocks With Block Switching",
+                          "name": "Blocks with Block Switching",
                           "value": 4,
                           "unit": "blocks",
                           "offset": 80,
                           "length": 1088
                         },
                         {
-                          "name": "Blocks With Dynamic Range Gain",
+                          "name": "Blocks with Dynamic Range Gain",
                           "value": 0,
                           "unit": "blocks",
                           "offset": 80,
                           "length": 1088
                         },
                         {
-                          "name": "Blocks With Coupling",
+                          "name": "Blocks with Coupling",
                           "value": 2,
                           "unit": "blocks",
                           "offset": 80,
                           "length": 1088
                         },
                         {
-                          "name": "Blocks With Rematrixing",
+                          "name": "Blocks with Rematrixing",
                           "value": 12,
                           "unit": "blocks",
                           "offset": 80,
@@ -361,7 +361,7 @@
                           "length": 1088
                         },
                         {
-                          "name": "Blocks With Delta Bit Allocation",
+                          "name": "Blocks with Delta Bit Allocation",
                           "value": 0,
                           "unit": "blocks",
                           "offset": 80,
@@ -550,7 +550,7 @@
                           "length": 768
                         },
                         {
-                          "name": "Frames With Compression Gain",
+                          "name": "Frames with Compression Gain",
                           "value": 0,
                           "unit": "frames",
                           "offset": 1168,
@@ -578,28 +578,28 @@
                           "length": 768
                         },
                         {
-                          "name": "Blocks With Block Switching",
+                          "name": "Blocks with Block Switching",
                           "value": 4,
                           "unit": "blocks",
                           "offset": 1168,
                           "length": 768
                         },
                         {
-                          "name": "Blocks With Dynamic Range Gain",
+                          "name": "Blocks with Dynamic Range Gain",
                           "value": 0,
                           "unit": "blocks",
                           "offset": 1168,
                           "length": 768
                         },
                         {
-                          "name": "Blocks With Coupling",
+                          "name": "Blocks with Coupling",
                           "value": 0,
                           "unit": "blocks",
                           "offset": 1168,
                           "length": 768
                         },
                         {
-                          "name": "Blocks With Rematrixing",
+                          "name": "Blocks with Rematrixing",
                           "value": 4,
                           "unit": "blocks",
                           "offset": 1168,
@@ -612,7 +612,7 @@
                           "length": 768
                         },
                         {
-                          "name": "Blocks With Delta Bit Allocation",
+                          "name": "Blocks with Delta Bit Allocation",
                           "value": 0,
                           "unit": "blocks",
                           "offset": 1168,
@@ -808,7 +808,7 @@
                           "length": 2176
                         },
                         {
-                          "name": "Frames With Compression Gain",
+                          "name": "Frames with Compression Gain",
                           "value": 2,
                           "unit": "frames",
                           "offset": 1936,
@@ -836,28 +836,28 @@
                           "length": 2176
                         },
                         {
-                          "name": "Blocks With Block Switching",
+                          "name": "Blocks with Block Switching",
                           "value": 12,
                           "unit": "blocks",
                           "offset": 1936,
                           "length": 2176
                         },
                         {
-                          "name": "Blocks With Dynamic Range Gain",
+                          "name": "Blocks with Dynamic Range Gain",
                           "value": 0,
                           "unit": "blocks",
                           "offset": 1936,
                           "length": 2176
                         },
                         {
-                          "name": "Blocks With Coupling",
+                          "name": "Blocks with Coupling",
                           "value": 6,
                           "unit": "blocks",
                           "offset": 1936,
                           "length": 2176
                         },
                         {
-                          "name": "Blocks With Rematrixing",
+                          "name": "Blocks with Rematrixing",
                           "value": 15,
                           "unit": "blocks",
                           "offset": 1936,
@@ -870,7 +870,7 @@
                           "length": 2176
                         },
                         {
-                          "name": "Blocks With Delta Bit Allocation",
+                          "name": "Blocks with Delta Bit Allocation",
                           "value": 0,
                           "unit": "blocks",
                           "offset": 1936,
@@ -10551,7 +10551,7 @@
         ],
         "categorySeries": [
           {
-            "name": "Blocks With Block Switching",
+            "name": "Blocks with Block Switching",
             "concept": "blockSwitching",
             "valueLabel": "block",
             "categories": [
@@ -10595,7 +10595,7 @@
             ]
           },
           {
-            "name": "Blocks With Coupling",
+            "name": "Blocks with Coupling",
             "concept": "stereoCoding",
             "valueLabel": "block",
             "categories": [
@@ -10631,7 +10631,7 @@
             ]
           },
           {
-            "name": "Blocks With Rematrixing",
+            "name": "Blocks with Rematrixing",
             "concept": "stereoCoding",
             "valueLabel": "block",
             "categories": [
@@ -10786,7 +10786,7 @@
         ],
         "categorySeries": [
           {
-            "name": "Blocks With Block Switching",
+            "name": "Blocks with Block Switching",
             "concept": "blockSwitching",
             "valueLabel": "block",
             "valuesPerUnit": 6,
@@ -10825,7 +10825,7 @@
             ]
           },
           {
-            "name": "Blocks With Coupling",
+            "name": "Blocks with Coupling",
             "concept": "stereoCoding",
             "valueLabel": "block",
             "valuesPerUnit": 6,
@@ -10852,7 +10852,7 @@
             ]
           },
           {
-            "name": "Blocks With Rematrixing",
+            "name": "Blocks with Rematrixing",
             "concept": "stereoCoding",
             "valueLabel": "block",
             "valuesPerUnit": 6,
@@ -11030,7 +11030,7 @@
         ],
         "categorySeries": [
           {
-            "name": "Blocks With Block Switching",
+            "name": "Blocks with Block Switching",
             "concept": "blockSwitching",
             "valueLabel": "block",
             "categories": [
@@ -11070,7 +11070,7 @@
             ]
           },
           {
-            "name": "Blocks With Coupling",
+            "name": "Blocks with Coupling",
             "concept": "stereoCoding",
             "valueLabel": "block",
             "categories": [
@@ -11106,7 +11106,7 @@
             ]
           },
           {
-            "name": "Blocks With Rematrixing",
+            "name": "Blocks with Rematrixing",
             "concept": "stereoCoding",
             "valueLabel": "block",
             "categories": [
@@ -11156,7 +11156,7 @@
       {
         "severity": "Info",
         "code": "ac-3.stream-changed",
-        "message": "The stream changes at 0x490 from AC-3, 48000 Hz, 2/0, dependent substream 0 (channel map 0x0200, 2/0) to AC-3, 48000 Hz, 2/0; the streams change 2 times in the file.",
+        "message": "The stream changes at 0x490 from AC-3, 48,000 Hz, 2/0, dependent substream 0 (channel map 0x0200, 2/0) to AC-3, 48,000 Hz, 2/0; the streams change 2 times in the file.",
         "offset": 1168,
         "length": 768,
         "path": [

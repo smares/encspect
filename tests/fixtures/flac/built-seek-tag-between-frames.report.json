@@ -78,7 +78,7 @@
             },
             {
               "name": "SEEK",
-              "value": "next tag at least 14623 bytes after this one",
+              "value": "next tag at least 14,623 bytes after this one",
               "offset": 10,
               "length": 14,
               "children": [
@@ -294,7 +294,7 @@
                   "bitLength": 3
                 },
                 {
-                  "name": "Bits Per Sample",
+                  "name": "Bits per Sample",
                   "value": 16,
                   "unit": "bits",
                   "offset": 44,
@@ -312,7 +312,7 @@
                   "bitLength": 36
                 },
                 {
-                  "name": "MD5 Signature",
+                  "name": "MD5 Checksum",
                   "value": "6339e0d8d1e5dc3bc3b480ecfe393edb",
                   "offset": 50,
                   "length": 16
@@ -602,7 +602,7 @@
                   "length": 14623
                 },
                 {
-                  "name": "Bits Per Sample",
+                  "name": "Bits per Sample",
                   "value": 16,
                   "unit": "bits",
                   "offset": 24,
@@ -696,7 +696,7 @@
                   "length": 14623
                 },
                 {
-                  "name": "Subframes With Wasted Bits",
+                  "name": "Subframes with Wasted Bits",
                   "value": "0 subframes (0.0%)",
                   "offset": 24,
                   "length": 14623
@@ -717,7 +717,7 @@
                   ]
                 },
                 {
-                  "name": "Rice With 5-Bit Parameters",
+                  "name": "Rice with 5-Bit Parameters",
                   "value": "0 subframes (0.0%)",
                   "offset": 24,
                   "length": 14623
@@ -744,7 +744,7 @@
                   "length": 14623
                 },
                 {
-                  "name": "MD5 Signature",
+                  "name": "MD5 Checksum",
                   "value": "6339e0d8d1e5dc3bc3b480ecfe393edb",
                   "offset": 24,
                   "length": 14623
@@ -2141,7 +2141,7 @@
             ]
           },
           {
-            "name": "Rice With 5-Bit Parameters",
+            "name": "Rice with 5-Bit Parameters",
             "valueLabel": "subframe",
             "categories": [
               {
@@ -2169,7 +2169,7 @@
             ]
           },
           {
-            "name": "Subframes With Wasted Bits",
+            "name": "Subframes with Wasted Bits",
             "valueLabel": "subframe",
             "categories": [
               {
@@ -2203,7 +2203,7 @@
       {
         "severity": "Warning",
         "code": "flac.total-samples-mismatch",
-        "message": "STREAMINFO says the stream holds 24000 samples, but its frames hold 8192, 15808 fewer.",
+        "message": "STREAMINFO says the stream holds 24,000 samples, but its frames hold 8,192, 15,808 fewer.",
         "offset": 24,
         "length": 14623,
         "path": [
@@ -2214,7 +2214,7 @@
       {
         "severity": "Warning",
         "code": "flac.data-after-tag",
-        "message": "37327 bytes at 0x3951 follow an ID3v2 tag inside the FLAC data, which breaks the chain of frames; they are not read.",
+        "message": "37,327 bytes at 0x3951 follow an ID3v2 tag inside the FLAC data, which breaks the chain of frames; they are not read.",
         "offset": 14673,
         "length": 37327,
         "path": [

@@ -664,7 +664,7 @@
                                 },
                                 {
                                   "name": "Replicated Range",
-                                  "value": "5625 to 19500 Hz",
+                                  "value": "5,625 to 19,500 Hz",
                                   "offset": 44,
                                   "length": 3728,
                                   "children": [
@@ -852,7 +852,7 @@
                               ]
                             },
                             {
-                              "name": "Units With DRC Gain",
+                              "name": "Units with DRC Gain",
                               "value": 18,
                               "unit": "access units",
                               "offset": 44,
@@ -932,7 +932,7 @@
                                     },
                                     {
                                       "name": "Pre-Roll Configuration",
-                                      "value": "48000 Hz, 4 elements",
+                                      "value": "48,000 Hz, 4 elements",
                                       "offset": 49,
                                       "length": 78,
                                       "bitOffset": 3,
@@ -6510,7 +6510,7 @@
                     },
                     {
                       "name": "Duration",
-                      "value": "72000 (1.500 s)",
+                      "value": "72,000 (1.500 s)",
                       "offset": 3804,
                       "length": 4
                     },
@@ -6619,7 +6619,7 @@
                         },
                         {
                           "name": "Duration",
-                          "value": "72000 (1.500 s)",
+                          "value": "72,000 (1.500 s)",
                           "offset": 3924,
                           "length": 4
                         },
@@ -6725,7 +6725,7 @@
                               "children": [
                                 {
                                   "name": "Segment Duration",
-                                  "value": "72000 (1.500 s)",
+                                  "value": "72,000 (1.500 s)",
                                   "offset": 4012,
                                   "length": 4
                                 },
@@ -6819,7 +6819,7 @@
                             },
                             {
                               "name": "Duration",
-                              "value": "72000 (1.500 s)",
+                              "value": "72,000 (1.500 s)",
                               "offset": 4056,
                               "length": 4
                             },
@@ -7349,7 +7349,7 @@
                                                             },
                                                             {
                                                               "name": "UsacConfig",
-                                                              "value": "48000 Hz, 4096 samples per frame",
+                                                              "value": "48,000 Hz, 4,096 samples per frame",
                                                               "offset": 4274,
                                                               "length": 77,
                                                               "bitOffset": 3,
@@ -7366,7 +7366,7 @@
                                                                 },
                                                                 {
                                                                   "name": "Core SBR Frame Length Index",
-                                                                  "value": "4 (1024 core samples, 4:1 SBR, 4096 output samples)",
+                                                                  "value": "4 (1,024 core samples, 4:1 SBR, 4,096 output samples)",
                                                                   "offset": 4275,
                                                                   "length": 1,
                                                                   "bitOffset": 0,
@@ -8874,7 +8874,7 @@
                                 },
                                 {
                                   "name": "stts",
-                                  "value": "18 samples, 72000 (1.500 s)",
+                                  "value": "18 samples, 72,000 (1.500 s)",
                                   "offset": 4357,
                                   "length": 32,
                                   "children": [
@@ -8911,7 +8911,7 @@
                                     },
                                     {
                                       "name": "Entry",
-                                      "value": "17 × 4096",
+                                      "value": "17 × 4,096",
                                       "offset": 4373,
                                       "length": 8,
                                       "children": [
@@ -8931,7 +8931,7 @@
                                     },
                                     {
                                       "name": "Entry",
-                                      "value": "1 × 2368",
+                                      "value": "1 × 2,368",
                                       "offset": 4381,
                                       "length": 8,
                                       "children": [
@@ -9047,7 +9047,7 @@
                                           "length": 4
                                         },
                                         {
-                                          "name": "Samples Per Chunk",
+                                          "name": "Samples per Chunk",
                                           "value": 18,
                                           "offset": 4429,
                                           "length": 4

@@ -363,7 +363,7 @@
                             },
                             {
                               "name": "Duration",
-                              "value": "20480 (0.464 s)",
+                              "value": "20,480 (0.464 s)",
                               "offset": 276,
                               "length": 4
                             },
@@ -991,7 +991,7 @@
                                 },
                                 {
                                   "name": "stts",
-                                  "value": "4294967280 samples, 4398046494720 (99728945.459 s)",
+                                  "value": "4,294,967,280 samples, 4,398,046,494,720 (99,728,945.459 s)",
                                   "offset": 503,
                                   "length": 24,
                                   "children": [
@@ -1028,7 +1028,7 @@
                                     },
                                     {
                                       "name": "Entry",
-                                      "value": "4294967280 × 1024",
+                                      "value": "4,294,967,280 × 1,024",
                                       "offset": 519,
                                       "length": 8,
                                       "children": [
@@ -1098,7 +1098,7 @@
                                           "length": 4
                                         },
                                         {
-                                          "name": "Samples Per Chunk",
+                                          "name": "Samples per Chunk",
                                           "value": 10,
                                           "offset": 547,
                                           "length": 4
@@ -8729,7 +8729,7 @@
       {
         "severity": "Warning",
         "code": "mp4.duration-mismatch",
-        "message": "The mdhd box of track 1 gives a duration of 20480 (0.464 s), but its samples' durations in stts add up to 4398046494720 (99728945.459 s).",
+        "message": "The mdhd box of track 1 gives a duration of 20,480 (0.464 s), but its samples' durations in stts add up to 4,398,046,494,720 (99,728,945.459 s).",
         "offset": 252,
         "length": 32,
         "path": [
@@ -8744,7 +8744,7 @@
       {
         "severity": "Warning",
         "code": "mp4.sample-count-mismatch",
-        "message": "The stts box of track 1 gives durations to 4294967280 samples, its stsz box sizes 20.",
+        "message": "The stts box of track 1 gives durations to 4,294,967,280 samples, its stsz box sizes 20.",
         "offset": 503,
         "length": 24,
         "path": [
@@ -8761,7 +8761,7 @@
       {
         "severity": "Warning",
         "code": "mp4.entries-exceed-box",
-        "message": "The stsz box at 0x22B declares 4294967280 sample sizes, but holds room for 20.",
+        "message": "The stsz box at 0x22B declares 4,294,967,280 sample sizes, but holds room for 20.",
         "offset": 555,
         "length": 100,
         "path": [

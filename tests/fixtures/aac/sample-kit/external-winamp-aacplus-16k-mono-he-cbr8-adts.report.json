@@ -340,7 +340,7 @@
                 },
                 {
                   "name": "Evidence",
-                  "value": "Syncsafe size of 2038 bytes",
+                  "value": "Syncsafe size of 2,038 bytes",
                   "offset": 6,
                   "length": 4
                 },
@@ -1087,13 +1087,13 @@
                     },
                     {
                       "name": "Start Frequency",
-                      "value": "7 (QMF band 23, about 2875 Hz)",
+                      "value": "7 (QMF band 23, about 2,875 Hz)",
                       "offset": 2048,
                       "length": 10496
                     },
                     {
                       "name": "Stop Frequency",
-                      "value": "11 (QMF band 60, about 7500 Hz)",
+                      "value": "11 (QMF band 60, about 7,500 Hz)",
                       "offset": 2048,
                       "length": 10496
                     },
@@ -1111,7 +1111,7 @@
                     },
                     {
                       "name": "Replicated Range",
-                      "value": "2875 to 7500 Hz",
+                      "value": "2,875 to 7,500 Hz",
                       "offset": 2048,
                       "length": 10496,
                       "children": [
@@ -1175,13 +1175,13 @@
                 },
                 {
                   "name": "Fill Elements",
-                  "value": "103 elements, 2546 bytes",
+                  "value": "103 elements, 2,546 bytes",
                   "offset": 2048,
                   "length": 10496,
                   "children": [
                     {
                       "name": "EXT_FILL",
-                      "value": "21 payloads, 1981 bytes",
+                      "value": "21 payloads, 1,981 bytes",
                       "offset": 2048,
                       "length": 10496
                     },
@@ -41637,7 +41637,7 @@
       {
         "severity": "Info",
         "code": "aac.implicit-sbr",
-        "message": "ADTS cannot signal SBR or PS explicitly, but 82 of 82 raw data blocks hold SBR data: the stream is HE-AAC, signaled only implicitly, with an output rate of 16000 Hz. Decoders without SBR play the AAC LC core at 8000 Hz.",
+        "message": "ADTS cannot signal SBR or PS explicitly, but 82 of 82 raw data blocks hold SBR data: the stream is HE-AAC, signaled only implicitly, with an output rate of 16,000 Hz. Decoders without SBR play the AAC LC core at 8,000 Hz.",
         "offset": 2048,
         "length": 128,
         "path": [

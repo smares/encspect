@@ -200,7 +200,7 @@
                   "length": 8657
                 },
                 {
-                  "name": "Bits Per Sample",
+                  "name": "Bits per Sample",
                   "value": 16,
                   "unit": "bits",
                   "offset": 0,
@@ -707,7 +707,7 @@
           {
             "severity": "Warning",
             "code": "optimfrog.block-cut",
-            "message": "The data ends inside the CORR block at 0x0, which states 12294 bytes; 12291 of them are there. The block is read as far as it goes, and a cut data block's CRC-32 is not compared.",
+            "message": "The data ends inside the CORR block at 0x0, which states 12,294 bytes; 12,291 of them are there. The block is read as far as it goes, and a cut data block's CRC-32 is not compared.",
             "offset": 0,
             "length": 12299,
             "path": [

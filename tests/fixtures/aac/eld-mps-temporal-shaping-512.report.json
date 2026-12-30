@@ -134,7 +134,7 @@
                     },
                     {
                       "name": "Duration",
-                      "value": "12288 (0.512 s)",
+                      "value": "12,288 (0.512 s)",
                       "offset": 56,
                       "length": 4
                     },
@@ -243,7 +243,7 @@
                         },
                         {
                           "name": "Duration",
-                          "value": "12288 (0.512 s)",
+                          "value": "12,288 (0.512 s)",
                           "offset": 176,
                           "length": 4
                         },
@@ -357,7 +357,7 @@
                             },
                             {
                               "name": "Duration",
-                              "value": "12288 (0.512 s)",
+                              "value": "12,288 (0.512 s)",
                               "offset": 272,
                               "length": 4
                             },
@@ -954,7 +954,7 @@
                                                                   "children": [
                                                                     {
                                                                       "name": "Sampling Frequency Index",
-                                                                      "value": "6 (24000 Hz)",
+                                                                      "value": "6 (24,000 Hz)",
                                                                       "offset": 492,
                                                                       "length": 1,
                                                                       "bitOffset": 0,
@@ -1086,7 +1086,7 @@
                                 },
                                 {
                                   "name": "stts",
-                                  "value": "24 samples, 12288 (0.512 s)",
+                                  "value": "24 samples, 12,288 (0.512 s)",
                                   "offset": 503,
                                   "length": 24,
                                   "children": [
@@ -1193,7 +1193,7 @@
                                           "length": 4
                                         },
                                         {
-                                          "name": "Samples Per Chunk",
+                                          "name": "Samples per Chunk",
                                           "value": 24,
                                           "offset": 547,
                                           "length": 4

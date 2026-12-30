@@ -612,7 +612,7 @@
                     },
                     {
                       "name": "SBR Data Rate",
-                      "value": "4272 bit/s (12.5% of the stream's bits)",
+                      "value": "4,272 bit/s (12.5% of the stream's bits)",
                       "offset": 0,
                       "length": 4977
                     },
@@ -748,13 +748,13 @@
                     },
                     {
                       "name": "Start Frequency",
-                      "value": "13 (QMF band 25, about 8613 Hz)",
+                      "value": "13 (QMF band 25, about 8,613 Hz)",
                       "offset": 0,
                       "length": 4977
                     },
                     {
                       "name": "Stop Frequency",
-                      "value": "11 (QMF band 55, about 18949 Hz)",
+                      "value": "11 (QMF band 55, about 18,949 Hz)",
                       "offset": 0,
                       "length": 4977
                     },
@@ -772,7 +772,7 @@
                     },
                     {
                       "name": "Replicated Range",
-                      "value": "8613 to 18949 Hz",
+                      "value": "8,613 to 18,949 Hz",
                       "offset": 0,
                       "length": 4977,
                       "children": [
@@ -21826,7 +21826,7 @@
       {
         "severity": "Info",
         "code": "aac.implicit-sbr",
-        "message": "ADTS cannot signal SBR or PS explicitly, but 25 of 25 raw data blocks hold SBR data, and 25 carry the parametric stereo extension: the stream is HE-AAC v2, signaled only implicitly, with an output rate of 44100 Hz. Decoders without SBR play the AAC LC core at 22050 Hz.",
+        "message": "ADTS cannot signal SBR or PS explicitly, but 25 of 25 raw data blocks hold SBR data, and 25 carry the parametric stereo extension: the stream is HE-AAC v2, signaled only implicitly, with an output rate of 44,100 Hz. Decoders without SBR play the AAC LC core at 22,050 Hz.",
         "offset": 0,
         "length": 134,
         "path": [

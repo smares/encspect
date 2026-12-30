@@ -92,13 +92,13 @@
                   "length": 17020,
                   "children": [
                     {
-                      "name": "1024 to 1055 kbps",
+                      "name": "1,024 to 1,055 kbps",
                       "value": "1 frame (33.3%)",
                       "offset": 0,
                       "length": 17020
                     },
                     {
-                      "name": "1056 to 1087 kbps",
+                      "name": "1,056 to 1,087 kbps",
                       "value": "2 frames (66.7%)",
                       "offset": 0,
                       "length": 17020
@@ -148,7 +148,7 @@
                   "length": 17020
                 },
                 {
-                  "name": "Subframes With Block Switching",
+                  "name": "Subframes with Block Switching",
                   "value": 9,
                   "unit": "subframes",
                   "offset": 0,
@@ -215,7 +215,7 @@
                   "length": 17020
                 },
                 {
-                  "name": "Frames With Extension",
+                  "name": "Frames with Extension",
                   "value": 0,
                   "unit": "frames",
                   "offset": 0,
@@ -245,21 +245,21 @@
                   ]
                 },
                 {
-                  "name": "Frames With Dynamic Range Coefficients",
+                  "name": "Frames with Dynamic Range Coefficients",
                   "value": 3,
                   "unit": "frames",
                   "offset": 0,
                   "length": 17020
                 },
                 {
-                  "name": "Frames With Time Stamps",
+                  "name": "Frames with Time Stamps",
                   "value": 0,
                   "unit": "frames",
                   "offset": 0,
                   "length": 17020
                 },
                 {
-                  "name": "Frames With Auxiliary Data",
+                  "name": "Frames with Auxiliary Data",
                   "value": 0,
                   "unit": "frames",
                   "offset": 0,
@@ -316,13 +316,13 @@
             {
               "name": "Frame",
               "kind": "Frame",
-              "value": "3/2 + LFE, 5700 bytes",
+              "value": "3/2 + LFE, 5,700 bytes",
               "offset": 0,
               "length": 5700,
               "children": [
                 {
                   "name": "Core Substream",
-                  "value": "3/2 + LFE, 48000 Hz",
+                  "value": "3/2 + LFE, 48,000 Hz",
                   "offset": 0,
                   "length": 5700,
                   "children": [
@@ -1799,13 +1799,13 @@
             {
               "name": "Frame",
               "kind": "Frame",
-              "value": "3/2 + LFE, 5540 bytes",
+              "value": "3/2 + LFE, 5,540 bytes",
               "offset": 5700,
               "length": 5540,
               "children": [
                 {
                   "name": "Core Substream",
-                  "value": "3/2 + LFE, 48000 Hz",
+                  "value": "3/2 + LFE, 48,000 Hz",
                   "offset": 5700,
                   "length": 5540,
                   "children": [
@@ -3282,13 +3282,13 @@
             {
               "name": "Frame",
               "kind": "Frame",
-              "value": "3/2 + LFE, 5780 bytes",
+              "value": "3/2 + LFE, 5,780 bytes",
               "offset": 11240,
               "length": 5780,
               "children": [
                 {
                   "name": "Core Substream",
-                  "value": "3/2 + LFE, 48000 Hz",
+                  "value": "3/2 + LFE, 48,000 Hz",
                   "offset": 11240,
                   "length": 5780,
                   "children": [
@@ -4928,7 +4928,7 @@
             ]
           },
           {
-            "name": "Subframes With Block Switching",
+            "name": "Subframes with Block Switching",
             "concept": "blockSwitching",
             "valueLabel": "subframe",
             "categories": [

@@ -173,7 +173,7 @@
             },
             {
               "name": "SEEK",
-              "value": "next tag at least 13120 bytes after this one",
+              "value": "next tag at least 13,120 bytes after this one",
               "offset": 28,
               "length": 14,
               "children": [
@@ -679,13 +679,13 @@
                   "length": 13120,
                   "children": [
                     {
-                      "name": "Mid/Side",
+                      "name": "Mid/side stereo",
                       "value": "68 subbands (29.2%)",
                       "offset": 42,
                       "length": 13120
                     },
                     {
-                      "name": "Left/Right",
+                      "name": "Left/right stereo",
                       "value": "165 subbands (70.8%)",
                       "offset": 42,
                       "length": 13120
@@ -704,7 +704,7 @@
             {
               "name": "Frame",
               "kind": "Frame",
-              "value": "13893 bits, 25 subbands, 22 mid/side",
+              "value": "13,893 bits, 25 subbands, 22 mid/side",
               "offset": 66,
               "length": 1744,
               "ranges": [
@@ -815,7 +815,7 @@
             {
               "name": "Frame",
               "kind": "Frame",
-              "value": "2379 bits, 5 subbands, 1 mid/side",
+              "value": "2,379 bits, 5 subbands, 1 mid/side",
               "offset": 1806,
               "length": 300,
               "children": [
@@ -896,7 +896,7 @@
             {
               "name": "Frame",
               "kind": "Frame",
-              "value": "2493 bits, 6 subbands, 1 mid/side",
+              "value": "2,493 bits, 6 subbands, 1 mid/side",
               "offset": 2106,
               "length": 316,
               "ranges": [
@@ -1003,7 +1003,7 @@
             {
               "name": "Frame",
               "kind": "Frame",
-              "value": "2427 bits, 7 subbands, 1 mid/side",
+              "value": "2,427 bits, 7 subbands, 1 mid/side",
               "offset": 2418,
               "length": 308,
               "ranges": [
@@ -1064,7 +1064,7 @@
             {
               "name": "Frame",
               "kind": "Frame",
-              "value": "2472 bits, 6 subbands, 1 mid/side",
+              "value": "2,472 bits, 6 subbands, 1 mid/side",
               "offset": 2726,
               "length": 312,
               "children": [
@@ -1145,7 +1145,7 @@
             {
               "name": "Frame",
               "kind": "Frame",
-              "value": "2503 bits, 7 subbands, 1 mid/side",
+              "value": "2,503 bits, 7 subbands, 1 mid/side",
               "offset": 3034,
               "length": 320,
               "ranges": [
@@ -1266,7 +1266,7 @@
             {
               "name": "Frame",
               "kind": "Frame",
-              "value": "2413 bits, 7 subbands, 1 mid/side",
+              "value": "2,413 bits, 7 subbands, 1 mid/side",
               "offset": 3350,
               "length": 308,
               "ranges": [
@@ -1387,7 +1387,7 @@
             {
               "name": "Frame",
               "kind": "Frame",
-              "value": "2323 bits, 7 subbands, 2 mid/side",
+              "value": "2,323 bits, 7 subbands, 2 mid/side",
               "offset": 3654,
               "length": 296,
               "ranges": [
@@ -1488,7 +1488,7 @@
             {
               "name": "Frame",
               "kind": "Frame",
-              "value": "2020 bits, 7 subbands, 1 mid/side",
+              "value": "2,020 bits, 7 subbands, 1 mid/side",
               "offset": 3946,
               "length": 260,
               "ranges": [
@@ -1609,7 +1609,7 @@
             {
               "name": "Frame",
               "kind": "Frame",
-              "value": "1627 bits, 6 subbands, 1 mid/side",
+              "value": "1,627 bits, 6 subbands, 1 mid/side",
               "offset": 4202,
               "length": 212,
               "ranges": [
@@ -1730,7 +1730,7 @@
             {
               "name": "Frame",
               "kind": "Frame",
-              "value": "1903 bits, 6 subbands, 3 mid/side",
+              "value": "1,903 bits, 6 subbands, 3 mid/side",
               "offset": 4410,
               "length": 244,
               "ranges": [
@@ -1837,7 +1837,7 @@
             {
               "name": "Frame",
               "kind": "Frame",
-              "value": "2189 bits, 5 subbands, 1 mid/side",
+              "value": "2,189 bits, 5 subbands, 1 mid/side",
               "offset": 4650,
               "length": 280,
               "ranges": [
@@ -1948,7 +1948,7 @@
             {
               "name": "Frame",
               "kind": "Frame",
-              "value": "2393 bits, 7 subbands, 1 mid/side",
+              "value": "2,393 bits, 7 subbands, 1 mid/side",
               "offset": 4926,
               "length": 304,
               "ranges": [
@@ -2059,7 +2059,7 @@
             {
               "name": "Frame",
               "kind": "Frame",
-              "value": "2521 bits, 7 subbands, 1 mid/side",
+              "value": "2,521 bits, 7 subbands, 1 mid/side",
               "offset": 5226,
               "length": 324,
               "ranges": [
@@ -2180,7 +2180,7 @@
             {
               "name": "Frame",
               "kind": "Frame",
-              "value": "2327 bits, 5 subbands, 1 mid/side",
+              "value": "2,327 bits, 5 subbands, 1 mid/side",
               "offset": 5546,
               "length": 296,
               "ranges": [
@@ -2287,7 +2287,7 @@
             {
               "name": "Frame",
               "kind": "Frame",
-              "value": "2452 bits, 6 subbands, 1 mid/side",
+              "value": "2,452 bits, 6 subbands, 1 mid/side",
               "offset": 5838,
               "length": 312,
               "ranges": [
@@ -2392,7 +2392,7 @@
             {
               "name": "Frame",
               "kind": "Frame",
-              "value": "2366 bits, 5 subbands, 1 mid/side",
+              "value": "2,366 bits, 5 subbands, 1 mid/side",
               "offset": 6146,
               "length": 304,
               "ranges": [
@@ -2513,7 +2513,7 @@
             {
               "name": "Frame",
               "kind": "Frame",
-              "value": "2364 bits, 5 subbands, 1 mid/side",
+              "value": "2,364 bits, 5 subbands, 1 mid/side",
               "offset": 6446,
               "length": 300,
               "ranges": [
@@ -2604,7 +2604,7 @@
             {
               "name": "Frame",
               "kind": "Frame",
-              "value": "2215 bits, 5 subbands, 1 mid/side",
+              "value": "2,215 bits, 5 subbands, 1 mid/side",
               "offset": 6742,
               "length": 284,
               "ranges": [
@@ -2725,7 +2725,7 @@
             {
               "name": "Frame",
               "kind": "Frame",
-              "value": "2384 bits, 7 subbands, 3 mid/side",
+              "value": "2,384 bits, 7 subbands, 3 mid/side",
               "offset": 7022,
               "length": 304,
               "ranges": [
@@ -2846,7 +2846,7 @@
             {
               "name": "Frame",
               "kind": "Frame",
-              "value": "1971 bits, 5 subbands, 1 mid/side",
+              "value": "1,971 bits, 5 subbands, 1 mid/side",
               "offset": 7322,
               "length": 252,
               "ranges": [
@@ -2947,7 +2947,7 @@
             {
               "name": "Frame",
               "kind": "Frame",
-              "value": "1951 bits, 5 subbands, 1 mid/side",
+              "value": "1,951 bits, 5 subbands, 1 mid/side",
               "offset": 7570,
               "length": 252,
               "ranges": [
@@ -3068,7 +3068,7 @@
             {
               "name": "Frame",
               "kind": "Frame",
-              "value": "1430 bits, 5 subbands, 2 mid/side",
+              "value": "1,430 bits, 5 subbands, 2 mid/side",
               "offset": 7818,
               "length": 184,
               "ranges": [
@@ -3129,7 +3129,7 @@
             {
               "name": "Frame",
               "kind": "Frame",
-              "value": "1853 bits, 5 subbands, 1 mid/side",
+              "value": "1,853 bits, 5 subbands, 1 mid/side",
               "offset": 7998,
               "length": 240,
               "ranges": [
@@ -3250,7 +3250,7 @@
             {
               "name": "Frame",
               "kind": "Frame",
-              "value": "2137 bits, 5 subbands, 2 mid/side",
+              "value": "2,137 bits, 5 subbands, 2 mid/side",
               "offset": 8234,
               "length": 272,
               "ranges": [
@@ -3311,7 +3311,7 @@
             {
               "name": "Frame",
               "kind": "Frame",
-              "value": "2124 bits, 5 subbands, 1 mid/side",
+              "value": "2,124 bits, 5 subbands, 1 mid/side",
               "offset": 8502,
               "length": 272,
               "ranges": [
@@ -3412,7 +3412,7 @@
             {
               "name": "Frame",
               "kind": "Frame",
-              "value": "2253 bits, 5 subbands, 1 mid/side",
+              "value": "2,253 bits, 5 subbands, 1 mid/side",
               "offset": 8770,
               "length": 288,
               "ranges": [
@@ -3513,7 +3513,7 @@
             {
               "name": "Frame",
               "kind": "Frame",
-              "value": "2336 bits, 5 subbands, 1 mid/side",
+              "value": "2,336 bits, 5 subbands, 1 mid/side",
               "offset": 9054,
               "length": 300,
               "ranges": [
@@ -3634,7 +3634,7 @@
             {
               "name": "Frame",
               "kind": "Frame",
-              "value": "2363 bits, 5 subbands, 1 mid/side",
+              "value": "2,363 bits, 5 subbands, 1 mid/side",
               "offset": 9350,
               "length": 300,
               "ranges": [
@@ -3695,7 +3695,7 @@
             {
               "name": "Frame",
               "kind": "Frame",
-              "value": "2355 bits, 5 subbands, 1 mid/side",
+              "value": "2,355 bits, 5 subbands, 1 mid/side",
               "offset": 9646,
               "length": 304,
               "ranges": [
@@ -3816,7 +3816,7 @@
             {
               "name": "Frame",
               "kind": "Frame",
-              "value": "2327 bits, 5 subbands, 1 mid/side",
+              "value": "2,327 bits, 5 subbands, 1 mid/side",
               "offset": 9946,
               "length": 296,
               "ranges": [
@@ -3923,7 +3923,7 @@
             {
               "name": "Frame",
               "kind": "Frame",
-              "value": "2323 bits, 5 subbands, 2 mid/side",
+              "value": "2,323 bits, 5 subbands, 2 mid/side",
               "offset": 10238,
               "length": 296,
               "ranges": [
@@ -4028,7 +4028,7 @@
             {
               "name": "Frame",
               "kind": "Frame",
-              "value": "2205 bits, 5 subbands, 2 mid/side",
+              "value": "2,205 bits, 5 subbands, 2 mid/side",
               "offset": 10530,
               "length": 284,
               "ranges": [
@@ -4149,7 +4149,7 @@
             {
               "name": "Frame",
               "kind": "Frame",
-              "value": "2008 bits, 5 subbands, 1 mid/side",
+              "value": "2,008 bits, 5 subbands, 1 mid/side",
               "offset": 10810,
               "length": 256,
               "ranges": [
@@ -4260,7 +4260,7 @@
             {
               "name": "Frame",
               "kind": "Frame",
-              "value": "1811 bits, 6 subbands, 1 mid/side",
+              "value": "1,811 bits, 6 subbands, 1 mid/side",
               "offset": 11062,
               "length": 232,
               "ranges": [
@@ -4361,7 +4361,7 @@
             {
               "name": "Frame",
               "kind": "Frame",
-              "value": "1556 bits, 5 subbands, 1 mid/side",
+              "value": "1,556 bits, 5 subbands, 1 mid/side",
               "offset": 11290,
               "length": 204,
               "ranges": [
@@ -4482,7 +4482,7 @@
             {
               "name": "Frame",
               "kind": "Frame",
-              "value": "1916 bits, 5 subbands, 1 mid/side",
+              "value": "1,916 bits, 5 subbands, 1 mid/side",
               "offset": 11490,
               "length": 244,
               "ranges": [
@@ -4589,7 +4589,7 @@
             {
               "name": "Frame",
               "kind": "Frame",
-              "value": "2069 bits, 6 subbands, 1 mid/side",
+              "value": "2,069 bits, 6 subbands, 1 mid/side",
               "offset": 11730,
               "length": 264,
               "ranges": [
@@ -4650,7 +4650,7 @@
             {
               "name": "Frame",
               "kind": "Frame",
-              "value": "24735 bits, 29 subbands, 18 mid/side",
+              "value": "24,735 bits, 29 subbands, 18 mid/side",
               "offset": 11990,
               "length": 1172,
               "ranges": [
@@ -5308,7 +5308,7 @@
       {
         "severity": "Warning",
         "code": "musepack.frame-truncated",
-        "message": "The frame at 0x2ED6 has 9348 bits of 24755 bits: the stream is cut short.",
+        "message": "The frame at 0x2ED6 has 9,348 bits of 24,755 bits: the stream is cut short.",
         "offset": 11990,
         "length": 1172,
         "path": [
@@ -5320,7 +5320,7 @@
       {
         "severity": "Warning",
         "code": "musepack.data-after-tag",
-        "message": "13120 bytes at 0x3385 follow an ID3v2 tag inside the Musepack stream, which breaks it; they are not read.",
+        "message": "13,120 bytes at 0x3385 follow an ID3v2 tag inside the Musepack stream, which breaks it; they are not read.",
         "offset": 13189,
         "length": 13120,
         "path": [

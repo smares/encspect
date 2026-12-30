@@ -129,7 +129,7 @@
                   "children": [
                     {
                       "name": "TrackEntry",
-                      "value": "audio, A_OPUS, 1 channel, 48000 Hz",
+                      "value": "audio, A_OPUS, 1 channel, 48,000 Hz",
                       "offset": 77,
                       "length": 71,
                       "children": [
@@ -1072,7 +1072,7 @@
       {
         "severity": "Warning",
         "code": "matroska.element-truncated",
-        "message": "2 elements state a size that runs past the end of the file, which is cut short: the Void at 0x3E states 72057594037927934 bytes, 72057594037927743 bytes more than the file holds.",
+        "message": "2 elements state a size that runs past the end of the file, which is cut short: the Void at 0x3E states 72,057,594,037,927,934 bytes, 72,057,594,037,927,743 bytes more than the file holds.",
         "offset": 62,
         "length": 10,
         "path": [

@@ -35,7 +35,7 @@
       "code": "flac.sample-out-of-range",
       "severity": "Warning",
       "count": 11443,
-      "message": "11443 decoded samples outside the 16 bits per sample that STREAMINFO states; the first is at sample position 681 of channel 1, in the frame this finding points to. The decoder writes their low 16 bits, sign-extended."
+      "message": "11,443 decoded samples outside the 16 bits per sample that STREAMINFO states; the first is at sample position 681 of channel 1, in the frame this finding points to. The decoder writes their low 16 bits, sign-extended."
     }
   ]
 }

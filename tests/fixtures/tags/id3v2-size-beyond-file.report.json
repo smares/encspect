@@ -166,7 +166,7 @@
                 },
                 {
                   "name": "Evidence",
-                  "value": "Syncsafe size of 5000000 bytes",
+                  "value": "Syncsafe size of 5,000,000 bytes",
                   "offset": 6,
                   "length": 4
                 },
@@ -541,7 +541,7 @@
       {
         "severity": "Error",
         "code": "id3v2.truncated",
-        "message": "The ID3v2 header declares 5000000 bytes after the header, but the file ends 768 bytes into the tag.",
+        "message": "The ID3v2 header declares 5,000,000 bytes after the header, but the file ends 768 bytes into the tag.",
         "offset": 0,
         "length": 26,
         "path": [

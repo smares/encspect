@@ -140,7 +140,7 @@
                     },
                     {
                       "name": "Duration",
-                      "value": "96000 (2.000 s)",
+                      "value": "96,000 (2.000 s)",
                       "offset": 60,
                       "length": 4
                     },
@@ -249,7 +249,7 @@
                         },
                         {
                           "name": "Duration",
-                          "value": "96000 (2.000 s)",
+                          "value": "96,000 (2.000 s)",
                           "offset": 180,
                           "length": 4
                         },
@@ -355,7 +355,7 @@
                               "children": [
                                 {
                                   "name": "Segment Duration",
-                                  "value": "96000 (2.000 s)",
+                                  "value": "96,000 (2.000 s)",
                                   "offset": 268,
                                   "length": 4
                                 },
@@ -449,7 +449,7 @@
                             },
                             {
                               "name": "Duration",
-                              "value": "98304 (2.048 s)",
+                              "value": "98,304 (2.048 s)",
                               "offset": 312,
                               "length": 4
                             },
@@ -1043,7 +1043,7 @@
                                 },
                                 {
                                   "name": "stts",
-                                  "value": "96 samples, 98304 (2.048 s)",
+                                  "value": "96 samples, 98,304 (2.048 s)",
                                   "offset": 536,
                                   "length": 24,
                                   "children": [
@@ -1080,7 +1080,7 @@
                                     },
                                     {
                                       "name": "Entry",
-                                      "value": "96 × 1024",
+                                      "value": "96 × 1,024",
                                       "offset": 552,
                                       "length": 8,
                                       "children": [
@@ -1150,7 +1150,7 @@
                                           "length": 4
                                         },
                                         {
-                                          "name": "Samples Per Chunk",
+                                          "name": "Samples per Chunk",
                                           "value": 21,
                                           "offset": 580,
                                           "length": 4
@@ -1176,7 +1176,7 @@
                                           "length": 4
                                         },
                                         {
-                                          "name": "Samples Per Chunk",
+                                          "name": "Samples per Chunk",
                                           "value": 12,
                                           "offset": 592,
                                           "length": 4
@@ -2708,13 +2708,13 @@
                               "children": [
                                 {
                                   "name": "Codebook 0",
-                                  "value": "8837 bands (56.6%)",
+                                  "value": "8,837 bands (56.6%)",
                                   "offset": 1173,
                                   "length": 65537
                                 },
                                 {
                                   "name": "Codebook 1",
-                                  "value": "1109 bands (7.1%)",
+                                  "value": "1,109 bands (7.1%)",
                                   "offset": 1173,
                                   "length": 65537
                                 },
@@ -2774,7 +2774,7 @@
                                 },
                                 {
                                   "name": "Codebook 11",
-                                  "value": "3211 bands (20.6%)",
+                                  "value": "3,211 bands (20.6%)",
                                   "offset": 1173,
                                   "length": 65537
                                 }
@@ -2881,7 +2881,7 @@
                             },
                             {
                               "name": "Escape-Coded Coefficients",
-                              "value": "7128 coefficients (14.2%)",
+                              "value": "7,128 coefficients (14.2%)",
                               "offset": 1173,
                               "length": 65537
                             },
@@ -2970,13 +2970,13 @@
                             },
                             {
                               "name": "Fill Elements",
-                              "value": "136 elements, 23349 bytes",
+                              "value": "136 elements, 23,349 bytes",
                               "offset": 1173,
                               "length": 65537,
                               "children": [
                                 {
                                   "name": "EXT_FILL_DATA",
-                                  "value": "113 payloads, 23349 bytes",
+                                  "value": "113 payloads, 23,349 bytes",
                                   "offset": 1173,
                                   "length": 65537
                                 }

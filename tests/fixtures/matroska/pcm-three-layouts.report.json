@@ -115,7 +115,7 @@
                   "children": [
                     {
                       "name": "TrackEntry",
-                      "value": "audio, A_PCM/INT/BIG, 2 channels, 48000 Hz",
+                      "value": "audio, A_PCM/INT/BIG, 2 channels, 48,000 Hz",
                       "offset": 115,
                       "length": 47,
                       "children": [
@@ -174,7 +174,7 @@
                     },
                     {
                       "name": "TrackEntry",
-                      "value": "audio, A_PCM/FLOAT/IEEE, 1 channel, 44100 Hz",
+                      "value": "audio, A_PCM/FLOAT/IEEE, 1 channel, 44,100 Hz",
                       "offset": 162,
                       "length": 50,
                       "children": [
@@ -233,7 +233,7 @@
                     },
                     {
                       "name": "TrackEntry",
-                      "value": "audio, A_PCM/INT/LIT, 1 channel, 8000 Hz",
+                      "value": "audio, A_PCM/INT/LIT, 1 channel, 8,000 Hz",
                       "offset": 212,
                       "length": 47,
                       "children": [
@@ -1302,7 +1302,7 @@
                       "length": 402
                     },
                     {
-                      "name": "Bits Per Sample",
+                      "name": "Bits per Sample",
                       "value": 24,
                       "unit": "bits",
                       "offset": 274,
@@ -1426,7 +1426,7 @@
                       "length": 274
                     },
                     {
-                      "name": "Bits Per Sample",
+                      "name": "Bits per Sample",
                       "value": 32,
                       "unit": "bits",
                       "offset": 682,
@@ -1550,7 +1550,7 @@
                       "length": 274
                     },
                     {
-                      "name": "Bits Per Sample",
+                      "name": "Bits per Sample",
                       "value": 8,
                       "unit": "bits",
                       "offset": 962,

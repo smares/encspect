@@ -39,7 +39,7 @@
             },
             {
               "name": "Common Chunk",
-              "value": "PCM, 2 channels, 44100 Hz, 16 bits",
+              "value": "PCM, 2 channels, 44,100 Hz, 16 bits",
               "offset": 12,
               "length": 26,
               "children": [
@@ -203,7 +203,7 @@
                       "length": 216
                     },
                     {
-                      "name": "Bits Per Sample",
+                      "name": "Bits per Sample",
                       "value": 16,
                       "unit": "bits",
                       "offset": 38,
@@ -266,7 +266,7 @@
       {
         "severity": "Warning",
         "code": "aiff.sound-offset-past-end",
-        "message": "The sound data's offset of 100000 bytes is more than the 200 bytes that follow the offset and block size fields.",
+        "message": "The sound data's offset of 100,000 bytes is more than the 200 bytes that follow the offset and block size fields.",
         "offset": 38,
         "length": 216,
         "path": [

@@ -173,7 +173,7 @@
                     },
                     {
                       "name": "TrackEntry",
-                      "value": "audio, A_PCM/INT/LIT, 2 channels, -48000 Hz",
+                      "value": "audio, A_PCM/INT/LIT, 2 channels, -48,000 Hz",
                       "offset": 162,
                       "length": 47,
                       "children": [
@@ -290,7 +290,7 @@
                     },
                     {
                       "name": "TrackEntry",
-                      "value": "audio, A_PCM/INT/LIT, 2 channels, 48000 Hz",
+                      "value": "audio, A_PCM/INT/LIT, 2 channels, 48,000 Hz",
                       "offset": 256,
                       "length": 58,
                       "children": [
@@ -1365,7 +1365,7 @@
                       "length": 204
                     },
                     {
-                      "name": "Bits Per Sample",
+                      "name": "Bits per Sample",
                       "value": 16,
                       "unit": "bits",
                       "offset": 329,
@@ -1475,7 +1475,7 @@
                       "length": 204
                     },
                     {
-                      "name": "Bits Per Sample",
+                      "name": "Bits per Sample",
                       "value": 16,
                       "unit": "bits",
                       "offset": 539,
@@ -1585,7 +1585,7 @@
                       "length": 204
                     },
                     {
-                      "name": "Bits Per Sample",
+                      "name": "Bits per Sample",
                       "value": 16,
                       "unit": "bits",
                       "offset": 749,
@@ -1695,7 +1695,7 @@
                       "length": 204
                     },
                     {
-                      "name": "Bits Per Sample",
+                      "name": "Bits per Sample",
                       "value": 16,
                       "unit": "bits",
                       "offset": 959,
@@ -1895,7 +1895,7 @@
       {
         "severity": "Warning",
         "code": "matroska.audio-fields",
-        "message": "Track 2 states a sampling frequency of -48000 Hz, which RFC 9559 forbids (section 5.1.4.1.29).",
+        "message": "Track 2 states a sampling frequency of -48,000 Hz, which RFC 9559 forbids (section 5.1.4.1.29).",
         "offset": 192,
         "length": 10,
         "path": [

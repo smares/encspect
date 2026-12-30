@@ -388,7 +388,7 @@
                 },
                 {
                   "name": "Evidence",
-                  "value": "Syncsafe size of 3600 bytes",
+                  "value": "Syncsafe size of 3,600 bytes",
                   "offset": 6,
                   "length": 4
                 },
@@ -1891,7 +1891,7 @@
       {
         "severity": "Warning",
         "code": "mpeg-audio.vbr-byte-count-mismatch",
-        "message": "The Xing header of 1 frame claims a byte count the stream after it does not have, the first at 0xE1A: 7104 claimed, 3360 counted.",
+        "message": "The Xing header of 1 frame claims a byte count the stream after it does not have, the first at 0xE1A: 7,104 claimed, 3,360 counted.",
         "offset": 3610,
         "length": 672,
         "count": 1

@@ -107,7 +107,7 @@
                   "bitLength": 3
                 },
                 {
-                  "name": "Bits Per Sample",
+                  "name": "Bits per Sample",
                   "value": 32,
                   "unit": "bits",
                   "offset": 20,
@@ -125,7 +125,7 @@
                   "bitLength": 36
                 },
                 {
-                  "name": "MD5 Signature",
+                  "name": "MD5 Checksum",
                   "value": "97f72c60fd900735053656ec4274dcee",
                   "offset": 26,
                   "length": 16
@@ -492,7 +492,7 @@
                   "length": 130482
                 },
                 {
-                  "name": "Bits Per Sample",
+                  "name": "Bits per Sample",
                   "value": 32,
                   "unit": "bits",
                   "offset": 0,
@@ -607,7 +607,7 @@
                   "length": 130482
                 },
                 {
-                  "name": "Subframes With Wasted Bits",
+                  "name": "Subframes with Wasted Bits",
                   "value": "0 subframes (0.0%)",
                   "offset": 0,
                   "length": 130482
@@ -646,7 +646,7 @@
                   ]
                 },
                 {
-                  "name": "Rice With 5-Bit Parameters",
+                  "name": "Rice with 5-Bit Parameters",
                   "value": "8 subframes (66.7%)",
                   "offset": 0,
                   "length": 130482
@@ -679,7 +679,7 @@
                   "length": 130482
                 },
                 {
-                  "name": "MD5 Signature",
+                  "name": "MD5 Checksum",
                   "value": "97f72c60fd900735053656ec4274dcee",
                   "offset": 0,
                   "length": 130482
@@ -737,25 +737,25 @@
                       "length": 130482
                     },
                     {
-                      "name": "1248 to 1279 kbps",
+                      "name": "1,248 to 1,279 kbps",
                       "value": "1 frame (16.7%)",
                       "offset": 0,
                       "length": 130482
                     },
                     {
-                      "name": "1408 to 1439 kbps",
+                      "name": "1,408 to 1,439 kbps",
                       "value": "1 frame (16.7%)",
                       "offset": 0,
                       "length": 130482
                     },
                     {
-                      "name": "2144 to 2175 kbps",
+                      "name": "2,144 to 2,175 kbps",
                       "value": "1 frame (16.7%)",
                       "offset": 0,
                       "length": 130482
                     },
                     {
-                      "name": "2592 to 2623 kbps",
+                      "name": "2,592 to 2,623 kbps",
                       "value": "2 frames (33.3%)",
                       "offset": 0,
                       "length": 130482
@@ -6028,7 +6028,7 @@
             ]
           },
           {
-            "name": "Rice With 5-Bit Parameters",
+            "name": "Rice with 5-Bit Parameters",
             "valueLabel": "subframe",
             "categories": [
               {
@@ -6068,7 +6068,7 @@
             ]
           },
           {
-            "name": "Subframes With Wasted Bits",
+            "name": "Subframes with Wasted Bits",
             "valueLabel": "subframe",
             "categories": [
               {

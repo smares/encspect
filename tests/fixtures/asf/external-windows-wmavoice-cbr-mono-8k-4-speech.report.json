@@ -609,7 +609,7 @@
                           "length": 2
                         },
                         {
-                          "name": "Average Time Per Frame",
+                          "name": "Average Time per Frame",
                           "value": 256.8461,
                           "unit": "ms",
                           "offset": 4395,
@@ -1010,14 +1010,14 @@
                           "length": 2
                         },
                         {
-                          "name": "Samples Per Second",
+                          "name": "Samples per Second",
                           "value": 8000,
                           "unit": "Hz",
                           "offset": 4843,
                           "length": 4
                         },
                         {
-                          "name": "Average Bytes Per Second",
+                          "name": "Average Bytes per Second",
                           "value": 500,
                           "unit": "bytes/s",
                           "offset": 4847,
@@ -1031,7 +1031,7 @@
                           "length": 2
                         },
                         {
-                          "name": "Bits Per Sample",
+                          "name": "Bits per Sample",
                           "value": 16,
                           "unit": "bits",
                           "offset": 4853,
@@ -1065,7 +1065,7 @@
                               "length": 4,
                               "children": [
                                 {
-                                  "name": "Uses Postfilter",
+                                  "name": "UsesPostfilter",
                                   "value": true,
                                   "offset": 4875,
                                   "length": 1,
@@ -1092,7 +1092,7 @@
                                   "bitOrder": "leastSignificantFirst"
                                 },
                                 {
-                                  "name": "Uses Denoise Tilt Correction",
+                                  "name": "UsesDenoiseTiltCorrection",
                                   "value": false,
                                   "offset": 4875,
                                   "length": 1,
@@ -1405,7 +1405,7 @@
                     },
                     {
                       "name": "Bitrate Record",
-                      "value": "stream 1: 4368 bps",
+                      "value": "stream 1: 4,368 bps",
                       "offset": 4937,
                       "length": 6,
                       "children": [
@@ -5551,7 +5551,7 @@
                           "length": 4574
                         },
                         {
-                          "name": "Uses Postfilter",
+                          "name": "UsesPostfilter",
                           "value": true,
                           "offset": 4943,
                           "length": 4574
@@ -5745,7 +5745,7 @@
                               "bitLength": 4
                             },
                             {
-                              "name": "Has Residual LSPs",
+                              "name": "HasResidualLsps",
                               "value": true,
                               "offset": 5020,
                               "length": 1,
@@ -5810,7 +5810,7 @@
                               "bitLength": 4
                             },
                             {
-                              "name": "Has Residual LSPs",
+                              "name": "HasResidualLsps",
                               "value": true,
                               "offset": 5170,
                               "length": 1,
@@ -5892,7 +5892,7 @@
                               "bitLength": 4
                             },
                             {
-                              "name": "Has Residual LSPs",
+                              "name": "HasResidualLsps",
                               "value": true,
                               "offset": 5368,
                               "length": 1,
@@ -5976,7 +5976,7 @@
                               "bitLength": 4
                             },
                             {
-                              "name": "Has Residual LSPs",
+                              "name": "HasResidualLsps",
                               "value": true,
                               "offset": 5518,
                               "length": 1,
@@ -6052,7 +6052,7 @@
                               "bitLength": 4
                             },
                             {
-                              "name": "Has Residual LSPs",
+                              "name": "HasResidualLsps",
                               "value": true,
                               "offset": 5716,
                               "length": 1,
@@ -6126,7 +6126,7 @@
                               "bitLength": 4
                             },
                             {
-                              "name": "Has Residual LSPs",
+                              "name": "HasResidualLsps",
                               "value": true,
                               "offset": 5866,
                               "length": 1,
@@ -6202,7 +6202,7 @@
                               "bitLength": 4
                             },
                             {
-                              "name": "Has Residual LSPs",
+                              "name": "HasResidualLsps",
                               "value": true,
                               "offset": 6064,
                               "length": 1,
@@ -6286,7 +6286,7 @@
                               "bitLength": 4
                             },
                             {
-                              "name": "Has Residual LSPs",
+                              "name": "HasResidualLsps",
                               "value": true,
                               "offset": 6214,
                               "length": 1,
@@ -6370,7 +6370,7 @@
                               "bitLength": 4
                             },
                             {
-                              "name": "Has Residual LSPs",
+                              "name": "HasResidualLsps",
                               "value": true,
                               "offset": 6412,
                               "length": 1,
@@ -6454,7 +6454,7 @@
                               "bitLength": 4
                             },
                             {
-                              "name": "Has Residual LSPs",
+                              "name": "HasResidualLsps",
                               "value": true,
                               "offset": 6562,
                               "length": 1,
@@ -6538,7 +6538,7 @@
                               "bitLength": 4
                             },
                             {
-                              "name": "Has Residual LSPs",
+                              "name": "HasResidualLsps",
                               "value": true,
                               "offset": 6760,
                               "length": 1,
@@ -6638,7 +6638,7 @@
                               "bitLength": 4
                             },
                             {
-                              "name": "Has Residual LSPs",
+                              "name": "HasResidualLsps",
                               "value": true,
                               "offset": 6910,
                               "length": 1,
@@ -6722,7 +6722,7 @@
                               "bitLength": 4
                             },
                             {
-                              "name": "Has Residual LSPs",
+                              "name": "HasResidualLsps",
                               "value": true,
                               "offset": 7108,
                               "length": 1,
@@ -6812,7 +6812,7 @@
                               "bitLength": 4
                             },
                             {
-                              "name": "Has Residual LSPs",
+                              "name": "HasResidualLsps",
                               "value": true,
                               "offset": 7258,
                               "length": 1,
@@ -6896,7 +6896,7 @@
                               "bitLength": 4
                             },
                             {
-                              "name": "Has Residual LSPs",
+                              "name": "HasResidualLsps",
                               "value": true,
                               "offset": 7456,
                               "length": 1,
@@ -6988,7 +6988,7 @@
                               "bitLength": 4
                             },
                             {
-                              "name": "Has Residual LSPs",
+                              "name": "HasResidualLsps",
                               "value": true,
                               "offset": 7606,
                               "length": 1,
@@ -7080,7 +7080,7 @@
                               "bitLength": 4
                             },
                             {
-                              "name": "Has Residual LSPs",
+                              "name": "HasResidualLsps",
                               "value": true,
                               "offset": 7804,
                               "length": 1,
@@ -7172,7 +7172,7 @@
                               "bitLength": 4
                             },
                             {
-                              "name": "Has Residual LSPs",
+                              "name": "HasResidualLsps",
                               "value": true,
                               "offset": 7954,
                               "length": 1,
@@ -7272,7 +7272,7 @@
                               "bitLength": 4
                             },
                             {
-                              "name": "Has Residual LSPs",
+                              "name": "HasResidualLsps",
                               "value": true,
                               "offset": 8152,
                               "length": 1,
@@ -7356,7 +7356,7 @@
                               "bitLength": 4
                             },
                             {
-                              "name": "Has Residual LSPs",
+                              "name": "HasResidualLsps",
                               "value": true,
                               "offset": 8302,
                               "length": 1,
@@ -7440,7 +7440,7 @@
                               "bitLength": 4
                             },
                             {
-                              "name": "Has Residual LSPs",
+                              "name": "HasResidualLsps",
                               "value": true,
                               "offset": 8500,
                               "length": 1,
@@ -7520,7 +7520,7 @@
                               "bitLength": 4
                             },
                             {
-                              "name": "Has Residual LSPs",
+                              "name": "HasResidualLsps",
                               "value": true,
                               "offset": 8650,
                               "length": 1,
@@ -7604,7 +7604,7 @@
                               "bitLength": 4
                             },
                             {
-                              "name": "Has Residual LSPs",
+                              "name": "HasResidualLsps",
                               "value": true,
                               "offset": 8848,
                               "length": 1,
@@ -7688,7 +7688,7 @@
                               "bitLength": 4
                             },
                             {
-                              "name": "Has Residual LSPs",
+                              "name": "HasResidualLsps",
                               "value": true,
                               "offset": 8998,
                               "length": 1,
@@ -7764,7 +7764,7 @@
                               "bitLength": 4
                             },
                             {
-                              "name": "Has Residual LSPs",
+                              "name": "HasResidualLsps",
                               "value": true,
                               "offset": 9190,
                               "length": 1,
@@ -7831,7 +7831,7 @@
                           "length": 65,
                           "children": [
                             {
-                              "name": "Is Speech",
+                              "name": "IsSpeech",
                               "value": true,
                               "offset": 5022,
                               "length": 1,
@@ -7839,7 +7839,7 @@
                               "bitLength": 1
                             },
                             {
-                              "name": "Has Sample Count",
+                              "name": "HasSampleCount",
                               "value": false,
                               "offset": 5022,
                               "length": 1,
@@ -8083,7 +8083,7 @@
                           "length": 54,
                           "children": [
                             {
-                              "name": "Is Speech",
+                              "name": "IsSpeech",
                               "value": true,
                               "offset": 5086,
                               "length": 1,
@@ -8091,7 +8091,7 @@
                               "bitLength": 1
                             },
                             {
-                              "name": "Has Sample Count",
+                              "name": "HasSampleCount",
                               "value": false,
                               "offset": 5086,
                               "length": 1,
@@ -8345,7 +8345,7 @@
                           ],
                           "children": [
                             {
-                              "name": "Is Speech",
+                              "name": "IsSpeech",
                               "value": true,
                               "offset": 5140,
                               "length": 1,
@@ -8353,7 +8353,7 @@
                               "bitLength": 1
                             },
                             {
-                              "name": "Has Sample Count",
+                              "name": "HasSampleCount",
                               "value": false,
                               "offset": 5140,
                               "length": 1,
@@ -8623,7 +8623,7 @@
                           "length": 51,
                           "children": [
                             {
-                              "name": "Is Speech",
+                              "name": "IsSpeech",
                               "value": true,
                               "offset": 5196,
                               "length": 1,
@@ -8631,7 +8631,7 @@
                               "bitLength": 1
                             },
                             {
-                              "name": "Has Sample Count",
+                              "name": "HasSampleCount",
                               "value": false,
                               "offset": 5196,
                               "length": 1,
@@ -8886,7 +8886,7 @@
                           "length": 54,
                           "children": [
                             {
-                              "name": "Is Speech",
+                              "name": "IsSpeech",
                               "value": true,
                               "offset": 5247,
                               "length": 1,
@@ -8894,7 +8894,7 @@
                               "bitLength": 1
                             },
                             {
-                              "name": "Has Sample Count",
+                              "name": "HasSampleCount",
                               "value": false,
                               "offset": 5247,
                               "length": 1,
@@ -9140,7 +9140,7 @@
                           "length": 18,
                           "children": [
                             {
-                              "name": "Is Speech",
+                              "name": "IsSpeech",
                               "value": true,
                               "offset": 5300,
                               "length": 1,
@@ -9148,7 +9148,7 @@
                               "bitLength": 1
                             },
                             {
-                              "name": "Has Sample Count",
+                              "name": "HasSampleCount",
                               "value": false,
                               "offset": 5300,
                               "length": 1,
@@ -9332,7 +9332,7 @@
                           ],
                           "children": [
                             {
-                              "name": "Is Speech",
+                              "name": "IsSpeech",
                               "value": true,
                               "offset": 5317,
                               "length": 1,
@@ -9340,7 +9340,7 @@
                               "bitLength": 1
                             },
                             {
-                              "name": "Has Sample Count",
+                              "name": "HasSampleCount",
                               "value": false,
                               "offset": 5318,
                               "length": 1,
@@ -9522,7 +9522,7 @@
                           "length": 35,
                           "children": [
                             {
-                              "name": "Is Speech",
+                              "name": "IsSpeech",
                               "value": true,
                               "offset": 5386,
                               "length": 1,
@@ -9530,7 +9530,7 @@
                               "bitLength": 1
                             },
                             {
-                              "name": "Has Sample Count",
+                              "name": "HasSampleCount",
                               "value": false,
                               "offset": 5386,
                               "length": 1,
@@ -9722,7 +9722,7 @@
                           "length": 35,
                           "children": [
                             {
-                              "name": "Is Speech",
+                              "name": "IsSpeech",
                               "value": true,
                               "offset": 5420,
                               "length": 1,
@@ -9730,7 +9730,7 @@
                               "bitLength": 1
                             },
                             {
-                              "name": "Has Sample Count",
+                              "name": "HasSampleCount",
                               "value": false,
                               "offset": 5420,
                               "length": 1,
@@ -9922,7 +9922,7 @@
                           "length": 51,
                           "children": [
                             {
-                              "name": "Is Speech",
+                              "name": "IsSpeech",
                               "value": true,
                               "offset": 5454,
                               "length": 1,
@@ -9930,7 +9930,7 @@
                               "bitLength": 1
                             },
                             {
-                              "name": "Has Sample Count",
+                              "name": "HasSampleCount",
                               "value": false,
                               "offset": 5454,
                               "length": 1,
@@ -10150,7 +10150,7 @@
                           ],
                           "children": [
                             {
-                              "name": "Is Speech",
+                              "name": "IsSpeech",
                               "value": true,
                               "offset": 5504,
                               "length": 1,
@@ -10158,7 +10158,7 @@
                               "bitLength": 1
                             },
                             {
-                              "name": "Has Sample Count",
+                              "name": "HasSampleCount",
                               "value": false,
                               "offset": 5504,
                               "length": 1,
@@ -10383,7 +10383,7 @@
                           "length": 52,
                           "children": [
                             {
-                              "name": "Is Speech",
+                              "name": "IsSpeech",
                               "value": true,
                               "offset": 5556,
                               "length": 1,
@@ -10391,7 +10391,7 @@
                               "bitLength": 1
                             },
                             {
-                              "name": "Has Sample Count",
+                              "name": "HasSampleCount",
                               "value": false,
                               "offset": 5557,
                               "length": 1,
@@ -10646,7 +10646,7 @@
                           "length": 52,
                           "children": [
                             {
-                              "name": "Is Speech",
+                              "name": "IsSpeech",
                               "value": true,
                               "offset": 5607,
                               "length": 1,
@@ -10654,7 +10654,7 @@
                               "bitLength": 1
                             },
                             {
-                              "name": "Has Sample Count",
+                              "name": "HasSampleCount",
                               "value": false,
                               "offset": 5608,
                               "length": 1,
@@ -10919,7 +10919,7 @@
                           ],
                           "children": [
                             {
-                              "name": "Is Speech",
+                              "name": "IsSpeech",
                               "value": true,
                               "offset": 5658,
                               "length": 1,
@@ -10927,7 +10927,7 @@
                               "bitLength": 1
                             },
                             {
-                              "name": "Has Sample Count",
+                              "name": "HasSampleCount",
                               "value": false,
                               "offset": 5659,
                               "length": 1,
@@ -11206,7 +11206,7 @@
                           "length": 51,
                           "children": [
                             {
-                              "name": "Is Speech",
+                              "name": "IsSpeech",
                               "value": true,
                               "offset": 5760,
                               "length": 1,
@@ -11214,7 +11214,7 @@
                               "bitLength": 1
                             },
                             {
-                              "name": "Has Sample Count",
+                              "name": "HasSampleCount",
                               "value": false,
                               "offset": 5760,
                               "length": 1,
@@ -11442,7 +11442,7 @@
                           "length": 18,
                           "children": [
                             {
-                              "name": "Is Speech",
+                              "name": "IsSpeech",
                               "value": true,
                               "offset": 5810,
                               "length": 1,
@@ -11450,7 +11450,7 @@
                               "bitLength": 1
                             },
                             {
-                              "name": "Has Sample Count",
+                              "name": "HasSampleCount",
                               "value": false,
                               "offset": 5810,
                               "length": 1,
@@ -11634,7 +11634,7 @@
                           ],
                           "children": [
                             {
-                              "name": "Is Speech",
+                              "name": "IsSpeech",
                               "value": true,
                               "offset": 5828,
                               "length": 1,
@@ -11642,7 +11642,7 @@
                               "bitLength": 1
                             },
                             {
-                              "name": "Has Sample Count",
+                              "name": "HasSampleCount",
                               "value": false,
                               "offset": 5828,
                               "length": 1,
@@ -11867,7 +11867,7 @@
                           "length": 50,
                           "children": [
                             {
-                              "name": "Is Speech",
+                              "name": "IsSpeech",
                               "value": true,
                               "offset": 5872,
                               "length": 1,
@@ -11875,7 +11875,7 @@
                               "bitLength": 1
                             },
                             {
-                              "name": "Has Sample Count",
+                              "name": "HasSampleCount",
                               "value": false,
                               "offset": 5872,
                               "length": 1,
@@ -12074,7 +12074,7 @@
                           "length": 52,
                           "children": [
                             {
-                              "name": "Is Speech",
+                              "name": "IsSpeech",
                               "value": true,
                               "offset": 5921,
                               "length": 1,
@@ -12082,7 +12082,7 @@
                               "bitLength": 1
                             },
                             {
-                              "name": "Has Sample Count",
+                              "name": "HasSampleCount",
                               "value": false,
                               "offset": 5922,
                               "length": 1,
@@ -12347,7 +12347,7 @@
                           ],
                           "children": [
                             {
-                              "name": "Is Speech",
+                              "name": "IsSpeech",
                               "value": true,
                               "offset": 5972,
                               "length": 1,
@@ -12355,7 +12355,7 @@
                               "bitLength": 1
                             },
                             {
-                              "name": "Has Sample Count",
+                              "name": "HasSampleCount",
                               "value": false,
                               "offset": 5973,
                               "length": 1,
@@ -12634,7 +12634,7 @@
                           "length": 51,
                           "children": [
                             {
-                              "name": "Is Speech",
+                              "name": "IsSpeech",
                               "value": true,
                               "offset": 6074,
                               "length": 1,
@@ -12642,7 +12642,7 @@
                               "bitLength": 1
                             },
                             {
-                              "name": "Has Sample Count",
+                              "name": "HasSampleCount",
                               "value": false,
                               "offset": 6074,
                               "length": 1,
@@ -12841,7 +12841,7 @@
                           "length": 42,
                           "children": [
                             {
-                              "name": "Is Speech",
+                              "name": "IsSpeech",
                               "value": true,
                               "offset": 6124,
                               "length": 1,
@@ -12849,7 +12849,7 @@
                               "bitLength": 1
                             },
                             {
-                              "name": "Has Sample Count",
+                              "name": "HasSampleCount",
                               "value": false,
                               "offset": 6124,
                               "length": 1,
@@ -13050,7 +13050,7 @@
                           "length": 19,
                           "children": [
                             {
-                              "name": "Is Speech",
+                              "name": "IsSpeech",
                               "value": true,
                               "offset": 6165,
                               "length": 1,
@@ -13058,7 +13058,7 @@
                               "bitLength": 1
                             },
                             {
-                              "name": "Has Sample Count",
+                              "name": "HasSampleCount",
                               "value": false,
                               "offset": 6165,
                               "length": 1,
@@ -13240,7 +13240,7 @@
                           ],
                           "children": [
                             {
-                              "name": "Is Speech",
+                              "name": "IsSpeech",
                               "value": true,
                               "offset": 6183,
                               "length": 1,
@@ -13248,7 +13248,7 @@
                               "bitLength": 1
                             },
                             {
-                              "name": "Has Sample Count",
+                              "name": "HasSampleCount",
                               "value": false,
                               "offset": 6183,
                               "length": 1,
@@ -13464,7 +13464,7 @@
                           "length": 51,
                           "children": [
                             {
-                              "name": "Is Speech",
+                              "name": "IsSpeech",
                               "value": true,
                               "offset": 6220,
                               "length": 1,
@@ -13472,7 +13472,7 @@
                               "bitLength": 1
                             },
                             {
-                              "name": "Has Sample Count",
+                              "name": "HasSampleCount",
                               "value": false,
                               "offset": 6220,
                               "length": 1,
@@ -13682,7 +13682,7 @@
                           "length": 19,
                           "children": [
                             {
-                              "name": "Is Speech",
+                              "name": "IsSpeech",
                               "value": true,
                               "offset": 6270,
                               "length": 1,
@@ -13690,7 +13690,7 @@
                               "bitLength": 1
                             },
                             {
-                              "name": "Has Sample Count",
+                              "name": "HasSampleCount",
                               "value": false,
                               "offset": 6270,
                               "length": 1,
@@ -13864,7 +13864,7 @@
                           "length": 48,
                           "children": [
                             {
-                              "name": "Is Speech",
+                              "name": "IsSpeech",
                               "value": true,
                               "offset": 6288,
                               "length": 1,
@@ -13872,7 +13872,7 @@
                               "bitLength": 1
                             },
                             {
-                              "name": "Has Sample Count",
+                              "name": "HasSampleCount",
                               "value": false,
                               "offset": 6288,
                               "length": 1,
@@ -14092,7 +14092,7 @@
                           ],
                           "children": [
                             {
-                              "name": "Is Speech",
+                              "name": "IsSpeech",
                               "value": true,
                               "offset": 6335,
                               "length": 1,
@@ -14100,7 +14100,7 @@
                               "bitLength": 1
                             },
                             {
-                              "name": "Has Sample Count",
+                              "name": "HasSampleCount",
                               "value": false,
                               "offset": 6335,
                               "length": 1,
@@ -14349,7 +14349,7 @@
                           "length": 50,
                           "children": [
                             {
-                              "name": "Is Speech",
+                              "name": "IsSpeech",
                               "value": true,
                               "offset": 6416,
                               "length": 1,
@@ -14357,7 +14357,7 @@
                               "bitLength": 1
                             },
                             {
-                              "name": "Has Sample Count",
+                              "name": "HasSampleCount",
                               "value": false,
                               "offset": 6416,
                               "length": 1,
@@ -14558,7 +14558,7 @@
                           "length": 51,
                           "children": [
                             {
-                              "name": "Is Speech",
+                              "name": "IsSpeech",
                               "value": true,
                               "offset": 6465,
                               "length": 1,
@@ -14566,7 +14566,7 @@
                               "bitLength": 1
                             },
                             {
-                              "name": "Has Sample Count",
+                              "name": "HasSampleCount",
                               "value": false,
                               "offset": 6465,
                               "length": 1,
@@ -14765,7 +14765,7 @@
                           "length": 31,
                           "children": [
                             {
-                              "name": "Is Speech",
+                              "name": "IsSpeech",
                               "value": true,
                               "offset": 6515,
                               "length": 1,
@@ -14773,7 +14773,7 @@
                               "bitLength": 1
                             },
                             {
-                              "name": "Has Sample Count",
+                              "name": "HasSampleCount",
                               "value": false,
                               "offset": 6515,
                               "length": 1,
@@ -15008,7 +15008,7 @@
                           ],
                           "children": [
                             {
-                              "name": "Is Speech",
+                              "name": "IsSpeech",
                               "value": true,
                               "offset": 6545,
                               "length": 1,
@@ -15016,7 +15016,7 @@
                               "bitLength": 1
                             },
                             {
-                              "name": "Has Sample Count",
+                              "name": "HasSampleCount",
                               "value": false,
                               "offset": 6545,
                               "length": 1,
@@ -15232,7 +15232,7 @@
                           "length": 18,
                           "children": [
                             {
-                              "name": "Is Speech",
+                              "name": "IsSpeech",
                               "value": true,
                               "offset": 6579,
                               "length": 1,
@@ -15240,7 +15240,7 @@
                               "bitLength": 1
                             },
                             {
-                              "name": "Has Sample Count",
+                              "name": "HasSampleCount",
                               "value": false,
                               "offset": 6579,
                               "length": 1,
@@ -15414,7 +15414,7 @@
                           "length": 46,
                           "children": [
                             {
-                              "name": "Is Speech",
+                              "name": "IsSpeech",
                               "value": true,
                               "offset": 6596,
                               "length": 1,
@@ -15422,7 +15422,7 @@
                               "bitLength": 1
                             },
                             {
-                              "name": "Has Sample Count",
+                              "name": "HasSampleCount",
                               "value": false,
                               "offset": 6596,
                               "length": 1,
@@ -15623,7 +15623,7 @@
                           "length": 50,
                           "children": [
                             {
-                              "name": "Is Speech",
+                              "name": "IsSpeech",
                               "value": true,
                               "offset": 6641,
                               "length": 1,
@@ -15631,7 +15631,7 @@
                               "bitLength": 1
                             },
                             {
-                              "name": "Has Sample Count",
+                              "name": "HasSampleCount",
                               "value": false,
                               "offset": 6641,
                               "length": 1,
@@ -15842,7 +15842,7 @@
                           ],
                           "children": [
                             {
-                              "name": "Is Speech",
+                              "name": "IsSpeech",
                               "value": true,
                               "offset": 6690,
                               "length": 1,
@@ -15850,7 +15850,7 @@
                               "bitLength": 1
                             },
                             {
-                              "name": "Has Sample Count",
+                              "name": "HasSampleCount",
                               "value": false,
                               "offset": 6690,
                               "length": 1,
@@ -16097,7 +16097,7 @@
                           "length": 31,
                           "children": [
                             {
-                              "name": "Is Speech",
+                              "name": "IsSpeech",
                               "value": true,
                               "offset": 6771,
                               "length": 1,
@@ -16105,7 +16105,7 @@
                               "bitLength": 1
                             },
                             {
-                              "name": "Has Sample Count",
+                              "name": "HasSampleCount",
                               "value": false,
                               "offset": 6771,
                               "length": 1,
@@ -16330,7 +16330,7 @@
                           "length": 31,
                           "children": [
                             {
-                              "name": "Is Speech",
+                              "name": "IsSpeech",
                               "value": true,
                               "offset": 6801,
                               "length": 1,
@@ -16338,7 +16338,7 @@
                               "bitLength": 1
                             },
                             {
-                              "name": "Has Sample Count",
+                              "name": "HasSampleCount",
                               "value": false,
                               "offset": 6801,
                               "length": 1,
@@ -16563,7 +16563,7 @@
                           "length": 32,
                           "children": [
                             {
-                              "name": "Is Speech",
+                              "name": "IsSpeech",
                               "value": true,
                               "offset": 6831,
                               "length": 1,
@@ -16571,7 +16571,7 @@
                               "bitLength": 1
                             },
                             {
-                              "name": "Has Sample Count",
+                              "name": "HasSampleCount",
                               "value": false,
                               "offset": 6831,
                               "length": 1,
@@ -16763,7 +16763,7 @@
                           "length": 19,
                           "children": [
                             {
-                              "name": "Is Speech",
+                              "name": "IsSpeech",
                               "value": true,
                               "offset": 6862,
                               "length": 1,
@@ -16771,7 +16771,7 @@
                               "bitLength": 1
                             },
                             {
-                              "name": "Has Sample Count",
+                              "name": "HasSampleCount",
                               "value": false,
                               "offset": 6862,
                               "length": 1,
@@ -16945,7 +16945,7 @@
                           "length": 18,
                           "children": [
                             {
-                              "name": "Is Speech",
+                              "name": "IsSpeech",
                               "value": true,
                               "offset": 6880,
                               "length": 1,
@@ -16953,7 +16953,7 @@
                               "bitLength": 1
                             },
                             {
-                              "name": "Has Sample Count",
+                              "name": "HasSampleCount",
                               "value": false,
                               "offset": 6880,
                               "length": 1,
@@ -17137,7 +17137,7 @@
                           ],
                           "children": [
                             {
-                              "name": "Is Speech",
+                              "name": "IsSpeech",
                               "value": true,
                               "offset": 6897,
                               "length": 1,
@@ -17145,7 +17145,7 @@
                               "bitLength": 1
                             },
                             {
-                              "name": "Has Sample Count",
+                              "name": "HasSampleCount",
                               "value": false,
                               "offset": 6897,
                               "length": 1,
@@ -17341,7 +17341,7 @@
                           "length": 51,
                           "children": [
                             {
-                              "name": "Is Speech",
+                              "name": "IsSpeech",
                               "value": true,
                               "offset": 6918,
                               "length": 1,
@@ -17349,7 +17349,7 @@
                               "bitLength": 1
                             },
                             {
-                              "name": "Has Sample Count",
+                              "name": "HasSampleCount",
                               "value": false,
                               "offset": 6918,
                               "length": 1,
@@ -17559,7 +17559,7 @@
                           "length": 50,
                           "children": [
                             {
-                              "name": "Is Speech",
+                              "name": "IsSpeech",
                               "value": true,
                               "offset": 6968,
                               "length": 1,
@@ -17567,7 +17567,7 @@
                               "bitLength": 1
                             },
                             {
-                              "name": "Has Sample Count",
+                              "name": "HasSampleCount",
                               "value": false,
                               "offset": 6968,
                               "length": 1,
@@ -17785,7 +17785,7 @@
                           "length": 31,
                           "children": [
                             {
-                              "name": "Is Speech",
+                              "name": "IsSpeech",
                               "value": true,
                               "offset": 7017,
                               "length": 1,
@@ -17793,7 +17793,7 @@
                               "bitLength": 1
                             },
                             {
-                              "name": "Has Sample Count",
+                              "name": "HasSampleCount",
                               "value": false,
                               "offset": 7017,
                               "length": 1,
@@ -18028,7 +18028,7 @@
                           ],
                           "children": [
                             {
-                              "name": "Is Speech",
+                              "name": "IsSpeech",
                               "value": true,
                               "offset": 7047,
                               "length": 1,
@@ -18036,7 +18036,7 @@
                               "bitLength": 1
                             },
                             {
-                              "name": "Has Sample Count",
+                              "name": "HasSampleCount",
                               "value": false,
                               "offset": 7047,
                               "length": 1,
@@ -18283,7 +18283,7 @@
                           "length": 30,
                           "children": [
                             {
-                              "name": "Is Speech",
+                              "name": "IsSpeech",
                               "value": true,
                               "offset": 7128,
                               "length": 1,
@@ -18291,7 +18291,7 @@
                               "bitLength": 1
                             },
                             {
-                              "name": "Has Sample Count",
+                              "name": "HasSampleCount",
                               "value": false,
                               "offset": 7128,
                               "length": 1,
@@ -18514,7 +18514,7 @@
                           "length": 40,
                           "children": [
                             {
-                              "name": "Is Speech",
+                              "name": "IsSpeech",
                               "value": true,
                               "offset": 7158,
                               "length": 1,
@@ -18522,7 +18522,7 @@
                               "bitLength": 1
                             },
                             {
-                              "name": "Has Sample Count",
+                              "name": "HasSampleCount",
                               "value": false,
                               "offset": 7158,
                               "length": 1,
@@ -18746,7 +18746,7 @@
                           "length": 26,
                           "children": [
                             {
-                              "name": "Is Speech",
+                              "name": "IsSpeech",
                               "value": true,
                               "offset": 7197,
                               "length": 1,
@@ -18754,7 +18754,7 @@
                               "bitLength": 1
                             },
                             {
-                              "name": "Has Sample Count",
+                              "name": "HasSampleCount",
                               "value": false,
                               "offset": 7197,
                               "length": 1,
@@ -18937,7 +18937,7 @@
                           "length": 26,
                           "children": [
                             {
-                              "name": "Is Speech",
+                              "name": "IsSpeech",
                               "value": true,
                               "offset": 7222,
                               "length": 1,
@@ -18945,7 +18945,7 @@
                               "bitLength": 1
                             },
                             {
-                              "name": "Has Sample Count",
+                              "name": "HasSampleCount",
                               "value": false,
                               "offset": 7222,
                               "length": 1,
@@ -19138,7 +19138,7 @@
                           ],
                           "children": [
                             {
-                              "name": "Is Speech",
+                              "name": "IsSpeech",
                               "value": true,
                               "offset": 7247,
                               "length": 1,
@@ -19146,7 +19146,7 @@
                               "bitLength": 1
                             },
                             {
-                              "name": "Has Sample Count",
+                              "name": "HasSampleCount",
                               "value": false,
                               "offset": 7247,
                               "length": 1,
@@ -19394,7 +19394,7 @@
                           "length": 31,
                           "children": [
                             {
-                              "name": "Is Speech",
+                              "name": "IsSpeech",
                               "value": true,
                               "offset": 7289,
                               "length": 1,
@@ -19402,7 +19402,7 @@
                               "bitLength": 1
                             },
                             {
-                              "name": "Has Sample Count",
+                              "name": "HasSampleCount",
                               "value": false,
                               "offset": 7289,
                               "length": 1,
@@ -19625,7 +19625,7 @@
                           "length": 31,
                           "children": [
                             {
-                              "name": "Is Speech",
+                              "name": "IsSpeech",
                               "value": true,
                               "offset": 7319,
                               "length": 1,
@@ -19633,7 +19633,7 @@
                               "bitLength": 1
                             },
                             {
-                              "name": "Has Sample Count",
+                              "name": "HasSampleCount",
                               "value": false,
                               "offset": 7319,
                               "length": 1,
@@ -19856,7 +19856,7 @@
                           "length": 38,
                           "children": [
                             {
-                              "name": "Is Speech",
+                              "name": "IsSpeech",
                               "value": true,
                               "offset": 7349,
                               "length": 1,
@@ -19864,7 +19864,7 @@
                               "bitLength": 1
                             },
                             {
-                              "name": "Has Sample Count",
+                              "name": "HasSampleCount",
                               "value": false,
                               "offset": 7349,
                               "length": 1,
@@ -20089,7 +20089,7 @@
                           ],
                           "children": [
                             {
-                              "name": "Is Speech",
+                              "name": "IsSpeech",
                               "value": true,
                               "offset": 7386,
                               "length": 1,
@@ -20097,7 +20097,7 @@
                               "bitLength": 1
                             },
                             {
-                              "name": "Has Sample Count",
+                              "name": "HasSampleCount",
                               "value": false,
                               "offset": 7386,
                               "length": 1,
@@ -20347,7 +20347,7 @@
                           "length": 18,
                           "children": [
                             {
-                              "name": "Is Speech",
+                              "name": "IsSpeech",
                               "value": true,
                               "offset": 7476,
                               "length": 1,
@@ -20355,7 +20355,7 @@
                               "bitLength": 1
                             },
                             {
-                              "name": "Has Sample Count",
+                              "name": "HasSampleCount",
                               "value": false,
                               "offset": 7476,
                               "length": 1,
@@ -20529,7 +20529,7 @@
                           "length": 19,
                           "children": [
                             {
-                              "name": "Is Speech",
+                              "name": "IsSpeech",
                               "value": true,
                               "offset": 7493,
                               "length": 1,
@@ -20537,7 +20537,7 @@
                               "bitLength": 1
                             },
                             {
-                              "name": "Has Sample Count",
+                              "name": "HasSampleCount",
                               "value": false,
                               "offset": 7494,
                               "length": 1,
@@ -20711,7 +20711,7 @@
                           "length": 35,
                           "children": [
                             {
-                              "name": "Is Speech",
+                              "name": "IsSpeech",
                               "value": true,
                               "offset": 7511,
                               "length": 1,
@@ -20719,7 +20719,7 @@
                               "bitLength": 1
                             },
                             {
-                              "name": "Has Sample Count",
+                              "name": "HasSampleCount",
                               "value": false,
                               "offset": 7511,
                               "length": 1,
@@ -20911,7 +20911,7 @@
                           "length": 19,
                           "children": [
                             {
-                              "name": "Is Speech",
+                              "name": "IsSpeech",
                               "value": true,
                               "offset": 7545,
                               "length": 1,
@@ -20919,7 +20919,7 @@
                               "bitLength": 1
                             },
                             {
-                              "name": "Has Sample Count",
+                              "name": "HasSampleCount",
                               "value": false,
                               "offset": 7545,
                               "length": 1,
@@ -21103,7 +21103,7 @@
                           ],
                           "children": [
                             {
-                              "name": "Is Speech",
+                              "name": "IsSpeech",
                               "value": true,
                               "offset": 7563,
                               "length": 1,
@@ -21111,7 +21111,7 @@
                               "bitLength": 1
                             },
                             {
-                              "name": "Has Sample Count",
+                              "name": "HasSampleCount",
                               "value": false,
                               "offset": 7563,
                               "length": 1,
@@ -21345,7 +21345,7 @@
                           "length": 31,
                           "children": [
                             {
-                              "name": "Is Speech",
+                              "name": "IsSpeech",
                               "value": true,
                               "offset": 7616,
                               "length": 1,
@@ -21353,7 +21353,7 @@
                               "bitLength": 1
                             },
                             {
-                              "name": "Has Sample Count",
+                              "name": "HasSampleCount",
                               "value": false,
                               "offset": 7616,
                               "length": 1,
@@ -21578,7 +21578,7 @@
                           "length": 31,
                           "children": [
                             {
-                              "name": "Is Speech",
+                              "name": "IsSpeech",
                               "value": true,
                               "offset": 7646,
                               "length": 1,
@@ -21586,7 +21586,7 @@
                               "bitLength": 1
                             },
                             {
-                              "name": "Has Sample Count",
+                              "name": "HasSampleCount",
                               "value": false,
                               "offset": 7646,
                               "length": 1,
@@ -21811,7 +21811,7 @@
                           "length": 31,
                           "children": [
                             {
-                              "name": "Is Speech",
+                              "name": "IsSpeech",
                               "value": true,
                               "offset": 7676,
                               "length": 1,
@@ -21819,7 +21819,7 @@
                               "bitLength": 1
                             },
                             {
-                              "name": "Has Sample Count",
+                              "name": "HasSampleCount",
                               "value": false,
                               "offset": 7676,
                               "length": 1,
@@ -22044,7 +22044,7 @@
                           "length": 31,
                           "children": [
                             {
-                              "name": "Is Speech",
+                              "name": "IsSpeech",
                               "value": true,
                               "offset": 7706,
                               "length": 1,
@@ -22052,7 +22052,7 @@
                               "bitLength": 1
                             },
                             {
-                              "name": "Has Sample Count",
+                              "name": "HasSampleCount",
                               "value": false,
                               "offset": 7706,
                               "length": 1,
@@ -22287,7 +22287,7 @@
                           ],
                           "children": [
                             {
-                              "name": "Is Speech",
+                              "name": "IsSpeech",
                               "value": true,
                               "offset": 7736,
                               "length": 1,
@@ -22295,7 +22295,7 @@
                               "bitLength": 1
                             },
                             {
-                              "name": "Has Sample Count",
+                              "name": "HasSampleCount",
                               "value": false,
                               "offset": 7736,
                               "length": 1,
@@ -22528,7 +22528,7 @@
                           "length": 18,
                           "children": [
                             {
-                              "name": "Is Speech",
+                              "name": "IsSpeech",
                               "value": true,
                               "offset": 7822,
                               "length": 1,
@@ -22536,7 +22536,7 @@
                               "bitLength": 1
                             },
                             {
-                              "name": "Has Sample Count",
+                              "name": "HasSampleCount",
                               "value": false,
                               "offset": 7822,
                               "length": 1,
@@ -22710,7 +22710,7 @@
                           "length": 40,
                           "children": [
                             {
-                              "name": "Is Speech",
+                              "name": "IsSpeech",
                               "value": true,
                               "offset": 7839,
                               "length": 1,
@@ -22718,7 +22718,7 @@
                               "bitLength": 1
                             },
                             {
-                              "name": "Has Sample Count",
+                              "name": "HasSampleCount",
                               "value": false,
                               "offset": 7839,
                               "length": 1,
@@ -22917,7 +22917,7 @@
                           "length": 43,
                           "children": [
                             {
-                              "name": "Is Speech",
+                              "name": "IsSpeech",
                               "value": true,
                               "offset": 7878,
                               "length": 1,
@@ -22925,7 +22925,7 @@
                               "bitLength": 1
                             },
                             {
-                              "name": "Has Sample Count",
+                              "name": "HasSampleCount",
                               "value": false,
                               "offset": 7878,
                               "length": 1,
@@ -23151,7 +23151,7 @@
                           "length": 31,
                           "children": [
                             {
-                              "name": "Is Speech",
+                              "name": "IsSpeech",
                               "value": true,
                               "offset": 7920,
                               "length": 1,
@@ -23159,7 +23159,7 @@
                               "bitLength": 1
                             },
                             {
-                              "name": "Has Sample Count",
+                              "name": "HasSampleCount",
                               "value": false,
                               "offset": 7920,
                               "length": 1,
@@ -23394,7 +23394,7 @@
                           ],
                           "children": [
                             {
-                              "name": "Is Speech",
+                              "name": "IsSpeech",
                               "value": true,
                               "offset": 7950,
                               "length": 1,
@@ -23402,7 +23402,7 @@
                               "bitLength": 1
                             },
                             {
-                              "name": "Has Sample Count",
+                              "name": "HasSampleCount",
                               "value": false,
                               "offset": 7950,
                               "length": 1,
@@ -23635,7 +23635,7 @@
                           "length": 31,
                           "children": [
                             {
-                              "name": "Is Speech",
+                              "name": "IsSpeech",
                               "value": true,
                               "offset": 7983,
                               "length": 1,
@@ -23643,7 +23643,7 @@
                               "bitLength": 1
                             },
                             {
-                              "name": "Has Sample Count",
+                              "name": "HasSampleCount",
                               "value": false,
                               "offset": 7983,
                               "length": 1,
@@ -23868,7 +23868,7 @@
                           "length": 36,
                           "children": [
                             {
-                              "name": "Is Speech",
+                              "name": "IsSpeech",
                               "value": true,
                               "offset": 8013,
                               "length": 1,
@@ -23876,7 +23876,7 @@
                               "bitLength": 1
                             },
                             {
-                              "name": "Has Sample Count",
+                              "name": "HasSampleCount",
                               "value": false,
                               "offset": 8013,
                               "length": 1,
@@ -24085,7 +24085,7 @@
                           "length": 19,
                           "children": [
                             {
-                              "name": "Is Speech",
+                              "name": "IsSpeech",
                               "value": true,
                               "offset": 8048,
                               "length": 1,
@@ -24093,7 +24093,7 @@
                               "bitLength": 1
                             },
                             {
-                              "name": "Has Sample Count",
+                              "name": "HasSampleCount",
                               "value": false,
                               "offset": 8048,
                               "length": 1,
@@ -24267,7 +24267,7 @@
                           "length": 18,
                           "children": [
                             {
-                              "name": "Is Speech",
+                              "name": "IsSpeech",
                               "value": true,
                               "offset": 8066,
                               "length": 1,
@@ -24275,7 +24275,7 @@
                               "bitLength": 1
                             },
                             {
-                              "name": "Has Sample Count",
+                              "name": "HasSampleCount",
                               "value": false,
                               "offset": 8066,
                               "length": 1,
@@ -24449,7 +24449,7 @@
                           "length": 19,
                           "children": [
                             {
-                              "name": "Is Speech",
+                              "name": "IsSpeech",
                               "value": true,
                               "offset": 8083,
                               "length": 1,
@@ -24457,7 +24457,7 @@
                               "bitLength": 1
                             },
                             {
-                              "name": "Has Sample Count",
+                              "name": "HasSampleCount",
                               "value": false,
                               "offset": 8083,
                               "length": 1,
@@ -24639,7 +24639,7 @@
                           ],
                           "children": [
                             {
-                              "name": "Is Speech",
+                              "name": "IsSpeech",
                               "value": true,
                               "offset": 8101,
                               "length": 1,
@@ -24647,7 +24647,7 @@
                               "bitLength": 1
                             },
                             {
-                              "name": "Has Sample Count",
+                              "name": "HasSampleCount",
                               "value": false,
                               "offset": 8101,
                               "length": 1,
@@ -24847,7 +24847,7 @@
                           "length": 39,
                           "children": [
                             {
-                              "name": "Is Speech",
+                              "name": "IsSpeech",
                               "value": true,
                               "offset": 8186,
                               "length": 1,
@@ -24855,7 +24855,7 @@
                               "bitLength": 1
                             },
                             {
-                              "name": "Has Sample Count",
+                              "name": "HasSampleCount",
                               "value": false,
                               "offset": 8186,
                               "length": 1,
@@ -25064,7 +25064,7 @@
                           "length": 40,
                           "children": [
                             {
-                              "name": "Is Speech",
+                              "name": "IsSpeech",
                               "value": true,
                               "offset": 8224,
                               "length": 1,
@@ -25072,7 +25072,7 @@
                               "bitLength": 1
                             },
                             {
-                              "name": "Has Sample Count",
+                              "name": "HasSampleCount",
                               "value": false,
                               "offset": 8224,
                               "length": 1,
@@ -25298,7 +25298,7 @@
                           "length": 31,
                           "children": [
                             {
-                              "name": "Is Speech",
+                              "name": "IsSpeech",
                               "value": true,
                               "offset": 8263,
                               "length": 1,
@@ -25306,7 +25306,7 @@
                               "bitLength": 1
                             },
                             {
-                              "name": "Has Sample Count",
+                              "name": "HasSampleCount",
                               "value": false,
                               "offset": 8263,
                               "length": 1,
@@ -25541,7 +25541,7 @@
                           ],
                           "children": [
                             {
-                              "name": "Is Speech",
+                              "name": "IsSpeech",
                               "value": true,
                               "offset": 8293,
                               "length": 1,
@@ -25549,7 +25549,7 @@
                               "bitLength": 1
                             },
                             {
-                              "name": "Has Sample Count",
+                              "name": "HasSampleCount",
                               "value": false,
                               "offset": 8293,
                               "length": 1,
@@ -25798,7 +25798,7 @@
                           "length": 31,
                           "children": [
                             {
-                              "name": "Is Speech",
+                              "name": "IsSpeech",
                               "value": true,
                               "offset": 8326,
                               "length": 1,
@@ -25806,7 +25806,7 @@
                               "bitLength": 1
                             },
                             {
-                              "name": "Has Sample Count",
+                              "name": "HasSampleCount",
                               "value": false,
                               "offset": 8326,
                               "length": 1,
@@ -26031,7 +26031,7 @@
                           "length": 48,
                           "children": [
                             {
-                              "name": "Is Speech",
+                              "name": "IsSpeech",
                               "value": true,
                               "offset": 8356,
                               "length": 1,
@@ -26039,7 +26039,7 @@
                               "bitLength": 1
                             },
                             {
-                              "name": "Has Sample Count",
+                              "name": "HasSampleCount",
                               "value": false,
                               "offset": 8356,
                               "length": 1,
@@ -26249,7 +26249,7 @@
                           "length": 19,
                           "children": [
                             {
-                              "name": "Is Speech",
+                              "name": "IsSpeech",
                               "value": true,
                               "offset": 8403,
                               "length": 1,
@@ -26257,7 +26257,7 @@
                               "bitLength": 1
                             },
                             {
-                              "name": "Has Sample Count",
+                              "name": "HasSampleCount",
                               "value": false,
                               "offset": 8403,
                               "length": 1,
@@ -26441,7 +26441,7 @@
                           ],
                           "children": [
                             {
-                              "name": "Is Speech",
+                              "name": "IsSpeech",
                               "value": true,
                               "offset": 8421,
                               "length": 1,
@@ -26449,7 +26449,7 @@
                               "bitLength": 1
                             },
                             {
-                              "name": "Has Sample Count",
+                              "name": "HasSampleCount",
                               "value": false,
                               "offset": 8421,
                               "length": 1,
@@ -26692,7 +26692,7 @@
                           "length": 37,
                           "children": [
                             {
-                              "name": "Is Speech",
+                              "name": "IsSpeech",
                               "value": true,
                               "offset": 8527,
                               "length": 1,
@@ -26700,7 +26700,7 @@
                               "bitLength": 1
                             },
                             {
-                              "name": "Has Sample Count",
+                              "name": "HasSampleCount",
                               "value": false,
                               "offset": 8527,
                               "length": 1,
@@ -26917,7 +26917,7 @@
                           "length": 37,
                           "children": [
                             {
-                              "name": "Is Speech",
+                              "name": "IsSpeech",
                               "value": true,
                               "offset": 8563,
                               "length": 1,
@@ -26925,7 +26925,7 @@
                               "bitLength": 1
                             },
                             {
-                              "name": "Has Sample Count",
+                              "name": "HasSampleCount",
                               "value": false,
                               "offset": 8563,
                               "length": 1,
@@ -27142,7 +27142,7 @@
                           "length": 30,
                           "children": [
                             {
-                              "name": "Is Speech",
+                              "name": "IsSpeech",
                               "value": true,
                               "offset": 8600,
                               "length": 1,
@@ -27150,7 +27150,7 @@
                               "bitLength": 1
                             },
                             {
-                              "name": "Has Sample Count",
+                              "name": "HasSampleCount",
                               "value": false,
                               "offset": 8600,
                               "length": 1,
@@ -27383,7 +27383,7 @@
                           ],
                           "children": [
                             {
-                              "name": "Is Speech",
+                              "name": "IsSpeech",
                               "value": true,
                               "offset": 8630,
                               "length": 1,
@@ -27391,7 +27391,7 @@
                               "bitLength": 1
                             },
                             {
-                              "name": "Has Sample Count",
+                              "name": "HasSampleCount",
                               "value": false,
                               "offset": 8630,
                               "length": 1,
@@ -27616,7 +27616,7 @@
                           "length": 42,
                           "children": [
                             {
-                              "name": "Is Speech",
+                              "name": "IsSpeech",
                               "value": true,
                               "offset": 8682,
                               "length": 1,
@@ -27624,7 +27624,7 @@
                               "bitLength": 1
                             },
                             {
-                              "name": "Has Sample Count",
+                              "name": "HasSampleCount",
                               "value": false,
                               "offset": 8682,
                               "length": 1,
@@ -27823,7 +27823,7 @@
                           "length": 19,
                           "children": [
                             {
-                              "name": "Is Speech",
+                              "name": "IsSpeech",
                               "value": true,
                               "offset": 8723,
                               "length": 1,
@@ -27831,7 +27831,7 @@
                               "bitLength": 1
                             },
                             {
-                              "name": "Has Sample Count",
+                              "name": "HasSampleCount",
                               "value": false,
                               "offset": 8724,
                               "length": 1,
@@ -28005,7 +28005,7 @@
                           "length": 51,
                           "children": [
                             {
-                              "name": "Is Speech",
+                              "name": "IsSpeech",
                               "value": true,
                               "offset": 8741,
                               "length": 1,
@@ -28013,7 +28013,7 @@
                               "bitLength": 1
                             },
                             {
-                              "name": "Has Sample Count",
+                              "name": "HasSampleCount",
                               "value": false,
                               "offset": 8741,
                               "length": 1,
@@ -28233,7 +28233,7 @@
                           ],
                           "children": [
                             {
-                              "name": "Is Speech",
+                              "name": "IsSpeech",
                               "value": true,
                               "offset": 8791,
                               "length": 1,
@@ -28241,7 +28241,7 @@
                               "bitLength": 1
                             },
                             {
-                              "name": "Has Sample Count",
+                              "name": "HasSampleCount",
                               "value": false,
                               "offset": 8792,
                               "length": 1,
@@ -28439,7 +28439,7 @@
                           "length": 18,
                           "children": [
                             {
-                              "name": "Is Speech",
+                              "name": "IsSpeech",
                               "value": true,
                               "offset": 8860,
                               "length": 1,
@@ -28447,7 +28447,7 @@
                               "bitLength": 1
                             },
                             {
-                              "name": "Has Sample Count",
+                              "name": "HasSampleCount",
                               "value": false,
                               "offset": 8860,
                               "length": 1,
@@ -28621,7 +28621,7 @@
                           "length": 51,
                           "children": [
                             {
-                              "name": "Is Speech",
+                              "name": "IsSpeech",
                               "value": true,
                               "offset": 8877,
                               "length": 1,
@@ -28629,7 +28629,7 @@
                               "bitLength": 1
                             },
                             {
-                              "name": "Has Sample Count",
+                              "name": "HasSampleCount",
                               "value": false,
                               "offset": 8878,
                               "length": 1,
@@ -28863,7 +28863,7 @@
                           "length": 50,
                           "children": [
                             {
-                              "name": "Is Speech",
+                              "name": "IsSpeech",
                               "value": true,
                               "offset": 8927,
                               "length": 1,
@@ -28871,7 +28871,7 @@
                               "bitLength": 1
                             },
                             {
-                              "name": "Has Sample Count",
+                              "name": "HasSampleCount",
                               "value": false,
                               "offset": 8927,
                               "length": 1,
@@ -29082,7 +29082,7 @@
                           ],
                           "children": [
                             {
-                              "name": "Is Speech",
+                              "name": "IsSpeech",
                               "value": true,
                               "offset": 8976,
                               "length": 1,
@@ -29090,7 +29090,7 @@
                               "bitLength": 1
                             },
                             {
-                              "name": "Has Sample Count",
+                              "name": "HasSampleCount",
                               "value": false,
                               "offset": 8976,
                               "length": 1,
@@ -29361,7 +29361,7 @@
                           "length": 52,
                           "children": [
                             {
-                              "name": "Is Speech",
+                              "name": "IsSpeech",
                               "value": true,
                               "offset": 9030,
                               "length": 1,
@@ -29369,7 +29369,7 @@
                               "bitLength": 1
                             },
                             {
-                              "name": "Has Sample Count",
+                              "name": "HasSampleCount",
                               "value": false,
                               "offset": 9030,
                               "length": 1,
@@ -29624,7 +29624,7 @@
                           "length": 61,
                           "children": [
                             {
-                              "name": "Is Speech",
+                              "name": "IsSpeech",
                               "value": true,
                               "offset": 9081,
                               "length": 1,
@@ -29632,7 +29632,7 @@
                               "bitLength": 1
                             },
                             {
-                              "name": "Has Sample Count",
+                              "name": "HasSampleCount",
                               "value": false,
                               "offset": 9081,
                               "length": 1,
@@ -29886,7 +29886,7 @@
                           ],
                           "children": [
                             {
-                              "name": "Is Speech",
+                              "name": "IsSpeech",
                               "value": true,
                               "offset": 9141,
                               "length": 1,
@@ -29894,7 +29894,7 @@
                               "bitLength": 1
                             },
                             {
-                              "name": "Has Sample Count",
+                              "name": "HasSampleCount",
                               "value": false,
                               "offset": 9141,
                               "length": 1,
@@ -30102,7 +30102,7 @@
                           "length": 18,
                           "children": [
                             {
-                              "name": "Is Speech",
+                              "name": "IsSpeech",
                               "value": true,
                               "offset": 9220,
                               "length": 1,
@@ -30110,7 +30110,7 @@
                               "bitLength": 1
                             },
                             {
-                              "name": "Has Sample Count",
+                              "name": "HasSampleCount",
                               "value": false,
                               "offset": 9220,
                               "length": 1,

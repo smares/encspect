@@ -523,7 +523,7 @@
                               "children": [
                                 {
                                   "name": "Codebook 0",
-                                  "value": "1995 bands (67.6%)",
+                                  "value": "1,995 bands (67.6%)",
                                   "offset": 48,
                                   "length": 9753
                                 },
@@ -775,7 +775,7 @@
                                 },
                                 {
                                   "name": "SBR Data Rate",
-                                  "value": "1688 bit/s (3.5% of the stream's bits)",
+                                  "value": "1,688 bit/s (3.5% of the stream's bits)",
                                   "offset": 48,
                                   "length": 9753
                                 },
@@ -926,13 +926,13 @@
                                 },
                                 {
                                   "name": "Start Frequency",
-                                  "value": "12 (QMF band 23, about 7924 Hz)",
+                                  "value": "12 (QMF band 23, about 7,924 Hz)",
                                   "offset": 48,
                                   "length": 9753
                                 },
                                 {
                                   "name": "Stop Frequency",
-                                  "value": "9 (QMF band 47, about 16193 Hz)",
+                                  "value": "9 (QMF band 47, about 16,193 Hz)",
                                   "offset": 48,
                                   "length": 9753
                                 },
@@ -950,7 +950,7 @@
                                 },
                                 {
                                   "name": "Replicated Range",
-                                  "value": "7924 to 16192 Hz",
+                                  "value": "7,924 to 16,192 Hz",
                                   "offset": 48,
                                   "length": 9753,
                                   "children": [
@@ -1014,13 +1014,13 @@
                             },
                             {
                               "name": "Fill Elements",
-                              "value": "70 elements, 5739 bytes",
+                              "value": "70 elements, 5,739 bytes",
                               "offset": 48,
                               "length": 9753,
                               "children": [
                                 {
                                   "name": "EXT_FILL_DATA",
-                                  "value": "32 payloads, 5396 bytes",
+                                  "value": "32 payloads, 5,396 bytes",
                                   "offset": 48,
                                   "length": 9753
                                 },
@@ -19999,7 +19999,7 @@
                     },
                     {
                       "name": "Duration",
-                      "value": "35840 (1.625 s)",
+                      "value": "35,840 (1.625 s)",
                       "offset": 9833,
                       "length": 4
                     },
@@ -20108,7 +20108,7 @@
                         },
                         {
                           "name": "Duration",
-                          "value": "35840 (1.625 s)",
+                          "value": "35,840 (1.625 s)",
                           "offset": 9953,
                           "length": 4
                         },
@@ -20222,7 +20222,7 @@
                             },
                             {
                               "name": "Duration",
-                              "value": "35840 (1.625 s)",
+                              "value": "35,840 (1.625 s)",
                               "offset": 10049,
                               "length": 4
                             },
@@ -20817,7 +20817,7 @@
                                 },
                                 {
                                   "name": "stts",
-                                  "value": "35 samples, 35840 (1.625 s)",
+                                  "value": "35 samples, 35,840 (1.625 s)",
                                   "offset": 10261,
                                   "length": 24,
                                   "children": [
@@ -20854,7 +20854,7 @@
                                     },
                                     {
                                       "name": "Entry",
-                                      "value": "35 × 1024",
+                                      "value": "35 × 1,024",
                                       "offset": 10277,
                                       "length": 8,
                                       "children": [
@@ -20924,7 +20924,7 @@
                                           "length": 4
                                         },
                                         {
-                                          "name": "Samples Per Chunk",
+                                          "name": "Samples per Chunk",
                                           "value": 10,
                                           "offset": 10305,
                                           "length": 4
@@ -20950,7 +20950,7 @@
                                           "length": 4
                                         },
                                         {
-                                          "name": "Samples Per Chunk",
+                                          "name": "Samples per Chunk",
                                           "value": 5,
                                           "offset": 10317,
                                           "length": 4
@@ -23425,7 +23425,7 @@
       {
         "severity": "Info",
         "code": "aac.implicit-sbr",
-        "message": "The AudioSpecificConfig signals no SBR, but 35 of 35 raw data blocks hold SBR data: the stream is HE-AAC, signaled only implicitly, with an output rate of 44100 Hz. Decoders without SBR play the AAC LC core at 22050 Hz.",
+        "message": "The AudioSpecificConfig signals no SBR, but 35 of 35 raw data blocks hold SBR data: the stream is HE-AAC, signaled only implicitly, with an output rate of 44,100 Hz. Decoders without SBR play the AAC LC core at 22,050 Hz.",
         "offset": 10253,
         "length": 2,
         "path": [

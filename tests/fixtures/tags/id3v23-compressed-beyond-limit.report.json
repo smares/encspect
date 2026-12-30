@@ -256,7 +256,7 @@
                 },
                 {
                   "name": "Evidence",
-                  "value": "Syncsafe size of 2093 bytes",
+                  "value": "Syncsafe size of 2,093 bytes",
                   "offset": 6,
                   "length": 4
                 },
@@ -294,7 +294,7 @@
       {
         "severity": "Info",
         "code": "id3v2.frame-compressed",
-        "message": "Frame PRIV is zlib-compressed and decompresses to more than the decode limit of 1048576 bytes; its content is not decoded.",
+        "message": "Frame PRIV is zlib-compressed and decompresses to more than the decode limit of 1,048,576 bytes; its content is not decoded.",
         "offset": 26,
         "length": 2069,
         "path": [

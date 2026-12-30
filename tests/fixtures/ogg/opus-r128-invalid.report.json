@@ -1283,7 +1283,7 @@
                 {
                   "name": "Page",
                   "kind": "Frame",
-                  "value": "serial 0x0F0F0522, sequence 2, granule 1200, end of stream",
+                  "value": "serial 0x0F0F0522, sequence 2, granule 1,200, end of stream",
                   "offset": 153,
                   "length": 297,
                   "children": [
@@ -1909,7 +1909,7 @@
       {
         "severity": "Warning",
         "code": "opus.r128-gain-invalid",
-        "message": "2 R128 gain comments are not an integer from -32768 to 32767 in at most 6 characters (RFC 7845 section 5.2.1): the first is \" 12\".",
+        "message": "2 R128 gain comments are not an integer from -32,768 to 32,767 in at most 6 characters (RFC 7845 section 5.2.1): the first is \" 12\".",
         "offset": 107,
         "length": 23,
         "path": [

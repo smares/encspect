@@ -280,7 +280,7 @@
                     {
                       "name": "TrackEntry",
                       "kind": "Stream",
-                      "value": "audio, A_MS/ACM, 1 channel, 8000 Hz",
+                      "value": "audio, A_MS/ACM, 1 channel, 8,000 Hz",
                       "offset": 304,
                       "length": 103,
                       "children": [
@@ -393,14 +393,14 @@
                                   "length": 2
                                 },
                                 {
-                                  "name": "Samples Per Second",
+                                  "name": "Samples per Second",
                                   "value": 8000,
                                   "unit": "Hz",
                                   "offset": 391,
                                   "length": 4
                                 },
                                 {
-                                  "name": "Average Bytes Per Second",
+                                  "name": "Average Bytes per Second",
                                   "value": 1625,
                                   "unit": "bytes/s",
                                   "offset": 395,
@@ -414,7 +414,7 @@
                                   "length": 2
                                 },
                                 {
-                                  "name": "Bits Per Sample",
+                                  "name": "Bits per Sample",
                                   "value": 0,
                                   "unit": "bits",
                                   "offset": 401,

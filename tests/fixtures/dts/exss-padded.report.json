@@ -114,7 +114,7 @@
                   "length": 3588
                 },
                 {
-                  "name": "Subframes With Block Switching",
+                  "name": "Subframes with Block Switching",
                   "value": 0,
                   "unit": "subframes",
                   "offset": 0,
@@ -181,7 +181,7 @@
                   "length": 3588
                 },
                 {
-                  "name": "Frames With Extension",
+                  "name": "Frames with Extension",
                   "value": 0,
                   "unit": "frames",
                   "offset": 0,
@@ -211,21 +211,21 @@
                   ]
                 },
                 {
-                  "name": "Frames With Dynamic Range Coefficients",
+                  "name": "Frames with Dynamic Range Coefficients",
                   "value": 0,
                   "unit": "frames",
                   "offset": 0,
                   "length": 3588
                 },
                 {
-                  "name": "Frames With Time Stamps",
+                  "name": "Frames with Time Stamps",
                   "value": 0,
                   "unit": "frames",
                   "offset": 0,
                   "length": 3588
                 },
                 {
-                  "name": "Frames With Auxiliary Data",
+                  "name": "Frames with Auxiliary Data",
                   "value": 0,
                   "unit": "frames",
                   "offset": 0,
@@ -336,13 +336,13 @@
             {
               "name": "Frame",
               "kind": "Frame",
-              "value": "2/0, 1196 bytes, 1 extension substream",
+              "value": "2/0, 1,196 bytes, 1 extension substream",
               "offset": 0,
               "length": 1196,
               "children": [
                 {
                   "name": "Core Substream",
-                  "value": "2/0, 48000 Hz",
+                  "value": "2/0, 48,000 Hz",
                   "offset": 0,
                   "length": 1001,
                   "children": [
@@ -2534,13 +2534,13 @@
             {
               "name": "Frame",
               "kind": "Frame",
-              "value": "2/0, 1196 bytes, 1 extension substream",
+              "value": "2/0, 1,196 bytes, 1 extension substream",
               "offset": 1196,
               "length": 1196,
               "children": [
                 {
                   "name": "Core Substream",
-                  "value": "2/0, 48000 Hz",
+                  "value": "2/0, 48,000 Hz",
                   "offset": 1196,
                   "length": 1001,
                   "children": [
@@ -4732,13 +4732,13 @@
             {
               "name": "Frame",
               "kind": "Frame",
-              "value": "2/0, 1196 bytes, 1 extension substream",
+              "value": "2/0, 1,196 bytes, 1 extension substream",
               "offset": 2392,
               "length": 1196,
               "children": [
                 {
                   "name": "Core Substream",
-                  "value": "2/0, 48000 Hz",
+                  "value": "2/0, 48,000 Hz",
                   "offset": 2392,
                   "length": 1001,
                   "children": [
@@ -7039,7 +7039,7 @@
             ]
           },
           {
-            "name": "Subframes With Block Switching",
+            "name": "Subframes with Block Switching",
             "concept": "blockSwitching",
             "valueLabel": "subframe",
             "categories": [

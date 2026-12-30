@@ -39,7 +39,7 @@
             },
             {
               "name": "Format Chunk",
-              "value": "A-law, 1 channel, 8000 Hz",
+              "value": "A-law, 1 channel, 8,000 Hz",
               "offset": 12,
               "length": 22,
               "children": [
@@ -70,14 +70,14 @@
                   "length": 2
                 },
                 {
-                  "name": "Samples Per Second",
+                  "name": "Samples per Second",
                   "value": 8000,
                   "unit": "Hz",
                   "offset": 24,
                   "length": 4
                 },
                 {
-                  "name": "Average Bytes Per Second",
+                  "name": "Average Bytes per Second",
                   "value": 8000,
                   "unit": "bytes/s",
                   "offset": 28,

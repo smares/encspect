@@ -74,7 +74,7 @@
                       "children": [
                         {
                           "name": "Unpadded",
-                          "value": "6 frames of 1440 bytes",
+                          "value": "6 frames of 1,440 bytes",
                           "offset": 0,
                           "length": 8640
                         }
@@ -325,7 +325,7 @@
             {
               "name": "Frame",
               "kind": "Frame",
-              "value": "MPEG-1 Layer III, free, 48000 Hz, Joint stereo",
+              "value": "MPEG-1 Layer III, free, 48,000 Hz, Joint stereo",
               "offset": 0,
               "length": 1440,
               "children": [
@@ -928,7 +928,7 @@
             {
               "name": "Frame",
               "kind": "Frame",
-              "value": "MPEG-1 Layer III, free, 48000 Hz, Joint stereo",
+              "value": "MPEG-1 Layer III, free, 48,000 Hz, Joint stereo",
               "offset": 1440,
               "length": 1440,
               "children": [
@@ -1531,7 +1531,7 @@
             {
               "name": "Frame",
               "kind": "Frame",
-              "value": "MPEG-1 Layer III, free, 48000 Hz, Joint stereo",
+              "value": "MPEG-1 Layer III, free, 48,000 Hz, Joint stereo",
               "offset": 2880,
               "length": 1440,
               "children": [
@@ -2134,7 +2134,7 @@
             {
               "name": "Frame",
               "kind": "Frame",
-              "value": "MPEG-1 Layer III, free, 48000 Hz, Joint stereo",
+              "value": "MPEG-1 Layer III, free, 48,000 Hz, Joint stereo",
               "offset": 4320,
               "length": 1440,
               "children": [
@@ -2737,7 +2737,7 @@
             {
               "name": "Frame",
               "kind": "Frame",
-              "value": "MPEG-1 Layer III, free, 48000 Hz, Joint stereo",
+              "value": "MPEG-1 Layer III, free, 48,000 Hz, Joint stereo",
               "offset": 5760,
               "length": 1440,
               "children": [
@@ -3340,7 +3340,7 @@
             {
               "name": "Frame",
               "kind": "Frame",
-              "value": "MPEG-1 Layer III, free, 48000 Hz, Joint stereo",
+              "value": "MPEG-1 Layer III, free, 48,000 Hz, Joint stereo",
               "offset": 7200,
               "length": 1440,
               "children": [
@@ -4368,7 +4368,7 @@
       {
         "severity": "Info",
         "code": "mpeg-audio.free-format",
-        "message": "The stream is free format: frames of 1440 bytes plus padding.",
+        "message": "The stream is free format: frames of 1,440 bytes plus padding.",
         "offset": 0,
         "length": 8640,
         "path": [],

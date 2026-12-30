@@ -363,7 +363,7 @@
                             },
                             {
                               "name": "Duration",
-                              "value": "12288 (0.557 s)",
+                              "value": "12,288 (0.557 s)",
                               "offset": 276,
                               "length": 4
                             },
@@ -957,7 +957,7 @@
                                 },
                                 {
                                   "name": "stts",
-                                  "value": "12 samples, 12288 (0.557 s)",
+                                  "value": "12 samples, 12,288 (0.557 s)",
                                   "offset": 500,
                                   "length": 24,
                                   "children": [
@@ -994,7 +994,7 @@
                                     },
                                     {
                                       "name": "Entry",
-                                      "value": "12 × 1024",
+                                      "value": "12 × 1,024",
                                       "offset": 516,
                                       "length": 8,
                                       "children": [
@@ -1064,7 +1064,7 @@
                                           "length": 4
                                         },
                                         {
-                                          "name": "Samples Per Chunk",
+                                          "name": "Samples per Chunk",
                                           "value": 6,
                                           "offset": 544,
                                           "length": 4
@@ -1754,7 +1754,7 @@
                                 },
                                 {
                                   "name": "SBR Data Rate",
-                                  "value": "3704 bit/s (21.2% of the stream's bits)",
+                                  "value": "3,704 bit/s (21.2% of the stream's bits)",
                                   "offset": 652,
                                   "length": 1217
                                 },
@@ -1854,13 +1854,13 @@
                                 },
                                 {
                                   "name": "Start Frequency",
-                                  "value": "5 (QMF band 14, about 4823 Hz)",
+                                  "value": "5 (QMF band 14, about 4,823 Hz)",
                                   "offset": 652,
                                   "length": 1217
                                 },
                                 {
                                   "name": "Stop Frequency",
-                                  "value": "9 (QMF band 47, about 16193 Hz)",
+                                  "value": "9 (QMF band 47, about 16,193 Hz)",
                                   "offset": 652,
                                   "length": 1217
                                 },
@@ -1878,7 +1878,7 @@
                                 },
                                 {
                                   "name": "Replicated Range",
-                                  "value": "4823 to 16192 Hz",
+                                  "value": "4,823 to 16,192 Hz",
                                   "offset": 652,
                                   "length": 1217,
                                   "children": [
@@ -6474,7 +6474,7 @@
       {
         "severity": "Info",
         "code": "aac.implicit-sbr",
-        "message": "The AudioSpecificConfig signals no SBR, but 12 of 12 raw data blocks hold SBR data, and 12 carry the parametric stereo extension: the stream is HE-AAC v2, signaled only implicitly, with an output rate of 44100 Hz. Decoders without SBR play the AAC LC core at 22050 Hz.",
+        "message": "The AudioSpecificConfig signals no SBR, but 12 of 12 raw data blocks hold SBR data, and 12 carry the parametric stereo extension: the stream is HE-AAC v2, signaled only implicitly, with an output rate of 44,100 Hz. Decoders without SBR play the AAC LC core at 22,050 Hz.",
         "offset": 492,
         "length": 2,
         "path": [

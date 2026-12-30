@@ -115,7 +115,7 @@
                   "children": [
                     {
                       "name": "TrackEntry",
-                      "value": "audio, A_MS/ACM, 2 channels, 48000 Hz",
+                      "value": "audio, A_MS/ACM, 2 channels, 48,000 Hz",
                       "offset": 114,
                       "length": 59,
                       "children": [
@@ -170,14 +170,14 @@
                                   "length": 2
                                 },
                                 {
-                                  "name": "Samples Per Second",
+                                  "name": "Samples per Second",
                                   "value": 44100,
                                   "unit": "Hz",
                                   "offset": 144,
                                   "length": 4
                                 },
                                 {
-                                  "name": "Average Bytes Per Second",
+                                  "name": "Average Bytes per Second",
                                   "value": 88200,
                                   "unit": "bytes/s",
                                   "offset": 148,
@@ -191,7 +191,7 @@
                                   "length": 2
                                 },
                                 {
-                                  "name": "Bits Per Sample",
+                                  "name": "Bits per Sample",
                                   "value": 16,
                                   "unit": "bits",
                                   "offset": 154,
@@ -774,7 +774,7 @@
                       "length": 5795
                     },
                     {
-                      "name": "Bits Per Sample",
+                      "name": "Bits per Sample",
                       "value": 16,
                       "unit": "bits",
                       "offset": 189,
@@ -896,7 +896,7 @@
       {
         "severity": "Warning",
         "code": "matroska.waveformat-differs",
-        "message": "Track 1 states a sampling frequency of 48000 Hz in its Audio element, but its WAVEFORMATEX states 44100 Hz; the stream is reported with the WAVEFORMATEX's figures.",
+        "message": "Track 1 states a sampling frequency of 48,000 Hz in its Audio element, but its WAVEFORMATEX states 44,100 Hz; the stream is reported with the WAVEFORMATEX's figures.",
         "offset": 144,
         "length": 4,
         "path": [

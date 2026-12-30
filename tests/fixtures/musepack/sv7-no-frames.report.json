@@ -281,13 +281,13 @@
                   "length": 26240,
                   "children": [
                     {
-                      "name": "Mid/Side",
+                      "name": "Mid/side stereo",
                       "value": "0 subbands (0.0%)",
                       "offset": 0,
                       "length": 26240
                     },
                     {
-                      "name": "Left/Right",
+                      "name": "Left/right stereo",
                       "value": "0 subbands (0.0%)",
                       "offset": 0,
                       "length": 26240
@@ -356,7 +356,7 @@
       {
         "severity": "Warning",
         "code": "musepack.trailing-data",
-        "message": "26212 bytes after the stream's last frame, from 0x1C, are not part of it.",
+        "message": "26,212 bytes after the stream's last frame, from 0x1C, are not part of it.",
         "offset": 28,
         "length": 26212,
         "path": [

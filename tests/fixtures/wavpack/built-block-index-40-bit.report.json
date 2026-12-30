@@ -100,7 +100,7 @@
                   "length": 47650
                 },
                 {
-                  "name": "Bits Per Sample",
+                  "name": "Bits per Sample",
                   "value": 16,
                   "unit": "bits",
                   "offset": 0,
@@ -254,7 +254,7 @@
                       "length": 47650
                     },
                     {
-                      "name": "1248 to 1279 kbps",
+                      "name": "1,248 to 1,279 kbps",
                       "value": "1 block set (33.3%)",
                       "offset": 0,
                       "length": 47650
@@ -360,7 +360,7 @@
                       "length": 4,
                       "children": [
                         {
-                          "name": "Bytes Per Sample",
+                          "name": "Bytes per Sample",
                           "value": 2,
                           "unit": "bytes",
                           "offset": 24,
@@ -779,7 +779,7 @@
                               "length": 2
                             },
                             {
-                              "name": "Bits Per Sample",
+                              "name": "Bits per Sample",
                               "value": 16,
                               "unit": "bits",
                               "offset": 74,
@@ -1926,7 +1926,7 @@
                       "length": 4,
                       "children": [
                         {
-                          "name": "Bytes Per Sample",
+                          "name": "Bytes per Sample",
                           "value": 2,
                           "unit": "bytes",
                           "offset": 13522,
@@ -2979,7 +2979,7 @@
                       "length": 4,
                       "children": [
                         {
-                          "name": "Bytes Per Sample",
+                          "name": "Bytes per Sample",
                           "value": 2,
                           "unit": "bytes",
                           "offset": 24616,
@@ -4148,7 +4148,7 @@
       {
         "severity": "Info",
         "code": "wavpack.first-block-index",
-        "message": "The first audio block begins at sample 4294967296 instead of 0, as in a part cut from a longer stream; libwavpack takes the length from the last block then.",
+        "message": "The first audio block begins at sample 4,294,967,296 instead of 0, as in a part cut from a longer stream; libwavpack takes the length from the last block then.",
         "offset": 10,
         "length": 10,
         "path": [

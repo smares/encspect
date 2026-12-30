@@ -363,7 +363,7 @@
                             },
                             {
                               "name": "Duration",
-                              "value": "10000 (0.227 s)",
+                              "value": "10,000 (0.227 s)",
                               "offset": 276,
                               "length": 4
                             },
@@ -852,7 +852,7 @@
                                 },
                                 {
                                   "name": "stts",
-                                  "value": "3 samples, 10000 (0.227 s)",
+                                  "value": "3 samples, 10,000 (0.227 s)",
                                   "offset": 485,
                                   "length": 32,
                                   "children": [
@@ -889,7 +889,7 @@
                                     },
                                     {
                                       "name": "Entry",
-                                      "value": "2 × 4096",
+                                      "value": "2 × 4,096",
                                       "offset": 501,
                                       "length": 8,
                                       "children": [
@@ -909,7 +909,7 @@
                                     },
                                     {
                                       "name": "Entry",
-                                      "value": "1 × 1808",
+                                      "value": "1 × 1,808",
                                       "offset": 509,
                                       "length": 8,
                                       "children": [
@@ -979,7 +979,7 @@
                                           "length": 4
                                         },
                                         {
-                                          "name": "Samples Per Chunk",
+                                          "name": "Samples per Chunk",
                                           "value": 3,
                                           "offset": 537,
                                           "length": 4
@@ -1230,7 +1230,7 @@
                           "length": 40016
                         },
                         {
-                          "name": "Bits Per Sample",
+                          "name": "Bits per Sample",
                           "value": 16,
                           "unit": "bits",
                           "offset": 605,
@@ -1343,7 +1343,7 @@
                           "length": 40016,
                           "children": [
                             {
-                              "name": "1408 to 1439 kbps",
+                              "name": "1,408 to 1,439 kbps",
                               "value": "3 frames (100.0%)",
                               "offset": 605,
                               "length": 40016

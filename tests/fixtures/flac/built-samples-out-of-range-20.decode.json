@@ -29,7 +29,7 @@
       "code": "flac.sample-out-of-range",
       "severity": "Warning",
       "count": 1000,
-      "message": "1000 decoded samples outside the 20 bits per sample that STREAMINFO states; the first is at sample position 1048 of channel 1, in the frame this finding points to. The decoder writes their low 20 bits, sign-extended."
+      "message": "1,000 decoded samples outside the 20 bits per sample that STREAMINFO states; the first is at sample position 1048 of channel 1, in the frame this finding points to. The decoder writes their low 20 bits, sign-extended."
     }
   ]
 }

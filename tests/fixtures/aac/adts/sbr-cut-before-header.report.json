@@ -452,7 +452,7 @@
                     },
                     {
                       "name": "SBR Data Rate",
-                      "value": "2785 bit/s (25.1% of the stream's bits)",
+                      "value": "2,785 bit/s (25.1% of the stream's bits)",
                       "offset": 0,
                       "length": 772
                     },
@@ -573,13 +573,13 @@
                     },
                     {
                       "name": "Start Frequency",
-                      "value": "5 (QMF band 14, about 4823 Hz)",
+                      "value": "5 (QMF band 14, about 4,823 Hz)",
                       "offset": 0,
                       "length": 772
                     },
                     {
                       "name": "Stop Frequency",
-                      "value": "9 (QMF band 47, about 16193 Hz)",
+                      "value": "9 (QMF band 47, about 16,193 Hz)",
                       "offset": 0,
                       "length": 772
                     },
@@ -597,7 +597,7 @@
                     },
                     {
                       "name": "Replicated Range",
-                      "value": "4823 to 16192 Hz",
+                      "value": "4,823 to 16,192 Hz",
                       "offset": 0,
                       "length": 772,
                       "children": [
@@ -7511,7 +7511,7 @@
       {
         "severity": "Info",
         "code": "aac.implicit-sbr",
-        "message": "ADTS cannot signal SBR or PS explicitly, but 12 of 12 raw data blocks hold SBR data: the stream is HE-AAC, signaled only implicitly, with an output rate of 44100 Hz. Decoders without SBR play the AAC LC core at 22050 Hz.",
+        "message": "ADTS cannot signal SBR or PS explicitly, but 12 of 12 raw data blocks hold SBR data: the stream is HE-AAC, signaled only implicitly, with an output rate of 44,100 Hz. Decoders without SBR play the AAC LC core at 22,050 Hz.",
         "offset": 0,
         "length": 64,
         "path": [

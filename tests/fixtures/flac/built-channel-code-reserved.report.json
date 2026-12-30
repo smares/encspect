@@ -107,7 +107,7 @@
                   "bitLength": 3
                 },
                 {
-                  "name": "Bits Per Sample",
+                  "name": "Bits per Sample",
                   "value": 16,
                   "unit": "bits",
                   "offset": 20,
@@ -125,7 +125,7 @@
                   "bitLength": 36
                 },
                 {
-                  "name": "MD5 Signature",
+                  "name": "MD5 Checksum",
                   "value": "6339e0d8d1e5dc3bc3b480ecfe393edb",
                   "offset": 26,
                   "length": 16
@@ -465,7 +465,7 @@
                   "length": 51950
                 },
                 {
-                  "name": "Bits Per Sample",
+                  "name": "Bits per Sample",
                   "value": 16,
                   "unit": "bits",
                   "offset": 0,
@@ -580,7 +580,7 @@
                   "length": 51950
                 },
                 {
-                  "name": "Subframes With Wasted Bits",
+                  "name": "Subframes with Wasted Bits",
                   "value": "0 subframes (0.0%)",
                   "offset": 0,
                   "length": 51950
@@ -607,7 +607,7 @@
                   ]
                 },
                 {
-                  "name": "Rice With 5-Bit Parameters",
+                  "name": "Rice with 5-Bit Parameters",
                   "value": "0 subframes (0.0%)",
                   "offset": 0,
                   "length": 51950
@@ -640,7 +640,7 @@
                   "length": 51950
                 },
                 {
-                  "name": "MD5 Signature",
+                  "name": "MD5 Checksum",
                   "value": "6339e0d8d1e5dc3bc3b480ecfe393edb",
                   "offset": 0,
                   "length": 51950
@@ -704,7 +704,7 @@
                       "length": 51950
                     },
                     {
-                      "name": "1184 to 1215 kbps",
+                      "name": "1,184 to 1,215 kbps",
                       "value": "2 frames (40.0%)",
                       "offset": 0,
                       "length": 51950
@@ -4076,7 +4076,7 @@
             ]
           },
           {
-            "name": "Rice With 5-Bit Parameters",
+            "name": "Rice with 5-Bit Parameters",
             "valueLabel": "subframe",
             "categories": [
               {
@@ -4104,7 +4104,7 @@
             ]
           },
           {
-            "name": "Subframes With Wasted Bits",
+            "name": "Subframes with Wasted Bits",
             "valueLabel": "subframe",
             "categories": [
               {
@@ -4138,7 +4138,7 @@
       {
         "severity": "Warning",
         "code": "flac.total-samples-mismatch",
-        "message": "STREAMINFO says the stream holds 24000 samples, but its frames hold 19904, 4096 fewer.",
+        "message": "STREAMINFO says the stream holds 24,000 samples, but its frames hold 19,904, 4,096 fewer.",
         "offset": 0,
         "length": 51950,
         "path": [
@@ -4149,7 +4149,7 @@
       {
         "severity": "Warning",
         "code": "flac.data-skipped",
-        "message": "2938 bytes at 0x391F hold no frame; frames are found again after them. They begin with a frame header that has the channel assignment code 11, which the specification reserves (RFC 9639, section 9.1.3).",
+        "message": "2,938 bytes at 0x391F hold no frame; frames are found again after them. They begin with a frame header that has the channel assignment code 11, which the specification reserves (RFC 9639, section 9.1.3).",
         "offset": 14623,
         "length": 2938,
         "path": [
@@ -4161,7 +4161,7 @@
       {
         "severity": "Warning",
         "code": "flac.sample-number-discontinuity",
-        "message": "The frame at 0x4499 starts at sample 12288, but the frame before it ends at 8192: 4096 samples are missing (less than 0.1 s).",
+        "message": "The frame at 0x4499 starts at sample 12,288, but the frame before it ends at 8,192: 4,096 samples are missing (less than 0.1 s).",
         "offset": 17561,
         "length": 8578,
         "path": [

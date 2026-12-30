@@ -721,7 +721,7 @@
             {
               "name": "Frame",
               "kind": "Frame",
-              "value": "MPEG-1 Layer III, 128 kbps, 44100 Hz, Joint stereo",
+              "value": "MPEG-1 Layer III, 128 kbps, 44,100 Hz, Joint stereo",
               "offset": 167,
               "length": 417,
               "children": [
@@ -1700,7 +1700,7 @@
             {
               "name": "Frame",
               "kind": "Frame",
-              "value": "MPEG-1 Layer III, 128 kbps, 44100 Hz, Joint stereo",
+              "value": "MPEG-1 Layer III, 128 kbps, 44,100 Hz, Joint stereo",
               "offset": 584,
               "length": 417,
               "children": [
@@ -2297,7 +2297,7 @@
             {
               "name": "Frame",
               "kind": "Frame",
-              "value": "MPEG-1 Layer III, 128 kbps, 44100 Hz, Joint stereo",
+              "value": "MPEG-1 Layer III, 128 kbps, 44,100 Hz, Joint stereo",
               "offset": 1001,
               "length": 418,
               "children": [
@@ -2894,7 +2894,7 @@
             {
               "name": "Frame",
               "kind": "Frame",
-              "value": "MPEG-1 Layer III, 128 kbps, 44100 Hz, Joint stereo",
+              "value": "MPEG-1 Layer III, 128 kbps, 44,100 Hz, Joint stereo",
               "offset": 1419,
               "length": 418,
               "children": [
@@ -3491,7 +3491,7 @@
             {
               "name": "Frame",
               "kind": "Frame",
-              "value": "MPEG-1 Layer III, 128 kbps, 44100 Hz, Joint stereo",
+              "value": "MPEG-1 Layer III, 128 kbps, 44,100 Hz, Joint stereo",
               "offset": 1837,
               "length": 418,
               "children": [
@@ -4088,7 +4088,7 @@
             {
               "name": "Frame",
               "kind": "Frame",
-              "value": "MPEG-1 Layer III, 128 kbps, 44100 Hz, Joint stereo",
+              "value": "MPEG-1 Layer III, 128 kbps, 44,100 Hz, Joint stereo",
               "offset": 2255,
               "length": 418,
               "children": [
@@ -4685,7 +4685,7 @@
             {
               "name": "Frame",
               "kind": "Frame",
-              "value": "MPEG-1 Layer III, 128 kbps, 44100 Hz, Joint stereo",
+              "value": "MPEG-1 Layer III, 128 kbps, 44,100 Hz, Joint stereo",
               "offset": 2673,
               "length": 418,
               "children": [
@@ -5727,7 +5727,7 @@
       {
         "severity": "Warning",
         "code": "mpeg-audio.gapless-disagree",
-        "message": "The LAME tag gives an encoder delay of 576 and a padding of 1566, but the iTunSMPB comment at 0x1C gives an encoder delay of 528 and a padding of 1992; players that read one or the other play different samples.",
+        "message": "The LAME tag gives an encoder delay of 576 and a padding of 1,566, but the iTunSMPB comment at 0x1C gives an encoder delay of 528 and a padding of 1,992; players that read one or the other play different samples.",
         "offset": 584,
         "length": 2507,
         "path": [
