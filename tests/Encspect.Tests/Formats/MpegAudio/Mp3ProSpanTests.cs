@@ -552,4 +552,25 @@ public class Mp3ProSpanTests
             }
         }
     }
+
+    // A lost frame takes a change of the header with it (two encodes joined): the frames to the next header are left out, and so is what the filter banks
+    // still hold after it (without that, 12.2 LSB were measured in the frame after the header's).
+    [Fact]
+    public void TheFilterBanksOfAStaleHeaderAreLeftOutAfterTheHeaderThatEndsTheDoubt()
+    {
+        static byte[] Head(string name, int count)
+        {
+            byte[] data = File.ReadAllBytes(Path.Combine(Fixtures.FixtureDirectory, "mpeg-audio", name));
+            Node[] frames = Analyzer.CreateDefault().Analyze(name, new MemoryStream(data)).Root.Children.Single(n => n.Name == "MPEG Audio").Children.Where(n => n.Name == "Frame").ToArray();
+            return data[..(int)frames[count].Offset];
+        }
+
+        byte[] first = Head("mp3pro/external-musicmatch10-mp3pro-44k-cbr24.mp3", 40);
+        byte[] second = Head("sample-kit/external-nero-rom-mp3pro-cbr18-mono.mp3", 37);
+        var bench = new DamageBench("joined.mp3", [.. first, .. second, .. first], "mp3pro");
+
+        DamageOutcome outcome = bench.Apply(new Damage(DamageKind.ZeroedUnit, 40, 0));
+
+        Assert.InRange(outcome.LargestInStep, 0, DamageRule.MaximumFor("mp3pro"));
+    }
 }
