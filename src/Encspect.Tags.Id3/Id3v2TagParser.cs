@@ -880,7 +880,7 @@ public sealed class Id3v2TagParser : ITagParser
                 };
                 if (!fits)
                 {
-                    Violation($"images to {limit}, but frame APIC at 0x{frame.Offset:X} holds one of {Counts.Number(width)}x{Counts.Number(height)}", frame);
+                    Violation($"images to {limit}, but frame APIC at 0x{frame.Offset:X} holds one of {width}x{height}", frame);
                 }
             }
         }

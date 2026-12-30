@@ -3271,7 +3271,7 @@
       {
         "severity": "Warning",
         "code": "dts.rate-exceeded",
-        "message": "A frame is larger than the targeted bit rate allows: 512 bytes where 43 fit the targeted 32 kbit/s; 5.4.2 says the targeted rate is at least the actual one. First in the frame at 0x0 (4 times).",
+        "message": "A frame is larger than the targeted bit rate allows: 512 bytes where 43 fit the targeted 32.0 kbit/s; 5.4.2 says the targeted rate is at least the actual one. First in the frame at 0x0 (4 times).",
         "offset": 8,
         "length": 2,
         "path": [

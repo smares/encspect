@@ -65,6 +65,7 @@
                 {
                   "name": "Size",
                   "value": 20,
+                  "unit": "bytes",
                   "offset": 6,
                   "length": 4
                 }
@@ -90,6 +91,7 @@
                     {
                       "name": "Size",
                       "value": 6,
+                      "unit": "bytes",
                       "offset": 14,
                       "length": 4
                     },
@@ -1706,6 +1708,7 @@
                     {
                       "name": "Size",
                       "value": 5,
+                      "unit": "bytes",
                       "offset": 435,
                       "length": 4
                     },
@@ -1765,6 +1768,7 @@
                 {
                   "name": "Tag Size",
                   "value": 51,
+                  "unit": "bytes",
                   "offset": 466,
                   "length": 4
                 },
