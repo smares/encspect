@@ -715,6 +715,10 @@ class CompanionStreamTests(unittest.TestCase):
         self.assertTrue(check("44100 Hz", "44,101 Hz"))
         self.assertTrue(check("44100 Hz", "4,4100 Hz"))
         self.assertTrue(check(44100, "44,100"))
+        for old, new in (("44,100 Hz", "44100 Hz"), ("5,100", "5100"), ("0x12345", "0x12,345"), ("00001234", "00,001,234"), ("2.1234", "2.1,234")):
+            self.assertTrue(check(old, new), old)
+        name = [report([node("Bits Per Sample", value="16")])]
+        self.assertTrue(golden_additions.check_golden(name, golden_additions.with_old_texts(name, name, change), {}))
         self.assertTrue(check("44100 Hz", "44,100 Hz", {"separators": True}))
         self.assertTrue(check("44100 Hz", "44,100 Hz", {"renamedTexts": change["renamedTexts"]}))
 
