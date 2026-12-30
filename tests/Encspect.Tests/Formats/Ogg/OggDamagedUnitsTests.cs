@@ -148,4 +148,28 @@ public class OggDamagedUnitsTests
         Assert.Equal(intact.Streams[0].Measurements!.Samples, m.WithheldSamples);
         Assert.DoesNotContain(report.Findings, f => f.Code is "decode.failed" or "measure.failed");
     }
+
+    // A page that another page starts inside has lost bytes (3 of them, inside the second audio page) or has a wrong segment table (one bit, in the first audio page): every
+    // packet after the lost place starts at a wrong byte. Without the flag those packets are measured, far above the undamaged file's peak.
+    [Theory]
+    [InlineData(9321, 3, -1)]
+    [InlineData(4402, 0, 6)]
+    public void WhatAPageCutByAnotherPageHoldsIsNotMeasured(int at, int removed, int bit)
+    {
+        const string name = "ogg/external-libvorbis-1.1.0-q5.ogg";
+        byte[] data = File.ReadAllBytes(Path.Combine(Fixtures.FixtureDirectory, name));
+        if (bit >= 0)
+        {
+            data[at] ^= (byte)(1 << bit);
+        }
+
+        data = [.. data[..at], .. data[(at + removed)..]];
+        (Report undamaged, _) = Analyze(name);
+        (Report report, _) = Analyze("cut-by-a-page.ogg", data);
+        StreamMeasurements m = report.Streams[0].Measurements!;
+
+        Assert.Single(report.Findings, f => f.Code == "ogg.page-truncated");
+        Assert.True(m.WithheldByReason[WithholdReason.ChecksumFailed] > 0);
+        Assert.True(m.Levels!.Stream.SamplePeakTenths <= undamaged.Streams[0].Measurements!.Levels!.Stream.SamplePeakTenths);
+    }
 }
