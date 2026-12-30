@@ -113,6 +113,10 @@ public readonly record struct CodedFrame(MappedBytes Bytes, string NodeName, lon
     // decoder that carries state from unit to unit does not decode on stale state.
     public bool IsUnreadable { get; init; }
 
+    // The unit's bytes that the caller no longer holds and so does not pass in Bytes, whose FileStart and FileEnd still say where they lie: a parser that keeps units for
+    // later releases their data. The host counts them as it counts Bytes.
+    public int ReleasedBytes { get; init; }
+
     // Frames the parser counted in the stream were lost before this one (a gap, a resync), so the decoder resets
     // what it carries from frame to frame and the whole-stream checksums cannot be compared.
     public bool FollowsGap { get; init; }

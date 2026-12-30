@@ -586,11 +586,12 @@ public sealed class AacCodecParser : ICodecParser
                 {
                     if (result.Ok)
                     {
-                        feed.Decode(packet, "Access Unit", null, packet.FailsChecksum || result.HasSbrCrcFailure);
+                        bool isWhole = result.End >= packet.Length * 8 && !Blocks.HasSoftFindings;
+                        feed.Decode(packet, "Access Unit", null, packet.FailsChecksum || result.HasSbrCrcFailure, reading: isWhole ? UnitReading.Whole : UnitReading.Flawed);
                     }
                     else
                     {
-                        feed.Lost(packet, "Access Unit", null);
+                        feed.Lost(packet, "Access Unit", null, result.Error?.Code is null or "aac.usac-dependent-without-context" ? UnitReading.WithoutContext : UnitReading.Broken);
                     }
                 }
 

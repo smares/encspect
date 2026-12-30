@@ -189,6 +189,9 @@ internal sealed class BlockLog
 
     public void Skip() => Skipped++;
 
+    // Whether the unit read last has a finding of its own syntax that did not end its reading.
+    public bool HasSoftFindings => _reader.SoftFindings.Count > 0;
+
     // Whether the container's checksum over the unit read next fails.
     public bool IsFailedUnit { set => _reader.IsFailedUnit = value; }
 

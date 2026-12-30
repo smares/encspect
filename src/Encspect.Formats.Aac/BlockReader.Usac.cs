@@ -32,6 +32,9 @@ internal sealed partial class BlockReader
     // The audio elements read to their end in the unit read now, and whether a pre-roll unit of it broke inside one, which leaves the state the unit starts from unknown.
     private int _audioElementsRead;
     private bool _isPreRollLost;
+
+    // The unit's audio pre-roll element states a UsacConfig (BlockRecord.UsacStatesConfig).
+    private bool _statesConfig;
     private bool _isFillCut;
 
     // Set where an audio pre-roll element carries a UsacConfig that is read but cannot be walked (no element, or more channel streams than the walk takes): libxaac rebuilds the decoder
@@ -118,6 +121,7 @@ internal sealed partial class BlockReader
     {
         _prerollSwitch = _isReplay && _replayRebuilt;
         _isPreRollLost = false;
+        _statesConfig = false;
         _usacUnreadable = _isReplay ? _replayUnreadable : _usacUnreadable;
         // A block read again has the setup the first reading ended with, which already holds what its scan found; a scan under that setup could take another configuration (the first one ran
         // under the setup before it), so the first reading's outcome is the one restored.
@@ -293,7 +297,7 @@ internal sealed partial class BlockReader
         record[BlockRecord.LpdHeader..].Clear();
         record[BlockRecord.UsacCoreMode] = coreMode;
         record[BlockRecord.UsacUnit] = _usacUnit;
-        record[BlockRecord.UsacRebuild] = (_prerollSwitch ? BlockRecord.UsacRebuilds : 0) | (_isConfigUnknown ? BlockRecord.UsacConfigUnknown : 0) | (_isPreRollLost ? BlockRecord.UsacPreRollLost : 0);
+        record[BlockRecord.UsacRebuild] = (_prerollSwitch ? BlockRecord.UsacRebuilds : 0) | (_isConfigUnknown ? BlockRecord.UsacConfigUnknown : 0) | (_isPreRollLost ? BlockRecord.UsacPreRollLost : 0) | (_statesConfig ? BlockRecord.UsacStatesConfig : 0);
     }
 
     private Span<int> UsacSlot(UsacIcs ics, int at, int length) => _store is not null && ics.Slot >= 0 ? _store.At(ics.Slot).Slice(at, length) : default;

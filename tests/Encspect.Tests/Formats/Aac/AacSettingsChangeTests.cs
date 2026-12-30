@@ -1,0 +1,234 @@
+using System.Globalization;
+using System.Runtime.CompilerServices;
+using Encspect.Core;
+using Encspect.Formats.Aac;
+using Encspect.Tests.Decoding;
+using Xunit;
+
+namespace Encspect.Tests.Formats.Aac;
+
+// A lost unit can take a change of SBR's header with it, which the units after it do not show until the next one that states it: they are left out where that header differs
+// (docs/design/measured-bound.md). Each stream here is one encode's start and then another's, whose first unit is lost.
+public class AacSettingsChangeTests
+{
+    [Fact]
+    public void AfterALostUnitThatChangedTheHeaderNothingIsMeasuredFarOff()
+    {
+        byte[] first = Read("faac-2.2-he-24k-adts.aac");
+        byte[] second = Read("fdkaac-he-adts.aac");
+
+        AssertMeasuredWithinBound([.. first.AsSpan(0, FramesLength(first, 30)), .. second.AsSpan(0, FramesLength(second, 70))], "joined.aac", DamageKind.ZeroedUnit, 30);
+    }
+
+    [Fact]
+    public void AfterALostPacketThatChangedTheHeaderNothingIsMeasuredFarOff()
+    {
+        (byte[] entry, List<byte[]> first) = DecoderWorkTests.AacCases.Mp4Units(Read("apple/apple-intel-passthru-m4a-from-fdkaac-he-adts.m4a"));
+        (_, List<byte[]> second) = DecoderWorkTests.AacCases.Mp4Units(Read("apple-he-m4a-cbr-st44.m4a"));
+        List<byte[]> units = [.. first.Take(40), .. second.Take(70)];
+
+        AssertMeasuredWithinBound(LdMpsWithheldTests.MovieOf(entry, units, 2048), "joined.m4a", DamageKind.LostPacket, Math.Min(40, first.Count));
+    }
+
+    // The second encode states its configuration once, in the lost unit: only that the units after it do not read shows the change.
+    [Fact]
+    public void AfterALostConfigurationThatIsNotStatedAgainUnitsThatDoNotReadLeaveTheRestOut()
+    {
+        (byte[] entry, List<byte[]> first) = DecoderWorkTests.AacCases.Mp4Units(Read("xaac-drc-mono.m4a"));
+        (_, List<byte[]> second) = DecoderWorkTests.AacCases.Mp4Units(Read("xaac-esbr-copy-up-mono.m4a"));
+
+        AssertMeasuredWithinBound(LdMpsWithheldTests.MovieOf(entry, [.. first.Take(30), .. second.Take(80)], 2048), "joined.m4a", DamageKind.LostPacket, 30, "usac");
+    }
+
+    // FDK AAC's and Fraunhofer IIS's xHE-AAC states its configuration every 214 units (10 s): the wait lasts that long.
+    [Fact]
+    public void AConfigurationStatedEveryTenSecondsIsWaitedFor()
+    {
+        (byte[] entry, List<byte[]> first) = DecoderWorkTests.AacCases.Mp4Units(Read("xaac-drc-mono.m4a"));
+        (_, List<byte[]> second) = DecoderWorkTests.AacCases.Mp4Units(Read("ezcd-iis-xhe-m4a-cbr32-st44.m4a"));
+
+        AssertMeasuredWithinBound(LdMpsWithheldTests.MovieOf(entry, [.. first.Take(20), .. second], 2048), "joined.m4a", DamageKind.LostPacket, 20, "usac");
+    }
+
+    // A damaged unit after a loss does not read either: one alone shows nothing about the configuration.
+    [Fact]
+    public void OneDamagedUnitAfterALossDoesNotTakeTheRestOfTheStream()
+    {
+        var bench = new DamageBench("xaac-fd-mono.m4a", Read("xaac-fd-mono.m4a"), "usac") { AlsoLost = 12 };
+
+        DamageOutcome outcome = bench.Apply(new Damage(DamageKind.FlippedUnit, 28, 1));
+
+        Assert.Equal(3072, outcome.LeftOut);
+    }
+
+    [Fact]
+    public void AUnitThatWaitsKeepsNoneOfItsBytes()
+    {
+        var ahead = new SettingsAhead();
+
+        ahead.Hold(new DecodeFeed.Held(new MappedBytes(new byte[4_000_000], 100), "Access Unit", null, 0, false, false, false, null), []);
+        DecodeFeed.Held held = Assert.Single(ahead.Take(true)).Unit;
+
+        Assert.Equal((0, 4_000_000, 100L, 4_000_100L), (held.Frame.Length, held.ReleasedBytes, held.Frame.FileStart, held.Frame.FileEnd));
+    }
+
+    [Fact]
+    public void AUnitInSeveralPlacesKeepsThemWhileItWaits()
+    {
+        var ahead = new SettingsAhead();
+        ByteRange[] ranges = [new(100, 4), new(200, 4)];
+
+        ahead.Hold(new DecodeFeed.Held(new MappedBytes(new byte[8], ranges), "Access Unit", null, 0, false, false, false, null), []);
+
+        Assert.Equal(ranges, Assert.Single(ahead.Take(true)).Unit.Node?.Ranges);
+    }
+
+    // 5.1 and 7.1 have up to 12 slots of values a unit: the wait takes as many of their units as of stereo's.
+    [Fact]
+    public void UnitsOfManyChannelsWaitAsLongAsUnitsOfTwo()
+    {
+        var ahead = new SettingsAhead();
+        int[] record = [.. Enumerable.Range(0, 12 * BlockRecord.Stride).Select(i => i % 10 == 0 ? (i % 17) - 8 : 0)];
+        var unit = new DecodeFeed.Held(new MappedBytes(new byte[1], 0), "Access Unit", null, 0, false, false, false, null);
+        for (int i = 0; i < SettingsAhead.MaxUnits - 1; i++)
+        {
+            ahead.Hold(unit, record);
+        }
+
+        Assert.False(ahead.IsFull);
+        Assert.Equal(record, RecordPacking.Unpack(ahead.Take(true)[0].Record!));
+    }
+
+    // AAC-ELD's header can be in force from the AudioSpecificConfig alone: a lost unit may still have changed it, and the first unit after it may state the changed one.
+    [Fact]
+    public void AHeaderThatNoUnitStatedIsWaitedForAfterALoss()
+    {
+        var ahead = new SettingsAhead();
+        ahead.Note(Sbr, Headers((0, false, 5)));
+
+        ahead.Lose(Sbr, Headers((0, true, 6)));
+
+        Assert.True(ahead.IsWaiting);
+        Assert.True(ahead.Ask(Headers((0, true, 6))));
+    }
+
+    // The first unit of a stream was lost: the header in force is the one the first unit read holds, unstated.
+    [Fact]
+    public void AHeaderInForceAfterALostFirstUnitIsWaitedFor()
+    {
+        var ahead = new SettingsAhead();
+
+        ahead.Lose(Sbr, Headers((0, false, 5)));
+
+        Assert.True(ahead.IsWaiting);
+        Assert.True(ahead.Ask(Headers((0, true, 6))));
+    }
+
+    // A unit that states the changed header and then breaks leaves it in force in the units after it, which the wait must not take for the one to compare with.
+    [Fact]
+    public void ASecondLossDuringTheWaitKeepsTheHeaderComparedWith()
+    {
+        var ahead = new SettingsAhead();
+        ahead.Note(Sbr, Headers((0, true, 5)));
+        ahead.Lose(Sbr, []);
+
+        ahead.Lose(Sbr, Headers((0, false, 6)));
+
+        Assert.True(ahead.Ask(Headers((0, true, 6))));
+    }
+
+    // Each element states its own header: one that is unchanged says nothing about the next one's.
+    [Fact]
+    public void TheWaitLastsUntilEveryElementHasStatedItsHeader()
+    {
+        var ahead = new SettingsAhead();
+        ahead.Note(Sbr, Headers((0, true, 5), (1, true, 5)));
+        ahead.Lose(Sbr, []);
+
+        Assert.Null(ahead.Ask(Headers((0, true, 5), (1, false, 5))));
+        Assert.True(ahead.Ask(Headers((0, false, 5), (1, true, 6))));
+
+        ahead.Lose(Sbr, []);
+        Assert.Null(ahead.Ask(Headers((1, true, 5))));
+        Assert.False(ahead.Ask(Headers((0, true, 5))));
+    }
+
+    // Damaged units under the right configuration do not read either: units that read to their end after them show that it is.
+    [Theory]
+    [InlineData(3, true)]
+    [InlineData(4, false)]
+    public void UnitsThatReadToTheirEndTakeTheDoubtBack(int whole, bool isDoubted)
+    {
+        var ahead = new SettingsAhead();
+        ahead.Lose(new DecodeConfig(42, 24000, 6, 1024, true, false, null, Usac: Usac), []);
+        ahead.Read(UnitReading.Broken);
+        ahead.Read(UnitReading.Broken);
+
+        for (int i = 0; i < whole; i++)
+        {
+            ahead.Read(UnitReading.WithoutContext);
+            ahead.Read(UnitReading.Whole);
+        }
+
+        Assert.Equal(isDoubted, ahead.DoubtedFrom is not null);
+    }
+
+    // Units that do not read near the end of a file say nothing about those before units that read to their end.
+    [Fact]
+    public void UnitsBrokenAtTheEndDoNotCostTheUnitsSinceAnEarlierLoss()
+    {
+        (byte[] entry, List<byte[]> units) = DecoderWorkTests.AacCases.Mp4Units(Read("xaac-fd-mono.m4a"));
+        var random = new Random(1);
+        random.NextBytes(units[^5]);
+        random.NextBytes(units[^3]);
+        var bench = new DamageBench("late.m4a", LdMpsWithheldTests.MovieOf(entry, units, 1024), "usac");
+
+        DamageOutcome outcome = bench.Apply(new Damage(DamageKind.LostPacket, 8, 1));
+
+        Assert.InRange(outcome.LeftOut, 1024, 8 * 1024);
+    }
+
+    // Only that there is one matters to the wait.
+    private static UsacSetup Usac => (UsacSetup)RuntimeHelpers.GetUninitializedObject(typeof(UsacSetup));
+
+    private static DecodeConfig Sbr => new(39, 24000, 6, 512, true, false, null);
+
+    // A block's values with one channel stream and an SBR payload per header: the slot of its element, whether the unit states the header, and its start frequency.
+    private static int[] Headers(params (int Slot, bool States, int StartFrequency)[] headers)
+    {
+        var record = new int[(1 + headers.Length) * BlockRecord.Stride];
+        record[BlockRecord.Slots] = 1;
+        record[BlockRecord.SbrSlots] = headers.Length;
+        for (int i = 0; i < headers.Length; i++)
+        {
+            Span<int> slot = record.AsSpan((1 + i) * BlockRecord.Stride, BlockRecord.Stride);
+            slot[SbrRecord.ChannelSlot] = headers[i].Slot;
+            slot[SbrRecord.HasHeader] = headers[i].States ? 1 : 0;
+            slot[SbrRecord.Valid] = 1;
+            slot[SbrRecord.StartFrequency] = headers[i].StartFrequency;
+        }
+
+        return record;
+    }
+
+    private static byte[] Read(string name) => File.ReadAllBytes(Path.Combine(Fixtures.FixtureDirectory, "aac", name));
+
+    // The bytes of the first count ADTS frames.
+    private static int FramesLength(byte[] file, int count)
+    {
+        int at = 0;
+        for (int i = 0; i < count && at + 6 <= file.Length; i++)
+        {
+            at += ((file[at + 3] & 3) << 11) | (file[at + 4] << 3) | (file[at + 5] >> 5);
+        }
+
+        return Math.Min(at, file.Length);
+    }
+
+    private static void AssertMeasuredWithinBound(byte[] file, string name, DamageKind kind, int unit, string codec = "aac")
+    {
+        DamageOutcome outcome = new DamageBench(name, file, codec).Apply(new Damage(kind, unit, 1));
+
+        Assert.True(outcome.LargestInStep <= DamageRule.MaximumFor(codec), string.Create(CultureInfo.InvariantCulture, $"{outcome.LargestInStep:F1} LSB off"));
+    }
+}

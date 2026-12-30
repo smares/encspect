@@ -151,6 +151,7 @@ public partial class MeasuredBoundTests(ITestOutputHelper output)
     [InlineData("aac/xaac-switched-random-access-no-sbr.m4a", "usac", DamageKind.FlippedUnit, 28, 79)]
     // The configuration really changes at a unit that fails its checksum: it is not known until the next pre-roll states it.
     [InlineData("aac/xaac-fd-config-change.m4a", "usac", DamageKind.FailedPacket, 14, -1)]
+    [InlineData("aac/xaac-fd-config-change.m4a", "usac", DamageKind.LostPacket, 14, -1)]
     // The unit after the lost one draws its pre-roll's noise first, which an undamaged decode does not: the two are compared with noise filling's signs taken out.
     [InlineData("aac/exhale-silent-lead.m4a", "usac", DamageKind.LostPacket, 83, -1)]
     [InlineData("aac/exhale-silent-lead.m4a", "usac", DamageKind.FailedPacket, 83, -1)]
