@@ -584,7 +584,7 @@ mp3HD keeps the data that restores the original samples in the ID3v2 frame `XHD3
 | `mp3hd.tag-size-limit` | warning or info | below |
 | `mp3hd.extra-layer` | info | a layer beyond the lossless one (high resolution, surround, extension or one without a name), whose content is unknown |
 | `mp3hd.unknown-value` | info | a field of unknown meaning differs from the encodes of the encoder 1.5.0 |
-| `mp3hd.not-decoded` | info | a compressed or encrypted frame, a variant that no known decoder plays, a layer of no bytes, or data in a later tag |
+| `mp3hd.not-decoded` | info | a compressed or encrypted frame, a variant that no known decoder plays, a layer of no bytes, data in a later tag, or data that cannot be placed beside the MP3 frames (no frame's number can be found) |
 
 **A tag at ID3v2's size limit.** An ID3v2 tag holds at most 268,435,455 bytes, and the encoder 1.5.0 ends the whole file there, MP3 frames included, without a message. It lays out the table for the whole source before it encodes, so the table shows a cut. A complete file whose table is full (100 entries) has at most g = (S / 1,152 rounded up, + 1) / 100 frames per entry (at least 1), with S the header's sample count; the shorter tables of very short files take other forms and are not held to it. For a tag that ends within 64 KiB of the limit:
 
