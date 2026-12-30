@@ -177,6 +177,14 @@ internal sealed class DecodeFeed
             Release(differs);
         }
 
+        if (_ahead.IsWaiting && _ahead.Doubts(unit.BreaksSyntax))
+        {
+            // The configuration in force is not the stream's: the units that waited and every one up to the next statement.
+            Release(true, false);
+            Forward(unit, Doubted(record));
+            return;
+        }
+
         if (_ahead.IsWaiting)
         {
             _ahead.Hold(unit with { Record = record.IsEmpty ? null : record.ToArray() });
@@ -196,17 +204,27 @@ internal sealed class DecodeFeed
         Forward(unit, record);
     }
 
-    private void Release(bool isDoubted)
+    // Hands over the units that waited. ends: nothing waits after them.
+    private void Release(bool isDoubted, bool ends = true)
     {
-        foreach (Held held in _ahead.Take())
+        foreach (Held held in _ahead.Take(ends))
         {
-            if (isDoubted && held.Record is { } values)
-            {
-                values[BlockRecord.BlockFlags] |= BlockRecord.BlockSettingsDoubted;
-            }
-
-            Forward(held, held.Record);
+            Held unit = isDoubted ? held with { Record = Doubted(held.Record) } : held;
+            Forward(unit, unit.Record);
         }
+    }
+
+    // A copy of the values that says the unit is in doubt.
+    private static int[]? Doubted(ReadOnlySpan<int> record)
+    {
+        if (record.IsEmpty)
+        {
+            return null;
+        }
+
+        int[] values = record.ToArray();
+        values[BlockRecord.BlockFlags] |= BlockRecord.BlockSettingsDoubted;
+        return values;
     }
 
     private void Forward(Held unit, ReadOnlySpan<int> record)
@@ -288,8 +306,8 @@ internal sealed class DecodeFeed
         }
     }
 
-    // A block that is lost: cut by the data, or with syntax that breaks.
-    public void Lost(MappedBytes frame, string nodeName, Node? node)
+    // A block that is lost: cut by the data, or with syntax that breaks. breaksSyntax: its own bytes do not read, which a unit that only lacks the unit before it does not count as.
+    public void Lost(MappedBytes frame, string nodeName, Node? node, bool breaksSyntax = false)
     {
         if (!_canDecode)
         {
@@ -310,7 +328,7 @@ internal sealed class DecodeFeed
 
         long first = _next;
         _next += _config.OutputLength;
-        Lose(frame, nodeName, node, first);
+        Lose(frame, nodeName, node, first, breaksSyntax);
     }
 
     // The container's end trimming: the blocks waiting are the ones it reaches. The positions are those of the coded stage.
@@ -354,7 +372,7 @@ internal sealed class DecodeFeed
         return _session.Finish(stored);
     }
 
-    private void Lose(MappedBytes frame, string nodeName, Node? node, long first)
+    private void Lose(MappedBytes frame, string nodeName, Node? node, long first, bool breaksSyntax = false)
     {
         if (_session is null)
         {
@@ -363,7 +381,7 @@ internal sealed class DecodeFeed
             return;
         }
 
-        var unit = new Held(frame, nodeName, node, first, _followsGap, false, true, null);
+        var unit = new Held(frame, nodeName, node, first, _followsGap, false, true, null) { BreaksSyntax = breaksSyntax };
         _followsGap = true;
         Submit(unit, default);
     }
@@ -447,5 +465,8 @@ internal sealed class DecodeFeed
 
     private sealed record Pending(PendingKind Kind, MappedBytes? Frame, string NodeName, Node? Node, bool FailsChecksum, int[]? Record);
 
-    internal sealed record Held(MappedBytes Frame, string NodeName, Node? Node, long First, bool FollowsGap, bool FailsChecksum, bool IsLost, int[]? Record);
+    internal sealed record Held(MappedBytes Frame, string NodeName, Node? Node, long First, bool FollowsGap, bool FailsChecksum, bool IsLost, int[]? Record)
+    {
+        public bool BreaksSyntax { get; init; }
+    }
 }

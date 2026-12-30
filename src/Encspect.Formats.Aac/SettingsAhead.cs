@@ -8,6 +8,10 @@ internal sealed class SettingsAhead
     internal const int MaxUnits = 128;
     internal const int MaxValues = 1 << 21;
 
+    // In xHE-AAC, two units within this many of each other that do not read, while a statement is waited for, show that the configuration in force is not the stream's: a
+    // change that no pre-roll states again reads so, and one damaged unit after a loss does not (docs/design/measured-bound.md).
+    private const int BrokenUnitDistance = 24;
+
     // The fields of an SBR header in a payload's slot.
     private const int HeaderLength = SbrRecord.SmoothingMode + 1 - SbrRecord.AmpRes;
 
@@ -16,6 +20,11 @@ internal sealed class SettingsAhead
     private readonly List<DecodeFeed.Held> _units = [];
     private int _values;
     private bool _isUsac;
+
+    // Units handed over since the wait began, the last of them that did not read, and whether two of them have shown the configuration to be wrong.
+    private int _seen;
+    private int? _broken;
+    private bool _isDoubted;
 
     public bool IsWaiting { get; private set; }
 
@@ -28,19 +37,39 @@ internal sealed class SettingsAhead
         IsWaiting |= _isUsac || (config.IsSbrSignaled && _headers.Count > 0);
     }
 
+    // Whether the unit, and those that waited before it, are to be doubted without waiting for a statement. breaksSyntax: the unit's own bytes do not read.
+    public bool Doubts(bool breaksSyntax)
+    {
+        _seen++;
+        if (_isUsac && breaksSyntax)
+        {
+            _isDoubted |= _seen - _broken <= BrokenUnitDistance;
+            _broken = _seen;
+        }
+
+        return _isDoubted;
+    }
+
     public void Hold(DecodeFeed.Held unit)
     {
         _units.Add(unit);
         _values += unit.Record?.Length ?? 0;
     }
 
-    // The units that waited, in their order; nothing waits after it.
-    public DecodeFeed.Held[] Take()
+    // The units that waited, in their order. ends: the wait is over, and what counted the units that did not read starts again.
+    public DecodeFeed.Held[] Take(bool ends)
     {
         DecodeFeed.Held[] units = [.. _units];
         _units.Clear();
         _values = 0;
-        IsWaiting = false;
+        if (ends)
+        {
+            IsWaiting = false;
+            _broken = null;
+            _isDoubted = false;
+            _seen = 0;
+        }
+
         return units;
     }
 

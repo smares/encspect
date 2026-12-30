@@ -589,7 +589,7 @@ public sealed class AacCodecParser : ICodecParser
                     }
                     else
                     {
-                        feed.Lost(packet, "Access Unit", null);
+                        feed.Lost(packet, "Access Unit", null, result.Error?.Code is not (null or "aac.usac-dependent-without-context"));
                     }
                 }
 
