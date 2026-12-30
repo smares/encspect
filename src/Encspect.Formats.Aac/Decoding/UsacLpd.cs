@@ -174,9 +174,105 @@ internal sealed class UsacLpd
         _isThresholdLost = true;
     }
 
+    // Whether a loss or a failed check has left the state unknown since the trial decoders last asked (UsacLpdTrial).
+    private bool _isNewlyDistrusted;
+
+    public bool TakeDistrusted()
+    {
+        bool taken = _isNewlyDistrusted;
+        _isNewlyDistrusted = false;
+        return taken;
+    }
+
+    // The trial decoders agree with this one: nothing that was unknown reaches the output any more.
+    public void Trust()
+    {
+        _isKnown = true;
+        _isMemoryTainted = false;
+        _isTailTainted = false;
+        _carry = 0;
+        IsFromFailure = false;
+    }
+
+    // The memories of another decoder of the same stream.
+    public void CopyFrom(UsacLpd other)
+    {
+        other._lsfFlat.CopyTo(_lsfFlat, 0);
+        other._lspOld.CopyTo(_lspOld, 0);
+        other._lsfPrev.CopyTo(_lsfPrev, 0);
+        other._pitchPrev.CopyTo(_pitchPrev, 0);
+        other._gainPrev.CopyTo(_gainPrev, 0);
+        other._filterPrev.CopyTo(_filterPrev, 0);
+        other._excitationTail.CopyTo(_excitationTail, 0);
+        other._excitationPrev.CopyTo(_excitationPrev, 0);
+        other._synthPrev.CopyTo(_synthPrev, 0);
+        other._bassPrev.CopyTo(_bassPrev, 0);
+        other._lpcPrev.CopyTo(_lpcPrev, 0);
+        _modePrev = other._modePrev;
+        _isBassPostfilterPrev = other._isBassPostfilterPrev;
+        _gainThreshold = other._gainThreshold;
+        _thresholdLow = other._thresholdLow;
+        _thresholdHigh = other._thresholdHigh;
+        _isThresholdLost = other._isThresholdLost;
+        _facGain = other._facGain;
+        _isTailLost = other._isTailLost;
+        _isTailOfFailure = other._isTailOfFailure;
+        _isKnown = other._isKnown;
+        _carry = other._carry;
+    }
+
+    // A loud disturbance in every memory that carries over (TwinSpan): samples in the units of 16-bit PCM, line spectral frequencies in Hz that stay in order.
+    public void Disturb(int twin)
+    {
+        for (int i = 0; i < Order; i++)
+        {
+            _lsfPrev[i] = MeanLsf[i] + (float)(120 * TwinSpan.Disturbance(twin, i));
+        }
+
+        LsfToLsp(_lsfPrev, _lspOld);
+        Disturb(_excitationTail, twin, 3000);
+        Disturb(_excitationPrev, twin, 3000);
+        Disturb(_synthPrev, twin, 8000);
+        Disturb(_bassPrev, twin, 3000);
+        for (int i = 0; i < _pitchPrev.Length; i++)
+        {
+            _pitchPrev[i] = 80 + (int)(40 * TwinSpan.Disturbance(twin, i));
+            _gainPrev[i] = 0.5f + (float)(0.4 * TwinSpan.Disturbance(twin, i + 1));
+        }
+
+        _gainThreshold = twin == 0 ? 0 : 1000;
+        _thresholdLow = twin == 0 ? 0 : 1000;
+        _thresholdHigh = twin == 0 ? 0 : 1000;
+        _isThresholdLost = false;
+        _facGain = twin == 0 ? 0 : 1;
+    }
+
+    private static void Disturb(float[] memory, int twin, int most)
+    {
+        for (int i = 0; i < memory.Length; i++)
+        {
+            memory[i] = (float)(most * TwinSpan.Disturbance(twin, i));
+        }
+    }
+
+    // A disturbance at the size of a rounding (TwinSpan.Rounds).
+    public void Nudge(int twin, int round)
+    {
+        for (int i = 0; i < _excitationPrev.Length; i++)
+        {
+            _excitationPrev[i] += TwinSpan.Step(twin, round, i, 1);
+        }
+
+        for (int i = 0; i < _synthPrev.Length; i++)
+        {
+            _synthPrev[i] += TwinSpan.Step(twin, round, i, 1);
+        }
+    }
+
     // The filter and the excitation and synthesis memory are unknown from here on, as after a gap.
     public void DistrustMemory()
     {
+        _isNewlyDistrusted = true;
         _isKnown = false;
         _isMemoryTainted = true;
         _isTailTainted = true;
@@ -186,6 +282,7 @@ internal sealed class UsacLpd
     // The state of a decoder that starts, or starts again after a gap: as libxaac's at the start of a stream (ixheaacd_init_acelp_data).
     public void Reset()
     {
+        _isNewlyDistrusted = false;
         _thresholdLow = 0f;
         _thresholdHigh = 0f;
         _isThresholdLost = false;

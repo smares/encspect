@@ -140,11 +140,16 @@ internal sealed class UsacFrameDecoder : IFrameDecoder
     // and an ACELP frame (the codebook search is the encoder's; the decoder builds the excitation and filters it); measured by DecoderWorkTests (usac-lpd-tcx, usac-lpd-acelp, usac-lpd-switched).
     private const int LpdAcelpUnits = 12;
     private const int LpdTcxUnits = 64;
+    // Building one trial decoder of the core, per line of a frame: its tables and transforms take about 0.3 to 0.5 ms for the pair.
+    private const int LpdTrialSetupUnits = 512;
     private readonly UsacLpd?[] _lpd;
+    private readonly UsacLpdTrial?[] _lpdTrials;
     private readonly bool[] _isLpd;
     private readonly bool[] _prevLpd;
     private readonly float[][] _tail;
     private readonly float[] _lpdOverlap;
+    // The written core's output of a frame, for the comparison with the trial decoders (TwinSpan compares arrays).
+    private readonly float[] _lpdWritten;
     private readonly float[] _lpdFac = new float[256];
     private readonly float[] _lpdSlope;
     private readonly float[] _lpdShortSlope;
@@ -276,6 +281,7 @@ internal sealed class UsacFrameDecoder : IFrameDecoder
         _previousShape = new int[_channels];
         _seed = new uint[_channels];
         _lpd = new UsacLpd?[_channels];
+        _lpdTrials = new UsacLpdTrial?[_channels];
         _isLpd = new bool[_channels];
         _prevLpd = new bool[_channels];
         _preTaint = new bool[_channels];
@@ -288,6 +294,7 @@ internal sealed class UsacFrameDecoder : IFrameDecoder
         }
 
         _lpdOverlap = new float[_lines];
+        _lpdWritten = new float[_lines];
         _lpdSlope = UsacLpd.SineRise(_lines / 8);
         _lpdShortSlope = UsacLpd.SineRise(_lines / 16);
         _kinds = new int[_channels];
@@ -762,6 +769,7 @@ internal sealed class UsacFrameDecoder : IFrameDecoder
             _preTaint[ch] = false;
             Array.Clear(_tail[ch]);
             _lpd[ch]?.Reset();
+            _lpdTrials[ch]?.Reset();
         }
 
         Array.Clear(_isSavedLost);
@@ -796,6 +804,20 @@ internal sealed class UsacFrameDecoder : IFrameDecoder
         }
     }
 
+    private long LpdWork(ReadOnlySpan<int> slot)
+    {
+        long units = 0;
+        for (int quarter = 0; quarter < 4;)
+        {
+            int mode = slot[BlockRecord.LpdParts + quarter];
+            int quarters = mode == 3 ? 4 : mode == 2 ? 2 : 1;
+            units += (long)(mode == 0 ? LpdAcelpUnits : LpdTcxUnits) * quarters * (_lines / 4);
+            quarter += quarters;
+        }
+
+        return units;
+    }
+
     private void Charge(ReadOnlySpan<int> record, int slots, bool primes)
     {
         long units = DecodeWork.ForSample(4) * _lines * _channels;
@@ -809,14 +831,7 @@ internal sealed class UsacFrameDecoder : IFrameDecoder
 
             if (slot[BlockRecord.UsacCoreMode] != 0)
             {
-                for (int quarter = 0; quarter < 4;)
-                {
-                    int mode = slot[BlockRecord.LpdParts + quarter];
-                    int quarters = mode == 3 ? 4 : mode == 2 ? 2 : 1;
-                    units += (long)(mode == 0 ? LpdAcelpUnits : LpdTcxUnits) * quarters * (_lines / 4);
-                    quarter += quarters;
-                }
-
+                units += LpdWork(slot);
                 continue;
             }
 
@@ -1387,10 +1402,29 @@ internal sealed class UsacFrameDecoder : IFrameDecoder
             lpd.LoseTail();
         }
 
+        // The trial decoders are built at the first loss that leaves the core something to end, so a stream without damage pays nothing for them.
+        bool isAtStart = _isAtStart[ch] || lpd.IsFromStartUp;
+        bool isDistrusted = lpd.TakeDistrusted();
+        UsacLpdTrial? trial = _lpdTrials[ch];
+        if (trial is null && isDistrusted && !isAtStart)
+        {
+            _context.AddTrialWork((long)TwinSpan.Twins * LpdTrialSetupUnits * _lines);
+            trial = _lpdTrials[ch] = new UsacLpdTrial(_lines, _config.SampleRate);
+        }
+
+        bool isTried = trial?.Prepare(lpd, isDistrusted, isAtStart, _fail.IsUntrusted, _prevLpd[ch]) == true;
+        uint seed = _seed[ch];
         lpd.Decode(slot, ref _seed[ch], _prevLpd[ch], _tail[ch], _lastSequence[ch] == 2, output, _isAtStart[ch]);
         for (int i = 0; i < output.Length; i++)
         {
             output[i] *= 1f / 32768f;
+        }
+
+        if (isTried)
+        {
+            _context.AddTrialWork(TwinSpan.Twins * LpdWork(slot));
+            output.CopyTo(_lpdWritten);
+            trial!.Compare(slot, seed, _prevLpd[ch], _tail[ch], _lastSequence[ch] == 2, _lpdWritten);
         }
 
         if (lpd.IsGainUnknown)

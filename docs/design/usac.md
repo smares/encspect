@@ -215,7 +215,7 @@ Decision 4 (c) asked for the measurement; it was made on 2026-12-28.
 - **Not from the pre-roll:** Sintel at 24 kbit/s (SBR and MPEG Surround 2-1-2) had measured units up to 1,505 LSB off, some of them hundreds of units after a loss. Its cause was the upmix's smoothed phases ([below](#the-upmix-and-the-acelp-gain-after-a-loss)).
 - **Cost:**
   - A loss before the pre-roll unit leaves out 9,278 samples more of `xaac-lpd-random-access.m4a` than without the rules, and 3,134 more of `xaac-mps212-lpd.m4a` (48 kHz).
-  - In the speech without SBR, one lost unit costs a median of 0.19 to 0.29 s (two measurements on different encodes) and at most 2.56 s of measured audio beside its own (every unit from the fourth of the 12 encodes lost in turn, 3,600 losses). The long ones come from the ACELP memory rule, which these rules did not change.
+  - In the speech without SBR, one lost unit costs a median of 0.19 to 0.29 s (two measurements on different encodes) and at most 2.56 s of measured audio beside its own (every unit from the fourth of the 12 encodes lost in turn, 3,600 losses). The long ones come from the ACELP memory rule, which these rules did not change. Measured before the trial decoders ([measured-bound.md](measured-bound.md#recursive-decoders-trial-decoders-that-must-agree)), which can only end that wait sooner.
 
 ## Determinism
 

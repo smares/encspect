@@ -8,12 +8,15 @@ an MP4 file of one track (a minimal muxer below: the access units are the sample
 The input is a synthetic stereo signal of two seconds at 48 kHz (noise, tones and clicks, so that the encoder finds transients, noise and tonal parts), made by FFmpeg; each file is
 named for what the encoder was asked to write, and the table below is the manifest: the options of the encoder and what the walk is expected to find."""
 import argparse
+import math
 import pathlib
+import random
 import re
 import struct
 import subprocess
 import sys
 import tempfile
+import wave
 
 HERE = pathlib.Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
@@ -39,6 +42,9 @@ CASES = {
     "xaac-switched-random-access": (["-usac:0", "-ccfl_idx:3", "-br:32000", "-rap:1000"], 2),
     # Both cores without SBR, whose span after a unit does not hide what a pre-roll leaves wrong in the linear prediction core's filter, memory and gain threshold, on a voiced signal.
     "xaac-switched-random-access-no-sbr": (["-usac:0", "-ccfl_idx:1", "-esbr:0", "-br:24000", "-rap:1000"], 1),
+    # The linear prediction domain core without SBR over speech-like audio, long enough that a lost unit leaves its filter and memory unknown for seconds unless the trial decoders
+    # agree (UsacLpdTrial): nothing in the other LPD files does.
+    "xaac-lpd-long": (["-usac:2", "-ccfl_idx:1", "-esbr:0", "-br:24000"], 1),
     "xaac-switched": (["-usac:0", "-ccfl_idx:3", "-br:32000"], 2),
     "xaac-mps212": (["-usac:1", "-mps:1", "-ccfl_idx:3", "-br:24000", "-harmonic_sbr:1"], 2),
     # MPEG Surround 2-1-2 on the linear prediction domain core, with a random access point every second: the independence test of the stand-in filter is cut from it.
@@ -62,10 +68,13 @@ CUT = {"xaac-fd-preroll-cut-fill": (["-usac:1", "-ccfl_idx:1", "-esbr:0", "-br:6
        "xaac-fd-preroll-cut-audio": (["-usac:1", "-ccfl_idx:1", "-esbr:0", "-br:64000", "-rap:1000"], 14)}
 
 # The cases whose signal is longer than two seconds: name -> seconds.
-SECONDS = {"xaac-mps212-lpd": 3, "xaac-lpd-random-access": 3, "xaac-switched-random-access": 3, "xaac-switched-random-access-no-sbr": 3}
+SECONDS = {"xaac-lpd-long": 6, "xaac-mps212-lpd": 3, "xaac-lpd-random-access": 3, "xaac-switched-random-access": 3, "xaac-switched-random-access-no-sbr": 3}
 
 # The cases with the voiced signal at 16 kHz: the encoder takes no linear prediction core without SBR at 48 kHz.
 VOICED = {"xaac-switched-random-access-no-sbr"}
+
+# The case with the speech-like signal of speech() at 16 kHz.
+SPEECH = {"xaac-lpd-long"}
 
 # The cases whose DRC configuration is libxaac's sample file as it stands.
 DRC_UNCUT = {"xaac-drc-sets"}
@@ -366,6 +375,29 @@ def voice(path, seconds):
     subprocess.run(["ffmpeg", "-loglevel", "error", "-y", "-f", "lavfi", "-i", source, "-f", "lavfi", "-i", noise, "-filter_complex", "amix=inputs=2:duration=first,volume=2", "-c:a", "pcm_s16le", str(path)], check=True)
 
 
+# Pulses at a pitch that changes, and noise, through a formant that changes every fifth of a second, at three loudnesses; made at 48 kHz and decimated by averaging three samples.
+def speech(path, seconds):
+    source = random.Random(1)
+    out = []
+    first = second = 0.0
+    period, wait, level, formant = 320, 0, 0.0, 0.0
+    for i in range(48000 * seconds):
+        if i % 9600 == 0:
+            period = source.randrange(250, 480)
+            level = source.choice([0.2, 0.6, 1.0])
+            formant = source.uniform(400, 900)
+        x = (3000 if wait <= 0 else 0) + source.gauss(0, 60)
+        wait = period if wait <= 0 else wait - 1
+        value = level * x + 2 * 0.97 * math.cos(2 * math.pi * formant / 48000) * first - 0.97 * 0.97 * second
+        second, first = first, value
+        out.append(max(-32768, min(32767, int(round(value)))))
+    with wave.open(str(path), "wb") as file:
+        file.setnchannels(1)
+        file.setsampwidth(2)
+        file.setframerate(16000)
+        file.writeframes(struct.pack(f"<{len(out) // 3}h", *(sum(out[i:i + 3]) // 3 for i in range(0, len(out), 3))))
+
+
 def encode(encoder, wav, options, directory, channels=2, cut=True):
     out = directory / "out.es"
     meta = directory / "out.txt"
@@ -440,11 +472,14 @@ def main():
             if args.only and name not in args.only:
                 continue
             seconds = SECONDS.get(name, 2)
-            voiced = name in VOICED
+            voiced = name in VOICED or name in SPEECH
             rate = 16000 if voiced else 48000
-            wav = directory / f"{channels}-{seconds}-{rate}.wav"
+            wav = directory / f"{channels}-{seconds}-{rate}{'-speech' if name in SPEECH else ''}.wav"
             if not wav.exists():
-                voice(wav, seconds) if voiced else signal(wav, channels, seconds)
+                if name in SPEECH:
+                    speech(wav, seconds)
+                else:
+                    voice(wav, seconds) if voiced else signal(wav, channels, seconds)
             config, units = encode(pathlib.Path(args.encoder).resolve(), wav, options, directory, channels, name not in DRC_UNCUT)
             index = (config[1] >> 4) if False else None
             frame = 1024 if "-ccfl_idx:1" in options else 768 if "-ccfl_idx:0" in options else 2048 if "-ccfl_idx:3" in options or "-ccfl_idx:2" in options else 4096
