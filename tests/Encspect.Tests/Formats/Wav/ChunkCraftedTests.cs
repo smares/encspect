@@ -320,4 +320,28 @@ public class ChunkCraftedTests
         Finding finding = Assert.Single(report.Findings, f => f.Code == "wav.adpcm-delta-capped");
         Assert.Equal(1, finding.Count);
     }
+
+    // A slnt chunk states up to 2^32 - 1 sample frames in 12 bytes: the silence earns the budget nothing, so decoding ends at its floor. Without that the analysis of these few
+    // hundred bytes never ends.
+    [Fact]
+    public void SilenceThatNoByteStandsForEarnsNoBudget()
+    {
+        const int channels = 64;
+        byte[] format = new byte[16];
+        BinaryPrimitives.WriteUInt16LittleEndian(format, 1);
+        BinaryPrimitives.WriteUInt16LittleEndian(format.AsSpan(2), channels);
+        BinaryPrimitives.WriteUInt32LittleEndian(format.AsSpan(4), 8000);
+        BinaryPrimitives.WriteUInt32LittleEndian(format.AsSpan(8), 8000 * channels * 4);
+        BinaryPrimitives.WriteUInt16LittleEndian(format.AsSpan(12), channels * 4);
+        BinaryPrimitives.WriteUInt16LittleEndian(format.AsSpan(14), 32);
+        byte[] silence = new byte[4];
+        BinaryPrimitives.WriteUInt32LittleEndian(silence, uint.MaxValue);
+        byte[] list = Chunk("LIST", [.. "wavl"u8, .. Chunk("data", new byte[channels * 4]), .. Chunk("slnt", silence)]);
+        byte[] data = Riff(0, Chunk("fmt ", format), list);
+        using var timeout = new CancellationTokenSource(TimeSpan.FromMinutes(2));
+
+        Report report = Analyzer.CreateDefault().Analyze("silence.wav", new MemoryStream(data), new AnalysisOptions { Decoding = new DecodeOptions { Output = _ => new Encspect.Tests.Decoding.DecoderWorkTests.NullSink() }, CancellationToken = timeout.Token });
+
+        Assert.Single(report.Findings, f => f.Code == "decode.limit");
+    }
 }
