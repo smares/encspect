@@ -325,7 +325,7 @@ The rule ([plan.md](../plan.md), "One bound for measured audio after damage"): a
 
 | Case | Written | Measured |
 |---|---|---|
-| Frame off before the first element, mono, or with data that cannot be applied | the downmix in left and right | no, nor the frames after it until the bounds agree |
+| Frame off before the first element, mono, or with data that cannot be applied | the downmix in left and right | no, nor the frames after it until the bounds agree; after a mono frame, as after the frames before the first element |
 | A failed CRC-12 (as "checksum failed"), a wrong length, invalid data, or no element once they have begun | the same | no, as a lost unit: with the margin and the doubtful sets as after a lost frame |
 | Frames before the first usable element | the downmix | no; from the first usable element on yes, as soon as the overlap and the back channels' delay hold nothing older |
 | Lost MP3 frame, main data not available | nothing | no |

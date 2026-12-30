@@ -346,6 +346,22 @@ public class Mp3SurroundDamageTests(ITestOutputHelper output)
         Assert.True(Compare($"{configuration} dropped", reference, frames, damaged, offset => offset < start ? offset : offset + length) > 0);
     }
 
+    // The output after a mono frame still holds some of its downmix, as after the frames before the first element.
+    [Fact]
+    public void The_frame_after_mono_frames_is_left_out()
+    {
+        const int before = 20;
+        const int mono = 5;
+        byte[] element = SurroundBuilder.Element();
+        byte[] file = [.. SurroundBuilder.Frames(before, element), .. SurroundBuilder.Frames(mono, [], isMono: true), .. SurroundBuilder.Frames(20, element)];
+
+        (Dictionary<long, float[]> measured, _) = Decode(file);
+
+        long first = (before + mono) * Frame;
+        Assert.DoesNotContain(measured.Keys, position => position >= first && position < first + Frame);
+        Assert.Contains(measured.Keys, position => position >= first + (2 * Frame));
+    }
+
     // An Info frame's element whose levels are differences over time has nothing to build on: the output is that of a file without it. This one, written by
     // scripts/fixtures/surround_elements.py's writer, switches every channel off. The audio behind the Info frame is another file's, which sounds from the start.
     [Fact]
