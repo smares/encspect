@@ -184,6 +184,9 @@ internal static class BlockRecord
 
     // A unit after a loss, before a statement of the settings (SBR's header, xHE-AAC's UsacConfig) that differs from the one it was read with (SettingsAhead).
     public const int BlockSettingsDoubted = 64;
+
+    // The same after a unit that failed its checksum, which may have held the change (SettingsAhead): the block is left out as the failed unit is.
+    public const int BlockFailDoubted = 128;
 }
 
 // The slots of the block being read, in an array of the reader's own that the block log copies into the buffers the session lends.

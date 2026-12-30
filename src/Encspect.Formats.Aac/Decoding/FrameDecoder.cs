@@ -754,11 +754,12 @@ internal sealed partial class FrameDecoder : IFrameDecoder
                 _psAwait |= _isPs && !_hadPs;
             }
 
-            bool isDoubtful = false;
+            bool isFailDoubted = (record[BlockRecord.BlockFlags] & BlockRecord.BlockFailDoubted) != 0;
+            bool isDoubtful = isFailDoubted && kind != BlockRecord.KindLfe;
             if (kind != BlockRecord.KindLfe)
             {
                 ReadOnlySpan<int> header = !slot.IsEmpty && slot[SbrRecord.Valid] == 1 ? slot[SbrRecord.AmpRes..(SbrRecord.SmoothingMode + 1)] : default;
-                isDoubtful = _sbrHeader[ch].Read(header, !slot.IsEmpty && slot[SbrRecord.HasHeader] != 0, failsChecksum);
+                isDoubtful |= _sbrHeader[ch].Read(header, !slot.IsEmpty && slot[SbrRecord.HasHeader] != 0, failsChecksum);
             }
 
             // An element that had no SBR data before a gap, which need not exist then, is one whose chirp factors before are not known.
@@ -879,6 +880,9 @@ internal sealed partial class FrameDecoder : IFrameDecoder
                     _failPs = false;
                     _failSettle = Math.Max(_failSettle, 2);
                 }
+
+                // Parameters read with modes that may not be the stream's are not those the next frames add to.
+                _failPs |= isFailDoubted && _hadPs;
 
                 ps.Process(element.Real(0), element.Imaginary(0), element.LookAheadReal(0), element.LookAheadImaginary(0), data, element.K2);
                 element.Synthesize(0, ps.LeftRe, ps.LeftIm, _sbrPlanar.AsSpan(0, _sbrLines));

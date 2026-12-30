@@ -163,7 +163,7 @@ internal sealed class DecodeFeed
         Submit(unit, record);
     }
 
-    // The settings a unit does not state are those of the units before it, and a lost unit may have taken a change of them with it (docs/design/measured-bound.md): after a loss the
+    // The settings a unit does not state are those of the units before it, and a lost or failed unit may have taken a change of them with it (docs/design/measured-bound.md): after it the
     // units wait for the next statement of the settings, and where that one differs, they are handed over in doubt. record: the unit's values, which the store holds; Record is null then.
     private void Submit(Held unit, ReadOnlySpan<int> record)
     {
@@ -172,7 +172,9 @@ internal sealed class DecodeFeed
             _ahead.Lose(_config, record);
         }
 
-        if (_ahead.IsWaiting && _ahead.Ask(record) is { } differs)
+        // A unit that failed its checksum states nothing that can be relied on, and a change it held may be hidden from the units after it.
+        bool isFailed = !unit.IsLost && (unit.FailsChecksum || unit.Frame.FailsChecksum);
+        if (_ahead.IsWaiting && !isFailed && _ahead.Ask(record) is { } differs)
         {
             Release(differs ? 0 : null);
         }
@@ -181,33 +183,44 @@ internal sealed class DecodeFeed
         {
             _ahead.Read(unit.Reading);
             _ahead.Hold(unit, record);
+            if (isFailed)
+            {
+                _ahead.Fail(_config);
+            }
+
             if (_ahead.IsFull)
             {
                 // Units in doubt are handed over and the wait goes on: the doubt lasts until a statement, or until units that read to their end take it back.
-                Release(_ahead.DoubtedFrom, _ahead.DoubtedFrom is null);
+                Release(_ahead.DoubtedAtEnd, _ahead.DoubtedAtEnd is null);
             }
 
             return;
         }
 
-        if (!unit.IsLost && !unit.FailsChecksum && !unit.Frame.FailsChecksum)
+        if (!unit.IsLost && !isFailed)
         {
             _ahead.Note(_config, record);
         }
 
         Forward(unit, record);
+        if (isFailed)
+        {
+            _ahead.Fail(_config);
+        }
     }
 
     // Hands over the units that waited, those from doubtedFrom on in doubt. ends: nothing waits after them.
     private void Release(int? doubtedFrom, bool ends = true)
     {
+        // Read before Take, which forgets what the wait followed.
+        int flag = _ahead.DoubtFlag;
         foreach ((int at, (Held held, byte[]? packed)) in _ahead.Take(ends).Index())
         {
             // Unpacked one at a time.
             Held unit = held with { Record = packed is null ? null : RecordPacking.Unpack(packed) };
             if (at >= doubtedFrom && unit.Record is { } values)
             {
-                values[BlockRecord.BlockFlags] |= BlockRecord.BlockSettingsDoubted;
+                values[BlockRecord.BlockFlags] |= flag;
             }
 
             Forward(unit, unit.Record);
@@ -350,7 +363,7 @@ internal sealed class DecodeFeed
         }
 
         // Settings that are not stated again are in doubt only where units did not read.
-        Release(_ahead.DoubtedFrom);
+        Release(_ahead.DoubtedAtEnd);
         while (_held.Count > 0)
         {
             Give(_held.Dequeue());
