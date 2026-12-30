@@ -46,8 +46,8 @@ internal sealed record LdMpsConfig(int SamplingFrequency, int TimeSlots, int Fre
 
     // Why the upmix is not applied to a stream, or null where it is. coreChannels and outputSamples are the core's channel count and a unit's samples per channel after any SBR.
     public string? NotApplied(int coreChannels, int outputSamples, bool isSbrAtCoreRate, bool isSbrDualRate) =>
-        TreeConfig != Tree212 && TreeConfig < Tree212 ? $"the tree configuration {TreeConfig}, of more than two output channels"
-        : Invalid(coreChannels) is { } invalid ? invalid
+        Invalid(coreChannels) is { } invalid ? invalid
+        : TreeConfig < Tree212 ? $"the tree configuration {TreeConfig}, of more than two output channels"
         : QuantMode != 0 ? $"bsQuantMode {QuantMode}, the energy dependent quantization"
         : HasArbitraryDownmix ? "arbitrary downmix data"
         : TemporalShaping == 2 ? "guided envelope shaping, for which ISO/IEC 23003-2 does not say which bands it works on"
