@@ -35,7 +35,7 @@ internal sealed class StdDecodeFeed
     }
 
     // The frames whose output the stream's own syntax trims: two with the bit reservoir, one without it (Microsoft's decoder, docs/design/wma-standard-decoding.md, "The output of a stream").
-    private static long DroppedFrames(StdParameters parameters) => parameters.UsesBitReservoir ? 2 : 1;
+    internal static long DroppedFrames(StdParameters parameters) => parameters.UsesBitReservoir ? 2 : 1;
 
     public bool IsDecoding => _session.IsDecoding;
 

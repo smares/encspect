@@ -14,12 +14,12 @@ internal static partial class CodingStatistics
     private static readonly string[] MidSideMasks = ["None (0)", "Per Band (1)", "All Bands (2)", "Reserved (3)"];
 
     // cover makes a node over the stream's bytes with a value, description and topic.
-    public static CodingNodes Add(Node statistics, BlockLog log, AacConfig? config, Func<string, NodeValue?, string, string?, Node> cover)
+    public static CodingNodes Add(Node statistics, BlockLog log, AacConfig? config, long bytes, Func<string, NodeValue?, string, string?, Node> cover)
     {
         var stated = new StatedLevelList();
         if (log.Setup.IsUsac)
         {
-            return AddUsac(statistics, log, cover, stated);
+            return AddUsac(statistics, log, cover, stated, bytes);
         }
 
         CodingTally tally = log.Tally;
@@ -46,6 +46,11 @@ internal static partial class CodingStatistics
         Node? sbrFrameClassesNode = null;
         Node? sbrEnvelopesNode = null;
         Node? sbrDecisionsNode = null;
+        Node? sbrSizeNode = null;
+        Node? sbrRangeNode = null;
+        Node? sbrCouplingNode = null;
+        Node? sbrDeltaNode = null;
+        Node? sbrInverseNode = null;
         Node? psEnvelopesNode = null;
         Node? psBandsNode = null;
         Node? psMixingNode = null;
@@ -270,9 +275,11 @@ internal static partial class CodingStatistics
                 }
             }
 
+            sbrSizeNode = AddSbrData(cover, sbr, tally, (double)setup.FrameLength / setup.SampleRate, bytes);
             sbrFrameClassesNode = AddCategories(cover, sbr, "SBR Frame Classes", setup.ObjectType == 39 ? [tally.SbrFrameClasses[0], tally.SbrFrameClasses[Sbr.FrameClassLdTran]] : tally.SbrFrameClasses[..4], setup.ObjectType == 39 ? CodingCategories.SbrFrameClassesLowDelay : CodingCategories.SbrFrameClasses, Explain.StatSbrFrameClasses, Topics.Sbr, "SBR channel");
             sbrEnvelopesNode = AddCategories(cover, sbr, "SBR Envelopes", tally.SbrEnvelopeCounts[1..], CodingCategories.SbrEnvelopes, Explain.StatSbrEnvelopes, Topics.Sbr, "SBR channel");
             sbrDecisionsNode = AddCategories(cover, sbr, "SBR Decisions", tally.SbrDecisions, CodingCategories.SbrDecisions, Explain.StatSbrDecisions, Topics.Sbr, "SBR payload");
+            (sbrInverseNode, sbrCouplingNode, sbrDeltaNode) = AddSbrChoices(cover, sbr, tally);
             psEnvelopesNode = AddCategories(cover, psNode, "Parametric Stereo Envelopes", tally.PsEnvelopeCounts, CodingCategories.PsEnvelopes, Explain.StatPsEnvelopes, Topics.ParametricStereo, "raw data block");
             psBandsNode = AddCategories(cover, psNode, "Parametric Stereo Bands", tally.PsBandCounts, CodingCategories.PsBands, Explain.StatPsBands, Topics.ParametricStereo, "raw data block");
             psMixingNode = AddCategories(cover, psNode, "Parametric Stereo Mixing", tally.PsMixingCounts, CodingCategories.PsMixing, Explain.StatPsMixing, Topics.ParametricStereo, "raw data block");
@@ -288,6 +295,12 @@ internal static partial class CodingStatistics
                 sbr.Add(cover("Stop Frequency", $"{header.StopFrequency}" + (bands is { } b2 ? $" ({Edge(b2.K2)})" : string.Empty), Explain.StatSbrStop, null));
                 sbr.Add(cover("Crossover Band", NodeValue.Integer(header.XoverBand), Explain.StatSbrXover, null));
                 sbr.Add(cover("Amplitude Resolution", header.AmpRes == 0 ? "1.5 dB" : "3 dB", Explain.StatSbrAmpRes, null));
+                if (bands is { } built)
+                {
+                    sbrRangeNode = AddSbrRange(cover, sbr, built, rate);
+                    AddPatches(cover, sbrRangeNode, Sbr.Tables(header, rate).Tables, rate);
+                }
+
                 sbr.Add(cover("HasHeaderChanges", NodeValue.Boolean(tally.SbrHeaderChanged), Explain.StatSbrChanges, null));
             }
         }
@@ -369,6 +382,11 @@ internal static partial class CodingStatistics
             SbrFrameClasses = sbrFrameClassesNode,
             SbrEnvelopes = sbrEnvelopesNode,
             SbrDecisions = sbrDecisionsNode,
+            SbrDataSize = sbrSizeNode,
+            SbrRange = sbrRangeNode,
+            SbrCoupling = sbrCouplingNode,
+            SbrDelta = sbrDeltaNode,
+            SbrInverseFiltering = sbrInverseNode,
             PsEnvelopes = psEnvelopesNode,
             PsBands = psBandsNode,
             PsMixing = psMixingNode,
@@ -432,6 +450,56 @@ internal static partial class CodingStatistics
     {
         long tenths = RoundHalfEven(part * 1000L, whole);
         return $"{Number(tenths / 10)}.{Number(tenths % 10)}";
+    }
+
+    // The rate and the sizes of the SBR data, over the duration of the access units that the data comes from (secondsPerUnit each), as mp3PRO's rate is over the frames that carry SBR data;
+    // the Data Size node, or null where no unit has any.
+    private static Node? AddSbrData(Func<string, NodeValue?, string, string?, Node> cover, Node sbr, CodingTally tally, double secondsPerUnit, long bytes)
+    {
+        if (tally.SbrBits == 0)
+        {
+            return null;
+        }
+
+        double seconds = tally.SbrSizes.Values.Sum() * secondsPerUnit;
+        long rate = (long)Math.Round(tally.SbrBits / seconds, MidpointRounding.ToEven);
+        long share = RoundHalfEven(tally.SbrBits * 1000, 8 * Math.Max(1, bytes));
+        sbr.Add(cover("SBR Data Rate", $"{Number(rate)} bit/s ({(share / 10.0).ToString("0.0", CultureInfo.InvariantCulture)}% of the stream's bits)", Explain.StatSbrDataRate, Topics.Sbr));
+        Node size = sbr.Add(cover("SBR Data Size", null, Explain.StatSbrDataSize, Topics.Sbr));
+        size.Add(cover("Smallest", NodeValue.Integer(tally.SbrSizes.Keys.First(), "bytes"), Explain.StatSbrDataSize, null));
+        size.Add(cover("Most Common", NodeValue.Integer(tally.SbrSizes.OrderByDescending(p => p.Value).ThenBy(p => p.Key).First().Key, "bytes"), Explain.StatSbrDataSize, null));
+        size.Add(cover("Largest", NodeValue.Integer(tally.SbrSizes.Keys.Last(), "bytes"), Explain.StatSbrDataSize, null));
+        return size;
+    }
+
+    private static (Node? Inverse, Node? Coupling, Node? Delta) AddSbrChoices(Func<string, NodeValue?, string, string?, Node> cover, Node sbr, CodingTally tally)
+    {
+        Node? inverse = AddCategories(cover, sbr, "SBR Inverse Filtering", tally.SbrInverseFiltering, CodingCategories.SbrInverseFiltering, Explain.StatSbrInverseFiltering, Topics.Sbr, "noise floor band");
+        Node? coupling = AddCategories(cover, sbr, "SBR Coupling", tally.SbrCoupling, CodingCategories.SbrCoupling, Explain.StatSbrCoupling, Topics.Sbr, "SBR frame");
+        Node? delta = tally.SbrEnvelopesRead > 0
+            ? sbr.Add(cover("SBR Delta Coding", $"{Number(tally.SbrEnvelopesTimeCoded)} of {Number(tally.SbrEnvelopesRead)} envelope{(tally.SbrEnvelopesRead == 1 ? string.Empty : "s")} ({Tenths(tally.SbrEnvelopesTimeCoded, tally.SbrEnvelopesRead)}%)", Explain.StatSbrDelta, Topics.Sbr))
+            : null;
+        return (inverse, coupling, delta);
+    }
+
+    private static Node AddSbrRange(Func<string, NodeValue?, string, string?, Node> cover, Node sbr, SbrBands bands, int rate) =>
+        sbr.Add(cover("Replicated Range", $"{Number(Sbr.EdgeFrequency(bands.Kx, rate))} to {Number(Sbr.EdgeFrequency(bands.K2, rate))} Hz", Explain.StatSbrRange, Topics.ReplicatedBands));
+
+    // The patches of the first header, as Figure 4.48 lays them out and mp3PRO's are listed; a master table that cannot be built has none.
+    private static void AddPatches(Func<string, NodeValue?, string, string?, Node> cover, Node range, SbrTables? built, int rate)
+    {
+        if (built is not { } tables)
+        {
+            return;
+        }
+
+        (int count, int[] widths, int[] sources) = Sbr.Patches(tables.Master, tables.Kx, rate);
+        Node patches = range.Add(cover("Patches", NodeValue.Integer(count, "patches", "patch"), Explain.StatSbrPatches, Topics.ReplicatedBands));
+        for (int i = 0; i < count; i++)
+        {
+            Node patch = patches.Add(cover($"Patch {i + 1}", NodeValue.Integer(widths[i], "bands", "band"), Explain.StatSbrPatch, null));
+            patch.Add(cover("Source QMF Band", NodeValue.Integer(sources[i], "QMF band", "QMF band"), Explain.StatSbrPatchSource, null));
+        }
     }
 
     internal static long RoundHalfEven(long numerator, long denominator)

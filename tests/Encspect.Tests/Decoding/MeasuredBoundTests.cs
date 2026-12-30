@@ -53,8 +53,7 @@ public partial class MeasuredBoundTests(ITestOutputHelper output)
         new("WMA Lossless", "wma-lossless", Packets, ["asf/external-windows-wma92lossless-stereo-44k-16.wma", "asf/external-windows-wma92lossless-*.wma", "matroska/external-ffmpeg-acm-wma-lossless.mka"]),
         new("WMA Voice", "wma-voice", Packets, ["asf/external-windows-wmavoice-cbr-mono-8k-8-speech.wma", "asf/external-windows-wmavoice-*.wma"]),
         new("GSM 6.10", "gsm610", [DamageKind.ZeroedGsmBlock], ["aiff/built-aifc-gsm-random-mono.aifc"]),
-        // Open: above full scale.
-        new("WMA Voice of a steady tone", "wma-voice", Packets, ["asf/external-windows-wmavoice-cbr-mono-16k-16.wma"], 125218),
+        new("WMA Voice of a steady tone", "wma-voice", Packets, ["asf/external-windows-wmavoice-cbr-mono-16k-16.wma"]),
         new("TrueHD", "truehd", OwnChecks, ["truehd/external-truehd-stereo-48k-24.thd", "truehd/external-*.thd"]),
         new("MLP", "mlp", OwnChecks, ["truehd/external-mlp-51-48k-24.mlp", "truehd/external-*.mlp"]),
         new("FLAC", "flac", OwnChecks, ["flac/external-ffmpeg-16-in-24-mid-side-b512.flac", "flac/*.flac"]),
@@ -191,11 +190,36 @@ public partial class MeasuredBoundTests(ITestOutputHelper output)
     [InlineData("asf/external-windows-wma92lossless-stereo-44k-16.wma", "wma-lossless", DamageKind.FailedPacket, 14, 48387)]
     // WMA Lossless: after a lost frame a frame of raw samples read from bits that are no frame start was written, the decoder not yet waiting for a seekable packet.
     [InlineData("asf/external-windows-wma92lossless-stereo-44k-16-latency-enc100.wma", "wma-lossless", DamageKind.FailedPacket, 17, 4955)]
+    // Intensity stereo positions from before two lost frames, in a granule whose channels differ in block type: no check can show it.
+    [InlineData("mpeg-audio/mp3hd/built-mp3hd-block-types-st48.mp3", "mp3hd", DamageKind.ZeroedUnit, 2, 0, 5)]
+    [InlineData("mpeg-audio/mp3hd/built-mp3hd-block-types-st48.mp3", "mp3hd", DamageKind.ZeroedUnit, 4, 0, 5)]
+    // Free format: a zeroed frame before the last one, which the frame before it took in, is no change of the frame length.
+    [InlineData("mpeg-audio/external-lame-free-format.mp3", "mpeg-audio", DamageKind.ZeroedUnit, 18, 0, 20)]
+    // The same a frame earlier: three headers are left at the new spacing, and the frame of the last is cut at the end.
+    [InlineData("mpeg-audio/external-lame-free-format-640.mp3", "mpeg-audio", DamageKind.ZeroedUnit, 17, 0, 19)]
+    // Positions a damaged frame wrote, read by a later granule.
+    [InlineData("mpeg-audio/mp3hd/built-mp3hd-block-types-st48.mp3", "mp3hd", DamageKind.FlippedUnit, 6, 1062)]
+    [InlineData("mpeg-audio/mp3hd/built-mp3hd-block-types-st48.mp3", "mp3hd", DamageKind.FlippedUnit, 6, 249)]
+    [InlineData("mpeg-audio/mp3hd/built-mp3hd-block-types-st48.mp3", "mp3hd", DamageKind.FlippedUnit, 6, 271)]
+    [InlineData("mpeg-audio/mp3hd/built-mp3hd-block-types-st48.mp3", "mp3hd", DamageKind.FlippedUnit, 6, 464)]
+    [InlineData("mpeg-audio/mp3hd/built-mp3hd-block-types-st48.mp3", "mp3hd", DamageKind.FlippedUnit, 6, 2935)]
+    [InlineData("mpeg-audio/mp3hd/built-mp3hd-block-types-st48.mp3", "mp3hd", DamageKind.FlippedUnit, 9, 2176)]
+    [InlineData("mpeg-audio/mp3hd/built-mp3hd-block-types-st48.mp3", "mp3hd", DamageKind.FlippedUnit, 9, 1243)]
+    [InlineData("mpeg-audio/mp3hd/built-mp3hd-block-types-st48.mp3", "mp3hd", DamageKind.FlippedUnit, 9, 217)]
+    [InlineData("mpeg-audio/mp3hd/built-mp3hd-block-types-st48.mp3", "mp3hd", DamageKind.FlippedUnit, 9, 1620)]
     // mp3HD: two of the four flipped bits cancel in a granule check's sum, so that what they give is damage nothing shows.
     [InlineData("mpeg-audio/mp3hd/external-mp3hd-comment-mo44-cbr64.mp3", "mp3hd", DamageKind.FlippedUnit, 3, 68806)]
     // WavPack: a flipped block index, which no CRC covers, places the block before what is written, where the measurements stop.
     [InlineData("wavpack/external-ffmpeg-silence-16-in-24.wv", "wavpack", DamageKind.FlippedUnit, 55, 60802)]
     [InlineData("wavpack/external-ffmpeg-silence-16-in-24.wv", "wavpack", DamageKind.FlippedUnit, 24, 79118)]
+    // WMA Voice's superframes between two damaged packets: the bench knows each by the packet it was read in.
+    [InlineData("asf/external-windows-wmavoice-cbr-mono-8k-4-speech.wma", "wma-voice", DamageKind.LostPacket, 5, 0, 10)]
+    [InlineData("asf/external-windows-wmavoice-cbr-mono-8k-5.wma", "wma-voice", DamageKind.FailedPacket, 6, 38868, 11)]
+    // The last packet lost after another: the superframe the parser holds to the end is not the packet before's. And a first packet lost, on speech, noise and a tone.
+    [InlineData("asf/external-windows-wmavoice-cbr-mono-11k-10-noise.wma", "wma-voice", DamageKind.LostPacket, 1, 0, 6)]
+    [InlineData("asf/external-windows-wmavoice-cbr-mono-8k-8-speech.wma", "wma-voice", DamageKind.LostPacket, 0, 0)]
+    [InlineData("asf/external-windows-wmavoice-cbr-mono-8k-8-noise.wma", "wma-voice", DamageKind.LostPacket, 0, 0)]
+    [InlineData("asf/external-windows-wmavoice-cbr-mono-16k-16.wma", "wma-voice", DamageKind.LostPacket, 0, 0)]
     internal void WhatIsMeasuredAfterThisSeededDamageIsTheUndamagedDecode(string file, string codec, DamageKind kind, int unit, int seed, int second = 0)
     {
         DamageBench bench = Bench(Path.Combine(Fixtures.FixtureDirectory, file), codec);
@@ -204,6 +228,70 @@ public partial class MeasuredBoundTests(ITestOutputHelper output)
 
         Assert.True(outcome.LargestInStep <= DamageRule.MaximumFor(codec), string.Create(CultureInfo.InvariantCulture, $"{outcome.LargestInStep:F1} LSB off"));
         Assert.InRange(outcome.Uncompared, 0, MaximumUncompared);
+    }
+
+    // A file whose start is cut off, inside a frame or at its end, with bytes that are no audio before the rest: the stream starts late, and what is measured is still the undamaged decode's.
+    // Formats whose decoding starts from a header at the file's start (Musepack, TTA, ADIF and the like) cannot start late.
+    [Theory]
+    [InlineData("mpeg-audio/external-lame-crc.mp3", "mpeg-audio")]
+    [InlineData("mpeg-audio/external-ffmpeg-mp2.mp2", "mpeg-audio")]
+    [InlineData("mpeg-audio/external-cro2-stereo.mp1", "mpeg-audio")]
+    [InlineData("mpeg-audio/external-lame-free-format.mp3", "mpeg-audio")]
+    [InlineData("mpeg-audio/mp3pro/external-lamex-mp3pro-vbr-v2-stereo.mp3", "mp3pro")]
+    [InlineData("mpeg-audio/mp3v/external-plusv-44k-stereo-cbr64.mp3", "mp3v")]
+    [InlineData("mpeg-audio/mp3-surround/external-fhg-channels-in-turn.mp3", "mp3surround")]
+    [InlineData("ac3/external-aften-stereo-192k-blocksw.ac3", "ac-3")]
+    [InlineData("ac3/external-ffmpeg-eac3-stereo-96k.eac3", "e-ac-3")]
+    [InlineData("ac3/eac3-signal-ecpl.eac3", "e-ac-3")]
+    [InlineData("dts/external-ffmpeg-stereo-44k-256k.dts", "dts")]
+    [InlineData("truehd/external-truehd-stereo-48k-24.thd", "truehd")]
+    [InlineData("truehd/external-mlp-51-48k-24.mlp", "mlp")]
+    [InlineData("wavpack/external-lossless-16-stereo-small-blocks.wv", "wavpack")]
+    [InlineData("aac/apple-lc-adts-cbr-st44.aac", "aac")]
+    [InlineData("aac/faac-3.0-mix-intensity-adts.aac", "aac")]
+    [InlineData("aac/ffmpeg-ltp.aac", "aac")]
+    [InlineData("aac/ffmpeg-main.aac", "aac")]
+    [InlineData("aac/adts/coupling-independent-pce.aac", "aac")]
+    [InlineData("aac/fdkaac-he-adts.aac", "aac")]
+    [InlineData("aac/fdkaac-he-v2-adts.aac", "aac")]
+    [InlineData("aac/faac-3.0-he-adts.aac", "aac")]
+    [InlineData("aac/faac-3.0-he-v2-adts.aac", "aac")]
+    [InlineData("aac/faac-2.2-he-mono-adts.aac", "aac")]
+    [InlineData("aac/apple-hev2-adts-cbr-st44.aac", "aac")]
+    [InlineData("aac/windows-he-adts-sinkwriter-st44.aac", "aac")]
+    internal void WhatIsMeasuredAfterACutStartIsTheUndamagedDecode(string file, string codec)
+    {
+        AssertCutStarts(Bench(Path.Combine(Fixtures.FixtureDirectory, file), codec), codec);
+    }
+
+    // HE-AAC whose SBR header comes only every so many frames, so that a late start runs some without one: a Windows file's access units in ADTS frames.
+    [Fact]
+    public void WhatIsMeasuredAfterACutStartWithALateSbrHeaderIsTheUndamagedDecode()
+    {
+        string path = Path.Combine(Fixtures.FixtureDirectory, "aac/windows-he-m4a-cbr-st44.m4a");
+        // AAC LC, 22,050 Hz (index 7), two channels, no CRC.
+        byte[] adts = [.. Bench(path, "aac").UnitBytes().SelectMany(u => (byte[])[0xFF, 0xF1, 0x5C, (byte)(0x80 | ((u.Length + 7) >> 11)), (byte)((u.Length + 7) >> 3), (byte)((((u.Length + 7) & 7) << 5) | 0x1F), 0xFC, .. u])];
+
+        AssertCutStarts(new DamageBench("windows-he.aac", adts, "aac"), "aac");
+    }
+
+    // A cut at a frame's start and one inside it, at several places of the stream.
+    private static void AssertCutStarts(DamageBench bench, string codec)
+    {
+        var worst = new List<string>();
+        foreach (int unit in new[] { 1, 2, 5, 9, bench.Units / 3, bench.Units / 2 }.Where(u => u < bench.Units - 4).Distinct())
+        {
+            foreach (int into in new[] { 0, 7 })
+            {
+                DamageOutcome outcome = bench.Apply(new Damage(DamageKind.CutStart, unit, into));
+                if (outcome.LargestInStep > DamageRule.MaximumFor(codec) || outcome.Uncompared > MaximumUncompared)
+                {
+                    worst.Add(string.Create(CultureInfo.InvariantCulture, $"unit {unit}+{into}: {outcome.LargestInStep:F1} LSB off, {outcome.Uncompared} uncompared"));
+                }
+            }
+        }
+
+        Assert.True(worst.Count == 0, string.Join("\n", worst));
     }
 
     // A flipped bit of the bitrate field makes the stream's first frame hold the next one exactly: cut there, as later frames are, by the spacing of the frame after.
@@ -238,6 +326,23 @@ public partial class MeasuredBoundTests(ITestOutputHelper output)
         var bench = new DamageBench("external-xing-layer1.mp1", file, "mpeg-audio") { Bits = [14, 19] };
 
         DamageOutcome outcome = bench.Apply(new Damage(DamageKind.FlippedUnit, 168, 0));
+
+        Assert.True(outcome.LargestInStep <= DamageRule.MaximumLsb, string.Create(CultureInfo.InvariantCulture, $"{outcome.LargestInStep:F1} LSB off"));
+    }
+
+    // The MP3 frames of the built mp3HD file without its tag: granules whose channels differ in block type read intensity stereo positions the right channel's
+    // scalefactors do not give, which earlier granules, lost ones among them, must not fill.
+    [Theory]
+    [InlineData(DamageKind.ZeroedUnit, 5, 6)]
+    [InlineData(DamageKind.ZeroedUnit, 6, 7)]
+    [InlineData(DamageKind.ZeroedUnit, 11, 0)]
+    internal void WhatIsMeasuredAfterLostFramesBesideAChangeOfBlockTypeIsTheUndamagedDecode(DamageKind kind, int unit, int second)
+    {
+        byte[] file = File.ReadAllBytes(Path.Combine(Fixtures.FixtureDirectory, "mpeg-audio/mp3hd/built-mp3hd-block-types-st48.mp3"));
+        int tag = 10 + ((file[6] << 21) | (file[7] << 14) | (file[8] << 7) | file[9]);
+        var bench = new DamageBench("built-mp3hd-block-types-st48-core.mp3", file[tag..], "mpeg-audio");
+
+        DamageOutcome outcome = bench.Apply(new Damage(kind, unit, 0, second));
 
         Assert.True(outcome.LargestInStep <= DamageRule.MaximumLsb, string.Create(CultureInfo.InvariantCulture, $"{outcome.LargestInStep:F1} LSB off"));
     }

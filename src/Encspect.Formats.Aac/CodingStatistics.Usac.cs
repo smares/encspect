@@ -6,7 +6,7 @@ internal static partial class CodingStatistics
 {
     // The statistics of a USAC stream (docs/design/usac.md, "Figures and coding graphs"): the elements and extension elements, the cores of the channel streams and the LPD frames, the
     // FD channel streams' windows and tools, the pairs, SBR, MPEG Surround 2-1-2 and the pre-roll and independent access units. The FD streams' figures are those of AAC's, counted over the FD streams.
-    private static CodingNodes AddUsac(Node statistics, BlockLog log, Func<string, NodeValue?, string, string?, Node> cover, StatedLevelList stated)
+    private static CodingNodes AddUsac(Node statistics, BlockLog log, Func<string, NodeValue?, string, string?, Node> cover, StatedLevelList stated, long bytes)
     {
         CodingTally tally = log.Tally;
         StreamSetup setup = log.Setup;
@@ -225,7 +225,12 @@ internal static partial class CodingStatistics
         Node? sbrFrameClassesNode = null;
         Node? sbrEnvelopesNode = null;
         Node? sbrNode = null;
-        if (tally.UsacSbrFrames > 0)
+        Node? sbrSizeNode = null;
+        Node? sbrInverseNode = null;
+        Node? sbrCouplingNode = null;
+        Node? sbrDeltaNode = null;
+        Node? sbrRangeNode = null;
+        if (tally.UsacSbrFrames > 0 && setup.Usac is { } sbrSetup)
         {
             sbrNode = statistics.Add(cover("SBR", Share(tally.UsacSbrFrames, tally.Blocks, "frame"), Explain.StatSbr, Topics.Sbr));
             sbrNode.Add(cover("SBR Headers", NodeValue.Integer(tally.SbrHeaders, "headers", "header"), Explain.StatSbrHeaders, null));
@@ -246,6 +251,15 @@ internal static partial class CodingStatistics
             {
                 usac = usac with { InterTes = sbrNode.Add(cover("Inter-TES", Percent(tally.UsacInterTes, tally.UsacInterTesEnvelopes), Explain.StatInterTes, Topics.Sbr)) };
             }
+
+            // MPEG-4 SBR's figures under the same names, over the frames' duration at the output rate.
+            sbrSizeNode = AddSbrData(cover, sbrNode, tally, (double)sbrSetup.OutputFrameLength / sbrSetup.SbrSampleRate, bytes);
+            (sbrInverseNode, sbrCouplingNode, sbrDeltaNode) = AddSbrChoices(cover, sbrNode, tally);
+            if (tally.FirstHeader?.Bands is { } built)
+            {
+                sbrRangeNode = AddSbrRange(cover, sbrNode, built, sbrSetup.SbrSampleRate);
+                AddPatches(cover, sbrRangeNode, Sbr.Tables(tally.FirstHeader, sbrSetup.SbrSampleRate, esbr: true, fourToOne: sbrSetup.SbrRatioIndex == 1).Tables, sbrSetup.SbrSampleRate);
+            }
         }
 
         if (tally.UsacMpsFrames > 0)
@@ -255,7 +269,6 @@ internal static partial class CodingStatistics
             usac = usac with { MpsSets = AddCategories(cover, mps, "MPEG Surround Parameter Sets", tally.UsacMpsParameterSets[1..], CodingCategories.MpsParameterSets, Explain.StatMpsSets, Topics.Mps212, "frame") };
         }
 
-        _ = setup;
         usac = usac with { DrcGain = setup.Usac is { } usacSetup ? AddDrc(statistics, usacSetup, tally, cover, stated) : null };
         if (setup.Usac?.Layout.StreamId is { } streamId)
         {
@@ -270,6 +283,11 @@ internal static partial class CodingStatistics
             Sbr = sbrNode,
             SbrFrameClasses = sbrFrameClassesNode,
             SbrEnvelopes = sbrEnvelopesNode,
+            SbrDataSize = sbrSizeNode,
+            SbrInverseFiltering = sbrInverseNode,
+            SbrCoupling = sbrCouplingNode,
+            SbrDelta = sbrDeltaNode,
+            SbrRange = sbrRangeNode,
             LastCoefficient = lastCoefficient,
             Escapes = escapes,
             Usac = usac,

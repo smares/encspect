@@ -150,7 +150,7 @@ internal static class Summary
 
         if (a.LostSamples > 0)
         {
-            statistics.Add(Cover("Lost Samples", NodeValue.Integer(a.LostSamples, "samples"), StreamInfo.LostSamplesDescription, StreamInfo.LostSamplesTopic));
+            statistics.Add(Cover("Lost Samples", StreamInfo.LostSamplesValue(a.LostSamples, a.CodedSamples, rate), StreamInfo.LostSamplesDescription, StreamInfo.LostSamplesTopic));
         }
 
         statistics.Add(Cover("Duration", NodeValue.Decimal(duration, 3, "s"), Explain.StatDuration));
@@ -236,6 +236,7 @@ internal static class Summary
             BitsPerSample = followed.BitDepth,
             Samples = a.Samples,
             LostSamples = a.LostSamples,
+            CodedSamples = a.CodedSamples,
             Duration = duration,
             AverageBitrate = a.Figures?.AverageBitrate,
             IsVbr = a.Figures is { Units: > 0 } figures && figures.MaximumBitrate > figures.MinimumBitrate,

@@ -755,7 +755,7 @@ internal static class Sv7Parser
         statistics.Add(Cover("Samples", NodeValue.Integer(samples, "samples", "sample"), Explain.StatSamples));
         if (lost > 0)
         {
-            statistics.Add(new Node("Lost Samples", node.Offset, node.Length, NodeValue.Integer(lost, "samples", "sample")) { Description = StreamInfo.LostSamplesDescription, Topic = Topics.SamplesAndLostSamples });
+            statistics.Add(new Node("Lost Samples", node.Offset, node.Length, StreamInfo.LostSamplesValue(lost, coded * FrameSamples, rate)) { Description = StreamInfo.LostSamplesDescription, Topic = Topics.SamplesAndLostSamples });
         }
         statistics.Add(Cover("Duration", NodeValue.Decimal(duration, 3, "s"), Explain.StatDuration));
         figures.AddTo(statistics, Cover, "Frame", "frames", inBytes: false, out Node bitrate);
@@ -791,6 +791,7 @@ internal static class Sv7Parser
             ChannelLayout = ChannelLayouts.Stereo,
             Samples = samples,
             LostSamples = lost,
+            CodedSamples = coded * FrameSamples,
             Duration = duration,
             AverageBitrate = figures.AverageBitrate,
             IsVbr = true,

@@ -7,6 +7,9 @@ namespace Encspect.Tests.Support;
 
 internal static class Fixtures
 {
+    // A statistic's text as the manifests state it: without the time and share the host writes after a count of lost samples.
+    public static string? StatedText(NodeValue? value) => value is { Note: { } note } ? value.ToString()[..^(note.Length + 3)] : value?.ToString();
+
     public static string TagDirectory { get; } = Path.Combine(FindRepositoryRoot(), "tests", "fixtures", "tags");
 
     public static string FixtureDirectory { get; } = Path.Combine(FindRepositoryRoot(), "tests", "fixtures");

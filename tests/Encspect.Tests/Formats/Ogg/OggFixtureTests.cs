@@ -187,13 +187,13 @@ public class OggFixtureTests
             Node statistics = stream.Children.Single(c => c.Kind == NodeKind.Statistics);
             foreach (JsonProperty field in codec.GetProperty("statistics").EnumerateObject())
             {
-                string? value = Fixtures.Resolve(statistics, field.Name).FirstOrDefault()?.Value?.ToString();
+                string? value = Fixtures.StatedText(Fixtures.Resolve(statistics, field.Name).FirstOrDefault()?.Value);
                 Assert.True(field.Value.GetString() == value, $"{where}: statistics {field.Name} is \"{value}\", expected \"{field.Value.GetString()}\"");
             }
 
             // The figures of Opus's entropy pass are not in the manifests, which a model written apart from the analyzer computes: the range coded syntax has no model but the
             // decoder, so the .report.json goldens pin them and the PCM cross-check (docs/development.md, "Opus decoding") holds them, since a wrong transient flag, stereo coding or pitch lag (the decoder reads the lags with the parser's function) changes the samples.
-            IEnumerable<Node> counted = statistics.Children.Where(c => !isOpus || c.Name is not ("Shortest Pitch" or "Longest Pitch" or "Block Sizes" or "Stereo Coding" or "Intensity Stereo Bound" or "Frames With Redundancy"));
+            IEnumerable<Node> counted = statistics.Children.Where(c => !isOpus || c.Name is not ("Shortest Pitch" or "Longest Pitch" or "Block Sizes" or "Stereo Coding" or "Intensity Stereo Bound" or "Frames With Redundancy" or "Folded Bands" or "Noise-Filled Bands"));
             Assert.Equal(codec.GetProperty("statistics").EnumerateObject().Count(), counted.SelectMany(c => c.Children.Count > 0 ? [c, .. c.Children] : new[] { c }).Count());
         }
         else
@@ -307,7 +307,7 @@ public class OggFixtureTests
     internal static Node? Find(Node node, string name) =>
         node.Name == name ? node : node.Children.Select(c => Find(c, name)).FirstOrDefault(n => n is not null);
 
-    internal static string? Field(Node node, string name) => node.Children.FirstOrDefault(c => c.Name == name)?.Value?.ToString();
+    internal static string? Field(Node node, string name) => Fixtures.StatedText(node.Children.FirstOrDefault(c => c.Name == name)?.Value);
 
     internal static string Count(int count, string singular, string plural) => $"{count} {(count == 1 ? singular : plural)}";
 

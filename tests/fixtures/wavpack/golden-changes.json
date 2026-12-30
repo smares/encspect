@@ -1,6 +1,13 @@
 {
- "goldens": ["tests/fixtures/wavpack/"],
+ "goldens": [
+  "tests/fixtures/wavpack/built-bad-signature.report.json",
+  "tests/fixtures/wavpack/built-block-index-gap.report.json",
+  "tests/fixtures/wavpack/built-block-removed-md5.report.json",
+  "tests/fixtures/wavpack/built-blocks-swapped-md5.report.json",
+  "tests/fixtures/wavpack/built-pair-block-removed.report.json",
+  "tests/fixtures/wavpack/built-set-without-final-limit.report.json"
+ ],
  "changed": [
-  {"scope": "stream", "fields": ["channelMode"], "reason": "The channel mode of two channels is Stereo or Joint stereo."}
+  {"scope": "finding", "code": "wavpack.block-index-gap", "fields": ["message"], "goldens": ["tests/fixtures/wavpack/built-bad-signature.report.json", "tests/fixtures/wavpack/built-block-index-gap.report.json", "tests/fixtures/wavpack/built-block-removed-md5.report.json", "tests/fixtures/wavpack/built-blocks-swapped-md5.report.json", "tests/fixtures/wavpack/built-pair-block-removed.report.json", "tests/fixtures/wavpack/built-set-without-final-limit.report.json"], "reason": "The message says how long the missing samples are."}
  ]
 }

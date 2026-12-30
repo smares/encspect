@@ -1,0 +1,197 @@
+{
+ "description": "An encode of LAmPE 4.1 (-P -b 64) of 34,561 samples per channel, 2 channels at 44100 Hz: constant bit rate 64 kbit/s, stereo at 44.1 kHz. No header frame and no tag.",
+ "crosscheck": true,
+ "encoder": {
+  "tool": "LAmPE 4.1, run under Wine as a black box",
+  "info_frame": false,
+  "version": "2",
+  "layer": 3,
+  "sample_rate": 22050,
+  "channel_mode": "Joint stereo",
+  "protected": false,
+  "emphasis": "None",
+  "bitrate": 64
+ },
+ "ffprobe_packets": [
+  [
+   0,
+   208
+  ],
+  [
+   208,
+   209
+  ],
+  [
+   417,
+   209
+  ],
+  [
+   626,
+   209
+  ],
+  [
+   835,
+   209
+  ],
+  [
+   1044,
+   209
+  ],
+  [
+   1253,
+   209
+  ],
+  [
+   1462,
+   208
+  ],
+  [
+   1670,
+   209
+  ],
+  [
+   1879,
+   209
+  ],
+  [
+   2088,
+   209
+  ],
+  [
+   2297,
+   209
+  ],
+  [
+   2506,
+   209
+  ],
+  [
+   2715,
+   209
+  ],
+  [
+   2924,
+   208
+  ],
+  [
+   3132,
+   209
+  ],
+  [
+   3341,
+   209
+  ],
+  [
+   3550,
+   209
+  ],
+  [
+   3759,
+   209
+  ],
+  [
+   3968,
+   209
+  ],
+  [
+   4177,
+   209
+  ],
+  [
+   4386,
+   208
+  ],
+  [
+   4594,
+   209
+  ],
+  [
+   4803,
+   209
+  ],
+  [
+   5012,
+   209
+  ],
+  [
+   5221,
+   209
+  ],
+  [
+   5430,
+   209
+  ],
+  [
+   5639,
+   209
+  ],
+  [
+   5848,
+   208
+  ],
+  [
+   6056,
+   209
+  ],
+  [
+   6265,
+   209
+  ],
+  [
+   6474,
+   209
+  ],
+  [
+   6683,
+   209
+  ]
+ ],
+ "vbr_header_fields": {},
+ "vbr_findings": [],
+ "findings": [
+  "mpeg-audio.mp3pro"
+ ],
+ "statistics": {
+  "Statistics/Channel Modes": "1 mode",
+  "Statistics/Channel Modes/Joint stereo": "33 frames (100.0%)",
+  "Statistics/Stereo Coding": "33 frames",
+  "Statistics/Stereo Coding/Left/right stereo": "7 frames (21.2%)",
+  "Statistics/Stereo Coding/Mid/side stereo": "26 frames (78.8%)",
+  "Statistics/Joint Stereo Modes": "33 frames",
+  "Statistics/Joint Stereo Modes/Left/right stereo": "7 frames (21.2%)",
+  "Statistics/Joint Stereo Modes/Mid/side stereo": "26 frames (78.8%)",
+  "Statistics/Bitrate Distribution/64 kbps/Unpadded": "5 frames of 208 bytes",
+  "Statistics/Bitrate Distribution/64 kbps/Padded": "28 frames of 209 bytes",
+  "Statistics/Block Usage": "66 granules",
+  "Statistics/Block Usage/Long": "54 granules (81.8%)",
+  "Statistics/Block Usage/Start": "4 granules (6.1%)",
+  "Statistics/Block Usage/Short": "4 granules (6.1%)",
+  "Statistics/Block Usage/Stop": "4 granules (6.1%)",
+  "Statistics/Block Sizes": "66 granules",
+  "Statistics/Block Sizes/Long, start and stop": "62 granules (93.9%)",
+  "Statistics/Block Sizes/Short": "4 granules (6.1%)",
+  "Statistics/Global Gain/Channel 0/Minimum": "178",
+  "Statistics/Global Gain/Channel 0/Maximum": "210",
+  "Statistics/Global Gain/Channel 1/Minimum": "174",
+  "Statistics/Global Gain/Channel 1/Maximum": "210",
+  "Statistics/Channel Bit Share/Lowest": "48.4 %",
+  "Statistics/Channel Bit Share/Overall": "53.6 %",
+  "Statistics/Channel Bit Share/Highest": "57.1 %",
+  "Statistics/Ancillary Data": "1462 bytes",
+  "Statistics/Ancillary Data/Share": "21.2 %",
+  "Statistics/Ancillary Data/Data Rate": "13.6 kbps",
+  "Statistics/Ancillary Data/Smallest Nonzero Amount": "27 bytes",
+  "Statistics/Ancillary Data/Largest Amount": "188 bytes",
+  "Statistics/UsesPadding": "true",
+  "Statistics/UsesScfsi": "false",
+  "Statistics/UsesScalefactorScaling": "true",
+  "Statistics/Scalefactor Scaling": "51.5 %",
+  "Statistics/Average Main Data Begin": "0.0 bytes",
+  "Statistics/Maximum Main Data Begin": "0 bytes"
+ },
+ "detected_encoder": {
+  "name": "mp3PRO encoder",
+  "confidence": "Medium"
+ },
+ "enhancement": "mp3PRO"
+}

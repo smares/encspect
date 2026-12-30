@@ -48,6 +48,8 @@ SOURCES = {
     "st48": (96000, 2, 48000),
     "st44-short": (1000, 2, 44100),
     "st44-brief": (34561, 2, 44100),
+    "mo44-brief": (34561, 1, 44100),
+    "st48-brief": (38401, 2, 48000),
 }
 ENCODES = {
     "cbr64-stereo": ("st44", ["-b64"], "an odd source length (88,201) at 44.1 kHz stereo, constant bit rate 64 kbit/s: the VBRX header's exact count is odd"),
@@ -56,6 +58,8 @@ ENCODES = {
     "vbr-v2-mono": ("mo44", ["-V2"], "mono, variable bit rate"),
     "cbr64-48k": ("st48", ["-b64"], "a 48 kHz source of an even length: the core is 24 kHz and the padding 1,055 samples"),
     "cbr64-brief": ("st44-brief", ["-b64"], "an odd source length (34,561) of about 30 frames: the file the crafted vbrx-* fixtures are made from, so that their goldens stay small"),
+    "cbr48-lc-stereo": ("st44-brief", ["--mp3pro-lc-stereo", "-b48"], "low-complexity stereo"),
+    "cbr96-48k-crc": ("st48-brief", ["-b96", "-p"], "a 48 kHz source with a CRC-16 on every frame"),
     "cbr64-short": ("st44-short", ["-b64"], "a source of 1,000 samples, shorter than two frames of the core"),
 }
 
@@ -179,11 +183,11 @@ def analyzer_report(analyzer, path):
     return json.loads(subprocess.run([analyzer, "--ndjson", str(path)], capture_output=True, text=True, check=True).stdout)
 
 
-def manifest_of(path, data, analyzer, description, tool):
+def manifest_of(path, data, analyzer, description, tool, header=True):
     packets = external.ffprobe_packets(path)
-    frames = pro.frames_of(data) if data[1] & 0xFE == 0xF2 else [(0, packets[0][0])] + [tuple(p) for p in packets]
-    audio = frames[1:]
-    assert len(frames) == len(packets) + 1
+    frames = pro.frames_of(data) if data[1] & 0xFE == 0xF2 else [(0, packets[0][0])] * header + [tuple(p) for p in packets]
+    audio = frames[int(header):]
+    assert len(frames) == len(packets) + header
     infos = []
     for offset, length in audio:
         coding = stream_stats.read_frame(data, offset, length)
@@ -194,7 +198,7 @@ def manifest_of(path, data, analyzer, description, tool):
     mpeg1 = (raw >> 19) & 3 == 3
     rate = ([44100, 48000, 32000] if mpeg1 else [22050, 24000, 16000])[(raw >> 10) & 3]
     mode = ["Stereo", "Joint stereo", "Dual channel", "Mono"][(raw >> 6) & 3]
-    encoder = {"tool": tool, "info_frame": True, "version": "1" if mpeg1 else "2", "layer": 3, "sample_rate": rate, "channel_mode": mode, "protected": not (raw >> 16) & 1,
+    encoder = {"tool": tool, "info_frame": header, "version": "1" if mpeg1 else "2", "layer": 3, "sample_rate": rate, "channel_mode": mode, "protected": not (raw >> 16) & 1,
                "emphasis": "None"}
     bitrates = {coding.bitrate for coding in infos}
     if len(bitrates) == 1:
@@ -204,7 +208,7 @@ def manifest_of(path, data, analyzer, description, tool):
     stream = report["streams"][0]
     frame = next(n for n in report["root"]["children"][0]["children"] if n["name"] == "Frame")
     fields = {}
-    if not any(c["name"] == "VBRI" for c in frame["children"]):
+    if header and not any(c["name"] == "VBRI" for c in frame["children"]):
         fields["Xing"] = next(c["value"] for c in frame["children"] if c["name"] == "Xing")
         fields["LAME Tag/Encoder"] = next(c for c in frame["children"] if c["name"] == "LAME Tag")["value"]
     for header in ("VBRI", "VBRX"):

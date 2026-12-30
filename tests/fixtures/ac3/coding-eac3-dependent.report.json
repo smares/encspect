@@ -185,6 +185,21 @@
                   "length": 832
                 },
                 {
+                  "name": "Replicated Range",
+                  "value": "7968 to 16968 Hz",
+                  "offset": 0,
+                  "length": 832,
+                  "children": [
+                    {
+                      "name": "Source Start",
+                      "value": 2343,
+                      "unit": "Hz",
+                      "offset": 0,
+                      "length": 832
+                    }
+                  ]
+                },
+                {
                   "name": "Blocks With Delta Bit Allocation",
                   "value": 0,
                   "unit": "blocks",
@@ -684,6 +699,21 @@
                   "length": 512
                 },
                 {
+                  "name": "Replicated Range",
+                  "value": "7968 to 16968 Hz",
+                  "offset": 1664,
+                  "length": 512,
+                  "children": [
+                    {
+                      "name": "Source Start",
+                      "value": 2343,
+                      "unit": "Hz",
+                      "offset": 1664,
+                      "length": 512
+                    }
+                  ]
+                },
+                {
                   "name": "Blocks With Delta Bit Allocation",
                   "value": 0,
                   "unit": "blocks",
@@ -935,6 +965,21 @@
                   "unit": "blocks",
                   "offset": 2176,
                   "length": 832
+                },
+                {
+                  "name": "Replicated Range",
+                  "value": "7968 to 16968 Hz",
+                  "offset": 2176,
+                  "length": 832,
+                  "children": [
+                    {
+                      "name": "Source Start",
+                      "value": 2343,
+                      "unit": "Hz",
+                      "offset": 2176,
+                      "length": 832
+                    }
+                  ]
                 },
                 {
                   "name": "Blocks With Delta Bit Allocation",
@@ -8067,6 +8112,45 @@
             ]
           },
           {
+            "name": "Spectral Extension Source Start",
+            "unit": "Hz",
+            "axis": "frameOffset",
+            "concept": "codedBandwidth",
+            "quantity": "Spectral Extension Source Start",
+            "x": [
+              0
+            ],
+            "values": [
+              2343
+            ]
+          },
+          {
+            "name": "Spectral Extension Crossover",
+            "unit": "Hz",
+            "axis": "frameOffset",
+            "concept": "codedBandwidth",
+            "quantity": "Spectral Extension Crossover",
+            "x": [
+              0
+            ],
+            "values": [
+              7968
+            ]
+          },
+          {
+            "name": "Spectral Extension Upper Edge",
+            "unit": "Hz",
+            "axis": "frameOffset",
+            "concept": "codedBandwidth",
+            "quantity": "Spectral Extension Upper Edge",
+            "x": [
+              0
+            ],
+            "values": [
+              16968
+            ]
+          },
+          {
             "name": "Compression Gain",
             "unit": "dB",
             "axis": "frameOffset",
@@ -8632,6 +8716,45 @@
             "values": [
               7969
             ]
+          },
+          {
+            "name": "Spectral Extension Source Start",
+            "unit": "Hz",
+            "axis": "frameOffset",
+            "concept": "codedBandwidth",
+            "quantity": "Spectral Extension Source Start",
+            "x": [
+              1664
+            ],
+            "values": [
+              2343
+            ]
+          },
+          {
+            "name": "Spectral Extension Crossover",
+            "unit": "Hz",
+            "axis": "frameOffset",
+            "concept": "codedBandwidth",
+            "quantity": "Spectral Extension Crossover",
+            "x": [
+              1664
+            ],
+            "values": [
+              7968
+            ]
+          },
+          {
+            "name": "Spectral Extension Upper Edge",
+            "unit": "Hz",
+            "axis": "frameOffset",
+            "concept": "codedBandwidth",
+            "quantity": "Spectral Extension Upper Edge",
+            "x": [
+              1664
+            ],
+            "values": [
+              16968
+            ]
           }
         ],
         "categorySeries": [
@@ -8872,6 +8995,45 @@
             ],
             "values": [
               7969
+            ]
+          },
+          {
+            "name": "Spectral Extension Source Start",
+            "unit": "Hz",
+            "axis": "frameOffset",
+            "concept": "codedBandwidth",
+            "quantity": "Spectral Extension Source Start",
+            "x": [
+              2176
+            ],
+            "values": [
+              2343
+            ]
+          },
+          {
+            "name": "Spectral Extension Crossover",
+            "unit": "Hz",
+            "axis": "frameOffset",
+            "concept": "codedBandwidth",
+            "quantity": "Spectral Extension Crossover",
+            "x": [
+              2176
+            ],
+            "values": [
+              7968
+            ]
+          },
+          {
+            "name": "Spectral Extension Upper Edge",
+            "unit": "Hz",
+            "axis": "frameOffset",
+            "concept": "codedBandwidth",
+            "quantity": "Spectral Extension Upper Edge",
+            "x": [
+              2176
+            ],
+            "values": [
+              16968
             ]
           },
           {

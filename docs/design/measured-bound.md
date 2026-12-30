@@ -1,6 +1,6 @@
 # One bound for measured audio after damage
 
-Status: survey and design, for the 0.6 item of the [plan](../plan.md). The rule is stated in [damaged-units.md](damaged-units.md): after a lost unit or a failed checksum, a sample is measured again only once it is within 4 LSB of 16 bits of the undamaged decode. The survey below is the state before the parts; parts 1 to 5 and 7 are built ([parts](#parts-and-order)).
+Status: survey and design, for the 0.6 item of the [plan](../plan.md). The rule is stated in [damaged-units.md](damaged-units.md): after a lost unit or a failed checksum, a sample is measured again only once it is within 4 LSB of 16 bits of the undamaged decode. The survey below is the state before the parts; parts 1 to 5 and 7, and WMA Voice of part 8, are built ([parts](#parts-and-order)).
 
 The four points [to decide](#to-decide) are decided.
 
@@ -172,7 +172,16 @@ So the test rests on 6,472 of 13,383 Opus cuts and 2,617 of 7,320 Speex cuts. Th
 - **Speex's submode 1** generates a pulse train whose phase the stream doesn't code; it is treated like a noise generator.
 - **GSM 6.10** does not get it. Its integer history keeps errors of 1 that the synthesis filter raises to hundreds of LSB on tones, so agreement says too little. After a lost frame nothing more of the stream is measured. The magic nibble is wrong only in damaged AIFF-C files.
 
-WMA Voice keeps the older rule of the design (two decoders, one from the state before the gap, measured again once they have agreed for 100 ms and half as much again has passed): 200 cuts, none off, largest 2 LSB, left out 0.76 / 2.82 / 2.91 s; GSM 6.10 with it was off in 23 of 470 cuts. Its helper is `TwinSpan`, whose disturbances are the part each decoder writes for itself.
+**WMA Voice** (built) has the same helper and the same two further disturbances. After a lost superframe the decoder still writes nothing for the first 0.65 s; measuring starts again only once the trial decoders have also agreed, and after a failed checksum once they have agreed, with no fixed span. Superframes with a silence frame (comfort noise) add nothing to the 100 ms. Where the trials never agree, the rest of the stream is left out. On a steady tone that can be everything: on the 3 s file of a 16 kHz tone nothing is measured again up to its end. With that file's packets looped to 63 s (a loop that swells to 7.5 times full scale, so weak evidence) measuring resumed 6.2 to 9.0 s after the loss, where the written decode had been within 4 LSB since 0.7 to 2.9 s after it. No fixed wait ends the trials: nothing bounds the error on such a signal. Pulses concealed with a silence gain that no silence frame has written since the loss open the span again. GSM 6.10 does not get the trials (above).
+
+Measured, one damaged unit per run, every unit from the fourth packet on, lost and failed, on the 8 committed Windows files and the 11 of `wmavoice-samples.json`, with the comfort noise of both decodes read from one place (its place follows a count that a loss shifts, which is outside the rule) and each superframe compared with the one read from the same packet:
+
+| Signals | Cuts | Off before | Off now | Left out now, s: median | mean | largest | Before: median, largest |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | --- |
+| Steady tone (16 kHz) | 22 | 14 | 0 | 1.02 | 0.99 | 2.10 | 0.66, 0.66 |
+| The other files | 1,574 | 20 | 0 | 0.85 | 0.88 | 2.35 | 0.66, 1.26 |
+
+The steady tone's figures are the end of its 3 s file: nothing is measured again after a loss there, so its 0 off says only that nothing was measured.
 
 **Left out in long files:** 65 Ogg fixtures looped to 210 s, a loss about every 20 s (so a figure ends at about 20 s): Opus 43 files, median of the files' means 0.79 s, mean 4.52 s, 7 files never measured again between losses (3 pitched SILK, 4 ambisonics); Speex 22 files, 1.70 s and 2.24 s, largest 6.1 s.
 
@@ -228,7 +237,7 @@ Left out after one lost packet in the 12 files at default bitrates (median and 9
 | E-AC-3, transient pre-noise (built) | a correction copies earlier output (A/52:2018 Annex E 3.7); after a gap that output is not marked as damaged, as it is after a failed unit, and the correction is not made at all; the lost frame's own correction reaches back before it | mark everything up to the lost range and the 256 samples after it, withhold what a correction that cannot be made would write and follow corrections that read it; in every stream, withhold the 1,024 samples before a lost or failed frame and as far after it as a frame can put its transient (4,092 samples), and the last 1,024 where the last frame is lost | about 0.08 s a loss |
 | E-AC-3, enhanced coupling (built) | a block needs the coupling channel of the blocks before and after it (Annex E 3.5.5), and its overlap carries the first on | 512 samples in place of 256 where the first frame after the damage uses it, and the 256 before the damage where the last block waited for the lost or failed frame | 11 ms |
 | DTS, subband prediction (built) | the predictor is recursive (C.3.3): after a gap the error goes on for as long as the subband is predicted, up to the end of the stream in files with prediction in every subframe | bound the error of each subband from an unknown state, and leave it out of the measurements until the sum over the subbands, through the synthesis filter's gain, is under 4 LSB; the bound assumes that no subband is louder than a full-scale sine's, so a louder signal is not bounded | at most 0.06 s in the fixtures; up to 0.36 s in `-dca_adpcm` encodes of tones |
-| A start somewhere else than at the stream's beginning (built: AC-3, E-AC-3, DTS) | after bytes that are no audio, a lost unit, another configuration or, in AC-3 and E-AC-3, an earlier failed frame the decoder does not know what was before, and a damaged header can make such a start | the first block (E-AC-3: up to its reach ahead), or the DTS span after a gap, is written and left out of the measurements | 5 to 11 ms; E-AC-3 up to 85 ms |
+| A start somewhere else than at the stream's beginning (built: AC-3, E-AC-3, DTS, AAC in ADTS) | after bytes that are no audio, a lost unit, another configuration or, in AC-3 and E-AC-3, an earlier failed frame the decoder does not know what was before, and a damaged header can make such a start | the first block (E-AC-3: up to its reach ahead), or the DTS span after a gap, is written and left out of the measurements; AAC takes the start as a gap, so that span is not written (and HE-AAC v2 waits for its first parametric stereo parameters coded across frequency) | 5 to 11 ms; E-AC-3 up to 85 ms; AAC one block (23 ms at 44.1 kHz, more with prediction), HE-AAC 3 to 4 blocks, HE-AAC v2 until the next parametric stereo header |
 | The last unit lost or cut (built: E-AC-3) | no unit after it follows a gap | the parser tells the decoder at the end (`DecodeEnd.EndsAtLoss`), which leaves out what waits and the reach before; bytes that are no audio after the end of an undamaged E-AC-3 file also leave out its last 1,024 samples | up to 0.03 s |
 | DTS in packets, a unit that is dropped (built) | bits flipped in the header leave no access unit, and the next one is not told of a gap; MP4 has the same code | the parser marks the gap | one after-gap span |
 | E-AC-3 and AC-3, a syncframe that a damaged header gives to another substream (built) | bits flipped in the header make it one of a substream the stream has not had, so the program loses a frame without a gap, also in the first frame of a stream; raw files and packets | such a frame that fails its own check or its container's leaves a gap, and every program that starts after a failed frame starts somewhere else | one after-gap span, or one late start |
@@ -256,6 +265,7 @@ Left out after one lost packet in the 12 files at default bitrates (median and 9
 | mp3HD's numbering | build | try the numbers in a small window and at the table's MP3 places, and take the one whose checks agree; if several do, measure only proven units, as today |
 | WavPack 3 with a correction file | build | if `crc2` fails or the correction file ends early, decode again without it, measure that audio by its own `crc`, and report it |
 | Cut Matroska file with Windows Media Audio | build | if the Segment's stated size runs past the end of the file and the cut lies in a Cluster, the codec parser is told that audio is missing at the end. A cut in the Cues or Tags has lost none |
+| Two joined HE-AAC files of the same ADTS header, the second's first frame (its SBR header) lost | open | it reads as one stream that lost a change of header, so the first file's SBR header is taken for the second's frames: far off until its first own header |
 | Matroska cut right after the Cues with more data stated behind | open | the Segment's stated size says more would follow, but not whether audio; the last frames are measured as at the end of the stream |
 
 ## MPEG audio, as built
@@ -284,11 +294,12 @@ The sweep (12 places per kind of damage in every file of a case, damages that so
   - A flipped bitrate bit in a VBR file can make a frame hold the next one without being cut: up to 142,089 LSB some frames later (`external-lame3995-vbr.mp3`, `external-lame394b-clipdetect.mp3`, `external-lame390-alt-standard.mp3`, frame 55), and only findings that count frames show it. Open in the plan.
   - mp3PRO, a header whose tables cannot be built and then the previous one again: a lost frame before it leaves 958 LSB measured over 1,234 samples (`derived-nero-rom-mp3pro-cbr64-unbuildable-header-then-previous.mp3`). No encoder is known to write this. Open in the plan.
   - A Layer III VBR case in `external-helix-r11-vbr.mp3`, found by random faults, is not traced. Open in the plan.
+  - mp3PRO, `external-musicmatch10-mp3pro-44k-cbr32.mp3` with frame 36 lost: 4.8 LSB in the first frame after the span. A smaller chirp tolerance (a sixteenth) leaves it, so the cause is elsewhere; not traced. Open in the plan.
   - A first MP3 Surround frame that is lost leaves out up to 3.4 s of a 4 s fixture, the frames until the decoder knows the Surround configuration again: what a lost frame inside the file costs too.
 - **Traced and fixed after the review:** the mp3PRO cases came from a header that was lost with its frame (its doubt, the chirp factor, and the width of the range an undamaged decode has); mp3HD's 8 LSB from its transform's window, which reaches a granule back.
 - **A damaged mp3PRO element:** the frame that holds the start of an element that fails its CRC or cannot be read is left out whole, core included, as AAC does: as "checksum failed" where the CRC fails, else as "damaged data". An element of a frame whose main data are not available is left aside, since it is not where it was looked for (the quirk frame some encoders write near the end, [mp3pro.md](mp3pro.md)).
 - **Zero bytes** of up to 2 between frames are the padding encoders write, so they do not show that a frame's end is wrong.
-- **mp3PRO's fault sequences:** none of the 300 committed ones differs by more than the bound (6 before). Two rules did it: an element header that fails its CRC inside a gap's span starts the span again with each frame up to the next header, and after mono frames the second channel's span waits for one more two-channel frame. A failed core CRC-16 before such a header is followed two frames further. Of 3,000 sequences 4 still have a miss (98 before), the largest 29.1 LSB.
+- **mp3PRO's fault sequences:** none of the 300 committed ones differs by more than the bound (6 before). Two rules did it: an element header that fails its CRC inside a gap's span starts the span again with each frame up to the next header, and after mono frames the second channel's span waits for one more two-channel frame. A failed core CRC-16 before such a header is followed two frames further, its second channel's count is one longer after mono frames, and the chirp factors stay unknown after a failed header. The mono frames' one more counts once in each span, whatever its length. Two runs of 20,000 sequences have no miss.
 
 ### WavPack 1 to 3, as built
 
@@ -325,7 +336,7 @@ Each part takes its cases' `Known` out of the test. All but the last are indepen
     - Left out after one damaged frame in WMA. Medians at 200 places for each fixture, lost and failed frame: WMA Standard 46 ms and 46 ms; WMA Professional 43 ms and 43 ms, and in its 32 kbit/s mode 0.66 s after a failed one. At most: WMA Standard 151 ms (its first packet lost) and 64 ms; WMA Professional 0.12 s and 0.09 s, but in its 32 kbit/s mode 1.11 s and 1.17 s.
 6. **mp3HD's numbering.** Designed in [mp3hd.md](mp3hd.md#11-numbering-after-lost-or-repeated-mp3-frames). Built.
 7. **WavPack 3.** Built.
-8. **WMA Voice and xHE-AAC's ACELP,** after part 1, with its helper.
+8. **WMA Voice and xHE-AAC's ACELP,** after part 1, with its helper. WMA Voice is built.
 
 At the end [damaged-units.md](damaged-units.md) and the table in [lossy-decoders.md](lossy-decoders.md#withheld-output) get the figure of each format.
 

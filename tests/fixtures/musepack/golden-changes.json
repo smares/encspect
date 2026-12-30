@@ -1,6 +1,8 @@
 {
- "goldens": ["tests/fixtures/musepack/"],
+ "goldens": [
+  "tests/fixtures/musepack/sv8-packet-damaged.measure.json"
+ ],
  "changed": [
-  {"scope": "stream", "fields": ["channelMode"], "reason": "The channel mode of two channels is Stereo or Joint stereo."}
+  {"scope": "measurement", "path": [], "fields": ["reason"], "to": "1 frame was not decoded, and the decoder delivered 65184 samples against the 65184 it counted as decoded", "goldens": ["tests/fixtures/musepack/sv8-packet-damaged.measure.json"], "reason": "Numbers in this message are written with plain digits."}
  ]
 }

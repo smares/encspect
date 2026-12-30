@@ -188,7 +188,7 @@ def build_fdk():
     library = root / "fdk-aac" / "build"
     if not (library / "libfdk-aac.so").exists():
         root.mkdir(parents=True, exist_ok=True)
-        fdk_tool.clone(fdk_tool.FDK_REPOSITORY, fdk_tool.FDK_COMMIT, root / "fdk-aac")
+        fdk_tool.fdk_pin().fetch(root / "fdk-aac")
         subprocess.run(["cmake", "-S", str(root / "fdk-aac"), "-B", str(library), "-DCMAKE_BUILD_TYPE=Release", "-DBUILD_SHARED_LIBS=ON", "-DBUILD_PROGRAMS=OFF"], check=True, capture_output=True)
         subprocess.run(["cmake", "--build", str(library), "-j2"], check=True, capture_output=True)
         include = root / "include" / "fdk-aac"

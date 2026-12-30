@@ -8,6 +8,8 @@ import subprocess
 import sys
 
 HERE = pathlib.Path(__file__).resolve().parent
+sys.path.insert(0, str(HERE))
+import downloads  # noqa: E402
 
 CRATES = {
     "aac": ("https://github.com/OxideAV/oxideav-aac.git", "18f9487887472a32294334b8bd391d8666bf6c57", "oxideav_aac_Cargo.lock", "aac_tool", None),
@@ -15,45 +17,30 @@ CRATES = {
 }
 
 
+# The SHA-256 of each crate's copy in the private repository, a git bundle of its commit.
+BUNDLES = {
+    "aac": "79260af45dd6a7b5c45192024c00006024b9bcf380c1a40e23c49e6072069da1",
+    "dts": "f614d4904cfedf58162756db3c5b32972c1fd43d483fe6ca14dbdbf78adbccd7",
+}
+
+
+def pin(part):
+    repository, commit = CRATES[part][:2]
+    return downloads.pin("decoders", f"oxideav-{part}", repository, commit, BUNDLES[part])
+
+
 def pins():
-    """(name, repository, commit) of every source third_decoders.py clones that no other tool module pins: the two crates and FDK AAC (fdk_tool.py's commit)."""
-    import fdk_tool
-    return [("oxideav-aac", CRATES["aac"][0], CRATES["aac"][1]), ("oxideav-dts", CRATES["dts"][0], CRATES["dts"][1]), ("fdk-aac", fdk_tool.FDK_REPOSITORY, fdk_tool.FDK_COMMIT)]
-
-
-def commit_problems(only=None):
-    """For check_sources.py: the problems, if any, with the repositories serving the pinned commits; only, if given, is a set of addresses to check."""
-    import tempfile
-    found = []
-    for _, repository, commit in pins():
-        address = f"{repository} {commit}"
-        if only is not None and address not in only:
-            continue
-        with tempfile.TemporaryDirectory(prefix="third-decoders-check-") as directory:
-            subprocess.run(["git", "init", "-q", directory], check=True)
-            result = subprocess.run(["git", "-C", directory, "fetch", "-q", "--depth", "1", repository, commit], capture_output=True, text=True)
-            if result.returncode != 0:
-                found.append(f"{address}: {result.stderr.strip().splitlines()[-1] if result.stderr.strip() else f'git exit {result.returncode}'}")
-                continue
-            head = subprocess.run(["git", "-C", directory, "rev-parse", "FETCH_HEAD"], capture_output=True, text=True).stdout.strip()
-            if head != commit:
-                found.append(f"{address}: serves {head}")
-    return found
+    return [pin(part) for part in CRATES]
 
 
 def build(part, cache):
-    """Clones the crate into the cache at its pinned commit, builds its decoder program with the lock file next to this script (--locked) and returns the program's path."""
+    """Fetches the crate into the cache at its pinned commit, builds its decoder program with the lock file next to this script (--locked) and returns the program's path."""
     for tool in ("git", "cargo"):
         if shutil.which(tool) is None:
-            raise SystemExit(f"{tool} is not installed: third_decoders.py clones the crate and builds it with cargo")
-    repository, commit, lock, example, source = CRATES[part]
+            raise SystemExit(f"{tool} is not installed: third_decoders.py fetches the crate and builds it with cargo")
+    _, _, lock, example, source = CRATES[part]
     directory = cache / f"oxideav-{part}"
-    if not (directory / ".git").exists():
-        directory.parent.mkdir(parents=True, exist_ok=True)
-        subprocess.run(["git", "clone", "--quiet", repository, str(directory)], check=True)
-    if subprocess.run(["git", "-C", str(directory), "rev-parse", "HEAD"], capture_output=True, text=True).stdout.strip() != commit:
-        subprocess.run(["git", "-C", str(directory), "fetch", "--quiet", "origin", commit], check=True)
-        subprocess.run(["git", "-C", str(directory), "checkout", "--quiet", "--detach", commit], check=True)
+    pin(part).fetch(directory)
     if source:
         (directory / "examples").mkdir(exist_ok=True)
         shutil.copy(HERE / source, directory / "examples" / f"{example}.rs")

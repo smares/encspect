@@ -245,7 +245,7 @@ def decodes_to_silence(path, manifest):
         # 3-B.2b give B.2b below 48000 Hz, as libmad reads it.
         del commands["ffmpeg"]
         if first["Header/Layer"] == "II":
-            # A free-format frame takes the table of its real bitrate (the lead, 2026-12-15); mpg123 reads B.2a at every rate and libmad B.2a at 48000 Hz and B.2b
+            # These silent files' free-format frames read only with the table of their real bitrate; mpg123 reads B.2a at every rate and libmad B.2a at 48000 Hz and B.2b
             # below, so each is left out where that is not the frame's table.
             import make_layer2_fixtures as layer2
             rate = int(first["Header/Sample Rate"].split()[0])
@@ -1196,7 +1196,14 @@ MP3HD_GUESS = "EncSpot guesses from the habits of the frames; the analyzer names
 
 # MP3+V files carry no encoder signature that either reads by; EncSpot guesses from the habits of the frames.
 PLUSV_GUESS = "EncSpot guesses from the habits of the frames; the file has no signature from which the analyzer names an encoder"
+# LAmPE writes no tag and no string, so EncSpot names it from habits of its frames.
+LAMPE_GUESS = "LAmPE writes no tag or string: EncSpot guesses an encoder from the frames' habits, and the analyzer names only what carries mp3PRO"
+
 ENCSPOT_ENCODER_DIFFERENCES = {
+    "external-lampe-mp3pro-cbr32-mono": ("FhG (fastenc, low quality mode)", LAMPE_GUESS),
+    "external-lampe-mp3pro-cbr48-lc-stereo": ("FhG (fastenc, low quality mode)", LAMPE_GUESS),
+    "external-lampe-mp3pro-cbr64-stereo": ("FhG (fastenc, low quality mode)", LAMPE_GUESS),
+    "external-lampe-mp3pro-cbr96-48k-crc": ("FhG (ACM or producer pro)", LAMPE_GUESS),
     "external-mp3hd-noise-st32-cbr320": ("dist10 encoder or other encoder", MP3HD_GUESS),
     "external-mp3hd-st44-cbr128": ("Gogo (before 3.0)", MP3HD_GUESS),
     "external-mp3hd-st44-title": ("Gogo (before 3.0)", MP3HD_GUESS),
@@ -1423,6 +1430,8 @@ def free_format_table_differs(manifest):
     first = manifest["frames"][0]
     if first["fields"]["Header/Bitrate"] != "free" or first["fields"]["Header/Layer"] != "II":
         return False
+    if manifest.get("encoder", {}).get("command", [""])[0] == "twolame":
+        return False
     import make_layer2_fixtures as layer2
     rate = int(first["fields"]["Header/Sample Rate"].split()[0])
     channels = 1 if first["fields"]["Header/Channel Mode"] == "Mono" else 2
@@ -1648,6 +1657,7 @@ MEDIAINFO_READS_OTHERWISE = {
     "mpeg-audio/tagged-stream": {"stream size": "MediaInfo sizes the 52-byte APE tag, which has no header, as 84 bytes (Tag/File__Tags.cpp, DetectBeginOfEndTags_Test: ApeTag_Size+=32 for version 2000, whatever the header flag; its trace: \"ApeTag (84 bytes)\"), and its byte count falls those 84 bytes short of the frames' 3343"},
     "vbr/lame-before-joined-frames": dict.fromkeys(["bitrate mode", "samples", "bitrate"], "MediaInfo reports the two streams as one (File_Mpega.cpp): their frames' two bitrates without a VBR header in the first frames make it VBR (Streams_Fill, BitRate_Count), so it gives no bitrate or sample count, and it counts the frames of both"),
     "mpeg-audio/channel-mode-change": {"stream's mode": "the channel mode changes within the stream (mpeg-audio.channel-mode-changed): MediaInfo gives the last frame's, mono, and the analyzer the stream's first audio frame's, joint stereo"},
+    "layer2/external-mp2enc-joint": {"stream's mode": "one of the 39 frames is joint stereo (mpeg-audio.channel-mode-changed): MediaInfo gives the last frame's mode, stereo, and the analyzer the stream's, joint stereo"},
     "vbr/xing-in-layer2": {"bitrate mode": "MediaInfo reads \"Xing\" as a VBR header in any layer (File_Mpega.cpp, Header_Xing), where Layer II frames carry none and the bytes are ancillary data"},
     "vbr/xing-after-junk": {"samples and bitrate of a variable bitrate without a VBR header": "observed with MediaInfo 26.01 (CI log): it reports 9216 samples and a bitrate of 137774 where the manifest's figures give 9217 and 137761, with the Xing frame behind the 50 junk bytes, which the analyzer leaves in the leading junk, in its bytes; its source was not traced"},
     "vbr/xing-implausible-junk": {"frames parsed of a variable bitrate without a VBR header": "observed with MediaInfo 26.01 (CI log): it counts 9 frames where the analyzer counts 8, as if it took the frame with the Xing signature, which the analyzer leaves in the leading junk because its flags are implausible, for a frame; its source was not traced",

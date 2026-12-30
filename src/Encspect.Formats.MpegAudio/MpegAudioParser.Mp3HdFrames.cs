@@ -80,6 +80,13 @@ public sealed partial class MpegAudioParser
         private readonly int[] _counts = new int[4];
         private readonly GranuleSyntax[] _granules = new GranuleSyntax[4];
         private readonly Mp3HdLines _lines = new();
+        private int _computed = -1;
+
+        // The positions a damaged frame wrote are as unknown as a missing one's.
+        public void Lose() => _computed = -2;
+
+        // Whether the lines of the last frame computed took an intensity stereo position from before missing frames.
+        public bool ReadStalePosition => _lines.HasReadStale;
 
         public Mp3HdFrameLines Result { get; } = new();
 
@@ -98,6 +105,13 @@ public sealed partial class MpegAudioParser
                 return false;
             }
 
+            // Intensity stereo positions carry over, so frames missing before this one leave them unknown.
+            if ((index != _computed && index != _computed + 1) || (frames[index] > 0 && state.Build.Frames[frames[index] - 1].IsGap))
+            {
+                _lines.Lose();
+            }
+
+            _lines.ClearStaleRead();
             ref readonly Entry entry = ref state.Build.Frames[frames[index]];
             MpegHeader header = entry.Parsed;
             bool isDamaged = false;
@@ -143,6 +157,7 @@ public sealed partial class MpegAudioParser
             }
 
             Result.Summarize();
+            _computed = index;
             return true;
         }
     }
@@ -646,6 +661,23 @@ public sealed partial class MpegAudioParser
         double losslessKbps = lossless * 8.0 * Clock / (coded * 1000.0);
         result.AverageKbps = coreKbps + losslessKbps;
         node.Add(Make("Samples", NodeValue.Integer(samples), ExplainMp3Hd.StatSamples));
+        // As the stream states them: the MP3 stream's cut frames and, in a cut stream, the samples past its last frame.
+        long lost = Mp3HdSamplesPastMp3(result);
+        for (int i = region.First; i < (region.End ?? frames.Count); i++)
+        {
+            state.CheckCancellation(i - region.First);
+            lost += IsCut(frames[i]) ? frames[i].Parsed.Samples : 0;
+        }
+
+        if (lost > 0)
+        {
+            node.Add(new Node("Lost Samples", start, length, StreamInfo.LostSamplesValue(Math.Min(samples, lost), samples, header.SampleRate, null))
+            {
+                Description = ExplainMp3Hd.StatLostSamples,
+                Topic = StreamInfo.LostSamplesTopic,
+            });
+        }
+
         node.Add(Make("Coded Samples", NodeValue.Integer(decoded), ExplainMp3Hd.StatCodedSamples));
         node.Add(Make("Duration", Duration((long)((Int128)samples * Clock / header.SampleRate)), ExplainMp3Hd.StatDuration));
         node.Add(Make("Bitrate Mode", result.Audio.Count == 1 ? "unknown" : result.IsVbr ? "variable" : "constant", ExplainMp3Hd.StatBitrateMode));

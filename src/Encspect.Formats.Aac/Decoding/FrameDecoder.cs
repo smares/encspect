@@ -162,6 +162,9 @@ internal sealed partial class FrameDecoder : IFrameDecoder
 
     // The same for the parametric stereo parameters (IID, ICC, IPD and OPD), which a frame adds to the ones before where it codes them across time.
     private bool _gapPs;
+
+    // Channels whose element had no SBR data before a gap: its first is taken as one after it.
+    private readonly bool[] _isEnvelopeAwaited;
     private bool _failPs;
 
     // Per channel element (indexed by its first channel): the SBR header in force, and parametric stereo's, after a unit that failed its checksum.
@@ -286,6 +289,7 @@ internal sealed partial class FrameDecoder : IFrameDecoder
         _gap = new DependencyTrust(_channels, _isEld ? 3 : 1);
         _fail = new DependencyTrust(_channels, _isEld ? 3 : 1);
         _gapEnvelope = new bool[_channels];
+        _isEnvelopeAwaited = new bool[_channels];
         _failEnvelope = new bool[_channels];
         _sbrHeader = [.. Enumerable.Range(0, _channels).Select(static _ => new HeaderTrust())];
         _preEnvelope = new bool[_channels];
@@ -389,6 +393,13 @@ internal sealed partial class FrameDecoder : IFrameDecoder
             }
 
             _gapPs = _isPs && _hadPs;
+            // A stream that starts late has had no SBR or parametric stereo data yet: each element's first is waited for.
+            _psAwait |= _isPs && !_hadPs;
+            for (int ch = 0; ch < _channels; ch++)
+            {
+                _isEnvelopeAwaited[ch] = _isSbr && !_hadSbr[ch];
+            }
+
             _failPs = false;
             _gapSettle = _isSbr ? LossSettleFrames : 0;
             _failSettle = 0;
@@ -749,6 +760,12 @@ internal sealed partial class FrameDecoder : IFrameDecoder
                 isDoubtful = _sbrHeader[ch].Read(header, !slot.IsEmpty && slot[SbrRecord.HasHeader] != 0, failsChecksum);
             }
 
+            // An element that had no SBR data before a gap, which need not exist then, is one whose chirp factors before are not known.
+            if (_isEnvelopeAwaited[ch])
+            {
+                element.ForgetChirp(false);
+            }
+
             element.Process(_planar, ch, _lines, slot);
 
             // This block and the one after it, which the filter bank's history reaches, while the chirp factors may differ.
@@ -771,6 +788,12 @@ internal sealed partial class FrameDecoder : IFrameDecoder
 
             for (int c = 0; c < width; c++)
             {
+                if (element.IsActive && _isEnvelopeAwaited[ch + c])
+                {
+                    _isEnvelopeAwaited[ch + c] = false;
+                    _gapEnvelope[ch + c] = true;
+                }
+
                 _hadSbr[ch + c] |= element.IsActive;
                 if ((_gapEnvelope[ch + c] || _failEnvelope[ch + c] || _preEnvelope[ch + c]) && SbrElement.CodesAcrossFrequency(element.IsActive, slot, c, false))
                 {
@@ -809,7 +832,7 @@ internal sealed partial class FrameDecoder : IFrameDecoder
                 PsDecoder ps = _ps ??= new PsDecoder(_lines / 32);
                 ReadOnlySpan<int> data = !slot.IsEmpty && slot[SbrRecord.HasPs] == 1 ? slot.Slice(SbrRecord.Ps) : default;
                 _hadPs |= !data.IsEmpty;
-                if (_psAwait && !data.IsEmpty)
+                if (_psAwait && !slot.IsEmpty && slot[SbrRecord.CarriesPs] == 1)
                 {
                     _psAwait = false;
                     if (!PsDecoder.StartsDecoding(data))

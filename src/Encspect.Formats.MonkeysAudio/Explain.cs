@@ -89,7 +89,9 @@ internal static class Explain
     public const string StatRate = "The sample rate of the audio, from the header.";
     public const string StatChannels = "The number of channels, from the header.";
     public const string StatLayout = "The speakers the channels feed, from the channel mask of the stored WAV header where it has one; the format itself states no positions, so without a mask one channel is taken as the center and two as left and right.";
-    public const string StatBits = "The bits of each sample, from the header.";
+    public const string StatBits = "The bits of each sample that hold audio: the header's bits per sample, or fewer where the stored WAV header states fewer valid bits.";
+    public const string StatContainerBits = "The bits of each sample as the header states and the decoder writes them; more than the bits of audio where the stored WAV header states fewer valid bits.";
+    public const string WavValidBits = "The bits of each sample that hold audio, wValidBitsPerSample of the WAVEFORMATEXTENSIBLE; Monkey's Audio's own header states only whole bytes.";
     public const string StatLevel = "The compression level, from the header.";
     public const string StatSilentFrames = "The frames of a mono file flagged as silent, which hold no coded samples.";
     public const string StatStereoCoding = "How the frames of two channels code them: as the mean and the difference of left and right (mid/side stereo), as one channel repeated in the other (pseudo-stereo), or not at all (silence). The special frame codes choose among them (Prepare.h).";

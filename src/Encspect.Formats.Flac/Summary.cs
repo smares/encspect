@@ -284,7 +284,7 @@ internal static partial class Summary
         statistics.Add(Cover3("Samples", NodeValue.Integer(samples, "samples"), Explain.StatSamples));
         if (s.LostSamples > 0)
         {
-            statistics.Add(cover("Lost Samples", NodeValue.Integer(s.LostSamples, "samples"), StreamInfo.LostSamplesDescription, StreamInfo.LostSamplesTopic));
+            statistics.Add(cover("Lost Samples", StreamInfo.LostSamplesValue(s.LostSamples, samples, rate), StreamInfo.LostSamplesDescription, StreamInfo.LostSamplesTopic));
         }
 
         statistics.Add(Cover3("Duration", NodeValue.Decimal(duration, 3, "s"), Explain.StatDuration));

@@ -279,7 +279,7 @@ public sealed class AacCodecParser : ICodecParser
         CodingNodes? nodes = null;
         if (log.Blocks is { } read)
         {
-            nodes = CodingStatistics.Add(statistics, read, config, (name, value, description, topic) => Cover(name, value, description, topic: topic));
+            nodes = CodingStatistics.Add(statistics, read, config, figures.Bytes, (name, value, description, topic) => Cover(name, value, description, topic: topic));
         }
 
         if (config is { IsUsac: true } && log.Blocks is null)
@@ -318,6 +318,7 @@ public sealed class AacCodecParser : ICodecParser
             ChannelLayout = config.OutputLayout,
             Samples = figures.Samples,
             LostSamples = figures.Lost,
+            CodedSamples = figures.CodedSamples,
             Duration = figures.Duration,
             AverageBitrate = figures.AverageBitrate,
             IsVbr = figures.IsVariable,

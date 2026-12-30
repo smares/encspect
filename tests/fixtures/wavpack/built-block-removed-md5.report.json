@@ -3494,6 +3494,10 @@
               {
                 "name": "Mid/side stereo",
                 "count": 2
+              },
+              {
+                "name": "Pseudo-stereo",
+                "count": 0
               }
             ],
             "total": 2,
@@ -3532,7 +3536,7 @@
       {
         "severity": "Warning",
         "code": "wavpack.block-index-gap",
-        "message": "The block at 0x34BA begins at sample 17512, but the block before it ends at sample 11025: 6487 samples are missing.",
+        "message": "The block at 0x34BA begins at sample 17512, but the block before it ends at sample 11025: 6487 samples are missing (0.1 s).",
         "offset": 13508,
         "length": 10,
         "path": [

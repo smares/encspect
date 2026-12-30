@@ -1,0 +1,291 @@
+{
+ "description": "uzura1 -b 14 -crc -c -o on 0.5 s of a quiet 440/660 Hz tone with a click every 50 ms, 44100 Hz, 2 channels.",
+ "crosscheck": true,
+ "encoder": {
+  "command": [
+   "uzura1",
+   "-b",
+   "14",
+   "-crc",
+   "-c",
+   "-o"
+  ],
+  "version": "1",
+  "layer": 1,
+  "sample_rate": 44100,
+  "channel_mode": "Stereo",
+  "bitrate": 448,
+  "info_frame": false,
+  "protected": true,
+  "trailing_byte": true,
+  "program": "Uzura1 under Wine: uzura1.exe (SHA-256 b70d8b71389c0c4032fccb5e321a36f48dfb904d13544c4fa644702eddb8325f) from uzura1.zip of rarewares.org (SHA-256 fca04fe2043b51febecba2c625bc42e89454029f31f1e48c6f9f2c74a0c8dfcf)",
+  "signal": "clicks"
+ },
+ "ffprobe_packets": [
+  [
+   0,
+   484
+  ],
+  [
+   484,
+   488
+  ],
+  [
+   972,
+   488
+  ],
+  [
+   1460,
+   488
+  ],
+  [
+   1948,
+   488
+  ],
+  [
+   2436,
+   488
+  ],
+  [
+   2924,
+   488
+  ],
+  [
+   3412,
+   488
+  ],
+  [
+   3900,
+   488
+  ],
+  [
+   4388,
+   488
+  ],
+  [
+   4876,
+   484
+  ],
+  [
+   5360,
+   488
+  ],
+  [
+   5848,
+   488
+  ],
+  [
+   6336,
+   488
+  ],
+  [
+   6824,
+   488
+  ],
+  [
+   7312,
+   488
+  ],
+  [
+   7800,
+   488
+  ],
+  [
+   8288,
+   488
+  ],
+  [
+   8776,
+   488
+  ],
+  [
+   9264,
+   488
+  ],
+  [
+   9752,
+   488
+  ],
+  [
+   10240,
+   484
+  ],
+  [
+   10724,
+   488
+  ],
+  [
+   11212,
+   488
+  ],
+  [
+   11700,
+   488
+  ],
+  [
+   12188,
+   488
+  ],
+  [
+   12676,
+   488
+  ],
+  [
+   13164,
+   488
+  ],
+  [
+   13652,
+   488
+  ],
+  [
+   14140,
+   488
+  ],
+  [
+   14628,
+   488
+  ],
+  [
+   15116,
+   484
+  ],
+  [
+   15600,
+   488
+  ],
+  [
+   16088,
+   488
+  ],
+  [
+   16576,
+   488
+  ],
+  [
+   17064,
+   488
+  ],
+  [
+   17552,
+   488
+  ],
+  [
+   18040,
+   488
+  ],
+  [
+   18528,
+   488
+  ],
+  [
+   19016,
+   488
+  ],
+  [
+   19504,
+   488
+  ],
+  [
+   19992,
+   488
+  ],
+  [
+   20480,
+   484
+  ],
+  [
+   20964,
+   488
+  ],
+  [
+   21452,
+   488
+  ],
+  [
+   21940,
+   488
+  ],
+  [
+   22428,
+   488
+  ],
+  [
+   22916,
+   488
+  ],
+  [
+   23404,
+   488
+  ],
+  [
+   23892,
+   488
+  ],
+  [
+   24380,
+   488
+  ],
+  [
+   24868,
+   488
+  ],
+  [
+   25356,
+   484
+  ],
+  [
+   25840,
+   488
+  ],
+  [
+   26328,
+   488
+  ],
+  [
+   26816,
+   488
+  ],
+  [
+   27304,
+   488
+  ]
+ ],
+ "findings": [
+  "mpeg-audio.trailing-data"
+ ],
+ "vbr_header": null,
+ "detected_encoder": null,
+ "mp3guessenc_encoder_string": null,
+ "mp3guessenc_stream": {
+  "histogram": {
+   "448": [
+    57,
+    "100.0"
+   ]
+  },
+  "Length": "0:00:00.496",
+  "Data rate": "448.0 kbps",
+  "Number of frames": "57"
+ },
+ "mp3guessenc_guess": null,
+ "enhancement": null,
+ "statistics": {
+  "Statistics/Channel Modes": "1 mode",
+  "Statistics/Channel Modes/Stereo": "57 frames (100.0%)",
+  "Statistics/Stereo Coding": "57 frames",
+  "Statistics/Stereo Coding/Left/right stereo": "57 frames (100.0%)",
+  "Statistics/Bitrate Distribution/448 kbps/Unpadded": "6 frames of 484 bytes",
+  "Statistics/Bitrate Distribution/448 kbps/Padded": "51 frames of 488 bytes",
+  "Statistics/Coded Bandwidth/Lowest": "14470 Hz",
+  "Statistics/Coded Bandwidth/Most Common": "15159 Hz",
+  "Statistics/Coded Bandwidth/Highest": "15159 Hz",
+  "Statistics/Channel Bit Share/Lowest": "48.4 %",
+  "Statistics/Channel Bit Share/Overall": "50.1 %",
+  "Statistics/Channel Bit Share/Highest": "52.8 %",
+  "Statistics/Ancillary Data": "0 bytes",
+  "Statistics/Ancillary Data/Share": "0.0 %",
+  "Statistics/Ancillary Data/Data Rate": "0.0 kbps",
+  "Statistics/UsesPadding": "true"
+ }
+}

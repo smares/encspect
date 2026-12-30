@@ -1,6 +1,28 @@
 {
- "goldens": ["tests/fixtures/alac/"],
+ "goldens": [
+  "tests/fixtures/alac/built-channels-missing.measure.json",
+  "tests/fixtures/alac/built-element-invalid-shift.measure.json",
+  "tests/fixtures/alac/built-element-reserved-bits.measure.json",
+  "tests/fixtures/alac/built-element-samples-differ.measure.json",
+  "tests/fixtures/alac/built-element-unknown-cce.measure.json",
+  "tests/fixtures/alac/built-element-unknown-pce.measure.json",
+  "tests/fixtures/alac/built-frame-overrun-header.measure.json",
+  "tests/fixtures/alac/built-frame-overrun-no-audio.measure.json",
+  "tests/fixtures/alac/built-frame-overrun-residuals.measure.json",
+  "tests/fixtures/alac/built-partial-frame-too-long.measure.json",
+  "tests/fixtures/alac/built-residual-run-too-long.measure.json"
+ ],
  "changed": [
-  {"scope": "stream", "fields": ["channelMode"], "reason": "The channel mode of two channels is Stereo or Joint stereo."}
+  {"scope": "measurement", "path": [], "fields": ["reason"], "to": "1 frame was not decoded, and the decoder delivered 5904 samples against the 5904 it counted as decoded", "goldens": ["tests/fixtures/alac/built-channels-missing.measure.json"], "reason": "Numbers in this message are written with plain digits."},
+  {"scope": "measurement", "path": [], "fields": ["reason"], "to": "1 frame was not decoded, and the decoder delivered 5904 samples against the 5904 it counted as decoded", "goldens": ["tests/fixtures/alac/built-element-invalid-shift.measure.json"], "reason": "Numbers in this message are written with plain digits."},
+  {"scope": "measurement", "path": [], "fields": ["reason"], "to": "1 frame was not decoded, and the decoder delivered 5904 samples against the 5904 it counted as decoded", "goldens": ["tests/fixtures/alac/built-element-reserved-bits.measure.json"], "reason": "Numbers in this message are written with plain digits."},
+  {"scope": "measurement", "path": [], "fields": ["reason"], "to": "1 frame was not decoded, and the decoder delivered 5904 samples against the 5904 it counted as decoded", "goldens": ["tests/fixtures/alac/built-element-samples-differ.measure.json"], "reason": "Numbers in this message are written with plain digits."},
+  {"scope": "measurement", "path": [], "fields": ["reason"], "to": "1 frame was not decoded, and the decoder delivered 5904 samples against the 5904 it counted as decoded", "goldens": ["tests/fixtures/alac/built-element-unknown-cce.measure.json"], "reason": "Numbers in this message are written with plain digits."},
+  {"scope": "measurement", "path": [], "fields": ["reason"], "to": "1 frame was not decoded, and the decoder delivered 5904 samples against the 5904 it counted as decoded", "goldens": ["tests/fixtures/alac/built-element-unknown-pce.measure.json"], "reason": "Numbers in this message are written with plain digits."},
+  {"scope": "measurement", "path": [], "fields": ["reason"], "to": "1 frame was not decoded, and the decoder delivered 5904 samples against the 5904 it counted as decoded", "goldens": ["tests/fixtures/alac/built-frame-overrun-header.measure.json"], "reason": "Numbers in this message are written with plain digits."},
+  {"scope": "measurement", "path": [], "fields": ["reason"], "to": "1 frame was not decoded, and the decoder delivered 5904 samples against the 5904 it counted as decoded", "goldens": ["tests/fixtures/alac/built-frame-overrun-no-audio.measure.json"], "reason": "Numbers in this message are written with plain digits."},
+  {"scope": "measurement", "path": [], "fields": ["reason"], "to": "1 frame was not decoded, and the decoder delivered 5904 samples against the 5904 it counted as decoded", "goldens": ["tests/fixtures/alac/built-frame-overrun-residuals.measure.json"], "reason": "Numbers in this message are written with plain digits."},
+  {"scope": "measurement", "path": [], "fields": ["reason"], "to": "1 frame was not decoded, and the decoder delivered 5904 samples against the 5904 it counted as decoded", "goldens": ["tests/fixtures/alac/built-partial-frame-too-long.measure.json"], "reason": "Numbers in this message are written with plain digits."},
+  {"scope": "measurement", "path": [], "fields": ["reason"], "to": "1 frame was not decoded, and the decoder delivered 5904 samples against the 5904 it counted as decoded", "goldens": ["tests/fixtures/alac/built-residual-run-too-long.measure.json"], "reason": "Numbers in this message are written with plain digits."}
  ]
 }

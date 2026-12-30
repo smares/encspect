@@ -107,6 +107,9 @@ internal sealed class UsacFrameDecoder : IFrameDecoder
     // The frequency tables each element's last charged header gave (start, stop, crossover, scale, alter scale, noise bands), which a reset follows a change of.
     private readonly int[]?[] _chargedTables;
     private readonly SbrElement?[] _sbrElements;
+
+    // Elements whose chirp factors before a gap are not known and have not run since.
+    private readonly bool[] _isChirpAwaited;
     private readonly int[] _elementFirst;
     private readonly int[] _elementWidth;
     private readonly float[] _sbrPlanar;
@@ -305,6 +308,7 @@ internal sealed class UsacFrameDecoder : IFrameDecoder
 
         int elements = setup.Elements.Count;
         _sbrElements = new SbrElement?[elements];
+        _isChirpAwaited = new bool[elements];
         _sbrPending = new bool[elements][];
         _isEnvelopeUnknown = new bool[elements][];
         _xover = new int[elements];
@@ -524,9 +528,10 @@ internal sealed class UsacFrameDecoder : IFrameDecoder
         if (isUnprimed)
         {
             Array.Fill(_isThresholdLost, true);
-            foreach (SbrElement? element in _sbrElements)
+            for (int e = 0; e < _sbrElements.Length; e++)
             {
-                element?.ForgetChirp(false);
+                _sbrElements[e]?.ForgetChirp(false);
+                _isChirpAwaited[e] = _sbrElements[e] is not { IsActive: true };
             }
 
             _untrusted = AfterGapSpan;
@@ -1127,7 +1132,7 @@ internal sealed class UsacFrameDecoder : IFrameDecoder
                 continue;
             }
 
-            element.Process(_planar, _elementFirst[e], _lines, slot);
+            ProcessSbr(e, element, slot);
             SettleChirp(element, failsChecksum);
             SettleEnvelope(e, element, slot, sbrChannels, failsChecksum);
             if (isMps)
@@ -1150,6 +1155,18 @@ internal sealed class UsacFrameDecoder : IFrameDecoder
         int width = _elementWidth[e];
         UsacElementLayout layout = _setup.Elements[e];
         return width == 0 || layout.Kind == "LFE" ? 0 : _mps[e] is not null && layout.StereoConfigIndex != 3 ? 1 : Math.Min(width, 2);
+    }
+
+    // An element that had no SBR data before a gap, which need not exist then, is one whose chirp factors before are not known until it has run with data.
+    private void ProcessSbr(int e, SbrElement element, ReadOnlySpan<int> slot, UsacMpsDecoder? mps = null)
+    {
+        if (_isChirpAwaited[e])
+        {
+            element.ForgetChirp(false);
+        }
+
+        element.Process(_planar, _elementFirst[e], _lines, slot, mps);
+        _isChirpAwaited[e] &= !element.IsActive;
     }
 
     // This unit and the one after it, which the filter banks' histories reach, are left out while the chirp factors may differ.
@@ -1312,7 +1329,7 @@ internal sealed class UsacFrameDecoder : IFrameDecoder
         }
 
         StepMps(e, false);
-        element.Process(_planar, _elementFirst[e], _lines, sbrSlot, mps);
+        ProcessSbr(e, element, sbrSlot, mps);
         SettleChirp(element, failsChecksum);
         for (int c = 0; c < 2; c++)
         {

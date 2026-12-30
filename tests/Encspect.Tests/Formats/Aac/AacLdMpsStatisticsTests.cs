@@ -17,7 +17,7 @@ public class AacLdMpsStatisticsTests
         log.Tally.LdMpsFrame(new int[UsacMps.Figures], false);
         var statistics = new Node("Coding Statistics", 0, 1);
 
-        CodingStatistics.Add(statistics, log, null, static (name, value, _, _) => new Node(name, 0, 1, value));
+        CodingStatistics.Add(statistics, log, null, 0, static (name, value, _, _) => new Node(name, 0, 1, value));
 
         Assert.Equal(expected, statistics.Children.Any(static child => child.Name == "Stereo Coding"));
     }

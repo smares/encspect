@@ -33,6 +33,9 @@ internal static class SbrRecord
     // 1 where the extension carries ps_data, read to its end (a single channel element only).
     public const int HasPs = 18;
 
+    // 1 where a single channel element's extension carries ps_data, read or not: until a ps_data header is known none of it is read.
+    public const int CarriesPs = 25;
+
     // The slot of an eSBR payload of USAC (Sbr.ReadUsac) also names the unit of the access unit it came from (0 for the unit, 1 and up for the units of an audio pre-roll element) and the
     // element of the configuration it follows.
     public const int Unit = 19;

@@ -33,7 +33,7 @@ every child of that name. A change file:
                    "goldens": ["tests/fixtures/mpeg-audio/some.report.json"]},   # an entry may name the goldens it applies to, else it applies to all
                   {"scope": "stream", "fields": ["samples", "duration"]},  # fields of every stream (a companion's too) whose values may differ
                   {"scope": "stream", "array": "series", "name": "Intensity Stereo Bound", "fields": ["quantity"]},  # fields of a stream's series of that name
-                  {"scope": "finding", "code": "vorbis.end-trimming-large", "fields": ["message"]}],  # fields of every finding of the code
+                  {"scope": "finding", "code": "vorbis.end-trimming-large", "fields": ["message"]}],  # fields of every finding of the code (a companion's too)
       "removed": [{"parent": ["ASF", "Data Object", "Windows Media Audio Voice", "Statistics"], "name": "Lost Samples",     # a node only the old report has;
                    "goldens": ["tests/fixtures/asf/voice-truncated.report.json"]},                                        # an entry may name the goldens it applies to
                   {"scope": "finding", "code": "wma.voice-unfinished"}],   # a finding only the old report has; "messageContains" limits it to those with that text
@@ -277,7 +277,7 @@ def drop_changed(report, changed):
         if entry.get("scope") == "finding":
             if "code" not in entry or "fields" not in entry:
                 raise ChangeError(f"a changed entry with the scope finding needs a code and fields: {json.dumps(entry)}")
-            for finding in report.get("findings", []):
+            for finding in [finding for holder in [report, *report.get("companions", [])] for finding in holder.get("findings", [])]:
                 if finding.get("code") == entry["code"]:
                     for field in entry["fields"]:
                         finding.pop(field, None)

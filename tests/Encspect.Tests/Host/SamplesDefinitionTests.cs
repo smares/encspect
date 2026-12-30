@@ -458,6 +458,7 @@ public class SamplesDefinitionTests
         ["ac3/zero-bytes-before-stream-change.decode.json"] = Reasons.ac3LeftOutAsAfterAGap,
         ["wav/built-extensible-ac3-core-dependent.decode.json"] = Reasons.ac3LeftOutAsAfterAGap,
         ["aac/adts/sbr-data-invalid.decode.json"] = Reasons.writtenAfterGap,
+        ["aac/adts/sbr-first-and-last-invalid.decode.json"] = Reasons.writtenAfterGap,
         ["aac/adts/sbr-header-recovered.decode.json"] = Reasons.writtenAfterGap,
         ["aac/adts/sbr-header-repeated-unbuildable.decode.json"] = Reasons.writtenAfterGap,
         ["aac/adts/sbr-lost-then-broken-element.decode.json"] = Reasons.writtenAfterGap,
@@ -477,6 +478,12 @@ public class SamplesDefinitionTests
         ["ogg/external-libopus-mono-silk-dtx.decode.json"] = Reasons.opusEndTrimDtx,
         ["matroska/size-past-parent.decode.json"] = Reasons.trialDecodesAfterGap,
         ["ogg/opus-zero-frames-packet.decode.json"] = Reasons.trialDecodesAfterGap,
+        ["asf/derived-windows-wmavoice-mono-16k-16-speech-damaged.decode.json"] = Reasons.trialDecodesAfterGap,
+        ["asf/derived-windows-wmavoice-mono-16k-16-speech-object-lost.decode.json"] = Reasons.trialDecodesAfterGap,
+        ["asf/derived-windows-wmavoice-mono-16k-16-speech-object-short.decode.json"] = Reasons.trialDecodesAfterGap,
+        ["asf/derived-windows-wmavoice-mono-8k-5-speech-damaged.decode.json"] = Reasons.trialDecodesAfterGap,
+        ["asf/derived-windows-wmavoice-mono-8k-5-speech-object-lost.decode.json"] = Reasons.trialDecodesAfterGap,
+        ["asf/derived-windows-wmavoice-mono-8k-5-speech-object-short.decode.json"] = Reasons.trialDecodesAfterGap,
     };
 
     // The decode findings that say a unit was not written (the others, such as decode.coupling-window-mismatch, say it was written).
@@ -507,6 +514,7 @@ public class SamplesDefinitionTests
         ["asf/writer-stamp-not-last.decode.json"] = "0:4096/0",
         ["asf/fragments-in-two-streams.decode.json"] = "0:4096/0 1:4096/0",
         ["aac/adts/sbr-data-invalid.decode.json"] = "0:1086/0",
+        ["aac/adts/sbr-first-and-last-invalid.decode.json"] = "0:1086/0",
         ["aac/adts/sbr-header-recovered.decode.json"] = "0:3134/0",
         ["aac/adts/sbr-header-repeated-unbuildable.decode.json"] = "0:3134/0",
         ["aac/adts/sbr-lost-then-broken-element.decode.json"] = "0:1086/0",
@@ -523,6 +531,12 @@ public class SamplesDefinitionTests
         ["ogg/external-libopus-mono-silk-dtx.decode.json"] = "0:-648/0",
         ["matroska/size-past-parent.decode.json"] = "0:15360/0",
         ["ogg/opus-zero-frames-packet.decode.json"] = "0:13752/0",
+        ["asf/derived-windows-wmavoice-mono-16k-16-speech-damaged.decode.json"] = "0:5488/0",
+        ["asf/derived-windows-wmavoice-mono-16k-16-speech-object-lost.decode.json"] = "0:5968/0",
+        ["asf/derived-windows-wmavoice-mono-16k-16-speech-object-short.decode.json"] = "0:5968/0",
+        ["asf/derived-windows-wmavoice-mono-8k-5-speech-damaged.decode.json"] = "0:2240/0",
+        ["asf/derived-windows-wmavoice-mono-8k-5-speech-object-lost.decode.json"] = "0:320/0",
+        ["asf/derived-windows-wmavoice-mono-8k-5-speech-object-short.decode.json"] = "0:320/0",
     };
 
     // The goldens without a report, named so that a new one is noticed.

@@ -118,11 +118,13 @@ public sealed partial class MpegAudioParser
             }
         }
 
+        int sampleRate = frames[FirstFrame(frames, region)].Parsed.SampleRate;
         if (SbrOf(region) is { IsMp3Pro: true } || PlusVOf(region) is { IsDoubled: true })
         {
             // The output of an MP3+V decoder of a half-rate stream and of an mp3PRO decoder has twice the core's rate and so twice its samples (docs/design/mp3pro.md, "Rate and samples in the report").
             samples *= 2;
             lost *= 2;
+            sampleRate *= 2;
         }
 
         int audio = region.AudioFrames;
@@ -134,7 +136,7 @@ public sealed partial class MpegAudioParser
         if (lost > 0)
         {
             // The Statistics node reaches over the cut frames' bytes, so this one covers the units it counts.
-            Add("Lost Samples", NodeValue.Integer(lost), StreamInfo.LostSamplesDescription, Topics.SamplesAndLostSamples);
+            Add("Lost Samples", StreamInfo.LostSamplesValue(lost, samples, sampleRate, null), StreamInfo.LostSamplesDescription, Topics.SamplesAndLostSamples);
         }
 
         Add("Duration", Duration(ticks + lostTicks), Explain.StatDuration);

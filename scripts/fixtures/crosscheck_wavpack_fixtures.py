@@ -65,6 +65,7 @@ INITIAL, FINAL, MONO = 0x800, 0x1000, 4
 # (Reader.Extent, BlockHeader.IsPlausible): libwavpack takes the size a header states, and a header of a
 # version it does not decode is no header to it. The run fails if libwavpack lists the same blocks as the manifest.
 READER_DEPARTURES = {
+    "built-version-too-old": "every block states version 0x3FF; libwavpack takes a header of a major version other than 4 for no block, the analyzer reads the blocks and names the version (wavpack.version-unsupported)",
     "built-block-size-too-large": "the first block states 100 bytes more than it has; libwavpack's reader takes the stated size (13598 bytes), the analyzer ends the "
                                   "block where the next block's header begins (13498, wavpack.block-size-mismatch)",
     "built-block-trailing-byte": "the first block has a byte after its last sub-block and states one byte more than the 13499 it has; libwavpack takes the stated size "

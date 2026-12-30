@@ -226,6 +226,9 @@ internal sealed class CodingTally
     public void UsacSbr(ReadOnlySpan<int> figures, int channels)
     {
         UsacSbrFrames++;
+        SbrChoices(figures);
+        // A PVC frame's envelopes are predicted, not coded across time or frequency.
+        SbrEnvelopesRead += figures[Sbr.FigureUsacPvc] == 0 ? figures[Sbr.FigureUsacEnvelopes] : 0;
         for (int c = 0; c < channels; c++)
         {
             UsacSbrFrameClasses[figures[Sbr.FigureFrameClass + (2 * c)]]++;
@@ -447,6 +450,54 @@ internal sealed class CodingTally
         }
 
         _unitPhaseCount = 0;
+        if (_unitSbrBits > 0)
+        {
+            int size = Sbr.WholeBytes(_unitSbrBits);
+            SbrSizes[size] = SbrSizes.GetValueOrDefault(size) + 1;
+            SbrBits += _unitSbrBits;
+            _unitSbrBits = 0;
+        }
+    }
+
+    // Made on first use: a file can hold hundreds of streams without SBR.
+    private long[]? _sbrCoupling;
+    private long[]? _sbrInverseFiltering;
+    private SortedDictionary<int, long>? _sbrSizes;
+
+    // The channel pairs' payloads by bs_coupling (coupled, uncoupled), the envelopes of the payloads read and those of them coded across time, the noise floor bands by inverse filtering
+    // mode, the bits of the SBR extension payloads, and the units that carry any by the bytes they hold, rounded to the nearest.
+    public long[] SbrCoupling => _sbrCoupling ??= new long[2];
+
+    public long SbrEnvelopesRead { get; private set; }
+
+    public long SbrEnvelopesTimeCoded { get; private set; }
+
+    public long[] SbrInverseFiltering => _sbrInverseFiltering ??= new long[4];
+
+    public long SbrBits { get; private set; }
+
+    public SortedDictionary<int, long> SbrSizes => _sbrSizes ??= [];
+
+    private int _unitSbrBits;
+
+    public void SbrSize(int bits)
+    {
+        _unitSbrBits += bits;
+    }
+
+    // What MPEG-4's and USAC's SBR data both state: the pair's coupling, the envelopes coded across time and the noise floor bands by inverse filtering mode.
+    private void SbrChoices(ReadOnlySpan<int> figures)
+    {
+        SbrEnvelopesTimeCoded += figures[Sbr.FigureTimeCoded];
+        if (figures[Sbr.FigureCoupling] >= 0)
+        {
+            SbrCoupling[figures[Sbr.FigureCoupling] == 1 ? 0 : 1]++;
+        }
+
+        for (int mode = 0; mode < 4; mode++)
+        {
+            SbrInverseFiltering[mode] += figures[Sbr.FigureInverseFiltering + mode];
+        }
     }
 
     // The figures Sbr.ReadData states of a payload.
@@ -458,9 +509,11 @@ internal sealed class CodingTally
             {
                 SbrFrameClasses[figures[Sbr.FigureFrameClass + (2 * c)]]++;
                 SbrEnvelopeCounts[figures[Sbr.FigureEnvelopes + (2 * c)]]++;
+                SbrEnvelopesRead += figures[Sbr.FigureEnvelopes + (2 * c)];
             }
         }
 
+        SbrChoices(figures);
         if (figures[Sbr.FigurePsEnvelopes] >= 0)
         {
             PsEnvelopeCounts[figures[Sbr.FigurePsEnvelopes]]++;

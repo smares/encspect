@@ -794,6 +794,9 @@ internal sealed partial class BlockReader
     // element, read where a header with usable frequency tables is known; a skeleton cuts the data.
     private void SbrPayload(ref AacBits bits, Node? n, bool crc, int end)
     {
+        // The extension payload starts with its four bits of extension_type, which the caller has read.
+        int payloadStart = bits.Original - 4;
+
         // Table 4.80 gives an ELD stream's extension payloads no SBR data: it is read with the stream's grid (the low delay grid with ldSbrPresentFlag) and kept apart from the stream's own SBR data, headers and counts.
         bool misplaced = _setup.IsEld;
         if (misplaced)
@@ -855,7 +858,7 @@ internal sealed partial class BlockReader
         {
             if (_tally is not null)
             {
-                psAt = TallySbr(ref bits, key, header, dataStart, end, n, misplaced);
+                psAt = TallySbr(ref bits, key, header, payloadStart, dataStart, end, n, misplaced);
                 ReportSbrPatches(dataStart, end);
             }
 
@@ -893,6 +896,12 @@ internal sealed partial class BlockReader
         }
     }
 
+    private void SbrSize(int bits)
+    {
+        _tally!.SbrSize(bits);
+        _recorder?.SbrSize(bits);
+    }
+
     // The decision for a payload that cannot be used (SbrRecord.Decision): the series and the statistics count it for the channels the stream outputs, as they count the payloads read.
     private void DecideSbr(Span<int> record, bool counts, int decision)
     {
@@ -918,7 +927,7 @@ internal sealed partial class BlockReader
 
     // Reads the payload's sbr_data in the pass that counts the coding, with the element's header:
     // returns where its parametric stereo extension's ID lies, or -1.
-    private int TallySbr(ref AacBits bits, int key, SbrHeader? header, int dataStart, int end, Node? n, bool misplaced = false)
+    private int TallySbr(ref AacBits bits, int key, SbrHeader? header, int payloadStart, int dataStart, int end, Node? n, bool misplaced = false)
     {
         CodingTally tally = _tally!;
         _sbrPatchesOverLimit = 0;
@@ -974,6 +983,17 @@ internal sealed partial class BlockReader
         // differ on what they do with it; FAAC 2.0 and 2.1 write theirs after the LFE in 5.1).
         _hasSbrEvidence |= !misplaced;
         _hasAnyPayload = true;
+        // The whole payload's bytes (cnt of the fill element), its CRC and header included; low delay SBR data states no length and is counted where it is read.
+        if (counts && !_setup.HasLowDelaySbr)
+        {
+            SbrSize(end - payloadStart);
+        }
+
+        if (counts && _sbr.TryGetValue(key, out SbrHeader? inForce) && inForce.Bands is { } tables)
+        {
+            _recorder?.SbrEdges(Sbr.EdgeFrequency(tables.Kx, _setup.SbrSampleRate), Sbr.EdgeFrequency(tables.K2, _setup.SbrSampleRate));
+        }
+
         Span<int> record = default;
         if (_store is not null && !misplaced && _lastChannelElement is 0 or 1 && _ics[0].Slot >= 0)
         {
@@ -986,6 +1006,7 @@ internal sealed partial class BlockReader
                 record[SbrRecord.HasHeader] = header is null ? 0 : 1;
                 record[SbrRecord.Valid] = 0;
                 record[SbrRecord.HasPs] = 0;
+                record[SbrRecord.CarriesPs] = 0;
             }
         }
 
@@ -1046,6 +1067,11 @@ internal sealed partial class BlockReader
                 _recorder?.SbrDecision(0);
                 tally.SbrPlainPayloads += plain ? 1 : 0;
                 tally.SbrFigures(figures);
+                if (_setup.HasLowDelaySbr)
+                {
+                    SbrSize(_sbrConsumedEnd - payloadStart);
+                }
+
                 tally.HasSbrEnhancements |= figures[Sbr.FigureEnhancements] != 0;
                 _recorder?.SbrPayload(figures);
                 if (figures[Sbr.FigurePsEnvelopes] >= 0 && _phases.HasPhases)

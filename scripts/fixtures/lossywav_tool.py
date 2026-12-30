@@ -41,6 +41,13 @@ WINDOWS = {
 }
 
 
+BUNDLE_SHA256 = "97b6aab93acaebe5021740ca1ef44b9ce44ca8b4f0417333e03386512ffa90a1"
+
+
+def pins():
+    return [downloads.pin("lossywav", "lossywav-for-posix", REPOSITORY, COMMIT, BUNDLE_SHA256)]
+
+
 def sources():
     """For check_sources.py: the Windows build (checked when ENCSPECT_PRIVATE_TOKEN is set)."""
     yield WINDOWS["archive"], WINDOWS["sha256"], WINDOWS["addresses"]
@@ -57,32 +64,11 @@ def fetch_windows(directory):
     return directory / "build" / WINDOWS["exe"]
 
 
-def commit_problems(only=None):
-    """For check_sources.py: the problem, if any, with the repository serving the pinned commit; only, if given, is a set of addresses to check."""
-    address = f"{REPOSITORY} {COMMIT}"
-    if only is not None and address not in only:
-        return []
-    with tempfile.TemporaryDirectory(prefix="lossywav-check-") as directory:
-        subprocess.run(["git", "init", "-q", directory], check=True)
-        result = subprocess.run(["git", "-C", directory, "fetch", "-q", "--depth", "1", REPOSITORY, COMMIT], capture_output=True, text=True)
-        if result.returncode != 0:
-            return [f"{REPOSITORY} {COMMIT}: {result.stderr.strip().splitlines()[-1] if result.stderr.strip() else f'git exit {result.returncode}'}"]
-        head = subprocess.run(["git", "-C", directory, "rev-parse", "FETCH_HEAD"], capture_output=True, text=True).stdout.strip()
-        return [] if head == COMMIT else [f"{REPOSITORY} {COMMIT}: serves {head}"]
-
-
 def build(directory=None):
     """The path of lossywav, built in directory (a new temporary one by default) from the tree at the pinned commit."""
     directory = pathlib.Path(directory or tempfile.mkdtemp(prefix="lossywav-"))
     source = directory / NAME
-    if not (source / ".git").exists():
-        source.mkdir(parents=True, exist_ok=True)
-        subprocess.run(["git", "init", "-q", str(source)], check=True)
-        subprocess.run(["git", "-C", str(source), "fetch", "-q", "--depth", "1", REPOSITORY, COMMIT], check=True)
-        subprocess.run(["git", "-C", str(source), "checkout", "-q", "--detach", "FETCH_HEAD"], check=True)
-    head = subprocess.run(["git", "-C", str(source), "rev-parse", "HEAD"], capture_output=True, text=True, check=True).stdout.strip()
-    if head != COMMIT:
-        raise SystemExit(f"{source} is at {head}, not the pinned commit {COMMIT}.")
+    pins()[0].fetch(source)
     binary = source / "lossywav"
     if not binary.exists():
         subprocess.run(["make", "-f", "Makefile.unix", "CXX=g++"], cwd=source, check=True, stdout=sys.stderr)

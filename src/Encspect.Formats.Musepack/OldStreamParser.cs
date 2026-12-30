@@ -667,7 +667,7 @@ internal static class OldStreamParser
             statistics.Add(Cover("Samples", NodeValue.Integer(samples, "samples", "sample"), h.KeepsLastFrame ? Explain.Sv6StatSamples : Explain.OldStatSamples));
             if (lost > 0)
             {
-                statistics.Add(new Node("Lost Samples", node.Offset, node.Length, NodeValue.Integer(lost, "samples", "sample")) { Description = StreamInfo.LostSamplesDescription, Topic = Topics.SamplesAndLostSamples });
+                statistics.Add(new Node("Lost Samples", node.Offset, node.Length, StreamInfo.LostSamplesValue(lost, coded * Sv7Parser.FrameSamples, sampleRate)) { Description = StreamInfo.LostSamplesDescription, Topic = Topics.SamplesAndLostSamples });
             }
             statistics.Add(Cover("Duration", NodeValue.Decimal(duration, 3, "s"), Explain.StatDuration));
             figures.AddTo(statistics, Cover, "Frame", "frames", inBytes: false, out Node average);
@@ -699,6 +699,7 @@ internal static class OldStreamParser
             ChannelLayout = ChannelLayouts.Stereo,
             Samples = samples,
             LostSamples = lost,
+            CodedSamples = coded * Sv7Parser.FrameSamples,
             Duration = duration,
             AverageBitrate = h.IsReadable ? figures.AverageBitrate : null,
             IsVbr = h.Bitrate == 0,

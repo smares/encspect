@@ -1722,6 +1722,28 @@ public static class ReportJsonWriter
 
         writer.WriteEndArray();
         writer.WriteEndObject();
+        if (figures.Stated is { } stated)
+        {
+            writer.WriteStartObject("stated");
+            writer.WriteString("figure", stated.Quantity);
+            WriteQuantity(writer, "median", stated.MedianFrequency, "Hz");
+            writer.WriteNumber("units", stated.Units);
+            if (stated.Difference is { } difference)
+            {
+                WriteQuantity(writer, "difference", difference, "Hz");
+            }
+            else
+            {
+                writer.WriteNull("difference");
+            }
+
+            writer.WriteEndObject();
+        }
+        else
+        {
+            writer.WriteNull("stated");
+        }
+
         writer.WriteEndObject();
     }
 
