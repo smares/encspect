@@ -227,7 +227,9 @@
   "mp4box": false,
   "faad": null,
   "skip": {
-   "all": "a damaged or oddly built file, which tools read in their own ways"
-  }
+   "all": "a damaged or oddly built file, which tools read in their own ways",
+   "mediainfo": "MediaInfo gives a tkhd duration of all ones as one unit more than its figure."
+  },
+  "mediainfo": false
  }
 }

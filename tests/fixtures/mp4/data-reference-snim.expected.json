@@ -258,12 +258,13 @@
   ]
  ],
  "crosscheck": {
-  "ffprobe": true,
-  "mp4box": true,
+  "ffprobe": false,
+  "mp4box": false,
   "faad": null,
   "skip": {
-   "faad": "faad2's MP4 reader reads samples from the sample tables only, which a fragmented file leaves empty.",
-   "faad_trace": "faad2's MP4 reader reads samples from the sample tables only, which a fragmented file leaves empty."
-  }
+   "all": "a damaged or oddly built file, which tools read in their own ways",
+   "mediainfo": "MediaInfo reads the fragments' samples whatever the data reference names."
+  },
+  "mediainfo": false
  }
 }

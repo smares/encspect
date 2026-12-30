@@ -128,7 +128,9 @@
   "mp4box": false,
   "faad": null,
   "skip": {
-   "all": "a damaged or oddly built file, which tools read in their own ways"
-  }
+   "all": "a damaged or oddly built file, which tools read in their own ways",
+   "mediainfo": "MediaInfo takes the sample tables' offsets as this file's, whatever the data reference names."
+  },
+  "mediainfo": false
  }
 }

@@ -269,11 +269,14 @@
  "findings": [],
  "crosscheck": {
   "ffprobe": true,
-  "mp4box": true,
+  "mp4box": false,
   "faad": {
    "label": "LC AAC",
    "channels": 2,
    "rate": 44100
+  },
+  "skip": {
+   "mp4box": "MP4Box 2.2.1 gathers the loudness boxes of several ludt boxes and lists them in another order than the file's."
   }
  },
  "statedLevels": [

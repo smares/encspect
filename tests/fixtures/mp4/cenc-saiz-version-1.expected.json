@@ -305,13 +305,14 @@
  ],
  "crosscheck": {
   "ffprobe": false,
-  "mp4box": true,
+  "mp4box": false,
   "faad": null,
   "encryption": {
    "ffprobe": null,
    "mediainfo": "Encrypted"
   },
   "skip": {
+   "mp4box": "MP4Box 2.2.1 cannot read a file with a saiz box of version 1.",
    "faad": "faad2 rejects the encrypted sample entry.",
    "faad_trace": "faad2 rejects the encrypted sample entry.",
    "ffprobe": "ffmpeg reads the samples of these files as clear AAC where it does not find them encrypted."

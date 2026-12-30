@@ -1125,6 +1125,10 @@ def fragmented(name="fragmented", edits=None, description=None, findings=(), fie
 SKIP_ALL = {"ffprobe": False, "mp4box": False, "faad": None, "skip": {"all": "a damaged or oddly built file, which tools read in their own ways"}}
 
 
+def skip_mediainfo(reason, crosscheck=SKIP_ALL):
+    return {**crosscheck, "mediainfo": False, "skip": {**crosscheck.get("skip", {}), "mediainfo": reason}}
+
+
 def mp4_pack_gaps():
     """The fixtures of the gaps the AAC decoder test pack showed: an unknown top-level box, an empty edit at the start, and edit lists of fragmented files."""
     lc = asc(2, 44100, 2, sbr=False, signaling="backward")
@@ -1300,7 +1304,8 @@ def loudness():
     out.append(("loudness-boxes-version-2", data, {
         "description": "ludt boxes of version 2, one for each loudness info type: a tlou of the track (type 0), of the groups 5 and 100 (types 1 and 2) and of the group preset 7 (type 3), and an alou of type 0; only those of type 0 state levels of the track or album.",
         "length": len(data), "format": "MP4", "boxes": boxes_of(records, len(data)),
-        "streams": [stream("AAC LC", 44100, 2, "Stereo", 20 * 1024, vbr=True)], "units": unit_list(offsets[0], samples, 10), "fields": {}, "findings": [], "crosscheck": faad,
+        "streams": [stream("AAC LC", 44100, 2, "Stereo", 20 * 1024, vbr=True)], "units": unit_list(offsets[0], samples, 10), "fields": {}, "findings": [],
+        "crosscheck": {**faad, "mp4box": False, "skip": {"mp4box": "MP4Box 2.2.1 gathers the loudness boxes of several ludt boxes and lists them in another order than the file's."}},
         "statedLevels": [
             "track SamplePeak -3.97 dBFS; ludt Sample Peak", "track TruePeak -2.03 dBTP; ludt True Peak", "track IntegratedLoudness -23.00 LUFS; ludt Program Loudness",
             "album SamplePeak 0.00 dBFS; ludt Sample Peak", "album TruePeak -1.00 dBTP; ludt True Peak", "album IntegratedLoudness -21.00 LUFS; ludt Program Loudness",
@@ -1962,7 +1967,7 @@ def edition_2026():
     out.append(aac("edit-list-repeated", "An edit list with RepeatEdits (flag 1) and a tkhd duration of two runs of it: the track is as long as its repetitions, so the durations are not compared with the edits' sum.",
                    edits=[(length, 0)], edit_flags=1, presented=2 * length, crosscheck=SKIP_ALL))
     out.append(aac("tkhd-duration-indefinite", "A tkhd duration of all ones, which means indefinite: it is not compared with the edits' sum.",
-                   edits=[(length, 0)], presented=0xFFFFFFFF, crosscheck=SKIP_ALL))
+                   edits=[(length, 0)], presented=0xFFFFFFFF, crosscheck=skip_mediainfo("MediaInfo gives a tkhd duration of all ones as one unit more than its figure.")))
     out.append(aac("edit-list-dwell", "An edit list whose second edit has a media rate of 0 (a dwell) of 10 seconds at media time 1,024: it holds one moment and uses up no media, so it does not end past the media.",
                    [["mp4.edit-list-several-edits", "2 stretches"], ["mp4.edit-list-rate", "other than 1"]], edits=[(length, 0), (10000, 1024, 0)], crosscheck=SKIP_ALL))
 
@@ -1993,7 +1998,7 @@ def edition_2026():
     out.append(("ipcm-with-srat", data, {
         "description": "16-bit stereo PCM of 96,000 Hz in MP4 whose sample entry states 48,000 Hz and whose srat box states the actual 96,000 Hz (ISO/IEC 14496-12 12.2.3).",
         "length": len(data), "format": "MP4", "boxes": boxes_of(records, len(data)), "streams": [stream("PCM", 96000, 2, "Stereo", 100)], "units": [],
-        "fields": {"MP4/moov/trak/mdia/minf/stbl/stsd/ipcm/srat": "96000 Hz"}, "findings": [], "crosscheck": SKIP_ALL}))
+        "fields": {"MP4/moov/trak/mdia/minf/stbl/stsd/ipcm/srat": "96000 Hz"}, "findings": [], "crosscheck": skip_mediainfo("MediaInfo reports the sample entry's 48,000 Hz, not the srat box's rate.")}))
     return out
 
 
@@ -2007,7 +2012,7 @@ def data_references():
     data, records, offsets = movie([Track(1, samples, 44100, 2, aac_entry(lc, 44100, 2), data_entries=[url])])
     out.append(("data-reference-url", data, {
         "description": "A track whose data reference is a url without the same-file flag, so its chunk offsets count in another file: its samples are not read from this one.",
-        "length": len(data), "format": "MP4", "boxes": boxes_of(records, len(data)), "streams": [], "units": [], "fields": {}, "findings": elsewhere, "crosscheck": SKIP_ALL}))
+        "length": len(data), "format": "MP4", "boxes": boxes_of(records, len(data)), "streams": [], "units": [], "fields": {}, "findings": elsewhere, "crosscheck": skip_mediainfo("MediaInfo takes the sample tables' offsets as this file's, whatever the data reference names.")}))
 
     second = aac_entry(lc, 44100, 2)
     second.payload = second.payload[:6] + u16(2) + second.payload[8:]
@@ -2016,7 +2021,7 @@ def data_references():
     out.append(("data-reference-two-files", data, {
         "description": "A track of two sample descriptions, the second with a data reference to another file: the first chunk's 10 samples are read, the second chunk's are not.",
         "length": len(data), "format": "MP4", "boxes": boxes_of(records, len(data)), "streams": [stream("AAC LC", 44100, 2, "Stereo", 10 * 1024, vbr=True)],
-        "units": unit_list(offsets[0][:10], samples[:10], 10), "fields": {}, "findings": [["mp4.samples-elsewhere", "10 samples of track 1"]], "crosscheck": SKIP_ALL}))
+        "units": unit_list(offsets[0][:10], samples[:10], 10), "fields": {}, "findings": [["mp4.samples-elsewhere", "10 samples of track 1"]], "crosscheck": skip_mediainfo("MediaInfo takes the sample tables' offsets as this file's, whatever the data reference names.")}))
 
     # The media in an imda box of identifier 7, which an imdt entry names; offsets count from the box's payload, past the identifier.
     track = Track(1, samples, 44100, 2, aac_entry(lc, 44100, 2), data_entries=[fullbox("imdt", 0, 0, u32(7))])
@@ -2028,11 +2033,13 @@ def data_references():
         "description": "A track whose data reference is an imdt entry, naming the imda box of identifier 7 that holds its samples: they are not read.",
         "length": len(data), "format": "MP4", "boxes": boxes_of(records, len(data)), "streams": [], "units": [],
         "fields": {"MP4/moov/trak/mdia/minf/dinf/dref/imdt/Identified Media Data ID": "7", "MP4/imda/Identified Media Data ID": "7"},
-        "findings": [["mp4.samples-elsewhere", "imdt entry"]], "crosscheck": SKIP_ALL}))
+        "findings": [["mp4.samples-elsewhere", "imdt entry"]], "crosscheck": skip_mediainfo("MediaInfo takes the sample tables' offsets as this file's, whatever the data reference names.")}))
 
     fragments = fragmented("data-reference-snim", description="A fragmented MP4 whose data reference is an snim entry: the media of each fragment lies in the imda box of the fragment's sequence number, and its samples are not read.",
                            findings=[("mp4.samples-elsewhere", "snim entry")], data_entries=[fullbox("snim", 0, 0)])
-    out += fragments
+    name, data, manifest = fragments[0]
+    manifest["crosscheck"] = skip_mediainfo("MediaInfo reads the fragments' samples whatever the data reference names.")
+    out.append((name, data, manifest))
     return out
 
 
@@ -2049,7 +2056,7 @@ def unknown_versions():
     return [("full-box-versions-unknown", bytes(patched), {
         "description": "mvhd, tkhd, mdhd and elst boxes of version 2, which ISO/IEC 14496-12 does not define: they are read as version 0.", "length": len(data), "format": "MP4",
         "boxes": boxes_of(records, len(data)), "streams": [stream("AAC LC", 44100, 2, "Stereo", 20 * 1024, vbr=True)], "units": unit_list(offsets[0], samples, 10), "fields": {},
-        "findings": [["mp4.box-version-unknown", "4 boxes"]], "crosscheck": SKIP_ALL})]
+        "findings": [["mp4.box-version-unknown", "4 boxes"]], "crosscheck": skip_mediainfo("MediaInfo reads other figures from boxes of a version it does not know.")})]
 
 
 def compressed_movie():

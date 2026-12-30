@@ -347,8 +347,9 @@ def encrypted_groups():
         track_options = {k: options[k] for k in ("before_mdia", "after_mdia") if k in options}
         out.append(encrypted(name, f"AAC LC in an enca entry: {text}. The 30 samples are pseudo-random bytes and are not read as AAC.", entry, extra_stbl=options.get("extra_stbl", ()),
                              findings=findings, scheme_name=SCHEMES[b"cenc"], track_options=track_options,
-                             crosscheck={"ffprobe": False, "mp4box": name != "cenc-two-tenc", "faad": None, "encryption": {"ffprobe": None, "mediainfo": "Encrypted"},
-                                         "skip": {**({"mp4box": "MP4Box lists only the first tenc box of a schi box."} if name == "cenc-two-tenc" else {}), "faad": "faad2 rejects the encrypted sample entry.", "faad_trace": "faad2 rejects the encrypted sample entry.",
+                             crosscheck={"ffprobe": False, "mp4box": name not in ("cenc-two-tenc", "cenc-saiz-version-1"), "faad": None, "encryption": {"ffprobe": None, "mediainfo": "Encrypted"},
+                                         "skip": {**({"mp4box": "MP4Box lists only the first tenc box of a schi box."} if name == "cenc-two-tenc" else {}),
+                                                  **({"mp4box": "MP4Box 2.2.1 cannot read a file with a saiz box of version 1."} if name == "cenc-saiz-version-1" else {}), "faad": "faad2 rejects the encrypted sample entry.", "faad_trace": "faad2 rejects the encrypted sample entry.",
                                                   "ffprobe": "ffmpeg reads the samples of these files as clear AAC where it does not find them encrypted."}}))
     return out
 

@@ -143,7 +143,9 @@
   "mp4box": false,
   "faad": null,
   "skip": {
-   "all": "a damaged or oddly built file, which tools read in their own ways"
-  }
+   "all": "a damaged or oddly built file, which tools read in their own ways",
+   "mediainfo": "MediaInfo reports the sample entry's 48,000 Hz, not the srat box's rate."
+  },
+  "mediainfo": false
  }
 }

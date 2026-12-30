@@ -232,7 +232,9 @@
   "mp4box": false,
   "faad": null,
   "skip": {
-   "all": "a damaged or oddly built file, which tools read in their own ways"
-  }
+   "all": "a damaged or oddly built file, which tools read in their own ways",
+   "mediainfo": "MediaInfo reads other figures from boxes of a version it does not know."
+  },
+  "mediainfo": false
  }
 }
