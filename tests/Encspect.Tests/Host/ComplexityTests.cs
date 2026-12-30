@@ -161,11 +161,12 @@ public class ComplexityTests
     }
 
     // mp3HD data beside runs of four MP3 frames with bytes that are no frames between them, all of another bitrate than the last frame with a number: no run gets
-    // one, and looking for that frame once walked back over all of them (53 s for this file).
+    // one, and looking for that frame once walked back over all of them (161 s for this test, against 12 s without the walk).
+    // Both times are of a Release build on the development machine under load.
     [Fact]
     public void ManyRunsOfMp3FramesThatGetNoNumberBesideMp3HdData()
     {
-        const int audioFrames = 400_000;
+        const int audioFrames = 800_000;
         byte[] encode = File.ReadAllBytes(Path.Combine(Fixtures.FixtureDirectory, "mpeg-audio", "mp3hd", "external-mp3hd-chord-st48-vbr2.mp3"));
         int info = 10 + (encode[6] << 21) + (encode[7] << 14) + (encode[8] << 7) + encode[9];
         int[] kbps = [0, 32, 40, 48, 56, 64, 80, 96, 112, 128, 160, 192, 224, 256, 320];

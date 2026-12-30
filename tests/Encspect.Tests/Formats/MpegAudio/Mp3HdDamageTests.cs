@@ -212,7 +212,6 @@ public class Mp3HdDamageTests(ITestOutputHelper output)
         }
     }
 
-    // A zeroed stretch has no checks: all the frames without one before the failed check are suspect, not only the last.
     // The first audio frame of a VBR encode turned into bytes that are no frame: neither the table's places nor the distance then give the frames after it a number,
     // so only the search over the granule checks can.
     [Fact]
@@ -228,6 +227,23 @@ public class Mp3HdDamageTests(ITestOutputHelper output)
         Assert.Contains(report.Findings, f => f.Code == "mp3hd.frames-renumbered");
         Assert.DoesNotContain(report.Findings, f => f.Code == "mp3hd.not-decoded");
         Assert.StartsWith("mp3HD", Assert.Single(report.Streams).Codec, StringComparison.Ordinal);
+    }
+
+    // The same damage with the lossless data past their first 2,000 bytes replaced by noise: no check numbers a frame either, and the report says why.
+    [Fact]
+    public void Frames_that_nothing_numbers_leave_the_file_analyzed_as_MP3_with_the_reason()
+    {
+        byte[] file = File.ReadAllBytes(Path.Combine(Fixtures.FixtureDirectory, "mpeg-audio", "mp3hd", "external-mp3hd-chord-st48-vbr2.mp3"));
+        Report intact = Analyzer.CreateDefault().Analyze("intact.mp3", new MemoryStream(file));
+        Node[] frames = intact.Root.Children.Single(n => n.Name == "MPEG Audio").Children.Where(n => n.Name == "Frame").ToArray();
+        Node lossless = Descendants(intact.Root).Single(n => n.Name == "Lossless Frames");
+        new Random(1).NextBytes(file.AsSpan((int)lossless.Offset + 2000, (int)lossless.Length - 2000));
+        byte[] damaged = [.. file[..(int)frames[1].Offset], .. Enumerable.Repeat((byte)0x55, 10), .. file[(int)frames[2].Offset..]];
+
+        Report report = Analyzer.CreateDefault().Analyze("damaged.mp3", new MemoryStream(damaged));
+
+        Assert.Contains("cannot be placed", Assert.Single(report.Findings, f => f.Code == "mp3hd.not-decoded").Message, StringComparison.Ordinal);
+        Assert.Equal("MPEG-1 Layer III", Assert.Single(report.Streams).Codec);
     }
 
     private static IEnumerable<Node> Descendants(Node node) => node.Children.SelectMany(c => new[] { c }.Concat(Descendants(c)));
@@ -247,6 +263,7 @@ public class Mp3HdDamageTests(ITestOutputHelper output)
         Assert.DoesNotContain(report.Findings, f => f.Code == "mp3hd.not-decoded");
     }
 
+    // A zeroed stretch has no checks: all the frames without one before the failed check are suspect, not only the last.
     [Fact]
     public void The_whole_run_without_a_check_before_a_failed_one_is_suspect()
     {
