@@ -118,8 +118,8 @@ public class WmaProTests
     public void TheTrimsCutTheStreamToItsSourceLength()
     {
         Node frames = Assert.Single(Count(Fixtures.AnalyzeMpeg(WmaStream.Pro).Streams[0].Nodes[0], "Frames"));
-        Assert.Equal("2048 samples at the start, 0 at the end", WmaStream.Child(frames.Children[0], "Trim").Value!.ToString());
-        Assert.Equal("none at the start, 1332 at the end", WmaStream.Child(frames.Children[^1], "Trim").Value!.ToString());
+        Assert.Equal("2048 samples at the start, 0 at the end", Fixtures.Plain(WmaStream.Child(frames.Children[0], "Trim").Value!.ToString()));
+        Assert.Equal("none at the start, 1332 at the end", Fixtures.Plain(WmaStream.Child(frames.Children[^1], "Trim").Value!.ToString()));
         Assert.All(frames.Children.Skip(1).Take(64), f => Assert.Equal("none", WmaStream.Child(f, "Trim").Value!.ToString()));
     }
 
@@ -130,7 +130,7 @@ public class WmaProTests
         Node frames = Assert.Single(Count(Fixtures.AnalyzeMpeg(WmaStream.Pro).Streams[0].Nodes[0], "Frames"));
         Node frame = frames.Children[1];
         Assert.Equal(2311, frame.Offset);
-        Assert.Equal("1 subframe, 2341 bits", frame.Value!.ToString());
+        Assert.Equal("1 subframe, 2341 bits", Fixtures.Plain(frame.Value!.ToString()));
         Assert.Equal(2341L, WmaStream.Child(frame, "Frame Length").Value!.AsInteger());
         Assert.Equal(2, WmaStream.Child(frame, "Frame Length").BitOffset);
         Node tile = WmaStream.Child(frame, "Tile Header");
@@ -138,7 +138,7 @@ public class WmaProTests
         Assert.Equal(2, tile.BitLength);
         Assert.Equal("2048", WmaStream.Child(tile, "Channel 1 Subframes").Value!.ToString());
         Node subframe = WmaStream.Child(frame, "Subframe");
-        Assert.Equal("2048 samples at 0, channels 1 2", subframe.Value!.ToString());
+        Assert.Equal("2048 samples at 0, channels 1 2", Fixtures.Plain(subframe.Value!.ToString()));
         Node transform = WmaStream.Child(subframe, "Channel Transform");
         Assert.Equal("channels 1 2, transform in 26 bands", WmaStream.Child(transform, "Channel Group").Value!.ToString());
         Assert.Equal(83L, WmaStream.Child(subframe, "Quantization Step").Value!.AsInteger());
@@ -177,7 +177,7 @@ public class WmaProTests
         Assert.Equal(132300, context.Streams[0].Samples);
         Node statistics = WmaStream.Child(WmaStream.StreamNode(context), "Statistics");
         Assert.StartsWith("Counted by the rule", WmaStream.Child(statistics, "Samples").Description, StringComparison.Ordinal);
-        Assert.Equal("3380 samples", WmaStream.Child(statistics, "Trimmed Samples").Value!.ToString());
+        Assert.Equal("3380 samples", Fixtures.Plain(WmaStream.Child(statistics, "Trimmed Samples").Value!.ToString()));
     }
 
     // The figures of the Windows runs (docs/development.md): variants of the fixtures and what the decoder gave for them.
@@ -487,7 +487,7 @@ public class WmaProTests
         stream.Objects[2] = stream.Objects[2][..100];
         CodecContext context = stream.RunPro();
         Finding finding = Assert.Single(context.Findings, f => f.Code == "wma.packet-short");
-        Assert.StartsWith("A unit of the stream's data holds fewer bytes than the block alignment of 5945, which a decoder rejects (FFmpeg's and Microsoft's decoders); the first is at 0x", finding.Message, StringComparison.Ordinal);
+        Assert.StartsWith("A unit of the stream's data holds fewer bytes than the block alignment of 5945, which a decoder rejects (FFmpeg's and Microsoft's decoders); the first is at 0x", Fixtures.Plain(finding.Message), StringComparison.Ordinal);
         Assert.DoesNotContain(context.Findings, f => f.Code == "wma.packet-sequence");
         Node packet = WmaStream.Child(WmaStream.StreamNode(context), "Packets").Children[2];
         Assert.Equal("not read", packet.Value!.ToString());

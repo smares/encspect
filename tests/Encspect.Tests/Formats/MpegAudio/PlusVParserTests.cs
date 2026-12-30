@@ -22,7 +22,7 @@ public class PlusVParserTests
 
     private static List<Node> Named(Report report, string name) => Walk(report.Root).Where(n => n.Name == name).ToList();
 
-    private static string Value(Node node, string name) => Walk(node).First(n => n.Name == name).Value!.ToString()!;
+    private static string Value(Node node, string name) => Fixtures.Plain(Walk(node).First(n => n.Name == name).Value!.ToString()!);
 
     private static string[] Decisions(Report report) => Named(report, "PlusV Decision").Select(n => n.Value!.ToString()!).ToArray();
 

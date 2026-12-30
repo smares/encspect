@@ -536,7 +536,7 @@ public static class MeasurementText
             text += $"; {Counts.Of(m.TrimmedSamples, "sample", "samples")} trimmed";
             if (m.InnerTrimmedSamples > 0)
             {
-                text += $" ({m.InnerTrimmedSamples} inside the stream)";
+                text += $" ({Counts.Number(m.InnerTrimmedSamples)} inside the stream)";
             }
         }
 
@@ -554,7 +554,7 @@ public static class MeasurementText
     // The finding of a stream whose decoder withheld all it decoded. The share is of the stream's coded samples (the withheld and the lost ones),
     // said so, since "all" already says what share of the decoded ones they are.
     public static string AllWithheldMessage(long withheld, long codedSamples, int rate) =>
-        $"All {withheld.ToString(CultureInfo.InvariantCulture)} samples the decoder decoded{AllWithheldAmount(withheld, codedSamples, rate)} are withheld from the measurements (see the withheld samples by reason), so none of the stream is measured.";
+        $"All {Counts.Number(withheld)} samples the decoder decoded{AllWithheldAmount(withheld, codedSamples, rate)} are withheld from the measurements (see the withheld samples by reason), so none of the stream is measured.";
 
     public const string AllWithheldReasonStart = "every unit the decoder decoded was withheld from the measurements";
 
@@ -563,7 +563,7 @@ public static class MeasurementText
     {
         string amount = AllWithheldAmount(withheld, codedSamples, rate);
         string detail = amount.Length == 0 ? string.Empty : $"{amount[2..^1]}; ";
-        return $"{AllWithheldReasonStart}, {withheld.ToString(CultureInfo.InvariantCulture)} {(withheld == 1 ? "sample" : "samples")} ({detail}the withheld counts say why); the rest of the stream's samples are counted as lost";
+        return $"{AllWithheldReasonStart}, {Counts.Of(withheld, "sample", "samples")} ({detail}the withheld counts say why); the rest of the stream's samples are counted as lost";
     }
 
     // " (0.7 s, 83.3 % of the stream's coded samples)", as far as the rate and the whole are known.
@@ -593,7 +593,7 @@ public static class MeasurementText
         {
             if (m.WithheldByReason[(WithholdReason)i] > 0)
             {
-                parts.Add(string.Create(CultureInfo.InvariantCulture, $"{m.WithheldByReason[(WithholdReason)i]} {WithholdReasons.Text((WithholdReason)i)}"));
+                parts.Add(string.Create(CultureInfo.InvariantCulture, $"{Counts.Number(m.WithheldByReason[(WithholdReason)i])} {WithholdReasons.Text((WithholdReason)i)}"));
             }
         }
 

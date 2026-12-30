@@ -25,7 +25,7 @@ public class WavPackTests
 
     private static Node Statistics(Report report) => Stream(report).Children.Single(c => c.Kind == NodeKind.Statistics);
 
-    private static string? Statistic(Report report, string name) => Statistics(report).Children.FirstOrDefault(c => c.Name == name)?.Value?.ToString();
+    private static string? Statistic(Report report, string name) => Fixtures.Plain(Statistics(report).Children.FirstOrDefault(c => c.Name == name)?.Value?.ToString());
 
     // The blocks of a file as the report finds them.
     private static List<byte[]> Blocks(byte[] data) =>

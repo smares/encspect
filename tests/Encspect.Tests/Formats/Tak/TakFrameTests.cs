@@ -299,7 +299,7 @@ public class TakFrameTests
         Report report = Analyze(FramesFile(FrameParts(4), samples: 99_999));
 
         Finding finding = Single(report, "tak.total-samples-mismatch");
-        Assert.Contains("99999", finding.Message, StringComparison.Ordinal);
+        Assert.Contains("99999", Fixtures.Plain(finding.Message), StringComparison.Ordinal);
         Assert.Null(report.Streams.Single().Verification!.IsVerified);
     }
 

@@ -207,7 +207,7 @@ internal sealed partial class UnitSyntax
         _tree?.Field("Extension Frame Size", start, _pos, NodeValue.Integer(fsize + 1, "bytes"), Explain.XchFsize, Topics.CoreExtensions);
         if (found.IsLegacySize)
         {
-            Report(Issue.ExtensionSizeLegacy, "Extension Frame Size", start, _pos, $"XChFSIZE is {fsize}, the distance to the end of the frame, where 6.4.2 gives XChFSIZE + 1");
+            Report(Issue.ExtensionSizeLegacy, "Extension Frame Size", start, _pos, $"XChFSIZE is {Counts.Number(fsize)}, the distance to the end of the frame, where 6.4.2 gives XChFSIZE + 1");
         }
 
         Num("Extension Channel Arrangement", 4, Explain.XchAmode, Topics.CoreExtensions);
