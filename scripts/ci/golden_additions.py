@@ -11,7 +11,7 @@ reverses what it lists as renamed or moved, ignores the fields it lists as chang
 streams through the nodes that shifted, and requires the rest to equal the old tree.
 
 Without change-file arguments the change files are those the pull request adds or changes,
-tests/fixtures/*/golden-changes.json; with none, a pull request that changes at most 20 goldens passes (it is reviewed by eye) and one that
+tests/fixtures/*/golden-changes.json, and tests/fixtures/golden-changes.json for a change of every format; with none, a pull request that changes at most 20 goldens passes (it is reviewed by eye) and one that
 changes more fails. A changed golden that no change file covers fails. Names below are node names, as a path from the report's root (the root itself is []); a step matches
 every child of that name. A change file:
 
@@ -40,6 +40,9 @@ every child of that name. A change file:
       "bitrate": [{"goldens": ["tests/fixtures/mp4/some.report.json"], "reason": "why the average bitrate differs"}]  # goldens whose averageBitrate may differ without lost samples
     }
 
+"separators": true lets a text differ by thousands separators only, and "renamedTexts": {"Bits Per Sample": "Bits per Sample"} lets a text differ
+by those words only, wherever in the golden it stands; both hold for all three kinds of golden, and only the text that is the same otherwise passes.
+
 A decode golden (*.decode.json, the JSON object {"verification": ..., "findings": ...} or {"streams": [...]} that the decoder fixture tests write) is compared the same way,
 with {"scope": "decode", "fields": ["decodedSamples", "decoding"]} under "changed" (the fields may differ wherever they occur, and may be only in the new golden or only in the old one; "goldens" names the files) and
 {"scope": "decode", "path": ["verification"], "from": "withCorrection", "to": "isCorrected"} under "renamedKeys". A key renamed in the streams of a report golden is
@@ -65,11 +68,13 @@ import copy
 import fnmatch
 import json
 import pathlib
+import re
 import subprocess
 import sys
 
 TAG = "__path"
-CHANGE_FILES = "tests/fixtures/*/golden-changes.json"
+CHANGE_FILES = ("tests/fixtures/*/golden-changes.json", "tests/fixtures/golden-changes.json")
+SEPARATED = re.compile(r"(?<![\d,.])\d{1,3}(?:,\d{3})+(?!\d)")
 GOLDENS = (".report.json", ".measure.json", ".decode.json")
 # A pull request that changes more goldens than this without a change file fails: the changes of that many files are not reviewed by eye.
 UNSTATED_LIMIT = 20
@@ -605,6 +610,24 @@ def scoped(change, path):
     return out
 
 
+def with_old_texts(old, new, change):
+    """The new golden with the old text wherever the two differ only by thousands separators or by the texts the change renames."""
+    if isinstance(old, dict) and isinstance(new, dict):
+        return {key: with_old_texts(old[key], value, change) if key in old else value for key, value in new.items()}
+    if isinstance(old, list) and isinstance(new, list) and len(old) == len(new):
+        return [with_old_texts(before, after, change) for before, after in zip(old, new)]
+    if isinstance(old, str) and isinstance(new, str) and old != new:
+        renamed = change.get("renamedTexts", {})
+        expected, actual = old, new
+        if renamed:
+            words = "|".join(re.escape(text) for text in sorted(renamed, key=len, reverse=True))
+            expected = re.sub(rf"(?<!\w)(?:{words})(?!\w)", lambda match: renamed[match.group()], expected)
+        if change.get("separators"):
+            expected, actual = (SEPARATED.sub(lambda match: match.group().replace(",", ""), text) for text in (expected, actual))
+        return old if expected == actual else new
+    return new
+
+
 def covers(change, path):
     return any(path == g or (g.endswith("/") and path.startswith(g)) for g in change.get("goldens", []))
 
@@ -627,7 +650,7 @@ def run(repo, base, head, change_files):
     else:
         for line in status:
             code, _, path = line.partition("\t")
-            if code[0] in "AM" and fnmatch.fnmatch(path, CHANGE_FILES):
+            if code[0] in "AM" and any(fnmatch.fnmatch(path, pattern) for pattern in CHANGE_FILES):
                 changes[path] = json.loads(git(repo, "show", f"{head}:{path}"))
     if not changes:
         unstated = [line.partition("\t")[2] for line in status if line[0] in "MD" and line.partition("\t")[2].endswith(GOLDENS)]
@@ -656,7 +679,7 @@ def run(repo, base, head, change_files):
         old = json.loads(git(repo, "show", f"{merge_base}:{path}"))
         new = json.loads(git(repo, "show", f"{head}:{path}"))
         check = check_measurement_golden if path.endswith(".measure.json") else check_decode_golden if path.endswith(".decode.json") else check_golden
-        found = [check(old, new, scoped(changes[owner], path)) for owner in owners]
+        found = [check(old, with_old_texts(old, new, changes[owner]), scoped(changes[owner], path)) for owner in owners]
         if all(found):
             problems += [f"{path}: {d}" for d in found[0]]
         checked += 1

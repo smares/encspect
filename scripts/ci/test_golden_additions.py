@@ -703,6 +703,21 @@ class CompanionStreamTests(unittest.TestCase):
         self.assertEqual(golden_additions.check_golden([report("old")], [report("new")], change), [])
         self.assertTrue(golden_additions.check_golden([report("old")], [report("new")], {}))
 
+    def test_a_text_may_differ_by_separators_and_renamed_words_only(self):
+        change = {"separators": True, "renamedTexts": {"Bits Per Sample": "Bits per Sample"}}
+
+        def check(old, new, change=change):
+            old, new = [report([node("Bits Per Sample", value=old)])], [report([node("Bits per Sample", value=new)])]
+            return golden_additions.check_golden(old, golden_additions.with_old_texts(old, new, change), {})
+
+        self.assertEqual(check("44100 Hz, 16 bits", "44,100 Hz, 16 bits"), [])
+        self.assertEqual(check("tag of 121,210", "tag of 121,210"), [])
+        self.assertTrue(check("44100 Hz", "44,101 Hz"))
+        self.assertTrue(check("44100 Hz", "4,4100 Hz"))
+        self.assertTrue(check(44100, "44,100"))
+        self.assertTrue(check("44100 Hz", "44,100 Hz", {"separators": True}))
+        self.assertTrue(check("44100 Hz", "44,100 Hz", {"renamedTexts": change["renamedTexts"]}))
+
 
 if __name__ == "__main__":
     unittest.main()
