@@ -408,6 +408,10 @@ FIXTURES = [
      [stream("xHE-AAC (USAC)", 48000, 1, "Mono", 2048, True, None)], {ASC + "/Audio Object Type": "42 (USAC)"}, [],
      {"skip": {"ffprobe": "ffmpeg 6.1 does not implement audio object type 42 and lists no stream; MP4Box lists the samples instead.",
                "faad": "faad2 2.11 does not read USAC configurations."}}),
+    ("xaac-lpd-long", ".m4a", ["xaacenc", "-aot:42", "-usac:2", "-ccfl_idx:1", "-esbr:0", "-br:24000"],
+     [stream("xHE-AAC (USAC)", 16000, 1, "Mono", 1024, True, None)], {ASC + "/Audio Object Type": "42 (USAC)"}, [],
+     {"skip": {"ffprobe": "ffmpeg 6.1 does not implement audio object type 42 and lists no stream; MP4Box lists the samples instead.",
+               "faad": "faad2 2.11 does not read USAC configurations."}}),
     ("xaac-switched-random-access", ".m4a", ["xaacenc", "-aot:42", "-usac:0", "-ccfl_idx:3", "-br:32000", "-rap:1000"],
      [stream("xHE-AAC (USAC)", 48000, 2, "Stereo", 2048, True, None)], {ASC + "/Audio Object Type": "42 (USAC)"}, [["aac.usac-preroll-unit-invalid", "an audio pre-roll element whose access unit breaks the syntax"]],
      {"skip": {"ffprobe": "ffmpeg 6.1 does not implement audio object type 42 and lists no stream; MP4Box lists the samples instead.",
@@ -749,6 +753,9 @@ def description(command, name=None):
     if command[0] == "xaacenc" and name == "xaac-lpd-random-access":
         return (f"{' '.join(command)} on a synthetic three-second mono signal (make_usac_fixtures.py: noise, tones and clicks): the linear prediction domain core with a random access point every second, so "
                 "the 46th access unit is independent and carries two pre-roll access units; the encoder's output differs from run to run, so this file is committed and xaac-lpd-cut-preroll derives from it.")
+    if command[0] == "xaacenc" and name == "xaac-lpd-long":
+        return (f"{' '.join(command)} on six seconds of speech-like audio at 16 kHz (make_usac_fixtures.py, speech: pulses at a changing pitch and noise through a changing formant), the linear prediction "
+                "domain core alone: a lost unit leaves its filter and memory unknown for seconds unless the trial decoders agree; the encoder's output differs from run to run, so this file is committed.")
     if command[0] == "xaacenc" and name == "xaac-mps212-lpd":
         return (f"{' '.join(command)} on a synthetic three-second stereo signal (make_usac_fixtures.py: noise, tones and clicks): MPEG Surround 2-1-2 on the linear prediction domain core with a random access "
                 "point every second; UsacStartUpIndependenceTests cuts it at its access units 43 and 44; the encoder's output differs from run to run, so this file is committed.")

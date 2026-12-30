@@ -415,6 +415,11 @@ internal static class UsacMps
     {
         timePair = false;
         bool twoDimensions = bits.ReadBit();
+        if (twoDimensions && bands == 0)
+        {
+            return "two-dimensional codewords for a data set without bands";
+        }
+
         int pairType = 0;
         if (twoDimensions)
         {

@@ -6,15 +6,15 @@ MP4 and AAC.
 
 Scripts of `scripts/fixtures` that write this folder (docs/development.md): `make_mp4_fixtures.py`, `aac_block_fixtures.py`, `make_protection_fixtures.py`, `make_external_aac_fixtures.py`, `make_external_protection_fixtures.py`, `make_external_mp4_fixtures.py`, `make_external_mpeg_in_mp4_fixtures.py`, `make_ffmpeg91_aac_fixtures.py`, `import_macos_aac_fixtures.py`, `import_windows_aac_fixtures.py`.
 
-- Fixtures: 156.
-- With a manifest: 156, of which without a description: 0.
+- Fixtures: 157.
+- With a manifest: 157, of which without a description: 0.
 - Without a manifest: 0.
 
 Subfolders: [`adts`](adts/README.md), [`apple`](apple/README.md), [`hydrogenaudio`](hydrogenaudio/README.md), [`sample-kit`](sample-kit/README.md).
 
 Back to the [index of the folders](../README.md).
 
-## Written by an encoder (156)
+## Written by an encoder (157)
 
 - [`apple-aace-m4a-cbr-mono44.m4a`](apple-aace-m4a-cbr-mono44.m4a): MP4; encoder: `afconvert -f m4af -d aace -s 0 -b 32000 pcm/mono44.wav {out}`.
   - afconvert -f m4af -d aace -s 0 -b 32000 pcm/mono44.wav {out} on the deterministic signal of wma_signals.py (pcm/mono44.wav).
@@ -433,6 +433,9 @@ Back to the [index of the folders](../README.md).
 - [`xaac-lpd-cut-preroll.m4a`](xaac-lpd-cut-preroll.m4a): MP4; encoder: `make_usac_fixtures.py --derive xaac-lpd-random-access`.
   - xaac-lpd-random-access.m4a cut at its 46th access unit, the independent one that carries pre-roll units, whose pre-roll units are replaced by copies of the two access units before it (make_usac_fixtures.py --derive), as the pre-roll of a stream made for random access holds: the first of them starts from a filter that is not in the file (Previous Core 1). The first access unit then depends on state before the pre-roll that the pre-roll does not rebuild, so it starts from the stand-in filter of ISO/IEC 23003-3 7.13.12: written, and what may depend on it is left out of the measurements (start-up filter, decode.preroll-state-unknown).
   - Alongside: [manifest](xaac-lpd-cut-preroll.expected.json), [report](xaac-lpd-cut-preroll.report.json), [decode golden](xaac-lpd-cut-preroll.decode.json).
+- [`xaac-lpd-long.m4a`](xaac-lpd-long.m4a): MP4; encoder: `xaacenc -aot:42 -usac:2 -ccfl_idx:1 -esbr:0 -br:24000`.
+  - xaacenc -aot:42 -usac:2 -ccfl_idx:1 -esbr:0 -br:24000 on six seconds of speech-like audio at 16 kHz (make_usac_fixtures.py, speech: pulses at a changing pitch and noise through a changing formant), the linear prediction domain core alone: a lost unit leaves its filter and memory unknown for seconds unless the trial decoders agree; the encoder's output differs from run to run, so this file is committed.
+  - Alongside: [manifest](xaac-lpd-long.expected.json), [report](xaac-lpd-long.report.json), [decode golden](xaac-lpd-long.decode.json).
 - [`xaac-lpd-random-access.m4a`](xaac-lpd-random-access.m4a): MP4; encoder: `xaacenc -aot:42 -usac:2 -ccfl_idx:1 -br:24000 -rap:1000`.
   - xaacenc -aot:42 -usac:2 -ccfl_idx:1 -br:24000 -rap:1000 on a synthetic three-second mono signal (make_usac_fixtures.py: noise, tones and clicks): the linear prediction domain core with a random access point every second, so the 46th access unit is independent and carries two pre-roll access units; the encoder's output differs from run to run, so this file is committed and xaac-lpd-cut-preroll derives from it.
   - Alongside: [manifest](xaac-lpd-random-access.expected.json), [report](xaac-lpd-random-access.report.json), [decode golden](xaac-lpd-random-access.decode.json).

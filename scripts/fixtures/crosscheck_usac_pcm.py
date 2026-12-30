@@ -14,7 +14,7 @@ CMD runs a built tests/Encspect.PcmDump (the default is its Release build in the
   For the `Lpd_*` and `Cct_*` streams the conformance criterion of ISO/IEC 23003-7:2022 is computed as well (4.4.3, 4.4.4: a segmental SNR of at least 50 dB over segments of 256 samples, 40 dB for the Lpc streams, and for the Cct streams an RMS/LSB of 7 bits); a stream that fails it fails the run, whatever its float-bound entry says.
 - **Fixtures** (the xHE-AAC files of tests/fixtures/aac and tests/fixtures/mp4; ANALYZER_NOTHING and LIBXAAC_NOTHING name those one side decodes nothing of): with libxaac's test decoder (`xaacdec`, built from the pinned commit by
   libxaac_tool.py, or --xaacdec), 16 bits, peak limiter off, compared from position 0 as crosscheck_aac_pcm.py compares AAC (the analyzer's floats rounded to nearest, an RMS of 1 LSB and 32 LSB at most).
-- DIFFERENCES (conformance streams) and FIXTURE_DIFFERENCES (fixtures, against libxaac) list the streams that miss a bound with the reason (the stale-entry rule of docs/development.md: an entry that meets its bound again fails the run).
+- DIFFERENCES (conformance streams) and FIXTURE_DIFFERENCES and FIXTURE_BOUNDED (fixtures, against libxaac) list the streams that miss a bound with the reason (the stale-entry rule of docs/development.md: an entry that meets its bound again fails the run).
 
 Exit status 0 where every bound holds, 1 where one fails, 2 for a usage error.
 """
@@ -111,6 +111,14 @@ FIXTURE_DIFFERENCES = {
     "xaac-switched-preroll-ends-fd-lpd.m4a": "libxaac takes the SBR mode of a pair's second channel from the frame before (noise index one frame behind in every frame); outside the samples of LIBXAAC_START_UP the first channel is within 7 LSB (derived from xaac-switched-random-access.m4a)",
     "xaac-switched-preroll-ends-fd-fd.m4a": "libxaac takes the SBR mode of a pair's second channel from the frame before (noise index one frame behind in every frame); the first channel is within 7 LSB (derived from xaac-switched-random-access.m4a)",
     "xaac-esbr-tools.m4a": "libxaac takes the SBR mode of a pair's second channel from the frame before (noise index one frame behind in every frame); the first channel is within 1 LSB, with bs_sbr_preprocessing and inter-TES in use",
+}
+
+# Fixtures where the analyzer departs from libxaac in both channels, with a bound just above the measured difference: name -> (reason, largest difference in LSB, RMS in LSB). An entry
+# whose file meets the usual bound fails the run.
+FIXTURE_BOUNDED = {
+    "xhe-fdk-tones-24k.m4a": (
+        "MPEG Surround 2-1-2: the set added at the frame's end writes its phase resolution, which the threshold of the phase smoothing reads; libxaac leaves that entry as it was, "
+        "and FDK AAC's output, as a black box, is the analyzer's (docs/design/usac.md, \"Where libxaac departs from the standard\")", 171, 5.7),
 }
 
 
@@ -366,6 +374,16 @@ def fixture_run(args, base, dump_command, xaacdec):
             bounds += ["--exclude", span]
         result, problem = aac.compare(manifest, reference, channels, 0, bounds, fmt="int16")
         compared += 1
+        bounded = FIXTURE_BOUNDED.get(path.name)
+        if bounded is not None:
+            reason, most, rms = bounded
+            beyond, problem_beyond = aac.compare(manifest, reference, channels, 0, ["--skip-full-scale", "--max-lsb", str(most), "--rms-lsb", str(rms)], fmt="int16")
+            if problem_beyond or not problem:
+                failed += 1
+                print(f"FAIL {path.name}: listed in FIXTURE_BOUNDED, but " + (problem_beyond or "it meets the usual bound"))
+            else:
+                print(f"ok   {path.name} (libxaac, within {most} LSB, RMS {rms}); {reason}")
+            continue
         listed = FIXTURE_DIFFERENCES.get(path.name)
         first = result["channels"][0] if result else None
         if listed is not None and first is not None and (first["max"] > aac.LIBXAAC_MAX_LSB or first["rms"] > 1):
