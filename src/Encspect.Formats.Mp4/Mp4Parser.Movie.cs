@@ -105,6 +105,9 @@ public sealed partial class Mp4Parser
             case "senc":
                 SampleEncryption(state, node, f);
                 return true;
+            case "srat" when state.CurrentEntry is not null && !state.InSinf:
+                SamplingRate(state, node, f);
+                return true;
             case "saiz":
                 SampleAuxiliaryInformationSizes(state, node, f);
                 return true;
@@ -372,6 +375,19 @@ public sealed partial class Mp4Parser
         }
     }
 
+    // 12.2.3: the actual sampling rate, which the sample entry's 16.16 field may only be a multiple or fraction of.
+    private static void SamplingRate(State state, Node node, BoxFields f)
+    {
+        FullBox(node, f);
+        uint rate = f.U32(node, "Sampling Rate", Explain.SamplingRate, unit: "Hz");
+        node.Value = NodeValue.Integer(rate, "Hz");
+        if (state.CurrentEntry is { } entry && rate > 0)
+        {
+            entry.SampleRate = rate;
+            entry.HasSamplingRateBox = true;
+        }
+    }
+
     // 8.3.2.
     private static void TrackHeader(State state, Node node, BoxFields f)
     {
@@ -384,8 +400,9 @@ public sealed partial class Mp4Parser
         f.Skip(4);
         ulong duration = f.Duration(node, "Duration", size, state.MovieTimescale, Explain.TrackDuration);
         f.Skip(8);
-        f.U16(node, "Layer", Explain.Layer);
-        f.U16(node, "Alternate Group", Explain.AlternateGroup);
+        // 8.3.2.2: both are signed.
+        f.Field(node, "Layer", 2, Explain.Layer, v => NodeValue.Integer((short)(ushort)v));
+        f.Field(node, "Alternate Group", 2, Explain.AlternateGroup, v => NodeValue.Integer((short)(ushort)v));
         f.Fixed(node, "Volume", 2, 8, Explain.TrackVolume);
         f.Skip(2);
         f.Bytes(node, "Matrix", 36, Explain.Matrix);
@@ -476,7 +493,8 @@ public sealed partial class Mp4Parser
     // (in the media's timescale) from media_time on; -1 is an empty edit, a pause.
     private static void EditList(State state, Node node, BoxFields f)
     {
-        int size = FullBox(node, f).Version == 1 ? 8 : 4;
+        (int version, uint flags) = FullBox(node, f);
+        int size = version == 1 ? 8 : 4;
         uint count = f.Count32(node, "Entries", Explain.EditEntries);
         var edits = new List<Edit>();
         for (uint i = 0; i < count; i++)
@@ -518,6 +536,8 @@ public sealed partial class Mp4Parser
 
         if (state.Track is { Edits: null } track)
         {
+            // 8.6.6.3: with RepeatEdits the list runs again and again for the track's whole duration.
+            track.IsEditListRepeated = (flags & 1) != 0;
             track.Edits = edits;
             track.EditListNode = node;
         }

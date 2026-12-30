@@ -706,6 +706,28 @@ public sealed partial class Mp4Parser : IFormatParser
         }
     }
 
+    // The first box before an offset whose size is not fixed; QuickTime's pnot box of 20 bytes is of a fixed size, as a signature is.
+    private static string? VariableBoxBefore(State state, long offset)
+    {
+        for (long at = state.Reader.Start; at < offset;)
+        {
+            state.Context.CancellationToken.ThrowIfCancellationRequested();
+            if (ReadHeader(state.Reader, at, state.Reader.End) is not { } header || header.End <= at)
+            {
+                break;
+            }
+
+            if (header is not { Type: "pnot", Size: 20 })
+            {
+                return header.Type;
+            }
+
+            at = header.End;
+        }
+
+        return null;
+    }
+
     // ISO/IEC 14496-12 5.2 (ftyp): the major brand, its version and the compatible brands.
     private static void FileType(State state, Node node, BoxHeader header, BoxFields f)
     {
@@ -725,9 +747,10 @@ public sealed partial class Mp4Parser : IFormatParser
                 return;
             }
 
-            if (header.Offset != state.Reader.Start)
+            if (VariableBoxBefore(state, header.Offset) is { } before)
             {
-                state.Findings.AddNow(Severity.Warning, "mp4.ftyp-not-first", $"The ftyp box at 0x{header.Offset:X} is not the first box, as ISO/IEC 14496-12 5.2 requires.", node);
+                state.Findings.AddNow(Severity.Warning, "mp4.ftyp-not-first",
+                    $"The ftyp box at 0x{header.Offset:X} comes after the {before} box, where ISO/IEC 14496-12 5.2.1 and 7.3.4 have it before any box of variable size; only a box of fixed size, such as a file signature, may precede it.", node);
             }
 
             state.MajorBrand = major;

@@ -22,6 +22,7 @@ public sealed partial class Mp4Parser
         switch (header.Type)
         {
             case "mehd":
+                state.HasMovieExtendsHeader = true;
                 f.Duration(node, "Fragment Duration", size, state.MovieTimescale, Explain.FragmentDuration);
                 break;
             case "trex":

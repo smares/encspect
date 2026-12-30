@@ -359,7 +359,7 @@ public sealed partial class Mp4Parser
     }
 
     // What the sample entry states against what the codec parser found in the samples, for the codings whose parsers read the stream's own figures: the
-    // sample rate, the channels and, for FLAC, the bits of a sample. A rate the entry's 16.16 field cannot hold (above 65,535 Hz) is not compared.
+    // sample rate, the channels and, for FLAC, the bits of a sample. A rate the entry's 16.16 field cannot hold (above 65,535 Hz) is compared only where an srat box states it.
     private static void CompareEntry(State state, SampleEntry entry, string? codec, int streamsBefore, string label)
     {
         if (codec == "aac")
@@ -374,14 +374,14 @@ public sealed partial class Mp4Parser
         }
 
         // FFmpeg writes the sampling rate of a Dolby TrueHD entry as a 32-bit integer where the field holds 16.16 fixed-point numbers, so the integer part reads 0.
-        double stated = entry.EffectiveFormat == "mlpa" && entry.SampleRate < 1 ? Math.Round(entry.SampleRate * 65536) : entry.SampleRate;
+        double stated = entry.EffectiveFormat == "mlpa" && !entry.HasSamplingRateBox && entry.SampleRate < 1 ? Math.Round(entry.SampleRate * 65536) : entry.SampleRate;
         // For FLAC the entry's fields are the codec's binding (the ISO/IEC 14496-3 style entry of the FLAC-in-ISOBMFF specification); for Dolby TrueHD the comparison rests on
         // ffmpeg's muxer, which states the stream's own, and the registration's rule was not read, so a difference is information, not a fault.
         Severity severity = codec == "truehd" ? Severity.Info : Severity.Warning;
         string caveat = codec == "truehd" ? " (Encspect compares them because ffmpeg's muxer writes the stream's own; the rule of Dolby's binding was not read)" : string.Empty;
         foreach (StreamInfo stream in state.Context.Streams.Skip(streamsBefore).ToList())
         {
-            if (stated >= 1 && stream.SampleRate is > 0 and <= 65535 && Math.Abs(stated - stream.SampleRate) >= 0.5)
+            if (stated >= 1 && stream.SampleRate > 0 && (stream.SampleRate <= 65535 || entry.HasSamplingRateBox) && Math.Abs(stated - stream.SampleRate) >= 0.5)
             {
                 string text = stated.ToString("#,0.###", CultureInfo.InvariantCulture);
                 state.Findings.AddNow(severity, "mp4.sample-rate-differs",
@@ -1058,7 +1058,7 @@ public sealed partial class Mp4Parser
         }
 
         string label = $"track {track.Id}";
-        if (track.MediaDuration is { } media && media != total && media != uint.MaxValue && media != ulong.MaxValue)
+        if (track.MediaDuration is { } media && media != total && !IsIndefinite(media))
         {
             state.Findings.AddNow(Severity.Warning, "mp4.duration-mismatch",
                 $"The mdhd box of {label} gives a duration of {BoxFields.DurationText(media, track.Timescale)}, but its samples' durations in stts add up to {BoxFields.DurationText(total, track.Timescale)}.", mdhd);
@@ -1066,6 +1066,13 @@ public sealed partial class Mp4Parser
 
         if (track.Timescale == 0 || state.MovieTimescale == 0 || track.TrackDuration is not { } presented || track.TrackHeader is not { } tkhd
             || track.MediaDuration is not { } mediaDuration)
+        {
+            return;
+        }
+
+        // 8.3.2.3: a duration of all ones is indefinite, and a repeated edit list may make the track longer than its edits (8.6.6.3).
+        bool hasEdits = track.Edits is { Count: > 0 };
+        if (track.IsEditListRepeated || IsIndefinite(presented) || (!hasEdits && IsIndefinite(mediaDuration)))
         {
             return;
         }
@@ -1079,6 +1086,13 @@ public sealed partial class Mp4Parser
                 $"The tkhd box of {label} gives a duration of {BoxFields.DurationText(presented, state.MovieTimescale)}, but its {(track.Edits is { Count: > 0 } ? "edit list comes" : "media's duration comes")} to {(expected / state.MovieTimescale).ToString("N3", CultureInfo.InvariantCulture)} s.", tkhd);
         }
     }
+
+    // The media of a fragmented track: what mdhd holds before the fragments and what the fragments add, or the end of their timeline where that is later.
+    private static ulong FragmentedDuration(Track track) =>
+        Math.Max(Saturate(track.MediaDuration is { } initial && !IsIndefinite(initial) ? initial : 0, track.FragmentDuration), track.FragmentEnd);
+
+    // A duration of all ones, in the box's 32 or 64 bits.
+    private static bool IsIndefinite(ulong duration) => duration is uint.MaxValue or ulong.MaxValue;
 
     // What the edit list, the roll groups and iTunSMPB say about the encoder delay and padding, under
     // the trak box, and a warning where the edit list and iTunSMPB disagree. Both count in the media's
@@ -1127,11 +1141,19 @@ public sealed partial class Mp4Parser
             if (media.Length == 1 && track.Timescale > 0 && state.MovieTimescale > 0)
             {
                 Edit edit = media[0];
-                long presented = (long)Math.Round(edit.SegmentDuration * (double)track.Timescale / state.MovieTimescale, MidpointRounding.ToEven);
+                // 8.6.6.1: without an mehd box, a last edit of duration 0 in a fragmented file stands for all samples of the movie and its fragments.
+                bool isOpen = edit.SegmentDuration == 0 && state.Fragments > 0 && !state.HasMovieExtendsHeader && edits[^1] == edit;
+                long presented = isOpen
+                    ? (long)Math.Min(FragmentedDuration(track), long.MaxValue) - edit.MediaTime
+                    : (long)Math.Round(edit.SegmentDuration * (double)track.Timescale / state.MovieTimescale, MidpointRounding.ToEven);
                 editDelay = edit.MediaTime;
                 nodes.Add(Cover("Encoder Delay (Edit List)", Units(edit.MediaTime), Explain.EditDelay));
-                nodes.Add(Cover("Samples (Edit List)", Units(presented), Explain.EditSamples));
-                if (total > 0 && (long)total - edit.MediaTime - presented is var padding and >= 0)
+                if (!isOpen || presented > 0)
+                {
+                    nodes.Add(Cover("Samples (Edit List)", Units(presented), Explain.EditSamples));
+                }
+
+                if (!isOpen && total > 0 && (long)total - edit.MediaTime - presented is var padding and >= 0)
                 {
                     editPadding = padding;
                     nodes.Add(Cover("Encoder Padding (Edit List)", Units(padding), Explain.EditPadding));
@@ -1206,20 +1228,21 @@ public sealed partial class Mp4Parser
             state.Findings.AddNow(Severity.Info, "mp4.edit-list-rate", $"The edit list of {label} plays media at a rate other than 1.", elst);
         }
 
+        // The media time where an edit ends: its duration counts at its rate, and a rate of 0 holds one moment and uses up no media (8.6.6.3).
+        double MediaEnd(Edit e) => e.MediaTime + (e.SegmentDuration * Math.Max(e.Rate, 0) * track.Timescale / state.MovieTimescale);
+
         // A fragmented file's mdhd box holds the media before its fragments (often 0): the fragments' samples add their durations (8.8.8).
         // A writer that states the whole presentation in mdhd of a fragmented file makes the sum count its media twice, which only makes the check more lenient.
         // The timeline of the fragments starts at their tfdt, so where it does not start at 0 its end is the larger figure.
-        ulong? mediaDuration = state.Fragments > 0
-            ? Math.Max(Saturate(track.MediaDuration is { } initial && initial != uint.MaxValue && initial != ulong.MaxValue ? initial : 0, track.FragmentDuration), track.FragmentEnd)
-            : track.MediaDuration;
+        ulong? mediaDuration = state.Fragments > 0 ? FragmentedDuration(track) : track.MediaDuration;
         if (mediaDuration is { } duration && (state.Fragments == 0 || duration > 0) && track.Timescale > 0 && state.MovieTimescale > 0
-            && edits.FindIndex(e => e.MediaTime >= 0 && e.MediaTime + (e.SegmentDuration * (double)track.Timescale / state.MovieTimescale) > duration + 1) is var at and >= 0)
+            && edits.FindIndex(e => e.MediaTime >= 0 && MediaEnd(e) > duration + 1) is var at and >= 0)
         {
             Edit beyond = edits[at];
             // The edit's node where it is listed, else the node that counts the rest.
             Node shown = at < MaxListedEntries ? elst.Children.Where(c => c.Name == "Edit").ElementAt(at) : elst.Children.FirstOrDefault(c => c.Name == "More Entries") ?? elst;
             state.Findings.AddNow(Severity.Warning, "mp4.edit-beyond-media",
-                $"An edit of {label} plays media up to {(beyond.MediaTime + (beyond.SegmentDuration * (double)track.Timescale / state.MovieTimescale)).ToString("N0", CultureInfo.InvariantCulture)} units, past the media's {Counts.Number(duration)}.", shown);
+                $"An edit of {label} plays media up to {MediaEnd(beyond).ToString("N0", CultureInfo.InvariantCulture)} units, past the media's {Counts.Number(duration)}.", shown);
         }
     }
 }

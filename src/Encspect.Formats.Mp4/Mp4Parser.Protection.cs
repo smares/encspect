@@ -278,22 +278,34 @@ public sealed partial class Mp4Parser
     // ISO/IEC 14496-12 8.7.8: the size of each sample's auxiliary information, here the encryption data of senc's layout.
     private static void SampleAuxiliaryInformationSizes(State state, Node node, BoxFields f)
     {
-        uint flags = FullBoxOrMarkProtecting(state, node, f).Flags;
+        (int version, uint flags) = FullBoxOrMarkProtecting(state, node, f);
         MarkIfEncryptionInformation(state, node, f, flags);
+        if (version > 2)
+        {
+            if (f.Remaining > 0)
+            {
+                node.Add(new Node("Data", f.Position, f.Remaining, NodeValue.Integer(f.Remaining, "bytes")) { Description = Explain.UnreadData });
+            }
 
-        int fixedSize = f.U8(node, "Default Sample Info Size", Explain.DefaultSampleInfoSize, unit: "bytes");
+            return;
+        }
+
+        // The sizes are 8 bits in version 0, 16 in version 1 and 32 in version 2 (8.7.8.2).
+        int width = 1 << version;
+        long fixedSize = (long)f.Field(node, "Default Sample Info Size", width, Explain.DefaultSampleInfoSize, v => NodeValue.Integer((long)v, "bytes"));
         uint count = f.Count32(node, "Sample Count", Explain.SaizSampleCount);
         node.Value = NodeValue.Integer(count, "samples", "sample");
         if (fixedSize == 0)
         {
-            if (count > f.Remaining)
+            long room = f.Remaining / width;
+            if (count > room)
             {
-                state.Findings.AddNow(Severity.Warning, "mp4.entries-exceed-box", $"The saiz box at 0x{node.Offset:X} declares {Counts.Of(count, "sample", "samples")}, but holds room for {Counts.Of(f.Remaining, "size", "sizes")}.", node);
+                state.Findings.AddNow(Severity.Warning, "mp4.entries-exceed-box", $"The saiz box at 0x{node.Offset:X} declares {Counts.Of(count, "sample", "samples")}, but holds room for {Counts.Of(room, "size", "sizes")}.", node);
             }
 
             if (f.Remaining > 0)
             {
-                f.Bytes(node, "Sample Info Sizes", Math.Min(f.Remaining, count), Explain.SaizSizes);
+                f.Bytes(node, "Sample Info Sizes", Math.Min(f.Remaining, (long)count * width), Explain.SaizSizes);
             }
         }
     }

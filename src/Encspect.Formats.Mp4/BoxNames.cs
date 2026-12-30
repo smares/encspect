@@ -49,6 +49,7 @@ internal static class BoxNames
         "dfLa" => "FLAC Specific",
         "dmlp" => "MLP Specific",
         "pcmC" => "PCM Configuration",
+        "srat" => "Sampling Rate",
         "enda" => "Endianness",
         "dec3" => "E-AC-3 Specific",
         "ddts" => "DTS Specific",

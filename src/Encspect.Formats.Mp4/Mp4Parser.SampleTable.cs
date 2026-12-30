@@ -615,10 +615,18 @@ public sealed partial class Mp4Parser
         uint count = f.Count32(node, "Entries", Explain.GroupDescriptionEntries);
         node.Value = $"{grouping} ({GroupingName(grouping)})";
         CheckGroupPlacement(state, node);
-        bool isSeig = grouping == "seig";
-        if (isSeig && version > 2)
+        if (version == 3 && grouping is not ("roll" or "prol" or "seig") && state.ParentType is "stbl" or "traf")
         {
-            state.Findings.AddNow(Severity.Warning, "mp4.sgpd-version", $"The sgpd box at 0x{node.Offset:X} has version {version}; ISO/IEC 14496-12 defines 0 to 2, so its descriptions are not read and are taken to protect.", node);
+            // 8.9.3.1: a description of version 3 is essential, and a reader must not process a track with an essential one it does not know.
+            state.Findings.Add(Severity.Info, "mp4.essential-sample-group", node, times => times == 1
+                ? $"The sgpd box at 0x{node.Offset:X} marks its {grouping} sample group essential and Encspect does not know it: ISO/IEC 14496-12 8.9.3.1 tells a reader to leave such a track alone. Encspect analyzes it."
+                : $"{Counts.Number(times)} sgpd boxes mark sample groups essential that Encspect does not know, first the {grouping} one at 0x{node.Offset:X}: ISO/IEC 14496-12 8.9.3.1 tells a reader to leave such a track alone. Encspect analyzes it.");
+        }
+
+        bool isSeig = grouping == "seig";
+        if (isSeig && version > 3)
+        {
+            state.Findings.AddNow(Severity.Warning, "mp4.sgpd-version", $"The sgpd box at 0x{node.Offset:X} has version {version}; ISO/IEC 14496-12 defines 0 to 3, so its descriptions are not read and are taken to protect.", node);
             MarkProtecting(state);
             return;
         }

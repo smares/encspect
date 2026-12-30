@@ -81,7 +81,7 @@ internal static class Explain
 
     public const string IsEnabled = "Whether the track is enabled, flag 1 of the track header. A disabled track is not played (ISO/IEC 14496-12 8.3.2.3).";
     public const string TrackId = "The number that identifies the track in this file, unique and never 0 (ISO/IEC 14496-12 8.3.2.3).";
-    public const string TrackDuration = "The track's presented length in the movie's timescale: the sum of its edits, or the media's length where it has none (ISO/IEC 14496-12 8.3.2.3).";
+    public const string TrackDuration = "The track's presented length in the movie's timescale: the sum of its edits (more where the edit list repeats), or the media's length where it has none; all ones means indefinite (ISO/IEC 14496-12 8.3.2.3).";
     public const string Layer = "The front-to-back order of video tracks; lower numbers are closer to the viewer (ISO/IEC 14496-12 8.3.2.3).";
     public const string AlternateGroup = "Tracks with the same nonzero group are alternatives of which a player plays one, such as audio in different languages; 0 means the track is in no group (ISO/IEC 14496-12 8.3.2.3).";
     public const string TrackVolume = "The track's relative audio volume, 1.0 for full volume and 0 for a track that is not audio (ISO/IEC 14496-12 8.3.2.3).";
@@ -119,7 +119,7 @@ internal static class Explain
     public const string SampleSize = "The bits per uncompressed sample, 16 by default. It does not describe compressed audio such as AAC (ISO/IEC 14496-12 12.2.3).";
     public const string CompressionId = "QuickTime's compression ID: 0 for audio the sample tables count in uncompressed samples, -2 where they count compressed packets, as QuickTime requires for MPEG-4 audio (QuickTime File Format, MPEG-4 audio).";
     public const string PacketSize = "QuickTime's packet size, 0 (QuickTime File Format, Sound sample descriptions).";
-    public const string EntrySampleRate = "The sample rate the sample entry declares, a 16.16 fixed-point number. For AAC with SBR it may be the core's half rate or the output rate, depending on the writer (ISO/IEC 14496-12 12.2.3).";
+    public const string EntrySampleRate = "The sample rate the sample entry declares, a 16.16 fixed-point number. For AAC with SBR it may be the core's half rate or the output rate, depending on the writer. Where the entry holds an srat box, that box gives the actual rate, and this field is a multiple or a fraction of it (ISO/IEC 14496-12 12.2.3).";
     public const string SamplesPerPacket = "The number of uncompressed frames, one sample per channel, that one compressed packet decodes to (QuickTime File Format, Sound sample description version 1).";
     public const string BytesPerPacket = "The bytes of one channel's uncompressed sample, as QuickTime's version 1 describes the data (QuickTime File Format, Sound sample description version 1).";
     public const string BytesPerFrame = "The bytes of one uncompressed frame, all channels together (QuickTime File Format, Sound sample description version 1).";
@@ -170,7 +170,8 @@ internal static class Explain
     public const string AuxInfoTypeParameter = "A parameter that tells apart auxiliary information of the same type (ISO/IEC 14496-12 8.7.8).";
     public const string DefaultSampleInfoSize = "The size in bytes of every sample's auxiliary information, or 0 where the sizes are listed one by one (ISO/IEC 14496-12 8.7.8).";
     public const string SaizSampleCount = "The number of samples the box gives auxiliary information sizes for (ISO/IEC 14496-12 8.7.8).";
-    public const string SaizSizes = "The size in bytes of each sample's auxiliary information, one byte per sample (ISO/IEC 14496-12 8.7.8).";
+    public const string SamplingRate = "The actual sampling rate of the audio, which the sample entry's 16.16 field may only be a multiple or a fraction of (ISO/IEC 14496-12 12.2.3).";
+    public const string SaizSizes = "The size in bytes of each sample's auxiliary information, one number per sample of 1, 2 or 4 bytes by the box's version 0, 1 or 2 (ISO/IEC 14496-12 8.7.8.2).";
     public const string SaioEntries = "The number of offsets that follow: one, or one for each chunk, or in a track fragment one for each run (ISO/IEC 14496-12 8.7.9.3).";
     public const string SaioOffset = "Where a chunk's or run's auxiliary information starts, relative to the file or fragment as the box's context says (ISO/IEC 14496-12 8.7.9).";
     public const string SampleEncryptionGroupEntry = "A group of samples with their own encryption parameters, which override the track's defaults (ISO/IEC 23001-7).";
@@ -354,7 +355,7 @@ internal static class Explain
     public const string ContainerSamples = "The length of the track's media as the mdhd box states it, in samples per channel at the stream's output sample rate: its duration in the media's timescale (ISO/IEC 14496-12, 8.4.2) times that rate, before the edit list and without any trimming of the codec (an HE-AAC track's timescale is usually the core rate, its output rate twice that).";
     public const string EditDelay = "The samples the edit list skips at the start: its media time, the encoder delay a player trims (ISO/IEC 14496-12 8.6.6).";
     public const string EditLeadingEmpty = "Above 0 where the presentation starts later than the track's first sample: the segment durations of the empty edits (media time -1) at the start of the edit list (ISO/IEC 14496-12 8.6.6), converted from the movie's timescale to the media's. It comes before the media and is separate from the encoder delay the edit list skips; no samples are written for it.";
-    public const string EditSamples = "The samples the edit list presents: its segment duration, converted to the media's timescale.";
+    public const string EditSamples = "The samples the edit list presents: its segment duration, converted to the media's timescale; a duration of 0 in the last edit of a fragmented file without an mehd box stands for everything from its media time to the end of the samples.";
     public const string EditPadding = "The samples left after the edit list's end: the padding in the last access units, which a player trims.";
     public const string GaplessRoll = "The roll distance the track's roll group gives: how many access units a decoder needs before the one it plays (ISO/IEC 14496-12 10.1).";
     public const string GaplessPreRoll = "The pre-roll distance the track's pre-roll group gives: how many access units a decoder needs before it reaches full quality (ISO/IEC 14496-12 10.1).";
@@ -445,6 +446,7 @@ internal static class Explain
         "tenc" => "Track encryption box: the track's default encryption parameters: whether its samples are protected, the size of their initialization vectors, the default key ID and, where samples carry no vector, a constant one (ISO/IEC 23001-7).",
         "pssh" => "Protection system specific header box: the data one DRM system needs to get the keys, named by the system's ID (ISO/IEC 23001-7).",
         "senc" => "Sample encryption box: the initialization vector and subsample ranges of each sample of a track or track fragment (ISO/IEC 23001-7).",
+        "srat" => "Sampling rate box: the actual sampling rate of the audio, where the sample entry's own field does not give it (ISO/IEC 14496-12 12.2.3).",
         "saiz" => "Sample auxiliary information sizes: the size of each sample's auxiliary information, which for encrypted tracks is the sample's initialization vector and subsample ranges (ISO/IEC 14496-12 8.7.8; ISO/IEC 23001-7).",
         "saio" => "Sample auxiliary information offsets: where the auxiliary information of the samples lies (ISO/IEC 14496-12 8.7.9; ISO/IEC 23001-7).",
         "adrm" => "Audible's DRM box in an aavd sample entry: a blob that FFmpeg decrypts with the account's activation bytes, and a checksum (FFmpeg's libavformat/mov.c, mov_read_adrm).",

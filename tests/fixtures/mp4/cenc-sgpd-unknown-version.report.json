@@ -1627,7 +1627,7 @@
                                     },
                                     {
                                       "name": "Version",
-                                      "value": 3,
+                                      "value": 4,
                                       "offset": 811,
                                       "length": 1
                                     },
@@ -1865,7 +1865,7 @@
       {
         "severity": "Warning",
         "code": "mp4.sgpd-version",
-        "message": "The sgpd box at 0x323 has version 3; ISO/IEC 14496-12 defines 0 to 2, so its descriptions are not read and are taken to protect.",
+        "message": "The sgpd box at 0x323 has version 4; ISO/IEC 14496-12 defines 0 to 3, so its descriptions are not read and are taken to protect.",
         "offset": 803,
         "length": 44,
         "path": [

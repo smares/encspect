@@ -137,6 +137,9 @@ public sealed partial class Mp4Parser
         // The tlou and alou boxes of version 1 or later that the ludt box being read holds so far (ISO/IEC 14496-12 12.2.7.2 allows one of each).
         public HashSet<string> LoudnessBoxes { get; } = [];
 
+        // Whether an mehd box states the fragmented movie's duration.
+        public bool HasMovieExtendsHeader { get; set; }
+
         // The type of the box whose children are being read.
         public string? ParentType { get; set; }
 
@@ -170,6 +173,8 @@ public sealed partial class Mp4Parser
         public StatedLevelList Stated { get; } = new();
 
         public StatedLevelText.ReplayGain? ReplayGain { get; set; }
+
+        public bool IsEditListRepeated { get; set; }
 
         public uint? Id { get; set; }
 
@@ -290,6 +295,9 @@ public sealed partial class Mp4Parser
         public int SampleSize { get; set; }
 
         public double SampleRate { get; set; }
+
+        // Whether an srat box gave the rate, which a 16.16 field cannot hold above 65,535 Hz (ISO/IEC 14496-12 12.2.3).
+        public bool HasSamplingRateBox { get; set; }
 
         public int? ObjectType { get; set; }
 

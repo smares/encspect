@@ -1064,13 +1064,13 @@ def chapters():
     })]
 
 
-def fragmented(name="fragmented", edits=None, description=None, findings=(), fields=None, tfhd_duration=None, run_durations=None, decode_start=0):
+def fragmented(name="fragmented", edits=None, description=None, findings=(), fields=None, tfhd_duration=None, run_durations=None, decode_start=0, mehd=True):
     lc = asc(2, 44100, 2, sbr=False, signaling="backward")
     samples = units("stereo", 30)
     entry = aac_entry(lc, 44100, 2)
     stbl = box("stbl", b"", stsd(entry), stts([]), stsc([]), stsz([]), stco([]))
     trak = box("trak", b"", tkhd(1, 0), *([elst(edits)] if edits else []), box("mdia", b"", mdhd(44100, 0), hdlr(b"soun"), box("minf", b"", fullbox("smhd", 0, 0, bytes(4)), dinf(), stbl)))
-    mvex = box("mvex", b"", fullbox("mehd", 0, 0, u32(30 * 1024 * 1000 // 44100)), fullbox("trex", 0, 0, u32(1) + u32(1) + u32(1024) + u32(0) + u32(0)))
+    mvex = box("mvex", b"", *([fullbox("mehd", 0, 0, u32(30 * 1024 * 1000 // 44100))] if mehd else []), fullbox("trex", 0, 0, u32(1) + u32(1) + u32(1024) + u32(0) + u32(0)))
     moov = box("moov", b"", mvhd(1000, 0), trak, mvex)
     head = [ftyp(b"iso6", 0, (b"iso6", b"dash", b"mp41")), moov]
     data, records = write(head)
@@ -1193,6 +1193,9 @@ def mp4_pack_gaps():
     out += fragmented("fragmented-edit-list", [(650, 1024)],
                       "A fragmented MP4 whose edit list skips 1,024 samples and plays 0.65 s of its 0.696 s of media: the media's duration is in the fragments' track runs (mdhd holds 0), so the edit lies within it and nothing is reported.",
                       fields={"MP4/moov/trak/Gapless/Encoder Delay (Edit List)": "1024 samples"})
+    out += fragmented("fragmented-edit-open", [(0, 1024)],
+                      "A fragmented MP4 without an mehd box whose edit list skips 1,024 samples and has an edit duration of 0, which stands for all samples of the movie and its fragments (ISO/IEC 14496-12 8.6.6.1).",
+                      fields={"MP4/moov/trak/Gapless/Encoder Delay (Edit List)": "1024 samples", "MP4/moov/trak/Gapless/Samples (Edit List)": "29696 samples"}, mehd=False)
     out += fragmented("fragmented-edit-tfhd-duration", [(1300, 1024)],
                       "A fragmented MP4 whose tfhd boxes give a default sample duration of 2,048 (the trex default is 1,024) and whose edit list plays 1.3 s of the 1.393 s the fragments add up to: nothing is reported.",
                       tfhd_duration=2048)
@@ -1934,9 +1937,67 @@ def adts_fixtures():
     return out
 
 
+def edition_2026():
+    """What ISO/IEC 14496-12:2026 allows or asks and the parser did not follow before."""
+    lc = asc(2, 44100, 2, sbr=False, signaling="backward")
+    samples = units("stereo", 20)
+    out = []
+    faad = {"ffprobe": True, "mp4box": True, "faad": faad_line("LC AAC", 2, 44100)}
+    stream_row = [stream("AAC LC", 44100, 2, "Stereo", 20 * 1024, vbr=True)]
+    length = 20 * 1024 * 1000 // 44100
+
+    def aac(name, description, findings=(), fields=None, crosscheck=faad, **options):
+        track = Track(1, samples, 44100, 2, aac_entry(lc, 44100, 2), **options)
+        data, records, offsets = movie([track])
+        return (name, data, {
+            "description": description, "length": len(data), "format": "MP4", "boxes": boxes_of(records, len(data)), "streams": stream_row,
+            "units": unit_list(offsets[0], samples, 10), "fields": fields or {}, "findings": [list(f) for f in findings], "crosscheck": crosscheck})
+
+    out.append(aac("sample-group-essential-unknown",
+                   "A track whose sample table holds an sgpd box of version 3, which marks its group of the unknown type wxyz essential: ISO/IEC 14496-12 8.9.3.1 has a reader leave such a track alone, and the analyzer reads it and says so.",
+                   [["mp4.essential-sample-group", "wxyz"]], extra=[fullbox("sgpd", 3, 0, b"wxyz" + u32(1) + u32(0) + u32(1) + u8(0)), fullbox("sbgp", 0, 0, b"wxyz" + u32(1) + u32(20) + u32(1))],
+                   crosscheck=SKIP_ALL))
+    out.append(aac("edit-list-repeated", "An edit list with RepeatEdits (flag 1) and a tkhd duration of two runs of it: the track is as long as its repetitions, so the durations are not compared with the edits' sum.",
+                   edits=[(length, 0)], edit_flags=1, presented=2 * length, crosscheck=SKIP_ALL))
+    out.append(aac("tkhd-duration-indefinite", "A tkhd duration of all ones, which means indefinite: it is not compared with the edits' sum.",
+                   edits=[(length, 0)], presented=0xFFFFFFFF, crosscheck=SKIP_ALL))
+    out.append(aac("edit-list-dwell", "An edit list whose second edit has a media rate of 0 (a dwell) of 10 seconds at media time 1,024: it holds one moment and uses up no media, so it does not end past the media.",
+                   [["mp4.edit-list-several-edits", "2 stretches"], ["mp4.edit-list-rate", "other than 1"]], edits=[(length, 0), (10000, 1024, 0)], crosscheck=SKIP_ALL))
+
+    data, records, offsets = movie([Track(1, samples, 44100, 2, aac_entry(lc, 44100, 2))])
+    patched = bytearray(data)
+    at = patched.index(b"tkhd") + 36
+    patched[at:at + 4] = struct.pack(">hh", -1, -2)
+    out.append(("tkhd-negative-layer", bytes(patched), {
+        "description": "A tkhd box whose layer is -1 and whose alternate group is -2: both fields are signed (ISO/IEC 14496-12 8.3.2.2).", "length": len(data), "format": "MP4",
+        "boxes": boxes_of(records, len(data)), "streams": stream_row, "units": unit_list(offsets[0], samples, 10),
+        "fields": {"MP4/moov/trak/tkhd/Layer": "-1", "MP4/moov/trak/tkhd/Alternate Group": "-2"}, "findings": [], "crosscheck": faad}))
+
+    track = Track(1, samples, 44100, 2, aac_entry(lc, 44100, 2))
+    for name, first, description, findings in (
+            ("ftyp-after-free", box("free", bytes(8)), "A free box, whose size is not fixed, before ftyp.", [["mp4.ftyp-not-first", "free box"]]),
+            ("ftyp-after-pnot", box("pnot", u32(0) + u16(0) + b"PICT" + u16(1)), "QuickTime's pnot box, of a fixed size of 20 bytes, before ftyp, which the standard allows for a box of fixed size.", [])):
+        data, records, offsets = movie([track], ftyp_box=first, before=[ftyp()])
+        out.append((name, data, {
+            "description": description, "length": len(data), "format": "MP4", "boxes": boxes_of(records, len(data)), "streams": stream_row,
+            "units": unit_list(offsets[0], samples, 10), "fields": {}, "findings": findings, "crosscheck": SKIP_ALL}))
+
+    # PCM of 96,000 Hz whose sample entry holds half the rate in its 16.16 field and the actual one in an srat box.
+    pcm = b"".join(struct.pack("<hh", (i * 300) % 20000 - 10000, (i * 170) % 16000 - 8000) for i in range(100))
+    entry = box(b"ipcm", bytes(6) + u16(1) + u16(0) + u16(0) + u32(0) + u16(2) + u16(16) + u16(0) + u16(0) + u32(48000 << 16), fullbox("pcmC", 0, 0, bytes([1, 16])),
+                fullbox("srat", 0, 0, u32(96000)))
+    track = Track(1, [pcm[i:i + 40] for i in range(0, len(pcm), 40)], 96000, 2, entry, durations=[10] * 10, chunk=2)
+    data, records, offsets = movie([track])
+    out.append(("ipcm-with-srat", data, {
+        "description": "16-bit stereo PCM of 96,000 Hz in MP4 whose sample entry states 48,000 Hz and whose srat box states the actual 96,000 Hz (ISO/IEC 14496-12 12.2.3).",
+        "length": len(data), "format": "MP4", "boxes": boxes_of(records, len(data)), "streams": [stream("PCM", 96000, 2, "Stereo", 100)], "units": [],
+        "fields": {"MP4/moov/trak/mdia/minf/stbl/stsd/ipcm/srat": "96000 Hz"}, "findings": [], "crosscheck": SKIP_ALL}))
+    return out
+
+
 def write_fixture(directory, name, data, manifest):
     directory.mkdir(parents=True, exist_ok=True)
-    path = directory / (name if "." in name else name + (".mp4" if manifest.get("boxes") and name in ("fragmented", "fragmented-edit-list", "fragmented-edit-beyond-media", "fragmented-edit-tfhd-duration", "fragmented-edit-run-durations", "fragmented-edit-decode-time", "mp3-in-mp4", "mp3-two-chunks-gap") else ".m4a"))
+    path = directory / (name if "." in name else name + (".mp4" if manifest.get("boxes") and name in ("fragmented", "fragmented-edit-list", "fragmented-edit-open", "fragmented-edit-beyond-media", "fragmented-edit-tfhd-duration", "fragmented-edit-run-durations", "fragmented-edit-decode-time", "mp3-in-mp4", "mp3-two-chunks-gap") else ".m4a"))
     if "." not in name and name.startswith("quicktime"):
         path = directory / (name + ".mov")
     path.write_bytes(data)
@@ -1947,7 +2008,7 @@ def write_fixture(directory, name, data, manifest):
 def main():
     import aac_block_fixtures
 
-    fixtures = he_aac_configs() + [xhe(), eld()] + xhe_layouts() + layout_variants() + channel_layouts() + gapless() + too_lavc() + metadata() + id32() + mp3_in_mp4() + opus_in_mp4() + opus_edit_list() + opus_too_lavf() + opus_version() + route_fixtures() + quicktime() + chapters() + fragmented() + mp4_pack_gaps() + structure() + mp3_gap() + corrupt() + trailing_tags() + loudness()
+    fixtures = he_aac_configs() + [xhe(), eld()] + xhe_layouts() + layout_variants() + channel_layouts() + gapless() + too_lavc() + metadata() + id32() + mp3_in_mp4() + opus_in_mp4() + opus_edit_list() + opus_too_lavf() + opus_version() + route_fixtures() + quicktime() + chapters() + fragmented() + mp4_pack_gaps() + structure() + mp3_gap() + corrupt() + trailing_tags() + loudness() + edition_2026()
     for name, data, manifest in fixtures:
         write_fixture(MP4, name, data, manifest)
     for name, data, manifest in adts_fixtures():
