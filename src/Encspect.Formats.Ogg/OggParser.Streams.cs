@@ -156,8 +156,19 @@ internal sealed class LogicalStream(int index, uint serial, int link, bool hasBo
 
     public void Note(in PageHeader header)
     {
-        if (header.Granule == -1 || (Newest is { } newest && !OggParser.Follows(newest.Sequence, header.Sequence)))
+        if (Newest is { } newest && !OggParser.Follows(newest.Sequence, header.Sequence))
         {
+            return;
+        }
+
+        if (header.Granule == -1)
+        {
+            // A page no packet ends on is not a skipped one: its number counts.
+            if (Newest is { } before && header.Sequence == unchecked(before.Sequence + 1))
+            {
+                Newest = (header.Sequence, before.Granule);
+            }
+
             return;
         }
 

@@ -285,6 +285,8 @@ public class OggTests
         Assert.Equal(2, Streams([.. pages, .. SplitPages(Numbered(6).Bytes).Skip(2)]));
         // The same with the sequence numbers wrapping from the largest one to 0 on the way: nothing goes back.
         Assert.Equal(1, Streams(pages.Select((p, i) => Renumbered(p, unchecked(uint.MaxValue - 4 + (uint)i)))));
+        // A page no packet ends on is not one the stream skipped, so the number after it can start again.
+        Assert.Equal(2, Streams([.. SplitPages(Numbered(10, unended: 5).Bytes), .. SplitPages(Numbered(8).Bytes).Skip(5)]));
         // One page whose numbers say it, with no page going on from them.
         Assert.Equal(1, Streams([.. pages.Take(8), Renumbered(SplitPages(Numbered(6).Bytes)[2], 2), pages[8], pages[9]]));
         // A second file longer than the first by the time its first whole page comes has a granule position that goes on: not told apart.
@@ -294,12 +296,12 @@ public class OggTests
     private static readonly AnalysisOptions Measure = new() { Decoding = new DecodeOptions { Measure = new MeasureOptions { Include = MeasurementSets.All } } };
 
     // Pages of one packet each, sequence numbers from 0 and granule positions 160 apart, under one serial number.
-    private static OggBuilder Numbered(int count)
+    private static OggBuilder Numbered(int count, int unended = -1)
     {
         var builder = new OggBuilder();
         for (int i = 0; i < count; i++)
         {
-            builder.Page(7, i * 160, (byte)(i == 0 ? 2 : 0), [(byte)i, (byte)count]);
+            builder.Page(7, i == unended ? -1 : i * 160, (byte)(i == 0 ? 2 : 0), [(byte)i, (byte)count]);
         }
 
         return builder;
