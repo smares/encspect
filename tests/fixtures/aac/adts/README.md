@@ -6,8 +6,8 @@ MP4 and AAC.
 
 Scripts of `scripts/fixtures` that write this folder (docs/development.md): `make_mp4_fixtures.py`.
 
-- Fixtures: 132.
-- With a manifest: 132, of which without a description: 0.
+- Fixtures: 133.
+- With a manifest: 133, of which without a description: 0.
 - Without a manifest: 0.
 
 Parent folder: [`aac`](../README.md).
@@ -20,7 +20,7 @@ Back to the [index of the folders](../../README.md).
   - Protected frames of four raw data blocks each, every block and header CRC correct: the blocks are the access units 4 to 19 of ffmpeg-mono-faststart.m4a, a tone, so each block differs from the others.
   - Alongside: [manifest](crc-blocks-audible.expected.json), [report](crc-blocks-audible.report.json), [decode golden](crc-blocks-audible.decode.json), [provenance](crc-blocks-audible.provenance.json).
 
-## Origin not recorded (131)
+## Origin not recorded (132)
 
 - [`adif.aac`](adif.aac): AAC; origin not recorded.
   - ADIF: a constant bitrate of 128000 bit/s and one program config element with a channel pair, then 20 raw data blocks.
@@ -112,6 +112,9 @@ Back to the [index of the folders](../../README.md).
 - [`crc-stereo-damaged.aac`](crc-stereo-damaged.aac): AAC; origin not recorded.
   - Protected channel pair frames, the fourth with a wrong CRC, which fails.
   - Alongside: [manifest](crc-stereo-damaged.expected.json), [report](crc-stereo-damaged.report.json), [decode golden](crc-stereo-damaged.decode.json).
+- [`cut-start.aac`](cut-start.aac): AAC; origin not recorded.
+  - The file starts inside a frame: its bytes are no audio, and the first block after them is left out as after a gap.
+  - Alongside: [manifest](cut-start.expected.json), [report](cut-start.report.json), [decode golden](cut-start.decode.json).
 - [`damaged-header.aac`](damaged-header.aac): AAC; origin not recorded.
   - Frame 11's sync word is overwritten: its bytes are a gap, and sync is found again at the next frame.
   - Alongside: [manifest](damaged-header.expected.json), [report](damaged-header.report.json), [decode golden](damaged-header.decode.json).

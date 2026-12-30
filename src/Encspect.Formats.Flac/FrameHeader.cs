@@ -97,6 +97,46 @@ internal readonly record struct FrameHeader
         _ => false,
     };
 
+    // Why bytes that begin as a frame header does are not one where a field states a code that no header may, or null. Only a header whose
+    // CRC-8 holds is believed: the sync code alone turns up in any data.
+    public static string? DescribeInvalidCode(ReadOnlySpan<byte> data)
+    {
+        if (!HasSync(data) || data.Length < 5)
+        {
+            return null;
+        }
+
+        int blockSizeCode = data[2] >> 4;
+        int rateCode = data[2] & 0xF;
+        int channelCode = data[3] >> 4;
+        int sizeCode = (data[3] >> 1) & 7;
+        string? field = (data[3] & 1) != 0 ? "sets the bit after the sample size, which the specification reserves as 0 (RFC 9639, section 9.1.4)"
+            : blockSizeCode == 0 ? "has the block size code 0, which the specification reserves (RFC 9639, section 9.1.1)"
+            : rateCode == 15 ? "has the sample rate code 15, which the specification forbids (RFC 9639, section 9.1.2)"
+            : channelCode > 10 ? $"has the channel assignment code {channelCode}, which the specification reserves (RFC 9639, section 9.1.3)"
+            : sizeCode == 3 ? "has the bit depth code 3, which the specification reserves (RFC 9639, section 9.1.4)"
+            : null;
+        int at = 4;
+        if (ReadNumber(data, true, ref at, out _, out _) != HeaderFault.None)
+        {
+            return null;
+        }
+
+        // The stated block size follows the coded number; 0xFFFF there states 65,536.
+        if (field is null && blockSizeCode == 7 && data.Length >= at + 2 && BinaryPrimitives.ReadUInt16BigEndian(data[at..]) == ushort.MaxValue)
+        {
+            field = "states a block of 65,536 samples, which the specification forbids (RFC 9639, section 9.1.6)";
+        }
+
+        if (field is null)
+        {
+            return null;
+        }
+
+        at += (blockSizeCode is 6 ? 1 : blockSizeCode is 7 ? 2 : 0) + (rateCode is 12 ? 1 : rateCode is 13 or 14 ? 2 : 0);
+        return data.Length > at && FlacCrc.Crc8(data[..at]) == data[at] ? $"They begin with a frame header that {field}." : null;
+    }
+
     public static bool HasSync(ReadOnlySpan<byte> data) => data.Length >= 2 && data[0] == 0xFF && (data[1] & 0xFE) == 0xF8;
 
     private static readonly long[] Smallest = [0, 0, 0x80, 0x800, 0x10000, 0x200000, 0x4000000, 0x80000000];

@@ -63,7 +63,7 @@ internal static class LosslessReport
         Add("Samples", NodeValue.Integer(reader.Samples, "samples", "sample"), LosslessExplain.StatSamples);
         if (reader.LostSamples > 0)
         {
-            Add("Lost Samples", NodeValue.Integer(reader.LostSamples, "samples", "sample"), StreamInfo.LostSamplesDescription, StreamInfo.LostSamplesTopic);
+            Add("Lost Samples", StreamInfo.LostSamplesValue(reader.LostSamples, reader.CodedSamples, p.SampleRate), StreamInfo.LostSamplesDescription, StreamInfo.LostSamplesTopic);
         }
 
         if (reader.CodedSamples != reader.Samples)

@@ -274,7 +274,7 @@ public class MeasurementDamagedUnitsTests
         Assert.Equal((MeasurementStatus.Complete, 0L, 400L), (m.Status, m.Samples, m.WithheldSamples));
         Assert.Equal(400L, m.WithheldByReason[WithholdReason.ChecksumFailed]);
         Assert.Null(m.Spectrum);
-        Assert.Contains("400 samples withheld (checksum failed)", string.Join('\n', MeasurementText.Lines(m, false)));
+        Assert.Contains("400 samples (less than 0.1 s, 100.0 %) withheld (checksum failed)", string.Join('\n', MeasurementText.Lines(m, false)));
     }
 
     // A block that lies wholly in a failed unit is left out before it is looked at, so a damaged unit whose block does not fit the declared output

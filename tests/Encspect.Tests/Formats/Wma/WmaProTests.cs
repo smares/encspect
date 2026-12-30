@@ -633,7 +633,7 @@ public class WmaProTests
         Node node = WmaStream.StreamNode(context);
         long frames = long.Parse(WmaStream.Statistic(node, "Frames"), System.Globalization.CultureInfo.InvariantCulture);
         Assert.Equal($"{(frames + 1) * 2048} samples", WmaStream.Statistic(node, "Coded Samples"));
-        Assert.Equal("2048 samples", WmaStream.Statistic(node, "Lost Samples"));
+        Assert.Equal("2048 samples (less than 0.1 s, 1.7 %)", WmaStream.Statistic(node, "Lost Samples"));
         Assert.Equal(2048, context.Streams[0].LostSamples);
     }
 

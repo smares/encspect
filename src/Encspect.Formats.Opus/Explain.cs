@@ -7,6 +7,7 @@ internal static class Topics
     public const string OpusToc = "opus-toc";
     public const string OpusPreSkip = "opus-pre-skip";
     public const string CodedBandwidth = "coded-bandwidth";
+    public const string CeltFolding = "celt-folding";
     public const string OpusChannelMapping = "opus-channel-mapping";
     public const string GranulePosition = "granule-position";
     public const string BitrateModes = "bitrate-modes";
@@ -86,6 +87,8 @@ internal static class Explain
     public const string ModeHybrid = "Frames whose TOC config selects hybrid coding: SILK for the low band and CELT for the high band, in super-wideband and fullband (RFC 6716, section 3.1).";
     public const string ModeCelt = "Frames whose TOC config selects CELT-only coding, the transform coder (RFC 6716, section 3.1).";
     public const string ModeShare = "Frames of this mode, and their share of all frames.";
+    public const string FoldedBands = "The share of the bands of the CELT frames, silent frames left out, with a part that got no bits and is filled by copying a lower band, folding (RFC 6716, section 5.3.4.3; libopus quant_partition). A band can also count among the noise-filled ones.";
+    public const string NoiseFilledBands = "The share of the bands of the CELT frames, silent frames left out, with a part that got no bits and is filled with noise, where it has no lower band to copy: the lowest bands, the side of a stereo band, and a long block with aggressive spreading (libopus quant_partition). The noise that anti-collapse adds is not counted.";
     public const string StatCodedBandwidth = "The audio bandwidth the TOC bytes of the frames name, in whole hertz: 4,000, 6,000, 8,000, 12,000 or 20,000 for narrowband to fullband (RFC 6716, section 2, table 1). It is the bandwidth the stream's configuration states, not a measurement of the sound.";
     public const string BandwidthLowest = "The lowest coded bandwidth of any frame.";
     public const string BandwidthMostCommon = "The coded bandwidth most frames have; the lowest of them where several are equally common.";
@@ -145,6 +148,8 @@ internal static class SeriesText
     public const string Bitrate = "The bitrate of each audio packet: its bits over the samples it codes, 0 for a packet that codes none.";
     public const string CodedBandwidth = "The coded bandwidth of each audio packet: the audio bandwidth its TOC byte names, in whole hertz, the highest of the stream parts of a packet with several; a packet that codes no samples has none (RFC 6716, section 2, table 1).";
     public const string CodedBandwidthOverTime = "The highest coded bandwidth of the packets that start in each second of audio.";
+    public const string FoldedBands = "The share of each audio packet's CELT bands that are filled, in part at least, by folding; a packet without such bands has none.";
+    public const string NoiseFilledBands = "The share of each audio packet's CELT bands that are filled, in part at least, with noise; a packet without such bands has none.";
     public const string BlockUsage = "How each CELT frame of a packet is coded: one long block or several short ones (the frame's transient flag, RFC 6716, section 4.3.1); a packet with frames of both has both.";
     public const string StereoCoding = "How each stereo CELT frame of a packet codes its bands: with an angle between mid and side, as left and right (dual stereo) or as intensity stereo (RFC 6716, section 4.3.4); each frame once.";
     public const string IntensityStereoBound = "The lowest intensity stereo bound of each audio packet's stereo CELT frames, in whole hertz: the lower edge of the first band coded as intensity stereo (RFC 6716, section 4.3.3, table 55); a packet without such a frame has none.";

@@ -53,7 +53,7 @@ CONFIGURE = [
 
 # Releases whose program does not compile with a current toolchain (3.0.12 was tried): none in SOURCES.
 def addresses(archive):
-    return [RELEASES + archive]
+    return [RELEASES + archive, downloads.private(f"mirrors/tools/decoders/{archive}")]
 
 
 def sources():

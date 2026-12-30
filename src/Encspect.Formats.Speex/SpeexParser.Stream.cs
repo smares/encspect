@@ -472,6 +472,7 @@ public sealed partial class SpeexParser
                     ChannelLayout = header.DecodedChannels == 1 ? ChannelLayouts.Mono : ChannelLayouts.Stereo,
                     Samples = samples,
                     LostSamples = HasTime ? _lost : 0,
+                    CodedSamples = HasTime ? _coded : 0,
                     Duration = HasTime ? samples / (double)Rate : 0,
                     AverageBitrate = HasTime && _wholeCoded > 0 ? _bytes * 8.0 * Rate / _wholeCoded / 1000 : null,
                     IsVbr = _isVariable,

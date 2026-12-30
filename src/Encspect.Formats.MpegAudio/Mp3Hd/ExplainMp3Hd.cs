@@ -62,6 +62,8 @@ internal static class ExplainMp3Hd
 
     public const string StatCodedSamples = "The samples a decoder writes before trimming: 576 for each granule past the first MP3 audio frame. The first 961 are the delay of the transforms, and padding follows the original's samples.";
 
+    public const string StatLostSamples = "The samples of the original audio that are not restored: those of cut MP3 frames and, in a cut stream, those past its last MP3 frame. The share beside the count is of Samples, the original's, not of Coded Samples.";
+
     public const string StatDuration = "The playing time of the original audio.";
 
     public const string StatLowestRatio = "The lowest compression ratio of any unit that has both an MP3 frame and a lossless frame.";

@@ -54,7 +54,7 @@ Back to the [index of the folders](../../README.md).
   - Alongside: [manifest](external-nero-rom-mp3pro-cbr18-mono.expected.json), [report](external-nero-rom-mp3pro-cbr18-mono.report.json), [decode golden](external-nero-rom-mp3pro-cbr18-mono.decode.json), [provenance](external-nero-rom-mp3pro-cbr18-mono.provenance.json).
 - [`external-nero-rom-mp3pro-cbr64.mp3`](external-nero-rom-mp3pro-cbr64.mp3): MPEG audio; encoder: Nero Burning ROM 2026 (28.0.1.7), Extras > Encode Files, MP3 and mp3PRO output.
   - What ffprobe reads of the file (crosscheck_sample_kit_fixtures.py recomputes it and adds MediaInfo's reading).
-  - Alongside: [manifest](external-nero-rom-mp3pro-cbr64.expected.json), [report](external-nero-rom-mp3pro-cbr64.report.json), [decode golden](external-nero-rom-mp3pro-cbr64.decode.json), [provenance](external-nero-rom-mp3pro-cbr64.provenance.json).
+  - Alongside: [manifest](external-nero-rom-mp3pro-cbr64.expected.json), [report](external-nero-rom-mp3pro-cbr64.report.json), [decode golden](external-nero-rom-mp3pro-cbr64.decode.json), [measurements](external-nero-rom-mp3pro-cbr64.measure.json), [provenance](external-nero-rom-mp3pro-cbr64.provenance.json).
 - [`external-nero-rom-mp3pro-mono-cbr32.mp3`](external-nero-rom-mp3pro-mono-cbr32.mp3): MPEG audio; encoder: Nero Burning ROM 2026 (28.0.1.7), Extras > Encode Files, MP3 and mp3PRO output.
   - What ffprobe reads of the file (crosscheck_sample_kit_fixtures.py recomputes it and adds MediaInfo's reading).
   - Alongside: [manifest](external-nero-rom-mp3pro-mono-cbr32.expected.json), [report](external-nero-rom-mp3pro-mono-cbr32.report.json), [decode golden](external-nero-rom-mp3pro-mono-cbr32.decode.json), [provenance](external-nero-rom-mp3pro-mono-cbr32.provenance.json).

@@ -284,7 +284,7 @@ public sealed partial class MpegAudioParser
         long length = node.Length;
         if (stream.LostSamples > 0)
         {
-            node.Add(new Node("Lost Samples", start, length, NodeValue.Integer(stream.LostSamples))
+            node.Add(new Node("Lost Samples", start, length, StreamInfo.LostSamplesValue(stream.LostSamples, stream.Samples, stream.SampleRate, null))
             {
                 Description = StreamInfo.LostSamplesDescription,
                 Topic = Topics.SamplesAndLostSamples,

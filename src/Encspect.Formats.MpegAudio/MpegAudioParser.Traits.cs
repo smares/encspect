@@ -24,7 +24,7 @@ public sealed partial class MpegAudioParser
     // the rule too, kept in step with docs/formats/mpeg-audio.md by TraitLookalikeTests.
     internal static readonly IReadOnlyDictionary<string, string> TraitLookalikes = new Dictionary<string, string>(StringComparer.Ordinal)
     {
-        ["Fraunhofer"] = "Encspect's test file of Uzura3 0.4b (MPEG-1 at 48 kHz, with mixed blocks) matches these habits too",
+        ["Fraunhofer"] = "Encspect's test files of Uzura3 0.4b (MPEG-1 at 48 kHz, with mixed blocks) and FLAME (MPEG-1 at 44.1 kHz, 64 and 128 kbit/s CBR) match these habits too",
     };
 
     private sealed record TraitRule(string Name, string Evidence);

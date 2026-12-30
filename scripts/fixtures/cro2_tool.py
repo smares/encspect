@@ -16,7 +16,7 @@ import downloads
 VERSION = "0.5.0"
 ARCHIVE = f"cro2-{VERSION}.crate"
 SHA256 = "ee4aaa464428542789383391867d5c60a45461db13c663d3ae64c29a30aa894f"
-ADDRESSES = [f"https://static.crates.io/crates/cro2/{ARCHIVE}"]
+ADDRESSES = [f"https://static.crates.io/crates/cro2/{ARCHIVE}", downloads.private(f"mirrors/tools/encoders/{ARCHIVE}")]
 
 
 def build():

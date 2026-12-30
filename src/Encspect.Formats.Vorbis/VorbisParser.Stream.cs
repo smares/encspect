@@ -905,6 +905,7 @@ public sealed partial class VorbisParser
                     ChannelLayout = VorbisParser.Speakers(id.Channels),
                     Samples = samples,
                     LostSamples = HasTime ? _lost : 0,
+                    CodedSamples = HasTime ? _decoded : 0,
                     StartOffset = _firstOffset,
                     Duration = HasTime ? samples / (double)Rate : 0,
                     AverageBitrate = HasTime && _wholeDecoded > 0 ? _bytes * 8.0 * Rate / _wholeDecoded / 1000 : null,

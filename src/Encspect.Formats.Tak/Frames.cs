@@ -394,8 +394,9 @@ internal static class FrameWalker
         f.SkippedRuns++;
         f.HasGap = true;
         Records records = s.Records;
+        long framesBefore = f.Frames + f.CutFrames;
         s.Findings.Add(Severity.Warning, "tak.data-skipped", NodeAt(s, index, i => FrameNodes.Entry(records, i)), count =>
-            $"{Counts.Of(length, "byte", "bytes")} at 0x{offset:X} {Counts.Agree(length, "holds", "hold")} no frame whose header CRC-24 holds{(count > 1 ? $", and {Counts.Of(count - 1, "more such stretch", "more such stretches")} {Counts.Agree(count - 1, "does", "do")}" : string.Empty)}; frames are found again after {(length == 1 ? "it" : "them")}.");
+            $"{Counts.Of(length, "byte", "bytes")} at 0x{offset:X} {Counts.Agree(length, "holds", "hold")} no frame whose header CRC-24 holds{(count > 1 ? $", and {Counts.Of(count - 1, "more such stretch", "more such stretches")} {Counts.Agree(count - 1, "does", "do")}" : string.Empty)}; {(f.Frames + f.CutFrames > framesBefore ? "frames are found again after" : "no frame follows")} {(length == 1 && count == 1 ? "it" : "them")}.");
     }
 
     private static void AddFrame(State s, ByteReader reader, Entry entry, FrameHeader header, long samples, bool isNumberWrong, bool isFirst, long expected)

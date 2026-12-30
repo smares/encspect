@@ -6,15 +6,15 @@ MPEG audio.
 
 Scripts of `scripts/fixtures` that write this folder (docs/development.md): `make_extension_fixtures.py`, `make_mpeg_fixtures.py`, `make_layer2_fixtures.py`, `make_layer3_fixtures.py`, `make_layer3_derived_fixtures.py`, `make_mp3pro_fixtures.py`, `mp3pro_elements.py`, `import_mp3pro_encodes.py`, `make_mp3_surround_fixtures.py`, `import_mp3hd_encodes.py`, `make_plusv_fixtures.py`, `plusv_blocks.py`, `make_vbr_fixtures.py`, `make_stats_fixtures.py`, `make_emphasis_fixtures.py`, `make_external_mpeg_fixtures.py`, `make_dcc_studio_fixtures.py`.
 
-- Fixtures: 273.
-- With a manifest: 273, of which without a description: 0.
+- Fixtures: 279.
+- With a manifest: 279, of which without a description: 0.
 - Without a manifest: 0.
 
 Subfolders: [`damaged-units`](damaged-units/README.md), [`emphasis`](emphasis/README.md), [`extension`](extension/README.md), [`layer2`](layer2/README.md), [`layer3`](layer3/README.md), [`mp3-combinations`](mp3-combinations/README.md), [`mp3-surround`](mp3-surround/README.md), [`mp3hd`](mp3hd/README.md), [`mp3pro`](mp3pro/README.md), [`mp3v`](mp3v/README.md), [`music`](music/README.md), [`sample-kit`](sample-kit/README.md), [`stats`](stats/README.md), [`vbr`](vbr/README.md).
 
 Back to the [index of the folders](../README.md).
 
-## Written by an encoder (202)
+## Written by an encoder (208)
 
 - [`external-8hz-48k.mp3`](external-8hz-48k.mp3): MPEG audio; encoder: `8hz-mp3 -b 160`.
   - 8hz-mp3 -b 160 on 2 s of tones, noise with clicks and a chord, 48000 Hz, 2 channels.
@@ -157,6 +157,12 @@ Back to the [index of the folders](../README.md).
 - [`external-fhg-surround-vbr-ofl.mp3`](external-fhg-surround-vbr-ofl.mp3): MPEG audio; encoder: `mp3sEncoder -br 0 -m 2 -vbri -ofl`.
   - mp3sEncoder -br 0 -m 2 -vbri -ofl on 0.5 s of a 5.1 tone of 440/660/550/60/330/880 Hz, 44100 Hz, 6 channels.
   - Alongside: [manifest](external-fhg-surround-vbr-ofl.expected.json), [report](external-fhg-surround-vbr-ofl.report.json), [decode golden](external-fhg-surround-vbr-ofl.decode.json).
+- [`external-flame-cbr128.mp3`](external-flame-cbr128.mp3): MPEG audio; encoder: `flame --silent --cbr -b 128`.
+  - flame --silent --cbr -b 128 on 0.5 s of a quiet 440/660 Hz tone with a click every 50 ms, 44100 Hz, 2 channels.
+  - Alongside: [manifest](external-flame-cbr128.expected.json), [report](external-flame-cbr128.report.json), [decode golden](external-flame-cbr128.decode.json).
+- [`external-flame-cbr64.mp3`](external-flame-cbr64.mp3): MPEG audio; encoder: `flame --silent --cbr -b 64`.
+  - flame --silent --cbr -b 64 on 1 s of tones and noise with clicks, 44100 Hz, 2 channels.
+  - Alongside: [manifest](external-flame-cbr64.expected.json), [report](external-flame-cbr64.report.json), [decode golden](external-flame-cbr64.decode.json).
 - [`external-gogo-cbr.mp3`](external-gogo-cbr.mp3): MPEG audio; encoder: `gogo -b 128`.
   - gogo -b 128 on 2 s of tones, noise with clicks and a chord, 44100 Hz, 2 channels.
   - Alongside: [manifest](external-gogo-cbr.expected.json), [report](external-gogo-cbr.report.json), [decode golden](external-gogo-cbr.decode.json).
@@ -490,6 +496,12 @@ Back to the [index of the folders](../README.md).
 - [`external-lame40-vbr.mp3`](external-lame40-vbr.mp3): MPEG audio; encoder: `lame-4.0 --quiet -V 2`.
   - lame-4.0 --quiet -V 2 on 2 s of tones, noise with clicks and a chord, 44100 Hz, 2 channels.
   - Alongside: [manifest](external-lame40-vbr.expected.json), [report](external-lame40-vbr.report.json), [decode golden](external-lame40-vbr.decode.json).
+- [`external-lame41-cbr128.mp3`](external-lame41-cbr128.mp3): MPEG audio; encoder: `lame-4.1 --silent --cbr -b 128`.
+  - lame-4.1 --silent --cbr -b 128 on 0.5 s of a quiet 440/660 Hz tone with a click every 50 ms, 44100 Hz, 2 channels.
+  - Alongside: [manifest](external-lame41-cbr128.expected.json), [report](external-lame41-cbr128.report.json), [decode golden](external-lame41-cbr128.decode.json).
+- [`external-lame41-cbr64.mp3`](external-lame41-cbr64.mp3): MPEG audio; encoder: `lame-4.1 --silent --cbr -b 64`.
+  - lame-4.1 --silent --cbr -b 64 on 1 s of tones and noise with clicks, 44100 Hz, 2 channels.
+  - Alongside: [manifest](external-lame41-cbr64.expected.json), [report](external-lame41-cbr64.report.json), [decode golden](external-lame41-cbr64.decode.json).
 - [`external-m3e-48k.mp3`](external-m3e-48k.mp3): MPEG audio; encoder: `m3ec -b 160`.
   - m3ec -b 160 on 2 s of tones, noise with clicks and a chord, 48000 Hz, 2 channels.
   - Alongside: [manifest](external-m3e-48k.expected.json), [report](external-m3e-48k.report.json), [decode golden](external-m3e-48k.decode.json).
@@ -604,6 +616,12 @@ Back to the [index of the folders](../README.md).
 - [`external-uzura-short-and-mixed-clicks.mp3`](external-uzura-short-and-mixed-clicks.mp3): MPEG audio; encoder: `uzura3 -sm`.
   - uzura3 -sm on 0.5 s of a quiet 440/660 Hz tone with a click every 50 ms, 44100 Hz, 2 channels.
   - Alongside: [manifest](external-uzura-short-and-mixed-clicks.expected.json), [report](external-uzura-short-and-mixed-clicks.report.json), [decode golden](external-uzura-short-and-mixed-clicks.decode.json).
+- [`external-uzura1-layer1-crc.mp1`](external-uzura1-layer1-crc.mp1): MPEG audio Layer I; encoder: `uzura1 -b 14 -crc -c -o`.
+  - uzura1 -b 14 -crc -c -o on 0.5 s of a quiet 440/660 Hz tone with a click every 50 ms, 44100 Hz, 2 channels.
+  - Alongside: [manifest](external-uzura1-layer1-crc.expected.json), [report](external-uzura1-layer1-crc.report.json), [decode golden](external-uzura1-layer1-crc.decode.json).
+- [`external-uzura1-layer1-stereo.mp1`](external-uzura1-layer1-stereo.mp1): MPEG audio Layer I; encoder: `uzura1 -b 8`.
+  - uzura1 -b 8 on 1 s of tones and noise with clicks, 44100 Hz, 2 channels.
+  - Alongside: [manifest](external-uzura1-layer1-stereo.expected.json), [report](external-uzura1-layer1-stereo.report.json), [decode golden](external-uzura1-layer1-stereo.decode.json).
 - [`external-xing-joint.mp3`](external-xing-joint.mp3): MPEG audio; encoder: `tompg -L3 -B64 -M1`.
   - tompg -L3 -B64 -M1 on 2 s of tones, noise with clicks and a chord, 44100 Hz, 2 channels.
   - Alongside: [manifest](external-xing-joint.expected.json), [report](external-xing-joint.report.json), [decode golden](external-xing-joint.decode.json), [measurements](external-xing-joint.measure.json).

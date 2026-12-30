@@ -118,6 +118,8 @@ def damage():
          join(frames[0], with_crc16(flip(frames[1], remainder - spans[1][0] * 8)), *frames[2:]), flac_test=False)
     case("md5-mismatch-stored", "The MD5 in STREAMINFO differs from the audio's by one bit; every frame is intact.", base[:26] + bytes([base[26] ^ 1]) + base[27:], flac_test=False)
     case("md5-zero", "STREAMINFO's MD5 is 0, which means not known: the CRC-16 of every frame, with no frame missing, verifies the stream.", md5_zero(base), flac_test=True)
+    case("channel-code-reserved", "The third frame's header states the reserved channel assignment code 11, with its CRC-8 and CRC-16 computed over it, so the frame is not one and its bytes are skipped.",
+         join(*frames[:2], reheader(frames[2], channel_code=11), *frames[3:]), flac_test=False)
     cut_after = join(*frames[:4])
     case("cut-after-frame", "The file ends after the fourth frame, so STREAMINFO counts two frames more than it holds; every CRC-16 holds.", cut_after, flac_test=False)
     case("md5-zero-cut-after-frame", "As cut-after-frame, with an MD5 of 0: every CRC holds and nothing is compared, yet the stream is not verified, as frames are missing.", md5_zero(cut_after), flac_test=None)

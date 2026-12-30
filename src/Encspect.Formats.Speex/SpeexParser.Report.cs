@@ -165,7 +165,7 @@ public sealed partial class SpeexParser
                 Add("Samples", NodeValue.Integer(samples, "samples", "sample"), Explain.Samples, Topics.GranulePosition);
                 if (_lost > 0)
                 {
-                    Add("Lost Samples", NodeValue.Integer(_lost, "samples", "sample"), StreamInfo.LostSamplesDescription, StreamInfo.LostSamplesTopic);
+                    Add("Lost Samples", StreamInfo.LostSamplesValue(_lost, _coded, Rate), StreamInfo.LostSamplesDescription, StreamInfo.LostSamplesTopic);
                 }
 
                 Add("Duration", NodeValue.Decimal(samples / (double)Rate, 3, "s"), Explain.Duration);
@@ -214,6 +214,7 @@ public sealed partial class SpeexParser
             }
 
             AddCodingStatistics(node);
+            AddBandwidthStatistics(node);
 
             return distribution;
         }

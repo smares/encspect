@@ -5,8 +5,9 @@ names them by.
 
 The old oggenc builds for Windows are gone from Rarewares (its pages keep libvorbis 1.3.7 builds
 only) and neither Xiph's download server nor the Wayback Machine could be reached when this was
-written, so the releases are built from source: REPOSITORY is cloned and TAGS pins each tag by its
-commit, which decides what is built, like the aoTuV rebuilds in aotuv_tool.py.
+written, so the releases are built from source: TAGS pins each tag of REPOSITORY by its
+commit, which decides what is built, like the aoTuV rebuilds in aotuv_tool.py. Where the repository
+no longer serves a commit, it comes from a git bundle in the private repository (downloads.fetch_commit).
 
     python3 xiph_tool.py --vendors   prints each release's vendor string (lib/info.c) and checks
                                      that the analyzer's table (VorbisParser.Report.cs) lists it
@@ -25,6 +26,9 @@ import subprocess
 import sys
 import tempfile
 
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
+import downloads  # noqa: E402
+
 ROOT = pathlib.Path(__file__).resolve().parents[2]
 CACHE = ROOT / ".cache" / "encoders"
 
@@ -41,28 +45,34 @@ TAGS = {
     "1.2.3": ("v1.2.3", "d701313fc8b102737e5fdd3fdd4ec6b5b6410211"),
 }
 
+# The SHA-256 of each tag's copy in the private repository, a git bundle of its commit.
+BUNDLES = {
+    "v1.0.0": "92dbcd0ed6e4187b6ec7caf3783ee8e14875c77dea5d45469d3d75a1f108c6b1",
+    "v1.0.1": "d36708c2c04dcf24ac30b89eaf4ff6ba756941482c3902e6fe0f94ef374e17ea",
+    "v1.1.0": "7bb12840d68303ca2786c777c4fe23bf0c6213f71d05eef2891104a7b2e573af",
+    "v1.1.2": "6af0037ce41eaa814f4071234ad924676aa62f15c6bedf7e8a4e394265e284c7",
+    "v1.2.0": "7f6070fcf881d9097ec80c259e9b62493deecd3214a60b17b0ff7cd5452ddcdd",
+    "v1.2.2": "de6ca655e9c3d1ada6283e34136818a37d7096968ff811ceece2ef750a29beaa",
+    "v1.2.3": "3b2439f7b9eefa37e2d2db4d8c0dc6817413c68e9af7eb0d7a9ee0fbc5bad3c7",
+}
+
 VENDOR = re.compile(r'"(Xiph\.Org libVorbis I [^"]*)"')
 SHIM = 'const char *vorbis_version_string(void) { return "Xiph.Org libVorbis (version string shim)"; }\n'
 
 
-def checkout(release):
-    """The tree of a release, checked out at its pinned commit in .cache/encoders."""
+def pin(release):
     tag, commit = TAGS[release]
-    repository = CACHE / "vorbis-xiph"
-    if not repository.exists():
-        CACHE.mkdir(parents=True, exist_ok=True)
-        subprocess.run(["git", "clone", "-q", "--no-checkout", REPOSITORY, str(repository)], check=True)
-    git = ["git", "-C", str(repository)]
-    named = subprocess.run([*git, "rev-parse", "-q", "--verify", f"{tag}^{{commit}}"], capture_output=True, text=True).stdout.strip()
-    if not named:
-        # An older clone lacks the tag.
-        subprocess.run([*git, "fetch", "-q", "--tags", "origin"], check=True)
-        named = subprocess.run([*git, "rev-parse", f"{tag}^{{commit}}"], capture_output=True, text=True, check=True).stdout.strip()
-    if named != commit:
-        raise SystemExit(f"The tag {tag} is commit {named}, not the pinned {commit}")
-    directory = CACHE / f"vorbis-xiph-{commit[:12]}"
-    if not directory.exists():
-        subprocess.run([*git, "worktree", "add", "-q", "--detach", str(directory), commit], check=True)
+    return downloads.pin("encoders", f"vorbis-{tag}", REPOSITORY, commit, BUNDLES[tag])
+
+
+def pins():
+    return [pin(release) for release in TAGS]
+
+
+def checkout(release):
+    """The tree of a release at its pinned commit, in .cache/encoders."""
+    directory = CACHE / f"vorbis-xiph-{TAGS[release][1][:12]}"
+    pin(release).fetch(directory)
     return directory
 
 

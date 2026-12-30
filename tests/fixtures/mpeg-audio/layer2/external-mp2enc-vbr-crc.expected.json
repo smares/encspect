@@ -1,0 +1,10051 @@
+{
+ "description": "mp2enc -v 3 -e -c on 0.5 s of a quiet 440/660 Hz tone with a click every 50 ms, 44100 Hz, 2 channels.",
+ "crosscheck": true,
+ "encoder": {
+  "command": [
+   "mp2enc",
+   "-v",
+   "3",
+   "-e",
+   "-c"
+  ],
+  "version": "1",
+  "layer": 2,
+  "sample_rate": 44100,
+  "channel_mode": "Stereo",
+  "bitrate": null,
+  "info_frame": false,
+  "protected": true,
+  "program": "CDex mp2enc 0.10 under Wine: mp2enc.exe (SHA-256 fb7a52d35344a9d9f8b3a5c973f16fd4f85569222338b03048ab8093d0580783) from mp2enc.zip of rarewares.org (SHA-256 b2314df0527dd722ee17cf71ba8c3ea49a0e320cca296632df9aa8ead343f6bf)",
+  "signal": "clicks"
+ },
+ "ffprobe_packets": [
+  [
+   0,
+   1253
+  ],
+  [
+   1253,
+   1044
+  ],
+  [
+   2297,
+   1253
+  ],
+  [
+   3550,
+   1044
+  ],
+  [
+   4594,
+   1253
+  ],
+  [
+   5847,
+   1253
+  ],
+  [
+   7100,
+   1253
+  ],
+  [
+   8353,
+   1253
+  ],
+  [
+   9606,
+   1044
+  ],
+  [
+   10650,
+   1253
+  ],
+  [
+   11903,
+   626
+  ],
+  [
+   12529,
+   1253
+  ],
+  [
+   13782,
+   626
+  ],
+  [
+   14408,
+   1253
+  ],
+  [
+   15661,
+   626
+  ],
+  [
+   16287,
+   1253
+  ],
+  [
+   17540,
+   626
+  ],
+  [
+   18166,
+   1253
+  ],
+  [
+   19419,
+   626
+  ],
+  [
+   20045,
+   835
+  ]
+ ],
+ "findings": [],
+ "minimp3_side_info": [
+  {
+   "offset": 0,
+   "layer": 2,
+   "bands": 30,
+   "bound": 30,
+   "scale_info_bits": 1146,
+   "subbands": [
+    [
+     {
+      "class": 11,
+      "scfsi": 3,
+      "scalefactors": [
+       "0x1.42b286p-14",
+       "0x1.42b286p-17",
+       "0x1.42b286p-17"
+      ]
+     },
+     {
+      "class": 12,
+      "scfsi": 3,
+      "scalefactors": [
+       "0x1.001002p-15",
+       "0x1.429e5ap-18",
+       "0x1.429e5ap-18"
+      ]
+     }
+    ],
+    [
+     {
+      "class": 7,
+      "scfsi": 0,
+      "scalefactors": [
+       "0x1.99931p-10",
+       "0x1.99931p-18",
+       "0x1.020408p-19"
+      ]
+     },
+     {
+      "class": 9,
+      "scfsi": 3,
+      "scalefactors": [
+       "0x1.972b8p-12",
+       "0x1.972b8p-16",
+       "0x1.972b8p-16"
+      ]
+     }
+    ],
+    [
+     {
+      "class": 5,
+      "scfsi": 0,
+      "scalefactors": [
+       "0x1.08421p-8",
+       "0x1.08421p-14",
+       "0x1.4cf1bep-23"
+      ]
+     },
+     {
+      "class": 5,
+      "scfsi": 0,
+      "scalefactors": [
+       "0x1.08421p-8",
+       "0x1.08421p-14",
+       "0x1.a37bc8p-23"
+      ]
+     }
+    ],
+    [
+     {
+      "class": 6,
+      "scfsi": 0,
+      "scalefactors": [
+       "0x1.041042p-9",
+       "0x1.9cd336p-16",
+       "0x1.041042p-23"
+      ]
+     },
+     {
+      "class": 5,
+      "scfsi": 0,
+      "scalefactors": [
+       "0x1.08421p-8",
+       "0x1.a37bc8p-15",
+       "0x1.a37bc8p-24"
+      ]
+     }
+    ],
+    [
+     {
+      "class": 6,
+      "scfsi": 0,
+      "scalefactors": [
+       "0x1.041042p-9",
+       "0x1.9cd336p-18",
+       "0x1.47a8d4p-24"
+      ]
+     },
+     {
+      "class": 6,
+      "scfsi": 0,
+      "scalefactors": [
+       "0x1.041042p-9",
+       "0x1.9cd336p-18",
+       "0x1.041042p-23"
+      ]
+     }
+    ],
+    [
+     {
+      "class": 6,
+      "scfsi": 0,
+      "scalefactors": [
+       "0x1.9cd336p-11",
+       "0x1.041042p-16",
+       "0x1.9cd336p-24"
+      ]
+     },
+     {
+      "class": 6,
+      "scfsi": 0,
+      "scalefactors": [
+       "0x1.9cd336p-11",
+       "0x1.041042p-16",
+       "0x1.47a8d4p-25"
+      ]
+     }
+    ],
+    [
+     {
+      "class": 6,
+      "scfsi": 0,
+      "scalefactors": [
+       "0x1.9cd336p-11",
+       "0x1.47a8d4p-17",
+       "0x1.47a8d4p-25"
+      ]
+     },
+     {
+      "class": 6,
+      "scfsi": 0,
+      "scalefactors": [
+       "0x1.9cd336p-11",
+       "0x1.47a8d4p-17",
+       "0x1.9cd336p-25"
+      ]
+     }
+    ],
+    [
+     {
+      "class": 5,
+      "scfsi": 0,
+      "scalefactors": [
+       "0x1.a37bc8p-12",
+       "0x1.4cf1bep-18",
+       "0x1.a37bc8p-24"
+      ]
+     },
+     {
+      "class": 5,
+      "scfsi": 0,
+      "scalefactors": [
+       "0x1.a37bc8p-12",
+       "0x1.4cf1bep-18",
+       "0x1.4cf1bep-23"
+      ]
+     }
+    ],
+    [
+     {
+      "class": 5,
+      "scfsi": 0,
+      "scalefactors": [
+       "0x1.08421p-12",
+       "0x1.a37bc8p-19",
+       "0x1.08421p-23"
+      ]
+     },
+     {
+      "class": 5,
+      "scfsi": 0,
+      "scalefactors": [
+       "0x1.08421p-12",
+       "0x1.a37bc8p-19",
+       "0x1.a37bc8p-23"
+      ]
+     }
+    ],
+    [
+     {
+      "class": 5,
+      "scfsi": 0,
+      "scalefactors": [
+       "0x1.08421p-10",
+       "0x1.a37bc8p-19",
+       "0x1.08421p-23"
+      ]
+     },
+     {
+      "class": 5,
+      "scfsi": 0,
+      "scalefactors": [
+       "0x1.08421p-10",
+       "0x1.a37bc8p-19",
+       "0x1.a37bc8p-24"
+      ]
+     }
+    ],
+    [
+     {
+      "class": 5,
+      "scfsi": 0,
+      "scalefactors": [
+       "0x1.08421p-10",
+       "0x1.a37bc8p-17",
+       "0x1.08421p-23"
+      ]
+     },
+     {
+      "class": 5,
+      "scfsi": 0,
+      "scalefactors": [
+       "0x1.08421p-10",
+       "0x1.a37bc8p-17",
+       "0x1.4cf1bep-23"
+      ]
+     }
+    ],
+    [
+     {
+      "class": 5,
+      "scfsi": 0,
+      "scalefactors": [
+       "0x1.08421p-10",
+       "0x1.08421p-16",
+       "0x1.4cf1bep-24"
+      ]
+     },
+     {
+      "class": 5,
+      "scfsi": 0,
+      "scalefactors": [
+       "0x1.08421p-10",
+       "0x1.08421p-16",
+       "0x1.a37bc8p-24"
+      ]
+     }
+    ],
+    [
+     {
+      "class": 5,
+      "scfsi": 0,
+      "scalefactors": [
+       "0x1.a37bc8p-10",
+       "0x1.4cf1bep-18",
+       "0x1.08421p-23"
+      ]
+     },
+     {
+      "class": 5,
+      "scfsi": 0,
+      "scalefactors": [
+       "0x1.a37bc8p-10",
+       "0x1.4cf1bep-18",
+       "0x1.08421p-23"
+      ]
+     }
+    ],
+    [
+     {
+      "class": 5,
+      "scfsi": 0,
+      "scalefactors": [
+       "0x1.4cf1bep-11",
+       "0x1.4cf1bep-17",
+       "0x1.4cf1bep-23"
+      ]
+     },
+     {
+      "class": 5,
+      "scfsi": 0,
+      "scalefactors": [
+       "0x1.4cf1bep-11",
+       "0x1.4cf1bep-17",
+       "0x1.08421p-23"
+      ]
+     }
+    ],
+    [
+     {
+      "class": 5,
+      "scfsi": 0,
+      "scalefactors": [
+       "0x1.08421p-11",
+       "0x1.4cf1bep-17",
+       "0x1.08421p-23"
+      ]
+     },
+     {
+      "class": 5,
+      "scfsi": 0,
+      "scalefactors": [
+       "0x1.08421p-11",
+       "0x1.4cf1bep-17",
+       "0x1.a37bc8p-24"
+      ]
+     }
+    ],
+    [
+     {
+      "class": 4,
+      "scfsi": 0,
+      "scalefactors": [
+       "0x1.111112p-11",
+       "0x1.111112p-17",
+       "0x1.b1776p-23"
+      ]
+     },
+     {
+      "class": 4,
+      "scfsi": 0,
+      "scalefactors": [
+       "0x1.111112p-11",
+       "0x1.111112p-17",
+       "0x1.580adep-22"
+      ]
+     }
+    ],
+    [
+     {
+      "class": 4,
+      "scfsi": 0,
+      "scalefactors": [
+       "0x1.580adep-12",
+       "0x1.111112p-17",
+       "0x1.b1776p-23"
+      ]
+     },
+     {
+      "class": 4,
+      "scfsi": 0,
+      "scalefactors": [
+       "0x1.580adep-12",
+       "0x1.b1776p-18",
+       "0x1.b1776p-22"
+      ]
+     }
+    ],
+    [
+     {
+      "class": 5,
+      "scfsi": 0,
+      "scalefactors": [
+       "0x1.08421p-11",
+       "0x1.a37bc8p-20",
+       "0x1.a37bc8p-23"
+      ]
+     },
+     {
+      "class": 5,
+      "scfsi": 0,
+      "scalefactors": [
+       "0x1.08421p-11",
+       "0x1.a37bc8p-20",
+       "0x1.a37bc8p-24"
+      ]
+     }
+    ],
+    [
+     {
+      "class": 5,
+      "scfsi": 0,
+      "scalefactors": [
+       "0x1.a37bc8p-11",
+       "0x1.a37bc8p-18",
+       "0x1.4cf1bep-24"
+      ]
+     },
+     {
+      "class": 5,
+      "scfsi": 0,
+      "scalefactors": [
+       "0x1.a37bc8p-11",
+       "0x1.a37bc8p-18",
+       "0x1.08421p-24"
+      ]
+     }
+    ],
+    [
+     {
+      "class": 5,
+      "scfsi": 0,
+      "scalefactors": [
+       "0x1.4cf1bep-11",
+       "0x1.a37bc8p-17",
+       "0x1.4cf1bep-24"
+      ]
+     },
+     {
+      "class": 5,
+      "scfsi": 0,
+      "scalefactors": [
+       "0x1.4cf1bep-11",
+       "0x1.a37bc8p-17",
+       "0x1.08421p-23"
+      ]
+     }
+    ],
+    [
+     {
+      "class": 5,
+      "scfsi": 0,
+      "scalefactors": [
+       "0x1.08421p-10",
+       "0x1.4cf1bep-18",
+       "0x1.08421p-23"
+      ]
+     },
+     {
+      "class": 5,
+      "scfsi": 0,
+      "scalefactors": [
+       "0x1.08421p-10",
+       "0x1.a37bc8p-18",
+       "0x1.08421p-23"
+      ]
+     }
+    ],
+    [
+     {
+      "class": 19,
+      "scfsi": 0,
+      "scalefactors": [
+       "0x1.1eb3b8p-9",
+       "0x1.c71c72p-17",
+       "0x1.6938dp-22"
+      ]
+     },
+     {
+      "class": 19,
+      "scfsi": 0,
+      "scalefactors": [
+       "0x1.1eb3b8p-9",
+       "0x1.c71c72p-17",
+       "0x1.6938dp-22"
+      ]
+     }
+    ],
+    [
+     {
+      "class": 17,
+      "scfsi": 0,
+      "scalefactors": [
+       "0x1.0eea9cp-8",
+       "0x1.0eea9cp-14",
+       "0x1.555556p-20"
+      ]
+     },
+     {
+      "class": 17,
+      "scfsi": 0,
+      "scalefactors": [
+       "0x1.0eea9cp-8",
+       "0x1.0eea9cp-14",
+       "0x1.ae0d96p-20"
+      ]
+     }
+    ],
+    [
+     {
+      "class": 0
+     },
+     {
+      "class": 0
+     }
+    ],
+    [
+     {
+      "class": 0
+     },
+     {
+      "class": 0
+     }
+    ],
+    [
+     {
+      "class": 0
+     },
+     {
+      "class": 0
+     }
+    ],
+    [
+     {
+      "class": 0
+     },
+     {
+      "class": 0
+     }
+    ],
+    [
+     {
+      "class": 17,
+      "scfsi": 0,
+      "scalefactors": [
+       "0x1.555556p-8",
+       "0x1.ae0d96p-14",
+       "0x1.555556p-20"
+      ]
+     },
+     {
+      "class": 17,
+      "scfsi": 0,
+      "scalefactors": [
+       "0x1.555556p-8",
+       "0x1.ae0d96p-14",
+       "0x1.0eea9cp-20"
+      ]
+     }
+    ],
+    [
+     {
+      "class": 0
+     },
+     {
+      "class": 0
+     }
+    ],
+    [
+     {
+      "class": 0
+     },
+     {
+      "class": 0
+     }
+    ]
+   ]
+  },
+  {
+   "offset": 1253,
+   "layer": 2,
+   "bands": 30,
+   "bound": 30,
+   "scale_info_bits": 860,
+   "subbands": [
+    [
+     {
+      "class": 11,
+      "scfsi": 2,
+      "scalefactors": [
+       "0x1.42b286p-17",
+       "0x1.42b286p-17",
+       "0x1.42b286p-17"
+      ]
+     },
+     {
+      "class": 12,
+      "scfsi": 2,
+      "scalefactors": [
+       "0x1.001002p-18",
+       "0x1.001002p-18",
+       "0x1.001002p-18"
+      ]
+     }
+    ],
+    [
+     {
+      "class": 6,
+      "scfsi": 1,
+      "scalefactors": [
+       "0x1.041042p-18",
+       "0x1.041042p-18",
+       "0x1.9cd336p-17"
+      ]
+     },
+     {
+      "class": 10,
+      "scfsi": 2,
+      "scalefactors": [
+       "0x1.96c59cp-17",
+       "0x1.96c59cp-17",
+       "0x1.96c59cp-17"
+      ]
+     }
+    ],
+    [
+     {
+      "class": 5,
+      "scfsi": 1,
+      "scalefactors": [
+       "0x1.a37bc8p-23",
+       "0x1.a37bc8p-23",
+       "0x1.a37bc8p-16"
+      ]
+     },
+     {
+      "class": 5,
+      "scfsi": 1,
+      "scalefactors": [
+       "0x1.08421p-22",
+       "0x1.08421p-22",
+       "0x1.a37bc8p-16"
+      ]
+     }
+    ],
+    [
+     {
+      "class": 6,
+      "scfsi": 0,
+      "scalefactors": [
+       "0x1.9cd336p-24",
+       "0x1.041042p-23",
+       "0x1.041042p-17"
+      ]
+     },
+     {
+      "class": 6,
+      "scfsi": 0,
+      "scalefactors": [
+       "0x1.9cd336p-24",
+       "0x1.9cd336p-25",
+       "0x1.041042p-17"
+      ]
+     }
+    ],
+    [
+     {
+      "class": 6,
+      "scfsi": 0,
+      "scalefactors": [
+       "0x1.041042p-23",
+       "0x1.9cd336p-25",
+       "0x1.47a8d4p-17"
+      ]
+     },
+     {
+      "class": 6,
+      "scfsi": 0,
+      "scalefactors": [
+       "0x1.47a8d4p-24",
+       "0x1.9cd336p-24",
+       "0x1.47a8d4p-17"
+      ]
+     }
+    ],
+    [
+     {
+      "class": 6,
+      "scfsi": 1,
+      "scalefactors": [
+       "0x1.9cd336p-24",
+       "0x1.9cd336p-24",
+       "0x1.47a8d4p-18"
+      ]
+     },
+     {
+      "class": 6,
+      "scfsi": 0,
+      "scalefactors": [
+       "0x1.47a8d4p-24",
+       "0x1.9cd336p-26",
+       "0x1.47a8d4p-18"
+      ]
+     }
+    ],
+    [
+     {
+      "class": 6,
+      "scfsi": 0,
+      "scalefactors": [
+       "0x1.041042p-24",
+       "0x1.47a8d4p-24",
+       "0x1.47a8d4p-18"
+      ]
+     },
+     {
+      "class": 6,
+      "scfsi": 1,
+      "scalefactors": [
+       "0x1.9cd336p-25",
+       "0x1.9cd336p-25",
+       "0x1.47a8d4p-18"
+      ]
+     }
+    ],
+    [
+     {
+      "class": 5,
+      "scfsi": 1,
+      "scalefactors": [
+       "0x1.a37bc8p-24",
+       "0x1.a37bc8p-24",
+       "0x1.a37bc8p-18"
+      ]
+     },
+     {
+      "class": 5,
+      "scfsi": 0,
+      "scalefactors": [
+       "0x1.08421p-23",
+       "0x1.4cf1bep-23",
+       "0x1.a37bc8p-18"
+      ]
+     }
+    ],
+    [
+     {
+      "class": 5,
+      "scfsi": 1,
+      "scalefactors": [
+       "0x1.08421p-23",
+       "0x1.08421p-23",
+       "0x1.08421p-20"
+      ]
+     },
+     {
+      "class": 5,
+      "scfsi": 0,
+      "scalefactors": [
+       "0x1.4cf1bep-23",
+       "0x1.a37bc8p-23",
+       "0x1.08421p-20"
+      ]
+     }
+    ],
+    [
+     {
+      "class": 5,
+      "scfsi": 1,
+      "scalefactors": [
+       "0x1.a37bc8p-24",
+       "0x1.a37bc8p-24",
+       "0x1.08421p-17"
+      ]
+     },
+     {
+      "class": 5,
+      "scfsi": 0,
+      "scalefactors": [
+       "0x1.a37bc8p-24",
+       "0x1.08421p-23",
+       "0x1.08421p-17"
+      ]
+     }
+    ],
+    [
+     {
+      "class": 5,
+      "scfsi": 0,
+      "scalefactors": [
+       "0x1.08421p-23",
+       "0x1.4cf1bep-23",
+       "0x1.4cf1bep-18"
+      ]
+     },
+     {
+      "class": 5,
+      "scfsi": 1,
+      "scalefactors": [
+       "0x1.08421p-23",
+       "0x1.08421p-23",
+       "0x1.4cf1bep-18"
+      ]
+     }
+    ],
+    [
+     {
+      "class": 5,
+      "scfsi": 1,
+      "scalefactors": [
+       "0x1.a37bc8p-24",
+       "0x1.a37bc8p-24",
+       "0x1.08421p-17"
+      ]
+     },
+     {
+      "class": 5,
+      "scfsi": 0,
+      "scalefactors": [
+       "0x1.a37bc8p-24",
+       "0x1.08421p-23",
+       "0x1.08421p-17"
+      ]
+     }
+    ],
+    [
+     {
+      "class": 5,
+      "scfsi": 1,
+      "scalefactors": [
+       "0x1.08421p-23",
+       "0x1.08421p-23",
+       "0x1.a37bc8p-18"
+      ]
+     },
+     {
+      "class": 5,
+      "scfsi": 1,
+      "scalefactors": [
+       "0x1.08421p-23",
+       "0x1.08421p-23",
+       "0x1.a37bc8p-18"
+      ]
+     }
+    ],
+    [
+     {
+      "class": 5,
+      "scfsi": 0,
+      "scalefactors": [
+       "0x1.4cf1bep-24",
+       "0x1.4cf1bep-23",
+       "0x1.4cf1bep-18"
+      ]
+     },
+     {
+      "class": 5,
+      "scfsi": 0,
+      "scalefactors": [
+       "0x1.a37bc8p-24",
+       "0x1.08421p-23",
+       "0x1.4cf1bep-18"
+      ]
+     }
+    ],
+    [
+     {
+      "class": 5,
+      "scfsi": 1,
+      "scalefactors": [
+       "0x1.08421p-23",
+       "0x1.08421p-23",
+       "0x1.4cf1bep-18"
+      ]
+     },
+     {
+      "class": 5,
+      "scfsi": 1,
+      "scalefactors": [
+       "0x1.a37bc8p-24",
+       "0x1.a37bc8p-24",
+       "0x1.4cf1bep-18"
+      ]
+     }
+    ],
+    [
+     {
+      "class": 19,
+      "scfsi": 1,
+      "scalefactors": [
+       "0x1.c71c72p-22",
+       "0x1.c71c72p-22",
+       "0x1.c71c72p-19"
+      ]
+     },
+     {
+      "class": 19,
+      "scfsi": 0,
+      "scalefactors": [
+       "0x1.1eb3b8p-22",
+       "0x1.1eb3b8p-21",
+       "0x1.c71c72p-19"
+      ]
+     }
+    ],
+    [
+     {
+      "class": 3,
+      "scfsi": 0,
+      "scalefactors": [
+       "0x1.709deep-22",
+       "0x1.d06d9ep-22",
+       "0x1.24924ap-16"
+      ]
+     },
+     {
+      "class": 3,
+      "scfsi": 1,
+      "scalefactors": [
+       "0x1.d06d9ep-21",
+       "0x1.d06d9ep-21",
+       "0x1.24924ap-16"
+      ]
+     }
+    ],
+    [
+     {
+      "class": 19,
+      "scfsi": 0,
+      "scalefactors": [
+       "0x1.1eb3b8p-23",
+       "0x1.6938dp-21",
+       "0x1.6938dp-17"
+      ]
+     },
+     {
+      "class": 19,
+      "scfsi": 0,
+      "scalefactors": [
+       "0x1.6938dp-22",
+       "0x1.c71c72p-22",
+       "0x1.6938dp-17"
+      ]
+     }
+    ],
+    [
+     {
+      "class": 3,
+      "scfsi": 0,
+      "scalefactors": [
+       "0x1.24924ap-21",
+       "0x1.24924ap-22",
+       "0x1.d06d9ep-17"
+      ]
+     },
+     {
+      "class": 3,
+      "scfsi": 1,
+      "scalefactors": [
+       "0x1.24924ap-21",
+       "0x1.24924ap-21",
+       "0x1.d06d9ep-17"
+      ]
+     }
+    ],
+    [
+     {
+      "class": 18,
+      "scfsi": 1,
+      "scalefactors": [
+       "0x1.020826p-21",
+       "0x1.020826p-21",
+       "0x1.020826p-15"
+      ]
+     },
+     {
+      "class": 18,
+      "scfsi": 0,
+      "scalefactors": [
+       "0x1.451988p-21",
+       "0x1.99999ap-21",
+       "0x1.020826p-15"
+      ]
+     }
+    ],
+    [
+     {
+      "class": 0
+     },
+     {
+      "class": 0
+     }
+    ],
+    [
+     {
+      "class": 0
+     },
+     {
+      "class": 0
+     }
+    ],
+    [
+     {
+      "class": 0
+     },
+     {
+      "class": 0
+     }
+    ],
+    [
+     {
+      "class": 0
+     },
+     {
+      "class": 0
+     }
+    ],
+    [
+     {
+      "class": 0
+     },
+     {
+      "class": 0
+     }
+    ],
+    [
+     {
+      "class": 0
+     },
+     {
+      "class": 0
+     }
+    ],
+    [
+     {
+      "class": 0
+     },
+     {
+      "class": 0
+     }
+    ],
+    [
+     {
+      "class": 0
+     },
+     {
+      "class": 0
+     }
+    ],
+    [
+     {
+      "class": 0
+     },
+     {
+      "class": 0
+     }
+    ],
+    [
+     {
+      "class": 0
+     },
+     {
+      "class": 0
+     }
+    ]
+   ]
+  },
+  {
+   "offset": 2297,
+   "layer": 2,
+   "bands": 30,
+   "bound": 30,
+   "scale_info_bits": 866,
+   "subbands": [
+    [
+     {
+      "class": 11,
+      "scfsi": 3,
+      "scalefactors": [
+       "0x1.002004p-14",
+       "0x1.42b286p-17",
+       "0x1.42b286p-17"
+      ]
+     },
+     {
+      "class": 12,
+      "scfsi": 3,
+      "scalefactors": [
+       "0x1.429e5ap-15",
+       "0x1.001002p-18",
+       "0x1.001002p-18"
+      ]
+     }
+    ],
+    [
+     {
+      "class": 7,
+      "scfsi": 3,
+      "scalefactors": [
+       "0x1.99931p-10",
+       "0x1.020408p-19",
+       "0x1.020408p-19"
+      ]
+     },
+     {
+      "class": 9,
+      "scfsi": 3,
+      "scalefactors": [
+       "0x1.972b8p-12",
+       "0x1.972b8p-16",
+       "0x1.972b8p-16"
+      ]
+     }
+    ],
+    [
+     {
+      "class": 5,
+      "scfsi": 3,
+      "scalefactors": [
+       "0x1.a37bc8p-9",
+       "0x1.4cf1bep-23",
+       "0x1.4cf1bep-23"
+      ]
+     },
+     {
+      "class": 5,
+      "scfsi": 3,
+      "scalefactors": [
+       "0x1.a37bc8p-9",
+       "0x1.08421p-22",
+       "0x1.08421p-22"
+      ]
+     }
+    ],
+    [
+     {
+      "class": 5,
+      "scfsi": 3,
+      "scalefactors": [
+       "0x1.4cf1bep-8",
+       "0x1.08421p-22",
+       "0x1.08421p-22"
+      ]
+     },
+     {
+      "class": 6,
+      "scfsi": 3,
+      "scalefactors": [
+       "0x1.47a8d4p-9",
+       "0x1.041042p-24",
+       "0x1.041042p-24"
+      ]
+     }
+    ],
+    [
+     {
+      "class": 6,
+      "scfsi": 3,
+      "scalefactors": [
+       "0x1.47a8d4p-10",
+       "0x1.47a8d4p-24",
+       "0x1.47a8d4p-24"
+      ]
+     },
+     {
+      "class": 6,
+      "scfsi": 3,
+      "scalefactors": [
+       "0x1.47a8d4p-10",
+       "0x1.9cd336p-24",
+       "0x1.9cd336p-24"
+      ]
+     }
+    ],
+    [
+     {
+      "class": 6,
+      "scfsi": 3,
+      "scalefactors": [
+       "0x1.9cd336p-10",
+       "0x1.9cd336p-24",
+       "0x1.9cd336p-24"
+      ]
+     },
+     {
+      "class": 6,
+      "scfsi": 3,
+      "scalefactors": [
+       "0x1.9cd336p-10",
+       "0x1.47a8d4p-24",
+       "0x1.47a8d4p-24"
+      ]
+     }
+    ],
+    [
+     {
+      "class": 6,
+      "scfsi": 3,
+      "scalefactors": [
+       "0x1.9cd336p-12",
+       "0x1.47a8d4p-24",
+       "0x1.47a8d4p-24"
+      ]
+     },
+     {
+      "class": 6,
+      "scfsi": 3,
+      "scalefactors": [
+       "0x1.9cd336p-12",
+       "0x1.9cd336p-25",
+       "0x1.9cd336p-25"
+      ]
+     }
+    ],
+    [
+     {
+      "class": 5,
+      "scfsi": 3,
+      "scalefactors": [
+       "0x1.08421p-11",
+       "0x1.a37bc8p-24",
+       "0x1.a37bc8p-24"
+      ]
+     },
+     {
+      "class": 5,
+      "scfsi": 3,
+      "scalefactors": [
+       "0x1.08421p-11",
+       "0x1.a37bc8p-24",
+       "0x1.a37bc8p-24"
+      ]
+     }
+    ],
+    [
+     {
+      "class": 5,
+      "scfsi": 0,
+      "scalefactors": [
+       "0x1.4cf1bep-12",
+       "0x1.4cf1bep-23",
+       "0x1.4cf1bep-24"
+      ]
+     },
+     {
+      "class": 5,
+      "scfsi": 3,
+      "scalefactors": [
+       "0x1.4cf1bep-12",
+       "0x1.08421p-22",
+       "0x1.08421p-22"
+      ]
+     }
+    ],
+    [
+     {
+      "class": 5,
+      "scfsi": 3,
+      "scalefactors": [
+       "0x1.08421p-10",
+       "0x1.08421p-23",
+       "0x1.08421p-23"
+      ]
+     },
+     {
+      "class": 5,
+      "scfsi": 3,
+      "scalefactors": [
+       "0x1.08421p-10",
+       "0x1.a37bc8p-24",
+       "0x1.a37bc8p-24"
+      ]
+     }
+    ],
+    [
+     {
+      "class": 5,
+      "scfsi": 3,
+      "scalefactors": [
+       "0x1.08421p-10",
+       "0x1.4cf1bep-23",
+       "0x1.4cf1bep-23"
+      ]
+     },
+     {
+      "class": 5,
+      "scfsi": 3,
+      "scalefactors": [
+       "0x1.08421p-10",
+       "0x1.4cf1bep-23",
+       "0x1.4cf1bep-23"
+      ]
+     }
+    ],
+    [
+     {
+      "class": 5,
+      "scfsi": 3,
+      "scalefactors": [
+       "0x1.08421p-10",
+       "0x1.08421p-23",
+       "0x1.08421p-23"
+      ]
+     },
+     {
+      "class": 5,
+      "scfsi": 3,
+      "scalefactors": [
+       "0x1.08421p-10",
+       "0x1.a37bc8p-24",
+       "0x1.a37bc8p-24"
+      ]
+     }
+    ],
+    [
+     {
+      "class": 16,
+      "scfsi": 3,
+      "scalefactors": [
+       "0x1.428b72p-21",
+       "0x1.428b72p-34",
+       "0x1.428b72p-34"
+      ]
+     },
+     {
+      "class": 5,
+      "scfsi": 3,
+      "scalefactors": [
+       "0x1.4cf1bep-10",
+       "0x1.08421p-23",
+       "0x1.08421p-23"
+      ]
+     }
+    ],
+    [
+     {
+      "class": 5,
+      "scfsi": 3,
+      "scalefactors": [
+       "0x1.4cf1bep-11",
+       "0x1.08421p-23",
+       "0x1.08421p-23"
+      ]
+     },
+     {
+      "class": 5,
+      "scfsi": 3,
+      "scalefactors": [
+       "0x1.4cf1bep-11",
+       "0x1.08421p-23",
+       "0x1.08421p-23"
+      ]
+     }
+    ],
+    [
+     {
+      "class": 5,
+      "scfsi": 3,
+      "scalefactors": [
+       "0x1.a37bc8p-11",
+       "0x1.4cf1bep-23",
+       "0x1.4cf1bep-23"
+      ]
+     },
+     {
+      "class": 5,
+      "scfsi": 3,
+      "scalefactors": [
+       "0x1.a37bc8p-11",
+       "0x1.4cf1bep-24",
+       "0x1.4cf1bep-24"
+      ]
+     }
+    ],
+    [
+     {
+      "class": 4,
+      "scfsi": 3,
+      "scalefactors": [
+       "0x1.580adep-12",
+       "0x1.111112p-22",
+       "0x1.111112p-22"
+      ]
+     },
+     {
+      "class": 4,
+      "scfsi": 3,
+      "scalefactors": [
+       "0x1.580adep-12",
+       "0x1.580adep-22",
+       "0x1.580adep-22"
+      ]
+     }
+    ],
+    [
+     {
+      "class": 4,
+      "scfsi": 3,
+      "scalefactors": [
+       "0x1.111112p-11",
+       "0x1.580adep-22",
+       "0x1.580adep-22"
+      ]
+     },
+     {
+      "class": 4,
+      "scfsi": 3,
+      "scalefactors": [
+       "0x1.111112p-11",
+       "0x1.b1776p-22",
+       "0x1.b1776p-22"
+      ]
+     }
+    ],
+    [
+     {
+      "class": 5,
+      "scfsi": 0,
+      "scalefactors": [
+       "0x1.a37bc8p-12",
+       "0x1.4cf1bep-24",
+       "0x1.4cf1bep-23"
+      ]
+     },
+     {
+      "class": 5,
+      "scfsi": 3,
+      "scalefactors": [
+       "0x1.a37bc8p-12",
+       "0x1.08421p-23",
+       "0x1.08421p-23"
+      ]
+     }
+    ],
+    [
+     {
+      "class": 5,
+      "scfsi": 3,
+      "scalefactors": [
+       "0x1.08421p-10",
+       "0x1.4cf1bep-23",
+       "0x1.4cf1bep-23"
+      ]
+     },
+     {
+      "class": 5,
+      "scfsi": 3,
+      "scalefactors": [
+       "0x1.08421p-10",
+       "0x1.08421p-23",
+       "0x1.08421p-23"
+      ]
+     }
+    ],
+    [
+     {
+      "class": 5,
+      "scfsi": 3,
+      "scalefactors": [
+       "0x1.08421p-11",
+       "0x1.08421p-23",
+       "0x1.08421p-23"
+      ]
+     },
+     {
+      "class": 5,
+      "scfsi": 3,
+      "scalefactors": [
+       "0x1.08421p-11",
+       "0x1.08421p-23",
+       "0x1.08421p-23"
+      ]
+     }
+    ],
+    [
+     {
+      "class": 5,
+      "scfsi": 3,
+      "scalefactors": [
+       "0x1.a37bc8p-11",
+       "0x1.a37bc8p-24",
+       "0x1.a37bc8p-24"
+      ]
+     },
+     {
+      "class": 5,
+      "scfsi": 3,
+      "scalefactors": [
+       "0x1.a37bc8p-11",
+       "0x1.08421p-23",
+       "0x1.08421p-23"
+      ]
+     }
+    ],
+    [
+     {
+      "class": 19,
+      "scfsi": 0,
+      "scalefactors": [
+       "0x1.1eb3b8p-9",
+       "0x1.6938dp-23",
+       "0x1.6938dp-22"
+      ]
+     },
+     {
+      "class": 19,
+      "scfsi": 3,
+      "scalefactors": [
+       "0x1.1eb3b8p-9",
+       "0x1.6938dp-22",
+       "0x1.6938dp-22"
+      ]
+     }
+    ],
+    [
+     {
+      "class": 17,
+      "scfsi": 3,
+      "scalefactors": [
+       "0x1.ae0d96p-9",
+       "0x1.555556p-20",
+       "0x1.555556p-20"
+      ]
+     },
+     {
+      "class": 17,
+      "scfsi": 3,
+      "scalefactors": [
+       "0x1.ae0d96p-9",
+       "0x1.0eea9cp-19",
+       "0x1.0eea9cp-19"
+      ]
+     }
+    ],
+    [
+     {
+      "class": 0
+     },
+     {
+      "class": 0
+     }
+    ],
+    [
+     {
+      "class": 0
+     },
+     {
+      "class": 0
+     }
+    ],
+    [
+     {
+      "class": 0
+     },
+     {
+      "class": 0
+     }
+    ],
+    [
+     {
+      "class": 0
+     },
+     {
+      "class": 0
+     }
+    ],
+    [
+     {
+      "class": 0
+     },
+     {
+      "class": 0
+     }
+    ],
+    [
+     {
+      "class": 0
+     },
+     {
+      "class": 0
+     }
+    ],
+    [
+     {
+      "class": 0
+     },
+     {
+      "class": 0
+     }
+    ]
+   ]
+  },
+  {
+   "offset": 3550,
+   "layer": 2,
+   "bands": 30,
+   "bound": 30,
+   "scale_info_bits": 940,
+   "subbands": [
+    [
+     {
+      "class": 10,
+      "scfsi": 2,
+      "scalefactors": [
+       "0x1.00401p-15",
+       "0x1.00401p-15",
+       "0x1.00401p-15"
+      ]
+     },
+     {
+      "class": 11,
+      "scfsi": 2,
+      "scalefactors": [
+       "0x1.002004p-17",
+       "0x1.002004p-17",
+       "0x1.002004p-17"
+      ]
+     }
+    ],
+    [
+     {
+      "class": 6,
+      "scfsi": 1,
+      "scalefactors": [
+       "0x1.041042p-18",
+       "0x1.041042p-18",
+       "0x1.041042p-12"
+      ]
+     },
+     {
+      "class": 9,
+      "scfsi": 1,
+      "scalefactors": [
+       "0x1.972b8p-16",
+       "0x1.972b8p-16",
+       "0x1.972b8p-15"
+      ]
+     }
+    ],
+    [
+     {
+      "class": 5,
+      "scfsi": 0,
+      "scalefactors": [
+       "0x1.4cf1bep-23",
+       "0x1.a37bc8p-23",
+       "0x1.a37bc8p-12"
+      ]
+     },
+     {
+      "class": 5,
+      "scfsi": 1,
+      "scalefactors": [
+       "0x1.08421p-22",
+       "0x1.08421p-22",
+       "0x1.a37bc8p-12"
+      ]
+     }
+    ],
+    [
+     {
+      "class": 5,
+      "scfsi": 0,
+      "scalefactors": [
+       "0x1.a37bc8p-23",
+       "0x1.08421p-22",
+       "0x1.a37bc8p-12"
+      ]
+     },
+     {
+      "class": 5,
+      "scfsi": 0,
+      "scalefactors": [
+       "0x1.4cf1bep-23",
+       "0x1.a37bc8p-23",
+       "0x1.a37bc8p-12"
+      ]
+     }
+    ],
+    [
+     {
+      "class": 5,
+      "scfsi": 0,
+      "scalefactors": [
+       "0x1.08421p-22",
+       "0x1.08421p-23",
+       "0x1.4cf1bep-12"
+      ]
+     },
+     {
+      "class": 5,
+      "scfsi": 1,
+      "scalefactors": [
+       "0x1.a37bc8p-23",
+       "0x1.a37bc8p-23",
+       "0x1.4cf1bep-12"
+      ]
+     }
+    ],
+    [
+     {
+      "class": 5,
+      "scfsi": 1,
+      "scalefactors": [
+       "0x1.a37bc8p-23",
+       "0x1.a37bc8p-23",
+       "0x1.a37bc8p-13"
+      ]
+     },
+     {
+      "class": 5,
+      "scfsi": 1,
+      "scalefactors": [
+       "0x1.4cf1bep-23",
+       "0x1.4cf1bep-23",
+       "0x1.a37bc8p-13"
+      ]
+     }
+    ],
+    [
+     {
+      "class": 5,
+      "scfsi": 0,
+      "scalefactors": [
+       "0x1.08421p-23",
+       "0x1.4cf1bep-23",
+       "0x1.4cf1bep-13"
+      ]
+     },
+     {
+      "class": 5,
+      "scfsi": 0,
+      "scalefactors": [
+       "0x1.a37bc8p-24",
+       "0x1.08421p-23",
+       "0x1.4cf1bep-13"
+      ]
+     }
+    ],
+    [
+     {
+      "class": 4,
+      "scfsi": 0,
+      "scalefactors": [
+       "0x1.580adep-23",
+       "0x1.b1776p-23",
+       "0x1.580adep-13"
+      ]
+     },
+     {
+      "class": 4,
+      "scfsi": 0,
+      "scalefactors": [
+       "0x1.111112p-22",
+       "0x1.580adep-22",
+       "0x1.580adep-13"
+      ]
+     }
+    ],
+    [
+     {
+      "class": 4,
+      "scfsi": 0,
+      "scalefactors": [
+       "0x1.b1776p-23",
+       "0x1.580adep-22",
+       "0x1.580adep-15"
+      ]
+     },
+     {
+      "class": 4,
+      "scfsi": 1,
+      "scalefactors": [
+       "0x1.b1776p-22",
+       "0x1.b1776p-22",
+       "0x1.580adep-15"
+      ]
+     }
+    ],
+    [
+     {
+      "class": 5,
+      "scfsi": 1,
+      "scalefactors": [
+       "0x1.a37bc8p-24",
+       "0x1.a37bc8p-24",
+       "0x1.4cf1bep-14"
+      ]
+     },
+     {
+      "class": 5,
+      "scfsi": 0,
+      "scalefactors": [
+       "0x1.a37bc8p-24",
+       "0x1.08421p-23",
+       "0x1.4cf1bep-14"
+      ]
+     }
+    ],
+    [
+     {
+      "class": 5,
+      "scfsi": 1,
+      "scalefactors": [
+       "0x1.a37bc8p-23",
+       "0x1.a37bc8p-23",
+       "0x1.4cf1bep-14"
+      ]
+     },
+     {
+      "class": 5,
+      "scfsi": 1,
+      "scalefactors": [
+       "0x1.08421p-23",
+       "0x1.08421p-23",
+       "0x1.4cf1bep-14"
+      ]
+     }
+    ],
+    [
+     {
+      "class": 5,
+      "scfsi": 0,
+      "scalefactors": [
+       "0x1.4cf1bep-24",
+       "0x1.08421p-23",
+       "0x1.a37bc8p-14"
+      ]
+     },
+     {
+      "class": 5,
+      "scfsi": 1,
+      "scalefactors": [
+       "0x1.a37bc8p-24",
+       "0x1.a37bc8p-24",
+       "0x1.a37bc8p-14"
+      ]
+     }
+    ],
+    [
+     {
+      "class": 5,
+      "scfsi": 1,
+      "scalefactors": [
+       "0x1.08421p-23",
+       "0x1.08421p-23",
+       "0x1.a37bc8p-14"
+      ]
+     },
+     {
+      "class": 5,
+      "scfsi": 0,
+      "scalefactors": [
+       "0x1.4cf1bep-23",
+       "0x1.a37bc8p-23",
+       "0x1.a37bc8p-14"
+      ]
+     }
+    ],
+    [
+     {
+      "class": 5,
+      "scfsi": 0,
+      "scalefactors": [
+       "0x1.4cf1bep-24",
+       "0x1.a37bc8p-23",
+       "0x1.4cf1bep-14"
+      ]
+     },
+     {
+      "class": 5,
+      "scfsi": 0,
+      "scalefactors": [
+       "0x1.a37bc8p-24",
+       "0x1.08421p-23",
+       "0x1.4cf1bep-14"
+      ]
+     }
+    ],
+    [
+     {
+      "class": 4,
+      "scfsi": 1,
+      "scalefactors": [
+       "0x1.580adep-22",
+       "0x1.580adep-22",
+       "0x1.111112p-13"
+      ]
+     },
+     {
+      "class": 4,
+      "scfsi": 1,
+      "scalefactors": [
+       "0x1.b1776p-23",
+       "0x1.b1776p-23",
+       "0x1.111112p-13"
+      ]
+     }
+    ],
+    [
+     {
+      "class": 19,
+      "scfsi": 0,
+      "scalefactors": [
+       "0x1.6938dp-22",
+       "0x1.c71c72p-22",
+       "0x1.6938dp-14"
+      ]
+     },
+     {
+      "class": 19,
+      "scfsi": 0,
+      "scalefactors": [
+       "0x1.6938dp-22",
+       "0x1.c71c72p-22",
+       "0x1.6938dp-14"
+      ]
+     }
+    ],
+    [
+     {
+      "class": 19,
+      "scfsi": 0,
+      "scalefactors": [
+       "0x1.6938dp-22",
+       "0x1.1eb3b8p-21",
+       "0x1.6938dp-13"
+      ]
+     },
+     {
+      "class": 19,
+      "scfsi": 1,
+      "scalefactors": [
+       "0x1.6938dp-21",
+       "0x1.6938dp-21",
+       "0x1.6938dp-13"
+      ]
+     }
+    ],
+    [
+     {
+      "class": 4,
+      "scfsi": 0,
+      "scalefactors": [
+       "0x1.b1776p-23",
+       "0x1.111112p-22",
+       "0x1.580adep-14"
+      ]
+     },
+     {
+      "class": 4,
+      "scfsi": 1,
+      "scalefactors": [
+       "0x1.b1776p-23",
+       "0x1.b1776p-23",
+       "0x1.580adep-14"
+      ]
+     }
+    ],
+    [
+     {
+      "class": 4,
+      "scfsi": 1,
+      "scalefactors": [
+       "0x1.111112p-22",
+       "0x1.111112p-22",
+       "0x1.580adep-13"
+      ]
+     },
+     {
+      "class": 4,
+      "scfsi": 0,
+      "scalefactors": [
+       "0x1.111112p-22",
+       "0x1.580adep-22",
+       "0x1.580adep-13"
+      ]
+     }
+    ],
+    [
+     {
+      "class": 19,
+      "scfsi": 0,
+      "scalefactors": [
+       "0x1.c71c72p-23",
+       "0x1.6938dp-22",
+       "0x1.c71c72p-13"
+      ]
+     },
+     {
+      "class": 19,
+      "scfsi": 1,
+      "scalefactors": [
+       "0x1.6938dp-22",
+       "0x1.6938dp-22",
+       "0x1.c71c72p-13"
+      ]
+     }
+    ],
+    [
+     {
+      "class": 19,
+      "scfsi": 0,
+      "scalefactors": [
+       "0x1.6938dp-22",
+       "0x1.c71c72p-22",
+       "0x1.c71c72p-13"
+      ]
+     },
+     {
+      "class": 18,
+      "scfsi": 0,
+      "scalefactors": [
+       "0x1.451988p-21",
+       "0x1.99999ap-21",
+       "0x1.99999ap-12"
+      ]
+     }
+    ],
+    [
+     {
+      "class": 17,
+      "scfsi": 1,
+      "scalefactors": [
+       "0x1.0eea9cp-20",
+       "0x1.0eea9cp-20",
+       "0x1.555556p-11"
+      ]
+     },
+     {
+      "class": 17,
+      "scfsi": 1,
+      "scalefactors": [
+       "0x1.555556p-20",
+       "0x1.555556p-20",
+       "0x1.555556p-11"
+      ]
+     }
+    ],
+    [
+     {
+      "class": 0
+     },
+     {
+      "class": 0
+     }
+    ],
+    [
+     {
+      "class": 0
+     },
+     {
+      "class": 0
+     }
+    ],
+    [
+     {
+      "class": 0
+     },
+     {
+      "class": 0
+     }
+    ],
+    [
+     {
+      "class": 0
+     },
+     {
+      "class": 0
+     }
+    ],
+    [
+     {
+      "class": 0
+     },
+     {
+      "class": 0
+     }
+    ],
+    [
+     {
+      "class": 0
+     },
+     {
+      "class": 0
+     }
+    ],
+    [
+     {
+      "class": 0
+     },
+     {
+      "class": 0
+     }
+    ],
+    [
+     {
+      "class": 0
+     },
+     {
+      "class": 0
+     }
+    ]
+   ]
+  },
+  {
+   "offset": 4594,
+   "layer": 2,
+   "bands": 30,
+   "bound": 30,
+   "scale_info_bits": 838,
+   "subbands": [
+    [
+     {
+      "class": 11,
+      "scfsi": 3,
+      "scalefactors": [
+       "0x1.42b286p-14",
+       "0x1.42b286p-17",
+       "0x1.42b286p-17"
+      ]
+     },
+     {
+      "class": 12,
+      "scfsi": 3,
+      "scalefactors": [
+       "0x1.429e5ap-15",
+       "0x1.001002p-18",
+       "0x1.001002p-18"
+      ]
+     }
+    ],
+    [
+     {
+      "class": 7,
+      "scfsi": 3,
+      "scalefactors": [
+       "0x1.020408p-10",
+       "0x1.020408p-19",
+       "0x1.020408p-19"
+      ]
+     },
+     {
+      "class": 9,
+      "scfsi": 3,
+      "scalefactors": [
+       "0x1.00804p-12",
+       "0x1.972b8p-16",
+       "0x1.972b8p-16"
+      ]
+     }
+    ],
+    [
+     {
+      "class": 5,
+      "scfsi": 3,
+      "scalefactors": [
+       "0x1.a37bc8p-8",
+       "0x1.a37bc8p-23",
+       "0x1.a37bc8p-23"
+      ]
+     },
+     {
+      "class": 5,
+      "scfsi": 3,
+      "scalefactors": [
+       "0x1.a37bc8p-8",
+       "0x1.08421p-22",
+       "0x1.08421p-22"
+      ]
+     }
+    ],
+    [
+     {
+      "class": 5,
+      "scfsi": 3,
+      "scalefactors": [
+       "0x1.a37bc8p-9",
+       "0x1.a37bc8p-23",
+       "0x1.a37bc8p-23"
+      ]
+     },
+     {
+      "class": 5,
+      "scfsi": 3,
+      "scalefactors": [
+       "0x1.a37bc8p-9",
+       "0x1.4cf1bep-23",
+       "0x1.4cf1bep-23"
+      ]
+     }
+    ],
+    [
+     {
+      "class": 5,
+      "scfsi": 0,
+      "scalefactors": [
+       "0x1.08421p-8",
+       "0x1.08421p-23",
+       "0x1.08421p-22"
+      ]
+     },
+     {
+      "class": 5,
+      "scfsi": 3,
+      "scalefactors": [
+       "0x1.08421p-8",
+       "0x1.a37bc8p-23",
+       "0x1.a37bc8p-23"
+      ]
+     }
+    ],
+    [
+     {
+      "class": 6,
+      "scfsi": 3,
+      "scalefactors": [
+       "0x1.9cd336p-11",
+       "0x1.47a8d4p-24",
+       "0x1.47a8d4p-24"
+      ]
+     },
+     {
+      "class": 6,
+      "scfsi": 3,
+      "scalefactors": [
+       "0x1.9cd336p-11",
+       "0x1.9cd336p-24",
+       "0x1.9cd336p-24"
+      ]
+     }
+    ],
+    [
+     {
+      "class": 6,
+      "scfsi": 3,
+      "scalefactors": [
+       "0x1.9cd336p-11",
+       "0x1.47a8d4p-24",
+       "0x1.47a8d4p-24"
+      ]
+     },
+     {
+      "class": 6,
+      "scfsi": 3,
+      "scalefactors": [
+       "0x1.9cd336p-11",
+       "0x1.9cd336p-25",
+       "0x1.9cd336p-25"
+      ]
+     }
+    ],
+    [
+     {
+      "class": 5,
+      "scfsi": 3,
+      "scalefactors": [
+       "0x1.4cf1bep-12",
+       "0x1.08421p-23",
+       "0x1.08421p-23"
+      ]
+     },
+     {
+      "class": 5,
+      "scfsi": 3,
+      "scalefactors": [
+       "0x1.4cf1bep-12",
+       "0x1.08421p-23",
+       "0x1.08421p-23"
+      ]
+     }
+    ],
+    [
+     {
+      "class": 5,
+      "scfsi": 3,
+      "scalefactors": [
+       "0x1.a37bc8p-12",
+       "0x1.08421p-23",
+       "0x1.08421p-23"
+      ]
+     },
+     {
+      "class": 5,
+      "scfsi": 3,
+      "scalefactors": [
+       "0x1.a37bc8p-12",
+       "0x1.08421p-22",
+       "0x1.08421p-22"
+      ]
+     }
+    ],
+    [
+     {
+      "class": 5,
+      "scfsi": 3,
+      "scalefactors": [
+       "0x1.4cf1bep-11",
+       "0x1.4cf1bep-23",
+       "0x1.4cf1bep-23"
+      ]
+     },
+     {
+      "class": 5,
+      "scfsi": 3,
+      "scalefactors": [
+       "0x1.4cf1bep-11",
+       "0x1.a37bc8p-24",
+       "0x1.a37bc8p-24"
+      ]
+     }
+    ],
+    [
+     {
+      "class": 5,
+      "scfsi": 3,
+      "scalefactors": [
+       "0x1.4cf1bep-10",
+       "0x1.4cf1bep-23",
+       "0x1.4cf1bep-23"
+      ]
+     },
+     {
+      "class": 5,
+      "scfsi": 3,
+      "scalefactors": [
+       "0x1.4cf1bep-10",
+       "0x1.4cf1bep-23",
+       "0x1.4cf1bep-23"
+      ]
+     }
+    ],
+    [
+     {
+      "class": 5,
+      "scfsi": 3,
+      "scalefactors": [
+       "0x1.4cf1bep-10",
+       "0x1.a37bc8p-24",
+       "0x1.a37bc8p-24"
+      ]
+     },
+     {
+      "class": 5,
+      "scfsi": 3,
+      "scalefactors": [
+       "0x1.4cf1bep-10",
+       "0x1.a37bc8p-24",
+       "0x1.a37bc8p-24"
+      ]
+     }
+    ],
+    [
+     {
+      "class": 16,
+      "scfsi": 3,
+      "scalefactors": [
+       "0x1.96618p-22",
+       "0x1.428b72p-34",
+       "0x1.428b72p-34"
+      ]
+     },
+     {
+      "class": 16,
+      "scfsi": 3,
+      "scalefactors": [
+       "0x1.96618p-22",
+       "0x1.428b72p-34",
+       "0x1.428b72p-34"
+      ]
+     }
+    ],
+    [
+     {
+      "class": 5,
+      "scfsi": 3,
+      "scalefactors": [
+       "0x1.4cf1bep-10",
+       "0x1.a37bc8p-23",
+       "0x1.a37bc8p-23"
+      ]
+     },
+     {
+      "class": 5,
+      "scfsi": 3,
+      "scalefactors": [
+       "0x1.4cf1bep-10",
+       "0x1.4cf1bep-23",
+       "0x1.4cf1bep-23"
+      ]
+     }
+    ],
+    [
+     {
+      "class": 5,
+      "scfsi": 3,
+      "scalefactors": [
+       "0x1.08421p-11",
+       "0x1.4cf1bep-23",
+       "0x1.4cf1bep-23"
+      ]
+     },
+     {
+      "class": 5,
+      "scfsi": 3,
+      "scalefactors": [
+       "0x1.08421p-11",
+       "0x1.a37bc8p-24",
+       "0x1.a37bc8p-24"
+      ]
+     }
+    ],
+    [
+     {
+      "class": 4,
+      "scfsi": 3,
+      "scalefactors": [
+       "0x1.111112p-11",
+       "0x1.580adep-22",
+       "0x1.580adep-22"
+      ]
+     },
+     {
+      "class": 4,
+      "scfsi": 3,
+      "scalefactors": [
+       "0x1.111112p-11",
+       "0x1.111112p-22",
+       "0x1.111112p-22"
+      ]
+     }
+    ],
+    [
+     {
+      "class": 19,
+      "scfsi": 0,
+      "scalefactors": [
+       "0x1.1eb3b8p-11",
+       "0x1.c71c72p-22",
+       "0x1.c71c72p-23"
+      ]
+     },
+     {
+      "class": 19,
+      "scfsi": 3,
+      "scalefactors": [
+       "0x1.1eb3b8p-11",
+       "0x1.6938dp-21",
+       "0x1.6938dp-21"
+      ]
+     }
+    ],
+    [
+     {
+      "class": 5,
+      "scfsi": 3,
+      "scalefactors": [
+       "0x1.4cf1bep-11",
+       "0x1.a37bc8p-24",
+       "0x1.a37bc8p-24"
+      ]
+     },
+     {
+      "class": 5,
+      "scfsi": 3,
+      "scalefactors": [
+       "0x1.4cf1bep-11",
+       "0x1.a37bc8p-24",
+       "0x1.a37bc8p-24"
+      ]
+     }
+    ],
+    [
+     {
+      "class": 5,
+      "scfsi": 0,
+      "scalefactors": [
+       "0x1.08421p-11",
+       "0x1.a37bc8p-23",
+       "0x1.a37bc8p-24"
+      ]
+     },
+     {
+      "class": 5,
+      "scfsi": 3,
+      "scalefactors": [
+       "0x1.08421p-11",
+       "0x1.4cf1bep-23",
+       "0x1.4cf1bep-23"
+      ]
+     }
+    ],
+    [
+     {
+      "class": 5,
+      "scfsi": 3,
+      "scalefactors": [
+       "0x1.08421p-10",
+       "0x1.a37bc8p-24",
+       "0x1.a37bc8p-24"
+      ]
+     },
+     {
+      "class": 5,
+      "scfsi": 3,
+      "scalefactors": [
+       "0x1.08421p-10",
+       "0x1.08421p-23",
+       "0x1.08421p-23"
+      ]
+     }
+    ],
+    [
+     {
+      "class": 4,
+      "scfsi": 3,
+      "scalefactors": [
+       "0x1.580adep-10",
+       "0x1.111112p-22",
+       "0x1.111112p-22"
+      ]
+     },
+     {
+      "class": 4,
+      "scfsi": 3,
+      "scalefactors": [
+       "0x1.580adep-10",
+       "0x1.111112p-22",
+       "0x1.111112p-22"
+      ]
+     }
+    ],
+    [
+     {
+      "class": 3,
+      "scfsi": 3,
+      "scalefactors": [
+       "0x1.709deep-9",
+       "0x1.d06d9ep-22",
+       "0x1.d06d9ep-22"
+      ]
+     },
+     {
+      "class": 19,
+      "scfsi": 3,
+      "scalefactors": [
+       "0x1.1eb3b8p-9",
+       "0x1.6938dp-22",
+       "0x1.6938dp-22"
+      ]
+     }
+    ],
+    [
+     {
+      "class": 0
+     },
+     {
+      "class": 0
+     }
+    ],
+    [
+     {
+      "class": 0
+     },
+     {
+      "class": 0
+     }
+    ],
+    [
+     {
+      "class": 0
+     },
+     {
+      "class": 0
+     }
+    ],
+    [
+     {
+      "class": 0
+     },
+     {
+      "class": 0
+     }
+    ],
+    [
+     {
+      "class": 0
+     },
+     {
+      "class": 0
+     }
+    ],
+    [
+     {
+      "class": 0
+     },
+     {
+      "class": 0
+     }
+    ],
+    [
+     {
+      "class": 0
+     },
+     {
+      "class": 0
+     }
+    ],
+    [
+     {
+      "class": 0
+     },
+     {
+      "class": 0
+     }
+    ]
+   ]
+  },
+  {
+   "offset": 5847,
+   "layer": 2,
+   "bands": 30,
+   "bound": 30,
+   "scale_info_bits": 928,
+   "subbands": [
+    [
+     {
+      "class": 11,
+      "scfsi": 1,
+      "scalefactors": [
+       "0x1.42b286p-17",
+       "0x1.42b286p-17",
+       "0x1.9692bcp-14"
+      ]
+     },
+     {
+      "class": 12,
+      "scfsi": 1,
+      "scalefactors": [
+       "0x1.001002p-18",
+       "0x1.001002p-18",
+       "0x1.967952p-15"
+      ]
+     }
+    ],
+    [
+     {
+      "class": 7,
+      "scfsi": 1,
+      "scalefactors": [
+       "0x1.020408p-19",
+       "0x1.020408p-19",
+       "0x1.020408p-10"
+      ]
+     },
+     {
+      "class": 9,
+      "scfsi": 1,
+      "scalefactors": [
+       "0x1.972b8p-16",
+       "0x1.972b8p-16",
+       "0x1.432bc6p-12"
+      ]
+     }
+    ],
+    [
+     {
+      "class": 5,
+      "scfsi": 0,
+      "scalefactors": [
+       "0x1.08421p-23",
+       "0x1.08421p-22",
+       "0x1.a37bc8p-8"
+      ]
+     },
+     {
+      "class": 5,
+      "scfsi": 1,
+      "scalefactors": [
+       "0x1.08421p-22",
+       "0x1.08421p-22",
+       "0x1.a37bc8p-8"
+      ]
+     }
+    ],
+    [
+     {
+      "class": 5,
+      "scfsi": 0,
+      "scalefactors": [
+       "0x1.a37bc8p-23",
+       "0x1.08421p-22",
+       "0x1.08421p-8"
+      ]
+     },
+     {
+      "class": 5,
+      "scfsi": 1,
+      "scalefactors": [
+       "0x1.4cf1bep-23",
+       "0x1.4cf1bep-23",
+       "0x1.08421p-8"
+      ]
+     }
+    ],
+    [
+     {
+      "class": 5,
+      "scfsi": 1,
+      "scalefactors": [
+       "0x1.4cf1bep-23",
+       "0x1.4cf1bep-23",
+       "0x1.4cf1bep-9"
+      ]
+     },
+     {
+      "class": 5,
+      "scfsi": 1,
+      "scalefactors": [
+       "0x1.08421p-22",
+       "0x1.08421p-22",
+       "0x1.4cf1bep-9"
+      ]
+     }
+    ],
+    [
+     {
+      "class": 6,
+      "scfsi": 1,
+      "scalefactors": [
+       "0x1.9cd336p-24",
+       "0x1.9cd336p-24",
+       "0x1.9cd336p-10"
+      ]
+     },
+     {
+      "class": 6,
+      "scfsi": 1,
+      "scalefactors": [
+       "0x1.041042p-24",
+       "0x1.041042p-24",
+       "0x1.9cd336p-10"
+      ]
+     }
+    ],
+    [
+     {
+      "class": 5,
+      "scfsi": 0,
+      "scalefactors": [
+       "0x1.a37bc8p-24",
+       "0x1.08421p-23",
+       "0x1.a37bc8p-11"
+      ]
+     },
+     {
+      "class": 5,
+      "scfsi": 0,
+      "scalefactors": [
+       "0x1.a37bc8p-24",
+       "0x1.08421p-23",
+       "0x1.a37bc8p-11"
+      ]
+     }
+    ],
+    [
+     {
+      "class": 5,
+      "scfsi": 0,
+      "scalefactors": [
+       "0x1.a37bc8p-24",
+       "0x1.08421p-23",
+       "0x1.a37bc8p-12"
+      ]
+     },
+     {
+      "class": 5,
+      "scfsi": 1,
+      "scalefactors": [
+       "0x1.a37bc8p-24",
+       "0x1.a37bc8p-24",
+       "0x1.a37bc8p-12"
+      ]
+     }
+    ],
+    [
+     {
+      "class": 5,
+      "scfsi": 0,
+      "scalefactors": [
+       "0x1.a37bc8p-24",
+       "0x1.08421p-23",
+       "0x1.a37bc8p-12"
+      ]
+     },
+     {
+      "class": 5,
+      "scfsi": 1,
+      "scalefactors": [
+       "0x1.a37bc8p-23",
+       "0x1.a37bc8p-23",
+       "0x1.a37bc8p-12"
+      ]
+     }
+    ],
+    [
+     {
+      "class": 5,
+      "scfsi": 0,
+      "scalefactors": [
+       "0x1.a37bc8p-24",
+       "0x1.08421p-23",
+       "0x1.a37bc8p-11"
+      ]
+     },
+     {
+      "class": 5,
+      "scfsi": 1,
+      "scalefactors": [
+       "0x1.a37bc8p-24",
+       "0x1.a37bc8p-24",
+       "0x1.a37bc8p-11"
+      ]
+     }
+    ],
+    [
+     {
+      "class": 5,
+      "scfsi": 1,
+      "scalefactors": [
+       "0x1.a37bc8p-23",
+       "0x1.a37bc8p-23",
+       "0x1.4cf1bep-10"
+      ]
+     },
+     {
+      "class": 5,
+      "scfsi": 1,
+      "scalefactors": [
+       "0x1.08421p-23",
+       "0x1.08421p-23",
+       "0x1.4cf1bep-10"
+      ]
+     }
+    ],
+    [
+     {
+      "class": 5,
+      "scfsi": 0,
+      "scalefactors": [
+       "0x1.a37bc8p-24",
+       "0x1.08421p-23",
+       "0x1.a37bc8p-10"
+      ]
+     },
+     {
+      "class": 5,
+      "scfsi": 1,
+      "scalefactors": [
+       "0x1.a37bc8p-24",
+       "0x1.a37bc8p-24",
+       "0x1.a37bc8p-10"
+      ]
+     }
+    ],
+    [
+     {
+      "class": 16,
+      "scfsi": 0,
+      "scalefactors": [
+       "0x1.96618p-35",
+       "0x1.428b72p-34",
+       "0x1.0001p-21"
+      ]
+     },
+     {
+      "class": 16,
+      "scfsi": 1,
+      "scalefactors": [
+       "0x1.428b72p-34",
+       "0x1.428b72p-34",
+       "0x1.0001p-21"
+      ]
+     }
+    ],
+    [
+     {
+      "class": 5,
+      "scfsi": 0,
+      "scalefactors": [
+       "0x1.a37bc8p-23",
+       "0x1.a37bc8p-24",
+       "0x1.4cf1bep-10"
+      ]
+     },
+     {
+      "class": 5,
+      "scfsi": 1,
+      "scalefactors": [
+       "0x1.08421p-23",
+       "0x1.08421p-23",
+       "0x1.4cf1bep-10"
+      ]
+     }
+    ],
+    [
+     {
+      "class": 5,
+      "scfsi": 1,
+      "scalefactors": [
+       "0x1.4cf1bep-23",
+       "0x1.4cf1bep-23",
+       "0x1.4cf1bep-11"
+      ]
+     },
+     {
+      "class": 5,
+      "scfsi": 0,
+      "scalefactors": [
+       "0x1.4cf1bep-24",
+       "0x1.a37bc8p-24",
+       "0x1.4cf1bep-11"
+      ]
+     }
+    ],
+    [
+     {
+      "class": 4,
+      "scfsi": 1,
+      "scalefactors": [
+       "0x1.111112p-22",
+       "0x1.111112p-22",
+       "0x1.b1776p-12"
+      ]
+     },
+     {
+      "class": 4,
+      "scfsi": 1,
+      "scalefactors": [
+       "0x1.580adep-22",
+       "0x1.580adep-22",
+       "0x1.b1776p-12"
+      ]
+     }
+    ],
+    [
+     {
+      "class": 19,
+      "scfsi": 0,
+      "scalefactors": [
+       "0x1.6938dp-22",
+       "0x1.c71c72p-22",
+       "0x1.c71c72p-11"
+      ]
+     },
+     {
+      "class": 19,
+      "scfsi": 0,
+      "scalefactors": [
+       "0x1.1eb3b8p-21",
+       "0x1.6938dp-21",
+       "0x1.c71c72p-11"
+      ]
+     }
+    ],
+    [
+     {
+      "class": 5,
+      "scfsi": 1,
+      "scalefactors": [
+       "0x1.a37bc8p-24",
+       "0x1.a37bc8p-24",
+       "0x1.a37bc8p-12"
+      ]
+     },
+     {
+      "class": 5,
+      "scfsi": 0,
+      "scalefactors": [
+       "0x1.a37bc8p-24",
+       "0x1.08421p-23",
+       "0x1.a37bc8p-12"
+      ]
+     }
+    ],
+    [
+     {
+      "class": 5,
+      "scfsi": 0,
+      "scalefactors": [
+       "0x1.a37bc8p-24",
+       "0x1.4cf1bep-23",
+       "0x1.08421p-11"
+      ]
+     },
+     {
+      "class": 5,
+      "scfsi": 1,
+      "scalefactors": [
+       "0x1.a37bc8p-23",
+       "0x1.a37bc8p-23",
+       "0x1.08421p-11"
+      ]
+     }
+    ],
+    [
+     {
+      "class": 5,
+      "scfsi": 1,
+      "scalefactors": [
+       "0x1.4cf1bep-24",
+       "0x1.4cf1bep-24",
+       "0x1.08421p-10"
+      ]
+     },
+     {
+      "class": 5,
+      "scfsi": 0,
+      "scalefactors": [
+       "0x1.4cf1bep-24",
+       "0x1.08421p-23",
+       "0x1.08421p-10"
+      ]
+     }
+    ],
+    [
+     {
+      "class": 4,
+      "scfsi": 0,
+      "scalefactors": [
+       "0x1.111112p-22",
+       "0x1.580adep-22",
+       "0x1.580adep-10"
+      ]
+     },
+     {
+      "class": 4,
+      "scfsi": 0,
+      "scalefactors": [
+       "0x1.580adep-23",
+       "0x1.111112p-22",
+       "0x1.580adep-10"
+      ]
+     }
+    ],
+    [
+     {
+      "class": 3,
+      "scfsi": 1,
+      "scalefactors": [
+       "0x1.24924ap-21",
+       "0x1.24924ap-21",
+       "0x1.709deep-9"
+      ]
+     },
+     {
+      "class": 3,
+      "scfsi": 1,
+      "scalefactors": [
+       "0x1.24924ap-21",
+       "0x1.24924ap-21",
+       "0x1.709deep-9"
+      ]
+     }
+    ],
+    [
+     {
+      "class": 0
+     },
+     {
+      "class": 0
+     }
+    ],
+    [
+     {
+      "class": 0
+     },
+     {
+      "class": 0
+     }
+    ],
+    [
+     {
+      "class": 0
+     },
+     {
+      "class": 0
+     }
+    ],
+    [
+     {
+      "class": 0
+     },
+     {
+      "class": 0
+     }
+    ],
+    [
+     {
+      "class": 0
+     },
+     {
+      "class": 0
+     }
+    ],
+    [
+     {
+      "class": 0
+     },
+     {
+      "class": 0
+     }
+    ],
+    [
+     {
+      "class": 0
+     },
+     {
+      "class": 0
+     }
+    ],
+    [
+     {
+      "class": 0
+     },
+     {
+      "class": 0
+     }
+    ]
+   ]
+  },
+  {
+   "offset": 7100,
+   "layer": 2,
+   "bands": 30,
+   "bound": 30,
+   "scale_info_bits": 826,
+   "subbands": [
+    [
+     {
+      "class": 11,
+      "scfsi": 2,
+      "scalefactors": [
+       "0x1.9692bcp-17",
+       "0x1.9692bcp-17",
+       "0x1.9692bcp-17"
+      ]
+     },
+     {
+      "class": 12,
+      "scfsi": 2,
+      "scalefactors": [
+       "0x1.429e5ap-18",
+       "0x1.429e5ap-18",
+       "0x1.429e5ap-18"
+      ]
+     }
+    ],
+    [
+     {
+      "class": 7,
+      "scfsi": 3,
+      "scalefactors": [
+       "0x1.451458p-14",
+       "0x1.020408p-19",
+       "0x1.020408p-19"
+      ]
+     },
+     {
+      "class": 9,
+      "scfsi": 2,
+      "scalefactors": [
+       "0x1.972b8p-16",
+       "0x1.972b8p-16",
+       "0x1.972b8p-16"
+      ]
+     }
+    ],
+    [
+     {
+      "class": 5,
+      "scfsi": 3,
+      "scalefactors": [
+       "0x1.4cf1bep-11",
+       "0x1.4cf1bep-23",
+       "0x1.4cf1bep-23"
+      ]
+     },
+     {
+      "class": 5,
+      "scfsi": 3,
+      "scalefactors": [
+       "0x1.4cf1bep-11",
+       "0x1.08421p-22",
+       "0x1.08421p-22"
+      ]
+     }
+    ],
+    [
+     {
+      "class": 5,
+      "scfsi": 3,
+      "scalefactors": [
+       "0x1.08421p-11",
+       "0x1.a37bc8p-23",
+       "0x1.a37bc8p-23"
+      ]
+     },
+     {
+      "class": 5,
+      "scfsi": 3,
+      "scalefactors": [
+       "0x1.08421p-11",
+       "0x1.a37bc8p-23",
+       "0x1.a37bc8p-23"
+      ]
+     }
+    ],
+    [
+     {
+      "class": 6,
+      "scfsi": 0,
+      "scalefactors": [
+       "0x1.47a8d4p-14",
+       "0x1.9cd336p-25",
+       "0x1.9cd336p-24"
+      ]
+     },
+     {
+      "class": 6,
+      "scfsi": 3,
+      "scalefactors": [
+       "0x1.47a8d4p-14",
+       "0x1.9cd336p-24",
+       "0x1.9cd336p-24"
+      ]
+     }
+    ],
+    [
+     {
+      "class": 6,
+      "scfsi": 3,
+      "scalefactors": [
+       "0x1.47a8d4p-13",
+       "0x1.9cd336p-24",
+       "0x1.9cd336p-24"
+      ]
+     },
+     {
+      "class": 6,
+      "scfsi": 3,
+      "scalefactors": [
+       "0x1.47a8d4p-13",
+       "0x1.041042p-24",
+       "0x1.041042p-24"
+      ]
+     }
+    ],
+    [
+     {
+      "class": 6,
+      "scfsi": 3,
+      "scalefactors": [
+       "0x1.47a8d4p-14",
+       "0x1.041042p-24",
+       "0x1.041042p-24"
+      ]
+     },
+     {
+      "class": 6,
+      "scfsi": 3,
+      "scalefactors": [
+       "0x1.47a8d4p-14",
+       "0x1.041042p-24",
+       "0x1.041042p-24"
+      ]
+     }
+    ],
+    [
+     {
+      "class": 5,
+      "scfsi": 3,
+      "scalefactors": [
+       "0x1.4cf1bep-17",
+       "0x1.a37bc8p-24",
+       "0x1.a37bc8p-24"
+      ]
+     },
+     {
+      "class": 5,
+      "scfsi": 0,
+      "scalefactors": [
+       "0x1.4cf1bep-17",
+       "0x1.4cf1bep-23",
+       "0x1.4cf1bep-24"
+      ]
+     }
+    ],
+    [
+     {
+      "class": 5,
+      "scfsi": 3,
+      "scalefactors": [
+       "0x1.4cf1bep-15",
+       "0x1.08421p-23",
+       "0x1.08421p-23"
+      ]
+     },
+     {
+      "class": 5,
+      "scfsi": 3,
+      "scalefactors": [
+       "0x1.4cf1bep-15",
+       "0x1.08421p-22",
+       "0x1.08421p-22"
+      ]
+     }
+    ],
+    [
+     {
+      "class": 5,
+      "scfsi": 3,
+      "scalefactors": [
+       "0x1.a37bc8p-15",
+       "0x1.08421p-23",
+       "0x1.08421p-23"
+      ]
+     },
+     {
+      "class": 5,
+      "scfsi": 3,
+      "scalefactors": [
+       "0x1.a37bc8p-15",
+       "0x1.a37bc8p-24",
+       "0x1.a37bc8p-24"
+      ]
+     }
+    ],
+    [
+     {
+      "class": 5,
+      "scfsi": 3,
+      "scalefactors": [
+       "0x1.08421p-13",
+       "0x1.4cf1bep-23",
+       "0x1.4cf1bep-23"
+      ]
+     },
+     {
+      "class": 5,
+      "scfsi": 3,
+      "scalefactors": [
+       "0x1.08421p-13",
+       "0x1.4cf1bep-23",
+       "0x1.4cf1bep-23"
+      ]
+     }
+    ],
+    [
+     {
+      "class": 5,
+      "scfsi": 3,
+      "scalefactors": [
+       "0x1.4cf1bep-13",
+       "0x1.a37bc8p-24",
+       "0x1.a37bc8p-24"
+      ]
+     },
+     {
+      "class": 5,
+      "scfsi": 3,
+      "scalefactors": [
+       "0x1.4cf1bep-13",
+       "0x1.08421p-23",
+       "0x1.08421p-23"
+      ]
+     }
+    ],
+    [
+     {
+      "class": 16,
+      "scfsi": 0,
+      "scalefactors": [
+       "0x1.428b72p-25",
+       "0x1.96618p-34",
+       "0x1.96618p-35"
+      ]
+     },
+     {
+      "class": 16,
+      "scfsi": 3,
+      "scalefactors": [
+       "0x1.428b72p-25",
+       "0x1.428b72p-34",
+       "0x1.428b72p-34"
+      ]
+     }
+    ],
+    [
+     {
+      "class": 5,
+      "scfsi": 0,
+      "scalefactors": [
+       "0x1.08421p-13",
+       "0x1.a37bc8p-23",
+       "0x1.4cf1bep-24"
+      ]
+     },
+     {
+      "class": 5,
+      "scfsi": 3,
+      "scalefactors": [
+       "0x1.08421p-13",
+       "0x1.a37bc8p-24",
+       "0x1.a37bc8p-24"
+      ]
+     }
+    ],
+    [
+     {
+      "class": 5,
+      "scfsi": 3,
+      "scalefactors": [
+       "0x1.4cf1bep-14",
+       "0x1.4cf1bep-23",
+       "0x1.4cf1bep-23"
+      ]
+     },
+     {
+      "class": 5,
+      "scfsi": 3,
+      "scalefactors": [
+       "0x1.4cf1bep-14",
+       "0x1.4cf1bep-24",
+       "0x1.4cf1bep-24"
+      ]
+     }
+    ],
+    [
+     {
+      "class": 4,
+      "scfsi": 3,
+      "scalefactors": [
+       "0x1.580adep-15",
+       "0x1.580adep-22",
+       "0x1.580adep-22"
+      ]
+     },
+     {
+      "class": 4,
+      "scfsi": 3,
+      "scalefactors": [
+       "0x1.580adep-15",
+       "0x1.580adep-22",
+       "0x1.580adep-22"
+      ]
+     }
+    ],
+    [
+     {
+      "class": 4,
+      "scfsi": 3,
+      "scalefactors": [
+       "0x1.111112p-14",
+       "0x1.111112p-22",
+       "0x1.111112p-22"
+      ]
+     },
+     {
+      "class": 4,
+      "scfsi": 3,
+      "scalefactors": [
+       "0x1.111112p-14",
+       "0x1.b1776p-22",
+       "0x1.b1776p-22"
+      ]
+     }
+    ],
+    [
+     {
+      "class": 5,
+      "scfsi": 3,
+      "scalefactors": [
+       "0x1.08421p-15",
+       "0x1.a37bc8p-23",
+       "0x1.a37bc8p-23"
+      ]
+     },
+     {
+      "class": 5,
+      "scfsi": 3,
+      "scalefactors": [
+       "0x1.08421p-15",
+       "0x1.a37bc8p-24",
+       "0x1.a37bc8p-24"
+      ]
+     }
+    ],
+    [
+     {
+      "class": 5,
+      "scfsi": 3,
+      "scalefactors": [
+       "0x1.08421p-14",
+       "0x1.08421p-23",
+       "0x1.08421p-23"
+      ]
+     },
+     {
+      "class": 5,
+      "scfsi": 3,
+      "scalefactors": [
+       "0x1.08421p-14",
+       "0x1.4cf1bep-23",
+       "0x1.4cf1bep-23"
+      ]
+     }
+    ],
+    [
+     {
+      "class": 5,
+      "scfsi": 3,
+      "scalefactors": [
+       "0x1.08421p-13",
+       "0x1.a37bc8p-24",
+       "0x1.a37bc8p-24"
+      ]
+     },
+     {
+      "class": 5,
+      "scfsi": 3,
+      "scalefactors": [
+       "0x1.08421p-13",
+       "0x1.a37bc8p-24",
+       "0x1.a37bc8p-24"
+      ]
+     }
+    ],
+    [
+     {
+      "class": 19,
+      "scfsi": 3,
+      "scalefactors": [
+       "0x1.6938dp-13",
+       "0x1.c71c72p-22",
+       "0x1.c71c72p-22"
+      ]
+     },
+     {
+      "class": 19,
+      "scfsi": 3,
+      "scalefactors": [
+       "0x1.6938dp-13",
+       "0x1.c71c72p-22",
+       "0x1.c71c72p-22"
+      ]
+     }
+    ],
+    [
+     {
+      "class": 18,
+      "scfsi": 3,
+      "scalefactors": [
+       "0x1.451988p-12",
+       "0x1.451988p-21",
+       "0x1.451988p-21"
+      ]
+     },
+     {
+      "class": 18,
+      "scfsi": 3,
+      "scalefactors": [
+       "0x1.451988p-12",
+       "0x1.99999ap-21",
+       "0x1.99999ap-21"
+      ]
+     }
+    ],
+    [
+     {
+      "class": 0
+     },
+     {
+      "class": 0
+     }
+    ],
+    [
+     {
+      "class": 0
+     },
+     {
+      "class": 0
+     }
+    ],
+    [
+     {
+      "class": 0
+     },
+     {
+      "class": 0
+     }
+    ],
+    [
+     {
+      "class": 0
+     },
+     {
+      "class": 0
+     }
+    ],
+    [
+     {
+      "class": 0
+     },
+     {
+      "class": 0
+     }
+    ],
+    [
+     {
+      "class": 0
+     },
+     {
+      "class": 0
+     }
+    ],
+    [
+     {
+      "class": 0
+     },
+     {
+      "class": 0
+     }
+    ],
+    [
+     {
+      "class": 0
+     },
+     {
+      "class": 0
+     }
+    ]
+   ]
+  },
+  {
+   "offset": 8353,
+   "layer": 2,
+   "bands": 30,
+   "bound": 30,
+   "scale_info_bits": 962,
+   "subbands": [
+    [
+     {
+      "class": 11,
+      "scfsi": 1,
+      "scalefactors": [
+       "0x1.42b286p-17",
+       "0x1.42b286p-17",
+       "0x1.9692bcp-14"
+      ]
+     },
+     {
+      "class": 12,
+      "scfsi": 1,
+      "scalefactors": [
+       "0x1.001002p-18",
+       "0x1.001002p-18",
+       "0x1.967952p-15"
+      ]
+     }
+    ],
+    [
+     {
+      "class": 7,
+      "scfsi": 1,
+      "scalefactors": [
+       "0x1.020408p-19",
+       "0x1.020408p-19",
+       "0x1.451458p-10"
+      ]
+     },
+     {
+      "class": 10,
+      "scfsi": 1,
+      "scalefactors": [
+       "0x1.96c59cp-17",
+       "0x1.96c59cp-17",
+       "0x1.42dae6p-13"
+      ]
+     }
+    ],
+    [
+     {
+      "class": 5,
+      "scfsi": 1,
+      "scalefactors": [
+       "0x1.a37bc8p-23",
+       "0x1.a37bc8p-23",
+       "0x1.08421p-8"
+      ]
+     },
+     {
+      "class": 5,
+      "scfsi": 1,
+      "scalefactors": [
+       "0x1.08421p-22",
+       "0x1.08421p-22",
+       "0x1.08421p-8"
+      ]
+     }
+    ],
+    [
+     {
+      "class": 5,
+      "scfsi": 1,
+      "scalefactors": [
+       "0x1.a37bc8p-23",
+       "0x1.a37bc8p-23",
+       "0x1.4cf1bep-8"
+      ]
+     },
+     {
+      "class": 5,
+      "scfsi": 0,
+      "scalefactors": [
+       "0x1.08421p-23",
+       "0x1.4cf1bep-23",
+       "0x1.4cf1bep-8"
+      ]
+     }
+    ],
+    [
+     {
+      "class": 5,
+      "scfsi": 0,
+      "scalefactors": [
+       "0x1.08421p-23",
+       "0x1.4cf1bep-23",
+       "0x1.a37bc8p-9"
+      ]
+     },
+     {
+      "class": 5,
+      "scfsi": 1,
+      "scalefactors": [
+       "0x1.a37bc8p-23",
+       "0x1.a37bc8p-23",
+       "0x1.a37bc8p-9"
+      ]
+     }
+    ],
+    [
+     {
+      "class": 6,
+      "scfsi": 0,
+      "scalefactors": [
+       "0x1.47a8d4p-24",
+       "0x1.9cd336p-24",
+       "0x1.041042p-10"
+      ]
+     },
+     {
+      "class": 6,
+      "scfsi": 0,
+      "scalefactors": [
+       "0x1.47a8d4p-25",
+       "0x1.47a8d4p-24",
+       "0x1.041042p-10"
+      ]
+     }
+    ],
+    [
+     {
+      "class": 6,
+      "scfsi": 1,
+      "scalefactors": [
+       "0x1.9cd336p-24",
+       "0x1.9cd336p-24",
+       "0x1.47a8d4p-11"
+      ]
+     },
+     {
+      "class": 6,
+      "scfsi": 0,
+      "scalefactors": [
+       "0x1.9cd336p-25",
+       "0x1.041042p-24",
+       "0x1.47a8d4p-11"
+      ]
+     }
+    ],
+    [
+     {
+      "class": 5,
+      "scfsi": 1,
+      "scalefactors": [
+       "0x1.4cf1bep-24",
+       "0x1.4cf1bep-24",
+       "0x1.08421p-11"
+      ]
+     },
+     {
+      "class": 5,
+      "scfsi": 1,
+      "scalefactors": [
+       "0x1.08421p-23",
+       "0x1.08421p-23",
+       "0x1.08421p-11"
+      ]
+     }
+    ],
+    [
+     {
+      "class": 5,
+      "scfsi": 0,
+      "scalefactors": [
+       "0x1.a37bc8p-24",
+       "0x1.08421p-23",
+       "0x1.a37bc8p-12"
+      ]
+     },
+     {
+      "class": 5,
+      "scfsi": 1,
+      "scalefactors": [
+       "0x1.08421p-22",
+       "0x1.08421p-22",
+       "0x1.a37bc8p-12"
+      ]
+     }
+    ],
+    [
+     {
+      "class": 5,
+      "scfsi": 0,
+      "scalefactors": [
+       "0x1.a37bc8p-24",
+       "0x1.08421p-23",
+       "0x1.a37bc8p-11"
+      ]
+     },
+     {
+      "class": 5,
+      "scfsi": 0,
+      "scalefactors": [
+       "0x1.4cf1bep-24",
+       "0x1.a37bc8p-24",
+       "0x1.a37bc8p-11"
+      ]
+     }
+    ],
+    [
+     {
+      "class": 5,
+      "scfsi": 1,
+      "scalefactors": [
+       "0x1.a37bc8p-23",
+       "0x1.a37bc8p-23",
+       "0x1.4cf1bep-10"
+      ]
+     },
+     {
+      "class": 5,
+      "scfsi": 1,
+      "scalefactors": [
+       "0x1.08421p-23",
+       "0x1.08421p-23",
+       "0x1.4cf1bep-10"
+      ]
+     }
+    ],
+    [
+     {
+      "class": 5,
+      "scfsi": 0,
+      "scalefactors": [
+       "0x1.4cf1bep-24",
+       "0x1.a37bc8p-24",
+       "0x1.a37bc8p-10"
+      ]
+     },
+     {
+      "class": 5,
+      "scfsi": 1,
+      "scalefactors": [
+       "0x1.a37bc8p-24",
+       "0x1.a37bc8p-24",
+       "0x1.a37bc8p-10"
+      ]
+     }
+    ],
+    [
+     {
+      "class": 16,
+      "scfsi": 0,
+      "scalefactors": [
+       "0x1.96618p-35",
+       "0x1.0001p-34",
+       "0x1.96618p-22"
+      ]
+     },
+     {
+      "class": 5,
+      "scfsi": 0,
+      "scalefactors": [
+       "0x1.4cf1bep-23",
+       "0x1.a37bc8p-23",
+       "0x1.a37bc8p-11"
+      ]
+     }
+    ],
+    [
+     {
+      "class": 5,
+      "scfsi": 0,
+      "scalefactors": [
+       "0x1.4cf1bep-23",
+       "0x1.4cf1bep-24",
+       "0x1.a37bc8p-11"
+      ]
+     },
+     {
+      "class": 5,
+      "scfsi": 1,
+      "scalefactors": [
+       "0x1.08421p-23",
+       "0x1.08421p-23",
+       "0x1.a37bc8p-11"
+      ]
+     }
+    ],
+    [
+     {
+      "class": 5,
+      "scfsi": 0,
+      "scalefactors": [
+       "0x1.08421p-23",
+       "0x1.4cf1bep-23",
+       "0x1.a37bc8p-11"
+      ]
+     },
+     {
+      "class": 5,
+      "scfsi": 1,
+      "scalefactors": [
+       "0x1.a37bc8p-24",
+       "0x1.a37bc8p-24",
+       "0x1.a37bc8p-11"
+      ]
+     }
+    ],
+    [
+     {
+      "class": 4,
+      "scfsi": 1,
+      "scalefactors": [
+       "0x1.111112p-22",
+       "0x1.111112p-22",
+       "0x1.111112p-11"
+      ]
+     },
+     {
+      "class": 4,
+      "scfsi": 1,
+      "scalefactors": [
+       "0x1.111112p-22",
+       "0x1.111112p-22",
+       "0x1.111112p-11"
+      ]
+     }
+    ],
+    [
+     {
+      "class": 4,
+      "scfsi": 1,
+      "scalefactors": [
+       "0x1.111112p-22",
+       "0x1.111112p-22",
+       "0x1.b1776p-12"
+      ]
+     },
+     {
+      "class": 4,
+      "scfsi": 1,
+      "scalefactors": [
+       "0x1.b1776p-22",
+       "0x1.b1776p-22",
+       "0x1.b1776p-12"
+      ]
+     }
+    ],
+    [
+     {
+      "class": 5,
+      "scfsi": 0,
+      "scalefactors": [
+       "0x1.a37bc8p-23",
+       "0x1.a37bc8p-24",
+       "0x1.a37bc8p-12"
+      ]
+     },
+     {
+      "class": 5,
+      "scfsi": 1,
+      "scalefactors": [
+       "0x1.a37bc8p-24",
+       "0x1.a37bc8p-24",
+       "0x1.a37bc8p-12"
+      ]
+     }
+    ],
+    [
+     {
+      "class": 5,
+      "scfsi": 0,
+      "scalefactors": [
+       "0x1.a37bc8p-24",
+       "0x1.4cf1bep-23",
+       "0x1.08421p-10"
+      ]
+     },
+     {
+      "class": 5,
+      "scfsi": 0,
+      "scalefactors": [
+       "0x1.08421p-23",
+       "0x1.4cf1bep-23",
+       "0x1.08421p-10"
+      ]
+     }
+    ],
+    [
+     {
+      "class": 5,
+      "scfsi": 1,
+      "scalefactors": [
+       "0x1.4cf1bep-24",
+       "0x1.4cf1bep-24",
+       "0x1.08421p-10"
+      ]
+     },
+     {
+      "class": 5,
+      "scfsi": 1,
+      "scalefactors": [
+       "0x1.08421p-23",
+       "0x1.08421p-23",
+       "0x1.08421p-10"
+      ]
+     }
+    ],
+    [
+     {
+      "class": 5,
+      "scfsi": 0,
+      "scalefactors": [
+       "0x1.08421p-23",
+       "0x1.4cf1bep-23",
+       "0x1.a37bc8p-11"
+      ]
+     },
+     {
+      "class": 5,
+      "scfsi": 0,
+      "scalefactors": [
+       "0x1.4cf1bep-24",
+       "0x1.08421p-23",
+       "0x1.a37bc8p-11"
+      ]
+     }
+    ],
+    [
+     {
+      "class": 3,
+      "scfsi": 0,
+      "scalefactors": [
+       "0x1.24924ap-21",
+       "0x1.24924ap-22",
+       "0x1.24924ap-9"
+      ]
+     },
+     {
+      "class": 19,
+      "scfsi": 1,
+      "scalefactors": [
+       "0x1.c71c72p-22",
+       "0x1.c71c72p-22",
+       "0x1.c71c72p-10"
+      ]
+     }
+    ],
+    [
+     {
+      "class": 17,
+      "scfsi": 1,
+      "scalefactors": [
+       "0x1.555556p-20",
+       "0x1.555556p-20",
+       "0x1.ae0d96p-8"
+      ]
+     },
+     {
+      "class": 17,
+      "scfsi": 1,
+      "scalefactors": [
+       "0x1.ae0d96p-20",
+       "0x1.ae0d96p-20",
+       "0x1.ae0d96p-8"
+      ]
+     }
+    ],
+    [
+     {
+      "class": 0
+     },
+     {
+      "class": 0
+     }
+    ],
+    [
+     {
+      "class": 0
+     },
+     {
+      "class": 0
+     }
+    ],
+    [
+     {
+      "class": 0
+     },
+     {
+      "class": 0
+     }
+    ],
+    [
+     {
+      "class": 0
+     },
+     {
+      "class": 0
+     }
+    ],
+    [
+     {
+      "class": 0
+     },
+     {
+      "class": 0
+     }
+    ],
+    [
+     {
+      "class": 0
+     },
+     {
+      "class": 0
+     }
+    ],
+    [
+     {
+      "class": 0
+     },
+     {
+      "class": 0
+     }
+    ]
+   ]
+  },
+  {
+   "offset": 9606,
+   "layer": 2,
+   "bands": 30,
+   "bound": 30,
+   "scale_info_bits": 798,
+   "subbands": [
+    [
+     {
+      "class": 11,
+      "scfsi": 2,
+      "scalefactors": [
+       "0x1.42b286p-17",
+       "0x1.42b286p-17",
+       "0x1.42b286p-17"
+      ]
+     },
+     {
+      "class": 12,
+      "scfsi": 2,
+      "scalefactors": [
+       "0x1.001002p-18",
+       "0x1.001002p-18",
+       "0x1.001002p-18"
+      ]
+     }
+    ],
+    [
+     {
+      "class": 6,
+      "scfsi": 2,
+      "scalefactors": [
+       "0x1.041042p-18",
+       "0x1.041042p-18",
+       "0x1.041042p-18"
+      ]
+     },
+     {
+      "class": 9,
+      "scfsi": 2,
+      "scalefactors": [
+       "0x1.972b8p-16",
+       "0x1.972b8p-16",
+       "0x1.972b8p-16"
+      ]
+     }
+    ],
+    [
+     {
+      "class": 5,
+      "scfsi": 3,
+      "scalefactors": [
+       "0x1.08421p-17",
+       "0x1.a37bc8p-23",
+       "0x1.a37bc8p-23"
+      ]
+     },
+     {
+      "class": 5,
+      "scfsi": 3,
+      "scalefactors": [
+       "0x1.08421p-17",
+       "0x1.4cf1bep-22",
+       "0x1.4cf1bep-22"
+      ]
+     }
+    ],
+    [
+     {
+      "class": 5,
+      "scfsi": 3,
+      "scalefactors": [
+       "0x1.a37bc8p-17",
+       "0x1.08421p-22",
+       "0x1.08421p-22"
+      ]
+     },
+     {
+      "class": 5,
+      "scfsi": 3,
+      "scalefactors": [
+       "0x1.a37bc8p-17",
+       "0x1.08421p-23",
+       "0x1.08421p-23"
+      ]
+     }
+    ],
+    [
+     {
+      "class": 5,
+      "scfsi": 3,
+      "scalefactors": [
+       "0x1.08421p-17",
+       "0x1.a37bc8p-23",
+       "0x1.a37bc8p-23"
+      ]
+     },
+     {
+      "class": 5,
+      "scfsi": 3,
+      "scalefactors": [
+       "0x1.08421p-17",
+       "0x1.a37bc8p-23",
+       "0x1.a37bc8p-23"
+      ]
+     }
+    ],
+    [
+     {
+      "class": 6,
+      "scfsi": 3,
+      "scalefactors": [
+       "0x1.47a8d4p-19",
+       "0x1.47a8d4p-24",
+       "0x1.47a8d4p-24"
+      ]
+     },
+     {
+      "class": 6,
+      "scfsi": 0,
+      "scalefactors": [
+       "0x1.041042p-19",
+       "0x1.47a8d4p-25",
+       "0x1.47a8d4p-24"
+      ]
+     }
+    ],
+    [
+     {
+      "class": 5,
+      "scfsi": 3,
+      "scalefactors": [
+       "0x1.a37bc8p-19",
+       "0x1.08421p-23",
+       "0x1.08421p-23"
+      ]
+     },
+     {
+      "class": 6,
+      "scfsi": 3,
+      "scalefactors": [
+       "0x1.9cd336p-20",
+       "0x1.041042p-24",
+       "0x1.041042p-24"
+      ]
+     }
+    ],
+    [
+     {
+      "class": 5,
+      "scfsi": 3,
+      "scalefactors": [
+       "0x1.a37bc8p-18",
+       "0x1.a37bc8p-24",
+       "0x1.a37bc8p-24"
+      ]
+     },
+     {
+      "class": 5,
+      "scfsi": 3,
+      "scalefactors": [
+       "0x1.a37bc8p-18",
+       "0x1.08421p-23",
+       "0x1.08421p-23"
+      ]
+     }
+    ],
+    [
+     {
+      "class": 5,
+      "scfsi": 3,
+      "scalefactors": [
+       "0x1.4cf1bep-19",
+       "0x1.08421p-23",
+       "0x1.08421p-23"
+      ]
+     },
+     {
+      "class": 5,
+      "scfsi": 3,
+      "scalefactors": [
+       "0x1.4cf1bep-19",
+       "0x1.a37bc8p-23",
+       "0x1.a37bc8p-23"
+      ]
+     }
+    ],
+    [
+     {
+      "class": 5,
+      "scfsi": 3,
+      "scalefactors": [
+       "0x1.08421p-19",
+       "0x1.a37bc8p-24",
+       "0x1.a37bc8p-24"
+      ]
+     },
+     {
+      "class": 5,
+      "scfsi": 3,
+      "scalefactors": [
+       "0x1.4cf1bep-19",
+       "0x1.08421p-23",
+       "0x1.08421p-23"
+      ]
+     }
+    ],
+    [
+     {
+      "class": 5,
+      "scfsi": 3,
+      "scalefactors": [
+       "0x1.4cf1bep-19",
+       "0x1.a37bc8p-23",
+       "0x1.a37bc8p-23"
+      ]
+     },
+     {
+      "class": 5,
+      "scfsi": 3,
+      "scalefactors": [
+       "0x1.4cf1bep-19",
+       "0x1.4cf1bep-23",
+       "0x1.4cf1bep-23"
+      ]
+     }
+    ],
+    [
+     {
+      "class": 5,
+      "scfsi": 3,
+      "scalefactors": [
+       "0x1.08421p-18",
+       "0x1.a37bc8p-24",
+       "0x1.a37bc8p-24"
+      ]
+     },
+     {
+      "class": 5,
+      "scfsi": 0,
+      "scalefactors": [
+       "0x1.08421p-18",
+       "0x1.08421p-23",
+       "0x1.08421p-24"
+      ]
+     }
+    ],
+    [
+     {
+      "class": 5,
+      "scfsi": 3,
+      "scalefactors": [
+       "0x1.4cf1bep-19",
+       "0x1.08421p-23",
+       "0x1.08421p-23"
+      ]
+     },
+     {
+      "class": 5,
+      "scfsi": 3,
+      "scalefactors": [
+       "0x1.4cf1bep-19",
+       "0x1.4cf1bep-23",
+       "0x1.4cf1bep-23"
+      ]
+     }
+    ],
+    [
+     {
+      "class": 5,
+      "scfsi": 0,
+      "scalefactors": [
+       "0x1.4cf1bep-20",
+       "0x1.a37bc8p-23",
+       "0x1.4cf1bep-24"
+      ]
+     },
+     {
+      "class": 5,
+      "scfsi": 3,
+      "scalefactors": [
+       "0x1.4cf1bep-20",
+       "0x1.08421p-23",
+       "0x1.08421p-23"
+      ]
+     }
+    ],
+    [
+     {
+      "class": 5,
+      "scfsi": 3,
+      "scalefactors": [
+       "0x1.08421p-19",
+       "0x1.08421p-23",
+       "0x1.08421p-23"
+      ]
+     },
+     {
+      "class": 5,
+      "scfsi": 3,
+      "scalefactors": [
+       "0x1.08421p-19",
+       "0x1.a37bc8p-24",
+       "0x1.a37bc8p-24"
+      ]
+     }
+    ],
+    [
+     {
+      "class": 4,
+      "scfsi": 3,
+      "scalefactors": [
+       "0x1.b1776p-18",
+       "0x1.111112p-22",
+       "0x1.111112p-22"
+      ]
+     },
+     {
+      "class": 4,
+      "scfsi": 3,
+      "scalefactors": [
+       "0x1.580adep-18",
+       "0x1.111112p-22",
+       "0x1.111112p-22"
+      ]
+     }
+    ],
+    [
+     {
+      "class": 19,
+      "scfsi": 3,
+      "scalefactors": [
+       "0x1.1eb3b8p-19",
+       "0x1.c71c72p-22",
+       "0x1.c71c72p-22"
+      ]
+     },
+     {
+      "class": 19,
+      "scfsi": 3,
+      "scalefactors": [
+       "0x1.6938dp-19",
+       "0x1.6938dp-21",
+       "0x1.6938dp-21"
+      ]
+     }
+    ],
+    [
+     {
+      "class": 19,
+      "scfsi": 0,
+      "scalefactors": [
+       "0x1.c71c72p-18",
+       "0x1.1eb3b8p-21",
+       "0x1.1eb3b8p-22"
+      ]
+     },
+     {
+      "class": 19,
+      "scfsi": 3,
+      "scalefactors": [
+       "0x1.c71c72p-18",
+       "0x1.c71c72p-22",
+       "0x1.c71c72p-22"
+      ]
+     }
+    ],
+    [
+     {
+      "class": 19,
+      "scfsi": 3,
+      "scalefactors": [
+       "0x1.c71c72p-18",
+       "0x1.c71c72p-22",
+       "0x1.c71c72p-22"
+      ]
+     },
+     {
+      "class": 19,
+      "scfsi": 0,
+      "scalefactors": [
+       "0x1.c71c72p-18",
+       "0x1.1eb3b8p-22",
+       "0x1.1eb3b8p-21"
+      ]
+     }
+    ],
+    [
+     {
+      "class": 3,
+      "scfsi": 3,
+      "scalefactors": [
+       "0x1.24924ap-17",
+       "0x1.709deep-22",
+       "0x1.709deep-22"
+      ]
+     },
+     {
+      "class": 19,
+      "scfsi": 3,
+      "scalefactors": [
+       "0x1.c71c72p-18",
+       "0x1.c71c72p-22",
+       "0x1.c71c72p-22"
+      ]
+     }
+    ],
+    [
+     {
+      "class": 17,
+      "scfsi": 3,
+      "scalefactors": [
+       "0x1.0eea9cp-16",
+       "0x1.555556p-20",
+       "0x1.555556p-20"
+      ]
+     },
+     {
+      "class": 17,
+      "scfsi": 3,
+      "scalefactors": [
+       "0x1.555556p-16",
+       "0x1.555556p-20",
+       "0x1.555556p-20"
+      ]
+     }
+    ],
+    [
+     {
+      "class": 0
+     },
+     {
+      "class": 0
+     }
+    ],
+    [
+     {
+      "class": 0
+     },
+     {
+      "class": 0
+     }
+    ],
+    [
+     {
+      "class": 0
+     },
+     {
+      "class": 0
+     }
+    ],
+    [
+     {
+      "class": 0
+     },
+     {
+      "class": 0
+     }
+    ],
+    [
+     {
+      "class": 0
+     },
+     {
+      "class": 0
+     }
+    ],
+    [
+     {
+      "class": 0
+     },
+     {
+      "class": 0
+     }
+    ],
+    [
+     {
+      "class": 0
+     },
+     {
+      "class": 0
+     }
+    ],
+    [
+     {
+      "class": 0
+     },
+     {
+      "class": 0
+     }
+    ],
+    [
+     {
+      "class": 0
+     },
+     {
+      "class": 0
+     }
+    ]
+   ]
+  },
+  {
+   "offset": 10650,
+   "layer": 2,
+   "bands": 30,
+   "bound": 30,
+   "scale_info_bits": 1146,
+   "subbands": [
+    [
+     {
+      "class": 11,
+      "scfsi": 1,
+      "scalefactors": [
+       "0x1.42b286p-17",
+       "0x1.42b286p-17",
+       "0x1.9692bcp-14"
+      ]
+     },
+     {
+      "class": 12,
+      "scfsi": 1,
+      "scalefactors": [
+       "0x1.001002p-18",
+       "0x1.001002p-18",
+       "0x1.967952p-15"
+      ]
+     }
+    ],
+    [
+     {
+      "class": 7,
+      "scfsi": 0,
+      "scalefactors": [
+       "0x1.020408p-19",
+       "0x1.451458p-16",
+       "0x1.451458p-10"
+      ]
+     },
+     {
+      "class": 12,
+      "scfsi": 1,
+      "scalefactors": [
+       "0x1.967952p-19",
+       "0x1.967952p-19",
+       "0x1.001002p-15"
+      ]
+     }
+    ],
+    [
+     {
+      "class": 5,
+      "scfsi": 0,
+      "scalefactors": [
+       "0x1.4cf1bep-23",
+       "0x1.a37bc8p-14",
+       "0x1.4cf1bep-8"
+      ]
+     },
+     {
+      "class": 5,
+      "scfsi": 0,
+      "scalefactors": [
+       "0x1.a37bc8p-23",
+       "0x1.a37bc8p-14",
+       "0x1.4cf1bep-8"
+      ]
+     }
+    ],
+    [
+     {
+      "class": 5,
+      "scfsi": 0,
+      "scalefactors": [
+       "0x1.08421p-22",
+       "0x1.4cf1bep-14",
+       "0x1.08421p-8"
+      ]
+     },
+     {
+      "class": 5,
+      "scfsi": 0,
+      "scalefactors": [
+       "0x1.4cf1bep-24",
+       "0x1.4cf1bep-14",
+       "0x1.08421p-8"
+      ]
+     }
+    ],
+    [
+     {
+      "class": 5,
+      "scfsi": 0,
+      "scalefactors": [
+       "0x1.08421p-23",
+       "0x1.a37bc8p-15",
+       "0x1.a37bc8p-9"
+      ]
+     },
+     {
+      "class": 5,
+      "scfsi": 0,
+      "scalefactors": [
+       "0x1.a37bc8p-23",
+       "0x1.a37bc8p-15",
+       "0x1.a37bc8p-9"
+      ]
+     }
+    ],
+    [
+     {
+      "class": 6,
+      "scfsi": 0,
+      "scalefactors": [
+       "0x1.47a8d4p-24",
+       "0x1.47a8d4p-17",
+       "0x1.47a8d4p-10"
+      ]
+     },
+     {
+      "class": 6,
+      "scfsi": 0,
+      "scalefactors": [
+       "0x1.47a8d4p-25",
+       "0x1.47a8d4p-17",
+       "0x1.47a8d4p-10"
+      ]
+     }
+    ],
+    [
+     {
+      "class": 6,
+      "scfsi": 0,
+      "scalefactors": [
+       "0x1.47a8d4p-24",
+       "0x1.041042p-19",
+       "0x1.47a8d4p-11"
+      ]
+     },
+     {
+      "class": 6,
+      "scfsi": 0,
+      "scalefactors": [
+       "0x1.9cd336p-25",
+       "0x1.041042p-19",
+       "0x1.47a8d4p-11"
+      ]
+     }
+    ],
+    [
+     {
+      "class": 5,
+      "scfsi": 0,
+      "scalefactors": [
+       "0x1.a37bc8p-24",
+       "0x1.a37bc8p-23",
+       "0x1.08421p-12"
+      ]
+     },
+     {
+      "class": 5,
+      "scfsi": 0,
+      "scalefactors": [
+       "0x1.4cf1bep-23",
+       "0x1.08421p-22",
+       "0x1.08421p-12"
+      ]
+     }
+    ],
+    [
+     {
+      "class": 5,
+      "scfsi": 0,
+      "scalefactors": [
+       "0x1.08421p-23",
+       "0x1.08421p-17",
+       "0x1.4cf1bep-12"
+      ]
+     },
+     {
+      "class": 5,
+      "scfsi": 0,
+      "scalefactors": [
+       "0x1.08421p-22",
+       "0x1.08421p-17",
+       "0x1.4cf1bep-12"
+      ]
+     }
+    ],
+    [
+     {
+      "class": 5,
+      "scfsi": 0,
+      "scalefactors": [
+       "0x1.08421p-23",
+       "0x1.08421p-16",
+       "0x1.a37bc8p-11"
+      ]
+     },
+     {
+      "class": 5,
+      "scfsi": 0,
+      "scalefactors": [
+       "0x1.a37bc8p-24",
+       "0x1.08421p-16",
+       "0x1.a37bc8p-11"
+      ]
+     }
+    ],
+    [
+     {
+      "class": 5,
+      "scfsi": 0,
+      "scalefactors": [
+       "0x1.a37bc8p-23",
+       "0x1.a37bc8p-17",
+       "0x1.4cf1bep-10"
+      ]
+     },
+     {
+      "class": 5,
+      "scfsi": 0,
+      "scalefactors": [
+       "0x1.08421p-23",
+       "0x1.a37bc8p-17",
+       "0x1.4cf1bep-10"
+      ]
+     }
+    ],
+    [
+     {
+      "class": 5,
+      "scfsi": 0,
+      "scalefactors": [
+       "0x1.4cf1bep-24",
+       "0x1.4cf1bep-18",
+       "0x1.a37bc8p-10"
+      ]
+     },
+     {
+      "class": 5,
+      "scfsi": 0,
+      "scalefactors": [
+       "0x1.08421p-23",
+       "0x1.4cf1bep-18",
+       "0x1.a37bc8p-10"
+      ]
+     }
+    ],
+    [
+     {
+      "class": 5,
+      "scfsi": 0,
+      "scalefactors": [
+       "0x1.4cf1bep-23",
+       "0x1.4cf1bep-17",
+       "0x1.4cf1bep-10"
+      ]
+     },
+     {
+      "class": 5,
+      "scfsi": 0,
+      "scalefactors": [
+       "0x1.4cf1bep-23",
+       "0x1.4cf1bep-17",
+       "0x1.4cf1bep-10"
+      ]
+     }
+    ],
+    [
+     {
+      "class": 5,
+      "scfsi": 0,
+      "scalefactors": [
+       "0x1.4cf1bep-23",
+       "0x1.08421p-16",
+       "0x1.a37bc8p-11"
+      ]
+     },
+     {
+      "class": 5,
+      "scfsi": 0,
+      "scalefactors": [
+       "0x1.4cf1bep-23",
+       "0x1.08421p-16",
+       "0x1.a37bc8p-11"
+      ]
+     }
+    ],
+    [
+     {
+      "class": 5,
+      "scfsi": 0,
+      "scalefactors": [
+       "0x1.4cf1bep-23",
+       "0x1.a37bc8p-17",
+       "0x1.4cf1bep-11"
+      ]
+     },
+     {
+      "class": 5,
+      "scfsi": 0,
+      "scalefactors": [
+       "0x1.4cf1bep-24",
+       "0x1.a37bc8p-17",
+       "0x1.4cf1bep-11"
+      ]
+     }
+    ],
+    [
+     {
+      "class": 4,
+      "scfsi": 0,
+      "scalefactors": [
+       "0x1.b1776p-23",
+       "0x1.b1776p-17",
+       "0x1.111112p-11"
+      ]
+     },
+     {
+      "class": 4,
+      "scfsi": 0,
+      "scalefactors": [
+       "0x1.111112p-22",
+       "0x1.b1776p-17",
+       "0x1.111112p-11"
+      ]
+     }
+    ],
+    [
+     {
+      "class": 4,
+      "scfsi": 0,
+      "scalefactors": [
+       "0x1.111112p-22",
+       "0x1.580adep-18",
+       "0x1.580adep-12"
+      ]
+     },
+     {
+      "class": 4,
+      "scfsi": 0,
+      "scalefactors": [
+       "0x1.b1776p-22",
+       "0x1.580adep-18",
+       "0x1.580adep-12"
+      ]
+     }
+    ],
+    [
+     {
+      "class": 5,
+      "scfsi": 0,
+      "scalefactors": [
+       "0x1.4cf1bep-23",
+       "0x1.08421p-18",
+       "0x1.4cf1bep-11"
+      ]
+     },
+     {
+      "class": 5,
+      "scfsi": 0,
+      "scalefactors": [
+       "0x1.a37bc8p-24",
+       "0x1.08421p-18",
+       "0x1.4cf1bep-11"
+      ]
+     }
+    ],
+    [
+     {
+      "class": 5,
+      "scfsi": 0,
+      "scalefactors": [
+       "0x1.08421p-23",
+       "0x1.4cf1bep-17",
+       "0x1.a37bc8p-11"
+      ]
+     },
+     {
+      "class": 5,
+      "scfsi": 0,
+      "scalefactors": [
+       "0x1.08421p-24",
+       "0x1.4cf1bep-17",
+       "0x1.a37bc8p-11"
+      ]
+     }
+    ],
+    [
+     {
+      "class": 5,
+      "scfsi": 0,
+      "scalefactors": [
+       "0x1.08421p-24",
+       "0x1.08421p-16",
+       "0x1.a37bc8p-11"
+      ]
+     },
+     {
+      "class": 5,
+      "scfsi": 0,
+      "scalefactors": [
+       "0x1.08421p-23",
+       "0x1.08421p-16",
+       "0x1.a37bc8p-11"
+      ]
+     }
+    ],
+    [
+     {
+      "class": 5,
+      "scfsi": 0,
+      "scalefactors": [
+       "0x1.4cf1bep-23",
+       "0x1.08421p-16",
+       "0x1.a37bc8p-11"
+      ]
+     },
+     {
+      "class": 5,
+      "scfsi": 0,
+      "scalefactors": [
+       "0x1.a37bc8p-24",
+       "0x1.08421p-16",
+       "0x1.a37bc8p-11"
+      ]
+     }
+    ],
+    [
+     {
+      "class": 19,
+      "scfsi": 0,
+      "scalefactors": [
+       "0x1.c71c72p-22",
+       "0x1.6938dp-15",
+       "0x1.1eb3b8p-9"
+      ]
+     },
+     {
+      "class": 19,
+      "scfsi": 0,
+      "scalefactors": [
+       "0x1.c71c72p-22",
+       "0x1.6938dp-15",
+       "0x1.1eb3b8p-9"
+      ]
+     }
+    ],
+    [
+     {
+      "class": 17,
+      "scfsi": 0,
+      "scalefactors": [
+       "0x1.ae0d96p-20",
+       "0x1.0eea9cp-14",
+       "0x1.555556p-8"
+      ]
+     },
+     {
+      "class": 17,
+      "scfsi": 0,
+      "scalefactors": [
+       "0x1.0eea9cp-19",
+       "0x1.555556p-14",
+       "0x1.555556p-8"
+      ]
+     }
+    ],
+    [
+     {
+      "class": 0
+     },
+     {
+      "class": 0
+     }
+    ],
+    [
+     {
+      "class": 0
+     },
+     {
+      "class": 0
+     }
+    ],
+    [
+     {
+      "class": 0
+     },
+     {
+      "class": 0
+     }
+    ],
+    [
+     {
+      "class": 0
+     },
+     {
+      "class": 0
+     }
+    ],
+    [
+     {
+      "class": 17,
+      "scfsi": 0,
+      "scalefactors": [
+       "0x1.555556p-20",
+       "0x1.ae0d96p-14",
+       "0x1.ae0d96p-8"
+      ]
+     },
+     {
+      "class": 17,
+      "scfsi": 0,
+      "scalefactors": [
+       "0x1.0eea9cp-20",
+       "0x1.ae0d96p-14",
+       "0x1.ae0d96p-8"
+      ]
+     }
+    ],
+    [
+     {
+      "class": 0
+     },
+     {
+      "class": 0
+     }
+    ],
+    [
+     {
+      "class": 0
+     },
+     {
+      "class": 0
+     }
+    ]
+   ]
+  },
+  {
+   "offset": 11903,
+   "layer": 2,
+   "bands": 30,
+   "bound": 30,
+   "scale_info_bits": 464,
+   "subbands": [
+    [
+     {
+      "class": 14,
+      "scfsi": 2,
+      "scalefactors": [
+       "0x1.428f3ap-20",
+       "0x1.428f3ap-20",
+       "0x1.428f3ap-20"
+      ]
+     },
+     {
+      "class": 14,
+      "scfsi": 2,
+      "scalefactors": [
+       "0x1.0004p-20",
+       "0x1.0004p-20",
+       "0x1.0004p-20"
+      ]
+     }
+    ],
+    [
+     {
+      "class": 5,
+      "scfsi": 2,
+      "scalefactors": [
+       "0x1.08421p-17",
+       "0x1.08421p-17",
+       "0x1.08421p-17"
+      ]
+     },
+     {
+      "class": 12,
+      "scfsi": 2,
+      "scalefactors": [
+       "0x1.967952p-19",
+       "0x1.967952p-19",
+       "0x1.967952p-19"
+      ]
+     }
+    ],
+    [
+     {
+      "class": 4,
+      "scfsi": 2,
+      "scalefactors": [
+       "0x1.b1776p-22",
+       "0x1.b1776p-22",
+       "0x1.b1776p-22"
+      ]
+     },
+     {
+      "class": 4,
+      "scfsi": 2,
+      "scalefactors": [
+       "0x1.111112p-21",
+       "0x1.111112p-21",
+       "0x1.111112p-21"
+      ]
+     }
+    ],
+    [
+     {
+      "class": 4,
+      "scfsi": 2,
+      "scalefactors": [
+       "0x1.b1776p-22",
+       "0x1.b1776p-22",
+       "0x1.b1776p-22"
+      ]
+     },
+     {
+      "class": 19,
+      "scfsi": 2,
+      "scalefactors": [
+       "0x1.1eb3b8p-21",
+       "0x1.1eb3b8p-21",
+       "0x1.1eb3b8p-21"
+      ]
+     }
+    ],
+    [
+     {
+      "class": 4,
+      "scfsi": 1,
+      "scalefactors": [
+       "0x1.111112p-22",
+       "0x1.111112p-22",
+       "0x1.b1776p-22"
+      ]
+     },
+     {
+      "class": 4,
+      "scfsi": 2,
+      "scalefactors": [
+       "0x1.b1776p-22",
+       "0x1.b1776p-22",
+       "0x1.b1776p-22"
+      ]
+     }
+    ],
+    [
+     {
+      "class": 4,
+      "scfsi": 3,
+      "scalefactors": [
+       "0x1.b1776p-23",
+       "0x1.b1776p-22",
+       "0x1.b1776p-22"
+      ]
+     },
+     {
+      "class": 4,
+      "scfsi": 2,
+      "scalefactors": [
+       "0x1.580adep-22",
+       "0x1.580adep-22",
+       "0x1.580adep-22"
+      ]
+     }
+    ],
+    [
+     {
+      "class": 19,
+      "scfsi": 2,
+      "scalefactors": [
+       "0x1.1eb3b8p-21",
+       "0x1.1eb3b8p-21",
+       "0x1.1eb3b8p-21"
+      ]
+     },
+     {
+      "class": 19,
+      "scfsi": 2,
+      "scalefactors": [
+       "0x1.c71c72p-22",
+       "0x1.c71c72p-22",
+       "0x1.c71c72p-22"
+      ]
+     }
+    ],
+    [
+     {
+      "class": 3,
+      "scfsi": 2,
+      "scalefactors": [
+       "0x1.24924ap-21",
+       "0x1.24924ap-21",
+       "0x1.24924ap-21"
+      ]
+     },
+     {
+      "class": 19,
+      "scfsi": 2,
+      "scalefactors": [
+       "0x1.c71c72p-22",
+       "0x1.c71c72p-22",
+       "0x1.c71c72p-22"
+      ]
+     }
+    ],
+    [
+     {
+      "class": 3,
+      "scfsi": 2,
+      "scalefactors": [
+       "0x1.709deep-21",
+       "0x1.709deep-21",
+       "0x1.709deep-21"
+      ]
+     },
+     {
+      "class": 19,
+      "scfsi": 2,
+      "scalefactors": [
+       "0x1.6938dp-21",
+       "0x1.6938dp-21",
+       "0x1.6938dp-21"
+      ]
+     }
+    ],
+    [
+     {
+      "class": 3,
+      "scfsi": 2,
+      "scalefactors": [
+       "0x1.24924ap-21",
+       "0x1.24924ap-21",
+       "0x1.24924ap-21"
+      ]
+     },
+     {
+      "class": 18,
+      "scfsi": 2,
+      "scalefactors": [
+       "0x1.99999ap-21",
+       "0x1.99999ap-21",
+       "0x1.99999ap-21"
+      ]
+     }
+    ],
+    [
+     {
+      "class": 3,
+      "scfsi": 2,
+      "scalefactors": [
+       "0x1.d06d9ep-21",
+       "0x1.d06d9ep-21",
+       "0x1.d06d9ep-21"
+      ]
+     },
+     {
+      "class": 3,
+      "scfsi": 2,
+      "scalefactors": [
+       "0x1.709deep-21",
+       "0x1.709deep-21",
+       "0x1.709deep-21"
+      ]
+     }
+    ],
+    [
+     {
+      "class": 18,
+      "scfsi": 2,
+      "scalefactors": [
+       "0x1.451988p-21",
+       "0x1.451988p-21",
+       "0x1.451988p-21"
+      ]
+     },
+     {
+      "class": 18,
+      "scfsi": 2,
+      "scalefactors": [
+       "0x1.99999ap-21",
+       "0x1.99999ap-21",
+       "0x1.99999ap-21"
+      ]
+     }
+    ],
+    [
+     {
+      "class": 18,
+      "scfsi": 2,
+      "scalefactors": [
+       "0x1.020826p-20",
+       "0x1.020826p-20",
+       "0x1.020826p-20"
+      ]
+     },
+     {
+      "class": 3,
+      "scfsi": 2,
+      "scalefactors": [
+       "0x1.709deep-21",
+       "0x1.709deep-21",
+       "0x1.709deep-21"
+      ]
+     }
+    ],
+    [
+     {
+      "class": 17,
+      "scfsi": 2,
+      "scalefactors": [
+       "0x1.ae0d96p-20",
+       "0x1.ae0d96p-20",
+       "0x1.ae0d96p-20"
+      ]
+     },
+     {
+      "class": 17,
+      "scfsi": 2,
+      "scalefactors": [
+       "0x1.555556p-20",
+       "0x1.555556p-20",
+       "0x1.555556p-20"
+      ]
+     }
+    ],
+    [
+     {
+      "class": 17,
+      "scfsi": 2,
+      "scalefactors": [
+       "0x1.ae0d96p-20",
+       "0x1.ae0d96p-20",
+       "0x1.ae0d96p-20"
+      ]
+     },
+     {
+      "class": 17,
+      "scfsi": 2,
+      "scalefactors": [
+       "0x1.0eea9cp-20",
+       "0x1.0eea9cp-20",
+       "0x1.0eea9cp-20"
+      ]
+     }
+    ],
+    [
+     {
+      "class": 17,
+      "scfsi": 2,
+      "scalefactors": [
+       "0x1.ae0d96p-20",
+       "0x1.ae0d96p-20",
+       "0x1.ae0d96p-20"
+      ]
+     },
+     {
+      "class": 0
+     }
+    ],
+    [
+     {
+      "class": 0
+     },
+     {
+      "class": 0
+     }
+    ],
+    [
+     {
+      "class": 0
+     },
+     {
+      "class": 0
+     }
+    ],
+    [
+     {
+      "class": 0
+     },
+     {
+      "class": 0
+     }
+    ],
+    [
+     {
+      "class": 0
+     },
+     {
+      "class": 0
+     }
+    ],
+    [
+     {
+      "class": 0
+     },
+     {
+      "class": 0
+     }
+    ],
+    [
+     {
+      "class": 0
+     },
+     {
+      "class": 0
+     }
+    ],
+    [
+     {
+      "class": 0
+     },
+     {
+      "class": 0
+     }
+    ],
+    [
+     {
+      "class": 0
+     },
+     {
+      "class": 0
+     }
+    ],
+    [
+     {
+      "class": 0
+     },
+     {
+      "class": 0
+     }
+    ],
+    [
+     {
+      "class": 0
+     },
+     {
+      "class": 0
+     }
+    ],
+    [
+     {
+      "class": 0
+     },
+     {
+      "class": 0
+     }
+    ],
+    [
+     {
+      "class": 0
+     },
+     {
+      "class": 0
+     }
+    ],
+    [
+     {
+      "class": 0
+     },
+     {
+      "class": 0
+     }
+    ],
+    [
+     {
+      "class": 0
+     },
+     {
+      "class": 0
+     }
+    ]
+   ]
+  },
+  {
+   "offset": 12529,
+   "layer": 2,
+   "bands": 30,
+   "bound": 30,
+   "scale_info_bits": 1134,
+   "subbands": [
+    [
+     {
+      "class": 11,
+      "scfsi": 1,
+      "scalefactors": [
+       "0x1.42b286p-17",
+       "0x1.42b286p-17",
+       "0x1.9692bcp-14"
+      ]
+     },
+     {
+      "class": 12,
+      "scfsi": 0,
+      "scalefactors": [
+       "0x1.967952p-19",
+       "0x1.429e5ap-18",
+       "0x1.967952p-15"
+      ]
+     }
+    ],
+    [
+     {
+      "class": 7,
+      "scfsi": 0,
+      "scalefactors": [
+       "0x1.020408p-19",
+       "0x1.451458p-13",
+       "0x1.99931p-10"
+      ]
+     },
+     {
+      "class": 12,
+      "scfsi": 0,
+      "scalefactors": [
+       "0x1.967952p-19",
+       "0x1.967952p-18",
+       "0x1.429e5ap-15"
+      ]
+     }
+    ],
+    [
+     {
+      "class": 5,
+      "scfsi": 0,
+      "scalefactors": [
+       "0x1.a37bc8p-23",
+       "0x1.08421p-11",
+       "0x1.4cf1bep-8"
+      ]
+     },
+     {
+      "class": 5,
+      "scfsi": 0,
+      "scalefactors": [
+       "0x1.08421p-22",
+       "0x1.08421p-11",
+       "0x1.4cf1bep-8"
+      ]
+     }
+    ],
+    [
+     {
+      "class": 5,
+      "scfsi": 0,
+      "scalefactors": [
+       "0x1.08421p-22",
+       "0x1.08421p-11",
+       "0x1.a37bc8p-9"
+      ]
+     },
+     {
+      "class": 5,
+      "scfsi": 0,
+      "scalefactors": [
+       "0x1.08421p-23",
+       "0x1.08421p-11",
+       "0x1.a37bc8p-9"
+      ]
+     }
+    ],
+    [
+     {
+      "class": 5,
+      "scfsi": 0,
+      "scalefactors": [
+       "0x1.a37bc8p-24",
+       "0x1.08421p-11",
+       "0x1.a37bc8p-9"
+      ]
+     },
+     {
+      "class": 5,
+      "scfsi": 0,
+      "scalefactors": [
+       "0x1.4cf1bep-23",
+       "0x1.08421p-11",
+       "0x1.a37bc8p-9"
+      ]
+     }
+    ],
+    [
+     {
+      "class": 6,
+      "scfsi": 0,
+      "scalefactors": [
+       "0x1.47a8d4p-24",
+       "0x1.47a8d4p-13",
+       "0x1.47a8d4p-10"
+      ]
+     },
+     {
+      "class": 6,
+      "scfsi": 0,
+      "scalefactors": [
+       "0x1.041042p-24",
+       "0x1.47a8d4p-13",
+       "0x1.47a8d4p-10"
+      ]
+     }
+    ],
+    [
+     {
+      "class": 6,
+      "scfsi": 0,
+      "scalefactors": [
+       "0x1.47a8d4p-24",
+       "0x1.9cd336p-14",
+       "0x1.47a8d4p-11"
+      ]
+     },
+     {
+      "class": 6,
+      "scfsi": 0,
+      "scalefactors": [
+       "0x1.9cd336p-25",
+       "0x1.9cd336p-14",
+       "0x1.47a8d4p-11"
+      ]
+     }
+    ],
+    [
+     {
+      "class": 5,
+      "scfsi": 0,
+      "scalefactors": [
+       "0x1.08421p-23",
+       "0x1.a37bc8p-13",
+       "0x1.08421p-11"
+      ]
+     },
+     {
+      "class": 5,
+      "scfsi": 0,
+      "scalefactors": [
+       "0x1.08421p-23",
+       "0x1.a37bc8p-13",
+       "0x1.08421p-11"
+      ]
+     }
+    ],
+    [
+     {
+      "class": 5,
+      "scfsi": 3,
+      "scalefactors": [
+       "0x1.4cf1bep-23",
+       "0x1.08421p-12",
+       "0x1.08421p-12"
+      ]
+     },
+     {
+      "class": 5,
+      "scfsi": 3,
+      "scalefactors": [
+       "0x1.08421p-22",
+       "0x1.08421p-12",
+       "0x1.08421p-12"
+      ]
+     }
+    ],
+    [
+     {
+      "class": 5,
+      "scfsi": 0,
+      "scalefactors": [
+       "0x1.08421p-23",
+       "0x1.4cf1bep-13",
+       "0x1.4cf1bep-11"
+      ]
+     },
+     {
+      "class": 5,
+      "scfsi": 0,
+      "scalefactors": [
+       "0x1.a37bc8p-24",
+       "0x1.4cf1bep-13",
+       "0x1.4cf1bep-11"
+      ]
+     }
+    ],
+    [
+     {
+      "class": 5,
+      "scfsi": 0,
+      "scalefactors": [
+       "0x1.a37bc8p-24",
+       "0x1.4cf1bep-13",
+       "0x1.4cf1bep-10"
+      ]
+     },
+     {
+      "class": 5,
+      "scfsi": 0,
+      "scalefactors": [
+       "0x1.4cf1bep-23",
+       "0x1.4cf1bep-13",
+       "0x1.4cf1bep-10"
+      ]
+     }
+    ],
+    [
+     {
+      "class": 5,
+      "scfsi": 0,
+      "scalefactors": [
+       "0x1.a37bc8p-24",
+       "0x1.4cf1bep-13",
+       "0x1.a37bc8p-10"
+      ]
+     },
+     {
+      "class": 5,
+      "scfsi": 0,
+      "scalefactors": [
+       "0x1.a37bc8p-24",
+       "0x1.4cf1bep-13",
+       "0x1.a37bc8p-10"
+      ]
+     }
+    ],
+    [
+     {
+      "class": 5,
+      "scfsi": 0,
+      "scalefactors": [
+       "0x1.4cf1bep-23",
+       "0x1.4cf1bep-13",
+       "0x1.a37bc8p-10"
+      ]
+     },
+     {
+      "class": 5,
+      "scfsi": 0,
+      "scalefactors": [
+       "0x1.08421p-23",
+       "0x1.4cf1bep-13",
+       "0x1.a37bc8p-10"
+      ]
+     }
+    ],
+    [
+     {
+      "class": 5,
+      "scfsi": 0,
+      "scalefactors": [
+       "0x1.4cf1bep-23",
+       "0x1.08421p-13",
+       "0x1.08421p-10"
+      ]
+     },
+     {
+      "class": 5,
+      "scfsi": 0,
+      "scalefactors": [
+       "0x1.a37bc8p-24",
+       "0x1.08421p-13",
+       "0x1.08421p-10"
+      ]
+     }
+    ],
+    [
+     {
+      "class": 5,
+      "scfsi": 0,
+      "scalefactors": [
+       "0x1.08421p-23",
+       "0x1.a37bc8p-14",
+       "0x1.4cf1bep-11"
+      ]
+     },
+     {
+      "class": 5,
+      "scfsi": 0,
+      "scalefactors": [
+       "0x1.a37bc8p-24",
+       "0x1.a37bc8p-14",
+       "0x1.4cf1bep-11"
+      ]
+     }
+    ],
+    [
+     {
+      "class": 4,
+      "scfsi": 3,
+      "scalefactors": [
+       "0x1.111112p-22",
+       "0x1.111112p-12",
+       "0x1.111112p-12"
+      ]
+     },
+     {
+      "class": 4,
+      "scfsi": 3,
+      "scalefactors": [
+       "0x1.111112p-22",
+       "0x1.111112p-12",
+       "0x1.111112p-12"
+      ]
+     }
+    ],
+    [
+     {
+      "class": 4,
+      "scfsi": 0,
+      "scalefactors": [
+       "0x1.b1776p-23",
+       "0x1.b1776p-14",
+       "0x1.b1776p-12"
+      ]
+     },
+     {
+      "class": 4,
+      "scfsi": 0,
+      "scalefactors": [
+       "0x1.580adep-22",
+       "0x1.b1776p-14",
+       "0x1.b1776p-12"
+      ]
+     }
+    ],
+    [
+     {
+      "class": 5,
+      "scfsi": 0,
+      "scalefactors": [
+       "0x1.a37bc8p-24",
+       "0x1.4cf1bep-14",
+       "0x1.08421p-11"
+      ]
+     },
+     {
+      "class": 5,
+      "scfsi": 0,
+      "scalefactors": [
+       "0x1.a37bc8p-24",
+       "0x1.4cf1bep-14",
+       "0x1.08421p-11"
+      ]
+     }
+    ],
+    [
+     {
+      "class": 5,
+      "scfsi": 0,
+      "scalefactors": [
+       "0x1.08421p-23",
+       "0x1.08421p-13",
+       "0x1.a37bc8p-11"
+      ]
+     },
+     {
+      "class": 5,
+      "scfsi": 0,
+      "scalefactors": [
+       "0x1.a37bc8p-24",
+       "0x1.08421p-13",
+       "0x1.a37bc8p-11"
+      ]
+     }
+    ],
+    [
+     {
+      "class": 5,
+      "scfsi": 0,
+      "scalefactors": [
+       "0x1.4cf1bep-24",
+       "0x1.08421p-13",
+       "0x1.08421p-10"
+      ]
+     },
+     {
+      "class": 5,
+      "scfsi": 0,
+      "scalefactors": [
+       "0x1.a37bc8p-24",
+       "0x1.08421p-13",
+       "0x1.08421p-10"
+      ]
+     }
+    ],
+    [
+     {
+      "class": 5,
+      "scfsi": 0,
+      "scalefactors": [
+       "0x1.08421p-23",
+       "0x1.08421p-13",
+       "0x1.a37bc8p-11"
+      ]
+     },
+     {
+      "class": 5,
+      "scfsi": 0,
+      "scalefactors": [
+       "0x1.a37bc8p-24",
+       "0x1.08421p-13",
+       "0x1.a37bc8p-11"
+      ]
+     }
+    ],
+    [
+     {
+      "class": 19,
+      "scfsi": 0,
+      "scalefactors": [
+       "0x1.c71c72p-22",
+       "0x1.6938dp-12",
+       "0x1.1eb3b8p-9"
+      ]
+     },
+     {
+      "class": 4,
+      "scfsi": 0,
+      "scalefactors": [
+       "0x1.111112p-22",
+       "0x1.b1776p-13",
+       "0x1.580adep-10"
+      ]
+     }
+    ],
+    [
+     {
+      "class": 17,
+      "scfsi": 0,
+      "scalefactors": [
+       "0x1.555556p-21",
+       "0x1.555556p-11",
+       "0x1.0eea9cp-8"
+      ]
+     },
+     {
+      "class": 17,
+      "scfsi": 0,
+      "scalefactors": [
+       "0x1.555556p-20",
+       "0x1.555556p-11",
+       "0x1.0eea9cp-8"
+      ]
+     }
+    ],
+    [
+     {
+      "class": 0
+     },
+     {
+      "class": 0
+     }
+    ],
+    [
+     {
+      "class": 0
+     },
+     {
+      "class": 0
+     }
+    ],
+    [
+     {
+      "class": 0
+     },
+     {
+      "class": 0
+     }
+    ],
+    [
+     {
+      "class": 0
+     },
+     {
+      "class": 0
+     }
+    ],
+    [
+     {
+      "class": 17,
+      "scfsi": 0,
+      "scalefactors": [
+       "0x1.ae0d96p-20",
+       "0x1.ae0d96p-11",
+       "0x1.0eea9cp-7"
+      ]
+     },
+     {
+      "class": 17,
+      "scfsi": 0,
+      "scalefactors": [
+       "0x1.0eea9cp-20",
+       "0x1.ae0d96p-11",
+       "0x1.0eea9cp-7"
+      ]
+     }
+    ],
+    [
+     {
+      "class": 0
+     },
+     {
+      "class": 0
+     }
+    ],
+    [
+     {
+      "class": 0
+     },
+     {
+      "class": 0
+     }
+    ]
+   ]
+  },
+  {
+   "offset": 13782,
+   "layer": 2,
+   "bands": 30,
+   "bound": 30,
+   "scale_info_bits": 470,
+   "subbands": [
+    [
+     {
+      "class": 14,
+      "scfsi": 2,
+      "scalefactors": [
+       "0x1.428f3ap-20",
+       "0x1.428f3ap-20",
+       "0x1.428f3ap-20"
+      ]
+     },
+     {
+      "class": 14,
+      "scfsi": 2,
+      "scalefactors": [
+       "0x1.0004p-20",
+       "0x1.0004p-20",
+       "0x1.0004p-20"
+      ]
+     }
+    ],
+    [
+     {
+      "class": 5,
+      "scfsi": 2,
+      "scalefactors": [
+       "0x1.08421p-17",
+       "0x1.08421p-17",
+       "0x1.08421p-17"
+      ]
+     },
+     {
+      "class": 12,
+      "scfsi": 2,
+      "scalefactors": [
+       "0x1.967952p-19",
+       "0x1.967952p-19",
+       "0x1.967952p-19"
+      ]
+     }
+    ],
+    [
+     {
+      "class": 4,
+      "scfsi": 2,
+      "scalefactors": [
+       "0x1.111112p-21",
+       "0x1.111112p-21",
+       "0x1.111112p-21"
+      ]
+     },
+     {
+      "class": 4,
+      "scfsi": 2,
+      "scalefactors": [
+       "0x1.111112p-21",
+       "0x1.111112p-21",
+       "0x1.111112p-21"
+      ]
+     }
+    ],
+    [
+     {
+      "class": 4,
+      "scfsi": 2,
+      "scalefactors": [
+       "0x1.b1776p-22",
+       "0x1.b1776p-22",
+       "0x1.b1776p-22"
+      ]
+     },
+     {
+      "class": 19,
+      "scfsi": 2,
+      "scalefactors": [
+       "0x1.1eb3b8p-21",
+       "0x1.1eb3b8p-21",
+       "0x1.1eb3b8p-21"
+      ]
+     }
+    ],
+    [
+     {
+      "class": 4,
+      "scfsi": 2,
+      "scalefactors": [
+       "0x1.b1776p-22",
+       "0x1.b1776p-22",
+       "0x1.b1776p-22"
+      ]
+     },
+     {
+      "class": 4,
+      "scfsi": 2,
+      "scalefactors": [
+       "0x1.b1776p-22",
+       "0x1.b1776p-22",
+       "0x1.b1776p-22"
+      ]
+     }
+    ],
+    [
+     {
+      "class": 4,
+      "scfsi": 2,
+      "scalefactors": [
+       "0x1.580adep-22",
+       "0x1.580adep-22",
+       "0x1.580adep-22"
+      ]
+     },
+     {
+      "class": 19,
+      "scfsi": 2,
+      "scalefactors": [
+       "0x1.6938dp-21",
+       "0x1.6938dp-21",
+       "0x1.6938dp-21"
+      ]
+     }
+    ],
+    [
+     {
+      "class": 19,
+      "scfsi": 2,
+      "scalefactors": [
+       "0x1.c71c72p-22",
+       "0x1.c71c72p-22",
+       "0x1.c71c72p-22"
+      ]
+     },
+     {
+      "class": 19,
+      "scfsi": 2,
+      "scalefactors": [
+       "0x1.c71c72p-22",
+       "0x1.c71c72p-22",
+       "0x1.c71c72p-22"
+      ]
+     }
+    ],
+    [
+     {
+      "class": 3,
+      "scfsi": 2,
+      "scalefactors": [
+       "0x1.d06d9ep-22",
+       "0x1.d06d9ep-22",
+       "0x1.d06d9ep-22"
+      ]
+     },
+     {
+      "class": 3,
+      "scfsi": 2,
+      "scalefactors": [
+       "0x1.24924ap-21",
+       "0x1.24924ap-21",
+       "0x1.24924ap-21"
+      ]
+     }
+    ],
+    [
+     {
+      "class": 3,
+      "scfsi": 2,
+      "scalefactors": [
+       "0x1.709deep-21",
+       "0x1.709deep-21",
+       "0x1.709deep-21"
+      ]
+     },
+     {
+      "class": 19,
+      "scfsi": 2,
+      "scalefactors": [
+       "0x1.6938dp-21",
+       "0x1.6938dp-21",
+       "0x1.6938dp-21"
+      ]
+     }
+    ],
+    [
+     {
+      "class": 3,
+      "scfsi": 3,
+      "scalefactors": [
+       "0x1.24924ap-21",
+       "0x1.709deep-22",
+       "0x1.709deep-22"
+      ]
+     },
+     {
+      "class": 3,
+      "scfsi": 2,
+      "scalefactors": [
+       "0x1.24924ap-21",
+       "0x1.24924ap-21",
+       "0x1.24924ap-21"
+      ]
+     }
+    ],
+    [
+     {
+      "class": 3,
+      "scfsi": 3,
+      "scalefactors": [
+       "0x1.d06d9ep-22",
+       "0x1.d06d9ep-21",
+       "0x1.d06d9ep-21"
+      ]
+     },
+     {
+      "class": 3,
+      "scfsi": 2,
+      "scalefactors": [
+       "0x1.709deep-21",
+       "0x1.709deep-21",
+       "0x1.709deep-21"
+      ]
+     }
+    ],
+    [
+     {
+      "class": 18,
+      "scfsi": 2,
+      "scalefactors": [
+       "0x1.451988p-21",
+       "0x1.451988p-21",
+       "0x1.451988p-21"
+      ]
+     },
+     {
+      "class": 18,
+      "scfsi": 2,
+      "scalefactors": [
+       "0x1.99999ap-21",
+       "0x1.99999ap-21",
+       "0x1.99999ap-21"
+      ]
+     }
+    ],
+    [
+     {
+      "class": 18,
+      "scfsi": 2,
+      "scalefactors": [
+       "0x1.99999ap-21",
+       "0x1.99999ap-21",
+       "0x1.99999ap-21"
+      ]
+     },
+     {
+      "class": 18,
+      "scfsi": 2,
+      "scalefactors": [
+       "0x1.020826p-20",
+       "0x1.020826p-20",
+       "0x1.020826p-20"
+      ]
+     }
+    ],
+    [
+     {
+      "class": 18,
+      "scfsi": 3,
+      "scalefactors": [
+       "0x1.451988p-21",
+       "0x1.451988p-20",
+       "0x1.451988p-20"
+      ]
+     },
+     {
+      "class": 17,
+      "scfsi": 2,
+      "scalefactors": [
+       "0x1.555556p-20",
+       "0x1.555556p-20",
+       "0x1.555556p-20"
+      ]
+     }
+    ],
+    [
+     {
+      "class": 17,
+      "scfsi": 2,
+      "scalefactors": [
+       "0x1.555556p-20",
+       "0x1.555556p-20",
+       "0x1.555556p-20"
+      ]
+     },
+     {
+      "class": 17,
+      "scfsi": 2,
+      "scalefactors": [
+       "0x1.0eea9cp-20",
+       "0x1.0eea9cp-20",
+       "0x1.0eea9cp-20"
+      ]
+     }
+    ],
+    [
+     {
+      "class": 17,
+      "scfsi": 2,
+      "scalefactors": [
+       "0x1.555556p-20",
+       "0x1.555556p-20",
+       "0x1.555556p-20"
+      ]
+     },
+     {
+      "class": 0
+     }
+    ],
+    [
+     {
+      "class": 0
+     },
+     {
+      "class": 0
+     }
+    ],
+    [
+     {
+      "class": 0
+     },
+     {
+      "class": 0
+     }
+    ],
+    [
+     {
+      "class": 0
+     },
+     {
+      "class": 0
+     }
+    ],
+    [
+     {
+      "class": 0
+     },
+     {
+      "class": 0
+     }
+    ],
+    [
+     {
+      "class": 0
+     },
+     {
+      "class": 0
+     }
+    ],
+    [
+     {
+      "class": 0
+     },
+     {
+      "class": 0
+     }
+    ],
+    [
+     {
+      "class": 0
+     },
+     {
+      "class": 0
+     }
+    ],
+    [
+     {
+      "class": 0
+     },
+     {
+      "class": 0
+     }
+    ],
+    [
+     {
+      "class": 0
+     },
+     {
+      "class": 0
+     }
+    ],
+    [
+     {
+      "class": 0
+     },
+     {
+      "class": 0
+     }
+    ],
+    [
+     {
+      "class": 0
+     },
+     {
+      "class": 0
+     }
+    ],
+    [
+     {
+      "class": 0
+     },
+     {
+      "class": 0
+     }
+    ],
+    [
+     {
+      "class": 0
+     },
+     {
+      "class": 0
+     }
+    ],
+    [
+     {
+      "class": 0
+     },
+     {
+      "class": 0
+     }
+    ]
+   ]
+  },
+  {
+   "offset": 14408,
+   "layer": 2,
+   "bands": 30,
+   "bound": 30,
+   "scale_info_bits": 1124,
+   "subbands": [
+    [
+     {
+      "class": 10,
+      "scfsi": 0,
+      "scalefactors": [
+       "0x1.42dae6p-16",
+       "0x1.96c59cp-13",
+       "0x1.42dae6p-16"
+      ]
+     },
+     {
+      "class": 10,
+      "scfsi": 0,
+      "scalefactors": [
+       "0x1.96c59cp-17",
+       "0x1.96c59cp-13",
+       "0x1.42dae6p-15"
+      ]
+     }
+    ],
+    [
+     {
+      "class": 7,
+      "scfsi": 0,
+      "scalefactors": [
+       "0x1.020408p-19",
+       "0x1.99931p-10",
+       "0x1.020408p-12"
+      ]
+     },
+     {
+      "class": 7,
+      "scfsi": 0,
+      "scalefactors": [
+       "0x1.99931p-14",
+       "0x1.99931p-10",
+       "0x1.451458p-13"
+      ]
+     }
+    ],
+    [
+     {
+      "class": 5,
+      "scfsi": 0,
+      "scalefactors": [
+       "0x1.08421p-22",
+       "0x1.4cf1bep-8",
+       "0x1.a37bc8p-11"
+      ]
+     },
+     {
+      "class": 5,
+      "scfsi": 0,
+      "scalefactors": [
+       "0x1.08421p-22",
+       "0x1.4cf1bep-8",
+       "0x1.a37bc8p-11"
+      ]
+     }
+    ],
+    [
+     {
+      "class": 5,
+      "scfsi": 0,
+      "scalefactors": [
+       "0x1.a37bc8p-23",
+       "0x1.4cf1bep-8",
+       "0x1.4cf1bep-11"
+      ]
+     },
+     {
+      "class": 5,
+      "scfsi": 0,
+      "scalefactors": [
+       "0x1.4cf1bep-23",
+       "0x1.4cf1bep-8",
+       "0x1.4cf1bep-11"
+      ]
+     }
+    ],
+    [
+     {
+      "class": 6,
+      "scfsi": 0,
+      "scalefactors": [
+       "0x1.041042p-24",
+       "0x1.9cd336p-10",
+       "0x1.041042p-12"
+      ]
+     },
+     {
+      "class": 6,
+      "scfsi": 0,
+      "scalefactors": [
+       "0x1.9cd336p-24",
+       "0x1.9cd336p-10",
+       "0x1.041042p-12"
+      ]
+     }
+    ],
+    [
+     {
+      "class": 6,
+      "scfsi": 0,
+      "scalefactors": [
+       "0x1.041042p-24",
+       "0x1.47a8d4p-10",
+       "0x1.9cd336p-13"
+      ]
+     },
+     {
+      "class": 6,
+      "scfsi": 0,
+      "scalefactors": [
+       "0x1.041042p-24",
+       "0x1.47a8d4p-10",
+       "0x1.9cd336p-13"
+      ]
+     }
+    ],
+    [
+     {
+      "class": 6,
+      "scfsi": 0,
+      "scalefactors": [
+       "0x1.47a8d4p-24",
+       "0x1.47a8d4p-11",
+       "0x1.9cd336p-14"
+      ]
+     },
+     {
+      "class": 6,
+      "scfsi": 0,
+      "scalefactors": [
+       "0x1.9cd336p-25",
+       "0x1.47a8d4p-11",
+       "0x1.9cd336p-14"
+      ]
+     }
+    ],
+    [
+     {
+      "class": 5,
+      "scfsi": 0,
+      "scalefactors": [
+       "0x1.a37bc8p-24",
+       "0x1.08421p-11",
+       "0x1.4cf1bep-14"
+      ]
+     },
+     {
+      "class": 5,
+      "scfsi": 0,
+      "scalefactors": [
+       "0x1.a37bc8p-24",
+       "0x1.08421p-11",
+       "0x1.4cf1bep-14"
+      ]
+     }
+    ],
+    [
+     {
+      "class": 5,
+      "scfsi": 0,
+      "scalefactors": [
+       "0x1.4cf1bep-23",
+       "0x1.08421p-12",
+       "0x1.4cf1bep-15"
+      ]
+     },
+     {
+      "class": 5,
+      "scfsi": 0,
+      "scalefactors": [
+       "0x1.4cf1bep-23",
+       "0x1.08421p-12",
+       "0x1.4cf1bep-15"
+      ]
+     }
+    ],
+    [
+     {
+      "class": 5,
+      "scfsi": 0,
+      "scalefactors": [
+       "0x1.08421p-23",
+       "0x1.a37bc8p-11",
+       "0x1.08421p-13"
+      ]
+     },
+     {
+      "class": 5,
+      "scfsi": 0,
+      "scalefactors": [
+       "0x1.a37bc8p-24",
+       "0x1.a37bc8p-11",
+       "0x1.08421p-13"
+      ]
+     }
+    ],
+    [
+     {
+      "class": 5,
+      "scfsi": 0,
+      "scalefactors": [
+       "0x1.a37bc8p-24",
+       "0x1.4cf1bep-10",
+       "0x1.4cf1bep-13"
+      ]
+     },
+     {
+      "class": 5,
+      "scfsi": 0,
+      "scalefactors": [
+       "0x1.4cf1bep-23",
+       "0x1.4cf1bep-10",
+       "0x1.4cf1bep-13"
+      ]
+     }
+    ],
+    [
+     {
+      "class": 5,
+      "scfsi": 0,
+      "scalefactors": [
+       "0x1.a37bc8p-24",
+       "0x1.4cf1bep-10",
+       "0x1.a37bc8p-13"
+      ]
+     },
+     {
+      "class": 5,
+      "scfsi": 0,
+      "scalefactors": [
+       "0x1.a37bc8p-24",
+       "0x1.4cf1bep-10",
+       "0x1.a37bc8p-13"
+      ]
+     }
+    ],
+    [
+     {
+      "class": 16,
+      "scfsi": 0,
+      "scalefactors": [
+       "0x1.428b72p-34",
+       "0x1.428b72p-21",
+       "0x1.428b72p-24"
+      ]
+     },
+     {
+      "class": 5,
+      "scfsi": 0,
+      "scalefactors": [
+       "0x1.08421p-23",
+       "0x1.4cf1bep-10",
+       "0x1.4cf1bep-13"
+      ]
+     }
+    ],
+    [
+     {
+      "class": 5,
+      "scfsi": 0,
+      "scalefactors": [
+       "0x1.08421p-23",
+       "0x1.a37bc8p-11",
+       "0x1.08421p-13"
+      ]
+     },
+     {
+      "class": 5,
+      "scfsi": 0,
+      "scalefactors": [
+       "0x1.08421p-23",
+       "0x1.a37bc8p-11",
+       "0x1.08421p-13"
+      ]
+     }
+    ],
+    [
+     {
+      "class": 5,
+      "scfsi": 0,
+      "scalefactors": [
+       "0x1.4cf1bep-23",
+       "0x1.4cf1bep-11",
+       "0x1.4cf1bep-14"
+      ]
+     },
+     {
+      "class": 5,
+      "scfsi": 0,
+      "scalefactors": [
+       "0x1.a37bc8p-24",
+       "0x1.4cf1bep-11",
+       "0x1.4cf1bep-14"
+      ]
+     }
+    ],
+    [
+     {
+      "class": 4,
+      "scfsi": 0,
+      "scalefactors": [
+       "0x1.111112p-22",
+       "0x1.111112p-11",
+       "0x1.111112p-14"
+      ]
+     },
+     {
+      "class": 4,
+      "scfsi": 0,
+      "scalefactors": [
+       "0x1.111112p-22",
+       "0x1.111112p-11",
+       "0x1.111112p-14"
+      ]
+     }
+    ],
+    [
+     {
+      "class": 4,
+      "scfsi": 0,
+      "scalefactors": [
+       "0x1.111112p-22",
+       "0x1.b1776p-13",
+       "0x1.111112p-15"
+      ]
+     },
+     {
+      "class": 4,
+      "scfsi": 0,
+      "scalefactors": [
+       "0x1.b1776p-22",
+       "0x1.b1776p-13",
+       "0x1.111112p-15"
+      ]
+     }
+    ],
+    [
+     {
+      "class": 5,
+      "scfsi": 0,
+      "scalefactors": [
+       "0x1.a37bc8p-24",
+       "0x1.a37bc8p-12",
+       "0x1.a37bc8p-15"
+      ]
+     },
+     {
+      "class": 5,
+      "scfsi": 0,
+      "scalefactors": [
+       "0x1.08421p-23",
+       "0x1.a37bc8p-12",
+       "0x1.a37bc8p-15"
+      ]
+     }
+    ],
+    [
+     {
+      "class": 5,
+      "scfsi": 0,
+      "scalefactors": [
+       "0x1.08421p-23",
+       "0x1.4cf1bep-11",
+       "0x1.4cf1bep-14"
+      ]
+     },
+     {
+      "class": 5,
+      "scfsi": 0,
+      "scalefactors": [
+       "0x1.4cf1bep-23",
+       "0x1.4cf1bep-11",
+       "0x1.4cf1bep-14"
+      ]
+     }
+    ],
+    [
+     {
+      "class": 5,
+      "scfsi": 0,
+      "scalefactors": [
+       "0x1.a37bc8p-24",
+       "0x1.a37bc8p-11",
+       "0x1.4cf1bep-14"
+      ]
+     },
+     {
+      "class": 5,
+      "scfsi": 0,
+      "scalefactors": [
+       "0x1.a37bc8p-24",
+       "0x1.a37bc8p-11",
+       "0x1.4cf1bep-14"
+      ]
+     }
+    ],
+    [
+     {
+      "class": 5,
+      "scfsi": 0,
+      "scalefactors": [
+       "0x1.08421p-23",
+       "0x1.a37bc8p-11",
+       "0x1.4cf1bep-14"
+      ]
+     },
+     {
+      "class": 5,
+      "scfsi": 0,
+      "scalefactors": [
+       "0x1.08421p-23",
+       "0x1.a37bc8p-11",
+       "0x1.4cf1bep-14"
+      ]
+     }
+    ],
+    [
+     {
+      "class": 3,
+      "scfsi": 0,
+      "scalefactors": [
+       "0x1.709deep-22",
+       "0x1.709deep-9",
+       "0x1.24924ap-12"
+      ]
+     },
+     {
+      "class": 3,
+      "scfsi": 0,
+      "scalefactors": [
+       "0x1.d06d9ep-22",
+       "0x1.709deep-9",
+       "0x1.24924ap-12"
+      ]
+     }
+    ],
+    [
+     {
+      "class": 17,
+      "scfsi": 0,
+      "scalefactors": [
+       "0x1.ae0d96p-21",
+       "0x1.555556p-8",
+       "0x1.ae0d96p-12"
+      ]
+     },
+     {
+      "class": 17,
+      "scfsi": 0,
+      "scalefactors": [
+       "0x1.555556p-20",
+       "0x1.555556p-8",
+       "0x1.ae0d96p-12"
+      ]
+     }
+    ],
+    [
+     {
+      "class": 0
+     },
+     {
+      "class": 0
+     }
+    ],
+    [
+     {
+      "class": 0
+     },
+     {
+      "class": 0
+     }
+    ],
+    [
+     {
+      "class": 0
+     },
+     {
+      "class": 0
+     }
+    ],
+    [
+     {
+      "class": 0
+     },
+     {
+      "class": 0
+     }
+    ],
+    [
+     {
+      "class": 0
+     },
+     {
+      "class": 0
+     }
+    ],
+    [
+     {
+      "class": 0
+     },
+     {
+      "class": 0
+     }
+    ],
+    [
+     {
+      "class": 0
+     },
+     {
+      "class": 0
+     }
+    ]
+   ]
+  },
+  {
+   "offset": 15661,
+   "layer": 2,
+   "bands": 30,
+   "bound": 30,
+   "scale_info_bits": 484,
+   "subbands": [
+    [
+     {
+      "class": 14,
+      "scfsi": 2,
+      "scalefactors": [
+       "0x1.428f3ap-20",
+       "0x1.428f3ap-20",
+       "0x1.428f3ap-20"
+      ]
+     },
+     {
+      "class": 14,
+      "scfsi": 2,
+      "scalefactors": [
+       "0x1.0004p-20",
+       "0x1.0004p-20",
+       "0x1.0004p-20"
+      ]
+     }
+    ],
+    [
+     {
+      "class": 5,
+      "scfsi": 2,
+      "scalefactors": [
+       "0x1.08421p-17",
+       "0x1.08421p-17",
+       "0x1.08421p-17"
+      ]
+     },
+     {
+      "class": 12,
+      "scfsi": 2,
+      "scalefactors": [
+       "0x1.967952p-19",
+       "0x1.967952p-19",
+       "0x1.967952p-19"
+      ]
+     }
+    ],
+    [
+     {
+      "class": 3,
+      "scfsi": 2,
+      "scalefactors": [
+       "0x1.d06d9ep-21",
+       "0x1.d06d9ep-21",
+       "0x1.d06d9ep-21"
+      ]
+     },
+     {
+      "class": 4,
+      "scfsi": 2,
+      "scalefactors": [
+       "0x1.111112p-21",
+       "0x1.111112p-21",
+       "0x1.111112p-21"
+      ]
+     }
+    ],
+    [
+     {
+      "class": 4,
+      "scfsi": 2,
+      "scalefactors": [
+       "0x1.111112p-21",
+       "0x1.111112p-21",
+       "0x1.111112p-21"
+      ]
+     },
+     {
+      "class": 19,
+      "scfsi": 2,
+      "scalefactors": [
+       "0x1.1eb3b8p-21",
+       "0x1.1eb3b8p-21",
+       "0x1.1eb3b8p-21"
+      ]
+     }
+    ],
+    [
+     {
+      "class": 4,
+      "scfsi": 3,
+      "scalefactors": [
+       "0x1.111112p-22",
+       "0x1.111112p-21",
+       "0x1.111112p-21"
+      ]
+     },
+     {
+      "class": 4,
+      "scfsi": 2,
+      "scalefactors": [
+       "0x1.b1776p-22",
+       "0x1.b1776p-22",
+       "0x1.b1776p-22"
+      ]
+     }
+    ],
+    [
+     {
+      "class": 4,
+      "scfsi": 2,
+      "scalefactors": [
+       "0x1.b1776p-22",
+       "0x1.b1776p-22",
+       "0x1.b1776p-22"
+      ]
+     },
+     {
+      "class": 19,
+      "scfsi": 2,
+      "scalefactors": [
+       "0x1.c71c72p-22",
+       "0x1.c71c72p-22",
+       "0x1.c71c72p-22"
+      ]
+     }
+    ],
+    [
+     {
+      "class": 19,
+      "scfsi": 2,
+      "scalefactors": [
+       "0x1.1eb3b8p-21",
+       "0x1.1eb3b8p-21",
+       "0x1.1eb3b8p-21"
+      ]
+     },
+     {
+      "class": 3,
+      "scfsi": 2,
+      "scalefactors": [
+       "0x1.24924ap-21",
+       "0x1.24924ap-21",
+       "0x1.24924ap-21"
+      ]
+     }
+    ],
+    [
+     {
+      "class": 3,
+      "scfsi": 2,
+      "scalefactors": [
+       "0x1.d06d9ep-22",
+       "0x1.d06d9ep-22",
+       "0x1.d06d9ep-22"
+      ]
+     },
+     {
+      "class": 3,
+      "scfsi": 2,
+      "scalefactors": [
+       "0x1.709deep-21",
+       "0x1.709deep-21",
+       "0x1.709deep-21"
+      ]
+     }
+    ],
+    [
+     {
+      "class": 3,
+      "scfsi": 2,
+      "scalefactors": [
+       "0x1.24924ap-21",
+       "0x1.24924ap-21",
+       "0x1.24924ap-21"
+      ]
+     },
+     {
+      "class": 19,
+      "scfsi": 2,
+      "scalefactors": [
+       "0x1.c71c72p-21",
+       "0x1.c71c72p-21",
+       "0x1.c71c72p-21"
+      ]
+     }
+    ],
+    [
+     {
+      "class": 3,
+      "scfsi": 2,
+      "scalefactors": [
+       "0x1.24924ap-21",
+       "0x1.24924ap-21",
+       "0x1.24924ap-21"
+      ]
+     },
+     {
+      "class": 18,
+      "scfsi": 2,
+      "scalefactors": [
+       "0x1.99999ap-21",
+       "0x1.99999ap-21",
+       "0x1.99999ap-21"
+      ]
+     }
+    ],
+    [
+     {
+      "class": 3,
+      "scfsi": 3,
+      "scalefactors": [
+       "0x1.d06d9ep-22",
+       "0x1.d06d9ep-21",
+       "0x1.d06d9ep-21"
+      ]
+     },
+     {
+      "class": 3,
+      "scfsi": 2,
+      "scalefactors": [
+       "0x1.709deep-21",
+       "0x1.709deep-21",
+       "0x1.709deep-21"
+      ]
+     }
+    ],
+    [
+     {
+      "class": 18,
+      "scfsi": 2,
+      "scalefactors": [
+       "0x1.99999ap-21",
+       "0x1.99999ap-21",
+       "0x1.99999ap-21"
+      ]
+     },
+     {
+      "class": 18,
+      "scfsi": 2,
+      "scalefactors": [
+       "0x1.451988p-21",
+       "0x1.451988p-21",
+       "0x1.451988p-21"
+      ]
+     }
+    ],
+    [
+     {
+      "class": 18,
+      "scfsi": 2,
+      "scalefactors": [
+       "0x1.451988p-21",
+       "0x1.451988p-21",
+       "0x1.451988p-21"
+      ]
+     },
+     {
+      "class": 18,
+      "scfsi": 2,
+      "scalefactors": [
+       "0x1.020826p-20",
+       "0x1.020826p-20",
+       "0x1.020826p-20"
+      ]
+     }
+    ],
+    [
+     {
+      "class": 18,
+      "scfsi": 0,
+      "scalefactors": [
+       "0x1.020826p-20",
+       "0x1.020826p-21",
+       "0x1.451988p-20"
+      ]
+     },
+     {
+      "class": 17,
+      "scfsi": 2,
+      "scalefactors": [
+       "0x1.555556p-20",
+       "0x1.555556p-20",
+       "0x1.555556p-20"
+      ]
+     }
+    ],
+    [
+     {
+      "class": 17,
+      "scfsi": 2,
+      "scalefactors": [
+       "0x1.555556p-20",
+       "0x1.555556p-20",
+       "0x1.555556p-20"
+      ]
+     },
+     {
+      "class": 17,
+      "scfsi": 2,
+      "scalefactors": [
+       "0x1.0eea9cp-20",
+       "0x1.0eea9cp-20",
+       "0x1.0eea9cp-20"
+      ]
+     }
+    ],
+    [
+     {
+      "class": 17,
+      "scfsi": 2,
+      "scalefactors": [
+       "0x1.ae0d96p-20",
+       "0x1.ae0d96p-20",
+       "0x1.ae0d96p-20"
+      ]
+     },
+     {
+      "class": 17,
+      "scfsi": 2,
+      "scalefactors": [
+       "0x1.555556p-20",
+       "0x1.555556p-20",
+       "0x1.555556p-20"
+      ]
+     }
+    ],
+    [
+     {
+      "class": 0
+     },
+     {
+      "class": 0
+     }
+    ],
+    [
+     {
+      "class": 0
+     },
+     {
+      "class": 0
+     }
+    ],
+    [
+     {
+      "class": 0
+     },
+     {
+      "class": 0
+     }
+    ],
+    [
+     {
+      "class": 0
+     },
+     {
+      "class": 0
+     }
+    ],
+    [
+     {
+      "class": 0
+     },
+     {
+      "class": 0
+     }
+    ],
+    [
+     {
+      "class": 0
+     },
+     {
+      "class": 0
+     }
+    ],
+    [
+     {
+      "class": 0
+     },
+     {
+      "class": 0
+     }
+    ],
+    [
+     {
+      "class": 0
+     },
+     {
+      "class": 0
+     }
+    ],
+    [
+     {
+      "class": 0
+     },
+     {
+      "class": 0
+     }
+    ],
+    [
+     {
+      "class": 0
+     },
+     {
+      "class": 0
+     }
+    ],
+    [
+     {
+      "class": 0
+     },
+     {
+      "class": 0
+     }
+    ],
+    [
+     {
+      "class": 0
+     },
+     {
+      "class": 0
+     }
+    ],
+    [
+     {
+      "class": 0
+     },
+     {
+      "class": 0
+     }
+    ],
+    [
+     {
+      "class": 0
+     },
+     {
+      "class": 0
+     }
+    ]
+   ]
+  },
+  {
+   "offset": 16287,
+   "layer": 2,
+   "bands": 30,
+   "bound": 30,
+   "scale_info_bits": 1084,
+   "subbands": [
+    [
+     {
+      "class": 8,
+      "scfsi": 0,
+      "scalefactors": [
+       "0x1.43cdfep-14",
+       "0x1.97f7e2p-11",
+       "0x1.43cdfep-14"
+      ]
+     },
+     {
+      "class": 8,
+      "scfsi": 0,
+      "scalefactors": [
+       "0x1.97f7e2p-15",
+       "0x1.97f7e2p-11",
+       "0x1.97f7e2p-15"
+      ]
+     }
+    ],
+    [
+     {
+      "class": 7,
+      "scfsi": 0,
+      "scalefactors": [
+       "0x1.020408p-19",
+       "0x1.451458p-10",
+       "0x1.020408p-19"
+      ]
+     },
+     {
+      "class": 6,
+      "scfsi": 0,
+      "scalefactors": [
+       "0x1.9cd336p-13",
+       "0x1.47a8d4p-9",
+       "0x1.9cd336p-13"
+      ]
+     }
+    ],
+    [
+     {
+      "class": 5,
+      "scfsi": 0,
+      "scalefactors": [
+       "0x1.08421p-21",
+       "0x1.08421p-8",
+       "0x1.a37bc8p-17"
+      ]
+     },
+     {
+      "class": 5,
+      "scfsi": 0,
+      "scalefactors": [
+       "0x1.08421p-22",
+       "0x1.08421p-8",
+       "0x1.a37bc8p-17"
+      ]
+     }
+    ],
+    [
+     {
+      "class": 5,
+      "scfsi": 0,
+      "scalefactors": [
+       "0x1.a37bc8p-23",
+       "0x1.4cf1bep-8",
+       "0x1.a37bc8p-17"
+      ]
+     },
+     {
+      "class": 5,
+      "scfsi": 0,
+      "scalefactors": [
+       "0x1.4cf1bep-23",
+       "0x1.4cf1bep-8",
+       "0x1.a37bc8p-17"
+      ]
+     }
+    ],
+    [
+     {
+      "class": 6,
+      "scfsi": 0,
+      "scalefactors": [
+       "0x1.041042p-23",
+       "0x1.041042p-9",
+       "0x1.47a8d4p-18"
+      ]
+     },
+     {
+      "class": 6,
+      "scfsi": 0,
+      "scalefactors": [
+       "0x1.9cd336p-24",
+       "0x1.041042p-9",
+       "0x1.47a8d4p-18"
+      ]
+     }
+    ],
+    [
+     {
+      "class": 6,
+      "scfsi": 0,
+      "scalefactors": [
+       "0x1.9cd336p-23",
+       "0x1.47a8d4p-10",
+       "0x1.9cd336p-19"
+      ]
+     },
+     {
+      "class": 6,
+      "scfsi": 0,
+      "scalefactors": [
+       "0x1.9cd336p-24",
+       "0x1.47a8d4p-10",
+       "0x1.9cd336p-19"
+      ]
+     }
+    ],
+    [
+     {
+      "class": 6,
+      "scfsi": 0,
+      "scalefactors": [
+       "0x1.47a8d4p-23",
+       "0x1.041042p-11",
+       "0x1.47a8d4p-20"
+      ]
+     },
+     {
+      "class": 6,
+      "scfsi": 0,
+      "scalefactors": [
+       "0x1.041042p-23",
+       "0x1.041042p-11",
+       "0x1.47a8d4p-20"
+      ]
+     }
+    ],
+    [
+     {
+      "class": 5,
+      "scfsi": 0,
+      "scalefactors": [
+       "0x1.4cf1bep-24",
+       "0x1.08421p-12",
+       "0x1.a37bc8p-22"
+      ]
+     },
+     {
+      "class": 5,
+      "scfsi": 0,
+      "scalefactors": [
+       "0x1.a37bc8p-23",
+       "0x1.08421p-12",
+       "0x1.08421p-21"
+      ]
+     }
+    ],
+    [
+     {
+      "class": 5,
+      "scfsi": 0,
+      "scalefactors": [
+       "0x1.08421p-23",
+       "0x1.a37bc8p-12",
+       "0x1.4cf1bep-20"
+      ]
+     },
+     {
+      "class": 5,
+      "scfsi": 0,
+      "scalefactors": [
+       "0x1.4cf1bep-23",
+       "0x1.a37bc8p-12",
+       "0x1.4cf1bep-20"
+      ]
+     }
+    ],
+    [
+     {
+      "class": 5,
+      "scfsi": 0,
+      "scalefactors": [
+       "0x1.08421p-23",
+       "0x1.a37bc8p-11",
+       "0x1.4cf1bep-20"
+      ]
+     },
+     {
+      "class": 5,
+      "scfsi": 0,
+      "scalefactors": [
+       "0x1.08421p-23",
+       "0x1.a37bc8p-11",
+       "0x1.4cf1bep-20"
+      ]
+     }
+    ],
+    [
+     {
+      "class": 5,
+      "scfsi": 0,
+      "scalefactors": [
+       "0x1.08421p-23",
+       "0x1.08421p-10",
+       "0x1.a37bc8p-20"
+      ]
+     },
+     {
+      "class": 5,
+      "scfsi": 0,
+      "scalefactors": [
+       "0x1.a37bc8p-23",
+       "0x1.08421p-10",
+       "0x1.a37bc8p-20"
+      ]
+     }
+    ],
+    [
+     {
+      "class": 5,
+      "scfsi": 0,
+      "scalefactors": [
+       "0x1.08421p-23",
+       "0x1.4cf1bep-10",
+       "0x1.a37bc8p-19"
+      ]
+     },
+     {
+      "class": 5,
+      "scfsi": 0,
+      "scalefactors": [
+       "0x1.a37bc8p-24",
+       "0x1.4cf1bep-10",
+       "0x1.a37bc8p-19"
+      ]
+     }
+    ],
+    [
+     {
+      "class": 16,
+      "scfsi": 0,
+      "scalefactors": [
+       "0x1.96618p-34",
+       "0x1.428b72p-21",
+       "0x1.0001p-29"
+      ]
+     },
+     {
+      "class": 16,
+      "scfsi": 0,
+      "scalefactors": [
+       "0x1.428b72p-34",
+       "0x1.428b72p-21",
+       "0x1.0001p-29"
+      ]
+     }
+    ],
+    [
+     {
+      "class": 5,
+      "scfsi": 0,
+      "scalefactors": [
+       "0x1.4cf1bep-24",
+       "0x1.4cf1bep-10",
+       "0x1.a37bc8p-19"
+      ]
+     },
+     {
+      "class": 5,
+      "scfsi": 0,
+      "scalefactors": [
+       "0x1.a37bc8p-24",
+       "0x1.4cf1bep-10",
+       "0x1.a37bc8p-19"
+      ]
+     }
+    ],
+    [
+     {
+      "class": 5,
+      "scfsi": 0,
+      "scalefactors": [
+       "0x1.08421p-22",
+       "0x1.4cf1bep-11",
+       "0x1.08421p-19"
+      ]
+     },
+     {
+      "class": 5,
+      "scfsi": 0,
+      "scalefactors": [
+       "0x1.4cf1bep-23",
+       "0x1.4cf1bep-11",
+       "0x1.a37bc8p-20"
+      ]
+     }
+    ],
+    [
+     {
+      "class": 4,
+      "scfsi": 0,
+      "scalefactors": [
+       "0x1.111112p-22",
+       "0x1.580adep-12",
+       "0x1.b1776p-22"
+      ]
+     },
+     {
+      "class": 4,
+      "scfsi": 0,
+      "scalefactors": [
+       "0x1.580adep-22",
+       "0x1.580adep-12",
+       "0x1.111112p-21"
+      ]
+     }
+    ],
+    [
+     {
+      "class": 4,
+      "scfsi": 0,
+      "scalefactors": [
+       "0x1.580adep-23",
+       "0x1.b1776p-12",
+       "0x1.111112p-19"
+      ]
+     },
+     {
+      "class": 4,
+      "scfsi": 0,
+      "scalefactors": [
+       "0x1.580adep-22",
+       "0x1.b1776p-12",
+       "0x1.111112p-19"
+      ]
+     }
+    ],
+    [
+     {
+      "class": 5,
+      "scfsi": 0,
+      "scalefactors": [
+       "0x1.4cf1bep-24",
+       "0x1.08421p-11",
+       "0x1.08421p-20"
+      ]
+     },
+     {
+      "class": 5,
+      "scfsi": 0,
+      "scalefactors": [
+       "0x1.4cf1bep-24",
+       "0x1.08421p-11",
+       "0x1.08421p-20"
+      ]
+     }
+    ],
+    [
+     {
+      "class": 5,
+      "scfsi": 0,
+      "scalefactors": [
+       "0x1.4cf1bep-23",
+       "0x1.a37bc8p-11",
+       "0x1.4cf1bep-20"
+      ]
+     },
+     {
+      "class": 5,
+      "scfsi": 0,
+      "scalefactors": [
+       "0x1.a37bc8p-23",
+       "0x1.a37bc8p-11",
+       "0x1.08421p-20"
+      ]
+     }
+    ],
+    [
+     {
+      "class": 5,
+      "scfsi": 0,
+      "scalefactors": [
+       "0x1.a37bc8p-24",
+       "0x1.a37bc8p-11",
+       "0x1.4cf1bep-20"
+      ]
+     },
+     {
+      "class": 5,
+      "scfsi": 0,
+      "scalefactors": [
+       "0x1.08421p-23",
+       "0x1.a37bc8p-11",
+       "0x1.4cf1bep-20"
+      ]
+     }
+    ],
+    [
+     {
+      "class": 4,
+      "scfsi": 0,
+      "scalefactors": [
+       "0x1.580adep-22",
+       "0x1.580adep-10",
+       "0x1.111112p-18"
+      ]
+     },
+     {
+      "class": 4,
+      "scfsi": 0,
+      "scalefactors": [
+       "0x1.111112p-22",
+       "0x1.580adep-10",
+       "0x1.111112p-18"
+      ]
+     }
+    ],
+    [
+     {
+      "class": 3,
+      "scfsi": 0,
+      "scalefactors": [
+       "0x1.709deep-22",
+       "0x1.d06d9ep-9",
+       "0x1.24924ap-17"
+      ]
+     },
+     {
+      "class": 19,
+      "scfsi": 0,
+      "scalefactors": [
+       "0x1.6938dp-22",
+       "0x1.6938dp-9",
+       "0x1.c71c72p-18"
+      ]
+     }
+    ],
+    [
+     {
+      "class": 0
+     },
+     {
+      "class": 0
+     }
+    ],
+    [
+     {
+      "class": 0
+     },
+     {
+      "class": 0
+     }
+    ],
+    [
+     {
+      "class": 0
+     },
+     {
+      "class": 0
+     }
+    ],
+    [
+     {
+      "class": 0
+     },
+     {
+      "class": 0
+     }
+    ],
+    [
+     {
+      "class": 0
+     },
+     {
+      "class": 0
+     }
+    ],
+    [
+     {
+      "class": 0
+     },
+     {
+      "class": 0
+     }
+    ],
+    [
+     {
+      "class": 0
+     },
+     {
+      "class": 0
+     }
+    ],
+    [
+     {
+      "class": 0
+     },
+     {
+      "class": 0
+     }
+    ]
+   ]
+  },
+  {
+   "offset": 17540,
+   "layer": 2,
+   "bands": 30,
+   "bound": 30,
+   "scale_info_bits": 496,
+   "subbands": [
+    [
+     {
+      "class": 14,
+      "scfsi": 2,
+      "scalefactors": [
+       "0x1.428f3ap-20",
+       "0x1.428f3ap-20",
+       "0x1.428f3ap-20"
+      ]
+     },
+     {
+      "class": 14,
+      "scfsi": 2,
+      "scalefactors": [
+       "0x1.0004p-20",
+       "0x1.0004p-20",
+       "0x1.0004p-20"
+      ]
+     }
+    ],
+    [
+     {
+      "class": 5,
+      "scfsi": 2,
+      "scalefactors": [
+       "0x1.08421p-17",
+       "0x1.08421p-17",
+       "0x1.08421p-17"
+      ]
+     },
+     {
+      "class": 12,
+      "scfsi": 2,
+      "scalefactors": [
+       "0x1.967952p-19",
+       "0x1.967952p-19",
+       "0x1.967952p-19"
+      ]
+     }
+    ],
+    [
+     {
+      "class": 3,
+      "scfsi": 2,
+      "scalefactors": [
+       "0x1.d06d9ep-21",
+       "0x1.d06d9ep-21",
+       "0x1.d06d9ep-21"
+      ]
+     },
+     {
+      "class": 4,
+      "scfsi": 2,
+      "scalefactors": [
+       "0x1.111112p-21",
+       "0x1.111112p-21",
+       "0x1.111112p-21"
+      ]
+     }
+    ],
+    [
+     {
+      "class": 4,
+      "scfsi": 2,
+      "scalefactors": [
+       "0x1.111112p-21",
+       "0x1.111112p-21",
+       "0x1.111112p-21"
+      ]
+     },
+     {
+      "class": 19,
+      "scfsi": 2,
+      "scalefactors": [
+       "0x1.c71c72p-22",
+       "0x1.c71c72p-22",
+       "0x1.c71c72p-22"
+      ]
+     }
+    ],
+    [
+     {
+      "class": 4,
+      "scfsi": 2,
+      "scalefactors": [
+       "0x1.111112p-21",
+       "0x1.111112p-21",
+       "0x1.111112p-21"
+      ]
+     },
+     {
+      "class": 4,
+      "scfsi": 2,
+      "scalefactors": [
+       "0x1.b1776p-22",
+       "0x1.b1776p-22",
+       "0x1.b1776p-22"
+      ]
+     }
+    ],
+    [
+     {
+      "class": 4,
+      "scfsi": 2,
+      "scalefactors": [
+       "0x1.580adep-22",
+       "0x1.580adep-22",
+       "0x1.580adep-22"
+      ]
+     },
+     {
+      "class": 19,
+      "scfsi": 0,
+      "scalefactors": [
+       "0x1.1eb3b8p-22",
+       "0x1.1eb3b8p-21",
+       "0x1.1eb3b8p-22"
+      ]
+     }
+    ],
+    [
+     {
+      "class": 19,
+      "scfsi": 2,
+      "scalefactors": [
+       "0x1.6938dp-21",
+       "0x1.6938dp-21",
+       "0x1.6938dp-21"
+      ]
+     },
+     {
+      "class": 19,
+      "scfsi": 2,
+      "scalefactors": [
+       "0x1.6938dp-22",
+       "0x1.6938dp-22",
+       "0x1.6938dp-22"
+      ]
+     }
+    ],
+    [
+     {
+      "class": 3,
+      "scfsi": 2,
+      "scalefactors": [
+       "0x1.d06d9ep-22",
+       "0x1.d06d9ep-22",
+       "0x1.d06d9ep-22"
+      ]
+     },
+     {
+      "class": 3,
+      "scfsi": 2,
+      "scalefactors": [
+       "0x1.709deep-21",
+       "0x1.709deep-21",
+       "0x1.709deep-21"
+      ]
+     }
+    ],
+    [
+     {
+      "class": 3,
+      "scfsi": 2,
+      "scalefactors": [
+       "0x1.24924ap-21",
+       "0x1.24924ap-21",
+       "0x1.24924ap-21"
+      ]
+     },
+     {
+      "class": 19,
+      "scfsi": 0,
+      "scalefactors": [
+       "0x1.c71c72p-21",
+       "0x1.6938dp-22",
+       "0x1.c71c72p-21"
+      ]
+     }
+    ],
+    [
+     {
+      "class": 18,
+      "scfsi": 2,
+      "scalefactors": [
+       "0x1.99999ap-21",
+       "0x1.99999ap-21",
+       "0x1.99999ap-21"
+      ]
+     },
+     {
+      "class": 3,
+      "scfsi": 2,
+      "scalefactors": [
+       "0x1.24924ap-21",
+       "0x1.24924ap-21",
+       "0x1.24924ap-21"
+      ]
+     }
+    ],
+    [
+     {
+      "class": 3,
+      "scfsi": 2,
+      "scalefactors": [
+       "0x1.d06d9ep-21",
+       "0x1.d06d9ep-21",
+       "0x1.d06d9ep-21"
+      ]
+     },
+     {
+      "class": 3,
+      "scfsi": 2,
+      "scalefactors": [
+       "0x1.709deep-21",
+       "0x1.709deep-21",
+       "0x1.709deep-21"
+      ]
+     }
+    ],
+    [
+     {
+      "class": 17,
+      "scfsi": 2,
+      "scalefactors": [
+       "0x1.0eea9cp-20",
+       "0x1.0eea9cp-20",
+       "0x1.0eea9cp-20"
+      ]
+     },
+     {
+      "class": 18,
+      "scfsi": 2,
+      "scalefactors": [
+       "0x1.99999ap-21",
+       "0x1.99999ap-21",
+       "0x1.99999ap-21"
+      ]
+     }
+    ],
+    [
+     {
+      "class": 18,
+      "scfsi": 2,
+      "scalefactors": [
+       "0x1.020826p-20",
+       "0x1.020826p-20",
+       "0x1.020826p-20"
+      ]
+     },
+     {
+      "class": 18,
+      "scfsi": 2,
+      "scalefactors": [
+       "0x1.99999ap-21",
+       "0x1.99999ap-21",
+       "0x1.99999ap-21"
+      ]
+     }
+    ],
+    [
+     {
+      "class": 18,
+      "scfsi": 0,
+      "scalefactors": [
+       "0x1.451988p-20",
+       "0x1.020826p-21",
+       "0x1.020826p-20"
+      ]
+     },
+     {
+      "class": 17,
+      "scfsi": 2,
+      "scalefactors": [
+       "0x1.ae0d96p-20",
+       "0x1.ae0d96p-20",
+       "0x1.ae0d96p-20"
+      ]
+     }
+    ],
+    [
+     {
+      "class": 17,
+      "scfsi": 2,
+      "scalefactors": [
+       "0x1.ae0d96p-20",
+       "0x1.ae0d96p-20",
+       "0x1.ae0d96p-20"
+      ]
+     },
+     {
+      "class": 17,
+      "scfsi": 2,
+      "scalefactors": [
+       "0x1.0eea9cp-20",
+       "0x1.0eea9cp-20",
+       "0x1.0eea9cp-20"
+      ]
+     }
+    ],
+    [
+     {
+      "class": 17,
+      "scfsi": 2,
+      "scalefactors": [
+       "0x1.ae0d96p-20",
+       "0x1.ae0d96p-20",
+       "0x1.ae0d96p-20"
+      ]
+     },
+     {
+      "class": 17,
+      "scfsi": 2,
+      "scalefactors": [
+       "0x1.ae0d96p-20",
+       "0x1.ae0d96p-20",
+       "0x1.ae0d96p-20"
+      ]
+     }
+    ],
+    [
+     {
+      "class": 0
+     },
+     {
+      "class": 0
+     }
+    ],
+    [
+     {
+      "class": 0
+     },
+     {
+      "class": 0
+     }
+    ],
+    [
+     {
+      "class": 0
+     },
+     {
+      "class": 0
+     }
+    ],
+    [
+     {
+      "class": 0
+     },
+     {
+      "class": 0
+     }
+    ],
+    [
+     {
+      "class": 0
+     },
+     {
+      "class": 0
+     }
+    ],
+    [
+     {
+      "class": 0
+     },
+     {
+      "class": 0
+     }
+    ],
+    [
+     {
+      "class": 0
+     },
+     {
+      "class": 0
+     }
+    ],
+    [
+     {
+      "class": 0
+     },
+     {
+      "class": 0
+     }
+    ],
+    [
+     {
+      "class": 0
+     },
+     {
+      "class": 0
+     }
+    ],
+    [
+     {
+      "class": 0
+     },
+     {
+      "class": 0
+     }
+    ],
+    [
+     {
+      "class": 0
+     },
+     {
+      "class": 0
+     }
+    ],
+    [
+     {
+      "class": 0
+     },
+     {
+      "class": 0
+     }
+    ],
+    [
+     {
+      "class": 0
+     },
+     {
+      "class": 0
+     }
+    ],
+    [
+     {
+      "class": 0
+     },
+     {
+      "class": 0
+     }
+    ]
+   ]
+  },
+  {
+   "offset": 18166,
+   "layer": 2,
+   "bands": 30,
+   "bound": 30,
+   "scale_info_bits": 1084,
+   "subbands": [
+    [
+     {
+      "class": 8,
+      "scfsi": 0,
+      "scalefactors": [
+       "0x1.43cdfep-14",
+       "0x1.43cdfep-11",
+       "0x1.43cdfep-14"
+      ]
+     },
+     {
+      "class": 8,
+      "scfsi": 0,
+      "scalefactors": [
+       "0x1.43cdfep-15",
+       "0x1.97f7e2p-11",
+       "0x1.97f7e2p-15"
+      ]
+     }
+    ],
+    [
+     {
+      "class": 7,
+      "scfsi": 0,
+      "scalefactors": [
+       "0x1.451458p-15",
+       "0x1.451458p-10",
+       "0x1.020408p-19"
+      ]
+     },
+     {
+      "class": 6,
+      "scfsi": 0,
+      "scalefactors": [
+       "0x1.9cd336p-13",
+       "0x1.47a8d4p-9",
+       "0x1.9cd336p-13"
+      ]
+     }
+    ],
+    [
+     {
+      "class": 5,
+      "scfsi": 0,
+      "scalefactors": [
+       "0x1.4cf1bep-13",
+       "0x1.a37bc8p-8",
+       "0x1.08421p-23"
+      ]
+     },
+     {
+      "class": 5,
+      "scfsi": 0,
+      "scalefactors": [
+       "0x1.4cf1bep-13",
+       "0x1.a37bc8p-8",
+       "0x1.08421p-22"
+      ]
+     }
+    ],
+    [
+     {
+      "class": 5,
+      "scfsi": 0,
+      "scalefactors": [
+       "0x1.a37bc8p-14",
+       "0x1.08421p-8",
+       "0x1.4cf1bep-23"
+      ]
+     },
+     {
+      "class": 5,
+      "scfsi": 0,
+      "scalefactors": [
+       "0x1.a37bc8p-14",
+       "0x1.08421p-8",
+       "0x1.4cf1bep-23"
+      ]
+     }
+    ],
+    [
+     {
+      "class": 6,
+      "scfsi": 0,
+      "scalefactors": [
+       "0x1.47a8d4p-17",
+       "0x1.9cd336p-10",
+       "0x1.041042p-24"
+      ]
+     },
+     {
+      "class": 6,
+      "scfsi": 0,
+      "scalefactors": [
+       "0x1.47a8d4p-17",
+       "0x1.9cd336p-10",
+       "0x1.9cd336p-24"
+      ]
+     }
+    ],
+    [
+     {
+      "class": 6,
+      "scfsi": 0,
+      "scalefactors": [
+       "0x1.041042p-16",
+       "0x1.041042p-10",
+       "0x1.47a8d4p-24"
+      ]
+     },
+     {
+      "class": 6,
+      "scfsi": 0,
+      "scalefactors": [
+       "0x1.041042p-16",
+       "0x1.041042p-10",
+       "0x1.47a8d4p-24"
+      ]
+     }
+    ],
+    [
+     {
+      "class": 6,
+      "scfsi": 0,
+      "scalefactors": [
+       "0x1.47a8d4p-16",
+       "0x1.47a8d4p-11",
+       "0x1.041042p-24"
+      ]
+     },
+     {
+      "class": 6,
+      "scfsi": 0,
+      "scalefactors": [
+       "0x1.47a8d4p-16",
+       "0x1.47a8d4p-11",
+       "0x1.9cd336p-25"
+      ]
+     }
+    ],
+    [
+     {
+      "class": 5,
+      "scfsi": 0,
+      "scalefactors": [
+       "0x1.a37bc8p-17",
+       "0x1.08421p-11",
+       "0x1.08421p-23"
+      ]
+     },
+     {
+      "class": 5,
+      "scfsi": 0,
+      "scalefactors": [
+       "0x1.a37bc8p-17",
+       "0x1.08421p-11",
+       "0x1.a37bc8p-24"
+      ]
+     }
+    ],
+    [
+     {
+      "class": 5,
+      "scfsi": 0,
+      "scalefactors": [
+       "0x1.a37bc8p-17",
+       "0x1.a37bc8p-12",
+       "0x1.4cf1bep-23"
+      ]
+     },
+     {
+      "class": 5,
+      "scfsi": 0,
+      "scalefactors": [
+       "0x1.a37bc8p-17",
+       "0x1.a37bc8p-12",
+       "0x1.08421p-22"
+      ]
+     }
+    ],
+    [
+     {
+      "class": 5,
+      "scfsi": 0,
+      "scalefactors": [
+       "0x1.4cf1bep-17",
+       "0x1.a37bc8p-11",
+       "0x1.08421p-23"
+      ]
+     },
+     {
+      "class": 5,
+      "scfsi": 0,
+      "scalefactors": [
+       "0x1.4cf1bep-17",
+       "0x1.a37bc8p-11",
+       "0x1.a37bc8p-24"
+      ]
+     }
+    ],
+    [
+     {
+      "class": 5,
+      "scfsi": 0,
+      "scalefactors": [
+       "0x1.08421p-16",
+       "0x1.08421p-10",
+       "0x1.08421p-23"
+      ]
+     },
+     {
+      "class": 5,
+      "scfsi": 0,
+      "scalefactors": [
+       "0x1.08421p-16",
+       "0x1.08421p-10",
+       "0x1.a37bc8p-24"
+      ]
+     }
+    ],
+    [
+     {
+      "class": 5,
+      "scfsi": 0,
+      "scalefactors": [
+       "0x1.4cf1bep-15",
+       "0x1.4cf1bep-10",
+       "0x1.08421p-23"
+      ]
+     },
+     {
+      "class": 5,
+      "scfsi": 0,
+      "scalefactors": [
+       "0x1.4cf1bep-15",
+       "0x1.4cf1bep-10",
+       "0x1.4cf1bep-24"
+      ]
+     }
+    ],
+    [
+     {
+      "class": 16,
+      "scfsi": 0,
+      "scalefactors": [
+       "0x1.428b72p-26",
+       "0x1.96618p-21",
+       "0x1.428b72p-34"
+      ]
+     },
+     {
+      "class": 16,
+      "scfsi": 0,
+      "scalefactors": [
+       "0x1.428b72p-26",
+       "0x1.96618p-21",
+       "0x1.428b72p-34"
+      ]
+     }
+    ],
+    [
+     {
+      "class": 5,
+      "scfsi": 0,
+      "scalefactors": [
+       "0x1.4cf1bep-16",
+       "0x1.a37bc8p-11",
+       "0x1.a37bc8p-24"
+      ]
+     },
+     {
+      "class": 5,
+      "scfsi": 0,
+      "scalefactors": [
+       "0x1.4cf1bep-16",
+       "0x1.a37bc8p-11",
+       "0x1.08421p-23"
+      ]
+     }
+    ],
+    [
+     {
+      "class": 5,
+      "scfsi": 0,
+      "scalefactors": [
+       "0x1.4cf1bep-21",
+       "0x1.08421p-11",
+       "0x1.4cf1bep-23"
+      ]
+     },
+     {
+      "class": 5,
+      "scfsi": 0,
+      "scalefactors": [
+       "0x1.a37bc8p-21",
+       "0x1.08421p-11",
+       "0x1.a37bc8p-24"
+      ]
+     }
+    ],
+    [
+     {
+      "class": 4,
+      "scfsi": 0,
+      "scalefactors": [
+       "0x1.b1776p-17",
+       "0x1.111112p-11",
+       "0x1.111112p-22"
+      ]
+     },
+     {
+      "class": 4,
+      "scfsi": 0,
+      "scalefactors": [
+       "0x1.b1776p-17",
+       "0x1.111112p-11",
+       "0x1.111112p-22"
+      ]
+     }
+    ],
+    [
+     {
+      "class": 4,
+      "scfsi": 0,
+      "scalefactors": [
+       "0x1.111112p-17",
+       "0x1.b1776p-12",
+       "0x1.580adep-22"
+      ]
+     },
+     {
+      "class": 4,
+      "scfsi": 0,
+      "scalefactors": [
+       "0x1.111112p-17",
+       "0x1.b1776p-12",
+       "0x1.b1776p-22"
+      ]
+     }
+    ],
+    [
+     {
+      "class": 5,
+      "scfsi": 0,
+      "scalefactors": [
+       "0x1.08421p-16",
+       "0x1.4cf1bep-11",
+       "0x1.4cf1bep-24"
+      ]
+     },
+     {
+      "class": 5,
+      "scfsi": 0,
+      "scalefactors": [
+       "0x1.08421p-16",
+       "0x1.4cf1bep-11",
+       "0x1.4cf1bep-24"
+      ]
+     }
+    ],
+    [
+     {
+      "class": 5,
+      "scfsi": 0,
+      "scalefactors": [
+       "0x1.4cf1bep-16",
+       "0x1.4cf1bep-11",
+       "0x1.4cf1bep-23"
+      ]
+     },
+     {
+      "class": 5,
+      "scfsi": 0,
+      "scalefactors": [
+       "0x1.4cf1bep-16",
+       "0x1.4cf1bep-11",
+       "0x1.4cf1bep-23"
+      ]
+     }
+    ],
+    [
+     {
+      "class": 5,
+      "scfsi": 0,
+      "scalefactors": [
+       "0x1.08421p-18",
+       "0x1.a37bc8p-11",
+       "0x1.08421p-23"
+      ]
+     },
+     {
+      "class": 5,
+      "scfsi": 0,
+      "scalefactors": [
+       "0x1.08421p-18",
+       "0x1.a37bc8p-11",
+       "0x1.a37bc8p-24"
+      ]
+     }
+    ],
+    [
+     {
+      "class": 4,
+      "scfsi": 0,
+      "scalefactors": [
+       "0x1.111112p-15",
+       "0x1.580adep-10",
+       "0x1.b1776p-23"
+      ]
+     },
+     {
+      "class": 4,
+      "scfsi": 0,
+      "scalefactors": [
+       "0x1.111112p-15",
+       "0x1.580adep-10",
+       "0x1.111112p-22"
+      ]
+     }
+    ],
+    [
+     {
+      "class": 3,
+      "scfsi": 0,
+      "scalefactors": [
+       "0x1.709deep-14",
+       "0x1.d06d9ep-9",
+       "0x1.709deep-22"
+      ]
+     },
+     {
+      "class": 19,
+      "scfsi": 0,
+      "scalefactors": [
+       "0x1.1eb3b8p-14",
+       "0x1.6938dp-9",
+       "0x1.c71c72p-22"
+      ]
+     }
+    ],
+    [
+     {
+      "class": 0
+     },
+     {
+      "class": 0
+     }
+    ],
+    [
+     {
+      "class": 0
+     },
+     {
+      "class": 0
+     }
+    ],
+    [
+     {
+      "class": 0
+     },
+     {
+      "class": 0
+     }
+    ],
+    [
+     {
+      "class": 0
+     },
+     {
+      "class": 0
+     }
+    ],
+    [
+     {
+      "class": 0
+     },
+     {
+      "class": 0
+     }
+    ],
+    [
+     {
+      "class": 0
+     },
+     {
+      "class": 0
+     }
+    ],
+    [
+     {
+      "class": 0
+     },
+     {
+      "class": 0
+     }
+    ],
+    [
+     {
+      "class": 0
+     },
+     {
+      "class": 0
+     }
+    ]
+   ]
+  },
+  {
+   "offset": 19419,
+   "layer": 2,
+   "bands": 30,
+   "bound": 30,
+   "scale_info_bits": 470,
+   "subbands": [
+    [
+     {
+      "class": 14,
+      "scfsi": 2,
+      "scalefactors": [
+       "0x1.428f3ap-20",
+       "0x1.428f3ap-20",
+       "0x1.428f3ap-20"
+      ]
+     },
+     {
+      "class": 14,
+      "scfsi": 2,
+      "scalefactors": [
+       "0x1.0004p-20",
+       "0x1.0004p-20",
+       "0x1.0004p-20"
+      ]
+     }
+    ],
+    [
+     {
+      "class": 5,
+      "scfsi": 2,
+      "scalefactors": [
+       "0x1.08421p-17",
+       "0x1.08421p-17",
+       "0x1.08421p-17"
+      ]
+     },
+     {
+      "class": 13,
+      "scfsi": 2,
+      "scalefactors": [
+       "0x1.966c9ep-20",
+       "0x1.966c9ep-20",
+       "0x1.966c9ep-20"
+      ]
+     }
+    ],
+    [
+     {
+      "class": 3,
+      "scfsi": 2,
+      "scalefactors": [
+       "0x1.d06d9ep-21",
+       "0x1.d06d9ep-21",
+       "0x1.d06d9ep-21"
+      ]
+     },
+     {
+      "class": 4,
+      "scfsi": 2,
+      "scalefactors": [
+       "0x1.111112p-21",
+       "0x1.111112p-21",
+       "0x1.111112p-21"
+      ]
+     }
+    ],
+    [
+     {
+      "class": 4,
+      "scfsi": 2,
+      "scalefactors": [
+       "0x1.b1776p-22",
+       "0x1.b1776p-22",
+       "0x1.b1776p-22"
+      ]
+     },
+     {
+      "class": 19,
+      "scfsi": 2,
+      "scalefactors": [
+       "0x1.6938dp-21",
+       "0x1.6938dp-21",
+       "0x1.6938dp-21"
+      ]
+     }
+    ],
+    [
+     {
+      "class": 4,
+      "scfsi": 0,
+      "scalefactors": [
+       "0x1.111112p-22",
+       "0x1.111112p-21",
+       "0x1.111112p-22"
+      ]
+     },
+     {
+      "class": 4,
+      "scfsi": 2,
+      "scalefactors": [
+       "0x1.b1776p-22",
+       "0x1.b1776p-22",
+       "0x1.b1776p-22"
+      ]
+     }
+    ],
+    [
+     {
+      "class": 4,
+      "scfsi": 2,
+      "scalefactors": [
+       "0x1.b1776p-22",
+       "0x1.b1776p-22",
+       "0x1.b1776p-22"
+      ]
+     },
+     {
+      "class": 19,
+      "scfsi": 2,
+      "scalefactors": [
+       "0x1.c71c72p-22",
+       "0x1.c71c72p-22",
+       "0x1.c71c72p-22"
+      ]
+     }
+    ],
+    [
+     {
+      "class": 19,
+      "scfsi": 2,
+      "scalefactors": [
+       "0x1.1eb3b8p-21",
+       "0x1.1eb3b8p-21",
+       "0x1.1eb3b8p-21"
+      ]
+     },
+     {
+      "class": 19,
+      "scfsi": 2,
+      "scalefactors": [
+       "0x1.6938dp-22",
+       "0x1.6938dp-22",
+       "0x1.6938dp-22"
+      ]
+     }
+    ],
+    [
+     {
+      "class": 3,
+      "scfsi": 2,
+      "scalefactors": [
+       "0x1.24924ap-21",
+       "0x1.24924ap-21",
+       "0x1.24924ap-21"
+      ]
+     },
+     {
+      "class": 3,
+      "scfsi": 2,
+      "scalefactors": [
+       "0x1.24924ap-21",
+       "0x1.24924ap-21",
+       "0x1.24924ap-21"
+      ]
+     }
+    ],
+    [
+     {
+      "class": 3,
+      "scfsi": 2,
+      "scalefactors": [
+       "0x1.24924ap-21",
+       "0x1.24924ap-21",
+       "0x1.24924ap-21"
+      ]
+     },
+     {
+      "class": 19,
+      "scfsi": 2,
+      "scalefactors": [
+       "0x1.c71c72p-21",
+       "0x1.c71c72p-21",
+       "0x1.c71c72p-21"
+      ]
+     }
+    ],
+    [
+     {
+      "class": 3,
+      "scfsi": 2,
+      "scalefactors": [
+       "0x1.24924ap-21",
+       "0x1.24924ap-21",
+       "0x1.24924ap-21"
+      ]
+     },
+     {
+      "class": 3,
+      "scfsi": 2,
+      "scalefactors": [
+       "0x1.d06d9ep-22",
+       "0x1.d06d9ep-22",
+       "0x1.d06d9ep-22"
+      ]
+     }
+    ],
+    [
+     {
+      "class": 3,
+      "scfsi": 2,
+      "scalefactors": [
+       "0x1.d06d9ep-21",
+       "0x1.d06d9ep-21",
+       "0x1.d06d9ep-21"
+      ]
+     },
+     {
+      "class": 3,
+      "scfsi": 2,
+      "scalefactors": [
+       "0x1.709deep-21",
+       "0x1.709deep-21",
+       "0x1.709deep-21"
+      ]
+     }
+    ],
+    [
+     {
+      "class": 18,
+      "scfsi": 3,
+      "scalefactors": [
+       "0x1.99999ap-22",
+       "0x1.99999ap-21",
+       "0x1.99999ap-21"
+      ]
+     },
+     {
+      "class": 18,
+      "scfsi": 2,
+      "scalefactors": [
+       "0x1.99999ap-21",
+       "0x1.99999ap-21",
+       "0x1.99999ap-21"
+      ]
+     }
+    ],
+    [
+     {
+      "class": 18,
+      "scfsi": 2,
+      "scalefactors": [
+       "0x1.99999ap-21",
+       "0x1.99999ap-21",
+       "0x1.99999ap-21"
+      ]
+     },
+     {
+      "class": 18,
+      "scfsi": 2,
+      "scalefactors": [
+       "0x1.020826p-20",
+       "0x1.020826p-20",
+       "0x1.020826p-20"
+      ]
+     }
+    ],
+    [
+     {
+      "class": 18,
+      "scfsi": 2,
+      "scalefactors": [
+       "0x1.020826p-20",
+       "0x1.020826p-20",
+       "0x1.020826p-20"
+      ]
+     },
+     {
+      "class": 17,
+      "scfsi": 2,
+      "scalefactors": [
+       "0x1.555556p-20",
+       "0x1.555556p-20",
+       "0x1.555556p-20"
+      ]
+     }
+    ],
+    [
+     {
+      "class": 17,
+      "scfsi": 2,
+      "scalefactors": [
+       "0x1.ae0d96p-20",
+       "0x1.ae0d96p-20",
+       "0x1.ae0d96p-20"
+      ]
+     },
+     {
+      "class": 17,
+      "scfsi": 2,
+      "scalefactors": [
+       "0x1.0eea9cp-20",
+       "0x1.0eea9cp-20",
+       "0x1.0eea9cp-20"
+      ]
+     }
+    ],
+    [
+     {
+      "class": 17,
+      "scfsi": 2,
+      "scalefactors": [
+       "0x1.555556p-20",
+       "0x1.555556p-20",
+       "0x1.555556p-20"
+      ]
+     },
+     {
+      "class": 0
+     }
+    ],
+    [
+     {
+      "class": 0
+     },
+     {
+      "class": 0
+     }
+    ],
+    [
+     {
+      "class": 0
+     },
+     {
+      "class": 0
+     }
+    ],
+    [
+     {
+      "class": 0
+     },
+     {
+      "class": 0
+     }
+    ],
+    [
+     {
+      "class": 0
+     },
+     {
+      "class": 0
+     }
+    ],
+    [
+     {
+      "class": 0
+     },
+     {
+      "class": 0
+     }
+    ],
+    [
+     {
+      "class": 0
+     },
+     {
+      "class": 0
+     }
+    ],
+    [
+     {
+      "class": 0
+     },
+     {
+      "class": 0
+     }
+    ],
+    [
+     {
+      "class": 0
+     },
+     {
+      "class": 0
+     }
+    ],
+    [
+     {
+      "class": 0
+     },
+     {
+      "class": 0
+     }
+    ],
+    [
+     {
+      "class": 0
+     },
+     {
+      "class": 0
+     }
+    ],
+    [
+     {
+      "class": 0
+     },
+     {
+      "class": 0
+     }
+    ],
+    [
+     {
+      "class": 0
+     },
+     {
+      "class": 0
+     }
+    ],
+    [
+     {
+      "class": 0
+     },
+     {
+      "class": 0
+     }
+    ],
+    [
+     {
+      "class": 0
+     },
+     {
+      "class": 0
+     }
+    ]
+   ]
+  },
+  {
+   "offset": 20045,
+   "layer": 2,
+   "bands": 30,
+   "bound": 30,
+   "scale_info_bits": 680,
+   "subbands": [
+    [
+     {
+      "class": 11,
+      "scfsi": 2,
+      "scalefactors": [
+       "0x1.42b286p-17",
+       "0x1.42b286p-17",
+       "0x1.42b286p-17"
+      ]
+     },
+     {
+      "class": 12,
+      "scfsi": 2,
+      "scalefactors": [
+       "0x1.429e5ap-18",
+       "0x1.429e5ap-18",
+       "0x1.429e5ap-18"
+      ]
+     }
+    ],
+    [
+     {
+      "class": 7,
+      "scfsi": 2,
+      "scalefactors": [
+       "0x1.99931p-15",
+       "0x1.99931p-15",
+       "0x1.99931p-15"
+      ]
+     },
+     {
+      "class": 9,
+      "scfsi": 2,
+      "scalefactors": [
+       "0x1.972b8p-16",
+       "0x1.972b8p-16",
+       "0x1.972b8p-16"
+      ]
+     }
+    ],
+    [
+     {
+      "class": 6,
+      "scfsi": 2,
+      "scalefactors": [
+       "0x1.041042p-16",
+       "0x1.041042p-16",
+       "0x1.041042p-16"
+      ]
+     },
+     {
+      "class": 6,
+      "scfsi": 0,
+      "scalefactors": [
+       "0x1.9cd336p-18",
+       "0x1.041042p-14",
+       "0x1.041042p-23"
+      ]
+     }
+    ],
+    [
+     {
+      "class": 6,
+      "scfsi": 0,
+      "scalefactors": [
+       "0x1.9cd336p-20",
+       "0x1.9cd336p-17",
+       "0x1.9cd336p-24"
+      ]
+     },
+     {
+      "class": 6,
+      "scfsi": 2,
+      "scalefactors": [
+       "0x1.47a8d4p-16",
+       "0x1.47a8d4p-16",
+       "0x1.47a8d4p-16"
+      ]
+     }
+    ],
+    [
+     {
+      "class": 6,
+      "scfsi": 2,
+      "scalefactors": [
+       "0x1.041042p-18",
+       "0x1.041042p-18",
+       "0x1.041042p-18"
+      ]
+     },
+     {
+      "class": 5,
+      "scfsi": 0,
+      "scalefactors": [
+       "0x1.4cf1bep-17",
+       "0x1.a37bc8p-15",
+       "0x1.a37bc8p-23"
+      ]
+     }
+    ],
+    [
+     {
+      "class": 5,
+      "scfsi": 0,
+      "scalefactors": [
+       "0x1.08421p-19",
+       "0x1.08421p-17",
+       "0x1.4cf1bep-23"
+      ]
+     },
+     {
+      "class": 5,
+      "scfsi": 0,
+      "scalefactors": [
+       "0x1.08421p-16",
+       "0x1.08421p-15",
+       "0x1.a37bc8p-24"
+      ]
+     }
+    ],
+    [
+     {
+      "class": 5,
+      "scfsi": 0,
+      "scalefactors": [
+       "0x1.4cf1bep-19",
+       "0x1.a37bc8p-18",
+       "0x1.4cf1bep-23"
+      ]
+     },
+     {
+      "class": 5,
+      "scfsi": 2,
+      "scalefactors": [
+       "0x1.4cf1bep-16",
+       "0x1.4cf1bep-16",
+       "0x1.4cf1bep-16"
+      ]
+     }
+    ],
+    [
+     {
+      "class": 4,
+      "scfsi": 2,
+      "scalefactors": [
+       "0x1.b1776p-18",
+       "0x1.b1776p-18",
+       "0x1.b1776p-18"
+      ]
+     },
+     {
+      "class": 5,
+      "scfsi": 0,
+      "scalefactors": [
+       "0x1.a37bc8p-18",
+       "0x1.08421p-15",
+       "0x1.08421p-23"
+      ]
+     }
+    ],
+    [
+     {
+      "class": 19,
+      "scfsi": 0,
+      "scalefactors": [
+       "0x1.1eb3b8p-19",
+       "0x1.c71c72p-17",
+       "0x1.c71c72p-22"
+      ]
+     },
+     {
+      "class": 5,
+      "scfsi": 2,
+      "scalefactors": [
+       "0x1.08421p-16",
+       "0x1.08421p-16",
+       "0x1.08421p-16"
+      ]
+     }
+    ],
+    [
+     {
+      "class": 19,
+      "scfsi": 2,
+      "scalefactors": [
+       "0x1.c71c72p-18",
+       "0x1.c71c72p-18",
+       "0x1.c71c72p-18"
+      ]
+     },
+     {
+      "class": 5,
+      "scfsi": 0,
+      "scalefactors": [
+       "0x1.4cf1bep-19",
+       "0x1.a37bc8p-16",
+       "0x1.a37bc8p-24"
+      ]
+     }
+    ],
+    [
+     {
+      "class": 3,
+      "scfsi": 0,
+      "scalefactors": [
+       "0x1.24924ap-19",
+       "0x1.709deep-17",
+       "0x1.d06d9ep-22"
+      ]
+     },
+     {
+      "class": 5,
+      "scfsi": 2,
+      "scalefactors": [
+       "0x1.a37bc8p-17",
+       "0x1.a37bc8p-17",
+       "0x1.a37bc8p-17"
+      ]
+     }
+    ],
+    [
+     {
+      "class": 3,
+      "scfsi": 0,
+      "scalefactors": [
+       "0x1.d06d9ep-19",
+       "0x1.d06d9ep-18",
+       "0x1.d06d9ep-22"
+      ]
+     },
+     {
+      "class": 5,
+      "scfsi": 0,
+      "scalefactors": [
+       "0x1.4cf1bep-18",
+       "0x1.4cf1bep-16",
+       "0x1.4cf1bep-24"
+      ]
+     }
+    ],
+    [
+     {
+      "class": 18,
+      "scfsi": 2,
+      "scalefactors": [
+       "0x1.99999ap-18",
+       "0x1.99999ap-18",
+       "0x1.99999ap-18"
+      ]
+     },
+     {
+      "class": 5,
+      "scfsi": 0,
+      "scalefactors": [
+       "0x1.a37bc8p-18",
+       "0x1.a37bc8p-17",
+       "0x1.4cf1bep-23"
+      ]
+     }
+    ],
+    [
+     {
+      "class": 17,
+      "scfsi": 0,
+      "scalefactors": [
+       "0x1.0eea9cp-18",
+       "0x1.0eea9cp-16",
+       "0x1.ae0d96p-20"
+      ]
+     },
+     {
+      "class": 5,
+      "scfsi": 2,
+      "scalefactors": [
+       "0x1.4cf1bep-17",
+       "0x1.4cf1bep-17",
+       "0x1.4cf1bep-17"
+      ]
+     }
+    ],
+    [
+     {
+      "class": 17,
+      "scfsi": 2,
+      "scalefactors": [
+       "0x1.ae0d96p-18",
+       "0x1.ae0d96p-18",
+       "0x1.ae0d96p-18"
+      ]
+     },
+     {
+      "class": 4,
+      "scfsi": 0,
+      "scalefactors": [
+       "0x1.580adep-18",
+       "0x1.111112p-15",
+       "0x1.580adep-23"
+      ]
+     }
+    ],
+    [
+     {
+      "class": 0
+     },
+     {
+      "class": 19,
+      "scfsi": 2,
+      "scalefactors": [
+       "0x1.1eb3b8p-15",
+       "0x1.1eb3b8p-15",
+       "0x1.1eb3b8p-15"
+      ]
+     }
+    ],
+    [
+     {
+      "class": 0
+     },
+     {
+      "class": 3,
+      "scfsi": 0,
+      "scalefactors": [
+       "0x1.d06d9ep-18",
+       "0x1.24924ap-14",
+       "0x1.d06d9ep-21"
+      ]
+     }
+    ],
+    [
+     {
+      "class": 0
+     },
+     {
+      "class": 18,
+      "scfsi": 2,
+      "scalefactors": [
+       "0x1.99999ap-15",
+       "0x1.99999ap-15",
+       "0x1.99999ap-15"
+      ]
+     }
+    ],
+    [
+     {
+      "class": 0
+     },
+     {
+      "class": 17,
+      "scfsi": 0,
+      "scalefactors": [
+       "0x1.555556p-15",
+       "0x1.0eea9cp-13",
+       "0x1.555556p-20"
+      ]
+     }
+    ],
+    [
+     {
+      "class": 0
+     },
+     {
+      "class": 0
+     }
+    ],
+    [
+     {
+      "class": 0
+     },
+     {
+      "class": 0
+     }
+    ],
+    [
+     {
+      "class": 0
+     },
+     {
+      "class": 0
+     }
+    ],
+    [
+     {
+      "class": 0
+     },
+     {
+      "class": 0
+     }
+    ],
+    [
+     {
+      "class": 0
+     },
+     {
+      "class": 0
+     }
+    ],
+    [
+     {
+      "class": 0
+     },
+     {
+      "class": 0
+     }
+    ],
+    [
+     {
+      "class": 0
+     },
+     {
+      "class": 0
+     }
+    ],
+    [
+     {
+      "class": 0
+     },
+     {
+      "class": 0
+     }
+    ],
+    [
+     {
+      "class": 0
+     },
+     {
+      "class": 0
+     }
+    ],
+    [
+     {
+      "class": 0
+     },
+     {
+      "class": 0
+     }
+    ],
+    [
+     {
+      "class": 0
+     },
+     {
+      "class": 0
+     }
+    ]
+   ]
+  }
+ ],
+ "vbr_header": null,
+ "detected_encoder": null,
+ "mp3guessenc_encoder_string": null,
+ "mp3guessenc_stream": {
+  "histogram": {
+   "192": [
+    5,
+    "25.0"
+   ],
+   "256": [
+    1,
+    "5.0"
+   ],
+   "320": [
+    3,
+    "15.0"
+   ],
+   "384": [
+    11,
+    "55.0"
+   ]
+  },
+  "Length": "0:00:00.522",
+  "Data rate": "319.7 kbps",
+  "Number of frames": "20"
+ },
+ "mp3guessenc_guess": null,
+ "enhancement": null,
+ "statistics": {
+  "Statistics/Channel Modes": "1 mode",
+  "Statistics/Channel Modes/Stereo": "20 frames (100.0%)",
+  "Statistics/Stereo Coding": "20 frames",
+  "Statistics/Stereo Coding/Left/right stereo": "20 frames (100.0%)",
+  "Statistics/Bitrate Distribution/384 kbps/Unpadded": "11 frames of 1253 bytes",
+  "Statistics/Bitrate Distribution/256 kbps/Unpadded": "1 frame of 835 bytes",
+  "Statistics/Bitrate Distribution/320 kbps/Unpadded": "3 frames of 1044 bytes",
+  "Statistics/Bitrate Distribution/192 kbps/Unpadded": "5 frames of 626 bytes",
+  "Statistics/Coded Bandwidth/Lowest": "11025 Hz",
+  "Statistics/Coded Bandwidth/Most Common": "15159 Hz",
+  "Statistics/Coded Bandwidth/Highest": "19294 Hz",
+  "Statistics/Channel Bit Share/Lowest": "41.6 %",
+  "Statistics/Channel Bit Share/Overall": "49.3 %",
+  "Statistics/Channel Bit Share/Highest": "52.0 %",
+  "Statistics/Ancillary Data": "8 bytes",
+  "Statistics/Ancillary Data/Share": "0.0 %",
+  "Statistics/Ancillary Data/Data Rate": "0.1 kbps",
+  "Statistics/Ancillary Data/Smallest Nonzero Amount": "1 byte",
+  "Statistics/Ancillary Data/Largest Amount": "2 bytes",
+  "Statistics/UsesPadding": "false"
+ }
+}

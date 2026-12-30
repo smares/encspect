@@ -635,7 +635,7 @@ public sealed partial class MpegAudioParser
             if (t.EnvelopesTotal > 0)
             {
                 region.Nodes.SbrDelta = sbr.Add("SBR Delta Coding", start, length,
-                    Share($"{Number(t.EnvelopesTimeCoded)} of {Number(t.EnvelopesTotal)} envelopes", t.EnvelopesTimeCoded, t.EnvelopesTotal), ExplainSbr.StatDelta, Topics.Sbr);
+                    Share($"{Number(t.EnvelopesTimeCoded)} of {Number(t.EnvelopesTotal)} envelope{(t.EnvelopesTotal == 1 ? string.Empty : "s")}", t.EnvelopesTimeCoded, t.EnvelopesTotal), ExplainSbr.StatDelta, Topics.Sbr);
             }
 
             if (t.PseudoOn + t.PseudoOff > 0)
@@ -813,7 +813,7 @@ public sealed partial class MpegAudioParser
 
             if (_crossover.Count > 0)
             {
-                series.Add(_crossover.PerFrame("SBR Crossover", "Hz", ExplainSbr.CrossoverSeries, GraphConcept.CodedBandwidth, "SBR Crossover", anchor(r => r.Nodes.SbrRange) ?? sbr, _crossover.X));
+                series.Add(_crossover.PerFrame(SeriesQuantities.SbrCrossover, "Hz", ExplainSbr.CrossoverSeries, GraphConcept.CodedBandwidth, SeriesQuantities.SbrCrossover, anchor(r => r.Nodes.SbrRange) ?? sbr, _crossover.X));
                 series.Add(_upper.PerFrame("SBR Upper Edge", "Hz", ExplainSbr.UpperEdgeSeries, GraphConcept.CodedBandwidth, "SBR Upper Edge", anchor(r => r.Nodes.SbrRange) ?? sbr, _upper.X));
             }
 

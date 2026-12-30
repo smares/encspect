@@ -388,7 +388,7 @@ internal sealed class DtsStream(StreamKey key, int firstFrame)
         {
             if (Figures.LostSamples > 0)
             {
-                node.Add(cover("Lost Samples", NodeValue.Integer(Figures.LostSamples, "samples", "sample"), NodeKind.Detail, StreamInfo.LostSamplesDescription, StreamInfo.LostSamplesTopic));
+                node.Add(cover("Lost Samples", StreamInfo.LostSamplesValue(Figures.LostSamples, Figures.Samples, Figures.SampleRate), NodeKind.Detail, StreamInfo.LostSamplesDescription, StreamInfo.LostSamplesTopic));
             }
         });
         Node Add(string name, NodeValue value, string description, string? topic = null) =>

@@ -301,7 +301,8 @@ internal static class Explain
     public const string StatTargetRate = "The target bitrate over all channels: the target bits per sample times the sample rate times the channels.";
     public const string PassesSeries = "The most decorrelation passes of any block of each set of blocks (ID_DECORR_TERMS); a set whose blocks state no valid terms has none.";
     public const string StatPasses = "How many decorrelation passes the blocks use.";
-    public const string StatStereoCoding = "How the stereo blocks of the sets in the graphs code their two channels: as left and right, or as mid and side (joint stereo flag).";
+    public const string StatStereoCoding = "How the stereo blocks of the sets in the graphs code their two channels: as left and right, as mid and side (joint stereo flag), or as one channel repeated in the other (pseudo-stereo, the false stereo flag).";
+    public const string StatPseudoStereo = "The stereo blocks with the false stereo flag, which code one channel, because the two channels are equal in every sample (format document, section 2.0, bit 30).";
     public const string StereoCodingSeries = "The coding of each stereo block of each set of blocks, as the tally of Stereo Coding counts them; a set of mono blocks has none.";
     public const string StatLeftRight = "The stereo blocks coded as left and right.";
     public const string StatMidSide = "The stereo blocks coded as mid and side instead of left and right.";

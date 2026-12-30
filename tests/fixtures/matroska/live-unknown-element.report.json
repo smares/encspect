@@ -1404,6 +1404,18 @@
                           "length": 657
                         }
                       ]
+                    },
+                    {
+                      "name": "Folded Bands",
+                      "value": "55 bands (23.8%)",
+                      "offset": 187,
+                      "length": 657
+                    },
+                    {
+                      "name": "Noise-Filled Bands",
+                      "value": "6 bands (2.6%)",
+                      "offset": 187,
+                      "length": 657
                     }
                   ]
                 },
@@ -2053,6 +2065,80 @@
             ],
             "values": [
               20.9
+            ]
+          },
+          {
+            "name": "Folded Bands",
+            "unit": "%",
+            "axis": "frameOffset",
+            "concept": "codedBandwidth",
+            "quantity": "Folded Bands",
+            "declaredRange": {
+              "minimum": 0,
+              "maximum": 100
+            },
+            "x": [
+              187,
+              233,
+              280,
+              334,
+              380,
+              435,
+              481,
+              528,
+              582,
+              628,
+              676
+            ],
+            "values": [
+              28.6,
+              23.8,
+              23.8,
+              28.6,
+              42.9,
+              23.8,
+              33.3,
+              28.6,
+              0,
+              23.8,
+              4.8
+            ]
+          },
+          {
+            "name": "Noise-Filled Bands",
+            "unit": "%",
+            "axis": "frameOffset",
+            "concept": "codedBandwidth",
+            "quantity": "Noise-Filled Bands",
+            "declaredRange": {
+              "minimum": 0,
+              "maximum": 100
+            },
+            "x": [
+              187,
+              233,
+              280,
+              334,
+              380,
+              435,
+              481,
+              528,
+              582,
+              628,
+              676
+            ],
+            "values": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              28.6,
+              0,
+              0
             ]
           },
           {

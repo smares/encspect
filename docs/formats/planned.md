@@ -213,12 +213,12 @@ The details of the plan's items that are not formats and have no design of their
 
 ### Open-source MPEG encoders, among them the first that write mixed blocks
 
-- **What:** encodes from open-source MPEG audio encoders, among them the first that write Layer III mixed blocks (ISO/IEC 11172-3 2.4.2.7, `mixed_block_flag`). Uzura3 0.4b and OxideAV's MP3 encoder came as fixtures with #457 ([mpeg-audio.md](mpeg-audio.md#decoding)); Uzura1 and mp2enc remain (0.6).
+- **What:** encodes from open-source MPEG audio encoders, among them the first that write Layer III mixed blocks (ISO/IEC 11172-3 2.4.2.7, `mixed_block_flag`). Uzura3 0.4b and OxideAV's MP3 encoder came as fixtures with #457 ([mpeg-audio.md](mpeg-audio.md#decoding)); Uzura1 and mp2enc came as fixtures too, with FLAME and LAME 4.1.
 - **Encoders:**
   - Uzura3 (2002, Rarewares), an open-source Fortran MP3 encoder: done (#457), version 0.4b run under Wine; it writes mixed blocks.
-  - Uzura1 (2002, Rarewares), an open-source Fortran Layer I encoder: a further encoder, not for mixed blocks.
+  - Uzura1 (2002, Rarewares), an open-source Fortran Layer I encoder: done; a further encoder, not for mixed blocks.
   - OxideAV's MP3 encoder (github.com/OxideAV/oxideav-mp3, Rust, MIT): its README says the start and stop granules around short blocks carry the mixed-block flag and that a forced-mixed mode exists at every rate, and that decoders differ on mixed blocks at the MPEG-2 and 2.5 rates. It has encoder examples, no command-line tool. Done (#457), version 0.1.4: it writes mixed blocks only through its testing switch.
-  - mp2enc 0.10 (Rarewares), an open-source Layer II encoder: a further encoder, not for mixed blocks.
+  - mp2enc 0.10 (Rarewares), an open-source Layer II encoder: done; a further encoder, not for mixed blocks.
 - **Checks:** the encodes cross-checked against FFmpeg, mpg123, libmad and minimp3 as the other encoders' are, with the differences explained; the encoders named where their traits allow it.
 - **Fixtures:** their licenses and whether their output may be committed are checked when the item starts.
 

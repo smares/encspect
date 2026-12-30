@@ -1,0 +1,157 @@
+{
+ "description": "An ID3v2 tag longer than the first chunk offset in front of a file with mdat before moov, whose chunk offsets were not moved: the first ones point into the tag, before the MP4 data.",
+ "length": 1232,
+ "format": "MP4",
+ "boxes": [
+  [
+   "ftyp",
+   213,
+   28
+  ],
+  [
+   "mdat",
+   241,
+   408
+  ],
+  [
+   "moov",
+   649,
+   583
+  ],
+  [
+   "moov/mvhd",
+   657,
+   108
+  ],
+  [
+   "moov/trak",
+   765,
+   467
+  ],
+  [
+   "moov/trak/tkhd",
+   773,
+   92
+  ],
+  [
+   "moov/trak/mdia",
+   865,
+   367
+  ],
+  [
+   "moov/trak/mdia/mdhd",
+   873,
+   32
+  ],
+  [
+   "moov/trak/mdia/hdlr",
+   905,
+   45
+  ],
+  [
+   "moov/trak/mdia/minf",
+   950,
+   282
+  ],
+  [
+   "moov/trak/mdia/minf/smhd",
+   958,
+   16
+  ],
+  [
+   "moov/trak/mdia/minf/dinf",
+   974,
+   36
+  ],
+  [
+   "moov/trak/mdia/minf/dinf/dref",
+   982,
+   28
+  ],
+  [
+   "moov/trak/mdia/minf/dinf/dref/url ",
+   998,
+   12
+  ],
+  [
+   "moov/trak/mdia/minf/stbl",
+   1010,
+   222
+  ],
+  [
+   "moov/trak/mdia/minf/stbl/stsd",
+   1018,
+   66
+  ],
+  [
+   "moov/trak/mdia/minf/stbl/stsd/ipcm",
+   1034,
+   50
+  ],
+  [
+   "moov/trak/mdia/minf/stbl/stsd/ipcm/pcmC",
+   1070,
+   14
+  ],
+  [
+   "moov/trak/mdia/minf/stbl/stts",
+   1084,
+   24
+  ],
+  [
+   "moov/trak/mdia/minf/stbl/stsc",
+   1108,
+   28
+  ],
+  [
+   "moov/trak/mdia/minf/stbl/stsz",
+   1136,
+   60
+  ],
+  [
+   "moov/trak/mdia/minf/stbl/stco",
+   1196,
+   36
+  ]
+ ],
+ "streams": [
+  {
+   "codec": "PCM",
+   "sample_rate": 8000,
+   "channels": 2,
+   "channel_mode": "Stereo",
+   "channel_layout": [
+    "front left",
+    "front right"
+   ],
+   "samples": 50,
+   "is_vbr": false
+  }
+ ],
+ "units": [],
+ "fields": {},
+ "findings": [
+  [
+   "mp4.moov-after-mdat",
+   ""
+  ],
+  [
+   "mp4.sample-outside-file",
+   "before the MP4 data"
+  ],
+  [
+   "mp4.sample-outside-mdat",
+   "stand before the MP4 data"
+  ]
+ ],
+ "crosscheck": {
+  "ffprobe": false,
+  "mp4box": false,
+  "faad": null,
+  "skip": {
+   "all": "a damaged or oddly built file, which tools read in their own ways",
+   "mediainfo": "MediaInfo lists no audio stream of an MP4 file with an ID3v2 tag in front"
+  },
+  "mediainfo": false
+ }
+}
