@@ -426,7 +426,7 @@ The CSV row of a file has:
 |---|---|
 | 0 | Success |
 | 1 | Findings, as `--fail-on` says |
-| 2 | Wrong usage |
+| 2 | Wrong usage, such as an unknown option or an empty argument (an unset shell variable in quotes); nothing is analyzed |
 | 3 | A file or folder could not be read, or is not a regular file |
 | 4 | The output could not be written, as on a full disk; the run stops there |
 
