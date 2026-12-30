@@ -110,7 +110,7 @@ def frame_types(report):
 
 
 def analyzer_problems(analyzer, path, sample):
-    report = json.loads(subprocess.run([analyzer, "--ndjson", "--hide", "frames", str(path)], capture_output=True, text=True, check=True).stdout)
+    report = mi.plain(json.loads(subprocess.run([analyzer, "--ndjson", "--hide", "frames", str(path)], capture_output=True, text=True, check=True).stdout))
     problems = []
     if report.get("schemaVersion") != 1:
         problems.append(f"the analyzer writes report schema {report.get('schemaVersion')}, this script reads 1")

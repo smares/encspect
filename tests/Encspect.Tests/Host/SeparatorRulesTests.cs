@@ -18,6 +18,9 @@ public partial class SeparatorRulesTests
         + @"|\b[0-9A-F]*[A-F][0-9A-F]*\b" // hexadecimal digits
         + @"|\b0[01]{3,}\b" // bits, which no count begins with a 0
         + @"|\bfill bytes [01]{8}\b" // bits
+        + @"|\bdescription \d+" // the index of a sample description
+        + @"|\bcompression level \d{4}\b" // a setting, named by its number
+        + @"|\b1000 \(fast\) to 5000 \(insane\)" // the settings' range
         + @"|\b\d{4}-\d\d-\d\d|\b\d\d/\d\d/\d{4}|\b(\d{1,2} )?(January|February|March|April|May|June|July|August|September|October|November|December) \d{4}\b|\b[A-Z][a-z]{2} +\d{1,2} \d{4}" // dates
         + @"|\b2726318400 \(version 1 of AIFF-C\)" // the time stamp that names AIFF-C's version
         + @"|-?\b\d+(, -?\d+)+\b", // a list of values, where a comma would join them
@@ -32,8 +35,7 @@ public partial class SeparatorRulesTests
     private static readonly Dictionary<string, string> Findings = new(StringComparer.Ordinal)
     {
         ["aiff.format-version-unknown"] = "a version number",
-        ["monkeys-audio.compression-level"] = "the encoder's settings are named by their numbers",
-        ["mp4.sample-description-index"] = "an index into a table",
+        ["monkeys-audio.frame-checksum-mismatch"] = "checksums",
         ["ogg.codec-unknown"] = "the packet's first bytes in hexadecimal",
         ["tag.rejected"] = "a version number",
     };

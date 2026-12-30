@@ -28,6 +28,9 @@ import re
 import subprocess
 import sys
 
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent.parent))
+import mediainfo_tool  # noqa: E402
+
 
 def figure(record, path):
     run = record.get(path) or {}
@@ -72,7 +75,7 @@ def public_rows(analyzer, folder, folders):
         record = json.loads(record_path.read_text(encoding="utf-8"))
         result = subprocess.run([analyzer, "--json", str(path)], capture_output=True, text=True)
         try:
-            report = json.loads(result.stdout)[0]
+            report = mediainfo_tool.plain(json.loads(result.stdout)[0])
         except (ValueError, IndexError):
             continue
         stats = []
