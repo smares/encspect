@@ -290,6 +290,23 @@ public class TtaDecoderTests
         Assert.Equal((0, 4096, 4096), (m.Samples, m.WithheldSamples, m.WithheldByReason[WithholdReason.DamagedData]));
     }
 
+    // The channel count of the header changed from 2 to 3 (byte 6, bit 0): the frame's CRC-32 holds, but its codes do not read to the end of the frame as three channels, and
+    // the chunks read before that are written. None of them is measured.
+    [Fact]
+    public void WhatIsReadAsAnotherChannelCountIsNotMeasured()
+    {
+        byte[] file = File.ReadAllBytes(Path.Combine(Fixtures.FixtureDirectory, "tta/external-16-stereo.tta"));
+        file[6] ^= 1;
+        var sink = new CollectingSink();
+
+        Report report = Analyzer.CreateDefault().Analyze("test.tta", new MemoryStream(file), new AnalysisOptions { Decoding = new DecodeOptions { Output = sink.Declare, Measure = new MeasureOptions() } });
+
+        Assert.Contains(report.Findings, f => f.Code == "decode.frame-invalid");
+        StreamMeasurements m = report.Streams[0].Measurements!;
+        Assert.NotEmpty(sink.Channels[0]);
+        Assert.Equal((0L, (long)sink.Channels[0].Count), (m.Samples, m.WithheldSamples));
+    }
+
     [Fact]
     public void BytesAfterAFramesCodesAreReportedAndTheSamplesStillDecode()
     {

@@ -44,7 +44,7 @@ public class WmaSampleAccountingTests
         StreamInfo stream = Assert.Single(report.Streams);
         StreamMeasurements m = stream.Measurements!;
         Assert.DoesNotContain(report.Findings, f => f.Code is "decode.failed" or "measure.failed" or "parse.failed");
-        return (stream.Samples, stream.Verification!.DecodedSamples, m.WithheldSamples - m.WithheldByReason[WithholdReason.ChecksumFailed], stream.LostSamples, m.LostSamples);
+        return (stream.Samples, stream.Verification!.DecodedSamples, m.WithheldSamples - m.WithheldByReason[WithholdReason.ChecksumFailed] - m.WithheldByReason[WithholdReason.DamagedData], stream.LostSamples, m.LostSamples);
     }
 
     // A Professional stream whose last media object holds no frame: the lost frame lies after the last valid one, and the output ends after it.
@@ -98,14 +98,14 @@ public class WmaSampleAccountingTests
         Assert.Equal(samples + 2048, written + withheld + lost);
     }
 
-    // A Lossless stream damaged at its start: the frames after the loss are withheld until a seekable subframe, so is a written frame that decodes beyond the bit depth, and the sum holds.
+    // A Lossless stream damaged at its start: the frames after the loss are withheld until a seekable subframe, and the sum holds.
     // No committed fixture withholds a Lossless stream whole, so the declared-before-withheld order of LosslessFrameDecoder has no test of its own: this stream keeps measured blocks.
     [Fact]
     public void ALosslessStreamDamagedAtItsStartAddsUp()
     {
         var (samples, written, withheld, lost, _) = Account(Damage("asf/external-windows-wma92lossless-stereo-44k-16.wma", 100, 40, 0xFF));
 
-        Assert.Equal((82056L, 71816L, 4096L, 8192L), (samples, written, withheld, lost));
+        Assert.Equal((82056L, 71816L, 2048L, 8192L), (samples, written, withheld, lost));
         Assert.Equal(samples, written + withheld + lost);
     }
 

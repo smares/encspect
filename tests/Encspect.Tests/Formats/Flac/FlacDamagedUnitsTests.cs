@@ -78,7 +78,6 @@ public class FlacDamagedUnitsTests
         Assert.Equal(plain.Findings.Select(f => f.Code).Order(), measured.Findings.Where(f => !f.Code.StartsWith("measure.", StringComparison.Ordinal)).Select(f => f.Code).Order());
     }
 
-    // The last 2 bytes of every frame, which hold its checksum, changed: every frame fails, and nothing is measured.
     // The last byte of the file is one of the last frame's CRC-16: every sample of the frame reads, and nothing can vouch for it.
     [Fact]
     public void ACutFrameIsWrittenAndWithheld()
@@ -93,6 +92,7 @@ public class FlacDamagedUnitsTests
         Assert.Equal((132096L, 204L, 204L), (m.Samples, m.WithheldSamples, m.WithheldByReason[WithholdReason.DamagedData]));
     }
 
+    // The last 2 bytes of every frame, which hold its checksum, changed: every frame fails, and nothing is measured.
     [Fact]
     public void AStreamWhereEveryFrameFailsMeasuresNothingWithoutAnError()
     {

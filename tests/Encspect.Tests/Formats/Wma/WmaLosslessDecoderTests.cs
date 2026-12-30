@@ -225,11 +225,14 @@ public class WmaLosslessDecoderTests
         int bit = (data.AsSpan().IndexOf(packet) * 8) + 23 + 37_493 + 36_834 - 1;
         data[bit / 8] &= (byte)~(0x80 >> (bit % 8));
 
-        (Report report, _) = Decode(data, new MeasureOptions());
+        var leftOut = new List<(long, long)>();
+        (Report report, _) = Decode(data, new MeasureOptions { LeftOut = (first, length) => leftOut.Add((first, length)) });
         StreamInfo stream = Assert.Single(report.Streams);
 
         Assert.Contains(report.Findings, f => f.Code == "wma.frame-boundary");
-        Assert.True(stream.Measurements!.WithheldByReason[WithholdReason.DamagedData] > 0);
+        // The frame handed over after the unread ones, at sample 4,096, and no other.
+        Assert.Equal((4096L, 2048L), Assert.Single(leftOut.Distinct()));
+        Assert.Equal(2048, stream.Measurements!.WithheldByReason[WithholdReason.DamagedData]);
     }
 
     // Frames handed to the decoder directly, as the walk stores them: a frame of two channels of 2,048 samples.

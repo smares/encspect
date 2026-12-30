@@ -171,6 +171,7 @@ public partial class MeasuredBoundTests(ITestOutputHelper output)
 
         Assert.True(outcome.LargestInStep <= DamageRule.MaximumFor(codec), string.Create(CultureInfo.InvariantCulture, $"{outcome.LargestInStep:F1} LSB off"));
         Assert.InRange(outcome.Uncompared, 0, MaximumUncompared);
+        Assert.Equal(0, outcome.Unchecked);
     }
 
     // Damages by their seed, which picks the bits flipped, and the second unit where two are damaged: the lines the random run prints.
@@ -243,6 +244,7 @@ public partial class MeasuredBoundTests(ITestOutputHelper output)
 
         Assert.True(outcome.LargestInStep <= DamageRule.MaximumFor(codec), string.Create(CultureInfo.InvariantCulture, $"{outcome.LargestInStep:F1} LSB off"));
         Assert.InRange(outcome.Uncompared, 0, MaximumUncompared);
+        Assert.Equal(0, outcome.Unchecked);
     }
 
     // A file whose start is cut off, inside a frame or at its end, with bytes that are no audio before the rest: the stream starts late, and what is measured is still the undamaged decode's.
@@ -299,9 +301,9 @@ public partial class MeasuredBoundTests(ITestOutputHelper output)
             foreach (int into in new[] { 0, 7 })
             {
                 DamageOutcome outcome = bench.Apply(new Damage(DamageKind.CutStart, unit, into));
-                if (outcome.LargestInStep > DamageRule.MaximumFor(codec) || outcome.Uncompared > MaximumUncompared)
+                if (outcome.LargestInStep > DamageRule.MaximumFor(codec) || outcome.Uncompared > MaximumUncompared || outcome.Unchecked > 0)
                 {
-                    worst.Add(string.Create(CultureInfo.InvariantCulture, $"unit {unit}+{into}: {outcome.LargestInStep:F1} LSB off, {outcome.Uncompared} uncompared"));
+                    worst.Add(string.Create(CultureInfo.InvariantCulture, $"unit {unit}+{into}: {outcome.LargestInStep:F1} LSB off, {outcome.Uncompared} uncompared, {outcome.Unchecked} unchecked"));
                 }
             }
         }
