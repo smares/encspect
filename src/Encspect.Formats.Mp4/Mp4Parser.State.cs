@@ -99,6 +99,9 @@ public sealed partial class Mp4Parser
 
         public long? LastFragmentMoof { get; set; }
 
+        // Whether the data of the last track fragment is not in this file, where a fragment that continues from it lies too.
+        public bool IsLastFragmentElsewhere { get; set; }
+
         public Dictionary<uint, TrackDefaults> TrackDefaults { get; } = [];
 
         // The metadata handler of the meta box being read, and the keys of an mdta one.
@@ -252,6 +255,12 @@ public sealed partial class Mp4Parser
 
         public ChunkedList<FragmentSample> FragmentSamples { get; } = new();
 
+        // The samples of track fragments whose data is not in this file, counted by sample description and never kept; and whether
+        // any of them came after the last kept sample.
+        public SortedDictionary<uint, long> ElsewhereFragmentSamples { get; } = [];
+
+        public bool HasElsewhereSinceSample { get; set; }
+
         // What the fragments of the track hold past the cap on kept samples: counted for the stream's figures, never kept.
         public long UnkeptSamples { get; set; }
 
@@ -385,8 +394,8 @@ public sealed partial class Mp4Parser
 
     private readonly record struct Edit(ulong SegmentDuration, long MediaTime, double Rate);
 
-    // Description: the sample description the sample's track fragment uses.
-    private readonly record struct FragmentSample(long Offset, int Size, bool? IsSync = null, uint Description = 1);
+    // Description: the sample description the sample's track fragment uses. FollowsElsewhere: samples that are not in this file come before it.
+    private readonly record struct FragmentSample(long Offset, int Size, bool? IsSync = null, uint Description = 1, bool FollowsElsewhere = false);
 
     private sealed record FragmentRun(long? DataOffset, uint Count, List<uint>? Sizes, List<uint>? Durations, Node Node, List<uint>? Flags = null, uint? FirstFlags = null);
 

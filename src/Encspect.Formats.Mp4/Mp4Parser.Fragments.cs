@@ -231,6 +231,14 @@ public sealed partial class Mp4Parser
             : fragment.BaseIsMoof || state.LastFragmentMoof != moof ? moof
             : state.LastFragmentEnd ?? moof;
         long position = baseOffset;
+        uint described = fragment.Description ?? defaults?.Description ?? 1;
+        DataPlace place = described >= 1 && described <= track.Entries.Count ? PlaceOf(track, track.Entries[(int)described - 1]) : DataPlace.ThisFile;
+
+        // 8.8.7.1 Table 6 says what the offsets count from: the data reference alone does not decide. A stated base counts in the file or imda
+        // box it names; without one they count from the moof box with default-base-is-moof; without that, the first track fragment of a moof
+        // box counts from the imda box or else from the moof box, and a later one from where the data of the one before it ends.
+        bool isElsewhere = fragment.BaseDataOffset is not null ? place != DataPlace.ThisFile
+            : !fragment.BaseIsMoof && (state.LastFragmentMoof != moof ? place is DataPlace.ImdaById or DataPlace.ImdaByFragment : state.IsLastFragmentElsewhere);
         long fileEnd = state.Reader.End;
         bool isAudio = track.Handler == "soun";
         ulong fragmentDuration = 0;
@@ -244,6 +252,18 @@ public sealed partial class Mp4Parser
 
             uint defaultDuration = fragment.DefaultDuration ?? defaults?.Duration ?? 0;
             fragmentDuration = Saturate(fragmentDuration, durations is null ? (ulong)count * defaultDuration : durations.Aggregate(0UL, (sum, d) => sum + d));
+            if (isElsewhere)
+            {
+                // Nothing of these lies where this file's bounds or bytes could say anything about it.
+                if (isAudio && count > 0)
+                {
+                    track.ElsewhereFragmentSamples[described] = track.ElsewhereFragmentSamples.GetValueOrDefault(described) + count;
+                    track.HasElsewhereSinceSample = true;
+                }
+
+                continue;
+            }
+
             long placed = 0;
             while (placed < count)
             {
@@ -310,7 +330,8 @@ public sealed partial class Mp4Parser
                         : placed == 0 && runInfo.FirstFlags is { } first ? first
                         : fragment.DefaultFlags ?? defaults?.Flags;
                     track.FragmentSamples.Add(new FragmentSample(position, (int)Math.Min(size, int.MaxValue), sampleFlags is { } flagBits ? (flagBits & 0x10000) == 0 : null,
-                        fragment.Description ?? defaults?.Description ?? 1));
+                        described, track.HasElsewhereSinceSample));
+                    track.HasElsewhereSinceSample = false;
                 }
                 else
                 {
@@ -329,6 +350,7 @@ public sealed partial class Mp4Parser
         track.FirstFragment ??= fragment.Node;
         state.LastFragmentEnd = position;
         state.LastFragmentMoof = moof;
+        state.IsLastFragmentElsewhere = isElsewhere;
     }
 
     private static ulong Saturate(ulong a, ulong b) => a + b < a ? ulong.MaxValue : a + b;

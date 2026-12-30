@@ -1,5 +1,5 @@
 {
- "description": "A fragmented MP4 whose data reference is an snim entry: the media of each fragment lies in the imda box of the fragment's sequence number, and its samples are not read.",
+ "description": "A fragmented MP4 whose data reference is an snim entry, with neither a base data offset nor default-base-is-moof: the offsets count from the payload of the imda box of the fragment's sequence number, and the samples are not read.",
  "length": 1957,
  "format": "MP4",
  "boxes": [
