@@ -212,6 +212,10 @@ public sealed partial class VorbisParser
             return used.Any(mapping => mapping.CouplingMagnitude.Length > 0);
         }
 
+        // The setup header fails its container's check: every audio packet is decoded with what may be wrong, so each counts as failing. (The identification header cannot:
+        // it is alone on its stream's first page, and a stream whose first page fails is not identified.)
+        private bool _isSetupFailed;
+
         private bool HasTime => _identification is { HasTime: true } && _setup is { HasModes: true };
 
         private long Rate => _identification?.Rate ?? 0;
@@ -488,6 +492,7 @@ public sealed partial class VorbisParser
         private void AddSetup(MappedBytes packet)
         {
             _hasSetup = true;
+            _isSetupFailed = packet.FailsChecksum;
             _setup = SetupDecoder.Decode(packet, _identification?.Channels ?? 0, context.CancellationToken);
             _parent.Add(_setup.Node);
             foreach (Problem problem in _setup.Problems)

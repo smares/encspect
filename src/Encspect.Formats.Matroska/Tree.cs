@@ -216,6 +216,7 @@ internal sealed partial class FileReader
         node.Add(new Node("Computed", crc.DataOffset, 4, NodeValue.Hex(computed, 8)) { Description = Explain.Computed, Topic = Topics.Crc });
         if (stored != computed)
         {
+            _failedCrc.Add((dataStart, parentEnd));
             _findings.Add(Severity.Warning, "matroska.crc-mismatch", node, count =>
                 $"{(count == 1 ? "A CRC-32 element does" : $"{count} CRC-32 elements do")} not match the data {(count == 1 ? "it covers" : "they cover")}: the first, the CRC-32 at 0x{crc.Offset:X} in the {parentName}, stores 0x{stored:X8} but the {Bytes(parentEnd - dataStart)} after it give 0x{computed:X8}, so the {parentName} is damaged or was edited without updating it.");
         }

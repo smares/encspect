@@ -695,9 +695,11 @@ internal sealed partial class FileReader
     // that come from the CodecPrivate.
     private IEnumerable<MappedBytes> Packets(SegmentState segment, TrackInfo track, List<int>? indexes, List<MappedBytes> headers, Decoder? decoder)
     {
+        // Where the CodecPrivate fails a CRC-32 (the Tracks or an element above it), what the codec decodes with is in doubt, so every packet counts as failing.
+        bool failsSetup = track.CodecPrivateOffset >= 0 && _failedCrc.Exists(r => track.CodecPrivateOffset >= r.Start && track.CodecPrivateOffset < r.End);
         foreach (MappedBytes header in headers)
         {
-            yield return header;
+            yield return failsSetup ? header.AsChecksumFailed() : header;
         }
 
         Records records = segment.Records;
@@ -740,7 +742,7 @@ internal sealed partial class FileReader
                 try
                 {
                     packet = decoder is null ? new MappedBytes(data, position) { FailsChecksum = block.FailsChecksum } : decoder.Decode(data, position, this);
-                    if (block.FailsChecksum)
+                    if (block.FailsChecksum || failsSetup)
                     {
                         packet = packet.AsChecksumFailed();
                     }

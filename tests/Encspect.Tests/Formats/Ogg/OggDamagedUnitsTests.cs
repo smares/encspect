@@ -172,4 +172,34 @@ public class OggDamagedUnitsTests
         Assert.True(m.WithheldByReason[WithholdReason.ChecksumFailed] > 0);
         Assert.True(m.Levels!.Stream.SamplePeakTenths <= undamaged.Streams[0].Measurements!.Levels!.Stream.SamplePeakTenths);
     }
+
+    // One bit of the setup header flipped, on a page that then fails its CRC: every audio page holds its own, and what a wrong codebook decodes them to is not measured.
+    [Fact]
+    public void NothingDecodedWithASetupHeaderThatFailsItsPageIsMeasured()
+    {
+        const string name = "ogg/external-aotuv-b6.03-2020-q3.ogg";
+        byte[] data = File.ReadAllBytes(Path.Combine(Fixtures.FixtureDirectory, name));
+        data[3850] ^= 8;
+        (Report report, _) = Analyze("setup-damaged.ogg", data);
+        StreamMeasurements m = report.Streams[0].Measurements!;
+
+        Assert.Equal(1, FailedPages(report));
+        Assert.Equal(0, m.Samples);
+        Assert.True(m.WithheldByReason[WithholdReason.ChecksumFailed] > 0);
+    }
+
+    // The same in Matroska: a bit flipped in the CodecPrivate, under the CRC-32 of the Tracks element; every Cluster holds its own.
+    [Fact]
+    public void NothingDecodedWithACodecPrivateThatFailsItsCrcIsMeasured()
+    {
+        const string name = "matroska/external-ffmpeg-vorbis.mka";
+        byte[] data = File.ReadAllBytes(Path.Combine(Fixtures.FixtureDirectory, name));
+        data[data.AsSpan().IndexOf("\u0005vorbis"u8) + 4000] ^= 8;
+        (Report report, _) = Analyze("setup-damaged.mka", data);
+        StreamMeasurements m = report.Streams[0].Measurements!;
+
+        Assert.Single(report.Findings, f => f.Code == "matroska.crc-mismatch");
+        Assert.Equal(0, m.Samples);
+        Assert.True(m.WithheldByReason[WithholdReason.ChecksumFailed] > 0);
+    }
 }
