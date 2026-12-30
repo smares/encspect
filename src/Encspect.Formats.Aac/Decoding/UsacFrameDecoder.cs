@@ -584,6 +584,8 @@ internal sealed class UsacFrameDecoder : IFrameDecoder
         _context.CancellationToken.ThrowIfCancellationRequested();
         Charge(record, slots, primes);
         WaitForEnvelopes(record);
+
+        // The envelope and noise floor values that are coded across time start from the unit before: right again, per channel, from the first frame that codes them across frequency.
         bool sbrPending = _sbrPending.Any(static x => x[0] || x[1]);
         if (isUnprimed)
         {
@@ -629,7 +631,6 @@ internal sealed class UsacFrameDecoder : IFrameDecoder
             at = end;
         }
 
-        // The envelope and noise floor values that are coded across time start from the unit before: right again, per channel, from the first frame that codes them across frequency.
         if (_isPreTainted)
         {
             if (_preTaintUnits++ == 0)
@@ -1406,11 +1407,11 @@ internal sealed class UsacFrameDecoder : IFrameDecoder
         }
     }
 
-    // One channel stream of the linear prediction domain core: its samples (the frame lags by half its length), in full scale.
-    // Whether the samples it delivers depend on a filter that was not known.
     // The taint a pre-roll frame hands to the first unit: a frame of the frequency domain core ends it, however tainted the lagged samples it took were, since they are in its own discarded output.
     internal static bool NextPreTaint(bool isLpd, bool kept, bool isTainted) => isLpd && (kept | isTainted);
 
+    // One channel stream of the linear prediction domain core: its samples (the frame lags by half its length), in full scale.
+    // Whether the samples it delivers depend on a filter that was not known.
     private bool DecodeLpdChannel(int ch, ReadOnlySpan<int> slot)
     {
         UsacLpd lpd = _lpd[ch] ??= new UsacLpd(_lines, _config.SampleRate);
