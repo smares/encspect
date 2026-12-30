@@ -47,4 +47,27 @@ public class MpegLostSamplesTests
         StreamMeasurements measurements = Assert.Single(report.Streams).Measurements!;
         Assert.True(measurements.WithheldByReason[WithholdReason.AfterGap] > 0);
     }
+
+    // Every frame of the file fails its CRC-16, so no block is measured; the frame whose header is destroyed is lost all the same.
+    [Fact]
+    public void A_frame_lost_where_every_written_sample_is_withheld_counts_as_lost()
+    {
+        byte[] file = File.ReadAllBytes(Path.Combine(Fixtures.FixtureDirectory, "mpeg-audio", "external-plugger-flags.mp3"));
+        int at = 0;
+        using (var intact = new MemoryStream(file))
+        {
+            Node audio = Analyzer.CreateDefault().Analyze("intact.mp3", intact).Root.Children.Single(n => n.Name == "MPEG Audio");
+            at = (int)audio.Children.Where(n => n.Name == "Frame").ElementAt(10).Offset;
+        }
+
+        file.AsSpan(at, 4).Clear();
+        using var bytes = new MemoryStream(file);
+        Report report = Analyzer.CreateDefault().Analyze("lost.mp3", bytes, new AnalysisOptions { Decoding = new DecodeOptions { Measure = new MeasureOptions() } });
+
+        StreamInfo stream = Assert.Single(report.Streams);
+        StreamMeasurements measurements = stream.Measurements!;
+        Assert.Equal(0, measurements.Samples);
+        Assert.True(measurements.LostSamples > 0);
+        Assert.Equal(stream.Samples, measurements.Samples + measurements.WithheldSamples + measurements.LostSamples);
+    }
 }
