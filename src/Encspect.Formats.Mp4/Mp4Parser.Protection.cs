@@ -318,7 +318,7 @@ public sealed partial class Mp4Parser
 
         uint count = f.Count32(node, "Entries", Explain.SaioEntries);
         node.Value = NodeValue.Integer(count, "entries", "entry");
-        int width = version == 1 ? 8 : 4;
+        int width = ReadAsVersion0Or1(state, node, "saio", version) == 1 ? 8 : 4;
         long room = f.Remaining / width;
         if (count > room)
         {

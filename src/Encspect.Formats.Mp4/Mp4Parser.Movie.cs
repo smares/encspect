@@ -374,10 +374,23 @@ public sealed partial class Mp4Parser
         return (version, flags);
     }
 
+    // ISO/IEC 14496-12 4.2.2 has a reader skip a full box of a version it does not know; these boxes are read as version 0 instead, and say so.
+    private static int ReadAsVersion0Or1(State state, Node node, string type, int version)
+    {
+        if (version > 1)
+        {
+            state.Findings.Add(Severity.Info, "mp4.box-version-unknown", node, times => times == 1
+                ? $"The {type} box at 0x{node.Offset:X} has version {version}, which ISO/IEC 14496-12 does not define; it is read as version 0."
+                : $"{Counts.Number(times)} boxes have versions that ISO/IEC 14496-12 does not define, first the {type} box at 0x{node.Offset:X} with version {version}; they are read as version 0.");
+        }
+
+        return version;
+    }
+
     // 8.2.2.
     private static void MovieHeader(State state, Node node, BoxFields f)
     {
-        int size = FullBox(node, f).Version == 1 ? 8 : 4;
+        int size = ReadAsVersion0Or1(state, node, "mvhd", FullBox(node, f).Version) == 1 ? 8 : 4;
         f.Time(node, "Creation Time", size, Explain.CreationTime);
         f.Time(node, "Modification Time", size, Explain.ModificationTime);
         uint timescale = f.U32(node, "Timescale", Explain.MovieTimescale, unit: "units per second");
@@ -436,7 +449,7 @@ public sealed partial class Mp4Parser
     private static void TrackHeader(State state, Node node, BoxFields f)
     {
         (int version, uint flags) = FullBox(node, f);
-        int size = version == 1 ? 8 : 4;
+        int size = ReadAsVersion0Or1(state, node, "tkhd", version) == 1 ? 8 : 4;
         node.Add(Node.FromBits("IsEnabled", node.Children[^1].Offset + 2, 7, 8, NodeValue.Boolean((flags & 1) != 0), description: Explain.IsEnabled));
         f.Time(node, "Creation Time", size, Explain.CreationTime);
         f.Time(node, "Modification Time", size, Explain.ModificationTime);
@@ -467,7 +480,7 @@ public sealed partial class Mp4Parser
     // 5 bits each, offset by 0x60 (ISO 639-2/T).
     private static void MediaHeader(State state, Node node, BoxFields f)
     {
-        int size = FullBox(node, f).Version == 1 ? 8 : 4;
+        int size = ReadAsVersion0Or1(state, node, "mdhd", FullBox(node, f).Version) == 1 ? 8 : 4;
         f.Time(node, "Creation Time", size, Explain.CreationTime);
         f.Time(node, "Modification Time", size, Explain.ModificationTime);
         uint timescale = f.U32(node, "Timescale", Explain.MediaTimescale, unit: "units per second");
@@ -538,7 +551,7 @@ public sealed partial class Mp4Parser
     private static void EditList(State state, Node node, BoxFields f)
     {
         (int version, uint flags) = FullBox(node, f);
-        int size = version == 1 ? 8 : 4;
+        int size = ReadAsVersion0Or1(state, node, "elst", version) == 1 ? 8 : 4;
         uint count = f.Count32(node, "Entries", Explain.EditEntries);
         var edits = new List<Edit>();
         for (uint i = 0; i < count; i++)

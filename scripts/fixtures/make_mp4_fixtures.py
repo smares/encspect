@@ -2035,6 +2035,22 @@ def data_references():
     return out
 
 
+def unknown_versions():
+    """mvhd, tkhd, mdhd and elst of version 2, which ISO/IEC 14496-12 does not define: read as version 0, with a finding."""
+    lc = asc(2, 44100, 2, sbr=False, signaling="backward")
+    samples = units("stereo", 20)
+    length = 20 * 1024 * 1000 // 44100
+    track = Track(1, samples, 44100, 2, aac_entry(lc, 44100, 2), edits=[(length, 0)])
+    data, records, offsets = movie([track])
+    patched = bytearray(data)
+    for kind in (b"mvhd", b"tkhd", b"mdhd", b"elst"):
+        patched[patched.index(kind) + 4] = 2
+    return [("full-box-versions-unknown", bytes(patched), {
+        "description": "mvhd, tkhd, mdhd and elst boxes of version 2, which ISO/IEC 14496-12 does not define: they are read as version 0.", "length": len(data), "format": "MP4",
+        "boxes": boxes_of(records, len(data)), "streams": [stream("AAC LC", 44100, 2, "Stereo", 20 * 1024, vbr=True)], "units": unit_list(offsets[0], samples, 10), "fields": {},
+        "findings": [["mp4.box-version-unknown", "4 boxes"]], "crosscheck": SKIP_ALL})]
+
+
 def write_fixture(directory, name, data, manifest):
     directory.mkdir(parents=True, exist_ok=True)
     path = directory / (name if "." in name else name + (".mp4" if manifest.get("boxes") and name in ("fragmented", "fragmented-edit-list", "fragmented-edit-open", "fragmented-edit-beyond-media", "fragmented-edit-tfhd-duration", "fragmented-edit-run-durations", "fragmented-edit-decode-time", "mp3-in-mp4", "mp3-two-chunks-gap") else ".m4a"))
@@ -2048,7 +2064,7 @@ def write_fixture(directory, name, data, manifest):
 def main():
     import aac_block_fixtures
 
-    fixtures = he_aac_configs() + [xhe(), eld()] + xhe_layouts() + layout_variants() + channel_layouts() + gapless() + too_lavc() + metadata() + id32() + mp3_in_mp4() + opus_in_mp4() + opus_edit_list() + opus_too_lavf() + opus_version() + route_fixtures() + quicktime() + chapters() + fragmented() + mp4_pack_gaps() + structure() + mp3_gap() + corrupt() + trailing_tags() + loudness() + edition_2026() + data_references()
+    fixtures = he_aac_configs() + [xhe(), eld()] + xhe_layouts() + layout_variants() + channel_layouts() + gapless() + too_lavc() + metadata() + id32() + mp3_in_mp4() + opus_in_mp4() + opus_edit_list() + opus_too_lavf() + opus_version() + route_fixtures() + quicktime() + chapters() + fragmented() + mp4_pack_gaps() + structure() + mp3_gap() + corrupt() + trailing_tags() + loudness() + edition_2026() + data_references() + unknown_versions()
     for name, data, manifest in fixtures:
         write_fixture(MP4, name, data, manifest)
     for name, data, manifest in adts_fixtures():
