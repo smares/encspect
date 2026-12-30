@@ -15,4 +15,7 @@ internal interface IFrameFeed
 
     // Whether the frame about to be handed over starts in a packet whose seekable bit is set (Lossless: where Microsoft's decoder restarts after a loss).
     void StartsInSeekablePacket(bool isSeekable) { }
+
+    // Frames before the one handed over next were left unread, without being counted as lost (Lossless): what is decoded from there is in doubt.
+    void Unread() { }
 }

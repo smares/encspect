@@ -39,6 +39,8 @@ internal sealed class LosslessDecodeFeed : IFrameFeed
     private SeekablePacketLatch _latch;
 
     private bool _isInSeekablePacket;
+    private bool _isUnread;
+    private bool _hasLost;
 
     public void Gap()
     {
@@ -46,13 +48,19 @@ internal sealed class LosslessDecodeFeed : IFrameFeed
         _latch.Loss();
     }
 
+    public void Unread() => _isUnread = true;
+
     public void StartsInSeekablePacket(bool isSeekable) => _isInSeekablePacket = isSeekable;
 
     public void Frame(byte[] data, int startBit, int bitCount, long fileStart, in FrameOutcome result, bool failsChecksum)
     {
         long first = _next++ * _parameters.FrameLength;
         bool follows = _isGap;
+        // After a gap or a counted loss the decoder waits for a seekable subframe anyway.
+        bool isInDoubt = _isUnread && !follows && !_hasLost;
         _isGap = false;
+        _isUnread = false;
+        _hasLost = false;
         if (!_session.IsDecoding)
         {
             return;
@@ -73,7 +81,7 @@ internal sealed class LosslessDecodeFeed : IFrameFeed
 
         int from = Math.Clamp(startBit >> 3, 0, data.Length);
         int to = Math.Clamp((startBit + bitCount + 7) >> 3, from, data.Length);
-        _session.Decode(new CodedFrame(new MappedBytes(data.AsMemory(from, to - from), fileStart), "Frame", first, _parameters.FrameLength) { IsWalked = !lent.IsEmpty, FailsChecksum = failsChecksum, FollowsGap = follows, Node = _stream });
+        _session.Decode(new CodedFrame(new MappedBytes(data.AsMemory(from, to - from), fileStart), "Frame", first, _parameters.FrameLength) { IsWalked = !lent.IsEmpty, FailsChecksum = failsChecksum, FollowsGap = follows, IsInDoubt = isInDoubt, Node = _stream });
     }
 
     // A lost frame is one frame whatever follows it: Lossless has no unfinished-frame tail, so isUnfinished is ignored.
@@ -82,6 +90,7 @@ internal sealed class LosslessDecodeFeed : IFrameFeed
         // A lost frame is a loss like a gap: what follows it may be read from bits that are no frame start until a packet's seekable bit is set.
         if (count > 0)
         {
+            _hasLost = true;
             _latch.Loss();
         }
 

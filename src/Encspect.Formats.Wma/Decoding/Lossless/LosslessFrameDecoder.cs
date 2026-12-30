@@ -58,7 +58,8 @@ internal sealed class LosslessFrameDecoder : IFrameDecoder
     private IPcmSink? _sink;
     private bool _lostBefore;
     private bool _isWaiting;
-    private bool _isFailedSpan;
+    // Why the frames up to the next seekable subframe are left out of the measurements, or null.
+    private WithholdReason? _spanDoubt;
 
     public LosslessFrameDecoder(DecodeContext context, LosslessParameters parameters)
     {
@@ -154,7 +155,7 @@ internal sealed class LosslessFrameDecoder : IFrameDecoder
         {
             // What a lost frame took with it: every state up to the next seekable subframe (docs/design/wma-lossless-decoding.md, "What crosses a lost frame").
             _isWaiting = true;
-            _isFailedSpan = false;
+            _spanDoubt = null;
         }
 
         _lostBefore = false;
@@ -222,22 +223,28 @@ internal sealed class LosslessFrameDecoder : IFrameDecoder
             return 0;
         }
 
-        // A frame whose container check failed leaves its state to the frames up to the next seekable subframe: they are written and left out of the measurements.
-        if (_isFailedSpan)
+        // Frames left unread before this one (CodedFrame.IsInDoubt) leave the state it decodes from in doubt, as a failed container check does for the frames after it.
+        if (frame.IsInDoubt)
+        {
+            _spanDoubt = WithholdReason.DamagedData;
+        }
+
+        // Such frames are written and left out of the measurements, up to the next seekable subframe.
+        if (_spanDoubt is { } reason)
         {
             // The span ends at the first seekable subframe: the positions before it depend on the failed frame's state, those from it on do not.
             int seekable = FirstSeekable(count);
             int span = seekable < 0 ? written : Math.Min(written, _subframes[seekable].Start);
-            _context.WithholdFromMeasurements(frame.FirstSample, span);
+            _context.WithholdFromMeasurements(frame.FirstSample, span, reason);
             if (seekable >= 0)
             {
-                _isFailedSpan = false;
+                _spanDoubt = null;
             }
         }
 
         if (frame.FailsChecksum)
         {
-            _isFailedSpan = true;
+            _spanDoubt = WithholdReason.ChecksumFailed;
         }
 
         for (int c = 0; c < _channels; c++)
@@ -280,7 +287,7 @@ internal sealed class LosslessFrameDecoder : IFrameDecoder
     private void Lose()
     {
         _lostBefore = true;
-        _isFailedSpan = false;
+        _spanDoubt = null;
     }
 
     // Finds where each subframe's values lie in the record and checks that they are all there; returns the end trim.
