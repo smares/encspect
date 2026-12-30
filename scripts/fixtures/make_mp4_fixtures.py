@@ -2075,6 +2075,16 @@ def data_references():
         "length": len(data), "format": "MP4", "boxes": boxes_of(records, len(data)), "streams": [stream("AAC LC", 44100, 2, "Stereo", 20 * 1024, vbr=True)],
         "units": unit_list(offsets[1], samples, 10), "fields": {}, "findings": [["mp4.samples-elsewhere", "20 samples of track 1"]], "crosscheck": skip_mediainfo("MediaInfo takes the sample tables' offsets as this file's, whatever the data reference names.")}))
     out.append(fragment_continuing_elsewhere(lc, samples, url))
+    other = aac_entry(asc(2, 48000, 2, sbr=False, signaling="backward"), 48000, 2)
+    here = aac_entry(lc, 44100, 2)
+    here.payload = here.payload[:6] + u16(2) + here.payload[8:]
+    track = Track(1, samples, 44100, 2, other, more_entries=[here], stsc_box=stsc([(1, 10, 1), (2, 10, 2)]), data_entries=[url, fullbox("url ", 0, 1)])
+    data, records, offsets = movie([track])
+    out.append(("data-reference-first-elsewhere", data, {
+        "description": "A track whose first sample description, of 48,000 Hz, has its samples in another file, and whose second, of 44,100 Hz, has them in this one: the track is read by the second.",
+        "length": len(data), "format": "MP4", "boxes": boxes_of(records, len(data)), "streams": [stream("AAC LC", 44100, 2, "Stereo", 10 * 1024, vbr=True)],
+        "units": unit_list(offsets[0][1:], samples[10:], 10), "fields": {}, "findings": [["mp4.samples-elsewhere", "10 samples of track 1"]],
+        "crosscheck": skip_mediainfo("MediaInfo takes the sample tables' offsets as this file's, whatever the data reference names.")}))
     data, records, offsets = movie([Track(1, samples, 44100, 2, aac_entry(lc, 44100, 2), data_entries=[fullbox("url ", 0, 0, b"\0")])])
     out.append(("data-reference-no-location", data, {
         "description": "A url data reference with neither the same-file flag nor a location, which names no other file: the samples are read from this one.",

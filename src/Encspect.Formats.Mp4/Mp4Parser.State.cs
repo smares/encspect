@@ -359,7 +359,7 @@ public sealed partial class Mp4Parser
         public (uint Flags, uint Bits, uint BytesPerPacket, uint FramesPerPacket)? LpcmFormat { get; set; }
     }
 
-    // What a sinf box says: its node, the original format, the scheme and the track encryption defaults.
+    // What one sinf box of an entry holds of its schm and schi boxes.
     private sealed class SchemeBoxes(Node sinf)
     {
         public Node SinfNode => sinf;
@@ -369,6 +369,7 @@ public sealed partial class Mp4Parser
         public bool HasSchemeInformation { get; set; }
     }
 
+    // What the sinf boxes of an entry say: the first one's node, the original format, the scheme and the track encryption defaults.
     private sealed class EntryProtection(Node sinf)
     {
         public Node SinfNode => sinf;

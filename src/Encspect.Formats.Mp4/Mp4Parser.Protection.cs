@@ -532,6 +532,13 @@ public sealed partial class Mp4Parser
         track.UsedDescriptions = indexes;
 
         List<SampleEntry> used = [.. indexes.Where(d => d >= 1 && d <= track.Entries.Count).Select(d => track.Entries[(int)d - 1])];
+        // Where a used description's samples are not in this file, the track is read by the first one that has samples here.
+        if (used.Any(e => PlaceOf(track, e) != DataPlace.ThisFile))
+        {
+            HashSet<uint> here = DescriptionsInThisFile(track);
+            used = [.. used.OrderBy(e => here.Contains((uint)track.Entries.IndexOf(e) + 1) ? 0 : 1)];
+        }
+
         // A description that points to no entry, or a track fragment that does not say whose it is, may be any entry.
         bool isUnresolved = indexes.Any(d => d < 1 || d > track.Entries.Count) || state.IsFragmentHeaderMissing;
         List<SampleEntry> protectedEntries = [.. used.Where(IsProtectedEntry)];
@@ -551,6 +558,27 @@ public sealed partial class Mp4Parser
         bool isEncrypted = isUnresolved || protectedEntries.Any(e => !IsClearByKeyInformation(e)) || track.HasProtectingEvidence || state.DoesEveryTrackHaveProtectingEvidence
             || state.ProtectedTracks.Contains(track.Id ?? 0);
         return (chosen, true, isEncrypted);
+    }
+
+    // The sample descriptions with samples in this file: those of chunks whose data reference names it, and those of the fragment samples kept, which all lie in it.
+    private static HashSet<uint> DescriptionsInThisFile(Track track)
+    {
+        var here = new HashSet<uint>();
+        foreach ((uint firstChunk, uint samples, uint description) in track.SampleToChunk ?? [])
+        {
+            if (samples > 0 && firstChunk <= (track.ChunkOffsets?.Length ?? 0) && description >= 1 && description <= track.Entries.Count
+                && PlaceOf(track, track.Entries[(int)description - 1]) == DataPlace.ThisFile)
+            {
+                here.Add(description);
+            }
+        }
+
+        for (int i = 0; i < track.FragmentSamples.Count; i++)
+        {
+            here.Add(track.FragmentSamples[i].Description);
+        }
+
+        return here;
     }
 
     // Something that says samples are protected, wherever it lies. In a track fragment it is the fragment's, which goes to its track once

@@ -457,6 +457,10 @@ public sealed partial class Mp4Parser
         }
     }
 
+    // 8.6.6.1: without an mehd box, a last edit of duration 0 in a fragmented file stands for all samples of the movie and its fragments.
+    private static bool IsOpenEdit(State state, List<Edit> edits, Edit edit) =>
+        edit.SegmentDuration == 0 && state.Fragments > 0 && !state.HasMovieExtendsHeader && edits[^1] == edit;
+
     // The seconds the media holds after the one edit of a track that plays media, or null where there is no such edit or nothing is left after it.
     private static double? EditPadding(State state, Track track)
     {
@@ -466,7 +470,7 @@ public sealed partial class Mp4Parser
         }
 
         Edit[] media = [.. edits.Where(e => e.MediaTime >= 0)];
-        if (media.Length != 1 || media[0].Rate != 1)
+        if (media.Length != 1 || media[0].Rate != 1 || IsOpenEdit(state, edits, media[0]))
         {
             return null;
         }
@@ -698,8 +702,12 @@ public sealed partial class Mp4Parser
                 if (track.ElsewhereDescriptions.Contains(runs[run].Description))
                 {
                     // The chunk's offset counts in another file or an imda box, so it draws nothing on this file's bytes; its samples are one entry.
-                    yield return (0, 0, inChunk, null, runs[run].Description, true, false);
-                    index += inChunk;
+                    if (inChunk > 0)
+                    {
+                        yield return (0, 0, inChunk, null, runs[run].Description, true, false);
+                        index += inChunk;
+                    }
+
                     continue;
                 }
 
@@ -780,7 +788,6 @@ public sealed partial class Mp4Parser
                 state.Context.CancellationToken.ThrowIfCancellationRequested();
             }
 
-            accepted += entry.Count;
             isAfterOther |= entry.FollowsElsewhere;
             if (entry.IsElsewhere)
             {
@@ -791,6 +798,7 @@ public sealed partial class Mp4Parser
                 continue;
             }
 
+            accepted += entry.Count;
             if (track.OtherDescriptions.Contains(entry.Description))
             {
                 other[entry.Description] = other.GetValueOrDefault(entry.Description) + entry.Count;
@@ -1263,8 +1271,7 @@ public sealed partial class Mp4Parser
             if (media.Length == 1 && track.Timescale > 0 && state.MovieTimescale > 0)
             {
                 Edit edit = media[0];
-                // 8.6.6.1: without an mehd box, a last edit of duration 0 in a fragmented file stands for all samples of the movie and its fragments.
-                bool isOpen = edit.SegmentDuration == 0 && state.Fragments > 0 && !state.HasMovieExtendsHeader && edits[^1] == edit;
+                bool isOpen = IsOpenEdit(state, edits, edit);
                 // An open edit lasts as long as the samples do (8.6.6.1): those of the tables and of the fragments' runs. A rate other than 1
                 // (a dwell or another speed, 8.6.6.3) says nothing about how many samples are presented.
                 long presented = isOpen

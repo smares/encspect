@@ -472,14 +472,15 @@ public sealed partial class Mp4Parser
                 _ => DataPlace.ThisFile,
             };
 
-            // 8.7.2.3: a url entry without the flag holds its location; one without it names no other file.
-            if (place == DataPlace.OtherFile && header.Type == "url " && (fields.Remaining == 0 || fields.Take(1) == 0))
+            // 8.7.2.3: a url entry without the flag holds its location and a urn entry its name, with or without a location; one with neither names no other file.
+            if (place == DataPlace.OtherFile && (fields.Remaining == 0 || (fields.Take(1) == 0 && (header.Type == "url " || fields.Remaining == 0 || fields.Take(1) == 0))))
             {
                 place = DataPlace.ThisFile;
                 int number = places.Count + 1;
+                string lacking = header.Type == "url " ? "location" : "name";
                 state.Findings.Add(Severity.Warning, "mp4.data-reference-no-location", dref, times => times == 1
-                    ? $"Data reference {number} of the dref box at 0x{dref.Offset:X} is a url entry with neither the same-file flag nor a location, which ISO/IEC 14496-12 8.7.2.3 requires; it is read as this file."
-                    : $"{Counts.Number(times)} url entries have neither the same-file flag nor a location, which ISO/IEC 14496-12 8.7.2.3 requires, first data reference {number} of the dref box at 0x{dref.Offset:X}; they are read as this file.");
+                    ? $"Data reference {number} of the dref box at 0x{dref.Offset:X} is a {header.Type.TrimEnd()} entry with neither the same-file flag nor a {lacking}, which ISO/IEC 14496-12 8.7.2.3 requires; it is read as this file."
+                    : $"{Counts.Number(times)} url or urn entries have neither the same-file flag nor what names the data (a location, a name), which ISO/IEC 14496-12 8.7.2.3 requires, first data reference {number} of the dref box at 0x{dref.Offset:X}; they are read as this file.");
             }
 
             places.Add(place);

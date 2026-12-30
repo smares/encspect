@@ -454,7 +454,7 @@ internal static class Explain
         "!six" => "Compressed segment index box: a segment index box's content, compressed (ISO/IEC 14496-12 8.16.8). It is not decompressed.",
         "!ssx" => "Compressed subsegment index box: a subsegment index box's content, compressed (ISO/IEC 14496-12 8.16.9). It is not decompressed.",
         "otyp" => "Original file type box: the brand information of the file before it was transformed, for example compressed (ISO/IEC 14496-12 8.16.5).",
-        "imda" => "Identified media data box: media data that a data reference names by the box's identifier, its offsets counted from the start of the payload (ISO/IEC 14496-12 8.1.4). Its samples are not read.",
+        "imda" => "Identified media data box: media data that a data reference names by the box's identifier, its offsets counted from the start of the payload (ISO/IEC 14496-12 8.1.4).",
         "imdt" => "Data entry identified media data: the media data is in the imda box with this identifier (ISO/IEC 14496-12 8.7.2).",
         "snim" => "Data entry sequence number identified media data: the media data of each movie fragment is in the imda box whose identifier is the fragment's sequence number (ISO/IEC 14496-12 8.7.2).",
         "srat" => "Sampling rate box: the actual sampling rate of the audio, where the sample entry's own field does not give it (ISO/IEC 14496-12 12.2.3).",

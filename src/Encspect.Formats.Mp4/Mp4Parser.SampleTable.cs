@@ -398,7 +398,7 @@ public sealed partial class Mp4Parser
         uint count = f.Count32(node, "Entries", Explain.CompositionEntries);
         long start = f.Position;
         var entries = new List<(uint Count, long Offset)>();
-        ReadEntries(state, node, f, (uint)Math.Min(count, f.Remaining / 8), 8, "entries", (b, i, at) =>
+        ReadEntries(state, node, f, count, 8, "entries", (b, i, at) =>
         {
             uint samples = BigEndian32(b);
             uint raw = BigEndian32(b[4..]);
