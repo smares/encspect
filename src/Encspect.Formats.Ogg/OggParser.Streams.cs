@@ -155,6 +155,9 @@ internal sealed class LogicalStream(int index, uint serial, int link, bool hasBo
     // The last whole page in the file, whatever its number: a foreign page with a later one can stay the newest.
     public (uint Sequence, long Granule)? LastWhole { get; private set; }
 
+    // The serial number went back to the stream this one restarted from: its pages were foreign ones inside that stream.
+    public bool IsTakenBack { get; set; }
+
     // Where a later stream of the same serial number starts without a beginning-of-stream page.
     public long? RestartedAt { get; set; }
 

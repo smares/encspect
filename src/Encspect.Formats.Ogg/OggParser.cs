@@ -384,6 +384,7 @@ public sealed partial class OggParser : IFormatParser
             if (isWhole && stream.Previous is { HasEos: false } previous && ReturnsTo(previous, stream, header))
             {
                 previous.RestartedAt = null;
+                stream.IsTakenBack = true;
                 region.BySerial[header.Serial] = stream = previous;
             }
 
@@ -497,7 +498,9 @@ public sealed partial class OggParser : IFormatParser
         uint last = previous.Newest!.Value.Sequence;
         long offset = header.Offset;
         region.Findings.Add(started.Index, Severity.Warning, "ogg.bos-missing", SequenceField(offset), _ =>
-            $"The page sequence and the granule position of the serial number 0x{serial:X8} start again at 0x{offset:X} (page {sequence} after page {last}), without a beginning-of-stream page: another logical stream begins there, whose first pages are missing, so it is not read with the settings of the one before.");
+            $"The page sequence and the granule position of the serial number 0x{serial:X8} start again at 0x{offset:X} (page {sequence} after page {last}), without a beginning-of-stream page: " + (started.IsTakenBack
+                ? "these pages are not the stream's own, which goes on after them; they are not read."
+                : "another logical stream begins there, whose first pages are missing, so it is not read with the settings of the one before."));
         return started;
     }
 
@@ -674,7 +677,7 @@ public sealed partial class OggParser : IFormatParser
         {
             ref readonly PageRecord last = ref region.Pages[stream.LastPage];
             long offset = last.Offset;
-            if (!stream.HasEos)
+            if (!stream.HasEos && !stream.IsTakenBack)
             {
                 LogicalStream? next = nextBos[stream.Index];
                 string where = stream.RestartedAt is long restart

@@ -288,6 +288,9 @@ public class OggTests
         StreamInfo stream = Analyzer.CreateDefault().Analyze("x.opus", new MemoryStream(crossed), Measure).Streams[0];
 
         Assert.InRange(stream.Measurements!.Samples, alone.Measurements!.Samples * 9 / 10, alone.Measurements.Samples);
+        Report report = Analyzer.CreateDefault().Analyze("x.opus", new MemoryStream(crossed));
+        Assert.Contains("goes on after them", report.Findings.Single(f => f.Code == "ogg.bos-missing").Message, StringComparison.Ordinal);
+        Assert.DoesNotContain(report.Findings, f => f.Code == "ogg.eos-missing");
     }
 
     // One page of another file with a later number becomes the stream's newest page: the stream's own pages after it still go on from each
