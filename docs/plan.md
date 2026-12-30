@@ -409,6 +409,10 @@ Each milestone is something a user can do that they could not do before.
     - "MD5 Signature" becomes "MD5 Checksum";
     - Musepack's "Subband Stereo Coding" entries "Mid/Side" and "Left/Right" become "Mid/side stereo" and "Left/right stereo";
     - the old and new names go into the table of names in [development.md](development.md), and the readers of the old names (cross-checks, scripts, tests, the GUI, CSV columns, topics) change with them.
+- **Thousands separators in text for people:** Planned, with the names of statistics above, since both change nearly every golden. In 0.6 (the user, 2026-12-30). Today the GUI's counts and most measurement figures are written with separators (16,000 Hz), statistics, field values and most findings without (34048).
+  - With separators: numbers of five digits and more, and of four as the measurements write them now, in the text report, the GUI, findings and reasons, through one shared helper.
+  - Without: numbers in JSON and CSV, offsets, version numbers, years, IDs and codes, and the original content of tags.
+  - A test keeps a finding or a statistic from writing its own form.
 - **Moving to .NET 11:** Done (#654). In 0.6 (the user, 2026-12-28), after a trial on a branch. Released November 10, 2026 and supported until November 14, 2028, like .NET 10.
   - Why now: a garbage collection that runs while a large method throws can end a .NET 10 process without a message ([dotnet/runtime#138328](https://github.com/dotnet/runtime/issues/138328)); it is fixed in .NET 11 and not in .NET 10. A workaround in our code is therefore not built.
   - What changes for users: nothing in the stated system requirements ([supported-os.md](https://github.com/dotnet/core/blob/main/release-notes/11.0/supported-os.md)). On x64 .NET 11 needs x86-64-v2 ([minimum hardware requirements](https://learn.microsoft.com/en-us/dotnet/core/compatibility/jit/11/minimum-hardware-requirements)), which Encspect's programs need already.
