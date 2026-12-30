@@ -40,8 +40,8 @@ every child of that name. A change file:
       "bitrate": [{"goldens": ["tests/fixtures/mp4/some.report.json"], "reason": "why the average bitrate differs"}]  # goldens whose averageBitrate may differ without lost samples
     }
 
-"separators": true lets a text differ by thousands separators only, and "renamedTexts": {"Bits Per Sample": "Bits per Sample"} lets a text differ
-by those words only, wherever in the golden it stands; both hold for all three kinds of golden, and only the text that is the same otherwise passes.
+"separators": true lets a text gain thousands separators in its whole numbers of four digits or more, and "renamedTexts": {"Bits Per Sample": "Bits per Sample"}
+requires every text with those words, wherever in the golden it stands, to have the new ones; both hold for all three kinds of golden, and the rest of the text must be the same.
 
 A decode golden (*.decode.json, the JSON object {"verification": ..., "findings": ...} or {"streams": [...]} that the decoder fixture tests write) is compared the same way,
 with {"scope": "decode", "fields": ["decodedSamples", "decoding"]} under "changed" (the fields may differ wherever they occur, and may be only in the new golden or only in the old one; "goldens" names the files) and
@@ -66,6 +66,7 @@ whose value or children change with its name is listed as changed under both nam
 import argparse
 import copy
 import fnmatch
+import functools
 import json
 import pathlib
 import re
@@ -74,8 +75,8 @@ import sys
 
 TAG = "__path"
 CHANGE_FILES = ("tests/fixtures/*/golden-changes.json", "tests/fixtures/golden-changes.json")
-SEPARATED = re.compile(r"(?<![\d,.])\d{1,3}(?:,\d{3})+(?!\d)")
 GOLDENS = (".report.json", ".measure.json", ".decode.json")
+LONG_NUMBER = re.compile(r"(?<![\w.,#/-])-?\d{4,}(?!\w)")
 # A pull request that changes more goldens than this without a change file fails: the changes of that many files are not reviewed by eye.
 UNSTATED_LIMIT = 20
 
@@ -611,21 +612,44 @@ def scoped(change, path):
 
 
 def with_old_texts(old, new, change):
-    """The new golden with the old text wherever the two differ only by thousands separators or by the texts the change renames."""
+    """The new golden with the old text wherever the new one is the old one with the renamed words and with thousands separators added, and nothing else.
+    A text that still holds an old word is a problem of its own: it stays as it is, with a mark, and so differs."""
     if isinstance(old, dict) and isinstance(new, dict):
         return {key: with_old_texts(old[key], value, change) if key in old else value for key, value in new.items()}
     if isinstance(old, list) and isinstance(new, list) and len(old) == len(new):
         return [with_old_texts(before, after, change) for before, after in zip(old, new)]
-    if isinstance(old, str) and isinstance(new, str) and old != new:
-        renamed = change.get("renamedTexts", {})
-        expected, actual = old, new
-        if renamed:
-            words = "|".join(re.escape(text) for text in sorted(renamed, key=len, reverse=True))
-            expected = re.sub(rf"(?<!\w)(?:{words})(?!\w)", lambda match: renamed[match.group()], expected)
-        if change.get("separators"):
-            expected, actual = (SEPARATED.sub(lambda match: match.group().replace(",", ""), text) for text in (expected, actual))
-        return old if expected == actual else new
-    return new
+    if not isinstance(old, str) or not isinstance(new, str):
+        return new
+    return with_old_text(old, new, tuple(change.get("renamedTexts", {}).items()), change.get("separators", False))
+
+
+@functools.lru_cache(maxsize=None)
+def renaming(renamed):
+    words = "|".join(re.escape(text) for text, _ in sorted(renamed, key=lambda pair: len(pair[0]), reverse=True))
+    return re.compile(rf"(?<!\w)(?:{words})(?!\w)"), dict(renamed)
+
+
+# The goldens repeat the same texts many times.
+@functools.lru_cache(maxsize=1 << 18)
+def with_old_text(old, new, renamed, separators):
+    expected = old
+    if renamed:
+        pattern, names = renaming(renamed)
+        expected = pattern.sub(lambda match: names[match.group()], old)
+    if new == expected or (separators and separators_added(expected, new)):
+        return old
+    return f"{new} (expected {expected})" if new == old else new
+
+
+def separators_added(old, new):
+    """Whether new is old with commas added to whole numbers of four digits or more, each written in groups of three."""
+    parts, position = [], 0
+    for match in LONG_NUMBER.finditer(old):
+        plain = match.group()
+        choices = [re.escape(plain)] if plain.lstrip("-").startswith("0") else [re.escape(plain), re.escape(f"{int(plain):,}")]
+        parts += [re.escape(old[position:match.start()]), "(?:" + "|".join(choices) + ")"]
+        position = match.end()
+    return re.fullmatch("".join(parts) + re.escape(old[position:]), new, re.DOTALL) is not None
 
 
 def covers(change, path):
