@@ -619,7 +619,7 @@ public sealed class FrameMapGraph : Graph
         var parts = new List<string> { head, body };
         foreach (ResolvedFinding finding in Resolved.Where(f => f.Square == index && IsShown(f.Severity, shown)))
         {
-            string cases = finding.Count > 1 ? $" (first of {finding.Count.ToString("N0", CultureInfo.InvariantCulture)} cases)" : string.Empty;
+            string cases = finding.Count > 1 ? $" (first of {Counts.Number(finding.Count)} cases)" : string.Empty;
             parts.Add($"{finding.Severity}: {finding.Message}{cases}");
         }
 

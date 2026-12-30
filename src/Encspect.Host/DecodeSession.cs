@@ -628,7 +628,7 @@ internal sealed class DecodeSession : IDecodeSession
         else if (run.IsOutOfBudget)
         {
             _isEnded = true;
-            Add(Severity.Info, "decode.limit", $"Decoding stopped after {FramesDecoded()}: its work passed the budget of {run.Budget.ToString("N0", CultureInfo.InvariantCulture)} work units{(run.Options.MaxWork is null ? " that the stream's coded bytes allow" : string.Empty)}.", null, 1);
+            Add(Severity.Info, "decode.limit", $"Decoding stopped after {FramesDecoded()}: its work passed the budget of {Counts.Number(run.Budget)} work units{(run.Options.MaxWork is null ? " that the stream's coded bytes allow" : string.Empty)}.", null, 1);
         }
 
         if (_isEnded && _status == DecodeStatus.Decoded)
@@ -639,7 +639,7 @@ internal sealed class DecodeSession : IDecodeSession
         return _isEnded;
     }
 
-    private string FramesDecoded() => $"{_framesDecoded.ToString("N0", CultureInfo.InvariantCulture)} {(_framesDecoded == 1 ? "frame" : "frames")}";
+    private string FramesDecoded() => Counts.Of(_framesDecoded, "frame", "frames");
 
     // Called by the router for a stream whose channels or sample width cannot be decoded.
     public void RefuseSetup()

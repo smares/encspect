@@ -1,3 +1,4 @@
+using Encspect.Core;
 using System.Globalization;
 using System.Text.RegularExpressions;
 
@@ -286,13 +287,13 @@ internal static partial class LevelGuess
         var evidence = new List<string>
         {
             isVariable
-                ? $"The frame headers state variable block sizes, up to {Format(s.MaxBlockSize)} samples, which of flaco's levels only 9 and 10 write."
-                : $"The block size is {Format(s.FirstBlockSize)} samples in every frame but the last; {Noun(blockLevels.Length)} {Join(blockLevels)} {(blockLevels.Length == 1 ? "uses" : "use")} it.",
+                ? $"The frame headers state variable block sizes, up to {Counts.Number(s.MaxBlockSize)} samples, which of flaco's levels only 9 and 10 write."
+                : $"The block size is {Counts.Number(s.FirstBlockSize)} samples in every frame but the last; {Noun(blockLevels.Length)} {Join(blockLevels)} {(blockLevels.Length == 1 ? "uses" : "use")} it.",
         };
         long lpc = s.SubframeTypes[(int)SubframeType.Lpc];
         evidence.Add(lpc == 0
             ? "No subframe is a linear predictor, so the highest linear predictor order is 0."
-            : $"The highest linear predictor order is {highestOrder}; {Format(lpc)} of {Format(s.Subframes)} subframes {(lpc == 1 ? "is a linear predictor" : "are linear predictors")}.");
+            : $"The highest linear predictor order is {highestOrder}; {Counts.Number(lpc)} of {Counts.Number(s.Subframes)} subframes {(lpc == 1 ? "is a linear predictor" : "are linear predictors")}.");
         if (isFfmpeg && lpc > 0)
         {
             evidence.Add($"Every linear predictor has a coefficient precision of {FfmpegPrecision} bits, the precision every FFmpeg release run wrote in every level fixture of Encspect's tests."
@@ -304,12 +305,12 @@ internal static partial class LevelGuess
         {
             evidence.Add(decorrelated == 0
                 ? "Every frame codes the channels as left and right."
-                : $"{Format(decorrelated)} of {Format(s.AssignmentFrames.Sum())} frames code the channels as left/side, side/right or mid/side, which {(isLibFlac ? "levels 0 and 3 never do" : "level 0 never does")}.");
+                : $"{Counts.Number(decorrelated)} of {Counts.Number(s.AssignmentFrames.Sum())} frames code the channels as left/side, side/right or mid/side, which {(isLibFlac ? "levels 0 and 3 never do" : "level 0 never does")}.");
         }
 
         if (isLibFlac && info.Channels == 2 && adaptiveBreaks > 0)
         {
-            evidence.Add($"{Format(adaptiveBreaks)} {(adaptiveBreaks == 1 ? "frame has" : "frames have")} a stereo assignment that the adaptive choice of levels 1 and 4 does not write in this release, which rules those levels out.");
+            evidence.Add($"{Counts.Number(adaptiveBreaks)} {(adaptiveBreaks == 1 ? "frame has" : "frames have")} a stereo assignment that the adaptive choice of levels 1 and 4 does not write in this release, which rules those levels out.");
         }
 
         string settings = Settings(named, isVariable ? s.MaxBlockSize : s.FirstBlockSize, isVariable);
@@ -341,7 +342,7 @@ internal static partial class LevelGuess
         Level first = named[0];
         string order = named.Select(l => l.MaxLpcOrder).Distinct().Count() == 1 ? (first.MaxLpcOrder == 0 ? "no linear predictor" : $"a highest linear predictor order of {first.MaxLpcOrder}") : "differing highest linear predictor orders";
         string partition = named.Select(l => l.MaxPartitionOrder).Distinct().Count() == 1 ? $"a highest partition order of {first.MaxPartitionOrder}" : "differing highest partition orders";
-        return isVariable ? $"{order}, {partition} and frames of variable block sizes" : $"{order}, {partition} and a block size of {Format(size)} samples";
+        return isVariable ? $"{order}, {partition} and frames of variable block sizes" : $"{order}, {partition} and a block size of {Counts.Number(size)} samples";
     }
 
     private static string Noun(int count, bool isCapital = false) => count == 1 ? (isCapital ? "Level" : "level") : (isCapital ? "Levels" : "levels");
@@ -355,5 +356,4 @@ internal static partial class LevelGuess
         _ => $"{string.Join(", ", numbers[..^1])} or {numbers[^1]}",
     };
 
-    private static string Format(long value) => value.ToString("N0", CultureInfo.InvariantCulture);
 }

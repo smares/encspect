@@ -26,14 +26,14 @@ internal static class MeasurementFindings
         else if (measurer.HasPositionJumped)
         {
             status = MeasurementStatus.Stopped;
-            add(Severity.Info, "measure.positions-jump", $"The positions of the decoded blocks went back at sample {measurer.StopPosition.ToString("N0", CultureInfo.InvariantCulture)}; measuring stopped there.", null, 1);
+            add(Severity.Info, "measure.positions-jump", $"The positions of the decoded blocks went back at sample {Counts.Number(measurer.StopPosition)}; measuring stopped there.", null, 1);
         }
         else if (measurer.IsLimited)
         {
             status = MeasurementStatus.Stopped;
             long tenths = measurer.SampleRate > 0 ? measurer.Samples * 10 / measurer.SampleRate : 0;
             string basis = run.Options.Measure?.MaxWork is null ? " that the stream's coded bytes allow" : string.Empty;
-            add(Severity.Info, "measure.limit", $"Measuring stopped after {(tenths / 10).ToString("N0", CultureInfo.InvariantCulture)}.{tenths % 10} s of the stream: its work passed the budget of {run.MeasureBudget.ToString("N0", CultureInfo.InvariantCulture)} work units{basis}.", null, 1);
+            add(Severity.Info, "measure.limit", $"Measuring stopped after {Counts.Number(tenths / 10)}.{tenths % 10} s of the stream: its work passed the budget of {Counts.Number(run.MeasureBudget)} work units{basis}.", null, 1);
         }
         else if (measurer.IsCanceled || decodingEndedEarly)
         {
@@ -46,7 +46,7 @@ internal static class MeasurementFindings
 
         if (measurer.Channels > MeasurementLimits.MaxChannels)
         {
-            add(Severity.Info, "measure.channels-limited", $"The stream has {measurer.Channels.ToString("N0", CultureInfo.InvariantCulture)} channels; the first {MeasurementLimits.MaxChannels} were measured.", null, 1);
+            add(Severity.Info, "measure.channels-limited", $"The stream has {Counts.Number(measurer.Channels)} channels; the first {MeasurementLimits.MaxChannels} were measured.", null, 1);
         }
 
         if (measurer.NonFiniteSamples > 0)

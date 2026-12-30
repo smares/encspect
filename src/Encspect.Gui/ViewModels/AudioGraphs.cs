@@ -176,7 +176,7 @@ public sealed class WaveformGraph : TimeGraph
         var parts = new List<string> { Format.Timestamp(MiddleOfColumn(index)) };
         for (int c = 0; c < Math.Min(Channels, HoverChannels); c++)
         {
-            parts.Add($"{Names[c]} {Minimum(c, index).ToString("N0", CultureInfo.InvariantCulture)} to {Peak(c, index).ToString("N0", CultureInfo.InvariantCulture)}");
+            parts.Add($"{Names[c]} {Counts.Number(Minimum(c, index))} to {Counts.Number(Peak(c, index))}");
         }
 
         if (Channels > HoverChannels)

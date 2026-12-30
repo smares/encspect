@@ -221,7 +221,7 @@ public sealed partial class GraphView
         int count = map.Count;
         int pitchPx = Math.Max(2, (int)Math.Round(MapPitch * scale, MidpointRounding.AwayFromZero));
         int gapPx = Math.Max(1, (int)Math.Round(SquareGap * scale, MidpointRounding.AwayFromZero));
-        double labelWidth = Text(count.ToString("N0", CultureInfo.InvariantCulture), AxisSize, Brushes.Black).Width;
+        double labelWidth = Text(Counts.Number(count), AxisSize, Brushes.Black).Width;
         double left = 12 + labelWidth + 8;
         double barX = size.Width - 8 - BarWidth;
         double laneX = barX - 4 - LaneWidth;
@@ -905,7 +905,7 @@ public sealed partial class GraphView
             int start = row * layout.Columns;
             if (row % 5 == 0)
             {
-                FormattedText label = Text((start + 1).ToString("N0", CultureInfo.InvariantCulture), AxisSize, secondary);
+                FormattedText label = Text(Counts.Number(start + 1), AxisSize, secondary);
                 Rect first = SquareRect(layout, start, scrollPx);
                 context.DrawText(label, new Point(layout.Left - 8 - label.Width, first.Y + ((first.Height - label.Height) / 2)));
             }

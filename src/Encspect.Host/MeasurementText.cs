@@ -323,7 +323,7 @@ public static class MeasurementText
         string what = levels.ClippingBitsInUse is { } inUse && inUse != levels.BitsPerSample ? (isFloat ? $"at the extremes of the {inUse}-bit grid" : $"at the extremes of the {inUse} bits in use") : isFloat ? "at or beyond full scale" : "at full scale";
         string clipping = stream.ClippingRuns == 0
             ? "none"
-            : $"{Plural(stream.ClippingRuns, "run", "runs")} of {MeasurementLimits.MinimumClippingRun} or more samples {what}, {Plural(stream.ClippedSamples, "sample", "samples")}, the longest {Grouped(stream.LongestClippingRun)}{PerChannel(names, channels.Select(c => Plural(c.ClippingRuns, "run", "runs")))}";
+            : $"{Counts.Of(stream.ClippingRuns, "run", "runs")} of {MeasurementLimits.MinimumClippingRun} or more samples {what}, {Counts.Of(stream.ClippedSamples, "sample", "samples")}, the longest {Counts.Number(stream.LongestClippingRun)}{PerChannel(names, channels.Select(c => Counts.Of(c.ClippingRuns, "run", "runs")))}";
         lines.Add(new MeasurementLine(MeasurementFigure.Clipping, "Clipping", clipping, ClippingDescription, ClippingTopic));
 
         AddDigitalSilence(lines, m, levels, stream, channels, names);
@@ -342,10 +342,10 @@ public static class MeasurementText
             ? "not measured (the stream states no sample rate)"
             : stream.SilentStretches == 0
                 ? "none"
-                : $"{Plural(stream.SilentStretches, "stretch", "stretches")} of 10 ms or more ({Plural(levels.MinimumSilentStretch, "sample", "samples")}), {Samples(stream.SilentSamples, m.SampleRate)} in all, the longest {Samples(stream.LongestSilentStretch, m.SampleRate)}; {(stream.SilentAtStart == 0 ? "none" : Samples(stream.SilentAtStart, m.SampleRate))} at the start, {(stream.SilentAtEnd == 0 ? "none" : Samples(stream.SilentAtEnd, m.SampleRate))} at the end";
+                : $"{Counts.Of(stream.SilentStretches, "stretch", "stretches")} of 10 ms or more ({Counts.Of(levels.MinimumSilentStretch, "sample", "samples")}), {Samples(stream.SilentSamples, m.SampleRate)} in all, the longest {Samples(stream.LongestSilentStretch, m.SampleRate)}; {(stream.SilentAtStart == 0 ? "none" : Samples(stream.SilentAtStart, m.SampleRate))} at the start, {(stream.SilentAtEnd == 0 ? "none" : Samples(stream.SilentAtEnd, m.SampleRate))} at the end";
         lines.Add(new MeasurementLine(MeasurementFigure.DigitalSilence, "Digital Silence", silence, DigitalSilenceDescription, DigitalSilenceTopic));
 
-        string zeros = $"{Plural(stream.ZeroSamples, "sample", "samples")}{(channels.Any(c => c.ZeroSamples != channels[0].ZeroSamples) ? PerChannel(names, channels.Select(c => Plural(c.ZeroSamples, "sample", "samples"))) : string.Empty)}";
+        string zeros = $"{Counts.Of(stream.ZeroSamples, "sample", "samples")}{(channels.Any(c => c.ZeroSamples != channels[0].ZeroSamples) ? PerChannel(names, channels.Select(c => Counts.Of(c.ZeroSamples, "sample", "samples"))) : string.Empty)}";
         lines.Add(new MeasurementLine(MeasurementFigure.ZeroSamples, "Zero Samples", zeros, ZeroSamplesDescription, DigitalSilenceTopic));
     }
 
@@ -360,7 +360,7 @@ public static class MeasurementText
     private static void AddIntegerBitDepth(List<MeasurementLine> lines, LevelFigures levels, ChannelLevels stream, IReadOnlyList<ChannelLevels> channels, List<string> names)
     {
         string bits = stream.LowBitsUnused is { } unused
-            ? $"{unused} of {levels.BitsPerSample}, the highest magnitude {Grouped(stream.HighestMagnitude)}"
+            ? $"{unused} of {levels.BitsPerSample}, the highest magnitude {Counts.Number(stream.HighestMagnitude)}"
             : "not defined (every sample is 0)";
         if (stream.LowBitsUnused is not null && channels.Any(c => c.LowBitsUnused != stream.LowBitsUnused))
         {
@@ -381,19 +381,19 @@ public static class MeasurementText
         {
             if (spans.Distribution[count] != 0)
             {
-                parts.Add($"{count} {(count == 1 ? "bit" : "bits")} in {Plural(spans.Distribution[count], "span", "spans")}");
+                parts.Add($"{count} {(count == 1 ? "bit" : "bits")} in {Counts.Of(spans.Distribution[count], "span", "spans")}");
             }
         }
 
         string distribution = parts.Count == 0 ? "every span is silent" : string.Join(", ", parts);
         if (spans.SilentSpans > 0 && parts.Count > 0)
         {
-            distribution += $"; {Plural(spans.SilentSpans, "silent span", "silent spans")}";
+            distribution += $"; {Counts.Of(spans.SilentSpans, "silent span", "silent spans")}";
         }
 
         if (spans.ThinSpans > 0)
         {
-            distribution += $"; {Plural(spans.ThinSpans, "thin span", "thin spans")}";
+            distribution += $"; {Counts.Of(spans.ThinSpans, "thin span", "thin spans")}";
         }
 
         lines.Add(new MeasurementLine(MeasurementFigure.LowBitsUnusedBySpan, "Low Bits Unused per Span", distribution, LowBitsUnusedBySpanDescription, LowBitsPerSpanTopic));
@@ -402,10 +402,10 @@ public static class MeasurementText
             return;
         }
 
-        lines.Add(new MeasurementLine(MeasurementFigure.SpansAboveLowBitsUnused, "Spans Above the Stream's Low Bits Unused", $"{Share(spans.SpansAboveLowBitsUnused, spans.Spans)} ({Grouped(spans.SpansAboveLowBitsUnused)} of {Plural(spans.Spans, "span", "spans")})", SpansAboveLowBitsUnusedDescription, LowBitsPerSpanTopic));
-        lines.Add(new MeasurementLine(MeasurementFigure.ChangesOfLowBitsUnused, "Changes of Low Bits Unused", $"{Plural(spans.Changes, "change", "changes")} (at {Plural(spans.ChangeMoments, "moment", "moments")})", ChangesOfLowBitsUnusedDescription, LowBitsPerSpanTopic));
+        lines.Add(new MeasurementLine(MeasurementFigure.SpansAboveLowBitsUnused, "Spans Above the Stream's Low Bits Unused", $"{Share(spans.SpansAboveLowBitsUnused, spans.Spans)} ({Counts.Number(spans.SpansAboveLowBitsUnused)} of {Counts.Of(spans.Spans, "span", "spans")})", SpansAboveLowBitsUnusedDescription, LowBitsPerSpanTopic));
+        lines.Add(new MeasurementLine(MeasurementFigure.ChangesOfLowBitsUnused, "Changes of Low Bits Unused", $"{Counts.Of(spans.Changes, "change", "changes")} (at {Counts.Of(spans.ChangeMoments, "moment", "moments")})", ChangesOfLowBitsUnusedDescription, LowBitsPerSpanTopic));
         string grid = spans.Grid != 0
-            ? $"{Plural(spans.Grid, "sample", "samples")} ({Grouped(spans.MomentsOnGrid)} of {Plural(spans.ChangeMoments, "moment", "moments")} on it)"
+            ? $"{Counts.Of(spans.Grid, "sample", "samples")} ({Counts.Number(spans.MomentsOnGrid)} of {Counts.Of(spans.ChangeMoments, "moment", "moments")} on it)"
             : spans.ChangeMoments < LowBitsSpanFigures.MinimumMomentsForGrid
                 ? $"none (fewer than {LowBitsSpanFigures.MinimumMomentsForGrid} moments with a change)"
                 : "none (no grid from 256 to 65,536 samples holds 95% of the moments with a change)";
@@ -414,7 +414,7 @@ public static class MeasurementText
         {
             string equal = spans.Times == 0
                 ? "none (every time has a silent span)"
-                : $"{Share(spans.TimesWithEqualCounts, spans.Times)} ({Grouped(spans.TimesWithEqualCounts)} of {Plural(spans.Times, "time", "times")})";
+                : $"{Share(spans.TimesWithEqualCounts, spans.Times)} ({Counts.Number(spans.TimesWithEqualCounts)} of {Counts.Of(spans.Times, "time", "times")})";
             lines.Add(new MeasurementLine(MeasurementFigure.ChannelsWithEqualLowBitsUnused, "Channels with Equal Low Bits Unused", equal, ChannelsWithEqualLowBitsUnusedDescription, LowBitsPerSpanTopic));
         }
     }
@@ -461,13 +461,9 @@ public static class MeasurementText
         return parts.Length < 2 || parts.All(p => p == stream) ? text : $"{text} ({string.Join(", ", names.Select((n, i) => $"{n} {(parts[i] ? "yes" : "no")}"))})";
     }
 
-    private static string Grouped(long value) => value.ToString("N0", CultureInfo.InvariantCulture);
-
-    private static string Plural(long count, string singular, string plural) => $"{Grouped(count)} {(count == 1 ? singular : plural)}";
-
     // A count of samples and, where the rate is known and the time is at least a tenth of a second, the time.
     private static string Samples(long samples, int rate) =>
-        rate > 0 && samples >= (rate + 9) / 10 ? $"{Plural(samples, "sample", "samples")} ({Seconds(samples, rate)} s)" : Plural(samples, "sample", "samples");
+        rate > 0 && samples >= (rate + 9) / 10 ? $"{Counts.Of(samples, "sample", "samples")} ({Seconds(samples, rate)} s)" : Counts.Of(samples, "sample", "samples");
 
     // Millionths of a percent as a percentage with up to six decimals, placing the decimal point and never formatting a double.
     public static string Percent(long micropercent) =>
@@ -491,7 +487,7 @@ public static class MeasurementText
     {
         string name = c.SourceBitRate % 44_100 == 0 ? $"DSD{c.SourceBitRate / 44_100}"
             : c.SourceBitRate % 48_000 == 0 ? $"DSD{c.SourceBitRate / 48_000} (48 kHz family)"
-            : $"{Grouped(c.SourceBitRate)} Hz DSD";
+            : $"{Counts.Number(c.SourceBitRate)} Hz DSD";
         return $"converted from {name} to {Kilohertz(c.OutputRate)}, passband to {Kilohertz(c.PassbandHertz)}";
     }
 
@@ -613,7 +609,7 @@ public static class MeasurementText
 
         if (cutoff.IsFound)
         {
-            return $"{Hertz(cutoff.Frequency)} (a step of {Tenths(cutoff.StepTenthsOfDb)} dB, transition from {Hertz(cutoff.TransitionStart)}, in {cutoff.FramesShowing.ToString("N0", CultureInfo.InvariantCulture)} of {cutoff.FramesWithSignal.ToString("N0", CultureInfo.InvariantCulture)} frames with signal)";
+            return $"{Hertz(cutoff.Frequency)} (a step of {Tenths(cutoff.StepTenthsOfDb)} dB, transition from {Hertz(cutoff.TransitionStart)}, in {Counts.Number(cutoff.FramesShowing)} of {Counts.Number(cutoff.FramesWithSignal)} frames with signal)";
         }
 
         return cutoff.FramesWithSignal == 0 && cutoff.StepFrequency == 0
@@ -655,11 +651,11 @@ public static class MeasurementText
             _ => $"{Tenths(edge.AboveTenthsOfDb)} dB over its mirror below",
         };
 
-        return $"a step of {Tenths(edge.StepTenthsOfDb)} dB at {Hertz(edge.StepFrequency)}, {place}, in {Grouped(edge.FramesShowing)} of {Grouped(edge.FramesWithSignal)} frames with signal; the band above {nyquist} is {above}";
+        return $"a step of {Tenths(edge.StepTenthsOfDb)} dB at {Hertz(edge.StepFrequency)}, {place}, in {Counts.Number(edge.FramesShowing)} of {Counts.Number(edge.FramesWithSignal)} frames with signal; the band above {nyquist} is {above}";
     }
 
     // Half of a value in hertz twice over, written whole or with .5 (5,512.5 Hz).
-    private static string HalfHertz(int twice) => ((twice / 2).ToString("N0", CultureInfo.InvariantCulture) + (twice % 2 == 0 ? string.Empty : ".5")) + " Hz";
+    private static string HalfHertz(int twice) => (Counts.Number(twice / 2) + (twice % 2 == 0 ? string.Empty : ".5")) + " Hz";
 
     public static string Slope(SpectralSlope slope)
     {
@@ -670,8 +666,8 @@ public static class MeasurementText
 
         if (slope.IsFound)
         {
-            string from = slope.FromFrequency.ToString("N0", CultureInfo.InvariantCulture);
-            string to = slope.ToFrequency.ToString("N0", CultureInfo.InvariantCulture);
+            string from = Counts.Number(slope.FromFrequency);
+            string to = Counts.Number(slope.ToFrequency);
             return $"falls {Tenths(slope.FallTenthsOfDb)} dB from {from} to {to} Hz, {Tenths(slope.TenthsOfDbPerKilohertz)} dB per kHz";
         }
 
@@ -685,7 +681,7 @@ public static class MeasurementText
             return "not searched (the sample rate is below 8,000 Hz)";
         }
 
-        string frames = $"{partial.FramesShowing.ToString("N0", CultureInfo.InvariantCulture)} of {partial.FramesWithSignal.ToString("N0", CultureInfo.InvariantCulture)} frames with signal";
+        string frames = $"{Counts.Number(partial.FramesShowing)} of {Counts.Number(partial.FramesWithSignal)} frames with signal";
         if (partial.IsFound)
         {
             return $"{Hertz(partial.Frequency)}, in {frames}";
@@ -703,7 +699,7 @@ public static class MeasurementText
         }
 
         return cutoff.IsFound
-            ? $"{Hertz(cutoff.Frequency)} (step {Tenths(cutoff.StepTenthsOfDb)} dB, {cutoff.FramesShowing.ToString("N0", CultureInfo.InvariantCulture)} of {cutoff.FramesWithSignal.ToString("N0", CultureInfo.InvariantCulture)} frames)"
+            ? $"{Hertz(cutoff.Frequency)} (step {Tenths(cutoff.StepTenthsOfDb)} dB, {Counts.Number(cutoff.FramesShowing)} of {Counts.Number(cutoff.FramesWithSignal)} frames)"
             : $"none found (largest step {Tenths(cutoff.StepTenthsOfDb)} dB)";
     }
 
@@ -713,7 +709,7 @@ public static class MeasurementText
     {
         string threshold = Tenths(MeasurementLimits.CoherenceThresholdTenths).Replace(".0", string.Empty, StringComparison.Ordinal) + " %";
         string text = coherence.IsFound
-            ? $"{threshold} or more from {coherence.FromFrequency.ToString("N0", CultureInfo.InvariantCulture)} to {Hertz(coherence.ToFrequency)}, in {coherence.FramesShowing.ToString("N0", CultureInfo.InvariantCulture)} of {coherence.FramesWithSignal.ToString("N0", CultureInfo.InvariantCulture)} frames with signal"
+            ? $"{threshold} or more from {Counts.Number(coherence.FromFrequency)} to {Hertz(coherence.ToFrequency)}, in {Counts.Number(coherence.FramesShowing)} of {Counts.Number(coherence.FramesWithSignal)} frames with signal"
             : coherence.Reason switch
             {
                 CoherenceReason.TooFewFrames => $"none found (fewer than {MeasurementLimits.MinimumCoherenceFrames} frames)",
@@ -756,11 +752,11 @@ public static class MeasurementText
         if (figures.IsFound)
         {
             ReplicatedStretch stretch = figures.Stretches[^1];
-            List<string> offsets = [.. stretch.Offsets.Select(o => o.Offset).Distinct().Order().Select(o => o.ToString("N0", CultureInfo.InvariantCulture))];
+            List<string> offsets = [.. stretch.Offsets.Select(o => o.Offset).Distinct().Order().Select(o => Counts.Number(o))];
 
             string list = offsets.Count == 1 ? offsets[0] : string.Join(", ", offsets.Take(offsets.Count - 1)) + " and " + offsets[^1];
             string shares = stretch.LowestShareTenths == stretch.HighestShareTenths ? Percent(stretch.LowestShareTenths) : $"{Tenths(stretch.LowestShareTenths)} to {Percent(stretch.HighestShareTenths)}";
-            return $"from {stretch.FromFrequency.ToString("N0", CultureInfo.InvariantCulture)} to {Hertz(stretch.ToFrequency)}, matching the rows {list} Hz lower, in {shares} of the frames with signal";
+            return $"from {Counts.Number(stretch.FromFrequency)} to {Hertz(stretch.ToFrequency)}, matching the rows {list} Hz lower, in {shares} of the frames with signal";
         }
 
         return figures.Reason switch
@@ -769,7 +765,7 @@ public static class MeasurementText
             ReplicatedBandsReason.TooShort => "none found (no band with an offset of at least its width in the range)",
             ReplicatedBandsReason.NoSignal => $"none found (no band has signal in {MeasurementLimits.MinimumReplicatedBandsFrames} frames)",
             ReplicatedBandsReason.Steady => $"none found (no band changes in {MeasurementLimits.MinimumReplicatedBandsFrames} frames: the signal is steady)",
-            ReplicatedBandsReason.NotAtTop => $"none found (from {figures.Stretches[^1].FromFrequency.ToString("N0", CultureInfo.InvariantCulture)} to {Hertz(figures.Stretches[^1].ToFrequency)}, below the top of the content)",
+            ReplicatedBandsReason.NotAtTop => $"none found (from {Counts.Number(figures.Stretches[^1].FromFrequency)} to {Hertz(figures.Stretches[^1].ToFrequency)}, below the top of the content)",
             _ => figures.IsTopBandPeriodic ? "none found (the top band is periodic)" : $"none found (the top band matches in {Percent(figures.TopBandShareTenths)} of the frames with signal)",
         };
     }
@@ -784,7 +780,7 @@ public static class MeasurementText
 
         string text = holes.CellsWithSignal == 0
             ? "no cells with signal in the range searched"
-            : $"{Percent(holes.ShareTenths)} of the cells with signal from {holes.FromFrequency.ToString("N0", CultureInfo.InvariantCulture)} to {Hertz(holes.ToFrequency)}";
+            : $"{Percent(holes.ShareTenths)} of the cells with signal from {Counts.Number(holes.FromFrequency)} to {Hertz(holes.ToFrequency)}";
         if (midSide is not null)
         {
             text += $"; mid {HoleShare(midSide.MidHoles)}, side {HoleShare(midSide.SideHoles)}";
@@ -815,7 +811,7 @@ public static class MeasurementText
         return spectrum.PartialCutoff.IsFound && Math.Abs(spectrum.PartialCutoff.Frequency - spectrum.Cutoff.Frequency) > geometry.Hertz(geometry.BandRows);
     }
 
-    public static string Hertz(int hertz) => hertz.ToString("N0", CultureInfo.InvariantCulture) + " Hz";
+    public static string Hertz(int hertz) => Counts.Number(hertz) + " Hz";
 
     // Tenths of a unit as text with one decimal, placing the decimal point and never formatting a double; a value of -0.0 is 0.0.
     public static string Tenths(int tenths)

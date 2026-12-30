@@ -71,7 +71,7 @@ public static class Format
         confidence is { } level ? $"{encoder} ({level.ToString().ToLowerInvariant()})" : encoder;
 
     public static string Count(long count, string singular, string plural) =>
-        count.ToString("N0", Invariant) + " " + (count == 1 ? singular : plural);
+        Counts.Number(count) + " " + (count == 1 ? singular : plural);
 
     public static string Hex(long offset) => "0x" + offset.ToString("X", Invariant);
 
