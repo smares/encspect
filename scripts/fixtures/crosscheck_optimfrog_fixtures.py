@@ -221,7 +221,7 @@ def main():
                 failures.append(f"{path.name}: {key} is {actual} in the SDK library, {expected} in the manifest")
         # The documented tables of format.txt (appendices A, B, D) against the library's own names, and the bits per sample.
         for key, expected, actual in (("speedup", model.SPEEDUPS[main["speedup"]], info["speedup"]), ("sampleType", model.SAMPLE_TYPES[main["sample_type"]], info["sampleType"]),
-                                      ("channelConfig", model.CHANNEL_CONFIGS[main["channel_config"]], info["channelConfig"]), ("bitspersample", stream["bits_per_sample"], info["bitspersample"])):
+                                      ("channelConfig", model.CHANNEL_CONFIGS[main["channel_config"]], info["channelConfig"]), ("bitspersample", model.BITS[main["sample_type"]], info["bitspersample"])):
             if str(expected).casefold() != str(actual).casefold():
                 failures.append(f"{path.name}: {key} is {actual!r} in the SDK library, {expected!r} by the table of format.txt")
         methods.setdefault(main["mode"], set()).add(info["method"])

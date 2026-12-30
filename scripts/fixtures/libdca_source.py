@@ -28,6 +28,7 @@ ADDRESSES = [
     f"https://deb.debian.org/debian/pool/main/libd/libdca/{ARCHIVE}",
     f"http://archive.ubuntu.com/ubuntu/pool/universe/libd/libdca/{ARCHIVE}",
     f"https://download.videolan.org/pub/videolan/libdca/{VERSION}/libdca-{VERSION}.tar.bz2",
+    downloads.private(f"mirrors/tools/decoders/{ARCHIVE}"),
 ]
 
 FILES = ["libdca/parse.c", "libdca/dca_internal.h", "libdca/bitstream.c", "libdca/bitstream.h", "include/dca.h"]

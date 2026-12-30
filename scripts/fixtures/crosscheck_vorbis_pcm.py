@@ -93,6 +93,7 @@ LIBVORBIS_REFUSES = {
 FFMPEG_NOTHING = {
     "vorbis-codebook-millions.ogg": "FFmpeg limits a codebook's entries (\"Codebook has too many entries (6291456)\") and calls the setup header corrupt",
     "vorbis-setup-rich.ogg": "FFmpeg does not support the codebook lookup type the setup uses (\"Codebook lookup type not supported\") and calls the setup header corrupt",
+    "vorbis-residue-types-and-modes.ogg": "FFmpeg refuses a codebook of 32 dimensions (\"Codebook's dimension is invalid (32)\") and calls the setup header corrupt",
 }
 
 # Hand-built streams that broke the walk or the decoder (scripts/fixtures/make_vorbis_stress_fixtures.py), decoded by both and compared with the fixtures' own bounds.

@@ -624,6 +624,137 @@
                                   "unit": "%",
                                   "offset": 44,
                                   "length": 13115
+                                },
+                                {
+                                  "name": "SBR Data Rate",
+                                  "value": "3001 bit/s (4.4% of the stream's bits)",
+                                  "offset": 44,
+                                  "length": 13115
+                                },
+                                {
+                                  "name": "SBR Data Size",
+                                  "offset": 44,
+                                  "length": 13115,
+                                  "children": [
+                                    {
+                                      "name": "Smallest",
+                                      "value": 14,
+                                      "unit": "bytes",
+                                      "offset": 44,
+                                      "length": 13115
+                                    },
+                                    {
+                                      "name": "Most Common",
+                                      "value": 15,
+                                      "unit": "bytes",
+                                      "offset": 44,
+                                      "length": 13115
+                                    },
+                                    {
+                                      "name": "Largest",
+                                      "value": 19,
+                                      "unit": "bytes",
+                                      "offset": 44,
+                                      "length": 13115
+                                    }
+                                  ]
+                                },
+                                {
+                                  "name": "SBR Inverse Filtering",
+                                  "value": 216,
+                                  "unit": "noise floor bands",
+                                  "offset": 44,
+                                  "length": 13115,
+                                  "children": [
+                                    {
+                                      "name": "Inverse filtering mode 0",
+                                      "value": "6 noise floor bands (2.8%)",
+                                      "offset": 44,
+                                      "length": 13115
+                                    },
+                                    {
+                                      "name": "Inverse filtering mode 1",
+                                      "value": "206 noise floor bands (95.4%)",
+                                      "offset": 44,
+                                      "length": 13115
+                                    },
+                                    {
+                                      "name": "Inverse filtering mode 2",
+                                      "value": "4 noise floor bands (1.9%)",
+                                      "offset": 44,
+                                      "length": 13115
+                                    }
+                                  ]
+                                },
+                                {
+                                  "name": "SBR Coupling",
+                                  "value": 36,
+                                  "unit": "SBR frames",
+                                  "offset": 44,
+                                  "length": 13115,
+                                  "children": [
+                                    {
+                                      "name": "Uncoupled",
+                                      "value": "36 SBR frames (100.0%)",
+                                      "offset": 44,
+                                      "length": 13115
+                                    }
+                                  ]
+                                },
+                                {
+                                  "name": "SBR Delta Coding",
+                                  "value": "76 of 144 envelopes (52.8%)",
+                                  "offset": 44,
+                                  "length": 13115
+                                },
+                                {
+                                  "name": "Replicated Range",
+                                  "value": "10125 to 20250 Hz",
+                                  "offset": 44,
+                                  "length": 13115,
+                                  "children": [
+                                    {
+                                      "name": "Patches",
+                                      "value": 2,
+                                      "unit": "patches",
+                                      "offset": 44,
+                                      "length": 13115,
+                                      "children": [
+                                        {
+                                          "name": "Patch 1",
+                                          "value": 18,
+                                          "unit": "bands",
+                                          "offset": 44,
+                                          "length": 13115,
+                                          "children": [
+                                            {
+                                              "name": "Source QMF Band",
+                                              "value": 9,
+                                              "unit": "QMF band",
+                                              "offset": 44,
+                                              "length": 13115
+                                            }
+                                          ]
+                                        },
+                                        {
+                                          "name": "Patch 2",
+                                          "value": 9,
+                                          "unit": "bands",
+                                          "offset": 44,
+                                          "length": 13115,
+                                          "children": [
+                                            {
+                                              "name": "Source QMF Band",
+                                              "value": 17,
+                                              "unit": "QMF band",
+                                              "offset": 44,
+                                              "length": 13115
+                                            }
+                                          ]
+                                        }
+                                      ]
+                                    }
+                                  ]
                                 }
                               ]
                             },
@@ -17440,6 +17571,356 @@
             ]
           },
           {
+            "name": "SBR Data Size",
+            "unit": "bytes",
+            "axis": "frameOffset",
+            "concept": "bitDistribution",
+            "quantity": "SBR Data Size",
+            "x": [
+              44,
+              1210,
+              1550,
+              1891,
+              2234,
+              2577,
+              2923,
+              3276,
+              3630,
+              3985,
+              4342,
+              4698,
+              5056,
+              5410,
+              5759,
+              6111,
+              6451,
+              6801,
+              7148,
+              7496,
+              7853,
+              8200,
+              8544,
+              8892,
+              9241,
+              9585,
+              9928,
+              10264,
+              10608,
+              10949,
+              11296,
+              11635,
+              11977,
+              12324,
+              12675,
+              13020
+            ],
+            "values": [
+              18,
+              18,
+              15,
+              16,
+              16,
+              17,
+              14,
+              16,
+              15,
+              16,
+              15,
+              14,
+              17,
+              15,
+              15,
+              16,
+              15,
+              15,
+              16,
+              19,
+              15,
+              16,
+              17,
+              18,
+              15,
+              16,
+              15,
+              15,
+              16,
+              15,
+              16,
+              16,
+              18,
+              18,
+              14,
+              19
+            ]
+          },
+          {
+            "name": "SBR Data Size Over Time",
+            "unit": "bytes",
+            "axis": "seconds",
+            "concept": "bitDistribution",
+            "quantity": "SBR Data Size",
+            "x": [
+              0,
+              1
+            ],
+            "values": [
+              382,
+              194
+            ]
+          },
+          {
+            "name": "SBR Crossover",
+            "unit": "Hz",
+            "axis": "frameOffset",
+            "concept": "codedBandwidth",
+            "quantity": "SBR Crossover",
+            "x": [
+              44,
+              1210,
+              1550,
+              1891,
+              2234,
+              2577,
+              2923,
+              3276,
+              3630,
+              3985,
+              4342,
+              4698,
+              5056,
+              5410,
+              5759,
+              6111,
+              6451,
+              6801,
+              7148,
+              7496,
+              7853,
+              8200,
+              8544,
+              8892,
+              9241,
+              9585,
+              9928,
+              10264,
+              10608,
+              10949,
+              11296,
+              11635,
+              11977,
+              12324,
+              12675,
+              13020
+            ],
+            "values": [
+              10125,
+              10125,
+              10125,
+              10125,
+              10125,
+              10125,
+              10125,
+              10125,
+              10125,
+              10125,
+              10125,
+              10125,
+              10125,
+              10125,
+              10125,
+              10125,
+              10125,
+              10125,
+              10125,
+              10125,
+              10125,
+              10125,
+              10125,
+              10125,
+              10125,
+              10125,
+              10125,
+              10125,
+              10125,
+              10125,
+              10125,
+              10125,
+              10125,
+              10125,
+              10125,
+              10125
+            ]
+          },
+          {
+            "name": "SBR Upper Edge",
+            "unit": "Hz",
+            "axis": "frameOffset",
+            "concept": "codedBandwidth",
+            "quantity": "SBR Upper Edge",
+            "x": [
+              44,
+              1210,
+              1550,
+              1891,
+              2234,
+              2577,
+              2923,
+              3276,
+              3630,
+              3985,
+              4342,
+              4698,
+              5056,
+              5410,
+              5759,
+              6111,
+              6451,
+              6801,
+              7148,
+              7496,
+              7853,
+              8200,
+              8544,
+              8892,
+              9241,
+              9585,
+              9928,
+              10264,
+              10608,
+              10949,
+              11296,
+              11635,
+              11977,
+              12324,
+              12675,
+              13020
+            ],
+            "values": [
+              20250,
+              20250,
+              20250,
+              20250,
+              20250,
+              20250,
+              20250,
+              20250,
+              20250,
+              20250,
+              20250,
+              20250,
+              20250,
+              20250,
+              20250,
+              20250,
+              20250,
+              20250,
+              20250,
+              20250,
+              20250,
+              20250,
+              20250,
+              20250,
+              20250,
+              20250,
+              20250,
+              20250,
+              20250,
+              20250,
+              20250,
+              20250,
+              20250,
+              20250,
+              20250,
+              20250
+            ]
+          },
+          {
+            "name": "SBR Delta Coding",
+            "unit": "%",
+            "axis": "frameOffset",
+            "quantity": "SBR Delta Coding",
+            "declaredRange": {
+              "minimum": 0,
+              "maximum": 100
+            },
+            "x": [
+              44,
+              1210,
+              1550,
+              1891,
+              2234,
+              2577,
+              2923,
+              3276,
+              3630,
+              3985,
+              4342,
+              4698,
+              5056,
+              5410,
+              5759,
+              6111,
+              6451,
+              6801,
+              7148,
+              7496,
+              7853,
+              8200,
+              8544,
+              8892,
+              9241,
+              9585,
+              9928,
+              10264,
+              10608,
+              10949,
+              11296,
+              11635,
+              11977,
+              12324,
+              12675,
+              13020
+            ],
+            "values": [
+              50,
+              50,
+              75,
+              50,
+              50,
+              50,
+              75,
+              50,
+              50,
+              25,
+              75,
+              75,
+              25,
+              75,
+              50,
+              50,
+              50,
+              50,
+              50,
+              50,
+              50,
+              50,
+              75,
+              25,
+              75,
+              50,
+              100,
+              50,
+              50,
+              75,
+              50,
+              50,
+              50,
+              25,
+              50,
+              0
+            ]
+          },
+          {
             "name": "Last Non-Zero Coefficient",
             "unit": "Hz",
             "axis": "frameOffset",
@@ -17900,6 +18381,90 @@
               [
                 1,
                 72
+              ]
+            ],
+            "seconds": [
+              0,
+              24
+            ]
+          },
+          {
+            "name": "SBR Coupling",
+            "valueLabel": "SBR frame",
+            "categories": [
+              {
+                "name": "Coupled",
+                "count": 0
+              },
+              {
+                "name": "Uncoupled",
+                "count": 36
+              }
+            ],
+            "total": 36,
+            "xSeries": "Bitrate",
+            "valueCounts": [
+              [
+                1,
+                36
+              ]
+            ],
+            "runs": [
+              [
+                1,
+                36
+              ]
+            ],
+            "seconds": [
+              0,
+              24
+            ]
+          },
+          {
+            "name": "SBR Inverse Filtering",
+            "valueLabel": "noise floor band",
+            "categories": [
+              {
+                "name": "Inverse filtering mode 0",
+                "count": 6
+              },
+              {
+                "name": "Inverse filtering mode 1",
+                "count": 206
+              },
+              {
+                "name": "Inverse filtering mode 2",
+                "count": 4
+              },
+              {
+                "name": "Inverse filtering mode 3",
+                "count": 0
+              }
+            ],
+            "total": 216,
+            "xSeries": "Bitrate",
+            "valueCounts": [
+              [
+                6,
+                36
+              ]
+            ],
+            "runs": [
+              [
+                1,
+                2
+              ],
+              [
+                2,
+                4
+              ],
+              [
+                1,
+                204
+              ],
+              [
+                0,
+                6
               ]
             ],
             "seconds": [

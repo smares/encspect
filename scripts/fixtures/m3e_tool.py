@@ -24,7 +24,7 @@ CACHE = pathlib.Path(__file__).resolve().parents[2] / ".cache" / "encoders"
 
 ARCHIVE = "M3E_B099a.zip"
 SHA256 = "7a45fc29c5b73418d3adf858a919c7f1a5ed6cbd9b5ea80cc0223739e5d8d761"
-ADDRESSES = ["https://www.rarewares.org/rrw/files/mpeg/M3E_B099a.zip"]
+ADDRESSES = ["https://www.rarewares.org/rrw/files/mpeg/M3E_B099a.zip", downloads.private("mirrors/tools/encoders/M3E_B099a.zip")]
 BINARY_SHA256 = "1b15bb5139e21c8c2425ee8d757316390a869044c95522c31986aeb2460dbd91"
 BANNER = "m3ec [-m<mode>][-b <br>][-q [0|1|2]] [-v1] <WAV-file> [<MP3-file>]"
 

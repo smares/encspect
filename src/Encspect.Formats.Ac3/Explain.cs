@@ -12,6 +12,7 @@ internal static class Topics
     public const string DialogueNormalization = "dialogue-normalization";
     public const string Eac3Substreams = "eac3-substreams";
     public const string SpectralExtension = "eac3-spectral-extension";
+    public const string ReplicatedBands = "replicated-bands";
     public const string EnhancedCoupling = "eac3-enhanced-coupling";
     public const string AdaptiveHybridTransform = "eac3-adaptive-hybrid-transform";
     public const string ChannelLayouts = "channel-layouts";
@@ -301,6 +302,8 @@ internal static partial class Explain
     public const string StatCoupling = "Blocks read to their end with coupling in use (A/52 5.4.3.8).";
     public const string StatRematrixing = "Blocks read to their end, of a 2/0 program, in which a band is coded as sum and difference (A/52 5.4.3.20).";
     public const string StatRematrixedBands = "Rematrixing bands coded as sum and difference, of all rematrixing bands of the blocks read (A/52 7.5).";
+    public const string StatReplicatedRange = "The frequencies that spectral extension rebuilds, from its crossover to its upper edge, as the first program frame that uses it states them (A/52 Annex E 2.3.3).";
+    public const string StatSourceStart = "The lower edge of the range that spectral extension copies from; the range ends at the crossover (spxstrtf, A/52 Annex E 2.3.3).";
     public const string StatSpectralExtension = "Blocks read to their end with spectral extension in use (A/52 Annex E 2.3.3.2).";
     public const string StatDeltaBitAllocation = "Blocks read to their end that carry delta bit allocation information (A/52 5.4.3.47).";
     public const string StatExponentStrategies = "Exponent sets of the blocks read, by strategy (A/52 7.1.2).";

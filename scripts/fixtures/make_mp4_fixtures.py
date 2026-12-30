@@ -948,6 +948,28 @@ def route_fixtures():
             "faad": "faad2 reads AAC only.", "ffprobe_packets": "the samples are not whole sample frames", "ffprobe_streams": "ffmpeg lists the sample entry's figures; the bytes after the frames are no part of them",
             "mediainfo": "MediaInfo reports 96 samples and 0.012 s for this track, from its two table samples of 100 and 1 time units, where the analyzer counts the 100 sample frames the bytes hold"}}}))
 
+    # An ID3v2 tag in front of a file whose chunk offsets still count from where the MP4 data began.
+    track = Track(1, [pcm[i:i + 40] for i in range(0, len(pcm), 40)], 8000, 2, entry, durations=[10] * 10, chunk=2)
+    data, records, _ = movie([track])
+    tag = id3v24([("TIT2", "Added in front")])
+    shifted = [(path, offset + len(tag), size) for path, offset, size in records]
+    boxes = boxes_of(shifted, len(tag) + len(data))
+    out.append(("chunk-offsets-before-id3v2", tag + data, {
+        "description": "An ID3v2 tag in front of a file whose chunk offsets were not moved for it: they point the tag's length short of the audio, so the first chunk lies in moov, outside every mdat box.",
+        "length": len(tag) + len(data), "format": "MP4", "boxes": boxes, "streams": [pcm_stream], "units": [], "fields": {},
+        "findings": [["mp4.sample-outside-mdat", "stand before the MP4 data"]],
+        "crosscheck": {**SKIP_ALL, "mediainfo": False, "skip": {**SKIP_ALL["skip"], "mediainfo": "MediaInfo lists no audio stream of an MP4 file with an ID3v2 tag in front"}}}))
+
+    # The same with mdat before moov, ffmpeg's default layout, and a tag longer than the first chunk's offset: that offset points into the tag.
+    data, records, _ = movie([track], moov_first=False)
+    tag = id3v24([("TIT2", "A tag longer than the first chunk offset: " + "added in front " * 10)])
+    shifted = [(path, offset + len(tag), size) for path, offset, size in records]
+    out.append(("chunk-offsets-into-id3v2", tag + data, {
+        "description": "An ID3v2 tag longer than the first chunk offset in front of a file with mdat before moov, whose chunk offsets were not moved: the first ones point into the tag, before the MP4 data.",
+        "length": len(tag) + len(data), "format": "MP4", "boxes": boxes_of(shifted, len(tag) + len(data)), "streams": [stream("PCM", 8000, 2, "Stereo", 50)], "units": [], "fields": {},
+        "findings": [["mp4.moov-after-mdat", ""], ["mp4.sample-outside-file", "before the MP4 data"], ["mp4.sample-outside-mdat", "stand before the MP4 data"]],
+        "crosscheck": {**SKIP_ALL, "mediainfo": False, "skip": {**SKIP_ALL["skip"], "mediainfo": "MediaInfo lists no audio stream of an MP4 file with an ID3v2 tag in front"}}}))
+
     # An ipcm entry with no pcmC box: nothing says the byte order and the sample size, so the samples are not read.
     track = Track(1, [pcm], 8000, 2, audio_entry(b"ipcm", 2, 16, u32(8000 << 16)), durations=[100], chunk=10)
     data, records, offsets = movie([track])
@@ -1713,6 +1735,16 @@ def adts_fixtures():
         [stream("AAC LC", 44100, 2, "Stereo", 20 * 1024, vbr=True)],
         [["aac.leading-junk", "100 bytes before the first ADTS frame"], ["aac.trailing-data", "14 bytes after the last ADTS frame"]],
         skip={"ffprobe": "ffmpeg's ADTS probe does not look past junk at the start.", "faad": "faad2 reads ADTS only from the first byte.",
+              "faad_trace": "faad2 reads ADTS only from the first byte."})
+
+    # A file cut inside a frame: the stream starts late, and its first block, whose overlap is missing, is left out as after a gap.
+    cut = frames[10][len(frames[10]) // 2:]
+    data, rows = concat(frames[11:31])
+    data = cut + data
+    rows = [(o + len(cut), l) for o, l in rows]
+    add("cut-start", "The file starts inside a frame: its bytes are no audio, and the first block after them is left out as after a gap.", data, rows,
+        [stream("AAC LC", 44100, 2, "Stereo", len(rows) * 1024, vbr=True)], [["aac.leading-junk", f"{len(cut)} bytes before the first ADTS frame"]],
+        skip={"faad": "faad2 reads ADTS only from the first byte.",
               "faad_trace": "faad2 reads ADTS only from the first byte."})
 
     # Zero bytes between frames: up to two do not break the chain (the lead, 2026-12-15), three or more are junk, and a run between two streams is a gap.

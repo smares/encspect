@@ -1,23 +1,6 @@
 {
-  "goldens": [
-    "tests/fixtures/optimfrog/"
-  ],
-  "renamedKeys": [
-    {
-      "scope": "stream",
-      "path": [
-        "verification"
-      ],
-      "from": "withCorrection",
-      "to": "isCorrected"
-    },
-    {
-      "scope": "decode",
-      "path": [
-        "verification"
-      ],
-      "from": "withCorrection",
-      "to": "isCorrected"
-    }
-  ]
+ "goldens": ["tests/fixtures/optimfrog/"],
+ "added": [
+  {"scope": "node", "parent": ["OptimFROG", "Header Block", "WAV Header Data"], "name": "Valid Bits Per Sample", "reason": "The valid bits of the stored WAV header are read."}
+ ]
 }

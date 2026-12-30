@@ -56,6 +56,20 @@ public class Mp3HdCutTests
     }
 
     [Fact]
+    public void A_cut_stream_states_its_lost_samples_under_its_own_statistics()
+    {
+        byte[] file = File.ReadAllBytes(Path.Combine(Fixtures.FixtureDirectory, "mpeg-audio/mp3hd", "external-mp3hd-chord-st48-vbr2.mp3"));
+        Report report = Analyze(file[..32_000], new Written());
+
+        StreamInfo info = Assert.Single(report.Streams);
+        Node statistics = info.Nodes[0].Children.Single(n => n.Name == "Statistics");
+        Node lost = statistics.Children.Single(n => n.Name == "Lost Samples");
+        Assert.Equal(8353, info.LostSamples);
+        Assert.Equal(info.LostSamples, lost.Value!.AsInteger());
+        Assert.Equal("8353 (0.1 s, 69.6 %)", lost.Value.ToString());
+    }
+
+    [Fact]
     public void The_start_offset_is_taken_off_the_count()
     {
         // One frame of 1,152 samples and 100 samples.

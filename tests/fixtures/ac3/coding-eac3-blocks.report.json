@@ -196,6 +196,21 @@
                   "length": 3072
                 },
                 {
+                  "name": "Replicated Range",
+                  "value": "7968 to 16968 Hz",
+                  "offset": 0,
+                  "length": 3072,
+                  "children": [
+                    {
+                      "name": "Source Start",
+                      "value": 2343,
+                      "unit": "Hz",
+                      "offset": 0,
+                      "length": 3072
+                    }
+                  ]
+                },
+                {
                   "name": "Blocks With Delta Bit Allocation",
                   "value": 0,
                   "unit": "blocks",
@@ -7519,6 +7534,69 @@
             ],
             "values": [
               7969
+            ]
+          },
+          {
+            "name": "Spectral Extension Source Start",
+            "unit": "Hz",
+            "axis": "frameOffset",
+            "concept": "codedBandwidth",
+            "quantity": "Spectral Extension Source Start",
+            "x": [
+              0,
+              1024,
+              1536,
+              2048,
+              2560
+            ],
+            "values": [
+              2343,
+              2343,
+              2343,
+              2343,
+              2343
+            ]
+          },
+          {
+            "name": "Spectral Extension Crossover",
+            "unit": "Hz",
+            "axis": "frameOffset",
+            "concept": "codedBandwidth",
+            "quantity": "Spectral Extension Crossover",
+            "x": [
+              0,
+              1024,
+              1536,
+              2048,
+              2560
+            ],
+            "values": [
+              7968,
+              5718,
+              7968,
+              7968,
+              7968
+            ]
+          },
+          {
+            "name": "Spectral Extension Upper Edge",
+            "unit": "Hz",
+            "axis": "frameOffset",
+            "concept": "codedBandwidth",
+            "quantity": "Spectral Extension Upper Edge",
+            "x": [
+              0,
+              1024,
+              1536,
+              2048,
+              2560
+            ],
+            "values": [
+              16968,
+              12468,
+              16968,
+              16968,
+              16968
             ]
           }
         ],

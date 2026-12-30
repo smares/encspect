@@ -447,13 +447,14 @@ public class Mp3ProFaultSequenceTests(ITestOutputHelper output)
         return new Outcome(miss, largest, unwritten, unmeasured, within, pastSpan);
     }
 
-    // Sequences found by hand, which the random ones are unlikely to hit: two mono frames that depend on a two-channel frame after the damage, and a level out of range right after a lost
-    // frame.
+    // Sequences found by hand, which the random ones are unlikely to hit: two mono frames that depend on a two-channel frame after the damage, a level out of range right after a lost
+    // frame, and mono frames after both, where the second channel's span is no longer its usual length (11.2 LSB when only that length was lengthened).
     [Theory]
     [InlineData("SSSSSSSSSSSSSSSSSSSS[Lost]|MMMMSMMMMMM")]
     [InlineData("SSSSSSSSSSSSSSSSSSSS[CoreChecksum]|MMMMSMMMMMM")]
     [InlineData("SSSSSSSSSSSSSSSSSSSMM[Lost]M[LevelOutOfRange]MMMMMM")]
     [InlineData("SSSSSSSSSSSSSSSSSSSS[Lost]SS[ElementChecksum]MMMMMMMM")]
+    [InlineData("SSSSSSSSSSSSSSSSSSSSSSS[Lost]S[LevelOutOfRange]MMMMSSSSSSSS")]
     public void Sequences_found_by_hand_withhold_what_depends_on_the_damage(string spec)
     {
         Outcome outcome = Run(Build(spec));

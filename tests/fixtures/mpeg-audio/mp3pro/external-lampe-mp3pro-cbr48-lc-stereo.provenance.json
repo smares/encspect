@@ -1,0 +1,31 @@
+{
+ "description": "An encode of LAmPE 4.1 (-P -b 48 -m l) of 34,561 samples per channel, 2 channels at 44100 Hz: low-complexity stereo, which LAmPE offers for mp3PRO only. No header frame and no tag.",
+ "encoder": {
+  "tool": "LAmPE 4.1 (lampe.exe, a LAME 4.1 build that encodes mp3PRO with -P), run under Wine as a black box",
+  "binary_sha256": "8c5d2faae6e116ad6caba0515a4d6c7423565037df06117afc0f2ece539b981d",
+  "command": [
+   "lampe.exe",
+   "-S",
+   "-P",
+   "-b",
+   "48",
+   "-m",
+   "l",
+   "<source>.wav",
+   "external-lampe-mp3pro-cbr48-lc-stereo.mp3"
+  ]
+ },
+ "input": {
+  "name": "st44-brief.wav",
+  "frames": 34561,
+  "channels": 2,
+  "rate": 44100,
+  "sha256": "dcb9425e322ad417ce8585e77f01507a76a8e4253529da5f9adfc7ce7371781e",
+  "generator": "source_wave() in make_vbrx_fixtures.py: tones at 440 Hz (+110 Hz per channel) and 3 kHz with seeded noise"
+ },
+ "file": {
+  "bytes": 5168,
+  "sha256": "aff65d573cd6c05eb513688022d99143ec94a8210b5c11dadbe60a6c923fa9ba"
+ },
+ "reproducible": true
+}

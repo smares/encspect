@@ -4128,6 +4128,10 @@
               {
                 "name": "Mid/side stereo",
                 "count": 3
+              },
+              {
+                "name": "Pseudo-stereo",
+                "count": 0
               }
             ],
             "total": 3,
@@ -4152,7 +4156,7 @@
       {
         "severity": "Warning",
         "code": "wavpack.data-skipped",
-        "message": "50 bytes at 0xBA22 hold no block header; blocks are found again after them.",
+        "message": "50 bytes at 0xBA22 hold no block header; no block follows them.",
         "offset": 47650,
         "length": 50,
         "path": [

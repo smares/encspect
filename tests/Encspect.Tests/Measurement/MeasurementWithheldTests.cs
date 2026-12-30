@@ -487,8 +487,8 @@ public class MeasurementWithheldTests
         StreamMeasurements m = report.Streams[0].Measurements!;
 
         string text = string.Join('\n', MeasurementText.Lines(m, isLossy: true).Select(l => l.Text));
-        Assert.Contains("1 gap skipped 100 samples; 50 samples withheld (after a gap)", text);
-        Assert.Contains("1 gap, 500 samples withheld (after a gap)", string.Join('\n', MeasurementText.Lines(m with { LostSamples = 0, WithheldSamples = 500, WithheldByReason = new WithheldCounts(500, 0, 0, 0) }, isLossy: true).Select(l => l.Text)));
+        Assert.Contains("1 gap skipped 100 samples (less than 0.1 s, 25.0 %); 50 samples (less than 0.1 s, 12.5 %) withheld (after a gap)", text);
+        Assert.Contains("1 gap, 500 samples (less than 0.1 s, 66.7 %) withheld (after a gap)", string.Join('\n', MeasurementText.Lines(m with { LostSamples = 0, WithheldSamples = 500, WithheldByReason = new WithheldCounts(500, 0, 0, 0) }, isLossy: true).Select(l => l.Text)));
         Assert.DoesNotContain("trimmed", text);
 
         using var stream = new MemoryStream();

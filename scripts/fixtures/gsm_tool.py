@@ -19,6 +19,7 @@ SHA256 = "f0072e91f6bb85a878b2f6dbf4a0b7c850c4deb8049d554c65340b3bf69df0ac"
 ADDRESSES = [
     "https://www.quut.com/gsm/gsm-1.0.22.tar.gz",
     downloads.archived("https://www.quut.com/gsm/gsm-1.0.22.tar.gz", "2024"),
+    downloads.private(f"mirrors/tools/encoders/{NAME}"),
 ]
 
 

@@ -20,7 +20,7 @@ import downloads
 
 URL = "https://www.rarewares.org/rrw/files/xing/tompg.zip"
 SHA256 = "5127cf0fab9e9abac11108e6ecde0ff08542a502a818f52c361766100c4a8609"
-ADDRESSES = [URL, downloads.archived(URL, "20260620075514")]
+ADDRESSES = [URL, downloads.archived(URL, "20260620075514"), downloads.private("mirrors/tools/encoders/tompg.zip")]
 BINARY_SHA256 = "64cb19fbe7eda18dc25c7db9c55ceb58c998f77e7d98b50a0747cce91ba937fb"
 VERSION = "file-file MPEG Layer I/II/III audio encode v3.0/32"
 

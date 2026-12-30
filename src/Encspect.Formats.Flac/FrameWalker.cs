@@ -16,6 +16,7 @@ internal struct FrameWalk
     // The first subframe that cannot be read, when none can: its fault and channel.
     public SubframeFault Fault;
     public int FaultChannel;
+    public int FaultValue;
 
     // The frame's length in bytes through the CRC-16, where IsComplete.
     public int Length;
@@ -63,6 +64,7 @@ internal static class FrameWalker
             {
                 walk.Fault = subframe.Fault;
                 walk.FaultChannel = channel;
+                walk.FaultValue = subframe.FaultValue;
                 walk.IsCut = subframe.Fault == SubframeFault.Overrun;
                 walk.BytesRead = Math.Min(data.Length, (bits.Position + 7) >> 3);
                 return walk;

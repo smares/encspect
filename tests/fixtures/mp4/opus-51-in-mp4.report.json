@@ -1535,6 +1535,18 @@
                           ]
                         },
                         {
+                          "name": "Folded Bands",
+                          "value": "299 bands (19.7%)",
+                          "offset": 660,
+                          "length": 17190
+                        },
+                        {
+                          "name": "Noise-Filled Bands",
+                          "value": "0 bands (0.0%)",
+                          "offset": 660,
+                          "length": 17190
+                        },
+                        {
                           "name": "Stereo Coding",
                           "value": 40,
                           "unit": "stereo CELT frames",
@@ -6025,6 +6037,116 @@
             ],
             "values": [
               343.8
+            ]
+          },
+          {
+            "name": "Folded Bands",
+            "unit": "%",
+            "axis": "frameOffset",
+            "concept": "codedBandwidth",
+            "quantity": "Folded Bands",
+            "declaredRange": {
+              "minimum": 0,
+              "maximum": 100
+            },
+            "x": [
+              660,
+              1596,
+              2587,
+              3458,
+              4278,
+              5137,
+              5996,
+              6822,
+              7632,
+              8438,
+              9259,
+              10079,
+              10880,
+              11828,
+              12787,
+              13729,
+              14573,
+              15386,
+              16202,
+              17026
+            ],
+            "values": [
+              14.5,
+              17.1,
+              17.1,
+              19.7,
+              19.7,
+              19.7,
+              27.6,
+              27.6,
+              26.3,
+              17.1,
+              19.7,
+              19.7,
+              14.5,
+              18.4,
+              18.4,
+              18.4,
+              18.4,
+              19.7,
+              19.7,
+              19.7
+            ]
+          },
+          {
+            "name": "Noise-Filled Bands",
+            "unit": "%",
+            "axis": "frameOffset",
+            "concept": "codedBandwidth",
+            "quantity": "Noise-Filled Bands",
+            "declaredRange": {
+              "minimum": 0,
+              "maximum": 100
+            },
+            "x": [
+              660,
+              1596,
+              2587,
+              3458,
+              4278,
+              5137,
+              5996,
+              6822,
+              7632,
+              8438,
+              9259,
+              10079,
+              10880,
+              11828,
+              12787,
+              13729,
+              14573,
+              15386,
+              16202,
+              17026
+            ],
+            "values": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
             ]
           },
           {

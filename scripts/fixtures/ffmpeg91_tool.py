@@ -18,9 +18,10 @@ import tempfile
 import downloads
 
 CACHE = pathlib.Path(__file__).resolve().parents[2] / ".cache" / "encoders"
-FFMPEG = ("ffmpeg-9.1.tar.xz", "1a4d394ae63d190a526cd052eb4415c156b5c5e2df37efab41a7de0b8fde2433", ["https://ffmpeg.org/releases/ffmpeg-9.1.tar.xz"])
+FFMPEG = ("ffmpeg-9.1.tar.xz", "1a4d394ae63d190a526cd052eb4415c156b5c5e2df37efab41a7de0b8fde2433", ["https://ffmpeg.org/releases/ffmpeg-9.1.tar.xz", downloads.private("mirrors/tools/decoders/ffmpeg-9.1.tar.xz")])
 FDK = ("fdk-aac-3.0.0.tar.gz", "70b95857b958fb8f794489307a87845dde4cc1fcea060f3f29f40e4b2fe16c82",
-       ["https://downloads.sourceforge.net/project/opencore-amr/fdk-aac/fdk-aac-3.0.0.tar.gz"])
+       ["https://downloads.sourceforge.net/project/opencore-amr/fdk-aac/fdk-aac-3.0.0.tar.gz",
+        downloads.private("mirrors/tools/encoders/fdk-aac-3.0.0.tar.gz")])
 
 CONFIGURE = [
     "--disable-everything", "--disable-autodetect", "--disable-doc", "--disable-ffplay", "--disable-ffprobe", "--enable-libfdk-xhe-aac", "--enable-nonfree",

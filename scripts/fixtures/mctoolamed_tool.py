@@ -20,7 +20,8 @@ import downloads
 URL = "https://sourceforge.net/projects/mctoolame/files/mctoolamed/mctoolamed-01a/mctoolamed-01a.tgz/download"
 SHA256 = "654b7e20e905946dc4a7e58262e81f6cf1d0a171455eeeaeeaf0cc223e0c052e"
 # SourceForge's mirror network, directly; the Wayback Machine has no copy.
-ADDRESSES = [URL, "https://downloads.sourceforge.net/project/mctoolame/mctoolamed/mctoolamed-01a/mctoolamed-01a.tgz"]
+ADDRESSES = [URL, "https://downloads.sourceforge.net/project/mctoolame/mctoolamed/mctoolamed-01a/mctoolamed-01a.tgz",
+             downloads.private("mirrors/tools/encoders/mctoolamed-01a.tgz")]
 
 NAMING = '''  numchannels = numchan; // Set the global var for later on.
   if (numchan == 5)

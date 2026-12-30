@@ -30,7 +30,7 @@
   builds of 0.90f, the 1.05z3 archive a build that calls itself 1.06 alpha.
 
 mppenc is under the LGPL 2.1 and libmpcdec under a BSD license; the Win32 builds are freeware. None of
-them is redistributed.
+them is committed to this repository.
 """
 
 import io
@@ -50,11 +50,13 @@ import downloads
 import xing_tool
 
 MPPENC = ("mppenc-1.16.tar.bz2", "f90781856ca7b6ce1ec7033321fadbcd04fe264d0349c20b49ad05f7cb2655ad",
-          ["https://files.musepack.net/source/mppenc-1.16.tar.bz2"])
+          ["https://files.musepack.net/source/mppenc-1.16.tar.bz2", downloads.private("mirrors/tools/encoders/mppenc-1.16.tar.bz2")])
 LIBMPC = ("libmpc_0.1~r495.orig.tar.gz", "5182d7a30eec1b338cafc9c1706d663a6c8dc217b1d90187054512074f662202",
-          ["https://deb.debian.org/debian/pool/main/libm/libmpc/libmpc_0.1~r495.orig.tar.gz"])
+          ["https://deb.debian.org/debian/pool/main/libm/libmpc/libmpc_0.1~r495.orig.tar.gz",
+           downloads.private("mirrors/tools/decoders/libmpc_0.1~r495.orig.tar.gz")])
 LIBMPCDEC_126 = ("libmpcdec-1.2.6.tar.bz2", "4bd54929a80850754f27b568d7891e1e3e1b8d2f208d371f27d1fda09e6f12a8",
-                 ["https://files.musepack.net/source/libmpcdec-1.2.6.tar.bz2"])
+                 ["https://files.musepack.net/source/libmpcdec-1.2.6.tar.bz2",
+                  downloads.private("mirrors/tools/decoders/libmpcdec-1.2.6.tar.bz2")])
 PORTABLE = ("mpc.zip", "5490e2fbf9a7f766a6eb85747e601f30c6178f03ddc1cee26f33ab08074a0f48", [downloads.private("mirrors/tools/decoders/mpc.zip")])
 PORTABLE_LIBRARY = ["mpc_dec.cpp", "streaminfo.cpp", "huffsv46.cpp", "huffsv7.cpp", "bitstream.cpp", "synth_filter.cpp", "requant.cpp", "idtag.cpp"]
 PORTABLE_HEADERS = ["mpc_dec.h", "mpc_math.h", "requant.h", "stdafx.h", "streaminfo.h"]
@@ -148,7 +150,7 @@ def build_frames(directory=None):
 
 
 def rarewares_addresses(archive):
-    return [RAREWARES + archive]
+    return [RAREWARES + archive, downloads.private(f"mirrors/tools/encoders/{archive}")]
 
 
 def sources():

@@ -264,6 +264,25 @@ internal static partial class Sbr
         }
 
         figures[FigureUsacPitch] = pitch;
+        figures[FigureCoupling] = pair ? record[SbrRecord.Coupling] : -1;
+        int timeCoded = 0;
+        figures.Slice(FigureInverseFiltering, 4).Clear();
+        for (int c = 0; c < (pair ? 2 : 1); c++)
+        {
+            Span<int> channel = Channel(record, c);
+            for (int e = 0; channel[SbrRecord.IsPvc] == 0 && e < grids[c].Envelopes; e++)
+            {
+                timeCoded += channel[SbrRecord.EnvelopeTime + e];
+            }
+
+            // A coupled pair sends its modes once.
+            for (int b = 0; b < bands.Noise && (c == 0 || record[SbrRecord.Coupling] == 0); b++)
+            {
+                figures[FigureInverseFiltering + channel[SbrRecord.InverseFilterMode + b]]++;
+            }
+        }
+
+        figures[FigureTimeCoded] = timeCoded;
         record[SbrRecord.Valid] = 1;
         return null;
     }

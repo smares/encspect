@@ -20,6 +20,7 @@ internal struct MpsTrust
     private const float Residue = 1f / 8192;
 
     private bool _isLost;
+    private bool _hasLost;
     private bool _isParameterLost;
     private int _tail;
     private int _slots;
@@ -38,6 +39,7 @@ internal struct MpsTrust
     // Before the unit's upmix; data is empty where the unit has none. While the parameters are unknown, so is what is smoothed from them.
     public void Read(ReadOnlySpan<int> data, UsacMpsDecoder mps)
     {
+        bool wasParameterLost = _isParameterLost;
         if (_isParameterLost && !data.IsEmpty && UsacMpsDecoder.CodesAcrossFrequency(data))
         {
             _isParameterLost = false;
@@ -51,18 +53,23 @@ internal struct MpsTrust
         {
             mps.Distrust();
         }
+        else if (wasParameterLost)
+        {
+            // The frame that restates the parameters still smooths its phases from the lost ones.
+            mps.DistrustPhases();
+        }
     }
 
     // After the unit's upmix: whether the unit is still affected.
     public bool Step(int timeSlots, UsacMpsDecoder mps, bool isSbrSettling)
     {
-        if (!_isLost)
+        _hasLost |= _isLost;
+        if (!_isLost && !(_hasLost && mps.PhasesDiffer))
         {
             return false;
         }
 
-
-        _isLost = _isParameterLost || _slots > 0 || _after > 0 || mps.SmoothingResidue >= Residue;
+        _isLost = _isParameterLost || _slots > 0 || _after > 0 || mps.SmoothingResidue >= Residue || mps.PhasesDiffer;
         _slots = isSbrSettling ? Math.Max(_slots, _tail) : Math.Max(0, _slots - timeSlots);
         _after = Math.Max(0, _after - 1);
         return _isLost;

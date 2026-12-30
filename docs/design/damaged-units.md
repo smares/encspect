@@ -196,7 +196,7 @@ Status: signed off by the lead, 2026-11-20 (every decision as recommended, the [
   - [lossy-decoders.md](lossy-decoders.md#withheld-output): the fifth reason;
   - [spectral-analysis.md](spectral-analysis.md): how the measurer treats the spans;
   - [samples-definition.md](samples-definition.md): withheld samples now also belong to units that are written.
-- **Front ends:** [cli.md](../cli.md) for the JSON key and the text line ("1 gap, 4,608 samples withheld (checksum failed)"), and [gui.md](../gui.md) for the caption.
+- **Front ends:** [cli.md](../cli.md) for the JSON key and the text line ("4096 samples (less than 0.1 s, 9.3 %) withheld (checksum failed)"), and [gui.md](../gui.md) for the caption.
 - **Format docs:** flac, tta, wavpack, monkeys-audio, truehd, mpeg-audio, ac3, ogg, matroska, opus, speex and vorbis. Each says what is withheld and what no check protects. The WavPack "Deviations" note says the measurements no longer read a failed block, which libwavpack mutes.
 - **Articles:**
   - `withheld-samples`: the reason, and that it is the one reason whose audio is still written;
@@ -270,7 +270,7 @@ Decided by the lead, 2026-11-20: every recommendation below.
   - The measurement cross-check skips it for `flac -t`, `flac -d`, FFmpeg's decode, `astats`, `ebur128` and `silencedetect`, and the lossyWAV-figures cross-check skips it because PcmDump still writes the frame; each skip prints its reason.
 - **Trims:** the part of a failed unit's span that the stream's syntax trims (before the start, from the end on, inside) is counted as trimmed, as for a decoder's withheld span; only the part inside the stream is withheld.
 - **A block wholly inside a span** is left out before it is looked at, so a failed unit whose block does not fit the declared output does not end the measuring.
-- **The GUI** shows "No audio was measured: 400 samples withheld (checksum failed)." for a stream in which every unit fails.
+- **The GUI** shows "No audio was measured: 400 samples (less than 0.1 s, 100.0 %) withheld (checksum failed)." for a stream in which every unit fails.
 - **`DecodeContext.Withhold`** refuses `ChecksumFailed`, `NoSbrHeader` and `StartUpFilter`; a decoder reports written positions with `WithholdFromMeasurements`.
 
 ## As built, pull request 3

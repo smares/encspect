@@ -1,6 +1,10 @@
 {
- "goldens": ["tests/fixtures/mpeg-audio/"],
+ "goldens": [
+  "tests/fixtures/mpeg-audio/external-fhg-acm19-mpeg2.measure.json",
+  "tests/fixtures/mpeg-audio/external-shine-joint.measure.json"
+ ],
  "changed": [
-  {"scope": "stream", "fields": ["channelMode"], "reason": "Opus, AAC, Speex and MPEG audio streams of two channels that some frame codes jointly read Joint stereo; AAC with MPEG Surround and no residual reads Parametric stereo."}
+  {"scope": "measurement", "path": [], "fields": ["reason"], "to": "1 frame was not decoded, and the decoder delivered 42624 samples against the 42624 it counted as decoded", "goldens": ["tests/fixtures/mpeg-audio/external-fhg-acm19-mpeg2.measure.json"], "reason": "Numbers in this message are written with plain digits."},
+  {"scope": "measurement", "path": [], "fields": ["reason"], "to": "1 frame was not decoded, and the decoder delivered 87552 samples against the 87552 it counted as decoded", "goldens": ["tests/fixtures/mpeg-audio/external-shine-joint.measure.json"], "reason": "Numbers in this message are written with plain digits."}
  ]
 }

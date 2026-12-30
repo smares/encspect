@@ -25,7 +25,7 @@ CACHE = pathlib.Path(__file__).resolve().parents[2] / ".cache" / "encoders"
 
 ARCHIVE = "8hz-mp3_02b.zip"
 SHA256 = "ce18892a6c15d3085baac26675b1506a479d5443341686b7574cb8875a0b7522"
-ADDRESSES = ["https://www.rarewares.org/rrw/files/mpeg/8hz-mp3_02b.zip"]
+ADDRESSES = ["https://www.rarewares.org/rrw/files/mpeg/8hz-mp3_02b.zip", downloads.private(f"mirrors/tools/encoders/{ARCHIVE}")]
 BINARY_SHA256 = "41522ebe8b067af8c13a5309e4703ede7c5c32eb1ec81fac7e7005831d107aae"
 BANNER = "for Win32(04J) 1998,1999 Jun Somekawa"
 

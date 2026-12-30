@@ -170,6 +170,12 @@ internal sealed partial class FrameSyntax
             _r.BlockFlags[at] = (byte)((_blockSwitched ? FrameResult.BlockSwitched : 0) | (_cplInUse ? FrameResult.BlockCoupled : 0)
                 | (_spxinu ? FrameResult.BlockSpectralExtension : 0) | (_blockRematrixed ? FrameResult.BlockRematrixed : 0));
             _r.BlockEnds[at] = (byte)_blockEnd;
+            if (_spxinu)
+            {
+                _r.SpxCopyStarts[at] = (byte)_spxstrtf;
+                _r.SpxBegins[at] = (byte)_spxBeginBand;
+                _r.SpxEnds[at] = (byte)_spxEndBand;
+            }
         }
     }
 

@@ -103,8 +103,9 @@ internal static class Reader
         }
         else
         {
+            int blocksBefore = s.Blocks;
             s.Findings.Add(Severity.Warning, "wavpack.data-skipped", () => Nodes.Skipped(s.Records, index), count =>
-                $"{Bytes(to - start)} at 0x{start:X} {(to - start == 1 ? "holds" : "hold")} no block header{(count > 1 ? $", and {Counts.Of(count - 1, "more such stretch", "more such stretches")} {Counts.Agree(count - 1, "does", "do")}" : string.Empty)}; blocks are found again after them.");
+                $"{Bytes(to - start)} at 0x{start:X} {(to - start == 1 ? "holds" : "hold")} no block header{(count > 1 ? $", and {Counts.Of(count - 1, "more such stretch", "more such stretches")} {Counts.Agree(count - 1, "does", "do")}" : string.Empty)}; {(s.Blocks > blocksBefore ? "blocks are found again after" : "no block follows")} {(to - start == 1 && count == 1 ? "it" : "them")}.");
         }
     }
 
@@ -1034,7 +1035,7 @@ internal static class Reader
                 if (index > expected)
                 {
                     s.Findings.Add(Severity.Warning, "wavpack.block-index-gap", () => Nodes.HeaderField(s.Records, entry, "Block Index"), count =>
-                        $"The block at 0x{offset:X} begins at sample {index}, but the block before it ends at sample {expected}: {Counts.Of(index - expected, "sample", "samples")} {Counts.Agree(index - expected, "is", "are")} missing{(count > 1 ? $" ({count} such gaps)" : string.Empty)}.");
+                        $"The block at 0x{offset:X} begins at sample {index}, but the block before it ends at sample {expected}: {Counts.Of(index - expected, "sample", "samples")} {Counts.Agree(index - expected, "is", "are")} missing{StreamInfo.AmountSuffix((index - expected) * s.FiguresScale, 0, NativeRate(s))}{(count > 1 ? $" ({count} such gaps)" : string.Empty)}.");
                 }
                 else
                 {
@@ -1058,7 +1059,7 @@ internal static class Reader
         s.SetPasses = Math.Max(s.SetPasses, s.BlockPasses);
         if (!header.IsMono && s.SetStereoCodes.Count < State.MaxSetBlocks)
         {
-            s.SetStereoCodes.Add((header.Flags & BlockHeader.JointStereoFlag) != 0 ? (byte)1 : (byte)0);
+            s.SetStereoCodes.Add(State.StereoCodeOf(header));
         }
 
         s.SetChannels += header.IsMono ? 1 : 2;

@@ -27,6 +27,9 @@ internal enum DamageKind
 
     // One frame or pair of frames of GSM 6.10 is zeros, which have no magic nibble; the stream's units are slices of many.
     ZeroedGsmBlock,
+
+    // The file starts Seed bytes into the unit, with bytes that are no audio before them: a stream that starts late.
+    CutStart,
 }
 
 // Second, where set, is a later unit damaged the same way.
@@ -77,6 +80,9 @@ internal sealed class DamageBench
     public long[]? Bits { get; init; }
 
     public int Units => _intact.Frames.Count;
+
+    // The bytes of each unit of the undamaged file.
+    public IEnumerable<byte[]> UnitBytes() => _intact.Frames.Select(f => (byte[])[.. f.Ranges.SelectMany(r => _file.Skip((int)r.Offset).Take((int)r.Length))]);
 
     // A WAV file holds pairs of GSM 6.10 frames in 65 bytes, an AIFF-C file single ones in 33.
     private int GsmBlock => _name.EndsWith(".wav", StringComparison.Ordinal) ? 65 : 33;
@@ -310,8 +316,17 @@ internal sealed class DamageBench
             return Compare(damage, broken, _intact, new Match([.. broken.Frames], (long)damage.Unit * samples, (damage.Unit + 1L) * samples));
         }
 
+        // By how many bytes a place in the damaged file lies before the same one in the file.
+        long moved = 0;
+        if (damage.Kind == DamageKind.CutStart)
+        {
+            long cut = _intact.Frames[damage.Unit].Start + damage.Seed;
+            file = [.. Enumerable.Repeat((byte)0x55, JunkBytes), .. _file.AsSpan((int)cut)];
+            moved = cut - JunkBytes;
+        }
+
         Run damaged = Decode(file, damage, null, keepsState: true);
-        Match match = Matched(damage, damaged);
+        Match match = Matched(damage, damaged, moved);
         // What the undamaged file's frames are already in doubt for reveals nothing about the damage.
         bool isRevealed = Reveals(damaged);
         DamageOutcome plain = Compare(damage, damaged, _intact, match) with { IsRevealed = isRevealed };
@@ -400,14 +415,16 @@ internal sealed class DamageBench
     // Units: for each unit of the undamaged stream the one of the damaged stream that comes of the same bytes, null where it has none. The damaged unit reaches from From to End.
     private sealed record Match(Frame?[] Units, long From, long End);
 
-    private Match Matched(Damage damage, Run damaged)
+    private const int JunkBytes = 64;
+
+    private Match Matched(Damage damage, Run damaged, long moved = 0)
     {
         // Several units can start in one packet, whose place stands for theirs: a damaged packet takes the first ones of the packet after it and the last ones of the one before.
         long at = damage.Kind is DamageKind.LostPacket or DamageKind.FailedPacket ? damaged.DamagedAt : _intact.Frames[damage.Unit].Start;
         // A frame placed before the stream's first one has no place of its own (the parser names the container's node): it is found by its position and length instead.
         bool IsPlaced(Frame f) => f.Start >= _intact.Frames[0].Start;
         static long Bytes(Frame f) => f.Ranges.Sum(r => r.Length);
-        Dictionary<long, Frame[]> theirs = damaged.Frames.Where(IsPlaced).GroupBy(f => f.Start).ToDictionary(g => g.Key, g => g.ToArray());
+        Dictionary<long, Frame[]> theirs = damaged.Frames.Where(f => f.Start + moved >= _intact.Frames[0].Start).GroupBy(f => f.Start + moved).ToDictionary(g => g.Key, g => g.ToArray());
         var units = new List<Frame?>();
         bool isPlaceless = _intact.Frames.TrueForAll(f => f.Start == _intact.Frames[0].Start);
         if (isPlaceless)
@@ -452,6 +469,13 @@ internal sealed class DamageBench
             {
                 last++;
             }
+        }
+        else if (damage.Kind == DamageKind.CutStart)
+        {
+            // Everything before the first unit the cut file holds whole is what is damaged.
+            last = units.FindIndex(u => u is not null) - 1;
+            Assert.InRange(last, 0, units.Count - 2);
+            return new Match([.. units], _intact.Frames[0].First, _intact.Frames[last].First + _intact.Frames[last].Samples);
         }
         else if (damage.Kind is DamageKind.LostUnit or DamageKind.ZeroedUnit)
         {
