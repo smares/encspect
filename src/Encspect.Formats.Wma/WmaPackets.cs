@@ -705,7 +705,7 @@ internal sealed class WmaPacketReader
                 // A frame that states the packet's size and is longer ends where the count says.
                 int extent = declared > 0 && declared < total && !isLongest ? declared : total;
                 // Microsoft's decoder drops the whole media object after an invalid frame that goes on in it, where FFmpeg reads the frames that start in it.
-                isCrossingInvalid = !ReadOne(joined, 0, extent, declared, extent < total ? Slice(parts, 0, extent) : parts).IsValid;
+                isCrossingInvalid = !ReadOne(joined, 0, extent, declared, extent < total ? new PartRun(parts).Slice(0, extent) : parts).IsValid;
             }
 
             ClearSaved();
@@ -847,7 +847,7 @@ internal sealed class WmaPacketReader
             bool isOpen = declared == p.BlockAlignment * 8 && _savedBits > declared && _reader is ProFrameReader && _probe is ProFrameReader;
             if (!isOpen)
             {
-                ReadOne(joined, 0, declared, declared, Slice(_saved, 0, declared));
+                ReadOne(joined, 0, declared, declared, new PartRun(_saved).Slice(0, declared));
                 isRead = true;
             }
             else
@@ -858,7 +858,7 @@ internal sealed class WmaPacketReader
                 // Bits that end inside the frame leave it unfinished, as a frame cut in any other way.
                 if (probe.Read(joined, 0, _savedBits, declared, _trace).Fault != (int)ProFault.NeedsMoreBits)
                 {
-                    ReadOne(joined, 0, _savedBits, declared, [], _saved);
+                    ReadOne(joined, 0, _savedBits, declared, [], new PartRun(_saved));
                     isRead = true;
                 }
 
@@ -899,7 +899,7 @@ internal sealed class WmaPacketReader
 
         byte[] buffer = new byte[((total + 7) / 8) + 8];
         BitCopy.Copy(_savedBuffer, 0, buffer, 0, total);
-        var parts = new List<FramePart>(_saved);
+        var run = new PartRun([.. _saved]);
         var joined = new Bits(buffer, total);
         int position = 0;
         int unfinished = 0;
@@ -915,7 +915,7 @@ internal sealed class WmaPacketReader
                 break;
             }
 
-            FrameOutcome result = ReadOne(joined, position, total, 0, [], parts, position);
+            FrameOutcome result = ReadOne(joined, position, total, 0, [], run, position);
             position += Math.Max(result.Bits, 1);
             if (!result.IsValid)
             {
@@ -989,11 +989,12 @@ internal sealed class WmaPacketReader
             }
 
             var joined = new Bits(buffer, total);
+            var run = new PartRun(parts);
             int position = 0;
             while (position < total)
             {
                 _context.CancellationToken.ThrowIfCancellationRequested();
-                FrameOutcome result = ReadOne(joined, position, total, 0, [], parts, position);
+                FrameOutcome result = ReadOne(joined, position, total, 0, [], run, position);
                 position += Math.Max(result.Bits, 1);
                 if (!result.IsValid)
                 {
@@ -1132,6 +1133,7 @@ internal sealed class WmaPacketReader
         }
 
         var parts = new List<FramePart>(_saved);
+        var run = new PartRun(parts);
         var joined = new Bits(_savedBuffer, total);
         bool isRunDeclared = _isSavedDeclared;
         int position = isLostStart ? Math.Min(_lastOff, total) : 0;
@@ -1151,7 +1153,7 @@ internal sealed class WmaPacketReader
             bool isInHeaderCall = isFirst && isHeaderCall;
             _isFirstOfRun = isInHeaderCall;
             _isDeclaredStart = isFirst ? isRunDeclared && !isLostStart : isPreviousValid;
-            FrameOutcome result = ReadOne(joined, position, total, 0, [], parts, position, isFirst && isLostStart);
+            FrameOutcome result = ReadOne(joined, position, total, 0, [], run, position, isFirst && isLostStart);
             _isDeclaredStart = false;
             isPreviousValid = result.IsValid;
             isFirst = false;
@@ -1418,10 +1420,10 @@ internal sealed class WmaPacketReader
     }
 
     // Reads one frame whose bits are parts, one after another, and records it. startPacket is the packet the frame is listed under. For
-    // frames read from a joined buffer of several frames, source holds the parts of the whole buffer and the frame starts at position. A frame
+    // frames read from a joined buffer of several frames, run holds the parts of the whole buffer and the frame starts at position. A frame
     // past FrameLimit is read and counted but not recorded. isLost: the bits are the end of a frame whose start was lost; they are read as a
     // frame, as a decoder does, but they start at no declared frame start, so they are no frame of the list and count nothing.
-    private FrameOutcome ReadOne(Bits bits, int start, int limit, int declared, IReadOnlyList<FramePart> parts, List<FramePart>? source = null, int position = 0, bool isLost = false)
+    private FrameOutcome ReadOne(Bits bits, int start, int limit, int declared, IReadOnlyList<FramePart> parts, PartRun? run = null, int position = 0, bool isLost = false)
     {
         FrameOutcome result = _reader.Read(bits, start, limit, declared, _trace);
         if (isLost)
@@ -1435,9 +1437,9 @@ internal sealed class WmaPacketReader
         long number = _frameNumber++;
         _lastFrameNumber = number;
         bool isRecorded = number < FrameLimit;
-        if (source is not null)
+        if (run is not null)
         {
-            parts = Slice(source, position, Math.Max(result.Bits, 1));
+            parts = run.Slice(position, Math.Max(result.Bits, 1));
         }
 
         int index = (int)Math.Min(number, int.MaxValue);
@@ -1506,30 +1508,43 @@ internal sealed class WmaPacketReader
 
     public static double RateOf(long bits, IStreamParameters p) => bits * (p.SampleRate / 1000.0) / p.FrameLength;
 
-    private static List<FramePart> Slice(List<FramePart> source, int from, int bits)
+    // The parts that hold a run's bits, sliced frame by frame. A run can have tens of thousands of parts and more frames than parts, so the part a slice begins in is kept:
+    // each slice begins at or after the one before.
+    private sealed class PartRun(List<FramePart> parts)
     {
-        var result = new List<FramePart>(2);
-        int position = 0;
-        int to = from + bits;
-        foreach (FramePart part in source)
+        private int _part;
+        private int _partStart;
+
+        public List<FramePart> Slice(int from, int bits)
         {
-            int partEnd = position + part.Bits;
-            int a = Math.Max(from, position);
-            int b = Math.Min(to, partEnd);
-            if (b > a)
+            while (_part < parts.Count && _partStart + parts[_part].Bits <= from)
             {
-                result.Add(new FramePart(part.Packet, part.StartBit + (a - position), b - a));
+                _partStart += parts[_part++].Bits;
             }
 
-            position = partEnd;
-        }
+            var result = new List<FramePart>(2);
+            int to = from + bits;
+            int position = _partStart;
+            for (int i = _part; i < parts.Count && position < to; i++)
+            {
+                FramePart part = parts[i];
+                int a = Math.Max(from, position);
+                int b = Math.Min(to, position + part.Bits);
+                if (b > a)
+                {
+                    result.Add(new FramePart(part.Packet, part.StartBit + (a - position), b - a));
+                }
 
-        if (result.Count == 0 && source.Count > 0)
-        {
-            result.Add(new FramePart(source[^1].Packet, source[^1].StartBit, 0));
-        }
+                position += part.Bits;
+            }
 
-        return result;
+            if (result.Count == 0 && parts.Count > 0)
+            {
+                result.Add(new FramePart(parts[^1].Packet, parts[^1].StartBit, 0));
+            }
+
+            return result;
+        }
     }
 
     // The samples a decoder outputs for a Lossless frame.
