@@ -132,6 +132,9 @@ internal sealed class UsacFrameDecoder : IFrameDecoder
 
     // UsacDecoder.ForComparison.
     public bool ForComparison { get; init; }
+
+    // UsacDecoder.FillsWithoutSigns.
+    public bool FillsWithoutSigns { get; init; }
     private IPcmSink? _sink;
     private int _esbrUnits;
     private long _firstEsbrOffset;
@@ -1648,7 +1651,7 @@ internal sealed class UsacFrameDecoder : IFrameDecoder
                             if (fills)
                             {
                                 seed = unchecked((seed * 69069) + 5);
-                                spectrum[baseIndex + k] = (seed & 0x10000) != 0 ? -fill : fill;
+                                spectrum[baseIndex + k] = !FillsWithoutSigns && (seed & 0x10000) != 0 ? -fill : fill;
                             }
 
                             continue;
