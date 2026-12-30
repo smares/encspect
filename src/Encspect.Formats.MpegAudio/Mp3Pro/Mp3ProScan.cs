@@ -85,8 +85,6 @@ internal struct SbrRecord
     // What the frame's own element decided before the gate: a gated stream's records read as off, and its findings keep these.
     public SbrReason FindingReason;
 
-    public SbrDecision FindingDecision;
-
     public SbrNoElement NoElement;
 
     public bool IsMono;
@@ -1021,7 +1019,6 @@ internal sealed class Mp3ProScan(int coreRate)
         {
             SbrRecord record = Records[i];
             record.FindingReason = record.Reason;
-            record.FindingDecision = record.Decision;
             if (record.Reason == SbrReason.ReadFailed)
             {
                 Tally.Unread++;

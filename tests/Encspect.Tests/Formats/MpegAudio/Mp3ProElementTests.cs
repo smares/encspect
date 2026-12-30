@@ -190,6 +190,10 @@ public class Mp3ProElementTests
 
         Finding finding = Assert.Single(report.Findings, f => f.Code == "mpeg-audio.mp3pro-border-mismatch");
         Assert.Equal("SBR Element", finding.Node!.Name);
+
+        // The message counts both frames, so it says what happens to each kind, not to the first.
+        Assert.Contains("coded across time the frame is lost", finding.Message, StringComparison.Ordinal);
+        Assert.Contains("it is stretched to the previous border", finding.Message, StringComparison.Ordinal);
         Node statistics = Assert.Single(Descendants(report.Root), n => n.Name == "SBR" && n.Children.Count > 0);
         Node decisions = Child(statistics, "SBR Decisions");
         Assert.StartsWith("1 frame ", Child(decisions, "Re-bordered").Value?.ToString());

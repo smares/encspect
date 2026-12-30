@@ -507,7 +507,7 @@ public sealed partial class MpegAudioParser
             if ((r.Flags & SbrFlags.BorderMismatch) != 0)
             {
                 state.Findings.Add(Severity.Warning, "mpeg-audio.mp3pro-border-mismatch", Node(), count =>
-                    $"{Frames(count, "has", "have")} a first envelope that starts at another time slot than where the previous frame ended, the first at {state.Findings.At(where)}; {(record.FindingDecision == SbrDecision.Lost ? "a first envelope coded across time cannot be stretched, so the frame is lost" : "the first envelope is stretched to the previous border and its levels raised")}.");
+                    $"{Frames(count, "has", "have")} a first envelope that starts at another time slot than where the previous frame ended, the first at {state.Findings.At(where)}. Where that envelope is coded across time the frame is lost; where it is coded across frequency it is stretched to the previous border and its levels raised, or, if it ends at or before that border, decoded as read.");
             }
 
             if ((r.Flags & SbrFlags.Overlaps) != 0)
