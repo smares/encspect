@@ -336,6 +336,23 @@ public class OggTests
         Assert.DoesNotContain(report.Findings, f => f.Code == "ogg.bos-missing" && f.Message.Contains("start again", StringComparison.Ordinal));
     }
 
+    [Fact]
+    public void AStreamWhoseCodecIsUnknownDoesNotStartAgain()
+    {
+        var builder = new OggBuilder();
+        for (int i = 0; i < 10; i++)
+        {
+            builder.Page(7, i * 160, (byte)(i == 0 ? 2 : 0), [(byte)i]);
+        }
+
+        List<byte[]> pages = SplitPages(builder.Bytes);
+        byte[] file = [.. pages.SelectMany(p => p), .. pages.Skip(2).Take(3).SelectMany(p => Patched(p, 6, 100))];
+
+        Report report = Analyzer.CreateDefault().Analyze("x.ogg", new MemoryStream(file));
+
+        Assert.Single(report.Root.Children.Single().Children, c => c.Name == "Logical Stream");
+    }
+
     private static readonly AnalysisOptions Measure = new() { Decoding = new DecodeOptions { Measure = new MeasureOptions { Include = MeasurementSets.All } } };
 
     // Pages of one packet each, sequence numbers from 0 and granule positions 160 apart, under one serial number.
