@@ -60,7 +60,8 @@ internal sealed class FrameDecoder : IFrameDecoder
     private byte[] _stream = [];
     private int[] _held = [];
     private int _heldStride;
-    private int _heldDone;
+    // The samples of each channel the current pass of DecodeBody has decoded, in whole chunks.
+    private int _decoded;
     private float[] _floats = [];
     private long _checked;
     private long _failed;
@@ -232,11 +233,10 @@ internal sealed class FrameDecoder : IFrameDecoder
 
     // A frame that is not retried (any other width, or 24-bit audio once the file is in interim mode): the samples are held until the CRC is known, so that
     // the measurements leave out those of a frame whose CRC fails. A frame whose coded data does not read gives the samples decoded before that point, as
-    // when they were written chunk by chunk.
+    // when they were written chunk by chunk; its CRC cannot be compared, so the measurements leave them out too (docs/design/damaged-units.md).
     private uint DecodeHeldOnce(in CodedFrame frame, int blocks, Mode mode, int at, int length, uint stored)
     {
         _heldStride = blocks;
-        _heldDone = 0;
         if (_held.Length < _channels * blocks)
         {
             _held = new int[_channels * blocks];
@@ -249,7 +249,8 @@ internal sealed class FrameDecoder : IFrameDecoder
         }
         catch (Exception ex) when (ex is InvalidDataException or EndOfStreamException)
         {
-            Release(frame, _heldDone);
+            LeaveOutUnchecked(frame);
+            Release(frame, _decoded);
             throw;
         }
 
@@ -273,6 +274,7 @@ internal sealed class FrameDecoder : IFrameDecoder
         }
         catch (Exception ex) when (ex is InvalidDataException or EndOfStreamException)
         {
+            LeaveOutUnchecked(frame);
             DecodeBody(frame, blocks, mode, at, length, Output.Sink);
             throw;
         }
@@ -338,6 +340,9 @@ internal sealed class FrameDecoder : IFrameDecoder
         LeaveInterim();
         return interim;
     }
+
+    // What was decoded of a frame that did not read to its end, before it is written.
+    private void LeaveOutUnchecked(in CodedFrame frame) => _context.WithholdFromMeasurements(frame.FirstSample, _decoded, WithholdReason.DamagedData);
 
     private void LeaveInterim()
     {
@@ -413,6 +418,7 @@ internal sealed class FrameDecoder : IFrameDecoder
             _range.Begin(_stream, length, at);
         }
 
+        _decoded = 0;
         int codedChannels = mode == Mode.BothSilent ? 0 : mode == Mode.PseudoStereo ? 1 : _channels;
         long perSample = (DecodeWork.ForSample(_bits / 8) * _channels) + (codedChannels * (RangeUnits + PredictorUnits + _taps));
         uint crc = Crc32.Initial;
@@ -430,13 +436,13 @@ internal sealed class FrameDecoder : IFrameDecoder
                 {
                     _samples.AsSpan(c * Chunk, n).CopyTo(_held.AsSpan((c * _heldStride) + done, n));
                 }
-
-                _heldDone = done + n;
             }
             else if (output == Output.Sink)
             {
                 WriteChunk(frame, done, n);
             }
+
+            _decoded = done + n;
         }
 
         return Crc32.Finish(crc) >> 1;

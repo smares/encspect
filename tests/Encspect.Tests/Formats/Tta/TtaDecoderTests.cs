@@ -268,6 +268,28 @@ public class TtaDecoderTests
         Assert.NotEmpty(file);
     }
 
+    // The CRC-32 holds over what is left, so only the decoder sees that the frame is not whole: the chunk read before the codes end is written and not measured.
+    [Theory]
+    [InlineData(1L << 23)]
+    [InlineData(0L)]
+    public void WhatIsReadOfAFrameWhoseCodesEndEarlyIsWithheld(long maxHeld)
+    {
+        int[][] samples = Signal("noise", 2, 16, 8000);
+        (_, List<byte[]> frames) = TtaEncoder.Encode(8000, 16, samples);
+        byte[] cut = [.. frames[0][..^404], 0, 0, 0, 0];
+        BinaryPrimitives.WriteUInt32LittleEndian(cut.AsSpan(cut.Length - 4), Crc32.Of(cut.AsSpan(0, cut.Length - 4)));
+        byte[] file = Unpooled.Join([TtaBuilder.Header(8000, 2, 16, 8000), TtaBuilder.Table([(uint)cut.Length]), cut]);
+        var analyzer = new Analyzer(DefaultParsers.Tags, DefaultParsers.Formats, DefaultParsers.Codecs, [new TtaDecoder(maxHeld)]);
+        var sink = new CollectingSink();
+
+        Report report = analyzer.Analyze("test.tta", new MemoryStream(file), new AnalysisOptions { Decoding = new DecodeOptions { Output = sink.Declare, Measure = new MeasureOptions() } });
+
+        Assert.Single(report.Findings, f => f.Code == "decode.frame-invalid");
+        Assert.Equal(samples[1][..4096], sink.Channels[1]);
+        StreamMeasurements m = report.Streams[0].Measurements!;
+        Assert.Equal((0, 4096, 4096), (m.Samples, m.WithheldSamples, m.WithheldByReason[WithholdReason.DamagedData]));
+    }
+
     [Fact]
     public void BytesAfterAFramesCodesAreReportedAndTheSamplesStillDecode()
     {

@@ -79,6 +79,20 @@ public class FlacDamagedUnitsTests
     }
 
     // The last 2 bytes of every frame, which hold its checksum, changed: every frame fails, and nothing is measured.
+    // The last byte of the file is one of the last frame's CRC-16: every sample of the frame reads, and nothing can vouch for it.
+    [Fact]
+    public void ACutFrameIsWrittenAndWithheld()
+    {
+        const string Name = "flac/external-ffmpeg-16-in-24-mid-side-b512.flac";
+        byte[] file = File.ReadAllBytes(Path.Combine(Fixtures.FixtureDirectory, Name));
+
+        Report report = Analyze(Name, file[..^1]);
+
+        Assert.Single(report.Findings, f => f.Code == "flac.frame-cut");
+        StreamMeasurements m = report.Streams[0].Measurements!;
+        Assert.Equal((132096L, 204L, 204L), (m.Samples, m.WithheldSamples, m.WithheldByReason[WithholdReason.DamagedData]));
+    }
+
     [Fact]
     public void AStreamWhereEveryFrameFailsMeasuresNothingWithoutAnError()
     {
