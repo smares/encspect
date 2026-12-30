@@ -722,6 +722,17 @@ class CompanionStreamTests(unittest.TestCase):
         self.assertTrue(check("44100 Hz", "44,100 Hz", {"separators": True}))
         self.assertTrue(check("44100 Hz", "44,100 Hz", {"renamedTexts": change["renamedTexts"]}))
 
+    def test_a_listed_node_may_gain_its_unit_only(self):
+        def check(name, new, change={"addedUnits": {"Size": "bytes"}}):
+            old, new = [report([{**node(name), "value": 515}])], [report([{**node(name), **new}])]
+            return golden_additions.check_golden(old, golden_additions.with_old_texts(old, new, change), {})
+
+        self.assertEqual(check("Size", {"value": 515, "unit": "bytes"}), [])
+        self.assertTrue(check("Size", {"value": 516, "unit": "bytes"}))
+        self.assertTrue(check("Size", {"value": 515, "unit": "bits"}))
+        self.assertTrue(check("Items", {"value": 515, "unit": "bytes"}))
+        self.assertTrue(check("Size", {"value": 515, "unit": "bytes"}, {"separators": True}))
+
 
 if __name__ == "__main__":
     unittest.main()

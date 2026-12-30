@@ -42,6 +42,7 @@ every child of that name. A change file:
 
 "separators": true lets a text gain thousands separators in its whole numbers of four digits or more, and "renamedTexts": {"Bits Per Sample": "Bits per Sample"}
 requires every text with those words, wherever in the golden it stands, to have the new ones; both hold for all three kinds of golden, and the rest of the text must be the same.
+"addedUnits": {"Tag Size": "bytes"} lets a node of that name gain that unit where it had none.
 
 A decode golden (*.decode.json, the JSON object {"verification": ..., "findings": ...} or {"streams": [...]} that the decoder fixture tests write) is compared the same way,
 with {"scope": "decode", "fields": ["decodedSamples", "decoding"]} under "changed" (the fields may differ wherever they occur, and may be only in the new golden or only in the old one; "goldens" names the files) and
@@ -615,6 +616,8 @@ def with_old_texts(old, new, change):
     """The new golden with the old text wherever the new one is the old one with the renamed words and with thousands separators added, and nothing else.
     A text that still holds an old word is a problem of its own: it stays as it is, with a mark, and so differs."""
     if isinstance(old, dict) and isinstance(new, dict):
+        if "unit" in new and "unit" not in old and change.get("addedUnits", {}).get(new.get("name")) == new["unit"]:
+            new = {key: value for key, value in new.items() if key != "unit"}
         return {key: with_old_texts(old[key], value, change) if key in old else value for key, value in new.items()}
     if isinstance(old, list) and isinstance(new, list) and len(old) == len(new):
         return [with_old_texts(before, after, change) for before, after in zip(old, new)]
