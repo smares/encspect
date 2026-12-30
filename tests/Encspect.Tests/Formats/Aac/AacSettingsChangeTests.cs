@@ -72,6 +72,17 @@ public class AacSettingsChangeTests
         Assert.Equal((0, 4_000_000, 100L, 4_000_100L), (held.Frame.Length, held.ReleasedBytes, held.Frame.FileStart, held.Frame.FileEnd));
     }
 
+    [Fact]
+    public void AUnitInSeveralPlacesKeepsThemWhileItWaits()
+    {
+        var ahead = new SettingsAhead();
+        ByteRange[] ranges = [new(100, 4), new(200, 4)];
+
+        ahead.Hold(new DecodeFeed.Held(new MappedBytes(new byte[8], ranges), "Access Unit", null, 0, false, false, false, null), []);
+
+        Assert.Equal(ranges, Assert.Single(ahead.Take(true)).Unit.Node?.Ranges);
+    }
+
     // 5.1 and 7.1 have up to 12 slots of values a unit: the wait takes as many of their units as of stereo's.
     [Fact]
     public void UnitsOfManyChannelsWaitAsLongAsUnitsOfTwo()

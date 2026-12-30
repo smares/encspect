@@ -95,8 +95,11 @@ internal sealed class SettingsAhead
         _records.Add(packed);
         _bytes += packed?.Length ?? 0;
         MappedBytes frame = unit.Frame;
+        IReadOnlyList<ByteRange> ranges = frame.FileRanges();
         _units.Add(unit with
         {
+            // A finding about a unit whose bytes lie in several places names each, which its released bytes can no longer say.
+            Node = unit.Node ?? (ranges.Count > 1 ? new Node(unit.NodeName, frame.FileStart, frame.FileEnd - frame.FileStart) { Ranges = ranges } : null),
             Frame = MappedBytes.Opaque(ReadOnlyMemory<byte>.Empty, frame.FileStart, frame.FileEnd),
             FailsChecksum = unit.FailsChecksum || frame.FailsChecksum,
             ReleasedBytes = frame.Length,
