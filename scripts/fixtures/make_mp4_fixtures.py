@@ -1980,7 +1980,7 @@ def edition_2026():
     out.append(aac("edit-list-repeated", "An edit list with RepeatEdits (flag 1) and a tkhd duration of two runs of it: the track is as long as its repetitions, so the durations are not compared with the edits' sum.",
                    edits=[(length, 0)], edit_flags=1, presented=2 * length, crosscheck=SKIP_ALL))
     out.append(aac("tkhd-duration-indefinite", "A tkhd duration of all ones without an edit list and with an mdhd duration of all ones: allowed (ISO/IEC 14496-12 8.3.2.3), so nothing is said.",
-                   mdhd_duration=0xFFFFFFFF, presented=0xFFFFFFFF, crosscheck=SKIP_ALL))
+                   mdhd_duration=0xFFFFFFFF, presented=0xFFFFFFFF, crosscheck=skip_mediainfo("MediaInfo computes a track header duration from the media's duration of all ones.")))
     out.append(aac("tkhd-duration-indefinite-known", "A tkhd duration of all ones beside an edit list that does not repeat: ISO/IEC 14496-12 8.3.2.3 does not allow it, and the analyzer says so.",
                    [["mp4.tkhd-duration-indefinite", "indefinite duration"]], edits=[(length, 0)], presented=0xFFFFFFFF, crosscheck=skip_mediainfo("MediaInfo gives a tkhd duration of all ones as one unit more than its figure.")))
     out.append(aac("edit-list-single-dwell", "An edit list of one edit at a media rate of 0, which holds one moment: the Gapless node states no samples or padding for it.",
@@ -2102,7 +2102,8 @@ def fragment_continuing_elsewhere(lc, samples, url):
     return ("data-reference-continued", data, {
         "description": "A movie fragment whose first track fragment has its data in another file and whose second continues where that data ends: neither track's samples are read (ISO/IEC 14496-12 8.8.7.1, Table 6).",
         "length": len(data), "format": "MP4", "boxes": boxes_of(records, len(data)), "streams": [], "units": [], "fields": {},
-        "findings": [["mp4.samples-elsewhere", "continue from the data"], ["mp4.samples-elsewhere", "another file"]], "crosscheck": SKIP_ALL})
+        "findings": [["mp4.samples-elsewhere", "continue from the data"], ["mp4.samples-elsewhere", "another file"]],
+        "crosscheck": skip_mediainfo("MediaInfo lists both tracks, whose samples are not in this file.")})
 
 
 def unknown_versions():
@@ -2142,10 +2143,10 @@ def review_cases():
     stream_row = [stream("AAC LC", 44100, 2, "Stereo", 20 * 1024, vbr=True)]
     out = []
 
-    def one(name, description, findings, data, records, offsets, streams=stream_row, rows=None, fields=None):
+    def one(name, description, findings, data, records, offsets, streams=stream_row, rows=None, fields=None, crosscheck=SKIP_ALL):
         out.append((name, data, {
             "description": description, "length": len(data), "format": "MP4", "boxes": boxes_of(records, len(data)), "streams": streams,
-            "units": unit_list(offsets[0], samples, 10) if rows is None else rows, "fields": fields or {}, "findings": [list(f) for f in findings], "crosscheck": SKIP_ALL}))
+            "units": unit_list(offsets[0], samples, 10) if rows is None else rows, "fields": fields or {}, "findings": [list(f) for f in findings], "crosscheck": crosscheck}))
 
     def built(**options):
         return movie([Track(1, samples, 44100, 2, aac_entry(lc, 44100, 2), **options)])
@@ -2157,7 +2158,7 @@ def review_cases():
     moov = box("moov", b"", mvhd(1000, 0), trak, box("mvex", b"", fullbox("trex", 0, 0, u32(1) + u32(1) + u32(1024) + u32(0) + u32(0))))
     data, records = write([ftyp(b"cmfc", 0, (b"cmfc", b"iso6")), moov, box("!mof", packed), box("mdat", b"".join(samples)), box("!mof", packed), box("mdat", b"")])
     one("fragments-compressed", "A plain movie whose two fragments are compressed movie fragment boxes (!mof), which are not decompressed: no samples are read, and the analyzer says why.",
-        [["mp4.fragment-compressed", "2 movie fragments"]], data, records, None, streams=[], rows=[])
+        [["mp4.fragment-compressed", "2 movie fragments"]], data, records, None, streams=[], rows=[], crosscheck=skip_mediainfo("MediaInfo lists the movie's track, whose fragments are compressed."))
 
     data, records, offsets = built()
     deflate = zlib.compressobj(9, zlib.DEFLATED, -15)

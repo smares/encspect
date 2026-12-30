@@ -272,7 +272,9 @@
   "mp4box": false,
   "faad": null,
   "skip": {
-   "all": "a damaged or oddly built file, which tools read in their own ways"
-  }
+   "all": "a damaged or oddly built file, which tools read in their own ways",
+   "mediainfo": "MediaInfo lists both tracks, whose samples are not in this file."
+  },
+  "mediainfo": false
  }
 }

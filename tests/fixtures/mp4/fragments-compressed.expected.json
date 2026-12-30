@@ -153,7 +153,9 @@
   "mp4box": false,
   "faad": null,
   "skip": {
-   "all": "a damaged or oddly built file, which tools read in their own ways"
-  }
+   "all": "a damaged or oddly built file, which tools read in their own ways",
+   "mediainfo": "MediaInfo lists the movie's track, whose fragments are compressed."
+  },
+  "mediainfo": false
  }
 }

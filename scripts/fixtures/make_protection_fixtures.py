@@ -707,7 +707,8 @@ def corrupt():
     track = Track(1, ciphertext(20), 44100, 2, first_entry, more_entries=[other_entry], stsc_box=stsc([(1, 10, 1), (2, 10, 2)]), data_entries=urls)
     data, records, offsets = movie([track])
     out.append(("cenc-samples-elsewhere", data, manifest("A cenc track whose two sample descriptions use data references to two other files: no sample is read, and both references and the encryption are named.",
-                data, records, [], [], {}, [["mp4.samples-elsewhere", "data reference 2"], SAMPLES_ENCRYPTED], crosscheck=dict(skip_all, encryption={"ffprobe": None, "mediainfo": "Encrypted"}))))
+                data, records, [], [], {}, [["mp4.samples-elsewhere", "data reference 2"], SAMPLES_ENCRYPTED],
+                crosscheck=dict(skip_all, mediainfo=False, skip={**skip_all["skip"], "mediainfo": "MediaInfo lists the track, whose samples are not in this file."}))))
 
     variant("cenc-no-tenc", "A cenc sinf box without tenc: the track's default encryption is not stated, so its samples are taken as encrypted.",
             base(schm(b"cenc")), [["mp4.protected-entry-no-tenc", "has no tenc box"], SAMPLES_ENCRYPTED])

@@ -202,7 +202,9 @@
    "mediainfo": "Encrypted"
   },
   "skip": {
-   "all": "a damaged file, which tools read in their own ways"
-  }
+   "all": "a damaged file, which tools read in their own ways",
+   "mediainfo": "MediaInfo lists the track, whose samples are not in this file."
+  },
+  "mediainfo": false
  }
 }

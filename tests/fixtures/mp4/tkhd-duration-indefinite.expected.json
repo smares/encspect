@@ -217,7 +217,9 @@
   "mp4box": false,
   "faad": null,
   "skip": {
-   "all": "a damaged or oddly built file, which tools read in their own ways"
-  }
+   "all": "a damaged or oddly built file, which tools read in their own ways",
+   "mediainfo": "MediaInfo computes a track header duration from the media's duration of all ones."
+  },
+  "mediainfo": false
  }
 }
