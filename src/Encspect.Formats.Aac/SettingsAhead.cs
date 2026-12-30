@@ -6,9 +6,9 @@ namespace Encspect.Formats.Aac;
 // UsacConfig of an audio pre-roll element (ISO/IEC 23003-3). The units wait here until a statement says whether the settings are still those in force before the loss.
 internal sealed class SettingsAhead
 {
-    // The most units that wait, about twice what the longest repeat period seen in the test files takes, and the most bytes their values hold, packed (RecordPacking): a unit
-    // of stereo takes some KB and one of 7.1 some more, so the units reach their number before the bytes do.
-    internal const int MaxUnits = 128;
+    // The most units that wait: files state an xHE-AAC UsacConfig every 10 s (the ezcd-fdk and ezcd-iis test files every 214 units), which is 469 units at 48 kHz and 1,024 samples
+    // a unit. And the most bytes their values hold, packed (RecordPacking): a unit of stereo takes some KB and one of 7.1 some more, so the units reach their number first.
+    internal const int MaxUnits = 512;
     internal const int MaxBytes = 16 << 20;
 
     // In xHE-AAC, two units within this many of each other that do not read, while a statement is waited for, show that the configuration in force is not the stream's: a

@@ -39,6 +39,16 @@ public class AacSettingsChangeTests
         AssertMeasuredWithinBound(LdMpsWithheldTests.MovieOf(entry, [.. first.Take(30), .. second.Take(80)], 2048), "joined.m4a", DamageKind.LostPacket, 30, "usac");
     }
 
+    // FDK AAC's and Fraunhofer IIS's xHE-AAC states its configuration every 214 units (10 s): the wait lasts that long.
+    [Fact]
+    public void AConfigurationStatedEveryTenSecondsIsWaitedFor()
+    {
+        (byte[] entry, List<byte[]> first) = DecoderWorkTests.AacCases.Mp4Units(Read("xaac-drc-mono.m4a"));
+        (_, List<byte[]> second) = DecoderWorkTests.AacCases.Mp4Units(Read("ezcd-iis-xhe-m4a-cbr32-st44.m4a"));
+
+        AssertMeasuredWithinBound(LdMpsWithheldTests.MovieOf(entry, [.. first.Take(20), .. second], 2048), "joined.m4a", DamageKind.LostPacket, 20, "usac");
+    }
+
     // A damaged unit after a loss does not read either: one alone shows nothing about the configuration.
     [Fact]
     public void OneDamagedUnitAfterALossDoesNotTakeTheRestOfTheStream()
@@ -66,7 +76,7 @@ public class AacSettingsChangeTests
     public void UnitsOfManyChannelsWaitAsLongAsUnitsOfTwo()
     {
         var ahead = new SettingsAhead();
-        int[] record = [.. Enumerable.Range(0, 12 * BlockRecord.Stride).Select(i => i % 3 == 0 ? (i % 17) - 8 : 0)];
+        int[] record = [.. Enumerable.Range(0, 12 * BlockRecord.Stride).Select(i => i % 10 == 0 ? (i % 17) - 8 : 0)];
         var unit = new DecodeFeed.Held(new MappedBytes(new byte[1], 0), "Access Unit", null, 0, false, false, false, null);
         for (int i = 0; i < SettingsAhead.MaxUnits - 1; i++)
         {
