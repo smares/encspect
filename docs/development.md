@@ -207,6 +207,111 @@ One concept has one name in every format that has it ([CLAUDE.md](../CLAUDE.md#c
 - **Checksums.** "Verified X Checksums" counts the units whose stored checksum equals the one computed, and "Failed X Checksums" those that differ, listed only above 0; X is the unit ("Frame", "Block", "Header", "Page", "Substream"). AC-3, E-AC-3 and DTS list "Failed Frame Checksums" always and have no "Verified" companion, since their CRCs cover parts of a frame that differ by frame. "Stored X Checksums" (Monkey's Audio) counts the frames that store a checksum the parser does not compare; the decoder does.
 - **Block switching.** "Block Usage" is the category series and tally of the block or window type of each unit: Layer III's granules by long, start, short, stop and mixed, AAC's channel streams by only long, long start, eight short and long stop. "Block Sizes" groups them by the size of the transform, and Vorbis, whose long and short blocks carry no start and stop types, has "Block Sizes" only. AC-3's "Blocks With Block Switching" counts blocks with the flag and keeps its name.
 
+Function words are lowercase and yes/no names are one word (`NameRulesTests` holds both over every golden report). The names that changed for this, for the release notes; "CSV" marks a name that is also a column header of the CSV report:
+
+| Old name | New name | CSV |
+|---|---|---|
+| "16-Channel Presentation In" | "16-Channel Presentation in" |  |
+| "6-Channel Presentation In" | "6-Channel Presentation in" |  |
+| "8-Channel Presentation In" | "8-Channel Presentation in" |  |
+| "Average Bytes Per Second" | "Average Bytes per Second" |  |
+| "Average Time Per Frame" | "Average Time per Frame" |  |
+| "Bits Per Channel" | "Bits per Channel" |  |
+| "Bits Per Sample" | "Bits per Sample" |  |
+| "Bits Per Sample High Byte" | "Bits per Sample High Byte" |  |
+| "Bits Per Sample Low Byte" | "Bits per Sample Low Byte" |  |
+| "Blocks Per Frame" | "Blocks per Frame" |  |
+| "Blocks With Block Switching" | "Blocks with Block Switching" |  |
+| "Blocks With Coupling" | "Blocks with Coupling" |  |
+| "Blocks With Delta Bit Allocation" | "Blocks with Delta Bit Allocation" |  |
+| "Blocks With Dynamic Range Gain" | "Blocks with Dynamic Range Gain" |  |
+| "Blocks With Rematrixing" | "Blocks with Rematrixing" |  |
+| "Blocks With Spectral Extension" | "Blocks with Spectral Extension" |  |
+| "Bytes Per Audio Packet" | "Bytes per Audio Packet" |  |
+| "Bytes Per Frame" | "Bytes per Frame" |  |
+| "Bytes Per Packet" | "Bytes per Packet" |  |
+| "Bytes Per Sample" | "Bytes per Sample" |  |
+| "Channels In Layout" | "Channels in Layout" |  |
+| "Channels With Wasted Bits" | "Channels with Wasted Bits" |  |
+| "Container Bits Per Sample" | "Container Bits per Sample" |  |
+| "Default Per Sample IV Size" | "Default per Sample IV Size" |  |
+| "Depends On DRC Set" | "Depends on DRC Set" |  |
+| "Depends On ES ID" | "Depends on ES ID" |  |
+| "Dots Per Inch" | "Dots per Inch" |  |
+| "Downmix Gain To 2 Channels" | "Downmix Gain to 2 Channels" |  |
+| "Downmix Gain To 5 Channels" | "Downmix Gain to 5 Channels" |  |
+| "End Of Stream Marker" | "End of Stream Marker" |  |
+| "Frames Per Audio Packet" | "Frames per Audio Packet" |  |
+| "Frames Per Block" | "Frames per Block" |  |
+| "Frames Per Packet" | "Frames per Packet" |  |
+| "Frames Per TOC Entry" | "Frames per TOC Entry" |  |
+| "Frames With Auxiliary Data" | "Frames with Auxiliary Data" |  |
+| "Frames With Compression Gain" | "Frames with Compression Gain" |  |
+| "Frames With Dynamic Range Coefficients" | "Frames with Dynamic Range Coefficients" |  |
+| "Frames With Dynamic Range Gain" | "Frames with Dynamic Range Gain" |  |
+| "Frames With Extension" | "Frames with Extension" |  |
+| "Frames With Extension Type A" | "Frames with Extension Type A" |  |
+| "Frames With Object Audio" | "Frames with Object Audio" |  |
+| "Frames With Redundancy" | "Frames with Redundancy" |  |
+| "Frames With Time Stamps" | "Frames with Time Stamps" |  |
+| "Frames With an Extension" | "Frames with an Extension" |  |
+| "Frames Without Data" | "Frames without Data" |  |
+| "Frames past the Last Entry" | "Frames Past the Last Entry" |  |
+| "Has LPC Flags" | "HasLpcFlags" |  |
+| "Has Length Prefix" | "HasLengthPrefix" |  |
+| "Has More Frames" | "HasMoreFrames" |  |
+| "Has Multichannel Filter" | "HasMultichannelFilter" |  |
+| "Has Object Audio" | "HasObjectAudio" | yes |
+| "Has Only 16-Bit Values" | "HasOnly16BitValues" |  |
+| "Has Only 24-Bit Values" | "HasOnly24BitValues" |  |
+| "Has Postprocessing Transform" | "HasPostprocessingTransform" |  |
+| "Has Recursive Filter" | "HasRecursiveFilter" |  |
+| "Has Residual LSPs" | "HasResidualLsps" |  |
+| "Has Sample Count" | "HasSampleCount" |  |
+| "Has Seekable Frame in Packet" | "HasSeekableFrameInPacket" |  |
+| "Inter-Channel Coherence From (Hz)" | "Inter-Channel Coherence from (Hz)" | yes |
+| "Is Lossless" | "IsLossless" |  |
+| "Is Protected" | "IsProtected" | yes |
+| "Is Raw PCM Subframe" | "IsRawPcmSubframe" |  |
+| "Is Seekable Subframe" | "IsSeekableSubframe" |  |
+| "Is Speech" | "IsSpeech" |  |
+| "Is Spliced" | "IsSpliced" |  |
+| "Is Verified" | "IsVerified" | yes |
+| "MD5 Signature" | "MD5 Checksum" |  |
+| "Patches With Patch Field" | "Patches with Patch Field" |  |
+| "Replicated Bands From (Hz)" | "Replicated Bands from (Hz)" | yes |
+| "Rice With 5-Bit Parameters" | "Rice with 5-Bit Parameters" |  |
+| "Samples Per Block" | "Samples per Block" |  |
+| "Samples Per Chunk" | "Samples per Chunk" |  |
+| "Samples Per Packet" | "Samples per Packet" |  |
+| "Samples Per Second" | "Samples per Second" |  |
+| "Subframes With Block Switching" | "Subframes with Block Switching" |  |
+| "Subframes With Wasted Bits" | "Subframes with Wasted Bits" |  |
+| "Substreams Without Checksums" | "Substreams without Checksums" |  |
+| "Units With DRC Gain" | "Units with DRC Gain" |  |
+| "Uses Arithmetic Coding" | "UsesArithmeticCoding" |  |
+| "Uses Bit Reservoir" | "UsesBitReservoir" |  |
+| "Uses Denoise Tilt Correction" | "UsesDenoiseTiltCorrection" |  |
+| "Uses Dynamic Range Compression" | "UsesDynamicRangeCompression" |  |
+| "Uses Exponent VLC" | "UsesExponentVlc" |  |
+| "Uses Mid/Side Stereo" | "UsesMidSideStereo" |  |
+| "Uses Noise Substitution" | "UsesNoiseSubstitution" |  |
+| "Uses Postfilter" | "UsesPostfilter" |  |
+| "Uses Variable Block Length" | "UsesVariableBlockLength" |  |
+| "Valid Bits Per Sample" | "Valid Bits per Sample" |  |
+| "Mid/Side" (entry of "Subband Stereo Coding") | "Mid/side stereo" | |
+| "Left/Right" (entry of "Subband Stereo Coding") | "Left/right stereo" | |
+
+"Is LastFrame" (TAK) keeps the spelling of `takStream.pas`, and "Extension Type A" and "Downmix A Level" keep the letter A of their specification.
+
+## Numbers in text
+
+A number from 1,000 on has a thousands separator, a comma, in what a person reads: the text report, the GUI, findings, and the text of values. A finding's text is the same in the text report and in JSON.
+
+- Plain: JSON's and CSV's own numbers, byte offsets and positions, IDs, codes, checksums, version numbers, years and dates, settings of encoders, the contents of tags, numbers in a list of values and numbers in a quoted name.
+- `Counts.Number` is the one form (`Counts.Of`, `Bytes` and `Bits` use it). A `NodeValue` with a unit is written with separators and one without is plain; `NodeValue.Count` marks a unitless count and `NodeValue.Offset` a byte offset.
+- `SeparatorRulesTests` holds it over every golden report, with the forms and names that stay plain and why. Tests and cross-checks that read a number back take the separators out first (`Fixtures.Plain`, `mediainfo_tool.plain`).
+
 ## NativeAOT
 
 The CLI is released as a NativeAOT executable on all six platforms, and on the three x64 ones in two builds (below). The GUI is NativeAOT too, in one build per platform, with its native libraries beside it (see "The GUI" below).
