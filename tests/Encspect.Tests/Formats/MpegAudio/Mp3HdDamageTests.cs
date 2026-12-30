@@ -213,6 +213,22 @@ public class Mp3HdDamageTests(ITestOutputHelper output)
     }
 
     // A zeroed stretch has no checks: all the frames without one before the failed check are suspect, not only the last.
+    // The first audio frame of a VBR encode turned into bytes that are no frame: neither the table's places nor the distance then give the frames after it a number,
+    // so only the search over the granule checks can.
+    [Fact]
+    public void Frames_that_no_place_or_distance_numbers_are_found_by_their_checks()
+    {
+        byte[] file = File.ReadAllBytes(Path.Combine(Fixtures.FixtureDirectory, "mpeg-audio", "mp3hd", "external-mp3hd-chord-st48-vbr2.mp3"));
+        Node[] frames = Analyzer.CreateDefault().Analyze("intact.mp3", new MemoryStream(file)).Root.Children.Single(n => n.Name == "MPEG Audio").Children.Where(n => n.Name == "Frame").ToArray();
+        byte[] damaged = [.. file[..(int)frames[0].Offset], .. Enumerable.Repeat((byte)0x55, 10), .. file[(int)frames[1].Offset..]];
+
+        Report report = Analyzer.CreateDefault().Analyze("damaged.mp3", new MemoryStream(damaged));
+
+        Assert.Contains(report.Findings, f => f.Code == "mp3hd.frames-renumbered");
+        Assert.DoesNotContain(report.Findings, f => f.Code == "mp3hd.not-decoded");
+        Assert.StartsWith("mp3HD", Assert.Single(report.Streams).Codec, StringComparison.Ordinal);
+    }
+
     [Fact]
     public void The_whole_run_without_a_check_before_a_failed_one_is_suspect()
     {

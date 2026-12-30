@@ -36,7 +36,7 @@ public sealed partial class MpegAudioParser
         public List<int> Audio { get; init; } = [];
 
         // The first of them that is there.
-        public int HeadFrame => Audio.Find(i => i >= 0);
+        public int HeadFrame => Audio.FindIndex(i => i >= 0) is var at and >= 0 ? Audio[at] : FirstFrame;
 
         public Node? SizeNode { get; set; }
 
@@ -249,14 +249,18 @@ public sealed partial class MpegAudioParser
         var audio = new List<int>();
         var run = new List<int>();
         bool isAfterGap = false;
+        // The number after the last frame that has one, carried along so that no run walks back over the lost ones.
+        int known = 0;
+        int read = 0;
         foreach ((int i, bool followsGap) in StreamAudioFrames(state, first))
         {
+            state.CheckCancellation(read++);
             // Also a gap before the first run, after the information frame: the frames lost there have their numbers.
             if (followsGap)
             {
                 if (run.Count > 0)
                 {
-                    PlaceRun(state, first, table, audio, run, isAfterGap);
+                    PlaceRun(state, first, table, audio, run, isAfterGap, ref known);
                     run.Clear();
                 }
 
@@ -268,7 +272,7 @@ public sealed partial class MpegAudioParser
 
         if (run.Count > 0)
         {
-            PlaceRun(state, first, table, audio, run, isAfterGap);
+            PlaceRun(state, first, table, audio, run, isAfterGap, ref known);
         }
 
         return audio;
@@ -276,12 +280,13 @@ public sealed partial class MpegAudioParser
 
     // Appends a run of frames without a break. After a break its number comes from a frame of the run that lies where the table has a group start, counted back;
     // else, where the stream has one bitrate, from the distance to the frame before the break. Where neither is there, the run's frames are lost.
-    private static void PlaceRun(StreamState state, int first, FrameAccessTable? table, List<int> audio, List<int> run, bool isAfterGap)
+    private static void PlaceRun(StreamState state, int first, FrameAccessTable? table, List<int> audio, List<int> run, bool isAfterGap, ref int known)
     {
         ChunkedList<Entry> frames = state.Build.Frames;
         if (!isAfterGap)
         {
             audio.AddRange(run);
+            known = audio.Count;
             return;
         }
 
@@ -306,7 +311,6 @@ public sealed partial class MpegAudioParser
         }
 
         // Counted from the last frame that has a number, or else from the information frame.
-        int known = audio.FindLastIndex(i => i >= 0) + 1;
         ref readonly Entry before = ref frames[known > 0 ? audio[known - 1] : first];
         long distance = frames[run[0]].Offset - before.End;
         if (number < 0)
@@ -336,6 +340,7 @@ public sealed partial class MpegAudioParser
         }
 
         audio.AddRange(run);
+        known = audio.Count;
     }
 
     // One reading of the lossless frames beside the MP3 frames at these numbers.
@@ -409,7 +414,8 @@ public sealed partial class MpegAudioParser
     // The last MP3 frame is cut, or frames are gone from the stream's end. A stream with a frame gone from its middle is not cut, which the numbers alone tell.
     private static bool IsCutStream(StreamState state, int first, Mp3HdData data, List<int> audio, long? frameCount)
     {
-        Entry last = state.Build.Frames[audio.FindLast(i => i >= 0)];
+        // Where no frame has a number yet, the stream's last frame says the same.
+        Entry last = state.Build.Frames[audio.FindLastIndex(i => i >= 0) is var at and >= 0 ? audio[at] : StreamAudioFrames(state, first).Last().Index];
         return last.IsTruncated || (frameCount is { } frames ? audio.Count < frames : data.Mp3Size > last.End - state.Build.Frames[first].Offset);
     }
 
@@ -422,21 +428,25 @@ public sealed partial class MpegAudioParser
             return;
         }
 
+        // The first reading gives no frame a number where bytes are lost before the first run and neither the table nor the distance says how many: the numbering below
+        // then searches for them.
         List<int> audio = AudioFramesOf(state, first, data.Table);
-        if (audio.TrueForAll(i => i < 0))
+        if (audio.Count == 0)
         {
             return;
         }
 
         Mp3HdPass pass = ReadPass(state, context, first, payload, data, audio, null);
         Mp3HdNumbers? numbers = NumberMp3HdFrames(state, first, data, isMp3SizeOff, audio, pass);
+        if ((numbers?.Audio ?? audio).TrueForAll(i => i < 0))
+        {
+            context.AddFinding(Severity.Info, "mp3hd.not-decoded",
+                "The mp3HD data cannot be placed beside the MP3 frames: after bytes that are not frames, neither the frame access table, the distance nor the granule checks give any frame its number. The file is analyzed as MP3.", layer);
+            return;
+        }
+
         if (numbers is not null)
         {
-            if (numbers.Audio.TrueForAll(i => i < 0))
-            {
-                return;
-            }
-
             if (!numbers.Audio.SequenceEqual(audio) || IsCutStream(state, first, data, audio, numbers.FrameCount) != pass.IsCut)
             {
                 pass = ReadPass(state, context, first, payload, data, numbers.Audio, numbers.FrameCount);
