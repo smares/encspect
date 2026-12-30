@@ -170,7 +170,22 @@ public class AacSettingsChangeTests
             ahead.Read(UnitReading.Whole);
         }
 
-        Assert.Equal(isDoubted, ahead.IsDoubted);
+        Assert.Equal(isDoubted, ahead.DoubtedFrom is not null);
+    }
+
+    // Units that do not read near the end of a file say nothing about those before units that read to their end.
+    [Fact]
+    public void UnitsBrokenAtTheEndDoNotCostTheUnitsSinceAnEarlierLoss()
+    {
+        (byte[] entry, List<byte[]> units) = DecoderWorkTests.AacCases.Mp4Units(Read("xaac-fd-mono.m4a"));
+        var random = new Random(1);
+        random.NextBytes(units[^5]);
+        random.NextBytes(units[^3]);
+        var bench = new DamageBench("late.m4a", LdMpsWithheldTests.MovieOf(entry, units, 1024), "usac");
+
+        DamageOutcome outcome = bench.Apply(new Damage(DamageKind.LostPacket, 8, 1));
+
+        Assert.InRange(outcome.LeftOut, 1024, 8 * 1024);
     }
 
     // Only that there is one matters to the wait.

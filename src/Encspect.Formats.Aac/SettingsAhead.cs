@@ -44,8 +44,12 @@ internal sealed class SettingsAhead
     private int? _broken;
     private int _whole;
 
-    // Whether the units that wait are in doubt by what they read as.
-    public bool IsDoubted { get; private set; }
+    // Whether units that did not read raised the doubt, and how many of the units that wait lie before the end of the last run that read to its end, which showed them right.
+    private bool _isDoubted;
+    private int _trusted;
+
+    // The first of the units that wait that is in doubt by what they read as, or null.
+    public int? DoubtedFrom => _isDoubted ? _trusted : null;
 
     public bool IsWaiting { get; private set; }
 
@@ -78,13 +82,14 @@ internal sealed class SettingsAhead
         _whole = reading == UnitReading.Whole ? _whole + 1 : 0;
         if (reading == UnitReading.Broken)
         {
-            IsDoubted |= _seen - _broken <= BrokenUnitDistance;
+            _isDoubted |= _seen - _broken <= BrokenUnitDistance;
             _broken = _seen;
         }
-        else if (IsDoubted && _whole >= WholeUnitsToTrust)
+        else if (_whole >= WholeUnitsToTrust)
         {
-            IsDoubted = false;
+            _isDoubted = false;
             _broken = null;
+            _trusted = _units.Count + 1;
         }
     }
 
@@ -113,12 +118,13 @@ internal sealed class SettingsAhead
         _units.Clear();
         _records.Clear();
         _bytes = 0;
+        _trusted = 0;
         if (ends)
         {
             IsWaiting = false;
             _broken = null;
             _whole = 0;
-            IsDoubted = false;
+            _isDoubted = false;
             _seen = 0;
         }
 

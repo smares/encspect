@@ -174,7 +174,7 @@ internal sealed class DecodeFeed
 
         if (_ahead.IsWaiting && _ahead.Ask(record) is { } differs)
         {
-            Release(differs);
+            Release(differs ? 0 : null);
         }
 
         if (_ahead.IsWaiting)
@@ -184,7 +184,7 @@ internal sealed class DecodeFeed
             if (_ahead.IsFull)
             {
                 // Units in doubt are handed over and the wait goes on: the doubt lasts until a statement, or until units that read to their end take it back.
-                Release(_ahead.IsDoubted, !_ahead.IsDoubted);
+                Release(_ahead.DoubtedFrom, _ahead.DoubtedFrom is null);
             }
 
             return;
@@ -198,14 +198,14 @@ internal sealed class DecodeFeed
         Forward(unit, record);
     }
 
-    // Hands over the units that waited. ends: nothing waits after them.
-    private void Release(bool isDoubted, bool ends = true)
+    // Hands over the units that waited, those from doubtedFrom on in doubt. ends: nothing waits after them.
+    private void Release(int? doubtedFrom, bool ends = true)
     {
-        foreach ((Held held, byte[]? packed) in _ahead.Take(ends))
+        foreach ((int at, (Held held, byte[]? packed)) in _ahead.Take(ends).Index())
         {
             // Unpacked one at a time.
             Held unit = held with { Record = packed is null ? null : RecordPacking.Unpack(packed) };
-            if (isDoubted && unit.Record is { } values)
+            if (at >= doubtedFrom && unit.Record is { } values)
             {
                 values[BlockRecord.BlockFlags] |= BlockRecord.BlockSettingsDoubted;
             }
@@ -349,8 +349,8 @@ internal sealed class DecodeFeed
             _pendingLost = 0;
         }
 
-        // Settings that are not stated again doubt nothing.
-        Release(_ahead.IsDoubted);
+        // Settings that are not stated again are in doubt only where units did not read.
+        Release(_ahead.DoubtedFrom);
         while (_held.Count > 0)
         {
             Give(_held.Dequeue());
