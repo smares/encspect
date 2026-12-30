@@ -119,6 +119,16 @@ public class WmaSampleAccountingTests
 
     // A Lossless stream damaged at its start: the frames after the loss are withheld until a seekable subframe, and the sum holds.
     // No committed fixture withholds a Lossless stream whole, so the declared-before-withheld order of LosslessFrameDecoder has no test of its own: this stream keeps measured blocks.
+    // The last frame writes its samples less its end trim; the positions left are trimmed, not lost.
+    [Fact]
+    public void ALosslessStreamsEndTrimIsNotCountedAsLost()
+    {
+        var (samples, written, withheld, lost, measured) = Account(File.ReadAllBytes(Path.Combine(Fixtures.FixtureDirectory, "asf", "external-windows-wma92lossless-stereo-44k-16-complexity100.wma")));
+
+        Assert.Equal((0L, 0L), (lost, measured));
+        Assert.Equal(samples, written + withheld);
+    }
+
     [Fact]
     public void ALosslessStreamDamagedAtItsStartAddsUp()
     {
