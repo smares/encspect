@@ -309,6 +309,33 @@ public class OggTests
         Assert.Equal(1, Streams([.. pages.Take(3), .. SplitPages(Numbered(10).Bytes).Skip(3).Select((p, i) => Renumbered(p, (uint)i + 1))]));
     }
 
+    // 200 streams in turn whose pages all go back and are never confirmed: each look ahead passes the 199 others, so the budget runs out long
+    // before the end, and the restart there is no longer looked for.
+    [Fact]
+    public void LookingAheadForARestartIsBoundedByTheSizeOfTheFile()
+    {
+        const int Count = 200;
+        var builder = new OggBuilder();
+        for (int round = 0; round < 40; round++)
+        {
+            for (uint serial = 1; serial <= Count; serial++)
+            {
+                byte[] page = new OggBuilder().Page(serial, round == 0 ? 1000 : 0, (byte)(round == 0 ? 2 : 0), "CELT    "u8.ToArray()).Bytes;
+                builder.Raw(Renumbered(page, round == 0 ? 100 : (uint)(50 - round)));
+            }
+        }
+
+        byte[] restart = new OggBuilder().Page(1, 160, 0, new byte[100]).Page(1, 320, 0, new byte[100]).Bytes;
+        foreach ((byte[] page, int i) in SplitPages(restart).Select((p, i) => (p, i)))
+        {
+            builder.Raw(Renumbered(page, (uint)(i + 2)));
+        }
+
+        Report report = Analyzer.CreateDefault().Analyze("x.ogg", new MemoryStream(builder.Bytes));
+
+        Assert.DoesNotContain(report.Findings, f => f.Code == "ogg.bos-missing" && f.Message.Contains("start again", StringComparison.Ordinal));
+    }
+
     private static readonly AnalysisOptions Measure = new() { Decoding = new DecodeOptions { Measure = new MeasureOptions { Include = MeasurementSets.All } } };
 
     // Pages of one packet each, sequence numbers from 0 and granule positions 160 apart, under one serial number.

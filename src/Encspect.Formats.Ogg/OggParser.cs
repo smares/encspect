@@ -442,7 +442,8 @@ public sealed partial class OggParser : IFormatParser
         long position = header.Offset + header.Length;
         for (int i = 0; i < RestartLookahead; i++)
         {
-            if (Pages.Probe(window, position, region.End, out PageHeader next) != PageProbe.Fits || next.Length > region.End - position)
+            if (Pages.Probe(window, position, region.End, out PageHeader next) != PageProbe.Fits || next.Length > region.End - position
+                || !region.Lookahead.TrySpend(next.Length))
             {
                 break;
             }

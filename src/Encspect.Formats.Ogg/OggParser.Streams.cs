@@ -93,6 +93,9 @@ internal sealed class Region(long start, long end)
 
     public ResyncBudget Resync { get; } = ResyncBudget.For(end - start);
 
+    // What looking ahead for the page that confirms a restart may read, so pages that are never confirmed cost time in proportion to the file.
+    public ResyncBudget Lookahead { get; } = ResyncBudget.For(end - start);
+
     public int PageCount { get; set; }
 
     public long GapBytes { get; set; }
