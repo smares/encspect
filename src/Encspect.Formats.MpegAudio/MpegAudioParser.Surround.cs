@@ -107,6 +107,13 @@ public sealed partial class MpegAudioParser
 
     private static void ReportSurround(StreamState state, SurroundScan scan)
     {
+        if (scan.IsInfoElementFailed)
+        {
+            Entry info = state.Build.Frames[scan.FailedInfoFrame];
+            state.Findings.Add(Severity.Warning, "mpeg-audio.mp3-surround-info-crc-mismatch", FindingNode(info), _ =>
+                $"The Info frame before the audio, at {state.Findings.At(info.Offset)}, has an MP3 Surround element whose CRC-12 differs from the one computed over its data; the element is not applied.");
+        }
+
         for (int at = 0; at < scan.Records.Count; at++)
         {
             state.CheckCancellation(at);

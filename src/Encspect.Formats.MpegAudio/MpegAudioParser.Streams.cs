@@ -544,14 +544,16 @@ public sealed partial class MpegAudioParser
 
         if (surrounds.Count > 0)
         {
-            long checkedElements = surrounds.Sum(s => (long)(s.Verified + s.Failed + s.Headers.Count));
+            // A failed element of the Info frame counts with those of the frames.
+            long failedInfo = surrounds.Count(s => s.IsInfoElementFailed);
+            long checkedElements = surrounds.Sum(s => (long)(s.Verified + s.Failed + s.Headers.Count)) + failedInfo;
             tallies.Add(new ChecksumTally
             {
                 Name = SurroundCrc,
                 Covers = ChecksumCoverage.CodedData,
                 Stored = checkedElements + surrounds.Sum(s => (long)s.BadLength),
                 Checked = checkedElements,
-                Failed = surrounds.Sum(s => (long)s.Failed),
+                Failed = surrounds.Sum(s => (long)s.Failed) + failedInfo,
             });
         }
 

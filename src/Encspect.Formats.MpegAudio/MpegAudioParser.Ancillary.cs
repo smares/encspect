@@ -233,7 +233,7 @@ public sealed partial class MpegAudioParser
                     region.MoreAncillary.Add(elementsNode);
                     foreach ((SurroundRecord Record, ByteRange[] Ranges) inHeader in surround.Headers)
                     {
-                        region.MoreAncillary.Add(SurroundElementNode(state.Build, inHeader.Record, inHeader.Ranges, Explain.SurroundHeaderElement, null, null));
+                        region.MoreAncillary.Add(SurroundElementNode(state.Build, inHeader.Record, inHeader.Ranges, surround.InfoElement is { } info && info.Offset == inHeader.Record.Offset ? Explain.SurroundInfoElement : Explain.SurroundHeaderElement, null, null));
                     }
 
                     if (!isDecodedAsSurround && surround.HasDecodedRecord && state.Feed.IsWithinStreamLimit(surround.Records[0].Frame))
@@ -629,7 +629,12 @@ public sealed partial class MpegAudioParser
             bool isBeforeAudio = _headerIsInfo && (scan.FirstFrame < 0 || _headerIndex < scan.FirstFrame);
             if (at < 0)
             {
-                scan.IsInfoElementFailed |= isBeforeAudio && SurroundElement.HasCandidate(data);
+                // An Info frame before the audio is where a converter writes an element, so one without a right CRC there is damage.
+                if (isBeforeAudio && SurroundElement.HasCandidate(data))
+                {
+                    scan.FailedInfoFrame = _headerIndex;
+                }
+
                 return;
             }
 

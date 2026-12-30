@@ -222,8 +222,10 @@ internal sealed class SurroundScan
     // with the frame.
     public SurroundRecord? InfoElement { get; set; }
 
-    // Set where an Info frame holds an element's sync pattern and a fitting length but no element with a right CRC-12.
-    public bool IsInfoElementFailed { get; set; }
+    // The Info frame that holds an element's sync pattern and a fitting length but no element with a right CRC-12, -1 where there is none.
+    public int FailedInfoFrame { get; set; } = -1;
+
+    public bool IsInfoElementFailed => FailedInfoFrame >= 0;
 
     // The frames without an element whose data are MP3+V's, which a finding of their own reports, and the first of the other ones.
     public int MissingWithPlusV { get; private set; }

@@ -367,6 +367,26 @@ public class Mp3SurroundDamageTests(ITestOutputHelper output)
         Assert.All(expected, sample => Assert.Equal(sample.Value, written[sample.Key]));
     }
 
+    // The Info frame's element is applied, so damage in it is damage: it counts as a failed checksum, with a finding, and what depends on it is withheld.
+    [Fact]
+    public void A_damaged_Info_element_counts_as_a_failed_checksum_with_a_finding()
+    {
+        byte[] converted = Read("external-mp3sx-lame-cbr192-info-gaps");
+        int element = SurroundElement.Find(converted);
+        byte[] damaged = [.. converted];
+        damaged[element + 6] ^= 0x10;
+
+        Report intact = Analyzer.CreateDefault().Analyze("intact.mp3", new MemoryStream(converted), new AnalysisOptions { Decoding = new DecodeOptions() });
+        Report report = Analyzer.CreateDefault().Analyze("damaged.mp3", new MemoryStream(damaged), new AnalysisOptions { Decoding = new DecodeOptions() });
+
+        Assert.Contains(report.Findings, f => f.Code == "mpeg-audio.mp3-surround-info-crc-mismatch");
+        ChecksumTally before = Tally(intact);
+        ChecksumTally after = Tally(report);
+        Assert.Equal((before.Checked, before.Failed + 1), (after.Checked, after.Failed));
+
+        static ChecksumTally Tally(Report of) => Assert.Single(of.Streams).Verification!.Checksums.Single(c => c.Name == "MP3 Surround CRC-12");
+    }
+
     // Rewrites the elements of frames [from, to) of a short-form file in place: the first with the configuration of these bits, the others repeating it, each with
     // its parameter block as it was and no coherence.
     private static byte[] Reconfigured(byte[] file, List<(long Offset, long Length)> frames, int from, int to, string configuration)
