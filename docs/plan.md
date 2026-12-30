@@ -410,7 +410,7 @@ Each milestone is something a user can do that they could not do before.
     - Musepack's "Subband Stereo Coding" entries "Mid/Side" and "Left/Right" become "Mid/side stereo" and "Left/right stereo";
     - the old and new names go into the table of names in [development.md](development.md), and the readers of the old names (cross-checks, scripts, tests, the GUI, CSV columns, topics) change with them.
 - **Thousands separators in text for people:** Planned, with the names of statistics above, since both change nearly every golden. In 0.6 (the user, 2026-12-30). Today the GUI's counts and most measurement figures are written with separators (16,000 Hz), statistics, field values and most findings without (34048).
-  - With separators: numbers of five digits and more, and of four as the measurements write them now, in the text report, the GUI, findings and reasons, through one shared helper.
+  - With separators: numbers from 1,000 on in the text report, the GUI, findings and reasons, through one shared helper.
   - Without: numbers in JSON and CSV, offsets, version numbers, years, IDs and codes, and the original content of tags.
   - A test keeps a finding or a statistic from writing its own form.
 - **Moving to .NET 11:** Done (#654). In 0.6 (the user, 2026-12-28), after a trial on a branch. Released November 10, 2026 and supported until November 14, 2028, like .NET 10.
