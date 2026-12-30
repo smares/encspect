@@ -346,20 +346,21 @@ public class Mp3SurroundDamageTests(ITestOutputHelper output)
         Assert.True(Compare($"{configuration} dropped", reference, frames, damaged, offset => offset < start ? offset : offset + length) > 0);
     }
 
-    // The output after a mono frame still holds some of its downmix, as after the frames before the first element.
+    // The output after a mono frame still holds some of its downmix, as after the frames before the first element. The stream is a fixture, five mono frames, and the
+    // fixture again, whose first frame needs no bit reservoir.
     [Fact]
     public void The_frame_after_mono_frames_is_left_out()
     {
-        const int before = 20;
         const int mono = 5;
-        byte[] element = SurroundBuilder.Element();
-        byte[] file = [.. SurroundBuilder.Frames(before, element), .. SurroundBuilder.Frames(mono, [], isMono: true), .. SurroundBuilder.Frames(20, element)];
+        byte[] source = Read("external-fhg-moving-voices");
+        (_, List<(long Offset, long Length)> frames, Dictionary<long, float[]> written) = DecodeAll(source);
+        byte[] file = [.. source, .. SurroundBuilder.Frames(mono, [], isMono: true), .. source[(int)frames[0].Offset..]];
 
         (Dictionary<long, float[]> measured, _) = Decode(file);
 
-        long first = (before + mono) * Frame;
+        long first = written.Count + (mono * Frame);
         Assert.DoesNotContain(measured.Keys, position => position >= first && position < first + Frame);
-        Assert.Contains(measured.Keys, position => position >= first + (2 * Frame));
+        Assert.Contains(measured.Keys, position => position >= first + (5 * Frame));
     }
 
     // An Info frame's element whose levels are differences over time has nothing to build on: the output is that of a file without it. This one, written by

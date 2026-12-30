@@ -25,8 +25,8 @@ public class Mp3ProDamagedStateTests
         Node[] frames = audio.Children.Where(n => n.Name == "Frame").ToArray();
         Node[] elements = Descendants(audio).Where(n => n.Name == "SBR Element").ToArray();
 
-        // The stream up to the header of frame 38 twice, the second time with a bit of the first element's CRC flipped, then the whole stream.
-        int cut = (int)frames[38].Offset;
+        // The stream up to the header of frame 37 twice, the second time with a bit of the first element's CRC flipped, then the whole stream.
+        int cut = (int)frames[37].Offset;
         int start = (int)frames[0].Offset;
         byte[] second = source[start..cut];
         int[] positions = (elements[0].Ranges ?? [new ByteRange(elements[0].Offset, elements[0].Length)]).SelectMany(r => Enumerable.Range((int)r.Offset - start, (int)r.Length)).ToArray();
@@ -37,9 +37,10 @@ public class Mp3ProDamagedStateTests
 
         string[] Ranges(Report of) => Descendants(of.Root).Where(n => n.Name == "Replicated Range").Select(n => n.Value!.ToString()!).ToArray();
         string[] plain = Ranges(report);
-        Assert.Equal(3, plain.Length);
+        // The headers of frames 0, 37 and 75, and the summary.
+        Assert.Equal(4, plain.Length);
         Assert.NotEqual(plain[0], plain[1]);
-        Assert.Equal([plain[0], plain[0], plain[1], plain[2]], Ranges(Analyzer.CreateDefault().Analyze("crafted.mp3", new MemoryStream(file))));
+        Assert.Equal([plain[0], plain[0], plain[1], plain[2], plain[3]], Ranges(Analyzer.CreateDefault().Analyze("crafted.mp3", new MemoryStream(file))));
     }
 
     private static byte[] Load(string path) => File.ReadAllBytes(Path.Combine(Fixtures.FixtureDirectory, path));
