@@ -42,7 +42,8 @@ The order follows three rules: what is missing in the formats already read comes
 
 - **What:** the TrueHD stream that HDMI captures and FFmpeg's spdif muxer write as MAT bursts (data type 22): the MAT frames are unpacked and their access units handed to the TrueHD parser as file ranges, the pieces a MAT code cuts joined again.
 - **Needs:** the walk of the multichannel high-bit-rate carriers that hold MAT bursts; the burst walker reads 16-bit stereo carriers only ([wav.md](wav.md)).
-- **Sources:** no public description of the MAT frame is known; FFmpeg's spdif muxer (LGPL) is the only detailed source, so the clean-room split applies. The second way of checking is the TrueHD stream itself: its access units carry their own checksums. Fixtures come from FFmpeg's spdif muxer, run as a program.
+- **The bursts:** IEC 61937-9:2017 (Tables 4 to 9) gives a MAT burst's fields, its repetition period and its longest payload. The period is 15,360 IEC 60958 frames when bit 12 of Pc is 0, the only one Encspect knows today. When the bit is 1, bits 8 to 11 name the period of a stream aligned with video frames (4,096 to 16,016 frames, two of the rates with a sequence of five bursts of two lengths).
+- **Sources:** IEC 61937-9 doesn't describe the inside of a MAT frame, and no public description of it is known; FFmpeg's spdif muxer (LGPL) is the only detailed source, so the clean-room split applies to that part. The second way of checking is the TrueHD stream itself: its access units carry their own checksums. Fixtures come from FFmpeg's spdif muxer, run as a program.
 - **Moved here** from "not planned" by the lead on 2026-11-17: the TrueHD parser and decoder now exist, and the packet routes read payloads as file ranges with their byte pairs swapped back.
 
 ## In 0.8
