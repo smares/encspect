@@ -474,7 +474,7 @@ Back to the [index of the folders](../README.md).
   - Alongside: [manifest](packet-spanning-pages.expected.json), [report](packet-spanning-pages.report.json), [decode golden](packet-spanning-pages.decode.json).
 - [`restart-without-headers.spx`](restart-without-headers.spx): Ogg Speex; origin not recorded.
   - Two Speex files of one serial number joined, the second with zero bytes in place of its two header pages and first audio page.
-  - Alongside: [manifest](restart-without-headers.expected.json).
+  - Alongside: [manifest](restart-without-headers.expected.json), [report](restart-without-headers.report.json), [decode golden](restart-without-headers.decode.json).
 - [`sequence-gap.spx`](sequence-gap.spx): Ogg Speex; origin not recorded.
   - No description yet.
   - Alongside: [manifest](sequence-gap.expected.json), [report](sequence-gap.report.json), [decode golden](sequence-gap.decode.json), [measurements](sequence-gap.measure.json).
