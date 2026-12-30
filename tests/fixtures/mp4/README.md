@@ -987,7 +987,7 @@ Back to the [index of the folders](../README.md).
   - Alongside: [manifest](usac-fac-invalid.expected.json), [report](usac-fac-invalid.report.json), [decode golden](usac-fac-invalid.decode.json).
 - [`usac-gain-span-harmonic-sbr.m4a`](usac-gain-span-harmonic-sbr.m4a): MP4; origin not recorded.
   - xHE-AAC at 48,000 Hz, mono, of linear prediction units of fdk-aac's xhe-fdk-mono-rap1.m4a in another order, with the harmonic transposer switched on and one ACELP gain raised: the gain's threshold after a loss reaches the second unit after its own through the transposer's delay.
-  - Alongside: [manifest](usac-gain-span-harmonic-sbr.expected.json), [report](usac-gain-span-harmonic-sbr.report.json).
+  - Alongside: [manifest](usac-gain-span-harmonic-sbr.expected.json), [report](usac-gain-span-harmonic-sbr.report.json), [decode golden](usac-gain-span-harmonic-sbr.decode.json).
 - [`usac-gap-before-dependent.m4a`](usac-gap-before-dependent.m4a): MP4; origin not recorded.
   - xHE-AAC whose third access unit lies outside the file, so that the dependent unit after it follows a gap and has no arithmetic coder context to be read with.
   - Alongside: [manifest](usac-gap-before-dependent.expected.json), [report](usac-gap-before-dependent.report.json), [decode golden](usac-gap-before-dependent.decode.json).
