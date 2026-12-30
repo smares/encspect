@@ -268,6 +268,64 @@ public class TtaDecoderTests
         Assert.NotEmpty(file);
     }
 
+    // The CRC-32 holds over what is left, so only the decoder sees that the frame is not whole: the chunk read before the codes end is written and not measured.
+    [Theory]
+    [InlineData(1L << 23)]
+    [InlineData(0L)]
+    public void WhatIsReadOfAFrameWhoseCodesEndEarlyIsWithheld(long maxHeld)
+    {
+        int[][] samples = Signal("noise", 2, 16, 8000);
+        (_, List<byte[]> frames) = TtaEncoder.Encode(8000, 16, samples);
+        byte[] cut = [.. frames[0][..^404], 0, 0, 0, 0];
+        BinaryPrimitives.WriteUInt32LittleEndian(cut.AsSpan(cut.Length - 4), Crc32.Of(cut.AsSpan(0, cut.Length - 4)));
+        byte[] file = Unpooled.Join([TtaBuilder.Header(8000, 2, 16, 8000), TtaBuilder.Table([(uint)cut.Length]), cut]);
+        var analyzer = new Analyzer(DefaultParsers.Tags, DefaultParsers.Formats, DefaultParsers.Codecs, [new TtaDecoder(maxHeld)]);
+        var sink = new CollectingSink();
+
+        Report report = analyzer.Analyze("test.tta", new MemoryStream(file), new AnalysisOptions { Decoding = new DecodeOptions { Output = sink.Declare, Measure = new MeasureOptions() } });
+
+        Assert.Single(report.Findings, f => f.Code == "decode.frame-invalid");
+        Assert.Equal(samples[1][..4096], sink.Channels[1]);
+        StreamMeasurements m = report.Streams[0].Measurements!;
+        Assert.Equal((0, 4096, 4096), (m.Samples, m.WithheldSamples, m.WithheldByReason[WithholdReason.DamagedData]));
+    }
+
+    // The channel count of the header changed from 2 to 3 (byte 6, bit 0): the frame's CRC-32 holds, but its codes do not read to the end of the frame as three channels, and
+    // the chunks read before that are written. None of them is measured.
+    [Fact]
+    public void WhatIsReadAsAnotherChannelCountIsNotMeasured()
+    {
+        byte[] file = File.ReadAllBytes(Path.Combine(Fixtures.FixtureDirectory, "tta/external-16-stereo.tta"));
+        file[6] ^= 1;
+        var sink = new CollectingSink();
+
+        Report report = Analyzer.CreateDefault().Analyze("test.tta", new MemoryStream(file), new AnalysisOptions { Decoding = new DecodeOptions { Output = sink.Declare, Measure = new MeasureOptions() } });
+
+        Assert.Contains(report.Findings, f => f.Code == "decode.frame-invalid");
+        StreamMeasurements m = report.Streams[0].Measurements!;
+        Assert.NotEmpty(sink.Channels[0]);
+        Assert.Equal((0L, (long)sink.Channels[0].Count), (m.Samples, m.WithheldSamples));
+    }
+
+    // The bits per sample of the header changed from 16 to 17 (byte 8, bit 0): the frames' CRC-32s hold and their codes read to the end, but with another filter and predictor.
+    [Theory]
+    [InlineData(1L << 23)]
+    [InlineData(0L)]
+    public void WhatIsReadAtAnotherDepthIsNotMeasured(long maxHeld)
+    {
+        byte[] file = File.ReadAllBytes(Path.Combine(Fixtures.FixtureDirectory, "tta/external-16-stereo.tta"));
+        file[8] ^= 1;
+        var analyzer = new Analyzer(DefaultParsers.Tags, DefaultParsers.Formats, DefaultParsers.Codecs, [new TtaDecoder(maxHeld)]);
+        var sink = new CollectingSink();
+
+        Report report = analyzer.Analyze("test.tta", new MemoryStream(file), new AnalysisOptions { Decoding = new DecodeOptions { Output = sink.Declare, Measure = new MeasureOptions() } });
+
+        Assert.Contains(report.Findings, f => f.Code == "tta.sample-out-of-range");
+        StreamMeasurements m = report.Streams[0].Measurements!;
+        Assert.Equal((0L, 100_000L), (m.Samples, m.WithheldByReason[WithholdReason.DamagedData]));
+        Assert.Equal(100_000, sink.Channels[0].Count);
+    }
+
     [Fact]
     public void BytesAfterAFramesCodesAreReportedAndTheSamplesStillDecode()
     {

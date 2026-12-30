@@ -96,6 +96,23 @@ public class MonkeysAudioDamagedUnitsTests
         Assert.Equal(plain.Findings.Select(f => f.Code).Order(), measured.Findings.Where(f => !f.Code.StartsWith("measure.", StringComparison.Ordinal)).Select(f => f.Code).Order());
     }
 
+    // The one frame of the file, cut: its CRC cannot be compared, so the 20,480 samples read before the data ends are written and not measured.
+    [Theory]
+    [InlineData(1L << 23)]
+    [InlineData(0L)]
+    public void WhatIsReadOfAFrameThatDoesNotReadToItsEndIsWithheld(long maxHeld)
+    {
+        const string Name = "monkeys-audio/external-level-fast-16-stereo.ape";
+        byte[] file = File.ReadAllBytes(Path.Combine(Fixtures.FixtureDirectory, Name));
+        var analyzer = new Analyzer(DefaultParsers.Tags, DefaultParsers.Formats, DefaultParsers.Codecs, [new MonkeysAudioDecoder(maxHeld)]);
+
+        (Report report, _) = Analyze(Name, file[..^1], analyzer: analyzer);
+
+        Assert.Contains(report.Findings, f => f.Code == "decode.frame-invalid");
+        StreamMeasurements m = report.Streams[0].Measurements!;
+        Assert.Equal((0, 20480, 20480), (m.Samples, m.WithheldSamples, m.WithheldByReason[WithholdReason.DamagedData]));
+    }
+
     [Fact]
     public void AnUndamagedFileWithholdsNothing()
     {

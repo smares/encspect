@@ -78,7 +78,7 @@ public readonly record struct CodedFrame(MappedBytes Bytes, string NodeName, lon
     public MappedBytes? Following { get; init; }
 
     // The parser found the frame damaged in its syntax: cut, or unreadable in part. The decoder still decodes what it can, so a
-    // whole-stream checksum then says the audio differs. Nothing is withheld from the measurements for it (docs/design/damaged-units.md).
+    // whole-stream checksum then says the audio differs. Nothing is withheld from the measurements for it (docs/design/damaged-units.md); a cut FLAC frame is IsInDoubt too.
     public bool IsDamaged { get; init; }
 
     // The parser compared a checksum over the unit that counts (docs/design/damaged-units.md, "Which failures count") and it failed, or it is
@@ -89,8 +89,9 @@ public readonly record struct CodedFrame(MappedBytes Bytes, string NodeName, lon
     public bool FailsChecksum { get; init; }
 
     // No checksum failed, but what the unit decodes is in doubt (docs/design/measured-bound.md): main data from a frame that cannot be read or from before lost sync, a frame
-    // that does not end where the next one starts, or one without a CRC-16 whose channel mode differs from its neighbors'. It is treated as FailsChecksum is, with the reason
-    // "damaged data"; where both hold, the unit is "checksum failed".
+    // that does not end where the next one starts, one without a CRC-16 whose channel mode differs from its neighbors', a cut FLAC frame, an ALAC frame that shows what no
+    // encoder known writes, or a WMA Lossless frame after unread ones. It is treated as FailsChecksum is, with the reason "damaged data"; where both hold, the unit is
+    // "checksum failed".
     public bool IsInDoubt { get; init; }
 
     // Why the unit and what depends on it are left out of the measurements, or null.
@@ -112,6 +113,10 @@ public readonly record struct CodedFrame(MappedBytes Bytes, string NodeName, lon
     // stream is incomplete, and reports nothing more; the decoder is not called for it, and the next unit it is given has FollowsGap set, so a
     // decoder that carries state from unit to unit does not decode on stale state.
     public bool IsUnreadable { get; init; }
+
+    // The unit's bytes that the caller no longer holds and so does not pass in Bytes, whose FileStart and FileEnd still say where they lie: a parser that keeps units for
+    // later releases their data. The host counts them as it counts Bytes.
+    public int ReleasedBytes { get; init; }
 
     // Frames the parser counted in the stream were lost before this one (a gap, a resync), so the decoder resets
     // what it carries from frame to frame and the whole-stream checksums cannot be compared.

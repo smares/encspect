@@ -112,9 +112,14 @@ Status: signed off by the lead, 2026-11-20 (every decision as recommended, the [
 
 ### Units with no check
 
-- A unit of a stream or format that stores no per-unit check (WavPack 1 to 3, ALAC, PCM, DTS core, Musepack, an MP3 frame without the protection bit, Vorbis outside a checked container) is measured as today. Nothing is withheld on suspicion. WavPack 1 to 3 is the exception, where the whole stream's CRC or length shows damage ([measured-bound.md](measured-bound.md#wavpack-1-to-3-as-built)).
-- Damage that the parser finds without a checksum (an MPEG Huffman overrun, a FLAC frame cut after its audio) keeps today's rules: a unit the decoder cannot decode is lost, and one it decodes is measured. `IsDamaged` keeps that meaning.
-- A check that is not compared because the data ends inside the unit counts as not checked, not as failed, as in the tallies: the cut-unit rules of [samples-definition.md](samples-definition.md) apply.
+- A unit of a stream or format that stores no per-unit check (WavPack 1 to 3, ALAC, PCM, DTS core, Musepack, an MP3 frame without the protection bit, Vorbis outside a checked container) is measured as today. Nothing is withheld on suspicion. WavPack 1 to 3 is an exception, where the whole stream's CRC or length shows damage ([measured-bound.md](measured-bound.md#wavpack-1-to-3-as-built)), and ALAC another: a frame whose syntax or decoded samples none of the encoders of Encspect's test files writes is withheld as "damaged data" ([alac.md](../formats/alac.md#decoding)).
+- Damage that the parser finds without a checksum (an MPEG Huffman overrun) keeps today's rules: a unit the decoder cannot decode is lost, and one it decodes is measured. `IsDamaged` keeps that meaning.
+- **A check that could not be compared** (built in 0.6, decided by the user: only frames we can trust are measured). Where a lossless format stores a check for a unit and it could not be compared, what was written of the unit is withheld as "damaged data":
+  - Monkey's Audio: a frame that does not read to its end, of which the chunks before that point are written. TTA writes such a frame the same way, but its CRC-32 is compared by the parser: a failing one withholds the frame anyway, so this covers a frame whose CRC-32 holds and that does not read to its end, which a damaged header (another channel count) gives;
+  - FLAC: a frame cut by the end of the data or by its container, whose CRC-16 is missing;
+  - the other decoders write a unit only whole, after they have read it (TAK, WavPack, TrueHD, MLP, mp3HD, and ALAC, which has no check), or not at all where it is cut.
+  - A decoder that writes chunk by chunk holds the unit until it has read to its end, since a span is withheld before it is written; a unit too large to hold is read twice.
+- A check that is not compared because the data ends inside the unit counts as not checked, not as failed, as in the tallies: the cut-unit rules of [samples-definition.md](samples-definition.md) apply. What is written of such a unit is withheld (above).
 - Each format doc says, under what is not covered, which of its units no per-unit check protects.
 
 ### What stays unchanged
@@ -283,7 +288,7 @@ Decided by the lead, 2026-11-20: every recommendation below.
   - WavPack 1 to 3 is unchanged. (Since [measured-bound.md](measured-bound.md#wavpack-1-to-3-as-built), a damaged stream of these versions is not measured.)
 - **Monkey's Audio:**
   - Every frame of every width is held until its CRC is known: `DecodeHeld` for the 24-bit retry (which reports before it releases the final attempt), the new `DecodeHeldOnce` for the other widths and for 24-bit audio in interim mode, `DecodeTwice` and the new `DecodeTwiceOnce` above `DefaultMaxHeldSamples`. `Release` converts floats, since 32-bit float files now go through it.
-  - A frame whose coded data breaks the syntax writes the chunks decoded before the break, as it did, and fails with `decode.frame-invalid`; its CRC is unknown, so nothing is withheld.
+  - A frame whose coded data breaks the syntax writes the chunks decoded before the break, as it did, and fails with `decode.frame-invalid`; its CRC is unknown, so what was written is withheld as "damaged data".
   - `OldFrameDecoder` makes the samples twice for a file with a CRC (once to hash, once to write) and charges both; the 30-bit checksum is over the arrays and needs no first pass.
   - The decoded PCM of every fixture is unchanged (the decode goldens).
 - **TrueHD and MLP:**

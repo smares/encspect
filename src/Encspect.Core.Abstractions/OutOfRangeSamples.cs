@@ -17,8 +17,8 @@ public enum OutOfRangeRule
 }
 
 // The rule a lossless decoder applies to a sample that left the stream's bit depth, as FLAC's does (docs/formats/flac.md, "Decoding"): the output holds its low bits,
-// sign-extended (the two other rules are OutOfRangeRule's), and one warning per stream counts the samples and points at the unit of the first. It is no checksum failure, so nothing is withheld. A decoder keeps one
-// per stream. The scan is one OR over a unit's output, so a stream that keeps to its depth pays no more than that and its work needs no charge of its own.
+// sign-extended (the two other rules are OutOfRangeRule's), and one warning per stream counts the samples and points at the unit of the first. It is no checksum failure; a decoder whose
+// format has no checksum that vouches for the samples leaves the unit out of the measurements itself. A decoder keeps one per stream. The scan is one OR over a unit's output, so a stream that keeps to its depth pays no more than that and its work needs no charge of its own.
 public sealed class OutOfRangeSamples(OutOfRangeRule rule = OutOfRangeRule.LowBits)
 {
     private long _count;

@@ -80,11 +80,18 @@ internal sealed class FrameDecoder : IFrameDecoder
             channel += width;
         }
 
+        long outside = _outOfRange.Count;
         _outOfRange.Confine(_output, n, _channels, n, _bitDepth, frame.FirstSample, frame);
         _sink ??= _context.DeclareOutput(new PcmFormat((int)_cookie.SampleRate, _channels, _bitDepth, SampleFormat.Integer) { ChannelLayout = _cookie.Layout });
         if (frame.FollowsGap)
         {
             _context.BreakMeasurements(frame.FirstSample);
+        }
+
+        // No encoder's input lies outside the depth, so a frame that decodes beyond it is damaged.
+        if (_outOfRange.Count > outside)
+        {
+            _context.WithholdFromMeasurements(frame.FirstSample, n, WithholdReason.DamagedData);
         }
 
         _sink.Write(new PcmBlock(frame.FirstSample, n, _channels, n, _output.AsSpan(0, _channels * n)));

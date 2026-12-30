@@ -524,7 +524,7 @@ internal sealed partial class FrameDecoder : IFrameDecoder
         bool prePending = _prePs || Array.IndexOf(_preEnvelope, true) >= 0 || _preSettle > 0;
         if (_isSbr)
         {
-            (sbrWithheld, noHeader, beforeHeader) = RunSbr(record, frame.FailsChecksum);
+            (sbrWithheld, noHeader, beforeHeader) = RunSbr(record, frame.FailsChecksum, follows);
             count = _sbrLines;
             pcm = _sbrPlanar;
             stride = _sbrLines;
@@ -696,7 +696,7 @@ internal sealed partial class FrameDecoder : IFrameDecoder
     // Returns whether a payload of the block cannot be used under a header whose tables cannot be built, or parametric stereo waits for its ps_data after such a header: the block is the core alone, upsampled, and its output
     // and what depends on it is withheld like an after-gap span, never measured as the stream's (docs/design/mp3pro.md, "Sharing with AAC's SBR"); and whether an element of the block has no header yet
     // (no payload, or a payload before the first header): until one is present the SBR decoder only upsamples the core (4.5.2.8.2), so the block is written and the measurements leave it out.
-    private (bool Withheld, bool NoHeader, bool BeforeHeader) RunSbr(ReadOnlySpan<int> record, bool failsChecksum)
+    private (bool Withheld, bool NoHeader, bool BeforeHeader) RunSbr(ReadOnlySpan<int> record, bool failsChecksum, bool follows)
     {
         bool withheld = false;
         bool noHeader = false;
@@ -739,7 +739,8 @@ internal sealed partial class FrameDecoder : IFrameDecoder
                 _prePsAwait |= _isPs && !_hadPs;
             }
 
-            bool isUnusable = !slot.IsEmpty && slot[SbrRecord.Decision] == SbrRecord.DecisionWithheld;
+            // A header that a lost unit may have changed (BlockRecord.BlockSettingsDoubted) is as unusable as one whose tables cannot be built.
+            bool isUnusable = (record[BlockRecord.BlockFlags] & BlockRecord.BlockSettingsDoubted) != 0 || (!slot.IsEmpty && slot[SbrRecord.Decision] == SbrRecord.DecisionWithheld);
             if (isUnusable)
             {
                 withheld = true;
@@ -761,7 +762,8 @@ internal sealed partial class FrameDecoder : IFrameDecoder
             }
 
             // An element that had no SBR data before a gap, which need not exist then, is one whose chirp factors before are not known.
-            if (_isEnvelopeAwaited[ch])
+            // After a loss, an element whose width changed with it was reset by Configure, and its factors are not known either.
+            if (_isEnvelopeAwaited[ch] || follows)
             {
                 element.ForgetChirp(false);
             }

@@ -696,6 +696,8 @@ internal sealed class State
             {
                 IsDamaged = (status & (EntryStatus.Crc16Fails | EntryStatus.Cut | EntryStatus.Unreadable | EntryStatus.ExtentFound | EntryStatus.Crc8Fails)) != 0,
                 FailsChecksum = (status & EntryStatus.Crc16Fails) != 0 || failsContainerChecksum,
+                // A cut frame has no CRC-16 to compare (docs/design/damaged-units.md).
+                IsInDoubt = (status & EntryStatus.Cut) != 0,
                 FollowsGap = followsGap,
                 IsWalked = walk.IsStored && isWalked,
                 IsUnreadable = (status & EntryStatus.Unreadable) != 0,

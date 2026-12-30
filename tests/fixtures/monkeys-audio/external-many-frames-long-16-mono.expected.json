@@ -1,0 +1,202 @@
+{
+ "length": 66788,
+ "descriptor": {
+  "version": 3990,
+  "program": 13420,
+  "descriptor_bytes": 52,
+  "header_bytes": 24,
+  "seek_table_bytes": 32,
+  "header_data_bytes": 44,
+  "frame_data_bytes": 66636,
+  "terminating_bytes": 0,
+  "md5": "20c69d46905a2c091107e9775955413e",
+  "md5_computed": "20c69d46905a2c091107e9775955413e"
+ },
+ "header": {
+  "level": 2000,
+  "flags": 0,
+  "blocks_per_frame": 12288,
+  "final_frame_blocks": 12288,
+  "total_frames": 8,
+  "bits_per_sample": 16,
+  "channels": 1,
+  "sample_rate": 44100
+ },
+ "seek_entries": 8,
+ "frames": [
+  {
+   "index": 0,
+   "offset": 152,
+   "length": 4860,
+   "samples": 12288,
+   "crc": "0x1FC38156",
+   "special": null,
+   "start": 0,
+   "end": 4860
+  },
+  {
+   "index": 1,
+   "offset": 5012,
+   "length": 4984,
+   "samples": 12288,
+   "crc": "0x13707EF1",
+   "special": null,
+   "start": 4860,
+   "end": 9844
+  },
+  {
+   "index": 2,
+   "offset": 9996,
+   "length": 4820,
+   "samples": 12288,
+   "crc": "0x068192C3",
+   "special": null,
+   "start": 9844,
+   "end": 14664
+  },
+  {
+   "index": 3,
+   "offset": 14816,
+   "length": 4744,
+   "samples": 12288,
+   "crc": "0x4293DA9E",
+   "special": null,
+   "start": 14664,
+   "end": 19408
+  },
+  {
+   "index": 4,
+   "offset": 19560,
+   "length": 4596,
+   "samples": 12288,
+   "crc": "0x260AA844",
+   "special": null,
+   "start": 19408,
+   "end": 24004
+  },
+  {
+   "index": 5,
+   "offset": 24156,
+   "length": 4604,
+   "samples": 12288,
+   "crc": "0x6B621A05",
+   "special": null,
+   "start": 24004,
+   "end": 28608
+  },
+  {
+   "index": 6,
+   "offset": 28760,
+   "length": 15872,
+   "samples": 12288,
+   "crc": "0x454E6C7A",
+   "special": null,
+   "start": 28608,
+   "end": 44480
+  },
+  {
+   "index": 7,
+   "offset": 44632,
+   "length": 22156,
+   "samples": 12288,
+   "crc": "0x772F501A",
+   "special": null,
+   "start": 44480,
+   "end": 66636
+  }
+ ],
+ "stream_infos": [
+  {
+   "codec": "Monkey's Audio",
+   "layout": [
+    "front center"
+   ],
+   "sample_rate": 44100,
+   "channels": 1,
+   "channel_mode": "Mono",
+   "samples": 98304,
+   "lost_samples": 0,
+   "duration": 2.2291156462585033,
+   "bits_per_sample": 16,
+   "average_bitrate": 239.14775390625,
+   "encoder": "Monkey's Audio 13.42"
+  }
+ ],
+ "decoded_samples": 98304,
+ "pcm_samples": 98304,
+ "verification": {
+  "default": {
+   "isVerified": null,
+   "decoding": "notRequested",
+   "checksums": [
+    {
+     "name": "descriptor MD5",
+     "covers": "codedData",
+     "coversAllAudio": true,
+     "stored": 1,
+     "checked": 1,
+     "failed": 0
+    },
+    {
+     "name": "frame CRC-32",
+     "covers": "decodedAudio",
+     "coversAllAudio": true,
+     "stored": 8,
+     "checked": 0,
+     "failed": 0
+    }
+   ]
+  },
+  "verify": {
+   "isVerified": true,
+   "decoding": "decoded",
+   "checksums": [
+    {
+     "name": "descriptor MD5",
+     "covers": "codedData",
+     "coversAllAudio": true,
+     "stored": 1,
+     "checked": 1,
+     "failed": 0
+    },
+    {
+     "name": "frame CRC-32",
+     "covers": "decodedAudio",
+     "coversAllAudio": true,
+     "stored": 8,
+     "checked": 8,
+     "failed": 0
+    }
+   ]
+  }
+ },
+ "decode_findings": [],
+ "regions": [
+  {
+   "name": "Monkey's Audio",
+   "offset": 0,
+   "length": 66788
+  }
+ ],
+ "encoder": {
+  "tool": "mac, the console tool of the Monkey's Audio SDK 13.44, built from MAC_1344_SDK.zip, a frame at a time, put together by monkeys_audio_model.py",
+  "arguments": [
+   "-c2000"
+  ],
+  "input": {
+   "kind": "wav",
+   "signal": "music",
+   "rate": 44100,
+   "channels": 1,
+   "bits": 16,
+   "samples": 98304
+  }
+ },
+ "findings": [],
+ "decoded_pcm_md5": "184e6392848e77b2d47102dd39336e6c",
+ "crosscheck": {
+  "mac_verify": true,
+  "samples": 98304
+ },
+ "description": "8 frames of 12,288 samples each, 16-bit mono at compression level 2000, each frame of another stretch of the signal: what a damaged frame does to the frames after it can be seen (MeasuredBoundTests)."
+}

@@ -1157,6 +1157,11 @@ internal sealed class WmaPacketReader
                 position = total;
                 isTrailerOne = false;
                 isTrailerSet = false;
+                if (!isFlush)
+                {
+                    Feed?.Unread();
+                }
+
                 break;
             }
 
@@ -1176,6 +1181,12 @@ internal sealed class WmaPacketReader
 
             if (!isTrailerOne && !isInHeaderCall)
             {
+                // The next packet's count places the end of the run's last frame at the end of these bits: where bits are left here, frames are not read.
+                if (isHeaderCall && position < total && result.IsValid)
+                {
+                    Feed?.Unread();
+                }
+
                 break;
             }
         }

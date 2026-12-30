@@ -213,6 +213,28 @@ public class WmaLosslessDecoderTests
         Assert.Equal(stream.Measurements.WithheldSamples, stream.Measurements.WithheldByReason[WithholdReason.ChecksumFailed]);
     }
 
+    // Frame 1's last bit, which says whether another frame follows it, cleared: a decoder leaves the rest of the run unread although the next packet's count places
+    // the end of the last frame at its end. What is decoded from there up to the next seekable subframe misses the state of the skipped frames, so the
+    // measurements leave it out.
+    [Fact]
+    public void AfterFramesLeftUnreadTheMeasurementsLeaveOutUpToTheNextSeekableSubframe()
+    {
+        byte[] data = Read(WmaStream.Lossless);
+        byte[] packet = WmaStream.LoadLossless().Objects[0];
+        // The bit after the packet header (23 bits), frame 0 (37,493 bits) and frame 1 (36,834 bits).
+        int bit = (data.AsSpan().IndexOf(packet) * 8) + 23 + 37_493 + 36_834 - 1;
+        data[bit / 8] &= (byte)~(0x80 >> (bit % 8));
+
+        var leftOut = new List<(long, long)>();
+        (Report report, _) = Decode(data, new MeasureOptions { LeftOut = (first, length) => leftOut.Add((first, length)) });
+        StreamInfo stream = Assert.Single(report.Streams);
+
+        Assert.Contains(report.Findings, f => f.Code == "wma.frame-boundary");
+        // The frame handed over after the unread ones, at sample 4,096, and no other.
+        Assert.Equal((4096L, 2048L), Assert.Single(leftOut.Distinct()));
+        Assert.Equal(2048, stream.Measurements!.WithheldByReason[WithholdReason.DamagedData]);
+    }
+
     // Frames handed to the decoder directly, as the walk stores them: a frame of two channels of 2,048 samples.
     private sealed class Direct
     {
@@ -294,6 +316,10 @@ public class WmaLosslessDecoderTests
         (string code, string message, int count) = Assert.Single(direct.Findings);
         Assert.Equal("wma.sample-out-of-range", code);
         Assert.Equal(2 * Direct.F, count);
+        // No encoder's input is outside the depth: the frame is damaged, and so is the state the frames up to the next seekable subframe decode from.
+        direct.Record = StatefulFrame;
+        direct.Decode(Direct.F);
+        Assert.Equal([(0L, (long)Direct.F), (Direct.F, Direct.F)], direct.LeftOut);
         Assert.Contains("outside the 16 bits per sample that the stream's header states; the first is at sample position 0 of channel 1", message, StringComparison.Ordinal);
     }
 

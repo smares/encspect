@@ -76,6 +76,7 @@ internal sealed class State
         long first = Samples;
         bool isDecoded = false;
         bool isUnreadable = false;
+        bool isInDoubt = false;
         bool isRecorded = listed < Records.MaxEntries;
         int length = packet.Length;
         long offset = packet.FileStart;
@@ -144,6 +145,7 @@ internal sealed class State
                 Records.Details.Add(new FrameDetail([.. _kept], elements, _walk.RestStart, _walk.RestEnd));
             }
 
+            isInDoubt = _walk.ShowsDamage(cookie.Channels, length);
             Report(cookie, listed, isRecorded, offset, length, detail >= 0);
             PartialFrames += (flags & FrameFlags.Partial) != 0 ? 1 : 0;
             UncompressedFrames += (flags & FrameFlags.Uncompressed) != 0 ? 1 : 0;
@@ -164,6 +166,7 @@ internal sealed class State
                 IsUnreadable = isUnreadable,
                 FollowsGap = _followsGap || packet.FollowsGap,
                 FailsChecksum = packet.FailsChecksum,
+                IsInDoubt = isInDoubt,
             });
             _followsGap = isUnreadable;
         }
