@@ -294,7 +294,7 @@ Back to the [index of the folders](../README.md).
   - Alongside: [manifest](external-many-frames-extra-high-16-stereo.expected.json), [report](external-many-frames-extra-high-16-stereo.report.json), [decode golden](external-many-frames-extra-high-16-stereo.decode.json).
 - [`external-many-frames-long-16-mono.ape`](external-many-frames-long-16-mono.ape): Monkey's Audio; encoder: mac, the console tool of the Monkey's Audio SDK 13.44, built from MAC_1344_SDK.zip, a frame at a time, put together by monkeys_audio_model.py.
   - 8 frames of 12,288 samples each, 16-bit mono at compression level 2000, each frame of another stretch of the signal: what a damaged frame does to the frames after it can be seen (MeasuredBoundTests).
-  - Alongside: [manifest](external-many-frames-long-16-mono.expected.json).
+  - Alongside: [manifest](external-many-frames-long-16-mono.expected.json), [report](external-many-frames-long-16-mono.report.json), [decode golden](external-many-frames-long-16-mono.decode.json).
 - [`external-mask-5.1-sides.ape`](external-mask-5.1-sides.ape): Monkey's Audio; encoder: mac, the console tool of the Monkey's Audio SDK 13.44, built from MAC_1344_SDK.zip.
   - No description yet.
   - Alongside: [manifest](external-mask-5.1-sides.expected.json), [report](external-mask-5.1-sides.report.json), [decode golden](external-mask-5.1-sides.decode.json).
