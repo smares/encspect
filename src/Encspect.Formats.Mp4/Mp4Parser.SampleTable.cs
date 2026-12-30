@@ -67,8 +67,8 @@ public sealed partial class Mp4Parser
     private static void SampleEntryBox(State state, Node node, BoxHeader header, BoxFields f, int depth, int stsdVersion)
     {
         f.Bytes(node, "Reserved", 6, Explain.SampleEntryReserved);
-        f.U16(node, "Data Reference Index", Explain.DataReferenceIndex);
-        var entry = new SampleEntry(header.Type, node);
+        int reference = f.U16(node, "Data Reference Index", Explain.DataReferenceIndex);
+        var entry = new SampleEntry(header.Type, node) { DataReferenceIndex = reference };
         node.Value = $"{header.Type} ({FormatName(header.Type)})";
         state.Track?.Entries.Add(entry);
         if (state.Track is { Handler: not null and not "soun" } || f.Remaining < 20)

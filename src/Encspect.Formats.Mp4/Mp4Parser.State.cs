@@ -131,6 +131,9 @@ public sealed partial class Mp4Parser
         // The sample entry whose boxes are being read, which its esds box describes.
         public SampleEntry? CurrentEntry { get; set; }
 
+        // Whether the box being read lies in a minf box, whose dinf box holds the track's data references.
+        public bool IsInMediaInformation { get; set; }
+
         // Whether the box being read lies in a sinf box (a frma box in QuickTime's wave box is no protection).
         public bool InSinf { get; set; }
 
@@ -175,6 +178,12 @@ public sealed partial class Mp4Parser
         public StatedLevelText.ReplayGain? ReplayGain { get; set; }
 
         public bool IsEditListRepeated { get; set; }
+
+        // Where the entries of the track's dref box say the media data is, null without one.
+        public List<DataPlace>? DataReferences { get; set; }
+
+        // The sample descriptions whose data reference names another file or an imda box: their samples are not read.
+        public HashSet<uint> ElsewhereDescriptions { get; } = [];
 
         public uint? Id { get; set; }
 
@@ -288,6 +297,9 @@ public sealed partial class Mp4Parser
 
         public int Channels { get; set; }
 
+        // The entry's data reference, counted from 1.
+        public int DataReferenceIndex { get; set; }
+
         // Whether the entry's channel count must be correct: ISO/IEC 14496-12's AudioSampleEntryV1 (entry version 1 outside QuickTime's layout), against version 0's,
         // whose count a codec that states its own may override (ISO/IEC 14496-12 12.2.3).
         public bool IsChannelCountBinding { get; set; }
@@ -355,6 +367,14 @@ public sealed partial class Mp4Parser
     }
 
     private sealed record TrackEncryptionInfo(int IsProtected, Node Node);
+
+    private enum DataPlace
+    {
+        ThisFile,
+        OtherFile,
+        ImdaById,
+        ImdaByFragment,
+    }
 
     private readonly record struct Edit(ulong SegmentDuration, long MediaTime, double Rate);
 

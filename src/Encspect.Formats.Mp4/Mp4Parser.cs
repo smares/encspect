@@ -16,7 +16,7 @@ public sealed partial class Mp4Parser : IFormatParser
     // type the parser does not know at all. Any other box ends it, so a trailing tag is never taken for a box and a known box out of place is not read as one.
     private static readonly HashSet<string> TopLevel =
     [
-        "ftyp", "styp", "moov", "mdat", "free", "skip", "wide", "pnot", "uuid", "moof", "mfra", "sidx", "ssix", "prft", "emsg", "pdin", "meta", "junk",
+        "ftyp", "styp", "moov", "mdat", "imda", "free", "skip", "wide", "pnot", "uuid", "moof", "mfra", "sidx", "ssix", "prft", "emsg", "pdin", "meta", "junk",
     ];
 
     // A top-level box of a type the parser does not know at all (Explain.Box has no description of it) is skipped by its size, as ISO/IEC 14496-12 4.2 has a reader do. It counts
@@ -663,6 +663,8 @@ public sealed partial class Mp4Parser : IFormatParser
             state.LoudnessBoxes.Clear();
         }
 
+        bool outerMediaInformation = state.IsInMediaInformation;
+        state.IsInMediaInformation |= header.Type == "minf";
         bool outerSinf = state.InSinf;
         if (header.Type == "sinf")
         {
@@ -680,6 +682,7 @@ public sealed partial class Mp4Parser : IFormatParser
 
         ReadChildren(state, node, f.Position, header.End, depth + 1);
         state.InSinf = outerSinf;
+        state.IsInMediaInformation = outerMediaInformation;
         if (!state.Findings.IsDetaching)
         {
             CheckChildren(state, node, header.Type);

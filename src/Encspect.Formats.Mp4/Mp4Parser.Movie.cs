@@ -33,6 +33,11 @@ public sealed partial class Mp4Parser
             case "dref":
                 FullBox(node, f);
                 f.Count32(node, "Entries", Explain.DataEntries);
+                if (state.IsInMediaInformation && state.Track is { DataReferences: null } referring)
+                {
+                    referring.DataReferences = DataReferences(state, f.Position, f.End);
+                }
+
                 ReadChildren(state, node, f.Position, f.End, depth + 1);
                 return true;
             case "url " or "urn ":
@@ -46,6 +51,23 @@ public sealed partial class Mp4Parser
                 if (header.Type == "urn " && f.Remaining > 0)
                 {
                     f.CString(node, "Location", Explain.DataLocation);
+                }
+
+                return true;
+            case "imdt" when state.ParentType == "dref":
+                FullBox(node, f);
+                node.Value = "media data in an imda box";
+                f.U32(node, "Identified Media Data ID", Explain.ImdaReference);
+                return true;
+            case "snim" when state.ParentType == "dref":
+                FullBox(node, f);
+                node.Value = "media data in imda boxes";
+                return true;
+            case "imda":
+                f.U32(node, "Identified Media Data ID", Explain.ImdaIdentifier);
+                if (f.Remaining > 0)
+                {
+                    node.Add(new Node("Data", f.Position, f.Remaining, NodeValue.Integer(f.Remaining, "bytes")) { Description = Explain.MediaData });
                 }
 
                 return true;
@@ -386,6 +408,28 @@ public sealed partial class Mp4Parser
             entry.SampleRate = rate;
             entry.HasSamplingRateBox = true;
         }
+    }
+
+    // 8.7.2: where each entry of a track's dref box says the media data is, in the entries' order, from 1: this file (flag 1, and any type the analyzer does not
+    // know), another file (url or urn without that flag) or an imda box (imdt and snim), whose offsets count from the box's payload.
+    private static List<DataPlace> DataReferences(State state, long position, long end)
+    {
+        var places = new List<DataPlace>();
+        while (position < end && places.Count < ushort.MaxValue && ReadHeader(state.Reader, position, end) is { } header && header.End > position)
+        {
+            state.Context.CancellationToken.ThrowIfCancellationRequested();
+            var fields = new BoxFields(state.Reader, header.PayloadStart, Math.Min(header.End, end));
+            places.Add(header.Type switch
+            {
+                "imdt" => DataPlace.ImdaById,
+                "snim" => DataPlace.ImdaByFragment,
+                "url " or "urn " when fields.Remaining >= 4 && (fields.Take(4) & 1) == 0 => DataPlace.OtherFile,
+                _ => DataPlace.ThisFile,
+            });
+            position = header.End;
+        }
+
+        return places;
     }
 
     // 8.3.2.

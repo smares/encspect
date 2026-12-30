@@ -1064,12 +1064,12 @@ def chapters():
     })]
 
 
-def fragmented(name="fragmented", edits=None, description=None, findings=(), fields=None, tfhd_duration=None, run_durations=None, decode_start=0, mehd=True):
+def fragmented(name="fragmented", edits=None, description=None, findings=(), fields=None, tfhd_duration=None, run_durations=None, decode_start=0, mehd=True, data_entries=()):
     lc = asc(2, 44100, 2, sbr=False, signaling="backward")
     samples = units("stereo", 30)
     entry = aac_entry(lc, 44100, 2)
     stbl = box("stbl", b"", stsd(entry), stts([]), stsc([]), stsz([]), stco([]))
-    trak = box("trak", b"", tkhd(1, 0), *([elst(edits)] if edits else []), box("mdia", b"", mdhd(44100, 0), hdlr(b"soun"), box("minf", b"", fullbox("smhd", 0, 0, bytes(4)), dinf(), stbl)))
+    trak = box("trak", b"", tkhd(1, 0), *([elst(edits)] if edits else []), box("mdia", b"", mdhd(44100, 0), hdlr(b"soun"), box("minf", b"", fullbox("smhd", 0, 0, bytes(4)), dinf(*data_entries), stbl)))
     mvex = box("mvex", b"", *([fullbox("mehd", 0, 0, u32(30 * 1024 * 1000 // 44100))] if mehd else []), fullbox("trex", 0, 0, u32(1) + u32(1) + u32(1024) + u32(0) + u32(0)))
     moov = box("moov", b"", mvhd(1000, 0), trak, mvex)
     head = [ftyp(b"iso6", 0, (b"iso6", b"dash", b"mp41")), moov]
@@ -1084,8 +1084,9 @@ def fragmented(name="fragmented", edits=None, description=None, findings=(), fie
             return box("moof", b"", fullbox("mfhd", 0, 0, u32(sequence)), traf)
 
         moof_bytes, _ = write([build(0)], offset)
-        moof = build(len(moof_bytes) + 8)
-        return [moof, box("mdat", b"".join(chunk))]
+        # An imda box starts with its identifier, the fragment's sequence number; its offsets count from its payload.
+        moof = build(4 if data_entries else len(moof_bytes) + 8)
+        return [moof, box("imda", u32(sequence) + b"".join(chunk)) if data_entries else box("mdat", b"".join(chunk))]
 
     boxes = list(head)
     unit_rows = []
@@ -1111,8 +1112,8 @@ def fragmented(name="fragmented", edits=None, description=None, findings=(), fie
         "description": description or "A fragmented MP4: moov with empty sample tables and mvex, then three moof and mdat pairs whose track runs give each sample's size "
                        "and the data offset from the moof (default-base-is-moof), and an mfra with a tfra and mfro.",
         "length": len(data), "format": "MP4", "boxes": boxes_of(records, len(data)),
-        "streams": [stream("AAC LC", 44100, 2, "Stereo", 30 * 1024, vbr=True)],
-        "units": unit_rows,
+        "streams": [] if data_entries else [stream("AAC LC", 44100, 2, "Stereo", 30 * 1024, vbr=True)],
+        "units": [] if data_entries else unit_rows,
         "fields": {"MP4/moof[1]/mfhd": "Movie Fragment Header, sequence 2", "MP4/moof/traf/trun": "10 samples", "MP4/moov/mvex/trex": "Track Extends, track 1", **(fields or {})},
         "findings": [list(f) for f in findings], "crosscheck": {"ffprobe": True, "mp4box": True, "faad": None,
                                        "skip": {"faad": "faad2's MP4 reader reads samples from the sample tables only, which a fragmented file leaves empty.",
@@ -1995,6 +1996,45 @@ def edition_2026():
     return out
 
 
+def data_references():
+    """Tracks whose dref box says that the media data is not in this file as the sample tables count it (ISO/IEC 14496-12 8.7.2)."""
+    lc = asc(2, 44100, 2, sbr=False, signaling="backward")
+    samples = units("stereo", 20)
+    elsewhere = [["mp4.samples-elsewhere", "another file"]]
+    out = []
+    url = fullbox("url ", 0, 0, b"media.bin\0")
+    data, records, offsets = movie([Track(1, samples, 44100, 2, aac_entry(lc, 44100, 2), data_entries=[url])])
+    out.append(("data-reference-url", data, {
+        "description": "A track whose data reference is a url without the same-file flag, so its chunk offsets count in another file: its samples are not read from this one.",
+        "length": len(data), "format": "MP4", "boxes": boxes_of(records, len(data)), "streams": [], "units": [], "fields": {}, "findings": elsewhere, "crosscheck": SKIP_ALL}))
+
+    second = aac_entry(lc, 44100, 2)
+    second.payload = second.payload[:6] + u16(2) + second.payload[8:]
+    track = Track(1, samples, 44100, 2, aac_entry(lc, 44100, 2), more_entries=[second], stsc_box=stsc([(1, 10, 1), (2, 10, 2)]), data_entries=[fullbox("url ", 0, 1), url])
+    data, records, offsets = movie([track])
+    out.append(("data-reference-two-files", data, {
+        "description": "A track of two sample descriptions, the second with a data reference to another file: the first chunk's 10 samples are read, the second chunk's are not.",
+        "length": len(data), "format": "MP4", "boxes": boxes_of(records, len(data)), "streams": [stream("AAC LC", 44100, 2, "Stereo", 10 * 1024, vbr=True)],
+        "units": unit_list(offsets[0][:10], samples[:10], 10), "fields": {}, "findings": [["mp4.samples-elsewhere", "10 samples of track 1"]], "crosscheck": SKIP_ALL}))
+
+    # The media in an imda box of identifier 7, which an imdt entry names; offsets count from the box's payload, past the identifier.
+    track = Track(1, samples, 44100, 2, aac_entry(lc, 44100, 2), data_entries=[fullbox("imdt", 0, 0, u32(7))])
+    chunks = track.chunks()
+    offsets = [4 + sum(len(s) for c in chunks[:i] for s in c) for i in range(len(chunks))]
+    length = 20 * 1024 * 1000 // 44100
+    data, records = write([ftyp(), box("moov", b"", mvhd(1000, length, next_track=2), track.trak(offsets, 1000)), box("imda", u32(7) + b"".join(samples))])
+    out.append(("data-reference-imda", data, {
+        "description": "A track whose data reference is an imdt entry, naming the imda box of identifier 7 that holds its samples: they are not read.",
+        "length": len(data), "format": "MP4", "boxes": boxes_of(records, len(data)), "streams": [], "units": [],
+        "fields": {"MP4/moov/trak/mdia/minf/dinf/dref/imdt/Identified Media Data ID": "7", "MP4/imda/Identified Media Data ID": "7"},
+        "findings": [["mp4.samples-elsewhere", "imdt entry"]], "crosscheck": SKIP_ALL}))
+
+    fragments = fragmented("data-reference-snim", description="A fragmented MP4 whose data reference is an snim entry: the media of each fragment lies in the imda box of the fragment's sequence number, and its samples are not read.",
+                           findings=[("mp4.samples-elsewhere", "snim entry")], data_entries=[fullbox("snim", 0, 0)])
+    out += fragments
+    return out
+
+
 def write_fixture(directory, name, data, manifest):
     directory.mkdir(parents=True, exist_ok=True)
     path = directory / (name if "." in name else name + (".mp4" if manifest.get("boxes") and name in ("fragmented", "fragmented-edit-list", "fragmented-edit-open", "fragmented-edit-beyond-media", "fragmented-edit-tfhd-duration", "fragmented-edit-run-durations", "fragmented-edit-decode-time", "mp3-in-mp4", "mp3-two-chunks-gap") else ".m4a"))
@@ -2008,7 +2048,7 @@ def write_fixture(directory, name, data, manifest):
 def main():
     import aac_block_fixtures
 
-    fixtures = he_aac_configs() + [xhe(), eld()] + xhe_layouts() + layout_variants() + channel_layouts() + gapless() + too_lavc() + metadata() + id32() + mp3_in_mp4() + opus_in_mp4() + opus_edit_list() + opus_too_lavf() + opus_version() + route_fixtures() + quicktime() + chapters() + fragmented() + mp4_pack_gaps() + structure() + mp3_gap() + corrupt() + trailing_tags() + loudness() + edition_2026()
+    fixtures = he_aac_configs() + [xhe(), eld()] + xhe_layouts() + layout_variants() + channel_layouts() + gapless() + too_lavc() + metadata() + id32() + mp3_in_mp4() + opus_in_mp4() + opus_edit_list() + opus_too_lavf() + opus_version() + route_fixtures() + quicktime() + chapters() + fragmented() + mp4_pack_gaps() + structure() + mp3_gap() + corrupt() + trailing_tags() + loudness() + edition_2026() + data_references()
     for name, data, manifest in fixtures:
         write_fixture(MP4, name, data, manifest)
     for name, data, manifest in adts_fixtures():

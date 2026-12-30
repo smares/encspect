@@ -374,8 +374,10 @@ def sbgp(count, grouping=b"roll"):
     return fullbox("sbgp", 0, 0, grouping + u32(1) + u32(count) + u32(1))
 
 
-def dinf():
-    return box("dinf", b"", fullbox("dref", 0, 0, u32(1), fullbox("url ", 0, 1)))
+def dinf(*entries):
+    """The data references of a track, one url entry for this file unless others are given."""
+    entries = entries or (fullbox("url ", 0, 1),)
+    return box("dinf", b"", fullbox("dref", 0, 0, u32(len(entries)), *entries))
 
 
 def data_atom(kind, value, locale=0):
@@ -411,7 +413,7 @@ class Track:
     """An audio track whose samples are laid out in chunks of chunk samples."""
 
     def __init__(self, track_id, samples, rate, channels, sample_entry, timescale=None, chunk=10, extra=(), edits=None, mdhd_duration=None, stts_entries=None,
-                 stsz_box=None, stsc_box=None, durations=None, more_entries=(), before_mdia=(), after_mdia=(), presented=None, edit_flags=0):
+                 stsz_box=None, stsc_box=None, durations=None, more_entries=(), before_mdia=(), after_mdia=(), presented=None, edit_flags=0, data_entries=()):
         self.track_id = track_id
         self.samples = samples
         self.rate = rate
@@ -431,6 +433,7 @@ class Track:
         self.durations = durations or [1024] * len(samples)
         self.presented = presented
         self.edit_flags = edit_flags
+        self.data_entries = list(data_entries)
 
     def chunks(self):
         return [self.samples[i:i + self.chunk] for i in range(0, len(self.samples), self.chunk)]
@@ -468,7 +471,7 @@ class Track:
             stco_box or stco(chunk_offsets, wide),
         ] + self.extra
         children += self.before_mdia
-        children.append(box("mdia", b"", mdhd(self.timescale, duration), hdlr(b"soun"), box("minf", b"", fullbox("smhd", 0, 0, bytes(4)), dinf(), box("stbl", b"", *table))))
+        children.append(box("mdia", b"", mdhd(self.timescale, duration), hdlr(b"soun"), box("minf", b"", fullbox("smhd", 0, 0, bytes(4)), dinf(*self.data_entries), box("stbl", b"", *table))))
         children += self.after_mdia
         return box("trak", b"", *children)
 

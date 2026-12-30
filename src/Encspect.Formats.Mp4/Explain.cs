@@ -171,6 +171,8 @@ internal static class Explain
     public const string DefaultSampleInfoSize = "The size in bytes of every sample's auxiliary information, or 0 where the sizes are listed one by one (ISO/IEC 14496-12 8.7.8).";
     public const string SaizSampleCount = "The number of samples the box gives auxiliary information sizes for (ISO/IEC 14496-12 8.7.8).";
     public const string SamplingRate = "The actual sampling rate of the audio, which the sample entry's 16.16 field may only be a multiple or a fraction of (ISO/IEC 14496-12 12.2.3).";
+    public const string ImdaReference = "The identifier of the imda box that holds the media data; offsets count from the start of its payload (ISO/IEC 14496-12 8.7.2).";
+    public const string ImdaIdentifier = "The number by which a data reference entry names this box (ISO/IEC 14496-12 8.1.4).";
     public const string SaizSizes = "The size in bytes of each sample's auxiliary information, one number per sample of 1, 2 or 4 bytes by the box's version 0, 1 or 2 (ISO/IEC 14496-12 8.7.8.2).";
     public const string SaioEntries = "The number of offsets that follow: one, or one for each chunk, or in a track fragment one for each run (ISO/IEC 14496-12 8.7.9.3).";
     public const string SaioOffset = "Where a chunk's or run's auxiliary information starts, relative to the file or fragment as the box's context says (ISO/IEC 14496-12 8.7.9).";
@@ -232,7 +234,7 @@ internal static class Explain
     public const string FieldSize = "The bits each sample size takes in this compact table: 4, 8 or 16 (ISO/IEC 14496-12 8.7.3.3).";
     public const string CompactEntries = "The sizes of the samples, packed at the field size each (ISO/IEC 14496-12 8.7.3.3).";
     public const string ChunkOffsetEntries = "The number of chunks in the track (ISO/IEC 14496-12 8.7.5).";
-    public const string ChunkOffset = "Where in the file this chunk, a run of samples stored back to back, starts (ISO/IEC 14496-12 8.7.5).";
+    public const string ChunkOffset = "Where this chunk, a run of samples stored back to back, starts in the file its data reference names, or within an imda box's payload (ISO/IEC 14496-12 8.7.2, 8.7.5).";
     public const string SyncSampleEntries = "The number of sync samples, those a decoder can start at (ISO/IEC 14496-12 8.6.2).";
     public const string SyncSampleNumber = "A sample a decoder can start decoding at, counted from 1 (ISO/IEC 14496-12 8.6.2).";
 
@@ -313,7 +315,7 @@ internal static class Explain
     public const string SampleFlags = "Sample flags: whether the sample depends on others, whether others depend on it, its padding, whether it is a sync sample, and its degradation priority (ISO/IEC 14496-12 8.8.3.1).";
     public const string SequenceNumber = "The fragment's number, which increases from one fragment to the next (ISO/IEC 14496-12 8.8.5).";
     public const string TfhdTrackId = "The track this track fragment adds samples to (ISO/IEC 14496-12 8.8.7).";
-    public const string BaseDataOffset = "The file offset from which the fragment's data offsets count (ISO/IEC 14496-12 8.8.7).";
+    public const string BaseDataOffset = "The offset in the data reference's file (or imda box) from which the fragment's data offsets count (ISO/IEC 14496-12 8.8.7).";
     public const string TfhdDescriptionIndex = "The sample description this fragment's samples use (ISO/IEC 14496-12 8.8.7).";
     public const string TfhdDuration = "The duration of this fragment's samples unless a run lists them, in the media's timescale (ISO/IEC 14496-12 8.8.7).";
     public const string TfhdSize = "The size of this fragment's samples unless a run lists them (ISO/IEC 14496-12 8.8.7).";
@@ -446,6 +448,9 @@ internal static class Explain
         "tenc" => "Track encryption box: the track's default encryption parameters: whether its samples are protected, the size of their initialization vectors, the default key ID and, where samples carry no vector, a constant one (ISO/IEC 23001-7).",
         "pssh" => "Protection system specific header box: the data one DRM system needs to get the keys, named by the system's ID (ISO/IEC 23001-7).",
         "senc" => "Sample encryption box: the initialization vector and subsample ranges of each sample of a track or track fragment (ISO/IEC 23001-7).",
+        "imda" => "Identified media data box: media data that a data reference names by the box's identifier, its offsets counted from the start of the payload (ISO/IEC 14496-12 8.1.4). Its samples are not read.",
+        "imdt" => "Data entry identified media data: the media data is in the imda box with this identifier (ISO/IEC 14496-12 8.7.2).",
+        "snim" => "Data entry sequence number identified media data: the media data of each movie fragment is in the imda box whose identifier is the fragment's sequence number (ISO/IEC 14496-12 8.7.2).",
         "srat" => "Sampling rate box: the actual sampling rate of the audio, where the sample entry's own field does not give it (ISO/IEC 14496-12 12.2.3).",
         "saiz" => "Sample auxiliary information sizes: the size of each sample's auxiliary information, which for encrypted tracks is the sample's initialization vector and subsample ranges (ISO/IEC 14496-12 8.7.8; ISO/IEC 23001-7).",
         "saio" => "Sample auxiliary information offsets: where the auxiliary information of the samples lies (ISO/IEC 14496-12 8.7.9; ISO/IEC 23001-7).",
@@ -554,7 +559,7 @@ internal static class Explain
         "dmlp" => Topics.TrueHdInMp4,
         "pcmC" or "enda" => Topics.PcmInMp4,
         "ftyp" or "styp" or "moov" or "mvhd" or "trak" or "tkhd" or "mdia" or "mdhd" or "hdlr" or "minf" or "mdat" or "free" or "skip" or "wide" or "udta" or "iods" or "uuid" => Topics.IsoBaseMediaFormat,
-        "stbl" or "stsd" or "stts" or "ctts" or "stsc" or "stsz" or "stz2" or "stco" or "co64" or "stss" or "sdtp" or "dinf" or "dref" or "url " or "urn " or "smhd" => Topics.SampleTables,
+        "stbl" or "stsd" or "stts" or "ctts" or "stsc" or "stsz" or "stz2" or "stco" or "co64" or "stss" or "sdtp" or "dinf" or "dref" or "url " or "urn " or "imda" or "imdt" or "snim" or "smhd" => Topics.SampleTables,
         "edts" or "elst" or "sgpd" or "sbgp" or "csgp" => Topics.EditListsAndPriming,
         "mvex" or "mehd" or "trex" or "moof" or "mfhd" or "traf" or "tfhd" or "tfdt" or "trun" or "sidx" or "mfra" or "tfra" or "mfro" => Topics.FragmentedMp4,
         "ludt" or "tlou" or "alou" => Topics.SoundCheck,

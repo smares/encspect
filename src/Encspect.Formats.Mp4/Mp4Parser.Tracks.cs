@@ -105,6 +105,14 @@ public sealed partial class Mp4Parser
         }
 
         StreamProtection? protection = isProtected ? new StreamProtection { Scheme = SchemeOf(entry), IsEncrypted = isEncrypted, Systems = [.. state.Systems] } : null;
+        for (int i = 0; i < track.Entries.Count; i++)
+        {
+            if (PlaceOf(track, track.Entries[i]) != DataPlace.ThisFile)
+            {
+                track.ElsewhereDescriptions.Add((uint)i + 1);
+            }
+        }
+
         List<ByteRange> ranges = SampleRanges(state, track);
         if (codec is null)
         {
@@ -217,6 +225,9 @@ public sealed partial class Mp4Parser
             state.Context.UpdateStream(stream, WithStated(track, WithUnkept(track, stream)) with { PlaybackGroup = isTogether ? 1 : null });
         }
     }
+
+    private static DataPlace PlaceOf(Track track, SampleEntry entry) =>
+        track.DataReferences is { } places && entry.DataReferenceIndex >= 1 && entry.DataReferenceIndex <= places.Count ? places[entry.DataReferenceIndex - 1] : DataPlace.ThisFile;
 
     // The metadata blocks of a dfLa box, each a 4-byte header and its data, as the packets FLAC in Ogg and Matroska hand over: the last has the last-block flag, a block
     // the data cuts short is handed over as it is, and bytes after the last block are not metadata.
@@ -738,6 +749,8 @@ public sealed partial class Mp4Parser
         track.SampleBudget = state.SampleBytesLeft;
         var walk = new SampleWalk(track.SampleBudget);
         bool isAfterOther = false;
+        long elsewhere = 0;
+        uint elsewhereDescription = 0;
         foreach ((long Offset, long Size, long Count, bool? IsSync, uint Description) entry in Samples(track, state.Reader.End, walk))
         {
             if (index++ % 4096 == 0)
@@ -746,6 +759,17 @@ public sealed partial class Mp4Parser
             }
 
             accepted += entry.Count;
+            if (track.ElsewhereDescriptions.Contains(entry.Description))
+            {
+                // Its offsets count in another file or in an imda box, so they say nothing about this file's bytes.
+                elsewhere += entry.Count;
+                elsewhereDescription = elsewhereDescription == 0 ? entry.Description : elsewhereDescription;
+                track.OtherSamples += entry.Count;
+                isAfterOther = true;
+                track.EndsInOtherSamples = true;
+                continue;
+            }
+
             if (track.OtherDescriptions.Contains(entry.Description))
             {
                 other[entry.Description] = other.GetValueOrDefault(entry.Description) + entry.Count;
@@ -818,6 +842,19 @@ public sealed partial class Mp4Parser
                 $"The samples of track {track.Id} add up to more bytes than the file has left for them, so some lie over others (the chunks share bytes); the {Samples(accepted)} before the first one past that are analyzed, the rest are not.", table);
         }
 
+        if (elsewhere > 0)
+        {
+            SampleEntry referring = track.Entries[(int)elsewhereDescription - 1];
+            string why = PlaceOf(track, referring) switch
+            {
+                DataPlace.OtherFile => "names another file (a url or urn entry without the same-file flag)",
+                DataPlace.ImdaById => "names an imda box by its identifier (an imdt entry)",
+                _ => "names the imda boxes of the movie fragments (an snim entry)",
+            };
+            state.Findings.AddNow(Severity.Info, "mp4.samples-elsewhere",
+                $"{Samples(elsewhere)} of track {track.Id} {Counts.Agree(elsewhere, "is", "are")} not read: data reference {referring.DataReferenceIndex}, which sample description {elsewhereDescription} uses, {why}.", referring.Node);
+        }
+
         if (other.Count > 0)
         {
             SampleEntry read = track.ReadEntry!;
@@ -879,7 +916,7 @@ public sealed partial class Mp4Parser
         return merged;
     }
 
-    // Chunk offsets count from the start of the file (ISO/IEC 14496-12, 8.7.5), so bytes added in front of the MP4 data move the audio and not them: the sentence
+    // Chunk offsets count from the start of the file the data reference names (ISO/IEC 14496-12, 8.7.5), here this one, so bytes added in front of the MP4 data move the audio and not them: the sentence
     // that says so, where a stray sample's offset counted from the MP4 data's start lies in an mdat box, or nothing.
     private static string UnmovedOffsets(State state, long offset)
     {
@@ -911,9 +948,9 @@ public sealed partial class Mp4Parser
             bool? isSync = entry.IsSync ?? (sync is not null ? Array.BinarySearch(sync, (uint)Math.Min(number, uint.MaxValue)) >= 0 : null);
             number += entry.Count;
             int? roll = rolls?.Next(entry.Count);
-            if (track.OtherDescriptions.Contains(entry.Description))
+            if (track.ElsewhereDescriptions.Contains(entry.Description) || track.OtherDescriptions.Contains(entry.Description))
             {
-                // A sample of another coding is not the codec's: what follows it follows a gap.
+                // A sample of another coding, or one that is not in this file, is not the codec's: what follows it follows a gap.
                 isGap = true;
                 continue;
             }
