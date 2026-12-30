@@ -418,7 +418,7 @@ internal sealed class BlockLog
             if (config.Sbr == true && !config.IsUsac && !AacTables.IsErrorResilient(config.ObjectType) && tally.Elements[0] + tally.Elements[1] > 0)
             {
                 findings.AddNow(Severity.Info, "aac.sbr-signaled-without-payload",
-                    $"{where} signals SBR, but none of the {Counts.Number(tally.Blocks)} raw data blocks holds an SBR payload, which 4.5.2.8.2.2 puts after each single channel and channel pair element; the decoder withholds every block rather than play the core alone.", node);
+                    $"{where} signals SBR, but none of the {Counts.Number(tally.Blocks)} raw data blocks holds an SBR payload, which 4.5.2.8.2.2 puts after each single channel and channel pair element; the decoder writes the core upsampled, and the measurements leave it out.", node);
             }
 
             return;
