@@ -586,8 +586,8 @@ public sealed class AacCodecParser : ICodecParser
                 {
                     if (result.Ok)
                     {
-                        bool isWhole = result.End >= packet.Length * 8 && !Blocks.HasSoftFindings;
-                        feed.Decode(packet, "Access Unit", null, packet.FailsChecksum || result.HasSbrCrcFailure, reading: isWhole ? UnitReading.Whole : UnitReading.Flawed);
+                        UnitReading reading = result.End < packet.Length * 8 ? UnitReading.Trailing : Blocks.HasSoftFindings ? UnitReading.Flawed : UnitReading.Whole;
+                        feed.Decode(packet, "Access Unit", null, packet.FailsChecksum || result.HasSbrCrcFailure, reading: reading);
                     }
                     else
                     {

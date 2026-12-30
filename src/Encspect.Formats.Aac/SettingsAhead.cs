@@ -2,10 +2,11 @@ using Encspect.Core;
 
 namespace Encspect.Formats.Aac;
 
-// What a unit read as: to its end with no finding, not quite (bytes left behind it or a finding), not at all, or not without the unit before it.
+// What a unit read as: to its end with no finding, with bytes left behind it, with a finding, not at all, or not without the unit before it.
 internal enum UnitReading
 {
     Whole,
+    Trailing,
     Flawed,
     Broken,
     WithoutContext,
@@ -26,6 +27,9 @@ internal sealed class SettingsAhead
     private const int BrokenUnitDistance = 24;
     private const int WholeUnitsToTrust = 4;
 
+    // And, in a stream whose units before any loss left no bytes behind them, so many that do since the last that read to their end in a row raise the doubt too.
+    private const int TrailingUnitsToDoubt = 5;
+
     // The fields of an SBR header in a payload's slot.
     private const int HeaderLength = SbrRecord.SmoothingMode + 1 - SbrRecord.AmpRes;
 
@@ -43,6 +47,8 @@ internal sealed class SettingsAhead
     private int _seen;
     private int? _broken;
     private int _whole;
+    private int _trailing;
+    private bool _hasTrailing;
 
     // Whether the units that wait are in doubt by what they read as.
     public bool IsDoubted { get; private set; }
@@ -66,9 +72,15 @@ internal sealed class SettingsAhead
         _restated.Clear();
     }
 
-    // What a unit that is about to wait read as.
+    // What each unit read as, before it is handed over or waits.
     public void Read(UnitReading reading)
     {
+        if (!IsWaiting)
+        {
+            _hasTrailing |= reading == UnitReading.Trailing;
+            return;
+        }
+
         _seen++;
         if (!_isUsac || reading == UnitReading.WithoutContext)
         {
@@ -81,10 +93,18 @@ internal sealed class SettingsAhead
             IsDoubted |= _seen - _broken <= BrokenUnitDistance;
             _broken = _seen;
         }
-        else if (IsDoubted && _whole >= WholeUnitsToTrust)
+        else if (reading == UnitReading.Trailing)
         {
-            IsDoubted = false;
-            _broken = null;
+            IsDoubted |= ++_trailing >= TrailingUnitsToDoubt && !_hasTrailing;
+        }
+        else if (_whole >= WholeUnitsToTrust)
+        {
+            _trailing = 0;
+            if (IsDoubted)
+            {
+                IsDoubted = false;
+                _broken = null;
+            }
         }
     }
 
@@ -118,6 +138,7 @@ internal sealed class SettingsAhead
             IsWaiting = false;
             _broken = null;
             _whole = 0;
+            _trailing = 0;
             IsDoubted = false;
             _seen = 0;
         }
