@@ -389,7 +389,7 @@ public sealed partial class MpegAudioParser
                     return;
                 }
 
-                if (FeedLayer3(Session, state, entry, header, position, header.Samples, isPending))
+                if (FeedLayer3(Session, state, entry, header, position, header.Samples, isPending || state.Build.FollowsLoss(entry.Offset)))
                 {
                     frames.Set(i, entry with { IsInDoubt = true });
                 }
