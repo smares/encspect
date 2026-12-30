@@ -46,6 +46,20 @@ public class Id3v2StatedLevelTests
         Assert.True(watch.Elapsed < TimeSpan.FromSeconds(30), $"{Count} frames took {watch.Elapsed.TotalSeconds:F0} s");
     }
 
+    // Section 4.12 of ID3v2.3.0 lets the peak fields be left out where nothing follows the volume changes; a part of a peak is still a frame that ends early.
+    [Theory]
+    [InlineData(new byte[] { 3, 16, 0, 0x80, 0, 0x80 }, false)]
+    [InlineData(new byte[] { 3, 16, 0, 0x80, 0, 0x80, 0 }, true)]
+    public void AVolumeAdjustmentMayLeaveOutItsPeaks(byte[] content, bool isInvalid)
+    {
+        Report report = Analyze("RVAD", content, 1);
+
+        Assert.Equal(isInvalid, report.Findings.Any(f => f.Code == "id3v2.rvad-invalid"));
+        Assert.Equal(isInvalid, !Names(report.Root).Contains("Relative Volume Change, Left"));
+    }
+
+    private static IEnumerable<string> Names(Node node) => node.Children.SelectMany(Names).Prepend(node.Name);
+
     // The frame declares five bytes more than the tag holds, so its "-6.52 dB" ends after "-6.": no gain of -6 dB.
     [Fact]
     public void AValueTheTagCutsShortStatesNoGain()

@@ -337,6 +337,8 @@ internal sealed class Id3v2FrameDecoder
         return identification;
     }
 
+    private static bool IsVolumeChange(string name) => !name.StartsWith("Peak", StringComparison.Ordinal);
+
     // ID3v2.3.0 section 4.12 (ID3v2.2 section 4.12 for RVA): increment bits, the bits of a volume field, then the changes and peaks of the right and left channel and, in
     // ID3v2.3, of the two back channels, the center and the bass, each group only after the one before it.
     private NodeValue? DecodeRelativeVolume()
@@ -366,16 +368,18 @@ internal sealed class Id3v2FrameDecoder
                 break;
             }
 
-            if (position + (group.Length * width) > Length)
+            // A group's peaks may be left out where nothing follows its changes (section 4.12 of ID3v2.3.0 and ID3v2.2.0).
+            string[] fields = position + (group.Count(IsVolumeChange) * width) == Length ? [.. group.Where(IsVolumeChange)] : group;
+            if (position + (fields.Length * width) > Length)
             {
                 AddBinary("Data", position, Explain.FrameData);
                 InvalidVolume("id3v2.rvad-invalid", "its fields end after the frame", isCut: true);
                 return null;
             }
 
-            foreach (string name in group)
+            foreach (string name in fields)
             {
-                AddRange(name, position, position + width, Number(position, position + width), name.StartsWith("Peak", StringComparison.Ordinal) ? Explain.RvadPeak : Explain.RvadChange);
+                AddRange(name, position, position + width, Number(position, position + width), IsVolumeChange(name) ? Explain.RvadChange : Explain.RvadPeak);
                 position += width;
             }
         }
