@@ -92,7 +92,7 @@ internal sealed class DecodeFeed
         {
             if (_undecided.Count == 0 || _undecided[^1].Kind != PendingKind.Gap)
             {
-                _undecided.Add(new Pending(PendingKind.Gap, null, string.Empty, null, false, null));
+                _undecided.Add(new Pending(PendingKind.Gap, null, string.Empty, null, false, null, default));
             }
 
             return;
@@ -104,7 +104,7 @@ internal sealed class DecodeFeed
     // A block that was read to its end and walked into the store. frame: its bytes; nodeName and node: where findings about it point. isEvidence: the block counts for the decision
     // about implicit SBR and PS, as it does for the parser's tally (BlockLog.AddEvidence: not a block of a damaged frame or of one that fails its CRC); the blocks before the
     // first one that does wait, with their values, until it is known.
-    public void Decode(MappedBytes frame, string nodeName, Node? node, bool failsChecksum, bool isEvidence = true)
+    public void Decode(MappedBytes frame, string nodeName, Node? node, bool failsChecksum, bool isEvidence = true, UnitReading reading = UnitReading.Whole)
     {
         if (!_canDecode)
         {
@@ -121,17 +121,17 @@ internal sealed class DecodeFeed
             if (!isEvidence)
             {
                 _undecidedBlocks++;
-                _undecided.Add(new Pending(PendingKind.Block, frame, nodeName, node, failsChecksum, _store.IsOverflow ? null : Snapshot()));
+                _undecided.Add(new Pending(PendingKind.Block, frame, nodeName, node, failsChecksum, _store.IsOverflow ? null : Snapshot(), reading));
                 return;
             }
 
             Decide(true);
         }
 
-        DecodeBlock(frame, nodeName, node, failsChecksum, null, false);
+        DecodeBlock(frame, nodeName, node, failsChecksum, null, false, reading);
     }
 
-    private void DecodeBlock(MappedBytes frame, string nodeName, Node? node, bool failsChecksum, int[]? replay, bool replaying)
+    private void DecodeBlock(MappedBytes frame, string nodeName, Node? node, bool failsChecksum, int[]? replay, bool replaying, UnitReading reading)
     {
         bool overflow = replaying ? replay is null : _store.IsOverflow;
         long first = _next;
@@ -158,7 +158,7 @@ internal sealed class DecodeFeed
             return;
         }
 
-        var unit = new Held(frame, nodeName, node, first, _followsGap, failsChecksum, false, null);
+        var unit = new Held(frame, nodeName, node, first, _followsGap, failsChecksum, false, null) { Reading = reading };
         _followsGap = false;
         Submit(unit, record);
     }
@@ -177,20 +177,14 @@ internal sealed class DecodeFeed
             Release(differs);
         }
 
-        if (_ahead.IsWaiting && _ahead.Doubts(unit.BreaksSyntax))
-        {
-            // The configuration in force is not the stream's: the units that waited and every one up to the next statement.
-            Release(true, false);
-            Forward(unit, Doubted(record));
-            return;
-        }
-
         if (_ahead.IsWaiting)
         {
+            _ahead.Read(unit.Reading);
             _ahead.Hold(unit, record);
             if (_ahead.IsFull)
             {
-                Release(false);
+                // Units in doubt are handed over and the wait goes on: the doubt lasts until a statement, or until units that read to their end take it back.
+                Release(_ahead.IsDoubted, !_ahead.IsDoubted);
             }
 
             return;
@@ -218,19 +212,6 @@ internal sealed class DecodeFeed
 
             Forward(unit, unit.Record);
         }
-    }
-
-    // A copy of the values that says the unit is in doubt.
-    private static int[]? Doubted(ReadOnlySpan<int> record)
-    {
-        if (record.IsEmpty)
-        {
-            return null;
-        }
-
-        int[] values = record.ToArray();
-        values[BlockRecord.BlockFlags] |= BlockRecord.BlockSettingsDoubted;
-        return values;
     }
 
     private void Forward(Held unit, ReadOnlySpan<int> record)
@@ -283,10 +264,10 @@ internal sealed class DecodeFeed
                     Gap();
                     break;
                 case PendingKind.Lost:
-                    Lost(pending.Frame!, pending.NodeName, pending.Node);
+                    Lost(pending.Frame!, pending.NodeName, pending.Node, pending.Reading);
                     break;
                 default:
-                    DecodeBlock(pending.Frame!, pending.NodeName, pending.Node, pending.FailsChecksum, pending.Record, true);
+                    DecodeBlock(pending.Frame!, pending.NodeName, pending.Node, pending.FailsChecksum, pending.Record, true, pending.Reading);
                     break;
             }
         }
@@ -312,8 +293,8 @@ internal sealed class DecodeFeed
         }
     }
 
-    // A block that is lost: cut by the data, or with syntax that breaks. breaksSyntax: its own bytes do not read, which a unit that only lacks the unit before it does not count as.
-    public void Lost(MappedBytes frame, string nodeName, Node? node, bool breaksSyntax = false)
+    // A block that is lost: cut by the data, or with syntax that breaks. reading: Broken where its own bytes do not read, which a unit that only lacks the unit before it does not count as.
+    public void Lost(MappedBytes frame, string nodeName, Node? node, UnitReading reading = UnitReading.WithoutContext)
     {
         if (!_canDecode)
         {
@@ -328,13 +309,13 @@ internal sealed class DecodeFeed
         if (_awaiting)
         {
             _undecidedBlocks++;
-            _undecided.Add(new Pending(PendingKind.Lost, frame, nodeName, node, false, null));
+            _undecided.Add(new Pending(PendingKind.Lost, frame, nodeName, node, false, null, reading));
             return;
         }
 
         long first = _next;
         _next += _config.OutputLength;
-        Lose(frame, nodeName, node, first, breaksSyntax);
+        Lose(frame, nodeName, node, first, reading);
     }
 
     // The container's end trimming: the blocks waiting are the ones it reaches. The positions are those of the coded stage.
@@ -369,7 +350,7 @@ internal sealed class DecodeFeed
         }
 
         // Settings that are not stated again doubt nothing.
-        Release(false);
+        Release(_ahead.IsDoubted);
         while (_held.Count > 0)
         {
             Give(_held.Dequeue());
@@ -378,7 +359,7 @@ internal sealed class DecodeFeed
         return _session.Finish(stored);
     }
 
-    private void Lose(MappedBytes frame, string nodeName, Node? node, long first, bool breaksSyntax = false)
+    private void Lose(MappedBytes frame, string nodeName, Node? node, long first, UnitReading reading = UnitReading.WithoutContext)
     {
         if (_session is null)
         {
@@ -387,7 +368,7 @@ internal sealed class DecodeFeed
             return;
         }
 
-        var unit = new Held(frame, nodeName, node, first, _followsGap, false, true, null) { BreaksSyntax = breaksSyntax };
+        var unit = new Held(frame, nodeName, node, first, _followsGap, false, true, null) { Reading = reading };
         _followsGap = true;
         Submit(unit, default);
     }
@@ -470,11 +451,11 @@ internal sealed class DecodeFeed
 
     private enum PendingKind { Block, Lost, Gap }
 
-    private sealed record Pending(PendingKind Kind, MappedBytes? Frame, string NodeName, Node? Node, bool FailsChecksum, int[]? Record);
+    private sealed record Pending(PendingKind Kind, MappedBytes? Frame, string NodeName, Node? Node, bool FailsChecksum, int[]? Record, UnitReading Reading);
 
     internal sealed record Held(MappedBytes Frame, string NodeName, Node? Node, long First, bool FollowsGap, bool FailsChecksum, bool IsLost, int[]? Record)
     {
-        public bool BreaksSyntax { get; init; }
+        public UnitReading Reading { get; init; }
 
         // The bytes Frame held before the unit waited (CodedFrame.ReleasedBytes).
         public int ReleasedBytes { get; init; }

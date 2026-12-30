@@ -2,6 +2,15 @@ using Encspect.Core;
 
 namespace Encspect.Formats.Aac;
 
+// What a unit read as: to its end with no finding, not quite (bytes left behind it or a finding), not at all, or not without the unit before it.
+internal enum UnitReading
+{
+    Whole,
+    Flawed,
+    Broken,
+    WithoutContext,
+}
+
 // The look-ahead of DecodeFeed after a loss, to the next statement of the settings that only some units state: SBR's header (ISO/IEC 14496-3 4.4.2.8) and, in xHE-AAC, the
 // UsacConfig of an audio pre-roll element (ISO/IEC 23003-3). The units wait here until a statement says whether the settings are still those in force before the loss.
 internal sealed class SettingsAhead
@@ -11,9 +20,11 @@ internal sealed class SettingsAhead
     internal const int MaxUnits = 512;
     internal const int MaxBytes = 16 << 20;
 
-    // In xHE-AAC, two units within this many of each other that do not read, while a statement is waited for, show that the configuration in force is not the stream's: a
-    // change that no pre-roll states again reads so, and one damaged unit after a loss does not (docs/design/measured-bound.md).
+    // In xHE-AAC, what the units show while a statement is waited for (docs/design/measured-bound.md): two that do not read, within this many units of each other, raise the doubt
+    // that the configuration in force is not the stream's, and this many in a row that read to their end take it back. Under a wrong configuration a unit that reads leaves bytes
+    // behind it nearly always; damaged units under the right one are followed by units that read to their end.
     private const int BrokenUnitDistance = 24;
+    private const int WholeUnitsToTrust = 4;
 
     // The fields of an SBR header in a payload's slot.
     private const int HeaderLength = SbrRecord.SmoothingMode + 1 - SbrRecord.AmpRes;
@@ -28,10 +39,13 @@ internal sealed class SettingsAhead
     private int _bytes;
     private bool _isUsac;
 
-    // Units handed over since the wait began, the last of them that did not read, and whether two of them have shown the configuration to be wrong.
+    // Units seen since the wait began, the last of them that did not read, and how many in a row have read to their end since one did not.
     private int _seen;
     private int? _broken;
-    private bool _isDoubted;
+    private int _whole;
+
+    // Whether the units that wait are in doubt by what they read as.
+    public bool IsDoubted { get; private set; }
 
     public bool IsWaiting { get; private set; }
 
@@ -52,17 +66,26 @@ internal sealed class SettingsAhead
         _restated.Clear();
     }
 
-    // Whether the unit, and those that waited before it, are to be doubted without waiting for a statement. breaksSyntax: the unit's own bytes do not read.
-    public bool Doubts(bool breaksSyntax)
+    // What a unit that is about to wait read as.
+    public void Read(UnitReading reading)
     {
         _seen++;
-        if (_isUsac && breaksSyntax)
+        if (!_isUsac || reading == UnitReading.WithoutContext)
         {
-            _isDoubted |= _seen - _broken <= BrokenUnitDistance;
-            _broken = _seen;
+            return;
         }
 
-        return _isDoubted;
+        _whole = reading == UnitReading.Whole ? _whole + 1 : 0;
+        if (reading == UnitReading.Broken)
+        {
+            IsDoubted |= _seen - _broken <= BrokenUnitDistance;
+            _broken = _seen;
+        }
+        else if (IsDoubted && _whole >= WholeUnitsToTrust)
+        {
+            IsDoubted = false;
+            _broken = null;
+        }
     }
 
     // A unit that waits keeps no bytes: the decoder takes what it decodes from the values, and needs of the bytes only where they lie. record: the unit's values.
@@ -91,7 +114,8 @@ internal sealed class SettingsAhead
         {
             IsWaiting = false;
             _broken = null;
-            _isDoubted = false;
+            _whole = 0;
+            IsDoubted = false;
             _seen = 0;
         }
 

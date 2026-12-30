@@ -1,4 +1,5 @@
 using System.Globalization;
+using System.Runtime.CompilerServices;
 using Encspect.Core;
 using Encspect.Formats.Aac;
 using Encspect.Tests.Decoding;
@@ -140,6 +141,29 @@ public class AacSettingsChangeTests
         Assert.Null(ahead.Ask(Headers((1, true, 5))));
         Assert.False(ahead.Ask(Headers((0, true, 5))));
     }
+
+    // Damaged units under the right configuration do not read either: units that read to their end after them show that it is.
+    [Theory]
+    [InlineData(3, true)]
+    [InlineData(4, false)]
+    public void UnitsThatReadToTheirEndTakeTheDoubtBack(int whole, bool isDoubted)
+    {
+        var ahead = new SettingsAhead();
+        ahead.Lose(new DecodeConfig(42, 24000, 6, 1024, true, false, null, Usac: Usac), []);
+        ahead.Read(UnitReading.Broken);
+        ahead.Read(UnitReading.Broken);
+
+        for (int i = 0; i < whole; i++)
+        {
+            ahead.Read(UnitReading.WithoutContext);
+            ahead.Read(UnitReading.Whole);
+        }
+
+        Assert.Equal(isDoubted, ahead.IsDoubted);
+    }
+
+    // Only that there is one matters to the wait.
+    private static UsacSetup Usac => (UsacSetup)RuntimeHelpers.GetUninitializedObject(typeof(UsacSetup));
 
     private static DecodeConfig Sbr => new(39, 24000, 6, 512, true, false, null);
 
