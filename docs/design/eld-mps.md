@@ -288,7 +288,7 @@ State across units: the previous parameters, the last matrices, the smoothing, t
 
 | Case | Why |
 | --- | --- |
-| Trees 0 to 6 (more than two output channels) | other matrices and up to five decorrelators; the plan item is 2-1-2 |
+| Trees 0 to 6 (more than two output channels) | other matrices and up to five decorrelators; the plan item of 0.6 is 2-1-2, and trees 0 to 2 are planned with 0.7 |
 | Guided envelope shaping (bsTempShapeConfig 2), unless FDK AAC shows its band numbers | the standard leaves them open ([decision 2](#decisions)) |
 | Arbitrary downmix gains, residuals, bsQuantMode 1 and 2 | no 2-1-2 stream has them |
 | A frame with ldsacTimeAlign other than 0 | no stream at hand has one, and applying it means shifting the parameters against the core |
