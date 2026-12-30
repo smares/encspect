@@ -13,9 +13,9 @@ public class MpegItunesGaplessTests
 
         Node region = Assert.Single(report.Root.Children, c => c.Name == "MPEG Audio");
         Node gapless = Assert.Single(Assert.Single(region.Children, c => c.Name == "Statistics").Children, c => c.Name == "Gapless");
-        Assert.Equal("576 samples", gapless.Children.Single(c => c.Name == "Encoder Delay (iTunSMPB)").Value?.ToString());
-        Assert.Equal("448 samples", gapless.Children.Single(c => c.Name == "Encoder Padding (iTunSMPB)").Value?.ToString());
-        Assert.Equal("12800 samples", gapless.Children.Single(c => c.Name == "Samples (iTunSMPB)").Value?.ToString());
+        Assert.Equal("576 samples", Fixtures.Plain(gapless.Children.Single(c => c.Name == "Encoder Delay (iTunSMPB)").Value?.ToString()));
+        Assert.Equal("448 samples", Fixtures.Plain(gapless.Children.Single(c => c.Name == "Encoder Padding (iTunSMPB)").Value?.ToString()));
+        Assert.Equal("12800 samples", Fixtures.Plain(gapless.Children.Single(c => c.Name == "Samples (iTunSMPB)").Value?.ToString()));
     }
 
     [Fact]
@@ -51,8 +51,8 @@ public class MpegItunesGaplessTests
 
         Node region = Assert.Single(report.Root.Children, c => c.Name == "MPEG Audio");
         Node gapless = Assert.Single(Assert.Single(region.Children, c => c.Name == "Statistics").Children, c => c.Name == "Gapless");
-        Assert.Equal("576 samples", gapless.Children.Single(c => c.Name == "Encoder Delay").Value?.ToString());
-        Assert.Equal("528 samples", gapless.Children.Single(c => c.Name == "Encoder Delay (iTunSMPB)").Value?.ToString());
+        Assert.Equal("576 samples", Fixtures.Plain(gapless.Children.Single(c => c.Name == "Encoder Delay").Value?.ToString()));
+        Assert.Equal("528 samples", Fixtures.Plain(gapless.Children.Single(c => c.Name == "Encoder Delay (iTunSMPB)").Value?.ToString()));
         Assert.Single(report.Findings, f => f.Code == "mpeg-audio.gapless-disagree");
     }
 }

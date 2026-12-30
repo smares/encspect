@@ -135,7 +135,7 @@ def codec_text(audio):
 
 
 def check_mediainfo(name, stem, path):
-    golden = json.loads(stem.with_name(stem.name + ".report.json").read_text(encoding="utf-8"))
+    golden = mi.plain(json.loads(stem.with_name(stem.name + ".report.json").read_text(encoding="utf-8")))
     golden = golden[0] if isinstance(golden, list) else golden
     tracks = mi.read(path)
     audio = tracks["Audio"]

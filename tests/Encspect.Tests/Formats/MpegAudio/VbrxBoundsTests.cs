@@ -58,7 +58,7 @@ public class VbrxBoundsTests
         Report report = Analyze(WithSamples(samples));
         AssertReported(report, "mpeg-audio.vbrx-sample-count-mismatch");
         Finding finding = report.Findings.Single(f => f.Code == "mpeg-audio.vbrx-sample-count-mismatch");
-        Assert.Contains(samples.ToString(System.Globalization.CultureInfo.InvariantCulture), finding.Message, StringComparison.Ordinal);
+        Assert.Contains(samples.ToString(System.Globalization.CultureInfo.InvariantCulture), Fixtures.Plain(finding.Message), StringComparison.Ordinal);
     }
 
     [Fact]

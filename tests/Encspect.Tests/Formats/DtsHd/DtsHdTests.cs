@@ -263,7 +263,7 @@ public class DtsHdTests
     public void TheFieldsOfTheChunksAreRead()
     {
         Report report = Fixtures.AnalyzeMpeg("dts/dtshd-all-chunks.dtshd");
-        string Field(string path) => Fixtures.Resolve(report.Root, path).Single().Value?.ToString() ?? string.Empty;
+        string Field(string path) => Fixtures.Plain(Fixtures.Resolve(report.Root, path).Single().Value?.ToString() ?? string.Empty);
         Assert.Equal("1", Field("DTSHDHDR/Version"));
         Assert.Equal("48000 Hz", Field("DTSHDHDR/Time Code/Reference Clock Code"));
         Assert.Equal("172801234 samples", Field("DTSHDHDR/Time Code/Time Stamp"));

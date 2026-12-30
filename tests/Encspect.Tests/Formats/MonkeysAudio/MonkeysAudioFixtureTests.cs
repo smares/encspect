@@ -200,7 +200,7 @@ public class MonkeysAudioFixtureTests
         {
             string code = item.GetProperty("code").GetString()!;
             string contains = item.TryGetProperty("contains", out JsonElement text) ? text.GetString()! : string.Empty;
-            Finding? match = remaining.FirstOrDefault(f => f.Code == code && f.Message.Contains(contains, StringComparison.Ordinal));
+            Finding? match = remaining.FirstOrDefault(f => f.Code == code && Fixtures.Plain(f.Message).Contains(Fixtures.Plain(contains), StringComparison.Ordinal));
             Assert.True(match is not null, $"Missing finding {code} containing \"{contains}\". Findings: {string.Join("; ", findings.Select(f => $"{f.Code}: {f.Message}"))}");
             remaining.Remove(match);
         }

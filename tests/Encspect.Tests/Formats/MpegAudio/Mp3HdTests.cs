@@ -50,7 +50,7 @@ public class Mp3HdTests
 
         Report report = Tagged(Tag(4, frames), Audio);
 
-        Assert.Contains("1000 bytes in 50 ID3v2 XHD3 frames", Assert.Single(report.Findings, f => f.Code == "mp3hd.lossless-data").Message);
+        Assert.Contains("1000 bytes in 50 ID3v2 XHD3 frames", Fixtures.Plain(Assert.Single(report.Findings, f => f.Code == "mp3hd.lossless-data").Message));
     }
 
     // The encoder writes its data only for MPEG-1 Layer III; before other audio they probably belong to something else.

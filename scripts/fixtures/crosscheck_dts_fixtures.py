@@ -151,7 +151,7 @@ def ffprobe(path, manifest):
                           "stream=codec_name,profile,sample_rate,channels,channel_layout,bit_rate,bits_per_raw_sample:stream_tags=:packet=pos,size:format=format_name,duration:format_tags=fileinfo",
                           "-of", "json", str(path)],
                          capture_output=True, text=True, check=True).stdout
-    return json.loads(out)
+    return mi.plain(json.loads(out))
 
 
 def check_ffprobe(path, manifest, report, problems):

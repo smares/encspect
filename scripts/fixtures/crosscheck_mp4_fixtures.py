@@ -863,7 +863,7 @@ def check_mediainfo(path, tally, check=None):
     problems = tally.start(f"{path.parent.name}/{path.stem}")
     if "mediainfo" in (check or {}).get("skip", {}):
         return problems
-    report = json.loads((path.parent / (path.stem + ".report.json")).read_text(encoding="utf-8"))[0]
+    report = mi.plain(json.loads((path.parent / (path.stem + ".report.json")).read_text(encoding="utf-8")))[0]
     info = tally.read(path)
     audio = info["Audio"] if info else []
     tally.compare("streams", len(audio), len(report["streams"]))
@@ -1038,7 +1038,7 @@ def main():
                 if not ok:
                     problems.append(f"faad -i prints {line!r}, expected {faad}")
             if not {"faad_trace", "all"} & set(check.get("skip", {})) and (directory / (path.stem + ".report.json")).exists():
-                report = json.loads((directory / (path.stem + ".report.json")).read_text(encoding="utf-8"))[0]
+                report = mi.plain(json.loads((directory / (path.stem + ".report.json")).read_text(encoding="utf-8")))[0]
                 traced += check_trace(path, report, problems, check.get("faad_trace_skip", {}))
             elif (directory / (path.stem + ".report.json")).exists():
                 skips = check.get("skip", {})

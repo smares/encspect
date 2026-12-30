@@ -37,7 +37,7 @@ public class AiffFixtureTests
 
     private static Node Field(string name, string path) => Fixtures.Resolve(Fixtures.AnalyzeMpeg(name).Root, path).Single();
 
-    private static string Text(string name, string path) => Field(name, path).Value!.ToString();
+    private static string Text(string name, string path) => Fixtures.Plain(Field(name, path).Value!.ToString());
 
     [Fact]
     public void TheCommonChunkIsReadFieldByField()
@@ -60,7 +60,7 @@ public class AiffFixtureTests
     {
         Report report = Fixtures.AnalyzeMpeg(name);
         Assert.Equal(rate, Assert.Single(report.Streams).SampleRate);
-        Assert.Equal(shown, Field(name, "FORM/Common Chunk/Sample Rate").Value?.ToString());
+        Assert.Equal(shown, Fixtures.Plain(Field(name, "FORM/Common Chunk/Sample Rate").Value?.ToString()));
     }
 
     [Theory]

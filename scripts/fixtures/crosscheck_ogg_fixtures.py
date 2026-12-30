@@ -156,7 +156,7 @@ def ogginfo(path):
 def ffprobe(path):
     result = run(["ffprobe", "-v", "error", "-show_streams", "-show_packets", "-show_format", "-of", "json", str(path)])
     try:
-        return json.loads(result.stdout or b"{}")
+        return mi.plain(json.loads(result.stdout or b"{}"))
     except json.JSONDecodeError:
         return {}
 

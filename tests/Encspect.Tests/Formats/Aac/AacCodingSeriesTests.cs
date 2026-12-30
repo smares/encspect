@@ -102,7 +102,7 @@ public class AacCodingSeriesTests
                 Node boundNode = bound.Anchor!;
                 Assert.Equal("Intensity Stereo Bound", boundNode.Name);
                 double[] boundValues = bound.Values.ToArray();
-                Assert.Equal([$"{boundValues.Min():0} Hz", $"{boundValues.Max():0} Hz"], boundNode.Children.Select(c => c.Value!.ToString()!));
+                Assert.Equal([$"{boundValues.Min():0} Hz", $"{boundValues.Max():0} Hz"], boundNode.Children.Select(c => Fixtures.Plain(c.Value!.ToString()!)));
             }
 
             if (bandwidth is not null)
@@ -111,7 +111,7 @@ public class AacCodingSeriesTests
                 double[] values = bandwidth.Values.ToArray();
                 Node node = stream.Series.Single(s => s.Name == "Coded Bandwidth Over Time").Anchor!;
                 double common = values.GroupBy(v => v).OrderByDescending(g => g.Count()).ThenBy(g => g.Key).First().Key;
-                Assert.Equal([$"{values.Min():0} Hz", $"{common:0} Hz", $"{values.Max():0} Hz"], node.Children.Select(c => c.Value!.ToString()!));
+                Assert.Equal([$"{values.Min():0} Hz", $"{common:0} Hz", $"{values.Max():0} Hz"], node.Children.Select(c => Fixtures.Plain(c.Value!.ToString()!)));
             }
         }
     }
@@ -297,7 +297,7 @@ public class AacCodingSeriesTests
         Assert.Equal(bandwidth.Values.Span.ToArray().Max(), bandwidthOverTime.Values.Span.ToArray().Max());
         Node anchor = bandwidthOverTime.Anchor;
         Assert.Equal(["Lowest", "Most Common", "Highest"], anchor.Children.Select(c => c.Name));
-        Assert.Equal($"{bandwidth.Values.Span.ToArray().Min():0} Hz", anchor.Children[0].Value!.ToString());
+        Assert.Equal($"{bandwidth.Values.Span.ToArray().Min():0} Hz", Fixtures.Plain(anchor.Children[0].Value!.ToString()));
         Assert.Equal($"{bandwidth.Values.Span.ToArray().Max():0} Hz", anchor.Children[2].Value!.ToString());
         Assert.True(bandwidth.X.Span.SequenceEqual(bitrate.X.Span));
     }
@@ -598,7 +598,7 @@ public class AacCodingSeriesTests
     private static List<int> Values(CategorySeries series, int unit) =>
         [.. Enumerable.Range(0, series.ValueCount(unit)).Select(v => (int)series[unit, v])];
 
-    private static string? Value(Node node, string name) => node.Children.FirstOrDefault(c => c.Name == name)?.Value?.ToString();
+    private static string? Value(Node node, string name) => Fixtures.Plain(node.Children.FirstOrDefault(c => c.Name == name)?.Value?.ToString());
 
     private static int LeadingNumber(string? text) => int.Parse(text!.Split(' ')[0], CultureInfo.InvariantCulture);
 

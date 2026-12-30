@@ -266,7 +266,7 @@ public class OpusExtensionTests
         Report report = Analyzer.CreateDefault().Analyze("random.opus", new MemoryStream(builder.Bytes));
 
         Assert.DoesNotContain(report.Findings, f => f.Code is "parse.failed" or "decode.failed");
-        Assert.Equal("145031 bytes", Named(report.Root, "Extensions").Single().Value?.ToString());
+        Assert.Equal("145031 bytes", Fixtures.Plain(Named(report.Root, "Extensions").Single().Value?.ToString()));
         Assert.Equal(2354, Named(report.Root, "Extension").Count() + Named(report.Root, "Further Extensions")
             .Sum(n => int.Parse(n.Value!.ToString()!.Split(' ')[0], CultureInfo.InvariantCulture)));
     }

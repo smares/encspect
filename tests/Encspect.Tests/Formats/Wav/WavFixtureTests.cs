@@ -38,7 +38,7 @@ public class WavFixtureTests
 
     private static Node Field(string name, string path) => Fixtures.Resolve(Fixtures.AnalyzeMpeg(name).Root, path).Single();
 
-    private static string Text(string name, string path) => Field(name, path).Value!.ToString();
+    private static string Text(string name, string path) => Fixtures.Plain(Field(name, path).Value!.ToString());
 
     [Fact]
     public void TheFormatChunkIsReadFieldByField()

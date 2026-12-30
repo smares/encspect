@@ -189,7 +189,7 @@ public class AsfFindingTests
         byte[] data = AsfBuilder.InHeader("minimal", AsfBuilder.EncryptionRecords(1, 5000), extension: true);
         Report report = Analyzer.CreateDefault().Analyze("ace.asf", new MemoryStream(data));
         Finding finding = Assert.Single(report.Findings, f => f.Code == "asf.too-many-entries");
-        Assert.Contains("5000 encrypted object records in record 1 of 1", finding.Message, StringComparison.Ordinal);
+        Assert.Contains("5000 encrypted object records in record 1 of 1", Fixtures.Plain(finding.Message), StringComparison.Ordinal);
         Node encryption = FindNode(report.Root, "Advanced Content Encryption Object")!;
         Assert.Single(encryption.Children, c => c.Name == "Content Encryption Record");
         Node extra = Assert.Single(encryption.Children, c => c.Name == "Extra Data");

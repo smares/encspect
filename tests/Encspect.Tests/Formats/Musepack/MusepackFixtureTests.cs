@@ -44,7 +44,7 @@ public class MusepackFixtureTests
             Node fields = stream.Children.FirstOrDefault(c => c.Name == "Header") ?? stream.Children.First(c => c.Name == "Stream Header");
             foreach (JsonProperty field in header.EnumerateObject())
             {
-                Assert.True(field.Value.GetString() == fields.Children.Single(c => c.Name == field.Name).Value?.ToString(),
+                Assert.True(field.Value.GetString() == Fixtures.Plain(fields.Children.Single(c => c.Name == field.Name).Value?.ToString()),
                     $"Header field {field.Name} is \"{fields.Children.Single(c => c.Name == field.Name).Value}\", expected \"{field.Value.GetString()}\"");
             }
         }
@@ -686,7 +686,7 @@ public class MusepackFixtureTests
         {
             string code = item.GetProperty("code").GetString()!;
             string contains = item.GetProperty("contains").GetString()!;
-            Finding? match = remaining.FirstOrDefault(f => f.Code == code && f.Message.Contains(contains, StringComparison.Ordinal));
+            Finding? match = remaining.FirstOrDefault(f => f.Code == code && Fixtures.Plain(f.Message).Contains(Fixtures.Plain(contains), StringComparison.Ordinal));
             Assert.True(match is not null, $"Missing finding {code} containing \"{contains}\". Findings: {string.Join("; ", findings.Select(f => $"{f.Code}: {f.Message}"))}");
             remaining.Remove(match);
         }

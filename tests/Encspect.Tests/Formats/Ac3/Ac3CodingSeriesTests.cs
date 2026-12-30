@@ -111,7 +111,7 @@ public class Ac3CodingSeriesTests
                 double[] values = bandwidth.Values.ToArray();
                 Node node = stream.Series.Single(s => s.Name == "Coded Bandwidth Over Time").Anchor!;
                 double common = values.GroupBy(v => v).OrderByDescending(g => g.Count()).ThenBy(g => g.Key).First().Key;
-                Assert.Equal([$"{values.Min():0} Hz", $"{common:0} Hz", $"{values.Max():0} Hz"], node.Children.Select(c => c.Value!.ToString()!));
+                Assert.Equal([$"{values.Min():0} Hz", $"{common:0} Hz", $"{values.Max():0} Hz"], node.Children.Select(c => Fixtures.Plain(c.Value!.ToString()!)));
                 Assert.True(bandwidth.X.Span.SequenceEqual(bitrate.X.Span) || bandwidth.X.Length < bitrate.X.Length);
             }
 

@@ -238,7 +238,7 @@ public class PlusVDecoderTests
 
         Node region = report.Root.Children.Single(c => c.Name == "MPEG Audio");
         Node gapless = region.Children.Single(c => c.Name == "Statistics").Children.Single(c => c.Name == "Gapless");
-        Assert.Equal("1152 samples", gapless.Children.Single(c => c.Name == "Encoder Delay").Value?.ToString());
+        Assert.Equal("1152 samples", Fixtures.Plain(gapless.Children.Single(c => c.Name == "Encoder Delay").Value?.ToString()));
         Assert.Equal("2000 samples", gapless.Children.Single(c => c.Name == "Encoder Padding").Value?.ToString());
         Assert.Contains("twice", gapless.Children.Single(c => c.Name == "Encoder Delay").Description, StringComparison.Ordinal);
     }

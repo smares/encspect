@@ -91,7 +91,7 @@ def ffprobe(path):
     out = subprocess.run(["ffprobe", "-v", "error", "-select_streams", "a", "-show_entries",
                           "stream=codec_name,profile,sample_rate,channels,channel_layout,bit_rate:packet=pos,size", "-of", "json", str(path)],
                          capture_output=True, text=True, check=True).stdout
-    return json.loads(out)
+    return mi.plain(json.loads(out))
 
 
 def packets_of(data, frames):
@@ -374,7 +374,7 @@ def bytes_of(bits):
 
 
 def report_frames(analyzer, path):
-    doc = json.loads(subprocess.run([analyzer, "--json", str(path)], capture_output=True, text=True, check=True).stdout)
+    doc = mi.plain(json.loads(subprocess.run([analyzer, "--json", str(path)], capture_output=True, text=True, check=True).stdout))
     frames = []
 
     def walk(node):

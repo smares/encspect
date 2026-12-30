@@ -112,11 +112,23 @@ def normalized(names):
     return sorted(names)
 
 
+def plain(report):
+    """A report of the analyzer, or a part of one, with the thousands separators taken out of its texts, for a check that reads numbers back: the
+    analyzer writes "44,100 Hz" in text and the references and manifests state numbers plain."""
+    if isinstance(report, str):
+        return re.sub(r"(?<=\d),(?=\d{3}(?!\d))", "", report)
+    if isinstance(report, list):
+        return [plain(item) for item in report]
+    if isinstance(report, dict):
+        return {key: plain(item) for key, item in report.items()}
+    return report
+
+
 def golden(media):
     """The golden report of a fixture: the analyzer's report the tests compare with every run."""
     stem = media.name[: -len(media.suffix)] if media.suffix else media.name
     path = media.with_name(stem + ".report.json")
-    return json.loads(path.read_text(encoding="utf-8"))[0]
+    return plain(json.loads(path.read_text(encoding="utf-8"))[0])
 
 
 def golden_hides(media):

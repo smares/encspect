@@ -95,7 +95,7 @@ def run(command, **kw):
 
 def ffprobe_json(path, *args):
     result = run(["ffprobe", "-v", "error", "-of", "json", *args, str(path)], text=True)
-    return result.returncode, (json.loads(result.stdout) if result.stdout.strip() else {})
+    return result.returncode, (mediainfo_tool.plain(json.loads(result.stdout)) if result.stdout.strip() else {})
 
 
 def check_noise_line(pcm, channels, line, problems):
@@ -526,7 +526,7 @@ def golden_report(path):
     """The report the analyzer wrote for the fixture (checked by the tests), which carries what
     the parser says about the file: MediaInfo's figures are compared with it."""
     golden = path.with_suffix(".report.json")
-    return json.loads(golden.read_text(encoding="utf-8"))[0] if golden.exists() else None
+    return mediainfo_tool.plain(json.loads(golden.read_text(encoding="utf-8")))[0] if golden.exists() else None
 
 
 def nodes_of(node):
