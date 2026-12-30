@@ -566,7 +566,7 @@ public sealed class ApeTagParser : ITagParser
         {
             long valueStart = pos + 8 + keyLength + 1;
             var item = new Node(key, pos, valueStart + valueSize - pos) { Description = Explain.Item(key), Topic = Explain.ItemTopic(key) };
-            item.Add("Size", pos, 4, NodeValue.Integer(valueSize), Explain.ItemSize);
+            item.Add("Size", pos, 4, NodeValue.Integer(valueSize, "bytes", "byte"), Explain.ItemSize);
             int type = isV1 ? 0 : (int)((flags >> 1) & 0x03);
             Node flagsNode = item.Add("Flags", pos + 4, 4, NodeValue.Hex(flags, 8), Explain.ItemFlags);
             flagsNode.Add("IsReadOnly", pos + 4, 4, NodeValue.Boolean(!isV1 && (flags & 1) != 0), Explain.ItemReadOnly);
@@ -677,8 +677,8 @@ public sealed class ApeTagParser : ITagParser
             Node node = tag.Add(name, offset, BlockSize, null, name == "Header" ? Explain.Header : Explain.Footer);
             node.Add("Preamble", offset, 8, "APETAGEX", Explain.Preamble);
             node.Add("Version", offset + 8, 4, NodeValue.Integer(block.Version), Explain.Version);
-            node.Add("Tag Size", offset + 12, 4, NodeValue.Integer(block.Size), Explain.TagSize);
-            node.Add("Item Count", offset + 16, 4, NodeValue.Integer(block.ItemCount), Explain.ItemCount);
+            node.Add("Tag Size", offset + 12, 4, NodeValue.Integer(block.Size, "bytes", "byte"), Explain.TagSize);
+            node.Add("Item Count", offset + 16, 4, NodeValue.Count(block.ItemCount), Explain.ItemCount);
 
             Node flags = node.Add("Flags", offset + 20, 4, NodeValue.Hex(block.Flags, 8), Explain.Flags);
             if (block.Version == 2000)

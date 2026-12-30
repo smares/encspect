@@ -527,7 +527,7 @@ public sealed class Id3v2TagParser : ITagParser
             }
         }
 
-        node.Add("Size", offset + 6, 4, NodeValue.Integer(Syncsafe(header, 6)), Explain.Size, Topics.Unsynchronization);
+        node.Add("Size", offset + 6, 4, NodeValue.Integer(Syncsafe(header, 6), "bytes", "byte"), Explain.Size, Topics.Unsynchronization);
     }
 
     // ID3v2.3 section 3.2: size (excluding itself, 6 or 10), flags, padding size, optional CRC.
@@ -551,7 +551,7 @@ public sealed class Id3v2TagParser : ITagParser
 
         MappedBytes data = body.Read((int)size);
         Node ext = state.Tag.Add("Extended Header", start, body.FilePosition - start, null, Explain.ExtendedHeader);
-        ext.Add("Size", sizeBytes.OffsetOf(0), sizeBytes.FileLength(0, 4), NodeValue.Integer(size), Explain.ExtendedSize);
+        ext.Add("Size", sizeBytes.OffsetOf(0), sizeBytes.FileLength(0, 4), NodeValue.Integer(size, "bytes", "byte"), Explain.ExtendedSize);
         if (data.Length < size)
         {
             AddExtendedHeaderProblem(state, start, body.FilePosition, "The extended header is cut off by the end of the tag.");
@@ -563,7 +563,7 @@ public sealed class Id3v2TagParser : ITagParser
         flagsNode.Add("HasCrc", data.OffsetOf(0), data.FileLength(0, 2), Bool(flags & 0x8000), Explain.ExtendedHasCrc);
 
         uint padding = BinaryPrimitives.ReadUInt32BigEndian(data.Span[2..]);
-        ext.Add("Padding Size", data.OffsetOf(2), data.FileLength(2, 6), NodeValue.Integer(padding), Explain.ExtendedPadding, Topics.Padding);
+        ext.Add("Padding Size", data.OffsetOf(2), data.FileLength(2, 6), NodeValue.Integer(padding, "bytes", "byte"), Explain.ExtendedPadding, Topics.Padding);
 
         // "%x0000000 00000000": the CRC flag is the only one defined.
         if ((flags & 0x7FFF) != 0)
@@ -616,7 +616,7 @@ public sealed class Id3v2TagParser : ITagParser
         MappedBytes data = body.Read((int)Math.Min(size - 4, MaxDecodedFrameBytes));
         body.Skip(size - 4 - data.Length);
         Node ext = state.Tag.Add("Extended Header", start, body.FilePosition - start, null, Explain.ExtendedHeader);
-        ext.Add("Size", sizeBytes.OffsetOf(0), 4, NodeValue.Integer(size), Explain.ExtendedSize);
+        ext.Add("Size", sizeBytes.OffsetOf(0), 4, NodeValue.Integer(size, "bytes", "byte"), Explain.ExtendedSize);
         if (data.Length < 2)
         {
             AddExtendedHeaderProblem(state, start, body.FilePosition, "The extended header is cut off by the end of the tag.");
@@ -624,7 +624,7 @@ public sealed class Id3v2TagParser : ITagParser
         }
 
         int flagBytes = data.Span[0];
-        ext.Add("Flag Bytes", data.OffsetOf(0), 1, NodeValue.Integer(flagBytes), Explain.FlagBytes);
+        ext.Add("Flag Bytes", data.OffsetOf(0), 1, NodeValue.Integer(flagBytes, "bytes", "byte"), Explain.FlagBytes);
         int flags = data.Span[1];
         Node flagsNode = ext.Add("Flags", data.OffsetOf(1), 1, NodeValue.Hex(flags, 2), Explain.ExtendedFlags24);
         flagsNode.Add("IsUpdate", data.OffsetOf(1), 1, Bool(flags & 0x40), Explain.IsUpdate);
@@ -1029,7 +1029,7 @@ public sealed class Id3v2TagParser : ITagParser
         long headerEnd = raw.OffsetOf(Math.Min(extrasLength, raw.Length));
         Node headerNode = frame.Add("Header", frameStart, headerEnd - frameStart, null, Explain.FrameHeader);
         headerNode.Add("ID", header.OffsetOf(0), header.FileLength(0, idLength), id, Explain.FrameId);
-        headerNode.Add("Size", header.OffsetOf(idLength), header.FileLength(idLength, idLength + sizeLength), NodeValue.Integer(frameSize), Explain.FrameSize);
+        headerNode.Add("Size", header.OffsetOf(idLength), header.FileLength(idLength, idLength + sizeLength), NodeValue.Integer(frameSize, "bytes", "byte"), Explain.FrameSize);
 
         if (plainSize)
         {
@@ -1088,7 +1088,7 @@ public sealed class Id3v2TagParser : ITagParser
             {
                 long number = major == 4 ? Syncsafe(raw.Span, pos) : BinaryPrimitives.ReadUInt32BigEndian(raw.Span[pos..]);
                 dataLength = number;
-                value = NodeValue.Integer(number);
+                value = NodeValue.Integer(number, "bytes", "byte");
             }
             else
             {

@@ -306,7 +306,7 @@ public sealed class VorbisCommentTagParser : ITagParser
             if (name is not null)
             {
                 bool isCount = name == "Comment Count";
-                _leading.Add(Node.FromMapped(name, data, position, position + 4, isCount ? NodeValue.Integer(value) : NodeValue.Integer(value, "bytes"),
+                _leading.Add(Node.FromMapped(name, data, position, position + 4, isCount ? NodeValue.Count(value) : NodeValue.Integer(value, "bytes"),
                     description: isCount ? Explain.CommentCount : Explain.VendorLength));
             }
 

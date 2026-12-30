@@ -242,14 +242,15 @@ public partial class CrossFormatNamingTests
                 }
             }
 
-            // The separators are a rule of what the analyzer writes, not of the contents of tags.
+            // The separators are a rule of what the analyzer writes, not of the contents of tags: the text of the report without its tags, and the tags'
+            // typed values.
             text.Clear();
             using (var writer = new StringWriter(text))
             {
                 ReportTextWriter.Write(report, writer, showOffsets: false, new ReportFilter(ReportSections.Tags), explain: false);
             }
 
-            foreach ((string key, string line) in SeparatorRulesTests.ProblemsInTextReport(report, text.ToString()))
+            foreach ((string key, string line) in SeparatorRulesTests.ProblemsInTextReport(report, text.ToString()).Concat(SeparatorRulesTests.ProblemsInTags(report)))
             {
                 plain.TryAdd(key, $"{name}: {line}");
             }

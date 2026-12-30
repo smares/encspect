@@ -6,7 +6,8 @@ namespace Encspect.Tests.Host;
 
 // The plan's "Thousands separators in text for people": a number from 1,000 on has a comma in every finding, reason, name and value. Checked over every
 // golden (report, decode and measure) here, and over the rendered text report of every fixture, typed values included, by CrossFormatNamingTests
-// (ProblemsInTextReport). JSON's own numbers, offsets in hexadecimal and tags' contents are not text here; what else stays plain is taken out below by
+// (ProblemsInTextReport), and the typed values of every tag (ProblemsInTags). JSON's own numbers, offsets in hexadecimal and the contents a tag holds
+// (its text values, and the numbers listed in TagContents) are not text here; in a golden a tag's numbers are JSON's own, so it is skipped whole. what else stays plain is taken out below by
 // its form, or listed with the reason.
 public partial class SeparatorRulesTests
 {
@@ -115,6 +116,35 @@ public partial class SeparatorRulesTests
         ["Writer"] = "a version or a date the writer put",
         ["WritingApp"] = "a version the writer put",
     };
+
+    // Numbers a tag holds as its contents, which stay as they are, by the node's name.
+    private static readonly HashSet<string> TagContents = new(StringComparer.Ordinal)
+    {
+        "Counter", "Rating", "Track", "Right", "Left", "Peak Right", "Peak Left", "Right Back", "Left Back", "Peak Right Back", "Peak Left Back", "Center", "Peak Center", "Bass", "Peak Bass",
+        "Minimum Offset",
+    };
+
+    // The typed values in a report's tags that are written without separators though they reach 1,000; a tag's text values are its contents.
+    internal static IEnumerable<(string Key, string Line)> ProblemsInTags(Report report)
+    {
+        var nodes = new Stack<(Node Node, bool IsInTag)>();
+        nodes.Push((report.Root, false));
+        while (nodes.Count > 0)
+        {
+            (Node node, bool isInTag) = nodes.Pop();
+            isInTag |= node.Kind == NodeKind.Tag;
+            if (isInTag && node.Value is { Kind: NodeValueKind.Integer or NodeValueKind.Decimal } value && !TagContents.Contains(node.Name)
+                && IsProblem(node.Name, value.ToString(), Values))
+            {
+                yield return (node.Name, $"{node.Name}: {value}");
+            }
+
+            foreach (Node child in node.Children)
+            {
+                nodes.Push((child, isInTag));
+            }
+        }
+    }
 
     // The lines of a text report that holds no tags that hold a plain number, by the node's name (or the finding's code). The first line and the
     // headings of companion files are file names.

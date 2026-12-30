@@ -230,7 +230,7 @@ public sealed class Lyrics3TagParser : ITagParser
             string value = Encoding.Latin1.GetString(data, pos + 8, fieldSize);
             Node field = tag.Add(id, fieldStart, 8 + fieldSize, value, Explain.Field(id));
             field.Add("ID", fieldStart, 3, id, Explain.FieldId);
-            field.Add("Size", fieldStart + 3, 5, NodeValue.Integer(fieldSize), Explain.FieldSize);
+            field.Add("Size", fieldStart + 3, 5, NodeValue.Integer(fieldSize, "bytes", "byte"), Explain.FieldSize);
             Node dataNode = field.Add("Data", fieldStart + 8, fieldSize, value, Explain.FieldData);
 
             // Lyrics3 v2.00: field data consists of characters 01 to 254.
@@ -305,7 +305,7 @@ public sealed class Lyrics3TagParser : ITagParser
             }
         }
 
-        tag.Add("Size", sizeStart, SizeFieldLength, NodeValue.Integer(size), Explain.V2Size);
+        tag.Add("Size", sizeStart, SizeFieldLength, NodeValue.Integer(size, "bytes", "byte"), Explain.V2Size);
         tag.Add("End", marker, MarkerSize, "LYRICS200", Explain.V2End);
 
         if (confidence == Confidence.High)
