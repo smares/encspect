@@ -428,8 +428,6 @@ internal sealed partial class FrameDecoder : IFrameDecoder
             failDepends |= _fail.Depends(ch, _usedGroups[ch], _ltpLag[ch], position);
         }
 
-        // An independently switched element's filter bank state is lost with the targets' after a gap, and its half of the first block's output is wrong.
-        gapDepends |= follows && _hasIndependentCoupling;
         for (int ch = 0; ch < _channels; ch++)
         {
             Dequantize(ch, record.Slice(ch * BlockRecord.Stride, BlockRecord.Stride));

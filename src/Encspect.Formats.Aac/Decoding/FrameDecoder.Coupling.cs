@@ -28,13 +28,11 @@ internal sealed partial class FrameDecoder
     private readonly int[] _targetChannels = new int[16];
     private readonly int[] _targetLists = new int[16];
     private int _cceCount;
-    private bool _hasIndependentCoupling;
     private bool _warnedWindowState;
 
     private void FindCoupling(ReadOnlySpan<int> record)
     {
         _cceCount = 0;
-        _hasIndependentCoupling = false;
         int slots = record[BlockRecord.CouplingSlots];
         int first = Math.Max(1, record[BlockRecord.Slots]) + record[BlockRecord.SbrSlots] + record[BlockRecord.MpsSlots];
         for (int s = 0; s < slots; s++)
@@ -65,7 +63,6 @@ internal sealed partial class FrameDecoder
             _spectrum[v] ??= new float[_lines];
             _overlap[v] ??= new float[_lines];
             _isSilent[v] = IsSilent(slot);
-            _hasIndependentCoupling |= slot[BlockRecord.CceIndependent] != 0;
         }
 
         // The elements that the block does not hold have no state to carry over.
