@@ -302,15 +302,17 @@ Function words are lowercase and yes/no names are one word (`NameRulesTests` hol
 | "Mid/Side" (entry of "Subband Stereo Coding") | "Mid/side stereo" | |
 | "Left/Right" (entry of "Subband Stereo Coding") | "Left/right stereo" | |
 
+Node, entry and category names that hold a number from 1,000 on are written with the separator too, in JSON as in text ("2048 samples" is "2,048 samples", "1184 to 1215 kbps" under Bitrate Distribution is "1,184 to 1,215 kbps"), so a reader that finds a node by name changes with them.
+
 "Is LastFrame" (TAK) keeps the spelling of `takStream.pas`, and "Extension Type A" and "Downmix A Level" keep the letter A of their specification.
 
 ## Numbers in text
 
 A number from 1,000 on has a thousands separator, a comma, in what a person reads: the text report, the GUI, findings, and the text of values. A finding's text is the same in the text report and in JSON.
 
-- Plain: JSON's and CSV's own numbers, byte offsets and positions, IDs, codes, checksums, version numbers, years and dates, settings of encoders, the contents of tags, numbers in a list of values and numbers in a quoted name.
+- Plain: JSON's and CSV's own numbers, byte offsets and positions (positions counted in samples, frames or granules are grouped), IDs, indexes of tables, codes, checksums, version numbers, years and dates, settings of encoders, the contents of tags, numbers in a list of values and numbers in a quoted name.
 - `Counts.Number` is the one form (`Counts.Of`, `Bytes` and `Bits` use it). A `NodeValue` with a unit is written with separators and one without is plain; `NodeValue.Count` marks a unitless count and `NodeValue.Offset` a byte offset.
-- `SeparatorRulesTests` holds it over every golden report, with the forms and names that stay plain and why. Tests and cross-checks that read a number back take the separators out first (`Fixtures.Plain`, `mediainfo_tool.plain`).
+- `SeparatorRulesTests` holds it over every golden (report, decode and measure) and `CrossFormatNamingTests` over the text report of every fixture, with the forms and names that stay plain and why. `SourceNumberLiteralTests` holds it over the numbers written into the string literals of `src`, for the texts no fixture reaches. Tests and cross-checks that read a number back take the separators out first (`Fixtures.Plain`, `mediainfo_tool.plain`).
 
 ## NativeAOT
 
@@ -838,7 +840,8 @@ A pull request that changes goldens in a way a script can state, such as a forma
   - `removed`: a node only the old report has, `{"parent": [...], "name": ...}`, or a finding only the old report has, `{"scope": "finding", "code": ...}` (with `"messageContains"`, only the findings of the code whose message has that text); the old report's finding and stream paths are remapped through the nodes that went, as the new report's are through the added ones;
   - `bitrate`: `[{"goldens": [...], "reason": ...}]`: a stream's `averageBitrate` differs only where the new stream has lost samples (a unit counted newly is in the samples), or where a `bitrate` entry gives the reason;
   - an entry of `added`, `renamed`, `moved`, `changed`, `removed` and `bitrate` may name `goldens` (files or folders) to apply to those only, and an `added` entry of scope `stream` may name `streams` (a list of indexes) to apply to those streams of each report only, for a file of two codings of which one had the figure before; the old `findings` key (`gone`, `new`) is rejected with a message, and so is an entry that lacks a key it needs (the error names the key);
-  - `separators` (`true`) and `renamedTexts` (`{"old": "new"}`): a text anywhere in a golden differs by thousands separators or by those words and by nothing else; a change of every format like this one goes into one `tests/fixtures/golden-changes.json`;
+  - `separators` (`true`) and `renamedTexts` (`{"old": "new"}`): a text anywhere in a golden differs by nothing else than separators added to numbers of four and more digits and by those words, each of which has to be renamed; a change of every format like this one goes into one `tests/fixtures/golden-changes.json`;
+  - `addedUnits` (`{"Tag Size": "bytes"}`): a node of that name gains that unit where it had none, with the same value;
   - `renamed`: old name, new name and parent; the node must not survive under its old name in the new report, and a `changed` entry for it is listed once, under the new name;
   - `moved`: the node, its old parent and position, its new parent and position;
   - `changed`: the path and the fields whose values may differ; with `"scope": "stream"` instead of a path, the fields of every stream of the report (`samples`, `duration`, `averageBitrate`).

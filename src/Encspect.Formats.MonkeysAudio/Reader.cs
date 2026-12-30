@@ -267,7 +267,7 @@ internal static class Reader
             uint stated = h.BlocksPerFrame;
             long maximum = h.MaximumBlocksPerFrame;
             f.Add(Severity.Warning, "monkeys-audio.blocks-per-frame", () => Field("Blocks per Frame"), _ =>
-                stated == 0 ? "The header states 0 samples in a frame; the SDK refuses such a file." : $"The header states {Counts.Number(stated)} samples in a frame, more than the {maximum} the SDK accepts at this level.");
+                stated == 0 ? "The header states 0 samples in a frame; the SDK refuses such a file." : $"The header states {Counts.Number(stated)} samples in a frame, more than the {Counts.Number(maximum)} the SDK accepts at this level.");
         }
 
         if (h.FinalFrameBlocks > h.BlocksPerFrame)
@@ -282,7 +282,7 @@ internal static class Reader
         {
             int level = h.CompressionLevel;
             f.Add(Severity.Warning, "monkeys-audio.compression-level", () => Field("Compression Level"), _ =>
-                $"The header states compression level {Counts.Number(level)}, which is none of 1000 (fast) to 5000 (insane); the SDK builds no predictors for it, so the frames cannot be decoded.");
+                $"The header states compression level {level}, which is none of 1000 (fast) to 5000 (insane); the SDK builds no predictors for it, so the frames cannot be decoded.");
         }
 
         if (h.TotalFrames == 0)
@@ -593,7 +593,7 @@ internal static class Reader
         if ((status & EntryStatus.NoStartFields) != 0)
         {
             s.Findings.Add(Severity.Warning, "monkeys-audio.frame-too-short", () => Nodes.Frame(records, (int)index), count =>
-                $"Frame {index} is too short for the CRC and the special frame codes it starts with{(count > 1 ? $", and {Counts.Of(count - 1, "more frame is", "more frames are")} too" : string.Empty)}.");
+                $"Frame {Counts.Number(index)} is too short for the CRC and the special frame codes it starts with{(count > 1 ? $", and {Counts.Of(count - 1, "more frame is", "more frames are")} too" : string.Empty)}.");
         }
     }
 
@@ -656,7 +656,7 @@ internal static class Reader
             s.UnreadableFrames++;
             long length = held;
             s.Findings.Add(Severity.Info, "monkeys-audio.frame-not-decoded", () => index >= 0 ? Nodes.Frame(records, (int)index) : s.Stream, count =>
-                $"Frame {frame} holds {Counts.Of(length, "byte", "bytes")}, more than the 64 MiB the analyzer reads into memory to decode a frame, so it is not decoded{(count > 1 ? $"; {Counts.Of(count - 1, "more frame is", "more frames are")} not either" : string.Empty)}.");
+                $"Frame {Counts.Number(frame)} holds {Counts.Of(length, "byte", "bytes")}, more than the 64 MiB the analyzer reads into memory to decode a frame, so it is not decoded{(count > 1 ? $"; {Counts.Of(count - 1, "more frame is", "more frames are")} not either" : string.Empty)}.");
         }
 
         if (isUnreadable)

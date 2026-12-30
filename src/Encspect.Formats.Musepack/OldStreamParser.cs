@@ -167,7 +167,7 @@ internal static class OldStreamParser
 
             if (h.BlockSize != 1)
             {
-                reasons.Add($"lead blocks of frames ({h.BlockSize}) with one length");
+                reasons.Add($"lead blocks of frames ({Counts.Number(h.BlockSize)}) with one length");
             }
 
             string why = $"libmpcdec 1.2.6 does not decode streams that {(reasons.Count > 1 ? string.Join(", ", reasons[..^1]) + " or " : string.Empty)}{reasons[^1]}";
@@ -625,7 +625,7 @@ internal static class OldStreamParser
         else if (state.Truncated)
         {
             state.Findings.AddNow(Severity.Warning, "musepack.frames-missing",
-                $"The header counts {Counts.Of(h.Frames, "frame", "frames")}, but the data holds {decoded} whole ones{(h.KeepsLastFrame ? string.Empty : " before the last")}: the stream is cut short.", header.Children.First(c => c.Name == "Frame Count"));
+                $"The header counts {Counts.Of(h.Frames, "frame", "frames")}, but the data holds {Counts.Number(decoded)} whole ones{(h.KeepsLastFrame ? string.Empty : " before the last")}: the stream is cut short.", header.Children.First(c => c.Name == "Frame Count"));
         }
         else if (state.LastRunsPast > 0)
         {

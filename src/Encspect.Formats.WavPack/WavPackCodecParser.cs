@@ -204,7 +204,7 @@ public sealed class WavPackCodecParser : ICodecParser
         private Node? NewPacketNode(MappedBytes packet, int index)
         {
             _listed++;
-            var node = new Node("Packet", packet.FileStart, packet.FileEnd - packet.FileStart, NodeValue.Integer(index + 1)) { Description = Explain.MatroskaPacket, Topic = Topics.Matroska };
+            var node = new Node("Packet", packet.FileStart, packet.FileEnd - packet.FileStart, NodeValue.Count(index + 1)) { Description = Explain.MatroskaPacket, Topic = Topics.Matroska };
             context.Parent.Add(node);
             return node;
         }

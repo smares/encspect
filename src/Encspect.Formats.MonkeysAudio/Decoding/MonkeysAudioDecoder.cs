@@ -104,7 +104,7 @@ public sealed class MonkeysAudioDecoder : IDecoder
 
         if (header.BlocksPerFrame == 0 || header.BlocksPerFrame > header.MaximumBlocksPerFrame)
         {
-            throw new InvalidDataException($"The header states {Counts.Number(header.BlocksPerFrame)} samples in a frame; the decoder takes 1 to {header.MaximumBlocksPerFrame}");
+            throw new InvalidDataException($"The header states {Counts.Number(header.BlocksPerFrame)} samples in a frame; the decoder takes 1 to {Counts.Number(header.MaximumBlocksPerFrame)}");
         }
 
         return new FrameDecoder(context, header, dataStart, _maxHeldSamples);

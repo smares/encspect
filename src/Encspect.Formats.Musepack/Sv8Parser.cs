@@ -142,7 +142,7 @@ internal static class Sv8Parser
                 else if (!AllowedAmongAudio(header.Key) && ++state.RunRecords > MaxRunRecords)
                 {
                     state.Unreadable = (position, "musepack.packets-interleaved",
-                        $"More than {MaxRunRecords} separate runs of packets that belong before the audio (ReplayGain, seek table offset, encoder info, unknown keys) lie before 0x{position:X}, which no encoder writes: the data is damaged, and the rest of it is not read.");
+                        $"More than {Counts.Number(MaxRunRecords)} separate runs of packets that belong before the audio (ReplayGain, seek table offset, encoder info, unknown keys) lie before 0x{position:X}, which no encoder writes: the data is damaged, and the rest of it is not read.");
                     break;
                 }
                 else
@@ -171,7 +171,7 @@ internal static class Sv8Parser
             if (damaged == Sv7Parser.MaxDamagedRun && position < end)
             {
                 state.Unreadable = (position, "musepack.packets-damaged",
-                    $"{Sv7Parser.MaxDamagedRun} audio packets up to 0x{position:X} are too short to hold one bit for each of their frames, which no encoder writes: the data is damaged, and the rest of it is not read.");
+                    $"{Counts.Number(Sv7Parser.MaxDamagedRun)} audio packets up to 0x{position:X} are too short to hold one bit for each of their frames, which no encoder writes: the data is damaged, and the rest of it is not read.");
                 break;
             }
 
@@ -290,7 +290,7 @@ internal static class Sv8Parser
         if (packet.IsTruncated)
         {
             state.Findings.AddNow(Severity.Warning, "musepack.packet-truncated",
-                $"The {KeyText(packet.Key)} packet at 0x{packet.Offset:X} declares {Counts.Of(packet.Size, "byte", "bytes")}; the data holds {packet.Length}.", PacketShell(state, index));
+                $"The {KeyText(packet.Key)} packet at 0x{packet.Offset:X} declares {Counts.Of(packet.Size, "byte", "bytes")}; the data holds {Counts.Number(packet.Length)}.", PacketShell(state, index));
         }
 
         if (!IsValidKey(packet.Key))
@@ -573,7 +573,7 @@ internal static class Sv8Parser
 
     private static void AddRepeatedHeader(State state, int index, Packet packet) =>
         state.Findings.Add(Severity.Info, "musepack.stream-header-repeated", () => WithoutChildren(PacketShell(state, index)), count =>
-            $"The stream holds {count + 1} stream header packets, the second at 0x{packet.Offset:X}; the analyzer reads the first. The SV8 specification uses repeated headers for streaming.");
+            $"The stream holds {Counts.Number(count + 1)} stream header packets, the second at 0x{packet.Offset:X}; the analyzer reads the first. The SV8 specification uses repeated headers for streaming.");
 
     // The findings repeated over many packets count in a method with no lambda: one that captures
     // its parameters allocates its closure on entry, before any check, so every case after the
@@ -896,7 +896,7 @@ internal static class Sv8Parser
         {
             state.Findings.Add(Severity.Info, "musepack.replaygain-version", () => WithoutChildren(versionNode), count => count == 1
                 ? $"The ReplayGain packet's version is {version}; libmpcdec reads only version 1 and ignores the values."
-                : $"{count} ReplayGain packets have a version other than 1, the first {version}; libmpcdec reads only version 1 and ignores the values.");
+                : $"{Counts.Number(count)} ReplayGain packets have a version other than 1, the first {version}; libmpcdec reads only version 1 and ignores the values.");
             return;
         }
 
@@ -1117,8 +1117,8 @@ internal static class Sv8Parser
         if (broken || decoded < count)
         {
             state.Findings.Add(Severity.Warning, "musepack.seek-table-truncated", () => WithoutChildren(f.Node), times => times == 1
-                ? $"The seek table at 0x{packet.Offset:X} counts {Counts.Of(count, "entry", "entries")}, but its packet holds only {decoded}."
-                : $"{times} seek tables count more entries than their packets hold, the first at 0x{packet.Offset:X} with {count} counted and {decoded} held.");
+                ? $"The seek table at 0x{packet.Offset:X} counts {Counts.Of(count, "entry", "entries")}, but its packet holds only {Counts.Number(decoded)}."
+                : $"{Counts.Number(times)} seek tables count more entries than their packets hold, the first at 0x{packet.Offset:X} with {Counts.Number(count)} counted and {Counts.Number(decoded)} held.");
         }
 
         state.SeekTables.Add((index, distance, entries, decoded, WithoutChildren(f.Node)));
@@ -1235,7 +1235,7 @@ internal static class Sv8Parser
                 long at = state.Packets[index].Offset;
                 state.Findings.Add(Severity.Warning, "musepack.seek-offset-invalid", field, count => count == 1
                     ? $"The seek table offset at 0x{at:X} points to 0x{target:X}, where no seek table packet starts; decoders seek without it."
-                    : $"{count} seek table offsets point where no seek table packet starts, the first the one at 0x{at:X} to 0x{target:X}; decoders seek without them.");
+                    : $"{Counts.Number(count)} seek table offsets point where no seek table packet starts, the first the one at 0x{at:X} to 0x{target:X}; decoders seek without them.");
             }
         }
 
@@ -1269,15 +1269,15 @@ internal static class Sv8Parser
                 int entryCount = entries.Count;
                 string firstWrong = first!;
                 state.Findings.Add(Severity.Warning, "musepack.seek-table-mismatch", node, count => count == 1
-                    ? $"{wrongEntries} of the seek table's {Counts.Of(entryCount, "entry", "entries")} {Counts.Agree(wrongEntries, "does", "do")} not point at the audio packet {Counts.Agree(wrongEntries, "it stands", "they stand")} for: {firstWrong}. Players that seek with it land in the wrong place."
-                    : $"{count} seek tables have entries that do not point at the audio packet they stand for, the first {wrongEntries} of {entryCount}: {firstWrong}. Players that seek with them land in the wrong place.");
+                    ? $"{Counts.Number(wrongEntries)} of the seek table's {Counts.Of(entryCount, "entry", "entries")} {Counts.Agree(wrongEntries, "does", "do")} not point at the audio packet {Counts.Agree(wrongEntries, "it stands", "they stand")} for: {firstWrong}. Players that seek with it land in the wrong place."
+                    : $"{Counts.Number(count)} seek tables have entries that do not point at the audio packet they stand for, the first {Counts.Number(wrongEntries)} of {Counts.Number(entryCount)}: {firstWrong}. Players that seek with them land in the wrong place.");
             }
 
             if (decoded < needed)
             {
                 state.Findings.Add(Severity.Info, "musepack.seek-table-short", node, count => count == 1
-                    ? $"The seek table holds {Counts.Of(decoded, "entry", "entries")}; the stream's {state.AudioPackets.Count} audio packets at one entry every {step} would need {needed}. Decoders seek through the packets after the last entry."
-                    : $"{count} seek tables hold fewer entries than the stream's {state.AudioPackets.Count} audio packets need, the first {decoded} where one entry every {step} needs {needed}. Decoders seek through the packets after the last entry.");
+                    ? $"The seek table holds {Counts.Of(decoded, "entry", "entries")}; the stream's {Counts.Number(state.AudioPackets.Count)} audio packets at one entry every {Counts.Number(step)} would need {Counts.Number(needed)}. Decoders seek through the packets after the last entry."
+                    : $"{Counts.Number(count)} seek tables hold fewer entries than the stream's {Counts.Number(state.AudioPackets.Count)} audio packets need, the first {Counts.Number(decoded)} where one entry every {Counts.Number(step)} needs {Counts.Number(needed)}. Decoders seek through the packets after the last entry.");
             }
         }
 
@@ -1294,12 +1294,12 @@ internal static class Sv8Parser
             if (state.AudioPackets.Count < packets && !state.Packets[state.AudioPackets[^1]].IsTruncated)
             {
                 state.Findings.AddNow(Severity.Warning, "musepack.audio-packets-missing",
-                    $"The stream header's {Counts.Of(header.Samples, "sample", "samples")} {Counts.Agree(header.Samples, "needs", "need")} {Counts.Of(frames, "frame", "frames")} in {Counts.Of(packets, "audio packet", "audio packets")}; the stream holds {state.AudioPackets.Count}, so decoders end early.", state.Leading[0]);
+                    $"The stream header's {Counts.Of(header.Samples, "sample", "samples")} {Counts.Agree(header.Samples, "needs", "need")} {Counts.Of(frames, "frame", "frames")} in {Counts.Of(packets, "audio packet", "audio packets")}; the stream holds {Counts.Number(state.AudioPackets.Count)}, so decoders end early.", state.Leading[0]);
             }
             else if (state.AudioPackets.Count > packets)
             {
                 state.Findings.AddNow(Severity.Warning, "musepack.audio-packets-extra",
-                    $"The stream header's {Counts.Of(header.Samples, "sample", "samples")} {Counts.Agree(header.Samples, "needs", "need")} {Counts.Of(frames, "frame", "frames")} in {Counts.Of(packets, "audio packet", "audio packets")}; the stream holds {state.AudioPackets.Count}, and decoders stop at the sample count.", state.Leading[0]);
+                    $"The stream header's {Counts.Of(header.Samples, "sample", "samples")} {Counts.Agree(header.Samples, "needs", "need")} {Counts.Of(frames, "frame", "frames")} in {Counts.Of(packets, "audio packet", "audio packets")}; the stream holds {Counts.Number(state.AudioPackets.Count)}, and decoders stop at the sample count.", state.Leading[0]);
             }
         }
 
@@ -1453,14 +1453,14 @@ internal static class Sv8Parser
         {
             Node packetNode = WithoutChildren(PacketNode(state, first.Index));
             state.Findings.AddNow(Severity.Warning, "musepack.packet-length-mismatch",
-                $"{(state.MismatchPackets == 1 ? "1 audio packet's" : $"{state.MismatchPackets} audio packets'")} frames break the syntax or take other bits than the packet's size states, first at frame {Counts.Number(first.Frame)} of the packet at 0x{packetNode.Offset:X}: libmpcdec stops decoding at the frame, and the analyzer counts it and the frames after it in the packet as lost.", packetNode);
+                $"{(state.MismatchPackets == 1 ? "1 audio packet's" : $"{Counts.Number(state.MismatchPackets)} audio packets'")} frames break the syntax or take other bits than the packet's size states, first at frame {Counts.Number(first.Frame)} of the packet at 0x{packetNode.Offset:X}: libmpcdec stops decoding at the frame, and the analyzer counts it and the frames after it in the packet as lost.", packetNode);
         }
 
         if (state.FirstMissing is { } missing)
         {
             Node packetNode = WithoutChildren(PacketNode(state, missing.Index));
             state.Findings.AddNow(Severity.Info, "musepack.packet-frames-missing",
-                $"{(state.MissingFramePackets == 1 ? "1 audio packet holds" : $"{state.MissingFramePackets} audio packets hold")} fewer frames than the stream header states, the first {Counts.Of(missing.Frames, "frame", "frames")} fewer at 0x{packetNode.Offset:X}: libmpcdec stops decoding at the end of the packet's data, and the analyzer counts the missing frames as lost.", packetNode);
+                $"{(state.MissingFramePackets == 1 ? "1 audio packet holds" : $"{Counts.Number(state.MissingFramePackets)} audio packets hold")} fewer frames than the stream header states, the first {Counts.Of(missing.Frames, "frame", "frames")} fewer at 0x{packetNode.Offset:X}: libmpcdec stops decoding at the end of the packet's data, and the analyzer counts the missing frames as lost.", packetNode);
         }
 
         List<Series> series = figures.Series(bitrate, state.Cancellation);

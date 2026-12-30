@@ -82,7 +82,7 @@ public sealed class AdtsPacketParser : ICodecParser
         if (header.RawDataBlocks != 1)
         {
             findings.Add(Severity.Info, "aac.adts-multiple-blocks", parent, n =>
-                $"{(n == 1 ? "An ADTS frame holds" : $"{n} ADTS frames hold")} several raw data blocks, which are not read when ADTS frames come as packets.");
+                $"{(n == 1 ? "An ADTS frame holds" : $"{Counts.Number(n)} ADTS frames hold")} several raw data blocks, which are not read when ADTS frames come as packets.");
             return null;
         }
 

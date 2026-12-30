@@ -1,7 +1,7 @@
 using System.Globalization;
 using Encspect.Core;
-using Encspect.Formats.MpegAudio.Surround;
 using Encspect.Formats.MpegAudio.Mp3Pro;
+using Encspect.Formats.MpegAudio.Surround;
 
 namespace Encspect.Formats.MpegAudio;
 
@@ -132,7 +132,7 @@ public sealed partial class MpegAudioParser
         long length = Math.Max(region.AudioEnd, cutEnd) - start;
         Node node = new("Statistics", start, length, $"{FramesText(audio)}, {DurationText(ticks + lostTicks)}") { Kind = NodeKind.Statistics, Description = Explain.Statistics };
         Add("Frames", NodeValue.Count(audio), Explain.StatFrames);
-        Add("Samples", NodeValue.Integer(samples), Explain.StatSamples);
+        Add("Samples", NodeValue.Count(samples), Explain.StatSamples);
         if (lost > 0)
         {
             // The Statistics node reaches over the cut frames' bytes, so this one covers the units it counts.

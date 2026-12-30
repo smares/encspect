@@ -16,6 +16,6 @@ public class MpegLostSamplesTests
         StreamInfo info = Assert.Single(report.Streams);
         Node lost = info.Nodes[0].Children.Single(n => n.Name == "Statistics").Children.Single(n => n.Name == "Lost Samples");
         Assert.Equal(44_100, info.SampleRate);
-        Assert.StartsWith("1152 (less than 0.1 s, ", lost.Value!.ToString(), StringComparison.Ordinal);
+        Assert.StartsWith("1,152 (less than 0.1 s, ", lost.Value!.ToString(), StringComparison.Ordinal);
     }
 }

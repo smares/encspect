@@ -213,7 +213,7 @@ public sealed class AacCodecParser : ICodecParser
 
         if (log.Empty > 0)
         {
-            findings.AddNow(Severity.Warning, "aac.empty-access-units", $"{log.Empty} access units hold no bytes.", parent);
+            findings.AddNow(Severity.Warning, "aac.empty-access-units", $"{Counts.Number(log.Empty)} access units hold no bytes.", parent);
         }
 
         (string Text, int Index)? signature = log.Blocks is { Tally.FirstText: { } text } blocks ? (text, blocks.Tally.FirstTextBlock) : log.Signature;
@@ -492,8 +492,8 @@ public sealed class AacCodecParser : ICodecParser
             Node unit = UnitNodeAt(packet, ranges);
             long offset = unit.Offset;
             _findings.Add(Severity.Warning, "aac.usac-preroll-group-differs", unit, n => n == 1
-                ? $"The access unit at 0x{offset:X} is dependent (usacIndependencyFlag 0) and its sample is in the audio pre-roll group of roll distance {distance}, which holds samples a decoder can start at."
-                : $"{n} access units are dependent (usacIndependencyFlag 0) and their samples are in the audio pre-roll group, which holds samples a decoder can start at; the first is the one at 0x{offset:X}.");
+                ? $"The access unit at 0x{offset:X} is dependent (usacIndependencyFlag 0) and its sample is in the audio pre-roll group of roll distance {Counts.Number(distance)}, which holds samples a decoder can start at."
+                : $"{Counts.Number(n)} access units are dependent (usacIndependencyFlag 0) and their samples are in the audio pre-roll group, which holds samples a decoder can start at; the first is the one at 0x{offset:X}.");
         }
 
         // A sample the container marks as one a decoder can start at (MappedBytes.IsSyncSample) must stand alone: usacIndependencyFlag 1 (ISO/IEC 23003-3 5.5.1).
@@ -508,7 +508,7 @@ public sealed class AacCodecParser : ICodecParser
             long offset = unit.Offset;
             _findings.Add(Severity.Warning, "aac.usac-sync-sample-dependent", unit, n => n == 1
                 ? $"The access unit at 0x{offset:X} is marked as a sync sample by the container but its usacIndependencyFlag is 0, so a decoder that starts there lacks the context it needs."
-                : $"{n} access units are marked as sync samples by the container but have usacIndependencyFlag 0, first the one at 0x{offset:X}, so a decoder that starts there lacks the context it needs.");
+                : $"{Counts.Number(n)} access units are marked as sync samples by the container but have usacIndependencyFlag 0, first the one at 0x{offset:X}, so a decoder that starts there lacks the context it needs.");
         }
 
         public void Add(MappedBytes packet)
@@ -619,7 +619,7 @@ public sealed class AacCodecParser : ICodecParser
                             : _config is not null && AacTables.IsErrorResilient(_config.ObjectType) ? "the last element of their raw data block" : "the END element of their raw data block";
                         _findings.Add(Severity.Warning, "aac.unit-trailing-bytes", trailing, n => n == 1
                             ? $"The access unit at 0x{offset:X} holds {Counts.Of(count, "byte", "bytes")} after {after.Replace("their", "its")}."
-                            : $"{n} access units hold bytes after {after}, first the one at 0x{offset:X}.");
+                            : $"{Counts.Number(n)} access units hold bytes after {after}, first the one at 0x{offset:X}.");
                     }
                 }
             }

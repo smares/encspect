@@ -580,7 +580,7 @@ public sealed class CategoryGraph : Graph, ISummaryGraph
         Series.CountRange(first, end, lane, counts);
         string range = $"Frames {Counts.Number(first + 1)} to {Counts.Number(end)}";
         int marked = RareUnits(first, end, lane).Count;
-        string stepping = marked > 1 ? $" · {marked} marked frames · click again for the next" : string.Empty;
+        string stepping = marked > 1 ? $" · {Counts.Number(marked)} marked frames · click again for the next" : string.Empty;
         return $"{range} · {Shares(Series, counts)} · drawn with its rare categories enlarged{stepping}";
     }
 

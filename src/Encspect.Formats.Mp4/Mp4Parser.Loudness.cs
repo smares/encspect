@@ -78,7 +78,7 @@ public sealed partial class Mp4Parser
                 long bytes = f.Remaining;
                 state.Findings.Add(Severity.Info, "mp4.loudness-box-extra-data", extra, times => times == 1
                     ? $"{Counts.Bytes(bytes)} at 0x{extra.Offset:X} {Counts.Agree(bytes, "follows", "follow")} the last entry of the {header.Type} box."
-                    : $"{times} loudness boxes hold bytes after their last entry, first the {header.Type} box at 0x{header.Offset:X}.");
+                    : $"{Counts.Number(times)} loudness boxes hold bytes after their last entry, first the {header.Type} box at 0x{header.Offset:X}.");
             }
         }
         catch (EndOfStreamException)
@@ -90,14 +90,14 @@ public sealed partial class Mp4Parser
         {
             state.Findings.Add(Severity.Warning, "mp4.loudness-box-truncated", node, times => times == 1
                 ? $"The entries of the {header.Type} box at 0x{header.Offset:X} end after the box; nothing is listed for the entry it cuts."
-                : $"{times} loudness boxes end inside their entries, first the {header.Type} box at 0x{header.Offset:X}; nothing is listed for the entries they cut.");
+                : $"{Counts.Number(times)} loudness boxes end inside their entries, first the {header.Type} box at 0x{header.Offset:X}; nothing is listed for the entries they cut.");
         }
 
         if (isReserved)
         {
             state.Findings.Add(Severity.Warning, "mp4.loudness-reserved", node, times => times == 1
                 ? $"The {header.Type} box at 0x{header.Offset:X} holds reserved bits that are not 0, a reserved method, method value, measurement system or reliability."
-                : $"{times} loudness boxes hold reserved values, first the {header.Type} box at 0x{header.Offset:X}.");
+                : $"{Counts.Number(times)} loudness boxes hold reserved values, first the {header.Type} box at 0x{header.Offset:X}.");
         }
 
         if (group is null)
@@ -113,7 +113,7 @@ public sealed partial class Mp4Parser
             node.Add(new Node("Data", f.Position, f.Remaining, NodeValue.Integer(f.Remaining, "bytes")) { Description = Explain.UnreadData });
         }
 
-        state.Findings.Add(Severity.Info, "mp4.loudness-box-unread", node, times => times == 1 ? message : $"{times} loudness boxes are of a version that is not read, first the {header.Type} box at 0x{header.Offset:X}.");
+        state.Findings.Add(Severity.Info, "mp4.loudness-box-unread", node, times => times == 1 ? message : $"{Counts.Number(times)} loudness boxes are of a version that is not read, first the {header.Type} box at 0x{header.Offset:X}.");
     }
 
     // One entry: an EQ set ID from version 1, 3 reserved bits, the downmix ID (7), DRC set ID (6), sample peak (12), true peak (12), the true peak's measurement system and reliability (4 each), a
@@ -250,7 +250,7 @@ public sealed partial class Mp4Parser
         {
             state.Findings.Add(Severity.Info, "mp4.itunnorm-invalid", value, times => times == 1
                 ? "The iTunNORM item does not hold ten hexadecimal words, so nothing is listed for it."
-                : $"{times} iTunNORM items do not hold ten hexadecimal words, so nothing is listed for them.");
+                : $"{Counts.Number(times)} iTunNORM items do not hold ten hexadecimal words, so nothing is listed for them.");
             return;
         }
 

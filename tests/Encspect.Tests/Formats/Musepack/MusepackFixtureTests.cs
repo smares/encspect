@@ -392,7 +392,7 @@ public class MusepackFixtureTests
 
         // Every audio packet was followed: the header's sample count is far below what they hold.
         Finding held = Assert.Single(report.Findings, f => f.Code == "musepack.audio-packets-extra");
-        Assert.True(int.Parse(System.Text.RegularExpressions.Regex.Match(held.Message, @"holds (\d+)").Groups[1].Value, System.Globalization.CultureInfo.InvariantCulture) > pairs);
+        Assert.True(int.Parse(System.Text.RegularExpressions.Regex.Match(Fixtures.Plain(held.Message)!, @"holds (\d+)").Groups[1].Value, System.Globalization.CultureInfo.InvariantCulture) > pairs);
     }
 
     // A chapter tag cut inside its 24-byte header or inside its items is reported, as the packet cut

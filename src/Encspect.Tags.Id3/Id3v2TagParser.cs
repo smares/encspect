@@ -245,7 +245,7 @@ public sealed class Id3v2TagParser : ITagParser
                 state.Findings.Add(new Finding(
                     Severity.Warning,
                     "id3v2.padding-size-mismatch",
-                    $"The extended header declares {Counts.Of(expected, "byte", "bytes")} of padding, but the tag has {padding}.",
+                    $"The extended header declares {Counts.Of(expected, "byte", "bytes")} of padding, but the tag has {Counts.Number(padding)}.",
                     tag));
             }
 
@@ -527,7 +527,7 @@ public sealed class Id3v2TagParser : ITagParser
             }
         }
 
-        node.Add("Size", offset + 6, 4, NodeValue.Integer(Syncsafe(header, 6)), Explain.Size, Topics.Unsynchronization);
+        node.Add("Size", offset + 6, 4, NodeValue.Integer(Syncsafe(header, 6), "bytes", "byte"), Explain.Size, Topics.Unsynchronization);
     }
 
     // ID3v2.3 section 3.2: size (excluding itself, 6 or 10), flags, padding size, optional CRC.
@@ -545,13 +545,13 @@ public sealed class Id3v2TagParser : ITagParser
         if (size is not (6 or 10))
         {
             body.Skip(size);
-            AddExtendedHeaderProblem(state, start, body.FilePosition, $"The extended header size is {size}; ID3v2.3 allows only 6 or 10.");
+            AddExtendedHeaderProblem(state, start, body.FilePosition, $"The extended header size is {Counts.Number(size)}; ID3v2.3 allows only 6 or 10.");
             return null;
         }
 
         MappedBytes data = body.Read((int)size);
         Node ext = state.Tag.Add("Extended Header", start, body.FilePosition - start, null, Explain.ExtendedHeader);
-        ext.Add("Size", sizeBytes.OffsetOf(0), sizeBytes.FileLength(0, 4), NodeValue.Integer(size), Explain.ExtendedSize);
+        ext.Add("Size", sizeBytes.OffsetOf(0), sizeBytes.FileLength(0, 4), NodeValue.Integer(size, "bytes", "byte"), Explain.ExtendedSize);
         if (data.Length < size)
         {
             AddExtendedHeaderProblem(state, start, body.FilePosition, "The extended header is cut off by the end of the tag.");
@@ -563,7 +563,7 @@ public sealed class Id3v2TagParser : ITagParser
         flagsNode.Add("HasCrc", data.OffsetOf(0), data.FileLength(0, 2), Bool(flags & 0x8000), Explain.ExtendedHasCrc);
 
         uint padding = BinaryPrimitives.ReadUInt32BigEndian(data.Span[2..]);
-        ext.Add("Padding Size", data.OffsetOf(2), data.FileLength(2, 6), NodeValue.Integer(padding), Explain.ExtendedPadding, Topics.Padding);
+        ext.Add("Padding Size", data.OffsetOf(2), data.FileLength(2, 6), NodeValue.Integer(padding, "bytes", "byte"), Explain.ExtendedPadding, Topics.Padding);
 
         // "%x0000000 00000000": the CRC flag is the only one defined.
         if ((flags & 0x7FFF) != 0)
@@ -609,14 +609,14 @@ public sealed class Id3v2TagParser : ITagParser
         long size = Syncsafe(sizeBytes.Span, 0);
         if (size < 6)
         {
-            AddExtendedHeaderProblem(state, start, body.FilePosition, $"The extended header size is {size}; ID3v2.4 requires at least 6.");
+            AddExtendedHeaderProblem(state, start, body.FilePosition, $"The extended header size is {Counts.Number(size)}; ID3v2.4 requires at least 6.");
             return null;
         }
 
         MappedBytes data = body.Read((int)Math.Min(size - 4, MaxDecodedFrameBytes));
         body.Skip(size - 4 - data.Length);
         Node ext = state.Tag.Add("Extended Header", start, body.FilePosition - start, null, Explain.ExtendedHeader);
-        ext.Add("Size", sizeBytes.OffsetOf(0), 4, NodeValue.Integer(size), Explain.ExtendedSize);
+        ext.Add("Size", sizeBytes.OffsetOf(0), 4, NodeValue.Integer(size, "bytes", "byte"), Explain.ExtendedSize);
         if (data.Length < 2)
         {
             AddExtendedHeaderProblem(state, start, body.FilePosition, "The extended header is cut off by the end of the tag.");
@@ -624,7 +624,7 @@ public sealed class Id3v2TagParser : ITagParser
         }
 
         int flagBytes = data.Span[0];
-        ext.Add("Flag Bytes", data.OffsetOf(0), 1, NodeValue.Integer(flagBytes), Explain.FlagBytes);
+        ext.Add("Flag Bytes", data.OffsetOf(0), 1, NodeValue.Integer(flagBytes, "bytes", "byte"), Explain.FlagBytes);
         int flags = data.Span[1];
         Node flagsNode = ext.Add("Flags", data.OffsetOf(1), 1, NodeValue.Hex(flags, 2), Explain.ExtendedFlags24);
         flagsNode.Add("IsUpdate", data.OffsetOf(1), 1, Bool(flags & 0x40), Explain.IsUpdate);
@@ -710,7 +710,7 @@ public sealed class Id3v2TagParser : ITagParser
         string[] textSize =
         [
             "No restrictions",
-            "No more than 1024 characters",
+            "No more than 1,024 characters",
             "No more than 128 characters",
             "No more than 30 characters",
         ];
@@ -754,7 +754,7 @@ public sealed class Id3v2TagParser : ITagParser
             state.Findings.Add(new Finding(
                 Severity.Warning,
                 "id3v2.frame-duplicate",
-                $"The tag holds {group.Count()} {group.Key} frames, where ID3v2.{state.Major} allows one; the second at 0x{second.Offset:X}.",
+                $"The tag holds {Counts.Number(group.Count())} {group.Key} frames, where ID3v2.{state.Major} allows one; the second at 0x{second.Offset:X}.",
                 second));
         }
 
@@ -765,7 +765,7 @@ public sealed class Id3v2TagParser : ITagParser
             state.Findings.Add(new Finding(
                 Severity.Warning,
                 "id3v2.frame-duplicate",
-                $"The tag holds {group.Count()} {second.Frame.Name} frames with {same}, where ID3v2.{state.Major} allows one; the second at 0x{second.Frame.Offset:X}.",
+                $"The tag holds {Counts.Number(group.Count())} {second.Frame.Name} frames with {same}, where ID3v2.{state.Major} allows one; the second at 0x{second.Frame.Offset:X}.",
                 second.Frame));
         }
     }
@@ -852,7 +852,7 @@ public sealed class Id3v2TagParser : ITagParser
             int longest = frame.Children.Where(c => c.Name == "Description").Select(c => Characters(c.Value?.ToString())).Append(text).Max();
             if (longest > maxCharacters)
             {
-                Violation($"strings to {maxCharacters} characters, but frame {frame.Name} at 0x{frame.Offset:X} holds one of {longest}", frame);
+                Violation($"strings to {Counts.Number(maxCharacters)} characters, but frame {frame.Name} at 0x{frame.Offset:X} holds one of {Counts.Number(longest)}", frame);
             }
 
             // "-->" links to an image instead of holding one (ID3v2.4 frames section 4.14).
@@ -1029,7 +1029,7 @@ public sealed class Id3v2TagParser : ITagParser
         long headerEnd = raw.OffsetOf(Math.Min(extrasLength, raw.Length));
         Node headerNode = frame.Add("Header", frameStart, headerEnd - frameStart, null, Explain.FrameHeader);
         headerNode.Add("ID", header.OffsetOf(0), header.FileLength(0, idLength), id, Explain.FrameId);
-        headerNode.Add("Size", header.OffsetOf(idLength), header.FileLength(idLength, idLength + sizeLength), NodeValue.Integer(frameSize), Explain.FrameSize);
+        headerNode.Add("Size", header.OffsetOf(idLength), header.FileLength(idLength, idLength + sizeLength), NodeValue.Integer(frameSize, "bytes", "byte"), Explain.FrameSize);
 
         if (plainSize)
         {
@@ -1046,7 +1046,7 @@ public sealed class Id3v2TagParser : ITagParser
             findings.Add(new Finding(
                 Severity.Warning,
                 "id3v2.frame-too-large",
-                $"Frame {id} at 0x{frameStart:X} declares {Counts.Of(frameSize, "byte", "bytes")}, but only {readTotal} remain in the tag.",
+                $"Frame {id} at 0x{frameStart:X} declares {Counts.Of(frameSize, "byte", "bytes")}, but only {Counts.Number(readTotal)} remain in the tag.",
                 frame));
         }
 
@@ -1088,7 +1088,7 @@ public sealed class Id3v2TagParser : ITagParser
             {
                 long number = major == 4 ? Syncsafe(raw.Span, pos) : BinaryPrimitives.ReadUInt32BigEndian(raw.Span[pos..]);
                 dataLength = number;
-                value = NodeValue.Integer(number);
+                value = NodeValue.Integer(number, "bytes", "byte");
             }
             else
             {
@@ -1226,7 +1226,7 @@ public sealed class Id3v2TagParser : ITagParser
             state.Findings.Add(new Finding(Severity.Info, "id3v2.frame-compressed", $"Frame {id} is zlib-compressed and decompresses to more than the decode limit of {Counts.Of(MaxDecodedFrameBytes, "byte", "bytes")}; its content is not decoded.", frame));
             if (declared is { } small && small <= MaxDecodedFrameBytes)
             {
-                state.Findings.Add(new Finding(Severity.Warning, "id3v2.decompressed-size-mismatch", $"Frame {id} at 0x{frame.Offset:X} declares {Counts.Of(small, "byte", "bytes")} in its {field}, but decompresses to more than {MaxDecodedFrameBytes}.", frame));
+                state.Findings.Add(new Finding(Severity.Warning, "id3v2.decompressed-size-mismatch", $"Frame {id} at 0x{frame.Offset:X} declares {Counts.Of(small, "byte", "bytes")} in its {field}, but decompresses to more than {Counts.Number(MaxDecodedFrameBytes)}.", frame));
             }
 
             return null;
@@ -1234,7 +1234,7 @@ public sealed class Id3v2TagParser : ITagParser
 
         if (declared is { } size && size != output.Length)
         {
-            state.Findings.Add(new Finding(Severity.Warning, "id3v2.decompressed-size-mismatch", $"Frame {id} at 0x{frame.Offset:X} declares {Counts.Of(size, "byte", "bytes")} in its {field}, but decompresses to {output.Length}.", frame));
+            state.Findings.Add(new Finding(Severity.Warning, "id3v2.decompressed-size-mismatch", $"Frame {id} at 0x{frame.Offset:X} declares {Counts.Of(size, "byte", "bytes")} in its {field}, but decompresses to {Counts.Number(output.Length)}.", frame));
         }
 
         state.Findings.Add(new Finding(Severity.Info, "id3v2.frame-compressed", $"Frame {id} is zlib-compressed; its content is shown decompressed, with every field pointing at the compressed data.", frame));

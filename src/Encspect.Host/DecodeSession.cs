@@ -126,7 +126,7 @@ internal sealed class DecodeSession : IDecodeSession
         Replace(new StreamMeasurements
         {
             Status = MeasurementStatus.NotPossible,
-            Reason = withheld == 0 ? reason : $"{reason}; all {withheld.ToString(CultureInfo.InvariantCulture)} decoded samples{amount} are withheld ({WithholdReasons.Text(withheldAs)})",
+            Reason = withheld == 0 ? reason : $"{reason}; all {Counts.Number(withheld)} decoded samples{amount} are withheld ({WithholdReasons.Text(withheldAs)})",
             WithheldSamples = withheld,
             WithheldByReason = WithheldCounts.From(byReason),
             LostSamples = lost,
@@ -330,7 +330,7 @@ internal sealed class DecodeSession : IDecodeSession
         long floor = product > long.MaxValue ? long.MaxValue : (long)product;
         if (_work < floor)
         {
-            throw new InvalidOperationException($"The decoder charged {_work} work units for {Counts.Number(_decodedSamples)} samples of {Counts.Of(_setup.Channels, "channel", "channels")}, fewer than the {floor} that {Counts.Number(DecodeWork.ForSample(_bytesPerSample))} units for each of them make");
+            throw new InvalidOperationException($"The decoder charged {Counts.Number(_work)} work units for {Counts.Number(_decodedSamples)} samples of {Counts.Of(_setup.Channels, "channel", "channels")}, fewer than the {Counts.Number(floor)} that {Counts.Number(DecodeWork.ForSample(_bytesPerSample))} units for each of them make");
         }
     }
 
@@ -355,7 +355,7 @@ internal sealed class DecodeSession : IDecodeSession
         {
             if (tally.Stored < 0 || tally.Checked < 0 || tally.Failed < 0 || tally.Checked > tally.Stored || tally.Failed > tally.Checked)
             {
-                throw new ArgumentException($"The checksum \"{tally.Name}\" declares {tally.Checked} of {tally.Stored} compared and {tally.Failed} failed, which cannot be.", nameof(stored));
+                throw new ArgumentException($"The checksum \"{tally.Name}\" declares {Counts.Number(tally.Checked)} of {Counts.Number(tally.Stored)} compared and {Counts.Number(tally.Failed)} failed, which cannot be.", nameof(stored));
             }
 
             if (tally.Covers == ChecksumCoverage.Header && tally.CoversAllAudio)
@@ -504,7 +504,7 @@ internal sealed class DecodeSession : IDecodeSession
 
             if (record.Status == MeasurementStatus.Incomplete)
             {
-                record = record with { Reason = $"{Counts.Of(_framesNotDecoded, "frame was", "frames were")} not decoded, and the decoder delivered {_sink.Received.ToString(CultureInfo.InvariantCulture)} samples against the {_decodedSamples.ToString(CultureInfo.InvariantCulture)} it counted as decoded" };
+                record = record with { Reason = $"{Counts.Of(_framesNotDecoded, "frame was", "frames were")} not decoded, and the decoder delivered {Counts.Number(_sink.Received)} samples against the {Counts.Number(_decodedSamples)} it counted as decoded" };
             }
 
             // The record stays in the report, so its share of the memory bound stays reserved until the analysis ends.

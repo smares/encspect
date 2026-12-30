@@ -579,7 +579,7 @@ def id3v23_basic():
         id3v2(3, frames, padding=64),
         "High",
         {
-            "Header/Size": str(sum(len(x) for x in frames) + 64),
+            "Header/Size": f"{sum(len(x) for x in frames) + 64:,} bytes",
             "TIT2/Encoding": "ISO-8859-1",
             "TIT2/Text": "Latin-1 Title",
             "TPE1/Text": "Künstler",
@@ -635,7 +635,7 @@ def id3v23_unsync():
         {
             "Header/Flags/IsUnsynchronized": "true",
             "Header/Flags/HasExtendedHeader": "true",
-            "Extended Header/Padding Size": "8",
+            "Extended Header/Padding Size": "8 bytes",
             "Extended Header/CRC": f"0x{crc:08X}",
             "Extended Header/CRC/Computed": f"0x{crc:08X}",
             "TIT2/Text": "Unsynchronized",
@@ -663,7 +663,7 @@ def id3v23_crc_mismatch():
 def id3v23_padding_size_mismatch():
     f = Fixture("id3v23-padding-size-mismatch", "ID3v2.3 tag whose extended header declares 16 bytes of padding; the tag has 4.")
     frames = [frame23("TIT2", text_frame_data(LATIN1, ["Padded"]))]
-    f.tag("ID3v2", "2.3.0", id3v2(3, frames, padding=4, extended_header=ext_header23(16)), "Medium", {"Extended Header/Padding Size": "16", "TIT2/Text": "Padded"})
+    f.tag("ID3v2", "2.3.0", id3v2(3, frames, padding=4, extended_header=ext_header23(16)), "Medium", {"Extended Header/Padding Size": "16 bytes", "TIT2/Text": "Padded"})
     f.audio()
     f.finding("id3v2.padding-size-mismatch", "declares 16 bytes of padding, but the tag has 4")
     return f
@@ -801,7 +801,7 @@ def id3v24_basic():
             "TDRC/Text": "2024-05-01",
             "TCON/Text": ["Rock", "Pop"],
             "TXXX/Header/Flags/HasDataLengthIndicator": "true",
-            "TXXX/Header/Data Length": str(len(txxx_data(UTF8, "MusicBrainz Album Id", "0f0e0d0c"))),
+            "TXXX/Header/Data Length": f"{len(txxx_data(UTF8, 'MusicBrainz Album Id', '0f0e0d0c')):,} bytes",
             "TXXX/Description": "MusicBrainz Album Id",
             "TXXX/Text": "0f0e0d0c",
             "APIC/Header/Flags/IsUnsynchronized": "true",
@@ -929,7 +929,7 @@ def id3v24_extended_header_flag_bytes():
     f = Fixture("id3v24-extended-header-flag-bytes", "ID3v2.4 extended header with 2 flag bytes; section 3.2 defines \"Number of flag bytes $01\".")
     frames = [frame24("TIT2", text_frame_data(UTF8, ["Flags"]))]
     f.tag("ID3v2", "2.4.0", id3v2(4, frames, padding=8, extended_header=syncsafe(7) + b"\x02\x00\x00"), "Medium",
-          {"Extended Header/Flag Bytes": "2", "TIT2/Text": "Flags"})
+          {"Extended Header/Flag Bytes": "2 bytes", "TIT2/Text": "Flags"})
     f.finding("id3v2.extended-header-invalid", "2 flag bytes")
     f.audio()
     return f
@@ -1346,7 +1346,7 @@ def id3v2_padding_garbage():
 def id3v2_truncated():
     f = Fixture("id3v2-truncated", "ID3v2.3 header that declares more bytes than the file has; the tag is clipped at EOF.")
     tag = id3v2(3, [frame23("TIT2", text_frame_data(LATIN1, ["Cut"]))], size_override=5000)
-    f.tag("ID3v2", "2.3.0", tag, "Low", {"TIT2/Text": "Cut", "Header/Size": "5000"})
+    f.tag("ID3v2", "2.3.0", tag, "Low", {"TIT2/Text": "Cut", "Header/Size": "5,000 bytes"})
     f.finding("id3v2.truncated", "5000")
     f.finding("layout.tags-only", "")
     return f
@@ -1401,7 +1401,7 @@ def id3v24_data_length_mismatch():
         frame24("PRIV", private, data_length_indicator=True, data_length=99),
     ]
     f.tag("ID3v2", "2.4.0", id3v2(4, frames, padding=8), "Medium",
-          {"TIT2/Header/Data Length": "99", "TIT2/Text": "A\xff\xe0B", "PRIV/Header/Data Length": "99", "PRIV/Data": "4 bytes"})
+          {"TIT2/Header/Data Length": "99 bytes", "TIT2/Text": "A\xff\xe0B", "PRIV/Header/Data Length": "99 bytes", "PRIV/Data": "4 bytes"})
     f.finding("id3v2.data-length-mismatch", f"Frame TIT2 at 0xA has a data length indicator of 99 bytes, but its data is {len(text)} bytes")
     f.finding("id3v2.data-length-mismatch", f"data length indicator of 99 bytes, but its data is {len(private)} bytes")
     f.audio()
@@ -1615,7 +1615,7 @@ def id3v23_compressed_frame():
     compressed = struct.pack(">I", len(raw)) + zlib.compress(raw)
     frames = [frame23("TIT2", text_frame_data(LATIN1, ["Title"])), frame23("TSSE", compressed, flags=0x0080)]
     f.tag("ID3v2", "2.3.0", id3v2(3, frames, padding=8), "High",
-          {"TSSE/Header/Decompressed Size": str(len(raw)), "TSSE/Compressed Data": f"{len(compressed) - 4} bytes", "TSSE/Text": "LAME 3.100"})
+          {"TSSE/Header/Decompressed Size": f"{len(raw):,} bytes", "TSSE/Compressed Data": f"{len(compressed) - 4} bytes", "TSSE/Text": "LAME 3.100"})
     f.finding("id3v2.frame-compressed", "Frame TSSE is zlib-compressed; its content is shown decompressed")
     f.audio()
     return f
@@ -1686,7 +1686,7 @@ def id3v23_compressed_beyond_limit():
     size = 2 << 20
     payload = zlib.compress(b"\x00" * size, 9)
     frames = [frame23("TIT2", text_frame_data(LATIN1, ["Title"])), frame23("PRIV", struct.pack(">I", size) + payload, flags=0x0080)]
-    f.tag("ID3v2", "2.3.0", id3v2(3, frames, padding=8), "High", {"PRIV/Header/Decompressed Size": str(size)})
+    f.tag("ID3v2", "2.3.0", id3v2(3, frames, padding=8), "High", {"PRIV/Header/Decompressed Size": f"{size:,} bytes"})
     f.finding("id3v2.frame-compressed", "decompresses to more than the decode limit")
     f.audio()
     return f
@@ -1857,7 +1857,7 @@ def ape_leading_header_only():
         "APEv2 tag at the start of the file with a header and no footer; its size covers only the items.",
     )
     tag = ape_tag([ape_item("Title", "Header Only"), ape_item("Album", "Start")], footer=False)
-    f.tag("APE", "2.0", tag, "High", {"Items/Title/Value": "Header Only", "Header/Flags/HasFooter": "false", "Header/Tag Size": str(len(tag) - 32)})
+    f.tag("APE", "2.0", tag, "High", {"Items/Title/Value": "Header Only", "Header/Flags/HasFooter": "false", "Header/Tag Size": f"{len(tag) - 32:,} bytes"})
     f.audio()
     f.finding("ape.items-unsorted", "Album")
     f.finding("ape.at-start", "strongly unrecommended")
@@ -2213,7 +2213,7 @@ def lyrics3v2_basic():
             "AUT/Data": "Lyrics Author",
             "EAL/Data": album,
             "IMG/Data/Image/Filename": "cover.jpg",
-            "Size": str(len(tag) - 15),
+            "Size": f"{len(tag) - 15:,} bytes",
         },
     )
     v1 = id3v1(title[:30], artist[:30], album[:30], "2001", "A comment", track=7, genre=17)
@@ -2251,7 +2251,7 @@ def lyrics3v2_no_fields():
         "rules out: kept, low confidence.",
     )
     f.audio()
-    f.tag("Lyrics3", "2.00", b"LYRICSBEGIN000011LYRICS200", "Low", {"Size": "11"})
+    f.tag("Lyrics3", "2.00", b"LYRICSBEGIN000011LYRICS200", "Low", {"Size": "11 bytes"})
     f.tag("ID3v1", "1.1", basic_id3v1(), "Medium", BASIC_ID3V1_FIELDS)
     f.finding("lyrics3.no-fields", "no fields")
     return f
@@ -2377,7 +2377,7 @@ def lyrics3v2_unknown_field():
 def lyrics3v2_field_too_long():
     f = Fixture("lyrics3v2-field-too-long", "Lyrics3 v2 AUT field with 300 characters; the specification allows 250.")
     f.audio()
-    f.tag("Lyrics3", "2.00", lyrics3v2([("IND", "000"), ("AUT", "a" * 300)]), "Medium", {"AUT/Size": "300"})
+    f.tag("Lyrics3", "2.00", lyrics3v2([("IND", "000"), ("AUT", "a" * 300)]), "Medium", {"AUT/Size": "300 bytes"})
     f.tag("ID3v1", "1.1", basic_id3v1(), "Medium", BASIC_ID3V1_FIELDS)
     f.finding("lyrics3.field-too-long", "300")
     return f
@@ -2786,7 +2786,7 @@ MP3HD_DATA = bytes((i * 7 + 3) % 251 for i in range(300))
 def id3v23_xhd3():
     f = Fixture("id3v23-xhd3", "An ID3v2.3 XHD3 frame (mp3HD's lossless data) of 300 bytes, its size stored as a plain integer, before MPEG frames.")
     f.tag("ID3v2", "2.3.0", id3v2(3, [frame23("XHD3", MP3HD_DATA)], padding=3), "High",
-          {"XHD3": "mp3HD lossless data", "XHD3/Header/Size": "300", "XHD3/Lossless Data": "300 bytes"})
+          {"XHD3": "mp3HD lossless data", "XHD3/Header/Size": "300 bytes", "XHD3/Lossless Data": "300 bytes"})
     mpeg_frames(f)
     f.finding("mp3hd.lossless-data", "300 bytes in an ID3v2 XHD3 frame")
     f.finding("mp3hd.header-invalid", "signature")
@@ -2798,7 +2798,7 @@ def id3v23_xhd3():
 def id3v24_xhd3():
     f = Fixture("id3v24-xhd3", "An ID3v2.4 XHD3 frame (mp3HD's lossless data) of 300 bytes, its size syncsafe, before MPEG frames, as the mp3HD encoder 1.5.0 writes it.")
     f.tag("ID3v2", "2.4.0", id3v2(4, [frame24("XHD3", MP3HD_DATA, status=0x10)], padding=3), "High",
-          {"XHD3": "mp3HD lossless data", "XHD3/Header/Size": "300", "XHD3/Lossless Data": "300 bytes"})
+          {"XHD3": "mp3HD lossless data", "XHD3/Header/Size": "300 bytes", "XHD3/Lossless Data": "300 bytes"})
     mpeg_frames(f)
     f.finding("mp3hd.lossless-data", "300 bytes in an ID3v2 XHD3 frame")
     f.finding("mp3hd.header-invalid", "signature")

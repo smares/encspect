@@ -174,8 +174,8 @@ internal static class HeaderData
             s.Findings.Add(Severity.Warning, "tak.wav-header-damaged", dataNode, _ => format.Problem switch
             {
                 WavProblem.CutInChunk when size < 0 => $"The stored WAV header ends inside a chunk header at 0x{problemAt:X}, before any fmt chunk, so the channels and the channel mask are not read.",
-                WavProblem.CutInChunk => $"The stored WAV header ends inside the {chunk} chunk at 0x{problemAt:X}, which states {Counts.Of(size, "byte", "bytes")} and has {heldBytes} in the header, before any fmt chunk, so the channels and the channel mask are not read.",
-                WavProblem.CutInFormat => $"The stored WAV header ends inside the fmt chunk at 0x{problemAt:X}, which states {Counts.Of(size, "byte", "bytes")} and has {heldBytes} in the header; the fields it holds are read as far as they go.",
+                WavProblem.CutInChunk => $"The stored WAV header ends inside the {chunk} chunk at 0x{problemAt:X}, which states {Counts.Of(size, "byte", "bytes")} and has {Counts.Number(heldBytes)} in the header, before any fmt chunk, so the channels and the channel mask are not read.",
+                WavProblem.CutInFormat => $"The stored WAV header ends inside the fmt chunk at 0x{problemAt:X}, which states {Counts.Of(size, "byte", "bytes")} and has {Counts.Number(heldBytes)} in the header; the fields it holds are read as far as they go.",
                 WavProblem.FormatShort => $"The fmt chunk at 0x{problemAt:X} states {Counts.Of(size, "byte", "bytes")}, fewer than the 16 of the common fields of a WAVE format.",
                 WavProblem.NoFormat => "The stored WAV header holds no fmt chunk before its data chunk or its end, so the channels and the channel mask are not read.",
                 WavProblem.ChunkSizeInvalid => $"The Wave64 chunk at 0x{problemAt:X} states {Counts.Of(size, "byte", "bytes")}, but a size counts the 24 bytes of the chunk's own header, so none is under 24; the channels and the channel mask are not read.",

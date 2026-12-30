@@ -193,7 +193,7 @@ public sealed partial class AsfParser
         if (state.FilePropertiesNode is not null && !state.IsBroadcast && (long)state.PacketCount != figures.PacketCount)
         {
             state.Findings.AddNow(Severity.Warning, "asf.packet-count",
-                $"The File Properties Object counts {state.PacketCount} data packets, but the Data Object holds {figures.PacketCount}.", state.PacketCountNode!);
+                $"The File Properties Object counts {Counts.Number(state.PacketCount)} data packets, but the Data Object holds {Counts.Number(figures.PacketCount)}.", state.PacketCountNode!);
         }
 
         // Audio is missing after the last packet where the header counts more packets than the file holds whole and the Data Object's stated size runs past the end of
@@ -204,7 +204,7 @@ public sealed partial class AsfParser
         Node? counted = totalNode;
         if (!state.IsBroadcast && (long)total != figures.PacketCount && counted is not null)
         {
-            state.Findings.AddNow(Severity.Warning, "asf.packet-count", $"The Data Object counts {Counts.Of(total, "packet", "packets")}, but it holds {figures.PacketCount}.", counted);
+            state.Findings.AddNow(Severity.Warning, "asf.packet-count", $"The Data Object counts {Counts.Of(total, "packet", "packets")}, but it holds {Counts.Number(figures.PacketCount)}.", counted);
         }
     }
 
@@ -463,7 +463,7 @@ public sealed partial class AsfParser
             };
             dataNode.Add(rest);
             state.Findings.AddNow(Severity.Info, "asf.packets-undetailed",
-                $"The Data Object holds {Counts.Of(figures.PacketCount, "packet", "packets")}; the first {count} are described packet by packet, the {undetailed} after them are counted and their media objects still analyzed.", rest);
+                $"The Data Object holds {Counts.Of(figures.PacketCount, "packet", "packets")}; the first {Counts.Number(count)} are described packet by packet, the {Counts.Number(undetailed)} after them are counted and their media objects still analyzed.", rest);
         }
 
         if (figures.UnusedStart >= 0 && figures.UnusedStart < end)
@@ -749,8 +749,8 @@ public sealed partial class AsfParser
 
         void Add(string name, NodeValue value, string description) => stats.Add(name, start, length, value, description);
 
-        Add("Packets", NodeValue.Integer(figures.PacketCount), Explain.StatPackets);
-        Add("Payloads", NodeValue.Integer(figures.PayloadCount), Explain.StatPayloads);
+        Add("Packets", NodeValue.Count(figures.PacketCount), Explain.StatPackets);
+        Add("Payloads", NodeValue.Count(figures.PayloadCount), Explain.StatPayloads);
         if (figures.Sizes.Count == 1)
         {
             Add("Packet Size", NodeValue.Integer(figures.Sizes.First().Key, "bytes"), Explain.StatPacketSize);
@@ -760,9 +760,9 @@ public sealed partial class AsfParser
             Add("Packet Sizes", NodeValue.Integer(figures.Sizes.Count, "sizes", "size"), Explain.StatPacketSizes);
         }
 
-        Add("Packets with Multiple Payloads", NodeValue.Integer(figures.MultiplePacketCount), Explain.StatMultiplePackets);
-        Add("Packets with Error Correction", NodeValue.Integer(figures.EccPackets), Explain.StatEccPackets);
-        Add("Compressed Payloads", NodeValue.Integer(figures.CompressedPayloads), Explain.StatCompressedPayloads);
+        Add("Packets with Multiple Payloads", NodeValue.Count(figures.MultiplePacketCount), Explain.StatMultiplePackets);
+        Add("Packets with Error Correction", NodeValue.Count(figures.EccPackets), Explain.StatEccPackets);
+        Add("Compressed Payloads", NodeValue.Count(figures.CompressedPayloads), Explain.StatCompressedPayloads);
         Add("Payload Bytes", NodeValue.Integer(figures.PayloadBytes, "bytes"), Explain.StatPayloadBytes);
         Add("Padding Bytes", NodeValue.Integer(figures.PaddingBytes, "bytes"), Explain.StatPaddingBytes);
         long overhead = figures.PacketBytes - figures.PayloadBytes - figures.PaddingBytes;
@@ -779,11 +779,11 @@ public sealed partial class AsfParser
             void Child(string name, NodeValue value, string description) => node.Add(name, start, length, value, description);
             string kind = state.Stream(number) is { } entry ? entry.TypeName.ToLowerInvariant() : "undeclared";
             Child("Stream Type", kind, Explain.StatStreamType);
-            Child("Payloads", NodeValue.Integer(stream.Payloads), Explain.StatPayloads);
+            Child("Payloads", NodeValue.Count(stream.Payloads), Explain.StatPayloads);
             Child("Payload Bytes", NodeValue.Integer(stream.PayloadBytes, "bytes"), Explain.StatPayloadBytes);
-            Child("Media Objects", NodeValue.Integer(stream.Objects), Explain.StatMediaObjects);
-            Child("Fragmented Media Objects", NodeValue.Integer(stream.Fragmented), Explain.StatFragmented);
-            Child("Key Frame Payloads", NodeValue.Integer(stream.KeyFrames), Explain.StatKeyFrames);
+            Child("Media Objects", NodeValue.Count(stream.Objects), Explain.StatMediaObjects);
+            Child("Fragmented Media Objects", NodeValue.Count(stream.Fragmented), Explain.StatFragmented);
+            Child("Key Frame Payloads", NodeValue.Count(stream.KeyFrames), Explain.StatKeyFrames);
             if (stream.MaxObjectSize > 0)
             {
                 Child("Smallest Media Object", NodeValue.Integer(stream.MinObjectSize, "bytes"), Explain.StatSmallestObject);

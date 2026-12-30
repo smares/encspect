@@ -581,7 +581,7 @@ public static class ReportTextWriter
             writer.Write("+");
             writer.Write(bitOffset.ToString(CultureInfo.InvariantCulture));
             writer.Write(", ");
-            writer.Write(bitLength.ToString(CultureInfo.InvariantCulture));
+            writer.Write(Counts.Number(bitLength));
             writer.Write(bitLength == 1 ? " bit" : " bits");
             if (node.BitOrder == BitOrder.LeastSignificantFirst)
             {
@@ -591,7 +591,7 @@ public static class ReportTextWriter
         else
         {
             writer.Write(", ");
-            writer.Write(node.Length.ToString(CultureInfo.InvariantCulture));
+            writer.Write(Counts.Number(node.Length));
             writer.Write(" bytes");
         }
 
@@ -603,7 +603,7 @@ public static class ReportTextWriter
                 writer.Write(i == 0 ? "0x" : ", 0x");
                 writer.Write(ranges[i].Offset.ToString("X", CultureInfo.InvariantCulture));
                 writer.Write(" ");
-                writer.Write(ranges[i].Length.ToString(CultureInfo.InvariantCulture));
+                writer.Write(Counts.Number(ranges[i].Length));
                 writer.Write(" bytes");
             }
         }

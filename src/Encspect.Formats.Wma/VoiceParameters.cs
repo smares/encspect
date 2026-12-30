@@ -102,7 +102,7 @@ internal sealed class VoiceParameters
         uint flags = BinaryPrimitives.ReadUInt32LittleEndian(data[FlagsOffset..]);
         if (align is < 1 or > MaxBlockAlign)
         {
-            return Failed("wma.voice-block-alignment", $"The block alignment is {align}; FFmpeg's decoder accepts 1 to 4,194,304", flags);
+            return Failed("wma.voice-block-alignment", $"The block alignment is {Counts.Number(align)}; FFmpeg's decoder accepts 1 to 4,194,304", flags);
         }
 
         int denoise = (int)((flags >> 2) & 15);
@@ -120,7 +120,7 @@ internal sealed class VoiceParameters
 
         if (rate >= 226_719)
         {
-            return Failed("wma.voice-sample-rate", $"The sample rate is {Counts.Number(rate)} Hz; FFmpeg's decoder rejects rates of 226719 Hz and more", flags);
+            return Failed("wma.voice-sample-rate", $"The sample rate is {Counts.Number(rate)} Hz; FFmpeg's decoder rejects rates of 226,719 Hz and more", flags);
         }
 
         long r = rate;
@@ -141,7 +141,7 @@ internal sealed class VoiceParameters
         if (half <= 0)
         {
             return Failed("wma.voice-sample-rate",
-                $"The sample rate of {Counts.Number(rate)} Hz gives a delta pitch range of {half}; FFmpeg's decoder rejects it (Invalid delta pitch hrange), and so accepts only 7,990 to 22,097 Hz", flags);
+                $"The sample rate of {Counts.Number(rate)} Hz gives a delta pitch range of {Counts.Number(half)}; FFmpeg's decoder rejects it (Invalid delta pitch hrange), and so accepts only 7,990 to 22,097 Hz", flags);
         }
 
         int anchor1 = 25 * range / 64;

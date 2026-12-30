@@ -94,5 +94,5 @@ public readonly record struct SniffResult(int Class, long Offset = 0, int Frames
     // The evidence in one line for a finding or a report: "class 50, starting at 0x160, 1 consistent
     // frame, 0 checksum-verified".
     public string Describe() =>
-        $"class {Class}, starting at 0x{Offset:X}, {Frames} consistent {(Frames == 1 ? "unit" : "units")}, {VerifiedFrames} checksum-verified" + (Note is null ? string.Empty : $", {Note}");
+        $"class {Class}, starting at 0x{Offset:X}, {Counts.Number(Frames)} consistent {(Frames == 1 ? "unit" : "units")}, {Counts.Number(VerifiedFrames)} checksum-verified" + (Note is null ? string.Empty : $", {Note}");
 }

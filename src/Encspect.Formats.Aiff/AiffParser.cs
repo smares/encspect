@@ -102,7 +102,7 @@ public sealed class AiffParser : IFormatParser
         if (declared is null)
         {
             long held = reader.End - reader.Start - 8;
-            string stated = header.Size == 0 ? "0" : header.Size == uint.MaxValue ? "0xFFFFFFFF" : $"{header.Size}, too small to hold the form type";
+            string stated = header.Size == 0 ? "0" : header.Size == uint.MaxValue ? "0xFFFFFFFF" : $"{Counts.Number(header.Size)}, too small to hold the form type";
             state.Findings.Add(Severity.Warning, "aiff.form-size-placeholder", size, _ =>
                 $"The FORM chunk's size is {stated}, which is no size a FORM chunk can have; a writer leaves it when it cannot go back and fill it in. The file is read to its end, {Counts.Of(held, "byte", "bytes")} after the size field.");
         }

@@ -726,7 +726,7 @@ internal static class AudioSpecificConfig
                         if (length > 0)
                         {
                             report(Severity.Warning, "aac.usac-extension-config-length",
-                                $"An extension element of type {extensionType} declares {length} configuration bytes, but ISO/IEC 23003-3 reads no configuration for this type; the next fields are read where the element ends, as ffmpeg and libxaac read them, while fdk-aac skips the bytes.", node);
+                                $"An extension element of type {extensionType} declares {Counts.Number(length)} configuration bytes, but ISO/IEC 23003-3 reads no configuration for this type; the next fields are read where the element ends, as ffmpeg and libxaac read them, while fdk-aac skips the bytes.", node);
                         }
                     }
                     else if (extensionType == 4 && length > 0)
@@ -803,7 +803,7 @@ internal static class AudioSpecificConfig
                         if (length != 2)
                         {
                             defer(Severity.Warning, "aac.usac-stream-id-length",
-                                $"A stream ID extension declares a length of {length} {(length == 1 ? "byte" : "bytes")}, where ISO/IEC 23003-3 6.1.15.2 sets 2; {(length < 2 ? "it holds no identifier" : "the identifier is read from the first 2")}.", lengthNode);
+                                $"A stream ID extension declares a length of {Counts.Number(length)} {(length == 1 ? "byte" : "bytes")}, where ISO/IEC 23003-3 6.1.15.2 sets 2; {(length < 2 ? "it holds no identifier" : "the identifier is read from the first 2")}.", lengthNode);
                         }
 
                         if (++streamIds == 2)

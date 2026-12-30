@@ -92,7 +92,7 @@ internal static class Walker
                 s.IsNodeLimitReached = true;
                 long from = position;
                 s.Findings.Add(Severity.Warning, "wav.node-limit", rest, _ =>
-                    $"The tree holds {MaxNodes} nodes, the most the report builds; the chunks from 0x{from:X} on are not read.");
+                    $"The tree holds {Counts.Number(MaxNodes)} nodes, the most the report builds; the chunks from 0x{from:X} on are not read.");
                 s.IsWalkCut = true;
                 return end;
             }

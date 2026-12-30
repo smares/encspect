@@ -133,7 +133,7 @@ internal sealed class SetupDecoder
             throw new SetupStop(Invalid, $"Codebook {index} does not start with the sync pattern 0x564342 but 0x{pattern:X6}; decoders refuse the setup header, and its audio packets are only counted.", sync);
         }
 
-        Node dimensionsNode = Field("Dimensions", 16, v => NodeValue.Integer(v), Explain.Dimensions, out int dimensions);
+        Node dimensionsNode = Field("Dimensions", 16, v => NodeValue.Count(v), Explain.Dimensions, out int dimensions);
         Field("Entries", 24, v => NodeValue.Count(v), Explain.Entries, out int entries);
 
         // libvorbis 1.3.7 (codebook.c, vorbis_staticbook_unpack) refuses books this large.
@@ -180,7 +180,7 @@ internal sealed class SetupDecoder
                 current += number;
                 if (current > entries)
                 {
-                    Node node = Close($"{Count(current, "entry", "entries")}, {current - entries} more than the codebook has");
+                    Node node = Close($"{Count(current, "entry", "entries")}, {Counts.Number(current - entries)} more than the codebook has");
                     throw new SetupStop(Invalid, $"The ordered codeword lengths of codebook {index} cover {Count(current, "entry", "entries")}, more than its {Counts.Number(entries)}; decoders refuse the setup header.", node);
                 }
 
@@ -353,7 +353,7 @@ internal sealed class SetupDecoder
     {
         Node order = Field("Order", 8, v => NodeValue.Integer(v), Explain.Floor0Order, out int orderValue);
         Node rate = Field("Rate", 16, v => NodeValue.Integer(v, "Hz"), Explain.Floor0Rate, out int rateValue);
-        Node bark = Field("Bark Map Size", 16, v => NodeValue.Integer(v), Explain.Floor0BarkMapSize, out int barkValue);
+        Node bark = Field("Bark Map Size", 16, v => NodeValue.Count(v), Explain.Floor0BarkMapSize, out int barkValue);
         Field("Amplitude Bits", 6, v => NodeValue.Integer(v, "bits", "bit"), Explain.Floor0AmplitudeBits, out _);
         Field("Amplitude Offset", 8, v => NodeValue.Integer(v), Explain.Floor0AmplitudeOffset, out _);
         Field("Number of Books", 4, v => NodeValue.Integer(v + 1), Explain.Floor0Books, out int books);
@@ -471,9 +471,9 @@ internal sealed class SetupDecoder
             }
 
             types.Add(type);
-            Field("Begin", 24, v => NodeValue.Integer(v), Explain.ResidueBegin, out int begin);
-            Field("End", 24, v => NodeValue.Integer(v), Explain.ResidueEnd, out int end);
-            Field("Partition Size", 24, v => NodeValue.Integer(v + 1), Explain.ResiduePartitionSize, out int size);
+            Field("Begin", 24, v => NodeValue.Count(v), Explain.ResidueBegin, out int begin);
+            Field("End", 24, v => NodeValue.Count(v), Explain.ResidueEnd, out int end);
+            Field("Partition Size", 24, v => NodeValue.Count(v + 1), Explain.ResiduePartitionSize, out int size);
             Field("Classifications", 6, v => NodeValue.Integer(v + 1), Explain.ResidueClassifications, out int classifications);
             Node classbookNode = Field("Classbook", 8, v => NodeValue.Integer(v), Explain.ResidueClassbook, out int classbook);
             if (CheckBook(classbookNode, classbook, $"residue {i}") is { } info)

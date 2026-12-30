@@ -154,7 +154,7 @@ public sealed class FlacCodecParser : ICodecParser
                 int expected = _expectedHeaders;
                 int found = _headerPackets;
                 s.Findings.Add(Severity.Warning, "flac.ogg-header-count", s.Stream, _ =>
-                    $"The mapping header says {Counts.Of(expected, "header packet", "header packets")} follow the first, but {found} hold metadata blocks.");
+                    $"The mapping header says {Counts.Of(expected, "header packet", "header packets")} follow the first, but {Counts.Number(found)} hold metadata blocks.");
             }
 
             if (_granules.Mismatches > 0 && _granules.First is { } at)
@@ -163,7 +163,7 @@ public sealed class FlacCodecParser : ICodecParser
                 long granule = _granules.FirstGranule;
                 long counted = _granules.FirstCounted;
                 s.Findings.Add(Severity.Warning, "flac.ogg-granule-mismatch", at, _ =>
-                    $"A page's granule position is {granule}, but the frames up to its last packet hold {Counts.Of(counted, "sample", "samples")}{(mismatches > 1 ? $"; {mismatches - 1} more pages differ" : string.Empty)}.");
+                    $"A page's granule position is {Counts.Number(granule)}, but the frames up to its last packet hold {Counts.Of(counted, "sample", "samples")}{(mismatches > 1 ? $"; {Counts.Number(mismatches - 1)} more pages differ" : string.Empty)}.");
             }
 
             if (_start >= 0)

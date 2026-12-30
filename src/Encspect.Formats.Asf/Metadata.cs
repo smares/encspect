@@ -43,7 +43,7 @@ public sealed partial class AsfParser
 
                 if (lengths[i] > f.Remaining)
                 {
-                    state.Findings.AddNow(Severity.Warning, "asf.object-truncated", $"The Content Description Object states {Counts.Of(lengths[i], "byte", "bytes")} for the {names[i].ToLowerInvariant()}, but {f.Remaining} remain.", lengthNodes[i]);
+                    state.Findings.AddNow(Severity.Warning, "asf.object-truncated", $"The Content Description Object states {Counts.Of(lengths[i], "byte", "bytes")} for the {names[i].ToLowerInvariant()}, but {Counts.Number(f.Remaining)} remain.", lengthNodes[i]);
                     break;
                 }
 
@@ -74,7 +74,7 @@ public sealed partial class AsfParser
             {
                 if (f.Remaining < 6)
                 {
-                    state.Findings.AddNow(Severity.Warning, "asf.descriptor-count", $"The Extended Content Description Object counts {Counts.Of(count, "descriptor", "descriptors")}, but its data holds {i}.", countNode);
+                    state.Findings.AddNow(Severity.Warning, "asf.descriptor-count", $"The Extended Content Description Object counts {Counts.Of(count, "descriptor", "descriptors")}, but its data holds {Counts.Number(i)}.", countNode);
                     break;
                 }
 
@@ -96,7 +96,7 @@ public sealed partial class AsfParser
             {
                 if (f.Remaining < 12)
                 {
-                    state.Findings.AddNow(Severity.Warning, "asf.descriptor-count", $"The {node.Name} counts {Counts.Of(count, "record", "records")}, but its data holds {i}.", countNode);
+                    state.Findings.AddNow(Severity.Warning, "asf.descriptor-count", $"The {node.Name} counts {Counts.Of(count, "record", "records")}, but its data holds {Counts.Number(i)}.", countNode);
                     break;
                 }
 
@@ -153,7 +153,7 @@ public sealed partial class AsfParser
         bool isCut = valueLength > d.Remaining;
         if (isCut)
         {
-            problems.Add((Severity.Warning, "asf.object-truncated", $"The value of \"{name}\" in the {tag.Name} states {Counts.Of(valueLength, "byte", "bytes")}, but {d.Remaining} remain.", null));
+            problems.Add((Severity.Warning, "asf.object-truncated", $"The value of \"{name}\" in the {tag.Name} states {Counts.Of(valueLength, "byte", "bytes")}, but {Counts.Number(d.Remaining)} remain.", null));
             valueLength = (uint)d.Remaining;
         }
 
@@ -393,7 +393,7 @@ public sealed partial class AsfParser
         extra.Add(new Node("Picture Data", at + dataAt, dataLength, NodeValue.Integer(dataLength, "bytes", "byte")) { Description = Explain.PictureData });
         if (size != dataLength)
         {
-            problems.Add((Severity.Warning, "asf.picture-size", $"The attached picture states {Counts.Of(size, "byte", "bytes")} of picture data, but {dataLength} follow its description.", extra[1]));
+            problems.Add((Severity.Warning, "asf.picture-size", $"The attached picture states {Counts.Of(size, "byte", "bytes")} of picture data, but {Counts.Number(dataLength)} follow its description.", extra[1]));
         }
     }
 

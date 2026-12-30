@@ -282,13 +282,13 @@ public sealed class RawAacParser : IFormatParser
         string counted = isLimited ? $"are in no stream (past the limit of {MaxStreams} streams) and are counted in aac.streams-limited" : "are counted in its figures (frames, samples, duration, bitrates)";
         string countedMany = isLimited ? $"are in no stream (past the limit of {MaxStreams} streams) and are counted in aac.streams-limited" : "are counted in the figures of their stream";
         state.Findings.Add(Severity.Warning, "aac.frames-limit", firstNode!, count => count == 1
-            ? $"The file has more than {MaxFrames} ADTS frames and gaps; the {Plural(frames, "frame")} from 0x{start:X} on that follow the stream's header {counted} "
+            ? $"The file has more than {Counts.Number(MaxFrames)} ADTS frames and gaps; the {Plural(frames, "frame")} from 0x{start:X} on that follow the stream's header {counted} "
               + $"but have no node, and the graphs and statistics cover the frames before them{(skipped > 0 ? $"; the {Plural(skipped, "byte")} between them that are no frames are skipped" : string.Empty)}"
               + $"{(rest > 0 ? $"; the {Plural(rest, "byte")} after them are not analyzed" : string.Empty)}."
-            : $"The file has more than {MaxFrames} ADTS frames and gaps in {count} places; the frames after the limit {countedMany} but have no node, and the graphs and statistics cover the frames before them; bytes that are not such frames are skipped or not analyzed.");
+            : $"The file has more than {Counts.Number(MaxFrames)} ADTS frames and gaps in {Counts.Number(count)} places; the frames after the limit {countedMany} but have no node, and the graphs and statistics cover the frames before them; bytes that are not such frames are skipped or not analyzed.");
     }
 
-    private static string Plural(long count, string noun) => count == 1 ? $"1 {noun}" : $"{count} {noun}s";
+    private static string Plural(long count, string noun) => count == 1 ? $"1 {noun}" : $"{Counts.Number(count)} {noun}s";
 
     // Zero bytes between two frames of a chain are no loss of sync: the stream goes on, and a decoder gets no gap.
     private static void AddZeroBytes(State state, long start, long end)
@@ -338,13 +338,13 @@ public sealed class RawAacParser : IFormatParser
         var node = new Node("Frame", position, length, header.Summary(length)) { Kind = NodeKind.Frame, Description = Explain.AdtsFrame };
         if (truncated)
         {
-            state.Findings.AddNow(Severity.Warning, "aac.frame-truncated", $"The last ADTS frame at 0x{position:X} has {length} of its {Counts.Of(header.FrameLength, "byte", "bytes")}.", node);
+            state.Findings.AddNow(Severity.Warning, "aac.frame-truncated", $"The last ADTS frame at 0x{position:X} has {Counts.Number(length)} of its {Counts.Of(header.FrameLength, "byte", "bytes")}.", node);
         }
 
         if (cut)
         {
             state.Findings.Add(Severity.Warning, "aac.frame-damaged", node, count =>
-                $"{(count == 1 ? "An ADTS frame is" : $"{count} ADTS frames are")} cut short by the next frame's header, first at 0x{position:X}: their header or data is damaged, or bytes are missing.");
+                $"{(count == 1 ? "An ADTS frame is" : $"{Counts.Number(count)} ADTS frames are")} cut short by the next frame's header, first at 0x{position:X}: their header or data is damaged, or bytes are missing.");
         }
 
         if (header.Id == 1 && header.Profile == 3)
@@ -374,18 +374,18 @@ public sealed class RawAacParser : IFormatParser
         if (details.CrcState == CrcState.Mismatch)
         {
             state.Findings.Add(Severity.Warning, "aac.crc-mismatch", node, count =>
-                $"{(count == 1 ? "1 ADTS frame fails" : $"{count} ADTS frames fail")} the CRC check, first at 0x{position:X}.");
+                $"{(count == 1 ? "1 ADTS frame fails" : $"{Counts.Number(count)} ADTS frames fail")} the CRC check, first at 0x{position:X}.");
         }
         else if (details.CrcState == CrcState.NotVerified)
         {
             state.Findings.Add(Severity.Info, "aac.crc-not-verified", node, count =>
-                $"The CRC of {(count == 1 ? "1 ADTS frame" : $"{count} ADTS frames")}, first at 0x{position:X}, covers elements of a raw data block that could not be read to its end, so it is not verified.");
+                $"The CRC of {(count == 1 ? "1 ADTS frame" : $"{Counts.Number(count)} ADTS frames")}, first at 0x{position:X}, covers elements of a raw data block that could not be read to its end, so it is not verified.");
         }
 
         if (details.HasBadPositions)
         {
             state.Findings.Add(Severity.Warning, "aac.block-positions-invalid", node, count =>
-                $"The raw data block positions of {(count == 1 ? "1 ADTS frame" : $"{count} ADTS frames")}, first at 0x{position:X}, do not lie in increasing order inside the frame.");
+                $"The raw data block positions of {(count == 1 ? "1 ADTS frame" : $"{Counts.Number(count)} ADTS frames")}, first at 0x{position:X}, do not lie in increasing order inside the frame.");
         }
 
         if (log.Tally.FirstText is { } text && !state.Signatures.ContainsKey(log))
@@ -576,7 +576,7 @@ public sealed class RawAacParser : IFormatParser
             long frameOffset = offset;
             findings.Add(Severity.Warning, "aac.blocks-missing", frameNode(), count => count == 1
                 ? $"The ADTS frame at 0x{frameOffset:X} declares {Counts.Number(blocks)} raw data blocks, but holds {held}; the samples are counted for the blocks it holds."
-                : $"{count} ADTS frames hold fewer raw data blocks than their headers declare, the first at 0x{frameOffset:X}; the samples are counted for the blocks they hold.");
+                : $"{Counts.Number(count)} ADTS frames hold fewer raw data blocks than their headers declare, the first at 0x{frameOffset:X}; the samples are counted for the blocks they hold.");
         }
 
         if (header.IsProtected && !damaged)
@@ -1089,8 +1089,8 @@ public sealed class RawAacParser : IFormatParser
                 string channels = !IsOneChannelAsStereo ? string.Empty
                     : HasPs ? " Its channel configuration 2 is that of the output too: each block holds one channel, which parametric stereo makes two."
                     : " Its channel configuration 2 does not fit the blocks either: each holds one channel.";
-                return $"The ADTS header states {Counts.Number(Rate)} Hz, which is the output rate where it has to state the core's: {Failed} of the first {Counts.Number(Read)} raw data blocks cannot be read at that rate, and all {Read} read to their end at {Counts.Number(Rate / 2)} Hz, "
-                    + $"{Sbr} of them with SBR data.{channels} The codec, sampling rate, channels and frame and coding figures here follow the header, as a decoder has to: the core runs at {Counts.Number(Rate / 2)} Hz, so the audio lasts twice as long as the duration shown, at half the bitrate.";
+                return $"The ADTS header states {Counts.Number(Rate)} Hz, which is the output rate where it has to state the core's: {Counts.Number(Failed)} of the first {Counts.Number(Read)} raw data blocks cannot be read at that rate, and all {Counts.Number(Read)} read to their end at {Counts.Number(Rate / 2)} Hz, "
+                    + $"{Counts.Number(Sbr)} of them with SBR data.{channels} The codec, sampling rate, channels and frame and coding figures here follow the header, as a decoder has to: the core runs at {Counts.Number(Rate / 2)} Hz, so the audio lasts twice as long as the duration shown, at half the bitrate.";
             }
         }
     }
@@ -1164,7 +1164,7 @@ public sealed class RawAacParser : IFormatParser
         if (vbr > 0 && vbr < frames)
         {
             state.Findings.AddNow(Severity.Info, "aac.buffer-fullness-mixed",
-                $"{vbr} of {frames} ADTS frames signal a variable bitrate (buffer fullness 0x7FF), the others a buffer fullness.", FirstFrame());
+                $"{Counts.Number(vbr)} of {Counts.Number(frames)} ADTS frames signal a variable bitrate (buffer fullness 0x7FF), the others a buffer fullness.", FirstFrame());
         }
 
         found.ReportSignaling(config, FirstFrame(), "ADTS", isRateContradicted: contradiction is not null);

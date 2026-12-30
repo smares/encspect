@@ -110,7 +110,7 @@ internal static class Metadata
         if (index != 0)
         {
             s.Findings.Add(Severity.Warning, "flac.streaminfo-misplaced", node, _ =>
-                $"A STREAMINFO block is the metadata block number {index + 1}; the specification puts it first and allows one.");
+                $"A STREAMINFO block is the metadata block number {Counts.Number(index + 1)}; the specification puts it first and allows one.");
         }
         else
         {
@@ -150,7 +150,7 @@ internal static class Metadata
         }
         else if (info.MinBlockSize > info.MaxBlockSize)
         {
-            Invalid("block sizes", $"states a minimum block size ({info.MinBlockSize}) above the maximum ({info.MaxBlockSize})");
+            Invalid("block sizes", $"states a minimum block size ({Counts.Number(info.MinBlockSize)}) above the maximum ({Counts.Number(info.MaxBlockSize)})");
         }
 
         if (info.MinFrameSize != 0 && info.MaxFrameSize != 0 && info.MinFrameSize > info.MaxFrameSize)

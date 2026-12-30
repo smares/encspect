@@ -34,7 +34,7 @@ public sealed class Gsm610Decoder : IDecoder
 
         if (coding.Channels != 1)
         {
-            throw new InvalidDataException($"GSM 6.10 codes one channel, and the stream has {coding.Channels}");
+            throw new InvalidDataException($"GSM 6.10 codes one channel, and the stream has {Counts.Number(coding.Channels)}");
         }
 
         int bytes = coding.Kind == BlockKind.Gsm610 ? 33 : 65;
@@ -120,7 +120,7 @@ public sealed class Gsm610Decoder : IDecoder
 
             if (count > 1 << 24)
             {
-                throw new InvalidDataException($"The slice holds {Counts.Of(count, "sample", "samples")}, more than the {1 << 24} the decoder takes at once");
+                throw new InvalidDataException($"The slice holds {Counts.Of(count, "sample", "samples")}, more than the {Counts.Number(1 << 24)} the decoder takes at once");
             }
 
             _context.AddWork((DecodeWork.ForSample(2) + WorkPerSample) * count);

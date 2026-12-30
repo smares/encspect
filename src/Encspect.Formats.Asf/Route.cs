@@ -83,7 +83,7 @@ public sealed partial class AsfParser
             if (state.MinPacketSize != state.MaxPacketSize)
             {
                 findings.AddNow(Severity.Warning, "asf.packet-size",
-                    $"The File Properties Object gives different minimum ({state.MinPacketSize}) and maximum ({state.MaxPacketSize}) packet sizes; the specification makes them equal, and fixed-size packets are required (sections 3.2 and 8.2.13).", state.PacketSizeNode!);
+                    $"The File Properties Object gives different minimum ({Counts.Number(state.MinPacketSize)}) and maximum ({Counts.Number(state.MaxPacketSize)}) packet sizes; the specification makes them equal, and fixed-size packets are required (sections 3.2 and 8.2.13).", state.PacketSizeNode!);
             }
             else if (state.MaxPacketSize > 65535)
             {
@@ -283,7 +283,7 @@ public sealed partial class AsfParser
             if (stream.Channels != 0 && format.Channels != 0 && stream.Channels != format.Channels && stream.CoreChannels != format.Channels)
             {
                 state.Findings.AddNow(Severity.Warning, "asf.channels-differ",
-                    $"Stream {entry.Number} states {Counts.Of(format.Channels, "channel", "channels")} in its WAVEFORMATEX, but its {stream.Codec} frames hold {stream.Channels}.", anchor);
+                    $"Stream {entry.Number} states {Counts.Of(format.Channels, "channel", "channels")} in its WAVEFORMATEX, but its {stream.Codec} frames hold {Counts.Number(stream.Channels)}.", anchor);
             }
         }
     }

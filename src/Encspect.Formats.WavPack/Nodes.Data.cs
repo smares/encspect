@@ -273,7 +273,7 @@ internal static partial class Nodes
 
     private static void Dsd(ReadOnlySpan<byte> kept, SubBlock sb, long at, Node data)
     {
-        data.Add(Field(at, 1, "Rate Multiplier", kept[0] <= 31 ? NodeValue.Integer(1L << kept[0]) : "invalid", Explain.DsdMultiplier, Topics.Dsd));
+        data.Add(Field(at, 1, "Rate Multiplier", kept[0] <= 31 ? NodeValue.Count(1L << kept[0]) : "invalid", Explain.DsdMultiplier, Topics.Dsd));
         data.Add(Field(at + 1, 1, "Mode", Decode.DsdMode(kept[1]), Explain.DsdMode, Topics.Dsd));
         if (kept[1] == 1 && kept.Length >= 3)
         {

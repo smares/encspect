@@ -354,7 +354,7 @@ internal sealed partial class UnitSyntax
         double allowed = target * 100.0 / 8 * samples / rate;
         if (bytes > allowed + 4)
         {
-            Report(Issue.RateExceeded, "Bit Rate", start, _pos, $"{Counts.Of(bytes, "byte", "bytes")} where {allowed:F0} fit the targeted {target / 10.0:0.#} kbit/s");
+            Report(Issue.RateExceeded, "Bit Rate", start, _pos, $"{Counts.Of(bytes, "byte", "bytes")} where {Counts.Number(allowed, 0)} fit the targeted {(target / 10.0).ToString("#,0.#", CultureInfo.InvariantCulture)} kbit/s");
         }
     }
 }

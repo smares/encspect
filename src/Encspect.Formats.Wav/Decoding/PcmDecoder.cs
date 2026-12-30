@@ -77,7 +77,7 @@ public sealed class PcmDecoder : IDecoder
             _channels = context.Setup.Channels;
             if (_channels is < 1 or > PcmCoding.MaxChannels)
             {
-                throw new InvalidDataException($"The stream has {Counts.Number(_channels)} channels, where 1 to {PcmCoding.MaxChannels} are decoded");
+                throw new InvalidDataException($"The stream has {Counts.Number(_channels)} channels, where 1 to {Counts.Number(PcmCoding.MaxChannels)} are decoded");
             }
 
             _frameBytes = (coding.ContainerBits / 8) * _channels;
@@ -105,7 +105,7 @@ public sealed class PcmDecoder : IDecoder
             long total = (long)count * _channels;
             if (total > MaxSamplesPerSlice)
             {
-                throw new InvalidDataException($"The slice holds {Counts.Of(total, "sample", "samples")} over all channels, more than the {MaxSamplesPerSlice} the decoder takes at once");
+                throw new InvalidDataException($"The slice holds {Counts.Of(total, "sample", "samples")} over all channels, more than the {Counts.Number(MaxSamplesPerSlice)} the decoder takes at once");
             }
 
             _context.AddWork(DecodeWork.ForSample(_outputBytes) * _channels * count);

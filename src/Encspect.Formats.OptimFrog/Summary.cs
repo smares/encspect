@@ -201,7 +201,7 @@ internal static class Summary
         {
             long counted = r.Counted;
             s.Findings.Add(Severity.Warning, "optimfrog.blocks-limit", stream, _ =>
-                $"The file holds {Counts.Number(counted)} blocks, more than the {Records.MaxBlocks} the report keeps; the rest are counted and their CRC-32s compared, but they have no nodes, and the graphs and the bitrate figures cover the blocks before them.");
+                $"The file holds {Counts.Number(counted)} blocks, more than the {Counts.Number(Records.MaxBlocks)} the report keeps; the rest are counted and their CRC-32s compared, but they have no nodes, and the graphs and the bitrate figures cover the blocks before them.");
         }
 
         if (r.Main is not { } main)
@@ -266,7 +266,7 @@ internal static class Summary
             long held = s.CompSamples;
             long stated = main.Samples;
             s.Findings.Add(Severity.Warning, "optimfrog.samples-mismatch", () => MainNode("Total Samples"), _ =>
-                $"The data blocks hold {Counts.Of(held, "sample", "samples")} over all channels, but the main block states {stated}; a block is missing, or the file ends at a block boundary.");
+                $"The data blocks hold {Counts.Of(held, "sample", "samples")} over all channels, but the main block states {Counts.Number(stated)}; a block is missing, or the file ends at a block boundary.");
         }
 
         if (!s.HasHead && s.CutBlocks == 0)
@@ -293,12 +293,12 @@ internal static class Summary
 
         if (pattern == complete)
         {
-            string blocks = complete == 1 ? "the data block has" : $"all {complete} data blocks have";
+            string blocks = complete == 1 ? "the data block has" : $"all {Counts.Number(complete)} data blocks have";
             return (new StreamClaim(StreamClaim.LossyPart, "DualStream", Confidence.Low,
                 $"The reserved field of {blocks} the low byte 0x01, as in every .ofs file of OptimFROG 5.100 in Encspect's test files"), null);
         }
 
-        string none = complete == 1 ? "the data block has another low byte than 0x01" : $"none of the {complete} data blocks has the low byte 0x01";
+        string none = complete == 1 ? "the data block has another low byte than 0x01" : $"none of the {Counts.Number(complete)} data blocks has the low byte 0x01";
         return (null, new StreamClaim(StreamClaim.LossyPart, "DualStream", Confidence.Low, $"the reserved field of {none}, as in a lossless file"));
     }
 

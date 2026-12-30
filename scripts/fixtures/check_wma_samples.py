@@ -96,7 +96,7 @@ def nodes_of(node):
 
 def analyze(analyzer, path):
     """What the analyzer reports of the file: its stream, the frames and packets, and the codes of its findings."""
-    report = json.loads(subprocess.run([analyzer, "--ndjson", "--hide", "frames", str(path)], capture_output=True, text=True, check=True).stdout)
+    report = mi.plain(json.loads(subprocess.run([analyzer, "--ndjson", "--hide", "frames", str(path)], capture_output=True, text=True, check=True).stdout))
     stream = report["streams"][0]
     codec = next(n for n in nodes_of(report["root"]) if n["name"].startswith("Windows Media Audio") and n.get("kind") == "Stream")
     statistics = {c["name"]: c.get("value") for n in codec.get("children", []) if n["name"] == "Statistics" for c in n["children"]}

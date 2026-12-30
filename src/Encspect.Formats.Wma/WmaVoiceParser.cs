@@ -115,13 +115,13 @@ public sealed class WmaVoiceParser : ICodecParser
         if (afterLimit > 0)
         {
             findings.AddNow(Severity.Info, "wma.records-limit",
-                $"The stream has more than {MaxPackets} media objects; the {afterLimit} after them are not read, so the statistics and the series cover the first {MaxPackets}.", parent);
+                $"The stream has more than {Counts.Number(MaxPackets)} media objects; the {Counts.Number(afterLimit)} after them are not read, so the statistics and the series cover the first {Counts.Number(MaxPackets)}.", parent);
         }
 
         if (voice.Truncated)
         {
             findings.AddNow(Severity.Info, "wma.records-limit",
-                $"The stream has more than {voice.LimitCount} {voice.Limit}; the rest are not read, so the statistics and the series cover the first {voice.LimitCount}.", parent);
+                $"The stream has more than {Counts.Number(voice.LimitCount)} {voice.Limit}; the rest are not read, so the statistics and the series cover the first {Counts.Number(voice.LimitCount)}.", parent);
         }
 
         IReadOnlyList<Series> series = statistics is null ? [] : VoiceReport.SeriesOf(voice, nodes, format.SampleRate, statistics);

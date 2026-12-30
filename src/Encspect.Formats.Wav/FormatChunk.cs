@@ -14,7 +14,7 @@ internal static class FormatChunk
         WaveFormat? format = ReadFormat(s, f, chunk, length);
         if (s.FormatChunks > 1)
         {
-            s.Findings.Add(Severity.Warning, "wav.format-repeated", chunk, n => $"The file holds {n + 1} fmt chunks; the first one describes the audio and the others are read for their fields only.");
+            s.Findings.Add(Severity.Warning, "wav.format-repeated", chunk, n => $"The file holds {Counts.Number(n + 1)} fmt chunks; the first one describes the audio and the others are read for their fields only.");
             return;
         }
 

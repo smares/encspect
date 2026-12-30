@@ -40,11 +40,11 @@ internal static class WavHeaderNodes
                 break;
             case WavProblem.CutInChunk:
                 findings.Add(Severity.Warning, "monkeys-audio.wav-header-damaged", data, _ =>
-                    $"The WAV header data ends inside the {format.ProblemChunk.Trim()} chunk at 0x{format.ProblemAt:X}, which states {Counts.Of(format.ProblemSize, "byte", "bytes")} and has {format.ProblemHeld} in the header data, before any fmt chunk, so the channels and the channel mask are not read.", "chunk");
+                    $"The WAV header data ends inside the {format.ProblemChunk.Trim()} chunk at 0x{format.ProblemAt:X}, which states {Counts.Of(format.ProblemSize, "byte", "bytes")} and has {Counts.Number(format.ProblemHeld)} in the header data, before any fmt chunk, so the channels and the channel mask are not read.", "chunk");
                 break;
             case WavProblem.CutInFormat:
                 findings.Add(Severity.Warning, "monkeys-audio.wav-header-damaged", tag ?? data, _ =>
-                    $"The WAV header data ends inside the fmt chunk at 0x{format.ProblemAt:X}, which states {Counts.Of(format.ProblemSize, "byte", "bytes")} and has {format.ProblemHeld} in the header data; the fields it holds are read as far as they go.", "format-cut");
+                    $"The WAV header data ends inside the fmt chunk at 0x{format.ProblemAt:X}, which states {Counts.Of(format.ProblemSize, "byte", "bytes")} and has {Counts.Number(format.ProblemHeld)} in the header data; the fields it holds are read as far as they go.", "format-cut");
                 break;
             case WavProblem.FormatShort:
                 findings.Add(Severity.Warning, "monkeys-audio.wav-header-damaged", tag ?? data, _ =>
@@ -69,7 +69,7 @@ internal static class WavHeaderNodes
             int stated = format.ExtraSize;
             long held = format.ExtraHeld;
             findings.Add(Severity.Warning, "monkeys-audio.wav-extensible-incomplete", tag, _ => stated > held
-                ? $"The format tag is 0xFFFE (WAVEFORMATEXTENSIBLE), whose cbSize is at least 22 for the valid bits, the channel mask and the sub-format, but it states {Counts.Of(stated, "byte", "bytes")} and the fmt chunk holds only {held} after it, so the channel mask is not read."
+                ? $"The format tag is 0xFFFE (WAVEFORMATEXTENSIBLE), whose cbSize is at least 22 for the valid bits, the channel mask and the sub-format, but it states {Counts.Of(stated, "byte", "bytes")} and the fmt chunk holds only {Counts.Number(held)} after it, so the channel mask is not read."
                 : $"The format tag is 0xFFFE (WAVEFORMATEXTENSIBLE), whose cbSize is at least 22 for the valid bits, the channel mask and the sub-format, but it states {Counts.Of(stated, "byte", "bytes")}, so the channel mask is not read.", stated > held ? "cut" : "short");
         }
 

@@ -182,7 +182,7 @@ internal static class ClusterNodes
             };
             if (laceLength > 0)
             {
-                lace.Add(new Node("Frame Count", laceStart, 1, NodeValue.Integer(block.Frames), null) { Description = Explain.LaceFrameCount });
+                lace.Add(new Node("Frame Count", laceStart, 1, NodeValue.Count(block.Frames), null) { Description = Explain.LaceFrameCount });
                 if (laceLength > 1 && block.Frames > 1 && block.Lacing != Lacing.FixedSize)
                 {
                     lace.Add(new Node("Frame Sizes", laceStart + 1, laceLength - 1, SizeList(records, block)) { Description = Explain.LaceSizes });

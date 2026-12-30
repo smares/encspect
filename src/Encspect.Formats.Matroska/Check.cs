@@ -40,7 +40,7 @@ internal sealed partial class FileReader
                 {
                     TrackStatistics shown = statistics;
                     _findings.Add(Severity.Warning, "matroska.timestamps-backwards", shown.FirstBackwards!, count =>
-                        $"{(count == 1 ? "A track's" : $"{count} tracks'")} blocks go back in time: track {trackNumber}'s timestamp falls {Counts.Of(shown.Backwards, "time", "times")} below the one before it in file order, the first at 0x{shown.FirstBackwards!.Offset:X}. Frames of {(track.IsAudio ? "audio" : "WebM")} tracks are stored in time order (RFC 9559, section 10; the WebM Container Guidelines).");
+                        $"{(count == 1 ? "A track's" : $"{Counts.Number(count)} tracks'")} blocks go back in time: track {trackNumber}'s timestamp falls {Counts.Of(shown.Backwards, "time", "times")} below the one before it in file order, the first at 0x{shown.FirstBackwards!.Offset:X}. Frames of {(track.IsAudio ? "audio" : "WebM")} tracks are stored in time order (RFC 9559, section 10; the WebM Container Guidelines).");
                 }
 
                 if (statistics.Laced && !track.AllowsLacing)
@@ -57,7 +57,7 @@ internal sealed partial class FileReader
             if (!segment.TracksByNumber.ContainsKey(id) && !segment.HasSkippedElements)
             {
                 _findings.Add(Severity.Warning, "matroska.block-track-unknown", statistics.FirstBlock!, count =>
-                    $"{(count == 1 ? "Blocks name" : $"Blocks name {Counts.Number(count)} tracks")} no TrackEntry describes (RFC 9559, section 10): {(id == ulong.MaxValue ? "many track numbers" : $"track {id}")} has {statistics.Blocks} {(statistics.Blocks == 1 ? "block" : "blocks")}, the first at 0x{statistics.FirstBlock!.Offset:X}; they are not assigned to a track.");
+                    $"{(count == 1 ? "Blocks name" : $"Blocks name {Counts.Number(count)} tracks")} no TrackEntry describes (RFC 9559, section 10): {(id == ulong.MaxValue ? "many track numbers" : $"track {id}")} has {Counts.Number(statistics.Blocks)} {(statistics.Blocks == 1 ? "block" : "blocks")}, the first at 0x{statistics.FirstBlock!.Offset:X}; they are not assigned to a track.");
             }
         }
 
@@ -214,7 +214,7 @@ internal sealed partial class FileReader
             if (absolute < segment.DataStart || absolute >= segment.DeclaredEnd)
             {
                 _findings.Add(Severity.Warning, "matroska.seek-position", node, count =>
-                    $"{(count == 1 ? "A Seek entry points" : $"{count} Seek entries point")} outside the Segment (RFC 9559, section 5.1.1.1.2); the first names the {name} at position {position}, which is not in the {Bytes(segment.DeclaredEnd - segment.DataStart)} of the Segment.");
+                    $"{(count == 1 ? "A Seek entry points" : $"{Counts.Number(count)} Seek entries point")} outside the Segment (RFC 9559, section 5.1.1.1.2); the first names the {name} at position {position}, which is not in the {Bytes(segment.DeclaredEnd - segment.DataStart)} of the Segment.");
                 continue;
             }
 
@@ -227,7 +227,7 @@ internal sealed partial class FileReader
             if (Ebml.TryReadHeader(_reader, absolute, segment.End, segment.Document!.ReadIdLength, segment.Document.ReadSizeLength, out ElementHeader header) != HeaderProblem.None || header.Id != id)
             {
                 _findings.Add(Severity.Warning, "matroska.seek-position", node, count =>
-                    $"{(count == 1 ? "A Seek entry does" : $"{count} Seek entries do")} not point at the element {(count == 1 ? "it names" : "they name")} (RFC 9559, section 5.1.1.1.2); the first names the {name} at position {position}, where the Segment has no such element.");
+                    $"{(count == 1 ? "A Seek entry does" : $"{Counts.Number(count)} Seek entries do")} not point at the element {(count == 1 ? "it names" : "they name")} (RFC 9559, section 5.1.1.1.2); the first names the {name} at position {position}, where the Segment has no such element.");
             }
         }
     }
@@ -245,7 +245,7 @@ internal sealed partial class FileReader
             if (!segment.ClusterPositions.Contains(position) && !(segment.DataStart + position >= segment.End && segment.DeclaredEnd > segment.End))
             {
                 _findings.Add(Severity.Warning, "matroska.cue-position", node, count =>
-                    $"{(count == 1 ? "A cue points" : $"{count} cues point")} at a position where no Cluster starts (RFC 9559, section 5.1.5.1.2.2); the first, at 0x{node.Offset:X}, gives {position}.");
+                    $"{(count == 1 ? "A cue points" : $"{Counts.Number(count)} cues point")} at a position where no Cluster starts (RFC 9559, section 5.1.5.1.2.2); the first, at 0x{node.Offset:X}, gives {position}.");
             }
         }
     }

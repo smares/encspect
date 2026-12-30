@@ -96,7 +96,7 @@ internal static class Summary
                 {
                     Layout.End => "no data",
                     Layout.StreamInfo => $"{Counts.Number(Layout.StreamInfoSizeMin)} to {Counts.Number(Layout.StreamInfoSizeMax)} bytes",
-                    Layout.WaveData => $"{Counts.Number(Layout.WaveDataFixed)} bytes and the header and footer sizes it states ({o.HeaderSize} and {o.FooterSize})",
+                    Layout.WaveData => $"{Counts.Number(Layout.WaveDataFixed)} bytes and the header and footer sizes it states ({Counts.Number(o.HeaderSize)} and {Counts.Number(o.FooterSize)})",
                     Layout.EncoderInfo => $"{Counts.Number(Layout.EncoderInfoSize)} bytes",
                     Layout.Md5 => $"{Counts.Number(Layout.Md5Size)} bytes",
                     _ => $"{Counts.Number(Layout.LastFrameInfoSize)} bytes",
@@ -137,7 +137,7 @@ internal static class Summary
                 long held = cut.Held;
                 string name = Layout.ObjectName(cut.Id).ToLowerInvariant();
                 s.Findings.Add(Severity.Warning, "tak.metadata-cut", Of(cut), _ =>
-                    $"The data ends inside the {name} object at 0x{cut.Offset:X}, which states {Counts.Of(stated, "byte", "bytes")}; {held} of them {Counts.Agree(held, "is", "are")} there. The stream has no frame.");
+                    $"The data ends inside the {name} object at 0x{cut.Offset:X}, which states {Counts.Of(stated, "byte", "bytes")}; {Counts.Number(held)} of them {Counts.Agree(held, "is", "are")} there. The stream has no frame.");
             }
             else
             {
@@ -203,7 +203,7 @@ internal static class Summary
         if (info.SampleRate > Layout.SampleRateMax)
         {
             int value = info.SampleRate;
-            s.Findings.Add(Severity.Info, "tak.value-undefined", StreamField("Sample Rate"), _ => $"The sample rate {Counts.Number(value)} Hz is outside 6000 to {Counts.Number(Layout.SampleRateMax)} Hz.", "sample-rate");
+            s.Findings.Add(Severity.Info, "tak.value-undefined", StreamField("Sample Rate"), _ => $"The sample rate {Counts.Number(value)} Hz is outside 6,000 to {Counts.Number(Layout.SampleRateMax)} Hz.", "sample-rate");
         }
 
         if (info.HasExtension && (info.ValidBitsPerSample > info.BitsPerSample))
@@ -289,7 +289,7 @@ internal static class Summary
             long stated = info.Samples;
             long counted = f.Samples;
             s.Findings.Add(Severity.Warning, "tak.total-samples-mismatch", stream, _ =>
-                $"The stream info states {Counts.Of(stated, "sample", "samples")} of each channel, but the frames hold {counted}{(counted < stated ? $", {stated - counted} fewer" : $", {Counts.Number(counted - stated)} more")}.");
+                $"The stream info states {Counts.Of(stated, "sample", "samples")} of each channel, but the frames hold {Counts.Number(counted)}{(counted < stated ? $", {Counts.Number(stated - counted)} fewer" : $", {Counts.Number(counted - stated)} more")}.");
         }
     }
 

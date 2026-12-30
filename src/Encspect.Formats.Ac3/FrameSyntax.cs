@@ -313,7 +313,7 @@ internal sealed partial class FrameSyntax
                 if (hasLength && auxLength > auxStart - dataEnd && !_b.IsBuildingNodes)
                 {
                     Report(Issue.AuxiliaryLength, "Auxiliary Data Length", frameEnd - 32, frameEnd - 18,
-                        $"auxdatal gives {Counts.Of(auxLength, "bit", "bits")} of auxiliary data, but the field holds {Math.Max(0, auxStart - dataEnd)}");
+                        $"auxdatal gives {Counts.Of(auxLength, "bit", "bits")} of auxiliary data, but the field holds {Counts.Number(Math.Max(0, auxStart - dataEnd))}");
                 }
             }
 

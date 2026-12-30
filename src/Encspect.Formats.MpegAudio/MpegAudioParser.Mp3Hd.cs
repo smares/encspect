@@ -123,7 +123,7 @@ public sealed partial class MpegAudioParser
                 {
                     hasTableMismatch = true;
                     context.AddFinding(Severity.Warning, "mp3hd.size-mismatch",
-                        $"The frame access table gives its MP3 entry {Counts.Number(entry)} as {Counts.Of(table.Mp3Entries[entry], "byte", "bytes")}, but the frames of that group have {sum}.", table.Node);
+                        $"The frame access table gives its MP3 entry {entry} as {Counts.Of(table.Mp3Entries[entry], "byte", "bytes")}, but the frames of that group have {Counts.Number(sum)}.", table.Node);
                 }
 
                 (inGroup, sum, entry) = (0, 0, entry + 1);
@@ -154,7 +154,7 @@ public sealed partial class MpegAudioParser
             {
                 hasTableMismatch = true;
                 context.AddFinding(Severity.Warning, "mp3hd.size-mismatch",
-                    $"The lossless entries of the frame access table add up to {Counts.Of(covered, "byte", "bytes")}, but the lossless frames have {data.FrameDataLength}.", table.Node);
+                    $"The lossless entries of the frame access table add up to {Counts.Of(covered, "byte", "bytes")}, but the lossless frames have {Counts.Number(data.FrameDataLength)}.", table.Node);
             }
         }
 
@@ -169,7 +169,7 @@ public sealed partial class MpegAudioParser
         // The rule holds for the encoder's full table of 100 entries; the short tables of very short files take other forms.
         bool isFull = table is { LosslessEntries.Count: FullTableEntries };
         bool isLaidOutForMore = isFull && table!.FramesPerEntry > largest;
-        string tag = $"The ID3v2 tag with the mp3HD data has {payload.TagSize} of at most {Counts.Number(TagSizeLimit)} bytes, where mp3HD encoder 1.5.0 stops the lossless data and the MP3 stream without a message.";
+        string tag = $"The ID3v2 tag with the mp3HD data has {Counts.Number(payload.TagSize)} of at most {Counts.Number(TagSizeLimit)} bytes, where mp3HD encoder 1.5.0 stops the lossless data and the MP3 stream without a message.";
         if (isLaidOutForMore && isNearLimit && !hasTableMismatch)
         {
             long missing = (SamplesPerMp3HdFrame * ((100 * table!.FramesPerEntry) - 1)) - samples;
@@ -184,7 +184,7 @@ public sealed partial class MpegAudioParser
         else if (isLaidOutForMore && !hasTableMismatch)
         {
             context.AddFinding(Severity.Warning, "mp3hd.size-mismatch",
-                $"The frame access table has {Counts.Number(table!.FramesPerEntry)} frames per entry, more than the {largest} that the header's {Counts.Of(samples, "sample", "samples")} give.", table.Node);
+                $"The frame access table has {Counts.Number(table!.FramesPerEntry)} frames per entry, more than the {Counts.Number(largest)} that the header's {Counts.Of(samples, "sample", "samples")} give.", table.Node);
         }
     }
 }
