@@ -530,6 +530,7 @@ MEDIAINFO_FLOORS = "MediaInfo reads the stored floor count, one less than the fl
 # Fixtures on which MediaInfo reads a field differently, with the evidence.
 MEDIAINFO_READS_OTHERWISE = {
     "header-invalid.spx": dict.fromkeys(["channels", "sample rate", "encoder", "bitrate mode", "duration"], "MediaInfo reads the Speex header's fields only with version ID 1 (File_Speex.cpp, Identification), which this header breaks"),
+    "restart-without-headers.spx": dict.fromkeys(["duration", "samples from that duration"], "MediaInfo tells streams apart by their serial number alone (File_Ogg.cpp) and takes the granule position of the last page, the joined stream's, as the duration of the first"),
     "header-short.spx": {"streams": "MediaInfo names the codec from the 8-byte signature of a header cut short (File_Speex.cpp, Identification), where the analyzer reports no stream"},
     "vorbis-ident-invalid.ogg": {"format": "MediaInfo reads the identification header only with Vorbis version 0 (File_Vorbis.cpp, Identification: \"Not supported\"), which this one breaks"},
     "huge-lacing.spx": dict.fromkeys(["duration", "samples from that duration"], "MediaInfo takes the granule position of every page (File_Ogg.cpp, Header_Parse), also the -1 that RFC 3533 section 6 sets where no packet ends on the page, so its duration is 2^64 - 1 samples"),
