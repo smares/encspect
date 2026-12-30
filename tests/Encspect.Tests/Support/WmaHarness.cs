@@ -173,12 +173,17 @@ internal sealed class WmaStream(List<byte[]> objects, AudioFormat format, byte[]
     }
 
     // The same frames cut into packets again, but frame `lost` ends where its packet does, and the next packet states that none of its bits finish it
-    // (make_wma_pro_variants.py packs the same way). Null where the frame fits in the rest of its packet.
+    // (make_wma_pro_variants.py packs the same way). Null where the frame fits in the rest of its packet, or there is no such frame (-1: nothing is dropped).
     public WmaStream? WithFrameDroppedByACountOfZero(int lost)
     {
         int width = CountWidth;
         int size = (Format.BlockAlign * 8) - 6 - width;
         List<List<bool>> frames = Frames();
+        if (lost >= frames.Count)
+        {
+            return null;
+        }
+
         var packets = new List<(int Count, List<bool> Payload)>();
         var payload = new List<bool>();
         int carry = 0;

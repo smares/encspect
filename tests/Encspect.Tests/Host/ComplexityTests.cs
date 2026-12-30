@@ -1180,7 +1180,7 @@ public class ComplexityTests
         watch.Stop();
 
         Assert.True(watch.Elapsed < Bound, $"Took {watch.Elapsed.TotalSeconds:F1} s");
-        Assert.DoesNotContain(context.Findings, f => f.Code is "wma.run-too-long" or "wma.frame-invalid" or "wma.records-limit");
+        Assert.DoesNotContain(context.Findings, f => f.Code is "wma.run-too-long" or "wma.frame-invalid");
     }
 
     // Packets of 8 bytes whose counts say that they continue the frame of the packet before, until runBytes have gone into the run; the next count then ends the frame

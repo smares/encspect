@@ -302,8 +302,8 @@ public class WmaStandardRuleTests
 
         Assert.True(each > 0);
         AssertFallback(statistics);
-        // The second frame is announced and not whole: declared, so it counts and is lost.
-        Assert.Equal(F, Value(statistics, "Samples"));
+        // The second frame is announced and not whole: declared, so it is lost. Both frames are among the two the decoder drops, so no sample is left.
+        Assert.Equal(0, Value(statistics, "Samples"));
         Assert.Equal(F, Value(statistics, "Lost Samples"));
     }
 

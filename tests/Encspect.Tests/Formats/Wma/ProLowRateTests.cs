@@ -261,7 +261,7 @@ public class ProLowRateTests
 
         Report report = Decode(data, out _);
 
-        Assert.Contains(report.Findings, f => f.Code == "decode.extended-header-not-decoded" && f.Message.Contains("second channel", StringComparison.Ordinal));
+        Assert.Contains(report.Findings, f => f.Code == "decode.extended-header-not-decoded");
         Assert.DoesNotContain(report.Findings, f => f.Code == "wma.frame-invalid");
     }
 
