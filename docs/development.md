@@ -312,7 +312,7 @@ A number from 1,000 on has a thousands separator, a comma, in what a person read
 
 - Plain: JSON's and CSV's own numbers, byte offsets and positions (positions counted in samples, frames or granules are grouped), IDs, indexes of tables, codes, checksums, version numbers, years and dates, settings of encoders, the contents of tags, numbers in a list of values and numbers in a quoted name.
 - `Counts.Number` is the one form (`Counts.Of`, `Bytes` and `Bits` use it). A `NodeValue` with a unit is written with separators and one without is plain; `NodeValue.Count` marks a unitless count and `NodeValue.Offset` a byte offset.
-- `SeparatorRulesTests` holds it over every golden (report, decode and measure) and `CrossFormatNamingTests` over the text report of every fixture, with the forms and names that stay plain and why. Tests and cross-checks that read a number back take the separators out first (`Fixtures.Plain`, `mediainfo_tool.plain`).
+- `SeparatorRulesTests` holds it over every golden (report, decode and measure) and `CrossFormatNamingTests` over the text report of every fixture, with the forms and names that stay plain and why. `SourceNumberLiteralTests` holds it over the numbers written into the string literals of `src`, for the texts no fixture reaches. Tests and cross-checks that read a number back take the separators out first (`Fixtures.Plain`, `mediainfo_tool.plain`).
 
 ## NativeAOT
 
