@@ -143,6 +143,31 @@ public class AlacDecoderTests
         Assert.DoesNotContain(report.Findings, f => f.Code is "decode.failed" or "parse.failed");
     }
 
+    // ALAC stores no checksum, but a frame that no encoder writes so (bytes after its end tag, no end tag) is damaged: it is
+    // written as read, and the measurements leave it out and no other frame.
+    [Theory]
+    [InlineData("trailing bytes")]
+    [InlineData("no end tag")]
+    public void AFrameThatShowsDamageIsWrittenAndLeftOutOfTheMeasurements(string damage)
+    {
+        byte[] sound = AlacBuilder.EscapeFrame(2, 16, 64, 64, 11);
+        byte[] damaged = damage switch
+        {
+            "trailing bytes" => [.. sound, 1, 2],
+            _ => AlacBuilder.EscapeFrame(2, 16, 64, 64, 11, endTag: false),
+        };
+        byte[] file = AlacBuilder.M4a([AlacBuilder.EscapeFrame(2, 16, 64, 64), damaged, AlacBuilder.EscapeFrame(2, 16, 64, 64, 5)], AlacBuilder.Cookie());
+        var leftOut = new List<(long, long)>();
+        var sink = new CollectingSink();
+        var options = new AnalysisOptions { Decoding = new DecodeOptions { Output = stream => { sink.Format = stream.Format; return sink; }, Measure = new MeasureOptions { LeftOut = (first, length) => leftOut.Add((first, length)) } } };
+
+        Report report = Analyzer.CreateDefault().Analyze("frames.m4a", new MemoryStream(file), options);
+
+        Assert.Equal([(0L, 64), (64L, 64), (128L, 64)], sink.Blocks);
+        Assert.Equal([(64L, 64L)], leftOut);
+        Assert.Equal(64, Assert.Single(report.Streams).Measurements!.WithheldByReason[WithholdReason.DamagedData]);
+    }
+
     public static TheoryData<string> Undamaged
     {
         get
