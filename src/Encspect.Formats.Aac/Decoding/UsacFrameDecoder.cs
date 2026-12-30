@@ -813,6 +813,10 @@ internal sealed class UsacFrameDecoder : IFrameDecoder
 
         Array.Clear(_isThresholdLost);
         _gainSpan = 0;
+
+        // A unit whose decoding threw left its taint unread.
+        _isLpdTainted = _isLpdFailTainted = _isStartUpTainted = false;
+        _isUnitGapTainted = _isUnitFailTainted = _isUnitStartTainted = false;
         Array.Clear(_mpsGap);
         Array.Clear(_mpsFail);
 
