@@ -1,7 +1,7 @@
 using System.Globalization;
 using Encspect.Core;
-using Encspect.Formats.MpegAudio.Surround;
 using Encspect.Formats.MpegAudio.Mp3Pro;
+using Encspect.Formats.MpegAudio.Surround;
 
 namespace Encspect.Formats.MpegAudio;
 
