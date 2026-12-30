@@ -890,6 +890,7 @@ internal sealed partial class BlockReader
         }
 
         _isConfigUnknown &= IsFailedUnit;
+        _statesConfig = !IsFailedUnit;
         if (_prerollConfig is not null && config.AsSpan().SequenceEqual(_prerollConfig))
         {
             return;
