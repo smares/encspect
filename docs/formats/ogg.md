@@ -77,6 +77,7 @@ Findings of one kind are reported once per stream, with a count.
 - **Unknown mappings:** a first packet no mapping names is `ogg.codec-unknown`; its pages are read too.
 - **Analyzed:** Speex, Vorbis and Opus.
 - **A joined stream whose granule position does not go back:** where the second file repeats the serial number, its first pages are lost and its first whole page already states a granule position past the last one of the stream before (a first file of a second or two), or its page number is one the first stream itself lost there, nothing in the pages tells them apart, and it is read, and measured, with the first stream's headers. Of the cuts of the survey of two joined files (2026-12-30), this is so for 87 of 1,012 in Vorbis and 22 of 840 in Opus.
+- **A second file that lost the one page it is told apart by:** where the first file was cut (no end-of-stream page) and the second one lost, or has damaged, exactly the page with the number of the first one's newest page, the next page is nearer to the first stream's end, and the serial number returns to the first stream.
 - **Streams past the limit** above, and the packets of any stream over 64 MiB, are not read.
 - Anything that needs decoding: no audio is rebuilt.
 - A packet is checked by nothing but its page's CRC in Vorbis, Opus and Speex, so a page whose bytes are damaged and whose CRC holds again (or a packet damaged before it was paged) is measured as it decodes; a page with a failing CRC and intact bytes withholds its packets all the same, since the CRC cannot say which byte changed.
