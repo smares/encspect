@@ -145,7 +145,7 @@ public sealed partial class AsfParser
                     if (size == 0 || size > MaxMediaObject)
                     {
                         findings?.Add(Severity.Warning, "asf.object-size-invalid", streamNumber, anchor, n =>
-                            $"{(n == 1 ? "A media object of stream" : $"{n} media objects of stream")} {streamNumber} state{(n == 1 ? "s" : string.Empty)} a size of 0 or more than {MaxMediaObject} bytes; {(n == 1 ? "it is" : "they are")} not followed.");
+                            $"{(n == 1 ? "A media object of stream" : $"{n} media objects of stream")} {streamNumber} state{(n == 1 ? "s" : string.Empty)} a size of 0 or more than {Counts.Number(MaxMediaObject)} bytes; {(n == 1 ? "it is" : "they are")} not followed.");
                         followsGap = true;
                         continue;
                     }

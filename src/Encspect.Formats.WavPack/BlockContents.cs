@@ -644,7 +644,7 @@ internal sealed class BlockContents
                     int given = data.Length - 4;
                     if (given > count)
                     {
-                        throw Refused("new config block", $"at most {4 + count} bytes, as its layout has {count} channels to reorder");
+                        throw Refused("new config block", $"at most {Counts.Number(4 + count)} bytes, as its layout has {Counts.Number(count)} channels to reorder");
                     }
 
                     for (int i = 0; i < count; i++)

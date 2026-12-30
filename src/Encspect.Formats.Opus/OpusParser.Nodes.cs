@@ -22,7 +22,7 @@ public sealed partial class OpusParser
     private static string Summary(Records records, int index, int bytes)
     {
         PartRecord first = records.Part(index, 0);
-        string text = bytes == 1 ? "1 byte" : $"{bytes} bytes";
+        string text = bytes == 1 ? "1 byte" : $"{Counts.Number(bytes)} bytes";
         if (!first.HasToc)
         {
             return text + ", empty";

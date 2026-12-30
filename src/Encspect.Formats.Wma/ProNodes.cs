@@ -159,7 +159,7 @@ internal sealed class ProNodes(StreamData data, ProParameters parameters)
             }
         }
 
-        string text = $"{length} samples at {sub.Start}, {(channels.Count == 1 ? "channel" : "channels")} {string.Join(' ', channels)}{failure}";
+        string text = $"{Counts.Number(length)} samples at {sub.Start}, {(channels.Count == 1 ? "channel" : "channels")} {string.Join(' ', channels)}{failure}";
         Node node = BitNodes.Make(_table, parts, sub.From, sub.To, "Subframe", NodeValue.Text(text), ProExplain.Subframe, Topics.WmaSubframes, NodeKind.Detail, false);
         foreach (Node child in sub.Nodes)
         {
@@ -212,7 +212,7 @@ internal sealed class ProNodes(StreamData data, ProParameters parameters)
                 }
             }
 
-            string text = $"{Counts.Of(bands, "band", "bands")} from {from} Hz to {to} Hz: {string.Join(", ", names)}";
+            string text = $"{Counts.Of(bands, "band", "bands")} from {Counts.Number(from)} Hz to {Counts.Number(to)} Hz: {string.Join(", ", names)}";
             extended.Add(place($"Upper Band Layer (channel {member + 1})", at, bits, NodeValue.Text(text), ProExplain.LayerChannel, Topics.WmaUpperBand));
             at += bits;
         }
@@ -274,7 +274,7 @@ internal sealed class ProNodes(StreamData data, ProParameters parameters)
                 }
             }
 
-            extended.Add(place("Coding-Domain Extension", at, bits, NodeValue.Text($"{Counts.Of(bands, "band", "bands")} from {from} Hz to {to} Hz: {string.Join(", ", names)}"), ProExplain.CodingExtension, Topics.WmaUpperBand));
+            extended.Add(place("Coding-Domain Extension", at, bits, NodeValue.Text($"{Counts.Of(bands, "band", "bands")} from {Counts.Number(from)} Hz to {Counts.Number(to)} Hz: {string.Join(", ", names)}"), ProExplain.CodingExtension, Topics.WmaUpperBand));
         }
         else if (bits > 0)
         {
@@ -291,7 +291,7 @@ internal sealed class ProNodes(StreamData data, ProParameters parameters)
             long noise = trace.Get();
             long from = trace.Get();
             long to = trace.Get();
-            string text = $"{covered} of {Counts.Of(region, "tile", "tiles")}, from line {line} ({from} Hz to {to} Hz), copies: {6 - noise}, noise: {noise}";
+            string text = $"{Counts.Number(covered)} of {Counts.Of(region, "tile", "tiles")}, from line {line} ({Counts.Number(from)} Hz to {Counts.Number(to)} Hz), copies: {6 - noise}, noise: {noise}";
             extended.Add(place("Upper Band Layer", at, bits, NodeValue.Text(text), ProExplain.UpperBandPart, Topics.WmaUpperBand));
         }
     }
@@ -347,7 +347,7 @@ internal sealed class ProNodes(StreamData data, ProParameters parameters)
                     long sampleBits = trace.Get();
                     long rice = trace.Get();
                     long firstSample = trace.GetSigned();
-                    nodes.Add(N($"Folded Samples (channel {members[lossless] + 1})", cursor, sampleBits, NodeValue.Text($"Rice parameter {rice}, first sample {firstSample}"), ProExplain.LosslessSamples, Topics.WmaSubframes));
+                    nodes.Add(N($"Folded Samples (channel {members[lossless] + 1})", cursor, sampleBits, NodeValue.Text($"Rice parameter {rice}, first sample {Counts.Number(firstSample)}"), ProExplain.LosslessSamples, Topics.WmaSubframes));
                     cursor += sampleBits;
                     break;
                 case Tag.ChannelTransform:

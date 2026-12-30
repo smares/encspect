@@ -176,7 +176,7 @@ public sealed class Lyrics3TagParser : ITagParser
         var evidence = new List<Evidence>
         {
             new("End marker \"LYRICS200\"", marker, MarkerSize),
-            new($"Size field {size} points at \"LYRICSBEGIN\"", sizeStart, SizeFieldLength),
+            new($"Size field {Counts.Number(size)} points at \"LYRICSBEGIN\"", sizeStart, SizeFieldLength),
         };
         Confidence confidence = Confidence.High;
 

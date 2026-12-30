@@ -414,7 +414,7 @@ internal sealed class State
                 followsGap = true;
                 HasGap = true;
                 Findings.Add(Severity.Info, "flac.first-sample-not-zero", () => Nodes.Frame(records, index), _ =>
-                    $"The first frame, at 0x{offset:X}, starts at sample {first} instead of 0{(followsLoss ? ": the container lost data before it, or the stream was cut out of a longer one" : ", as in a stream cut out of a longer one")}.");
+                    $"The first frame, at 0x{offset:X}, starts at sample {Counts.Number(first)} instead of 0{(followsLoss ? ": the container lost data before it, or the stream was cut out of a longer one" : ", as in a stream cut out of a longer one")}.");
             }
         }
         else if (first != NextSample)
@@ -423,7 +423,7 @@ internal sealed class State
             HasGap = true;
             long expected = NextSample;
             Findings.Add(Severity.Warning, "flac.sample-number-discontinuity", () => Nodes.Frame(records, index), count =>
-                $"The frame at 0x{offset:X} starts at sample {first}, but the frame before it ends at {expected}: {(first > expected ? $"{Counts.Of(first - expected, "sample", "samples")} {Counts.Agree(first - expected, "is", "are")} missing{StreamInfo.AmountSuffix(first - expected, 0, Info is { SampleRate: > 0 } info ? info.SampleRate : FirstRate)}" : "the frames overlap or are out of order")}{(count > 1 ? $", and {Counts.Of(count - 1, "more frame", "more frames")} {Counts.Agree(count - 1, "breaks", "break")} the sequence" : string.Empty)}.");
+                $"The frame at 0x{offset:X} starts at sample {Counts.Number(first)}, but the frame before it ends at {expected}: {(first > expected ? $"{Counts.Of(first - expected, "sample", "samples")} {Counts.Agree(first - expected, "is", "are")} missing{StreamInfo.AmountSuffix(first - expected, 0, Info is { SampleRate: > 0 } info ? info.SampleRate : FirstRate)}" : "the frames overlap or are out of order")}{(count > 1 ? $", and {Counts.Of(count - 1, "more frame", "more frames")} {Counts.Agree(count - 1, "breaks", "break")} the sequence" : string.Empty)}.");
         }
 
         NextSample = first + blockSize;
@@ -746,7 +746,7 @@ internal sealed class State
         if (!isCut && !IsStatedForPart && ((info.MaxFrameSize != 0 && length > info.MaxFrameSize) || (info.MinFrameSize != 0 && length < info.MinFrameSize)))
         {
             Findings.Add(Severity.Warning, "flac.frame-size-out-of-range", () => Nodes.Frame(records, index), count =>
-                $"The frame at 0x{offset:X} is {Counts.Of(length, "byte", "bytes")} long, outside the {info.MinFrameSize} to {info.MaxFrameSize} bytes STREAMINFO states{(count > 1 ? $"; {Counts.Of(count - 1, "more frame", "more frames")} {Counts.Agree(count - 1, "is", "are")} outside them" : string.Empty)}.");
+                $"The frame at 0x{offset:X} is {Counts.Of(length, "byte", "bytes")} long, outside the {Counts.Number(info.MinFrameSize)} to {Counts.Number(info.MaxFrameSize)} bytes STREAMINFO states{(count > 1 ? $"; {Counts.Of(count - 1, "more frame", "more frames")} {Counts.Agree(count - 1, "is", "are")} outside them" : string.Empty)}.");
         }
 
         void Differs(string problem, string text) =>
@@ -754,7 +754,7 @@ internal sealed class State
                 $"The frame at 0x{offset:X} {text}, but STREAMINFO says otherwise{(count > 1 ? $"; {Counts.Of(count - 1, "more frame", "more frames")} {Counts.Agree(count - 1, "differs", "differ")} in the same way" : string.Empty)}.", problem);
         if (header.SampleRateCode != 0 && header.SampleRate != 0 && header.SampleRate != info.SampleRate)
         {
-            Differs("sample rate", $"has the sample rate {header.SampleRate} Hz");
+            Differs("sample rate", $"has the sample rate {Counts.Number(header.SampleRate)} Hz");
         }
 
         if (header.SampleSizeCode != 0 && header.BitsPerSample != info.BitsPerSample)

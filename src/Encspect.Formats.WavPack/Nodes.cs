@@ -264,7 +264,7 @@ internal static partial class Nodes
     internal static Node Field(long offset, long length, string name, NodeValue? value, string description, string? topic = null) =>
         new(name, offset, length, value) { Description = description, Topic = topic };
 
-    internal static string Number(long value) => value.ToString(CultureInfo.InvariantCulture);
+    internal static string Number(long value) => Counts.Number(value);
 
     internal static string Printable(ReadOnlySpan<byte> bytes)
     {

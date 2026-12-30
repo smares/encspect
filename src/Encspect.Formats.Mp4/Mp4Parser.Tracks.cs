@@ -111,7 +111,7 @@ public sealed partial class Mp4Parser
             string format = entry.EffectiveFormat;
             string what = format != "mp4a" ? $"{format} ({FormatName(format)})"
                 : entry.ObjectType is { } type ? $"MPEG-4 audio of object type 0x{type:X2}" : "MPEG-4 audio without an esds box";
-            string reason = entry.Channels > PcmCoding.MaxChannels ? $" (states {entry.Channels} channels, more than the {PcmCoding.MaxChannels} that are read as samples)" : string.Empty;
+            string reason = entry.Channels > PcmCoding.MaxChannels ? $" (states {Counts.Number(entry.Channels)} channels, more than the {PcmCoding.MaxChannels} that are read as samples)" : string.Empty;
             state.Findings.AddNow(Severity.Info, "mp4.codec-not-analyzed", $"The audio {label} holds {(protection is null ? string.Empty : "protected ")}{what}{reason}, whose samples are not analyzed yet.", entry.Node);
 
             // A protected track is still a stream, described by its sample entry, so that its protection is reported; any other track
@@ -326,7 +326,7 @@ public sealed partial class Mp4Parser
         {
             state.Findings.AddNow(Severity.Warning, "mp4.pcm-sample-size-differs",
                 $"The samples of track {track.Id} are {Counts.Of(size, "byte", "bytes")} each, which is not a whole number of the {Counts.Of(frameBytes, "byte", "bytes")} that a sample frame of "
-                + $"{Counts.Of(entry.Channels, "channel", "channels")} of {coding.ContainerBits} bits takes; the entry states that layout, so the samples are read as it says and their sample frames do not line up.", entry.Node);
+                + $"{Counts.Of(entry.Channels, "channel", "channels")} of {Counts.Number(coding.ContainerBits)} bits takes; the entry states that layout, so the samples are read as it says and their sample frames do not line up.", entry.Node);
         }
 
         long step = Math.Max(1, PcmFeed.SliceBytes / frameBytes) * frameBytes;
@@ -385,7 +385,7 @@ public sealed partial class Mp4Parser
             {
                 string text = stated.ToString("0.###", CultureInfo.InvariantCulture);
                 state.Findings.AddNow(severity, "mp4.sample-rate-differs",
-                    $"The sample entry of {label} states a sample rate of {text} Hz, but its {stream.Codec} stream has {stream.SampleRate} Hz{caveat}.", entry.Node);
+                    $"The sample entry of {label} states a sample rate of {text} Hz, but its {stream.Codec} stream has {Counts.Number(stream.SampleRate)} Hz{caveat}.", entry.Node);
             }
 
             if (entry.Channels > 0 && stream.Channels > 0 && entry.Channels != stream.Channels)
@@ -885,11 +885,11 @@ public sealed partial class Mp4Parser
     {
         long before = state.Reader.Start;
         return before > 0 && FindMdat(state, offset + before, offset + before + 1) is not null
-            ? $" Chunk offsets count from the start of the file, and {Counts.Of(before, "byte", "bytes")} stand before the MP4 data: {before} bytes further on, that sample lies in an mdat box, as where a tag such as ID3v2 was put in front and the offsets were not moved."
+            ? $" Chunk offsets count from the start of the file, and {Counts.Of(before, "byte", "bytes")} stand before the MP4 data: {Counts.Number(before)} bytes further on, that sample lies in an mdat box, as where a tag such as ID3v2 was put in front and the offsets were not moved."
             : string.Empty;
     }
 
-    private static string Samples(long count) => count == 1 ? "1 sample" : $"{count} samples";
+    private static string Samples(long count) => count == 1 ? "1 sample" : $"{Counts.Number(count)} samples";
 
     private static IEnumerable<MappedBytes> Packets(State state, Track track)
     {

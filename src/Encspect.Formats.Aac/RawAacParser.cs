@@ -530,7 +530,7 @@ public sealed class RawAacParser : IFormatParser
                 long at = trailing.Offset;
                 findings.Add(Severity.Warning, "aac.block-trailing-bytes", trailing, count => count == 1
                     ? $"The raw data block at 0x{offset + start:X} holds bytes after its END element, from 0x{at:X}."
-                    : $"{count} raw data blocks hold bytes after their END element, first at 0x{at:X}.");
+                    : $"{Counts.Number(count)} raw data blocks hold bytes after their END element, first at 0x{at:X}.");
             }
 
             CrcState state = CrcState.None;
@@ -575,7 +575,7 @@ public sealed class RawAacParser : IFormatParser
             held = result.Count;
             long frameOffset = offset;
             findings.Add(Severity.Warning, "aac.blocks-missing", frameNode(), count => count == 1
-                ? $"The ADTS frame at 0x{frameOffset:X} declares {blocks} raw data blocks, but holds {held}; the samples are counted for the blocks it holds."
+                ? $"The ADTS frame at 0x{frameOffset:X} declares {Counts.Number(blocks)} raw data blocks, but holds {held}; the samples are counted for the blocks it holds."
                 : $"{count} ADTS frames hold fewer raw data blocks than their headers declare, the first at 0x{frameOffset:X}; the samples are counted for the blocks they hold.");
         }
 
@@ -946,7 +946,7 @@ public sealed class RawAacParser : IFormatParser
                 Node node = FrameNode(state.Records, i);
                 state.Findings.Add(Severity.Info, "aac.stream-changed", WithoutChildren(node), count => count == 1
                     ? $"The ADTS stream changes at 0x{node.Offset:X} from {Describe(before)} to {Describe(current)}."
-                    : $"The ADTS stream changes {count} times, first at 0x{node.Offset:X} from {Describe(before)} to {Describe(current)}.");
+                    : $"The ADTS stream changes {Counts.Number(count)} times, first at 0x{node.Offset:X} from {Describe(before)} to {Describe(current)}.");
                 if (limitedFrom < 0 && streams >= MaxStreams)
                 {
                     limitedFrom = i;
@@ -980,7 +980,7 @@ public sealed class RawAacParser : IFormatParser
     {
         Node node = WithoutChildren(frame);
         state.Findings.Add(Severity.Warning, "aac.streams-limited", node, count =>
-            $"{(count == 1 ? "One frame is" : $"{count} frames are")} in no stream: the analyzer keeps at most {MaxStreams} streams, one per run of one fixed header, and the frame at 0x{node.Offset:X} is the first to start another.", cases);
+            $"{(count == 1 ? "One frame is" : $"{Counts.Number(count)} frames are")} in no stream: the analyzer keeps at most {MaxStreams} streams, one per run of one fixed header, and the frame at 0x{node.Offset:X} is the first to start another.", cases);
     }
 
     // The elements of a raw data block that was not read, for a frame in no stream.
@@ -997,7 +997,7 @@ public sealed class RawAacParser : IFormatParser
         && !header.IsCopyrightIdStart && header.BufferFullness == 0;
 
     private static string Describe(AdtsHeader header) =>
-        $"{header.ProfileName}, {header.SampleRate} Hz, channel configuration {header.ChannelConfiguration}";
+        $"{header.ProfileName}, {Counts.Number(header.SampleRate)} Hz, channel configuration {header.ChannelConfiguration}";
 
     private static Node WithoutChildren(Node node) => new(node.Name, node.Offset, node.Length, node.Value) { Kind = node.Kind };
 
@@ -1089,8 +1089,8 @@ public sealed class RawAacParser : IFormatParser
                 string channels = !IsOneChannelAsStereo ? string.Empty
                     : HasPs ? " Its channel configuration 2 is that of the output too: each block holds one channel, which parametric stereo makes two."
                     : " Its channel configuration 2 does not fit the blocks either: each holds one channel.";
-                return $"The ADTS header states {Rate} Hz, which is the output rate where it has to state the core's: {Failed} of the first {Read} raw data blocks cannot be read at that rate, and all {Read} read to their end at {Rate / 2} Hz, "
-                    + $"{Sbr} of them with SBR data.{channels} The codec, sampling rate, channels and frame and coding figures here follow the header, as a decoder has to: the core runs at {Rate / 2} Hz, so the audio lasts twice as long as the duration shown, at half the bitrate.";
+                return $"The ADTS header states {Counts.Number(Rate)} Hz, which is the output rate where it has to state the core's: {Failed} of the first {Counts.Number(Read)} raw data blocks cannot be read at that rate, and all {Read} read to their end at {Counts.Number(Rate / 2)} Hz, "
+                    + $"{Sbr} of them with SBR data.{channels} The codec, sampling rate, channels and frame and coding figures here follow the header, as a decoder has to: the core runs at {Counts.Number(Rate / 2)} Hz, so the audio lasts twice as long as the duration shown, at half the bitrate.";
             }
         }
     }

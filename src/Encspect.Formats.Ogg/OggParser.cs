@@ -708,11 +708,11 @@ public sealed partial class OggParser : IFormatParser
 
     private static Node HeaderTypeField(long page) => new("Header Type", page + 5, 1);
 
-    private static string Bytes(long count) => count == 1 ? "1 byte" : $"{count} bytes";
+    private static string Bytes(long count) => count == 1 ? "1 byte" : $"{Counts.Number(count)} bytes";
 
-    private static string CountPages(int count) => count == 1 ? "1 page" : $"{count} pages";
+    private static string CountPages(int count) => count == 1 ? "1 page" : $"{Counts.Number(count)} pages";
 
-    private static string CountPackets(int count) => count == 1 ? "1 packet" : $"{count} packets";
+    private static string CountPackets(int count) => count == 1 ? "1 packet" : $"{Counts.Number(count)} packets";
 
-    private static string Times(int count) => count == 1 ? "once" : $"{count} times";
+    private static string Times(int count) => count == 1 ? "once" : $"{Counts.Number(count)} times";
 }

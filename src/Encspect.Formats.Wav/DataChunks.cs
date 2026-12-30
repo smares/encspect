@@ -131,7 +131,7 @@ internal static class DataChunks
             ulong fact = s.FactSamples64;
             long counted = samples;
             s.Findings.Add(Severity.Warning, "wav.fact-samples-mismatch", s.FactNode, _ =>
-                $"The fact chunk states {fact} samples, but the audio holds {Counts.Of(counted, "sample frame", "sample frames")}.");
+                $"The fact chunk states {Counts.Number(fact)} samples, but the audio holds {Counts.Of(counted, "sample frame", "sample frames")}.");
         }
 
         // The blocks of ADPCM and GSM 6.10 hold at least the fact chunk's count (the last block's padding is the rest); a count past what they hold means the file lost blocks or the chunk lies.
@@ -140,7 +140,7 @@ internal static class DataChunks
             ulong fact = s.FactSamples64;
             long coded = held.SamplesIn(data.Available);
             s.Findings.Add(Severity.Warning, "wav.fact-samples-mismatch", s.FactNode, _ =>
-                $"The fact chunk states {fact} samples, but the blocks of the data chunk hold {Counts.Of(coded, "sample", "samples")}; the samples and the decoded stage are what the blocks hold.", "blocks");
+                $"The fact chunk states {Counts.Number(fact)} samples, but the blocks of the data chunk hold {Counts.Of(coded, "sample", "samples")}; the samples and the decoded stage are what the blocks hold.", "blocks");
         }
 
         if (s.Burst is { Type.Codec: null } unread)
@@ -178,7 +178,7 @@ internal static class DataChunks
                 int bits = format.Bits;
                 long rate = format.SampleRate;
                 s.Findings.Add(Severity.Info, "wav.dts-in-pcm", data.Node, _ =>
-                    $"The samples of the {bits}-bit stereo PCM data at {rate} Hz hold a DTS stream, as on a DTS music CD; the fmt chunk describes the carrier, and the stream is read as DTS.");
+                    $"The samples of the {bits}-bit stereo PCM data at {Counts.Number(rate)} Hz hold a DTS stream, as on a DTS music CD; the fmt chunk describes the carrier, and the stream is read as DTS.");
             }
             else
             {
@@ -261,7 +261,7 @@ internal static class DataChunks
             long stated = format.SampleRate;
             int found = stream.SampleRate;
             s.Findings.Add(Severity.Warning, "wav.format-differs-from-stream", s.FormatChunkNode ?? s.Container, _ =>
-                $"The fmt chunk states a sample rate of {stated} Hz, but the {stream.Codec} stream has {found} Hz.");
+                $"The fmt chunk states a sample rate of {Counts.Number(stated)} Hz, but the {stream.Codec} stream has {Counts.Number(found)} Hz.");
         }
     }
 

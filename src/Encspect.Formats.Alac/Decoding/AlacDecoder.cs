@@ -41,7 +41,7 @@ public sealed class AlacDecoder : IDecoder
 
         if (!cookie.IsFrameLengthValid)
         {
-            throw new InvalidDataException($"The magic cookie states a frame length of {cookie.FrameLength} samples, not 1 to {AlacCookie.MaxFrameLength}");
+            throw new InvalidDataException($"The magic cookie states a frame length of {Counts.Number(cookie.FrameLength)} samples, not 1 to {AlacCookie.MaxFrameLength}");
         }
 
         if (!cookie.IsBitDepthValid)
@@ -51,12 +51,12 @@ public sealed class AlacDecoder : IDecoder
 
         if (!cookie.AreChannelsValid)
         {
-            throw new InvalidDataException($"The magic cookie states {cookie.Channels} channels, not 1 to {AlacCookie.MaxChannels}");
+            throw new InvalidDataException($"The magic cookie states {Counts.Number(cookie.Channels)} channels, not 1 to {AlacCookie.MaxChannels}");
         }
 
         if (cookie.SampleRate == 0 || cookie.SampleRate > int.MaxValue)
         {
-            throw new InvalidDataException($"The magic cookie states a sample rate of {cookie.SampleRate} Hz");
+            throw new InvalidDataException($"The magic cookie states a sample rate of {Counts.Number(cookie.SampleRate)} Hz");
         }
 
         return new FrameDecoder(context, cookie);

@@ -225,7 +225,7 @@ internal static class Reader
             {
                 uint stated = h.SeekTableBytes;
                 f.Add(Severity.Warning, "monkeys-audio.seek-table-size", () => Descriptor("Seek Table Bytes"), _ =>
-                    $"The descriptor gives the seek table {Counts.Of(stated, "byte", "bytes")}, which is not a whole number of 4-byte entries; the SDK reads {stated / 4} entries.", "multiple");
+                    $"The descriptor gives the seek table {Counts.Of(stated, "byte", "bytes")}, which is not a whole number of 4-byte entries; the SDK reads {Counts.Number(stated / 4)} entries.", "multiple");
             }
 
             if (h.HeaderDataBytes > ApeHeader.MaximumWavBytes)
@@ -247,14 +247,14 @@ internal static class Reader
         {
             int channels = h.Channels;
             f.Add(Severity.Warning, "monkeys-audio.channels", () => Field("Channels"), _ =>
-                $"The header states {channels} channels; the SDK refuses a file with fewer than 1 or more than 32.");
+                $"The header states {Counts.Number(channels)} channels; the SDK refuses a file with fewer than 1 or more than 32.");
         }
 
         if (h.BitsPerSample is not (8 or 16 or 24 or 32))
         {
             int bits = h.BitsPerSample;
             f.Add(Severity.Warning, "monkeys-audio.bits-per-sample", () => Field("Bits per Sample"), _ =>
-                $"The header states {bits} bits per sample; the encoder writes 8, 16, 24 or 32, and the decoder writes samples of no other size.");
+                $"The header states {Counts.Number(bits)} bits per sample; the encoder writes 8, 16, 24 or 32, and the decoder writes samples of no other size.");
         }
 
         if (h.SampleRate == 0)
@@ -267,7 +267,7 @@ internal static class Reader
             uint stated = h.BlocksPerFrame;
             long maximum = h.MaximumBlocksPerFrame;
             f.Add(Severity.Warning, "monkeys-audio.blocks-per-frame", () => Field("Blocks per Frame"), _ =>
-                stated == 0 ? "The header states 0 samples in a frame; the SDK refuses such a file." : $"The header states {stated} samples in a frame, more than the {maximum} the SDK accepts at this level.");
+                stated == 0 ? "The header states 0 samples in a frame; the SDK refuses such a file." : $"The header states {Counts.Number(stated)} samples in a frame, more than the {maximum} the SDK accepts at this level.");
         }
 
         if (h.FinalFrameBlocks > h.BlocksPerFrame)
@@ -275,7 +275,7 @@ internal static class Reader
             uint final = h.FinalFrameBlocks;
             uint size = h.BlocksPerFrame;
             f.Add(Severity.Warning, "monkeys-audio.final-frame-blocks", () => Field("Final Frame Blocks"), _ =>
-                $"The header states {final} samples in the final frame, more than the {size} of a frame; the SDK refuses such a file.");
+                $"The header states {Counts.Number(final)} samples in the final frame, more than the {size} of a frame; the SDK refuses such a file.");
         }
 
         if (h.HasDescriptor && !ApeHeader.IsKnownLevel(h.CompressionLevel))
@@ -574,20 +574,20 @@ internal static class Reader
         {
             long raw = start + s.Records.WordStart;
             s.Findings.Add(Severity.Warning, "monkeys-audio.frame-misplaced", () => Nodes.Frame(records, (int)index), count =>
-                $"The seek table puts frame {index} at 0x{raw:X}, outside the frame data or before the frame it follows, so its bytes cannot be told{(count > 1 ? $"; {Counts.Of(count - 1, "more frame is", "more frames are")} placed the same way" : string.Empty)}.");
+                $"The seek table puts frame {Counts.Number(index)} at 0x{raw:X}, outside the frame data or before the frame it follows, so its bytes cannot be told{(count > 1 ? $"; {Counts.Of(count - 1, "more frame is", "more frames are")} placed the same way" : string.Empty)}.");
         }
 
         if ((status & EntryStatus.Cut) != 0)
         {
             s.Findings.Add(Severity.Warning, "monkeys-audio.frame-cut", () => Nodes.Frame(records, (int)index), count =>
-                $"The frame data ends inside frame {index}{(count > 1 ? $", and {Counts.Of(count - 1, "more frame lies", "more frames lie")} past its end" : string.Empty)}; a frame is read only as far as the file holds whole words of it.");
+                $"The frame data ends inside frame {Counts.Number(index)}{(count > 1 ? $", and {Counts.Of(count - 1, "more frame lies", "more frames lie")} past its end" : string.Empty)}; a frame is read only as far as the file holds whole words of it.");
         }
 
         if ((status & EntryStatus.StartBitOutsideWord) != 0)
         {
             int bit = s.SeekBits[(int)index];
             s.Findings.Add(Severity.Warning, "monkeys-audio.frame-start-bit", () => Nodes.Frame(records, (int)index), count =>
-                $"The table of start bits puts frame {index} at bit {bit} of the word its seek entry names, but a word holds 32 bits; the decoder, like the SDK, starts the frame that many bits into the bytes from that word on{(count > 1 ? $", and {Counts.Of(count - 1, "more frame is", "more frames are")} placed the same way" : string.Empty)}.");
+                $"The table of start bits puts frame {Counts.Number(index)} at bit {bit} of the word its seek entry names, but a word holds 32 bits; the decoder, like the SDK, starts the frame that many bits into the bytes from that word on{(count > 1 ? $", and {Counts.Of(count - 1, "more frame is", "more frames are")} placed the same way" : string.Empty)}.");
         }
 
         if ((status & EntryStatus.NoStartFields) != 0)
@@ -899,7 +899,7 @@ internal static class Reader
         {
             long unlisted = s.Records.UnlistedFrames;
             s.Findings.Add(Severity.Info, "monkeys-audio.frames-not-listed", () => Nodes.Unlisted(s.Records), _ =>
-                $"The report lists the first {s.MaxListedFrames} frames one by one; the {Counts.Of(unlisted, "frame", "frames")} after them are read and checked and shown as one stretch.");
+                $"The report lists the first {Counts.Number(s.MaxListedFrames)} frames one by one; the {Counts.Of(unlisted, "frame", "frames")} after them are read and checked and shown as one stretch.");
         }
 
         Summary.Finish(s);

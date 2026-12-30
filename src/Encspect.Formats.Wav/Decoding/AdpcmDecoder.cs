@@ -32,7 +32,7 @@ public sealed class AdpcmDecoder : IDecoder
 
         if (coding.Channels is < 1 or > MaxChannels)
         {
-            throw new InvalidDataException($"The stream has {coding.Channels} channels, where 1 to {MaxChannels} are decoded");
+            throw new InvalidDataException($"The stream has {Counts.Number(coding.Channels)} channels, where 1 to {MaxChannels} are decoded");
         }
 
         if (coding.Kind == BlockKind.MicrosoftAdpcm)
@@ -44,7 +44,7 @@ public sealed class AdpcmDecoder : IDecoder
 
             if (coding.Coefficients.Count is < 1 or > BlockCoding.MaxCoefficientPairs)
             {
-                throw new InvalidDataException($"The format chunk lists {coding.Coefficients.Count} coefficient pairs, where 1 to {BlockCoding.MaxCoefficientPairs} are decoded");
+                throw new InvalidDataException($"The format chunk lists {Counts.Number(coding.Coefficients.Count)} coefficient pairs, where 1 to {BlockCoding.MaxCoefficientPairs} are decoded");
             }
         }
 
@@ -56,7 +56,7 @@ public sealed class AdpcmDecoder : IDecoder
         };
         if (coding.BlockBytes < minimum || coding.SamplesPerBlock < 1 || coding.SamplesPerBlock > MaxSamplesPerBlock)
         {
-            throw new InvalidDataException($"The blocks of {coding.BlockBytes} bytes and {coding.SamplesPerBlock} samples do not fit the coding");
+            throw new InvalidDataException($"The blocks of {Counts.Number(coding.BlockBytes)} bytes and {Counts.Number(coding.SamplesPerBlock)} samples do not fit the coding");
         }
 
         return new BlockDecoder(context, coding);

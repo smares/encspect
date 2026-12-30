@@ -417,7 +417,7 @@ internal static partial class Legacy
             if (f.Channels is 1 or 2 && (f.BlockAlign / f.Channels > 3 || f.BlockAlign % f.Channels != 0 || f.BlockAlign / f.Channels < (f.Bits + 7) / 8))
             {
                 findings.Add(Severity.Warning, "wavpack.legacy-wav-format-unsupported", At("Block Align"), _ =>
-                    $"The block align of {f.BlockAlign} bytes is no whole number of samples of at most 3 bytes that hold {Counts.Of(f.Bits, "bit", "bits")}; libwavpack refuses it.", "block align");
+                    $"The block align of {Counts.Number(f.BlockAlign)} bytes is no whole number of samples of at most 3 bytes that hold {Counts.Of(f.Bits, "bit", "bits")}; libwavpack refuses it.", "block align");
             }
 
             if (f.Channels is 1 or 2)
@@ -463,7 +463,7 @@ internal static partial class Legacy
         if (layout.IsRaw && header.IsVersion3 && header.ExtraCount > 3 && nodes.Extra is { } extra)
         {
             findings.Add(Severity.Warning, "wavpack.legacy-extra-bytes-invalid", extra, _ =>
-                $"The header says {header.ExtraCount} bytes follow the last whole sample of the raw source; it can hold 3 at most.");
+                $"The header says {Counts.Number(header.ExtraCount)} bytes follow the last whole sample of the raw source; it can hold 3 at most.");
         }
     }
 }

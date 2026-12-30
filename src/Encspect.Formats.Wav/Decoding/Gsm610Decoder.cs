@@ -41,7 +41,7 @@ public sealed class Gsm610Decoder : IDecoder
         int samples = coding.Kind == BlockKind.Gsm610 ? 160 : 320;
         if (coding.BlockBytes != bytes || coding.SamplesPerBlock != samples)
         {
-            throw new InvalidDataException($"The blocks of {coding.BlockBytes} bytes and {coding.SamplesPerBlock} samples are not those of GSM 6.10 ({bytes} bytes and {samples} samples)");
+            throw new InvalidDataException($"The blocks of {Counts.Number(coding.BlockBytes)} bytes and {Counts.Number(coding.SamplesPerBlock)} samples are not those of GSM 6.10 ({Counts.Number(bytes)} bytes and {Counts.Number(samples)} samples)");
         }
 
         return new FrameDecoder(context, coding);
@@ -203,7 +203,7 @@ public sealed class Gsm610Decoder : IDecoder
             Flush(ref filled, runPosition, ref written);
             if (invalid > 0)
             {
-                _context.AddFinding(Severity.Warning, "decode.frame-invalid", $"A frame of GSM 6.10 did not start with the magic nibble 0xD, so it was not decoded; the {WithheldFrames} frames after it are not written, and nothing after it is measured.", frame.Node, invalid);
+                _context.AddFinding(Severity.Warning, "decode.frame-invalid", $"A frame of GSM 6.10 did not start with the magic nibble 0xD, so it was not decoded; the {Counts.Number(WithheldFrames)} frames after it are not written, and nothing after it is measured.", frame.Node, invalid);
             }
 
             return written;

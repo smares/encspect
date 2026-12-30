@@ -261,7 +261,7 @@ internal sealed class StreamFigures(long firstRate)
         Node distribution = statistics.Add(cover("Bitrate Distribution", null, Explain.Distribution));
         foreach ((int bin, int count) in _bins)
         {
-            string range = bin == LastBin ? $"{bin * BinWidth} kbps and more" : $"{bin * BinWidth} to {(bin * BinWidth) + BinWidth - 1} kbps";
+            string range = bin == LastBin ? $"{Counts.Number(bin * BinWidth)} kbps and more" : $"{Counts.Number(bin * BinWidth)} to {Counts.Number((bin * BinWidth) + BinWidth - 1)} kbps";
             distribution.Add(cover(range, $"{Counted(count, unitName, unitPlural)} ({Share(count, _counted)})", Explain.DistributionBin));
         }
     }

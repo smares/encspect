@@ -287,7 +287,7 @@ internal sealed partial class FileReader
             if (!segment.TracksByNumber.TryAdd(number, track))
             {
                 _findings.Add(Severity.Warning, "matroska.track-number-duplicate", track.Node, count =>
-                    $"{(count == 1 ? "Two tracks have" : $"{count} tracks repeat")} a TrackNumber another track has, so the blocks that name it cannot be told apart (RFC 9559, section 5.1.4.1.1); the first repeated number is {number}.");
+                    $"{(count == 1 ? "Two tracks have" : $"{Counts.Number(count)} tracks repeat")} a TrackNumber another track has, so the blocks that name it cannot be told apart (RFC 9559, section 5.1.4.1.1); the first repeated number is {number}.");
             }
         }
     }
@@ -304,7 +304,7 @@ internal sealed partial class FileReader
         {
             if (track.Channels is { } channels)
             {
-                parts.Add(channels == 1 ? "1 channel" : $"{channels} channels");
+                parts.Add(channels == 1 ? "1 channel" : $"{Counts.Number(channels)} channels");
             }
 
             if (track.SamplingFrequency is { } rate)

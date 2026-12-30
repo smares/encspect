@@ -31,7 +31,7 @@ internal static class FormatChunk
     {
         string name = format.CodingName ?? "unlisted coding";
         string bits = format.Bits > 0 ? $", {Counts.Of(format.AudioBits, "bit", "bits")}" : string.Empty;
-        return $"{name}, {Counts.Of(format.Channels, "channel", "channels")}, {format.SampleRate} Hz{bits}";
+        return $"{name}, {Counts.Of(format.Channels, "channel", "channels")}, {Counts.Number(format.SampleRate)} Hz{bits}";
     }
 
     private static WaveFormat ReadFormat(State s, Fields f, Node chunk, long length)

@@ -155,7 +155,7 @@ internal static class Metadata
 
         if (info.MinFrameSize != 0 && info.MaxFrameSize != 0 && info.MinFrameSize > info.MaxFrameSize)
         {
-            Invalid("frame sizes", $"states a minimum frame size ({info.MinFrameSize} bytes) above the maximum ({info.MaxFrameSize} bytes)");
+            Invalid("frame sizes", $"states a minimum frame size ({Counts.Number(info.MinFrameSize)} bytes) above the maximum ({Counts.Number(info.MaxFrameSize)} bytes)");
         }
 
         if (info.SampleRate == 0)

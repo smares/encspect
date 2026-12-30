@@ -297,7 +297,7 @@ public sealed class ApeTagParser : ITagParser
             {
                 Report(Severity.Info, "ape.items-limited", () => _itemsRef, (count, _) => count == 1
                     ? $"1 item is checked and counted but not listed: the first {Counts.Number(MaxItemNodes)} items are listed and the others only while their bytes fit in {MaxKeptBytes >> 20} MiB (text values of up to {Counts.Number(MaxKeptValueBytes)} bytes), and duplicate keys among items that are not listed are not looked for."
-                    : $"{count} items are checked and counted but not listed: the first {Counts.Number(MaxItemNodes)} items are listed and the others only while their bytes fit in {MaxKeptBytes >> 20} MiB (text values of up to {Counts.Number(MaxKeptValueBytes)} bytes), and duplicate keys among items that are not listed are not looked for.");
+                    : $"{Counts.Number(count)} items are checked and counted but not listed: the first {Counts.Number(MaxItemNodes)} items are listed and the others only while their bytes fit in {MaxKeptBytes >> 20} MiB (text values of up to {Counts.Number(MaxKeptValueBytes)} bytes), and duplicate keys among items that are not listed are not looked for.");
                 _aggregated["ape.items-limited"].Count = (int)Math.Min(int.MaxValue, notListed);
             }
 
@@ -479,13 +479,13 @@ public sealed class ApeTagParser : ITagParser
                 {
                     Report(Severity.Warning, "ape.v1-flags", flagsOrItem, (count, examples) => count == 1
                         ? $"Item \"{key}\" sets flags 0x{flags:X8}; APEv1 writers must leave them zero, so readers that apply the APEv2 flags misread the item."
-                        : $"{count} items set flags; APEv1 writers must leave them zero, so readers that apply the APEv2 flags misread them. The first is \"{key}\" with 0x{flags:X8}.{examples}", key);
+                        : $"{Counts.Number(count)} items set flags; APEv1 writers must leave them zero, so readers that apply the APEv2 flags misread them. The first is \"{key}\" with 0x{flags:X8}.{examples}", key);
                 }
                 else if (!IsV1 && (flags & UndefinedItemFlags) != 0)
                 {
                     Report(Severity.Warning, "ape.item-flags-unknown", flagsOrItem, (count, examples) => count == 1
                         ? $"Item \"{key}\" sets undefined flag bits 0x{flags & UndefinedItemFlags:X8}."
-                        : $"{count} items set undefined flag bits. The first is \"{key}\" with 0x{flags & UndefinedItemFlags:X8}.{examples}", key);
+                        : $"{Counts.Number(count)} items set undefined flag bits. The first is \"{key}\" with 0x{flags & UndefinedItemFlags:X8}.{examples}", key);
                 }
 
                 // Duplicates are looked for among the listed items' keys, so the set stays bounded.
@@ -493,7 +493,7 @@ public sealed class ApeTagParser : ITagParser
                 {
                     Report(Severity.Warning, "ape.duplicate-key", itemNode, (count, examples) => count == 1
                         ? $"The key \"{key}\" appears more than once; keys are case-insensitive and must be unique."
-                        : $"{count} items repeat a key; keys are case-insensitive and must be unique. The first is \"{key}\".{examples}", key);
+                        : $"{Counts.Number(count)} items repeat a key; keys are case-insensitive and must be unique. The first is \"{key}\".{examples}", key);
                 }
 
                 // "APE Tags Item Key are case sensitive", so "Tag" is allowed and only "TAG" is not.
@@ -501,14 +501,14 @@ public sealed class ApeTagParser : ITagParser
                 {
                     Report(Severity.Warning, "ape.key-forbidden", itemNode, (count, examples) => count == 1
                         ? $"The key \"{key}\" is not allowed by the APEv2 specification."
-                        : $"{count} items have a key the APEv2 specification does not allow. The first is \"{key}\".{examples}", key);
+                        : $"{Counts.Number(count)} items have a key the APEv2 specification does not allow. The first is \"{key}\".{examples}", key);
                 }
 
                 if (type == 3)
                 {
                     Report(Severity.Warning, "ape.item-type-reserved", itemNode, (count, examples) => count == 1
                         ? $"Item \"{key}\" uses the reserved item type 3."
-                        : $"{count} items use the reserved item type 3. The first is \"{key}\".{examples}", key);
+                        : $"{Counts.Number(count)} items use the reserved item type 3. The first is \"{key}\".{examples}", key);
                 }
 
                 // "APE tag items should be sorted ascending by size ... This is not a must, but
@@ -525,7 +525,7 @@ public sealed class ApeTagParser : ITagParser
                 _read++;
             }
 
-            return pos == end ? null : $"The {anchorName} lists {anchor.ItemCount} item(s), which end at 0x{pos:X}, {Counts.Of(end - pos, "byte", "bytes")} before the end of the items.";
+            return pos == end ? null : $"The {anchorName} lists {Counts.Number(anchor.ItemCount)} item(s), which end at 0x{pos:X}, {Counts.Of(end - pos, "byte", "bytes")} before the end of the items.";
         }
 
         // The record of an item past the first MaxItemNodes, with the bytes it is built from in the store: the fixed part, the key and
@@ -666,7 +666,7 @@ public sealed class ApeTagParser : ITagParser
             {
                 Report(Severity.Warning, "ape.text-not-utf8", itemNode, (count, examples) => count == 1
                     ? $"Item \"{key}\" holds text that is not valid UTF-8, which APEv2 requires; the invalid bytes are shown as U+FFFD."
-                    : $"{count} items hold text that is not valid UTF-8, which APEv2 requires; the invalid bytes are shown as U+FFFD. The first is \"{key}\".{examples}", key);
+                    : $"{Counts.Number(count)} items hold text that is not valid UTF-8, which APEv2 requires; the invalid bytes are shown as U+FFFD. The first is \"{key}\".{examples}", key);
             }
         }
 

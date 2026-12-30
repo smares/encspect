@@ -184,7 +184,7 @@ public sealed partial class OpusParser
             }
 
             Node sizes = Add(node, "Packet Sizes", _wholePackets == 0 ? "none whole" : _sizesDiffer
-                ? $"{_smallest} to {_largest} bytes, {DecimalRounding.Round(_bytes / (double)_wholePackets, 1).ToString("F1", CultureInfo.InvariantCulture)} on average"
+                ? $"{Counts.Number(_smallest)} to {Counts.Number(_largest)} bytes, {DecimalRounding.Round(_bytes / (double)_wholePackets, 1).ToString("F1", CultureInfo.InvariantCulture)} on average"
                 : $"all {Count(_smallest, "byte", "bytes")}, as CBR encoding writes them", _sizesDiffer ? Explain.PacketSizes : Explain.PacketSizesConstant, Topics.BitrateModes);
 
             if (_frames > 0)

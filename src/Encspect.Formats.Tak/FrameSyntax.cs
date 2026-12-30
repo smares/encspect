@@ -148,7 +148,7 @@ internal sealed class FrameSyntax
 
         if (info.BitsPerSample is not (8 or 16 or 24))
         {
-            return $"the stream info states {info.BitsPerSample} bits per sample; the decoder takes 8, 16 and 24";
+            return $"the stream info states {Counts.Number(info.BitsPerSample)} bits per sample; the decoder takes 8, 16 and 24";
         }
 
         int limit = info.Codec == 2 ? 2 : 6;
@@ -280,7 +280,7 @@ internal sealed class FrameSyntax
             entries = (int)bits.Read(4) + 1;
             if (entries > _channels)
             {
-                throw new InvalidDataException($"The channel table has {entries} entries for {Counts.Of(_channels, "channel", "channels")}");
+                throw new InvalidDataException($"The channel table has {Counts.Number(entries)} entries for {Counts.Of(_channels, "channel", "channels")}");
             }
 
             for (int i = 0; i < entries; i++)
@@ -428,14 +428,14 @@ internal sealed class FrameSyntax
         {
             if (boundaries[i] <= boundaries[i - 1])
             {
-                throw new InvalidDataException($"A subframe of a channel has {(boundaries[i] - boundaries[i - 1]) * _unit} samples, and at least 1 is needed");
+                throw new InvalidDataException($"A subframe of a channel has {Counts.Number((boundaries[i] - boundaries[i - 1]) * _unit)} samples, and at least 1 is needed");
             }
         }
 
         int rest = n - 1 - (boundaries[count - 1] * _unit);
         if (rest < 1)
         {
-            throw new InvalidDataException($"The last subframe of a channel has {rest} samples, and at least 1 is needed");
+            throw new InvalidDataException($"The last subframe of a channel has {Counts.Number(rest)} samples, and at least 1 is needed");
         }
 
         int position = 1;
@@ -472,14 +472,14 @@ internal sealed class FrameSyntax
         {
             if (order > previousLength)
             {
-                throw new InvalidDataException($"A subframe continues from {order} values, but the one before it has {previousLength}");
+                throw new InvalidDataException($"A subframe continues from {Counts.Number(order)} values, but the one before it has {previousLength}");
             }
         }
         else
         {
             if (order > length)
             {
-                throw new InvalidDataException($"A subframe of {length} values has a filter of order {order}");
+                throw new InvalidDataException($"A subframe of {Counts.Number(length)} values has a filter of order {order}");
             }
 
             record.WarmOrder = (int)bits.Read(2);

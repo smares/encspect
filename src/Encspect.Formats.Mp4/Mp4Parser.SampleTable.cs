@@ -60,7 +60,7 @@ public sealed partial class Mp4Parser
         if (read != count && !HasHiddenChild(node) && !state.Findings.IsDetaching)
         {
             state.Findings.AddNow(Severity.Warning, "mp4.sample-description-count",
-                $"The stsd box at 0x{node.Offset:X} declares {count} sample descriptions and holds {read}.", node);
+                $"The stsd box at 0x{node.Offset:X} declares {Counts.Number(count)} sample descriptions and holds {read}.", node);
         }
     }
 
@@ -492,7 +492,7 @@ public sealed partial class Mp4Parser
         uint available = (uint)Math.Min(count, room);
         if (available < count)
         {
-            state.Findings.AddNow(Severity.Warning, "mp4.entries-exceed-box", $"The stz2 box at 0x{node.Offset:X} declares {count} sample sizes, but holds room for {available}.", node);
+            state.Findings.AddNow(Severity.Warning, "mp4.entries-exceed-box", $"The stz2 box at 0x{node.Offset:X} declares {Counts.Number(count)} sample sizes, but holds room for {available}.", node);
         }
 
         byte[] data = f.TakeBytes(((long)available * field) + 7 >> 3);
@@ -573,7 +573,7 @@ public sealed partial class Mp4Parser
         {
             if (numbers[i] <= numbers[i - 1])
             {
-                state.Findings.AddNow(Severity.Warning, "mp4.sync-samples-unordered", $"The stss box at 0x{node.Offset:X} lists sample numbers that do not increase (sample {numbers[i]} after {numbers[i - 1]}); ISO/IEC 14496-12 8.6.2 lists them in increasing order.", node);
+                state.Findings.AddNow(Severity.Warning, "mp4.sync-samples-unordered", $"The stss box at 0x{node.Offset:X} lists sample numbers that do not increase (sample {Counts.Number(numbers[i])} after {numbers[i - 1]}); ISO/IEC 14496-12 8.6.2 lists them in increasing order.", node);
                 break;
             }
         }

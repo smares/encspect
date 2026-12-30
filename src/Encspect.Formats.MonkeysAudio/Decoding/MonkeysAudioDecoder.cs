@@ -94,17 +94,17 @@ public sealed class MonkeysAudioDecoder : IDecoder
 
         if (header.BitsPerSample is not (8 or 16 or 24 or 32))
         {
-            throw new InvalidDataException($"The header states {header.BitsPerSample} bits per sample; the decoder writes 8, 16, 24 or 32");
+            throw new InvalidDataException($"The header states {Counts.Number(header.BitsPerSample)} bits per sample; the decoder writes 8, 16, 24 or 32");
         }
 
         if (header.Channels is < 1 or > ApeHeader.MaximumChannels)
         {
-            throw new InvalidDataException($"The header states {header.Channels} channels; the decoder takes 1 to 32");
+            throw new InvalidDataException($"The header states {Counts.Number(header.Channels)} channels; the decoder takes 1 to 32");
         }
 
         if (header.BlocksPerFrame == 0 || header.BlocksPerFrame > header.MaximumBlocksPerFrame)
         {
-            throw new InvalidDataException($"The header states {header.BlocksPerFrame} samples in a frame; the decoder takes 1 to {header.MaximumBlocksPerFrame}");
+            throw new InvalidDataException($"The header states {Counts.Number(header.BlocksPerFrame)} samples in a frame; the decoder takes 1 to {header.MaximumBlocksPerFrame}");
         }
 
         return new FrameDecoder(context, header, dataStart, _maxHeldSamples);
@@ -138,7 +138,7 @@ public sealed class MonkeysAudioDecoder : IDecoder
 
         if (header.Channels is not (1 or 2))
         {
-            throw new InvalidDataException($"The header states {header.Channels} channels; the SDK's decoder of versions before 3.93 decodes samples for one or two channels only, so the audio is not decoded");
+            throw new InvalidDataException($"The header states {Counts.Number(header.Channels)} channels; the SDK's decoder of versions before 3.93 decodes samples for one or two channels only, so the audio is not decoded");
         }
 
         if (version >= 3900 && !header.HasStoredCrc)

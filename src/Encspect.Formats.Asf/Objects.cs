@@ -872,7 +872,7 @@ public sealed partial class AsfParser
                 ushort length = c.Word("Command Name Length", Explain.CommandNameLength, v => NodeValue.Integer(v, "characters", "character"));
                 string name = c.Unicode("Command Name", length * 2L, Explain.CommandName);
                 string typeName = typeIndex < types.Count ? types[typeIndex] : "?";
-                var shown = new Node("Command", at, f.Position - at, $"{typeName}: {name} at {time} ms") { Description = Explain.Command };
+                var shown = new Node("Command", at, f.Position - at, $"{typeName}: {name} at {Counts.Number(time)} ms") { Description = Explain.Command };
                 foreach (Node child in entry.Children)
                 {
                     shown.Add(child);

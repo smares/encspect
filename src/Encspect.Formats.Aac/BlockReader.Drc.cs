@@ -272,7 +272,7 @@ internal sealed partial class BlockReader
     // fine_grain_timecode (C.4.2.14): two flag bits, then three bits of seconds, five of video frames and six of 1/64 of a frame.
     private static string FineTimecode(int value) => (value >> 14) != 2
         ? "not set"
-        : $"+{(value >> 11) & 7} s, frame {(value >> 6) & 31}, {value & 63}/64";
+        : $"+{(value >> 11) & 7} s, frame {Counts.Number((value >> 6) & 31)}, {value & 63}/64";
 
     // extension_payload of EXT_UNI_DRC (Table 4.59): uniDrc() (ISO/IEC 23003-4:2025 Table 54). A configuration in it is the one later gains are read with. Where the unit's bytes are not
     // contiguous in the file the bytes are shown as they were.

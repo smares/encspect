@@ -54,7 +54,7 @@ internal static class Codecs
 
         if ((channels ?? 1) is 0 or > PcmCoding.MaxChannels)
         {
-            why = $"states {channels} channels, where 1 to {PcmCoding.MaxChannels} are read as samples";
+            why = $"states {Counts.Number(channels.GetValueOrDefault())} channels, where 1 to {PcmCoding.MaxChannels} are read as samples";
             return null;
         }
 
@@ -74,7 +74,7 @@ internal static class Codecs
     {
         if (format.Channels > PcmCoding.MaxChannels)
         {
-            why = $"states {format.Channels} channels in its WAVEFORMATEX, where 1 to {PcmCoding.MaxChannels} are read as samples";
+            why = $"states {Counts.Number(format.Channels)} channels in its WAVEFORMATEX, where 1 to {PcmCoding.MaxChannels} are read as samples";
             return null;
         }
 

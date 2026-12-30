@@ -164,7 +164,7 @@ internal sealed partial class UnitSyntax
     }
 
     private NodeValue Summary(CoreHeader header) =>
-        $"{Tables.ArrangementShort(header.Amode)}{(header.Lff > 0 && header.Lff < 3 ? " + LFE" : string.Empty)}, {header.SampleRate} Hz";
+        $"{Tables.ArrangementShort(header.Amode)}{(header.Lff > 0 && header.Lff < 3 ? " + LFE" : string.Empty)}, {Counts.Number(header.SampleRate)} Hz";
 
     private void ReadSync(int baseBit, bool inSubstream)
     {
@@ -233,7 +233,7 @@ internal sealed partial class UnitSyntax
             Report(Issue.RateCode, "Bit Rate", start, _pos, rateCode switch
             {
                 Tables.RateVariable => "30, which FFmpeg and libdca read as a variable rate",
-                _ => $"{rateCode}, which FFmpeg and libdca read as {Tables.DecodersRateKbps(rateCode)} kbit/s",
+                _ => $"{rateCode}, which FFmpeg and libdca read as {Counts.Number(Tables.DecodersRateKbps(rateCode))} kbit/s",
             });
         }
 

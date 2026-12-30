@@ -1021,7 +1021,7 @@ internal sealed partial class BlockReader
             n?.Add(maxSfbNode!);
             if (ics.MaxSfb > ics.Bands)
             {
-                throw new BlockError("aac.max-sfb-too-large", $"gives max_sfb {ics.MaxSfb}, more than the {ics.Bands} scalefactor bands of its window at {_setup.SampleRate} Hz", maxSfbNode);
+                throw new BlockError("aac.max-sfb-too-large", $"gives max_sfb {ics.MaxSfb}, more than the {ics.Bands} scalefactor bands of its window at {Counts.Number(_setup.SampleRate)} Hz", maxSfbNode);
             }
 
             ics.Groups = 1;
@@ -1094,7 +1094,7 @@ internal sealed partial class BlockReader
             n?.Add(maxSfbNode!);
             if (ics.MaxSfb > ics.Bands)
             {
-                throw new BlockError("aac.max-sfb-too-large", $"gives max_sfb {ics.MaxSfb}, more than the {ics.Bands} scalefactor bands of its window at {_setup.SampleRate} Hz", maxSfbNode);
+                throw new BlockError("aac.max-sfb-too-large", $"gives max_sfb {ics.MaxSfb}, more than the {ics.Bands} scalefactor bands of its window at {Counts.Number(_setup.SampleRate)} Hz", maxSfbNode);
             }
 
             ics.Groups = 1;
@@ -1501,7 +1501,7 @@ internal sealed partial class BlockReader
                     {
                         bits.Skip(order * coefficientBits);
                     }
-                    Field(filter, "Coefficients", coefficientsStart, bits.Original, n is null ? null : $"{order} of {Counts.Of(coefficientBits, "bit", "bits")}", Explain.TnsCoefficients);
+                    Field(filter, "Coefficients", coefficientsStart, bits.Original, n is null ? null : $"{Counts.Number(order)} of {Counts.Of(coefficientBits, "bit", "bits")}", Explain.TnsCoefficients);
                 }
 
                 if (order == 0 && _store is not null && ics.Slot >= 0)

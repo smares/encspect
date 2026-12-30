@@ -176,7 +176,7 @@ internal sealed class Mp3HdReader(TagPayload payload, ParseContext context)
 
         if (width is < 1 or > MaxSizeWidth)
         {
-            context.AddFinding(Severity.Warning, "mp3hd.header-invalid", $"The mp3HD header gives its integers a width of {width} bytes, which the format does not have (1 to {MaxSizeWidth}).", fields[^1]);
+            context.AddFinding(Severity.Warning, "mp3hd.header-invalid", $"The mp3HD header gives its integers a width of {Counts.Number(width)} bytes, which the format does not have (1 to {MaxSizeWidth}).", fields[^1]);
             return false;
         }
 

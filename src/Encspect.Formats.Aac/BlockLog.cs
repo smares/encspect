@@ -393,18 +393,18 @@ internal sealed class BlockLog
 
         if (config.ObjectType == 39 && config.LdMps is null && tally.LdMpsPayloadBlocks > 0)
         {
-            findings.AddNow(Severity.Warning, "aac.ld-mps-missing", $"{tally.LdMpsPayloadBlocks} of {tally.Blocks} raw data blocks carry low-delay MPEG Surround data, but {where} holds no LDSpatialSpecificConfig to read it with.", node);
+            findings.AddNow(Severity.Warning, "aac.ld-mps-missing", $"{Counts.Number(tally.LdMpsPayloadBlocks)} of {Counts.Number(tally.Blocks)} raw data blocks carry low-delay MPEG Surround data, but {where} holds no LDSpatialSpecificConfig to read it with.", node);
         }
         else if (config.ObjectType == 39 && config.LdMps is not null && tally.LdMpsPayloadBlocks == 0 && tally.Blocks > tally.DamagedBlocks)
         {
-            findings.AddNow(Severity.Warning, "aac.ld-mps-missing", $"{where} configures low-delay MPEG Surround, but none of the {tally.Blocks} raw data blocks carries its data.", node);
+            findings.AddNow(Severity.Warning, "aac.ld-mps-missing", $"{where} configures low-delay MPEG Surround, but none of the {Counts.Number(tally.Blocks)} raw data blocks carries its data.", node);
         }
 
         if (config.Ps != false && config.Channels is > 1 && (config.Ps == true || tally.PsEvidenceBlocks > 0))
         {
             string signaled = config.Ps == true ? $"{where} signals PS" : string.Empty;
             string found = tally.PsEvidenceBlocks > 0
-                ? $"{(signaled.Length > 0 ? ", and " : string.Empty)}{tally.PsEvidenceBlocks} of {tally.EvidenceBlocks} raw data blocks carry the parametric stereo extension's ID"
+                ? $"{(signaled.Length > 0 ? ", and " : string.Empty)}{Counts.Number(tally.PsEvidenceBlocks)} of {Counts.Number(tally.EvidenceBlocks)} raw data blocks carry the parametric stereo extension's ID"
                 : string.Empty;
             findings.AddNow(Severity.Warning, "aac.ps-without-mono-core",
                 $"{signaled}{found}, but the core has {config.Channels} channels; parametric stereo applies only to a core of one channel (ISO/IEC 14496-3 1.5.2.3), so the report shows the stream without it.", node);
@@ -415,7 +415,7 @@ internal sealed class BlockLog
             if (config.Sbr == true && !config.IsUsac && !AacTables.IsErrorResilient(config.ObjectType) && tally.Elements[0] + tally.Elements[1] > 0)
             {
                 findings.AddNow(Severity.Info, "aac.sbr-signaled-without-payload",
-                    $"{where} signals SBR, but none of the {tally.Blocks} raw data blocks holds an SBR payload, which 4.5.2.8.2.2 puts after each single channel and channel pair element; the decoder withholds every block rather than play the core alone.", node);
+                    $"{where} signals SBR, but none of the {Counts.Number(tally.Blocks)} raw data blocks holds an SBR payload, which 4.5.2.8.2.2 puts after each single channel and channel pair element; the decoder withholds every block rather than play the core alone.", node);
             }
 
             return;
@@ -424,21 +424,21 @@ internal sealed class BlockLog
         if (config.Sbr == false && config.IsSbrRefused)
         {
             findings.AddNow(Severity.Warning, "aac.sbr-data-unused",
-                $"{tally.SbrBlocks} of {tally.Blocks} raw data blocks hold SBR data, which is not used: the configuration signals SBR with an extension rate below the core's, and the stream is read as AAC at the core rate.", node);
+                $"{Counts.Number(tally.SbrBlocks)} of {Counts.Number(tally.Blocks)} raw data blocks hold SBR data, which is not used: the configuration signals SBR with an extension rate below the core's, and the stream is read as AAC at the core rate.", node);
             return;
         }
 
         if (config.Sbr == false)
         {
             findings.AddNow(Severity.Warning, "aac.sbr-signaled-absent",
-                $"{where} signals SBR absent, but {tally.SbrBlocks} of {tally.Blocks} raw data blocks hold SBR data; ffmpeg's decoder ignores it, other decoders may apply it.", node);
+                $"{where} signals SBR absent, but {Counts.Number(tally.SbrBlocks)} of {Counts.Number(tally.Blocks)} raw data blocks hold SBR data; ffmpeg's decoder ignores it, other decoders may apply it.", node);
             return;
         }
 
         if (config.Ps == false && config.Sbr == true && tally.PsBlocks > 0)
         {
             findings.AddNow(Severity.Warning, "aac.ps-signaled-absent",
-                $"{where} signals PS absent, but {tally.PsBlocks} of {tally.Blocks} raw data blocks carry the parametric stereo extension; ffmpeg's decoder warns and ignores it, as the report does.", node);
+                $"{where} signals PS absent, but {Counts.Number(tally.PsBlocks)} of {Counts.Number(tally.Blocks)} raw data blocks carry the parametric stereo extension; ffmpeg's decoder warns and ignores it, as the report does.", node);
         }
 
         // Where the header's rate contradicts the blocks (aac.header-rate-not-core) the figures these rest on are not the audio's.
@@ -447,11 +447,11 @@ internal sealed class BlockLog
             return;
         }
 
-        string units = $"{tally.SbrEvidenceBlocks} of {tally.EvidenceBlocks} raw data blocks";
+        string units = $"{Counts.Number(tally.SbrEvidenceBlocks)} of {Counts.Number(tally.EvidenceBlocks)} raw data blocks";
         if (config.Sbr is null && tally.IsSbrInconsistent)
         {
             findings.AddNow(Severity.Warning, "aac.sbr-inconsistent",
-                $"The first raw data block that is read to its end {(tally.FirstBlockHasSbr ? "holds SBR data" : "holds none")}, which decides the stream as {(tally.FirstBlockHasSbr ? "HE-AAC" : "plain")} as FFmpeg 6.1.1 does, but {units} hold SBR data; the first block that disagrees is raw data block {tally.FirstDisagreeingBlock + 1}.", node);
+                $"The first raw data block that is read to its end {(tally.FirstBlockHasSbr ? "holds SBR data" : "holds none")}, which decides the stream as {(tally.FirstBlockHasSbr ? "HE-AAC" : "plain")} as FFmpeg 6.1.1 does, but {units} hold SBR data; the first block that disagrees is raw data block {Counts.Number(tally.FirstDisagreeingBlock + 1)}.", node);
         }
 
         if (config.IsSbrImplicit)
@@ -459,14 +459,14 @@ internal sealed class BlockLog
             string codec = config.HasPs ? "HE-AAC v2" : "HE-AAC";
             string ps = config.HasPs ? $", and {tally.PsEvidenceBlocks} carry the parametric stereo extension" : string.Empty;
             findings.AddNow(Severity.Info, "aac.implicit-sbr",
-                $"{(where == "ADTS" ? "ADTS cannot signal SBR or PS explicitly" : $"{where} signals no SBR")}, but {units} hold SBR data{ps}: the stream is {codec}, signaled only implicitly, with an output rate of {config.OutputSampleRate} Hz. "
-                + (config.CoreSampleRate > 24000 ? $"the faad CLI doubles only a core rate of up to 24 kHz, so it plays this one at {config.CoreSampleRate} Hz. " : string.Empty)
-                + $"Decoders without SBR play the {AacTables.ObjectTypeName(config.ObjectType)} core at {config.CoreSampleRate} Hz.", node);
+                $"{(where == "ADTS" ? "ADTS cannot signal SBR or PS explicitly" : $"{where} signals no SBR")}, but {units} hold SBR data{ps}: the stream is {codec}, signaled only implicitly, with an output rate of {Counts.Number(config.OutputSampleRate)} Hz. "
+                + (config.CoreSampleRate > 24000 ? $"the faad CLI doubles only a core rate of up to 24 kHz, so it plays this one at {Counts.Number(config.CoreSampleRate)} Hz. " : string.Empty)
+                + $"Decoders without SBR play the {AacTables.ObjectTypeName(config.ObjectType)} core at {Counts.Number(config.CoreSampleRate)} Hz.", node);
         }
         else if (config.IsPsImplicit)
         {
             findings.AddNow(Severity.Info, "aac.implicit-ps",
-                $"{where} signals SBR but nothing about PS, and {tally.PsEvidenceBlocks} of {tally.EvidenceBlocks} raw data blocks carry the parametric stereo extension: the stream is HE-AAC v2, "
+                $"{where} signals SBR but nothing about PS, and {Counts.Number(tally.PsEvidenceBlocks)} of {Counts.Number(tally.EvidenceBlocks)} raw data blocks carry the parametric stereo extension: the stream is HE-AAC v2, "
                 + "with PS signaled only implicitly. Decoders without PS play the mono downmix.", node);
         }
         else if (config.Sbr is null && tally.SbrEvidenceBlocks > 0)

@@ -108,7 +108,7 @@ internal static class LosslessReport
         {
             if (tally.Sizes[k] > 0)
             {
-                sizeNode.Add($"{p.FrameLength >> k} samples", parent.Offset, parent.Length,
+                sizeNode.Add($"{Counts.Number(p.FrameLength >> k)} samples", parent.Offset, parent.Length,
                     NodeValue.Text(WmaText.Share(tally.Sizes[k], tally.Subframes, "subframe", "subframes")), ProExplain.StatSubframeSize);
             }
         }

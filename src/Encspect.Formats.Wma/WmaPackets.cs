@@ -384,7 +384,7 @@ internal sealed class WmaPacketReader
             _findings.Add(Severity.Warning, "wma.packet-short", () => PacketNode(index), count =>
                 count == 1
                     ? $"A unit of the stream's data holds fewer bytes than the block alignment of {p.BlockAlignment}, which a decoder rejects ({ShortRejectedBy}); the first is at 0x{WmaText.Hex(firstOffset)}."
-                    : $"{count} units of the stream's data hold fewer bytes than the block alignment of {p.BlockAlignment}, which a decoder rejects ({ShortRejectedBy}); the first is at 0x{WmaText.Hex(firstOffset)}.");
+                    : $"{Counts.Number(count)} units of the stream's data hold fewer bytes than the block alignment of {p.BlockAlignment}, which a decoder rejects ({ShortRejectedBy}); the first is at 0x{WmaText.Hex(firstOffset)}.");
             if (_isLossless)
             {
                 FlushRunAtLoss();
@@ -411,8 +411,8 @@ internal sealed class WmaPacketReader
             LongPackets++;
             _findings.Add(Severity.Info, "wma.packet-long", () => PacketNode(index), count =>
                 count == 1
-                    ? $"A media object holds more bytes than the block alignment of {p.BlockAlignment}; a decoder reads them as further packets of {p.BlockAlignment} bytes, which this parser does not."
-                    : $"{count} media objects hold more bytes than the block alignment of {p.BlockAlignment}; a decoder reads them as further packets of {p.BlockAlignment} bytes, which this parser does not.");
+                    ? $"A media object holds more bytes than the block alignment of {p.BlockAlignment}; a decoder reads them as further packets of {Counts.Number(p.BlockAlignment)} bytes, which this parser does not."
+                    : $"{count} media objects hold more bytes than the block alignment of {p.BlockAlignment}; a decoder reads them as further packets of {Counts.Number(p.BlockAlignment)} bytes, which this parser does not.");
         }
 
         if (_isLossless && packetBits < p.HeaderBits)
@@ -432,7 +432,7 @@ internal sealed class WmaPacketReader
             _findings.Add(Severity.Warning, "wma.packet-overread", () => PacketNode(index), count =>
                 count == 1
                     ? $"A unit of the stream's data holds fewer bits than the {p.HeaderBits} of a packet's header; a decoder reads past its end and counts a loss ({DecoderFile}). It is at 0x{WmaText.Hex(overreadOffset)}."
-                    : $"{count} units of the stream's data hold fewer bits than the {p.HeaderBits} of a packet's header; a decoder reads past their ends and counts a loss ({DecoderFile}). The first is at 0x{WmaText.Hex(overreadOffset)}.");
+                    : $"{Counts.Number(count)} units of the stream's data hold fewer bits than the {p.HeaderBits} of a packet's header; a decoder reads past their ends and counts a loss ({DecoderFile}). The first is at 0x{WmaText.Hex(overreadOffset)}.");
             MarkLoss();
             return;
         }
@@ -493,7 +493,7 @@ internal sealed class WmaPacketReader
             _findings.Add(Severity.Warning, "wma.packet-sequence", () => PacketNode(index), n =>
                 n == 1
                     ? $"A packet's sequence number does not follow the packet before ({found} for {expected}); a decoder takes packets to be lost and drops {Crossing}."
-                    : $"{n} packets' sequence numbers do not follow the packet before (the first is {found} for {expected}); a decoder takes packets to be lost and drops {Crossing}.");
+                    : $"{Counts.Number(n)} packets' sequence numbers do not follow the packet before (the first is {found} for {expected}); a decoder takes packets to be lost and drops {Crossing}.");
         }
 
         if (isGap && !isSequenceGap)
@@ -536,7 +536,7 @@ internal sealed class WmaPacketReader
             _findings.Add(Severity.Info, "wma.lossless-spliced", () => PacketNode(index), n =>
                 n == 1
                     ? "A packet sets the spliced bit of its header, which a decoder does not support (it asks for a sample file); Encspect reads the packet as it does the others."
-                    : $"{n} packets set the spliced bit of their headers, which a decoder does not support (it asks for a sample file); Encspect reads them as it does the others.");
+                    : $"{Counts.Number(n)} packets set the spliced bit of their headers, which a decoder does not support (it asks for a sample file); Encspect reads them as it does the others.");
         }
 
         Data.Packets.Add(record);
@@ -1189,7 +1189,7 @@ internal sealed class WmaPacketReader
             _findings.Add(Severity.Info, isStuffing ? "wma.frame-stuffing" : "wma.frame-filler", () => NodeOfFrame(frame), n =>
                 n == 1
                     ? $"A frame that starts in a packet says that no frame follows it and is followed by {Counts.Bits(before)}, {kind}, up to the place the next packet's count of bits that finish the frame before gives; a decoder skips them."
-                    : $"{n} frames that start in packets say that no frame follows them and are followed by {kind} up to the place the next packet's count of bits that finish the frame before gives (the first {Counts.Bits(before)}); a decoder skips them.");
+                    : $"{Counts.Number(n)} frames that start in packets say that no frame follows them and are followed by {kind} up to the place the next packet's count of bits that finish the frame before gives (the first {Counts.Bits(before)}); a decoder skips them.");
         }
 
         if (!isFlush && isOk && gap > 0 && !isGapUnread)
@@ -1199,7 +1199,7 @@ internal sealed class WmaPacketReader
             _findings.Add(Severity.Warning, "wma.frame-boundary", () => NodeOfFrame(frame), n =>
                 n == 1
                     ? $"A frame that starts in a packet says that no frame follows it, but {Counts.Bits(before)} lie between its end and the place the next packet's count of bits that finish the frame before gives. A decoder reads the bits left after the first frame of a packet's frames as further frames, whatever its trailer bit says, and leaves those after a later frame unread."
-                    : $"{n} packets have frames that say that no frame follows them, but bits lie between their ends and the place the next packet's count of bits that finish the frame before gives (the first {Counts.Bits(before)}). A decoder reads the bits left after the first frame of a packet's frames as further frames, whatever its trailer bit says, and leaves those after a later frame unread.");
+                    : $"{Counts.Number(n)} packets have frames that say that no frame follows them, but bits lie between their ends and the place the next packet's count of bits that finish the frame before gives (the first {Counts.Bits(before)}). A decoder reads the bits left after the first frame of a packet's frames as further frames, whatever its trailer bit says, and leaves those after a later frame unread.");
         }
 
         if (isOk && isTrailerSet && position >= total)
@@ -1208,7 +1208,7 @@ internal sealed class WmaPacketReader
             _findings.Add(Severity.Info, "wma.trailer-without-frame", () => NodeOfFrame(frame), n =>
                 n == 1
                     ? "A frame says that another frame follows it in its packet, but no bits are left for one; a decoder reads nothing there."
-                    : $"{n} frames say that another frame follows them in their packets, but no bits are left for one; a decoder reads nothing there.");
+                    : $"{Counts.Number(n)} frames say that another frame follows them in their packets, but no bits are left for one; a decoder reads nothing there.");
         }
 
         FramePart owner = parts[0];
@@ -1281,7 +1281,7 @@ internal sealed class WmaPacketReader
         _findings.Add(Severity.Warning, "wma.run-too-long", () => PacketNode(packet), n =>
             n == 1
                 ? $"The bits a decoder keeps for the frames that start in a packet, with the bits that finish the last of them, do not fit its buffer of {Counts.Bytes(limit)} ({DecoderFile}); it drops them and the frames in them. Encspect does not walk those frames."
-                : $"The bits a decoder keeps for the frames that start in {n} packets, with the bits that finish the last of them, do not fit its buffer of {Counts.Bytes(limit)} ({DecoderFile}); it drops them and the frames in them. Encspect does not walk those frames.");
+                : $"The bits a decoder keeps for the frames that start in {Counts.Number(n)} packets, with the bits that finish the last of them, do not fit its buffer of {Counts.Bytes(limit)} ({DecoderFile}); it drops them and the frames in them. Encspect does not walk those frames.");
     }
 
     // Throws the saved run away because of a loss. Its frames start at a declared start (the packet's header points to the first, each further one
@@ -1563,7 +1563,7 @@ internal sealed class WmaPacketReader
             _findings.Add(Severity.Warning, "wma.lossless-subframe-not-read", () => isRecorded ? FrameNode(index) : FramesListNode(), count =>
                 count == 1
                     ? $"A frame has a lossless subframe in a form that Encspect does not read (other than 16-bit stereo without an extended header, or with another head), or the frame is damaged; Encspect drops it and the frame that crosses into the next packet. It is at 0x{WmaText.Hex(offset)}."
-                    : $"{count} frames have a lossless subframe in a form that Encspect does not read (other than 16-bit stereo without an extended header, or with another head), or are damaged; Encspect drops each and the frame that crosses into the next packet. The first is at 0x{WmaText.Hex(offset)}.");
+                    : $"{Counts.Number(count)} frames have a lossless subframe in a form that Encspect does not read (other than 16-bit stereo without an extended header, or with another head), or are damaged; Encspect drops each and the frame that crosses into the next packet. The first is at 0x{WmaText.Hex(offset)}.");
         }
         else if (!result.IsValid)
         {
@@ -1572,7 +1572,7 @@ internal sealed class WmaPacketReader
             _findings.Add(Severity.Warning, "wma.frame-invalid", () => isRecorded ? FrameNode(index) : FramesListNode(), count =>
                 count == 1
                     ? $"A frame is invalid: {_reason(fault)}; {DroppedFor(fault)}. The first is at 0x{WmaText.Hex(offset)}."
-                    : $"{count} frames are invalid: {_reason(fault)}; {DroppedFor(fault)}. The first is at 0x{WmaText.Hex(offset)}.");
+                    : $"{Counts.Number(count)} frames are invalid: {_reason(fault)}; {DroppedFor(fault)}. The first is at 0x{WmaText.Hex(offset)}.");
         }
         else
         {

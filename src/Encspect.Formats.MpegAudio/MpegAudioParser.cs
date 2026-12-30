@@ -412,7 +412,7 @@ public sealed partial class MpegAudioParser : IFormatParser, ICodecParser
                         int to = freeLength;
                         node ??= new Node("Frame", at, Math.Min(header.FrameLength(freeLength), frameLimit - at), header.Summary) { Kind = NodeKind.Frame };
                         findings.Add(Severity.Warning, "mpeg-audio.free-format-length-changed", node, count =>
-                            $"The free-format frame length changes {Times(count)}, first from {from} to {to} bytes plus padding at {findings.At(at)}; ISO/IEC 11172-3 requires a fixed bitrate.");
+                            $"The free-format frame length changes {Times(count)}, first from {Counts.Number(from)} to {Counts.Number(to)} bytes plus padding at {findings.At(at)}; ISO/IEC 11172-3 requires a fixed bitrate.");
                     }
 
                     bool isInDoubt = hasDoubtfulEnd;
@@ -553,7 +553,7 @@ public sealed partial class MpegAudioParser : IFormatParser, ICodecParser
         findings.Add(Severity.Info, "mpeg-audio.stream-changed", node, count =>
             count == 1
                 ? $"The stream changes from {from.StreamName} to {to.StreamName} at {findings.At(node.Offset)}."
-                : $"The stream changes {count} times, first from {from.StreamName} to {to.StreamName} at {findings.At(node.Offset)}.");
+                : $"The stream changes {Counts.Number(count)} times, first from {from.StreamName} to {to.StreamName} at {findings.At(node.Offset)}.");
     }
 
     // Records bytes that are no frame, from gapStart to gapEnd of the region that ends at end.
@@ -568,7 +568,7 @@ public sealed partial class MpegAudioParser : IFormatParser, ICodecParser
         if (lostRecordBytes > 0)
         {
             string what = length == lostRecordBytes ? "record"
-                : length % lostRecordBytes == 0 ? $"{length / lostRecordBytes} records"
+                : length % lostRecordBytes == 0 ? $"{Counts.Number(length / lostRecordBytes)} records"
                 : Counts.Of(length, "byte", "bytes");
             findings.AddNow(Severity.Warning, "dcc-studio.records-lost", $"No frame can be read in the first {what} of the file: {(length == lostRecordBytes ? "its" : "their")} audio is lost.", GapNode(gap, state.Build.Stretches));
         }
@@ -787,7 +787,7 @@ public sealed partial class MpegAudioParser : IFormatParser, ICodecParser
         if (!header.IsLayer2BitrateModeAllowed)
         {
             findings.Add(Severity.Warning, "mpeg-audio.bitrate-mode-not-allowed", FindingNode(frame), count =>
-                $"{Frames(count, "combines", "combine")} Layer II at {header.Bitrate} kbps with {header.ChannelMode}, which ISO/IEC 11172-3 does not allow, the first at {findings.At(position)}.");
+                $"{Frames(count, "combines", "combine")} Layer II at {Counts.Number(header.Bitrate)} kbps with {header.ChannelMode}, which ISO/IEC 11172-3 does not allow, the first at {findings.At(position)}.");
         }
 
         if (stored >= 0)
@@ -802,7 +802,7 @@ public sealed partial class MpegAudioParser : IFormatParser, ICodecParser
         if (available < length && isCut)
         {
             findings.Add(Severity.Warning, "mpeg-audio.frame-cut", FindingNode(frame), count =>
-                $"{Frames(count, "ends", "end")} where the next frame starts, before the length {(count == 1 ? "its" : "their")} header gives: the frame was cut or its header is damaged. The first at {findings.At(position)} has {available} of its {length} bytes.");
+                $"{Frames(count, "ends", "end")} where the next frame starts, before the length {(count == 1 ? "its" : "their")} header gives: the frame was cut or its header is damaged. The first at {findings.At(position)} has {available} of its {Counts.Number(length)} bytes.");
         }
         else if (available < length)
         {
@@ -1644,7 +1644,7 @@ public sealed partial class MpegAudioParser : IFormatParser, ICodecParser
                 {
                     int part2 = info.Part2Bits(gr, ch);
                     yield return ("mpeg-audio.scalefactors-exceed-granule", Field("Part 2 and 3 Length", g.Part23Length), count =>
-                        $"{Frames(count, "has", "have")} scalefactors longer than part2_3_length, the first {part2} of {Counts.Of(g.Part23Length.Value, "bit", "bits")} at {At(map, position)}.");
+                        $"{Frames(count, "has", "have")} scalefactors longer than part2_3_length, the first {Counts.Number(part2)} of {Counts.Of(g.Part23Length.Value, "bit", "bits")} at {At(map, position)}.");
                 }
 
                 if ((problems & GranuleProblems.ScfsiWithShortBlocks) != 0)

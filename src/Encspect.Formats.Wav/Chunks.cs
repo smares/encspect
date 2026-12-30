@@ -301,7 +301,7 @@ internal static class Chunks
             int reservedBytes = version switch { 0 => 254, 1 => 190, _ => 180 };
             int stated = version;
             s.Findings.Add(Severity.Info, "wav.bext-reserved-not-zero", used, _ =>
-                $"The {reservedBytes} bytes of a version {stated} bext chunk that are reserved for extension should be zero (EBU Tech 3285, section 1.1 and the Reserved field), but not all are.");
+                $"The {Counts.Number(reservedBytes)} bytes of a version {stated} bext chunk that are reserved for extension should be zero (EBU Tech 3285, section 1.1 and the Reserved field), but not all are.");
         }
 
         if (version > 2)

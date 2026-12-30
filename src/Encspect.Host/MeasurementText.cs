@@ -320,7 +320,7 @@ public static class MeasurementText
             return;
         }
 
-        string what = levels.ClippingBitsInUse is { } inUse && inUse != levels.BitsPerSample ? (isFloat ? $"at the extremes of the {inUse}-bit grid" : $"at the extremes of the {inUse} bits in use") : isFloat ? "at or beyond full scale" : "at full scale";
+        string what = levels.ClippingBitsInUse is { } inUse && inUse != levels.BitsPerSample ? (isFloat ? $"at the extremes of the {inUse}-bit grid" : $"at the extremes of the {Counts.Number(inUse)} bits in use") : isFloat ? "at or beyond full scale" : "at full scale";
         string clipping = stream.ClippingRuns == 0
             ? "none"
             : $"{Counts.Of(stream.ClippingRuns, "run", "runs")} of {MeasurementLimits.MinimumClippingRun} or more samples {what}, {Counts.Of(stream.ClippedSamples, "sample", "samples")}, the longest {Counts.Number(stream.LongestClippingRun)}{PerChannel(names, channels.Select(c => Counts.Of(c.ClippingRuns, "run", "runs")))}";
@@ -712,7 +712,7 @@ public static class MeasurementText
             ? $"{threshold} or more from {Counts.Number(coherence.FromFrequency)} to {Hertz(coherence.ToFrequency)}, in {Counts.Number(coherence.FramesShowing)} of {Counts.Number(coherence.FramesWithSignal)} frames with signal"
             : coherence.Reason switch
             {
-                CoherenceReason.TooFewFrames => $"none found (fewer than {MeasurementLimits.MinimumCoherenceFrames} frames)",
+                CoherenceReason.TooFewFrames => $"none found (fewer than {Counts.Number(MeasurementLimits.MinimumCoherenceFrames)} frames)",
                 CoherenceReason.TooShort => "none found (no band of 1 kHz in the range)",
                 CoherenceReason.ReachesStart => $"none found ({threshold} or more at every frequency from 0 Hz)",
                 _ => $"none found (the top band reads {Percent(coherence.TopBandTenths)})",
@@ -761,10 +761,10 @@ public static class MeasurementText
 
         return figures.Reason switch
         {
-            ReplicatedBandsReason.TooFewFrames => $"none found (fewer than {MeasurementLimits.MinimumReplicatedBandsFrames} frames used)",
+            ReplicatedBandsReason.TooFewFrames => $"none found (fewer than {Counts.Number(MeasurementLimits.MinimumReplicatedBandsFrames)} frames used)",
             ReplicatedBandsReason.TooShort => "none found (no band with an offset of at least its width in the range)",
-            ReplicatedBandsReason.NoSignal => $"none found (no band has signal in {MeasurementLimits.MinimumReplicatedBandsFrames} frames)",
-            ReplicatedBandsReason.Steady => $"none found (no band changes in {MeasurementLimits.MinimumReplicatedBandsFrames} frames: the signal is steady)",
+            ReplicatedBandsReason.NoSignal => $"none found (no band has signal in {Counts.Number(MeasurementLimits.MinimumReplicatedBandsFrames)} frames)",
+            ReplicatedBandsReason.Steady => $"none found (no band changes in {Counts.Number(MeasurementLimits.MinimumReplicatedBandsFrames)} frames: the signal is steady)",
             ReplicatedBandsReason.NotAtTop => $"none found (from {Counts.Number(figures.Stretches[^1].FromFrequency)} to {Hertz(figures.Stretches[^1].ToFrequency)}, below the top of the content)",
             _ => figures.IsTopBandPeriodic ? "none found (the top band is periodic)" : $"none found (the top band matches in {Percent(figures.TopBandShareTenths)} of the frames with signal)",
         };

@@ -21,7 +21,7 @@ public sealed class WavPackDecoder : IDecoder
 
         if (context.Setup.Channels > 4096)
         {
-            throw new InvalidDataException($"The stream has {context.Setup.Channels} channels; WavPack allows 4096");
+            throw new InvalidDataException($"The stream has {Counts.Number(context.Setup.Channels)} channels; WavPack allows 4096");
         }
 
         // The block libwavpack opens the file with: whatever it refuses to open a file for, the stream cannot be decoded.

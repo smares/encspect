@@ -120,7 +120,7 @@ internal sealed class VoiceParameters
 
         if (rate >= 226_719)
         {
-            return Failed("wma.voice-sample-rate", $"The sample rate is {rate} Hz; FFmpeg's decoder rejects rates of 226719 Hz and more", flags);
+            return Failed("wma.voice-sample-rate", $"The sample rate is {Counts.Number(rate)} Hz; FFmpeg's decoder rejects rates of 226719 Hz and more", flags);
         }
 
         long r = rate;
@@ -129,19 +129,19 @@ internal sealed class VoiceParameters
         int range = maxPitch - minPitch;
         if (range <= 0)
         {
-            return Failed("wma.voice-sample-rate", $"The sample rate of {rate} Hz gives a pitch range of {Counts.Of(range, "sample", "samples")}; FFmpeg's decoder rejects it (Invalid pitch range)", flags);
+            return Failed("wma.voice-sample-rate", $"The sample rate of {Counts.Number(rate)} Hz gives a pitch range of {Counts.Of(range, "sample", "samples")}; FFmpeg's decoder rejects it (Invalid pitch range)", flags);
         }
 
         if (minPitch < 1 || maxPitch + 8 > 416)
         {
-            return Failed("wma.voice-sample-rate", $"The sample rate of {rate} Hz is below 322 Hz or above 22,097 Hz, which FFmpeg's decoder rejects (Unsupported samplerate)", flags);
+            return Failed("wma.voice-sample-rate", $"The sample rate of {Counts.Number(rate)} Hz is below 322 Hz or above 22,097 Hz, which FFmpeg's decoder rejects (Unsupported samplerate)", flags);
         }
 
         int half = 16 * ((range / 8) / 16);
         if (half <= 0)
         {
             return Failed("wma.voice-sample-rate",
-                $"The sample rate of {rate} Hz gives a delta pitch range of {half}; FFmpeg's decoder rejects it (Invalid delta pitch hrange), and so accepts only 7,990 to 22,097 Hz", flags);
+                $"The sample rate of {Counts.Number(rate)} Hz gives a delta pitch range of {half}; FFmpeg's decoder rejects it (Invalid delta pitch hrange), and so accepts only 7,990 to 22,097 Hz", flags);
         }
 
         int anchor1 = 25 * range / 64;

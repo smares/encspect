@@ -329,7 +329,7 @@ internal sealed class Layer3SideInfo
         _ => Explain.BlockReserved,
     };
 
-    private static string Number(int value) => value.ToString(CultureInfo.InvariantCulture);
+    private static string Number(int value) => Counts.Number(value);
 
     private static string List(BitField[] fields) => string.Join(", ", fields.Select(f => Number(f.Value)));
 }

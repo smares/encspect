@@ -225,5 +225,5 @@ internal static class Summary
         return result;
     }
 
-    public static string Number(long value) => value.ToString(CultureInfo.InvariantCulture);
+    public static string Number(long value) => Counts.Number(value);
 }

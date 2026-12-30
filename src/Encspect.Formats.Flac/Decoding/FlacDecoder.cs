@@ -26,7 +26,7 @@ public sealed class FlacDecoder : IDecoder
 
         if (context.Setup.BitsPerSample < 4)
         {
-            throw new InvalidDataException($"The stream has {context.Setup.BitsPerSample} bits per sample; the specification allows 4 to 32");
+            throw new InvalidDataException($"The stream has {Counts.Number(context.Setup.BitsPerSample)} bits per sample; the specification allows 4 to 32");
         }
 
         StreamInfoBlock? info = configuration is null ? null : StreamInfoBlock.Parse(configuration.Span);

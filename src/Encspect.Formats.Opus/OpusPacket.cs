@@ -58,7 +58,7 @@ internal static class Toc
     // The audio bandwidth each name stands for in whole hertz (RFC 6716, table 1), as the coded bandwidth figures of other formats are.
     public static readonly int[] BandwidthHertz = [4000, 6000, 8000, 12000, 20000];
 
-    public static string FrameDuration(int samples) => samples == 120 ? "2.5 ms" : $"{samples / 48} ms";
+    public static string FrameDuration(int samples) => samples == 120 ? "2.5 ms" : $"{Counts.Number(samples / 48)} ms";
 
     public static string Describe(byte toc) =>
         $"{ModeNames[Mode(toc)]}, {BandwidthNames[Bandwidth(toc)].ToLowerInvariant()}, {FrameDuration(FrameSamples(toc))}";
@@ -125,7 +125,7 @@ internal static class Framing
 {
     public const int MaxFrameLength = 1275;
 
-    private static string Bytes(long count) => count == 1 ? "1 byte" : $"{count} bytes";
+    private static string Bytes(long count) => count == 1 ? "1 byte" : $"{Counts.Number(count)} bytes";
 
     // Reads the part at the start of data and adds its frame lengths to frames. The part takes
     // its record's Length bytes: all of data unless it is self-delimited.

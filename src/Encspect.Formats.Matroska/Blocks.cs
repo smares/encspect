@@ -28,7 +28,7 @@ internal sealed partial class FileReader
         {
             block.Status = BlockStatus.TooLarge;
             _findings.Add(Severity.Info, "matroska.block-too-large", () => new Node(name, element.Offset, end - element.Offset), n =>
-                $"{(n == 1 ? "A block holds" : $"{n} blocks hold")} more than the {MaxBlock >> 20} MiB the analysis reads from one block (the frames of an uncompressed video track can be larger); the first is the {name} at 0x{element.Offset:X} with {Bytes(dataLength)}. Its frames are not read.");
+                $"{(n == 1 ? "A block holds" : $"{Counts.Number(n)} blocks hold")} more than the {MaxBlock >> 20} MiB the analysis reads from one block (the frames of an uncompressed video track can be larger); the first is the {name} at 0x{element.Offset:X} with {Bytes(dataLength)}. Its frames are not read.");
             return AddBlock(records, block, name, cluster.Timestamp);
         }
 
@@ -44,7 +44,7 @@ internal sealed partial class FileReader
             block.Track = trackLength != 0 && headCount >= trackLength ? TrackNumberOf(head[..trackLength]) : 0;
             block.FramesDelta = element.Length + (int)dataLength;
             _findings.Add(Severity.Warning, "matroska.block-short", () => new Node(name, element.Offset, end - element.Offset), n =>
-                $"{(n == 1 ? "A block is" : $"{n} blocks are")} too short for the track number, timestamp and flags a block starts with (RFC 9559, section 10.1); the first is the {name} at 0x{element.Offset:X} with {Bytes(dataLength)}. No frame is read from {(n == 1 ? "it" : "them")}.");
+                $"{(n == 1 ? "A block is" : $"{Counts.Number(n)} blocks are")} too short for the track number, timestamp and flags a block starts with (RFC 9559, section 10.1); the first is the {name} at 0x{element.Offset:X} with {Bytes(dataLength)}. No frame is read from {(n == 1 ? "it" : "them")}.");
             return AddBlock(records, block, name, cluster.Timestamp);
         }
 
@@ -75,7 +75,7 @@ internal sealed partial class FileReader
 
             block.Status = BlockStatus.LaceInvalid;
             _findings.Add(Severity.Warning, "matroska.lacing-invalid", () => new Node(name, element.Offset, end - element.Offset), n =>
-                $"{(n == 1 ? "A block's" : $"{n} blocks'")} lacing header does not add up (RFC 9559, section 10.3); the first, the {name} at 0x{element.Offset:X} with {LacingName(lacing)} lacing, {why}. Its frames are not read.");
+                $"{(n == 1 ? "A block's" : $"{Counts.Number(n)} blocks'")} lacing header does not add up (RFC 9559, section 10.3); the first, the {name} at 0x{element.Offset:X} with {LacingName(lacing)} lacing, {why}. Its frames are not read.");
             return AddBlock(records, block, name, cluster.Timestamp);
         }
 
@@ -91,7 +91,7 @@ internal sealed partial class FileReader
         {
             block.Status = BlockStatus.LaceSingle;
             _findings.Add(Severity.Warning, "matroska.lacing-single", () => new Node(name, element.Offset, end - element.Offset), n =>
-                $"{(n == 1 ? "A block uses" : $"{n} blocks use")} lacing to store a single frame, which RFC 9559 forbids (section 10.3); the first is the {name} at 0x{element.Offset:X}.");
+                $"{(n == 1 ? "A block uses" : $"{Counts.Number(n)} blocks use")} lacing to store a single frame, which RFC 9559 forbids (section 10.3); the first is the {name} at 0x{element.Offset:X}.");
         }
         else if (lacing != Lacing.FixedSize)
         {

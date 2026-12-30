@@ -296,7 +296,7 @@ internal static partial class LevelGuess
             : $"The highest linear predictor order is {highestOrder}; {Counts.Number(lpc)} of {Counts.Number(s.Subframes)} subframes {(lpc == 1 ? "is a linear predictor" : "are linear predictors")}.");
         if (isFfmpeg && lpc > 0)
         {
-            evidence.Add($"Every linear predictor has a coefficient precision of {FfmpegPrecision} bits, the precision every FFmpeg release run wrote in every level fixture of Encspect's tests."
+            evidence.Add($"Every linear predictor has a coefficient precision of {Counts.Number(FfmpegPrecision)} bits, the precision every FFmpeg release run wrote in every level fixture of Encspect's tests."
                 + (info.BitsPerSample > 16 ? " At more than 16 bits per sample libFLAC also writes it, so here only the block size tells the two encoders apart." : string.Empty));
         }
 

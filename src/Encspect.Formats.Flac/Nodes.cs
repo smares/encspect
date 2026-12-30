@@ -124,7 +124,7 @@ internal static class Nodes
     {
         0 => "mono",
         1 => "stereo",
-        < 8 => $"{code + 1} channels",
+        < 8 => $"{Counts.Number(code + 1)} channels",
         8 => "left/side stereo",
         9 => "side/right stereo",
         10 => "mid/side stereo",

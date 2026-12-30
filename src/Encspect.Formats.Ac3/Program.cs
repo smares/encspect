@@ -552,7 +552,7 @@ internal sealed class Program(Ac3Analysis.ProgramKey key, int firstFrame)
 
         if (!key.IsEac3 && _nominal.Count > 0)
         {
-            Add("Nominal Bitrate", _nominal.Count == 1 ? NodeValue.Integer(_nominal.First(), "kbps") : string.Join(", ", _nominal.Order().Select(n => $"{n} kbps")),
+            Add("Nominal Bitrate", _nominal.Count == 1 ? NodeValue.Integer(_nominal.First(), "kbps") : string.Join(", ", _nominal.Order().Select(n => $"{Counts.Number(n)} kbps")),
                 Explain.StatNominalBitrate, Topics.BitrateModes);
         }
 
@@ -595,7 +595,7 @@ internal sealed class Program(Ac3Analysis.ProgramKey key, int firstFrame)
                 if (Recorder.FirstExtension is { } extension)
                 {
                     int copyStart = Recorder.ExtensionHertz(extension.CopyStart), begin = Recorder.ExtensionHertz(extension.Begin), end = Recorder.ExtensionHertz(extension.End);
-                    range = Add("Replicated Range", string.Create(CultureInfo.InvariantCulture, $"{begin} to {end} Hz"), Explain.StatReplicatedRange, Topics.ReplicatedBands);
+                    range = Add("Replicated Range", string.Create(CultureInfo.InvariantCulture, $"{Counts.Number(begin)} to {Counts.Number(end)} Hz"), Explain.StatReplicatedRange, Topics.ReplicatedBands);
                     range.Add(cover("Source Start", NodeValue.Integer(copyStart, "Hz"), NodeKind.Detail, Explain.StatSourceStart, null));
                 }
             }

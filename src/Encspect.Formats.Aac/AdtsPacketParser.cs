@@ -68,7 +68,7 @@ public sealed class AdtsPacketParser : ICodecParser
     }
 
     private static string Invalid(int count) =>
-        $"{(count == 1 ? "A packet does" : $"{count} packets do")} not start with a valid ADTS header of the stream (the fixed header fields of the first frame), and {(count == 1 ? "is" : "are")} not read.";
+        $"{(count == 1 ? "A packet does" : $"{Counts.Number(count)} packets do")} not start with a valid ADTS header of the stream (the fixed header fields of the first frame), and {(count == 1 ? "is" : "are")} not read.";
 
     // The raw_data_block of an ADTS frame, or null for a frame that is not read.
     private static MappedBytes? Strip(MappedBytes packet, AdtsHeader stream, FindingCollector findings, Node parent)

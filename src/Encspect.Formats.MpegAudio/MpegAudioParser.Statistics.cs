@@ -502,5 +502,5 @@ public sealed partial class MpegAudioParser
 
     private static string FramesText(int count) => count == 1 ? "1 frame" : $"{Number(count)} frames";
 
-    private static string Number(long value) => value.ToString(CultureInfo.InvariantCulture);
+    private static string Number(long value) => Counts.Number(value);
 }

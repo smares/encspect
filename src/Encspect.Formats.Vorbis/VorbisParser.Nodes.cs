@@ -20,7 +20,7 @@ public sealed partial class VorbisParser
 
     private static string Summary(Records records, PacketRecord packet)
     {
-        string bytes = packet.Length == 1 ? "1 byte" : $"{packet.Length} bytes";
+        string bytes = packet.Length == 1 ? "1 byte" : $"{Counts.Number(packet.Length)} bytes";
         return (packet.Flags & PacketFlags.NoBlock) switch
         {
             PacketFlags.Empty => "empty",

@@ -739,7 +739,7 @@ internal sealed partial class FrameSyntax
             bool blkid = _blocks == 6 || Flag("IsFirstBlockOfAc3Frame", Explain.Blkid);
             if (blkid)
             {
-                F("AC-3 Frame Size Code", 6, Explain.ConvertedFrmsizecod, v => $"{v} ({(v < 38 ? $"{Tables.NominalBitrates[v >> 1]} kbps" : "invalid")})");
+                F("AC-3 Frame Size Code", 6, Explain.ConvertedFrmsizecod, v => $"{v} ({(v < 38 ? $"{Counts.Number(Tables.NominalBitrates[v >> 1])} kbps" : "invalid")})");
             }
         }
 
@@ -1115,7 +1115,7 @@ internal sealed partial class FrameSyntax
     private static NodeValue SampleRateCode(int value) => value < 3 ? NodeValue.Integer(SyncFrame.Rates[value], "Hz") : "3 (reserved)";
 
     private static NodeValue FrameSize(int value, int fscod) =>
-        value < 38 && fscod < 3 ? $"{value} ({Tables.NominalBitrates[value >> 1]} kbps, {Counts.Of(SyncFrame.WordsOf(fscod, value) * 2, "byte", "bytes")})" : $"{value} (invalid)";
+        value < 38 && fscod < 3 ? $"{value} ({Counts.Number(Tables.NominalBitrates[value >> 1])} kbps, {Counts.Of(SyncFrame.WordsOf(fscod, value) * 2, "byte", "bytes")})" : $"{value} (invalid)";
 
     private static NodeValue ExponentStrategyText(int value) => Ac3Names.ExponentStrategy(value);
 

@@ -935,7 +935,7 @@ public sealed partial class OpusParser
                 long stated = trim;
                 _findings.Add(Severity.Warning, "opus.end-trimming-large", field, _ =>
                     $"The last granule position, {position} at 0x{field.Offset:X}, trims {Count(stated, "sample", "samples")} from the end, more than the {_lastPacketSamples} of the last packet, which RFC 7845 asks trimming not to exceed (section 4.4)."
-                    + (stated > kept ? $" The analyzer trims at most the {kept} samples of the packets it holds back." : ""));
+                    + (stated > kept ? $" The analyzer trims at most the {Counts.Number(kept)} samples of the packets it holds back." : ""));
             }
 
             return Math.Min(trim, kept);

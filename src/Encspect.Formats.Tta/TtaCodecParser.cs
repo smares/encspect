@@ -81,7 +81,7 @@ public sealed class TtaCodecParser : ICodecParser
             long expected = header.FrameCount;
             long found = state.Listed;
             state.Findings.Add(Severity.Warning, "tta.frame-count-differs", state.Stream, _ =>
-                $"The header's {Counts.Of(header.Samples, "sample", "samples")} at {header.SampleRate} Hz call for {Counts.Of(expected, "frame", "frames")}, but the container holds {found}.");
+                $"The header's {Counts.Of(header.Samples, "sample", "samples")} at {Counts.Number(header.SampleRate)} Hz call for {Counts.Of(expected, "frame", "frames")}, but the container holds {found}.");
         }
 
         if (start < 0)
@@ -108,7 +108,7 @@ public sealed class TtaCodecParser : ICodecParser
         {
             int stated = s.Channels;
             s.Findings.Add(Severity.Warning, "tta.channels-beyond-limit", () => s.Stream, _ =>
-                $"The container states {stated} channels for the track, more than the 65,535 a TTA stream can hold; the last frame's samples are not counted and the track is not decoded.");
+                $"The container states {Counts.Number(stated)} channels for the track, more than the 65,535 a TTA stream can hold; the last frame's samples are not counted and the track is not decoded.");
             return;
         }
 
@@ -144,7 +144,7 @@ public sealed class TtaCodecParser : ICodecParser
                     bool hasLength = s.ContainerSamples is not null;
                     Records records = s.Records;
                     s.Findings.Add(Severity.Info, "tta.last-frame-samples-ambiguous", () => index < Records.MaxEntries ? Nodes.Frame(records, index) : s.Stream, _ =>
-                        $"The codes of the last frame end in its last byte after any of {found.First} to {found.Last} samples, since codes of a bit fit the padding; the analyzer counts {chosen}, "
+                        $"The codes of the last frame end in its last byte after any of {Counts.Number(found.First)} to {Counts.Number(found.Last)} samples, since codes of a bit fit the padding; the analyzer counts {chosen}, "
                         + (hasLength ? "the nearest to what the container's length leaves." : "the fewest, as the container states no length."));
                 }
             }
@@ -206,8 +206,8 @@ public sealed class TtaCodecParser : ICodecParser
         }
 
         s.Findings.Add(Severity.Warning, "tta.configuration-differs", s.HeaderNode!, _ =>
-            $"The container states {format.SampleRate} Hz, {Counts.Of(format.Channels, "channel", "channels")} and {Counts.Of(format.BitsPerSample, "bit", "bits")} per sample for the track, but the TTA1 header it stores for it gives "
-            + $"{header.SampleRate} Hz, {Counts.Of(header.Channels, "channel", "channels")} and {Counts.Of(header.BitsPerSample, "bit", "bits")} per sample; the header's figures are used.");
+            $"The container states {Counts.Number(format.SampleRate)} Hz, {Counts.Of(format.Channels, "channel", "channels")} and {Counts.Of(format.BitsPerSample, "bit", "bits")} per sample for the track, but the TTA1 header it stores for it gives "
+            + $"{Counts.Number(header.SampleRate)} Hz, {Counts.Of(header.Channels, "channel", "channels")} and {Counts.Of(header.BitsPerSample, "bit", "bits")} per sample; the header's figures are used.");
     }
 
     private static Entry Add(State s, MappedBytes packet, int index)

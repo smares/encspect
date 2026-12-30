@@ -277,7 +277,7 @@ public sealed partial class AsfParser
             if (stream.SampleRate != 0 && format.SamplesPerSecond != 0 && stream.SampleRate != format.SamplesPerSecond && stream.CoreSampleRate != format.SamplesPerSecond)
             {
                 state.Findings.AddNow(Severity.Warning, "asf.sample-rate-differs",
-                    $"Stream {entry.Number} states a sampling rate of {format.SamplesPerSecond} Hz in its WAVEFORMATEX, but its {stream.Codec} frames are coded at {stream.SampleRate} Hz.", anchor);
+                    $"Stream {entry.Number} states a sampling rate of {Counts.Number(format.SamplesPerSecond)} Hz in its WAVEFORMATEX, but its {stream.Codec} frames are coded at {Counts.Number(stream.SampleRate)} Hz.", anchor);
             }
 
             if (stream.Channels != 0 && format.Channels != 0 && stream.Channels != format.Channels && stream.CoreChannels != format.Channels)

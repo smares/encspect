@@ -355,7 +355,7 @@ internal static partial class Summary
             {
                 statistics.Add(cover("Average Predictor Order", NodeValue.Decimal(s.LpcOrderTotal / (double)lpc, 1), Explain.StatAverageOrder, Topics.LinearPrediction));
                 orderNode = statistics.Add(cover("Highest Predictor Order", NodeValue.Integer(s.LpcOrderMax), Explain.StatHighestOrder, Topics.LinearPrediction));
-                precisionNode = statistics.Add(cover("Coefficient Precision", s.LpcPrecisionMin == s.LpcPrecisionMax ? NodeValue.Integer(s.LpcPrecisionMin, "bits") : $"{s.LpcPrecisionMin} to {s.LpcPrecisionMax} bits", Explain.StatPrecision, Topics.LinearPrediction));
+                precisionNode = statistics.Add(cover("Coefficient Precision", s.LpcPrecisionMin == s.LpcPrecisionMax ? NodeValue.Integer(s.LpcPrecisionMin, "bits") : $"{Counts.Number(s.LpcPrecisionMin)} to {Counts.Number(s.LpcPrecisionMax)} bits", Explain.StatPrecision, Topics.LinearPrediction));
             }
 
             wastedNode = statistics.Add(cover("Subframes with Wasted Bits", Share(s.WastedSubframes, s.Subframes), Explain.StatWasted, Topics.WastedBits));
@@ -464,5 +464,5 @@ internal static partial class Summary
 
     private static string Share(long count, long total) => $"{StreamFigures.Counted(count, "subframe", "subframes")} ({StreamFigures.Share(count, total)})";
 
-    public static string Number(long value) => value.ToString(CultureInfo.InvariantCulture);
+    public static string Number(long value) => Counts.Number(value);
 }

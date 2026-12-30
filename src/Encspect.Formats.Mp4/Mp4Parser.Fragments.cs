@@ -208,7 +208,7 @@ public sealed partial class Mp4Parser
         if (fragment.HeaderCount > 1)
         {
             state.Findings.Add(Severity.Warning, "mp4.fragment-two-headers", fragment.Node, count =>
-                $"{(count == 1 ? "A track fragment holds" : $"{count} track fragments hold")} more than one tfhd box, so whose samples its runs place is not known and they are not analyzed, first at 0x{fragment.Node.Offset:X}.");
+                $"{(count == 1 ? "A track fragment holds" : $"{Counts.Number(count)} track fragments hold")} more than one tfhd box, so whose samples its runs place is not known and they are not analyzed, first at 0x{fragment.Node.Offset:X}.");
             return;
         }
 
@@ -218,7 +218,7 @@ public sealed partial class Mp4Parser
             if (fragment.Runs.Count > 0)
             {
                 state.Findings.Add(Severity.Warning, "mp4.fragment-unknown-track", fragment.Node, count =>
-                    $"{(count == 1 ? "A track fragment refers" : $"{count} track fragments refer")} to track {fragment.TrackId}, which moov does not hold, first at 0x{fragment.Node.Offset:X}.");
+                    $"{(count == 1 ? "A track fragment refers" : $"{Counts.Number(count)} track fragments refer")} to track {fragment.TrackId}, which moov does not hold, first at 0x{fragment.Node.Offset:X}.");
             }
 
             return;
@@ -255,7 +255,7 @@ public sealed partial class Mp4Parser
                 if (position < 0 || position + size > fileEnd)
                 {
                     state.Findings.Add(Severity.Warning, "mp4.fragment-sample-outside-file", run, count =>
-                        $"{(count == 1 ? "A track run places samples" : $"{count} track runs place samples")} outside the file, first the run at 0x{run.Offset:X}; they are not analyzed.");
+                        $"{(count == 1 ? "A track run places samples" : $"{Counts.Number(count)} track runs place samples")} outside the file, first the run at 0x{run.Offset:X}; they are not analyzed.");
                     break;
                 }
 
@@ -277,7 +277,7 @@ public sealed partial class Mp4Parser
                     if (sizes is null && placed < count)
                     {
                         state.Findings.Add(Severity.Warning, "mp4.fragment-sample-outside-file", run, count =>
-                            $"{(count == 1 ? "A track run places samples" : $"{count} track runs place samples")} outside the file, first the run at 0x{run.Offset:X}; they are not analyzed.");
+                            $"{(count == 1 ? "A track run places samples" : $"{Counts.Number(count)} track runs place samples")} outside the file, first the run at 0x{run.Offset:X}; they are not analyzed.");
                         break;
                     }
 

@@ -202,7 +202,7 @@ public sealed partial class SpeexParser
             if (header.Rate <= 0)
             {
                 _findings.Add(Severity.Warning, "speex.rate-invalid", Field("Sample Rate"), _ =>
-                    $"The header gives a sample rate of {header.Rate} Hz, so the stream has no duration.");
+                    $"The header gives a sample rate of {Counts.Number(header.Rate)} Hz, so the stream has no duration.");
             }
 
             if (header.FramesPerPacket is < 1 or > 10)

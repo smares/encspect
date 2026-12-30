@@ -429,7 +429,7 @@ internal sealed class FrameDecoder : IFrameDecoder
         {
             string hashed = _configuration is null || StreamInfoBlock.IsMd5Unknown(_configuration.Span) ? "decoded, but not written or measured" : "decoded and in the MD5, but not written or measured";
             _context.AddFinding(Severity.Warning, "flac.layout-changed",
-                $"From the frame at 0x{first.Offset:X} on, {Counts.Of(_otherLayoutFrames, "frame has", "frames have")} another channel count or bit depth than the output's {Counts.Of(_context.Setup.Channels, "channel", "channels")} of {streamBits} bits: {Counts.Of(_otherLayoutSamples, "sample", "samples")} per channel {Counts.Agree(_otherLayoutSamples, "is", "are")} {hashed}.",
+                $"From the frame at 0x{first.Offset:X} on, {Counts.Of(_otherLayoutFrames, "frame has", "frames have")} another channel count or bit depth than the output's {Counts.Of(_context.Setup.Channels, "channel", "channels")} of {Counts.Number(streamBits)} bits: {Counts.Of(_otherLayoutSamples, "sample", "samples")} per channel {Counts.Agree(_otherLayoutSamples, "is", "are")} {hashed}.",
                 first);
         }
 

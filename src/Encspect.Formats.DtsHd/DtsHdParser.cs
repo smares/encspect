@@ -279,7 +279,7 @@ internal sealed class State(ParseContext context)
         foreach (string key in _order)
         {
             Aggregate found = _aggregated[key];
-            context.AddFinding(Severity.Warning, found.Code, found.Count == 1 ? found.Message : $"First case: {found.Message} ({found.Count} times in the file.)", found.Node, found.Count);
+            context.AddFinding(Severity.Warning, found.Code, found.Count == 1 ? found.Message : $"First case: {found.Message} ({Counts.Number(found.Count)} times in the file.)", found.Node, found.Count);
         }
 
         _order.Clear();

@@ -746,7 +746,7 @@ public sealed partial class GraphView
             }
             else
             {
-                parts.Add($"{map.KeyRange}, {direction} is higher, {map.ClassCount} values");
+                parts.Add($"{map.KeyRange}, {direction} is higher, {Counts.Number(map.ClassCount)} values");
             }
         }
 

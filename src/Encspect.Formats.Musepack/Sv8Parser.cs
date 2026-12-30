@@ -591,12 +591,12 @@ internal static class Sv8Parser
         if (code == "musepack.key-invalid")
         {
             state.Findings.Add(Severity.Warning, code, () => PacketShell(state, index), count =>
-                $"{(count == 1 ? "A packet's key" : $"{count} packets' keys")}, first {KeyText(packet.Key)} at 0x{packet.Offset:X}, hold characters outside A to Z, which the SV8 specification does not allow; libmpcdec stops decoding at such a key.");
+                $"{(count == 1 ? "A packet's key" : $"{Counts.Number(count)} packets' keys")}, first {KeyText(packet.Key)} at 0x{packet.Offset:X}, hold characters outside A to Z, which the SV8 specification does not allow; libmpcdec stops decoding at such a key.");
         }
         else
         {
             state.Findings.Add(Severity.Info, code, () => PacketShell(state, index), count =>
-                $"{(count == 1 ? "A packet has a key" : $"{count} packets have keys")} the SV8 specification does not reserve, first {KeyText(packet.Key)} at 0x{packet.Offset:X}; libmpcdec and ffmpeg skip packets they do not know.");
+                $"{(count == 1 ? "A packet has a key" : $"{Counts.Number(count)} packets have keys")} the SV8 specification does not reserve, first {KeyText(packet.Key)} at 0x{packet.Offset:X}; libmpcdec and ffmpeg skip packets they do not know.");
         }
     }
 
@@ -701,7 +701,7 @@ internal static class Sv8Parser
     {
         Packet packet = state.Packets[index];
         long frames = state.FramesIn(index);
-        return $"{frames} {(frames == 1 ? "frame" : "frames")}, {packet.Length} bytes";
+        return $"{frames} {(frames == 1 ? "frame" : "frames")}, {Counts.Number(packet.Length)} bytes";
     }
 
     private static Node PacketNode(State state, int index)
@@ -1258,8 +1258,8 @@ internal static class Sv8Parser
                 {
                     wrong++;
                     first ??= actual is { } offset
-                        ? $"entry {i} gives 0x{entries[i]:X} from the magic number, where audio packet {audio} starts at 0x{offset:X}"
-                        : $"entry {i} stands for audio packet {audio}, which the stream does not have";
+                        ? $"entry {Counts.Number(i)} gives 0x{entries[i]:X} from the magic number, where audio packet {Counts.Number(audio)} starts at 0x{offset:X}"
+                        : $"entry {Counts.Number(i)} stands for audio packet {Counts.Number(audio)}, which the stream does not have";
                 }
             }
 
@@ -1453,7 +1453,7 @@ internal static class Sv8Parser
         {
             Node packetNode = WithoutChildren(PacketNode(state, first.Index));
             state.Findings.AddNow(Severity.Warning, "musepack.packet-length-mismatch",
-                $"{(state.MismatchPackets == 1 ? "1 audio packet's" : $"{state.MismatchPackets} audio packets'")} frames break the syntax or take other bits than the packet's size states, first at frame {first.Frame} of the packet at 0x{packetNode.Offset:X}: libmpcdec stops decoding at the frame, and the analyzer counts it and the frames after it in the packet as lost.", packetNode);
+                $"{(state.MismatchPackets == 1 ? "1 audio packet's" : $"{state.MismatchPackets} audio packets'")} frames break the syntax or take other bits than the packet's size states, first at frame {Counts.Number(first.Frame)} of the packet at 0x{packetNode.Offset:X}: libmpcdec stops decoding at the frame, and the analyzer counts it and the frames after it in the packet as lost.", packetNode);
         }
 
         if (state.FirstMissing is { } missing)

@@ -818,7 +818,7 @@ internal sealed class Layer2Multichannel
     private static Node Span(string name, long fileOffset, int startBit, int endBit, NodeValue? value, string description, string? topic = null) =>
         Layer2AudioData.Span(name, fileOffset, startBit, endBit, value, description: description, topic: topic);
 
-    private static string Number(int value) => value.ToString(CultureInfo.InvariantCulture);
+    private static string Number(int value) => Counts.Number(value);
 
     private static NodeValue Integer(int value) => NodeValue.Integer(value);
 

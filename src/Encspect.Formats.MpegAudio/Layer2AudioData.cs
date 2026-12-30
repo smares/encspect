@@ -306,7 +306,7 @@ internal sealed class Layer2AudioData
         string? description = null, string? topic = null) =>
         Node.FromBits(name, frameOffset, startBit, endBit, value, kind, description, topic);
 
-    private static string Number(int value) => value.ToString(CultureInfo.InvariantCulture);
+    private static string Number(int value) => Counts.Number(value);
 
     private static IEnumerable<int[]> Repeat(int[] levels, int count) => Enumerable.Repeat(levels, count);
 }

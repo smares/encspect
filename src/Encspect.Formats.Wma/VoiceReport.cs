@@ -98,7 +98,7 @@ internal static class VoiceReport
         Add("Superframes with Residual LSPs", Share(t.WithResidualLsps, t.Superframes, "superframe", "superframes"), VoiceExplain.StatResidualLsps);
         Add("Superframes with Additional Data", NodeValue.Integer(t.WithAdditionalData), VoiceExplain.StatAdditionalData);
         Add("UsesPostfilter", NodeValue.Boolean(p.HasPostfilter), VoiceExplain.StatPostfilter, Topics.WmaVoiceSynthesis);
-        Add("Pitch Range", $"{p.MinPitch} to {p.MaxPitch - 1} samples", VoiceExplain.StatPitchRange);
+        Add("Pitch Range", $"{Counts.Number(p.MinPitch)} to {Counts.Number(p.MaxPitch - 1)} samples", VoiceExplain.StatPitchRange);
 
         if (t.LongestPitch > 0)
         {

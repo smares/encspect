@@ -671,7 +671,7 @@ internal sealed class Analysis
         {
             (int channels, int speakers, int spatial, int objects) = (meaning.Channels!.Value, meaning.SpeakerChannels!.Value, meaning.SpatialFormatChannels!.Value, meaning.DynamicObjects!.Value);
             Findings.Add(Severity.Warning, "truehd.sixteen-channel-invalid", () => Nodes.MajorSyncOf(records, index), count =>
-                $"The major sync at 0x{offset + 4:X} states {channels} channels for its 16-channel presentation, but its fields name {speakers} speaker, {spatial} Intermediate Spatial Format and {objects} dynamic object channels{At(count)}.", "count");
+                $"The major sync at 0x{offset + 4:X} states {Counts.Number(channels)} channels for its 16-channel presentation, but its fields name {speakers} speaker, {spatial} Intermediate Spatial Format and {objects} dynamic object channels{At(count)}.", "count");
         }
     }
 

@@ -905,7 +905,7 @@ internal sealed partial class FrameDecoder : IFrameDecoder
         if (slots != _channels)
         {
             _lostBefore = true;
-            throw new InvalidDataException($"the block holds {slots} channel {(slots == 1 ? "stream" : "streams")}, the stream {_channels}");
+            throw new InvalidDataException($"the block holds {Counts.Number(slots)} channel {(slots == 1 ? "stream" : "streams")}, the stream {_channels}");
         }
 
         for (int ch = 0; ch < _channels; ch++)

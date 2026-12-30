@@ -88,7 +88,7 @@ internal sealed class OldFrameDecoder : IFrameDecoder
         int blocks = frame.Samples;
         if (blocks < 1 || blocks > _header.BlocksPerFrame)
         {
-            throw new InvalidDataException($"The frame holds {blocks} samples; the decoder takes 1 to {_header.BlocksPerFrame} in a file of version {ApeHeader.VersionText(_version)}");
+            throw new InvalidDataException($"The frame holds {Counts.Number(blocks)} samples; the decoder takes 1 to {_header.BlocksPerFrame} in a file of version {ApeHeader.VersionText(_version)}");
         }
 
         int frameLength = frame.Bytes.Length;

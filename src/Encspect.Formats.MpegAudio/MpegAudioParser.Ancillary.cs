@@ -136,7 +136,7 @@ public sealed partial class MpegAudioParser
             Add(stream.ForeignPro, frames => $"{frames} mp3PRO data in a stream that is MP3+V; no known encoder writes both. {treatment}");
         }
 
-        string actual = $"this stream is {header.VersionName} Layer III at {header.SampleRate} Hz{(header.IsMono ? ", mono" : "")}. Nothing is decoded from them.";
+        string actual = $"this stream is {header.VersionName} Layer III at {Counts.Number(header.SampleRate)} Hz{(header.IsMono ? ", mono" : "")}. Nothing is decoded from them.";
         if (stream.StraySurround.Frames >= MinEnhancedSegments && (long)stream.StraySurround.Frames * MinVerifiedShare >= stream.Segments)
         {
             Add(stream.StraySurround, frames => $"{frames} MP3 Surround data, which belong to MPEG-1 Layer III at 44100 or 48000 Hz with two channels; {actual}");
@@ -213,7 +213,7 @@ public sealed partial class MpegAudioParser
                 PlusVScan plusV = stream.PlusV!;
                 node.Add("Mode", start, length, plusV.IsHalfRate ? "half-rate" : "full-rate", ExplainPlusV.Mode, Topics.Mp3V);
                 state.Findings.AddNow(Severity.Info, "mpeg-audio.mp3v",
-                    $"The stream is MP3+V: ancillary data carry PlusV blocks that describe the upper half of the spectrum. Decoders without PlusV play only the MP3 core at {header.SampleRate} Hz.", node);
+                    $"The stream is MP3+V: ancillary data carry PlusV blocks that describe the upper half of the spectrum. Decoders without PlusV play only the MP3 core at {Counts.Number(header.SampleRate)} Hz.", node);
             }
             else
             {
@@ -221,7 +221,7 @@ public sealed partial class MpegAudioParser
                     ? $"its ancillary data, {Counts.Of(stream.Bytes, "byte", "bytes")} with those of the frames that carry MP3+V data, carry its spectral band replication data"
                     : $"{Counts.Of(stream.Bytes, "byte", "bytes")} of ancillary data carry its spectral band replication data";
                 string message = name == "mp3PRO"
-                    ? $"The stream is mp3PRO: {carried}. Decoders without mp3PRO support play only the MP3 core at {header.SampleRate} Hz, without the high frequencies."
+                    ? $"The stream is mp3PRO: {carried}. Decoders without mp3PRO support play only the MP3 core at {Counts.Number(header.SampleRate)} Hz, without the high frequencies."
                     : $"The stream is MP3 Surround: its {Counts.Of(stream.Bytes, "byte", "bytes")} of ancillary data hold {Counts.Of(surround!.Verified + surround.Failed, "element", "elements")} of spatial data, {surround.Verified} of them with a CRC-12 that holds, from which an MP3 Surround decoder restores 5.1 channels. {(isDecodedAsSurround
                         ? "They are decoded and measured here; decoders without MP3 Surround support play only the stereo downmix."
                         : "Only the stereo downmix is decoded here, as decoders without MP3 Surround support play it.")}";
@@ -239,7 +239,7 @@ public sealed partial class MpegAudioParser
                     if (!isDecodedAsSurround && surround.HasDecodedRecord && state.Feed.IsWithinStreamLimit(surround.Records[0].Frame))
                     {
                         state.Findings.AddNow(Severity.Info, "mpeg-audio.mp3-surround-decoded-as-core",
-                            $"No MP3 Surround element can be applied within the first {DecodeFeed.HeldFrames} frames, where the decoder's channels are decided, so the stream is decoded as the stereo downmix, although elements that can be applied follow.", node);
+                            $"No MP3 Surround element can be applied within the first {Counts.Number(DecodeFeed.HeldFrames)} frames, where the decoder's channels are decided, so the stream is decoded as the stereo downmix, although elements that can be applied follow.", node);
                     }
 
                     ReportSurround(state, surround);

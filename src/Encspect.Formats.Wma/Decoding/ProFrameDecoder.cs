@@ -1537,7 +1537,7 @@ internal sealed class ProFrameDecoder : IFrameDecoder
 
         if (n < 3 || n > 6)
         {
-            throw new InvalidDataException($"a group of {n} channels with no matrix sent has no default matrix");
+            throw new InvalidDataException($"a group of {Counts.Number(n)} channels with no matrix sent has no default matrix");
         }
 
         int[] table = DefaultMatrices[n - 3];

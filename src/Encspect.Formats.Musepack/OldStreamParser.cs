@@ -157,7 +157,7 @@ internal static class OldStreamParser
 
             if (h.Bitrate != 0)
             {
-                reasons.Add($"have a constant bitrate ({h.Bitrate} kbps)");
+                reasons.Add($"have a constant bitrate ({Counts.Number(h.Bitrate)} kbps)");
             }
 
             if (h.IntensityStereo)
@@ -606,13 +606,13 @@ internal static class OldStreamParser
         if (firstOverrun is { } o)
         {
             state.Findings.AddNow(Severity.Warning, "musepack.band-header-overrun",
-                $"{(overruns == 1 ? "1 frame's" : $"{overruns} frames'")} subband resolutions run past the frame's length, first at 0x{FrameAt(o).Offset:X}: the frame is damaged.", FrameAt(o));
+                $"{(overruns == 1 ? "1 frame's" : $"{Counts.Number(overruns)} frames'")} subband resolutions run past the frame's length, first at 0x{FrameAt(o).Offset:X}: the frame is damaged.", FrameAt(o));
         }
 
         if (firstMismatch is { } m)
         {
             state.Findings.AddNow(Severity.Warning, "musepack.frame-length-mismatch",
-                $"{(mismatches == 1 ? "1 frame's" : $"{mismatches} frames'")} scalefactors and samples take other bits than the frame's length states, or break the syntax, first at 0x{FrameAt(m).Offset:X}: libmpcdec stops decoding at the frame, and the analyzer counts its samples as lost.", FrameAt(m));
+                $"{(mismatches == 1 ? "1 frame's" : $"{Counts.Number(mismatches)} frames'")} scalefactors and samples take other bits than the frame's length states, or break the syntax, first at 0x{FrameAt(m).Offset:X}: libmpcdec stops decoding at the frame, and the analyzer counts its samples as lost.", FrameAt(m));
         }
 
         Node header = state.Leading[0];
@@ -639,7 +639,7 @@ internal static class OldStreamParser
         if (final is { } f && state.FinalSamples > Sv7Parser.FrameSamples)
         {
             state.Findings.AddNow(Severity.Warning, "musepack.last-frame-samples-invalid",
-                $"The 11 bits after the last frame give {state.FinalSamples} samples, more than a frame's 1,152; libmpcdec 1.2.6 still decodes the frame, which adds {LastFrameOutput(state.FinalSamples.Value) - Sv7Parser.SynthesisDelay} samples to its output.",
+                $"The 11 bits after the last frame give {Counts.Number(state.FinalSamples.GetValueOrDefault())} samples, more than a frame's 1,152; libmpcdec 1.2.6 still decodes the frame, which adds {Counts.Number(LastFrameOutput(state.FinalSamples.Value) - Sv7Parser.SynthesisDelay)} samples to its output.",
                 FinalSamplesNode(state, f));
         }
 

@@ -18,7 +18,7 @@ internal static class ProReport
         var categories = new Category[System.Numerics.BitOperations.Log2((uint)(frameLength / minSubframe)) + 1];
         for (int k = 0; k < categories.Length; k++)
         {
-            categories[k] = new Category($"{frameLength >> k} samples", ProExplain.StatSubframeSize) { Topic = Topics.WmaSubframes };
+            categories[k] = new Category($"{Counts.Number(frameLength >> k)} samples", ProExplain.StatSubframeSize) { Topic = Topics.WmaSubframes };
         }
 
         return categories;
@@ -170,7 +170,7 @@ internal static class ProReport
         {
             if (tally.Sizes[k] > 0)
             {
-                sizeNode.Add($"{p.FrameLength >> k} samples", parent.Offset, parent.Length,
+                sizeNode.Add($"{Counts.Number(p.FrameLength >> k)} samples", parent.Offset, parent.Length,
                     NodeValue.Text(WmaText.Share(tally.Sizes[k], tally.Subframes, "subframe", "subframes")), ProExplain.StatSubframeSize);
             }
         }

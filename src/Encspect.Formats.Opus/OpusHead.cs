@@ -51,7 +51,7 @@ internal sealed record OpusHead(int Version, int Channels, int PreSkip, uint Inp
             BinaryPrimitives.ReadInt16LittleEndian(packet[16..]), family, streams, coupled, mapping, length);
     }
 
-    private static string Count(int bytes) => bytes == 1 ? "1 byte" : $"{bytes} bytes";
+    private static string Count(int bytes) => bytes == 1 ? "1 byte" : $"{Counts.Number(bytes)} bytes";
 
     // The bytes the header should hold for its family.
     public int ExpectedLength => Family == 0 ? MinimumLength : MinimumLength + 2 + (Family == 3 ? 2 * Channels * (Streams + Coupled) : Channels);

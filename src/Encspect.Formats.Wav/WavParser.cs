@@ -260,7 +260,7 @@ public sealed class WavParser : IFormatParser
         {
             ulong stated = ds64.RiffSize;
             state.Findings.Add(Severity.Warning, "wav.ds64-riff-size-mismatch", size, _ =>
-                $"The {header.Magic} chunk states {header.Size} bytes and the ds64 chunk {stated}.");
+                $"The {header.Magic} chunk states {Counts.Number(header.Size)} bytes and the ds64 chunk {stated}.");
         }
 
         if (state.Data is { } data && state.DataSize32 is { } size32 and not uint.MaxValue && size32 != ds64.DataSize)

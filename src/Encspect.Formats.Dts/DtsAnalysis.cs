@@ -96,7 +96,7 @@ internal sealed class DtsAnalysis
         if (layout.IsCut)
         {
             Findings.Add(Severity.Warning, "dts.frame-damaged", UnitAt, count =>
-                $"{(count == 1 ? "A frame is" : $"{count} frames are")} cut short by the next frame's sync word, first at {At(layout.Offset)}: their header or data is damaged, or bytes are missing.");
+                $"{(count == 1 ? "A frame is" : $"{Counts.Number(count)} frames are")} cut short by the next frame's sync word, first at {At(layout.Offset)}: their header or data is damaged, or bytes are missing.");
         }
 
         Assign(region, index, facts, layout, packed);
@@ -151,7 +151,7 @@ internal sealed class DtsAnalysis
             WalkProblem.Partial => (Issue.SubframePartial, "a partial subsubframe"),
             _ => (Issue.SubframeInvalid, "a field cannot be used"),
         };
-        OnIssue(issue, "Core Audio Data", facts.CoreDataStart, facts.CoreDataEnd, $"subframe {walk.ProblemSubframe + 1}: {walk.ProblemDetail}", false);
+        OnIssue(issue, "Core Audio Data", facts.CoreDataStart, facts.CoreDataEnd, $"subframe {Counts.Number(walk.ProblemSubframe + 1)}: {walk.ProblemDetail}", false);
     }
 
     // Zero bytes between two units of a chain are no loss of sync: the stream goes on, and a decoder gets no gap.
@@ -208,9 +208,9 @@ internal sealed class DtsAnalysis
             $"{(count == 1 ? "A core frame's header is" : $"{count} core frames' headers are")} invalid, first at {At(offset)}: {reason}; the bytes are not read as a frame.");
     }
 
-    private static string Count(int count) => count == 1 ? "1 frame" : $"{count} frames";
+    private static string Count(int count) => count == 1 ? "1 frame" : $"{Counts.Number(count)} frames";
 
-    private static string Times(int count) => count == 1 ? "once" : $"{count} times";
+    private static string Times(int count) => count == 1 ? "once" : $"{Counts.Number(count)} times";
 
     // The finding of each kind the syntax reports: one code, the first case's node, a count.
     private void OnIssue(Issue issue, string field, int start, int end, string detail, bool isGroup)
@@ -367,7 +367,7 @@ internal sealed class DtsAnalysis
             long offset = layout.Offset;
             long length = layout.Length;
             Findings.Add(Severity.Warning, "dts.streams-limited", () => new Node("Frame", offset, length) { Kind = NodeKind.Frame }, count =>
-                $"{(count == 1 ? "A unit is" : $"{count} units are")} in no stream and left out of the figures: the analyzer keeps at most {MaxStreams} streams, one per run of one configuration, and the unit at {At(offset)} is the first to start another.");
+                $"{(count == 1 ? "A unit is" : $"{Counts.Number(count)} units are")} in no stream and left out of the figures: the analyzer keeps at most {MaxStreams} streams, one per run of one configuration, and the unit at {At(offset)} is the first to start another.");
             return;
         }
 
@@ -413,7 +413,7 @@ internal sealed class DtsAnalysis
         }
 
         _changes = Findings.AddNowCounted(Severity.Info, "dts.stream-changed", new Node("Frame", layout.Offset, layout.Length) { Kind = NodeKind.Frame }, count =>
-            (count == 1 ? $"The stream changes at {At(offset)} from {from} to {to}." : $"The stream changes {count} times, first at {At(offset)} from {from} to {to}."));
+            (count == 1 ? $"The stream changes at {At(offset)} from {from} to {to}." : $"The stream changes {Counts.Number(count)} times, first at {At(offset)} from {from} to {to}."));
     }
 
     // The samples a unit holds at the stream's sampling frequency: the core's blocks of 32, or an extension substream's duration.

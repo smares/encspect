@@ -275,7 +275,7 @@ internal sealed class DecodeSession : IDecodeSession
             int samples = _decoder!.Decode(in frame);
             if (samples < 0)
             {
-                throw new InvalidOperationException($"Decode returned {samples} samples.");
+                throw new InvalidOperationException($"Decode returned {Counts.Number(samples)} samples.");
             }
 
             _decodedSamples += samples;
@@ -330,7 +330,7 @@ internal sealed class DecodeSession : IDecodeSession
         long floor = product > long.MaxValue ? long.MaxValue : (long)product;
         if (_work < floor)
         {
-            throw new InvalidOperationException($"The decoder charged {_work} work units for {_decodedSamples} samples of {Counts.Of(_setup.Channels, "channel", "channels")}, fewer than the {floor} that {DecodeWork.ForSample(_bytesPerSample)} units for each of them make");
+            throw new InvalidOperationException($"The decoder charged {_work} work units for {Counts.Number(_decodedSamples)} samples of {Counts.Of(_setup.Channels, "channel", "channels")}, fewer than the {floor} that {Counts.Number(DecodeWork.ForSample(_bytesPerSample))} units for each of them make");
         }
     }
 

@@ -57,7 +57,7 @@ public sealed partial class AsfParser
 
                 if (i < MaxIndexEntryNodes)
                 {
-                    Node entry = node.Add("Index Entry", at, 6, $"packet {number}, {Plural(entryPackets, "packet", "packets")}", Explain.IndexEntry);
+                    Node entry = node.Add("Index Entry", at, 6, $"packet {Counts.Number(number)}, {Plural(entryPackets, "packet", "packets")}", Explain.IndexEntry);
                     entry.Add("Packet Number", at, 4, NodeValue.Integer(number), Explain.IndexPacketNumber);
                     entry.Add("Packet Count", at + 4, 2, NodeValue.Integer(entryPackets), Explain.IndexPacketCount);
                 }

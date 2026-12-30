@@ -95,11 +95,11 @@ internal static class Summary
                 string rule = o.Id switch
                 {
                     Layout.End => "no data",
-                    Layout.StreamInfo => $"{Layout.StreamInfoSizeMin} to {Layout.StreamInfoSizeMax} bytes",
-                    Layout.WaveData => $"{Layout.WaveDataFixed} bytes and the header and footer sizes it states ({o.HeaderSize} and {o.FooterSize})",
-                    Layout.EncoderInfo => $"{Layout.EncoderInfoSize} bytes",
-                    Layout.Md5 => $"{Layout.Md5Size} bytes",
-                    _ => $"{Layout.LastFrameInfoSize} bytes",
+                    Layout.StreamInfo => $"{Counts.Number(Layout.StreamInfoSizeMin)} to {Counts.Number(Layout.StreamInfoSizeMax)} bytes",
+                    Layout.WaveData => $"{Counts.Number(Layout.WaveDataFixed)} bytes and the header and footer sizes it states ({o.HeaderSize} and {o.FooterSize})",
+                    Layout.EncoderInfo => $"{Counts.Number(Layout.EncoderInfoSize)} bytes",
+                    Layout.Md5 => $"{Counts.Number(Layout.Md5Size)} bytes",
+                    _ => $"{Counts.Number(Layout.LastFrameInfoSize)} bytes",
                 };
                 string name = Layout.ObjectName(o.Id);
                 s.Findings.Add(Severity.Warning, "tak.object-size-invalid", Of(o), _ =>
@@ -149,7 +149,7 @@ internal static class Summary
         if (r.IsLimitReached)
         {
             s.Findings.Add(Severity.Warning, "tak.objects-limit", stream, _ =>
-                $"The metadata holds more than {Records.MaxObjects} objects; the walk stops there and the rest is not read.");
+                $"The metadata holds more than {Counts.Number(Records.MaxObjects)} objects; the walk stops there and the rest is not read.");
         }
 
         if (r.IsEndMissing)
@@ -203,14 +203,14 @@ internal static class Summary
         if (info.SampleRate > Layout.SampleRateMax)
         {
             int value = info.SampleRate;
-            s.Findings.Add(Severity.Info, "tak.value-undefined", StreamField("Sample Rate"), _ => $"The sample rate {value} Hz is outside 6000 to {Layout.SampleRateMax} Hz.", "sample-rate");
+            s.Findings.Add(Severity.Info, "tak.value-undefined", StreamField("Sample Rate"), _ => $"The sample rate {Counts.Number(value)} Hz is outside 6000 to {Counts.Number(Layout.SampleRateMax)} Hz.", "sample-rate");
         }
 
         if (info.HasExtension && (info.ValidBitsPerSample > info.BitsPerSample))
         {
             int value = info.ValidBitsPerSample;
             int bits = info.BitsPerSample;
-            s.Findings.Add(Severity.Info, "tak.value-undefined", StreamField("Valid Bits per Sample"), _ => $"The valid bits per sample, {value}, exceed the {bits} bits of a sample.", "valid-bits");
+            s.Findings.Add(Severity.Info, "tak.value-undefined", StreamField("Valid Bits per Sample"), _ => $"The valid bits per sample, {value}, exceed the {Counts.Number(bits)} bits of a sample.", "valid-bits");
         }
 
         if (r.HasEncoderInfo && r.Evaluation == 3)
@@ -242,7 +242,7 @@ internal static class Summary
             int samples = Layout.FrameSamples(type, rate);
             string name = Layout.FrameSizeTypeName(type);
             s.Findings.Add(Severity.Warning, "tak.frame-size-invalid", StreamField("Frame Size Type"), _ =>
-                $"The frame size type {name} comes to {Counts.Of(samples, "sample", "samples")} at {rate} Hz, more than a frame may hold (a time type at most {Layout.MaxFrameSamples} samples, a size type at most 250 ms), so the SDK's decoder rejects the stream info.");
+                $"The frame size type {name} comes to {Counts.Of(samples, "sample", "samples")} at {Counts.Number(rate)} Hz, more than a frame may hold (a time type at most {Counts.Number(Layout.MaxFrameSamples)} samples, a size type at most 250 ms), so the SDK's decoder rejects the stream info.");
         }
 
         if (r.WaveDataObject is { } wave)

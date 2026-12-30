@@ -60,7 +60,7 @@ internal static class WavHeaderNodes
                 break;
             case WavProblem.TooManyChunks:
                 findings.Add(Severity.Warning, "monkeys-audio.wav-header-damaged", data, _ =>
-                    $"The WAV header data holds more than {WavHeader.MaxChunksBeforeFormat} chunks before a fmt chunk, which the analyzer does not follow, so the channels and the channel mask are not read.", "chunks");
+                    $"The WAV header data holds more than {Counts.Number(WavHeader.MaxChunksBeforeFormat)} chunks before a fmt chunk, which the analyzer does not follow, so the channels and the channel mask are not read.", "chunks");
                 break;
         }
 

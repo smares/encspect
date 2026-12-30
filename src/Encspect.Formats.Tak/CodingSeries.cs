@@ -151,7 +151,7 @@ internal sealed class CodingSeries
         {
             statistics.Add(cover("Average Predictor Order", NodeValue.Decimal(_orderTotal / (double)_predicted, 1), Explain.StatAverageOrder, Topics.Prediction));
             order = statistics.Add(cover("Highest Predictor Order", NodeValue.Integer(_orderMax), Explain.StatHighestOrder, Topics.Prediction));
-            precision = statistics.Add(cover("Coefficient Precision", _precisionMin == _precisionMax ? NodeValue.Integer(_precisionMin, "bits") : $"{_precisionMin} to {_precisionMax} bits", Explain.StatPrecision, Topics.Prediction));
+            precision = statistics.Add(cover("Coefficient Precision", _precisionMin == _precisionMax ? NodeValue.Integer(_precisionMin, "bits") : $"{Counts.Number(_precisionMin)} to {Counts.Number(_precisionMax)} bits", Explain.StatPrecision, Topics.Prediction));
         }
 
         Node? wasted = _wasted.AddTo(statistics, cover, Explain.StatWasted, Topics.WastedBits, "Channel", "Channels");

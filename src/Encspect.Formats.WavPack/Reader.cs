@@ -222,13 +222,13 @@ internal static class Reader
         if ((header.Flags & BlockHeader.ReservedFlag) != 0)
         {
             s.Findings.Add(Severity.Info, "wavpack.reserved-flag", () => Nodes.HeaderField(s.Records, entry, "Flags"), count =>
-                $"The reserved flag, bit 27, is set in {(count == 1 ? "a block" : $"{count} blocks")}; decoders ignore it.");
+                $"The reserved flag, bit 27, is set in {(count == 1 ? "a block" : $"{Counts.Number(count)} blocks")}; decoders ignore it.");
         }
 
         if (header.IsMono && header.IsFalseStereo)
         {
             s.Findings.Add(Severity.Warning, "wavpack.flags-invalid", () => Nodes.HeaderField(s.Records, entry, "Flags"), count =>
-                $"The mono flag and the false stereo flag are both set in {(count == 1 ? "a block" : $"{count} blocks")}; libwavpack refuses such a block.", "mono-and-false-stereo");
+                $"The mono flag and the false stereo flag are both set in {(count == 1 ? "a block" : $"{Counts.Number(count)} blocks")}; libwavpack refuses such a block.", "mono-and-false-stereo");
         }
 
         // Float and DSD blocks take their bit depth from elsewhere. For the others libwavpack subtracts the
@@ -770,7 +770,7 @@ internal static class Reader
             }
             else if (data[1] == 3 && data.Length - 2 < (header.IsMonoData ? 13 : 20))
             {
-                (kind, problem) = ("high-size", $"its high mode needs at least {(header.IsMonoData ? 13 : 20)} bytes after the mode in a {(header.IsMonoData ? "mono" : "stereo")} block, but {Bytes(data.Length - 2)} {Counts.Agree(data.Length - 2, "follows", "follow")}");
+                (kind, problem) = ("high-size", $"its high mode needs at least {Counts.Number(header.IsMonoData ? 13 : 20)} bytes after the mode in a {(header.IsMonoData ? "mono" : "stereo")} block, but {Bytes(data.Length - 2)} {Counts.Agree(data.Length - 2, "follows", "follow")}");
             }
             else if (data[1] == 3 && data[3] != HighModeRateS)
             {
@@ -924,7 +924,7 @@ internal static class Reader
                     int power = found.DsdPower;
                     int dsdAt = found.DsdAt;
                     s.Findings.Add(Severity.Warning, "wavpack.sample-rate-implausible", () => Nodes.SubBlock(s.Records, entry, dsdAt), _ =>
-                        $"The first audio block at 0x{offset:X} gives a DSD bit rate of {stored} Hz times 2^{power} times 8, more than the {MaxNativeRate} Hz a sample rate can hold; the report takes it as {MaxNativeRate} Hz.");
+                        $"The first audio block at 0x{offset:X} gives a DSD bit rate of {Counts.Number(stored)} Hz times 2^{Counts.Number(power)} times 8, more than the {Counts.Number(MaxNativeRate)} Hz a sample rate can hold; the report takes it as {Counts.Number(MaxNativeRate)} Hz.");
                 }
             }
         }
@@ -1035,12 +1035,12 @@ internal static class Reader
                 if (index > expected)
                 {
                     s.Findings.Add(Severity.Warning, "wavpack.block-index-gap", () => Nodes.HeaderField(s.Records, entry, "Block Index"), count =>
-                        $"The block at 0x{offset:X} begins at sample {index}, but the block before it ends at sample {expected}: {Counts.Of(index - expected, "sample", "samples")} {Counts.Agree(index - expected, "is", "are")} missing{StreamInfo.AmountSuffix((index - expected) * s.FiguresScale, 0, NativeRate(s))}{(count > 1 ? $" ({count} such gaps)" : string.Empty)}.");
+                        $"The block at 0x{offset:X} begins at sample {Counts.Number(index)}, but the block before it ends at sample {Counts.Number(expected)}: {Counts.Of(index - expected, "sample", "samples")} {Counts.Agree(index - expected, "is", "are")} missing{StreamInfo.AmountSuffix((index - expected) * s.FiguresScale, 0, NativeRate(s))}{(count > 1 ? $" ({count} such gaps)" : string.Empty)}.");
                 }
                 else
                 {
                     s.Findings.Add(Severity.Warning, "wavpack.block-index-overlap", () => Nodes.HeaderField(s.Records, entry, "Block Index"), count =>
-                        $"The block at 0x{offset:X} begins at sample {index}, but the block before it ends at sample {expected}: {Counts.Of(expected - index, "sample", "samples")} overlap{(count > 1 ? $" ({count} such overlaps)" : string.Empty)}.");
+                        $"The block at 0x{offset:X} begins at sample {Counts.Number(index)}, but the block before it ends at sample {Counts.Number(expected)}: {Counts.Of(expected - index, "sample", "samples")} overlap{(count > 1 ? $" ({count} such overlaps)" : string.Empty)}.");
                 }
             }
         }
@@ -1051,7 +1051,7 @@ internal static class Reader
             uint setSamples = s.SetSamples;
             uint blockSamples = header.Samples;
             s.Findings.Add(Severity.Warning, "wavpack.block-set-broken", () => Nodes.HeaderField(s.Records, entry, "Block Index"), count =>
-                $"The block at 0x{offset:X} is in a set that begins at sample {setIndex} with {Counts.Of(setSamples, "sample", "samples")}, but it begins at sample {index} with {blockSamples}{(count > 1 ? $" ({count} such cases of broken block sets)" : string.Empty)}.", "member");
+                $"The block at 0x{offset:X} is in a set that begins at sample {Counts.Number(setIndex)} with {Counts.Of(setSamples, "sample", "samples")}, but it begins at sample {Counts.Number(index)} with {blockSamples}{(count > 1 ? $" ({count} such cases of broken block sets)" : string.Empty)}.", "member");
         }
 
         s.SetBits += length * 8;
@@ -1153,7 +1153,7 @@ internal static class Reader
         return multiplied > MaxNativeRate / 8 ? MaxNativeRate : multiplied * 8;
     }
 
-    public static string Number(long value) => value.ToString(CultureInfo.InvariantCulture);
+    public static string Number(long value) => Counts.Number(value);
 
     private static string Bytes(long count) => count == 1 ? "1 byte" : Number(count) + " bytes";
 

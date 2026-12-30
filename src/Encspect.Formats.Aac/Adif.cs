@@ -114,7 +114,7 @@ internal static class Adif
             if (run.Blocks > 0)
             {
                 findings.AddNow(Severity.Warning, "aac.blocks-limit",
-                    $"The stream has more than {MaxBlocks} raw data blocks; the {Plural(run.Blocks, "block")} from 0x{position - run.Bytes:X} on are counted in its figures (blocks, samples, duration, bitrates) but have no node, and the graphs and statistics cover the blocks before them; "
+                    $"The stream has more than {Counts.Number(MaxBlocks)} raw data blocks; the {Plural(run.Blocks, "block")} from 0x{position - run.Bytes:X} on are counted in its figures (blocks, samples, duration, bitrates) but have no node, and the graphs and statistics cover the blocks before them; "
                     + $"the {Plural(rest, "byte")} after them cannot be read to the end of a block and are not analyzed.", counted!);
             }
             else
@@ -126,7 +126,7 @@ internal static class Adif
         else if (run.Blocks > 0)
         {
             findings.AddNow(Severity.Warning, "aac.blocks-limit",
-                $"The stream has more than {MaxBlocks} raw data blocks; the {Plural(run.Blocks, "block")} from 0x{position - run.Bytes:X} on are counted in its figures (blocks, samples, duration, bitrates) but have no node, and the graphs and statistics cover the blocks before them.", counted!);
+                $"The stream has more than {Counts.Number(MaxBlocks)} raw data blocks; the {Plural(run.Blocks, "block")} from 0x{position - run.Bytes:X} on are counted in its figures (blocks, samples, duration, bitrates) but have no node, and the graphs and statistics cover the blocks before them.", counted!);
         }
 
         config = config with { SbrFound = log.Tally.IsSbrEvident, PsFound = log.Tally.IsPsEvident };

@@ -147,7 +147,7 @@ internal static class AudioSpecificConfig
         if (state.Sbr == true && type != 39 && state.ExtensionSampleRate is { } extensionRate && extensionRate > 0 && state.SampleRate > 0 && extensionRate < state.SampleRate)
         {
             report(Severity.Warning, "aac.sbr-extension-rate-below-core",
-                $"The extension sample rate of {extensionRate} Hz is below the core's {state.SampleRate} Hz, which SBR does not define (ISO/IEC 14496-3 1.6.5 gives the core rate or twice it); the stream is read as AAC at the core rate with no band replication.", node);
+                $"The extension sample rate of {Counts.Number(extensionRate)} Hz is below the core's {state.SampleRate} Hz, which SBR does not define (ISO/IEC 14496-3 1.6.5 gives the core rate or twice it); the stream is read as AAC at the core rate with no band replication.", node);
             state.Sbr = false;
             state.Ps = false;
             state.ExtensionSampleRate = null;
@@ -252,7 +252,7 @@ internal static class AudioSpecificConfig
         else if (rate < ImplausibleRate)
         {
             report(Severity.Warning, "aac.implausible-sample-rate",
-                $"The explicit sampling frequency is {rate} Hz, far below the lowest rate AAC defines (7,350 Hz).", field);
+                $"The explicit sampling frequency is {Counts.Number(rate)} Hz, far below the lowest rate AAC defines (7,350 Hz).", field);
         }
     }
 
@@ -459,7 +459,7 @@ internal static class AudioSpecificConfig
         if (Fits(16))
         {
             int rate = 0;
-            long index = f.Read(node, "Sampling Frequency Index", 4, Explain.LdMpsSamplingIndex, v => AacTables.SampleRate((int)v) is { } r ? $"{v} ({r} Hz)" : v == 15 ? "15 (explicit)" : $"{v} (reserved)");
+            long index = f.Read(node, "Sampling Frequency Index", 4, Explain.LdMpsSamplingIndex, v => AacTables.SampleRate((int)v) is { } r ? $"{v} ({Counts.Number(r)} Hz)" : v == 15 ? "15 (explicit)" : $"{v} (reserved)");
             if (index == 15)
             {
                 rate = Fits(24) ? (int)f.Read(node, "Sampling Frequency", 24, Explain.LdMpsSamplingFrequency, v => NodeValue.Integer(v, "Hz")) : 0;
@@ -819,7 +819,7 @@ internal static class AudioSpecificConfig
                 usac.Add(f.Span("UsacConfigExtension", extensionStart, NodeValue.Integer(count, "extensions"), Explain.UsacConfigExtension, extensions));
             }
 
-            Node config = node.Add(f.Span("UsacConfig", usacStart, $"{rate} Hz, {Counts.Of(output, "sample", "samples")} per frame", Explain.UsacConfig, usac, Topics.Usac));
+            Node config = node.Add(f.Span("UsacConfig", usacStart, $"{Counts.Number(rate)} Hz, {Counts.Of(output, "sample", "samples")} per frame", Explain.UsacConfig, usac, Topics.Usac));
             foreach ((Severity severity, string code, string message, Node at) in deferred)
             {
                 report(severity, code, message, at);

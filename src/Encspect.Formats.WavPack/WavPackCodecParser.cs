@@ -144,7 +144,7 @@ public sealed class WavPackCodecParser : ICodecParser
                     uint size = BinaryPrimitives.ReadUInt32LittleEndian(data[(position + 8)..]);
                     if (size > data.Length - position - 12)
                     {
-                        fault = $"states a block of {size} bytes, but {data.Length - position - 12} are left in the packet";
+                        fault = $"states a block of {Counts.Number(size)} bytes, but {data.Length - position - 12} are left in the packet";
                         break;
                     }
 

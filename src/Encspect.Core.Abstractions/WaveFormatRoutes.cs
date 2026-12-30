@@ -148,7 +148,7 @@ public static class WaveFormatRoutes
         long frameBytes = (long)bytes * channels;
         if (blockAlign != 0 && blockAlign != frameBytes)
         {
-            why = $"states a block alignment of {blockAlign} bytes, which is not one sample frame of {frameBytes} bytes ({Counts.Of(bytes, "byte", "bytes")} for each of {Counts.Of(channels, "channel", "channels")})";
+            why = $"states a block alignment of {Counts.Number(blockAlign)} bytes, which is not one sample frame of {Counts.Number(frameBytes)} bytes ({Counts.Of(bytes, "byte", "bytes")} for each of {Counts.Of(channels, "channel", "channels")})";
             return null;
         }
 

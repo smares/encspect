@@ -79,7 +79,7 @@ internal sealed record Identification(uint Version, int Channels, uint Rate, int
     public Node ToNode(MappedBytes packet)
     {
         int end = Math.Min(packet.Length, Length);
-        Node header = Node.FromMapped("Identification Header", packet, 0, end, $"{Channels} {(Channels == 1 ? "channel" : "channels")}, {Rate} Hz",
+        Node header = Node.FromMapped("Identification Header", packet, 0, end, $"{Channels} {(Channels == 1 ? "channel" : "channels")}, {Counts.Number(Rate)} Hz",
             description: Explain.Identification, topic: Topics.VorbisBlocks);
         header.Add(Node.FromMapped("Packet Type", packet, 0, 1, NodeValue.Integer(1), description: Explain.PacketTypeIdentification));
         header.Add(Node.FromMapped("Vorbis String", packet, 1, 7, "vorbis", description: Explain.VorbisString));

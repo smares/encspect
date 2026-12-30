@@ -194,7 +194,7 @@ internal sealed partial class FileReader
         if (WaveFormatEx.Read(data.Span) is not { } format)
         {
             _findings.AddNow(Severity.Warning, "matroska.codec-private-invalid",
-                $"The CodecPrivate of {label} holds {Counts.Of(data.Length, "byte", "bytes")}, too few for a WAVEFORMATEX ({WaveFormatEx.FixedSize} bytes); its coding is unknown, so its frames cannot be analyzed.", where);
+                $"The CodecPrivate of {label} holds {Counts.Of(data.Length, "byte", "bytes")}, too few for a WAVEFORMATEX ({Counts.Number(WaveFormatEx.FixedSize)} bytes); its coding is unknown, so its frames cannot be analyzed.", where);
             return null;
         }
 
@@ -233,7 +233,7 @@ internal sealed partial class FileReader
             if (stated is { } statedRate && format.SampleRate != RoundedRate(track.SamplingFrequency) && format.SampleRate != RoundedRate(track.OutputSamplingFrequency))
             {
                 _findings.AddNow(Severity.Warning, "matroska.waveformat-differs",
-                    $"{label} states a sampling frequency of {statedRate.ToString("0.###", CultureInfo.InvariantCulture)} Hz in its Audio element, but its WAVEFORMATEX states {format.SampleRate} Hz; {used}.", wave.Children.First(c => c.Name == "Samples per Second"));
+                    $"{label} states a sampling frequency of {statedRate.ToString("0.###", CultureInfo.InvariantCulture)} Hz in its Audio element, but its WAVEFORMATEX states {Counts.Number(format.SampleRate)} Hz; {used}.", wave.Children.First(c => c.Name == "Samples per Second"));
             }
         }
 
@@ -905,7 +905,7 @@ internal sealed partial class FileReader
             {
                 string stated = track.SamplingFrequency is { } rate ? rate.ToString("0.###", CultureInfo.InvariantCulture) : "none";
                 _findings.AddNow(Severity.Warning, "matroska.sample-rate-differs",
-                    $"{label} states a sampling frequency of {stated} Hz{(track.OutputSamplingFrequency is { } output ? $" and an output sampling frequency of {output.ToString("0.###", CultureInfo.InvariantCulture)} Hz" : string.Empty)}, but its {stream.Codec} frames are coded at {stream.SampleRate} Hz.",
+                    $"{label} states a sampling frequency of {stated} Hz{(track.OutputSamplingFrequency is { } output ? $" and an output sampling frequency of {output.ToString("0.###", CultureInfo.InvariantCulture)} Hz" : string.Empty)}, but its {stream.Codec} frames are coded at {Counts.Number(stream.SampleRate)} Hz.",
                     track.SamplingFrequencyNode ?? track.AudioNode ?? track.Node);
             }
 

@@ -118,7 +118,7 @@ internal sealed class FrameDecoder : IFrameDecoder
         int blocks = frame.Samples;
         if (blocks < 1 || blocks > _header.MaximumBlocksPerFrame)
         {
-            throw new InvalidDataException($"The frame holds {blocks} samples; the decoder takes 1 to {_header.MaximumBlocksPerFrame}");
+            throw new InvalidDataException($"The frame holds {Counts.Number(blocks)} samples; the decoder takes 1 to {_header.MaximumBlocksPerFrame}");
         }
 
         int length = frame.Bytes.Length;

@@ -53,7 +53,7 @@ internal sealed record SpeexHeader(string Version, int VersionId, int HeaderSize
 
     public Node ToNode(MappedBytes packet)
     {
-        Node header = Node.FromMapped("Speex Header", packet, 0, Math.Min(packet.Length, Length), $"{ModeName}, {Rate} Hz", description: Explain.Header, topic: Topics.SpeexModes);
+        Node header = Node.FromMapped("Speex Header", packet, 0, Math.Min(packet.Length, Length), $"{ModeName}, {Counts.Number(Rate)} Hz", description: Explain.Header, topic: Topics.SpeexModes);
         header.Add(Node.FromMapped("Speex String", packet, 0, 8, "Speex   ", description: Explain.SpeexString));
         header.Add(Node.FromMapped("Speex Version", packet, 8, 28, Version, description: Explain.SpeexVersion));
         header.Add(Node.FromMapped("Version ID", packet, 28, 32, NodeValue.Integer(VersionId), description: Explain.VersionId));

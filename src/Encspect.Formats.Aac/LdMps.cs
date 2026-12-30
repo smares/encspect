@@ -1,3 +1,4 @@
+using Encspect.Core;
 namespace Encspect.Formats.Aac;
 
 // The configuration of low-delay MPEG Surround 2-1-2 in ER AAC ELD (LDSpatialSpecificConfig, ISO/IEC 14496-3 Table 4.201 for where it sits; the fields are ISO/IEC 23003-2 Table B.1's and
@@ -76,7 +77,7 @@ internal sealed record LdMpsConfig(int SamplingFrequency, int TimeSlots, int Fre
 
         int bands = FilterBankBands;
         return bands == 128 ? "more than 64 filter bank bands"
-            : TimeSlots * bands != outputSamples ? $"{TimeSlots} time slots of {bands} bands, {TimeSlots * bands} samples, where an access unit has {outputSamples}"
+            : TimeSlots * bands != outputSamples ? $"{TimeSlots} time slots of {Counts.Number(bands)} bands, {Counts.Number(TimeSlots * bands)} samples, where an access unit has {outputSamples}"
             : isSbrAtCoreRate && bands == 64 ? "SBR at the core's rate with 64 filter bank bands"
             : isSbrDualRate && bands == 32 ? "dual-rate SBR with 32 filter bank bands"
             : null;

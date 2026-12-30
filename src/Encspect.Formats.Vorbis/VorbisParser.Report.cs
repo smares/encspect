@@ -280,7 +280,7 @@ public sealed partial class VorbisParser
                 {
                     double average = _blockBytes[kind] / (double)count;
                     sizes.Add(kind == 1 ? "Long Blocks" : "Short Blocks", start, length,
-                        $"{_smallest[kind]} to {_largest[kind]} bytes, {DecimalRounding.Round(average, 1).ToString("F1", CultureInfo.InvariantCulture)} on average", Explain.PacketSizesPerBlock);
+                        $"{Counts.Number(_smallest[kind])} to {Counts.Number(_largest[kind])} bytes, {DecimalRounding.Round(average, 1).ToString("F1", CultureInfo.InvariantCulture)} on average", Explain.PacketSizesPerBlock);
                 }
             }
 

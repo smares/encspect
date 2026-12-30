@@ -146,10 +146,10 @@ internal static class Summary
             uint length = b.Length;
             string rule = b.Id switch
             {
-                Layout.Main or Layout.MainFloat => $"{Layout.MainFields} bytes for its fields",
-                Layout.Comp => $"{Layout.CompFields} bytes for its fields",
+                Layout.Main or Layout.MainFloat => $"{Counts.Number(Layout.MainFields)} bytes for its fields",
+                Layout.Comp => $"{Counts.Number(Layout.CompFields)} bytes for its fields",
                 Layout.Corr => "4 bytes for its CRC-32",
-                _ => $"{Layout.Md5Length} bytes",
+                _ => $"{Counts.Number(Layout.Md5Length)} bytes",
             };
             long others = s.SizeInvalidBlocks - 1;
             s.Findings.Add(Severity.Warning, "optimfrog.block-size-invalid", At(index), count =>
@@ -201,7 +201,7 @@ internal static class Summary
         {
             long counted = r.Counted;
             s.Findings.Add(Severity.Warning, "optimfrog.blocks-limit", stream, _ =>
-                $"The file holds {counted} blocks, more than the {Records.MaxBlocks} the report keeps; the rest are counted and their CRC-32s compared, but they have no nodes, and the graphs and the bitrate figures cover the blocks before them.");
+                $"The file holds {Counts.Number(counted)} blocks, more than the {Records.MaxBlocks} the report keeps; the rest are counted and their CRC-32s compared, but they have no nodes, and the graphs and the bitrate figures cover the blocks before them.");
         }
 
         if (r.Main is not { } main)

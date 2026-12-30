@@ -1000,5 +1000,5 @@ internal sealed class VbrHeader
             new(name, frameOffset + p + offset, length, value) { Description = description };
     }
 
-    private static string Number(long value) => value.ToString(CultureInfo.InvariantCulture);
+    private static string Number(long value) => Counts.Number(value);
 }

@@ -146,7 +146,7 @@ internal sealed class LosslessNodes(StreamData data, LosslessParameters paramete
             }
         }
 
-        string text = $"{sub.Length} samples at {sub.Start}, {(channels.Count == 1 ? "channel" : "channels")} {string.Join(' ', channels)}{(isInvalid ? ", invalid" : string.Empty)}";
+        string text = $"{Counts.Number(sub.Length)} samples at {sub.Start}, {(channels.Count == 1 ? "channel" : "channels")} {string.Join(' ', channels)}{(isInvalid ? ", invalid" : string.Empty)}";
         Node node = BitNodes.Make(_table, parts, sub.From, sub.To, "Subframe", NodeValue.Text(text), ProExplain.Subframe, Topics.WmaSubframes, NodeKind.Detail, false);
         foreach (Node child in sub.Nodes)
         {
@@ -245,7 +245,7 @@ internal sealed class LosslessNodes(StreamData data, LosslessParameters paramete
                     int rawChannel = trace.GetInt();
                     long rawBits = trace.Get();
                     long width = trace.Get();
-                    sub.Nodes.Add(N($"Samples (channel {rawChannel + 1})", cursor, rawBits, NodeValue.Text($"{sub.Length} samples of {Counts.Of(width, "bit", "bits")}"), LosslessExplain.Samples, Subframes));
+                    sub.Nodes.Add(N($"Samples (channel {rawChannel + 1})", cursor, rawBits, NodeValue.Text($"{Counts.Number(sub.Length)} samples of {Counts.Of(width, "bit", "bits")}"), LosslessExplain.Samples, Subframes));
                     cursor += rawBits;
                     break;
                 case LosslessTag.Residuals:

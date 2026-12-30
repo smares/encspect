@@ -137,7 +137,7 @@ internal sealed partial class FileReader
                 if (definition is null)
                 {
                     _findings.Add(Severity.Info, "matroska.unknown-element", () => new Node("Unknown Element", child.Offset, childEnd - child.Offset), count =>
-                        $"{(count == 1 ? "An element is" : $"{count} elements are")} none the Matroska schema lists, which readers skip by their size (RFC 9559, section 7; RFC 8794, section 16); the first has the ID {Ebml.IdText(child.Id)} and lies at 0x{child.Offset:X}, in the Cluster.");
+                        $"{(count == 1 ? "An element is" : $"{Counts.Number(count)} elements are")} none the Matroska schema lists, which readers skip by their size (RFC 9559, section 7; RFC 8794, section 16); the first has the ID {Ebml.IdText(child.Id)} and lies at 0x{child.Offset:X}, in the Cluster.");
                 }
                 else if (!Schema.IsChildOf(definition, Schema.Find(Schema.Cluster)))
                 {
@@ -147,7 +147,7 @@ internal sealed partial class FileReader
                 else if (definition.IsDeprecated)
                 {
                     _findings.Add(Severity.Info, "matroska.deprecated-element", () => new Node(definition.Name, child.Offset, childEnd - child.Offset), count =>
-                        $"{(count == 1 ? "An element is one" : $"{count} elements are ones")} that RFC 9559 lists as no longer used (appendix A); the first is the {definition.Name} at 0x{child.Offset:X}.");
+                        $"{(count == 1 ? "An element is one" : $"{Counts.Number(count)} elements are ones")} that RFC 9559 lists as no longer used (appendix A); the first is the {definition.Name} at 0x{child.Offset:X}.");
                 }
 
                 records.Items.Add(new Item { Kind = ItemKind.Element, Id = child.Id, Offset = child.Offset, HeaderLength = (byte)child.Length, DataLength = childEnd - child.DataOffset, Value = value });
@@ -269,7 +269,7 @@ internal sealed partial class FileReader
         if (child.IsUnknownSize)
         {
             _findings.Add(Severity.Warning, "matroska.unknown-size-not-allowed", () => new Node(definition?.Name ?? "Unknown Element", child.Offset, parentEnd - child.Offset), count =>
-                $"{(count == 1 ? "An element" : $"{count} elements")} of unknown size where the schema allows it only for the Segment and the Cluster (RFC 8794, section 6.2); the first, {definition?.Name ?? "an unknown element"} at 0x{child.Offset:X}, is taken to run to the end of its parent.");
+                $"{(count == 1 ? "An element" : $"{Counts.Number(count)} elements")} of unknown size where the schema allows it only for the Segment and the Cluster (RFC 8794, section 6.2); the first, {definition?.Name ?? "an unknown element"} at 0x{child.Offset:X}, is taken to run to the end of its parent.");
             return parentEnd;
         }
 
@@ -283,12 +283,12 @@ internal sealed partial class FileReader
         if (declared > _reader.End)
         {
             _findings.Add(Severity.Warning, "matroska.element-truncated", () => new Node(name, child.Offset, parentEnd - child.Offset), count =>
-                $"{(count == 1 ? "An element states" : $"{count} elements state")} a size that runs past the end of the file, which is cut short: the {name} at 0x{child.Offset:X} states {Bytes((long)child.Size!.Value)}, {Bytes(declared - _reader.End)} more than the file holds.");
+                $"{(count == 1 ? "An element states" : $"{Counts.Number(count)} elements state")} a size that runs past the end of the file, which is cut short: the {name} at 0x{child.Offset:X} states {Bytes((long)child.Size!.Value)}, {Bytes(declared - _reader.End)} more than the file holds.");
         }
         else
         {
             _findings.Add(Severity.Warning, "matroska.element-overruns-parent", () => new Node(name, child.Offset, parentEnd - child.Offset), count =>
-                $"{(count == 1 ? "An element states" : $"{count} elements state")} a size that runs past the end of {(count == 1 ? "its" : "their")} parent (RFC 8794, section 7.7); the {name} at 0x{child.Offset:X} states {Bytes((long)child.Size!.Value)}, {Bytes(declared - parentEnd)} more than the {parentName} has left, and is read only up to the parent's end.");
+                $"{(count == 1 ? "An element states" : $"{Counts.Number(count)} elements state")} a size that runs past the end of {(count == 1 ? "its" : "their")} parent (RFC 8794, section 7.7); the {name} at 0x{child.Offset:X} states {Bytes((long)child.Size!.Value)}, {Bytes(declared - parentEnd)} more than the {parentName} has left, and is read only up to the parent's end.");
         }
 
         return parentEnd;

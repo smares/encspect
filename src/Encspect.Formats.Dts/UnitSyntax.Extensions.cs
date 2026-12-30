@@ -256,7 +256,7 @@ internal sealed partial class UnitSyntax
         PerChannel("Joint Intensity Coding Index", 3, Explain.Joinx, channels, _joinx, v => v == 0 ? "0 (disabled)" : $"{v} (copies channel {v})", Topics.CoreExtensions);
         PerChannel("Scale Factor Code Book", 3, Explain.X96Shuff, channels, _shuff, v => v <= 4 ? $"{v}: S{(char)('A' + v)}129, 6-bit table" : v == 5 ? "5: linear, 6-bit table" : $"{v} (invalid)", Topics.CoreExtensions,
             (_, v) => v > 5 ? $"SHUFF96 {v} is invalid (Table 6-6)" : null, Issue.ReservedValue);
-        PerChannel("Bit Allocation Quantizer Select", 3, Explain.X96Bhuff, channels, _bhuff, v => v <= 6 ? $"{v}: {(char)('A' + v)}{(highResolution ? 33 : 17)}" : $"7: linear, {(highResolution ? 4 : 3)} bits", Topics.CoreExtensions);
+        PerChannel("Bit Allocation Quantizer Select", 3, Explain.X96Bhuff, channels, _bhuff, v => v <= 6 ? $"{v}: {(char)('A' + v)}{(highResolution ? 33 : 17)}" : $"7: linear, {Counts.Number(highResolution ? 4 : 3)} bits", Topics.CoreExtensions);
         _tree?.Open("Quantization Index Codebook Select", _pos, Explain.X96Sel, Topics.CoreExtensions);
         for (int n = 0; n < (highResolution ? 10 : 6); n++)
         {

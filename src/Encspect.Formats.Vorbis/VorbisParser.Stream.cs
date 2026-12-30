@@ -331,7 +331,7 @@ public sealed partial class VorbisParser
             if (id.Rate == 0 || id.Rate > int.MaxValue)
             {
                 _findings.Add(Severity.Warning, "vorbis.rate-invalid", Field("Sample Rate"), _ =>
-                    $"The identification header gives a sample rate of {id.Rate} Hz, which decoders refuse, so the stream has no duration.");
+                    $"The identification header gives a sample rate of {Counts.Number(id.Rate)} Hz, which decoders refuse, so the stream has no duration.");
             }
 
             if (!id.AreBlocksizesValid)
@@ -960,7 +960,7 @@ public sealed partial class VorbisParser
             if (_firstPositionPacket != 1 && report)
             {
                 _findings.Add(Severity.Warning, "vorbis.start-page-layout", field, _ =>
-                    $"The first audio page with a granule position ends after audio packet {_firstPositionPacket + 1}, where a stream that does not start at sample 0 ends it after the second (section A.2); decoders may report wrong positions at the start.");
+                    $"The first audio page with a granule position ends after audio packet {Counts.Number(_firstPositionPacket + 1)}, where a stream that does not start at sample 0 ends it after the second (section A.2); decoders may report wrong positions at the start.");
             }
 
             if (offset > 0)

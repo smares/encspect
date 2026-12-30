@@ -352,7 +352,7 @@ public sealed class CategoryGraph : Graph, ISummaryGraph
         ArgumentNullException.ThrowIfNull(series);
         if (view is GraphForm.Split || (IsOverTimeForm(view) && series.Time is not { FirstUnits.Length: > 0 }) || (view == GraphForm.Frames && series.Count == 0))
         {
-            throw new ArgumentException($"A series of {series.Count} units cannot be drawn as {view}.", nameof(view));
+            throw new ArgumentException($"A series of {Counts.Number(series.Count)} units cannot be drawn as {view}.", nameof(view));
         }
 
         Series = series;

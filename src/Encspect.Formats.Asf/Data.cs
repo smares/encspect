@@ -507,7 +507,7 @@ public sealed partial class AsfParser
             }
 
             Node? node = FindPacketNode(figures, offset);
-            string which = count == 1 ? $"The packet at 0x{offset:X}" : $"{count} packets, the first at 0x{offset:X},";
+            string which = count == 1 ? $"The packet at 0x{offset:X}" : $"{Counts.Number(count)} packets, the first at 0x{offset:X},";
             state.Findings.AddNow(severity, code, $"{which} {text}.", node ?? dataNode, (int)Math.Min(count, int.MaxValue));
         }
 
@@ -546,7 +546,7 @@ public sealed partial class AsfParser
     private static Node PacketNode(DataFigures figures, int index)
     {
         PacketRecord packet = figures.Packets[index];
-        string value = packet.PayloadCount == 1 ? "1 payload" : $"{packet.PayloadCount} payloads";
+        string value = packet.PayloadCount == 1 ? "1 payload" : $"{Counts.Number(packet.PayloadCount)} payloads";
         return new Node("Packet", packet.Offset, packet.Length, value, () => PacketChildren(figures, index))
         {
             Kind = NodeKind.Frame,

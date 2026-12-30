@@ -24,26 +24,26 @@ public sealed class PcmDecoder : IDecoder
             case PcmEncoding.SignedInteger or PcmEncoding.UnsignedInteger:
                 if (bits > coding.MaxIntegerBits)
                 {
-                    throw new InvalidDataException($"Integer samples stored in {bits} bits are wider than the {coding.MaxIntegerBits} bits the container's specification allows");
+                    throw new InvalidDataException($"Integer samples stored in {Counts.Number(bits)} bits are wider than the {Counts.Number(coding.MaxIntegerBits)} bits the container's specification allows");
                 }
 
                 if (bits is not (8 or 16 or 24 or 32 or 64))
                 {
-                    throw new InvalidDataException($"Integer samples stored in {bits} bits are not a width of 8, 16, 24, 32 or 64 bits");
+                    throw new InvalidDataException($"Integer samples stored in {Counts.Number(bits)} bits are not a width of 8, 16, 24, 32 or 64 bits");
                 }
 
                 break;
             case PcmEncoding.Float:
                 if (bits is not (32 or 64))
                 {
-                    throw new InvalidDataException($"Floating-point samples of {bits} bits are not of 32 or 64 bits");
+                    throw new InvalidDataException($"Floating-point samples of {Counts.Number(bits)} bits are not of 32 or 64 bits");
                 }
 
                 break;
             case PcmEncoding.ALaw or PcmEncoding.MuLaw:
                 if (bits != 8)
                 {
-                    throw new InvalidDataException($"Companded samples of {bits} bits are not of 8 bits");
+                    throw new InvalidDataException($"Companded samples of {Counts.Number(bits)} bits are not of 8 bits");
                 }
 
                 break;
@@ -77,7 +77,7 @@ public sealed class PcmDecoder : IDecoder
             _channels = context.Setup.Channels;
             if (_channels is < 1 or > PcmCoding.MaxChannels)
             {
-                throw new InvalidDataException($"The stream has {_channels} channels, where 1 to {PcmCoding.MaxChannels} are decoded");
+                throw new InvalidDataException($"The stream has {Counts.Number(_channels)} channels, where 1 to {PcmCoding.MaxChannels} are decoded");
             }
 
             _frameBytes = (coding.ContainerBits / 8) * _channels;

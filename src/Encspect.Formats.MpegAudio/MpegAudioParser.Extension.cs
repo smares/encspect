@@ -811,9 +811,9 @@ public sealed partial class MpegAudioParser
                 return !isOwn
                     ? Reject(source, ExtensionProblemKind.Mismatch, $"fits fewer than half of the frames that announce an extension ({readable} of {announced}), so it is not used")
                     : _lost > 0
-                        ? Reject(source, ExtensionProblemKind.PairingLost, $"is not used: only {readable} of the {announced} frames that announce an extension can be paired, the rest lying after a gap whose lost frames cannot be counted")
+                        ? Reject(source, ExtensionProblemKind.PairingLost, $"is not used: only {Counts.Number(readable)} of the {Counts.Number(announced)} frames that announce an extension can be paired, the rest lying after a gap whose lost frames cannot be counted")
                         : Reject(source, _short > 0 ? ExtensionProblemKind.FramesShort : ExtensionProblemKind.FramesMissing,
-                            $"{(chain.IsCapped ? UnsearchedStretch : "ends early")}: it fits {readable} of the {announced} frames that announce an extension, so it is not used", announced - readable);
+                            $"{(chain.IsCapped ? UnsearchedStretch : "ends early")}: it fits {Counts.Number(readable)} of the {Counts.Number(announced)} frames that announce an extension, so it is not used", announced - readable);
             }
 
             int crcFailures = 0;

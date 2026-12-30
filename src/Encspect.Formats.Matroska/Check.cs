@@ -47,7 +47,7 @@ internal sealed partial class FileReader
                 {
                     TrackStatistics shown = statistics;
                     _findings.Add(Severity.Warning, "matroska.lacing-not-allowed", shown.FirstBlock!, count =>
-                        $"{(count == 1 ? "A track whose FlagLacing is 0 has" : $"{count} tracks whose FlagLacing is 0 have")} laced blocks, which RFC 9559 forbids (section 5.1.4.1.12); track {trackNumber}'s first is at 0x{shown.FirstBlock!.Offset:X}.");
+                        $"{(count == 1 ? "A track whose FlagLacing is 0 has" : $"{Counts.Number(count)} tracks whose FlagLacing is 0 have")} laced blocks, which RFC 9559 forbids (section 5.1.4.1.12); track {trackNumber}'s first is at 0x{shown.FirstBlock!.Offset:X}.");
                 }
             }
         }
@@ -57,7 +57,7 @@ internal sealed partial class FileReader
             if (!segment.TracksByNumber.ContainsKey(id) && !segment.HasSkippedElements)
             {
                 _findings.Add(Severity.Warning, "matroska.block-track-unknown", statistics.FirstBlock!, count =>
-                    $"{(count == 1 ? "Blocks name" : $"Blocks name {count} tracks")} no TrackEntry describes (RFC 9559, section 10): {(id == ulong.MaxValue ? "many track numbers" : $"track {id}")} has {statistics.Blocks} {(statistics.Blocks == 1 ? "block" : "blocks")}, the first at 0x{statistics.FirstBlock!.Offset:X}; they are not assigned to a track.");
+                    $"{(count == 1 ? "Blocks name" : $"Blocks name {Counts.Number(count)} tracks")} no TrackEntry describes (RFC 9559, section 10): {(id == ulong.MaxValue ? "many track numbers" : $"track {id}")} has {statistics.Blocks} {(statistics.Blocks == 1 ? "block" : "blocks")}, the first at 0x{statistics.FirstBlock!.Offset:X}; they are not assigned to a track.");
             }
         }
 
@@ -263,7 +263,7 @@ internal sealed partial class FileReader
             if (track.CodecId is { } codec && !Codecs.IsWebM(codec))
             {
                 _findings.Add(Severity.Info, "matroska.webm-codec", track.CodecIdNode ?? track.Node, count =>
-                    $"{(count == 1 ? "A track's codec is" : $"{count} tracks' codecs are")} none WebM allows (VP8, VP9 or AV1 video, Vorbis or Opus audio, WebVTT; the WebM Container Guidelines); the first is {codec} in track {track.Number?.ToString(CultureInfo.InvariantCulture) ?? "?"}.");
+                    $"{(count == 1 ? "A track's codec is" : $"{Counts.Number(count)} tracks' codecs are")} none WebM allows (VP8, VP9 or AV1 video, Vorbis or Opus audio, WebVTT; the WebM Container Guidelines); the first is {codec} in track {track.Number?.ToString(CultureInfo.InvariantCulture) ?? "?"}.");
             }
         }
 

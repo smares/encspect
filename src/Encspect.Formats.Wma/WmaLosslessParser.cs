@@ -155,7 +155,7 @@ public sealed class WmaLosslessParser : ICodecParser
         if (reader.SkippedFrames > 0)
         {
             findings.AddNow(Severity.Info, "wma.records-limit",
-                $"The stream has more than {FrameLimit} frames; the {reader.SkippedFrames} after them are counted in the figures but not listed, and the series cover the first {FrameLimit}.", parent);
+                $"The stream has more than {Counts.Number(FrameLimit)} frames; the {reader.SkippedFrames} after them are counted in the figures but not listed, and the series cover the first {FrameLimit}.", parent);
         }
 
         if (reader.Skipped > 0)

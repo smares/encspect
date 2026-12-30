@@ -468,7 +468,7 @@ internal static class FrameWalker
         if (!isRecorded && index == FrameFacts.MaxEntries)
         {
             s.Findings.Add(Severity.Warning, "tak.frames-limit", () => s.Stream, _ =>
-                $"The stream holds more than {FrameFacts.MaxEntries} frames; the report keeps the first {FrameFacts.MaxEntries}. The rest are counted and their CRC-24s compared, but they have no nodes, and the graphs and the bitrate figures cover the frames before them.");
+                $"The stream holds more than {Counts.Number(FrameFacts.MaxEntries)} frames; the report keeps the first {FrameFacts.MaxEntries}. The rest are counted and their CRC-24s compared, but they have no nodes, and the graphs and the bitrate figures cover the frames before them.");
         }
     }
 }

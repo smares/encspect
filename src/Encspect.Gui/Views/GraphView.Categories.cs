@@ -648,7 +648,7 @@ public sealed partial class GraphView
         if (category.IsOverTime)
         {
             string caption = category.View == GraphForm.Smoothed
-                ? $"Share of the values, each interval averaged with its neighbors over {CategoryGraph.SmoothingWindow} seconds"
+                ? $"Share of the values, each interval averaged with its neighbors over {Counts.Number(CategoryGraph.SmoothingWindow)} seconds"
                 : "Share of the values in each interval";
             FormattedText captionText = Text(caption, TextSize, secondary);
             context.DrawText(captionText, new Point(4, 2));
@@ -671,7 +671,7 @@ public sealed partial class GraphView
         else
         {
             var heights = new double[series.Categories.Count];
-            string caption = layout.Rows > 1 ? $"One row for each of the {series.ValuesPerUnit} values of a frame" : Capitalize($"{series.ValueLabel} values of each frame");
+            string caption = layout.Rows > 1 ? $"One row for each of the {Counts.Number(series.ValuesPerUnit)} values of a frame" : Capitalize($"{series.ValueLabel} values of each frame");
             context.DrawText(Text(caption, TextSize, secondary), new Point(4, 2));
             for (int row = 0; row < layout.Rows; row++)
             {

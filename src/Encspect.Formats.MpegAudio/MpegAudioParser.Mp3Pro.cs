@@ -316,7 +316,7 @@ public sealed partial class MpegAudioParser
                     description = ExplainSbr.NoiseFloorData;
                     break;
                 case "Slot-Coded Block":
-                    value = data is null ? NodeValue.Integer(mark.End - mark.Start, "bits") : data.Channels[mark.Channel].Block.Count == 0 ? "absent" : $"{data.Channels[mark.Channel].Block.Count} components, {mark.End - mark.Start} bits";
+                    value = data is null ? NodeValue.Integer(mark.End - mark.Start, "bits") : data.Channels[mark.Channel].Block.Count == 0 ? "absent" : $"{data.Channels[mark.Channel].Block.Count} components, {Counts.Number(mark.End - mark.Start)} bits";
                     description = ExplainSbr.SlotCodedBlock;
                     topic = Topics.SlotCodedBlock;
                     break;
@@ -492,7 +492,7 @@ public sealed partial class MpegAudioParser
                     break;
                 case SbrReason.Range or SbrReason.SecondChannelFailed:
                     state.Findings.Add(Severity.Warning, "mpeg-audio.mp3pro-envelope-out-of-range", Node(), count =>
-                        $"{Frames(count, "has", "have")} a summed envelope level outside the range of 0 to {(scan.Headers.Count > 0 && scan.Headers[Math.Max(0, (int)record.Header)].AmplitudeResolution == 0 ? 70 : 35)} steps, the first at {state.Findings.At(where)}; {(count == 1 ? "the frame is" : "the frames are")} lost.");
+                        $"{Frames(count, "has", "have")} a summed envelope level outside the range of 0 to {Counts.Number(scan.Headers.Count > 0 && scan.Headers[Math.Max(0, (int)record.Header)].AmplitudeResolution == 0 ? 70 : 35)} steps, the first at {state.Findings.At(where)}; {(count == 1 ? "the frame is" : "the frames are")} lost.");
                     break;
                 case SbrReason.ElementType:
                     state.Findings.Add(Severity.Warning, "mpeg-audio.mp3pro-element-type-changed", Node(), count =>

@@ -658,19 +658,19 @@ internal static class Sv7Parser
         if (firstOverrun is { } o)
         {
             state.Findings.AddNow(Severity.Warning, "musepack.band-header-overrun",
-                $"{(overrun == 1 ? "1 frame's" : $"{overrun} frames'")} subband resolutions run past the frame's length, first at 0x{FrameAt(o).Offset:X}: the frame is damaged.", FrameAt(o));
+                $"{(overrun == 1 ? "1 frame's" : $"{Counts.Number(overrun)} frames'")} subband resolutions run past the frame's length, first at 0x{FrameAt(o).Offset:X}: the frame is damaged.", FrameAt(o));
         }
 
         if (firstMismatch is { } m)
         {
             state.Findings.AddNow(Severity.Warning, "musepack.frame-length-mismatch",
-                $"{(mismatch == 1 ? "1 frame's" : $"{mismatch} frames'")} scalefactors and samples take other bits than the frame's length states, or break the syntax, first at 0x{FrameAt(m).Offset:X}: libmpcdec stops decoding at the frame, and the analyzer counts its samples as lost.", FrameAt(m));
+                $"{(mismatch == 1 ? "1 frame's" : $"{Counts.Number(mismatch)} frames'")} scalefactors and samples take other bits than the frame's length states, or break the syntax, first at 0x{FrameAt(m).Offset:X}: libmpcdec stops decoding at the frame, and the analyzer counts its samples as lost.", FrameAt(m));
         }
 
         if (firstBad is { } b)
         {
             state.Findings.AddNow(Severity.Warning, "musepack.resolution-invalid",
-                $"{(bad == 1 ? "1 frame codes" : $"{bad} frames code")} a subband resolution outside -1 to 17, first at 0x{FrameAt(b).Offset:X}, which libmpcdec does not decode as coded samples: the frame is damaged.", FrameAt(b));
+                $"{(bad == 1 ? "1 frame codes" : $"{Counts.Number(bad)} frames code")} a subband resolution outside -1 to 17, first at 0x{FrameAt(b).Offset:X}, which libmpcdec does not decode as coded samples: the frame is damaged.", FrameAt(b));
         }
 
         Frame? last = state.Frames.Count > 0 ? state.Frames[state.Frames.Count - 1] : null;

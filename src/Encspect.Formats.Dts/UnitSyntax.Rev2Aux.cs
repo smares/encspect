@@ -86,7 +86,7 @@ internal sealed partial class UnitSyntax
             }
             catch (EndOfStreamException)
             {
-                ReportGroup(Issue.Rev2Overrun, "Rev2 Auxiliary Data Chunk", at * 8, end, $"the Rev2 auxiliary data chunk's fields run past its {size} bytes");
+                ReportGroup(Issue.Rev2Overrun, "Rev2 Auxiliary Data Chunk", at * 8, end, $"the Rev2 auxiliary data chunk's fields run past its {Counts.Number(size)} bytes");
                 if (isValid)
                 {
                     Facts.Rev2DrcLowest = SubframeWalk.NoRange;

@@ -26,7 +26,7 @@ internal readonly record struct StreamKey(bool HasCore, int SampleRate, int Amod
     public string Describe()
     {
         string channels = HasCore ? $"{Tables.ArrangementShort(Amode)}{(HasLfe ? " + LFE" : string.Empty)}" : "extension substream only";
-        return $"{(HasCore ? "DTS" : "DTS-HD")}, {SampleRate} Hz, {channels}{(Extension == CoreExtension.None ? string.Empty : $", with {Extension.ToString().ToUpperInvariant()}")}{(!HasCore || Substreams == 0 ? string.Empty : ", with an extension substream")}";
+        return $"{(HasCore ? "DTS" : "DTS-HD")}, {Counts.Number(SampleRate)} Hz, {channels}{(Extension == CoreExtension.None ? string.Empty : $", with {Extension.ToString().ToUpperInvariant()}")}{(!HasCore || Substreams == 0 ? string.Empty : ", with an extension substream")}";
     }
 
     public static StreamKey Of(UnitFacts facts)
@@ -553,7 +553,7 @@ internal sealed class DtsStream(StreamKey key, int firstFrame)
     private static string RateText(int code) => code switch
     {
         22 => "1411.2 kbps",
-        <= 24 => $"{Tables.RateTenths(code) / 10} kbps",
+        <= 24 => $"{Counts.Number(Tables.RateTenths(code) / 10)} kbps",
         Tables.RateOpen => "open",
         Tables.RateVariable => "variable (30)",
         Tables.RateLossless => "lossless (31)",
