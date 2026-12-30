@@ -143,6 +143,9 @@ internal sealed class LogicalStream(int index, uint serial, int link, bool hasBo
     // The newest whole page with a granule position, by page sequence number.
     public (uint Sequence, long Granule)? Newest { get; private set; }
 
+    // The stream of the same serial number that this one restarted from.
+    public LogicalStream? Previous { get; set; }
+
     // Where a later stream of the same serial number starts without a beginning-of-stream page.
     public long? RestartedAt { get; set; }
 

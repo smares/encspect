@@ -380,6 +380,13 @@ public sealed partial class OggParser : IFormatParser
         region.LinkHasData = true;
         if (region.BySerial.TryGetValue(header.Serial, out LogicalStream? stream))
         {
+            // A page that goes on from the stream before a restart shows that the restart's pages were foreign ones inside it.
+            if (isWhole && stream.Previous is { HasEos: false } previous && ReturnsTo(previous, stream, header))
+            {
+                previous.RestartedAt = null;
+                region.BySerial[header.Serial] = stream = previous;
+            }
+
             if (isWhole && region.Streams.Count < region.MaxStreams && StartsAgain(region, window, stream, header))
             {
                 return Restart(region, stream, header, index);
@@ -454,6 +461,16 @@ public sealed partial class OggParser : IFormatParser
         return header.IsEnd && position == region.End;
     }
 
+    private static bool ReturnsTo(LogicalStream previous, LogicalStream restarted, in PageHeader header) =>
+        PagesPast(previous, header) is { } past && !(PagesPast(restarted, header) <= past);
+
+    // How many page sequence numbers a page is past the stream's newest one, where it goes on from it.
+    private static uint? PagesPast(LogicalStream stream, in PageHeader header) =>
+        stream.Newest is { } newest && Follows(newest.Sequence, header.Sequence) && header.Sequence - newest.Sequence <= RestartLostPages
+            && (header.Granule == -1 || header.Granule >= newest.Granule)
+                ? header.Sequence - newest.Sequence
+                : null;
+
     // Whether sequence number b comes after a, as the numbers wrap.
     internal static bool Follows(uint a, uint b) => unchecked(b - a) is > 0 and < 0x80000000;
 
@@ -466,6 +483,7 @@ public sealed partial class OggParser : IFormatParser
 
         previous.RestartedAt = header.Offset;
         LogicalStream started = NewStream(region, header, index, hasBos: false);
+        started.Previous = previous;
         uint serial = header.Serial;
         uint sequence = header.Sequence;
         uint last = previous.Newest!.Value.Sequence;

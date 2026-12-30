@@ -274,6 +274,22 @@ public class OggTests
         Assert.Single(report.Root.Children.Single().Children, c => c.Name == "Logical Stream");
     }
 
+    // Two whole pages of another file under the same serial number, inside a stream: the pages after them are the stream's again.
+    [Fact]
+    public void PagesThatGoOnFromTheStreamBeforeARestartReturnToIt()
+    {
+        byte[] a = File.ReadAllBytes(OggFixture("external-opusenc-varied-24-4-hard-cbr.opus"));
+        List<byte[]> pages = SplitPages(a);
+        uint serial = BinaryPrimitives.ReadUInt32LittleEndian(a.AsSpan(14));
+        List<byte[]> foreign = SplitPages(File.ReadAllBytes(OggFixture("external-opusenc-bandlimited-speech-24-4-hard-cbr.opus")));
+        byte[] crossed = [.. pages.Take(9).SelectMany(p => p), .. WithSerial(foreign[3], serial), .. WithSerial(foreign[4], serial), .. pages.Skip(9).SelectMany(p => p)];
+
+        StreamInfo alone = Analyzer.CreateDefault().Analyze("x.opus", new MemoryStream(a), Measure).Streams[0];
+        StreamInfo stream = Analyzer.CreateDefault().Analyze("x.opus", new MemoryStream(crossed), Measure).Streams[0];
+
+        Assert.InRange(stream.Measurements!.Samples, alone.Measurements!.Samples * 9 / 10, alone.Measurements.Samples);
+    }
+
     [Fact]
     public void AStreamStartsAgainOnlyWhereBothNumbersGoBackAndTheNextPageGoesOn()
     {
@@ -301,7 +317,7 @@ public class OggTests
         var builder = new OggBuilder();
         for (int i = 0; i < count; i++)
         {
-            builder.Page(7, i == unended ? -1 : i * 160, (byte)(i == 0 ? 2 : 0), [(byte)i, (byte)count]);
+            builder.Page(7, i == unended ? -1 : i * 160, (byte)(i == 0 ? 2 : 0), i == 0 ? "CELT    "u8.ToArray() : [(byte)i, (byte)count]);
         }
 
         return builder;
