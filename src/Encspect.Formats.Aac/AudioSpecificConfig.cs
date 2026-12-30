@@ -147,7 +147,7 @@ internal static class AudioSpecificConfig
         if (state.Sbr == true && type != 39 && state.ExtensionSampleRate is { } extensionRate && extensionRate > 0 && state.SampleRate > 0 && extensionRate < state.SampleRate)
         {
             report(Severity.Warning, "aac.sbr-extension-rate-below-core",
-                $"The extension sample rate of {Counts.Number(extensionRate)} Hz is below the core's {state.SampleRate} Hz, which SBR does not define (ISO/IEC 14496-3 1.6.5 gives the core rate or twice it); the stream is read as AAC at the core rate with no band replication.", node);
+                $"The extension sample rate of {Counts.Number(extensionRate)} Hz is below the core's {Counts.Number(state.SampleRate.GetValueOrDefault())} Hz, which SBR does not define (ISO/IEC 14496-3 1.6.5 gives the core rate or twice it); the stream is read as AAC at the core rate with no band replication.", node);
             state.Sbr = false;
             state.Ps = false;
             state.ExtensionSampleRate = null;
@@ -595,10 +595,10 @@ internal static class AudioSpecificConfig
             long frameIndex = f.Read(usac, "Core SBR Frame Length Index", 3, Explain.CoreSbrFrameLengthIndex, topic: Topics.Sbr, describe: v => v switch
             {
                 0 => "0 (768 samples, no SBR)",
-                1 => "1 (1024 samples, no SBR)",
-                2 => "2 (768 core samples, 8:3 SBR, 2048 output samples)",
-                3 => "3 (1024 core samples, 2:1 SBR, 2048 output samples)",
-                4 => "4 (1024 core samples, 4:1 SBR, 4096 output samples)",
+                1 => "1 (1,024 samples, no SBR)",
+                2 => "2 (768 core samples, 8:3 SBR, 2,048 output samples)",
+                3 => "3 (1,024 core samples, 2:1 SBR, 2,048 output samples)",
+                4 => "4 (1,024 core samples, 4:1 SBR, 4,096 output samples)",
                 _ => $"{v} (reserved)",
             });
             (int core, int output, int sbrRatio) = frameIndex switch

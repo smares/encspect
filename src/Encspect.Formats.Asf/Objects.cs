@@ -1175,7 +1175,7 @@ public sealed partial class AsfParser
             {
                 if (i == MaxListEntries)
                 {
-                    TooManyEntries(state, node, f, $"{count} content encryption records", "from");
+                    TooManyEntries(state, node, f, $"{Counts.Number(count)} content encryption records", "from");
                     return;
                 }
 
@@ -1223,7 +1223,7 @@ public sealed partial class AsfParser
                         if (++recordNodes > MaxListEntries)
                         {
                             // The record so far is shown, and the rest of the object is Extra Data.
-                            TooManyEntries(state, node, f, $"{objects} encrypted object records in record {i + 1} of {count}", "from");
+                            TooManyEntries(state, node, f, $"{Counts.Number(objects)} encrypted object records in record {Counts.Number(i + 1)} of {Counts.Number(count)}", "from");
                             Attach(r.Position);
                             unreadSystems.Add(system!);
                             stopped = true;

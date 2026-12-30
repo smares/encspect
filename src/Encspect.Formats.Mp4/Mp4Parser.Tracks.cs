@@ -383,7 +383,7 @@ public sealed partial class Mp4Parser
         {
             if (stated >= 1 && stream.SampleRate is > 0 and <= 65535 && Math.Abs(stated - stream.SampleRate) >= 0.5)
             {
-                string text = stated.ToString("0.###", CultureInfo.InvariantCulture);
+                string text = stated.ToString("#,0.###", CultureInfo.InvariantCulture);
                 state.Findings.AddNow(severity, "mp4.sample-rate-differs",
                     $"The sample entry of {label} states a sample rate of {text} Hz, but its {stream.Codec} stream has {Counts.Number(stream.SampleRate)} Hz{caveat}.", entry.Node);
             }
@@ -1075,7 +1075,7 @@ public sealed partial class Mp4Parser
         if (Math.Abs(presented - expected) > 1)
         {
             state.Findings.AddNow(Severity.Warning, "mp4.duration-mismatch",
-                $"The tkhd box of {label} gives a duration of {BoxFields.DurationText(presented, state.MovieTimescale)}, but its {(track.Edits is { Count: > 0 } ? "edit list comes" : "media's duration comes")} to {(expected / state.MovieTimescale).ToString("F3", CultureInfo.InvariantCulture)} s.", tkhd);
+                $"The tkhd box of {label} gives a duration of {BoxFields.DurationText(presented, state.MovieTimescale)}, but its {(track.Edits is { Count: > 0 } ? "edit list comes" : "media's duration comes")} to {(expected / state.MovieTimescale).ToString("N3", CultureInfo.InvariantCulture)} s.", tkhd);
         }
     }
 
@@ -1218,7 +1218,7 @@ public sealed partial class Mp4Parser
             // The edit's node where it is listed, else the node that counts the rest.
             Node shown = at < MaxListedEntries ? elst.Children.Where(c => c.Name == "Edit").ElementAt(at) : elst.Children.FirstOrDefault(c => c.Name == "More Entries") ?? elst;
             state.Findings.AddNow(Severity.Warning, "mp4.edit-beyond-media",
-                $"An edit of {label} plays media up to {(beyond.MediaTime + (beyond.SegmentDuration * (double)track.Timescale / state.MovieTimescale)).ToString("F0", CultureInfo.InvariantCulture)} units, past the media's {Counts.Number(duration)}.", shown);
+                $"An edit of {label} plays media up to {(beyond.MediaTime + (beyond.SegmentDuration * (double)track.Timescale / state.MovieTimescale)).ToString("N0", CultureInfo.InvariantCulture)} units, past the media's {Counts.Number(duration)}.", shown);
         }
     }
 }

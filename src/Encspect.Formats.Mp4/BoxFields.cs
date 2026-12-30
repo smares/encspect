@@ -167,7 +167,7 @@ internal sealed class BoxFields(ByteReader reader, long position, long end)
             return $"{value} (unknown)";
         }
 
-        return timescale == 0 ? $"{value} (no timescale)" : $"{value} ({(value / (double)timescale).ToString("F3", CultureInfo.InvariantCulture)} s)";
+        return timescale == 0 ? $"{Counts.Number(value)} (no timescale)" : $"{Counts.Number(value)} ({(value / (double)timescale).ToString("N3", CultureInfo.InvariantCulture)} s)";
     }
 
     public static string FourCcText(uint code)

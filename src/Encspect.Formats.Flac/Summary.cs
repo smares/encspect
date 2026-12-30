@@ -132,7 +132,7 @@ internal static partial class Summary
             long stated = info.TotalSamples;
             long counted = s.Samples;
             s.Findings.Add(Severity.Warning, "flac.total-samples-mismatch", s.Stream, _ =>
-                $"STREAMINFO says the stream holds {Counts.Of(stated, "sample", "samples")}, but its frames hold {counted}{(counted < stated ? $", {stated - counted} fewer" : $", {Counts.Number(counted - stated)} more")}.");
+                $"STREAMINFO says the stream holds {Counts.Of(stated, "sample", "samples")}, but its frames hold {Counts.Number(counted)}{(counted < stated ? $", {Counts.Number(stated - counted)} fewer" : $", {Counts.Number(counted - stated)} more")}.");
         }
 
         if (StreamInfoBlock.IsMd5Unknown(s.InfoBytes!.Span))

@@ -149,7 +149,7 @@ public sealed partial class MpegAudioParser
         if (field != header.SampleRate / 1000 && state.Build.RateFieldNode is { } node)
         {
             state.Findings.AddNow(Severity.Warning, "dcc-studio.rate-mismatch",
-                $"The file states a sampling rate of {field.ToString(CultureInfo.InvariantCulture)} kHz at its start, but its frames are at {header.SampleRate.ToString(CultureInfo.InvariantCulture)} Hz.", node);
+                $"The file states a sampling rate of {field.ToString(CultureInfo.InvariantCulture)} kHz at its start, but its frames are at {Counts.Number(header.SampleRate)} Hz.", node);
         }
     }
 

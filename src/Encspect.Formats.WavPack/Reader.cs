@@ -914,7 +914,7 @@ internal static class Reader
                     s.SampleRate = 44100;
                     s.SampleRateMissing = true;
                     s.Findings.Add(Severity.Info, "wavpack.sample-rate-missing", () => Nodes.HeaderField(s.Records, entry, "Flags"), _ =>
-                        $"The first audio block at 0x{offset:X} gives no sample rate in its flags (index 15) and holds no sample rate sub-block with a rate above 0; libwavpack then takes 44100 Hz.");
+                        $"The first audio block at 0x{offset:X} gives no sample rate in its flags (index 15) and holds no sample rate sub-block with a rate above 0; libwavpack then takes 44,100 Hz.");
                 }
 
                 s.DsdPower = found.DsdPower;
@@ -1051,7 +1051,7 @@ internal static class Reader
             uint setSamples = s.SetSamples;
             uint blockSamples = header.Samples;
             s.Findings.Add(Severity.Warning, "wavpack.block-set-broken", () => Nodes.HeaderField(s.Records, entry, "Block Index"), count =>
-                $"The block at 0x{offset:X} is in a set that begins at sample {Counts.Number(setIndex)} with {Counts.Of(setSamples, "sample", "samples")}, but it begins at sample {Counts.Number(index)} with {blockSamples}{(count > 1 ? $" ({count} such cases of broken block sets)" : string.Empty)}.", "member");
+                $"The block at 0x{offset:X} is in a set that begins at sample {Counts.Number(setIndex)} with {Counts.Of(setSamples, "sample", "samples")}, but it begins at sample {Counts.Number(index)} with {Counts.Number(blockSamples)}{(count > 1 ? $" ({count} such cases of broken block sets)" : string.Empty)}.", "member");
         }
 
         s.SetBits += length * 8;

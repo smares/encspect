@@ -526,7 +526,7 @@ public sealed partial class OpusParser
                 {
                     string shown = StatedLevelText.Quoted(value, 20);
                     _findings.Add(Severity.Warning, "opus.r128-gain-invalid", field, count =>
-                        $"{Count(count, "R128 gain comment is", "R128 gain comments are")} not an integer from -32768 to 32767 in at most 6 characters (RFC 7845 section 5.2.1): the first is \"{shown}\".");
+                        $"{Count(count, "R128 gain comment is", "R128 gain comments are")} not an integer from -32,768 to 32,767 in at most 6 characters (RFC 7845 section 5.2.1): the first is \"{shown}\".");
                     continue;
                 }
 

@@ -343,7 +343,7 @@ internal sealed record Presentation(Node Chunk, int MaxRate, int Channels, bool 
         if (MaxRate > 0 && stream.SampleRate > 0 && MaxRate != stream.SampleRate)
         {
             state.Context.AddFinding(Severity.Warning, "dts-hd.metadata-differs",
-                $"AUPR-HDR gives Max_Sample_Rate_Hz {MaxRate.ToString(CultureInfo.InvariantCulture)}, but the stream's sampling frequency is {stream.SampleRate.ToString(CultureInfo.InvariantCulture)} Hz; FFmpeg sets up its decoder from the chunk.", Chunk);
+                $"AUPR-HDR gives Max_Sample_Rate_Hz {Counts.Number(MaxRate)}, but the stream's sampling frequency is {Counts.Number(stream.SampleRate)} Hz; FFmpeg sets up its decoder from the chunk.", Chunk);
         }
 
         if (HasChannels && Channels > 0 && stream.Channels > 0 && Channels != stream.Channels)

@@ -337,7 +337,7 @@ public sealed partial class VorbisParser
             if (!id.AreBlocksizesValid)
             {
                 _findings.Add(Severity.Warning, "vorbis.blocksize-invalid", Field(id.Blocksize0Exponent is >= 6 and <= 13 ? "Blocksize 1" : "Blocksize 0"), _ =>
-                    $"The identification header gives the block sizes {1L << id.Blocksize0Exponent} and {1L << id.Blocksize1Exponent}; the Vorbis I specification allows 64 to 8192 with the first not larger than the second (section 4.2.2), so decoders refuse the stream and its audio packets are only counted.");
+                    $"The identification header gives the block sizes {Counts.Number(1L << id.Blocksize0Exponent)} and {Counts.Number(1L << id.Blocksize1Exponent)}; the Vorbis I specification allows 64 to 8,192 with the first not larger than the second (section 4.2.2), so decoders refuse the stream and its audio packets are only counted.");
             }
 
             if (!id.HasFraming)
@@ -803,7 +803,7 @@ public sealed partial class VorbisParser
                 Int128 expected = Expected();
                 Node field = packet.EndPositionField ?? _parent;
                 _findings.Add(Severity.Warning, "vorbis.granule-inconsistent", field, count =>
-                    $"{Count(count, "granule position does", "granule positions do")} not match the samples the packets before {(count == 1 ? "it" : "them")} return: the first, at 0x{field.Offset:X}, is {Counts.Number(position)} where the packets give {expected}. Only the last page may end the stream early (section A.2). Each later page is compared with the count continued from the position before it.");
+                    $"{Count(count, "granule position does", "granule positions do")} not match the samples the packets before {(count == 1 ? "it" : "them")} return: the first, at 0x{field.Offset:X}, is {Counts.Number(position)} where the packets give {expected.ToString("N0", System.Globalization.CultureInfo.InvariantCulture)}. Only the last page may end the stream early (section A.2). Each later page is compared with the count continued from the position before it.");
             }
 
             if (isEnd)

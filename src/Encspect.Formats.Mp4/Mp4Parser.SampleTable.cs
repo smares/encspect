@@ -376,7 +376,7 @@ public sealed partial class Mp4Parser
             duration += (ulong)samplesInRun * delta;
             if (i < MaxListedEntries)
             {
-                var entry = new Node("Entry", at, 8, $"{samplesInRun} × {delta}") { Description = Explain.TimeToSampleEntry };
+                var entry = new Node("Entry", at, 8, $"{Counts.Number(samplesInRun)} × {Counts.Number(delta)}") { Description = Explain.TimeToSampleEntry };
                 entry.Add(new Node("Sample Count", at, 4, NodeValue.Count(samplesInRun)) { Description = Explain.RunSampleCount });
                 entry.Add(new Node("Sample Delta", at + 4, 4, NodeValue.Count(delta)) { Description = Explain.SampleDelta });
                 node.Add(entry);
@@ -402,7 +402,7 @@ public sealed partial class Mp4Parser
             long at = f.Position;
             uint samples = (uint)f.Take(4);
             uint offset = (uint)f.Take(4);
-            var entry = new Node("Entry", at, 8, $"{samples} × {(version == 1 ? (int)offset : offset)}") { Description = Explain.CompositionEntry };
+            var entry = new Node("Entry", at, 8, $"{Counts.Number(samples)} × {Counts.Number(version == 1 ? (int)offset : (long)offset)}") { Description = Explain.CompositionEntry };
             entry.Add(new Node("Sample Count", at, 4, NodeValue.Count(samples)) { Description = Explain.CompositionRunCount });
             entry.Add(new Node("Sample Offset", at + 4, 4, NodeValue.Integer(version == 1 ? (int)offset : offset)) { Description = Explain.CompositionOffset });
             node.Add(entry);

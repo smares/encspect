@@ -158,7 +158,7 @@ internal static class Chunks
     private static string Summary(CommonChunk common)
     {
         string coding = AifcType.Of(common.Type)?.Codec ?? $"coding '{common.Type}'";
-        string rate = common.IsRateValid ? $"{common.SampleRate.ToString("0.####", CultureInfo.InvariantCulture)} Hz" : "no valid rate";
+        string rate = common.IsRateValid ? $"{common.SampleRate.ToString("#,0.####", CultureInfo.InvariantCulture)} Hz" : "no valid rate";
         return $"{coding}, {Counts.Of(common.Channels, "channel", "channels")}, {rate}, {Counts.Of(common.SampleSize, "bit", "bits")}";
     }
 

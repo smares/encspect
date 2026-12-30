@@ -139,7 +139,7 @@ public sealed partial class MpegAudioParser
         string actual = $"this stream is {header.VersionName} Layer III at {Counts.Number(header.SampleRate)} Hz{(header.IsMono ? ", mono" : "")}. Nothing is decoded from them.";
         if (stream.StraySurround.Frames >= MinEnhancedSegments && (long)stream.StraySurround.Frames * MinVerifiedShare >= stream.Segments)
         {
-            Add(stream.StraySurround, frames => $"{frames} MP3 Surround data, which belong to MPEG-1 Layer III at 44100 or 48000 Hz with two channels; {actual}");
+            Add(stream.StraySurround, frames => $"{frames} MP3 Surround data, which belong to MPEG-1 Layer III at 44,100 or 48,000 Hz with two channels; {actual}");
         }
 
         Add(stream.StrayPlusV, frames => $"{frames} MP3+V data, which belong to MPEG-1 and MPEG-2 Layer III; {actual}");

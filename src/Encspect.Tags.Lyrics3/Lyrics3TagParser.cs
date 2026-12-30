@@ -97,7 +97,7 @@ public sealed class Lyrics3TagParser : ITagParser
 
         if (lyricsLength > MaxV1Lyrics)
         {
-            findings.Add(new Finding(Severity.Warning, "lyrics3.too-long", $"The lyrics are {Counts.Of(lyricsLength, "byte", "bytes")} long; Lyrics3 v1 allows at most 5100.", lyricsNode));
+            findings.Add(new Finding(Severity.Warning, "lyrics3.too-long", $"The lyrics are {Counts.Of(lyricsLength, "byte", "bytes")} long; Lyrics3 v1 allows at most 5,100.", lyricsNode));
         }
 
         // Lyrics3 v1: "A byte in the text must not have the binary value 255." $00 is reported as

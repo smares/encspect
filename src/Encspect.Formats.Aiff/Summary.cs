@@ -77,7 +77,7 @@ internal static class Summary
             {
                 dataBytes = 0;
                 s.Findings.Add(Severity.Warning, "aiff.sound-offset-past-end", sound.Node, _ =>
-                    $"The sound data's offset of {sound.Offset} bytes is more than the {Counts.Of(sound.Length - 8, "byte", "bytes")} that follow the offset and block size fields.");
+                    $"The sound data's offset of {Counts.Number(sound.Offset)} bytes is more than the {Counts.Of(sound.Length - 8, "byte", "bytes")} that follow the offset and block size fields.");
             }
 
             if (frameBytes is > 0)

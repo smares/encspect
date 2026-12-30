@@ -349,14 +349,14 @@ public sealed partial class MpegAudioParser
                 int delay = header.EncoderDelay;
                 int padding = header.EncoderPadding;
                 findings.Add(Severity.Warning, "mpeg-audio.vbrx-sample-count-mismatch", node, count =>
-                    $"The VBRX header of {Frames(count)} gives {stored.ToString(CultureInfo.InvariantCulture)} source samples, a delay of {Number(delay)} and a padding of {Number(padding)}, which do not add up to the {Number(samples)} samples of the frames after it (half the source samples, rounded up, plus delay and padding), so its sample count is not used; the first at {state.Findings.At(position)}.");
+                    $"The VBRX header of {Frames(count)} gives {Counts.Number(stored)} source samples, a delay of {Number(delay)} and a padding of {Number(padding)}, which do not add up to the {Number(samples)} samples of the frames after it (half the source samples, rounded up, plus delay and padding), so its sample count is not used; the first at {state.Findings.At(position)}.");
             }
             else if (header.EncoderDelay != 1057 || header.EncoderPadding < 529)
             {
                 int delay = header.EncoderDelay;
                 int padding = header.EncoderPadding;
                 findings.Add(Severity.Info, "mpeg-audio.vbrx-gapless-unusual", node, count =>
-                    $"The VBRX header of {Frames(count)} gives a delay of {Number(delay)} and a padding of {Number(padding)}, where its specification documents a delay of 1057 and a padding of at least 529; the values are used as stored. The first at {state.Findings.At(position)}.");
+                    $"The VBRX header of {Frames(count)} gives a delay of {Number(delay)} and a padding of {Number(padding)}, where its specification documents a delay of 1,057 and a padding of at least 529; the values are used as stored. The first at {state.Findings.At(position)}.");
             }
         }
 

@@ -1233,7 +1233,7 @@ internal sealed partial class BlockReader
         ics.LtpUsed = flags;
         if (n is not null)
         {
-            Node data = _where.Bits(name, dataStart, bits.Original, update ? $"lag {lag}" : "lag repeated", Explain.LtpData);
+            Node data = _where.Bits(name, dataStart, bits.Original, update ? $"lag {Counts.Number(lag)}" : "lag repeated", Explain.LtpData);
             if (lowDelay)
             {
                 data.Add(_where.Bits("LTP Lag Update", dataStart, dataStart + 1, NodeValue.Boolean(update), Explain.LtpLagUpdate));
@@ -1824,7 +1824,7 @@ internal sealed partial class BlockReader
         {
             if (++ones > 8)
             {
-                throw new BlockError("aac.escape-too-long", "holds an escape sequence of more than 8 leading ones, for a value above 8191", null);
+                throw new BlockError("aac.escape-too-long", "holds an escape sequence of more than 8 leading ones, for a value above 8,191", null);
             }
         }
 
@@ -1962,7 +1962,7 @@ internal sealed partial class BlockReader
         {
             if (++ones > 8)
             {
-                throw new BlockError("aac.escape-too-long", "holds an escape sequence of more than 8 leading ones, for a value above 8191", null);
+                throw new BlockError("aac.escape-too-long", "holds an escape sequence of more than 8 leading ones, for a value above 8,191", null);
             }
         }
 

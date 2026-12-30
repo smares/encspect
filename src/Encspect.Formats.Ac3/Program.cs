@@ -586,7 +586,7 @@ internal sealed class Program(Ac3Analysis.ProgramKey key, int firstFrame)
             if (key.Acmod == 2)
             {
                 rematrixing = Add("Blocks with Rematrixing", Blocked(Rematrixing), Explain.StatRematrixing, Topics.Rematrixing);
-                Add("Bands Coded as Sum/Difference", $"{RematrixedBands} of {RematrixingBands}", Explain.StatRematrixedBands, Topics.Rematrixing);
+                Add("Bands Coded as Sum/Difference", $"{Counts.Number(RematrixedBands)} of {Counts.Number(RematrixingBands)}", Explain.StatRematrixedBands, Topics.Rematrixing);
             }
 
             if (key.IsEac3)

@@ -227,7 +227,7 @@ internal sealed partial class FileReader
         {
             string shown = StatedLevelText.Quoted(text, 20);
             _findings.Add(Severity.Info, "matroska.r128-gain-invalid", node, count =>
-                $"{(count == 1 ? $"{name} holds" : $"{count} R128 gain tags hold")} no integer from -32768 to 32767 in at most 6 characters (RFC 7845, section 5.2.1){(count == 1 ? ": " : $"; the first is {name}: ")}\"{shown}\".");
+                $"{(count == 1 ? $"{name} holds" : $"{count} R128 gain tags hold")} no integer from -32,768 to 32,767 in at most 6 characters (RFC 7845, section 5.2.1){(count == 1 ? ": " : $"; the first is {name}: ")}\"{shown}\".");
             return;
         }
 

@@ -107,7 +107,7 @@ internal sealed partial class FileReader
             else if (track.Channels == 0 || (track.SamplingFrequency is { } rate && !Codecs.IsRate(rate)))
             {
                 _findings.AddNow(Severity.Warning, "matroska.audio-fields",
-                    $"{which} states {(track.Channels == 0 ? "0 channels" : $"a sampling frequency of {track.SamplingFrequency?.ToString(CultureInfo.InvariantCulture)} Hz")}, which RFC 9559 forbids (section 5.1.4.1.29).",
+                    $"{which} states {(track.Channels == 0 ? "0 channels" : $"a sampling frequency of {track.SamplingFrequency?.ToString("#,0.###", CultureInfo.InvariantCulture)} Hz")}, which RFC 9559 forbids (section 5.1.4.1.29).",
                     track.Channels == 0 ? track.ChannelsNode ?? node : track.SamplingFrequencyNode ?? node);
             }
         }
@@ -117,7 +117,7 @@ internal sealed partial class FileReader
         {
             bool isLegacySbr = track.CodecId is { } codecId && codecId.StartsWith("A_AAC/MPEG", StringComparison.Ordinal) && codecId.EndsWith("/SBR", StringComparison.Ordinal);
             _findings.AddNow(Severity.Warning, "matroska.audio-fields",
-                $"{which} states an output sampling frequency of {output.ToString(CultureInfo.InvariantCulture)} Hz, which RFC 9559 forbids (section 5.1.4.1.29.2); it is not used{(isLegacySbr ? ", so no AudioSpecificConfig is worked out from the legacy SBR codec ID and the AAC parser gets no configuration" : string.Empty)}.",
+                $"{which} states an output sampling frequency of {output.ToString("#,0.###", CultureInfo.InvariantCulture)} Hz, which RFC 9559 forbids (section 5.1.4.1.29.2); it is not used{(isLegacySbr ? ", so no AudioSpecificConfig is worked out from the legacy SBR codec ID and the AAC parser gets no configuration" : string.Empty)}.",
                 track.OutputSamplingFrequencyNode ?? track.AudioNode ?? node);
         }
 

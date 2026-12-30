@@ -310,7 +310,7 @@ internal static class FormatChunk
             {
                 long stated = format.BytesPerSecond;
                 s.Findings.Add(Severity.Warning, "wav.average-bytes-mismatch", At("Average Bytes per Second"), _ =>
-                    $"The average data rate is {Counts.Of(stated, "byte", "bytes")} per second, but the sample rate, channels and bits give {expectedRate}.");
+                    $"The average data rate is {Counts.Of(stated, "byte", "bytes")} per second, but the sample rate, channels and bits give {expectedRate.ToString("N0", System.Globalization.CultureInfo.InvariantCulture)}.");
             }
         }
 
