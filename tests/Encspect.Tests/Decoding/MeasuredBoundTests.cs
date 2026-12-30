@@ -230,6 +230,70 @@ public partial class MeasuredBoundTests(ITestOutputHelper output)
         Assert.InRange(outcome.Uncompared, 0, MaximumUncompared);
     }
 
+    // A file whose start is cut off, inside a frame or at its end, with bytes that are no audio before the rest: the stream starts late, and what is measured is still the undamaged decode's.
+    // Formats whose decoding starts from a header at the file's start (Musepack, TTA, ADIF and the like) cannot start late.
+    [Theory]
+    [InlineData("mpeg-audio/external-lame-crc.mp3", "mpeg-audio")]
+    [InlineData("mpeg-audio/external-ffmpeg-mp2.mp2", "mpeg-audio")]
+    [InlineData("mpeg-audio/external-cro2-stereo.mp1", "mpeg-audio")]
+    [InlineData("mpeg-audio/external-lame-free-format.mp3", "mpeg-audio")]
+    [InlineData("mpeg-audio/mp3pro/external-lamex-mp3pro-vbr-v2-stereo.mp3", "mp3pro")]
+    [InlineData("mpeg-audio/mp3v/external-plusv-44k-stereo-cbr64.mp3", "mp3v")]
+    [InlineData("mpeg-audio/mp3-surround/external-fhg-channels-in-turn.mp3", "mp3surround")]
+    [InlineData("ac3/external-aften-stereo-192k-blocksw.ac3", "ac-3")]
+    [InlineData("ac3/external-ffmpeg-eac3-stereo-96k.eac3", "e-ac-3")]
+    [InlineData("ac3/eac3-signal-ecpl.eac3", "e-ac-3")]
+    [InlineData("dts/external-ffmpeg-stereo-44k-256k.dts", "dts")]
+    [InlineData("truehd/external-truehd-stereo-48k-24.thd", "truehd")]
+    [InlineData("truehd/external-mlp-51-48k-24.mlp", "mlp")]
+    [InlineData("wavpack/external-lossless-16-stereo-small-blocks.wv", "wavpack")]
+    [InlineData("aac/apple-lc-adts-cbr-st44.aac", "aac")]
+    [InlineData("aac/faac-3.0-mix-intensity-adts.aac", "aac")]
+    [InlineData("aac/ffmpeg-ltp.aac", "aac")]
+    [InlineData("aac/ffmpeg-main.aac", "aac")]
+    [InlineData("aac/adts/coupling-independent-pce.aac", "aac")]
+    [InlineData("aac/fdkaac-he-adts.aac", "aac")]
+    [InlineData("aac/fdkaac-he-v2-adts.aac", "aac")]
+    [InlineData("aac/faac-3.0-he-adts.aac", "aac")]
+    [InlineData("aac/faac-3.0-he-v2-adts.aac", "aac")]
+    [InlineData("aac/faac-2.2-he-mono-adts.aac", "aac")]
+    [InlineData("aac/apple-hev2-adts-cbr-st44.aac", "aac")]
+    [InlineData("aac/windows-he-adts-sinkwriter-st44.aac", "aac")]
+    internal void WhatIsMeasuredAfterACutStartIsTheUndamagedDecode(string file, string codec)
+    {
+        AssertCutStarts(Bench(Path.Combine(Fixtures.FixtureDirectory, file), codec), codec);
+    }
+
+    // HE-AAC whose SBR header comes only every so many frames, so that a late start runs some without one: a Windows file's access units in ADTS frames.
+    [Fact]
+    public void WhatIsMeasuredAfterACutStartWithALateSbrHeaderIsTheUndamagedDecode()
+    {
+        string path = Path.Combine(Fixtures.FixtureDirectory, "aac/windows-he-m4a-cbr-st44.m4a");
+        // AAC LC, 22,050 Hz (index 7), two channels, no CRC.
+        byte[] adts = [.. Bench(path, "aac").UnitBytes().SelectMany(u => (byte[])[0xFF, 0xF1, 0x5C, (byte)(0x80 | ((u.Length + 7) >> 11)), (byte)((u.Length + 7) >> 3), (byte)((((u.Length + 7) & 7) << 5) | 0x1F), 0xFC, .. u])];
+
+        AssertCutStarts(new DamageBench("windows-he.aac", adts, "aac"), "aac");
+    }
+
+    // A cut at a frame's start and one inside it, at several places of the stream.
+    private static void AssertCutStarts(DamageBench bench, string codec)
+    {
+        var worst = new List<string>();
+        foreach (int unit in new[] { 1, 2, 5, 9, bench.Units / 3, bench.Units / 2 }.Where(u => u < bench.Units - 4).Distinct())
+        {
+            foreach (int into in new[] { 0, 7 })
+            {
+                DamageOutcome outcome = bench.Apply(new Damage(DamageKind.CutStart, unit, into));
+                if (outcome.LargestInStep > DamageRule.MaximumFor(codec) || outcome.Uncompared > MaximumUncompared)
+                {
+                    worst.Add(string.Create(CultureInfo.InvariantCulture, $"unit {unit}+{into}: {outcome.LargestInStep:F1} LSB off, {outcome.Uncompared} uncompared"));
+                }
+            }
+        }
+
+        Assert.True(worst.Count == 0, string.Join("\n", worst));
+    }
+
     // A flipped bit of the bitrate field makes the stream's first frame hold the next one exactly: cut there, as later frames are, by the spacing of the frame after.
     [Theory]
     [InlineData("external-lame-no-reservoir.mp3")]

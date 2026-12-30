@@ -1006,6 +1006,7 @@ internal sealed partial class BlockReader
                 record[SbrRecord.HasHeader] = header is null ? 0 : 1;
                 record[SbrRecord.Valid] = 0;
                 record[SbrRecord.HasPs] = 0;
+                record[SbrRecord.CarriesPs] = 0;
             }
         }
 
