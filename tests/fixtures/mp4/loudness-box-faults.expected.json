@@ -1,6 +1,6 @@
 {
- "description": "tlou and alou boxes that break the layout or are not read: an entry the box cuts short, bytes after the last entry, reserved bits, method, mixing level, room type and measurement systems, version 2 and loudness info type 1.",
- "length": 1423,
+ "description": "tlou and alou boxes that break the layout or are not read: an entry the box cuts short, bytes after the last entry, reserved bits, method, mixing level, room type and measurement systems, version 3 and reserved bits in the count byte of version 1.",
+ "length": 1456,
  "format": "MP4",
  "boxes": [
   [
@@ -11,7 +11,7 @@
   [
    "moov",
    28,
-   804
+   837
   ],
   [
    "moov/mvhd",
@@ -21,7 +21,7 @@
   [
    "moov/trak",
    144,
-   688
+   721
   ],
   [
    "moov/trak/tkhd",
@@ -111,12 +111,12 @@
   [
    "moov/trak/udta",
    679,
-   153
+   186
   ],
   [
    "moov/trak/udta/ludt",
    687,
-   145
+   38
   ],
   [
    "moov/trak/udta/ludt/tlou",
@@ -124,28 +124,48 @@
    30
   ],
   [
-   "moov/trak/udta/ludt/alou",
+   "moov/trak/udta/ludt",
    725,
+   35
+  ],
+  [
+   "moov/trak/udta/ludt/alou",
+   733,
    27
   ],
   [
+   "moov/trak/udta/ludt",
+   760,
+   41
+  ],
+  [
    "moov/trak/udta/ludt/tlou",
-   752,
+   768,
    33
   ],
   [
+   "moov/trak/udta/ludt",
+   801,
+   32
+  ],
+  [
    "moov/trak/udta/ludt/tlou",
-   785,
-   23
+   809,
+   24
+  ],
+  [
+   "moov/trak/udta/ludt",
+   833,
+   32
   ],
   [
    "moov/trak/udta/ludt/alou",
-   808,
+   841,
    24
   ],
   [
    "mdat",
-   832,
+   865,
    591
   ]
  ],
@@ -165,83 +185,83 @@
  ],
  "units": [
   [
-   840,
+   873,
    6
   ],
   [
-   846,
+   879,
    45
   ],
   [
-   891,
+   924,
    42
   ],
   [
-   933,
+   966,
    39
   ],
   [
-   972,
+   1005,
    36
   ],
   [
-   1008,
+   1041,
    33
   ],
   [
-   1041,
+   1074,
    30
   ],
   [
-   1071,
+   1104,
    27
   ],
   [
-   1098,
+   1131,
    24
   ],
   [
-   1122,
+   1155,
    20
   ],
   [
-   1142,
+   1175,
    17
   ],
   [
-   1159,
+   1192,
    14
   ],
   [
-   1173,
+   1206,
    11
   ],
   [
-   1184,
+   1217,
    8
   ],
   [
-   1192,
+   1225,
    46
   ],
   [
-   1238,
+   1271,
    43
   ],
   [
-   1281,
+   1314,
    40
   ],
   [
-   1321,
+   1354,
    37
   ],
   [
-   1358,
+   1391,
    34
   ],
   [
-   1392,
+   1425,
    31
   ]
  ],
@@ -261,7 +281,7 @@
   ],
   [
    "mp4.loudness-box-unread",
-   "2 loudness boxes"
+   "version 3"
   ]
  ],
  "crosscheck": {
@@ -279,6 +299,9 @@
   "album SamplePeak -3.97 dBFS; ludt Sample Peak",
   "album TruePeak -2.03 dBTP; ludt True Peak",
   "album IntegratedLoudness -23.00 LUFS; ludt Program Loudness",
-  "track IntegratedLoudness -23.00 LUFS; ludt Program Loudness"
+  "track IntegratedLoudness -23.00 LUFS; ludt Program Loudness",
+  "album SamplePeak -3.97 dBFS; ludt Sample Peak",
+  "album TruePeak -2.03 dBTP; ludt True Peak",
+  "album IntegratedLoudness -23.00 LUFS; ludt Program Loudness"
  ]
 }

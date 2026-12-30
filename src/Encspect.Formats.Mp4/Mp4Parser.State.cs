@@ -134,6 +134,9 @@ public sealed partial class Mp4Parser
         // Whether the box being read lies in a sinf box (a frma box in QuickTime's wave box is no protection).
         public bool InSinf { get; set; }
 
+        // The tlou and alou boxes of version 1 or later that the ludt box being read holds so far (ISO/IEC 14496-12 12.2.7.2 allows one of each).
+        public HashSet<string> LoudnessBoxes { get; } = [];
+
         // The type of the box whose children are being read.
         public string? ParentType { get; set; }
 

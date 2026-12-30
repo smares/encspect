@@ -1,0 +1,255 @@
+{
+ "description": "A ludt box with two tlou boxes of version 1, where the standard allows one: both are listed, with a finding.",
+ "length": 1334,
+ "format": "MP4",
+ "boxes": [
+  [
+   "ftyp",
+   0,
+   28
+  ],
+  [
+   "moov",
+   28,
+   715
+  ],
+  [
+   "moov/mvhd",
+   36,
+   108
+  ],
+  [
+   "moov/trak",
+   144,
+   599
+  ],
+  [
+   "moov/trak/tkhd",
+   152,
+   92
+  ],
+  [
+   "moov/trak/mdia",
+   244,
+   435
+  ],
+  [
+   "moov/trak/mdia/mdhd",
+   252,
+   32
+  ],
+  [
+   "moov/trak/mdia/hdlr",
+   284,
+   45
+  ],
+  [
+   "moov/trak/mdia/minf",
+   329,
+   350
+  ],
+  [
+   "moov/trak/mdia/minf/smhd",
+   337,
+   16
+  ],
+  [
+   "moov/trak/mdia/minf/dinf",
+   353,
+   36
+  ],
+  [
+   "moov/trak/mdia/minf/dinf/dref",
+   361,
+   28
+  ],
+  [
+   "moov/trak/mdia/minf/dinf/dref/url ",
+   377,
+   12
+  ],
+  [
+   "moov/trak/mdia/minf/stbl",
+   389,
+   290
+  ],
+  [
+   "moov/trak/mdia/minf/stbl/stsd",
+   397,
+   106
+  ],
+  [
+   "moov/trak/mdia/minf/stbl/stsd/mp4a",
+   413,
+   90
+  ],
+  [
+   "moov/trak/mdia/minf/stbl/stsd/mp4a/esds",
+   449,
+   54
+  ],
+  [
+   "moov/trak/mdia/minf/stbl/stts",
+   503,
+   24
+  ],
+  [
+   "moov/trak/mdia/minf/stbl/stsc",
+   527,
+   28
+  ],
+  [
+   "moov/trak/mdia/minf/stbl/stsz",
+   555,
+   100
+  ],
+  [
+   "moov/trak/mdia/minf/stbl/stco",
+   655,
+   24
+  ],
+  [
+   "moov/trak/udta",
+   679,
+   64
+  ],
+  [
+   "moov/trak/udta/ludt",
+   687,
+   56
+  ],
+  [
+   "moov/trak/udta/ludt/tlou",
+   695,
+   24
+  ],
+  [
+   "moov/trak/udta/ludt/tlou",
+   719,
+   24
+  ],
+  [
+   "mdat",
+   743,
+   591
+  ]
+ ],
+ "streams": [
+  {
+   "codec": "AAC LC",
+   "sample_rate": 44100,
+   "channels": 2,
+   "channel_mode": "Stereo",
+   "channel_layout": [
+    "front left",
+    "front right"
+   ],
+   "samples": 20480,
+   "is_vbr": true
+  }
+ ],
+ "units": [
+  [
+   751,
+   6
+  ],
+  [
+   757,
+   45
+  ],
+  [
+   802,
+   42
+  ],
+  [
+   844,
+   39
+  ],
+  [
+   883,
+   36
+  ],
+  [
+   919,
+   33
+  ],
+  [
+   952,
+   30
+  ],
+  [
+   982,
+   27
+  ],
+  [
+   1009,
+   24
+  ],
+  [
+   1033,
+   20
+  ],
+  [
+   1053,
+   17
+  ],
+  [
+   1070,
+   14
+  ],
+  [
+   1084,
+   11
+  ],
+  [
+   1095,
+   8
+  ],
+  [
+   1103,
+   46
+  ],
+  [
+   1149,
+   43
+  ],
+  [
+   1192,
+   40
+  ],
+  [
+   1232,
+   37
+  ],
+  [
+   1269,
+   34
+  ],
+  [
+   1303,
+   31
+  ]
+ ],
+ "fields": {},
+ "findings": [
+  [
+   "mp4.duplicate-box",
+   "tlou"
+  ]
+ ],
+ "crosscheck": {
+  "ffprobe": true,
+  "mp4box": true,
+  "faad": {
+   "label": "LC AAC",
+   "channels": 2,
+   "rate": 44100
+  }
+ },
+ "statedLevels": [
+  "track SamplePeak -3.97 dBFS; ludt Sample Peak",
+  "track TruePeak -2.03 dBTP; ludt True Peak",
+  "track IntegratedLoudness -23.00 LUFS; ludt Program Loudness",
+  "track IntegratedLoudness -21.00 LUFS; ludt Program Loudness"
+ ]
+}

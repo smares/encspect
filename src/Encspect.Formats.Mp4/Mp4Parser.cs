@@ -658,6 +658,11 @@ public sealed partial class Mp4Parser : IFormatParser
             state.Fragments++;
         }
 
+        if (header.Type == "ludt")
+        {
+            state.LoudnessBoxes.Clear();
+        }
+
         bool outerSinf = state.InSinf;
         if (header.Type == "sinf")
         {

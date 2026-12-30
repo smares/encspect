@@ -1209,15 +1209,18 @@ def mp4_pack_gaps():
 
 
 def loudness_entry(eq, downmix, drc, sample_peak, true_peak, system, reliability, measurements, version=1, reserved=0):
-    """One entry of a tlou or alou box (the layout is that of mp4ff, MIT): the coded peaks in 12 bits and each measurement as method, value, system and reliability."""
+    """One entry of a tlou or alou box (ISO/IEC 14496-12 12.2.7.2): the coded peaks in 12 bits and each measurement as method, value, system and reliability."""
     head = u8((reserved << 6) | eq) if version >= 1 else b""
     peaks = ((sample_peak << 12) | true_peak).to_bytes(3, "big")
     body = head + u16((downmix << 6) | drc) + peaks + u8((system << 4) | reliability) + u8(len(measurements))
     return body + b"".join(u8(method) + u8(value) + u8((s << 4) | r) for method, value, s, r in measurements)
 
 
-def loudness_box(kind, entries, version=1, info_type=0, count=None, extra=b""):
-    head = u8((info_type << 6) | (len(entries) if count is None else count)) if version == 1 else b""
+def loudness_box(kind, entries, version=1, info_type=0, count=None, extra=b"", group=None):
+    """A tlou or alou box: from version 1 a byte of the loudness info type (version 2; reserved bits in version 1) and the entry count, then for types 1 to 3 the group byte."""
+    head = u8((info_type << 6) | (len(entries) if count is None else count)) if version >= 1 else b""
+    if group is not None:
+        head += u8(group)
     return fullbox(kind, version, 0, head + b"".join(entries) + extra)
 
 
@@ -1254,23 +1257,62 @@ def loudness():
     }))
 
     good = loudness_entry(0, 0, 0, 767, 705, 2, 3, [(1, 139, 2, 3)])
-    track = aac_track(1, samples, lc, after=[udta(box("ludt", b"",
+    # Each box in a ludt box of its own: one ludt box holds one tlou and one alou of version 1 or later (ISO/IEC 14496-12 12.2.7.2).
+    faults = [
         loudness_box("tlou", [good, good[:6]]),
         loudness_box("alou", [good], extra=b"\x01\x02\x03"),
         loudness_box("tlou", [loudness_entry(0, 0, 0, 0, 0, 12, 0, [(12, 1, 2, 3), (1, 139, 9, 0), (7, 200, 0, 0), (8, 3, 0, 0)], reserved=1)]),
-        loudness_box("tlou", [good], version=2),
-        loudness_box("alou", [good], info_type=1)))])
+        loudness_box("tlou", [good], version=3),
+        loudness_box("alou", [good], info_type=1),
+    ]
+    track = aac_track(1, samples, lc, after=[udta(*[box("ludt", b"", item) for item in faults])])
     data, records, offsets = movie([track])
     out.append(("loudness-box-faults", data, {
-        "description": "tlou and alou boxes that break the layout or are not read: an entry the box cuts short, bytes after the last entry, reserved bits, method, mixing level, room type and measurement systems, version 2 and loudness info type 1.",
+        "description": "tlou and alou boxes that break the layout or are not read: an entry the box cuts short, bytes after the last entry, reserved bits, method, mixing level, room type and measurement systems, version 3 and reserved bits in the count byte of version 1.",
         "length": len(data), "format": "MP4", "boxes": boxes_of(records, len(data)),
         "streams": [stream("AAC LC", 44100, 2, "Stereo", 20 * 1024, vbr=True)], "units": unit_list(offsets[0], samples, 10), "fields": {},
-        "findings": [["mp4.loudness-box-truncated", "tlou"], ["mp4.loudness-box-extra-data", "3 bytes"], ["mp4.loudness-reserved", "reserved"], ["mp4.loudness-box-unread", "2 loudness boxes"]],
+        "findings": [["mp4.loudness-box-truncated", "tlou"], ["mp4.loudness-box-extra-data", "3 bytes"], ["mp4.loudness-reserved", "reserved"], ["mp4.loudness-box-unread", "version 3"]],
         "crosscheck": SKIP_ALL,
         "statedLevels": [
             "track SamplePeak -3.97 dBFS; ludt Sample Peak", "track TruePeak -2.03 dBTP; ludt True Peak", "track IntegratedLoudness -23.00 LUFS; ludt Program Loudness",
             "album SamplePeak -3.97 dBFS; ludt Sample Peak", "album TruePeak -2.03 dBTP; ludt True Peak", "album IntegratedLoudness -23.00 LUFS; ludt Program Loudness",
             "track IntegratedLoudness -23.00 LUFS; ludt Program Loudness",
+            "album SamplePeak -3.97 dBFS; ludt Sample Peak", "album TruePeak -2.03 dBTP; ludt True Peak", "album IntegratedLoudness -23.00 LUFS; ludt Program Loudness",
+        ],
+    }))
+
+    # Version 2: each loudness info type in a ludt box of its own; those of a group or preset are not the track's stated levels.
+    of_group = [loudness_entry(0, 0, 0, 640, 672, 1, 1, [(1, 143, 2, 3)])]
+    boxes = [
+        loudness_box("tlou", [good], version=2),
+        loudness_box("tlou", of_group, version=2, info_type=1, group=5),
+        loudness_box("tlou", of_group, version=2, info_type=2, group=100),
+        loudness_box("tlou", of_group, version=2, info_type=3, group=7),
+        loudness_box("alou", [loudness_entry(0, 0, 0, 640, 672, 1, 1, [(1, 147, 2, 3)])], version=2),
+    ]
+    track = aac_track(1, samples, lc, after=[udta(*[box("ludt", b"", item) for item in boxes])])
+    data, records, offsets = movie([track])
+    out.append(("loudness-boxes-version-2", data, {
+        "description": "ludt boxes of version 2, one for each loudness info type: a tlou of the track (type 0), of the groups 5 and 100 (types 1 and 2) and of the group preset 7 (type 3), and an alou of type 0; only those of type 0 state levels of the track or album.",
+        "length": len(data), "format": "MP4", "boxes": boxes_of(records, len(data)),
+        "streams": [stream("AAC LC", 44100, 2, "Stereo", 20 * 1024, vbr=True)], "units": unit_list(offsets[0], samples, 10), "fields": {}, "findings": [], "crosscheck": faad,
+        "statedLevels": [
+            "track SamplePeak -3.97 dBFS; ludt Sample Peak", "track TruePeak -2.03 dBTP; ludt True Peak", "track IntegratedLoudness -23.00 LUFS; ludt Program Loudness",
+            "album SamplePeak 0.00 dBFS; ludt Sample Peak", "album TruePeak -1.00 dBTP; ludt True Peak", "album IntegratedLoudness -21.00 LUFS; ludt Program Loudness",
+        ],
+    }))
+
+    track = aac_track(1, samples, lc, after=[udta(box("ludt", b"",
+        loudness_box("tlou", [good]), loudness_box("tlou", [loudness_entry(1, 0, 0, 0, 0, 0, 0, [(1, 147, 1, 1)])])))])
+    data, records, offsets = movie([track])
+    out.append(("loudness-box-repeated", data, {
+        "description": "A ludt box with two tlou boxes of version 1, where the standard allows one: both are listed, with a finding.",
+        "length": len(data), "format": "MP4", "boxes": boxes_of(records, len(data)),
+        "streams": [stream("AAC LC", 44100, 2, "Stereo", 20 * 1024, vbr=True)], "units": unit_list(offsets[0], samples, 10), "fields": {},
+        "findings": [["mp4.duplicate-box", "tlou"]], "crosscheck": faad,
+        "statedLevels": [
+            "track SamplePeak -3.97 dBFS; ludt Sample Peak", "track TruePeak -2.03 dBTP; ludt True Peak", "track IntegratedLoudness -23.00 LUFS; ludt Program Loudness",
+            "track IntegratedLoudness -21.00 LUFS; ludt Program Loudness",
         ],
     }))
 

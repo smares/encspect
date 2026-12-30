@@ -46,8 +46,8 @@ Box by box:
 
 **Stated gain and loudness** ([stated-gain.md](../design/stated-gain.md)); each value is a claim of the file, listed per stream and not checked:
 
-- **`ludt`** (ISO/IEC 23003-4 Table I.3 names the boxes and refers them to ISO/IEC 14496-12, which was not read): `tlou` for the track and `alou` for the album, version 0 (one entry) or 1, loudness info type 0. Each entry's EQ set, downmix and DRC set, sample and true peak and measurements are nodes, coded as ISO/IEC 23003-4 codes those of MPEG-D's `loudnessInfo()`; the peaks and every measurement but the mixing level, room type and short-term loudness are entries. The syntax is that of mp4ff v0.47.0 (MIT); Apple's file reads with it to its last byte.
-  - In a `trak`'s `udta` the entries are that track's streams'; in `moov/udta` they are the file's.
+- **`ludt`** (ISO/IEC 14496-12 12.2.7; ISO/IEC 23003-4 Table I.3 names the boxes): `tlou` for the track and `alou` for the album, version 0 (one entry), 1 or 2. Version 2 states a loudness info type; types 1 to 3 (of ISO/IEC 23008-3, with a group or group preset ID) describe a group or preset, so their entries are nodes and not stated levels. Each entry's EQ set, downmix and DRC set, sample and true peak and measurements are nodes, coded as ISO/IEC 23003-4 codes those of MPEG-D's `loudnessInfo()`; the peaks and every measurement but the mixing level, room type and short-term loudness are entries. A second `tlou` or `alou` of version 1 or later in one `ludt` box is `mp4.duplicate-box`. Apple's file reads with this layout to its last byte.
+  - In a `trak`'s `udta`, where the standard places the box, the entries are that track's streams'; in `moov/udta`, which is outside the standard, they are the file's, without a finding.
 - **iTunNORM** (a freeform item, and a `COMM` frame in an `ID32` box): ten hexadecimal words as nodes, with names written out from the ones Apple's `afinfo` prints (left and right being this project's reading), and the higher of the two peak words as a peak. No gain is derived from the words.
 - **ReplayGain** freeform items `replaygain_*` of the mean `com.apple.iTunes`, read as in [APEv2](../tags/ape.md#stated-gain-and-loudness); those of a track are the track's.
 
@@ -87,7 +87,7 @@ The work and the memory the analysis takes are bounded by the file, not by what 
 
 ## Findings
 
-- loudness boxes and items: a `tlou` or `alou` whose entries end after the box (`mp4.loudness-box-truncated`), bytes after the last entry (`mp4.loudness-box-extra-data`), reserved bits, methods, reliabilities or measurement systems above 6, a room type above 2 or a mixing level above 31 (`mp4.loudness-reserved`; a reserved system's value is still listed), a version or loudness info type that is not read (`mp4.loudness-box-unread`), an iTunNORM item that is not ten hexadecimal words (`mp4.itunnorm-invalid`) and a ReplayGain item that is no number (`mp4.replaygain-invalid`);
+- loudness boxes and items: a `tlou` or `alou` whose entries end after the box (`mp4.loudness-box-truncated`), bytes after the last entry (`mp4.loudness-box-extra-data`), reserved bits, methods, reliabilities or measurement systems above 6, a room type above 2 or a mixing level above 31 (`mp4.loudness-reserved`; a reserved system's value is still listed), a version that is not read (`mp4.loudness-box-unread`), a second `tlou` or `alou` of version 1 or later in one `ludt` box (`mp4.duplicate-box`), an iTunNORM item that is not ten hexadecimal words (`mp4.itunnorm-invalid`) and a ReplayGain item that is no number (`mp4.replaygain-invalid`);
 - broken box sizes and inconsistent sample tables:
   - a box that declares more bytes than its parent holds is read up to the parent's end with a warning;
   - one whose size is smaller than its header ends the reading of its parent's boxes;
