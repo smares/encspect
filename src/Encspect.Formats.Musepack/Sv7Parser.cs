@@ -144,7 +144,7 @@ internal static class Sv7Parser
             var cut = new Node("Musepack SV7", start, end - start) { Kind = NodeKind.Stream, Description = Explain.Sv7Stream, Topic = Topics.Sv7Stream };
             Node header = cut.Add(new Node("Header", start, end - start) { Description = Explain.Header, Topic = Topics.Sv7Stream });
             parent.Add(cut);
-            context.AddFinding(Severity.Warning, "musepack.header-truncated", $"The SV7 header needs {Counts.Of(HeaderBytes, "byte", "bytes")}; the data holds {end - start}.", header);
+            context.AddFinding(Severity.Warning, "musepack.header-truncated", $"The SV7 header needs {Counts.Of(HeaderBytes, "byte", "bytes")}; the data holds {Counts.Number(end - start)}.", header);
             return;
         }
 
@@ -472,11 +472,11 @@ internal static class Sv7Parser
         profile.Add(w.Field("Quality", 72, 76, NodeValue.Integer(h.Profile - 5), Explain.Quality));
         header.Add(w.Field("Link", 76, 78, NodeValue.Integer(h.Link), Explain.Link));
         header.Add(w.Field("Sample Rate", 78, 80, NodeValue.Integer(SampleRates[h.RateIndex], "Hz"), Explain.SampleRateIndex));
-        header.Add(w.Field("Max Level", 80, 96, NodeValue.Integer(h.MaxLevel), Explain.MaxLevel));
+        header.Add(w.Field("Max Level", 80, 96, NodeValue.Count(h.MaxLevel), Explain.MaxLevel));
         header.Add(w.Field("Title Gain", 96, 112, NodeValue.Decimal(h.TitleGain / 100.0, 2, "dB", showsSign: true), Explain.Sv7TitleGain, Topics.ReplayGain));
-        header.Add(w.Field("Title Peak", 112, 128, NodeValue.Integer(h.TitlePeak), Explain.Sv7TitlePeak, Topics.ReplayGain));
+        header.Add(w.Field("Title Peak", 112, 128, NodeValue.Count(h.TitlePeak), Explain.Sv7TitlePeak, Topics.ReplayGain));
         header.Add(w.Field("Album Gain", 128, 144, NodeValue.Decimal(h.AlbumGain / 100.0, 2, "dB", showsSign: true), Explain.Sv7AlbumGain, Topics.ReplayGain));
-        header.Add(w.Field("Album Peak", 144, 160, NodeValue.Integer(h.AlbumPeak), Explain.Sv7AlbumPeak, Topics.ReplayGain));
+        header.Add(w.Field("Album Peak", 144, 160, NodeValue.Count(h.AlbumPeak), Explain.Sv7AlbumPeak, Topics.ReplayGain));
         header.Add(w.Field("IsTrueGapless", 160, 161, NodeValue.Boolean(h.Gapless), Explain.TrueGapless, Topics.GaplessPlayback));
         header.Add(w.Field("Last Frame Samples", 161, 172, NodeValue.Integer(h.LastSamples, "samples", "sample"), Explain.LastFrameSamples, Topics.GaplessPlayback));
         header.Add(w.Field("IsFastSeekable", 172, 173, NodeValue.Boolean(h.FastSeek), Explain.FastSeek));
@@ -698,7 +698,7 @@ internal static class Sv7Parser
         else if (counted < h.Frames)
         {
             state.Findings.AddNow(Severity.Warning, "musepack.frames-missing",
-                $"The header counts {Counts.Of(h.Frames, "frame", "frames")}, but the data holds {counted} whole ones.", header.Children.First(c => c.Name == "Frame Count"));
+                $"The header counts {Counts.Of(h.Frames, "frame", "frames")}, but the data holds {Counts.Number(counted)} whole ones.", header.Children.First(c => c.Name == "Frame Count"));
         }
 
         if (state.ExtraMissing)

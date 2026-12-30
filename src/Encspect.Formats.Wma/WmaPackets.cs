@@ -384,7 +384,7 @@ internal sealed class WmaPacketReader
             _findings.Add(Severity.Warning, "wma.packet-short", () => PacketNode(index), count =>
                 count == 1
                     ? $"A unit of the stream's data holds fewer bytes than the block alignment of {Counts.Number(p.BlockAlignment)}, which a decoder rejects ({ShortRejectedBy}); the first is at 0x{WmaText.Hex(firstOffset)}."
-                    : $"{Counts.Number(count)} units of the stream's data hold fewer bytes than the block alignment of {p.BlockAlignment}, which a decoder rejects ({ShortRejectedBy}); the first is at 0x{WmaText.Hex(firstOffset)}.");
+                    : $"{Counts.Number(count)} units of the stream's data hold fewer bytes than the block alignment of {Counts.Number(p.BlockAlignment)}, which a decoder rejects ({ShortRejectedBy}); the first is at 0x{WmaText.Hex(firstOffset)}.");
             if (_isLossless)
             {
                 FlushRunAtLoss();
@@ -411,8 +411,8 @@ internal sealed class WmaPacketReader
             LongPackets++;
             _findings.Add(Severity.Info, "wma.packet-long", () => PacketNode(index), count =>
                 count == 1
-                    ? $"A media object holds more bytes than the block alignment of {p.BlockAlignment}; a decoder reads them as further packets of {Counts.Number(p.BlockAlignment)} bytes, which this parser does not."
-                    : $"{count} media objects hold more bytes than the block alignment of {p.BlockAlignment}; a decoder reads them as further packets of {Counts.Number(p.BlockAlignment)} bytes, which this parser does not.");
+                    ? $"A media object holds more bytes than the block alignment of {Counts.Number(p.BlockAlignment)}; a decoder reads them as further packets of {Counts.Number(p.BlockAlignment)} bytes, which this parser does not."
+                    : $"{Counts.Number(count)} media objects hold more bytes than the block alignment of {Counts.Number(p.BlockAlignment)}; a decoder reads them as further packets of {Counts.Number(p.BlockAlignment)} bytes, which this parser does not.");
         }
 
         if (_isLossless && packetBits < p.HeaderBits)

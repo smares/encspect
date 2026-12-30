@@ -237,7 +237,7 @@ internal sealed class BlockLog
             string rest = element == unitName ? "" : $"; the rest of its {unitName} is not read";
             findings.Add(Severity.Warning, error.Code, node, count => count == 1
                 ? $"The {element} at 0x{offset:X} {message}{rest}."
-                : $"{count} {unitName}s are not read to their end; in the first, the {element} at 0x{offset:X} {message}.");
+                : $"{Counts.Number(count)} {unitName}s are not read to their end; in the first, the {element} at 0x{offset:X} {message}.");
         }
 
         if (position >= 0)
@@ -263,7 +263,7 @@ internal sealed class BlockLog
             string ofFirst = soft.OfFirst is null ? $"; the first at 0x{offset:X}" : $"; the first, at 0x{offset:X}, {soft.OfFirst}";
             findings.Add(soft.Level ?? SeverityOf(soft.Code), soft.Code, node, count => count == 1
                 ? $"The {(setup.IsUsac ? "access unit" : "raw data block")} at 0x{offset:X} holds {alone}."
-                : $"{count} {(setup.IsUsac ? "access units hold" : "raw data blocks hold")} {what}{ofFirst}.");
+                : $"{Counts.Number(count)} {(setup.IsUsac ? "access units hold" : "raw data blocks hold")} {what}{ofFirst}.");
         }
 
         Count++;
@@ -460,7 +460,7 @@ internal sealed class BlockLog
         if (config.IsSbrImplicit)
         {
             string codec = config.HasPs ? "HE-AAC v2" : "HE-AAC";
-            string ps = config.HasPs ? $", and {tally.PsEvidenceBlocks} carry the parametric stereo extension" : string.Empty;
+            string ps = config.HasPs ? $", and {Counts.Number(tally.PsEvidenceBlocks)} carry the parametric stereo extension" : string.Empty;
             findings.AddNow(Severity.Info, "aac.implicit-sbr",
                 $"{(where == "ADTS" ? "ADTS cannot signal SBR or PS explicitly" : $"{where} signals no SBR")}, but {units} hold SBR data{ps}: the stream is {codec}, signaled only implicitly, with an output rate of {Counts.Number(config.OutputSampleRate)} Hz. "
                 + (config.CoreSampleRate > 24000 ? $"the faad CLI doubles only a core rate of up to 24 kHz, so it plays this one at {Counts.Number(config.CoreSampleRate)} Hz. " : string.Empty)

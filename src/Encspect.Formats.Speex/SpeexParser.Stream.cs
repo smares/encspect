@@ -348,7 +348,7 @@ public sealed partial class SpeexParser
                 if (isReported)
                 {
                     _findings.Add(Severity.Warning, "speex.extra-frames", PacketNode(_records, index), count =>
-                        $"{Count(count, "audio packet holds", "audio packets hold")} more frames than the {expected} per packet the header gives; decoders ignore the rest. The first at 0x{packet.FileStart:X}.");
+                        $"{Count(count, "audio packet holds", "audio packets hold")} more frames than the {Counts.Number(expected)} per packet the header gives; decoders ignore the rest. The first at 0x{packet.FileStart:X}.");
                 }
             }
             else if (walk.End is WalkEnd.Invalid or WalkEnd.Overrun && frames == expected)
@@ -370,7 +370,7 @@ public sealed partial class SpeexParser
             if (isReported && frames < expected && walk.End is not (WalkEnd.Invalid or WalkEnd.Overrun))
             {
                 _findings.Add(Severity.Warning, "speex.missing-frames", PacketNode(_records, index), count =>
-                    $"{Count(count, "audio packet holds", "audio packets hold")} fewer frames than the {expected} per packet the header gives, so decoders output fewer samples than the granule positions count. The first at 0x{packet.FileStart:X}, with {frames}.");
+                    $"{Count(count, "audio packet holds", "audio packets hold")} fewer frames than the {Counts.Number(expected)} per packet the header gives, so decoders output fewer samples than the granule positions count. The first at 0x{packet.FileStart:X}, with {Counts.Number(frames)}.");
             }
 
             if (walk.StrayLayers > 0 && Mode == 0)
@@ -500,7 +500,7 @@ public sealed partial class SpeexParser
             else if (_header is { ExtraHeaders: > 0 } header && _seen < 2 + (long)header.ExtraHeaders)
             {
                 _findings.Add(Severity.Warning, "speex.extra-headers-missing", Field("Extra Headers"), _ =>
-                    $"The header announces {header.ExtraHeaders} extra headers, but the stream ends after {_seen - 2}.");
+                    $"The header announces {Counts.Number(header.ExtraHeaders)} extra headers, but the stream ends after {Counts.Number(_seen - 2)}.");
             }
 
             if (_packets == 0)
@@ -535,7 +535,7 @@ public sealed partial class SpeexParser
             if (trim > SamplesPerPacket)
             {
                 _findings.Add(Severity.Warning, "speex.end-trimming-large", field, _ =>
-                    $"The last granule position, {position} at 0x{field.Offset:X}, cuts {Count(trim, "sample", "samples")} from the end, more than the {SamplesPerPacket} of the last packet; speexdec trims only within the last packet.");
+                    $"The last granule position, {Counts.Number(position)} at 0x{field.Offset:X}, cuts {Count(trim, "sample", "samples")} from the end, more than the {Counts.Number(SamplesPerPacket)} of the last packet; speexdec trims only within the last packet.");
             }
 
             return trim;

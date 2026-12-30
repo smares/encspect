@@ -151,11 +151,11 @@ internal sealed class Ac3Analysis
             int have = available;
             int need = header.FrameLength;
             Findings.Add(Severity.Warning, "ac-3.frame-truncated", FrameAt, count =>
-                $"{(count == 1 ? "A sample ends inside its frame" : $"{Counts.Number(count)} samples end inside their frames")}, first the frame at {At(offset)} with {have} of its {Counts.Number(need)} bytes.");
+                $"{(count == 1 ? "A sample ends inside its frame" : $"{Counts.Number(count)} samples end inside their frames")}, first the frame at {At(offset)} with {Counts.Number(have)} of its {Counts.Number(need)} bytes.");
         }
         else if (truncated)
         {
-            Findings.AddNow(Severity.Warning, "ac-3.frame-truncated", $"The last frame at {At(offset)} has {available} of its {Counts.Of(header.FrameLength, "byte", "bytes")}.", FrameAt());
+            Findings.AddNow(Severity.Warning, "ac-3.frame-truncated", $"The last frame at {At(offset)} has {Counts.Number(available)} of its {Counts.Of(header.FrameLength, "byte", "bytes")}.", FrameAt());
         }
 
         if (cut)
@@ -307,7 +307,7 @@ internal sealed class Ac3Analysis
         {
             int id = header.SubstreamId;
             Findings.Add(Severity.Warning, "ac-3.dependent-excess", FrameAt, count =>
-                $"{(count == 1 ? "1 dependent frame is" : $"{count} dependent frames are")} left out of the figures and statistics after a dependent substream ID repeats within a program frame (A/52 Annex E 2.3.1.2 allows each ID once, at most 8, after an independent frame); the first is of substream {id} at {At(offset)}.");
+                $"{(count == 1 ? "1 dependent frame is" : $"{Counts.Number(count)} dependent frames are")} left out of the figures and statistics after a dependent substream ID repeats within a program frame (A/52 Annex E 2.3.1.2 allows each ID once, at most 8, after an independent frame); the first is of substream {id} at {At(offset)}.");
         }
     }
 
@@ -613,7 +613,7 @@ internal sealed class Ac3Analysis
         }
     }
 
-    private static string Units(int count) => count == 1 ? "1 access unit (an independent frame and its dependent frames)" : $"{count} access units (independent frames and their dependent frames)";
+    private static string Units(int count) => count == 1 ? "1 access unit (an independent frame and its dependent frames)" : $"{Counts.Number(count)} access units (independent frames and their dependent frames)";
 
     private sealed class AccessUnit
     {
@@ -692,7 +692,7 @@ internal sealed class Ac3Analysis
             int blocks = header.Blocks;
             int expected = _blocksOfSubstream0;
             Findings.Add(Severity.Warning, "ac-3.substream-blocks-differ", () => FrameAt(),
-                count => $"{Count(count)} of independent substream {id} hold {blocks} audio blocks where substream 0's hold {expected} (A/52 Annex E 2.3.1.2 requires the same number); the first is at {At(frameOffset)}.");
+                count => $"{Count(count)} of independent substream {id} hold {Counts.Number(blocks)} audio blocks where substream 0's hold {Counts.Number(expected)} (A/52 Annex E 2.3.1.2 requires the same number); the first is at {At(frameOffset)}.");
         }
 
         var key = new ProgramKey(id, header.SampleRate, header.IsEac3, header.Acmod, header.Lfeon, dependents);

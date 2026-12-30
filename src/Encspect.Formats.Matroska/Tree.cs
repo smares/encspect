@@ -56,13 +56,13 @@ internal sealed partial class FileReader
         if (header.IsLongId)
         {
             _findings.Add(Severity.Info, "matroska.element-id-long", node, count =>
-                $"{(count == 1 ? "An Element ID is" : $"{count} Element IDs are")} not coded at their shortest length, which RFC 8794 requires (section 5); the first is the {name}'s at 0x{header.Offset:X}.");
+                $"{(count == 1 ? "An Element ID is" : $"{Counts.Number(count)} Element IDs are")} not coded at their shortest length, which RFC 8794 requires (section 5); the first is the {name}'s at 0x{header.Offset:X}.");
         }
 
         if (header.IsLongSize)
         {
             _findings.Add(Severity.Warning, "matroska.size-too-long", node, count =>
-                $"{(count == 1 ? "An Element Data Size is" : $"{count} Element Data Sizes are")} coded in more octets than the EBML Header's EBMLMaxSizeLength allows, which makes the element invalid (RFC 8794, section 11.2.5); the first is the {name}'s at 0x{header.Offset:X}.");
+                $"{(count == 1 ? "An Element Data Size is" : $"{Counts.Number(count)} Element Data Sizes are")} coded in more octets than the EBML Header's EBMLMaxSizeLength allows, which makes the element invalid (RFC 8794, section 11.2.5); the first is the {name}'s at 0x{header.Offset:X}.");
         }
 
         if (definition is null)
@@ -189,7 +189,7 @@ internal sealed partial class FileReader
                 else
                 {
                     _findings.Add(Severity.Warning, "matroska.crc-position", child, count =>
-                        $"{(count == 1 ? "A CRC-32 element is" : $"{count} CRC-32 elements are")} not the first child of {(count == 1 ? "its" : "their")} parent, as RFC 8794 requires (section 11.3.1), so {(count == 1 ? "it is" : "they are")} not checked; the first is the CRC-32 at 0x{header.Offset:X} in the {definition.Name}.");
+                        $"{(count == 1 ? "A CRC-32 element is" : $"{Counts.Number(count)} CRC-32 elements are")} not the first child of {(count == 1 ? "its" : "their")} parent, as RFC 8794 requires (section 11.3.1), so {(count == 1 ? "it is" : "they are")} not checked; the first is the CRC-32 at 0x{header.Offset:X} in the {definition.Name}.");
                 }
             }
 
@@ -206,7 +206,7 @@ internal sealed partial class FileReader
         {
             long held = Math.Min((long)Math.Min(crc.Size ?? 0, long.MaxValue), available);
             _findings.Add(Severity.Warning, "matroska.crc-size", node, count =>
-                $"{(count == 1 ? "A CRC-32 element holds" : $"{count} CRC-32 elements hold")} other than the 4 bytes RFC 8794 gives it (section 11.3.1); the first, the CRC-32 at 0x{crc.Offset:X} in the {parentName}, holds {Bytes(held)}, so {(count == 1 ? "it is" : "they are")} not checked.");
+                $"{(count == 1 ? "A CRC-32 element holds" : $"{Counts.Number(count)} CRC-32 elements hold")} other than the 4 bytes RFC 8794 gives it (section 11.3.1); the first, the CRC-32 at 0x{crc.Offset:X} in the {parentName}, holds {Bytes(held)}, so {(count == 1 ? "it is" : "they are")} not checked.");
             return true;
         }
 
@@ -217,7 +217,7 @@ internal sealed partial class FileReader
         if (stored != computed)
         {
             _findings.Add(Severity.Warning, "matroska.crc-mismatch", node, count =>
-                $"{(count == 1 ? "A CRC-32 element does" : $"{count} CRC-32 elements do")} not match the data {(count == 1 ? "it covers" : "they cover")}: the first, the CRC-32 at 0x{crc.Offset:X} in the {parentName}, stores 0x{stored:X8} but the {Bytes(parentEnd - dataStart)} after it give 0x{computed:X8}, so the {parentName} is damaged or was edited without updating it.");
+                $"{(count == 1 ? "A CRC-32 element does" : $"{Counts.Number(count)} CRC-32 elements do")} not match the data {(count == 1 ? "it covers" : "they cover")}: the first, the CRC-32 at 0x{crc.Offset:X} in the {parentName}, stores 0x{stored:X8} but the {Bytes(parentEnd - dataStart)} after it give 0x{computed:X8}, so the {parentName} is damaged or was edited without updating it.");
         }
 
         return stored == computed;
@@ -394,7 +394,7 @@ internal sealed partial class FileReader
         if (invalid)
         {
             _findings.Add(Severity.Info, "matroska.invalid-text", node, count =>
-                $"{(count == 1 ? "A text element holds" : $"{count} text elements hold")} characters its type does not allow (RFC 8794, sections 7.4 and 7.5); the first is the {definition.Name} at 0x{header.Offset:X}.");
+                $"{(count == 1 ? "A text element holds" : $"{Counts.Number(count)} text elements hold")} characters its type does not allow (RFC 8794, sections 7.4 and 7.5); the first is the {definition.Name} at 0x{header.Offset:X}.");
         }
 
         return text.Length > MaxShownText || (used == bytes.Length && length > count) ? text[..Math.Min(text.Length, MaxShownText)] + "…" : text;

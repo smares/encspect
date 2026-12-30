@@ -18,7 +18,7 @@ public sealed partial class Mp4Parser
         if (available < count)
         {
             state.Findings.AddNow(Severity.Warning, "mp4.entries-exceed-box",
-                $"The {node.Name} box at 0x{node.Offset:X} declares {Counts.Number(count)} {what}, but holds room for {available}.", node);
+                $"The {node.Name} box at 0x{node.Offset:X} declares {Counts.Number(count)} {what}, but holds room for {Counts.Number(available)}.", node);
         }
 
         var buffer = new byte[(int)Math.Min((long)available * size, EntryBlock - (EntryBlock % size))];
@@ -60,7 +60,7 @@ public sealed partial class Mp4Parser
         if (read != count && !HasHiddenChild(node) && !state.Findings.IsDetaching)
         {
             state.Findings.AddNow(Severity.Warning, "mp4.sample-description-count",
-                $"The stsd box at 0x{node.Offset:X} declares {Counts.Number(count)} sample descriptions and holds {read}.", node);
+                $"The stsd box at 0x{node.Offset:X} declares {Counts.Number(count)} sample descriptions and holds {Counts.Number(read)}.", node);
         }
     }
 
@@ -404,7 +404,7 @@ public sealed partial class Mp4Parser
             uint offset = (uint)f.Take(4);
             var entry = new Node("Entry", at, 8, $"{Counts.Number(samples)} × {Counts.Number(version == 1 ? (int)offset : (long)offset)}") { Description = Explain.CompositionEntry };
             entry.Add(new Node("Sample Count", at, 4, NodeValue.Count(samples)) { Description = Explain.CompositionRunCount });
-            entry.Add(new Node("Sample Offset", at + 4, 4, NodeValue.Integer(version == 1 ? (int)offset : offset)) { Description = Explain.CompositionOffset });
+            entry.Add(new Node("Sample Offset", at + 4, 4, NodeValue.Count(version == 1 ? (int)offset : offset)) { Description = Explain.CompositionOffset });
             node.Add(entry);
         }
 
@@ -426,9 +426,9 @@ public sealed partial class Mp4Parser
             entries.Add((first, samples, description));
             if (i < MaxListedEntries)
             {
-                var entry = new Node("Entry", at, 12, $"from chunk {first}: {samples} {(samples == 1 ? "sample" : "samples")}, description {description}") { Description = Explain.ChunkEntry };
-                entry.Add(new Node("First Chunk", at, 4, NodeValue.Integer(first)) { Description = Explain.FirstChunk });
-                entry.Add(new Node("Samples per Chunk", at + 4, 4, NodeValue.Integer(samples)) { Description = Explain.SamplesPerChunk });
+                var entry = new Node("Entry", at, 12, $"from chunk {Counts.Number(first)}: {Counts.Of(samples, "sample", "samples")}, description {description}") { Description = Explain.ChunkEntry };
+                entry.Add(new Node("First Chunk", at, 4, NodeValue.Count(first)) { Description = Explain.FirstChunk });
+                entry.Add(new Node("Samples per Chunk", at + 4, 4, NodeValue.Count(samples)) { Description = Explain.SamplesPerChunk });
                 entry.Add(new Node("Sample Description Index", at + 8, 4, NodeValue.Integer(description)) { Description = Explain.SampleDescriptionIndex });
                 node.Add(entry);
             }
@@ -492,7 +492,7 @@ public sealed partial class Mp4Parser
         uint available = (uint)Math.Min(count, room);
         if (available < count)
         {
-            state.Findings.AddNow(Severity.Warning, "mp4.entries-exceed-box", $"The stz2 box at 0x{node.Offset:X} declares {Counts.Number(count)} sample sizes, but holds room for {available}.", node);
+            state.Findings.AddNow(Severity.Warning, "mp4.entries-exceed-box", $"The stz2 box at 0x{node.Offset:X} declares {Counts.Number(count)} sample sizes, but holds room for {Counts.Number(available)}.", node);
         }
 
         byte[] data = f.TakeBytes(((long)available * field) + 7 >> 3);
@@ -573,7 +573,7 @@ public sealed partial class Mp4Parser
         {
             if (numbers[i] <= numbers[i - 1])
             {
-                state.Findings.AddNow(Severity.Warning, "mp4.sync-samples-unordered", $"The stss box at 0x{node.Offset:X} lists sample numbers that do not increase (sample {Counts.Number(numbers[i])} after {numbers[i - 1]}); ISO/IEC 14496-12 8.6.2 lists them in increasing order.", node);
+                state.Findings.AddNow(Severity.Warning, "mp4.sync-samples-unordered", $"The stss box at 0x{node.Offset:X} lists sample numbers that do not increase (sample {Counts.Number(numbers[i])} after {Counts.Number(numbers[i - 1])}); ISO/IEC 14496-12 8.6.2 lists them in increasing order.", node);
                 break;
             }
         }

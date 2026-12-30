@@ -439,7 +439,7 @@ internal sealed class UsacFrameDecoder : IFrameDecoder
             long offset = _firstEsbrOffset;
             _context.AddFinding(Severity.Info, "decode.esbr-not-decoded", _esbrUnits == 1
                 ? $"The access unit at 0x{offset:X} uses {_esbrTool} of eSBR, which is not decoded: its samples are withheld (mode transition) and the unit after it decodes as after a gap."
-                : $"{_esbrUnits} access units use tools of eSBR that are not decoded, first {_esbrTool} in the one at 0x{offset:X}: their samples are withheld (mode transition) and the units after them decode as after a gap.", null, _esbrUnits);
+                : $"{Counts.Number(_esbrUnits)} access units use tools of eSBR that are not decoded, first {_esbrTool} in the one at 0x{offset:X}: their samples are withheld (mode transition) and the units after them decode as after a gap.", null, _esbrUnits);
         }
 
         AddPrerollFinding();
@@ -463,7 +463,7 @@ internal sealed class UsacFrameDecoder : IFrameDecoder
         {
             message = count == 1
                 ? $"The access unit at 0x{_firstPreTaintOffset:X} follows {Cause} (its Previous Core is linear prediction), so the unit depends on state the pre-roll does not rebuild: its samples are withheld (after a gap)."
-                : $"{count} access units follow {Cause}, first the one at 0x{_firstPreTaintOffset:X}: their samples are withheld (after a gap).";
+                : $"{Counts.Number(count)} access units follow {Cause}, first the one at 0x{_firstPreTaintOffset:X}: their samples are withheld (after a gap).";
         }
         else if (count == 1)
         {
@@ -471,11 +471,11 @@ internal sealed class UsacFrameDecoder : IFrameDecoder
         }
         else if (_preTaintUnits == 0)
         {
-            message = $"{count} access units where decoding starts follow {Cause}, first the one at 0x{_firstStartPreTaintOffset:X}: {StartUp}.";
+            message = $"{Counts.Number(count)} access units where decoding starts follow {Cause}, first the one at 0x{_firstStartPreTaintOffset:X}: {StartUp}.";
         }
         else
         {
-            message = $"{count} access units follow {Cause}. At the {_startPreTaintUnits} where decoding starts, first the one at 0x{_firstStartPreTaintOffset:X}, {StartUp}; the samples of those after a gap are withheld (after a gap).";
+            message = $"{Counts.Number(count)} access units follow {Cause}. At the {Counts.Number(_startPreTaintUnits)} where decoding starts, first the one at 0x{_firstStartPreTaintOffset:X}, {StartUp}; the samples of those after a gap are withheld (after a gap).";
         }
 
         _context.AddFinding(Severity.Info, "decode.preroll-state-unknown", message, null, count);

@@ -83,6 +83,12 @@ internal static class Values
         }
     }
 
+    // The unsigned elements without a unit that count something or number a frame or block; the others are codes, IDs and byte positions.
+    private static readonly HashSet<string> Counted = new(StringComparer.Ordinal)
+    {
+        "Channels", "FrameNumber", "LaceNumber", "CueBlockNumber", "CueRefNumber", "MinCache", "MaxCache", "MaxCLL", "MaxFALL", "DisplayWidth", "DisplayHeight",
+    };
+
     private static NodeValue Unsigned(string name, ulong value)
     {
         if (Booleans.Contains(name) && value <= 1)
@@ -101,7 +107,7 @@ internal static class Values
             return NodeValue.Text($"{value} ({named})");
         }
 
-        return NodeValue.Integer((long)value, Units.GetValueOrDefault(name));
+        return Counted.Contains(name) ? NodeValue.Count((long)value) : NodeValue.Integer((long)value, Units.GetValueOrDefault(name));
     }
 
     // The names of the enumerations the analysis shows: the track types (RFC 9559 section 5.1.4.1.3, Table 2), the content encodings
@@ -173,7 +179,7 @@ internal static class Values
         }
         catch (ArgumentOutOfRangeException)
         {
-            return $"{nanoseconds} ns after 2001-01-01T00:00:00Z";
+            return $"{Counts.Number(nanoseconds)} ns after 2001-01-01T00:00:00Z";
         }
     }
 }

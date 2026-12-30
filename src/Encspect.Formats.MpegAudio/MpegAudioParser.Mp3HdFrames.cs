@@ -499,7 +499,7 @@ public sealed partial class MpegAudioParser
             long frames = reading.Lost.Sum(r => (long)(r.To - r.From));
             double seconds = frames * 1152.0 / head.SampleRate;
             context.AddFinding(Severity.Warning, "mp3hd.position-lost",
-                $"The reading of the lossless frames lost its place in {Counts.Of(reading.Lost.Count, "stretch", "stretches")} of the data: {Counts.Of(frames, "frame", "frames")} ({seconds.ToString("0.0", CultureInfo.InvariantCulture)} s) cannot be read, the first stretch from lossless frame {Counts.Number(from)} to {to - 1}.{(reading.Lost[0].To < result.Frames.Count ? " Reading goes on where the frame access table gives the place again." : "")}",
+                $"The reading of the lossless frames lost its place in {Counts.Of(reading.Lost.Count, "stretch", "stretches")} of the data: {Counts.Of(frames, "frame", "frames")} ({seconds.ToString("0.0", CultureInfo.InvariantCulture)} s) cannot be read, the first stretch from lossless frame {Counts.Number(from)} to {Counts.Number(to - 1)}.{(reading.Lost[0].To < result.Frames.Count ? " Reading goes on where the frame access table gives the place again." : "")}",
                 result.Nodes.Frame(from), reading.Lost.Count);
         }
 
@@ -600,7 +600,7 @@ public sealed partial class MpegAudioParser
         if (data.SampleCount is { } samples && samples > available && !data.IsTruncated && !isUnreadable && !isStoppedByCap)
         {
             context.AddFinding(Severity.Warning, "mp3hd.size-mismatch",
-                $"The mp3HD header states {Counts.Of(samples, "sample", "samples")}, but the frames give only {available}.", data.SampleCountNode!);
+                $"The mp3HD header states {Counts.Of(samples, "sample", "samples")}, but the frames give only {Counts.Number(available)}.", data.SampleCountNode!);
         }
     }
 

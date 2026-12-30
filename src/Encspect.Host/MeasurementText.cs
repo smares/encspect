@@ -381,7 +381,7 @@ public static class MeasurementText
         {
             if (spans.Distribution[count] != 0)
             {
-                parts.Add($"{count} {(count == 1 ? "bit" : "bits")} in {Counts.Of(spans.Distribution[count], "span", "spans")}");
+                parts.Add($"{Counts.Number(count)} {(count == 1 ? "bit" : "bits")} in {Counts.Of(spans.Distribution[count], "span", "spans")}");
             }
         }
 

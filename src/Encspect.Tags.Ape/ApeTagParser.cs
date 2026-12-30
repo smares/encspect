@@ -74,7 +74,7 @@ public sealed class ApeTagParser : ITagParser
 
         if (header.HasFooter && header.Size < BlockSize)
         {
-            return TagProbe.Reject(start, $"the tag size {header.Size} is smaller than the 32-byte footer the header announces");
+            return TagProbe.Reject(start, $"the tag size {Counts.Number(header.Size)} is smaller than the 32-byte footer the header announces");
         }
 
         long itemsStart = start + BlockSize;
@@ -130,7 +130,7 @@ public sealed class ApeTagParser : ITagParser
 
         if (footer.Size < BlockSize)
         {
-            return TagProbe.Reject(footerStart, $"the tag size {footer.Size} is smaller than the 32-byte footer");
+            return TagProbe.Reject(footerStart, $"the tag size {Counts.Number(footer.Size)} is smaller than the 32-byte footer");
         }
 
         // The size covers the items and the footer, not the header.
@@ -264,8 +264,8 @@ public sealed class ApeTagParser : ITagParser
         public void Compare(Block other, string otherName, long otherOffset, bool expectHeader)
         {
             string? mismatch = other.Version != anchor.Version ? $"version {other.Version} vs {anchor.Version}"
-                : other.Size != anchor.Size ? $"tag size {other.Size} vs {anchor.Size}"
-                : other.ItemCount != anchor.ItemCount ? $"item count {other.ItemCount} vs {anchor.ItemCount}"
+                : other.Size != anchor.Size ? $"tag size {Counts.Number(other.Size)} vs {Counts.Number(anchor.Size)}"
+                : other.ItemCount != anchor.ItemCount ? $"item count {Counts.Number(other.ItemCount)} vs {Counts.Number(anchor.ItemCount)}"
                 : other.IsHeader != expectHeader ? $"the is-header flag is {(other.IsHeader ? "set" : "not set")}"
                 // "Header and Footer are different in 1 bit in the Tags Flags to distinguish between them."
                 : other.HasHeader != anchor.HasHeader ? $"the has-header flag is {(other.HasHeader ? "set" : "not set")}"
@@ -304,7 +304,7 @@ public sealed class ApeTagParser : ITagParser
             tag.Add(ItemsNode(itemsStart));
             if (itemProblem is null)
             {
-                Evidence.Add(new Evidence($"{anchor.ItemCount} {(anchor.ItemCount == 1 ? "item ends" : "items end")} exactly where the size says", itemsStart, itemsEnd - itemsStart));
+                Evidence.Add(new Evidence($"{Counts.Number(anchor.ItemCount)} {(anchor.ItemCount == 1 ? "item ends" : "items end")} exactly where the size says", itemsStart, itemsEnd - itemsStart));
             }
             else
             {
@@ -395,7 +395,7 @@ public sealed class ApeTagParser : ITagParser
 
                 if (end - pos < MinItemSize)
                 {
-                    return $"Item {index} of {anchor.ItemCount} starts {Counts.Of(end - pos, "byte", "bytes")} before the end of the items, too few for an item.";
+                    return $"Item {Counts.Number(index)} of {Counts.Number(anchor.ItemCount)} starts {Counts.Of(end - pos, "byte", "bytes")} before the end of the items, too few for an item.";
                 }
 
                 byte[] fixedPart = reader.ReadBytesAt(pos, 8);
@@ -407,20 +407,20 @@ public sealed class ApeTagParser : ITagParser
                 int keyLength = Array.IndexOf(keyBytes, (byte)0);
                 if (keyLength < 0)
                 {
-                    return $"Item {index} has no key terminator.";
+                    return $"Item {Counts.Number(index)} has no key terminator.";
                 }
 
                 // Keys are 2 to 255 characters from 0x20 to 0x7E.
                 if (keyLength is < 2 or > 255 || keyBytes.AsSpan(0, keyLength).ContainsAnyExceptInRange((byte)0x20, (byte)0x7E))
                 {
-                    return $"Item {index} has an invalid key.";
+                    return $"Item {Counts.Number(index)} has an invalid key.";
                 }
 
                 string key = Encoding.ASCII.GetString(keyBytes, 0, keyLength);
                 long valueStart = pos + 8 + keyLength + 1;
                 if (valueSize > end - valueStart)
                 {
-                    return $"The {valueSize}-byte value of item \"{key}\" runs past the end of the items.";
+                    return $"The {Counts.Number(valueSize)}-byte value of item \"{key}\" runs past the end of the items.";
                 }
 
                 long itemEnd = valueStart + valueSize;
@@ -566,7 +566,7 @@ public sealed class ApeTagParser : ITagParser
         {
             long valueStart = pos + 8 + keyLength + 1;
             var item = new Node(key, pos, valueStart + valueSize - pos) { Description = Explain.Item(key), Topic = Explain.ItemTopic(key) };
-            item.Add("Size", pos, 4, NodeValue.Integer(valueSize), Explain.ItemSize);
+            item.Add("Size", pos, 4, NodeValue.Integer(valueSize, "bytes", "byte"), Explain.ItemSize);
             int type = isV1 ? 0 : (int)((flags >> 1) & 0x03);
             Node flagsNode = item.Add("Flags", pos + 4, 4, NodeValue.Hex(flags, 8), Explain.ItemFlags);
             flagsNode.Add("IsReadOnly", pos + 4, 4, NodeValue.Boolean(!isV1 && (flags & 1) != 0), Explain.ItemReadOnly);
@@ -648,14 +648,14 @@ public sealed class ApeTagParser : ITagParser
                     bool utf8 = Utf8.IsValid(data);
                     Report(Severity.Warning, "ape.v1-not-ascii", itemNode, (count, examples) => count == 1
                         ? $"The APEv1 value of item \"{key}\" is not ASCII; it is read as {(utf8 ? "UTF-8" : "ISO-8859-1")}."
-                        : $"{count} APEv1 values are not ASCII; they are read as {(utf8 ? "UTF-8" : "ISO-8859-1")}. The first is item \"{key}\".{examples}", key, utf8 ? "utf8" : "latin1");
+                        : $"{Counts.Number(count)} APEv1 values are not ASCII; they are read as {(utf8 ? "UTF-8" : "ISO-8859-1")}. The first is item \"{key}\".{examples}", key, utf8 ? "utf8" : "latin1");
                 }
 
                 if (Array.IndexOf(data, (byte)0) >= 0)
                 {
                     Report(Severity.Warning, "ape.v1-zero-byte", () => ValueOf(itemNode()), (count, examples) => count == 1
                         ? $"The APEv1 value of item \"{key}\" contains a $00 byte; APEv1 has no value lists, so it is kept as one value."
-                        : $"{count} APEv1 values contain a $00 byte; APEv1 has no value lists, so each is kept as one value. The first is item \"{key}\".{examples}", key);
+                        : $"{Counts.Number(count)} APEv1 values contain a $00 byte; APEv1 has no value lists, so each is kept as one value. The first is item \"{key}\".{examples}", key);
                 }
 
                 return;
@@ -677,8 +677,8 @@ public sealed class ApeTagParser : ITagParser
             Node node = tag.Add(name, offset, BlockSize, null, name == "Header" ? Explain.Header : Explain.Footer);
             node.Add("Preamble", offset, 8, "APETAGEX", Explain.Preamble);
             node.Add("Version", offset + 8, 4, NodeValue.Integer(block.Version), Explain.Version);
-            node.Add("Tag Size", offset + 12, 4, NodeValue.Integer(block.Size), Explain.TagSize);
-            node.Add("Item Count", offset + 16, 4, NodeValue.Integer(block.ItemCount), Explain.ItemCount);
+            node.Add("Tag Size", offset + 12, 4, NodeValue.Integer(block.Size, "bytes", "byte"), Explain.TagSize);
+            node.Add("Item Count", offset + 16, 4, NodeValue.Count(block.ItemCount), Explain.ItemCount);
 
             Node flags = node.Add("Flags", offset + 20, 4, NodeValue.Hex(block.Flags, 8), Explain.Flags);
             if (block.Version == 2000)

@@ -41,7 +41,7 @@ internal static class Mp3Hd
         }
 
         StreamInfo audio = streams[0];
-        string where = count == 1 ? $"an ID3v2 {FrameId} frame" : $"{count} ID3v2 {FrameId} frames";
+        string where = count == 1 ? $"an ID3v2 {FrameId} frame" : $"{Counts.Number(count)} ID3v2 {FrameId} frames";
         // The encoder takes MPEG-1's three sample rates, mono or stereo; no public source says what the format allows.
         bool isDecoded = audio.Codec == "mp3HD";
         if (format != "MPEG Audio" || (!isDecoded && audio.Codec != "MPEG-1 Layer III"))

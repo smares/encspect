@@ -102,7 +102,7 @@ def find_node(node, name):
 
 
 def analyzer_problems(analyzer, path, sample):
-    report = json.loads(subprocess.run([analyzer, "--ndjson", "--verify", "--hide", "frames", str(path)], capture_output=True, text=True, check=True).stdout)
+    report = mi.plain(json.loads(subprocess.run([analyzer, "--ndjson", "--verify", "--hide", "frames", str(path)], capture_output=True, text=True, check=True).stdout))
     problems = []
     if report.get("schemaVersion") != 1:
         problems.append(f"the analyzer writes report schema {report.get('schemaVersion')}, this script reads 1")
@@ -135,7 +135,7 @@ def analyzer_problems(analyzer, path, sample):
 def atmos_problems(analyzer, path, sample):
     """What the file states about its 16-channel presentation: the analyzer's statistics, or without --analyzer MediaInfo's figures."""
     if analyzer:
-        report = json.loads(subprocess.run([analyzer, "--ndjson", "--verify", "--hide", "frames", str(path)], capture_output=True, text=True, check=True).stdout)
+        report = mi.plain(json.loads(subprocess.run([analyzer, "--ndjson", "--verify", "--hide", "frames", str(path)], capture_output=True, text=True, check=True).stdout))
         found = {name: (find_node(report["root"], name) or {}).get("value") for name in sample["statistics"]}
         problems = [f"the analyzer's {name} is {found[name]!r}, the manifest {value!r}" for name, value in sample["statistics"].items() if found[name] != value]
         stream = report["streams"][0]

@@ -137,7 +137,7 @@ public sealed partial class Mp4Parser
         if (entrySize > 0 && (long)count * entrySize > f.Remaining)
         {
             listed = (uint)(f.Remaining / entrySize);
-            state.Findings.AddNow(Severity.Warning, "mp4.entries-exceed-box", $"The trun box at 0x{node.Offset:X} declares {Counts.Of(count, "sample", "samples")}, but holds room for {listed}.", node);
+            state.Findings.AddNow(Severity.Warning, "mp4.entries-exceed-box", $"The trun box at 0x{node.Offset:X} declares {Counts.Of(count, "sample", "samples")}, but holds room for {Counts.Number(listed)}.", node);
         }
 
         long start = f.Position;
@@ -177,7 +177,7 @@ public sealed partial class Mp4Parser
             {
                 long offsetAt = f.Position;
                 uint offset = (uint)f.Take(4);
-                entry?.Add(new Node("Composition Offset", offsetAt, 4, NodeValue.Integer(version == 1 ? (int)offset : offset)) { Description = Explain.RunCompositionOffset });
+                entry?.Add(new Node("Composition Offset", offsetAt, 4, NodeValue.Count(version == 1 ? (int)offset : offset)) { Description = Explain.RunCompositionOffset });
             }
 
             if (entry is not null)

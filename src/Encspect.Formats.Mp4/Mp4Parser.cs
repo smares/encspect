@@ -352,7 +352,7 @@ public sealed partial class Mp4Parser : IFormatParser
             {
                 if (topLevel && header.End > reader.End)
                 {
-                    state.Findings.AddNow(Severity.Warning, "mp4.truncated", $"The {header.Type} box at 0x{position:X} declares {Counts.Of(header.Size, "byte", "bytes")}, but the file ends after {reader.End - position}.", node);
+                    state.Findings.AddNow(Severity.Warning, "mp4.truncated", $"The {header.Type} box at 0x{position:X} declares {Counts.Of(header.Size, "byte", "bytes")}, but the file ends after {Counts.Number(reader.End - position)}.", node);
                 }
                 else
                 {
@@ -486,7 +486,7 @@ public sealed partial class Mp4Parser : IFormatParser
         {
             state.Findings.IsNodeLimitReported = true;
             state.Findings.AddNow(Severity.Warning, "mp4.node-limit",
-                $"The tree holds more than {MaxNodes} nodes; the boxes from the {header.Type} box at 0x{header.Offset:X} on are read for the tracks, samples and protection they describe, but are not shown as nodes, and the checks of their children are not made.", note);
+                $"The tree holds more than {Counts.Number(MaxNodes)} nodes; the boxes from the {header.Type} box at 0x{header.Offset:X} on are read for the tracks, samples and protection they describe, but are not shown as nodes, and the checks of their children are not made.", note);
         }
 
         return note;
@@ -548,7 +548,7 @@ public sealed partial class Mp4Parser : IFormatParser
         catch (EndOfStreamException)
         {
             state.Findings.Add(Severity.Warning, "mp4.box-fields-truncated", node, count =>
-                $"{(count == 1 ? $"The {header.Type} box at 0x{header.Offset:X} ends" : $"{count} boxes end")} inside a field{(count == 1 ? string.Empty : $", first the {header.Type} box at 0x{header.Offset:X}")}.");
+                $"{(count == 1 ? $"The {header.Type} box at 0x{header.Offset:X} ends" : $"{Counts.Number(count)} boxes end")} inside a field{(count == 1 ? string.Empty : $", first the {header.Type} box at 0x{header.Offset:X}")}.");
         }
 
         return node;
@@ -756,7 +756,7 @@ public sealed partial class Mp4Parser : IFormatParser
             if (!node.Children.Any(c => c.Name == child))
             {
                 state.Findings.Add(Severity.Warning, $"mp4.missing-{child}", node, count =>
-                    $"{(count == 1 ? $"The {type} box at 0x{node.Offset:X} has" : $"{count} {type} boxes have")} no {child} box, which ISO/IEC 14496-12 requires{(count == 1 ? string.Empty : $"; the first is at 0x{node.Offset:X}")}.");
+                    $"{(count == 1 ? $"The {type} box at 0x{node.Offset:X} has" : $"{Counts.Number(count)} {type} boxes have")} no {child} box, which ISO/IEC 14496-12 requires{(count == 1 ? string.Empty : $"; the first is at 0x{node.Offset:X}")}.");
             }
         }
 

@@ -205,7 +205,7 @@ internal sealed class DtsAnalysis
     public void AddInvalidHeader(long offset, long length, string reason)
     {
         Findings.Add(Severity.Warning, "dts.header-invalid", () => new Node("Gap", offset, length), count =>
-            $"{(count == 1 ? "A core frame's header is" : $"{count} core frames' headers are")} invalid, first at {At(offset)}: {reason}; the bytes are not read as a frame.");
+            $"{(count == 1 ? "A core frame's header is" : $"{Counts.Number(count)} core frames' headers are")} invalid, first at {At(offset)}: {reason}; the bytes are not read as a frame.");
     }
 
     private static string Count(int count) => count == 1 ? "1 frame" : $"{Counts.Number(count)} frames";

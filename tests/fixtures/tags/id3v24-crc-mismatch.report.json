@@ -70,6 +70,7 @@
                 {
                   "name": "Size",
                   "value": 34,
+                  "unit": "bytes",
                   "offset": 6,
                   "length": 4
                 }
@@ -83,12 +84,14 @@
                 {
                   "name": "Size",
                   "value": 12,
+                  "unit": "bytes",
                   "offset": 10,
                   "length": 4
                 },
                 {
                   "name": "Flag Bytes",
                   "value": 1,
+                  "unit": "bytes",
                   "offset": 14,
                   "length": 1
                 },
@@ -154,6 +157,7 @@
                     {
                       "name": "Size",
                       "value": 8,
+                      "unit": "bytes",
                       "offset": 26,
                       "length": 4
                     },

@@ -412,7 +412,7 @@ internal sealed class DtsStream(StreamKey key, int firstFrame)
                 {
                     double percent = DecimalRounding.Round(count * 100.0 / Figures.StereoUnits, 1);
                     Category category = StreamFigures.StereoCodings[code];
-                    stereo.Add(cover(category.Name, $"{count} {(count == 1 ? "frame" : "frames")} ({percent.ToString("F1", System.Globalization.CultureInfo.InvariantCulture)}%)", NodeKind.Detail, category.Description, null));
+                    stereo.Add(cover(category.Name, $"{Counts.Number(count)} {(count == 1 ? "frame" : "frames")} ({percent.ToString("F1", System.Globalization.CultureInfo.InvariantCulture)}%)", NodeKind.Detail, category.Description, null));
                 }
             }
 
@@ -552,7 +552,7 @@ internal sealed class DtsStream(StreamKey key, int firstFrame)
 
     private static string RateText(int code) => code switch
     {
-        22 => "1411.2 kbps",
+        22 => "1,411.2 kbps",
         <= 24 => $"{Counts.Number(Tables.RateTenths(code) / 10)} kbps",
         Tables.RateOpen => "open",
         Tables.RateVariable => "variable (30)",

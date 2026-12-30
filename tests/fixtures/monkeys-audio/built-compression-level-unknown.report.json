@@ -692,7 +692,7 @@
       {
         "severity": "Warning",
         "code": "monkeys-audio.compression-level",
-        "message": "The header states compression level 1,234, which is none of 1000 (fast) to 5000 (insane); the SDK builds no predictors for it, so the frames cannot be decoded.",
+        "message": "The header states compression level 1234, which is none of 1000 (fast) to 5000 (insane); the SDK builds no predictors for it, so the frames cannot be decoded.",
         "offset": 52,
         "length": 2,
         "path": [

@@ -252,7 +252,7 @@ internal static class Reader
         {
             long stated = header.BlockSize;
             s.Findings.Add(Severity.Warning, "wavpack.block-size-mismatch", () => Nodes.HeaderField(s.Records, entry, "Block Size"), count =>
-                $"The block at 0x{offset:X} states {Counts.Of(stated, "byte", "bytes")}, but another block begins {Counts.Of(length, "byte", "bytes")} in{(count > 1 ? $" ({count} such blocks)" : string.Empty)}; the block is taken to end there.");
+                $"The block at 0x{offset:X} states {Counts.Of(stated, "byte", "bytes")}, but another block begins {Counts.Of(length, "byte", "bytes")} in{(count > 1 ? $" ({Counts.Number(count)} such blocks)" : string.Empty)}; the block is taken to end there.");
         }
     }
 
@@ -479,7 +479,7 @@ internal static class Reader
         {
             int length = dataLength;
             s.Findings.Add(Severity.Warning, "wavpack.subblock-size", () => Nodes.SubBlock(s.Records, entry, index), count =>
-                $"The {what} sub-block at 0x{at:X} holds {Bytes(length)}, but libwavpack takes {expected}{(count > 1 ? $" ({count} sub-blocks)" : string.Empty)}.", what);
+                $"The {what} sub-block at 0x{at:X} holds {Bytes(length)}, but libwavpack takes {expected}{(count > 1 ? $" ({Counts.Number(count)} sub-blocks)" : string.Empty)}.", what);
         }
 
         switch (function)
@@ -493,7 +493,7 @@ internal static class Reader
                 {
                     int length = data.Length;
                     s.Findings.Add(Severity.Warning, "wavpack.decorr-terms-invalid", () => Nodes.SubBlock(s.Records, entry, index), count =>
-                        $"The decorrelation terms at 0x{at:X} are {(length > Decode.MaxTerms ? $"{length} passes, more than the {Decode.MaxTerms} libwavpack takes" : "not all valid (1 to 8, 17, 18 and, for stereo, -1 to -3)")}{(count > 1 ? $" ({Counts.Of(count, "block", "blocks")})" : string.Empty)}; libwavpack refuses the block.");
+                        $"The decorrelation terms at 0x{at:X} are {(length > Decode.MaxTerms ? $"{Counts.Number(length)} passes, more than the {Counts.Number(Decode.MaxTerms)} libwavpack takes" : "not all valid (1 to 8, 17, 18 and, for stereo, -1 to -3)")}{(count > 1 ? $" ({Counts.Of(count, "block", "blocks")})" : string.Empty)}; libwavpack refuses the block.");
                 }
                 else
                 {
@@ -678,12 +678,12 @@ internal static class Reader
                 if (isOptional)
                 {
                     s.Findings.Add(Severity.Info, "wavpack.optional-subblock-unknown", () => Nodes.SubBlock(s.Records, entry, index), count =>
-                        $"The optional sub-block with function 0x{number:X2} at 0x{at:X} is not one WavPack defines; decoders skip it{(count > 1 ? $" ({count} sub-blocks)" : string.Empty)}.");
+                        $"The optional sub-block with function 0x{number:X2} at 0x{at:X} is not one WavPack defines; decoders skip it{(count > 1 ? $" ({Counts.Number(count)} sub-blocks)" : string.Empty)}.");
                 }
                 else
                 {
                     s.Findings.Add(Severity.Warning, "wavpack.subblock-unknown", () => Nodes.SubBlock(s.Records, entry, index), count =>
-                        $"The sub-block with function 0x{number:X2} at 0x{at:X} is {(number == SubBlockIds.EncoderInfo ? "named in wavpack.h but never read" : "not one WavPack defines")}, and it is not optional, so libwavpack refuses the block{(count > 1 ? $" ({count} sub-blocks)" : string.Empty)}.");
+                        $"The sub-block with function 0x{number:X2} at 0x{at:X} is {(number == SubBlockIds.EncoderInfo ? "named in wavpack.h but never read" : "not one WavPack defines")}, and it is not optional, so libwavpack refuses the block{(count > 1 ? $" ({Counts.Number(count)} sub-blocks)" : string.Empty)}.");
                 }
 
                 break;
@@ -998,7 +998,7 @@ internal static class Reader
                 bool followsCap = s.Sets > 0 && s.SetCapped;
                 bool isFirst = s.Sets == 0;
                 s.Findings.Add(Severity.Warning, "wavpack.block-set-broken", () => Nodes.HeaderField(s.Records, entry, "Flags"), count =>
-                    $"The block at 0x{offset:X} {(isFirst ? "starts the audio" : followsCap ? "follows a set that libwavpack ends at its stream limit" : "follows a final block")} without the initial block flag{(count > 1 ? $" ({count} such cases of broken block sets)" : string.Empty)}.", "initial");
+                    $"The block at 0x{offset:X} {(isFirst ? "starts the audio" : followsCap ? "follows a set that libwavpack ends at its stream limit" : "follows a final block")} without the initial block flag{(count > 1 ? $" ({Counts.Number(count)} such cases of broken block sets)" : string.Empty)}.", "initial");
             }
 
             s.SetOpen = true;
@@ -1035,12 +1035,12 @@ internal static class Reader
                 if (index > expected)
                 {
                     s.Findings.Add(Severity.Warning, "wavpack.block-index-gap", () => Nodes.HeaderField(s.Records, entry, "Block Index"), count =>
-                        $"The block at 0x{offset:X} begins at sample {Counts.Number(index)}, but the block before it ends at sample {Counts.Number(expected)}: {Counts.Of(index - expected, "sample", "samples")} {Counts.Agree(index - expected, "is", "are")} missing{StreamInfo.AmountSuffix((index - expected) * s.FiguresScale, 0, NativeRate(s))}{(count > 1 ? $" ({count} such gaps)" : string.Empty)}.");
+                        $"The block at 0x{offset:X} begins at sample {Counts.Number(index)}, but the block before it ends at sample {Counts.Number(expected)}: {Counts.Of(index - expected, "sample", "samples")} {Counts.Agree(index - expected, "is", "are")} missing{StreamInfo.AmountSuffix((index - expected) * s.FiguresScale, 0, NativeRate(s))}{(count > 1 ? $" ({Counts.Number(count)} such gaps)" : string.Empty)}.");
                 }
                 else
                 {
                     s.Findings.Add(Severity.Warning, "wavpack.block-index-overlap", () => Nodes.HeaderField(s.Records, entry, "Block Index"), count =>
-                        $"The block at 0x{offset:X} begins at sample {Counts.Number(index)}, but the block before it ends at sample {Counts.Number(expected)}: {Counts.Of(expected - index, "sample", "samples")} overlap{(count > 1 ? $" ({count} such overlaps)" : string.Empty)}.");
+                        $"The block at 0x{offset:X} begins at sample {Counts.Number(index)}, but the block before it ends at sample {Counts.Number(expected)}: {Counts.Of(expected - index, "sample", "samples")} overlap{(count > 1 ? $" ({Counts.Number(count)} such overlaps)" : string.Empty)}.");
                 }
             }
         }
@@ -1051,7 +1051,7 @@ internal static class Reader
             uint setSamples = s.SetSamples;
             uint blockSamples = header.Samples;
             s.Findings.Add(Severity.Warning, "wavpack.block-set-broken", () => Nodes.HeaderField(s.Records, entry, "Block Index"), count =>
-                $"The block at 0x{offset:X} is in a set that begins at sample {Counts.Number(setIndex)} with {Counts.Of(setSamples, "sample", "samples")}, but it begins at sample {Counts.Number(index)} with {Counts.Number(blockSamples)}{(count > 1 ? $" ({count} such cases of broken block sets)" : string.Empty)}.", "member");
+                $"The block at 0x{offset:X} is in a set that begins at sample {Counts.Number(setIndex)} with {Counts.Of(setSamples, "sample", "samples")}, but it begins at sample {Counts.Number(index)} with {Counts.Number(blockSamples)}{(count > 1 ? $" ({Counts.Number(count)} such cases of broken block sets)" : string.Empty)}.", "member");
         }
 
         s.SetBits += length * 8;
@@ -1099,7 +1099,7 @@ internal static class Reader
             int blocks = s.SetBlocks;
             bool isCapped = s.SetCapped;
             s.Findings.Add(Severity.Warning, "wavpack.block-set-broken", () => Nodes.Block(s.Records, first), count =>
-                $"The set of blocks that begins at 0x{offset:X} {(isCapped ? $"holds {Counts.Of(blocks, "block", "blocks")} without a final block, as many as libwavpack reads into one set (its stream limit), and is taken to end there" : "ends without a final block")}{(count > 1 ? $" ({count} such cases of broken block sets)" : string.Empty)}.", "final");
+                $"The set of blocks that begins at 0x{offset:X} {(isCapped ? $"holds {Counts.Of(blocks, "block", "blocks")} without a final block, as many as libwavpack reads into one set (its stream limit), and is taken to end there" : "ends without a final block")}{(count > 1 ? $" ({Counts.Number(count)} such cases of broken block sets)" : string.Empty)}.", "final");
         }
 
         long samples = s.SetSamples;

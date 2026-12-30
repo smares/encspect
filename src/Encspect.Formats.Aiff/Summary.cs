@@ -103,7 +103,7 @@ internal static class Summary
                     {
                         refusal = isOffsetPastEnd
                             ? $"The Common Chunk states {Counts.Of(stated, "sample frame", "sample frames")}, but the Sound Data Chunk's offset points past the end of the chunk, so it holds none"
-                            : $"The Common Chunk states {Counts.Of(stated, "sample frame", "sample frames")} of {Counts.Of(frameBytes.Value, "byte", "bytes")}, but the whole Sound Data Chunk holds room for {held}, less than half, so the two contradict each other";
+                            : $"The Common Chunk states {Counts.Of(stated, "sample frame", "sample frames")} of {Counts.Of(frameBytes.Value, "byte", "bytes")}, but the whole Sound Data Chunk holds room for {Counts.Number(held)}, less than half, so the two contradict each other";
                     }
                     else
                     {
@@ -114,10 +114,10 @@ internal static class Summary
                     if (!isOffsetPastEnd)
                     {
                         s.Findings.Add(Severity.Warning, "aiff.sound-data-short", sound.Node, _ => isContradiction
-                            ? $"The Common Chunk states {Counts.Of(stated, "sample frame", "sample frames")} of {Counts.Of(frameBytes.Value, "byte", "bytes")}, but the Sound Data Chunk is whole and holds room for {held}, less than half; the two contradict each other, so the stream is reported at the stated count and is not decoded."
+                            ? $"The Common Chunk states {Counts.Of(stated, "sample frame", "sample frames")} of {Counts.Of(frameBytes.Value, "byte", "bytes")}, but the Sound Data Chunk is whole and holds room for {Counts.Number(held)}, less than half; the two contradict each other, so the stream is reported at the stated count and is not decoded."
                             : isCountWrong
                                 ? $"The Common Chunk states {Counts.Of(stated, "sample frame", "sample frames")}, but the whole Sound Data Chunk holds {Counts.Of(dataBytes, "byte", "bytes")} of sound data, fewer than one byte a sample frame, which no sample layout allows; the count cannot be right, so the {Counts.Of(held, "sample frame", "sample frames")} of {Counts.Of(frameBytes.Value, "byte", "bytes")} it holds are counted."
-                                : $"The Common Chunk states {Counts.Of(stated, "sample frame", "sample frames")} of {Counts.Of(frameBytes.Value, "byte", "bytes")}, but the sound data holds room for {held}; the frames it holds are counted.");
+                                : $"The Common Chunk states {Counts.Of(stated, "sample frame", "sample frames")} of {Counts.Of(frameBytes.Value, "byte", "bytes")}, but the sound data holds room for {Counts.Number(held)}; the frames it holds are counted.");
                     }
                 }
                 else if (!sound.IsSizeUnknown && sound.BlockSize == 0 && dataBytes - needed >= frameBytes.Value)
@@ -151,7 +151,7 @@ internal static class Summary
                 {
                     long stated = frames;
                     s.Findings.Add(Severity.Warning, "aiff.sound-data-short", s.Sound.Node, _ =>
-                        $"The Common Chunk states {Counts.Of(stated, "packet", "packets")} of {Counts.Of(packed.PacketSamples, "sample", "samples")}, but the sound data holds room for {held}; the packets it holds are counted.");
+                        $"The Common Chunk states {Counts.Of(stated, "packet", "packets")} of {Counts.Of(packed.PacketSamples, "sample", "samples")}, but the sound data holds room for {Counts.Number(held)}; the packets it holds are counted.");
                 }
                 else if (s.Sound is not null && held > frames && frames > 0)
                 {
@@ -190,7 +190,7 @@ internal static class Summary
                 int channels = common.Channels;
                 string field = chan.Field;
                 s.Findings.Add(Severity.Warning, "aiff.channel-layout-differs", chan.Node, _ =>
-                    $"The CHAN chunk's {field} states {Counts.Of(stated, "channel", "channels")}, but the Common Chunk states {channels}; the layout of the CHAN chunk is not used.");
+                    $"The CHAN chunk's {field} states {Counts.Of(stated, "channel", "channels")}, but the Common Chunk states {Counts.Number(channels)}; the layout of the CHAN chunk is not used.");
             }
             else if (chan.Layout is not null)
             {

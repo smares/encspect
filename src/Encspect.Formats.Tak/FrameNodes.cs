@@ -76,7 +76,7 @@ internal static class FrameNodes
         header.Add(Nodes.Bits("IsLastFrame", at, 16, 17, NodeValue.Boolean(isLast), Explain.IsLastFrame, Topics.Frames));
         header.Add(Nodes.Bits("IsInfoFrame", at, 17, 18, NodeValue.Boolean(isInfo), Explain.IsInfoFrame, Topics.Frames));
         header.Add(Nodes.Bits("HasMetadata", at, 18, 19, NodeValue.Boolean(false), Explain.HasMetadata, Topics.Frames));
-        header.Add(Nodes.Bits("Frame Number", at, 19, 40, NodeValue.Integer(e.Number), Explain.FrameNumber, Topics.Frames));
+        header.Add(Nodes.Bits("Frame Number", at, 19, 40, NodeValue.Count(e.Number), Explain.FrameNumber, Topics.Frames));
         if (isLast)
         {
             header.Add(Nodes.Bits("Samples", at, 40, 54, NodeValue.Integer(e.Samples, "samples", "sample"), Explain.LastFrameSamples, Topics.Frames));

@@ -143,7 +143,7 @@ internal sealed class FrameDecoder : IFrameDecoder
                 case StoredKind.None:
                     throw new InvalidDataException($"The frame holds elements for {Counts.Number(channel)} of the {Counts.Number(_channels)} channels the cookie states");
                 case StoredKind.TooLong:
-                    throw new InvalidDataException($"An element states {Counts.Number((uint)meta[StoredLayout.Samples])} samples, more than the frame length of {_cookie.FrameLength} in the cookie");
+                    throw new InvalidDataException($"An element states {Counts.Number((uint)meta[StoredLayout.Samples])} samples, more than the frame length of {Counts.Number(_cookie.FrameLength)} in the cookie");
             }
 
             int samples = meta[StoredLayout.Samples];

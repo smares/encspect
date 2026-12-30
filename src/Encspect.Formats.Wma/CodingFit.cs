@@ -41,10 +41,10 @@ internal sealed class CodingFit
             return;
         }
 
-        var figures = new List<string>(2) { $"the {Math.Floor(length + 0.5):F0} of the container's length" };
+        var figures = new List<string>(2) { $"the {Counts.Number(Math.Floor(length + 0.5), 0)} of the container's length" };
         if (held is { } expected)
         {
-            figures.Add($"the {Math.Floor(expected + 0.5):F0} that {Counts.Number(_bytes)} bytes of packets hold at the format's {Counts.Number(bytesPerSecond)} bytes a second");
+            figures.Add($"the {Counts.Number(Math.Floor(expected + 0.5), 0)} that {Counts.Number(_bytes)} bytes of packets hold at the format's {Counts.Number(bytesPerSecond)} bytes a second");
         }
 
         findings.AddNow(Severity.Warning, "wma.coding-mismatch",

@@ -78,7 +78,7 @@ public sealed class OutOfRangeSamples(OutOfRangeRule rule = OutOfRangeRule.LowBi
         if (_count++ == 0)
         {
             _first = unit ?? UnitNode(frame);
-            _where = $"at sample position {position} of channel {channel + 1}";
+            _where = $"at sample position {Counts.Number(position)} of channel {channel + 1}";
         }
     }
 

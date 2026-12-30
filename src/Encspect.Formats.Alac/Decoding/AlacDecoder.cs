@@ -41,7 +41,7 @@ public sealed class AlacDecoder : IDecoder
 
         if (!cookie.IsFrameLengthValid)
         {
-            throw new InvalidDataException($"The magic cookie states a frame length of {Counts.Number(cookie.FrameLength)} samples, not 1 to {AlacCookie.MaxFrameLength}");
+            throw new InvalidDataException($"The magic cookie states a frame length of {Counts.Number(cookie.FrameLength)} samples, not 1 to {Counts.Number(AlacCookie.MaxFrameLength)}");
         }
 
         if (!cookie.IsBitDepthValid)

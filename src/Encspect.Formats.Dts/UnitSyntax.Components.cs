@@ -56,7 +56,7 @@ internal sealed partial class UnitSyntax
 
         if (sum > substream.Length)
         {
-            ReportGroup(Issue.SubstreamOverrun, "Asset Sizes", _assetSizesStart, _assetSizesEnd, $"the header and the assets' sizes add up to {Counts.Of(sum, "byte", "bytes")}, more than the substream's {substream.Length}");
+            ReportGroup(Issue.SubstreamOverrun, "Asset Sizes", _assetSizesStart, _assetSizesEnd, $"the header and the assets' sizes add up to {Counts.Of(sum, "byte", "bytes")}, more than the substream's {Counts.Number(substream.Length)}");
         }
 
         for (int i = 0; i < assets.Length; i++)
@@ -91,7 +91,7 @@ internal sealed partial class UnitSyntax
 
             if (used > assetSizes[i])
             {
-                ReportGroup(Issue.SubstreamOverrun, $"Asset {i + 1} Data", position * 8, assetLimit * 8, $"asset {i + 1}'s components add up to {Counts.Of(used, "byte", "bytes")}, more than the {assetSizes[i]} its size gives");
+                ReportGroup(Issue.SubstreamOverrun, $"Asset {i + 1} Data", position * 8, assetLimit * 8, $"asset {i + 1}'s components add up to {Counts.Of(used, "byte", "bytes")}, more than the {Counts.Number(assetSizes[i])} its size gives");
             }
 
             _tree?.Close(assetLimit * 8, NodeValue.Integer(assetSizes[i], "bytes"));
@@ -396,7 +396,7 @@ internal sealed partial class UnitSyntax
         int segmentLimit = asset.MaxSampleRate > 48000 ? 512 : 256;
         if (asset.MaxSampleRate > 0 && (1 << samplesLog) > segmentLimit)
         {
-            Report(Issue.ReservedValue, "Samples per Segment", _pos - 4, _pos, $"a segment of {Counts.Of(1 << samplesLog, "sample", "samples")} is more than the {segmentLimit} that 8.3.1 allows at {(asset.MaxSampleRate > 48000 ? "sampling frequencies above 48 kHz" : "48 kHz or below")}");
+            Report(Issue.ReservedValue, "Samples per Segment", _pos - 4, _pos, $"a segment of {Counts.Of(1 << samplesLog, "sample", "samples")} is more than the {Counts.Number(segmentLimit)} that 8.3.1 allows at {(asset.MaxSampleRate > 48000 ? "sampling frequencies above 48 kHz" : "48 kHz or below")}");
         }
 
         int segmentBits = Num("Segment Size Bits", 5, Explain.XllSegmentBits, Topics.Lossless, "bits", 1) + 1;

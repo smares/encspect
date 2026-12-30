@@ -50,7 +50,7 @@ internal static class ChannelChunk
             long stated = count;
             long held = fit;
             s.Findings.Add(Severity.Warning, "aiff.chan-descriptions-exceed-chunk", target, _ =>
-                $"The CHAN chunk states {Counts.Of(stated, "channel description", "channel descriptions")}, but its data holds room for {held}.");
+                $"The CHAN chunk states {Counts.Of(stated, "channel description", "channel descriptions")}, but its data holds room for {Counts.Number(held)}.");
         }
 
         bool isTagKnown = tag is CoreAudioLayouts.UseChannelDescriptions or CoreAudioLayouts.UseChannelBitmap || (tag >> 16) is CoreAudioLayouts.DiscreteInOrder or CoreAudioLayouts.UnknownLayout

@@ -294,7 +294,7 @@ internal static class Adif
         return position;
     }
 
-    private static string Plural(long count, string noun) => count == 1 ? $"1 {noun}" : $"{count} {noun}s";
+    private static string Plural(long count, string noun) => count == 1 ? $"1 {noun}" : $"{Counts.Number(count)} {noun}s";
 
     // The blocks past MaxBlocks, which are only measured.
     private sealed class CountedRun

@@ -1,5 +1,6 @@
 using System.Text.Json;
 using System.Text.RegularExpressions;
+using Encspect.Host;
 
 namespace Encspect.Tests.Host;
 
@@ -34,6 +35,20 @@ public partial class NameRulesTests
         Assert.True(problems.Count == 0, string.Join('\n', problems));
     }
 
+    [Fact]
+    public void CsvColumnHeadersFollowTheRules()
+    {
+        using var writer = new StringWriter();
+        ReportCsvWriter.Write([], writer);
+        var problems = new SortedSet<string>(StringComparer.Ordinal);
+        foreach (string header in writer.ToString().Split("\r\n")[0].Split(','))
+        {
+            Check(header.Trim('"'), isYesNo: true, problems);
+        }
+
+        Assert.True(problems.Count == 0, string.Join('\n', problems));
+    }
+
     private static void Visit(JsonElement element, SortedSet<string> problems)
     {
         if (element.ValueKind == JsonValueKind.Array)
@@ -63,6 +78,13 @@ public partial class NameRulesTests
                 foreach (JsonElement series in property.Value.EnumerateArray())
                 {
                     Check(series.GetProperty("name").GetString()!, isYesNo: false, problems);
+                    if (series.TryGetProperty("categories", out JsonElement categories))
+                    {
+                        foreach (JsonElement category in categories.EnumerateArray())
+                        {
+                            Check(category.GetProperty("name").GetString()!, isYesNo: false, problems);
+                        }
+                    }
                 }
             }
             else if (property.Name != "root")

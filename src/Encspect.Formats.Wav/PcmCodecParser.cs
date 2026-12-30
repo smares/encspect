@@ -26,7 +26,7 @@ public sealed class PcmCodecParser : ICodecParser
         int channels = format.Channels;
         if (channels is < 1 or > PcmCoding.MaxChannels)
         {
-            throw new InvalidDataException($"The container states {Counts.Number(channels)} channels for the PCM samples, where 1 to {PcmCoding.MaxChannels} are read");
+            throw new InvalidDataException($"The container states {Counts.Number(channels)} channels for the PCM samples, where 1 to {Counts.Number(PcmCoding.MaxChannels)} are read");
         }
 
         long frameBytes = coding.FrameBytes(channels);

@@ -37,11 +37,11 @@ internal static class VoiceReport
 
         void Add(string name, NodeValue value, string description, string? topic = null) => node.Add(name, container.Offset, container.Length, value, description, topic);
 
-        Add("Packets", NodeValue.Integer(t.Packets), VoiceExplain.StatPackets);
-        Add("Superframes", NodeValue.Integer(t.Superframes), VoiceExplain.StatSuperframes);
+        Add("Packets", NodeValue.Count(t.Packets), VoiceExplain.StatPackets);
+        Add("Superframes", NodeValue.Count(t.Superframes), VoiceExplain.StatSuperframes);
         if (t.Invalid > 0)
         {
-            Add("Invalid Superframes", NodeValue.Integer(t.Invalid), VoiceExplain.StatInvalidSuperframes);
+            Add("Invalid Superframes", NodeValue.Count(t.Invalid), VoiceExplain.StatInvalidSuperframes);
         }
 
         long frames = t.Superframes * VoiceParameters.FramesPerSuperframe;
@@ -90,13 +90,13 @@ internal static class VoiceReport
             distribution.AddTo(node, (name, value, description) => new Node(name, container.Offset, container.Length, value) { Description = description }, "Superframe", "Superframes", configuration?.IsVbr);
         }
 
-        Add("Superframes Spanning Packets", NodeValue.Integer(t.SpanningPackets), VoiceExplain.StatSpanning);
-        Add("Most Superframes in a Packet", NodeValue.Integer(t.MostInPacket), VoiceExplain.StatMostInPacket);
+        Add("Superframes Spanning Packets", NodeValue.Count(t.SpanningPackets), VoiceExplain.StatSpanning);
+        Add("Most Superframes in a Packet", NodeValue.Count(t.MostInPacket), VoiceExplain.StatMostInPacket);
         Add("Spillover Field", NodeValue.Integer(p.SpilloverBits, "bits"), VoiceExplain.StatSpilloverField);
-        Add("Superframes with a Sample Count", NodeValue.Integer(t.WithSampleCount), VoiceExplain.StatSampleCount);
+        Add("Superframes with a Sample Count", NodeValue.Count(t.WithSampleCount), VoiceExplain.StatSampleCount);
         Add("LSPs per Frame", NodeValue.Integer(p.LspCount), VoiceExplain.StatLspsPerFrame);
         Add("Superframes with Residual LSPs", Share(t.WithResidualLsps, t.Superframes, "superframe", "superframes"), VoiceExplain.StatResidualLsps);
-        Add("Superframes with Additional Data", NodeValue.Integer(t.WithAdditionalData), VoiceExplain.StatAdditionalData);
+        Add("Superframes with Additional Data", NodeValue.Count(t.WithAdditionalData), VoiceExplain.StatAdditionalData);
         Add("UsesPostfilter", NodeValue.Boolean(p.HasPostfilter), VoiceExplain.StatPostfilter, Topics.WmaVoiceSynthesis);
         Add("Pitch Range", $"{Counts.Number(p.MinPitch)} to {Counts.Number(p.MaxPitch - 1)} samples", VoiceExplain.StatPitchRange);
 

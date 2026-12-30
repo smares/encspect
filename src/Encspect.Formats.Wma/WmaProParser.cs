@@ -153,7 +153,7 @@ public sealed class WmaProParser : ICodecParser
         if (reader.Skipped > 0)
         {
             findings.AddNow(Severity.Info, "wma.records-limit",
-                $"The stream has more than {PacketLimit} media objects; the {reader.Skipped} after them are not read, so the statistics and the series cover the first {PacketLimit}.", parent);
+                $"The stream has more than {Counts.Number(PacketLimit)} media objects; the {Counts.Number(reader.Skipped)} after them are not read, so the statistics and the series cover the first {Counts.Number(PacketLimit)}.", parent);
         }
 
         if (reader.UnfinishedBits > 0 && reader.ValidFrames > 0)

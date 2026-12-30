@@ -95,7 +95,7 @@ public class WavAiffDamageTests
     {
         Finding finding = Find(Analyze(Riff("RF64", uint.MaxValue, Fmt(), Ds64(1234, 1024), Chunk("data", Pcm()))), "wav.riff-size-placeholder")!;
         Assert.Contains("does not come first", finding.Message);
-        Assert.Contains("1234", finding.Message);
+        Assert.Contains("1,234", finding.Message);
         Assert.Contains("not the", finding.Message);
     }
 

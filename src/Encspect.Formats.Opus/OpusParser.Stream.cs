@@ -806,7 +806,7 @@ public sealed partial class OpusParser
             if (HasHead && _packets > 0 && preSkip + trim > _decoded)
             {
                 _findings.Add(Severity.Warning, "opus.pre-skip-beyond", Field("Pre-skip"), _ =>
-                    $"The pre-skip of {Count(preSkip, "sample", "samples")} and the end trimming of {trim} remove more than the {Count(_decoded, "sample", "samples")} the packets hold, so the stream plays nothing.");
+                    $"The pre-skip of {Count(preSkip, "sample", "samples")} and the end trimming of {Counts.Number(trim)} remove more than the {Count(_decoded, "sample", "samples")} the packets hold, so the stream plays nothing.");
             }
 
             Node? encoder = AddEncoder();
@@ -934,7 +934,7 @@ public sealed partial class OpusParser
             {
                 long stated = trim;
                 _findings.Add(Severity.Warning, "opus.end-trimming-large", field, _ =>
-                    $"The last granule position, {Counts.Number(position)} at 0x{field.Offset:X}, trims {Count(stated, "sample", "samples")} from the end, more than the {_lastPacketSamples} of the last packet, which RFC 7845 asks trimming not to exceed (section 4.4)."
+                    $"The last granule position, {Counts.Number(position)} at 0x{field.Offset:X}, trims {Count(stated, "sample", "samples")} from the end, more than the {Counts.Number(_lastPacketSamples)} of the last packet, which RFC 7845 asks trimming not to exceed (section 4.4)."
                     + (stated > kept ? $" The analyzer trims at most the {Counts.Number(kept)} samples of the packets it holds back." : ""));
             }
 

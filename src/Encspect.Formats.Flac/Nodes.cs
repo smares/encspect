@@ -87,7 +87,7 @@ internal static class Nodes
         header.Add(map.Bits("Sample Size", 28, 31, bits == 0 ? "unknown" : NodeValue.Integer(bits, "bits"), e.SizeCode == 0 ? Explain.SampleSizeStreamInfo : Explain.SampleSizeCoded, Topics.Frames));
         header.Add(map.Bits("Reserved Bit", 31, 32, NodeValue.Integer(0), Explain.ReservedBit, Topics.Frames));
         bool isSample = e.IsVariable || r.IsNumberedBySample;
-        header.Add(map.Bytes(isSample ? "Sample Number" : "Frame Number", 4, e.NumberLength, NodeValue.Integer(e.Number), isSample ? Explain.SampleNumber : Explain.FrameNumber, Topics.BlockingStrategy));
+        header.Add(map.Bytes(isSample ? "Sample Number" : "Frame Number", 4, e.NumberLength, NodeValue.Count(e.Number), isSample ? Explain.SampleNumber : Explain.FrameNumber, Topics.BlockingStrategy));
         int at = 4 + e.NumberLength;
         if (e.BlockSizeCode is 6 or 7)
         {
@@ -162,7 +162,7 @@ internal static class Nodes
         switch (s.Type)
         {
             case SubframeType.Constant:
-                node.Add(map.Bits("Constant Sample", at, at + s.SampleBits, NodeValue.Integer(s.Constant), Explain.ConstantSample, Topics.Subframes));
+                node.Add(map.Bits("Constant Sample", at, at + s.SampleBits, NodeValue.Count(s.Constant), Explain.ConstantSample, Topics.Subframes));
                 return node;
             case SubframeType.Verbatim:
                 node.Add(map.Bits("Samples", at, s.EndBit, NodeValue.Integer(e.BlockSize, "samples"), Explain.VerbatimSamples, Topics.Subframes));
