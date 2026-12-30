@@ -62,7 +62,7 @@ public class AacSbrFrequencyTablesTests
         var (bands, error) = Sbr.Derive(Header(start, stop, scale, alter, xover, noise), rate);
 
         Assert.Null(bands);
-        Assert.Equal(message, error);
+        Assert.Equal(message, Fixtures.Plain(error));
     }
 
     // Every sample rate with a table row and every header the syntax can state (4, 4, 2, 1, 3 and 2 bits): what Derive gives, hashed. The
@@ -94,7 +94,7 @@ public class AacSbrFrequencyTablesTests
                                     System.Buffers.Binary.BinaryPrimitives.WriteInt32LittleEndian(record[12..], bands?.Low ?? 0);
                                     System.Buffers.Binary.BinaryPrimitives.WriteInt32LittleEndian(record[16..], bands?.Noise ?? 0);
                                     hash.AppendData(record[..20]);
-                                    hash.AppendData(System.Text.Encoding.UTF8.GetBytes(error ?? string.Empty));
+                                    hash.AppendData(System.Text.Encoding.UTF8.GetBytes(Fixtures.Plain(error) ?? string.Empty));
                                     if (bands is not null)
                                     {
                                         (SbrTables? tables, _) = Sbr.Tables(Header(start, stop, scale, alter, xover, noise), rate);

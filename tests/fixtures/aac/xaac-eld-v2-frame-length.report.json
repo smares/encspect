@@ -134,7 +134,7 @@
                     },
                     {
                       "name": "Duration",
-                      "value": "48128 (1.003 s)",
+                      "value": "48,128 (1.003 s)",
                       "offset": 56,
                       "length": 4
                     },
@@ -243,7 +243,7 @@
                         },
                         {
                           "name": "Duration",
-                          "value": "48128 (1.003 s)",
+                          "value": "48,128 (1.003 s)",
                           "offset": 176,
                           "length": 4
                         },
@@ -357,7 +357,7 @@
                             },
                             {
                               "name": "Duration",
-                              "value": "48128 (1.003 s)",
+                              "value": "48,128 (1.003 s)",
                               "offset": 272,
                               "length": 4
                             },
@@ -1063,7 +1063,7 @@
                                                                   "children": [
                                                                     {
                                                                       "name": "Sampling Frequency Index",
-                                                                      "value": "3 (48000 Hz)",
+                                                                      "value": "3 (48,000 Hz)",
                                                                       "offset": 494,
                                                                       "length": 2,
                                                                       "bitOffset": 7,
@@ -1195,7 +1195,7 @@
                                 },
                                 {
                                   "name": "stts",
-                                  "value": "47 samples, 48128 (1.003 s)",
+                                  "value": "47 samples, 48,128 (1.003 s)",
                                   "offset": 506,
                                   "length": 24,
                                   "children": [
@@ -1232,7 +1232,7 @@
                                     },
                                     {
                                       "name": "Entry",
-                                      "value": "47 × 1024",
+                                      "value": "47 × 1,024",
                                       "offset": 522,
                                       "length": 8,
                                       "children": [
@@ -1302,7 +1302,7 @@
                                           "length": 4
                                         },
                                         {
-                                          "name": "Samples Per Chunk",
+                                          "name": "Samples per Chunk",
                                           "value": 47,
                                           "offset": 550,
                                           "length": 4
@@ -2179,7 +2179,7 @@
                                 },
                                 {
                                   "name": "SBR Data Rate",
-                                  "value": "4410 bit/s (9.1% of the stream's bits)",
+                                  "value": "4,410 bit/s (9.1% of the stream's bits)",
                                   "offset": 794,
                                   "length": 6083
                                 },
@@ -2315,13 +2315,13 @@
                                 },
                                 {
                                   "name": "Start Frequency",
-                                  "value": "8 (QMF band 16, about 6000 Hz)",
+                                  "value": "8 (QMF band 16, about 6,000 Hz)",
                                   "offset": 794,
                                   "length": 6083
                                 },
                                 {
                                   "name": "Stop Frequency",
-                                  "value": "9 (QMF band 45, about 16875 Hz)",
+                                  "value": "9 (QMF band 45, about 16,875 Hz)",
                                   "offset": 794,
                                   "length": 6083
                                 },
@@ -2339,7 +2339,7 @@
                                 },
                                 {
                                   "name": "Replicated Range",
-                                  "value": "6000 to 16875 Hz",
+                                  "value": "6,000 to 16,875 Hz",
                                   "offset": 794,
                                   "length": 6083,
                                   "children": [
@@ -18474,7 +18474,7 @@
       {
         "severity": "Warning",
         "code": "aac.ld-mps-frame-length",
-        "message": "The LDSpatialSpecificConfig of low-delay MPEG Surround does not fit the stream's filter bank: it gives 15 time slots of 64 bands, 960 samples, where an access unit has 1024.",
+        "message": "The LDSpatialSpecificConfig of low-delay MPEG Surround does not fit the stream's filter bank: it gives 15 time slots of 64 bands, 960 samples, where an access unit has 1,024.",
         "offset": 494,
         "length": 5,
         "path": [

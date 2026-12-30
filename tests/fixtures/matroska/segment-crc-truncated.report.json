@@ -140,7 +140,7 @@
                   "children": [
                     {
                       "name": "TrackEntry",
-                      "value": "audio, A_OPUS, 1 channel, 48000 Hz",
+                      "value": "audio, A_OPUS, 1 channel, 48,000 Hz",
                       "offset": 109,
                       "length": 71,
                       "children": [
@@ -1210,7 +1210,7 @@
       {
         "severity": "Warning",
         "code": "matroska.element-truncated",
-        "message": "The Segment states a size of 1000 bytes, but the file ends 716 bytes sooner: the file is cut short.",
+        "message": "The Segment states a size of 1,000 bytes, but the file ends 716 bytes sooner: the file is cut short.",
         "offset": 40,
         "length": 290,
         "path": [

@@ -27,7 +27,7 @@ public sealed partial class Mp4Parser
             case "trex":
                 uint id = f.U32(node, "Track ID", Explain.TrexTrackId);
                 uint description = f.U32(node, "Default Sample Description Index", Explain.TrexDescriptionIndex);
-                uint duration = f.U32(node, "Default Sample Duration", Explain.TrexDuration);
+                uint duration = f.Count32(node, "Default Sample Duration", Explain.TrexDuration);
                 uint sampleSize = f.U32(node, "Default Sample Size", Explain.TrexSize, unit: "bytes");
                 uint sampleFlags = (uint)f.Field(node, "Default Sample Flags", 4, Explain.SampleFlags, v => NodeValue.Hex((long)v, 8));
                 if (!state.IsMovieIgnored)
@@ -45,7 +45,7 @@ public sealed partial class Mp4Parser
                 break;
             case "tfdt":
                 {
-                    ulong decodeTime = f.Field(node, "Base Media Decode Time", size, Explain.BaseMediaDecodeTime);
+                    ulong decodeTime = f.Field(node, "Base Media Decode Time", size, Explain.BaseMediaDecodeTime, v => NodeValue.Count((long)v));
                     if (state.Fragment is { } timed)
                     {
                         timed.DecodeTime = decodeTime;
@@ -91,7 +91,7 @@ public sealed partial class Mp4Parser
             current.Description = description;
         }
 
-        uint? defaultDuration = (flags & 0x8) != 0 ? f.U32(node, "Default Sample Duration", Explain.TfhdDuration) : null;
+        uint? defaultDuration = (flags & 0x8) != 0 ? f.Count32(node, "Default Sample Duration", Explain.TfhdDuration) : null;
 
         uint? defaultSize = (flags & 0x10) != 0 ? f.U32(node, "Default Sample Size", Explain.TfhdSize, unit: "bytes") : null;
         uint? defaultFlags = null;
@@ -120,8 +120,8 @@ public sealed partial class Mp4Parser
     // sample a duration, size, flags and composition offset.
     private static void TrackRun(State state, Node node, BoxFields f, int version, uint flags)
     {
-        uint count = f.U32(node, "Sample Count", Explain.RunSamples);
-        long? dataOffset = (flags & 0x1) != 0 ? (int)(uint)f.Field(node, "Data Offset", 4, Explain.DataOffset, v => NodeValue.Integer((int)(uint)v, "bytes")) : null;
+        uint count = f.Count32(node, "Sample Count", Explain.RunSamples);
+        long? dataOffset = (flags & 0x1) != 0 ? (int)(uint)f.Field(node, "Data Offset", 4, Explain.DataOffset, v => NodeValue.Offset((int)(uint)v)) : null;
         uint? firstFlags = null;
         if ((flags & 0x4) != 0)
         {
@@ -137,7 +137,7 @@ public sealed partial class Mp4Parser
         if (entrySize > 0 && (long)count * entrySize > f.Remaining)
         {
             listed = (uint)(f.Remaining / entrySize);
-            state.Findings.AddNow(Severity.Warning, "mp4.entries-exceed-box", $"The trun box at 0x{node.Offset:X} declares {Counts.Of(count, "sample", "samples")}, but holds room for {listed}.", node);
+            state.Findings.AddNow(Severity.Warning, "mp4.entries-exceed-box", $"The trun box at 0x{node.Offset:X} declares {Counts.Of(count, "sample", "samples")}, but holds room for {Counts.Number(listed)}.", node);
         }
 
         long start = f.Position;
@@ -155,7 +155,7 @@ public sealed partial class Mp4Parser
             {
                 uint duration = (uint)f.Take(4);
                 durations!.Add(duration);
-                entry?.Add(new Node("Duration", at, 4, NodeValue.Integer(duration)) { Description = Explain.RunSampleDuration });
+                entry?.Add(new Node("Duration", at, 4, NodeValue.Count(duration)) { Description = Explain.RunSampleDuration });
             }
 
             if ((flags & 0x200) != 0)
@@ -177,7 +177,7 @@ public sealed partial class Mp4Parser
             {
                 long offsetAt = f.Position;
                 uint offset = (uint)f.Take(4);
-                entry?.Add(new Node("Composition Offset", offsetAt, 4, NodeValue.Integer(version == 1 ? (int)offset : offset)) { Description = Explain.RunCompositionOffset });
+                entry?.Add(new Node("Composition Offset", offsetAt, 4, NodeValue.Count(version == 1 ? (int)offset : offset)) { Description = Explain.RunCompositionOffset });
             }
 
             if (entry is not null)
@@ -208,7 +208,7 @@ public sealed partial class Mp4Parser
         if (fragment.HeaderCount > 1)
         {
             state.Findings.Add(Severity.Warning, "mp4.fragment-two-headers", fragment.Node, count =>
-                $"{(count == 1 ? "A track fragment holds" : $"{count} track fragments hold")} more than one tfhd box, so whose samples its runs place is not known and they are not analyzed, first at 0x{fragment.Node.Offset:X}.");
+                $"{(count == 1 ? "A track fragment holds" : $"{Counts.Number(count)} track fragments hold")} more than one tfhd box, so whose samples its runs place is not known and they are not analyzed, first at 0x{fragment.Node.Offset:X}.");
             return;
         }
 
@@ -218,7 +218,7 @@ public sealed partial class Mp4Parser
             if (fragment.Runs.Count > 0)
             {
                 state.Findings.Add(Severity.Warning, "mp4.fragment-unknown-track", fragment.Node, count =>
-                    $"{(count == 1 ? "A track fragment refers" : $"{count} track fragments refer")} to track {fragment.TrackId}, which moov does not hold, first at 0x{fragment.Node.Offset:X}.");
+                    $"{(count == 1 ? "A track fragment refers" : $"{Counts.Number(count)} track fragments refer")} to track {fragment.TrackId}, which moov does not hold, first at 0x{fragment.Node.Offset:X}.");
             }
 
             return;
@@ -255,7 +255,7 @@ public sealed partial class Mp4Parser
                 if (position < 0 || position + size > fileEnd)
                 {
                     state.Findings.Add(Severity.Warning, "mp4.fragment-sample-outside-file", run, count =>
-                        $"{(count == 1 ? "A track run places samples" : $"{count} track runs place samples")} outside the file, first the run at 0x{run.Offset:X}; they are not analyzed.");
+                        $"{(count == 1 ? "A track run places samples" : $"{Counts.Number(count)} track runs place samples")} outside the file, first the run at 0x{run.Offset:X}; they are not analyzed.");
                     break;
                 }
 
@@ -277,7 +277,7 @@ public sealed partial class Mp4Parser
                     if (sizes is null && placed < count)
                     {
                         state.Findings.Add(Severity.Warning, "mp4.fragment-sample-outside-file", run, count =>
-                            $"{(count == 1 ? "A track run places samples" : $"{count} track runs place samples")} outside the file, first the run at 0x{run.Offset:X}; they are not analyzed.");
+                            $"{(count == 1 ? "A track run places samples" : $"{Counts.Number(count)} track runs place samples")} outside the file, first the run at 0x{run.Offset:X}; they are not analyzed.");
                         break;
                     }
 
@@ -363,7 +363,7 @@ public sealed partial class Mp4Parser
     {
         node.Value = $"Track Fragment Random Access, track {f.U32(node, "Track ID", Explain.TfraTrackId)}";
         uint lengths = (uint)f.Field(node, "Length Sizes", 4, Explain.LengthSizes, v => NodeValue.Hex((long)v, 8));
-        uint count = f.U32(node, "Entries", Explain.TfraEntries);
+        uint count = f.Count32(node, "Entries", Explain.TfraEntries);
         int traf = (int)((lengths >> 4) & 3) + 1;
         int trun = (int)((lengths >> 2) & 3) + 1;
         int sample = (int)(lengths & 3) + 1;
@@ -371,11 +371,11 @@ public sealed partial class Mp4Parser
         {
             long at = f.Position;
             var entry = new Node("Entry", at, (2 * size) + traf + trun + sample) { Description = Explain.TfraEntry };
-            f.Field(entry, "Time", size, Explain.TfraTime);
+            f.Field(entry, "Time", size, Explain.TfraTime, v => NodeValue.Count((long)v));
             f.Field(entry, "Moof Offset", size, Explain.MoofOffset, v => NodeValue.Hex(v, 8));
             f.Field(entry, "Track Fragment Number", traf, Explain.TrafNumber);
             f.Field(entry, "Track Run Number", trun, Explain.TrunNumber);
-            f.Field(entry, "Sample Number", sample, Explain.TfraSampleNumber);
+            f.Field(entry, "Sample Number", sample, Explain.TfraSampleNumber, v => NodeValue.Count((long)v));
             node.Add(entry);
         }
     }

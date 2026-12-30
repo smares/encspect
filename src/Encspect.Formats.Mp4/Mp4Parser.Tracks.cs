@@ -111,7 +111,7 @@ public sealed partial class Mp4Parser
             string format = entry.EffectiveFormat;
             string what = format != "mp4a" ? $"{format} ({FormatName(format)})"
                 : entry.ObjectType is { } type ? $"MPEG-4 audio of object type 0x{type:X2}" : "MPEG-4 audio without an esds box";
-            string reason = entry.Channels > PcmCoding.MaxChannels ? $" (states {entry.Channels} channels, more than the {PcmCoding.MaxChannels} that are read as samples)" : string.Empty;
+            string reason = entry.Channels > PcmCoding.MaxChannels ? $" (states {Counts.Number(entry.Channels)} channels, more than the {Counts.Number(PcmCoding.MaxChannels)} that are read as samples)" : string.Empty;
             state.Findings.AddNow(Severity.Info, "mp4.codec-not-analyzed", $"The audio {label} holds {(protection is null ? string.Empty : "protected ")}{what}{reason}, whose samples are not analyzed yet.", entry.Node);
 
             // A protected track is still a stream, described by its sample entry, so that its protection is reported; any other track
@@ -326,7 +326,7 @@ public sealed partial class Mp4Parser
         {
             state.Findings.AddNow(Severity.Warning, "mp4.pcm-sample-size-differs",
                 $"The samples of track {track.Id} are {Counts.Of(size, "byte", "bytes")} each, which is not a whole number of the {Counts.Of(frameBytes, "byte", "bytes")} that a sample frame of "
-                + $"{Counts.Of(entry.Channels, "channel", "channels")} of {coding.ContainerBits} bits takes; the entry states that layout, so the samples are read as it says and their sample frames do not line up.", entry.Node);
+                + $"{Counts.Of(entry.Channels, "channel", "channels")} of {Counts.Number(coding.ContainerBits)} bits takes; the entry states that layout, so the samples are read as it says and their sample frames do not line up.", entry.Node);
         }
 
         long step = Math.Max(1, PcmFeed.SliceBytes / frameBytes) * frameBytes;
@@ -383,15 +383,15 @@ public sealed partial class Mp4Parser
         {
             if (stated >= 1 && stream.SampleRate is > 0 and <= 65535 && Math.Abs(stated - stream.SampleRate) >= 0.5)
             {
-                string text = stated.ToString("0.###", CultureInfo.InvariantCulture);
+                string text = stated.ToString("#,0.###", CultureInfo.InvariantCulture);
                 state.Findings.AddNow(severity, "mp4.sample-rate-differs",
-                    $"The sample entry of {label} states a sample rate of {text} Hz, but its {stream.Codec} stream has {stream.SampleRate} Hz{caveat}.", entry.Node);
+                    $"The sample entry of {label} states a sample rate of {text} Hz, but its {stream.Codec} stream has {Counts.Number(stream.SampleRate)} Hz{caveat}.", entry.Node);
             }
 
             if (entry.Channels > 0 && stream.Channels > 0 && entry.Channels != stream.Channels)
             {
                 state.Findings.AddNow(severity, "mp4.channels-differ",
-                    $"The sample entry of {label} states {Counts.Of(entry.Channels, "channel", "channels")}, but its {stream.Codec} stream has {stream.Channels}{caveat}.", entry.Node);
+                    $"The sample entry of {label} states {Counts.Of(entry.Channels, "channel", "channels")}, but its {stream.Codec} stream has {Counts.Number(stream.Channels)}{caveat}.", entry.Node);
             }
 
             if (codec == "flac" && entry.SampleSize > 0 && stream.BitsPerSample is > 0 and var bits && entry.SampleSize != bits)
@@ -425,7 +425,7 @@ public sealed partial class Mp4Parser
             if ((isPlainMono && entry.Channels > 1) || (entry.IsChannelCountBinding && isSettled))
             {
                 state.Findings.AddNow(Severity.Info, "mp4.channels-differ",
-                    $"The sample entry of {label} states {Counts.Of(entry.Channels, "channel", "channels")}, but the {stream.Codec} stream has {stream.Channels} (from its configuration, or from its blocks where they carry parametric stereo)"
+                    $"The sample entry of {label} states {Counts.Of(entry.Channels, "channel", "channels")}, but the {stream.Codec} stream has {Counts.Number(stream.Channels)} (from its configuration, or from its blocks where they carry parametric stereo)"
                     + (entry.IsChannelCountBinding ? "; an AudioSampleEntryV1 states a channel count that must be correct (ISO/IEC 14496-12)." : "; the entry's count may be ignored where the codec states its own (ISO/IEC 14496-12 12.2.3)."), entry.Node);
             }
         }
@@ -827,7 +827,7 @@ public sealed partial class Mp4Parser
             if (other.Count > Named)
             {
                 long rest = other.Skip(Named).Sum(o => o.Value);
-                parts.Add($"{Samples(rest)} {Counts.Agree(rest, "uses", "use")} {other.Count - Named} more");
+                parts.Add($"{Samples(rest)} {Counts.Agree(rest, "uses", "use")} {Counts.Number(other.Count - Named)} more");
             }
 
             state.Findings.AddNow(Severity.Warning, "mp4.mixed-sample-descriptions",
@@ -885,11 +885,11 @@ public sealed partial class Mp4Parser
     {
         long before = state.Reader.Start;
         return before > 0 && FindMdat(state, offset + before, offset + before + 1) is not null
-            ? $" Chunk offsets count from the start of the file, and {Counts.Of(before, "byte", "bytes")} stand before the MP4 data: {before} bytes further on, that sample lies in an mdat box, as where a tag such as ID3v2 was put in front and the offsets were not moved."
+            ? $" Chunk offsets count from the start of the file, and {Counts.Of(before, "byte", "bytes")} stand before the MP4 data: {Counts.Number(before)} bytes further on, that sample lies in an mdat box, as where a tag such as ID3v2 was put in front and the offsets were not moved."
             : string.Empty;
     }
 
-    private static string Samples(long count) => count == 1 ? "1 sample" : $"{count} samples";
+    private static string Samples(long count) => count == 1 ? "1 sample" : $"{Counts.Number(count)} samples";
 
     private static IEnumerable<MappedBytes> Packets(State state, Track track)
     {
@@ -998,7 +998,7 @@ public sealed partial class Mp4Parser
             if (timed != sized)
             {
                 state.Findings.AddNow(Severity.Warning, "mp4.sample-count-mismatch",
-                    $"The stts box of {label} gives durations to {Counts.Of(timed, "sample", "samples")}, its {stsz.Name} box sizes {sized}.", track.TimeToSampleNode!);
+                    $"The stts box of {label} gives durations to {Counts.Of(timed, "sample", "samples")}, its {stsz.Name} box sizes {Counts.Number(sized)}.", track.TimeToSampleNode!);
             }
         }
 
@@ -1011,7 +1011,7 @@ public sealed partial class Mp4Parser
                 if (firstChunk == 0 || (run > 0 && firstChunk <= runs[run - 1].FirstChunk) || (run == 0 && firstChunk != 1))
                 {
                     state.Findings.AddNow(Severity.Warning, "mp4.stsc-order",
-                        $"Entry {run + 1} of the stsc box of {label} starts at chunk {firstChunk}; the first entry must start at chunk 1 and each later one after the one before.", stsc);
+                        $"Entry {run + 1} of the stsc box of {label} starts at chunk {Counts.Number(firstChunk)}; the first entry must start at chunk 1 and each later one after the one before.", stsc);
                     break;
                 }
 
@@ -1024,7 +1024,7 @@ public sealed partial class Mp4Parser
                 if (firstChunk > offsets.Length)
                 {
                     state.Findings.AddNow(Severity.Info, "mp4.stsc-chunk-past-end",
-                        $"Entry {run + 1} of the stsc box of {label} starts at chunk {firstChunk}, but the chunk offset box holds {offsets.Length}; no sample uses it, so neither does its sample description.", stsc);
+                        $"Entry {run + 1} of the stsc box of {label} starts at chunk {Counts.Number(firstChunk)}, but the chunk offset box holds {offsets.Length}; no sample uses it, so neither does its sample description.", stsc);
                 }
 
                 long last = run + 1 < runs.Count ? Math.Min(runs[run + 1].FirstChunk - 1L, offsets.Length) : offsets.Length;
@@ -1034,8 +1034,8 @@ public sealed partial class Mp4Parser
             if (placed != sized && track.SampleSizeNode is not null)
             {
                 state.Findings.AddNow(Severity.Warning, "mp4.chunk-sample-mismatch", placed < sized
-                    ? $"The chunks of {label} hold {Counts.Of(placed, "sample", "samples")}, but stsz sizes {sized}; the {Counts.Of(sized - placed, "sample", "samples")} after them {Counts.Agree(sized - placed, "has", "have")} no place in the file."
-                    : $"The chunks of {label} hold {Counts.Of(placed, "sample", "samples")}, but stsz sizes only {sized}.", stsc);
+                    ? $"The chunks of {label} hold {Counts.Of(placed, "sample", "samples")}, but stsz sizes {Counts.Number(sized)}; the {Counts.Of(sized - placed, "sample", "samples")} after them {Counts.Agree(sized - placed, "has", "have")} no place in the file."
+                    : $"The chunks of {label} hold {Counts.Of(placed, "sample", "samples")}, but stsz sizes only {Counts.Number(sized)}.", stsc);
             }
         }
     }
@@ -1075,7 +1075,7 @@ public sealed partial class Mp4Parser
         if (Math.Abs(presented - expected) > 1)
         {
             state.Findings.AddNow(Severity.Warning, "mp4.duration-mismatch",
-                $"The tkhd box of {label} gives a duration of {BoxFields.DurationText(presented, state.MovieTimescale)}, but its {(track.Edits is { Count: > 0 } ? "edit list comes" : "media's duration comes")} to {(expected / state.MovieTimescale).ToString("F3", CultureInfo.InvariantCulture)} s.", tkhd);
+                $"The tkhd box of {label} gives a duration of {BoxFields.DurationText(presented, state.MovieTimescale)}, but its {(track.Edits is { Count: > 0 } ? "edit list comes" : "media's duration comes")} to {(expected / state.MovieTimescale).ToString("N3", CultureInfo.InvariantCulture)} s.", tkhd);
         }
     }
 
@@ -1154,18 +1154,18 @@ public sealed partial class Mp4Parser
             if (total > 0 && state.Fragments == 0 && (ulong)sum != total && !(lossless && (ulong)(sum - smpb.Padding) == total))
             {
                 state.Findings.AddNow(Severity.Warning, "mp4.itunsmpb-total",
-                    $"iTunSMPB's encoder delay, samples and padding add up to {sum}, but the samples of track {track.Id} last {Counts.Of(total, "unit", "units")} of its timescale.", smpb.Node);
+                    $"iTunSMPB's encoder delay, samples and padding add up to {Counts.Number(sum)}, but the samples of track {track.Id} last {Counts.Of(total, "unit", "units")} of its timescale.", smpb.Node);
             }
 
             if (editDelay is { } delay && delay != smpb.Delay)
             {
                 state.Findings.AddNow(Severity.Warning, "mp4.gapless-disagree",
-                    $"The edit list of track {track.Id} skips {Counts.Of(delay, "sample", "samples")} at the start, but iTunSMPB gives an encoder delay of {smpb.Delay}; players that read one or the other play different samples.", smpb.Node);
+                    $"The edit list of track {track.Id} skips {Counts.Of(delay, "sample", "samples")} at the start, but iTunSMPB gives an encoder delay of {Counts.Number(smpb.Delay)}; players that read one or the other play different samples.", smpb.Node);
             }
             else if (editPadding is { } padding && padding != smpb.Padding)
             {
                 state.Findings.AddNow(Severity.Warning, "mp4.gapless-disagree",
-                    $"The edit list of track {track.Id} leaves {Counts.Of(padding, "sample", "samples")} at the end, but iTunSMPB gives a padding of {smpb.Padding}; players that read one or the other play different samples.", smpb.Node);
+                    $"The edit list of track {track.Id} leaves {Counts.Of(padding, "sample", "samples")} at the end, but iTunSMPB gives a padding of {Counts.Number(smpb.Padding)}; players that read one or the other play different samples.", smpb.Node);
             }
         }
 
@@ -1192,7 +1192,7 @@ public sealed partial class Mp4Parser
 
         if (media > 1)
         {
-            state.Findings.AddNow(Severity.Info, "mp4.edit-list-several-edits", $"The edit list of {label} plays {media} stretches of the media; players differ in how they follow more than one.", elst);
+            state.Findings.AddNow(Severity.Info, "mp4.edit-list-several-edits", $"The edit list of {label} plays {Counts.Number(media)} stretches of the media; players differ in how they follow more than one.", elst);
         }
 
         if (edits.Any(e => e.MediaTime < -1))
@@ -1218,7 +1218,7 @@ public sealed partial class Mp4Parser
             // The edit's node where it is listed, else the node that counts the rest.
             Node shown = at < MaxListedEntries ? elst.Children.Where(c => c.Name == "Edit").ElementAt(at) : elst.Children.FirstOrDefault(c => c.Name == "More Entries") ?? elst;
             state.Findings.AddNow(Severity.Warning, "mp4.edit-beyond-media",
-                $"An edit of {label} plays media up to {(beyond.MediaTime + (beyond.SegmentDuration * (double)track.Timescale / state.MovieTimescale)).ToString("F0", CultureInfo.InvariantCulture)} units, past the media's {duration}.", shown);
+                $"An edit of {label} plays media up to {(beyond.MediaTime + (beyond.SegmentDuration * (double)track.Timescale / state.MovieTimescale)).ToString("N0", CultureInfo.InvariantCulture)} units, past the media's {Counts.Number(duration)}.", shown);
         }
     }
 }

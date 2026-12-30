@@ -158,7 +158,7 @@ internal static class Chunks
     private static string Summary(CommonChunk common)
     {
         string coding = AifcType.Of(common.Type)?.Codec ?? $"coding '{common.Type}'";
-        string rate = common.IsRateValid ? $"{common.SampleRate.ToString("0.####", CultureInfo.InvariantCulture)} Hz" : "no valid rate";
+        string rate = common.IsRateValid ? $"{common.SampleRate.ToString("#,0.####", CultureInfo.InvariantCulture)} Hz" : "no valid rate";
         return $"{coding}, {Counts.Of(common.Channels, "channel", "channels")}, {rate}, {Counts.Of(common.SampleSize, "bit", "bits")}";
     }
 
@@ -205,7 +205,7 @@ internal static class Chunks
 
     public static void SoundData(State s, Fields f, Node chunk, long length)
     {
-        uint offset = f.Dword("Offset", Explain.SsndOffset, "bytes", Topics.SoundData);
+        uint offset = f.Dword("Offset", Explain.SsndOffset, v => NodeValue.Offset(v), Topics.SoundData);
         uint blockSize = f.Dword("Block Size", Explain.SsndBlockSize, "bytes", Topics.SoundData);
         long dataLength = f.Remaining;
         if (s.Sound is not null)
@@ -347,7 +347,7 @@ internal static class Chunks
             Node target = table ?? chunk;
             int stated = count;
             int held = listed;
-            s.Findings.Add(Severity.Warning, "aiff.marker-count-mismatch", target, _ => $"The Marker Chunk states {Counts.Of(stated, "marker", "markers")}, but its data holds {held}.");
+            s.Findings.Add(Severity.Warning, "aiff.marker-count-mismatch", target, _ => $"The Marker Chunk states {Counts.Of(stated, "marker", "markers")}, but its data holds {Counts.Number(held)}.");
         }
 
         if (isDuplicate)
@@ -451,7 +451,7 @@ internal static class Chunks
             Node target = table ?? chunk;
             int stated = count;
             int held = listed;
-            s.Findings.Add(Severity.Warning, "aiff.comment-count-mismatch", target, _ => $"The Comments Chunk states {Counts.Of(stated, "comment", "comments")}, but its data holds {held}.");
+            s.Findings.Add(Severity.Warning, "aiff.comment-count-mismatch", target, _ => $"The Comments Chunk states {Counts.Of(stated, "comment", "comments")}, but its data holds {Counts.Number(held)}.");
         }
 
         if (f.Remaining > 0)

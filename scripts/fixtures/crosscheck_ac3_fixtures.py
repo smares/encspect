@@ -15,7 +15,7 @@ For every fixture, its manifest's "crosscheck" says what to confirm:
 - "liba52" also holds the golden report's coding series to the audio blocks liba52 decodes, frame by frame (check_coding_series): a patched
   build of liba52 0.7.4's original source (a52_trace_tool.py) prints blksw of every channel, chincpl, rematflg and the end bins of each block, from
   which the checker computes, by the rules of ATSC A/52:2018 5.4.3.1, 5.4.3.8, 5.4.3.20 and 7.2.2.1, whether the block switches, couples and
-  rematrixes, and the highest end bin; the series "Blocks With Block Switching", "Blocks With Coupling", "Blocks With Rematrixing" and "Coded
+  rematrixes, and the highest end bin; the series "Blocks with Block Switching", "Blocks with Coupling", "Blocks with Rematrixing" and "Coded
   Bandwidth" must hold exactly those, for every frame of a raw AC-3 file that liba52 decodes to its sixth block. E-AC-3 has no such reference,
   liba52 not decoding it; the coding fixtures' manifests carry the expected values ("coding"), computed by make_ac3_fixtures.py's model and held
   to the series by Ac3CodingSeriesTests.
@@ -91,7 +91,7 @@ def ffprobe(path):
     out = subprocess.run(["ffprobe", "-v", "error", "-select_streams", "a", "-show_entries",
                           "stream=codec_name,profile,sample_rate,channels,channel_layout,bit_rate:packet=pos,size", "-of", "json", str(path)],
                          capture_output=True, text=True, check=True).stdout
-    return json.loads(out)
+    return mi.plain(json.loads(out))
 
 
 def packets_of(data, frames):
@@ -330,7 +330,7 @@ def check_coding_series(path, problems):
     compared = left_out = 0
     for stream in report["streams"]:
         by_name = {c["name"]: c for c in stream.get("categorySeries", [])}
-        if stream["codec"] != "AC-3" or "Blocks With Block Switching" not in by_name:
+        if stream["codec"] != "AC-3" or "Blocks with Block Switching" not in by_name:
             continue
         xs = next(s for s in stream["series"] if s["name"] == "Bitrate")["x"]
         units = {name: series_units(series, len(xs)) for name, series in by_name.items()}
@@ -344,16 +344,16 @@ def check_coding_series(path, problems):
             blocks = frame["blocks"]
             channels = len(blocks[0]["blksw"])
             expected = {
-                "Blocks With Block Switching": [0 if any(b["blksw"]) else 1 for b in blocks],
-                "Blocks With Coupling": [0 if b["chincpl"] else 1 for b in blocks] if channels > 1 else None,
-                "Blocks With Rematrixing": [0 if b["acmod"] == 2 and b["rematflg"] else 1 for b in blocks],
+                "Blocks with Block Switching": [0 if any(b["blksw"]) else 1 for b in blocks],
+                "Blocks with Coupling": [0 if b["chincpl"] else 1 for b in blocks] if channels > 1 else None,
+                "Blocks with Rematrixing": [0 if b["acmod"] == 2 and b["rematflg"] else 1 for b in blocks],
             }
             for name, codes in expected.items():
                 if name in units and units[name][unit] != codes:
                     problems.append(f"unit {unit} at {int(x)}: {name} {units[name][unit]}, liba52 decides {codes}")
             # A series exists where its tally node does: coupling from acmod 2, rematrixing at acmod 2 only.
             acmod = blocks[0]["acmod"]
-            for name, wanted in (("Blocks With Coupling", acmod >= 2), ("Blocks With Rematrixing", acmod == 2)):
+            for name, wanted in (("Blocks with Coupling", acmod >= 2), ("Blocks with Rematrixing", acmod == 2)):
                 if (name in units) != wanted:
                     problems.append(f"unit {unit} at {int(x)}: acmod {acmod} {'has' if name in units else 'lacks'} the series {name}")
             top = max(max(b["endmant"] + ([b["cplendmant"]] if b["chincpl"] else [])) for b in blocks)
@@ -374,7 +374,7 @@ def bytes_of(bits):
 
 
 def report_frames(analyzer, path):
-    doc = json.loads(subprocess.run([analyzer, "--json", str(path)], capture_output=True, text=True, check=True).stdout)
+    doc = mi.plain(json.loads(subprocess.run([analyzer, "--json", str(path)], capture_output=True, text=True, check=True).stdout))
     frames = []
 
     def walk(node):

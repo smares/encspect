@@ -42,7 +42,7 @@ public sealed partial class VorbisParser : ICodecParser
     }
 
     private static string Count(long count, string singular, string plural) =>
-        $"{count.ToString(CultureInfo.InvariantCulture)} {(count == 1 ? singular : plural)}";
+        Counts.Of(count, singular, plural);
 
     // The channel order of section 4.3.9, which names the speakers of one to eight channels; more
     // are left to the application.

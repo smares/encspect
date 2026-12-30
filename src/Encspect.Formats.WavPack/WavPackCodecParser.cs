@@ -144,7 +144,7 @@ public sealed class WavPackCodecParser : ICodecParser
                     uint size = BinaryPrimitives.ReadUInt32LittleEndian(data[(position + 8)..]);
                     if (size > data.Length - position - 12)
                     {
-                        fault = $"states a block of {size} bytes, but {data.Length - position - 12} are left in the packet";
+                        fault = $"states a block of {Counts.Number(size)} bytes, but {data.Length - position - 12} are left in the packet";
                         break;
                     }
 
@@ -204,7 +204,7 @@ public sealed class WavPackCodecParser : ICodecParser
         private Node? NewPacketNode(MappedBytes packet, int index)
         {
             _listed++;
-            var node = new Node("Packet", packet.FileStart, packet.FileEnd - packet.FileStart, NodeValue.Integer(index + 1)) { Description = Explain.MatroskaPacket, Topic = Topics.Matroska };
+            var node = new Node("Packet", packet.FileStart, packet.FileEnd - packet.FileStart, NodeValue.Count(index + 1)) { Description = Explain.MatroskaPacket, Topic = Topics.Matroska };
             context.Parent.Add(node);
             return node;
         }
@@ -534,7 +534,7 @@ public sealed class WavPackCodecParser : ICodecParser
             int? bits = first.IsDsd ? 1 : first.IsFloat ? 32 : shifted > 0 ? shifted : null;
             if (bits is { } sampleBits)
             {
-                statistics.Add(Stat("Bits Per Sample", NodeValue.Integer(sampleBits, "bits", "bit"), first.IsDsd ? Explain.StatBitsDsd : Explain.StatBits));
+                statistics.Add(Stat("Bits per Sample", NodeValue.Integer(sampleBits, "bits", "bit"), first.IsDsd ? Explain.StatBitsDsd : Explain.StatBits));
             }
 
             bool isLossless = !first.IsHybrid && !_hasLossyBlocks;

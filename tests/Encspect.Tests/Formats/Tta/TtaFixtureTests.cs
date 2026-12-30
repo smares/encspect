@@ -104,7 +104,7 @@ public class TtaFixtureTests
         Node Field(string field) => header.Children.Single(c => c.Name == field);
         Assert.Equal(expected.GetProperty("format").GetInt64(), Field("Audio Format").Value?.AsInteger());
         Assert.Equal(expected.GetProperty("channels").GetInt64(), Field("Channels").Value?.AsInteger());
-        Assert.Equal(expected.GetProperty("bits").GetInt64(), Field("Bits Per Sample").Value?.AsInteger());
+        Assert.Equal(expected.GetProperty("bits").GetInt64(), Field("Bits per Sample").Value?.AsInteger());
         Assert.Equal(expected.GetProperty("rate").GetInt64(), Field("Sample Rate").Value?.AsInteger());
         Assert.Equal(expected.GetProperty("samples").GetInt64(), Field("Samples").Value?.AsInteger());
         Assert.Equal(expected.GetProperty("crc").GetString(), Hex(Field("CRC-32").Value!));

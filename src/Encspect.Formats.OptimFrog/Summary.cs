@@ -146,10 +146,10 @@ internal static class Summary
             uint length = b.Length;
             string rule = b.Id switch
             {
-                Layout.Main or Layout.MainFloat => $"{Layout.MainFields} bytes for its fields",
-                Layout.Comp => $"{Layout.CompFields} bytes for its fields",
+                Layout.Main or Layout.MainFloat => $"{Counts.Number(Layout.MainFields)} bytes for its fields",
+                Layout.Comp => $"{Counts.Number(Layout.CompFields)} bytes for its fields",
                 Layout.Corr => "4 bytes for its CRC-32",
-                _ => $"{Layout.Md5Length} bytes",
+                _ => $"{Counts.Number(Layout.Md5Length)} bytes",
             };
             long others = s.SizeInvalidBlocks - 1;
             s.Findings.Add(Severity.Warning, "optimfrog.block-size-invalid", At(index), count =>
@@ -164,7 +164,7 @@ internal static class Summary
             long stated = b.Length;
             long present = Math.Max(0, r.DataEnd - b.Offset - Layout.BlockHeaderLength);
             s.Findings.Add(Severity.Warning, "optimfrog.block-cut", At(index), _ =>
-                $"The data ends inside the {id} block at 0x{b.Offset:X}, which states {Counts.Of(stated, "byte", "bytes")}; {present} of them {Counts.Agree(present, "is", "are")} there. The block is read as far as it goes, and a cut data block's CRC-32 is not compared.");
+                $"The data ends inside the {id} block at 0x{b.Offset:X}, which states {Counts.Of(stated, "byte", "bytes")}; {Counts.Number(present)} of them {Counts.Agree(present, "is", "are")} there. The block is read as far as it goes, and a cut data block's CRC-32 is not compared.");
         }
 
         if (s.CrcFailures > 0)
@@ -201,7 +201,7 @@ internal static class Summary
         {
             long counted = r.Counted;
             s.Findings.Add(Severity.Warning, "optimfrog.blocks-limit", stream, _ =>
-                $"The file holds {counted} blocks, more than the {Records.MaxBlocks} the report keeps; the rest are counted and their CRC-32s compared, but they have no nodes, and the graphs and the bitrate figures cover the blocks before them.");
+                $"The file holds {Counts.Number(counted)} blocks, more than the {Counts.Number(Records.MaxBlocks)} the report keeps; the rest are counted and their CRC-32s compared, but they have no nodes, and the graphs and the bitrate figures cover the blocks before them.");
         }
 
         if (r.Main is not { } main)
@@ -266,7 +266,7 @@ internal static class Summary
             long held = s.CompSamples;
             long stated = main.Samples;
             s.Findings.Add(Severity.Warning, "optimfrog.samples-mismatch", () => MainNode("Total Samples"), _ =>
-                $"The data blocks hold {Counts.Of(held, "sample", "samples")} over all channels, but the main block states {stated}; a block is missing, or the file ends at a block boundary.");
+                $"The data blocks hold {Counts.Of(held, "sample", "samples")} over all channels, but the main block states {Counts.Number(stated)}; a block is missing, or the file ends at a block boundary.");
         }
 
         if (!s.HasHead && s.CutBlocks == 0)
@@ -293,12 +293,12 @@ internal static class Summary
 
         if (pattern == complete)
         {
-            string blocks = complete == 1 ? "the data block has" : $"all {complete} data blocks have";
+            string blocks = complete == 1 ? "the data block has" : $"all {Counts.Number(complete)} data blocks have";
             return (new StreamClaim(StreamClaim.LossyPart, "DualStream", Confidence.Low,
                 $"The reserved field of {blocks} the low byte 0x01, as in every .ofs file of OptimFROG 5.100 in Encspect's test files"), null);
         }
 
-        string none = complete == 1 ? "the data block has another low byte than 0x01" : $"none of the {complete} data blocks has the low byte 0x01";
+        string none = complete == 1 ? "the data block has another low byte than 0x01" : $"none of the {Counts.Number(complete)} data blocks has the low byte 0x01";
         return (null, new StreamClaim(StreamClaim.LossyPart, "DualStream", Confidence.Low, $"the reserved field of {none}, as in a lossless file"));
     }
 
@@ -392,10 +392,10 @@ internal static class Summary
         int audioBits = source.Headers.Values.Select(h => h.Format).FirstOrDefault(f => f?.ValidBits is not null)?.AudioBits(m.BitsPerSample) ?? m.BitsPerSample;
         if (m.BitsPerSample > 0)
         {
-            statistics.Add(Cover3("Bits Per Sample", NodeValue.Integer(audioBits, "bits", "bit"), Explain.StatBits));
+            statistics.Add(Cover3("Bits per Sample", NodeValue.Integer(audioBits, "bits", "bit"), Explain.StatBits));
             if (audioBits != m.BitsPerSample)
             {
-                statistics.Add(Cover3("Container Bits Per Sample", NodeValue.Integer(m.BitsPerSample, "bits", "bit"), Explain.StatContainerBits));
+                statistics.Add(Cover3("Container Bits per Sample", NodeValue.Integer(m.BitsPerSample, "bits", "bit"), Explain.StatContainerBits));
             }
         }
 

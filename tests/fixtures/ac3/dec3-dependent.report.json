@@ -363,7 +363,7 @@
                             },
                             {
                               "name": "Duration",
-                              "value": "6144 (0.128 s)",
+                              "value": "6,144 (0.128 s)",
                               "offset": 276,
                               "length": 4
                             },
@@ -855,7 +855,7 @@
                                 },
                                 {
                                   "name": "stts",
-                                  "value": "4 samples, 6144 (0.128 s)",
+                                  "value": "4 samples, 6,144 (0.128 s)",
                                   "offset": 463,
                                   "length": 24,
                                   "children": [
@@ -892,7 +892,7 @@
                                     },
                                     {
                                       "name": "Entry",
-                                      "value": "4 × 1536",
+                                      "value": "4 × 1,536",
                                       "offset": 479,
                                       "length": 8,
                                       "children": [
@@ -962,7 +962,7 @@
                                           "length": 4
                                         },
                                         {
-                                          "name": "Samples Per Chunk",
+                                          "name": "Samples per Chunk",
                                           "value": 4,
                                           "offset": 507,
                                           "length": 4
@@ -1274,7 +1274,7 @@
                               "length": 4480
                             },
                             {
-                              "name": "Frames With Compression Gain",
+                              "name": "Frames with Compression Gain",
                               "value": 4,
                               "unit": "frames",
                               "offset": 579,
@@ -1302,35 +1302,35 @@
                               "length": 4480
                             },
                             {
-                              "name": "Blocks With Block Switching",
+                              "name": "Blocks with Block Switching",
                               "value": 0,
                               "unit": "blocks",
                               "offset": 579,
                               "length": 4480
                             },
                             {
-                              "name": "Blocks With Dynamic Range Gain",
+                              "name": "Blocks with Dynamic Range Gain",
                               "value": 0,
                               "unit": "blocks",
                               "offset": 579,
                               "length": 4480
                             },
                             {
-                              "name": "Blocks With Coupling",
+                              "name": "Blocks with Coupling",
                               "value": 0,
                               "unit": "blocks",
                               "offset": 579,
                               "length": 4480
                             },
                             {
-                              "name": "Blocks With Spectral Extension",
+                              "name": "Blocks with Spectral Extension",
                               "value": 0,
                               "unit": "blocks",
                               "offset": 579,
                               "length": 4480
                             },
                             {
-                              "name": "Blocks With Delta Bit Allocation",
+                              "name": "Blocks with Delta Bit Allocation",
                               "value": 0,
                               "unit": "blocks",
                               "offset": 579,
@@ -9873,7 +9873,7 @@
         ],
         "categorySeries": [
           {
-            "name": "Blocks With Block Switching",
+            "name": "Blocks with Block Switching",
             "concept": "blockSwitching",
             "valueLabel": "block",
             "categories": [
@@ -9905,7 +9905,7 @@
             ]
           },
           {
-            "name": "Blocks With Coupling",
+            "name": "Blocks with Coupling",
             "concept": "stereoCoding",
             "valueLabel": "block",
             "categories": [
@@ -9937,7 +9937,7 @@
             ]
           },
           {
-            "name": "Blocks With Spectral Extension",
+            "name": "Blocks with Spectral Extension",
             "concept": "codedBandwidth",
             "valueLabel": "block",
             "categories": [

@@ -559,14 +559,14 @@ Under the container's "Codec Specific Data" node, where it has at least 18 bytes
 
 | Node | Bytes | Value |
 | --- | --- | --- |
-| "Bits Per Sample" | 0–1 | B, unit "bits" |
+| "Bits per Sample" | 0–1 | B, unit "bits" |
 | "Channel Mask" | 2–5 | the mask (hex) |
 | "Unknown 1" | 6–13 | the 8 bytes as a hex number |
 | "Decode Flags" | 14–15 | the flags (hex), with the children below |
 | "Unknown 2" | 16–17 | the 2 bytes (hex) |
 | "Extra Data" | 18 on | where the data is longer: its byte count |
 
-The children of "Decode Flags" are bit fields counted from the least significant bit of byte 14: "Unread Flag" (bit 0), "Frame Length Adjustment" (bits 1–2), "Subframe Count Code" (bits 3–5, log2 M), "Has Length Prefix" (bit 6, a boolean), "Uses Dynamic Range Compression" (bit 7, a boolean) and "Other Flags" (bits 8–15, byte 15). They are added before the stream is checked, also for an encrypted stream or one that fails a check.
+The children of "Decode Flags" are bit fields counted from the least significant bit of byte 14: "Unread Flag" (bit 0), "Frame Length Adjustment" (bits 1–2), "Subframe Count Code" (bits 3–5, log2 M), "HasLengthPrefix" (bit 6, a boolean), "UsesDynamicRangeCompression" (bit 7, a boolean) and "Other Flags" (bits 8–15, byte 15). They are added before the stream is checked, also for an encrypted stream or one that fails a check.
 
 ### Stream
 
@@ -600,12 +600,12 @@ Each frame record is a "Frame" node over its bits (the ranges of both packets wh
 | --- | --- | --- |
 | "Frame Length" | the length prefix | the length, unit "bits" |
 | "Tile Header" | the tile header | "N subframes", N the subframes read; with a child "Channel c Subframes" per channel (c from 1), over the same bytes, listing the lengths of the subframes read that hold the channel, comma-separated ("512, 256, 128") |
-| "Has Postprocessing Transform" | its bits | a boolean: the first bit (only where C > 1) |
+| "HasPostprocessingTransform" | its bits | a boolean: the first bit (only where C > 1) |
 | "Dynamic Range Gain" | 8 bits | the gain (only with the flag) |
 | "Trim" | its bits | "none" where the trim bit is 0, else "S samples at the start, E at the end" ("1 sample" for 1; "none at the start" where the start flag is 0, which is not a stated 0 samples; only the start flag is shown, since only it changes the count, so "0 at the end" covers an end trim of 0 and none) |
 | "Subframe" | one per subframe read | below |
 | "Frame Padding" | the bit before the trailer bit | 1, unit "bits" (only for a frame read without error) |
-| "Has More Frames" | the trailer bit | a boolean (only for a frame read without error) |
+| "HasMoreFrames" | the trailer bit | a boolean (only for a frame read without error) |
 
 A frame that fails in its tile header has only "Frame Length" and "Tile Header" ("0 subframes").
 
@@ -616,7 +616,7 @@ A frame that fails in its tile header has only "Frame Length" and "Tile Header" 
 | Node | Value |
 | --- | --- |
 | "Extended Header" | "none", or "n fill bits"; with children "Upper Band Layer Header" and "Upper Band Layer (channel n)", or "Upper Band Layer" ("none" or "not rebuilt"), where the codec data states the known form |
-| "Is Lossless" | whether the subframe is a lossless one; true with no further fields where the form is not read |
+| "IsLossless" | whether the subframe is a lossless one; true with no further fields where the form is not read |
 | "Lossless Head" | the 20 bits that start a lossless subframe, as hexadecimal |
 | "Folded Samples (channel n)" | one channel's samples of a lossless subframe: its Rice parameter and first sample |
 | "Channel Transform" | "N groups" (only where C > 1); a child "Channel Group" per group, over its bits, "channels 1 2, no transform" or "channels 1 2, transform in N bands" (the bands it is on in) |
@@ -629,7 +629,7 @@ A frame that fails in its tile header has only "Frame Length" and "Tile Header" 
 - The scale factor and coefficient nodes come channel by channel (scale factors of channel 1, its coefficients, then channel 2's), although all scale factors precede all coefficients in the bits.
 - K counts the non-zero vector values and every run-level code that sets a coefficient (escapes included); E counts the run-level escape codes (symbol 0 of the selected codebook) only. The escapes of the vector codes (symbol 0 of the vector tables) and the large values they or a single value add are not counted, and neither is any other code.
 - A subframe that fails stops its children where the failure is:
-  - after "Extended Header" for the fill bits, after "Is Lossless" for that bit, after "Channel Transform" for a transform;
+  - after "Extended Header" for the fill bits, after "IsLossless" for that bit, after "Channel Transform" for a transform;
   - after "Vector Coefficients" (the last child) for a vector count above L;
   - for a scale factor run past the last band, with "Quantization Step" and the "Scale Factors (channel c)" nodes of the channels that send coefficients up to and including the failing channel, whose node ends where the run went past; no coefficient node follows.
 - "Channel Group" always says "channels" and then the member numbers, also for one member ("channels 3, no transform") and for none ("channels , no transform"). The group of a rejected `1 1` pair is added too, with "no transform", before the failure.
@@ -655,7 +655,7 @@ The "Statistics" node (value "N frames, D s", N every frame record, D the durati
 | "Minimum Bitrate", "Maximum Bitrate" | those bit counts × rate / F / 1,000, kbps |
 | "Frames Spanning Packets" | frames read in a later packet than the one they start in |
 | "Most Frames in a Packet" | the most frames read while one packet is read (those that end in it) |
-| "Has Length Prefix" | a boolean |
+| "HasLengthPrefix" | a boolean |
 | "Most Subframes in a Frame" | M |
 | "Subframes" | every subframe read, including those of invalid frames |
 | "Subframe Sizes" | the number of sizes used; a child per size, largest first, named "L samples", valued "K subframes (x.x%)" |
@@ -663,7 +663,7 @@ The "Statistics" node (value "N frames, D s", N every frame record, D the durati
 | "Channel Groups" | where C > 1: "K groups with a transform (x.x%)" of all groups |
 | "Bands Transformed" | where a group has a transform: "K bands (x.x%)", the bands the transform is on in over the band counts of those groups |
 | "Frames with a Postprocessing Transform" | where C > 1: the frames read without error whose first bit is 1 |
-| "Frames With Dynamic Range Gain" | with the flag: the frames read without error |
+| "Frames with Dynamic Range Gain" | with the flag: the frames read without error |
 | "Trimmed Frames" | frames read without error with a trim not 0 |
 | "Subframes with an Extended Header", "Subframes with Vector Counts" | counts |
 | "Subframes with an Upper Band Layer" | a share of the subframes, where the codec data states the known form |
@@ -679,7 +679,7 @@ The "Statistics" node (value "N frames, D s", N every frame record, D the durati
 
 - Percentages are rounded to one decimal, halves to even, and printed with one decimal; a share of 0 of 0 is 0.0%. "K" takes the singular for 1 ("1 subframe").
 - **Which totals include invalid frames:**
-  - Frame-level totals count only frames read without error: "Smallest Frame", "Largest Frame", "Minimum Bitrate", "Maximum Bitrate", "Trimmed Samples", "Trimmed Frames", "Frames With Dynamic Range Gain" and "Frames with a Postprocessing Transform". "Samples" and "Duration" follow the frames read without error too. "Frames", "Frames Spanning Packets" and the "Frames" count of the stream's Statistics value count every frame record, invalid ones included.
+  - Frame-level totals count only frames read without error: "Smallest Frame", "Largest Frame", "Minimum Bitrate", "Maximum Bitrate", "Trimmed Samples", "Trimmed Frames", "Frames with Dynamic Range Gain" and "Frames with a Postprocessing Transform". "Samples" and "Duration" follow the frames read without error too. "Frames", "Frames Spanning Packets" and the "Frames" count of the stream's Statistics value count every frame record, invalid ones included.
   - Every subframe-level total includes the subframes that were read of invalid frames, up to the failure: "Subframes", "Subframe Sizes", "Channels per Subframe", "Channel Groups", "Bands Transformed", "Subframes with an Extended Header", "Subframes with Vector Counts", "Coded Channel Subframes", "Scale Factors Sent", "Scale Factors as Differences", "Second Coefficient Codebook", "Smallest Quantization Step", "Largest Quantization Step", "Non-Zero Coefficients", "Escape-Coded Coefficients" and "Damaged Coefficient Codes".
 - **Units and decimals:**
   - "Samples" and "Trimmed Samples" have the unit "samples" ("1 sample"), "Subframe Sizes" the unit "sizes" ("1 size"), the per-size children are named "L samples" ("1 sample" is never reached).
@@ -854,7 +854,7 @@ Frame 1 of `external-windows-wma10pro-cbr-stereo-44k-128.wma` (44.1 kHz, B = 16,
 | 47–48 | channel 1: scale factor step (its first subframe, so no flag bit) | `01` | 2 | "Scale Factors (channel 1)" = a new set, step 2 |
 | 49 … | 26 scale factor codes of channel 1, then channel 2's step and codes, then each channel's coefficient codes | | | |
 | 2,339 | the skipped bit | `1` | | "Frame Padding" = 1 |
-| 2,340 | trailer bit | `1` | another frame follows | "Has More Frames" = true |
+| 2,340 | trailer bit | `1` | another frame follows | "HasMoreFrames" = true |
 
 The length check holds: 2,339 bits are read up to the end of the subframe, and 2,339 + 2 = 2,341. Frame 2 starts at bit 7,015 of the packet.
 

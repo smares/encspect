@@ -4,7 +4,7 @@
     python3 check_wma_lossless_probes.py <analyzer> <fixtures folder> <probe folder>
 
 Per file: the frames' count and bit lengths against the source's committed report (all equal but the changed frame's, which grows by the bits written), the changed frame's
-"LPC Filter" node (its order against the one written) or "Uses Arithmetic Coding" node, and the findings. For the arithmetic coding and zero low bits files, which the analyzer does not walk past the changed frame, only the frames before it are compared. Exit status 1 where a file does not match what was written.
+"LPC Filter" node (its order against the one written) or "UsesArithmeticCoding" node, and the findings. For the arithmetic coding and zero low bits files, which the analyzer does not walk past the changed frame, only the frames before it are compared. Exit status 1 where a file does not match what was written.
 """
 
 import json
@@ -72,13 +72,13 @@ def main(argv):
             notes.append(f"frames with another length: {diff}, expected {expected}")
         if k is not None:
             fields = subframe_fields(b[k])
-            shown = {n: v for n, v in fields.items() if n in ("LPC Filter", "Uses Arithmetic Coding", "Zero Low Bits")}
+            shown = {n: v for n, v in fields.items() if n in ("LPC Filter", "UsesArithmeticCoding", "Zero Low Bits")}
             print(f"{file}: frame {k} +{bits(b[k]) - bits(a[k]) if walks else '?'} bits {shown}")
             if info["variant"].startswith("lpc"):
                 written = next(p for v, kind, p in probes.VARIANTS if v == info["variant"])[0]
                 if fields.get("LPC Filter") != f"order {written}":
                     notes.append(f"LPC filter {fields.get('LPC Filter')}, written order {written}")
-            if info["variant"].startswith("arith") and fields.get("Uses Arithmetic Coding") is not True:
+            if info["variant"].startswith("arith") and fields.get("UsesArithmeticCoding") is not True:
                 notes.append("no arithmetic coding flag read")
         else:
             print(f"{file}: no change")

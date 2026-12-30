@@ -174,7 +174,7 @@
                           "length": 92959
                         },
                         {
-                          "name": "Bits Per Sample",
+                          "name": "Bits per Sample",
                           "value": 16,
                           "unit": "bits",
                           "offset": 44,
@@ -5394,7 +5394,7 @@
                     },
                     {
                       "name": "Duration",
-                      "value": "2268 (2.268 s)",
+                      "value": "2,268 (2.268 s)",
                       "offset": 93035,
                       "length": 4
                     },
@@ -5503,7 +5503,7 @@
                         },
                         {
                           "name": "Duration",
-                          "value": "2268 (2.268 s)",
+                          "value": "2,268 (2.268 s)",
                           "offset": 93155,
                           "length": 4
                         },
@@ -5609,7 +5609,7 @@
                               "children": [
                                 {
                                   "name": "Segment Duration",
-                                  "value": "2268 (2.268 s)",
+                                  "value": "2,268 (2.268 s)",
                                   "offset": 93243,
                                   "length": 4
                                 },
@@ -5703,7 +5703,7 @@
                             },
                             {
                               "name": "Duration",
-                              "value": "100000 (2.268 s)",
+                              "value": "100,000 (2.268 s)",
                               "offset": 93287,
                               "length": 4
                             },
@@ -6193,7 +6193,7 @@
                                 },
                                 {
                                   "name": "stts",
-                                  "value": "25 samples, 100000 (2.268 s)",
+                                  "value": "25 samples, 100,000 (2.268 s)",
                                   "offset": 93496,
                                   "length": 32,
                                   "children": [
@@ -6230,7 +6230,7 @@
                                     },
                                     {
                                       "name": "Entry",
-                                      "value": "24 × 4096",
+                                      "value": "24 × 4,096",
                                       "offset": 93512,
                                       "length": 8,
                                       "children": [
@@ -6250,7 +6250,7 @@
                                     },
                                     {
                                       "name": "Entry",
-                                      "value": "1 × 1696",
+                                      "value": "1 × 1,696",
                                       "offset": 93520,
                                       "length": 8,
                                       "children": [
@@ -6320,7 +6320,7 @@
                                           "length": 4
                                         },
                                         {
-                                          "name": "Samples Per Chunk",
+                                          "name": "Samples per Chunk",
                                           "value": 25,
                                           "offset": 93548,
                                           "length": 4
@@ -7077,7 +7077,7 @@
       {
         "severity": "Warning",
         "code": "mp4.edit-beyond-media",
-        "message": "An edit of track 1 plays media up to 100019 units, past the media's 100000.",
+        "message": "An edit of track 1 plays media up to 100,019 units, past the media's 100,000.",
         "offset": 93243,
         "length": 12,
         "path": [

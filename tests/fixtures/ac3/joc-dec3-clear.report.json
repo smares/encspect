@@ -363,7 +363,7 @@
                             },
                             {
                               "name": "Duration",
-                              "value": "6144 (0.128 s)",
+                              "value": "6,144 (0.128 s)",
                               "offset": 276,
                               "length": 4
                             },
@@ -877,7 +877,7 @@
                                 },
                                 {
                                   "name": "stts",
-                                  "value": "4 samples, 6144 (0.128 s)",
+                                  "value": "4 samples, 6,144 (0.128 s)",
                                   "offset": 464,
                                   "length": 24,
                                   "children": [
@@ -914,7 +914,7 @@
                                     },
                                     {
                                       "name": "Entry",
-                                      "value": "4 × 1536",
+                                      "value": "4 × 1,536",
                                       "offset": 480,
                                       "length": 8,
                                       "children": [
@@ -984,7 +984,7 @@
                                           "length": 4
                                         },
                                         {
-                                          "name": "Samples Per Chunk",
+                                          "name": "Samples per Chunk",
                                           "value": 4,
                                           "offset": 508,
                                           "length": 4
@@ -1289,7 +1289,7 @@
                               "length": 8192
                             },
                             {
-                              "name": "Frames With Compression Gain",
+                              "name": "Frames with Compression Gain",
                               "value": 0,
                               "unit": "frames",
                               "offset": 580,
@@ -1317,35 +1317,35 @@
                               "length": 8192
                             },
                             {
-                              "name": "Blocks With Block Switching",
+                              "name": "Blocks with Block Switching",
                               "value": 0,
                               "unit": "blocks",
                               "offset": 580,
                               "length": 8192
                             },
                             {
-                              "name": "Blocks With Dynamic Range Gain",
+                              "name": "Blocks with Dynamic Range Gain",
                               "value": 0,
                               "unit": "blocks",
                               "offset": 580,
                               "length": 8192
                             },
                             {
-                              "name": "Blocks With Coupling",
+                              "name": "Blocks with Coupling",
                               "value": 0,
                               "unit": "blocks",
                               "offset": 580,
                               "length": 8192
                             },
                             {
-                              "name": "Blocks With Spectral Extension",
+                              "name": "Blocks with Spectral Extension",
                               "value": 0,
                               "unit": "blocks",
                               "offset": 580,
                               "length": 8192
                             },
                             {
-                              "name": "Blocks With Delta Bit Allocation",
+                              "name": "Blocks with Delta Bit Allocation",
                               "value": 0,
                               "unit": "blocks",
                               "offset": 580,
@@ -1438,14 +1438,14 @@
                               "length": 8192
                             },
                             {
-                              "name": "Frames With Object Audio",
+                              "name": "Frames with Object Audio",
                               "value": 4,
                               "unit": "frames",
                               "offset": 580,
                               "length": 8192
                             },
                             {
-                              "name": "Frames With Extension Type A",
+                              "name": "Frames with Extension Type A",
                               "value": 4,
                               "unit": "frames",
                               "offset": 580,
@@ -1469,7 +1469,7 @@
                         {
                           "name": "Frame",
                           "kind": "Frame",
-                          "value": "E-AC-3, independent substream 0, 2048 bytes, 3/2 + LFE",
+                          "value": "E-AC-3, independent substream 0, 2,048 bytes, 3/2 + LFE",
                           "offset": 580,
                           "length": 2048,
                           "children": [
@@ -3260,7 +3260,7 @@
                         {
                           "name": "Frame",
                           "kind": "Frame",
-                          "value": "E-AC-3, independent substream 0, 2048 bytes, 3/2 + LFE",
+                          "value": "E-AC-3, independent substream 0, 2,048 bytes, 3/2 + LFE",
                           "offset": 2628,
                           "length": 2048,
                           "children": [
@@ -5051,7 +5051,7 @@
                         {
                           "name": "Frame",
                           "kind": "Frame",
-                          "value": "E-AC-3, independent substream 0, 2048 bytes, 3/2 + LFE",
+                          "value": "E-AC-3, independent substream 0, 2,048 bytes, 3/2 + LFE",
                           "offset": 4676,
                           "length": 2048,
                           "children": [
@@ -6842,7 +6842,7 @@
                         {
                           "name": "Frame",
                           "kind": "Frame",
-                          "value": "E-AC-3, independent substream 0, 2048 bytes, 3/2 + LFE",
+                          "value": "E-AC-3, independent substream 0, 2,048 bytes, 3/2 + LFE",
                           "offset": 6724,
                           "length": 2048,
                           "children": [
@@ -8776,7 +8776,7 @@
         ],
         "categorySeries": [
           {
-            "name": "Blocks With Block Switching",
+            "name": "Blocks with Block Switching",
             "concept": "blockSwitching",
             "valueLabel": "block",
             "categories": [
@@ -8808,7 +8808,7 @@
             ]
           },
           {
-            "name": "Blocks With Coupling",
+            "name": "Blocks with Coupling",
             "concept": "stereoCoding",
             "valueLabel": "block",
             "categories": [
@@ -8840,7 +8840,7 @@
             ]
           },
           {
-            "name": "Blocks With Spectral Extension",
+            "name": "Blocks with Spectral Extension",
             "concept": "codedBandwidth",
             "valueLabel": "block",
             "categories": [

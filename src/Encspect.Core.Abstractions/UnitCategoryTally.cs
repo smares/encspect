@@ -78,7 +78,7 @@ public sealed class UnitCategoryTally(string name, IReadOnlyList<Category> categ
             long count = _counts[code];
             if (count > 0)
             {
-                string units = count.ToString(CultureInfo.InvariantCulture) + " " + (count == 1 ? unitName.ToLowerInvariant() : unitPlural.ToLowerInvariant());
+                string units = Counts.Number(count) + " " + (count == 1 ? unitName.ToLowerInvariant() : unitPlural.ToLowerInvariant());
                 string share = (Math.Round(count * 1000.0 / Total, MidpointRounding.ToEven) / 10).ToString("F1", CultureInfo.InvariantCulture) + "%";
                 node.Add(cover(categories[code].Name, $"{units} ({share})", categories[code].Description, null));
             }

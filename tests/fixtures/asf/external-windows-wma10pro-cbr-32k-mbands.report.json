@@ -207,7 +207,7 @@
                     },
                     {
                       "name": "Bitrate Record",
-                      "value": "stream 1: 32546 bps",
+                      "value": "stream 1: 32,546 bps",
                       "offset": 160,
                       "length": 6,
                       "children": [
@@ -361,14 +361,14 @@
                           "length": 2
                         },
                         {
-                          "name": "Samples Per Second",
+                          "name": "Samples per Second",
                           "value": 32000,
                           "unit": "Hz",
                           "offset": 248,
                           "length": 4
                         },
                         {
-                          "name": "Average Bytes Per Second",
+                          "name": "Average Bytes per Second",
                           "value": 4000,
                           "unit": "bytes/s",
                           "offset": 252,
@@ -382,7 +382,7 @@
                           "length": 2
                         },
                         {
-                          "name": "Bits Per Sample",
+                          "name": "Bits per Sample",
                           "value": 16,
                           "unit": "bits",
                           "offset": 258,
@@ -403,7 +403,7 @@
                           "length": 18,
                           "children": [
                             {
-                              "name": "Bits Per Sample",
+                              "name": "Bits per Sample",
                               "value": 16,
                               "unit": "bits",
                               "offset": 262,
@@ -455,7 +455,7 @@
                                   "bitOrder": "leastSignificantFirst"
                                 },
                                 {
-                                  "name": "Has Length Prefix",
+                                  "name": "HasLengthPrefix",
                                   "value": true,
                                   "offset": 276,
                                   "length": 1,
@@ -464,7 +464,7 @@
                                   "bitOrder": "leastSignificantFirst"
                                 },
                                 {
-                                  "name": "Uses Dynamic Range Compression",
+                                  "name": "UsesDynamicRangeCompression",
                                   "value": false,
                                   "offset": 276,
                                   "length": 1,
@@ -772,7 +772,7 @@
                           "length": 2
                         },
                         {
-                          "name": "Average Time Per Frame",
+                          "name": "Average Time per Frame",
                           "value": 398.7407,
                           "unit": "ms",
                           "offset": 449,
@@ -3107,7 +3107,7 @@
                           "length": 9440
                         },
                         {
-                          "name": "Has Length Prefix",
+                          "name": "HasLengthPrefix",
                           "value": true,
                           "offset": 1649,
                           "length": 9440
@@ -3132,13 +3132,13 @@
                           "length": 9440,
                           "children": [
                             {
-                              "name": "2048 samples",
+                              "name": "2,048 samples",
                               "value": "19 subframes (51.4%)",
                               "offset": 1649,
                               "length": 9440
                             },
                             {
-                              "name": "1024 samples",
+                              "name": "1,024 samples",
                               "value": "2 subframes (5.4%)",
                               "offset": 1649,
                               "length": 9440
@@ -3831,7 +3831,7 @@
                         {
                           "name": "Frame",
                           "kind": "Frame",
-                          "value": "8 subframes, 2889 bits",
+                          "value": "8 subframes, 2,889 bits",
                           "offset": 1729,
                           "length": 362,
                           "children": [
@@ -3867,7 +3867,7 @@
                               ]
                             },
                             {
-                              "name": "Has Postprocessing Transform",
+                              "name": "HasPostprocessingTransform",
                               "value": false,
                               "offset": 1734,
                               "length": 1,
@@ -3876,7 +3876,7 @@
                             },
                             {
                               "name": "Trim",
-                              "value": "2048 samples at the start, 0 at the end",
+                              "value": "2,048 samples at the start, 0 at the end",
                               "offset": 1734,
                               "length": 3,
                               "bitOffset": 4,
@@ -3907,7 +3907,7 @@
                                   ]
                                 },
                                 {
-                                  "name": "Is Lossless",
+                                  "name": "IsLossless",
                                   "value": false,
                                   "offset": 1749,
                                   "length": 1,
@@ -3957,7 +3957,7 @@
                                   "bitLength": 1
                                 },
                                 {
-                                  "name": "Is Lossless",
+                                  "name": "IsLossless",
                                   "value": false,
                                   "offset": 1749,
                                   "length": 1,
@@ -4007,7 +4007,7 @@
                                   "bitLength": 1
                                 },
                                 {
-                                  "name": "Is Lossless",
+                                  "name": "IsLossless",
                                   "value": false,
                                   "offset": 1750,
                                   "length": 1,
@@ -4057,7 +4057,7 @@
                                   "bitLength": 1
                                 },
                                 {
-                                  "name": "Is Lossless",
+                                  "name": "IsLossless",
                                   "value": false,
                                   "offset": 1751,
                                   "length": 1,
@@ -4126,7 +4126,7 @@
                             },
                             {
                               "name": "Subframe",
-                              "value": "128 samples at 1024, channels 1 2",
+                              "value": "128 samples at 1,024, channels 1 2",
                               "offset": 1786,
                               "length": 71,
                               "children": [
@@ -4139,7 +4139,7 @@
                                   "bitLength": 1
                                 },
                                 {
-                                  "name": "Is Lossless",
+                                  "name": "IsLossless",
                                   "value": false,
                                   "offset": 1787,
                                   "length": 1,
@@ -4208,7 +4208,7 @@
                             },
                             {
                               "name": "Subframe",
-                              "value": "128 samples at 1152, channels 1 2",
+                              "value": "128 samples at 1,152, channels 1 2",
                               "offset": 1856,
                               "length": 41,
                               "children": [
@@ -4221,7 +4221,7 @@
                                   "bitLength": 1
                                 },
                                 {
-                                  "name": "Is Lossless",
+                                  "name": "IsLossless",
                                   "value": false,
                                   "offset": 1856,
                                   "length": 1,
@@ -4290,7 +4290,7 @@
                             },
                             {
                               "name": "Subframe",
-                              "value": "256 samples at 1280, channels 1 2",
+                              "value": "256 samples at 1,280, channels 1 2",
                               "offset": 1897,
                               "length": 54,
                               "children": [
@@ -4303,7 +4303,7 @@
                                   "bitLength": 1
                                 },
                                 {
-                                  "name": "Is Lossless",
+                                  "name": "IsLossless",
                                   "value": false,
                                   "offset": 1897,
                                   "length": 1,
@@ -4372,7 +4372,7 @@
                             },
                             {
                               "name": "Subframe",
-                              "value": "512 samples at 1536, channels 1 2",
+                              "value": "512 samples at 1,536, channels 1 2",
                               "offset": 1950,
                               "length": 141,
                               "children": [
@@ -4402,14 +4402,14 @@
                                     },
                                     {
                                       "name": "Upper Band Layer",
-                                      "value": "4 of 4 tiles, from line 128 (8000 Hz to 15500 Hz), copies: 0, noise: 6",
+                                      "value": "4 of 4 tiles, from line 128 (8,000 Hz to 15,500 Hz), copies: 0, noise: 6",
                                       "offset": 1962,
                                       "length": 11
                                     }
                                   ]
                                 },
                                 {
-                                  "name": "Is Lossless",
+                                  "name": "IsLossless",
                                   "value": false,
                                   "offset": 1973,
                                   "length": 1,
@@ -4486,7 +4486,7 @@
                               "bitLength": 1
                             },
                             {
-                              "name": "Has More Frames",
+                              "name": "HasMoreFrames",
                               "value": true,
                               "offset": 2090,
                               "length": 1,
@@ -4498,7 +4498,7 @@
                         {
                           "name": "Frame",
                           "kind": "Frame",
-                          "value": "1 subframe, 3243 bits",
+                          "value": "1 subframe, 3,243 bits",
                           "offset": 2090,
                           "length": 406,
                           "children": [
@@ -4534,7 +4534,7 @@
                               ]
                             },
                             {
-                              "name": "Has Postprocessing Transform",
+                              "name": "HasPostprocessingTransform",
                               "value": false,
                               "offset": 2092,
                               "length": 1,
@@ -4551,7 +4551,7 @@
                             },
                             {
                               "name": "Subframe",
-                              "value": "2048 samples at 0, channels 1 2",
+                              "value": "2,048 samples at 0, channels 1 2",
                               "offset": 2092,
                               "length": 404,
                               "children": [
@@ -4589,7 +4589,7 @@
                                     },
                                     {
                                       "name": "Upper Band Layer",
-                                      "value": "9 of 9 tiles, from line 124 (7750 Hz to 15500 Hz), copies: 6, noise: 0",
+                                      "value": "9 of 9 tiles, from line 124 (7,750 Hz to 15,500 Hz), copies: 6, noise: 0",
                                       "offset": 2104,
                                       "length": 28,
                                       "bitOffset": 4,
@@ -4598,7 +4598,7 @@
                                   ]
                                 },
                                 {
-                                  "name": "Is Lossless",
+                                  "name": "IsLossless",
                                   "value": false,
                                   "offset": 2131,
                                   "length": 1,
@@ -4675,7 +4675,7 @@
                               "bitLength": 1
                             },
                             {
-                              "name": "Has More Frames",
+                              "name": "HasMoreFrames",
                               "value": true,
                               "offset": 2495,
                               "length": 1,
@@ -4687,7 +4687,7 @@
                         {
                           "name": "Frame",
                           "kind": "Frame",
-                          "value": "5 subframes, 4699 bits",
+                          "value": "5 subframes, 4,699 bits",
                           "offset": 2496,
                           "length": 588,
                           "children": [
@@ -4723,7 +4723,7 @@
                               ]
                             },
                             {
-                              "name": "Has Postprocessing Transform",
+                              "name": "HasPostprocessingTransform",
                               "value": false,
                               "offset": 2499,
                               "length": 1,
@@ -4753,7 +4753,7 @@
                                   "bitLength": 1
                                 },
                                 {
-                                  "name": "Is Lossless",
+                                  "name": "IsLossless",
                                   "value": false,
                                   "offset": 2499,
                                   "length": 1,
@@ -4835,7 +4835,7 @@
                                   "bitLength": 1
                                 },
                                 {
-                                  "name": "Is Lossless",
+                                  "name": "IsLossless",
                                   "value": false,
                                   "offset": 2542,
                                   "length": 1,
@@ -4917,7 +4917,7 @@
                                   "bitLength": 1
                                 },
                                 {
-                                  "name": "Is Lossless",
+                                  "name": "IsLossless",
                                   "value": false,
                                   "offset": 2607,
                                   "length": 1,
@@ -4986,7 +4986,7 @@
                             },
                             {
                               "name": "Subframe",
-                              "value": "1024 samples at 896, channels 1 2",
+                              "value": "1,024 samples at 896, channels 1 2",
                               "offset": 2734,
                               "length": 260,
                               "children": [
@@ -4999,7 +4999,7 @@
                                   "bitLength": 1
                                 },
                                 {
-                                  "name": "Is Lossless",
+                                  "name": "IsLossless",
                                   "value": false,
                                   "offset": 2734,
                                   "length": 1,
@@ -5068,7 +5068,7 @@
                             },
                             {
                               "name": "Subframe",
-                              "value": "128 samples at 1920, channels 1 2",
+                              "value": "128 samples at 1,920, channels 1 2",
                               "offset": 2993,
                               "length": 91,
                               "children": [
@@ -5098,7 +5098,7 @@
                                     },
                                     {
                                       "name": "Upper Band Layer",
-                                      "value": "9 of 9 tiles, from line 126 (7875 Hz to 15500 Hz), copies: 6, noise: 0",
+                                      "value": "9 of 9 tiles, from line 126 (7,875 Hz to 15,500 Hz), copies: 6, noise: 0",
                                       "offset": 3005,
                                       "length": 31,
                                       "bitOffset": 4,
@@ -5107,7 +5107,7 @@
                                   ]
                                 },
                                 {
-                                  "name": "Is Lossless",
+                                  "name": "IsLossless",
                                   "value": false,
                                   "offset": 3035,
                                   "length": 1,
@@ -5184,7 +5184,7 @@
                               "bitLength": 1
                             },
                             {
-                              "name": "Has More Frames",
+                              "name": "HasMoreFrames",
                               "value": true,
                               "offset": 3083,
                               "length": 1,
@@ -5196,7 +5196,7 @@
                         {
                           "name": "Frame",
                           "kind": "Frame",
-                          "value": "1 subframe, 4069 bits",
+                          "value": "1 subframe, 4,069 bits",
                           "offset": 3083,
                           "length": 541,
                           "ranges": [
@@ -5242,7 +5242,7 @@
                               ]
                             },
                             {
-                              "name": "Has Postprocessing Transform",
+                              "name": "HasPostprocessingTransform",
                               "value": false,
                               "offset": 3085,
                               "length": 1,
@@ -5259,7 +5259,7 @@
                             },
                             {
                               "name": "Subframe",
-                              "value": "2048 samples at 0, channels 1 2",
+                              "value": "2,048 samples at 0, channels 1 2",
                               "offset": 3085,
                               "length": 539,
                               "ranges": [
@@ -5307,7 +5307,7 @@
                                     },
                                     {
                                       "name": "Upper Band Layer",
-                                      "value": "8 of 8 tiles, from line 126 (7875 Hz to 15500 Hz), copies: 6, noise: 0",
+                                      "value": "8 of 8 tiles, from line 126 (7,875 Hz to 15,500 Hz), copies: 6, noise: 0",
                                       "offset": 3097,
                                       "length": 30,
                                       "bitOffset": 2,
@@ -5316,7 +5316,7 @@
                                   ]
                                 },
                                 {
-                                  "name": "Is Lossless",
+                                  "name": "IsLossless",
                                   "value": false,
                                   "offset": 3127,
                                   "length": 1,
@@ -5401,7 +5401,7 @@
                               "bitLength": 1
                             },
                             {
-                              "name": "Has More Frames",
+                              "name": "HasMoreFrames",
                               "value": false,
                               "offset": 3623,
                               "length": 1,
@@ -5413,7 +5413,7 @@
                         {
                           "name": "Frame",
                           "kind": "Frame",
-                          "value": "1 subframe, 4262 bits",
+                          "value": "1 subframe, 4,262 bits",
                           "offset": 3623,
                           "length": 534,
                           "children": [
@@ -5449,7 +5449,7 @@
                               ]
                             },
                             {
-                              "name": "Has Postprocessing Transform",
+                              "name": "HasPostprocessingTransform",
                               "value": false,
                               "offset": 3625,
                               "length": 1,
@@ -5466,7 +5466,7 @@
                             },
                             {
                               "name": "Subframe",
-                              "value": "2048 samples at 0, channels 1 2",
+                              "value": "2,048 samples at 0, channels 1 2",
                               "offset": 3625,
                               "length": 531,
                               "children": [
@@ -5496,7 +5496,7 @@
                                     },
                                     {
                                       "name": "Coding-Domain Extension",
-                                      "value": "8 bands from 8000 Hz to 15500 Hz: copies: 7, copies with noise: 1",
+                                      "value": "8 bands from 8,000 Hz to 15,500 Hz: copies: 7, copies with noise: 1",
                                       "offset": 3637,
                                       "length": 18,
                                       "bitOffset": 2,
@@ -5504,7 +5504,7 @@
                                     },
                                     {
                                       "name": "Upper Band Layer",
-                                      "value": "5 of 8 tiles, from line 128 (8000 Hz to 15500 Hz), copies: 6, noise: 0",
+                                      "value": "5 of 8 tiles, from line 128 (8,000 Hz to 15,500 Hz), copies: 6, noise: 0",
                                       "offset": 3654,
                                       "length": 21,
                                       "bitOffset": 6,
@@ -5513,7 +5513,7 @@
                                   ]
                                 },
                                 {
-                                  "name": "Is Lossless",
+                                  "name": "IsLossless",
                                   "value": false,
                                   "offset": 3674,
                                   "length": 1,
@@ -5590,7 +5590,7 @@
                               "bitLength": 1
                             },
                             {
-                              "name": "Has More Frames",
+                              "name": "HasMoreFrames",
                               "value": true,
                               "offset": 4156,
                               "length": 1,
@@ -5602,7 +5602,7 @@
                         {
                           "name": "Frame",
                           "kind": "Frame",
-                          "value": "1 subframe, 4030 bits",
+                          "value": "1 subframe, 4,030 bits",
                           "offset": 4156,
                           "length": 504,
                           "children": [
@@ -5638,7 +5638,7 @@
                               ]
                             },
                             {
-                              "name": "Has Postprocessing Transform",
+                              "name": "HasPostprocessingTransform",
                               "value": false,
                               "offset": 4158,
                               "length": 1,
@@ -5655,7 +5655,7 @@
                             },
                             {
                               "name": "Subframe",
-                              "value": "2048 samples at 0, channels 1 2",
+                              "value": "2,048 samples at 0, channels 1 2",
                               "offset": 4158,
                               "length": 502,
                               "children": [
@@ -5685,7 +5685,7 @@
                                     },
                                     {
                                       "name": "Coding-Domain Extension",
-                                      "value": "8 bands from 7992 Hz to 15500 Hz: copies: 8",
+                                      "value": "8 bands from 7,992 Hz to 15,500 Hz: copies: 8",
                                       "offset": 4169,
                                       "length": 16,
                                       "bitOffset": 7,
@@ -5694,7 +5694,7 @@
                                   ]
                                 },
                                 {
-                                  "name": "Is Lossless",
+                                  "name": "IsLossless",
                                   "value": false,
                                   "offset": 4185,
                                   "length": 1,
@@ -5771,7 +5771,7 @@
                               "bitLength": 1
                             },
                             {
-                              "name": "Has More Frames",
+                              "name": "HasMoreFrames",
                               "value": true,
                               "offset": 4659,
                               "length": 1,
@@ -5783,7 +5783,7 @@
                         {
                           "name": "Frame",
                           "kind": "Frame",
-                          "value": "1 subframe, 3388 bits",
+                          "value": "1 subframe, 3,388 bits",
                           "offset": 4660,
                           "length": 455,
                           "ranges": [
@@ -5829,7 +5829,7 @@
                               ]
                             },
                             {
-                              "name": "Has Postprocessing Transform",
+                              "name": "HasPostprocessingTransform",
                               "value": false,
                               "offset": 4662,
                               "length": 1,
@@ -5846,7 +5846,7 @@
                             },
                             {
                               "name": "Subframe",
-                              "value": "2048 samples at 0, channels 1 2",
+                              "value": "2,048 samples at 0, channels 1 2",
                               "offset": 4662,
                               "length": 453,
                               "ranges": [
@@ -5886,7 +5886,7 @@
                                     },
                                     {
                                       "name": "Coding-Domain Extension",
-                                      "value": "8 bands from 8000 Hz to 15500 Hz: copies: 7, noise: 1",
+                                      "value": "8 bands from 8,000 Hz to 15,500 Hz: copies: 7, noise: 1",
                                       "offset": 4673,
                                       "length": 16,
                                       "bitOffset": 5,
@@ -5895,7 +5895,7 @@
                                   ]
                                 },
                                 {
-                                  "name": "Is Lossless",
+                                  "name": "IsLossless",
                                   "value": false,
                                   "offset": 4688,
                                   "length": 1,
@@ -5980,7 +5980,7 @@
                               "bitLength": 1
                             },
                             {
-                              "name": "Has More Frames",
+                              "name": "HasMoreFrames",
                               "value": false,
                               "offset": 5114,
                               "length": 1,
@@ -5992,7 +5992,7 @@
                         {
                           "name": "Frame",
                           "kind": "Frame",
-                          "value": "1 subframe, 3399 bits",
+                          "value": "1 subframe, 3,399 bits",
                           "offset": 5115,
                           "length": 425,
                           "children": [
@@ -6028,7 +6028,7 @@
                               ]
                             },
                             {
-                              "name": "Has Postprocessing Transform",
+                              "name": "HasPostprocessingTransform",
                               "value": false,
                               "offset": 5117,
                               "length": 1,
@@ -6045,7 +6045,7 @@
                             },
                             {
                               "name": "Subframe",
-                              "value": "2048 samples at 0, channels 1 2",
+                              "value": "2,048 samples at 0, channels 1 2",
                               "offset": 5117,
                               "length": 423,
                               "children": [
@@ -6075,7 +6075,7 @@
                                     },
                                     {
                                       "name": "Coding-Domain Extension",
-                                      "value": "8 bands from 8000 Hz to 15500 Hz: copies: 8",
+                                      "value": "8 bands from 8,000 Hz to 15,500 Hz: copies: 8",
                                       "offset": 5128,
                                       "length": 16,
                                       "bitOffset": 5,
@@ -6084,7 +6084,7 @@
                                   ]
                                 },
                                 {
-                                  "name": "Is Lossless",
+                                  "name": "IsLossless",
                                   "value": false,
                                   "offset": 5144,
                                   "length": 1,
@@ -6161,7 +6161,7 @@
                               "bitLength": 1
                             },
                             {
-                              "name": "Has More Frames",
+                              "name": "HasMoreFrames",
                               "value": true,
                               "offset": 5539,
                               "length": 1,
@@ -6173,7 +6173,7 @@
                         {
                           "name": "Frame",
                           "kind": "Frame",
-                          "value": "1 subframe, 3113 bits",
+                          "value": "1 subframe, 3,113 bits",
                           "offset": 5539,
                           "length": 390,
                           "children": [
@@ -6209,7 +6209,7 @@
                               ]
                             },
                             {
-                              "name": "Has Postprocessing Transform",
+                              "name": "HasPostprocessingTransform",
                               "value": false,
                               "offset": 5541,
                               "length": 1,
@@ -6226,7 +6226,7 @@
                             },
                             {
                               "name": "Subframe",
-                              "value": "2048 samples at 0, channels 1 2",
+                              "value": "2,048 samples at 0, channels 1 2",
                               "offset": 5542,
                               "length": 387,
                               "children": [
@@ -6264,7 +6264,7 @@
                                     },
                                     {
                                       "name": "Upper Band Layer",
-                                      "value": "3 of 8 tiles, from line 128 (8000 Hz to 15500 Hz), copies: 6, noise: 0",
+                                      "value": "3 of 8 tiles, from line 128 (8,000 Hz to 15,500 Hz), copies: 6, noise: 0",
                                       "offset": 5553,
                                       "length": 15,
                                       "bitOffset": 5,
@@ -6273,7 +6273,7 @@
                                   ]
                                 },
                                 {
-                                  "name": "Is Lossless",
+                                  "name": "IsLossless",
                                   "value": false,
                                   "offset": 5567,
                                   "length": 1,
@@ -6350,7 +6350,7 @@
                               "bitLength": 1
                             },
                             {
-                              "name": "Has More Frames",
+                              "name": "HasMoreFrames",
                               "value": true,
                               "offset": 5928,
                               "length": 1,
@@ -6362,7 +6362,7 @@
                         {
                           "name": "Frame",
                           "kind": "Frame",
-                          "value": "1 subframe, 3252 bits",
+                          "value": "1 subframe, 3,252 bits",
                           "offset": 5929,
                           "length": 407,
                           "children": [
@@ -6398,7 +6398,7 @@
                               ]
                             },
                             {
-                              "name": "Has Postprocessing Transform",
+                              "name": "HasPostprocessingTransform",
                               "value": false,
                               "offset": 5931,
                               "length": 1,
@@ -6415,7 +6415,7 @@
                             },
                             {
                               "name": "Subframe",
-                              "value": "2048 samples at 0, channels 1 2",
+                              "value": "2,048 samples at 0, channels 1 2",
                               "offset": 5931,
                               "length": 405,
                               "children": [
@@ -6445,7 +6445,7 @@
                                     },
                                     {
                                       "name": "Coding-Domain Extension",
-                                      "value": "8 bands from 8000 Hz to 15500 Hz: copies: 6, noise: 1, copies with noise: 1",
+                                      "value": "8 bands from 8,000 Hz to 15,500 Hz: copies: 6, noise: 1, copies with noise: 1",
                                       "offset": 5942,
                                       "length": 19,
                                       "bitOffset": 6,
@@ -6453,7 +6453,7 @@
                                     },
                                     {
                                       "name": "Upper Band Layer",
-                                      "value": "5 of 8 tiles, from line 128 (8000 Hz to 15500 Hz), copies: 6, noise: 0",
+                                      "value": "5 of 8 tiles, from line 128 (8,000 Hz to 15,500 Hz), copies: 6, noise: 0",
                                       "offset": 5960,
                                       "length": 19,
                                       "bitOffset": 3,
@@ -6462,7 +6462,7 @@
                                   ]
                                 },
                                 {
-                                  "name": "Is Lossless",
+                                  "name": "IsLossless",
                                   "value": false,
                                   "offset": 5979,
                                   "length": 1,
@@ -6539,7 +6539,7 @@
                               "bitLength": 1
                             },
                             {
-                              "name": "Has More Frames",
+                              "name": "HasMoreFrames",
                               "value": true,
                               "offset": 6335,
                               "length": 1,
@@ -6551,7 +6551,7 @@
                         {
                           "name": "Frame",
                           "kind": "Frame",
-                          "value": "1 subframe, 3260 bits",
+                          "value": "1 subframe, 3,260 bits",
                           "offset": 6335,
                           "length": 440,
                           "ranges": [
@@ -6597,7 +6597,7 @@
                               ]
                             },
                             {
-                              "name": "Has Postprocessing Transform",
+                              "name": "HasPostprocessingTransform",
                               "value": false,
                               "offset": 6337,
                               "length": 1,
@@ -6614,7 +6614,7 @@
                             },
                             {
                               "name": "Subframe",
-                              "value": "2048 samples at 0, channels 1 2",
+                              "value": "2,048 samples at 0, channels 1 2",
                               "offset": 6337,
                               "length": 438,
                               "ranges": [
@@ -6654,7 +6654,7 @@
                                     },
                                     {
                                       "name": "Coding-Domain Extension",
-                                      "value": "8 bands from 8000 Hz to 15500 Hz: copies: 7, copies with noise: 1",
+                                      "value": "8 bands from 8,000 Hz to 15,500 Hz: copies: 7, copies with noise: 1",
                                       "offset": 6360,
                                       "length": 20,
                                       "bitOffset": 0,
@@ -6663,7 +6663,7 @@
                                   ]
                                 },
                                 {
-                                  "name": "Is Lossless",
+                                  "name": "IsLossless",
                                   "value": false,
                                   "offset": 6379,
                                   "length": 1,
@@ -6740,7 +6740,7 @@
                               "bitLength": 1
                             },
                             {
-                              "name": "Has More Frames",
+                              "name": "HasMoreFrames",
                               "value": false,
                               "offset": 6774,
                               "length": 1,
@@ -6752,7 +6752,7 @@
                         {
                           "name": "Frame",
                           "kind": "Frame",
-                          "value": "1 subframe, 3375 bits",
+                          "value": "1 subframe, 3,375 bits",
                           "offset": 6774,
                           "length": 423,
                           "children": [
@@ -6788,7 +6788,7 @@
                               ]
                             },
                             {
-                              "name": "Has Postprocessing Transform",
+                              "name": "HasPostprocessingTransform",
                               "value": false,
                               "offset": 6776,
                               "length": 1,
@@ -6805,7 +6805,7 @@
                             },
                             {
                               "name": "Subframe",
-                              "value": "2048 samples at 0, channels 1 2",
+                              "value": "2,048 samples at 0, channels 1 2",
                               "offset": 6776,
                               "length": 421,
                               "children": [
@@ -6835,7 +6835,7 @@
                                     },
                                     {
                                       "name": "Coding-Domain Extension",
-                                      "value": "8 bands from 8000 Hz to 15500 Hz: copies: 8",
+                                      "value": "8 bands from 8,000 Hz to 15,500 Hz: copies: 8",
                                       "offset": 6788,
                                       "length": 18,
                                       "bitOffset": 1,
@@ -6844,7 +6844,7 @@
                                   ]
                                 },
                                 {
-                                  "name": "Is Lossless",
+                                  "name": "IsLossless",
                                   "value": false,
                                   "offset": 6805,
                                   "length": 1,
@@ -6921,7 +6921,7 @@
                               "bitLength": 1
                             },
                             {
-                              "name": "Has More Frames",
+                              "name": "HasMoreFrames",
                               "value": true,
                               "offset": 7196,
                               "length": 1,
@@ -6933,7 +6933,7 @@
                         {
                           "name": "Frame",
                           "kind": "Frame",
-                          "value": "1 subframe, 3126 bits",
+                          "value": "1 subframe, 3,126 bits",
                           "offset": 7196,
                           "length": 392,
                           "children": [
@@ -6969,7 +6969,7 @@
                               ]
                             },
                             {
-                              "name": "Has Postprocessing Transform",
+                              "name": "HasPostprocessingTransform",
                               "value": false,
                               "offset": 7198,
                               "length": 1,
@@ -6986,7 +6986,7 @@
                             },
                             {
                               "name": "Subframe",
-                              "value": "2048 samples at 0, channels 1 2",
+                              "value": "2,048 samples at 0, channels 1 2",
                               "offset": 7198,
                               "length": 389,
                               "children": [
@@ -7016,7 +7016,7 @@
                                     },
                                     {
                                       "name": "Coding-Domain Extension",
-                                      "value": "8 bands from 8000 Hz to 15500 Hz: copies: 7, copies with noise: 1",
+                                      "value": "8 bands from 8,000 Hz to 15,500 Hz: copies: 7, copies with noise: 1",
                                       "offset": 7210,
                                       "length": 20,
                                       "bitOffset": 0,
@@ -7025,7 +7025,7 @@
                                   ]
                                 },
                                 {
-                                  "name": "Is Lossless",
+                                  "name": "IsLossless",
                                   "value": false,
                                   "offset": 7229,
                                   "length": 1,
@@ -7102,7 +7102,7 @@
                               "bitLength": 1
                             },
                             {
-                              "name": "Has More Frames",
+                              "name": "HasMoreFrames",
                               "value": true,
                               "offset": 7587,
                               "length": 1,
@@ -7114,7 +7114,7 @@
                         {
                           "name": "Frame",
                           "kind": "Frame",
-                          "value": "1 subframe, 2912 bits",
+                          "value": "1 subframe, 2,912 bits",
                           "offset": 7587,
                           "length": 365,
                           "children": [
@@ -7150,7 +7150,7 @@
                               ]
                             },
                             {
-                              "name": "Has Postprocessing Transform",
+                              "name": "HasPostprocessingTransform",
                               "value": false,
                               "offset": 7589,
                               "length": 1,
@@ -7167,7 +7167,7 @@
                             },
                             {
                               "name": "Subframe",
-                              "value": "2048 samples at 0, channels 1 2",
+                              "value": "2,048 samples at 0, channels 1 2",
                               "offset": 7589,
                               "length": 362,
                               "children": [
@@ -7197,7 +7197,7 @@
                                     },
                                     {
                                       "name": "Coding-Domain Extension",
-                                      "value": "8 bands from 8000 Hz to 15500 Hz: copies: 8",
+                                      "value": "8 bands from 8,000 Hz to 15,500 Hz: copies: 8",
                                       "offset": 7600,
                                       "length": 18,
                                       "bitOffset": 6,
@@ -7206,7 +7206,7 @@
                                   ]
                                 },
                                 {
-                                  "name": "Is Lossless",
+                                  "name": "IsLossless",
                                   "value": false,
                                   "offset": 7617,
                                   "length": 1,
@@ -7283,7 +7283,7 @@
                               "bitLength": 1
                             },
                             {
-                              "name": "Has More Frames",
+                              "name": "HasMoreFrames",
                               "value": true,
                               "offset": 7951,
                               "length": 1,
@@ -7295,7 +7295,7 @@
                         {
                           "name": "Frame",
                           "kind": "Frame",
-                          "value": "1 subframe, 3286 bits",
+                          "value": "1 subframe, 3,286 bits",
                           "offset": 7951,
                           "length": 443,
                           "ranges": [
@@ -7341,7 +7341,7 @@
                               ]
                             },
                             {
-                              "name": "Has Postprocessing Transform",
+                              "name": "HasPostprocessingTransform",
                               "value": false,
                               "offset": 7953,
                               "length": 1,
@@ -7358,7 +7358,7 @@
                             },
                             {
                               "name": "Subframe",
-                              "value": "2048 samples at 0, channels 1 2",
+                              "value": "2,048 samples at 0, channels 1 2",
                               "offset": 7953,
                               "length": 441,
                               "ranges": [
@@ -7414,7 +7414,7 @@
                                     },
                                     {
                                       "name": "Coding-Domain Extension",
-                                      "value": "8 bands from 8000 Hz to 15500 Hz: copies: 8",
+                                      "value": "8 bands from 8,000 Hz to 15,500 Hz: copies: 8",
                                       "offset": 7996,
                                       "length": 17,
                                       "bitOffset": 2,
@@ -7423,7 +7423,7 @@
                                   ]
                                 },
                                 {
-                                  "name": "Is Lossless",
+                                  "name": "IsLossless",
                                   "value": false,
                                   "offset": 8012,
                                   "length": 1,
@@ -7500,7 +7500,7 @@
                               "bitLength": 1
                             },
                             {
-                              "name": "Has More Frames",
+                              "name": "HasMoreFrames",
                               "value": false,
                               "offset": 8393,
                               "length": 1,
@@ -7512,7 +7512,7 @@
                         {
                           "name": "Frame",
                           "kind": "Frame",
-                          "value": "1 subframe, 2907 bits",
+                          "value": "1 subframe, 2,907 bits",
                           "offset": 8393,
                           "length": 364,
                           "children": [
@@ -7548,7 +7548,7 @@
                               ]
                             },
                             {
-                              "name": "Has Postprocessing Transform",
+                              "name": "HasPostprocessingTransform",
                               "value": false,
                               "offset": 8395,
                               "length": 1,
@@ -7565,7 +7565,7 @@
                             },
                             {
                               "name": "Subframe",
-                              "value": "2048 samples at 0, channels 1 2",
+                              "value": "2,048 samples at 0, channels 1 2",
                               "offset": 8395,
                               "length": 362,
                               "children": [
@@ -7595,7 +7595,7 @@
                                     },
                                     {
                                       "name": "Coding-Domain Extension",
-                                      "value": "8 bands from 7945 Hz to 15500 Hz: copies: 7, copies with noise: 1",
+                                      "value": "8 bands from 7,945 Hz to 15,500 Hz: copies: 7, copies with noise: 1",
                                       "offset": 8407,
                                       "length": 19,
                                       "bitOffset": 0,
@@ -7604,7 +7604,7 @@
                                   ]
                                 },
                                 {
-                                  "name": "Is Lossless",
+                                  "name": "IsLossless",
                                   "value": false,
                                   "offset": 8425,
                                   "length": 1,
@@ -7681,7 +7681,7 @@
                               "bitLength": 1
                             },
                             {
-                              "name": "Has More Frames",
+                              "name": "HasMoreFrames",
                               "value": true,
                               "offset": 8756,
                               "length": 1,
@@ -7693,7 +7693,7 @@
                         {
                           "name": "Frame",
                           "kind": "Frame",
-                          "value": "5 subframes, 3256 bits",
+                          "value": "5 subframes, 3,256 bits",
                           "offset": 8756,
                           "length": 408,
                           "children": [
@@ -7729,7 +7729,7 @@
                               ]
                             },
                             {
-                              "name": "Has Postprocessing Transform",
+                              "name": "HasPostprocessingTransform",
                               "value": false,
                               "offset": 8760,
                               "length": 1,
@@ -7759,7 +7759,7 @@
                                   "bitLength": 1
                                 },
                                 {
-                                  "name": "Is Lossless",
+                                  "name": "IsLossless",
                                   "value": false,
                                   "offset": 8760,
                                   "length": 1,
@@ -7841,7 +7841,7 @@
                                   "bitLength": 1
                                 },
                                 {
-                                  "name": "Is Lossless",
+                                  "name": "IsLossless",
                                   "value": false,
                                   "offset": 8856,
                                   "length": 1,
@@ -7923,7 +7923,7 @@
                                   "bitLength": 1
                                 },
                                 {
-                                  "name": "Is Lossless",
+                                  "name": "IsLossless",
                                   "value": false,
                                   "offset": 8885,
                                   "length": 1,
@@ -8005,7 +8005,7 @@
                                   "bitLength": 1
                                 },
                                 {
-                                  "name": "Is Lossless",
+                                  "name": "IsLossless",
                                   "value": false,
                                   "offset": 8909,
                                   "length": 1,
@@ -8074,7 +8074,7 @@
                             },
                             {
                               "name": "Subframe",
-                              "value": "1024 samples at 1024, channels 1 2",
+                              "value": "1,024 samples at 1,024, channels 1 2",
                               "offset": 8953,
                               "length": 211,
                               "children": [
@@ -8096,7 +8096,7 @@
                                     },
                                     {
                                       "name": "Coding-Domain Extension",
-                                      "value": "4 bands from 7968 Hz to 15500 Hz: copies: 4",
+                                      "value": "4 bands from 7,968 Hz to 15,500 Hz: copies: 4",
                                       "offset": 8965,
                                       "length": 10,
                                       "bitOffset": 0,
@@ -8104,7 +8104,7 @@
                                     },
                                     {
                                       "name": "Upper Band Layer",
-                                      "value": "5 of 9 tiles, from line 124 (7750 Hz to 15500 Hz), copies: 6, noise: 0",
+                                      "value": "5 of 9 tiles, from line 124 (7,750 Hz to 15,500 Hz), copies: 6, noise: 0",
                                       "offset": 8974,
                                       "length": 21,
                                       "bitOffset": 1,
@@ -8113,7 +8113,7 @@
                                   ]
                                 },
                                 {
-                                  "name": "Is Lossless",
+                                  "name": "IsLossless",
                                   "value": false,
                                   "offset": 8994,
                                   "length": 1,
@@ -8188,7 +8188,7 @@
                               "bitLength": 1
                             },
                             {
-                              "name": "Has More Frames",
+                              "name": "HasMoreFrames",
                               "value": true,
                               "offset": 9163,
                               "length": 1,
@@ -8200,7 +8200,7 @@
                         {
                           "name": "Frame",
                           "kind": "Frame",
-                          "value": "1 subframe, 3053 bits",
+                          "value": "1 subframe, 3,053 bits",
                           "offset": 9163,
                           "length": 414,
                           "ranges": [
@@ -8246,7 +8246,7 @@
                               ]
                             },
                             {
-                              "name": "Has Postprocessing Transform",
+                              "name": "HasPostprocessingTransform",
                               "value": false,
                               "offset": 9165,
                               "length": 1,
@@ -8263,7 +8263,7 @@
                             },
                             {
                               "name": "Subframe",
-                              "value": "2048 samples at 0, channels 1 2",
+                              "value": "2,048 samples at 0, channels 1 2",
                               "offset": 9166,
                               "length": 411,
                               "ranges": [
@@ -8301,7 +8301,7 @@
                                     },
                                     {
                                       "name": "Coding-Domain Extension",
-                                      "value": "8 bands from 7906 Hz to 15500 Hz: copies: 4, copies with noise: 4",
+                                      "value": "8 bands from 7,906 Hz to 15,500 Hz: copies: 4, copies with noise: 4",
                                       "offset": 9177,
                                       "length": 22,
                                       "bitOffset": 4,
@@ -8309,7 +8309,7 @@
                                     },
                                     {
                                       "name": "Upper Band Layer",
-                                      "value": "2 of 8 tiles, from line 124 (7750 Hz to 15500 Hz), copies: 6, noise: 0",
+                                      "value": "2 of 8 tiles, from line 124 (7,750 Hz to 15,500 Hz), copies: 6, noise: 0",
                                       "offset": 9198,
                                       "length": 15,
                                       "bitOffset": 5,
@@ -8318,7 +8318,7 @@
                                   ]
                                 },
                                 {
-                                  "name": "Is Lossless",
+                                  "name": "IsLossless",
                                   "value": false,
                                   "offset": 9213,
                                   "length": 1,
@@ -8403,7 +8403,7 @@
                               "bitLength": 1
                             },
                             {
-                              "name": "Has More Frames",
+                              "name": "HasMoreFrames",
                               "value": false,
                               "offset": 9576,
                               "length": 1,
@@ -8415,7 +8415,7 @@
                         {
                           "name": "Frame",
                           "kind": "Frame",
-                          "value": "1 subframe, 2928 bits",
+                          "value": "1 subframe, 2,928 bits",
                           "offset": 9576,
                           "length": 367,
                           "children": [
@@ -8451,7 +8451,7 @@
                               ]
                             },
                             {
-                              "name": "Has Postprocessing Transform",
+                              "name": "HasPostprocessingTransform",
                               "value": false,
                               "offset": 9578,
                               "length": 1,
@@ -8468,7 +8468,7 @@
                             },
                             {
                               "name": "Subframe",
-                              "value": "2048 samples at 0, channels 1 2",
+                              "value": "2,048 samples at 0, channels 1 2",
                               "offset": 9579,
                               "length": 364,
                               "children": [
@@ -8498,7 +8498,7 @@
                                     },
                                     {
                                       "name": "Coding-Domain Extension",
-                                      "value": "8 bands from 7953 Hz to 15500 Hz: copies: 8",
+                                      "value": "8 bands from 7,953 Hz to 15,500 Hz: copies: 8",
                                       "offset": 9590,
                                       "length": 17,
                                       "bitOffset": 4,
@@ -8507,7 +8507,7 @@
                                   ]
                                 },
                                 {
-                                  "name": "Is Lossless",
+                                  "name": "IsLossless",
                                   "value": false,
                                   "offset": 9606,
                                   "length": 1,
@@ -8584,7 +8584,7 @@
                               "bitLength": 1
                             },
                             {
-                              "name": "Has More Frames",
+                              "name": "HasMoreFrames",
                               "value": true,
                               "offset": 9942,
                               "length": 1,
@@ -8596,7 +8596,7 @@
                         {
                           "name": "Frame",
                           "kind": "Frame",
-                          "value": "1 subframe, 2576 bits",
+                          "value": "1 subframe, 2,576 bits",
                           "offset": 9942,
                           "length": 323,
                           "children": [
@@ -8632,7 +8632,7 @@
                               ]
                             },
                             {
-                              "name": "Has Postprocessing Transform",
+                              "name": "HasPostprocessingTransform",
                               "value": false,
                               "offset": 9944,
                               "length": 1,
@@ -8649,7 +8649,7 @@
                             },
                             {
                               "name": "Subframe",
-                              "value": "2048 samples at 0, channels 1 2",
+                              "value": "2,048 samples at 0, channels 1 2",
                               "offset": 9945,
                               "length": 320,
                               "children": [
@@ -8679,7 +8679,7 @@
                                     },
                                     {
                                       "name": "Coding-Domain Extension",
-                                      "value": "8 bands from 8000 Hz to 15500 Hz: copies: 7, copies with noise: 1",
+                                      "value": "8 bands from 8,000 Hz to 15,500 Hz: copies: 7, copies with noise: 1",
                                       "offset": 9956,
                                       "length": 18,
                                       "bitOffset": 4,
@@ -8688,7 +8688,7 @@
                                   ]
                                 },
                                 {
-                                  "name": "Is Lossless",
+                                  "name": "IsLossless",
                                   "value": false,
                                   "offset": 9973,
                                   "length": 1,
@@ -8765,7 +8765,7 @@
                               "bitLength": 1
                             },
                             {
-                              "name": "Has More Frames",
+                              "name": "HasMoreFrames",
                               "value": true,
                               "offset": 10264,
                               "length": 1,
@@ -8777,7 +8777,7 @@
                         {
                           "name": "Frame",
                           "kind": "Frame",
-                          "value": "1 subframe, 2630 bits",
+                          "value": "1 subframe, 2,630 bits",
                           "offset": 10264,
                           "length": 330,
                           "children": [
@@ -8813,7 +8813,7 @@
                               ]
                             },
                             {
-                              "name": "Has Postprocessing Transform",
+                              "name": "HasPostprocessingTransform",
                               "value": false,
                               "offset": 10266,
                               "length": 1,
@@ -8830,7 +8830,7 @@
                             },
                             {
                               "name": "Subframe",
-                              "value": "2048 samples at 0, channels 1 2",
+                              "value": "2,048 samples at 0, channels 1 2",
                               "offset": 10267,
                               "length": 327,
                               "children": [
@@ -8860,7 +8860,7 @@
                                     },
                                     {
                                       "name": "Coding-Domain Extension",
-                                      "value": "8 bands from 8000 Hz to 15500 Hz: copies: 8",
+                                      "value": "8 bands from 8,000 Hz to 15,500 Hz: copies: 8",
                                       "offset": 10289,
                                       "length": 18,
                                       "bitOffset": 5,
@@ -8869,7 +8869,7 @@
                                   ]
                                 },
                                 {
-                                  "name": "Is Lossless",
+                                  "name": "IsLossless",
                                   "value": false,
                                   "offset": 10306,
                                   "length": 1,
@@ -8946,7 +8946,7 @@
                               "bitLength": 1
                             },
                             {
-                              "name": "Has More Frames",
+                              "name": "HasMoreFrames",
                               "value": true,
                               "offset": 10593,
                               "length": 1,
@@ -8958,7 +8958,7 @@
                         {
                           "name": "Frame",
                           "kind": "Frame",
-                          "value": "1 subframe, 2816 bits",
+                          "value": "1 subframe, 2,816 bits",
                           "offset": 10593,
                           "length": 353,
                           "children": [
@@ -8994,7 +8994,7 @@
                               ]
                             },
                             {
-                              "name": "Has Postprocessing Transform",
+                              "name": "HasPostprocessingTransform",
                               "value": false,
                               "offset": 10595,
                               "length": 1,
@@ -9011,7 +9011,7 @@
                             },
                             {
                               "name": "Subframe",
-                              "value": "2048 samples at 0, channels 1 2",
+                              "value": "2,048 samples at 0, channels 1 2",
                               "offset": 10595,
                               "length": 351,
                               "children": [
@@ -9041,7 +9041,7 @@
                                     },
                                     {
                                       "name": "Coding-Domain Extension",
-                                      "value": "8 bands from 8000 Hz to 15500 Hz: copies: 7, noise: 1",
+                                      "value": "8 bands from 8,000 Hz to 15,500 Hz: copies: 7, noise: 1",
                                       "offset": 10607,
                                       "length": 17,
                                       "bitOffset": 2,
@@ -9050,7 +9050,7 @@
                                   ]
                                 },
                                 {
-                                  "name": "Is Lossless",
+                                  "name": "IsLossless",
                                   "value": false,
                                   "offset": 10623,
                                   "length": 1,
@@ -9127,7 +9127,7 @@
                               "bitLength": 1
                             },
                             {
-                              "name": "Has More Frames",
+                              "name": "HasMoreFrames",
                               "value": true,
                               "offset": 10945,
                               "length": 1,
@@ -9491,11 +9491,11 @@
             "valueLabel": "subframe",
             "categories": [
               {
-                "name": "2048 samples",
+                "name": "2,048 samples",
                 "count": 19
               },
               {
-                "name": "1024 samples",
+                "name": "1,024 samples",
                 "count": 2
               },
               {
@@ -9762,7 +9762,7 @@
       {
         "severity": "Info",
         "code": "wma.frame-unfinished",
-        "message": "The last packet ends with 1139 bits after a frame whose trailer bit says another frame follows, and no packet follows to finish one; a decoder drops them.",
+        "message": "The last packet ends with 1,139 bits after a frame whose trailer bit says another frame follows, and no packet follows to finish one; a decoder drops them.",
         "offset": 1649,
         "length": 9440,
         "path": [

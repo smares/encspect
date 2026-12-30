@@ -79,7 +79,7 @@
                 },
                 {
                   "name": "Speex Header",
-                  "value": "Narrowband, 8000 Hz",
+                  "value": "Narrowband, 8,000 Hz",
                   "offset": 28,
                   "length": 80,
                   "children": [
@@ -153,7 +153,7 @@
                       "length": 4
                     },
                     {
-                      "name": "Frames Per Packet",
+                      "name": "Frames per Packet",
                       "value": 1,
                       "offset": 92,
                       "length": 4
@@ -5759,7 +5759,7 @@
                 },
                 {
                   "name": "Speex Header",
-                  "value": "Wideband, 16000 Hz",
+                  "value": "Wideband, 16,000 Hz",
                   "offset": 3187,
                   "length": 80,
                   "children": [
@@ -5834,7 +5834,7 @@
                       "length": 4
                     },
                     {
-                      "name": "Frames Per Packet",
+                      "name": "Frames per Packet",
                       "value": 1,
                       "offset": 3251,
                       "length": 4
@@ -14375,7 +14375,7 @@
                 {
                   "name": "Page",
                   "kind": "Frame",
-                  "value": "serial 0x25401D51, sequence 2, granule 12000, end of stream",
+                  "value": "serial 0x25401D51, sequence 2, granule 12,000, end of stream",
                   "offset": 168,
                   "length": 2991,
                   "children": [
@@ -15689,7 +15689,7 @@
                 {
                   "name": "Page",
                   "kind": "Frame",
-                  "value": "serial 0xFB2F9D92, sequence 2, granule 15857",
+                  "value": "serial 0xFB2F9D92, sequence 2, granule 15,857",
                   "offset": 3350,
                   "length": 3577,
                   "children": [
@@ -16439,7 +16439,7 @@
                 {
                   "name": "Page",
                   "kind": "Frame",
-                  "value": "serial 0xFB2F9D92, sequence 3, granule 23857, end of stream",
+                  "value": "serial 0xFB2F9D92, sequence 3, granule 23,857, end of stream",
                   "offset": 6927,
                   "length": 1802,
                   "children": [

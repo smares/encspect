@@ -134,7 +134,7 @@
                   "children": [
                     {
                       "name": "TrackEntry",
-                      "value": "audio, A_OPUS, 1 channel, 48000 Hz",
+                      "value": "audio, A_OPUS, 1 channel, 48,000 Hz",
                       "offset": 102,
                       "length": 71,
                       "children": [
@@ -2505,6 +2505,7 @@
                 {
                   "name": "Tag Size",
                   "value": 2052,
+                  "unit": "bytes",
                   "offset": 911,
                   "length": 4
                 },
@@ -2569,6 +2570,7 @@
                     {
                       "name": "Size",
                       "value": 2006,
+                      "unit": "bytes",
                       "offset": 931,
                       "length": 4
                     },
@@ -2628,6 +2630,7 @@
                 {
                   "name": "Tag Size",
                   "value": 2052,
+                  "unit": "bytes",
                   "offset": 2963,
                   "length": 4
                 },

@@ -124,7 +124,7 @@ public sealed class WavParser : IFormatParser
             string form = header.IsBw64 ? "a BW64" : header.IsRf64 ? "an RF64" : $"a {header.Magic}";
             state.Findings.Add(Severity.Warning, "wav.riff-size-placeholder", size, _ =>
             {
-                string stated = header.Size == 0 ? "0" : header.Size == uint.MaxValue ? "0xFFFFFFFF" : $"{header.Size}, too small to hold the form type";
+                string stated = header.Size == 0 ? "0" : header.Size == uint.MaxValue ? "0xFFFFFFFF" : $"{Counts.Number(header.Size)}, too small to hold the form type";
                 string why = header.Is64Bit
                     ? header.Size == uint.MaxValue ? $"which stands for the size in the ds64 chunk, {Ds64Unusable(state, held)}" : $"which is no size {form} chunk can have (0xFFFFFFFF stands for the size in the ds64 chunk)"
                     : $"which is no size {form} chunk can have; a writer leaves it when it cannot go back and fill it in";
@@ -142,7 +142,7 @@ public sealed class WavParser : IFormatParser
         {
             uint stated = header.Size;
             state.Findings.Add(Severity.Warning, "wav.bw64-size-not-placeholder", size, _ =>
-                $"The BW64 chunk's size is {stated}, but ITU-R BS.2088 section 3.2 sets it to 0xFFFFFFFF, since the ds64 chunk gives the size.");
+                $"The BW64 chunk's size is {Counts.Number(stated)}, but ITU-R BS.2088 section 3.2 sets it to 0xFFFFFFFF, since the ds64 chunk gives the size.");
         }
 
         long stop = Walker.Chunks(state, container, reader.Start + RiffHeader.Length, end, null, 0);
@@ -189,8 +189,8 @@ public sealed class WavParser : IFormatParser
         string compared = ds64.RiffSize == (ulong)held ? "which is the number of bytes the file holds after the size field" : $"which is not the {Counts.Of(held, "byte", "bytes")} the file holds after the size field";
         bool isFirst = state.Container.Children.FirstOrDefault(c => c.Name is not ("Chunk ID" or "Chunk Size" or "Form Type"))?.Name == "Data Size 64 Chunk";
         return isFirst
-            ? $"but the ds64 chunk states {ds64.RiffSize}, which no RIFF chunk's size can be"
-            : $"but the ds64 chunk does not come first after the header, where the size is read; it states {ds64.RiffSize}, {compared}";
+            ? $"but the ds64 chunk states {Counts.Number(ds64.RiffSize)}, which no RIFF chunk's size can be"
+            : $"but the ds64 chunk does not come first after the header, where the size is read; it states {Counts.Number(ds64.RiffSize)}, {compared}";
     }
 
     private static void Finish(State state, RiffHeader header, Node size)
@@ -260,7 +260,7 @@ public sealed class WavParser : IFormatParser
         {
             ulong stated = ds64.RiffSize;
             state.Findings.Add(Severity.Warning, "wav.ds64-riff-size-mismatch", size, _ =>
-                $"The {header.Magic} chunk states {header.Size} bytes and the ds64 chunk {stated}.");
+                $"The {header.Magic} chunk states {Counts.Number(header.Size)} bytes and the ds64 chunk {Counts.Number(stated)}.");
         }
 
         if (state.Data is { } data && state.DataSize32 is { } size32 and not uint.MaxValue && size32 != ds64.DataSize)
@@ -268,7 +268,7 @@ public sealed class WavParser : IFormatParser
             ulong stated = ds64.DataSize;
             Node field = data.Node.Children.First(c => c.Name == "Chunk Size");
             state.Findings.Add(Severity.Warning, "wav.ds64-data-size-mismatch", field, _ =>
-                $"The data chunk states {Counts.Of(size32, "byte", "bytes")} and the ds64 chunk {stated}.");
+                $"The data chunk states {Counts.Of(size32, "byte", "bytes")} and the ds64 chunk {Counts.Number(stated)}.");
         }
     }
 }

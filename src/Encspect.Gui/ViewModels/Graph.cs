@@ -52,8 +52,8 @@ public abstract class Graph
     public static string FormatValue(double value, string unit)
     {
         string number = value == Math.Floor(value) && Math.Abs(value) < 1e15
-            ? value.ToString("N0", CultureInfo.InvariantCulture)
-            : value.ToString("N1", CultureInfo.InvariantCulture);
+            ? Counts.Number(value, 0)
+            : Counts.Number(value, 1);
         return unit.Length > 0 ? number + " " + unit : number;
     }
 
@@ -86,14 +86,14 @@ public abstract class Graph
     {
         if (runs is null)
         {
-            return $"Frame {(index + 1).ToString("N0", CultureInfo.InvariantCulture)}";
+            return $"Frame {Counts.Number(index + 1)}";
         }
 
         long first = runs.FirstFrames.Span[index];
         long frames = runs.FramesIn(index);
         return frames == 1
-            ? $"Frame {first.ToString("N0", CultureInfo.InvariantCulture)}"
-            : $"Frames {first.ToString("N0", CultureInfo.InvariantCulture)} to {(first + frames - 1).ToString("N0", CultureInfo.InvariantCulture)}";
+            ? $"Frame {Counts.Number(first)}"
+            : $"Frames {Counts.Number(first)} to {Counts.Number(first + frames - 1)}";
     }
 
     // The frame index of an offset among sorted frame offsets, or -1.
@@ -216,7 +216,7 @@ public sealed class LineGraph : Graph
     {
         if (Axis == SeriesAxis.FrameOffset)
         {
-            return position.ToString("N0", CultureInfo.InvariantCulture);
+            return Counts.Number(position, 0);
         }
 
         ReadOnlySpan<double> x = Series.X.Span;

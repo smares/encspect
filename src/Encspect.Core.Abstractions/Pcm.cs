@@ -133,7 +133,7 @@ public static class CanonicalPcm
         long total = ByteCount(block, bitsPerSample);
         if (destination.Length < total)
         {
-            throw new ArgumentException($"The block takes {total} bytes; the destination holds {destination.Length}.", nameof(destination));
+            throw new ArgumentException($"The block takes {Counts.Number(total)} bytes; the destination holds {destination.Length}.", nameof(destination));
         }
 
         int length = block.Length;

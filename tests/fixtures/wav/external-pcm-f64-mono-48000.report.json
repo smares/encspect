@@ -39,7 +39,7 @@
             },
             {
               "name": "Format Chunk",
-              "value": "PCM (floating-point), 1 channel, 48000 Hz, 64 bits",
+              "value": "PCM (floating-point), 1 channel, 48,000 Hz, 64 bits",
               "offset": 12,
               "length": 48,
               "children": [
@@ -70,14 +70,14 @@
                   "length": 2
                 },
                 {
-                  "name": "Samples Per Second",
+                  "name": "Samples per Second",
                   "value": 48000,
                   "unit": "Hz",
                   "offset": 24,
                   "length": 4
                 },
                 {
-                  "name": "Average Bytes Per Second",
+                  "name": "Average Bytes per Second",
                   "value": 384000,
                   "unit": "bytes/s",
                   "offset": 28,
@@ -91,7 +91,7 @@
                   "length": 2
                 },
                 {
-                  "name": "Bits Per Sample",
+                  "name": "Bits per Sample",
                   "value": 64,
                   "unit": "bits",
                   "offset": 34,
@@ -105,7 +105,7 @@
                   "length": 2
                 },
                 {
-                  "name": "Valid Bits Per Sample",
+                  "name": "Valid Bits per Sample",
                   "value": 64,
                   "unit": "bits",
                   "offset": 38,
@@ -298,7 +298,7 @@
                       "length": 96008
                     },
                     {
-                      "name": "Bits Per Sample",
+                      "name": "Bits per Sample",
                       "value": 64,
                       "unit": "bits",
                       "offset": 106,

@@ -22,7 +22,7 @@ internal static class DataChunks
 
         if (s.Data is not null)
         {
-            s.Findings.Add(Severity.Warning, "wav.data-repeated", chunk, n => $"The file holds {n + 1} data chunks; the first one is the audio and the others are not counted.");
+            s.Findings.Add(Severity.Warning, "wav.data-repeated", chunk, n => $"The file holds {Counts.Number(n + 1)} data chunks; the first one is the audio and the others are not counted.");
             return;
         }
 
@@ -131,7 +131,7 @@ internal static class DataChunks
             ulong fact = s.FactSamples64;
             long counted = samples;
             s.Findings.Add(Severity.Warning, "wav.fact-samples-mismatch", s.FactNode, _ =>
-                $"The fact chunk states {fact} samples, but the audio holds {Counts.Of(counted, "sample frame", "sample frames")}.");
+                $"The fact chunk states {Counts.Number(fact)} samples, but the audio holds {Counts.Of(counted, "sample frame", "sample frames")}.");
         }
 
         // The blocks of ADPCM and GSM 6.10 hold at least the fact chunk's count (the last block's padding is the rest); a count past what they hold means the file lost blocks or the chunk lies.
@@ -140,7 +140,7 @@ internal static class DataChunks
             ulong fact = s.FactSamples64;
             long coded = held.SamplesIn(data.Available);
             s.Findings.Add(Severity.Warning, "wav.fact-samples-mismatch", s.FactNode, _ =>
-                $"The fact chunk states {fact} samples, but the blocks of the data chunk hold {Counts.Of(coded, "sample", "samples")}; the samples and the decoded stage are what the blocks hold.", "blocks");
+                $"The fact chunk states {Counts.Number(fact)} samples, but the blocks of the data chunk hold {Counts.Of(coded, "sample", "samples")}; the samples and the decoded stage are what the blocks hold.", "blocks");
         }
 
         if (s.Burst is { Type.Codec: null } unread)
@@ -178,7 +178,7 @@ internal static class DataChunks
                 int bits = format.Bits;
                 long rate = format.SampleRate;
                 s.Findings.Add(Severity.Info, "wav.dts-in-pcm", data.Node, _ =>
-                    $"The samples of the {bits}-bit stereo PCM data at {rate} Hz hold a DTS stream, as on a DTS music CD; the fmt chunk describes the carrier, and the stream is read as DTS.");
+                    $"The samples of the {bits}-bit stereo PCM data at {Counts.Number(rate)} Hz hold a DTS stream, as on a DTS music CD; the fmt chunk describes the carrier, and the stream is read as DTS.");
             }
             else
             {
@@ -254,14 +254,14 @@ internal static class DataChunks
             int stated = format.Channels;
             int found = stream.Channels;
             s.Findings.Add(Severity.Warning, "wav.format-differs-from-stream", s.FormatChunkNode ?? s.Container, _ =>
-                $"The fmt chunk states {Counts.Of(stated, "channel", "channels")}, but the {stream.Codec} stream has {found}.");
+                $"The fmt chunk states {Counts.Of(stated, "channel", "channels")}, but the {stream.Codec} stream has {Counts.Number(found)}.");
         }
         else if (stream.SampleRate > 0 && format.SampleRate > 0 && stream.SampleRate != format.SampleRate && stream.CoreSampleRate != format.SampleRate)
         {
             long stated = format.SampleRate;
             int found = stream.SampleRate;
             s.Findings.Add(Severity.Warning, "wav.format-differs-from-stream", s.FormatChunkNode ?? s.Container, _ =>
-                $"The fmt chunk states a sample rate of {stated} Hz, but the {stream.Codec} stream has {found} Hz.");
+                $"The fmt chunk states a sample rate of {Counts.Number(stated)} Hz, but the {stream.Codec} stream has {Counts.Number(found)} Hz.");
         }
     }
 
@@ -336,12 +336,12 @@ internal static class DataChunks
         {
             if (bits is not null)
             {
-                statistics.Add(Cover("Bits Per Sample", NodeValue.Integer(bits.Value, "bits", "bit"), Explain.StatBits, Topics.PcmSamples));
+                statistics.Add(Cover("Bits per Sample", NodeValue.Integer(bits.Value, "bits", "bit"), Explain.StatBits, Topics.PcmSamples));
             }
 
             if (format.Bits != bits && format.Bits > 0)
             {
-                statistics.Add(Cover("Container Bits Per Sample", NodeValue.Integer(format.Bits, "bits", "bit"), Explain.StatContainerBits, Topics.Extensible));
+                statistics.Add(Cover("Container Bits per Sample", NodeValue.Integer(format.Bits, "bits", "bit"), Explain.StatContainerBits, Topics.Extensible));
             }
 
             statistics.Add(Cover("Sample Format", SampleFormat(coding, format.Bits), Explain.StatSampleFormat, Topics.PcmSamples));

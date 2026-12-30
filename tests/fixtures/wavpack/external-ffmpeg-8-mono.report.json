@@ -120,7 +120,7 @@
                   "length": 10396
                 },
                 {
-                  "name": "Bits Per Sample",
+                  "name": "Bits per Sample",
                   "value": 8,
                   "unit": "bits",
                   "offset": 0,
@@ -330,7 +330,7 @@
                       "length": 4,
                       "children": [
                         {
-                          "name": "Bytes Per Sample",
+                          "name": "Bytes per Sample",
                           "value": 1,
                           "unit": "bytes",
                           "offset": 24,
@@ -1016,6 +1016,7 @@
                 {
                   "name": "Tag Size",
                   "value": 61,
+                  "unit": "bytes",
                   "offset": 10408,
                   "length": 4
                 },
@@ -1080,6 +1081,7 @@
                     {
                       "name": "Size",
                       "value": 13,
+                      "unit": "bytes",
                       "offset": 10428,
                       "length": 4
                     },
@@ -1139,6 +1141,7 @@
                 {
                   "name": "Tag Size",
                   "value": 61,
+                  "unit": "bytes",
                   "offset": 10469,
                   "length": 4
                 },

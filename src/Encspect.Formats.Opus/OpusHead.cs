@@ -51,14 +51,14 @@ internal sealed record OpusHead(int Version, int Channels, int PreSkip, uint Inp
             BinaryPrimitives.ReadInt16LittleEndian(packet[16..]), family, streams, coupled, mapping, length);
     }
 
-    private static string Count(int bytes) => bytes == 1 ? "1 byte" : $"{bytes} bytes";
+    private static string Count(int bytes) => bytes == 1 ? "1 byte" : $"{Counts.Number(bytes)} bytes";
 
     // The bytes the header should hold for its family.
     public int ExpectedLength => Family == 0 ? MinimumLength : MinimumLength + 2 + (Family == 3 ? 2 * Channels * (Streams + Coupled) : Channels);
 
     public Node ToNode(MappedBytes packet)
     {
-        Node header = Node.FromMapped("Opus Head", packet, 0, Length, $"{Channels} {(Channels == 1 ? "channel" : "channels")}, pre-skip {PreSkip}",
+        Node header = Node.FromMapped("Opus Head", packet, 0, Length, $"{Channels} {(Channels == 1 ? "channel" : "channels")}, pre-skip {Counts.Number(PreSkip)}",
             description: Explain.Head, topic: Topics.OpusPreSkip);
         header.Add(Node.FromMapped("Magic Signature", packet, 0, 8, "OpusHead", description: Explain.MagicHead));
         header.Add(Node.FromMapped("Version", packet, 8, 9, NodeValue.Integer(Version), description: Explain.Version));

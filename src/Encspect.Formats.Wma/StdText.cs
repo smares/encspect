@@ -130,7 +130,7 @@ internal static class StdText
         _ => "the frame needs more bits than it has (FFmpeg accepts a frame read from a superframe's bit offset that ends up to 7 bits past the superframe, and does not check the other frames; this analysis reports any)",
     };
 
-    private static string Number(long value) => value.ToString(CultureInfo.InvariantCulture);
+    private static string Number(long value) => Counts.Number(value);
 
     private static string Hex(long offset) => "0x" + offset.ToString("X", CultureInfo.InvariantCulture);
 

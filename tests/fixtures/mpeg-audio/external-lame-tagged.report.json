@@ -65,6 +65,7 @@
                 {
                   "name": "Size",
                   "value": 100,
+                  "unit": "bytes",
                   "offset": 6,
                   "length": 4
                 }
@@ -90,6 +91,7 @@
                     {
                       "name": "Size",
                       "value": 47,
+                      "unit": "bytes",
                       "offset": 14,
                       "length": 4
                     },
@@ -173,6 +175,7 @@
                     {
                       "name": "Size",
                       "value": 19,
+                      "unit": "bytes",
                       "offset": 71,
                       "length": 4
                     },
@@ -256,6 +259,7 @@
                     {
                       "name": "Size",
                       "value": 4,
+                      "unit": "bytes",
                       "offset": 100,
                       "length": 4
                     },
@@ -841,7 +845,7 @@
             {
               "name": "Frame",
               "kind": "Frame",
-              "value": "MPEG-1 Layer III, 128 kbps, 44100 Hz, Joint stereo",
+              "value": "MPEG-1 Layer III, 128 kbps, 44,100 Hz, Joint stereo",
               "offset": 110,
               "length": 417,
               "children": [
@@ -1839,7 +1843,7 @@
             {
               "name": "Frame",
               "kind": "Frame",
-              "value": "MPEG-1 Layer III, 128 kbps, 44100 Hz, Joint stereo",
+              "value": "MPEG-1 Layer III, 128 kbps, 44,100 Hz, Joint stereo",
               "offset": 527,
               "length": 417,
               "children": [
@@ -2435,7 +2439,7 @@
             {
               "name": "Frame",
               "kind": "Frame",
-              "value": "MPEG-1 Layer III, 128 kbps, 44100 Hz, Joint stereo",
+              "value": "MPEG-1 Layer III, 128 kbps, 44,100 Hz, Joint stereo",
               "offset": 944,
               "length": 418,
               "children": [
@@ -3030,7 +3034,7 @@
             {
               "name": "Frame",
               "kind": "Frame",
-              "value": "MPEG-1 Layer III, 128 kbps, 44100 Hz, Joint stereo",
+              "value": "MPEG-1 Layer III, 128 kbps, 44,100 Hz, Joint stereo",
               "offset": 1362,
               "length": 418,
               "children": [
@@ -3625,7 +3629,7 @@
             {
               "name": "Frame",
               "kind": "Frame",
-              "value": "MPEG-1 Layer III, 128 kbps, 44100 Hz, Joint stereo",
+              "value": "MPEG-1 Layer III, 128 kbps, 44,100 Hz, Joint stereo",
               "offset": 1780,
               "length": 418,
               "children": [
@@ -4220,7 +4224,7 @@
             {
               "name": "Frame",
               "kind": "Frame",
-              "value": "MPEG-1 Layer III, 128 kbps, 44100 Hz, Joint stereo",
+              "value": "MPEG-1 Layer III, 128 kbps, 44,100 Hz, Joint stereo",
               "offset": 2198,
               "length": 418,
               "children": [
@@ -4815,7 +4819,7 @@
             {
               "name": "Frame",
               "kind": "Frame",
-              "value": "MPEG-1 Layer III, 128 kbps, 44100 Hz, Joint stereo",
+              "value": "MPEG-1 Layer III, 128 kbps, 44,100 Hz, Joint stereo",
               "offset": 2616,
               "length": 418,
               "children": [
@@ -5410,7 +5414,7 @@
             {
               "name": "Frame",
               "kind": "Frame",
-              "value": "MPEG-1 Layer III, 128 kbps, 44100 Hz, Joint stereo",
+              "value": "MPEG-1 Layer III, 128 kbps, 44,100 Hz, Joint stereo",
               "offset": 3034,
               "length": 418,
               "children": [
@@ -6005,7 +6009,7 @@
             {
               "name": "Frame",
               "kind": "Frame",
-              "value": "MPEG-1 Layer III, 128 kbps, 44100 Hz, Joint stereo",
+              "value": "MPEG-1 Layer III, 128 kbps, 44,100 Hz, Joint stereo",
               "offset": 3452,
               "length": 418,
               "children": [
@@ -6606,7 +6610,7 @@
             {
               "name": "Frame",
               "kind": "Frame",
-              "value": "MPEG-1 Layer III, 128 kbps, 44100 Hz, Joint stereo",
+              "value": "MPEG-1 Layer III, 128 kbps, 44,100 Hz, Joint stereo",
               "offset": 3870,
               "length": 418,
               "children": [
@@ -7207,7 +7211,7 @@
             {
               "name": "Frame",
               "kind": "Frame",
-              "value": "MPEG-1 Layer III, 128 kbps, 44100 Hz, Joint stereo",
+              "value": "MPEG-1 Layer III, 128 kbps, 44,100 Hz, Joint stereo",
               "offset": 4288,
               "length": 418,
               "children": [
@@ -7815,7 +7819,7 @@
             {
               "name": "Frame",
               "kind": "Frame",
-              "value": "MPEG-1 Layer III, 128 kbps, 44100 Hz, Joint stereo",
+              "value": "MPEG-1 Layer III, 128 kbps, 44,100 Hz, Joint stereo",
               "offset": 4706,
               "length": 418,
               "children": [
@@ -8423,7 +8427,7 @@
             {
               "name": "Frame",
               "kind": "Frame",
-              "value": "MPEG-1 Layer III, 128 kbps, 44100 Hz, Joint stereo",
+              "value": "MPEG-1 Layer III, 128 kbps, 44,100 Hz, Joint stereo",
               "offset": 5124,
               "length": 418,
               "children": [
@@ -9031,7 +9035,7 @@
             {
               "name": "Frame",
               "kind": "Frame",
-              "value": "MPEG-1 Layer III, 128 kbps, 44100 Hz, Joint stereo",
+              "value": "MPEG-1 Layer III, 128 kbps, 44,100 Hz, Joint stereo",
               "offset": 5542,
               "length": 418,
               "children": [
@@ -9632,7 +9636,7 @@
             {
               "name": "Frame",
               "kind": "Frame",
-              "value": "MPEG-1 Layer III, 128 kbps, 44100 Hz, Joint stereo",
+              "value": "MPEG-1 Layer III, 128 kbps, 44,100 Hz, Joint stereo",
               "offset": 5960,
               "length": 418,
               "children": [
@@ -10233,7 +10237,7 @@
             {
               "name": "Frame",
               "kind": "Frame",
-              "value": "MPEG-1 Layer III, 128 kbps, 44100 Hz, Joint stereo",
+              "value": "MPEG-1 Layer III, 128 kbps, 44,100 Hz, Joint stereo",
               "offset": 6378,
               "length": 418,
               "children": [
@@ -10834,7 +10838,7 @@
             {
               "name": "Frame",
               "kind": "Frame",
-              "value": "MPEG-1 Layer III, 128 kbps, 44100 Hz, Joint stereo",
+              "value": "MPEG-1 Layer III, 128 kbps, 44,100 Hz, Joint stereo",
               "offset": 6796,
               "length": 418,
               "children": [
@@ -11435,7 +11439,7 @@
             {
               "name": "Frame",
               "kind": "Frame",
-              "value": "MPEG-1 Layer III, 128 kbps, 44100 Hz, Joint stereo",
+              "value": "MPEG-1 Layer III, 128 kbps, 44,100 Hz, Joint stereo",
               "offset": 7214,
               "length": 418,
               "children": [
@@ -12036,7 +12040,7 @@
             {
               "name": "Frame",
               "kind": "Frame",
-              "value": "MPEG-1 Layer III, 128 kbps, 44100 Hz, Joint stereo",
+              "value": "MPEG-1 Layer III, 128 kbps, 44,100 Hz, Joint stereo",
               "offset": 7632,
               "length": 418,
               "children": [
@@ -12637,7 +12641,7 @@
             {
               "name": "Frame",
               "kind": "Frame",
-              "value": "MPEG-1 Layer III, 128 kbps, 44100 Hz, Joint stereo",
+              "value": "MPEG-1 Layer III, 128 kbps, 44,100 Hz, Joint stereo",
               "offset": 8050,
               "length": 418,
               "children": [
@@ -13232,7 +13236,7 @@
             {
               "name": "Frame",
               "kind": "Frame",
-              "value": "MPEG-1 Layer III, 128 kbps, 44100 Hz, Joint stereo",
+              "value": "MPEG-1 Layer III, 128 kbps, 44,100 Hz, Joint stereo",
               "offset": 8468,
               "length": 418,
               "children": [
@@ -13828,7 +13832,7 @@
             {
               "name": "Frame",
               "kind": "Frame",
-              "value": "MPEG-1 Layer III, 128 kbps, 44100 Hz, Joint stereo",
+              "value": "MPEG-1 Layer III, 128 kbps, 44,100 Hz, Joint stereo",
               "offset": 8886,
               "length": 418,
               "children": [

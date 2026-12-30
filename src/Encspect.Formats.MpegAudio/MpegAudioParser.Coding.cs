@@ -269,7 +269,7 @@ public sealed partial class MpegAudioParser
                 if (Has(r => r.Nodes.BlockUsage))
                 {
                     int granules = FrameFigures.Granules(header);
-                    string[] names = [.. Enumerable.Range(1, granules).SelectMany(gr => Enumerable.Range(1, _channels).Select(ch => $"granule {gr}, channel {ch}"))];
+                    string[] names = [.. Enumerable.Range(1, granules).SelectMany(gr => Enumerable.Range(1, _channels).Select(ch => $"granule {Counts.Number(gr)}, channel {ch}"))];
                     _blocks = new("Block Usage", BlockCategories, "granule and channel", granules * _channels, names, concept: GraphConcept.BlockSwitching);
                     _blockCodes = new byte[granules * _channels];
                     if (Has(r => r.Nodes.ScalefactorScaling))

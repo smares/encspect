@@ -269,8 +269,8 @@ public class TtaCodecParserTests
 
         Finding finding = Assert.Single(report.Findings, f => f.Code == "tta.configuration-differs");
         Assert.Equal(Severity.Warning, finding.Severity);
-        Assert.Contains("48000 Hz, 1 channel and 24 bits", finding.Message);
-        Assert.Contains("44100 Hz, 2 channels and 16 bits", finding.Message);
+        Assert.Contains("48000 Hz, 1 channel and 24 bits", Fixtures.Plain(finding.Message));
+        Assert.Contains("44100 Hz, 2 channels and 16 bits", Fixtures.Plain(finding.Message));
         Assert.Equal(44100, report.Streams.Single().SampleRate);
         Assert.NotNull(finding.Path);
     }
@@ -333,7 +333,7 @@ public class TtaCodecParserTests
 
         Finding finding = Assert.Single(report.Findings, f => f.Code == "tta.channels-beyond-limit");
         Assert.Equal(Severity.Warning, finding.Severity);
-        Assert.Contains(channels.ToString(System.Globalization.CultureInfo.InvariantCulture), finding.Message, StringComparison.Ordinal);
+        Assert.Contains(channels.ToString(System.Globalization.CultureInfo.InvariantCulture), Fixtures.Plain(finding.Message), StringComparison.Ordinal);
         Assert.NotNull(finding.Path);
         Assert.DoesNotContain(report.Findings, f => f.Code is "parse.failed" or "decode.failed");
     }

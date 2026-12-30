@@ -173,7 +173,7 @@ internal static class Nodes
         var unitHeader = new Node("Unit Header", offset, Math.Min(4, length)) { Description = Explain.UnitHeader, Topic = Topics.AccessUnits };
         unitHeader.Add(Field("Check Nibble", offset, 0, 4, NodeValue.Hex(header >> 28, 1), Explain.CheckNibble, Topics.AccessUnits));
         unitHeader.Add(Field("Unit Length", offset, 4, 16, NodeValue.Integer(e.Length, "bytes"), Explain.UnitLength, Topics.AccessUnits));
-        unitHeader.Add(new Node("Input Timing", offset + 2, 2, NodeValue.Integer(header & 0xFFFF)) { Description = Explain.InputTiming, Topic = Topics.AccessUnits });
+        unitHeader.Add(new Node("Input Timing", offset + 2, 2, NodeValue.Count(header & 0xFFFF)) { Description = Explain.InputTiming, Topic = Topics.AccessUnits });
         children.Add(unitHeader);
         UnitDetail? detail = r.DetailOf(index);
         if (detail is null || length < 8)
@@ -334,8 +334,8 @@ internal static class Nodes
             _ => "illegal (0)",
         };
         string six = ((s.SubstreamInfo >> 2) & 3) switch { 1 => "a copy of the 2-channel presentation", 2 => "substream 1", 3 => "substreams 0 and 1", _ => "illegal (0)" };
-        node.Add(Field("8-Channel Presentation In", offset, 137, 140, eight, Explain.EightChannelSubstreams, Topics.Substreams));
-        node.Add(Field("6-Channel Presentation In", offset, 140, 142, six, Explain.SixChannelSubstreams, Topics.Substreams));
+        node.Add(Field("8-Channel Presentation in", offset, 137, 140, eight, Explain.EightChannelSubstreams, Topics.Substreams));
+        node.Add(Field("6-Channel Presentation in", offset, 140, 142, six, Explain.SixChannelSubstreams, Topics.Substreams));
     }
 
     public static Node SyncNode(long offset, in MajorSync s)
@@ -364,7 +364,7 @@ internal static class Nodes
             if ((s.SubstreamInfo & 0x80) != 0)
             {
                 string carried = s.ExtendedSubstreamInfo switch { 0 => "substream 3", 1 => "substreams 2 and 3", 2 => "substreams 1, 2 and 3", _ => "substreams 0, 1, 2 and 3" };
-                extended.Add(Field("16-Channel Presentation In", offset, 134, 136, carried, Explain.SixteenChannelSubstreams, Topics.Substreams));
+                extended.Add(Field("16-Channel Presentation in", offset, 134, 136, carried, Explain.SixteenChannelSubstreams, Topics.Substreams));
             }
 
             AddSubstreamInfo(substreams, offset, s);
@@ -489,7 +489,7 @@ internal static class Nodes
         var node = Node.FromBits("Restart Header", substreamOffset, s, s + h.TotalBits, null, NodeKind.Detail, Explain.RestartHeader, Topics.RestartHeader);
         node.Add(Field("Restart Sync", substreamOffset, s, s + 13, NodeValue.Hex(RestartHeader.Sync, 4), Explain.RestartSync, Topics.RestartHeader));
         node.Add(Field("Noise Type", substreamOffset, s + 13, s + 14, NodeValue.Integer(h.NoiseType), Explain.NoiseType, Topics.Rematrixing));
-        node.Add(Field("Output Timing", substreamOffset, s + 14, s + 30, NodeValue.Integer(h.OutputTiming), Explain.OutputTiming, Topics.RestartHeader));
+        node.Add(Field("Output Timing", substreamOffset, s + 14, s + 30, NodeValue.Count(h.OutputTiming), Explain.OutputTiming, Topics.RestartHeader));
         node.Add(Field("First Coded Channel", substreamOffset, s + 30, s + 34, NodeValue.Integer(h.FirstChannel), Explain.FirstCodedChannel, Topics.Substreams));
         node.Add(Field("Last Coded Channel", substreamOffset, s + 34, s + 38, NodeValue.Integer(h.LastChannel), Explain.LastCodedChannel, Topics.Substreams));
         node.Add(Field("Last Matrix Channel", substreamOffset, s + 38, s + 42, NodeValue.Integer(h.LastMatrixChannel), Explain.LastMatrixChannel, Topics.Substreams));

@@ -27,6 +27,8 @@ HERE = pathlib.Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 import mctoolamed_tool  # noqa: E402
 
+import mediainfo_tool
+
 ROOT = HERE.parents[1]
 FIXTURES = ROOT / "tests" / "fixtures" / "mpeg-audio" / "layer2"
 DEFAULT_ANALYZER = "dotnet " + str(ROOT / "src" / "Encspect.Cli" / "bin" / "Release" / "net11.0" / "encspect.dll")
@@ -144,7 +146,7 @@ def main(argv=None):
         if args.only and name not in args.only:
             continue
         original = (FIXTURES / f"{name}.mp2").read_bytes()
-        report = json.loads(subprocess.run(shlex.split(args.analyzer) + ["--json", str(FIXTURES / f"{name}.mp2")], capture_output=True, text=True, check=True).stdout)[0]
+        report = mediainfo_tool.plain(json.loads(subprocess.run(shlex.split(args.analyzer) + ["--json", str(FIXTURES / f"{name}.mp2")], capture_output=True, text=True, check=True).stdout))[0]
         headers = list(multichannel_nodes(report))
         with tempfile.TemporaryDirectory() as temporary:
             for procedure, allocation in variants:

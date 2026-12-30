@@ -55,7 +55,7 @@ internal static class Iec61937Route
         long rate = format.SampleRate;
         string name = chain.Type.Name;
         s.Findings.Add(Severity.Info, "wav.iec61937-in-pcm", container, _ =>
-            $"The data holds {Counts.Of(bursts, "data-burst", "data-bursts")} of IEC 61937 with {name} frames, as S/PDIF passthrough writes them, not samples; the fmt chunk describes the carrier ({bits} bits, {Counts.Of(channels, "channel", "channels")} at {rate} Hz), and the stream is read as {stream.Codec}.");
+            $"The data holds {Counts.Of(bursts, "data-burst", "data-bursts")} of IEC 61937 with {name} frames, as S/PDIF passthrough writes them, not samples; the fmt chunk describes the carrier ({Counts.Number(bits)} bits, {Counts.Of(channels, "channel", "channels")} at {Counts.Number(rate)} Hz), and the stream is read as {stream.Codec}.");
 
         // The link runs at the sampling rate of the coding, and at four times it for E-AC-3 (IEC 61937-1 6.1.5; Microsoft, "Representing Formats for IEC 61937 Transmissions").
         // For AAC nothing read says how the link rate relates to the sampling rate of the low sampling frequency types or of a stream with SBR, and nothing read says it for
@@ -65,7 +65,7 @@ internal static class Iec61937Route
         {
             int content = stream.SampleRate;
             s.Findings.Add(Severity.Warning, "wav.iec61937-rate-mismatch", s.FormatChunkNode ?? s.Container, _ =>
-                $"The fmt chunk states {rate} Hz, but the {stream.Codec} stream has a sampling rate of {content} Hz and its bursts take a link rate of {expected} Hz.");
+                $"The fmt chunk states {Counts.Number(rate)} Hz, but the {stream.Codec} stream has a sampling rate of {Counts.Number(content)} Hz and its bursts take a link rate of {Counts.Number(expected)} Hz.");
         }
     }
 

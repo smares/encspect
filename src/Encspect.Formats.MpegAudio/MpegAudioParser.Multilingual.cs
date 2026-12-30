@@ -201,7 +201,7 @@ public sealed partial class MpegAudioParser
         int rate = frames[start].Parsed.SampleRate / (isHalfRate ? 2 : 1);
         long from = frames[start].Offset;
         long to = frames[end - 1].End;
-        var node = new Node("Multilingual Audio", from, to - from, $"{Counts.Of(channels, "channel", "channels")}, {rate.ToString(System.Globalization.CultureInfo.InvariantCulture)} Hz")
+        var node = new Node("Multilingual Audio", from, to - from, $"{Counts.Of(channels, "channel", "channels")}, {Counts.Number(rate)} Hz")
         {
             Kind = NodeKind.Stream,
             Description = Explain.MultilingualAudio,

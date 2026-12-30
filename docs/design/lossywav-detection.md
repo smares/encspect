@@ -200,7 +200,7 @@ The bitrate of the 30 s "D'un vieux jardin" before and after lossyWAV at standar
   - With 512-sample frames, each subframe's wasted bits is the count of its lossyWAV block (44.1 and 48 kHz).
   - With 4,096-sample frames it is the smallest count of eight blocks.
   - With 512-sample frames at 96 kHz, a frame holds half a lossyWAV block, so the count changes only on every second frame. At 22.05 and 32 kHz a 512-sample frame holds two blocks.
-  - At standard, the 512-sample codings of the 24-bit recording read wasted bits 8 to 13, the 4,096-sample ones 8 to 13 with fewer high counts, and "Subframes With Wasted Bits" is 100% in both.
+  - At standard, the 512-sample codings of the 24-bit recording read wasted bits 8 to 13, the 4,096-sample ones 8 to 13 with fewer high counts, and "Subframes with Wasted Bits" is 100% in both.
 - **WavPack:**
   - Each block's Zero Bits (INT32_INFO sub-block) is the smallest count over the block's channels.
   - At 512 samples, its distribution is the per-block minimum of the samples exactly: 8 bits in 64 blocks, 9 in 618, 10 in 1,234, 11 in 504, 12 in 144, 13 in 20.
@@ -245,7 +245,7 @@ The bitrate of the 30 s "D'un vieux jardin" before and after lossyWAV at standar
 
 ### The FLAC and WavPack statistics
 
-- **"Wasted Bits"** beside FLAC's existing "Subframes With Wasted Bits", and the same statistic in WavPack, whose description maps Zero Bits to it:
+- **"Wasted Bits"** beside FLAC's existing "Subframes with Wasted Bits", and the same statistic in WavPack, whose description maps Zero Bits to it:
   - the distribution of wasted bits over the units (FLAC's subframes, WavPack's blocks);
   - the number of changes between consecutive units of each channel (WavPack's count is per block, for all its channels).
 - **FLAC and mid/side:**
@@ -313,7 +313,7 @@ The bitrate of the 30 s "D'un vieux jardin" before and after lossyWAV at standar
   - **The grid rule** is that divisor (see above). It admits fixed FLAC frames of the block or a divisor of it and WavPack `--merge-blocks` (multiples of 512), and not 4,096-sample frames or WavPack's default 11,025-sample blocks. Every lossyFLAC fixture claimed before is still claimed.
   - **WavPack in Matroska:** the codec route reads the Zero Bits of each packet's blocks, takes the samples of the packets before as the position (the block index is stripped) and the block's place in the packet as the channel, and makes the same claim; `matroska/external-mkvmerge-wavpack-lossywav.mka` (a file of WavPack blocks of lossyWAV output with no marker, muxed by mkvmerge) reads as the `.wv` file does, 31 changes on 512. The Matroska route has no marker route, so the claim from behavior is the only processor claim there.
   - **WavPack:** one count per block (INT32_INFO Zero Bits, 0 without the sub-block), tracked per place in the block set, at the block's index as its position; DSD blocks and blocks without a main bitstream are not counted. `external-lossywav-floor-44k-merge-blocks.wv` (the samples of `external-lossyflac-floor-44k.flac` with no `fact` chunk, so the low-confidence claim alone) reads 31 changes on 512. The two `--merge-blocks` fixtures with the marker read 36 and 30; the synthetic one has 54.1% of its blocks above the smallest, so the share passes narrowly there (it carries the marker, so nothing hangs on it).
-  - **The statistic shows only where some unit has wasted bits;** "Subframes With Wasted Bits" is reported for every stream, as before. This keeps the goldens of the streams without any unchanged.
+  - **The statistic shows only where some unit has wasted bits;** "Subframes with Wasted Bits" is reported for every stream, as before. This keeps the goldens of the streams without any unchanged.
   - **The claim** is `EncoderClaim.IsBehavior`, "lossyWAV" at low confidence, with the rule's figures as its evidence text. `ProcessorDetection` lets it add evidence to a marker claim ("lossyWAV 1.4.2") of the same software, so the six-channel and `-b512-foreign` files show both pieces of evidence, and the importer's `flacUnits.claim` is checked for every lossyFLAC file (`LossyWavBehaviorTests`).
 - **Not from the measurement:** a measurement adds figures only, never a claim, finding or word that reads as a verdict ([spectral-analysis.md](spectral-analysis.md), "Evidence, not verdicts"). The figures say what they measured; the article explains what lossyWAV's pattern looks like.
 

@@ -134,7 +134,7 @@
                     },
                     {
                       "name": "Duration",
-                      "value": "46080 (2.880 s)",
+                      "value": "46,080 (2.880 s)",
                       "offset": 56,
                       "length": 4
                     },
@@ -243,7 +243,7 @@
                         },
                         {
                           "name": "Duration",
-                          "value": "46080 (2.880 s)",
+                          "value": "46,080 (2.880 s)",
                           "offset": 176,
                           "length": 4
                         },
@@ -357,7 +357,7 @@
                             },
                             {
                               "name": "Duration",
-                              "value": "46080 (2.880 s)",
+                              "value": "46,080 (2.880 s)",
                               "offset": 272,
                               "length": 4
                             },
@@ -886,7 +886,7 @@
                                                             },
                                                             {
                                                               "name": "UsacConfig",
-                                                              "value": "16000 Hz, 1024 samples per frame",
+                                                              "value": "16,000 Hz, 1,024 samples per frame",
                                                               "offset": 490,
                                                               "length": 19,
                                                               "bitOffset": 3,
@@ -903,7 +903,7 @@
                                                                 },
                                                                 {
                                                                   "name": "Core SBR Frame Length Index",
-                                                                  "value": "1 (1024 samples, no SBR)",
+                                                                  "value": "1 (1,024 samples, no SBR)",
                                                                   "offset": 491,
                                                                   "length": 1,
                                                                   "bitOffset": 0,
@@ -1319,7 +1319,7 @@
                                 },
                                 {
                                   "name": "stts",
-                                  "value": "45 samples, 46080 (2.880 s)",
+                                  "value": "45 samples, 46,080 (2.880 s)",
                                   "offset": 515,
                                   "length": 24,
                                   "children": [
@@ -1356,7 +1356,7 @@
                                     },
                                     {
                                       "name": "Entry",
-                                      "value": "45 × 1024",
+                                      "value": "45 × 1,024",
                                       "offset": 531,
                                       "length": 8,
                                       "children": [
@@ -1426,7 +1426,7 @@
                                           "length": 4
                                         },
                                         {
-                                          "name": "Samples Per Chunk",
+                                          "name": "Samples per Chunk",
                                           "value": 45,
                                           "offset": 559,
                                           "length": 4
@@ -2055,13 +2055,13 @@
                               "children": [
                                 {
                                   "name": "fill",
-                                  "value": "45 payloads, 11553 bytes",
+                                  "value": "45 payloads, 11,553 bytes",
                                   "offset": 795,
                                   "length": 40813
                                 },
                                 {
                                   "name": "audio pre-roll",
-                                  "value": "45 payloads, 6240 bytes",
+                                  "value": "45 payloads, 6,240 bytes",
                                   "offset": 795,
                                   "length": 40813
                                 }
@@ -2362,7 +2362,7 @@
                         {
                           "name": "Access Unit",
                           "kind": "Frame",
-                          "value": "2331 bytes, EXT, SCE, EXT, independent",
+                          "value": "2,331 bytes, EXT, SCE, EXT, independent",
                           "offset": 795,
                           "length": 2331,
                           "children": [
@@ -2425,7 +2425,7 @@
                                     },
                                     {
                                       "name": "Pre-Roll Configuration",
-                                      "value": "16000 Hz, 3 elements",
+                                      "value": "16,000 Hz, 3 elements",
                                       "offset": 799,
                                       "length": 19,
                                       "bitOffset": 3,
@@ -5737,7 +5737,7 @@
                         {
                           "name": "Access Unit",
                           "kind": "Frame",
-                          "value": "2331 bytes, EXT, SCE, EXT, independent",
+                          "value": "2,331 bytes, EXT, SCE, EXT, independent",
                           "offset": 13110,
                           "length": 2331,
                           "children": [
@@ -5800,7 +5800,7 @@
                                     },
                                     {
                                       "name": "Pre-Roll Configuration",
-                                      "value": "16000 Hz, 3 elements",
+                                      "value": "16,000 Hz, 3 elements",
                                       "offset": 13114,
                                       "length": 19,
                                       "bitOffset": 3,
@@ -8858,7 +8858,7 @@
                         {
                           "name": "Access Unit",
                           "kind": "Frame",
-                          "value": "2332 bytes, EXT, SCE, EXT, independent",
+                          "value": "2,332 bytes, EXT, SCE, EXT, independent",
                           "offset": 25425,
                           "length": 2332,
                           "children": [
@@ -8921,7 +8921,7 @@
                                     },
                                     {
                                       "name": "Pre-Roll Configuration",
-                                      "value": "16000 Hz, 3 elements",
+                                      "value": "16,000 Hz, 3 elements",
                                       "offset": 25429,
                                       "length": 19,
                                       "bitOffset": 3,
@@ -11976,7 +11976,7 @@
                         {
                           "name": "Access Unit",
                           "kind": "Frame",
-                          "value": "2331 bytes, EXT, SCE, EXT, independent",
+                          "value": "2,331 bytes, EXT, SCE, EXT, independent",
                           "offset": 37741,
                           "length": 2331,
                           "children": [
@@ -12039,7 +12039,7 @@
                                     },
                                     {
                                       "name": "Pre-Roll Configuration",
-                                      "value": "16000 Hz, 3 elements",
+                                      "value": "16,000 Hz, 3 elements",
                                       "offset": 37745,
                                       "length": 19,
                                       "bitOffset": 3,

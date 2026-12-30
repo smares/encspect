@@ -245,7 +245,7 @@ internal sealed class StreamFigures(int sampleRate)
         Node distribution = statistics.Add(cover("Bitrate Distribution", null, Explain.Distribution));
         foreach ((int bin, int count) in _bins)
         {
-            distribution.Add(cover($"{bin * BinWidth} to {(bin * BinWidth) + BinWidth - 1} kbps", $"{Counted(count, unitName, unitPlural)} ({Share(count, Units)})", Explain.DistributionBin));
+            distribution.Add(cover($"{Counts.Number(bin * BinWidth)} to {Counts.Number((bin * BinWidth) + BinWidth - 1)} kbps", $"{Counted(count, unitName, unitPlural)} ({Share(count, Units)})", Explain.DistributionBin));
         }
 
         if (_bandwidthCounts.Count > 0)
@@ -259,7 +259,7 @@ internal sealed class StreamFigures(int sampleRate)
     }
 
     public static string Counted(long count, string unitName, string unitPlural) =>
-        count.ToString(CultureInfo.InvariantCulture) + " " + (count == 1 ? unitName.ToLowerInvariant() : unitPlural);
+        Counts.Number(count) + " " + (count == 1 ? unitName.ToLowerInvariant() : unitPlural);
 
     // A share in percent with one decimal, rounded half to even.
     public static string Share(long count, long total) =>

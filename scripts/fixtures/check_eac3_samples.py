@@ -122,7 +122,7 @@ def analyzer_problems(analyzer, path, sample):
         if statistic(report, "Complexity Index Type A") != sample["complexity_index"]:
             problems.append(f"the analyzer's complexity index is {statistic(report, 'Complexity Index Type A')}")
         # Dolby's encoder sends one container in every frame, and the flag in the same frame.
-        for name in ("EMDF Containers", "Frames With Object Audio", "Frames With Extension Type A"):
+        for name in ("EMDF Containers", "Frames with Object Audio", "Frames with Extension Type A"):
             if str(statistic(report, name)) not in (str(frames), f"{frames} frames", f"{frames}"):
                 problems.append(f"the analyzer's {name} is {statistic(report, name)}, expected {frames}")
         objects = cc.mediainfo_dynamic_objects(path.read_bytes(), report)

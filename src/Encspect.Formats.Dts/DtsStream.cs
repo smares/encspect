@@ -26,7 +26,7 @@ internal readonly record struct StreamKey(bool HasCore, int SampleRate, int Amod
     public string Describe()
     {
         string channels = HasCore ? $"{Tables.ArrangementShort(Amode)}{(HasLfe ? " + LFE" : string.Empty)}" : "extension substream only";
-        return $"{(HasCore ? "DTS" : "DTS-HD")}, {SampleRate} Hz, {channels}{(Extension == CoreExtension.None ? string.Empty : $", with {Extension.ToString().ToUpperInvariant()}")}{(!HasCore || Substreams == 0 ? string.Empty : ", with an extension substream")}";
+        return $"{(HasCore ? "DTS" : "DTS-HD")}, {Counts.Number(SampleRate)} Hz, {channels}{(Extension == CoreExtension.None ? string.Empty : $", with {Extension.ToString().ToUpperInvariant()}")}{(!HasCore || Substreams == 0 ? string.Empty : ", with an extension substream")}";
     }
 
     public static StreamKey Of(UnitFacts facts)
@@ -400,7 +400,7 @@ internal sealed class DtsStream(StreamKey key, int firstFrame)
         if (Figures.SubframesRead > 0)
         {
             Add("Subframes Read", NodeValue.Integer(Figures.SubframesRead, "subframes", "subframe"), Explain.StatSubframesRead, Topics.Subframes);
-            Figures.SwitchingNode = Add("Subframes With Block Switching", NodeValue.Integer(Figures.SubframesSwitched, "subframes", "subframe"), Explain.StatBlockSwitching, Topics.TransientMode);
+            Figures.SwitchingNode = Add("Subframes with Block Switching", NodeValue.Integer(Figures.SubframesSwitched, "subframes", "subframe"), Explain.StatBlockSwitching, Topics.TransientMode);
         }
         if (Figures.StereoUnits > 0)
         {
@@ -412,7 +412,7 @@ internal sealed class DtsStream(StreamKey key, int firstFrame)
                 {
                     double percent = DecimalRounding.Round(count * 100.0 / Figures.StereoUnits, 1);
                     Category category = StreamFigures.StereoCodings[code];
-                    stereo.Add(cover(category.Name, $"{count} {(count == 1 ? "frame" : "frames")} ({percent.ToString("F1", System.Globalization.CultureInfo.InvariantCulture)}%)", NodeKind.Detail, category.Description, null));
+                    stereo.Add(cover(category.Name, $"{Counts.Number(count)} {(count == 1 ? "frame" : "frames")} ({percent.ToString("F1", System.Globalization.CultureInfo.InvariantCulture)}%)", NodeKind.Detail, category.Description, null));
                 }
             }
 
@@ -464,17 +464,17 @@ internal sealed class DtsStream(StreamKey key, int firstFrame)
 
         if (key.HasCore)
         {
-            Node extensions = Add("Frames With Extension", Counted(XchFrames + X96Frames + XxchFrames), Explain.StatExtensions, Topics.CoreExtensions);
+            Node extensions = Add("Frames with Extension", Counted(XchFrames + X96Frames + XxchFrames), Explain.StatExtensions, Topics.CoreExtensions);
             extensions.Add(cover("XCh", Counted(XchFrames), NodeKind.Detail, Explain.StatExtensions, Topics.CoreExtensions));
             extensions.Add(cover("X96", Counted(X96Frames), NodeKind.Detail, Explain.StatExtensions, Topics.CoreExtensions));
             extensions.Add(cover("XXCH", Counted(XxchFrames), NodeKind.Detail, Explain.StatExtensions, Topics.CoreExtensions));
         }
 
-        Figures.RangeNode = Add("Frames With Dynamic Range Coefficients", Counted(DynamicRangeFrames), Explain.StatDynamicRange, Topics.DynamicRange);
+        Figures.RangeNode = Add("Frames with Dynamic Range Coefficients", Counted(DynamicRangeFrames), Explain.StatDynamicRange, Topics.DynamicRange);
         if (key.HasCore)
         {
-            Add("Frames With Time Stamps", Counted(TimeStampFrames), Explain.StatFlags, Topics.CoreFrames);
-            Add("Frames With Auxiliary Data", Counted(AuxiliaryFrames), Explain.StatFlags, Topics.CoreFrames);
+            Add("Frames with Time Stamps", Counted(TimeStampFrames), Explain.StatFlags, Topics.CoreFrames);
+            Add("Frames with Auxiliary Data", Counted(AuxiliaryFrames), Explain.StatFlags, Topics.CoreFrames);
             Add("Stored Frame Checksums", Counted(CrcFrames), Explain.StatStoredChecksums, Topics.Crc);
         }
 
@@ -552,8 +552,8 @@ internal sealed class DtsStream(StreamKey key, int firstFrame)
 
     private static string RateText(int code) => code switch
     {
-        22 => "1411.2 kbps",
-        <= 24 => $"{Tables.RateTenths(code) / 10} kbps",
+        22 => "1,411.2 kbps",
+        <= 24 => $"{Counts.Number(Tables.RateTenths(code) / 10)} kbps",
         Tables.RateOpen => "open",
         Tables.RateVariable => "variable (30)",
         Tables.RateLossless => "lossless (31)",

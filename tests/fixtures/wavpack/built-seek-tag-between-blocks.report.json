@@ -71,6 +71,7 @@
                 {
                   "name": "Size",
                   "value": 14,
+                  "unit": "bytes",
                   "offset": 6,
                   "length": 4
                 }
@@ -78,7 +79,7 @@
             },
             {
               "name": "SEEK",
-              "value": "next tag at least 13598 bytes after this one",
+              "value": "next tag at least 13,598 bytes after this one",
               "offset": 10,
               "length": 14,
               "children": [
@@ -96,6 +97,7 @@
                     {
                       "name": "Size",
                       "value": 4,
+                      "unit": "bytes",
                       "offset": 14,
                       "length": 4
                     },
@@ -287,7 +289,7 @@
                   "length": 13598
                 },
                 {
-                  "name": "Bits Per Sample",
+                  "name": "Bits per Sample",
                   "value": 16,
                   "unit": "bits",
                   "offset": 24,
@@ -543,7 +545,7 @@
                       "length": 4,
                       "children": [
                         {
-                          "name": "Bytes Per Sample",
+                          "name": "Bytes per Sample",
                           "value": 2,
                           "unit": "bytes",
                           "offset": 148,
@@ -962,7 +964,7 @@
                               "length": 2
                             },
                             {
-                              "name": "Bits Per Sample",
+                              "name": "Bits per Sample",
                               "value": 16,
                               "unit": "bits",
                               "offset": 198,
@@ -2100,6 +2102,7 @@
                 {
                   "name": "Size",
                   "value": 16,
+                  "unit": "bytes",
                   "offset": 13628,
                   "length": 4
                 }
@@ -2125,6 +2128,7 @@
                     {
                       "name": "Size",
                       "value": 6,
+                      "unit": "bytes",
                       "offset": 13636,
                       "length": 4
                     },
@@ -2425,7 +2429,7 @@
       {
         "severity": "Warning",
         "code": "wavpack.total-samples-mismatch",
-        "message": "The first block says the file holds 24000 samples, but its audio blocks hold 11025.",
+        "message": "The first block says the file holds 24,000 samples, but its audio blocks hold 11,025.",
         "offset": 135,
         "length": 5,
         "path": [
@@ -2439,7 +2443,7 @@
       {
         "severity": "Warning",
         "code": "wavpack.data-after-tag",
-        "message": "34152 bytes at 0x3550 follow an ID3v2 tag inside the WavPack data, which breaks the chain of blocks; they are not read.",
+        "message": "34,152 bytes at 0x3550 follow an ID3v2 tag inside the WavPack data, which breaks the chain of blocks; they are not read.",
         "offset": 13648,
         "length": 34152,
         "path": [

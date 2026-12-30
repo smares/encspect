@@ -82,14 +82,14 @@ public class Mp4FixtureTests
         foreach (JsonProperty field in manifest.GetProperty("fields").EnumerateObject())
         {
             string? actual = Fixtures.Resolve(report.Root, field.Name).FirstOrDefault()?.Value?.ToString();
-            Assert.True(field.Value.GetString() == actual, $"{field.Name}: \"{actual}\", expected \"{field.Value.GetString()}\"");
+            Assert.True(Fixtures.Plain(field.Value.GetString()) == Fixtures.Plain(actual), $"{field.Name}: \"{actual}\", expected \"{field.Value.GetString()}\"");
         }
 
         JsonElement[] findings = manifest.GetProperty("findings").EnumerateArray().ToArray();
         Assert.Equal(findings.Select(f => f[0].GetString()).Order(StringComparer.Ordinal), report.Findings.Select(f => f.Code).Order(StringComparer.Ordinal));
         foreach (JsonElement finding in findings)
         {
-            Assert.Contains(report.Findings, f => f.Code == finding[0].GetString() && f.Message.Contains(finding[1].GetString()!, StringComparison.Ordinal));
+            Assert.Contains(report.Findings, f => f.Code == finding[0].GetString() && Fixtures.Plain(f.Message).Contains(Fixtures.Plain(finding[1].GetString()!), StringComparison.Ordinal));
         }
 
         Assert.All(report.Findings, f => Assert.NotNull(f.Path));

@@ -363,7 +363,7 @@
                             },
                             {
                               "name": "Duration",
-                              "value": "3072 (0.064 s)",
+                              "value": "3,072 (0.064 s)",
                               "offset": 276,
                               "length": 4
                             },
@@ -879,7 +879,7 @@
                                 },
                                 {
                                   "name": "stts",
-                                  "value": "6 samples, 3072 (0.064 s)",
+                                  "value": "6 samples, 3,072 (0.064 s)",
                                   "offset": 477,
                                   "length": 24,
                                   "children": [
@@ -986,7 +986,7 @@
                                           "length": 4
                                         },
                                         {
-                                          "name": "Samples Per Chunk",
+                                          "name": "Samples per Chunk",
                                           "value": 6,
                                           "offset": 521,
                                           "length": 4
@@ -1305,7 +1305,7 @@
                               "length": 3072
                             },
                             {
-                              "name": "Subframes With Block Switching",
+                              "name": "Subframes with Block Switching",
                               "value": 0,
                               "unit": "subframes",
                               "offset": 601,
@@ -1372,7 +1372,7 @@
                               "length": 3072
                             },
                             {
-                              "name": "Frames With Extension",
+                              "name": "Frames with Extension",
                               "value": 0,
                               "unit": "frames",
                               "offset": 601,
@@ -1402,21 +1402,21 @@
                               ]
                             },
                             {
-                              "name": "Frames With Dynamic Range Coefficients",
+                              "name": "Frames with Dynamic Range Coefficients",
                               "value": 0,
                               "unit": "frames",
                               "offset": 601,
                               "length": 3072
                             },
                             {
-                              "name": "Frames With Time Stamps",
+                              "name": "Frames with Time Stamps",
                               "value": 0,
                               "unit": "frames",
                               "offset": 601,
                               "length": 3072
                             },
                             {
-                              "name": "Frames With Auxiliary Data",
+                              "name": "Frames with Auxiliary Data",
                               "value": 0,
                               "unit": "frames",
                               "offset": 601,
@@ -1479,7 +1479,7 @@
                           "children": [
                             {
                               "name": "Core Substream",
-                              "value": "2/0, 48000 Hz",
+                              "value": "2/0, 48,000 Hz",
                               "offset": 601,
                               "length": 512,
                               "children": [
@@ -2196,7 +2196,7 @@
                           "children": [
                             {
                               "name": "Core Substream",
-                              "value": "2/0, 48000 Hz",
+                              "value": "2/0, 48,000 Hz",
                               "offset": 1113,
                               "length": 512,
                               "children": [
@@ -2913,7 +2913,7 @@
                           "children": [
                             {
                               "name": "Core Substream",
-                              "value": "2/0, 48000 Hz",
+                              "value": "2/0, 48,000 Hz",
                               "offset": 1625,
                               "length": 512,
                               "children": [
@@ -3630,7 +3630,7 @@
                           "children": [
                             {
                               "name": "Core Substream",
-                              "value": "2/0, 48000 Hz",
+                              "value": "2/0, 48,000 Hz",
                               "offset": 2137,
                               "length": 512,
                               "children": [
@@ -4347,7 +4347,7 @@
                           "children": [
                             {
                               "name": "Core Substream",
-                              "value": "2/0, 48000 Hz",
+                              "value": "2/0, 48,000 Hz",
                               "offset": 2649,
                               "length": 512,
                               "children": [
@@ -5064,7 +5064,7 @@
                           "children": [
                             {
                               "name": "Core Substream",
-                              "value": "2/0, 48000 Hz",
+                              "value": "2/0, 48,000 Hz",
                               "offset": 3161,
                               "length": 512,
                               "children": [
@@ -5903,7 +5903,7 @@
             ]
           },
           {
-            "name": "Subframes With Block Switching",
+            "name": "Subframes with Block Switching",
             "concept": "blockSwitching",
             "valueLabel": "subframe",
             "categories": [
@@ -5941,7 +5941,7 @@
       {
         "severity": "Warning",
         "code": "dts.config-differs",
-        "message": "The ddts box gives DTSSamplingFrequency 96000 Hz, but the frames hold 48000 Hz as the highest rate; players that set up their decoder from the box and those that read the frames differ.",
+        "message": "The ddts box gives DTSSamplingFrequency 96,000 Hz, but the frames hold 48,000 Hz as the highest rate; players that set up their decoder from the box and those that read the frames differ.",
         "offset": 457,
         "length": 4,
         "path": [
@@ -5961,7 +5961,7 @@
       {
         "severity": "Warning",
         "code": "dts.config-differs",
-        "message": "The ddts box gives avgBitrate 500000 bit/s, but the frames hold an average of 384000 bit/s; players that set up their decoder from the box and those that read the frames differ.",
+        "message": "The ddts box gives avgBitrate 500,000 bit/s, but the frames hold an average of 384,000 bit/s; players that set up their decoder from the box and those that read the frames differ.",
         "offset": 465,
         "length": 4,
         "path": [
@@ -6001,7 +6001,7 @@
       {
         "severity": "Warning",
         "code": "dts.config-differs",
-        "message": "The ddts box gives FrameDuration 1024 samples, but the frames hold 512 samples; players that set up their decoder from the box and those that read the frames differ.",
+        "message": "The ddts box gives FrameDuration 1,024 samples, but the frames hold 512 samples; players that set up their decoder from the box and those that read the frames differ.",
         "offset": 470,
         "length": 1,
         "path": [

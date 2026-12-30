@@ -56,7 +56,7 @@ public class MpegFixtureTests
                 ("III", not "MPEG-1") => 576,
                 _ => 1152,
             };
-            long rate = long.Parse(Fixtures.Resolve(frame, "Header/Sample Rate").First().Value!.ToString()!.Split(' ')[0], CultureInfo.InvariantCulture);
+            long rate = long.Parse(Fixtures.Plain(Fixtures.Resolve(frame, "Header/Sample Rate").First().Value!.ToString()!).Split(' ')[0], CultureInfo.InvariantCulture);
             Assert.EndsWith(" kbps", computed);
             Assert.True(Agrees(computed![..^5], (Int128)frame.Length * 8 * rate, (Int128)samples * 1000, 100), $"Frame at {frame.Offset}: Computed Bitrate {computed}");
         }
@@ -179,7 +179,7 @@ public class MpegFixtureTests
             foreach (JsonProperty field in expectedFrames[i].GetProperty("fields").EnumerateObject())
             {
                 string? actual = Fixtures.Resolve(frames[i], field.Name).FirstOrDefault()?.Value?.ToString();
-                Assert.True(field.Value.GetString() == actual, $"Frame {i} at {frames[i].Offset}, field {field.Name}: \"{actual}\", expected \"{field.Value.GetString()}\"");
+                Assert.True(Fixtures.Plain(field.Value.GetString()) == Fixtures.Plain(actual), $"Frame {i} at {frames[i].Offset}, field {field.Name}: \"{actual}\", expected \"{field.Value.GetString()}\"");
             }
 
             if (expectedFrames[i].TryGetProperty("side_info", out JsonElement sideInfo))
@@ -198,7 +198,7 @@ public class MpegFixtureTests
                 int sideInfoIndex = children.ToList().FindIndex(c => c.Name == "Side Info");
                 Assert.Equal(
                     data.EnumerateArray().Select(d => $"{d.GetProperty("name").GetString()}@{d.GetProperty("offset").GetInt64()}+{d.GetProperty("length").GetInt64()}: {d.GetProperty("value").GetString()}"),
-                    children.Skip(sideInfoIndex + 1).Select(c => $"{c.Name}@{c.Offset}+{c.Length}: {c.Value}"));
+                    children.Skip(sideInfoIndex + 1).Select(c => $"{c.Name}@{c.Offset}+{c.Length}: {Fixtures.Plain(c.Value?.ToString())}"));
             }
         }
 
@@ -217,7 +217,7 @@ public class MpegFixtureTests
         {
             string code = item.GetProperty("code").GetString()!;
             string contains = item.GetProperty("contains").GetString()!;
-            Finding? match = remaining.FirstOrDefault(f => f.Code == code && f.Message.Contains(contains, StringComparison.Ordinal));
+            Finding? match = remaining.FirstOrDefault(f => f.Code == code && Fixtures.Plain(f.Message).Contains(Fixtures.Plain(contains), StringComparison.Ordinal));
             Assert.True(match is not null, $"Missing finding {code} containing \"{contains}\". Findings: {Describe(report.Findings)}");
             remaining.Remove(match);
         }
@@ -331,7 +331,7 @@ public class MpegFixtureTests
             {
                 string value = path == "Header/IsProtected" && protectedFrames.Contains(index) ? "true" : expectedValue;
                 string? actual = Fixtures.Resolve(frame, path).FirstOrDefault()?.Value?.ToString();
-                Assert.True(value == actual, $"Frame at {frame.Offset}, field {path}: \"{actual}\", expected \"{value}\"");
+                Assert.True(Fixtures.Plain(value) == Fixtures.Plain(actual), $"Frame at {frame.Offset}, field {path}: \"{actual}\", expected \"{value}\"");
             }
 
             index++;
@@ -404,7 +404,7 @@ public class MpegFixtureTests
             foreach (JsonProperty field in vbrFields.EnumerateObject())
             {
                 string? actual = Fixtures.Resolve(frames[0], field.Name).FirstOrDefault()?.Value?.ToString();
-                Assert.True(field.Value.GetString() == actual, $"VBR header field {field.Name}: \"{actual}\", expected \"{field.Value.GetString()}\"");
+                Assert.True(Fixtures.Plain(field.Value.GetString()) == Fixtures.Plain(actual), $"VBR header field {field.Name}: \"{actual}\", expected \"{field.Value.GetString()}\"");
             }
         }
         else
@@ -545,7 +545,7 @@ public class MpegFixtureTests
                 int cls = channel.GetProperty("class").GetInt32();
                 int levels = cls switch { 0 => 0, 17 => 3, 18 => 5, 19 => 9, _ => (1 << cls) - 1 };
                 Node coded = allocation.Children[sb].Children.Count == 1 ? allocation.Children[sb].Children[0] : allocation.Children[sb].Children[ch];
-                Assert.True(coded.Value?.ToString() == (levels == 0 ? "None" : $"{levels} levels"), $"Frame at {frame.Offset}, subband {sb}, channel {ch}: {coded.Value}, minimp3 {levels} levels");
+                Assert.True(Fixtures.Plain(coded.Value?.ToString()) == (levels == 0 ? "None" : $"{levels} levels"), $"Frame at {frame.Offset}, subband {sb}, channel {ch}: {coded.Value}, minimp3 {levels} levels");
                 if (levels != 0)
                 {
                     int scfsi = channel.GetProperty("scfsi").GetInt32();
@@ -737,7 +737,7 @@ public class MpegFixtureTests
         Assert.Equal(expected.GetProperty("scfsi_used").GetBoolean() ? "true" : "false", Value(statistics, "UsesScfsi"));
     }
 
-    private static string? Value(Node node, string path) => Fixtures.Resolve(node, path).FirstOrDefault()?.Value?.ToString();
+    private static string? Value(Node node, string path) => Fixtures.Plain(Fixtures.Resolve(node, path).FirstOrDefault()?.Value?.ToString());
 
     // The streams stream_stats.py computes: figures over each stream's complete audio frames,
     // across the regions an embedded tag splits it into, and its series per second.
@@ -753,10 +753,10 @@ public class MpegFixtureTests
             Assert.Equal(wanted.GetProperty("sample_rate").GetInt32(), stream.SampleRate);
             Assert.Equal(wanted.GetProperty("samples").GetInt64(), stream.Samples);
             Assert.Equal(wanted.TryGetProperty("lost_samples", out JsonElement lost) ? lost.GetInt64() : 0, stream.LostSamples);
-            Assert.Equal(wanted.GetProperty("duration").GetString(), NodeValue.Decimal(Math.Round(stream.Duration, 3, MidpointRounding.ToEven), 3, "s").ToString());
+            Assert.Equal(wanted.GetProperty("duration").GetString(), Fixtures.Plain(NodeValue.Decimal(Math.Round(stream.Duration, 3, MidpointRounding.ToEven), 3, "s").ToString()));
             Assert.Equal(
                 wanted.TryGetProperty("average_bitrate", out JsonElement bitrate) ? bitrate.GetString() : null,
-                stream.AverageBitrate is { } kbps ? NodeValue.Decimal(Math.Round(kbps, 1, MidpointRounding.ToEven), 1, "kbps").ToString() : null);
+                stream.AverageBitrate is { } kbps ? Fixtures.Plain(NodeValue.Decimal(Math.Round(kbps, 1, MidpointRounding.ToEven), 1, "kbps").ToString()) : null);
             if (wanted.TryGetProperty("is_vbr", out JsonElement isVbr))
             {
                 Assert.Equal(isVbr.GetBoolean(), stream.IsVbr);
@@ -790,7 +790,7 @@ public class MpegFixtureTests
         foreach (JsonProperty field in fields.EnumerateObject())
         {
             string? actual = Fixtures.StatedText(Fixtures.Resolve(node, field.Name).FirstOrDefault()?.Value);
-            Assert.True(field.Value.GetString() == actual, $"{node.Name} at {node.Offset}, field {field.Name}: \"{actual}\", expected \"{field.Value.GetString()}\"");
+            Assert.True(Fixtures.Plain(field.Value.GetString()) == Fixtures.Plain(actual), $"{node.Name} at {node.Offset}, field {field.Name}: \"{actual}\", expected \"{field.Value.GetString()}\"");
         }
     }
 
@@ -808,7 +808,7 @@ public class MpegFixtureTests
         // The statistics count complete frames only.
         HashSet<long> truncated = report.Findings.Where(f => f.Code is "mpeg-audio.frame-truncated" or "mpeg-audio.frame-cut").Select(f => f.Node!.Offset).ToHashSet();
         Node[] audio = region.Children.Where(c => c.Name == "Frame" && !IsVbrHeaderFrame(c) && !truncated.Contains(c.Offset)).ToArray();
-        long ticks = audio.Sum(f => SamplesOf(f) * (clock / long.Parse(Field(f, "Header/Sample Rate")!.Split(' ')[0], CultureInfo.InvariantCulture)));
+        long ticks = audio.Sum(f => SamplesOf(f) * (clock / long.Parse(Fixtures.Plain(Field(f, "Header/Sample Rate")!).Split(' ')[0], CultureInfo.InvariantCulture)));
         long bits = audio.Sum(f => f.Length * 8);
         Assert.True(Agrees(Field(statistics, "Average Bitrate")!.Split(' ')[0], (Int128)bits * clock, (Int128)ticks * 1000, 10, allowTie: false));
 
@@ -835,7 +835,7 @@ public class MpegFixtureTests
         if (manifest.TryGetProperty("decoded_samples", out JsonElement decoded))
         {
             long ffmpeg = decoded.GetProperty("ffmpeg").GetInt64();
-            long padding = long.Parse(Field(statistics, "Gapless/Encoder Padding")!.Split(' ')[0], CultureInfo.InvariantCulture);
+            long padding = long.Parse(Fixtures.Plain(Field(statistics, "Gapless/Encoder Padding")!).Split(' ')[0], CultureInfo.InvariantCulture);
             if (ffmpeg == decoded.GetProperty("mpg123").GetInt64() && padding >= 529)
             {
                 // Both take the length from a frame count that includes the header, and play a frame more.
@@ -844,7 +844,7 @@ public class MpegFixtureTests
             }
         }
 
-        static string? Field(Node node, string path) => Fixtures.Resolve(node, path).FirstOrDefault()?.Value?.ToString();
+        static string? Field(Node node, string path) => Fixtures.Plain(Fixtures.Resolve(node, path).FirstOrDefault()?.Value?.ToString());
 
         static long SamplesOf(Node frame) => (Field(frame, "Header/Layer"), Field(frame, "Header/Version")) switch
         {

@@ -55,7 +55,7 @@
                 },
                 {
                   "name": "Evidence",
-                  "value": "\"LYRICSBEGIN\" 5211 bytes earlier",
+                  "value": "\"LYRICSBEGIN\" 5,211 bytes earlier",
                   "offset": 512,
                   "length": 11
                 }
@@ -158,7 +158,7 @@
       {
         "severity": "Warning",
         "code": "lyrics3.too-long",
-        "message": "The lyrics are 5200 bytes long; Lyrics3 v1 allows at most 5100.",
+        "message": "The lyrics are 5,200 bytes long; Lyrics3 v1 allows at most 5,100.",
         "offset": 523,
         "length": 5200,
         "path": [

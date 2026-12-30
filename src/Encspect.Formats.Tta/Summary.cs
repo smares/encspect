@@ -89,7 +89,7 @@ internal static class Summary
             uint stored = entry.StoredCrc;
             uint computed = entry.ComputedCrc;
             s.Findings.Add(Severity.Warning, "tta.frame-crc-mismatch", At(first, i => Nodes.CrcField(records, i)), count =>
-                $"The CRC-32 of frame {first} is {stored:x8}, but its bytes give {computed:x8}{(count > 1 ? $"; {Counts.Of(count - 1, "more frame", "more frames")} {Counts.Agree(count - 1, "differs", "differ")}" : string.Empty)}.", s.CrcFailures);
+                $"The CRC-32 of frame {Counts.Number(first)} is {stored:x8}, but its bytes give {computed:x8}{(count > 1 ? $"; {Counts.Of(count - 1, "more frame", "more frames")} {Counts.Agree(count - 1, "differs", "differ")}" : string.Empty)}.", s.CrcFailures);
         }
 
         if (s.CutFrames > 0)
@@ -99,14 +99,14 @@ internal static class Summary
             {
                 uint held = entry.Size;
                 s.Findings.Add(Severity.Warning, "tta.frame-cut", At(cut, i => Nodes.Frame(records, i)), _ =>
-                    $"The container ends frame {cut} after {Counts.Of(held, "byte", "bytes")}, before the frame is whole.");
+                    $"The container ends frame {Counts.Number(cut)} after {Counts.Of(held, "byte", "bytes")}, before the frame is whole.");
             }
             else
             {
                 long present = Math.Max(0, records.DataEnd - entry.Offset);
                 uint declared = entry.Size;
                 s.Findings.Add(Severity.Warning, "tta.frame-cut", At(cut, i => Nodes.Frame(records, i)), _ =>
-                    $"The data ends inside frame {cut}, which the seek table gives {Counts.Of(declared, "byte", "bytes")}; {present} of them {Counts.Agree(present, "is", "are")} there.");
+                    $"The data ends inside frame {Counts.Number(cut)}, which the seek table gives {Counts.Of(declared, "byte", "bytes")}; {Counts.Number(present)} of them {Counts.Agree(present, "is", "are")} there.");
             }
         }
 
@@ -122,7 +122,7 @@ internal static class Summary
             (long small, Entry entry) = s.FirstTooSmall;
             uint declared = entry.Size;
             s.Findings.Add(Severity.Warning, "tta.frame-too-small", At(small, i => Nodes.Frame(records, i)), count =>
-                $"The seek table gives frame {small} {Counts.Of(declared, "byte", "bytes")}, fewer than the 4 of the CRC-32 every frame ends with{(count > 1 ? $"; {count - 1} more {Counts.Agree(count - 1, "entry is", "entries are")} as short" : string.Empty)}.", s.TooSmallFrames);
+                $"The seek table gives frame {Counts.Number(small)} {Counts.Of(declared, "byte", "bytes")}, fewer than the 4 of the CRC-32 every frame ends with{(count > 1 ? $"; {Counts.Number(count - 1)} more {Counts.Agree(count - 1, "entry is", "entries are")} as short" : string.Empty)}.", s.TooSmallFrames);
         }
 
         if (s.Listed > Records.MaxEntries)
@@ -131,7 +131,7 @@ internal static class Summary
             bool isContained = s.IsContained;
             Node at = s.TableNode ?? stream;
             s.Findings.Add(Severity.Warning, "tta.entries-limit", at, _ =>
-                $"{(isContained ? "The container holds" : "The seek table lists")} {Counts.Of(listed, isContained ? "frame" : "entry", isContained ? "frames" : "entries")}, more than the {Records.MaxEntries} the report keeps; the rest are counted and their CRC-32s compared, "
+                $"{(isContained ? "The container holds" : "The seek table lists")} {Counts.Of(listed, isContained ? "frame" : "entry", isContained ? "frames" : "entries")}, more than the {Counts.Number(Records.MaxEntries)} the report keeps; the rest are counted and their CRC-32s compared, "
                 + "but they have no nodes, and the graphs and the bitrate figures cover the frames before them.");
         }
     }
@@ -239,7 +239,7 @@ internal static class Summary
 
         if (bits > 0)
         {
-            statistics.Add(Cover3("Bits Per Sample", NodeValue.Integer(bits, "bits", "bit"), Explain.StatBits));
+            statistics.Add(Cover3("Bits per Sample", NodeValue.Integer(bits, "bits", "bit"), Explain.StatBits));
         }
 
         statistics.Add(cover("Verified Frame Checksums", NodeValue.Integer(s.Frames - s.CrcFailures, "frames", "frame"), Explain.StatFrameChecksums, Topics.Crc));

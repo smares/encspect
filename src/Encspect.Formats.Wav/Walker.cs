@@ -92,7 +92,7 @@ internal static class Walker
                 s.IsNodeLimitReached = true;
                 long from = position;
                 s.Findings.Add(Severity.Warning, "wav.node-limit", rest, _ =>
-                    $"The tree holds {MaxNodes} nodes, the most the report builds; the chunks from 0x{from:X} on are not read.");
+                    $"The tree holds {Counts.Number(MaxNodes)} nodes, the most the report builds; the chunks from 0x{from:X} on are not read.");
                 s.IsWalkCut = true;
                 return end;
             }
@@ -101,7 +101,7 @@ internal static class Walker
             {
                 // The limit caps the chunks listed, not the search for the fmt and data chunks: the walk goes on past it, and the two chunks it finds there are listed under this node.
                 Node more = parent.Add(new Node("Further Chunks", position, end - position, NodeValue.Integer(end - position, "bytes", "byte")) { Description = Explain.FurtherChunks, Topic = Topics.RiffChunks });
-                s.Findings.Add(Severity.Info, "wav.chunk-limit", more, _ => $"The chunks from 0x{more.Offset:X} on are not listed: the report lists at most {MaxListed} chunks at one level; the chunks the stream depends on (fmt, fact and data chunks, wavl lists and silence) are still read.");
+                s.Findings.Add(Severity.Info, "wav.chunk-limit", more, _ => $"The chunks from 0x{more.Offset:X} on are not listed: the report lists at most {Counts.Number(MaxListed)} chunks at one level; the chunks the stream depends on (fmt, fact and data chunks, wavl lists and silence) are still read.");
                 s.IsWalkCut = true;
                 parent = more;
                 isPastLimit = true;

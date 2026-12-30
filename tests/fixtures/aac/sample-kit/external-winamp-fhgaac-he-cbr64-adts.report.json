@@ -399,19 +399,19 @@
                   "children": [
                     {
                       "name": "Codebook 0",
-                      "value": "3965 bands (22.1%)",
+                      "value": "3,965 bands (22.1%)",
                       "offset": 0,
                       "length": 82517
                     },
                     {
                       "name": "Codebook 1",
-                      "value": "4050 bands (22.6%)",
+                      "value": "4,050 bands (22.6%)",
                       "offset": 0,
                       "length": 82517
                     },
                     {
                       "name": "Codebook 2",
-                      "value": "2392 bands (13.3%)",
+                      "value": "2,392 bands (13.3%)",
                       "offset": 0,
                       "length": 82517
                     },
@@ -423,7 +423,7 @@
                     },
                     {
                       "name": "Codebook 4",
-                      "value": "2072 bands (11.5%)",
+                      "value": "2,072 bands (11.5%)",
                       "offset": 0,
                       "length": 82517
                     },
@@ -435,7 +435,7 @@
                     },
                     {
                       "name": "Codebook 6",
-                      "value": "1683 bands (9.4%)",
+                      "value": "1,683 bands (9.4%)",
                       "offset": 0,
                       "length": 82517
                     },
@@ -465,7 +465,7 @@
                     },
                     {
                       "name": "Codebook 11",
-                      "value": "2326 bands (13.0%)",
+                      "value": "2,326 bands (13.0%)",
                       "offset": 0,
                       "length": 82517
                     },
@@ -578,7 +578,7 @@
                 },
                 {
                   "name": "Escape-Coded Coefficients",
-                  "value": "4468 coefficients (4.0%)",
+                  "value": "4,468 coefficients (4.0%)",
                   "offset": 0,
                   "length": 82517
                 },
@@ -669,7 +669,7 @@
                     },
                     {
                       "name": "SBR Data Rate",
-                      "value": "2889 bit/s (4.4% of the stream's bits)",
+                      "value": "2,889 bit/s (4.4% of the stream's bits)",
                       "offset": 0,
                       "length": 82517
                     },
@@ -832,13 +832,13 @@
                     },
                     {
                       "name": "Start Frequency",
-                      "value": "14 (QMF band 28, about 9647 Hz)",
+                      "value": "14 (QMF band 28, about 9,647 Hz)",
                       "offset": 0,
                       "length": 82517
                     },
                     {
                       "name": "Stop Frequency",
-                      "value": "12 (QMF band 59, about 20327 Hz)",
+                      "value": "12 (QMF band 59, about 20,327 Hz)",
                       "offset": 0,
                       "length": 82517
                     },
@@ -856,7 +856,7 @@
                     },
                     {
                       "name": "Replicated Range",
-                      "value": "9646 to 20327 Hz",
+                      "value": "9,646 to 20,327 Hz",
                       "offset": 0,
                       "length": 82517,
                       "children": [
@@ -920,19 +920,19 @@
                 },
                 {
                   "name": "Fill Elements",
-                  "value": "308 elements, 14190 bytes",
+                  "value": "308 elements, 14,190 bytes",
                   "offset": 0,
                   "length": 82517,
                   "children": [
                     {
                       "name": "EXT_FILL",
-                      "value": "62 payloads, 10534 bytes",
+                      "value": "62 payloads, 10,534 bytes",
                       "offset": 0,
                       "length": 82517
                     },
                     {
                       "name": "EXT_SBR_DATA",
-                      "value": "218 payloads, 3656 bytes",
+                      "value": "218 payloads, 3,656 bytes",
                       "offset": 0,
                       "length": 82517
                     }
@@ -143581,7 +143581,7 @@
       {
         "severity": "Info",
         "code": "aac.implicit-sbr",
-        "message": "ADTS cannot signal SBR or PS explicitly, but 218 of 218 raw data blocks hold SBR data: the stream is HE-AAC, signaled only implicitly, with an output rate of 44100 Hz. Decoders without SBR play the AAC LC core at 22050 Hz.",
+        "message": "ADTS cannot signal SBR or PS explicitly, but 218 of 218 raw data blocks hold SBR data: the stream is HE-AAC, signaled only implicitly, with an output rate of 44,100 Hz. Decoders without SBR play the AAC LC core at 22,050 Hz.",
         "offset": 0,
         "length": 378,
         "path": [

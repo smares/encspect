@@ -124,7 +124,7 @@ internal readonly record struct MpegHeader(uint Raw)
 
     public string Emphasis => Emphases[EmphasisBits];
 
-    public string BitrateName => IsFreeFormat ? "free" : $"{Bitrate} kbps";
+    public string BitrateName => IsFreeFormat ? "free" : $"{Counts.Number(Bitrate)} kbps";
 
     public string ModeExtensionName
     {
@@ -149,9 +149,9 @@ internal readonly record struct MpegHeader(uint Raw)
         }
     }
 
-    public string Summary => $"{VersionName} Layer {LayerName}, {BitrateName}, {SampleRate} Hz, {ChannelMode}";
+    public string Summary => $"{VersionName} Layer {LayerName}, {BitrateName}, {Counts.Number(SampleRate)} Hz, {ChannelMode}";
 
-    public string StreamName => $"{VersionName} Layer {LayerName}, {SampleRate} Hz" + (IsFreeFormat ? ", free format" : string.Empty);
+    public string StreamName => $"{VersionName} Layer {LayerName}, {Counts.Number(SampleRate)} Hz" + (IsFreeFormat ? ", free format" : string.Empty);
 
     // Frames of one stream share version, layer, sample rate and whether they are free format.
     public bool IsSameStream(MpegHeader other) =>

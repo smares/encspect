@@ -47,9 +47,9 @@ public class WmaVoiceTests
         Assert.Equal(data.Offset + 18, flags.Offset);
         Assert.Equal(4, flags.Length);
         Assert.Equal(0x0519809FL, flags.Value!.AsInteger());
-        Assert.True(Child(flags, "Uses Postfilter").Value!.AsBoolean());
+        Assert.True(Child(flags, "UsesPostfilter").Value!.AsBoolean());
         Assert.Equal(7, Integer(flags, "Denoise Strength"));
-        Assert.False(Child(flags, "Uses Denoise Tilt Correction").Value!.AsBoolean());
+        Assert.False(Child(flags, "UsesDenoiseTiltCorrection").Value!.AsBoolean());
         Assert.Equal(1, Integer(flags, "DC Level"));
         Assert.Equal(10, Integer(flags, "LSP Count"));
         Assert.Equal(0, Integer(flags, "LSP Quantizer Mode"));
@@ -108,8 +108,8 @@ public class WmaVoiceTests
         Node superframes = Child(VoiceStream(Fixtures.AnalyzeMpeg(Eight)), "Superframes");
         Node first = superframes.Children[0];
         Assert.Equal(NodeKind.Frame, first.Kind);
-        Assert.True(Child(first, "Is Speech").Value!.AsBoolean());
-        Assert.False(Child(first, "Has Sample Count").Value!.AsBoolean());
+        Assert.True(Child(first, "IsSpeech").Value!.AsBoolean());
+        Assert.False(Child(first, "HasSampleCount").Value!.AsBoolean());
         Assert.Equal("10 LSPs for the three frames", Child(first, "LSPs").Value!.ToString());
         Node[] frames = [.. first.Children.Where(c => c.Name == "Frame")];
         Assert.Equal([15L, 7, 7], frames.Select(f => Integer(f, "Frame Type")));
@@ -484,15 +484,15 @@ public class WmaVoiceTests
 
         string[] expected =
         [
-            "Professional Header", "Flags", "Uses Postfilter", "Denoise Strength", "Uses Denoise Tilt Correction", "DC Level", "LSP Count", "LSP Quantizer Mode", "LSP Default Mode", "Other Flags",
+            "Professional Header", "Flags", "UsesPostfilter", "Denoise Strength", "UsesDenoiseTiltCorrection", "DC Level", "LSP Count", "LSP Quantizer Mode", "LSP Default Mode", "Other Flags",
             "Frame Type Table", "Frame Type 0", "Frame Type 16", "Unused", "Extra Data",
-            "Packet", "Packet Sequence Number", "Has Residual LSPs", "Superframes in Packet", "Spillover Bits", "Superframe End", "Padding", "Skipped Spillover", "Superframe Data",
+            "Packet", "Packet Sequence Number", "HasResidualLsps", "Superframes in Packet", "Spillover Bits", "Superframe End", "Padding", "Skipped Spillover", "Superframe Data",
             "Superframe Start", "Unfinished Superframe", "Unread Bits",
-            "Superframe", "Is Speech", "Has Sample Count", "Sample Count", "LSPs", "Additional Data",
+            "Superframe", "IsSpeech", "HasSampleCount", "Sample Count", "LSPs", "Additional Data",
             "Frame", "Frame Type", "Pitch", "Silence Gain", "Window Index", "Blocks", "Block 1", "Block 8",
             "Writer", "Statistics", "Packets", "Superframes", "Frames", "Samples", "Duration", "Container Duration", "Container Samples", "Block Alignment", "Packet Bytes", "Average Bitrate", "Average Superframe Bitrate", "Nominal Bitrate",
             "Smallest Superframe", "Largest Superframe", "Minimum Bitrate", "Maximum Bitrate", "Superframes Spanning Packets", "Most Superframes in a Packet",
-            "Spillover Field", "Superframes with a Sample Count", "LSPs per Frame", "Superframes with Residual LSPs", "Superframes with Additional Data", "Uses Postfilter", "Pitch Range",
+            "Spillover Field", "Superframes with a Sample Count", "LSPs per Frame", "Superframes with Residual LSPs", "Superframes with Additional Data", "UsesPostfilter", "Pitch Range",
             "Ignored Bits", "Bits After the Last Superframe", "Skipped Spillover Bits", "Frame Types", "Fixed Codebooks", "Adaptive Codebooks", "Blocks per Frame", "Invalid Superframes",
         ];
         string[] missing = [.. expected.Where(name => !seen.Contains(name))];

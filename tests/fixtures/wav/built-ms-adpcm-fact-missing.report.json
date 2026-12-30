@@ -39,7 +39,7 @@
             },
             {
               "name": "Format Chunk",
-              "value": "Microsoft ADPCM, 1 channel, 11025 Hz, 4 bits",
+              "value": "Microsoft ADPCM, 1 channel, 11,025 Hz, 4 bits",
               "offset": 12,
               "length": 58,
               "children": [
@@ -70,14 +70,14 @@
                   "length": 2
                 },
                 {
-                  "name": "Samples Per Second",
+                  "name": "Samples per Second",
                   "value": 11025,
                   "unit": "Hz",
                   "offset": 24,
                   "length": 4
                 },
                 {
-                  "name": "Average Bytes Per Second",
+                  "name": "Average Bytes per Second",
                   "value": 5644,
                   "unit": "bytes/s",
                   "offset": 28,
@@ -91,7 +91,7 @@
                   "length": 2
                 },
                 {
-                  "name": "Bits Per Sample",
+                  "name": "Bits per Sample",
                   "value": 4,
                   "unit": "bits",
                   "offset": 34,
@@ -105,7 +105,7 @@
                   "length": 2
                 },
                 {
-                  "name": "Samples Per Block",
+                  "name": "Samples per Block",
                   "value": 500,
                   "unit": "samples",
                   "offset": 38,

@@ -274,7 +274,7 @@ internal sealed class StdNodes(StdParameters parameters, StdStream stream)
 
         if (record.BitOffset >= 0)
         {
-            node.Add(Bits("Last Frame Bit Offset", 8, 8 + w, NodeValue.Integer(record.BitOffset, "bits"), StdText.LastFrameBitOffset, Topics.WmaBitReservoir));
+            node.Add(Bits("Last Frame Bit Offset", 8, 8 + w, NodeValue.Offset(record.BitOffset, "bits"), StdText.LastFrameBitOffset, Topics.WmaBitReservoir));
             if (record.State is SuperframeState.Read or SuperframeState.Middle && record.BitOffset > 0)
             {
                 node.Add(Bits("Frame End", 8 + w, 8 + w + record.BitOffset, NodeValue.Integer(record.BitOffset, "bits"), StdText.FrameEnd, Topics.WmaBitReservoir));
@@ -385,7 +385,7 @@ internal sealed class StdNodes(StdParameters parameters, StdStream stream)
             FieldKind.PreviousSize => layout.Field("Previous Block Size", f.Start, f.End, SizeValue(), StdText.PreviousBlockSize, Topics.WmaFramesAndBlocks),
             FieldKind.Size => layout.Field("Block Size", f.Start, f.End, SizeValue(), StdText.BlockSize, Topics.WmaFramesAndBlocks),
             FieldKind.NextSize => layout.Field("Next Block Size", f.Start, f.End, SizeValue(), StdText.NextBlockSize, Topics.WmaFramesAndBlocks),
-            FieldKind.MidSide => layout.Field("Uses Mid/Side Stereo", f.Start, f.End, NodeValue.Boolean(f.A != 0), StdText.MidSide, Topics.MidSideStereo),
+            FieldKind.MidSide => layout.Field("UsesMidSideStereo", f.Start, f.End, NodeValue.Boolean(f.A != 0), StdText.MidSide, Topics.MidSideStereo),
             FieldKind.Coded => layout.Field($"Channel {channel} Coded", f.Start, f.End, NodeValue.Boolean(f.A != 0), StdText.ChannelCoded, null),
             FieldKind.Gain => layout.Field("Total Gain", f.Start, f.End, NodeValue.Integer(f.A), StdText.TotalGain, null),
             FieldKind.NoiseFlags => layout.Field("Noise Substitution", f.Start, f.End, $"{f.A.ToString(System.Globalization.CultureInfo.InvariantCulture)} of {WmaStandardParser.Count(f.B, "high band", "high bands")}", StdText.NoiseSubstitution, Topics.NoiseSubstitution),
@@ -394,7 +394,7 @@ internal sealed class StdNodes(StdParameters parameters, StdStream stream)
             FieldKind.Exponents => layout.Field($"Exponents (channel {channel})", f.Start, f.End,
                 parameters.UsesScaleFactorExponents ? "scale factor codes" : "line spectral pairs",
                 parameters.UsesScaleFactorExponents ? StdText.ExponentsScaleFactors : StdText.ExponentsLineSpectralPairs, Topics.WmaExponents),
-            _ => layout.Field($"Coefficients (channel {channel})", f.Start, f.End, $"{f.A.ToString(System.Globalization.CultureInfo.InvariantCulture)} non-zero, last at {f.B.ToString(System.Globalization.CultureInfo.InvariantCulture)}", StdText.Coefficients, null),
+            _ => layout.Field($"Coefficients (channel {channel})", f.Start, f.End, $"{Counts.Number(f.A)} non-zero, last at {Counts.Number(f.B)}", StdText.Coefficients, null),
         };
     }
 }

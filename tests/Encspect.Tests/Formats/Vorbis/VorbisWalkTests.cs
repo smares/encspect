@@ -212,7 +212,7 @@ public class VorbisWalkTests
 
         Assert.Equal("0 Hz", Find(silent.Root, "Highest")?.Value?.ToString());
         string[] hertz = ["Lowest", "Most Common", "Highest"];
-        int[] values = [.. hertz.Select(n => int.Parse(Find(encoded.Root, n, "Coded Bandwidth")!.Value!.ToString()!.Split(' ')[0], System.Globalization.CultureInfo.InvariantCulture))];
+        int[] values = [.. hertz.Select(n => int.Parse(Fixtures.Plain(Find(encoded.Root, n, "Coded Bandwidth")!.Value!.ToString()!).Split(' ')[0], System.Globalization.CultureInfo.InvariantCulture))];
         Assert.True(values[0] <= values[1] && values[1] <= values[2]);
         Assert.InRange(values[2], 1, 22050);
     }

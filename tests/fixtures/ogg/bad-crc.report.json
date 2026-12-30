@@ -86,7 +86,7 @@
                 },
                 {
                   "name": "Speex Header",
-                  "value": "Narrowband, 8000 Hz",
+                  "value": "Narrowband, 8,000 Hz",
                   "offset": 28,
                   "length": 80,
                   "children": [
@@ -160,7 +160,7 @@
                       "length": 4
                     },
                     {
-                      "name": "Frames Per Packet",
+                      "name": "Frames per Packet",
                       "value": 1,
                       "offset": 92,
                       "length": 4
@@ -2681,7 +2681,7 @@
                 {
                   "name": "Page",
                   "kind": "Frame",
-                  "value": "serial 0x00000BAD, sequence 2, granule 1560",
+                  "value": "serial 0x00000BAD, sequence 2, granule 1,560",
                   "offset": 168,
                   "length": 317,
                   "children": [
@@ -2911,7 +2911,7 @@
                 {
                   "name": "Page",
                   "kind": "Frame",
-                  "value": "serial 0x00000BAD, sequence 3, granule 3160, CRC mismatch",
+                  "value": "serial 0x00000BAD, sequence 3, granule 3,160, CRC mismatch",
                   "offset": 485,
                   "length": 317,
                   "children": [
@@ -3087,7 +3087,7 @@
                 {
                   "name": "Page",
                   "kind": "Frame",
-                  "value": "serial 0x00000BAD, sequence 4, granule 4760, end of stream",
+                  "value": "serial 0x00000BAD, sequence 4, granule 4,760, end of stream",
                   "offset": 802,
                   "length": 317,
                   "children": [

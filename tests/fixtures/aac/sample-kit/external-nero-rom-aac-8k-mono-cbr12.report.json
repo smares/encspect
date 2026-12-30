@@ -146,7 +146,7 @@
                     },
                     {
                       "name": "Duration",
-                      "value": "921600 (10.240 s)",
+                      "value": "921,600 (10.240 s)",
                       "offset": 64,
                       "length": 4
                     },
@@ -255,7 +255,7 @@
                         },
                         {
                           "name": "Duration",
-                          "value": "921600 (10.240 s)",
+                          "value": "921,600 (10.240 s)",
                           "offset": 184,
                           "length": 4
                         },
@@ -361,7 +361,7 @@
                               "children": [
                                 {
                                   "name": "Segment Duration",
-                                  "value": "921600 (10.240 s)",
+                                  "value": "921,600 (10.240 s)",
                                   "offset": 272,
                                   "length": 4
                                 },
@@ -455,7 +455,7 @@
                             },
                             {
                               "name": "Duration",
-                              "value": "81920 (10.240 s)",
+                              "value": "81,920 (10.240 s)",
                               "offset": 316,
                               "length": 4
                             },
@@ -1084,7 +1084,7 @@
                                 },
                                 {
                                   "name": "stts",
-                                  "value": "80 samples, 81920 (10.240 s)",
+                                  "value": "80 samples, 81,920 (10.240 s)",
                                   "offset": 550,
                                   "length": 24,
                                   "children": [
@@ -1121,7 +1121,7 @@
                                     },
                                     {
                                       "name": "Entry",
-                                      "value": "80 × 1024",
+                                      "value": "80 × 1,024",
                                       "offset": 566,
                                       "length": 8,
                                       "children": [
@@ -1191,7 +1191,7 @@
                                           "length": 4
                                         },
                                         {
-                                          "name": "Samples Per Chunk",
+                                          "name": "Samples per Chunk",
                                           "value": 16,
                                           "offset": 594,
                                           "length": 4
@@ -4071,7 +4071,7 @@
                               "children": [
                                 {
                                   "name": "Codebook 0",
-                                  "value": "1339 bands (42.6%)",
+                                  "value": "1,339 bands (42.6%)",
                                   "offset": 2568,
                                   "length": 7878
                                 },
@@ -27716,7 +27716,7 @@
       {
         "severity": "Warning",
         "code": "mp4.gapless-disagree",
-        "message": "The edit list of track 1 skips 0 samples at the start, but iTunSMPB gives an encoder delay of 1024; players that read one or the other play different samples.",
+        "message": "The edit list of track 1 skips 0 samples at the start, but iTunSMPB gives an encoder delay of 1,024; players that read one or the other play different samples.",
         "offset": 1408,
         "length": 116,
         "path": [

@@ -157,7 +157,7 @@ internal static class OldStreamParser
 
             if (h.Bitrate != 0)
             {
-                reasons.Add($"have a constant bitrate ({h.Bitrate} kbps)");
+                reasons.Add($"have a constant bitrate ({Counts.Number(h.Bitrate)} kbps)");
             }
 
             if (h.IntensityStereo)
@@ -167,7 +167,7 @@ internal static class OldStreamParser
 
             if (h.BlockSize != 1)
             {
-                reasons.Add($"lead blocks of frames ({h.BlockSize}) with one length");
+                reasons.Add($"lead blocks of frames ({Counts.Number(h.BlockSize)}) with one length");
             }
 
             string why = $"libmpcdec 1.2.6 does not decode streams that {(reasons.Count > 1 ? string.Join(", ", reasons[..^1]) + " or " : string.Empty)}{reasons[^1]}";
@@ -606,13 +606,13 @@ internal static class OldStreamParser
         if (firstOverrun is { } o)
         {
             state.Findings.AddNow(Severity.Warning, "musepack.band-header-overrun",
-                $"{(overruns == 1 ? "1 frame's" : $"{overruns} frames'")} subband resolutions run past the frame's length, first at 0x{FrameAt(o).Offset:X}: the frame is damaged.", FrameAt(o));
+                $"{(overruns == 1 ? "1 frame's" : $"{Counts.Number(overruns)} frames'")} subband resolutions run past the frame's length, first at 0x{FrameAt(o).Offset:X}: the frame is damaged.", FrameAt(o));
         }
 
         if (firstMismatch is { } m)
         {
             state.Findings.AddNow(Severity.Warning, "musepack.frame-length-mismatch",
-                $"{(mismatches == 1 ? "1 frame's" : $"{mismatches} frames'")} scalefactors and samples take other bits than the frame's length states, or break the syntax, first at 0x{FrameAt(m).Offset:X}: libmpcdec stops decoding at the frame, and the analyzer counts its samples as lost.", FrameAt(m));
+                $"{(mismatches == 1 ? "1 frame's" : $"{Counts.Number(mismatches)} frames'")} scalefactors and samples take other bits than the frame's length states, or break the syntax, first at 0x{FrameAt(m).Offset:X}: libmpcdec stops decoding at the frame, and the analyzer counts its samples as lost.", FrameAt(m));
         }
 
         Node header = state.Leading[0];
@@ -625,7 +625,7 @@ internal static class OldStreamParser
         else if (state.Truncated)
         {
             state.Findings.AddNow(Severity.Warning, "musepack.frames-missing",
-                $"The header counts {Counts.Of(h.Frames, "frame", "frames")}, but the data holds {decoded} whole ones{(h.KeepsLastFrame ? string.Empty : " before the last")}: the stream is cut short.", header.Children.First(c => c.Name == "Frame Count"));
+                $"The header counts {Counts.Of(h.Frames, "frame", "frames")}, but the data holds {Counts.Number(decoded)} whole ones{(h.KeepsLastFrame ? string.Empty : " before the last")}: the stream is cut short.", header.Children.First(c => c.Name == "Frame Count"));
         }
         else if (state.LastRunsPast > 0)
         {
@@ -639,7 +639,7 @@ internal static class OldStreamParser
         if (final is { } f && state.FinalSamples > Sv7Parser.FrameSamples)
         {
             state.Findings.AddNow(Severity.Warning, "musepack.last-frame-samples-invalid",
-                $"The 11 bits after the last frame give {state.FinalSamples} samples, more than a frame's 1,152; libmpcdec 1.2.6 still decodes the frame, which adds {LastFrameOutput(state.FinalSamples.Value) - Sv7Parser.SynthesisDelay} samples to its output.",
+                $"The 11 bits after the last frame give {Counts.Number(state.FinalSamples.GetValueOrDefault())} samples, more than a frame's 1,152; libmpcdec 1.2.6 still decodes the frame, which adds {Counts.Number(LastFrameOutput(state.FinalSamples.Value) - Sv7Parser.SynthesisDelay)} samples to its output.",
                 FinalSamplesNode(state, f));
         }
 
@@ -678,8 +678,8 @@ internal static class OldStreamParser
                 Description = Explain.MidSideUse,
                 Topic = Topics.MidSideStereo,
             });
-            use.Add(Cover("Mid/Side", $"{StreamFigures.Counted(state.MidSideBands, "Subband", "subbands")} ({StreamFigures.Share(state.MidSideBands, state.FlaggedBands)})", Explain.MidSideCount));
-            use.Add(Cover("Left/Right", $"{StreamFigures.Counted(state.FlaggedBands - state.MidSideBands, "Subband", "subbands")} ({StreamFigures.Share(state.FlaggedBands - state.MidSideBands, state.FlaggedBands)})", Explain.LeftRightCount));
+            use.Add(Cover("Mid/side stereo", $"{StreamFigures.Counted(state.MidSideBands, "Subband", "subbands")} ({StreamFigures.Share(state.MidSideBands, state.FlaggedBands)})", Explain.MidSideCount));
+            use.Add(Cover("Left/right stereo", $"{StreamFigures.Counted(state.FlaggedBands - state.MidSideBands, "Subband", "subbands")} ({StreamFigures.Share(state.FlaggedBands - state.MidSideBands, state.FlaggedBands)})", Explain.LeftRightCount));
             state.Leading.Add(statistics);
         }
 

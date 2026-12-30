@@ -39,7 +39,7 @@
             },
             {
               "name": "Format Chunk",
-              "value": "PCM, 2 channels, 44100 Hz, 16 bits",
+              "value": "PCM, 2 channels, 44,100 Hz, 16 bits",
               "offset": 12,
               "length": 24,
               "children": [
@@ -70,14 +70,14 @@
                   "length": 2
                 },
                 {
-                  "name": "Samples Per Second",
+                  "name": "Samples per Second",
                   "value": 44100,
                   "unit": "Hz",
                   "offset": 24,
                   "length": 4
                 },
                 {
-                  "name": "Average Bytes Per Second",
+                  "name": "Average Bytes per Second",
                   "value": 176400,
                   "unit": "bytes/s",
                   "offset": 28,
@@ -91,7 +91,7 @@
                   "length": 2
                 },
                 {
-                  "name": "Bits Per Sample",
+                  "name": "Bits per Sample",
                   "value": 16,
                   "unit": "bits",
                   "offset": 34,
@@ -221,7 +221,7 @@
                       "length": 44108
                     },
                     {
-                      "name": "Bits Per Sample",
+                      "name": "Bits per Sample",
                       "value": 16,
                       "unit": "bits",
                       "offset": 70,
@@ -306,7 +306,7 @@
       {
         "severity": "Warning",
         "code": "wav.riff-size-placeholder",
-        "message": "The RIFF chunk's size is 0xFFFFFFFF, which is no size a RIFF chunk can have; a writer leaves it when it cannot go back and fill it in. The file is read to its end, 44170 bytes after the size field.",
+        "message": "The RIFF chunk's size is 0xFFFFFFFF, which is no size a RIFF chunk can have; a writer leaves it when it cannot go back and fill it in. The file is read to its end, 44,170 bytes after the size field.",
         "offset": 4,
         "length": 4,
         "path": [
@@ -318,7 +318,7 @@
       {
         "severity": "Warning",
         "code": "wav.data-size-placeholder",
-        "message": "The data chunk's size is 0xFFFFFFFF, a placeholder a writer leaves when it cannot fill in the size; the chunk is taken to run to the end of the RIFF chunk, 44100 bytes.",
+        "message": "The data chunk's size is 0xFFFFFFFF, a placeholder a writer leaves when it cannot fill in the size; the chunk is taken to run to the end of the RIFF chunk, 44,100 bytes.",
         "offset": 74,
         "length": 4,
         "path": [

@@ -345,7 +345,7 @@
                     },
                     {
                       "name": "Packet Sizes",
-                      "value": "1 to 1001 bytes, 91.3 on average",
+                      "value": "1 to 1,001 bytes, 91.3 on average",
                       "offset": 176,
                       "length": 5109
                     },
@@ -626,13 +626,13 @@
                       ]
                     },
                     {
-                      "name": "Frames With Redundancy",
+                      "name": "Frames with Redundancy",
                       "value": 4,
                       "offset": 176,
                       "length": 5109
                     },
                     {
-                      "name": "Frames Without Data",
+                      "name": "Frames without Data",
                       "value": 3,
                       "offset": 176,
                       "length": 5109
@@ -3989,7 +3989,7 @@
                     {
                       "name": "Packet",
                       "kind": "Frame",
-                      "value": "1001 bytes, CELT-only, fullband, 20 ms, stereo, 1 frame",
+                      "value": "1,001 bytes, CELT-only, fullband, 20 ms, stereo, 1 frame",
                       "offset": 4284,
                       "length": 1001,
                       "children": [
@@ -4289,7 +4289,7 @@
                 {
                   "name": "Page",
                   "kind": "Frame",
-                  "value": "serial 0x0F0F0001, sequence 2, granule 23400",
+                  "value": "serial 0x0F0F0001, sequence 2, granule 23,400",
                   "offset": 129,
                   "length": 317,
                   "children": [
@@ -4649,7 +4649,7 @@
                 {
                   "name": "Page",
                   "kind": "Frame",
-                  "value": "serial 0x0F0F0001, sequence 3, granule 40320",
+                  "value": "serial 0x0F0F0001, sequence 3, granule 40,320",
                   "offset": 446,
                   "length": 1177,
                   "children": [
@@ -4997,7 +4997,7 @@
                 {
                   "name": "Page",
                   "kind": "Frame",
-                  "value": "serial 0x0F0F0001, sequence 4, granule 44160",
+                  "value": "serial 0x0F0F0001, sequence 4, granule 44,160",
                   "offset": 1623,
                   "length": 368,
                   "children": [
@@ -5136,7 +5136,7 @@
                 {
                   "name": "Page",
                   "kind": "Frame",
-                  "value": "serial 0x0F0F0001, sequence 5, granule 47040, continued packet",
+                  "value": "serial 0x0F0F0001, sequence 5, granule 47,040, continued packet",
                   "offset": 1991,
                   "length": 163,
                   "children": [
@@ -5275,7 +5275,7 @@
                 {
                   "name": "Page",
                   "kind": "Frame",
-                  "value": "serial 0x0F0F0001, sequence 6, granule 64320",
+                  "value": "serial 0x0F0F0001, sequence 6, granule 64,320",
                   "offset": 2154,
                   "length": 1415,
                   "children": [
@@ -5487,7 +5487,7 @@
                 {
                   "name": "Page",
                   "kind": "Frame",
-                  "value": "serial 0x0F0F0001, sequence 7, granule 70540, end of stream",
+                  "value": "serial 0x0F0F0001, sequence 7, granule 70,540, end of stream",
                   "offset": 3569,
                   "length": 1716,
                   "children": [
@@ -5665,7 +5665,7 @@
                     },
                     {
                       "name": "Packet Data",
-                      "value": "1001 bytes, packet 55",
+                      "value": "1,001 bytes, packet 55",
                       "offset": 4284,
                       "length": 1001
                     }

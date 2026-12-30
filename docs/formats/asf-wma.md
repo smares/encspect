@@ -85,7 +85,7 @@ Format tags 0x0160 and 0x0161, routed as the codec "wma". The syntax is describe
 
 ### What is read
 
-- **Codec data:** the encode options (exponent coding, bit reservoir, variable block lengths, block size count code), Samples Per Block and Super Block Align of version 2, each at its bytes. Findings for a size other than 4 (version 1) or 10 bytes (version 2) and for the options 0x000D that turn variable block lengths off.
+- **Codec data:** the encode options (exponent coding, bit reservoir, variable block lengths, block size count code), Samples per Block and Super Block Align of version 2, each at its bytes. Findings for a size other than 4 (version 1) or 10 bytes (version 2) and for the options 0x000D that turn variable block lengths off.
 - **Parameters:** the frame length (512, 1,024 or 2,048 samples), the block sizes, the width of the bit offset, noise substitution and its high bands, the exponent bands and the codebook pair, derived from the sampling rate, the channels, the bitrate and the options.
 - **Superframes:** one per media object, or as many as it holds whole ones of the block alignment's size, read in order (the files of Microsoft's version 1 encoder put three or four in each object); the bytes after the last whole one are not read (`wma.superframe-long`, info). With the bit reservoir the header (index, frame count, bit offset), the frame that spans from the superframe before, the frames that begin here, and the reservoir left; without it one frame and its padding.
 - **Memory:** the bytes of the first 4 MiB of superframes are kept to list the blocks of their frames when asked; the records, statistics and series cover every superframe up to the limit.
@@ -118,7 +118,7 @@ Format tags 0x0160 and 0x0161, routed as the codec "wma". The syntax is describe
 ### Encoder detection (versions 1 and 2)
 
 - ffmpeg's wmav1 and wmav2 encoders pad each superframe with 'N' bytes after the frame, with no bit reservoir and no variable block lengths; with two or more padded superframes the encoder is named with high confidence, with one with medium. Where the walk of a version 1 stereo frame stopped at Microsoft's coefficient limit (ffmpeg's wmav1 encoder writes coefficients past it), the bits after the frame are the encoder's unread coefficients, so the padding is taken from the end of the superframe: at least its last 4 bytes must be 'N', where otherwise every byte after the frame must be.
-- Microsoft's encoders: version 2, a Samples Per Block of 17 frames, the bit reservoir and variable block lengths name "Microsoft's Windows Media Audio encoder" with medium confidence.
+- Microsoft's encoders: version 2, a Samples per Block of 17 frames, the bit reservoir and variable block lengths name "Microsoft's Windows Media Audio encoder" with medium confidence.
 
 ### Decoding (versions 1 and 2)
 
@@ -178,7 +178,7 @@ What is reported:
 - **Statistics:** "Subframes with an Upper Band Layer", "Upper Band Layer Bands" by kind, "Upper Band Layer End" (highest and lowest, Hz).
 - **Series:** "Subframes with an Upper Band Layer", a category series with a frame as its unit, concept `codedBandwidth`. "Coded Bandwidth" stays that of the coefficients.
 
-Not covered: what the postprocessing transform and the dynamic range gain carry (the gain is a raw integer with no source that maps it to dB, so it has no "DRC Gain" series, only the statistic "Frames With Dynamic Range Gain"; they are read and not used); extended header bits in another form (the public `v3c` files, header values Microsoft's encoder was not seen to write); a frame that spans three packets (it is read in the middle one and fails); frames larger than the 32,768 bytes a decoder buffers.
+Not covered: what the postprocessing transform and the dynamic range gain carry (the gain is a raw integer with no source that maps it to dB, so it has no "DRC Gain" series, only the statistic "Frames with Dynamic Range Gain"; they are read and not used); extended header bits in another form (the public `v3c` files, header values Microsoft's encoder was not seen to write); a frame that spans three packets (it is read in the middle one and fails); frames larger than the 32,768 bytes a decoder buffers.
 
 ### Decoding (Professional)
 

@@ -100,7 +100,7 @@
                   "length": 30562
                 },
                 {
-                  "name": "Bits Per Sample",
+                  "name": "Bits per Sample",
                   "value": 16,
                   "unit": "bits",
                   "offset": 0,
@@ -349,7 +349,7 @@
                       "length": 4,
                       "children": [
                         {
-                          "name": "Bytes Per Sample",
+                          "name": "Bytes per Sample",
                           "value": 2,
                           "unit": "bytes",
                           "offset": 24,
@@ -767,7 +767,7 @@
                               "length": 2
                             },
                             {
-                              "name": "Bits Per Sample",
+                              "name": "Bits per Sample",
                               "value": 16,
                               "unit": "bits",
                               "offset": 74,
@@ -2018,7 +2018,7 @@
       {
         "severity": "Info",
         "code": "wavpack.sample-rate-missing",
-        "message": "The first audio block at 0x0 gives no sample rate in its flags (index 15) and holds no sample rate sub-block with a rate above 0; libwavpack then takes 44100 Hz.",
+        "message": "The first audio block at 0x0 gives no sample rate in its flags (index 15) and holds no sample rate sub-block with a rate above 0; libwavpack then takes 44,100 Hz.",
         "offset": 24,
         "length": 4,
         "path": [

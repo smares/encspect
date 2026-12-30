@@ -1,3 +1,4 @@
+using Encspect.Core;
 namespace Encspect.Formats.Wma;
 
 // The names of the frame types and the codebooks, as nodes and statistics show them.
@@ -11,7 +12,7 @@ internal static class VoiceNames
     public static string Frame(int type)
     {
         byte[] d = VoiceTables.FrameDescriptors[type];
-        string blocks = d[0] == 1 ? "1 block" : $"{d[0]} blocks";
+        string blocks = d[0] == 1 ? "1 block" : $"{Counts.Number(d[0])} blocks";
         string name = $"{FixedCodebooks[d[3]]}, {blocks}, {AdaptiveCodebooks[d[2]]}";
         if (d[3] == 3)
         {

@@ -7608,7 +7608,7 @@
       {
         "severity": "Warning",
         "code": "aac.max-sfb-too-large",
-        "message": "The ICS Info at 0x24B gives max_sfb 60, more than the 49 scalefactor bands of its window at 44100 Hz; the rest of its raw data block is not read.",
+        "message": "The ICS Info at 0x24B gives max_sfb 60, more than the 49 scalefactor bands of its window at 44,100 Hz; the rest of its raw data block is not read.",
         "offset": 587,
         "length": 2,
         "path": [
@@ -7640,7 +7640,7 @@
       {
         "severity": "Warning",
         "code": "aac.escape-too-long",
-        "message": "The Channel at 0x413 holds an escape sequence of more than 8 leading ones, for a value above 8191; the rest of its raw data block is not read.",
+        "message": "The Channel at 0x413 holds an escape sequence of more than 8 leading ones, for a value above 8,191; the rest of its raw data block is not read.",
         "offset": 1043,
         "length": 9,
         "path": [

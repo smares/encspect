@@ -128,10 +128,10 @@ public class MonkeysAudioFixtureTests
             long Integer(string field) => headerNode.Children.Single(c => c.Name == field).Value!.AsInteger()!.Value;
             Assert.Equal(header.GetProperty("level").GetInt64(), Convert.ToInt64(headerNode.Children.Single(c => c.Name == "Compression Level").Value!.ToString().Split('(', ')')[1], CultureInfo.InvariantCulture));
             Assert.Equal(header.GetProperty("flags").GetInt64(), headerNode.Children.Single(c => c.Name == "Format Flags").Value!.AsInteger());
-            Assert.Equal(header.GetProperty("blocks_per_frame").GetInt64(), Integer("Blocks Per Frame"));
+            Assert.Equal(header.GetProperty("blocks_per_frame").GetInt64(), Integer("Blocks per Frame"));
             Assert.Equal(header.GetProperty("final_frame_blocks").GetInt64(), Integer("Final Frame Blocks"));
             Assert.Equal(header.GetProperty("total_frames").GetInt64(), Integer("Total Frames"));
-            Assert.Equal(header.GetProperty("bits_per_sample").GetInt64(), Integer("Bits Per Sample"));
+            Assert.Equal(header.GetProperty("bits_per_sample").GetInt64(), Integer("Bits per Sample"));
             Assert.Equal(header.GetProperty("channels").GetInt64(), Integer("Channels"));
             Assert.Equal(header.GetProperty("sample_rate").GetInt64(), Integer("Sample Rate"));
         }
@@ -200,7 +200,7 @@ public class MonkeysAudioFixtureTests
         {
             string code = item.GetProperty("code").GetString()!;
             string contains = item.TryGetProperty("contains", out JsonElement text) ? text.GetString()! : string.Empty;
-            Finding? match = remaining.FirstOrDefault(f => f.Code == code && f.Message.Contains(contains, StringComparison.Ordinal));
+            Finding? match = remaining.FirstOrDefault(f => f.Code == code && Fixtures.Plain(f.Message).Contains(Fixtures.Plain(contains), StringComparison.Ordinal));
             Assert.True(match is not null, $"Missing finding {code} containing \"{contains}\". Findings: {string.Join("; ", findings.Select(f => $"{f.Code}: {f.Message}"))}");
             remaining.Remove(match);
         }

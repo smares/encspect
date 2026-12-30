@@ -35,7 +35,7 @@ public class MpegAncillaryStreamTests
         Assert.Equal("mp3PRO", enhancement.Value?.ToString());
         Assert.Equal(0, enhancement.Offset - Region(report).Offset);
         Assert.Equal(12 * 208, enhancement.Length);
-        Assert.Equal($"{12 * Mpeg2Data - 12 * 100} bytes", Fixtures.Resolve(enhancement, "Ancillary Data").Single().Value?.ToString());
+        Assert.Equal($"{12 * Mpeg2Data - 12 * 100} bytes", Fixtures.Plain(Fixtures.Resolve(enhancement, "Ancillary Data").Single().Value?.ToString()));
         Assert.Single(report.Findings, f => f.Code == "mpeg-audio.mp3pro");
     }
 
@@ -50,9 +50,9 @@ public class MpegAncillaryStreamTests
 
         Node[] blocks = [.. Region(report).Children.Where(c => c.Name == "Original File Length")];
         Assert.Equal(2, blocks.Length);
-        Assert.Equal(["1500 samples", "1201 samples"], blocks.Select(b => Fixtures.Resolve(b, "Delay").Single().Value?.ToString()));
-        Assert.Equal(["12000 samples", "12000 samples"], blocks.Select(b => b.Value?.ToString()));
-        Assert.Equal(["44100 Hz", "44100 Hz"], blocks.Select(b => Fixtures.Resolve(b, "Sample Rate").Single().Value?.ToString()));
+        Assert.Equal(["1500 samples", "1201 samples"], blocks.Select(b => Fixtures.Plain(Fixtures.Resolve(b, "Delay").Single().Value?.ToString())));
+        Assert.Equal(["12000 samples", "12000 samples"], blocks.Select(b => Fixtures.Plain(b.Value?.ToString())));
+        Assert.Equal(["44100 Hz", "44100 Hz"], blocks.Select(b => Fixtures.Plain(Fixtures.Resolve(b, "Sample Rate").Single().Value?.ToString())));
     }
 
     [Fact]
@@ -118,7 +118,7 @@ public class MpegAncillaryStreamTests
     private static Node Region(Report report) => Assert.Single(report.Root.Children, c => c.Name == "MPEG Audio");
 
     private static long Ancillary(Report report) =>
-        long.Parse(Fixtures.Resolve(Region(report), "Statistics/Ancillary Data").Single().Value!.ToString()!.Split(' ')[0], System.Globalization.CultureInfo.InvariantCulture);
+        long.Parse(Fixtures.Plain(Fixtures.Resolve(Region(report), "Statistics/Ancillary Data").Single().Value!.ToString()!).Split(' ')[0], System.Globalization.CultureInfo.InvariantCulture);
 
     private static byte[] Mpeg1Frames(int count, byte[] segment, int firstOnly = 0) =>
         [.. Enumerable.Range(0, count).SelectMany(i => Mpeg1Frame(100, segment, firstOnly > 0 && i > 0 ? 2 : 1))];

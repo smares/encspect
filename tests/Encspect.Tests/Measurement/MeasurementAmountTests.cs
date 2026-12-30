@@ -41,8 +41,8 @@ public class MeasurementAmountTests
 
         string line = MeasurementText.Lines(measurements, false)[0].Text;
 
-        Assert.Contains("34048 samples (0.7 s, 34.0 %) withheld (", line, StringComparison.Ordinal);
-        Assert.Contains("15616 ", line, StringComparison.Ordinal);
+        Assert.Contains("34,048 samples (0.7 s, 34.0 %) withheld (", line, StringComparison.Ordinal);
+        Assert.Contains("15,616 ", line, StringComparison.Ordinal);
     }
 
     [Fact]
@@ -50,7 +50,7 @@ public class MeasurementAmountTests
     {
         NodeValue value = NodeValue.Integer(1_152, "samples", "sample").WithNote("less than 0.1 s, 1.3 %");
 
-        Assert.Equal("1152 samples (less than 0.1 s, 1.3 %)", value.ToString());
+        Assert.Equal("1,152 samples (less than 0.1 s, 1.3 %)", value.ToString());
         Assert.Equal($"{value}", value.ToString());
         Assert.Equal(1_152, value.AsInteger());
     }

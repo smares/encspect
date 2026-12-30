@@ -153,7 +153,7 @@ public sealed class WmaProParser : ICodecParser
         if (reader.Skipped > 0)
         {
             findings.AddNow(Severity.Info, "wma.records-limit",
-                $"The stream has more than {PacketLimit} media objects; the {reader.Skipped} after them are not read, so the statistics and the series cover the first {PacketLimit}.", parent);
+                $"The stream has more than {Counts.Number(PacketLimit)} media objects; the {Counts.Number(reader.Skipped)} after them are not read, so the statistics and the series cover the first {Counts.Number(PacketLimit)}.", parent);
         }
 
         if (reader.UnfinishedBits > 0 && reader.ValidFrames > 0)
@@ -280,12 +280,12 @@ internal static class CodecData
         if (isLossless)
         {
             // Lossless uses the low byte of the field as its sample size; the high byte is not read.
-            holder.Add("Bits Per Sample Low Byte", offset, 1, NodeValue.Integer(bytes[0], "bits"), LosslessExplain.SampleSize, topic);
-            holder.Add("Bits Per Sample High Byte", offset + 1, 1, NodeValue.Hex(bytes[1], 2), LosslessExplain.SampleSizeHighByte);
+            holder.Add("Bits per Sample Low Byte", offset, 1, NodeValue.Integer(bytes[0], "bits"), LosslessExplain.SampleSize, topic);
+            holder.Add("Bits per Sample High Byte", offset + 1, 1, NodeValue.Hex(bytes[1], 2), LosslessExplain.SampleSizeHighByte);
         }
         else
         {
-            holder.Add("Bits Per Sample", offset, 2, NodeValue.Integer(BinaryPrimitives.ReadUInt16LittleEndian(bytes), "bits"), ProExplain.SampleSize, topic);
+            holder.Add("Bits per Sample", offset, 2, NodeValue.Integer(BinaryPrimitives.ReadUInt16LittleEndian(bytes), "bits"), ProExplain.SampleSize, topic);
         }
 
         holder.Add("Channel Mask", offset + 2, 4, NodeValue.Hex(BinaryPrimitives.ReadUInt32LittleEndian(bytes[2..]), 8), ProExplain.ChannelMask, Topics.ChannelLayouts);
@@ -302,11 +302,11 @@ internal static class CodecData
         Bit(flags, at, 0, 1, NodeValue.Integer(value & 1), "Unread Flag", ProExplain.UnreadFlag, topic);
         Bit(flags, at, 1, 2, NodeValue.Integer((value >> 1) & 3), "Frame Length Adjustment", ProExplain.FrameLengthAdjustment, topic);
         Bit(flags, at, 3, 3, NodeValue.Integer((value >> 3) & 7), "Subframe Count Code", ProExplain.SubframeCountCode, topic);
-        Bit(flags, at, 6, 1, NodeValue.Boolean((value & 0x40) != 0), "Has Length Prefix", ProExplain.HasLengthPrefix, topic);
-        Bit(flags, at, 7, 1, NodeValue.Boolean((value & 0x80) != 0), "Uses Dynamic Range Compression", ProExplain.UsesDynamicRange, topic);
+        Bit(flags, at, 6, 1, NodeValue.Boolean((value & 0x40) != 0), "HasLengthPrefix", ProExplain.HasLengthPrefix, topic);
+        Bit(flags, at, 7, 1, NodeValue.Boolean((value & 0x80) != 0), "UsesDynamicRangeCompression", ProExplain.UsesDynamicRange, topic);
         if (isLossless)
         {
-            Bit(flags, at, 8, 1, NodeValue.Boolean((value & 0x100) != 0), "Has LPC Flags", LosslessExplain.HasLpcFlags, topic);
+            Bit(flags, at, 8, 1, NodeValue.Boolean((value & 0x100) != 0), "HasLpcFlags", LosslessExplain.HasLpcFlags, topic);
             Bit(flags, at, 9, 7, NodeValue.Hex((uint)(value >> 9), 2), "Other Flags", ProExplain.OtherFlags, topic);
         }
         else

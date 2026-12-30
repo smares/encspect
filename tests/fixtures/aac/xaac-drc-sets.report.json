@@ -134,7 +134,7 @@
                     },
                     {
                       "name": "Duration",
-                      "value": "94208 (1.963 s)",
+                      "value": "94,208 (1.963 s)",
                       "offset": 56,
                       "length": 4
                     },
@@ -243,7 +243,7 @@
                         },
                         {
                           "name": "Duration",
-                          "value": "94208 (1.963 s)",
+                          "value": "94,208 (1.963 s)",
                           "offset": 176,
                           "length": 4
                         },
@@ -357,7 +357,7 @@
                             },
                             {
                               "name": "Duration",
-                              "value": "94208 (1.963 s)",
+                              "value": "94,208 (1.963 s)",
                               "offset": 272,
                               "length": 4
                             },
@@ -886,7 +886,7 @@
                                                             },
                                                             {
                                                               "name": "UsacConfig",
-                                                              "value": "48000 Hz, 1024 samples per frame",
+                                                              "value": "48,000 Hz, 1,024 samples per frame",
                                                               "offset": 490,
                                                               "length": 67,
                                                               "bitOffset": 3,
@@ -903,7 +903,7 @@
                                                                 },
                                                                 {
                                                                   "name": "Core SBR Frame Length Index",
-                                                                  "value": "1 (1024 samples, no SBR)",
+                                                                  "value": "1 (1,024 samples, no SBR)",
                                                                   "offset": 491,
                                                                   "length": 1,
                                                                   "bitOffset": 0,
@@ -2257,7 +2257,7 @@
                                 },
                                 {
                                   "name": "stts",
-                                  "value": "92 samples, 94208 (1.963 s)",
+                                  "value": "92 samples, 94,208 (1.963 s)",
                                   "offset": 563,
                                   "length": 24,
                                   "children": [
@@ -2294,7 +2294,7 @@
                                     },
                                     {
                                       "name": "Entry",
-                                      "value": "92 × 1024",
+                                      "value": "92 × 1,024",
                                       "offset": 579,
                                       "length": 8,
                                       "children": [
@@ -2364,7 +2364,7 @@
                                           "length": 4
                                         },
                                         {
-                                          "name": "Samples Per Chunk",
+                                          "name": "Samples per Chunk",
                                           "value": 92,
                                           "offset": 607,
                                           "length": 4
@@ -3340,7 +3340,7 @@
                                 },
                                 {
                                   "name": "DRC",
-                                  "value": "92 payloads, 6389 bytes",
+                                  "value": "92 payloads, 6,389 bytes",
                                   "offset": 1031,
                                   "length": 17346
                                 }
@@ -3723,7 +3723,7 @@
                               ]
                             },
                             {
-                              "name": "Units With DRC Gain",
+                              "name": "Units with DRC Gain",
                               "value": 92,
                               "unit": "access units",
                               "offset": 1031,
@@ -3803,7 +3803,7 @@
                                     },
                                     {
                                       "name": "Pre-Roll Configuration",
-                                      "value": "48000 Hz, 4 elements",
+                                      "value": "48,000 Hz, 4 elements",
                                       "offset": 1036,
                                       "length": 68,
                                       "bitOffset": 3,

@@ -140,7 +140,7 @@
                     },
                     {
                       "name": "Duration",
-                      "value": "25600 (1.161 s)",
+                      "value": "25,600 (1.161 s)",
                       "offset": 60,
                       "length": 4
                     },
@@ -249,7 +249,7 @@
                         },
                         {
                           "name": "Duration",
-                          "value": "25600 (1.161 s)",
+                          "value": "25,600 (1.161 s)",
                           "offset": 180,
                           "length": 4
                         },
@@ -363,7 +363,7 @@
                             },
                             {
                               "name": "Duration",
-                              "value": "25600 (1.161 s)",
+                              "value": "25,600 (1.161 s)",
                               "offset": 276,
                               "length": 4
                             },
@@ -1056,7 +1056,7 @@
                                 },
                                 {
                                   "name": "stts",
-                                  "value": "25 samples, 25600 (1.161 s)",
+                                  "value": "25 samples, 25,600 (1.161 s)",
                                   "offset": 509,
                                   "length": 24,
                                   "children": [
@@ -1093,7 +1093,7 @@
                                     },
                                     {
                                       "name": "Entry",
-                                      "value": "25 × 1024",
+                                      "value": "25 × 1,024",
                                       "offset": 525,
                                       "length": 8,
                                       "children": [
@@ -1163,7 +1163,7 @@
                                           "length": 4
                                         },
                                         {
-                                          "name": "Samples Per Chunk",
+                                          "name": "Samples per Chunk",
                                           "value": 11,
                                           "offset": 553,
                                           "length": 4
@@ -1189,7 +1189,7 @@
                                           "length": 4
                                         },
                                         {
-                                          "name": "Samples Per Chunk",
+                                          "name": "Samples per Chunk",
                                           "value": 3,
                                           "offset": 565,
                                           "length": 4
@@ -2502,7 +2502,7 @@
                                 },
                                 {
                                   "name": "SBR Data Rate",
-                                  "value": "4272 bit/s (12.9% of the stream's bits)",
+                                  "value": "4,272 bit/s (12.9% of the stream's bits)",
                                   "offset": 4096,
                                   "length": 4802
                                 },
@@ -2638,13 +2638,13 @@
                                 },
                                 {
                                   "name": "Start Frequency",
-                                  "value": "13 (QMF band 25, about 8613 Hz)",
+                                  "value": "13 (QMF band 25, about 8,613 Hz)",
                                   "offset": 4096,
                                   "length": 4802
                                 },
                                 {
                                   "name": "Stop Frequency",
-                                  "value": "11 (QMF band 55, about 18949 Hz)",
+                                  "value": "11 (QMF band 55, about 18,949 Hz)",
                                   "offset": 4096,
                                   "length": 4802
                                 },
@@ -2662,7 +2662,7 @@
                                 },
                                 {
                                   "name": "Replicated Range",
-                                  "value": "8613 to 18949 Hz",
+                                  "value": "8,613 to 18,949 Hz",
                                   "offset": 4096,
                                   "length": 4802,
                                   "children": [

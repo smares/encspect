@@ -39,7 +39,7 @@
             },
             {
               "name": "Format Chunk",
-              "value": "PCM, 2 channels, 44100 Hz, 16 bits",
+              "value": "PCM, 2 channels, 44,100 Hz, 16 bits",
               "offset": 12,
               "length": 24,
               "children": [
@@ -70,14 +70,14 @@
                   "length": 2
                 },
                 {
-                  "name": "Samples Per Second",
+                  "name": "Samples per Second",
                   "value": 44100,
                   "unit": "Hz",
                   "offset": 24,
                   "length": 4
                 },
                 {
-                  "name": "Average Bytes Per Second",
+                  "name": "Average Bytes per Second",
                   "value": 176400,
                   "unit": "bytes/s",
                   "offset": 28,
@@ -91,7 +91,7 @@
                   "length": 2
                 },
                 {
-                  "name": "Bits Per Sample",
+                  "name": "Bits per Sample",
                   "value": 16,
                   "unit": "bits",
                   "offset": 34,
@@ -531,7 +531,7 @@
                           "length": 14238
                         },
                         {
-                          "name": "Frames With Compression Gain",
+                          "name": "Frames with Compression Gain",
                           "value": 0,
                           "unit": "frames",
                           "offset": 86,
@@ -559,28 +559,28 @@
                           "length": 14238
                         },
                         {
-                          "name": "Blocks With Block Switching",
+                          "name": "Blocks with Block Switching",
                           "value": 0,
                           "unit": "blocks",
                           "offset": 86,
                           "length": 14238
                         },
                         {
-                          "name": "Blocks With Dynamic Range Gain",
+                          "name": "Blocks with Dynamic Range Gain",
                           "value": 0,
                           "unit": "blocks",
                           "offset": 86,
                           "length": 14238
                         },
                         {
-                          "name": "Blocks With Coupling",
+                          "name": "Blocks with Coupling",
                           "value": 18,
                           "unit": "blocks",
                           "offset": 86,
                           "length": 14238
                         },
                         {
-                          "name": "Blocks With Delta Bit Allocation",
+                          "name": "Blocks with Delta Bit Allocation",
                           "value": 0,
                           "unit": "blocks",
                           "offset": 86,
@@ -710,7 +710,7 @@
                             },
                             {
                               "name": "Frame Size Code",
-                              "value": "30 (448 kbps, 1950 bytes)",
+                              "value": "30 (448 kbps, 1,950 bytes)",
                               "offset": 90,
                               "length": 1,
                               "bitOffset": 2,
@@ -3432,7 +3432,7 @@
                             },
                             {
                               "name": "Frame Size Code",
-                              "value": "31 (448 kbps, 1952 bytes)",
+                              "value": "31 (448 kbps, 1,952 bytes)",
                               "offset": 6234,
                               "length": 1,
                               "bitOffset": 2,
@@ -5847,7 +5847,7 @@
                             },
                             {
                               "name": "Frame Size Code",
-                              "value": "30 (448 kbps, 1950 bytes)",
+                              "value": "30 (448 kbps, 1,950 bytes)",
                               "offset": 12378,
                               "length": 1,
                               "bitOffset": 2,
@@ -8671,7 +8671,7 @@
         ],
         "categorySeries": [
           {
-            "name": "Blocks With Block Switching",
+            "name": "Blocks with Block Switching",
             "concept": "blockSwitching",
             "valueLabel": "block",
             "valuesPerUnit": 6,
@@ -8698,7 +8698,7 @@
             ]
           },
           {
-            "name": "Blocks With Coupling",
+            "name": "Blocks with Coupling",
             "concept": "stereoCoding",
             "valueLabel": "block",
             "valuesPerUnit": 6,
@@ -8731,7 +8731,7 @@
       {
         "severity": "Info",
         "code": "wav.iec61937-in-pcm",
-        "message": "The data holds 3 data-bursts of IEC 61937 with AC-3 frames, as S/PDIF passthrough writes them, not samples; the fmt chunk describes the carrier (16 bits, 2 channels at 44100 Hz), and the stream is read as AC-3.",
+        "message": "The data holds 3 data-bursts of IEC 61937 with AC-3 frames, as S/PDIF passthrough writes them, not samples; the fmt chunk describes the carrier (16 bits, 2 channels at 44,100 Hz), and the stream is read as AC-3.",
         "offset": 78,
         "length": 18432,
         "path": [

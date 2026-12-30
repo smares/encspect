@@ -74,7 +74,7 @@ public sealed class WmaLosslessParser : ICodecParser
         if (p.ChannelMask != 0 && p.Channels != p.FormatChannels)
         {
             findings.AddNow(Severity.Info, "wma.lossless-channel-count",
-                $"The channel mask names {Counts.Of(p.Channels, "channel", "channels")} and the WAVEFORMATEX {p.FormatChannels}; the stream is read with the mask's count.", configuration.Parent);
+                $"The channel mask names {Counts.Of(p.Channels, "channel", "channels")} and the WAVEFORMATEX {Counts.Number(p.FormatChannels)}; the stream is read with the mask's count.", configuration.Parent);
         }
 
         Node parent = context.Parent;
@@ -155,13 +155,13 @@ public sealed class WmaLosslessParser : ICodecParser
         if (reader.SkippedFrames > 0)
         {
             findings.AddNow(Severity.Info, "wma.records-limit",
-                $"The stream has more than {FrameLimit} frames; the {reader.SkippedFrames} after them are counted in the figures but not listed, and the series cover the first {FrameLimit}.", parent);
+                $"The stream has more than {Counts.Number(FrameLimit)} frames; the {Counts.Number(reader.SkippedFrames)} after them are counted in the figures but not listed, and the series cover the first {Counts.Number(FrameLimit)}.", parent);
         }
 
         if (reader.Skipped > 0)
         {
             findings.AddNow(Severity.Info, "wma.records-limit",
-                $"The stream has more than {WmaPacketReader.MaxPackets} media objects; the {reader.Skipped} after them are not read, so the statistics and the series cover the first {WmaPacketReader.MaxPackets}.", parent);
+                $"The stream has more than {Counts.Number(WmaPacketReader.MaxPackets)} media objects; the {Counts.Number(reader.Skipped)} after them are not read, so the statistics and the series cover the first {Counts.Number(WmaPacketReader.MaxPackets)}.", parent);
         }
 
         List<Series> series = frameCount > 0 ? LosslessReport.Series(p, reader, stream) : [];

@@ -412,7 +412,7 @@ internal static partial class Sbr
                     int pointer = (int)bits.Read(PointerBits[count]);
                     if (pointer > count + 1)
                     {
-                        return string.Create(CultureInfo.InvariantCulture, $"bs_pointer {pointer} points past the {Counts.Of(count, "envelope", "envelopes")} of the SBR frame");
+                        return string.Create(CultureInfo.InvariantCulture, $"bs_pointer {Counts.Number(pointer)} points past the {Counts.Of(count, "envelope", "envelopes")} of the SBR frame");
                     }
 
                     // bs_freq_res of a FIXVAR frame is sent for the last envelope first (4.4.2.8, sbr_grid).
@@ -446,7 +446,7 @@ internal static partial class Sbr
                     int pointer = (int)bits.Read(PointerBits[count]);
                     if (pointer > count + 1)
                     {
-                        return string.Create(CultureInfo.InvariantCulture, $"bs_pointer {pointer} points past the {Counts.Of(count, "envelope", "envelopes")} of the SBR frame");
+                        return string.Create(CultureInfo.InvariantCulture, $"bs_pointer {Counts.Number(pointer)} points past the {Counts.Of(count, "envelope", "envelopes")} of the SBR frame");
                     }
 
                     transient = pointer is 0 or 1 ? -1 : pointer - 1;
@@ -501,7 +501,7 @@ internal static partial class Sbr
                     int pointer = (int)bits.Read(PointerBits[count]);
                     if (pointer > count + 1)
                     {
-                        return string.Create(CultureInfo.InvariantCulture, $"bs_pointer {pointer} points past the {Counts.Of(count, "envelope", "envelopes")} of the SBR frame");
+                        return string.Create(CultureInfo.InvariantCulture, $"bs_pointer {Counts.Number(pointer)} points past the {Counts.Of(count, "envelope", "envelopes")} of the SBR frame");
                     }
 
                     transient = pointer != 0 ? count + 1 - pointer : -1;

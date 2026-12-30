@@ -218,7 +218,7 @@ internal sealed class State
             {
                 case WalkFault.Truncated:
                     Findings.Add(Severity.Warning, "alac.frame-overrun", At(at), count =>
-                        $"The frame at 0x{offset:X} needs more bits than its packet of {Counts.Of(length, "byte", "bytes")} holds: the walk runs out of data {(inElement ? "inside " + place : "after " + place)}, with {read} of the cookie's {Counts.Of(channels, "channel", "channels")} read{(isBeyond ? "; the element follows the stream's channels, which the reference decoder does not read past" : string.Empty)}{More(count, "does the same", "do the same")}.");
+                        $"The frame at 0x{offset:X} needs more bits than its packet of {Counts.Of(length, "byte", "bytes")} holds: the walk runs out of data {(inElement ? "inside " + place : "after " + place)}, with {Counts.Number(read)} of the cookie's {Counts.Of(channels, "channel", "channels")} read{(isBeyond ? "; the element follows the stream's channels, which the reference decoder does not read past" : string.Empty)}{More(count, "does the same", "do the same")}.");
                     break;
                 case WalkFault.UnknownElement:
                     Findings.Add(Severity.Warning, "alac.element-unknown", At(at), count =>
@@ -254,7 +254,7 @@ internal sealed class State
         {
             int walked = w.Walked;
             Findings.Add(Severity.Warning, "alac.frame-underrun", () => isRecorded ? Nodes.FrameChild(records, (int)listed, "Trailing Data") : stream, count =>
-                $"The frame at 0x{offset:X} ends after {Counts.Of(walked, "byte", "bytes")}, but its packet holds {length}; {Counts.Of(length - walked, "byte", "bytes")} follow the end tag{More(count, "does the same", "do the same")}.");
+                $"The frame at 0x{offset:X} ends after {Counts.Of(walked, "byte", "bytes")}, but its packet holds {Counts.Number(length)}; {Counts.Of(length - walked, "byte", "bytes")} follow the end tag{More(count, "does the same", "do the same")}.");
         }
 
         if (w.ExceedingElement >= 0)
@@ -287,7 +287,7 @@ internal sealed class State
             int element = w.DifferingElement;
             long first = w.FirstSamples;
             Findings.Add(Severity.Warning, "alac.element-samples-differ", At(element), count =>
-                $"Element {element + 1} of the frame at 0x{offset:X} has a sample count that differs from the first element's {first}; the frame has one count{More(count, "does the same", "do the same")}.");
+                $"Element {element + 1} of the frame at 0x{offset:X} has a sample count that differs from the first element's {Counts.Number(first)}; the frame has one count{More(count, "does the same", "do the same")}.");
         }
 
         if (w.LongElement >= 0)
@@ -297,7 +297,7 @@ internal sealed class State
             long frameLength = cookie.FrameLength;
             string counted = cookie.IsFrameLengthValid ? " The frame is counted with the frame length." : "";
             Findings.Add(Severity.Warning, "alac.partial-frame-too-long", At(element), count =>
-                $"Element {element + 1} of the frame at 0x{offset:X} states {Counts.Of(samples, "sample", "samples")}, more than the frame length of {frameLength} in the cookie, which the reference decoder's buffers hold{More(count, "does the same", "do the same")}.{counted}");
+                $"Element {element + 1} of the frame at 0x{offset:X} states {Counts.Of(samples, "sample", "samples")}, more than the frame length of {Counts.Number(frameLength)} in the cookie, which the reference decoder's buffers hold{More(count, "does the same", "do the same")}.{counted}");
         }
     }
 }

@@ -358,7 +358,7 @@
                     },
                     {
                       "name": "Codebook 13",
-                      "value": "5290 bands (86.0%)",
+                      "value": "5,290 bands (86.0%)",
                       "offset": 0,
                       "length": 7906
                     },
@@ -636,7 +636,7 @@
                     },
                     {
                       "name": "SBR Data Rate",
-                      "value": "2022 bit/s (5.0% of the stream's bits)",
+                      "value": "2,022 bit/s (5.0% of the stream's bits)",
                       "offset": 0,
                       "length": 7906
                     },
@@ -670,13 +670,13 @@
                     },
                     {
                       "name": "Start Frequency",
-                      "value": "15 (QMF band 32, about 11025 Hz)",
+                      "value": "15 (QMF band 32, about 11,025 Hz)",
                       "offset": 0,
                       "length": 7906
                     },
                     {
                       "name": "Stop Frequency",
-                      "value": "10 (QMF band 51, about 17571 Hz)",
+                      "value": "10 (QMF band 51, about 17,571 Hz)",
                       "offset": 0,
                       "length": 7906
                     },
@@ -694,7 +694,7 @@
                     },
                     {
                       "name": "Replicated Range",
-                      "value": "11025 to 17571 Hz",
+                      "value": "11,025 to 17,571 Hz",
                       "offset": 0,
                       "length": 7906,
                       "children": [
@@ -50884,7 +50884,7 @@
       {
         "severity": "Info",
         "code": "aac.implicit-sbr",
-        "message": "ADTS cannot signal SBR or PS explicitly, but 34 of 34 raw data blocks hold SBR data: the stream is HE-AAC, signaled only implicitly, with an output rate of 44100 Hz. Decoders without SBR play the AAC LC core at 22050 Hz.",
+        "message": "ADTS cannot signal SBR or PS explicitly, but 34 of 34 raw data blocks hold SBR data: the stream is HE-AAC, signaled only implicitly, with an output rate of 44,100 Hz. Decoders without SBR play the AAC LC core at 22,050 Hz.",
         "offset": 0,
         "length": 226,
         "path": [

@@ -134,7 +134,7 @@
                     },
                     {
                       "name": "Duration",
-                      "value": "141312 (2.944 s)",
+                      "value": "141,312 (2.944 s)",
                       "offset": 56,
                       "length": 4
                     },
@@ -243,7 +243,7 @@
                         },
                         {
                           "name": "Duration",
-                          "value": "141312 (2.944 s)",
+                          "value": "141,312 (2.944 s)",
                           "offset": 176,
                           "length": 4
                         },
@@ -357,7 +357,7 @@
                             },
                             {
                               "name": "Duration",
-                              "value": "141312 (2.944 s)",
+                              "value": "141,312 (2.944 s)",
                               "offset": 272,
                               "length": 4
                             },
@@ -886,7 +886,7 @@
                                                             },
                                                             {
                                                               "name": "UsacConfig",
-                                                              "value": "48000 Hz, 2048 samples per frame",
+                                                              "value": "48,000 Hz, 2,048 samples per frame",
                                                               "offset": 490,
                                                               "length": 21,
                                                               "bitOffset": 3,
@@ -903,7 +903,7 @@
                                                                 },
                                                                 {
                                                                   "name": "Core SBR Frame Length Index",
-                                                                  "value": "3 (1024 core samples, 2:1 SBR, 2048 output samples)",
+                                                                  "value": "3 (1,024 core samples, 2:1 SBR, 2,048 output samples)",
                                                                   "offset": 491,
                                                                   "length": 1,
                                                                   "bitOffset": 0,
@@ -1385,7 +1385,7 @@
                                 },
                                 {
                                   "name": "stts",
-                                  "value": "69 samples, 141312 (2.944 s)",
+                                  "value": "69 samples, 141,312 (2.944 s)",
                                   "offset": 517,
                                   "length": 24,
                                   "children": [
@@ -1422,7 +1422,7 @@
                                     },
                                     {
                                       "name": "Entry",
-                                      "value": "69 × 2048",
+                                      "value": "69 × 2,048",
                                       "offset": 533,
                                       "length": 8,
                                       "children": [
@@ -1492,7 +1492,7 @@
                                           "length": 4
                                         },
                                         {
-                                          "name": "Samples Per Chunk",
+                                          "name": "Samples per Chunk",
                                           "value": 69,
                                           "offset": 561,
                                           "length": 4
@@ -2301,13 +2301,13 @@
                               "children": [
                                 {
                                   "name": "fill",
-                                  "value": "69 payloads, 10935 bytes",
+                                  "value": "69 payloads, 10,935 bytes",
                                   "offset": 893,
                                   "length": 37434
                                 },
                                 {
                                   "name": "audio pre-roll",
-                                  "value": "69 payloads, 2113 bytes",
+                                  "value": "69 payloads, 2,113 bytes",
                                   "offset": 893,
                                   "length": 37434
                                 }
@@ -2925,7 +2925,7 @@
                                 },
                                 {
                                   "name": "SBR Data Rate",
-                                  "value": "2983 bit/s (2.9% of the stream's bits)",
+                                  "value": "2,983 bit/s (2.9% of the stream's bits)",
                                   "offset": 893,
                                   "length": 37434
                                 },
@@ -2995,7 +2995,7 @@
                                 },
                                 {
                                   "name": "Replicated Range",
-                                  "value": "11625 to 22125 Hz",
+                                  "value": "11,625 to 22,125 Hz",
                                   "offset": 893,
                                   "length": 37434,
                                   "children": [
@@ -3099,7 +3099,7 @@
                         {
                           "name": "Access Unit",
                           "kind": "Frame",
-                          "value": "1565 bytes, EXT, CPE, EXT, independent",
+                          "value": "1,565 bytes, EXT, CPE, EXT, independent",
                           "offset": 893,
                           "length": 1565,
                           "children": [
@@ -3162,7 +3162,7 @@
                                     },
                                     {
                                       "name": "Pre-Roll Configuration",
-                                      "value": "48000 Hz, 3 elements",
+                                      "value": "48,000 Hz, 3 elements",
                                       "offset": 897,
                                       "length": 21,
                                       "bitOffset": 3,
@@ -4119,7 +4119,7 @@
                                     },
                                     {
                                       "name": "TCX Frame",
-                                      "value": "1024 lines",
+                                      "value": "1,024 lines",
                                       "offset": 1961,
                                       "length": 134,
                                       "children": [
@@ -4218,7 +4218,7 @@
                                     },
                                     {
                                       "name": "TCX Frame",
-                                      "value": "1024 lines",
+                                      "value": "1,024 lines",
                                       "offset": 2111,
                                       "length": 133,
                                       "bitOffset": 5,
@@ -4661,7 +4661,7 @@
                                     },
                                     {
                                       "name": "TCX Frame",
-                                      "value": "1024 lines",
+                                      "value": "1,024 lines",
                                       "offset": 2595,
                                       "length": 136,
                                       "bitOffset": 7,
@@ -6523,7 +6523,7 @@
                                     },
                                     {
                                       "name": "TCX Frame",
-                                      "value": "1024 lines",
+                                      "value": "1,024 lines",
                                       "offset": 5019,
                                       "length": 137,
                                       "bitOffset": 7,
@@ -6623,7 +6623,7 @@
                                     },
                                     {
                                       "name": "TCX Frame",
-                                      "value": "1024 lines",
+                                      "value": "1,024 lines",
                                       "offset": 5161,
                                       "length": 135,
                                       "bitOffset": 3,
@@ -9437,7 +9437,7 @@
                                     },
                                     {
                                       "name": "TCX Frame",
-                                      "value": "1024 lines",
+                                      "value": "1,024 lines",
                                       "offset": 8603,
                                       "length": 131,
                                       "bitOffset": 7,
@@ -10346,7 +10346,7 @@
                                     },
                                     {
                                       "name": "TCX Frame",
-                                      "value": "1024 lines",
+                                      "value": "1,024 lines",
                                       "offset": 9627,
                                       "length": 137,
                                       "bitOffset": 7,
@@ -11145,7 +11145,7 @@
                                     },
                                     {
                                       "name": "TCX Frame",
-                                      "value": "1024 lines",
+                                      "value": "1,024 lines",
                                       "offset": 10670,
                                       "length": 132,
                                       "bitOffset": 6,
@@ -11256,7 +11256,7 @@
                                     },
                                     {
                                       "name": "TCX Frame",
-                                      "value": "1024 lines",
+                                      "value": "1,024 lines",
                                       "offset": 10817,
                                       "length": 131,
                                       "bitOffset": 5,
@@ -11654,7 +11654,7 @@
                                     },
                                     {
                                       "name": "TCX Frame",
-                                      "value": "1024 lines",
+                                      "value": "1,024 lines",
                                       "offset": 11336,
                                       "length": 134,
                                       "bitOffset": 2,
@@ -14267,7 +14267,7 @@
                                     },
                                     {
                                       "name": "TCX Frame",
-                                      "value": "1024 lines",
+                                      "value": "1,024 lines",
                                       "offset": 14235,
                                       "length": 138,
                                       "bitOffset": 7,
@@ -14369,7 +14369,7 @@
                                     },
                                     {
                                       "name": "TCX Frame",
-                                      "value": "1024 lines",
+                                      "value": "1,024 lines",
                                       "offset": 14377,
                                       "length": 137,
                                       "bitOffset": 6,
@@ -15047,7 +15047,7 @@
                                     },
                                     {
                                       "name": "TCX Frame",
-                                      "value": "1024 lines",
+                                      "value": "1,024 lines",
                                       "offset": 15259,
                                       "length": 135,
                                       "bitOffset": 7,
@@ -15478,7 +15478,7 @@
                                     },
                                     {
                                       "name": "TCX Frame",
-                                      "value": "1024 lines",
+                                      "value": "1,024 lines",
                                       "offset": 15771,
                                       "length": 134,
                                       "bitOffset": 7,
@@ -15884,7 +15884,7 @@
                                     },
                                     {
                                       "name": "TCX Frame",
-                                      "value": "1024 lines",
+                                      "value": "1,024 lines",
                                       "offset": 16283,
                                       "length": 128,
                                       "bitOffset": 7,
@@ -15986,7 +15986,7 @@
                                     },
                                     {
                                       "name": "TCX Frame",
-                                      "value": "1024 lines",
+                                      "value": "1,024 lines",
                                       "offset": 16416,
                                       "length": 129,
                                       "bitOffset": 1,
@@ -16220,7 +16220,7 @@
                                     },
                                     {
                                       "name": "TCX Frame",
-                                      "value": "1024 lines",
+                                      "value": "1,024 lines",
                                       "offset": 16795,
                                       "length": 136,
                                       "bitOffset": 7,
@@ -16322,7 +16322,7 @@
                                     },
                                     {
                                       "name": "TCX Frame",
-                                      "value": "1024 lines",
+                                      "value": "1,024 lines",
                                       "offset": 16936,
                                       "length": 132,
                                       "bitOffset": 1,
@@ -18959,7 +18959,7 @@
                                     },
                                     {
                                       "name": "TCX Frame",
-                                      "value": "1024 lines",
+                                      "value": "1,024 lines",
                                       "offset": 20027,
                                       "length": 138,
                                       "bitOffset": 7,
@@ -19193,7 +19193,7 @@
                                     },
                                     {
                                       "name": "TCX Frame",
-                                      "value": "1024 lines",
+                                      "value": "1,024 lines",
                                       "offset": 20379,
                                       "length": 130,
                                       "bitOffset": 7,
@@ -19295,7 +19295,7 @@
                                     },
                                     {
                                       "name": "TCX Frame",
-                                      "value": "1024 lines",
+                                      "value": "1,024 lines",
                                       "offset": 20514,
                                       "length": 129,
                                       "children": [
@@ -20920,7 +20920,7 @@
                                     },
                                     {
                                       "name": "TCX Frame",
-                                      "value": "1024 lines",
+                                      "value": "1,024 lines",
                                       "offset": 22427,
                                       "length": 133,
                                       "bitOffset": 7,
@@ -21022,7 +21022,7 @@
                                     },
                                     {
                                       "name": "TCX Frame",
-                                      "value": "1024 lines",
+                                      "value": "1,024 lines",
                                       "offset": 22564,
                                       "length": 129,
                                       "bitOffset": 4,
@@ -21256,7 +21256,7 @@
                                     },
                                     {
                                       "name": "TCX Frame",
-                                      "value": "1024 lines",
+                                      "value": "1,024 lines",
                                       "offset": 22939,
                                       "length": 137,
                                       "bitOffset": 7,
@@ -23159,7 +23159,7 @@
                         {
                           "name": "Access Unit",
                           "kind": "Frame",
-                          "value": "1565 bytes, EXT, CPE, EXT, independent",
+                          "value": "1,565 bytes, EXT, CPE, EXT, independent",
                           "offset": 24986,
                           "length": 1565,
                           "children": [
@@ -23222,7 +23222,7 @@
                                     },
                                     {
                                       "name": "Pre-Roll Configuration",
-                                      "value": "48000 Hz, 3 elements",
+                                      "value": "48,000 Hz, 3 elements",
                                       "offset": 24990,
                                       "length": 21,
                                       "bitOffset": 3,
@@ -24896,7 +24896,7 @@
                                     },
                                     {
                                       "name": "TCX Frame",
-                                      "value": "1024 lines",
+                                      "value": "1,024 lines",
                                       "offset": 27079,
                                       "length": 141,
                                       "children": [
@@ -24996,7 +24996,7 @@
                                     },
                                     {
                                       "name": "TCX Frame",
-                                      "value": "1024 lines",
+                                      "value": "1,024 lines",
                                       "offset": 27224,
                                       "length": 139,
                                       "bitOffset": 6,
@@ -25230,7 +25230,7 @@
                                     },
                                     {
                                       "name": "TCX Frame",
-                                      "value": "1024 lines",
+                                      "value": "1,024 lines",
                                       "offset": 27576,
                                       "length": 138,
                                       "bitOffset": 7,
@@ -25663,7 +25663,7 @@
                                     },
                                     {
                                       "name": "TCX Frame",
-                                      "value": "1024 lines",
+                                      "value": "1,024 lines",
                                       "offset": 28088,
                                       "length": 138,
                                       "bitOffset": 7,
@@ -25765,7 +25765,7 @@
                                     },
                                     {
                                       "name": "TCX Frame",
-                                      "value": "1024 lines",
+                                      "value": "1,024 lines",
                                       "offset": 28230,
                                       "length": 135,
                                       "bitOffset": 6,
@@ -26136,7 +26136,7 @@
                                     },
                                     {
                                       "name": "TCX Frame",
-                                      "value": "1024 lines",
+                                      "value": "1,024 lines",
                                       "offset": 28741,
                                       "length": 138,
                                       "bitOffset": 5,
@@ -26848,7 +26848,7 @@
                                     },
                                     {
                                       "name": "TCX Frame",
-                                      "value": "1024 lines",
+                                      "value": "1,024 lines",
                                       "offset": 29624,
                                       "length": 136,
                                       "bitOffset": 7,
@@ -27250,7 +27250,7 @@
                                     },
                                     {
                                       "name": "TCX Frame",
-                                      "value": "1024 lines",
+                                      "value": "1,024 lines",
                                       "offset": 30136,
                                       "length": 136,
                                       "bitOffset": 7,
@@ -30866,7 +30866,7 @@
                                     },
                                     {
                                       "name": "TCX Frame",
-                                      "value": "1024 lines",
+                                      "value": "1,024 lines",
                                       "offset": 34232,
                                       "length": 132,
                                       "bitOffset": 7,
@@ -31442,7 +31442,7 @@
                                     },
                                     {
                                       "name": "TCX Frame",
-                                      "value": "1024 lines",
+                                      "value": "1,024 lines",
                                       "offset": 34877,
                                       "length": 134,
                                       "bitOffset": 0,
@@ -31676,7 +31676,7 @@
                                     },
                                     {
                                       "name": "TCX Frame",
-                                      "value": "1024 lines",
+                                      "value": "1,024 lines",
                                       "offset": 35256,
                                       "length": 139,
                                       "bitOffset": 7,
@@ -31778,7 +31778,7 @@
                                     },
                                     {
                                       "name": "TCX Frame",
-                                      "value": "1024 lines",
+                                      "value": "1,024 lines",
                                       "offset": 35399,
                                       "length": 138,
                                       "bitOffset": 7,
@@ -32012,7 +32012,7 @@
                                     },
                                     {
                                       "name": "TCX Frame",
-                                      "value": "1024 lines",
+                                      "value": "1,024 lines",
                                       "offset": 35768,
                                       "length": 136,
                                       "bitOffset": 7,

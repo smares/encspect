@@ -86,5 +86,5 @@ internal sealed class FindingCollector
         _order.Clear();
     }
 
-    public static string Times(int count) => count == 1 ? "once" : $"{count} times";
+    public static string Times(int count) => count == 1 ? "once" : $"{Counts.Number(count)} times";
 }

@@ -267,7 +267,7 @@ internal static class CodingCategories
 
     public static readonly Category[] SbrEnvelopesUsac = EnvelopeCategories(1, 8, Explain.SbrEnvelopeCount, Topics.Sbr);
 
-    public static readonly Category[] MpsParameterSets = [.. Enumerable.Range(1, 8).Select(n => new Category(n == 1 ? "1 parameter set" : $"{n} parameter sets", Explain.MpsParameterSetCount) { Topic = Topics.Mps212 })];
+    public static readonly Category[] MpsParameterSets = [.. Enumerable.Range(1, 8).Select(n => new Category(n == 1 ? "1 parameter set" : $"{Counts.Number(n)} parameter sets", Explain.MpsParameterSetCount) { Topic = Topics.Mps212 })];
 
     // USAC's pairs: left/right, mid/side, complex prediction (a mid/side that predicts the residual from the downmix and its estimated imaginary part) and MPEG Surround 2-1-2.
     public static readonly Category[] UsacStereoCodings =

@@ -122,7 +122,7 @@ def run(command, text=False):
 
 def ffprobe_json(path, *args):
     result = run(["ffprobe", "-v", "error", "-of", "json", *args, str(path)], text=True)
-    return result.returncode, (json.loads(result.stdout) if result.stdout.strip() else {}), result.stderr
+    return result.returncode, (mediainfo_tool.plain(json.loads(result.stdout)) if result.stdout.strip() else {}), result.stderr
 
 
 def flatten(tree, skip=("CRC-32", "Computed", "Unparsed Data")):
@@ -328,7 +328,7 @@ def check_pcm(manifest, path, problems):
 
 def golden_report(path):
     golden = path.with_name(path.name.rsplit(".", 1)[0] + ".report.json")
-    return json.loads(golden.read_text(encoding="utf-8"))[0] if golden.exists() else None
+    return mediainfo_tool.plain(json.loads(golden.read_text(encoding="utf-8")))[0] if golden.exists() else None
 
 
 def check_mediainfo(name, manifest, path, tally, report):

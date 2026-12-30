@@ -109,7 +109,7 @@
                   "length": 3196
                 },
                 {
-                  "name": "Frames With Compression Gain",
+                  "name": "Frames with Compression Gain",
                   "value": 0,
                   "unit": "frames",
                   "offset": 0,
@@ -137,21 +137,21 @@
                   "length": 3196
                 },
                 {
-                  "name": "Blocks With Block Switching",
+                  "name": "Blocks with Block Switching",
                   "value": 0,
                   "unit": "blocks",
                   "offset": 0,
                   "length": 3196
                 },
                 {
-                  "name": "Blocks With Dynamic Range Gain",
+                  "name": "Blocks with Dynamic Range Gain",
                   "value": 0,
                   "unit": "blocks",
                   "offset": 0,
                   "length": 3196
                 },
                 {
-                  "name": "Blocks With Spectral Extension",
+                  "name": "Blocks with Spectral Extension",
                   "value": 96,
                   "unit": "blocks",
                   "offset": 0,
@@ -159,7 +159,7 @@
                 },
                 {
                   "name": "Replicated Range",
-                  "value": "6843 to 12468 Hz",
+                  "value": "6,843 to 12,468 Hz",
                   "offset": 0,
                   "length": 3196,
                   "children": [
@@ -173,7 +173,7 @@
                   ]
                 },
                 {
-                  "name": "Blocks With Delta Bit Allocation",
+                  "name": "Blocks with Delta Bit Allocation",
                   "value": 16,
                   "unit": "blocks",
                   "offset": 0,
@@ -16139,7 +16139,7 @@
         ],
         "categorySeries": [
           {
-            "name": "Blocks With Block Switching",
+            "name": "Blocks with Block Switching",
             "concept": "blockSwitching",
             "valueLabel": "block",
             "categories": [
@@ -16171,7 +16171,7 @@
             ]
           },
           {
-            "name": "Blocks With Spectral Extension",
+            "name": "Blocks with Spectral Extension",
             "concept": "codedBandwidth",
             "valueLabel": "block",
             "categories": [

@@ -79,7 +79,7 @@
                 },
                 {
                   "name": "Speex Header",
-                  "value": "Narrowband, 8000 Hz",
+                  "value": "Narrowband, 8,000 Hz",
                   "offset": 28,
                   "length": 80,
                   "children": [
@@ -153,7 +153,7 @@
                       "length": 4
                     },
                     {
-                      "name": "Frames Per Packet",
+                      "name": "Frames per Packet",
                       "value": 1,
                       "offset": 92,
                       "length": 4
@@ -764,7 +764,7 @@
                     {
                       "name": "Packet",
                       "kind": "Frame",
-                      "value": "66025 bytes, narrowband submode 0",
+                      "value": "66,025 bytes, narrowband submode 0",
                       "offset": 582,
                       "length": 66307,
                       "ranges": [
@@ -817,7 +817,7 @@
                         },
                         {
                           "name": "Ignored Data",
-                          "value": "528195 bits after the frames the header gives, which decoders ignore",
+                          "value": "528,195 bits after the frames the header gives, which decoders ignore",
                           "offset": 582,
                           "length": 66307,
                           "bitOffset": 5,
@@ -3137,7 +3137,7 @@
                     },
                     {
                       "name": "Packet Data",
-                      "value": "65025 bytes, the start of packet 7, which continues on the next page",
+                      "value": "65,025 bytes, the start of packet 7, which continues on the next page",
                       "offset": 582,
                       "length": 65025
                     }
@@ -5020,7 +5020,7 @@
                     },
                     {
                       "name": "Body",
-                      "value": "1000 bytes, dropped by libogg and so by decoders, but handed to the codec parser as packets: the page is cut short",
+                      "value": "1,000 bytes, dropped by libogg and so by decoders, but handed to the codec parser as packets: the page is cut short",
                       "offset": 65889,
                       "length": 1000
                     }
@@ -6735,7 +6735,7 @@
       {
         "severity": "Warning",
         "code": "ogg.page-truncated",
-        "message": "The page at 0x10047 is cut short after 1282 bytes of 65307 bytes; decoders drop it with its packets.",
+        "message": "The page at 0x10047 is cut short after 1,282 bytes of 65,307 bytes; decoders drop it with its packets.",
         "offset": 65607,
         "length": 1282,
         "path": [

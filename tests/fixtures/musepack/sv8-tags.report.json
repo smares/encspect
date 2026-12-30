@@ -65,6 +65,7 @@
                 {
                   "name": "Size",
                   "value": 27,
+                  "unit": "bytes",
                   "offset": 6,
                   "length": 4
                 }
@@ -90,6 +91,7 @@
                     {
                       "name": "Size",
                       "value": 17,
+                      "unit": "bytes",
                       "offset": 14,
                       "length": 4
                     },
@@ -379,13 +381,13 @@
                   "length": 25026,
                   "children": [
                     {
-                      "name": "Mid/Side",
+                      "name": "Mid/side stereo",
                       "value": "427 subbands (53.2%)",
                       "offset": 37,
                       "length": 25026
                     },
                     {
-                      "name": "Left/Right",
+                      "name": "Left/right stereo",
                       "value": "375 subbands (46.8%)",
                       "offset": 37,
                       "length": 25026
@@ -678,7 +680,7 @@
             {
               "name": "Audio Packet",
               "kind": "Frame",
-              "value": "58 frames, 24972 bytes",
+              "value": "58 frames, 24,972 bytes",
               "offset": 82,
               "length": 24972,
               "children": [
@@ -809,6 +811,7 @@
                 {
                   "name": "Tag Size",
                   "value": 62,
+                  "unit": "bytes",
                   "offset": 25075,
                   "length": 4
                 },
@@ -873,6 +876,7 @@
                     {
                       "name": "Size",
                       "value": 16,
+                      "unit": "bytes",
                       "offset": 25095,
                       "length": 4
                     },
@@ -932,6 +936,7 @@
                 {
                   "name": "Tag Size",
                   "value": 62,
+                  "unit": "bytes",
                   "offset": 25137,
                   "length": 4
                 },

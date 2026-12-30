@@ -66,7 +66,7 @@ public class WmaStandardTests
         Assert.Equal(!isValid, result.Run.Findings.Any(f => f.Code == "wma.frame-invalid"));
         if (isValid)
         {
-            Assert.Equal($"1 non-zero, last at {run}", Child(result.FirstBlock, "Coefficients (channel 1)").Value!.ToString());
+            Assert.Equal($"1 non-zero, last at {run}", Fixtures.Plain(Child(result.FirstBlock, "Coefficients (channel 1)").Value!.ToString()));
         }
     }
 

@@ -146,13 +146,13 @@ internal sealed partial class LegacyStreamDecoder : IFrameDecoder
         LegacyHeader header = info.Header;
         if (header.Version is < 1 or > 3 || info.Channels is < 1 or > 2)
         {
-            throw new InvalidDataException($"The header has version {header.Version} and the audio {info.Channels} channels; versions 1 to 3 hold one or two");
+            throw new InvalidDataException($"The header has version {header.Version} and the audio {Counts.Number(info.Channels)} channels; versions 1 to 3 hold one or two");
         }
 
         if (header.Version == 3 ? header.Shift is < 0 or > 24 : info.SourceBits != 16)
         {
             throw new InvalidDataException(header.Version == 3
-                ? $"The header's shift of {header.Shift} bits is more than a sample of 24 bits holds"
+                ? $"The header's shift of {Counts.Number(header.Shift)} bits is more than a sample of 24 bits holds"
                 : $"A file of version {header.Version} holds audio of 16 bits, the stored WAV header states {info.SourceBits}");
         }
 
@@ -347,7 +347,7 @@ internal sealed partial class LegacyStreamDecoder : IFrameDecoder
         if (_isEof && _done < _total)
         {
             _context.AddFinding(Severity.Warning, "wavpack.legacy-data-ended",
-                $"The bitstream's {Counts.Of(bitstreamBytes, "byte", "bytes")} hold {Counts.Of(_done, "sample", "samples")} of each channel, but the header states {_total}; the stream ends early.",
+                $"The bitstream's {Counts.Of(bitstreamBytes, "byte", "bytes")} hold {Counts.Of(_done, "sample", "samples")} of each channel, but the header states {Counts.Number(_total)}; the stream ends early.",
                 BitstreamNode());
         }
         else if (_isComplete && !_hitEnd)

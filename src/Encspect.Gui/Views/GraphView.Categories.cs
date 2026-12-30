@@ -648,7 +648,7 @@ public sealed partial class GraphView
         if (category.IsOverTime)
         {
             string caption = category.View == GraphForm.Smoothed
-                ? $"Share of the values, each interval averaged with its neighbors over {CategoryGraph.SmoothingWindow} seconds"
+                ? $"Share of the values, each interval averaged with its neighbors over {Counts.Number(CategoryGraph.SmoothingWindow)} seconds"
                 : "Share of the values in each interval";
             FormattedText captionText = Text(caption, TextSize, secondary);
             context.DrawText(captionText, new Point(4, 2));
@@ -671,7 +671,7 @@ public sealed partial class GraphView
         else
         {
             var heights = new double[series.Categories.Count];
-            string caption = layout.Rows > 1 ? $"One row for each of the {series.ValuesPerUnit} values of a frame" : Capitalize($"{series.ValueLabel} values of each frame");
+            string caption = layout.Rows > 1 ? $"One row for each of the {Counts.Number(series.ValuesPerUnit)} values of a frame" : Capitalize($"{series.ValueLabel} values of each frame");
             context.DrawText(Text(caption, TextSize, secondary), new Point(4, 2));
             for (int row = 0; row < layout.Rows; row++)
             {
@@ -1128,7 +1128,7 @@ public sealed partial class GraphView
         double limit = plot.Right - (caption.Width + 12);
         for (long position = 0; position <= count; position += step)
         {
-            FormattedText label = Text(position.ToString("N0", CultureInfo.InvariantCulture), AxisSize, secondary);
+            FormattedText label = Text(Counts.Number(position), AxisSize, secondary);
             double x = plot.Left + (position * plot.Width / count);
             double start = Within(x - (label.Width / 2), plot.Left - 4, plot.Right - label.Width);
             if (start < lastEnd + 12 || start + label.Width > limit)
@@ -1240,7 +1240,7 @@ public sealed partial class GraphView
 
                 FormattedText percent = Text(CategoryGraph.SharePercent(count, series.Total), TextSize, foreground);
                 context.DrawText(percent, new Point(track.X - 8 - percent.Width, rect.Y + ((rect.Height - percent.Height) / 2)));
-                FormattedText number = Text(count.ToString("N0", CultureInfo.InvariantCulture), TextSize, count > 0 ? foreground : secondary);
+                FormattedText number = Text(Counts.Number(count), TextSize, count > 0 ? foreground : secondary);
                 double countRight = track.X - 8 - shareWidth;
                 context.DrawText(number, new Point(countRight - number.Width, rect.Y + ((rect.Height - number.Height) / 2)));
                 FormattedText name = Fit(series.Categories[row.Category].Name, TextSize, count > 0 ? foreground : secondary, Math.Max(40, countRight - countWidth - rect.X - 20));
@@ -1256,7 +1256,7 @@ public sealed partial class GraphView
     internal static (double Share, double Count) SummaryColumns(IEnumerable<long> counts, double size)
     {
         double share = Text("100.0%", size, Brushes.Black).Width + SummaryGap;
-        double count = Text(counts.DefaultIfEmpty(0).Max().ToString("N0", CultureInfo.InvariantCulture), size, Brushes.Black).Width + SummaryGap;
+        double count = Text(Counts.Number(counts.DefaultIfEmpty(0).Max()), size, Brushes.Black).Width + SummaryGap;
         return (share, count);
     }
 

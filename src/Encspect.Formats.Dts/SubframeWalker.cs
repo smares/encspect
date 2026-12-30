@@ -427,7 +427,7 @@ internal sealed class SubframeWalker
                 if (Read(16) != Dsync)
                 {
                     walk.ProblemBit = start;
-                    Fail(walk, WalkProblem.Sync, sub == ssc - 1 ? "the subframe does not end with the word 0xFFFF" : $"subsubframe {sub + 1} does not end with the word 0xFFFF", sf);
+                    Fail(walk, WalkProblem.Sync, sub == ssc - 1 ? "the subframe does not end with the word 0xFFFF" : $"subsubframe {Counts.Number(sub + 1)} does not end with the word 0xFFFF", sf);
                     walk.ProblemBit = start;
                     return false;
                 }

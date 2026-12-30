@@ -30,7 +30,7 @@ public static class Gsm610Syntax
     {
         if (values.Length < Values)
         {
-            throw new ArgumentException($"A frame has {Values} values.", nameof(values));
+            throw new ArgumentException($"A frame has {Counts.Number(Values)} values.", nameof(values));
         }
 
         int bit = start;

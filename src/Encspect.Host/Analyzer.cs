@@ -324,7 +324,7 @@ public sealed partial class Analyzer
     // A decoder may output fewer channels than the stream declares (the base stereo of an MPEG-2 multichannel stream); the measurement says so.
     private static StreamMeasurements? WithChannelReason(StreamInfo stream, StreamMeasurements? record) =>
         record is { Reason: null, Channels: > 0, Status: not MeasurementStatus.Failed } && record.Channels < stream.Channels
-            ? record with { Reason = $"the decoder outputs {Counts.Of(record.Channels, "channel", "channels")} of the stream's {stream.Channels}, and only those were measured" }
+            ? record with { Reason = $"the decoder outputs {Counts.Of(record.Channels, "channel", "channels")} of the stream's {Counts.Number(stream.Channels)}, and only those were measured" }
             : record;
 
     // Progress only grows: the format parser's reads may already have reached the end of the file,

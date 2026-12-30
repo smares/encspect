@@ -142,8 +142,8 @@ public sealed partial class OpusParser
             Node Add(Node parent, string name, NodeValue? value, string description, string? topic = null) =>
                 parent.Add(new Node(name, start, length, value) { Ranges = spread, Description = description, Topic = topic });
 
-            Add(node, "Packets", NodeValue.Integer(_wholePackets), Explain.Packets);
-            Add(node, "Frames", NodeValue.Integer(_frames), Explain.Frames);
+            Add(node, "Packets", NodeValue.Count(_wholePackets), Explain.Packets);
+            Add(node, "Frames", NodeValue.Count(_frames), Explain.Frames);
             Add(node, "Coded Samples", NodeValue.Integer(_decoded, "samples", "sample"), Explain.CodedSamples, Topics.OpusToc);
             if (HasHead)
             {
@@ -184,7 +184,7 @@ public sealed partial class OpusParser
             }
 
             Node sizes = Add(node, "Packet Sizes", _wholePackets == 0 ? "none whole" : _sizesDiffer
-                ? $"{_smallest} to {_largest} bytes, {DecimalRounding.Round(_bytes / (double)_wholePackets, 1).ToString("F1", CultureInfo.InvariantCulture)} on average"
+                ? $"{Counts.Number(_smallest)} to {Counts.Number(_largest)} bytes, {Counts.Number(DecimalRounding.Round(_bytes / (double)_wholePackets, 1), 1)} on average"
                 : $"all {Count(_smallest, "byte", "bytes")}, as CBR encoding writes them", _sizesDiffer ? Explain.PacketSizes : Explain.PacketSizesConstant, Topics.BitrateModes);
 
             if (_frames > 0)
@@ -287,12 +287,12 @@ public sealed partial class OpusParser
 
             if (_redundantFrames > 0)
             {
-                Add(node, "Frames With Redundancy", NodeValue.Integer(_redundantFrames), Explain.RedundantFrames, Topics.OpusModes);
+                Add(node, "Frames with Redundancy", NodeValue.Count(_redundantFrames), Explain.RedundantFrames, Topics.OpusModes);
             }
 
             if (_emptyFrames > 0)
             {
-                Add(node, "Frames Without Data", NodeValue.Integer(_emptyFrames), Explain.EmptyFrames);
+                Add(node, "Frames without Data", NodeValue.Count(_emptyFrames), Explain.EmptyFrames);
             }
 
             if (_padding > 0)

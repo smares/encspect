@@ -43,6 +43,8 @@ HERE = pathlib.Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 import ac3_model as m  # noqa: E402
 
+import mediainfo_tool
+
 ROOT = HERE.parents[1]
 FIXTURES = ROOT / "tests" / "fixtures" / "ac3"
 DEFAULT_PCMDUMP = "dotnet " + str(ROOT / "tests" / "Encspect.PcmDump" / "bin" / "Release" / "net11.0" / "Encspect.PcmDump.dll")
@@ -140,7 +142,7 @@ def manifest_frames(manifest):
 
 def clear_dither(encspect, source, frames, target):
     """A copy of the file with every dither flag cleared and both CRCs of every listed frame written again."""
-    report = json.loads(subprocess.run([*shlex.split(encspect), "--json", str(source)], capture_output=True, text=True, check=True).stdout)[0]
+    report = mediainfo_tool.plain(json.loads(subprocess.run([*shlex.split(encspect), "--json", str(source)], capture_output=True, text=True, check=True).stdout))[0]
     data = bytearray(source.read_bytes())
 
     def walk(node):

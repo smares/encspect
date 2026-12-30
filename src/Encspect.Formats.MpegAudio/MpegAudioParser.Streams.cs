@@ -39,7 +39,7 @@ public sealed partial class MpegAudioParser
             {
                 long offset = frames[i].Offset;
                 state.Findings.Add(Severity.Warning, "mpeg-audio.streams-limited", FindingNode(frames[i]), count =>
-                    $"{(count == 1 ? "One frame is" : $"{count} frames are")} in no stream: the analyzer keeps at most {MaxStreams} streams, one per run of one version, layer, sample rate and free format or not, and the frame at {state.Findings.At(offset)} is the first to start another.");
+                    $"{(count == 1 ? "One frame is" : $"{Counts.Number(count)} frames are")} in no stream: the analyzer keeps at most {MaxStreams} streams, one per run of one version, layer, sample rate and free format or not, and the frame at {state.Findings.At(offset)} is the first to start another.");
                 continue;
             }
 

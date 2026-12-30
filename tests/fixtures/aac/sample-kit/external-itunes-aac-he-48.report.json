@@ -146,7 +146,7 @@
                     },
                     {
                       "name": "Duration",
-                      "value": "223232 (10.124 s)",
+                      "value": "223,232 (10.124 s)",
                       "offset": 64,
                       "length": 4
                     },
@@ -255,7 +255,7 @@
                         },
                         {
                           "name": "Duration",
-                          "value": "223232 (10.124 s)",
+                          "value": "223,232 (10.124 s)",
                           "offset": 184,
                           "length": 4
                         },
@@ -369,7 +369,7 @@
                             },
                             {
                               "name": "Duration",
-                              "value": "223232 (10.124 s)",
+                              "value": "223,232 (10.124 s)",
                               "offset": 280,
                               "length": 4
                             },
@@ -1007,7 +1007,7 @@
                                 },
                                 {
                                   "name": "stts",
-                                  "value": "218 samples, 223232 (10.124 s)",
+                                  "value": "218 samples, 223,232 (10.124 s)",
                                   "offset": 496,
                                   "length": 24,
                                   "children": [
@@ -1044,7 +1044,7 @@
                                     },
                                     {
                                       "name": "Entry",
-                                      "value": "218 × 1024",
+                                      "value": "218 × 1,024",
                                       "offset": 512,
                                       "length": 8,
                                       "children": [
@@ -1114,7 +1114,7 @@
                                           "length": 4
                                         },
                                         {
-                                          "name": "Samples Per Chunk",
+                                          "name": "Samples per Chunk",
                                           "value": 10,
                                           "offset": 540,
                                           "length": 4
@@ -1140,7 +1140,7 @@
                                           "length": 4
                                         },
                                         {
-                                          "name": "Samples Per Chunk",
+                                          "name": "Samples per Chunk",
                                           "value": 8,
                                           "offset": 552,
                                           "length": 4
@@ -4475,19 +4475,19 @@
                               "children": [
                                 {
                                   "name": "Codebook 0",
-                                  "value": "7992 bands (46.0%)",
+                                  "value": "7,992 bands (46.0%)",
                                   "offset": 8192,
                                   "length": 39053
                                 },
                                 {
                                   "name": "Codebook 1",
-                                  "value": "1272 bands (7.3%)",
+                                  "value": "1,272 bands (7.3%)",
                                   "offset": 8192,
                                   "length": 39053
                                 },
                                 {
                                   "name": "Codebook 2",
-                                  "value": "1440 bands (8.3%)",
+                                  "value": "1,440 bands (8.3%)",
                                   "offset": 8192,
                                   "length": 39053
                                 },
@@ -4499,7 +4499,7 @@
                                 },
                                 {
                                   "name": "Codebook 4",
-                                  "value": "1325 bands (7.6%)",
+                                  "value": "1,325 bands (7.6%)",
                                   "offset": 8192,
                                   "length": 39053
                                 },
@@ -4541,7 +4541,7 @@
                                 },
                                 {
                                   "name": "Codebook 11",
-                                  "value": "1402 bands (8.1%)",
+                                  "value": "1,402 bands (8.1%)",
                                   "offset": 8192,
                                   "length": 39053
                                 },
@@ -4745,7 +4745,7 @@
                                 },
                                 {
                                   "name": "SBR Data Rate",
-                                  "value": "2095 bit/s (6.8% of the stream's bits)",
+                                  "value": "2,095 bit/s (6.8% of the stream's bits)",
                                   "offset": 8192,
                                   "length": 39053
                                 },
@@ -4926,13 +4926,13 @@
                                 },
                                 {
                                   "name": "Start Frequency",
-                                  "value": "13 (QMF band 25, about 8613 Hz)",
+                                  "value": "13 (QMF band 25, about 8,613 Hz)",
                                   "offset": 8192,
                                   "length": 39053
                                 },
                                 {
                                   "name": "Stop Frequency",
-                                  "value": "11 (QMF band 55, about 18949 Hz)",
+                                  "value": "11 (QMF band 55, about 18,949 Hz)",
                                   "offset": 8192,
                                   "length": 39053
                                 },
@@ -4950,7 +4950,7 @@
                                 },
                                 {
                                   "name": "Replicated Range",
-                                  "value": "8613 to 18949 Hz",
+                                  "value": "8,613 to 18,949 Hz",
                                   "offset": 8192,
                                   "length": 39053,
                                   "children": [
@@ -5014,13 +5014,13 @@
                             },
                             {
                               "name": "Fill Elements",
-                              "value": "218 elements, 2651 bytes",
+                              "value": "218 elements, 2,651 bytes",
                               "offset": 8192,
                               "length": 39053,
                               "children": [
                                 {
                                   "name": "EXT_SBR_DATA",
-                                  "value": "218 payloads, 2651 bytes",
+                                  "value": "218 payloads, 2,651 bytes",
                                   "offset": 8192,
                                   "length": 39053
                                 }

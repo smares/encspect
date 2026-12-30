@@ -25,7 +25,7 @@ public class WavPackTests
 
     private static Node Statistics(Report report) => Stream(report).Children.Single(c => c.Kind == NodeKind.Statistics);
 
-    private static string? Statistic(Report report, string name) => Statistics(report).Children.FirstOrDefault(c => c.Name == name)?.Value?.ToString();
+    private static string? Statistic(Report report, string name) => Fixtures.Plain(Statistics(report).Children.FirstOrDefault(c => c.Name == name)?.Value?.ToString());
 
     // The blocks of a file as the report finds them.
     private static List<byte[]> Blocks(byte[] data) =>
@@ -689,7 +689,7 @@ public class WavPackTests
         Report report = AnalyzeFixture("built-shift-too-large.wv");
         Assert.Contains(report.Findings, f => f.Code == "wavpack.flags-invalid" && f.Message.Contains("-23", StringComparison.Ordinal));
         Assert.Null(report.Streams.Single().BitsPerSample);
-        Assert.Null(Statistic(report, "Bits Per Sample"));
+        Assert.Null(Statistic(report, "Bits per Sample"));
     }
 
     // libwavpack keeps the first channel info that gives channels and checks a later one for its length only (read_channel_info),

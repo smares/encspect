@@ -107,7 +107,7 @@
                   "length": 47651
                 },
                 {
-                  "name": "Bits Per Sample",
+                  "name": "Bits per Sample",
                   "value": 16,
                   "unit": "bits",
                   "offset": 0,
@@ -268,7 +268,7 @@
                       "length": 47651
                     },
                     {
-                      "name": "1248 to 1279 kbps",
+                      "name": "1,248 to 1,279 kbps",
                       "value": "1 block set (33.3%)",
                       "offset": 0,
                       "length": 47651
@@ -375,7 +375,7 @@
                       "length": 4,
                       "children": [
                         {
-                          "name": "Bytes Per Sample",
+                          "name": "Bytes per Sample",
                           "value": 2,
                           "unit": "bytes",
                           "offset": 24,
@@ -794,7 +794,7 @@
                               "length": 2
                             },
                             {
-                              "name": "Bits Per Sample",
+                              "name": "Bits per Sample",
                               "value": 16,
                               "unit": "bits",
                               "offset": 74,
@@ -1948,7 +1948,7 @@
                       "length": 4,
                       "children": [
                         {
-                          "name": "Bytes Per Sample",
+                          "name": "Bytes per Sample",
                           "value": 2,
                           "unit": "bytes",
                           "offset": 13523,
@@ -3001,7 +3001,7 @@
                       "length": 4,
                       "children": [
                         {
-                          "name": "Bytes Per Sample",
+                          "name": "Bytes per Sample",
                           "value": 2,
                           "unit": "bytes",
                           "offset": 24617,
@@ -4184,7 +4184,7 @@
       {
         "severity": "Warning",
         "code": "wavpack.block-size-mismatch",
-        "message": "The block at 0x0 states 13500 bytes, but another block begins 13499 bytes in; the block is taken to end there.",
+        "message": "The block at 0x0 states 13,500 bytes, but another block begins 13,499 bytes in; the block is taken to end there.",
         "offset": 4,
         "length": 4,
         "path": [

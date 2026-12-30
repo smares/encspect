@@ -65,7 +65,7 @@ Read from the parsers' code at e8f51bc. Only MPEG audio, AAC and AC-3 build cate
 | --- | --- | --- | --- |
 | MPEG audio | a frame | "Bitrate" (kbps; the header's bitrate, the computed one for free format), "Reservoir Fill" (bytes, Layer III), "Coded Bandwidth" (Hz, Layers I and II), "Channel Bit Share" (%, streams with a two-channel frame) | "Channel Modes", "Stereo Coding", "Joint Stereo Modes" (Layer III with joint stereo), "Intensity Stereo Bounds" (Layers I and II, ordered), "Block Usage" (Layer III; 4, 2 or 1 values: granules × channels), "Block Sizes" (a grouping of "Block Usage") |
 | AAC | an ADTS frame, an access unit (MP4, Matroska) or an ADIF block | "Bitrate", "Coded Bandwidth" (Hz) | "Block Usage" (one value per channel stream, variable), "Block Sizes" (its grouping), "Stereo Coding" (one value per channel pair, variable) |
-| AC-3 and E-AC-3 | a program frame | "Bitrate", "Coded Bandwidth" (Hz) | "Blocks With Block Switching", "Blocks With Coupling", "Blocks With Rematrixing", "Blocks With Spectral Extension" (E-AC-3): one value per audio block, 6 fixed for AC-3, variable for E-AC-3 |
+| AC-3 and E-AC-3 | a program frame | "Bitrate", "Coded Bandwidth" (Hz) | "Blocks with Block Switching", "Blocks with Coupling", "Blocks with Rematrixing", "Blocks with Spectral Extension" (E-AC-3): one value per audio block, 6 fixed for AC-3, variable for E-AC-3 |
 | DTS | a frame | "Bitrate" | none |
 | Vorbis, Opus, Speex | a packet | "Bitrate" | none |
 | Musepack | a frame (SV4 to SV7) or an audio packet (SV8) | "Bitrate" | none |

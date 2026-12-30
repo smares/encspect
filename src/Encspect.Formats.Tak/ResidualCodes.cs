@@ -109,7 +109,7 @@ internal static class ResidualCodes
 
         if (count is < 2 or > 128)
         {
-            throw new InvalidDataException($"A residual block of {length} values is split into {count} partitions, and 2 to 128 are allowed");
+            throw new InvalidDataException($"A residual block of {Counts.Number(length)} values is split into {Counts.Number(count)} partitions, and 2 to 128 are allowed");
         }
 
         Span<int> modes = stackalloc int[128];
@@ -226,7 +226,7 @@ internal static class ResidualCodes
 
                             if (e > 29)
                             {
-                                throw new InvalidDataException($"A residual code has an escape width of {e} bits, and 29 are allowed");
+                                throw new InvalidDataException($"A residual code has an escape width of {Counts.Number(e)} bits, and 29 are allowed");
                             }
 
                             code = e == 0 ? w + b : w + b + (s * (bits.Read(e) + 1));

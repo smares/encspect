@@ -106,7 +106,7 @@
                   "bitLength": 3
                 },
                 {
-                  "name": "Bits Per Sample",
+                  "name": "Bits per Sample",
                   "value": 16,
                   "unit": "bits",
                   "offset": 20,
@@ -124,7 +124,7 @@
                   "bitLength": 36
                 },
                 {
-                  "name": "MD5 Signature",
+                  "name": "MD5 Checksum",
                   "value": "36c8f0e050eeeab8f14d9bcf9d5e6be0",
                   "offset": 26,
                   "length": 16
@@ -339,7 +339,7 @@
                   "length": 59992
                 },
                 {
-                  "name": "Bits Per Sample",
+                  "name": "Bits per Sample",
                   "value": 16,
                   "unit": "bits",
                   "offset": 0,
@@ -445,7 +445,7 @@
                   "length": 59992
                 },
                 {
-                  "name": "Subframes With Wasted Bits",
+                  "name": "Subframes with Wasted Bits",
                   "value": "0 subframes (0.0%)",
                   "offset": 0,
                   "length": 59992
@@ -490,7 +490,7 @@
                   ]
                 },
                 {
-                  "name": "Rice With 5-Bit Parameters",
+                  "name": "Rice with 5-Bit Parameters",
                   "value": "0 subframes (0.0%)",
                   "offset": 0,
                   "length": 59992
@@ -517,7 +517,7 @@
                   "length": 59992
                 },
                 {
-                  "name": "MD5 Signature",
+                  "name": "MD5 Checksum",
                   "value": "36c8f0e050eeeab8f14d9bcf9d5e6be0",
                   "offset": 0,
                   "length": 59992
@@ -587,19 +587,19 @@
                       "length": 59992
                     },
                     {
-                      "name": "1024 to 1055 kbps",
+                      "name": "1,024 to 1,055 kbps",
                       "value": "1 frame (12.5%)",
                       "offset": 0,
                       "length": 59992
                     },
                     {
-                      "name": "1344 to 1375 kbps",
+                      "name": "1,344 to 1,375 kbps",
                       "value": "1 frame (12.5%)",
                       "offset": 0,
                       "length": 59992
                     },
                     {
-                      "name": "1408 to 1439 kbps",
+                      "name": "1,408 to 1,439 kbps",
                       "value": "2 frames (25.0%)",
                       "offset": 0,
                       "length": 59992
@@ -1120,7 +1120,7 @@
             ]
           },
           {
-            "name": "Rice With 5-Bit Parameters",
+            "name": "Rice with 5-Bit Parameters",
             "valueLabel": "subframe",
             "categories": [
               {
@@ -1148,7 +1148,7 @@
             ]
           },
           {
-            "name": "Subframes With Wasted Bits",
+            "name": "Subframes with Wasted Bits",
             "valueLabel": "subframe",
             "categories": [
               {
@@ -1182,7 +1182,7 @@
       {
         "severity": "Warning",
         "code": "flac.total-samples-mismatch",
-        "message": "STREAMINFO says the stream holds 24576 samples, but its frames hold 24000, 576 fewer.",
+        "message": "STREAMINFO says the stream holds 24,576 samples, but its frames hold 24,000, 576 fewer.",
         "offset": 0,
         "length": 59992,
         "path": [
@@ -1193,7 +1193,7 @@
       {
         "severity": "Warning",
         "code": "flac.streaminfo-invalid",
-        "message": "The STREAMINFO block at 0x4 states a block size below 16 samples (0 to 4608), the least the specification allows.",
+        "message": "The STREAMINFO block at 0x4 states a block size below 16 samples (0 to 4,608), the least the specification allows.",
         "offset": 4,
         "length": 38,
         "path": [
@@ -1205,7 +1205,7 @@
       {
         "severity": "Warning",
         "code": "flac.data-skipped",
-        "message": "1519 bytes at 0x2118 hold no frame; frames are found again after them.",
+        "message": "1,519 bytes at 0x2118 hold no frame; frames are found again after them.",
         "offset": 8472,
         "length": 1519,
         "path": [
@@ -1217,7 +1217,7 @@
       {
         "severity": "Warning",
         "code": "flac.sample-number-discontinuity",
-        "message": "The frame at 0x2707 starts at sample 4032, but the frame before it ends at 3456: 576 samples are missing (less than 0.1 s).",
+        "message": "The frame at 0x2707 starts at sample 4,032, but the frame before it ends at 3,456: 576 samples are missing (less than 0.1 s).",
         "offset": 9991,
         "length": 2328,
         "count": 1

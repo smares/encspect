@@ -115,7 +115,7 @@
                   "length": 2
                 },
                 {
-                  "name": "Blocks Per Frame",
+                  "name": "Blocks per Frame",
                   "value": 73728,
                   "unit": "samples",
                   "offset": 56,
@@ -136,7 +136,7 @@
                   "length": 4
                 },
                 {
-                  "name": "Bits Per Sample",
+                  "name": "Bits per Sample",
                   "value": 16,
                   "unit": "bits",
                   "offset": 68,
@@ -284,7 +284,7 @@
                   "length": 136268
                 },
                 {
-                  "name": "Bits Per Sample",
+                  "name": "Bits per Sample",
                   "value": 16,
                   "unit": "bits",
                   "offset": 0,
@@ -674,7 +674,7 @@
       {
         "severity": "Warning",
         "code": "monkeys-audio.data-cut",
-        "message": "The descriptor counts the frame data and terminating data up to 0x4291C, but the file ends at 0x2144C, 136400 bytes earlier.",
+        "message": "The descriptor counts the frame data and terminating data up to 0x4291C, but the file ends at 0x2144C, 136,400 bytes earlier.",
         "offset": 0,
         "length": 136268,
         "path": [

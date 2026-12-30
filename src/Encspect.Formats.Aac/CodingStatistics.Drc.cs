@@ -16,7 +16,7 @@ internal static partial class CodingStatistics
             return null;
         }
 
-        Node gain = statistics.Add(cover("Units With DRC Gain", NodeValue.Integer(tally.DrcGainUnits, "access units", "access unit"), Explain.StatDrcGainUnits, Topics.MpegDrc));
+        Node gain = statistics.Add(cover("Units with DRC Gain", NodeValue.Integer(tally.DrcGainUnits, "access units", "access unit"), Explain.StatDrcGainUnits, Topics.MpegDrc));
         return tally.DrcGainUnits > 0 ? gain : null;
     }
 
@@ -27,7 +27,7 @@ internal static partial class CodingStatistics
         Node? anchor = null;
         if (tally.DynamicRangeBlocks > 0)
         {
-            anchor = statistics.Add(cover("Frames With Dynamic Range Gain", NodeValue.Integer(tally.DynamicRangeBlocks, "blocks", "block"), Explain.StatDynamicRangeFrames, Topics.DynamicRange));
+            anchor = statistics.Add(cover("Frames with Dynamic Range Gain", NodeValue.Integer(tally.DynamicRangeBlocks, "blocks", "block"), Explain.StatDynamicRangeFrames, Topics.DynamicRange));
             anchor.Add(cover("DRC Bands", NodeValue.Integer(tally.DynamicRangeBands, "bands", "band"), Explain.StatDynamicRangeBands, null));
         }
 
@@ -53,7 +53,7 @@ internal static partial class CodingStatistics
         AddDrcSets(statistics, tally.UniDrcConfig, tally.UniDrcLoudness, cover, tally.IsUniDrcLoudnessFailed ? new StatedLevelList() : stated);
         if (tally.DrcGainUnits > 0)
         {
-            Node gain = statistics.Add(cover("Units With DRC Gain", NodeValue.Integer(tally.DrcGainUnits, "raw data blocks", "raw data block"), Explain.StatDrcGainUnits, Topics.MpegDrc));
+            Node gain = statistics.Add(cover("Units with DRC Gain", NodeValue.Integer(tally.DrcGainUnits, "raw data blocks", "raw data block"), Explain.StatDrcGainUnits, Topics.MpegDrc));
             anchor ??= gain;
         }
 

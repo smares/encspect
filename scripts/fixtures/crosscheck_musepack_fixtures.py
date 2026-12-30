@@ -131,7 +131,7 @@ def mpcdec_samples(path):
 
 def ffprobe(path):
     result = run(["ffprobe", "-v", "error", "-show_streams", "-show_packets", "-of", "json", str(path)])
-    return json.loads(result.stdout or b"{}")
+    return mi.plain(json.loads(result.stdout or b"{}"))
 
 
 def stream_start(manifest):

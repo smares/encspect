@@ -1177,7 +1177,7 @@ def opus_expectations(head, packets, positions, gaps=(), cuts=()):
                 if c:
                     statistics[f"Frame Packing/{names[i]}"] = m.share(c, parts, unit, unit + "s")
         if empty:
-            statistics["Frames Without Data"] = str(empty)
+            statistics["Frames without Data"] = str(empty)
         if padding_total:
             statistics["Padding"] = plural(padding_total, "byte", "bytes")
         if kinds:

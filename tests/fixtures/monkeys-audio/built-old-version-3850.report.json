@@ -216,7 +216,7 @@
                   "length": 136224
                 },
                 {
-                  "name": "Bits Per Sample",
+                  "name": "Bits per Sample",
                   "value": 16,
                   "unit": "bits",
                   "offset": 0,
@@ -288,13 +288,13 @@
                       "length": 136224
                     },
                     {
-                      "name": "1024 to 1055 kbps",
+                      "name": "1,024 to 1,055 kbps",
                       "value": "1 frame (33.3%)",
                       "offset": 0,
                       "length": 136224
                     },
                     {
-                      "name": "3296 to 3327 kbps",
+                      "name": "3,296 to 3,327 kbps",
                       "value": "1 frame (33.3%)",
                       "offset": 0,
                       "length": 136224
@@ -572,7 +572,7 @@
       {
         "severity": "Warning",
         "code": "monkeys-audio.final-frame-blocks",
-        "message": "The header states 12544 samples in the final frame, more than the 9216 of a frame; the SDK refuses such a file.",
+        "message": "The header states 12,544 samples in the final frame, more than the 9,216 of a frame; the SDK refuses such a file.",
         "offset": 28,
         "length": 4,
         "path": [

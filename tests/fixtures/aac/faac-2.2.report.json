@@ -567,13 +567,13 @@
                                 },
                                 {
                                   "name": "Codebook 11",
-                                  "value": "1282 bands (20.7%)",
+                                  "value": "1,282 bands (20.7%)",
                                   "offset": 44,
                                   "length": 24103
                                 },
                                 {
                                   "name": "Codebook 13",
-                                  "value": "1409 bands (22.8%)",
+                                  "value": "1,409 bands (22.8%)",
                                   "offset": 44,
                                   "length": 24103
                                 },
@@ -686,7 +686,7 @@
                             },
                             {
                               "name": "Escape-Coded Coefficients",
-                              "value": "1139 coefficients (2.9%)",
+                              "value": "1,139 coefficients (2.9%)",
                               "offset": 44,
                               "length": 24103
                             },
@@ -29426,7 +29426,7 @@
                     },
                     {
                       "name": "Duration",
-                      "value": "67584 (1.533 s)",
+                      "value": "67,584 (1.533 s)",
                       "offset": 24179,
                       "length": 4
                     },
@@ -29535,7 +29535,7 @@
                         },
                         {
                           "name": "Duration",
-                          "value": "67584 (1.533 s)",
+                          "value": "67,584 (1.533 s)",
                           "offset": 24299,
                           "length": 4
                         },
@@ -29641,7 +29641,7 @@
                               "children": [
                                 {
                                   "name": "Segment Duration",
-                                  "value": "66150 (1.500 s)",
+                                  "value": "66,150 (1.500 s)",
                                   "offset": 24387,
                                   "length": 4
                                 },
@@ -29735,7 +29735,7 @@
                             },
                             {
                               "name": "Duration",
-                              "value": "67584 (1.533 s)",
+                              "value": "67,584 (1.533 s)",
                               "offset": 24431,
                               "length": 4
                             },
@@ -30330,7 +30330,7 @@
                                 },
                                 {
                                   "name": "stts",
-                                  "value": "66 samples, 67584 (1.533 s)",
+                                  "value": "66 samples, 67,584 (1.533 s)",
                                   "offset": 24643,
                                   "length": 24,
                                   "children": [
@@ -30367,7 +30367,7 @@
                                     },
                                     {
                                       "name": "Entry",
-                                      "value": "66 × 1024",
+                                      "value": "66 × 1,024",
                                       "offset": 24659,
                                       "length": 8,
                                       "children": [
@@ -30437,7 +30437,7 @@
                                           "length": 4
                                         },
                                         {
-                                          "name": "Samples Per Chunk",
+                                          "name": "Samples per Chunk",
                                           "value": 66,
                                           "offset": 24687,
                                           "length": 4
@@ -32530,7 +32530,7 @@
       {
         "severity": "Warning",
         "code": "mp4.duration-mismatch",
-        "message": "The tkhd box of track 1 gives a duration of 67584 (1.533 s), but its edit list comes to 1.500 s.",
+        "message": "The tkhd box of track 1 gives a duration of 67,584 (1.533 s), but its edit list comes to 1.500 s.",
         "offset": 24271,
         "length": 92,
         "path": [

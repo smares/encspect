@@ -107,7 +107,7 @@
                   "length": 36612
                 },
                 {
-                  "name": "Bits Per Sample",
+                  "name": "Bits per Sample",
                   "value": 16,
                   "unit": "bits",
                   "offset": 0,
@@ -261,7 +261,7 @@
                       "length": 36612
                     },
                     {
-                      "name": "1248 to 1279 kbps",
+                      "name": "1,248 to 1,279 kbps",
                       "value": "1 block set (50.0%)",
                       "offset": 0,
                       "length": 36612
@@ -368,7 +368,7 @@
                       "length": 4,
                       "children": [
                         {
-                          "name": "Bytes Per Sample",
+                          "name": "Bytes per Sample",
                           "value": 2,
                           "unit": "bytes",
                           "offset": 24,
@@ -787,7 +787,7 @@
                               "length": 2
                             },
                             {
-                              "name": "Bits Per Sample",
+                              "name": "Bits per Sample",
                               "value": 16,
                               "unit": "bits",
                               "offset": 74,
@@ -1934,7 +1934,7 @@
                       "length": 4,
                       "children": [
                         {
-                          "name": "Bytes Per Sample",
+                          "name": "Bytes per Sample",
                           "value": 2,
                           "unit": "bytes",
                           "offset": 13522,
@@ -2985,7 +2985,7 @@
                       "length": 4,
                       "children": [
                         {
-                          "name": "Bytes Per Sample",
+                          "name": "Bytes per Sample",
                           "value": 1,
                           "unit": "bytes",
                           "offset": 36580,
@@ -3522,7 +3522,7 @@
       {
         "severity": "Warning",
         "code": "wavpack.total-samples-mismatch",
-        "message": "The first block says the file holds 24000 samples, but its audio blocks hold 17513.",
+        "message": "The first block says the file holds 24,000 samples, but its audio blocks hold 17,513.",
         "offset": 11,
         "length": 5,
         "path": [
@@ -3536,7 +3536,7 @@
       {
         "severity": "Warning",
         "code": "wavpack.block-index-gap",
-        "message": "The block at 0x34BA begins at sample 17512, but the block before it ends at sample 11025: 6487 samples are missing (0.1 s).",
+        "message": "The block at 0x34BA begins at sample 17,512, but the block before it ends at sample 11,025: 6,487 samples are missing (0.1 s).",
         "offset": 13508,
         "length": 10,
         "path": [

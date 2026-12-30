@@ -166,10 +166,10 @@ public class MeasurementOutputTests
         int cutoff = Array.IndexOf(header, "Spectral Cutoff (Hz)");
         Assert.True(cutoff > 0);
         Assert.Matches(@"^16,?0\d\d$".Replace(",?", string.Empty), row[cutoff]);
-        Assert.Equal("true", row[Array.IndexOf(header, "Is Verified")]);
+        Assert.Equal("true", row[Array.IndexOf(header, "IsVerified")]);
         string[] plainRow = plain.Split("\r\n")[1].Split(',');
         Assert.Equal(string.Empty, plainRow[cutoff]);
-        Assert.Equal(string.Empty, plainRow[Array.IndexOf(header, "Is Verified")]);
+        Assert.Equal(string.Empty, plainRow[Array.IndexOf(header, "IsVerified")]);
     }
 
     // A measured file whose peak is negative reads back as a number (-8.7, not '-8.7), and one whose name starts with = keeps the guard.
@@ -364,7 +364,7 @@ public class MeasurementOutputTests
         string[] header = lines[0].Split(',');
         string[] row = lines[1].Split(',');
         int cutoff = Array.IndexOf(header, "Spectral Cutoff (Hz)");
-        Assert.Equal(["Spectral Bandwidth (Hz)", "Nyquist Edge Rate (Hz)", "Spectral Slope (dB/kHz)", "Partial Cutoff (Hz)", "Side Cutoff (Hz)", "Inter-Channel Coherence From (Hz)", "Replicated Bands From (Hz)", "Spectral Holes (%)"], header[(cutoff + 1)..(cutoff + 9)]);
+        Assert.Equal(["Spectral Bandwidth (Hz)", "Nyquist Edge Rate (Hz)", "Spectral Slope (dB/kHz)", "Partial Cutoff (Hz)", "Side Cutoff (Hz)", "Inter-Channel Coherence from (Hz)", "Replicated Bands from (Hz)", "Spectral Holes (%)"], header[(cutoff + 1)..(cutoff + 9)]);
 
         // Quoted fields before the figures hold commas, so the columns are counted from the end.
         string FromEnd(string column) => row[row.Length - (header.Length - Array.IndexOf(header, column))];
@@ -437,7 +437,7 @@ public class MeasurementOutputTests
 
         string[] header = csv.Split("\r\n", StringSplitOptions.RemoveEmptyEntries)[0].Split(',');
         string[] row = csv.Split("\r\n", StringSplitOptions.RemoveEmptyEntries)[1].Split(',');
-        int column = Array.IndexOf(header, "Inter-Channel Coherence From (Hz)");
+        int column = Array.IndexOf(header, "Inter-Channel Coherence from (Hz)");
         Assert.Equal(Array.IndexOf(header, "Side Cutoff (Hz)") + 1, column);
         Assert.Equal("3919", row[row.Length - (header.Length - column)]);
         string[] noneRow = noneCsv.Split("\r\n", StringSplitOptions.RemoveEmptyEntries)[1].Split(',');

@@ -352,7 +352,7 @@ public sealed class CategoryGraph : Graph, ISummaryGraph
         ArgumentNullException.ThrowIfNull(series);
         if (view is GraphForm.Split || (IsOverTimeForm(view) && series.Time is not { FirstUnits.Length: > 0 }) || (view == GraphForm.Frames && series.Count == 0))
         {
-            throw new ArgumentException($"A series of {series.Count} units cannot be drawn as {view}.", nameof(view));
+            throw new ArgumentException($"A series of {Counts.Number(series.Count)} units cannot be drawn as {view}.", nameof(view));
         }
 
         Series = series;
@@ -578,9 +578,9 @@ public sealed class CategoryGraph : Graph, ISummaryGraph
 
         var counts = new long[Series.Categories.Count];
         Series.CountRange(first, end, lane, counts);
-        string range = $"Frames {(first + 1).ToString("N0", CultureInfo.InvariantCulture)} to {end.ToString("N0", CultureInfo.InvariantCulture)}";
+        string range = $"Frames {Counts.Number(first + 1)} to {Counts.Number(end)}";
         int marked = RareUnits(first, end, lane).Count;
-        string stepping = marked > 1 ? $" · {marked} marked frames · click again for the next" : string.Empty;
+        string stepping = marked > 1 ? $" · {Counts.Number(marked)} marked frames · click again for the next" : string.Empty;
         return $"{range} · {Shares(Series, counts)} · drawn with its rare categories enlarged{stepping}";
     }
 
@@ -868,7 +868,7 @@ public sealed class CategoryGraph : Graph, ISummaryGraph
     }
 
     private string FrameText(int unit) =>
-        $"Frame {(unit + 1).ToString("N0", CultureInfo.InvariantCulture)} · {Format.Hex((long)Series.X.Span[unit])}";
+        $"Frame {Counts.Number(unit + 1)} · {Format.Hex((long)Series.X.Span[unit])}";
 }
 
 // The tables of every category series of a stream in one chart, as EncSpot's panel shows them. A point is a row of a

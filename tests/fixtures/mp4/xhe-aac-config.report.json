@@ -134,7 +134,7 @@
                     },
                     {
                       "name": "Duration",
-                      "value": "1393 (1.393 s)",
+                      "value": "1,393 (1.393 s)",
                       "offset": 56,
                       "length": 4
                     },
@@ -243,7 +243,7 @@
                         },
                         {
                           "name": "Duration",
-                          "value": "1393 (1.393 s)",
+                          "value": "1,393 (1.393 s)",
                           "offset": 176,
                           "length": 4
                         },
@@ -357,7 +357,7 @@
                             },
                             {
                               "name": "Duration",
-                              "value": "61440 (1.393 s)",
+                              "value": "61,440 (1.393 s)",
                               "offset": 272,
                               "length": 4
                             },
@@ -886,7 +886,7 @@
                                                             },
                                                             {
                                                               "name": "UsacConfig",
-                                                              "value": "44100 Hz, 2048 samples per frame",
+                                                              "value": "44,100 Hz, 2,048 samples per frame",
                                                               "offset": 490,
                                                               "length": 5,
                                                               "bitOffset": 3,
@@ -903,7 +903,7 @@
                                                                 },
                                                                 {
                                                                   "name": "Core SBR Frame Length Index",
-                                                                  "value": "3 (1024 core samples, 2:1 SBR, 2048 output samples)",
+                                                                  "value": "3 (1,024 core samples, 2:1 SBR, 2,048 output samples)",
                                                                   "offset": 491,
                                                                   "length": 1,
                                                                   "bitOffset": 0,
@@ -1086,7 +1086,7 @@
                                 },
                                 {
                                   "name": "stts",
-                                  "value": "30 samples, 61440 (1.393 s)",
+                                  "value": "30 samples, 61,440 (1.393 s)",
                                   "offset": 501,
                                   "length": 24,
                                   "children": [
@@ -1123,7 +1123,7 @@
                                     },
                                     {
                                       "name": "Entry",
-                                      "value": "30 × 2048",
+                                      "value": "30 × 2,048",
                                       "offset": 517,
                                       "length": 8,
                                       "children": [
@@ -1193,7 +1193,7 @@
                                           "length": 4
                                         },
                                         {
-                                          "name": "Samples Per Chunk",
+                                          "name": "Samples per Chunk",
                                           "value": 10,
                                           "offset": 545,
                                           "length": 4
@@ -1910,7 +1910,7 @@
                                 },
                                 {
                                   "name": "SBR Data Rate",
-                                  "value": "1856 bit/s (56.7% of the stream's bits)",
+                                  "value": "1,856 bit/s (56.7% of the stream's bits)",
                                   "offset": 729,
                                   "length": 570
                                 },
@@ -1980,7 +1980,7 @@
                                 },
                                 {
                                   "name": "Replicated Range",
-                                  "value": "4823 to 16192 Hz",
+                                  "value": "4,823 to 16,192 Hz",
                                   "offset": 729,
                                   "length": 570,
                                   "children": [

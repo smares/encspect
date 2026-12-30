@@ -127,7 +127,7 @@
                   "length": 2
                 },
                 {
-                  "name": "Blocks Per Frame",
+                  "name": "Blocks per Frame",
                   "value": 73728,
                   "unit": "samples",
                   "offset": 56,
@@ -148,7 +148,7 @@
                   "length": 4
                 },
                 {
-                  "name": "Bits Per Sample",
+                  "name": "Bits per Sample",
                   "value": 16,
                   "unit": "bits",
                   "offset": 68,
@@ -296,7 +296,7 @@
                   "length": 113629
                 },
                 {
-                  "name": "Bits Per Sample",
+                  "name": "Bits per Sample",
                   "value": 16,
                   "unit": "bits",
                   "offset": 0,
@@ -664,7 +664,7 @@
       {
         "severity": "Info",
         "code": "monkeys-audio.trailing-data",
-        "message": "22639 bytes at 0x1BBDD follow the terminating data and belong to no tag; the descriptor does not count them.",
+        "message": "22,639 bytes at 0x1BBDD follow the terminating data and belong to no tag; the descriptor does not count them.",
         "offset": 113629,
         "length": 22639,
         "path": [

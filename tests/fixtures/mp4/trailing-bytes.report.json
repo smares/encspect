@@ -363,7 +363,7 @@
                             },
                             {
                               "name": "Duration",
-                              "value": "8192 (0.186 s)",
+                              "value": "8,192 (0.186 s)",
                               "offset": 276,
                               "length": 4
                             },
@@ -957,7 +957,7 @@
                                 },
                                 {
                                   "name": "stts",
-                                  "value": "8 samples, 8192 (0.186 s)",
+                                  "value": "8 samples, 8,192 (0.186 s)",
                                   "offset": 500,
                                   "length": 24,
                                   "children": [
@@ -994,7 +994,7 @@
                                     },
                                     {
                                       "name": "Entry",
-                                      "value": "8 × 1024",
+                                      "value": "8 × 1,024",
                                       "offset": 516,
                                       "length": 8,
                                       "children": [
@@ -1064,7 +1064,7 @@
                                           "length": 4
                                         },
                                         {
-                                          "name": "Samples Per Chunk",
+                                          "name": "Samples per Chunk",
                                           "value": 6,
                                           "offset": 544,
                                           "length": 4
@@ -1090,7 +1090,7 @@
                                           "length": 4
                                         },
                                         {
-                                          "name": "Samples Per Chunk",
+                                          "name": "Samples per Chunk",
                                           "value": 2,
                                           "offset": 556,
                                           "length": 4

@@ -1,3 +1,5 @@
+using System.Text.RegularExpressions;
+using System.Diagnostics.CodeAnalysis;
 using System.Text;
 using System.Text.Json;
 using Encspect.Core;
@@ -8,7 +10,12 @@ namespace Encspect.Tests.Support;
 internal static class Fixtures
 {
     // A statistic's text as the manifests state it: without the time and share the host writes after a count of lost samples.
-    public static string? StatedText(NodeValue? value) => value is { Note: { } note } ? value.ToString()[..^(note.Length + 3)] : value?.ToString();
+    public static string? StatedText(NodeValue? value) => Plain(value is { Note: { } note } ? value.ToString()[..^(note.Length + 3)] : value?.ToString());
+
+    // Report text with its thousands separators taken out, for a test that reads a number back or compares with a manifest, which states
+    // numbers plain. SeparatorRulesTests holds the separators themselves.
+    [return: NotNullIfNotNull(nameof(text))]
+    public static string? Plain(string? text) => text is null ? null : Regex.Replace(text, @"(?<=\d),(?=\d{3}(?!\d))", string.Empty, RegexOptions.CultureInvariant);
 
     public static string TagDirectory { get; } = Path.Combine(FindRepositoryRoot(), "tests", "fixtures", "tags");
 
@@ -201,12 +208,12 @@ internal static class Fixtures
             // name a child.
             int end = i;
             (string name, int? index) = ParseSegment(segments[i]);
-            Node[] matches = current.Children.Where(c => c.Name == name).ToArray();
+            Node[] matches = current.Children.Where(c => Plain(c.Name) == Plain(name)).ToArray();
             while (matches.Length == 0 && end + 1 < segments.Length)
             {
                 end++;
                 (name, index) = ParseSegment(string.Join('/', segments[i..(end + 1)]));
-                matches = current.Children.Where(c => c.Name == name).ToArray();
+                matches = current.Children.Where(c => Plain(c.Name) == Plain(name)).ToArray();
             }
 
             if (end == segments.Length - 1 && index is null)

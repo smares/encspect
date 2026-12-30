@@ -177,7 +177,7 @@ public class Mp3HdDataTests
     {
         Report report = new Mp3HdBuilder { LosslessEntries = [], Mp3Entries = [] }.Analyze();
 
-        Assert.Equal(40, Find(report.Root, "Frames past the Last Entry")!.Value!.AsInteger());
+        Assert.Equal(40, Find(report.Root, "Frames Past the Last Entry")!.Value!.AsInteger());
 
         static Node? Find(Node node, string name) => node.Name == name ? node : node.Children.Select(c => Find(c, name)).FirstOrDefault(n => n is not null);
     }
@@ -561,7 +561,7 @@ public class Mp3HdDataTests
 
         Finding finding = Assert.Single(report.Findings, f => f.Code == "mp3hd.size-mismatch");
         Assert.Equal(Severity.Warning, finding.Severity);
-        Assert.Contains(message, finding.Message);
+        Assert.Contains(message, Fixtures.Plain(finding.Message));
     }
 
     [Fact]
@@ -624,7 +624,7 @@ public class Mp3HdDataTests
         Assert.DoesNotContain(report.Findings, f => f.Code == "mp3hd.size-mismatch" && !f.Message.Contains("but the frames give"));
         if (severity == Severity.Warning)
         {
-            long missing = long.Parse(System.Text.RegularExpressions.Regex.Match(finding!.Message, "about (\\d+) samples of the original or more").Groups[1].Value);
+            long missing = long.Parse(System.Text.RegularExpressions.Regex.Match(Fixtures.Plain(finding!.Message), "about (\\d+) samples of the original or more").Groups[1].Value);
             Assert.InRange(missing, (1152L * ((100 * framesPerEntry) - 1)) - samples, lost);
         }
         else if (severity == Severity.Info)

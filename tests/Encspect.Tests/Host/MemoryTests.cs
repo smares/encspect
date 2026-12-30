@@ -390,7 +390,7 @@ public sealed class MemoryTests(ITestOutputHelper output) : MemoryTestBase(outpu
         (Report few, long fewerKept) = MeasureKept("few.ac3", Unpooled.Repeat(source, fewer / perCopy), source);
         (Report many, long kept) = MeasureKept("many.ac3", Unpooled.Repeat(source, frames / perCopy), source);
 
-        CheckAc3CodingGrowth(few, many, fewer, frames, ["Blocks With Block Switching", "Blocks With Coupling", "Blocks With Rematrixing"], categoryBytes: 18, numericBytes: 8);
+        CheckAc3CodingGrowth(few, many, fewer, frames, ["Blocks with Block Switching", "Blocks with Coupling", "Blocks with Rematrixing"], categoryBytes: 18, numericBytes: 8);
         double keptPerFrame = (kept - fewerKept) / (double)(frames - fewer);
         Output.WriteLine($"{Hundredths(keptPerFrame)} bytes kept per further frame");
         Assert.True(keptPerFrame < 220, $"The report keeps {keptPerFrame:F2} bytes per further frame.");
@@ -419,7 +419,7 @@ public sealed class MemoryTests(ITestOutputHelper output) : MemoryTestBase(outpu
         // fixture's 31 blocks in 4 units is 35 bytes a unit), not the worst case of 12 values, which would let 17 bytes a unit of regression pass.
         CategorySeries first = Assert.Single(few.Streams).CategorySeries[0];
         double perUnit = 4.0 * (Enumerable.Range(0, first.Count).Sum(u => first.ValueCount(u)) + first.Count) / first.Count;
-        CheckAc3CodingGrowth(few, many, fewer, units, ["Blocks With Block Switching", "Blocks With Coupling", "Blocks With Rematrixing", "Blocks With Spectral Extension"],
+        CheckAc3CodingGrowth(few, many, fewer, units, ["Blocks with Block Switching", "Blocks with Coupling", "Blocks with Rematrixing", "Blocks with Spectral Extension"],
             categoryBytes: (int)Math.Ceiling(perUnit) + 1, numericBytes: 8);
         double keptPerUnit = (kept - fewerKept) / (double)(units - fewer);
         Output.WriteLine($"{Hundredths(keptPerUnit)} bytes kept per further program frame");

@@ -23,7 +23,7 @@ public class VorbisTrimTests
         Report report = Fixtures.AnalyzeMpeg(name);
 
         Assert.Equal(samples, report.Streams.Single().Samples);
-        Assert.Equal($"{decoded} samples", Find(report.Root, "Coded Samples")?.Value?.ToString());
+        Assert.Equal($"{decoded} samples", Fixtures.Plain(Find(report.Root, "Coded Samples")?.Value?.ToString()));
         Assert.Equal($"{trim} samples", Find(report.Root, "End Trimming")?.Value?.ToString());
         Assert.Contains(report.Findings, f => f.Code == "vorbis.granule-inconsistent");
         Assert.DoesNotContain(report.Findings, f => f.Code == "vorbis.end-trimming-large");
@@ -42,7 +42,7 @@ public class VorbisTrimTests
         Report report = Fixtures.AnalyzeMpeg(name);
 
         Assert.Equal(samples, report.Streams.Single().Samples);
-        Assert.Equal($"{decoded} samples", Find(report.Root, "Coded Samples")?.Value?.ToString());
+        Assert.Equal($"{decoded} samples", Fixtures.Plain(Find(report.Root, "Coded Samples")?.Value?.ToString()));
         Assert.Equal($"{trim} samples", Find(report.Root, "End Trimming")?.Value?.ToString());
         Assert.DoesNotContain(report.Findings, f => f.Code == "vorbis.end-trimming-large");
         Assert.Equal(name.Contains("extreme", StringComparison.Ordinal), report.Findings.Any(f => f.Code == "vorbis.granule-beyond-packets"));
@@ -63,9 +63,9 @@ public class VorbisTrimTests
         Report report = Fixtures.AnalyzeMpeg(name);
 
         Assert.Equal(samples, report.Streams.Single().Samples);
-        Assert.Equal($"{start} samples", Find(report.Root, "Start Trimming")?.Value?.ToString());
+        Assert.Equal($"{start} samples", Fixtures.Plain(Find(report.Root, "Start Trimming")?.Value?.ToString()));
         Assert.Equal($"{end} samples", Find(report.Root, "End Trimming")?.Value?.ToString());
-        Assert.Equal(gap == 0 ? null : $"{gap} samples", Find(report.Root, "Gap Trimming")?.Value?.ToString());
+        Assert.Equal(gap == 0 ? null : $"{gap} samples", Fixtures.Plain(Find(report.Root, "Gap Trimming")?.Value?.ToString()));
         Assert.Equal(name.Contains("first-extreme", StringComparison.Ordinal) || name.Contains("short-start-trim", StringComparison.Ordinal), report.Findings.Any(f => f.Code == "vorbis.start-trimming-large"));
     }
 
@@ -161,7 +161,7 @@ public class VorbisTrimTests
     {
         const string name = "ogg/vorbis-skip-then-small.ogg";
         Report report = Fixtures.AnalyzeMpeg(name);
-        Assert.Equal("1024 samples", Find(report.Root, "Gap Trimming")?.Value?.ToString());
+        Assert.Equal("1024 samples", Fixtures.Plain(Find(report.Root, "Gap Trimming")?.Value?.ToString()));
 
         StreamInfo info = Measured(name);
         StreamMeasurements m = info.Measurements!;

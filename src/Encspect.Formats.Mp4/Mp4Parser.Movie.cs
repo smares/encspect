@@ -32,7 +32,7 @@ public sealed partial class Mp4Parser
                 return true;
             case "dref":
                 FullBox(node, f);
-                f.U32(node, "Entries", Explain.DataEntries);
+                f.Count32(node, "Entries", Explain.DataEntries);
                 ReadChildren(state, node, f.Position, f.End, depth + 1);
                 return true;
             case "url " or "urn ":
@@ -477,7 +477,7 @@ public sealed partial class Mp4Parser
     private static void EditList(State state, Node node, BoxFields f)
     {
         int size = FullBox(node, f).Version == 1 ? 8 : 4;
-        uint count = f.U32(node, "Entries", Explain.EditEntries);
+        uint count = f.Count32(node, "Entries", Explain.EditEntries);
         var edits = new List<Edit>();
         for (uint i = 0; i < count; i++)
         {

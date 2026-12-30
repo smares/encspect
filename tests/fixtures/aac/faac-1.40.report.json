@@ -547,7 +547,7 @@
                                 },
                                 {
                                   "name": "Codebook 13",
-                                  "value": "3410 bands (52.3%)",
+                                  "value": "3,410 bands (52.3%)",
                                   "offset": 48,
                                   "length": 20748
                                 },
@@ -645,7 +645,7 @@
                             },
                             {
                               "name": "Escape-Coded Coefficients",
-                              "value": "3492 coefficients (14.6%)",
+                              "value": "3,492 coefficients (14.6%)",
                               "offset": 48,
                               "length": 20748
                             },
@@ -44729,7 +44729,7 @@
                     },
                     {
                       "name": "Duration",
-                      "value": "66150 (1.500 s)",
+                      "value": "66,150 (1.500 s)",
                       "offset": 20828,
                       "length": 4
                     },
@@ -44838,7 +44838,7 @@
                         },
                         {
                           "name": "Duration",
-                          "value": "66150 (1.500 s)",
+                          "value": "66,150 (1.500 s)",
                           "offset": 20948,
                           "length": 4
                         },
@@ -44952,7 +44952,7 @@
                             },
                             {
                               "name": "Duration",
-                              "value": "66150 (1.500 s)",
+                              "value": "66,150 (1.500 s)",
                               "offset": 21044,
                               "length": 4
                             },
@@ -45547,7 +45547,7 @@
                                 },
                                 {
                                   "name": "stts",
-                                  "value": "66 samples, 67584 (1.533 s)",
+                                  "value": "66 samples, 67,584 (1.533 s)",
                                   "offset": 21256,
                                   "length": 24,
                                   "children": [
@@ -45584,7 +45584,7 @@
                                     },
                                     {
                                       "name": "Entry",
-                                      "value": "66 × 1024",
+                                      "value": "66 × 1,024",
                                       "offset": 21272,
                                       "length": 8,
                                       "children": [
@@ -45654,7 +45654,7 @@
                                           "length": 4
                                         },
                                         {
-                                          "name": "Samples Per Chunk",
+                                          "name": "Samples per Chunk",
                                           "value": 66,
                                           "offset": 21300,
                                           "length": 4
@@ -47400,7 +47400,7 @@
       {
         "severity": "Warning",
         "code": "mp4.duration-mismatch",
-        "message": "The mdhd box of track 1 gives a duration of 66150 (1.500 s), but its samples' durations in stts add up to 67584 (1.533 s).",
+        "message": "The mdhd box of track 1 gives a duration of 66,150 (1.500 s), but its samples' durations in stts add up to 67,584 (1.533 s).",
         "offset": 21020,
         "length": 32,
         "path": [

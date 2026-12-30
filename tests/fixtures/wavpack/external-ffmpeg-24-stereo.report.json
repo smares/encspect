@@ -120,7 +120,7 @@
                   "length": 88248
                 },
                 {
-                  "name": "Bits Per Sample",
+                  "name": "Bits per Sample",
                   "value": 32,
                   "unit": "bits",
                   "offset": 0,
@@ -266,13 +266,13 @@
                   "length": 88248,
                   "children": [
                     {
-                      "name": "1248 to 1279 kbps",
+                      "name": "1,248 to 1,279 kbps",
                       "value": "1 block set (50.0%)",
                       "offset": 0,
                       "length": 88248
                     },
                     {
-                      "name": "1280 to 1311 kbps",
+                      "name": "1,280 to 1,311 kbps",
                       "value": "1 block set (50.0%)",
                       "offset": 0,
                       "length": 88248
@@ -379,7 +379,7 @@
                       "length": 4,
                       "children": [
                         {
-                          "name": "Bytes Per Sample",
+                          "name": "Bytes per Sample",
                           "value": 4,
                           "unit": "bytes",
                           "offset": 24,
@@ -1240,7 +1240,7 @@
                       "length": 4,
                       "children": [
                         {
-                          "name": "Bytes Per Sample",
+                          "name": "Bytes per Sample",
                           "value": 4,
                           "unit": "bytes",
                           "offset": 81308,
@@ -2060,6 +2060,7 @@
                 {
                   "name": "Tag Size",
                   "value": 61,
+                  "unit": "bytes",
                   "offset": 88260,
                   "length": 4
                 },
@@ -2124,6 +2125,7 @@
                     {
                       "name": "Size",
                       "value": 13,
+                      "unit": "bytes",
                       "offset": 88280,
                       "length": 4
                     },
@@ -2183,6 +2185,7 @@
                 {
                   "name": "Tag Size",
                   "value": 61,
+                  "unit": "bytes",
                   "offset": 88321,
                   "length": 4
                 },

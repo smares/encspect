@@ -124,7 +124,7 @@ internal static partial class Summary
             if (s.Frames > 0)
             {
                 s.Findings.Add(Severity.Info, "flac.total-samples-unknown", () => s.Md5Node ?? stream, _ =>
-                    $"STREAMINFO does not say how many samples the stream holds (the count is 0, as an encoder writes it when it cannot seek back); the frames hold {s.Samples}.");
+                    $"STREAMINFO does not say how many samples the stream holds (the count is 0, as an encoder writes it when it cannot seek back); the frames hold {Counts.Number(s.Samples)}.");
             }
         }
         else if (!s.IsStatedForPart && info.TotalSamples != s.Samples && s.Frames > 0)
@@ -132,7 +132,7 @@ internal static partial class Summary
             long stated = info.TotalSamples;
             long counted = s.Samples;
             s.Findings.Add(Severity.Warning, "flac.total-samples-mismatch", s.Stream, _ =>
-                $"STREAMINFO says the stream holds {Counts.Of(stated, "sample", "samples")}, but its frames hold {counted}{(counted < stated ? $", {stated - counted} fewer" : $", {counted - stated} more")}.");
+                $"STREAMINFO says the stream holds {Counts.Of(stated, "sample", "samples")}, but its frames hold {Counts.Number(counted)}{(counted < stated ? $", {Counts.Number(stated - counted)} fewer" : $", {Counts.Number(counted - stated)} more")}.");
         }
 
         if (StreamInfoBlock.IsMd5Unknown(s.InfoBytes!.Span))
@@ -310,7 +310,7 @@ internal static partial class Summary
 
         if (bits > 0)
         {
-            statistics.Add(Cover3("Bits Per Sample", NodeValue.Integer(bits, "bits"), Explain.StatBits));
+            statistics.Add(Cover3("Bits per Sample", NodeValue.Integer(bits, "bits"), Explain.StatBits));
         }
 
         if (s.Frames > 0)
@@ -355,10 +355,10 @@ internal static partial class Summary
             {
                 statistics.Add(cover("Average Predictor Order", NodeValue.Decimal(s.LpcOrderTotal / (double)lpc, 1), Explain.StatAverageOrder, Topics.LinearPrediction));
                 orderNode = statistics.Add(cover("Highest Predictor Order", NodeValue.Integer(s.LpcOrderMax), Explain.StatHighestOrder, Topics.LinearPrediction));
-                precisionNode = statistics.Add(cover("Coefficient Precision", s.LpcPrecisionMin == s.LpcPrecisionMax ? NodeValue.Integer(s.LpcPrecisionMin, "bits") : $"{s.LpcPrecisionMin} to {s.LpcPrecisionMax} bits", Explain.StatPrecision, Topics.LinearPrediction));
+                precisionNode = statistics.Add(cover("Coefficient Precision", s.LpcPrecisionMin == s.LpcPrecisionMax ? NodeValue.Integer(s.LpcPrecisionMin, "bits") : $"{Counts.Number(s.LpcPrecisionMin)} to {Counts.Number(s.LpcPrecisionMax)} bits", Explain.StatPrecision, Topics.LinearPrediction));
             }
 
-            wastedNode = statistics.Add(cover("Subframes With Wasted Bits", Share(s.WastedSubframes, s.Subframes), Explain.StatWasted, Topics.WastedBits));
+            wastedNode = statistics.Add(cover("Subframes with Wasted Bits", Share(s.WastedSubframes, s.Subframes), Explain.StatWasted, Topics.WastedBits));
             s.Wasted.AddTo(statistics, cover, Wording, Topics.WastedBits);
             if (s.ResidualSubframes > 0)
             {
@@ -373,7 +373,7 @@ internal static partial class Summary
 
                 statistics.Add(orders);
                 partitionNode = orders;
-                methodNode = statistics.Add(cover("Rice With 5-Bit Parameters", Share(s.Rice2Subframes, s.ResidualSubframes), Explain.StatRice2, Topics.RiceCoding));
+                methodNode = statistics.Add(cover("Rice with 5-Bit Parameters", Share(s.Rice2Subframes, s.ResidualSubframes), Explain.StatRice2, Topics.RiceCoding));
                 escapedNode = statistics.Add(cover("Escaped Partitions", NodeValue.Integer(s.EscapedPartitions, "partitions", "partition"), Explain.EscapedPartitionsStat, Topics.RiceCoding));
             }
         }
@@ -398,7 +398,7 @@ internal static partial class Summary
         if (s.Info is not null)
         {
             bool unknown = StreamInfoBlock.IsMd5Unknown(s.InfoBytes!.Span);
-            statistics.Add(cover("MD5 Signature", unknown ? "not stored" : Convert.ToHexStringLower(StreamInfoBlock.Md5(s.InfoBytes!.Span)), Explain.StatMd5, Topics.Verification));
+            statistics.Add(cover("MD5 Checksum", unknown ? "not stored" : Convert.ToHexStringLower(StreamInfoBlock.Md5(s.InfoBytes!.Span)), Explain.StatMd5, Topics.Verification));
         }
 
         Node Covered(string name, NodeValue? value, string description) => cover(name, value, description, null);
@@ -464,5 +464,5 @@ internal static partial class Summary
 
     private static string Share(long count, long total) => $"{StreamFigures.Counted(count, "subframe", "subframes")} ({StreamFigures.Share(count, total)})";
 
-    public static string Number(long value) => value.ToString(CultureInfo.InvariantCulture);
+    public static string Number(long value) => Counts.Number(value);
 }

@@ -587,7 +587,7 @@ public class DecodeRouteTests
             Assert.Equal(DecodeStatus.Failed, Assert.Single(report.Streams).Verification!.Decoding);
             Finding finding = Assert.Single(report.Findings, f => f.Code == "decode.failed");
             Assert.Equal(Severity.Error, finding.Severity);
-            Assert.Contains("fewer than the 3200", finding.Message);
+            Assert.Contains("fewer than the 3,200", finding.Message);
             Assert.Single(decoder.FirstSamples);
         }
     }

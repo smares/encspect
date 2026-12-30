@@ -176,7 +176,7 @@ internal sealed class Mp3HdReader(TagPayload payload, ParseContext context)
 
         if (width is < 1 or > MaxSizeWidth)
         {
-            context.AddFinding(Severity.Warning, "mp3hd.header-invalid", $"The mp3HD header gives its integers a width of {width} bytes, which the format does not have (1 to {MaxSizeWidth}).", fields[^1]);
+            context.AddFinding(Severity.Warning, "mp3hd.header-invalid", $"The mp3HD header gives its integers a width of {Counts.Number(width)} bytes, which the format does not have (1 to {MaxSizeWidth}).", fields[^1]);
             return false;
         }
 
@@ -227,8 +227,8 @@ internal sealed class Mp3HdReader(TagPayload payload, ParseContext context)
             int extra = ((offset[1] & 0x0F) << 7) | (offset[2] >> 1);
             _data.StartOffset = (frames * 1152L) + extra;
             Node node = NewNode("Start Offset", _position, 3, NodeValue.Integer(_data.StartOffset, "samples"), ExplainMp3Hd.StartOffset);
-            node.Add(NewNode("Frames", _position, 2, NodeValue.Integer(frames), ExplainMp3Hd.StartFrames));
-            node.Add(NewNode("Samples", _position + 1, 2, NodeValue.Integer(extra), ExplainMp3Hd.StartSamples));
+            node.Add(NewNode("Frames", _position, 2, NodeValue.Count(frames), ExplainMp3Hd.StartFrames));
+            node.Add(NewNode("Samples", _position + 1, 2, NodeValue.Count(extra), ExplainMp3Hd.StartSamples));
             fields.Add(node);
             _position += 3;
         }
@@ -474,8 +474,8 @@ internal sealed class Mp3HdReader(TagPayload payload, ParseContext context)
         Node table = layer.Add(NewNode("Frame Access Table", start, tableLength,
             string.Create(CultureInfo.InvariantCulture, $"{Counts.Of(count, "entry", "entries")} of {Counts.Of(perEntry, "frame", "frames")} each"), ExplainMp3Hd.Table));
         table.Add(NewNode("Entry Widths", start, 1, $"lossless {Counts.Of(losslessWidth, "byte", "bytes")}, {(mp3Width > 1 ? $"MP3 {Counts.Of(mp3Width, "byte", "bytes")}" : "no MP3 entries")}", ExplainMp3Hd.EntryWidths));
-        table.Add(NewNode("Entry Count", start + 1, 2, NodeValue.Integer(count), ExplainMp3Hd.EntryCount));
-        table.Add(NewNode("Frames per Entry", start + 3, 4, NodeValue.Integer(perEntry), ExplainMp3Hd.FramesPerEntry));
+        table.Add(NewNode("Entry Count", start + 1, 2, NodeValue.Count(count), ExplainMp3Hd.EntryCount));
+        table.Add(NewNode("Frames per Entry", start + 3, 4, NodeValue.Count(perEntry), ExplainMp3Hd.FramesPerEntry));
         if (mp3Bytes > 0)
         {
             table.Add(NewNode("MP3 Entries", start + head.Length, mp3Bytes, NodeValue.Integer(mp3Bytes, "bytes"), ExplainMp3Hd.Mp3Entries));

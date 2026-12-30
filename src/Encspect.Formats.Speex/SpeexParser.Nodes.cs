@@ -22,7 +22,7 @@ public sealed partial class SpeexParser
     {
         PacketRecord packet = records.Packets[index];
         int frames = records.FrameCount(index);
-        string text = packet.Length == 1 ? "1 byte" : $"{packet.Length} bytes";
+        string text = packet.Length == 1 ? "1 byte" : $"{Counts.Number(packet.Length)} bytes";
         if (frames == 0)
         {
             return text + ", no frames";
@@ -36,7 +36,7 @@ public sealed partial class SpeexParser
         }
 
         string modes = same ? ", " + Modes(first, records.Mode) : string.Empty;
-        return frames == 1 ? text + modes : $"{text}, {frames} frames{modes}";
+        return frames == 1 ? text + modes : $"{text}, {Counts.Number(frames)} frames{modes}";
     }
 
     private static string Modes(FrameRecord frame, int mode)

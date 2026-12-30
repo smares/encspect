@@ -43,7 +43,7 @@
                   "length": 2
                 },
                 {
-                  "name": "Bits Per Sample",
+                  "name": "Bits per Sample",
                   "value": 16,
                   "unit": "bits",
                   "offset": 8,
@@ -1780,7 +1780,7 @@
                   "length": 950
                 },
                 {
-                  "name": "Bits Per Sample",
+                  "name": "Bits per Sample",
                   "value": 16,
                   "unit": "bits",
                   "offset": 0,
@@ -1855,7 +1855,7 @@
       {
         "severity": "Warning",
         "code": "tta.seek-table-truncated",
-        "message": "The data ends inside the seek table: it holds 232 of the 93207 entries the header's sample count calls for.",
+        "message": "The data ends inside the seek table: it holds 232 of the 93,207 entries the header's sample count calls for.",
         "offset": 22,
         "length": 928,
         "path": [

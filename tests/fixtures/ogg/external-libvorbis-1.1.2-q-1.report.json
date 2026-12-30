@@ -79,7 +79,7 @@
                 },
                 {
                   "name": "Identification Header",
-                  "value": "2 channels, 44100 Hz",
+                  "value": "2 channels, 44,100 Hz",
                   "offset": 28,
                   "length": 30,
                   "children": [
@@ -1760,7 +1760,7 @@
                         },
                         {
                           "name": "Codebook 21",
-                          "value": "8 dimensions, 6561 entries, lookup type 1",
+                          "value": "8 dimensions, 6,561 entries, lookup type 1",
                           "offset": 1293,
                           "length": 890,
                           "bitOffset": 7,
@@ -1814,7 +1814,7 @@
                             },
                             {
                               "name": "Codeword Lengths",
-                              "value": "81 of 6561 entries used, 1 to 11 bits",
+                              "value": "81 of 6,561 entries used, 1 to 11 bits",
                               "offset": 1302,
                               "length": 871,
                               "bitOffset": 1,
@@ -4014,7 +4014,7 @@
                         },
                         {
                           "name": "Residue 1",
-                          "value": "type 2, coefficients 0 to 2592, partitions of 32, 9 classifications",
+                          "value": "type 2, coefficients 0 to 2,592, partitions of 32, 9 classifications",
                           "offset": 3857,
                           "length": 30,
                           "bitOffset": 4,
@@ -4899,7 +4899,7 @@
                     {
                       "name": "Packet",
                       "kind": "Frame",
-                      "value": "95 bytes, long block of 4096, mode 1",
+                      "value": "95 bytes, long block of 4,096, mode 1",
                       "offset": 4100,
                       "length": 95,
                       "children": [
@@ -4954,7 +4954,7 @@
                     {
                       "name": "Packet",
                       "kind": "Frame",
-                      "value": "74 bytes, long block of 4096, mode 1",
+                      "value": "74 bytes, long block of 4,096, mode 1",
                       "offset": 4195,
                       "length": 74,
                       "children": [
@@ -5009,7 +5009,7 @@
                     {
                       "name": "Packet",
                       "kind": "Frame",
-                      "value": "74 bytes, long block of 4096, mode 1",
+                      "value": "74 bytes, long block of 4,096, mode 1",
                       "offset": 4269,
                       "length": 74,
                       "children": [
@@ -5064,7 +5064,7 @@
                     {
                       "name": "Packet",
                       "kind": "Frame",
-                      "value": "73 bytes, long block of 4096, mode 1",
+                      "value": "73 bytes, long block of 4,096, mode 1",
                       "offset": 4343,
                       "length": 73,
                       "children": [
@@ -5119,7 +5119,7 @@
                     {
                       "name": "Packet",
                       "kind": "Frame",
-                      "value": "95 bytes, long block of 4096, mode 1",
+                      "value": "95 bytes, long block of 4,096, mode 1",
                       "offset": 4416,
                       "length": 95,
                       "children": [
@@ -5285,7 +5285,7 @@
                     {
                       "name": "Packet",
                       "kind": "Frame",
-                      "value": "98 bytes, long block of 4096, mode 1",
+                      "value": "98 bytes, long block of 4,096, mode 1",
                       "offset": 4674,
                       "length": 98,
                       "children": [
@@ -5340,7 +5340,7 @@
                     {
                       "name": "Packet",
                       "kind": "Frame",
-                      "value": "71 bytes, long block of 4096, mode 1",
+                      "value": "71 bytes, long block of 4,096, mode 1",
                       "offset": 4772,
                       "length": 71,
                       "children": [
@@ -5395,7 +5395,7 @@
                     {
                       "name": "Packet",
                       "kind": "Frame",
-                      "value": "70 bytes, long block of 4096, mode 1",
+                      "value": "70 bytes, long block of 4,096, mode 1",
                       "offset": 4843,
                       "length": 70,
                       "children": [
@@ -5450,7 +5450,7 @@
                     {
                       "name": "Packet",
                       "kind": "Frame",
-                      "value": "74 bytes, long block of 4096, mode 1",
+                      "value": "74 bytes, long block of 4,096, mode 1",
                       "offset": 4913,
                       "length": 74,
                       "children": [
@@ -5505,7 +5505,7 @@
                     {
                       "name": "Packet",
                       "kind": "Frame",
-                      "value": "99 bytes, long block of 4096, mode 1",
+                      "value": "99 bytes, long block of 4,096, mode 1",
                       "offset": 4987,
                       "length": 99,
                       "children": [
@@ -5671,7 +5671,7 @@
                     {
                       "name": "Packet",
                       "kind": "Frame",
-                      "value": "1 byte, long block of 4096, mode 1",
+                      "value": "1 byte, long block of 4,096, mode 1",
                       "offset": 5244,
                       "length": 1,
                       "children": [
@@ -5726,7 +5726,7 @@
                     {
                       "name": "Packet",
                       "kind": "Frame",
-                      "value": "1 byte, long block of 4096, mode 1",
+                      "value": "1 byte, long block of 4,096, mode 1",
                       "offset": 5245,
                       "length": 1,
                       "children": [
@@ -5781,7 +5781,7 @@
                     {
                       "name": "Packet",
                       "kind": "Frame",
-                      "value": "1 byte, long block of 4096, mode 1",
+                      "value": "1 byte, long block of 4,096, mode 1",
                       "offset": 5246,
                       "length": 1,
                       "children": [
@@ -5836,7 +5836,7 @@
                     {
                       "name": "Packet",
                       "kind": "Frame",
-                      "value": "1 byte, long block of 4096, mode 1",
+                      "value": "1 byte, long block of 4,096, mode 1",
                       "offset": 5247,
                       "length": 1,
                       "children": [
@@ -5891,7 +5891,7 @@
                     {
                       "name": "Packet",
                       "kind": "Frame",
-                      "value": "1 byte, long block of 4096, mode 1",
+                      "value": "1 byte, long block of 4,096, mode 1",
                       "offset": 5248,
                       "length": 1,
                       "children": [
@@ -6057,7 +6057,7 @@
                     {
                       "name": "Packet",
                       "kind": "Frame",
-                      "value": "100 bytes, long block of 4096, mode 1",
+                      "value": "100 bytes, long block of 4,096, mode 1",
                       "offset": 5368,
                       "length": 100,
                       "children": [
@@ -6112,7 +6112,7 @@
                     {
                       "name": "Packet",
                       "kind": "Frame",
-                      "value": "73 bytes, long block of 4096, mode 1",
+                      "value": "73 bytes, long block of 4,096, mode 1",
                       "offset": 5468,
                       "length": 73,
                       "children": [
@@ -6167,7 +6167,7 @@
                     {
                       "name": "Packet",
                       "kind": "Frame",
-                      "value": "71 bytes, long block of 4096, mode 1",
+                      "value": "71 bytes, long block of 4,096, mode 1",
                       "offset": 5541,
                       "length": 71,
                       "children": [
@@ -6222,7 +6222,7 @@
                     {
                       "name": "Packet",
                       "kind": "Frame",
-                      "value": "74 bytes, long block of 4096, mode 1",
+                      "value": "74 bytes, long block of 4,096, mode 1",
                       "offset": 5612,
                       "length": 74,
                       "children": [
@@ -6277,7 +6277,7 @@
                     {
                       "name": "Packet",
                       "kind": "Frame",
-                      "value": "103 bytes, long block of 4096, mode 1",
+                      "value": "103 bytes, long block of 4,096, mode 1",
                       "offset": 5686,
                       "length": 103,
                       "children": [
@@ -6443,7 +6443,7 @@
                     {
                       "name": "Packet",
                       "kind": "Frame",
-                      "value": "96 bytes, long block of 4096, mode 1",
+                      "value": "96 bytes, long block of 4,096, mode 1",
                       "offset": 5948,
                       "length": 96,
                       "children": [
@@ -6498,7 +6498,7 @@
                     {
                       "name": "Packet",
                       "kind": "Frame",
-                      "value": "73 bytes, long block of 4096, mode 1",
+                      "value": "73 bytes, long block of 4,096, mode 1",
                       "offset": 6044,
                       "length": 73,
                       "children": [
@@ -6553,7 +6553,7 @@
                     {
                       "name": "Packet",
                       "kind": "Frame",
-                      "value": "73 bytes, long block of 4096, mode 1",
+                      "value": "73 bytes, long block of 4,096, mode 1",
                       "offset": 6117,
                       "length": 73,
                       "children": [
@@ -6608,7 +6608,7 @@
                     {
                       "name": "Packet",
                       "kind": "Frame",
-                      "value": "72 bytes, long block of 4096, mode 1",
+                      "value": "72 bytes, long block of 4,096, mode 1",
                       "offset": 6190,
                       "length": 72,
                       "children": [
@@ -6663,7 +6663,7 @@
                     {
                       "name": "Packet",
                       "kind": "Frame",
-                      "value": "95 bytes, long block of 4096, mode 1",
+                      "value": "95 bytes, long block of 4,096, mode 1",
                       "offset": 6262,
                       "length": 95,
                       "children": [
@@ -6829,7 +6829,7 @@
                     {
                       "name": "Packet",
                       "kind": "Frame",
-                      "value": "95 bytes, long block of 4096, mode 1",
+                      "value": "95 bytes, long block of 4,096, mode 1",
                       "offset": 6512,
                       "length": 95,
                       "children": [
@@ -6884,7 +6884,7 @@
                     {
                       "name": "Packet",
                       "kind": "Frame",
-                      "value": "71 bytes, long block of 4096, mode 1",
+                      "value": "71 bytes, long block of 4,096, mode 1",
                       "offset": 6607,
                       "length": 71,
                       "children": [
@@ -6939,7 +6939,7 @@
                     {
                       "name": "Packet",
                       "kind": "Frame",
-                      "value": "71 bytes, long block of 4096, mode 1",
+                      "value": "71 bytes, long block of 4,096, mode 1",
                       "offset": 6678,
                       "length": 71,
                       "children": [
@@ -6994,7 +6994,7 @@
                     {
                       "name": "Packet",
                       "kind": "Frame",
-                      "value": "74 bytes, long block of 4096, mode 1",
+                      "value": "74 bytes, long block of 4,096, mode 1",
                       "offset": 6749,
                       "length": 74,
                       "children": [
@@ -7049,7 +7049,7 @@
                     {
                       "name": "Packet",
                       "kind": "Frame",
-                      "value": "74 bytes, long block of 4096, mode 1",
+                      "value": "74 bytes, long block of 4,096, mode 1",
                       "offset": 6823,
                       "length": 74,
                       "children": [
@@ -7104,7 +7104,7 @@
                     {
                       "name": "Packet",
                       "kind": "Frame",
-                      "value": "70 bytes, long block of 4096, mode 1",
+                      "value": "70 bytes, long block of 4,096, mode 1",
                       "offset": 6897,
                       "length": 70,
                       "children": [
@@ -7513,7 +7513,7 @@
                     },
                     {
                       "name": "Packet Data",
-                      "value": "3767 bytes, packet 2",
+                      "value": "3,767 bytes, packet 2",
                       "offset": 146,
                       "length": 3767
                     }
@@ -7522,7 +7522,7 @@
                 {
                   "name": "Page",
                   "kind": "Frame",
-                  "value": "serial 0x29B3902A, sequence 2, granule 66150, end of stream",
+                  "value": "serial 0x29B3902A, sequence 2, granule 66,150, end of stream",
                   "offset": 3913,
                   "length": 3054,
                   "children": [

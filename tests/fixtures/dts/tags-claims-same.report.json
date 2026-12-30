@@ -65,6 +65,7 @@
                 {
                   "name": "Size",
                   "value": 58,
+                  "unit": "bytes",
                   "offset": 6,
                   "length": 4
                 }
@@ -90,6 +91,7 @@
                     {
                       "name": "Size",
                       "value": 6,
+                      "unit": "bytes",
                       "offset": 14,
                       "length": 4
                     },
@@ -173,6 +175,7 @@
                     {
                       "name": "Size",
                       "value": 11,
+                      "unit": "bytes",
                       "offset": 30,
                       "length": 4
                     },
@@ -256,6 +259,7 @@
                     {
                       "name": "Size",
                       "value": 11,
+                      "unit": "bytes",
                       "offset": 51,
                       "length": 4
                     },
@@ -475,7 +479,7 @@
                   "length": 2560
                 },
                 {
-                  "name": "Subframes With Block Switching",
+                  "name": "Subframes with Block Switching",
                   "value": 0,
                   "unit": "subframes",
                   "offset": 68,
@@ -542,7 +546,7 @@
                   "length": 2560
                 },
                 {
-                  "name": "Frames With Extension",
+                  "name": "Frames with Extension",
                   "value": 0,
                   "unit": "frames",
                   "offset": 68,
@@ -572,21 +576,21 @@
                   ]
                 },
                 {
-                  "name": "Frames With Dynamic Range Coefficients",
+                  "name": "Frames with Dynamic Range Coefficients",
                   "value": 0,
                   "unit": "frames",
                   "offset": 68,
                   "length": 2560
                 },
                 {
-                  "name": "Frames With Time Stamps",
+                  "name": "Frames with Time Stamps",
                   "value": 0,
                   "unit": "frames",
                   "offset": 68,
                   "length": 2560
                 },
                 {
-                  "name": "Frames With Auxiliary Data",
+                  "name": "Frames with Auxiliary Data",
                   "value": 0,
                   "unit": "frames",
                   "offset": 68,
@@ -649,7 +653,7 @@
               "children": [
                 {
                   "name": "Core Substream",
-                  "value": "2/0, 48000 Hz",
+                  "value": "2/0, 48,000 Hz",
                   "offset": 68,
                   "length": 512,
                   "children": [
@@ -1366,7 +1370,7 @@
               "children": [
                 {
                   "name": "Core Substream",
-                  "value": "2/0, 48000 Hz",
+                  "value": "2/0, 48,000 Hz",
                   "offset": 580,
                   "length": 512,
                   "children": [
@@ -2083,7 +2087,7 @@
               "children": [
                 {
                   "name": "Core Substream",
-                  "value": "2/0, 48000 Hz",
+                  "value": "2/0, 48,000 Hz",
                   "offset": 1092,
                   "length": 512,
                   "children": [
@@ -2800,7 +2804,7 @@
               "children": [
                 {
                   "name": "Core Substream",
-                  "value": "2/0, 48000 Hz",
+                  "value": "2/0, 48,000 Hz",
                   "offset": 1604,
                   "length": 512,
                   "children": [
@@ -3517,7 +3521,7 @@
               "children": [
                 {
                   "name": "Core Substream",
-                  "value": "2/0, 48000 Hz",
+                  "value": "2/0, 48,000 Hz",
                   "offset": 2116,
                   "length": 512,
                   "children": [
@@ -4343,7 +4347,7 @@
             ]
           },
           {
-            "name": "Subframes With Block Switching",
+            "name": "Subframes with Block Switching",
             "concept": "blockSwitching",
             "valueLabel": "subframe",
             "categories": [

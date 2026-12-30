@@ -71,6 +71,7 @@
                 {
                   "name": "Size",
                   "value": 25,
+                  "unit": "bytes",
                   "offset": 6,
                   "length": 4
                 }
@@ -96,6 +97,7 @@
                     {
                       "name": "Size",
                       "value": 15,
+                      "unit": "bytes",
                       "offset": 14,
                       "length": 4
                     },
@@ -1089,7 +1091,7 @@
                                           "length": 4
                                         },
                                         {
-                                          "name": "Samples Per Chunk",
+                                          "name": "Samples per Chunk",
                                           "value": 2,
                                           "offset": 542,
                                           "length": 4
@@ -1406,7 +1408,7 @@
                       "length": 400
                     },
                     {
-                      "name": "Bits Per Sample",
+                      "name": "Bits per Sample",
                       "value": 16,
                       "unit": "bits",
                       "offset": 619,

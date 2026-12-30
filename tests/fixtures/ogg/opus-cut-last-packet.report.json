@@ -2209,7 +2209,7 @@
                 {
                   "name": "Page",
                   "kind": "Frame",
-                  "value": "serial 0x0F0F0030, sequence 2, granule 28600, end of stream, cut short",
+                  "value": "serial 0x0F0F0030, sequence 2, granule 28,600, end of stream, cut short",
                   "offset": 129,
                   "length": 4267,
                   "children": [
@@ -2508,7 +2508,7 @@
                     },
                     {
                       "name": "Body",
-                      "value": "4210 bytes, dropped by libogg and so by decoders, but handed to the codec parser as packets: the page is cut short",
+                      "value": "4,210 bytes, dropped by libogg and so by decoders, but handed to the codec parser as packets: the page is cut short",
                       "offset": 186,
                       "length": 4210
                     }
@@ -3126,7 +3126,7 @@
       {
         "severity": "Warning",
         "code": "ogg.page-truncated",
-        "message": "The page at 0x81 is cut short after 4267 bytes of 4287 bytes; decoders drop it with its packets.",
+        "message": "The page at 0x81 is cut short after 4,267 bytes of 4,287 bytes; decoders drop it with its packets.",
         "offset": 129,
         "length": 4267,
         "path": [

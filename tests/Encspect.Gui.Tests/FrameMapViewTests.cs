@@ -426,7 +426,7 @@ public class FrameMapViewTests
         window.Close();
 
         window = Open(Coupling, 1180, 640);
-        Choose(window, "Blocks With Coupling", GraphForm.Map);
+        Choose(window, "Blocks with Coupling", GraphForm.Map);
         ScreenshotTests.Save(window, $"map-ac3-coupling-{variant}.png");
         window.Close();
 

@@ -18,7 +18,7 @@ internal static class ProReport
         var categories = new Category[System.Numerics.BitOperations.Log2((uint)(frameLength / minSubframe)) + 1];
         for (int k = 0; k < categories.Length; k++)
         {
-            categories[k] = new Category($"{frameLength >> k} samples", ProExplain.StatSubframeSize) { Topic = Topics.WmaSubframes };
+            categories[k] = new Category($"{Counts.Number(frameLength >> k)} samples", ProExplain.StatSubframeSize) { Topic = Topics.WmaSubframes };
         }
 
         return categories;
@@ -107,7 +107,7 @@ internal static class ProReport
     public static Node Statistics(ProParameters p, WmaPacketReader reader, ProTally tally, Node parent, double duration, CodecConfiguration? configuration, ProFigures? figures = null)
     {
         long frames = reader.Data.Frames.Count;
-        string value = string.Create(CultureInfo.InvariantCulture, $"{Counts.Of(frames, "frame", "frames")}, {duration:0.000} s");
+        string value = string.Create(CultureInfo.InvariantCulture, $"{Counts.Of(frames, "frame", "frames")}, {Counts.Number(duration, 3)} s");
         var statistics = new Node("Statistics", parent.Offset, parent.Length, NodeValue.Text(value))
         {
             Kind = NodeKind.Statistics,
@@ -118,11 +118,11 @@ internal static class ProReport
         Node Add(string name, NodeValue figure, string description, string? topic = null) =>
             statistics.Add(name, parent.Offset, parent.Length, figure, description, topic);
 
-        Add("Packets", NodeValue.Integer(reader.Packets), ProExplain.StatPackets, Topics.WmaPackets);
-        Add("Frames", NodeValue.Integer(frames), ProExplain.StatFrames);
+        Add("Packets", NodeValue.Count(reader.Packets), ProExplain.StatPackets, Topics.WmaPackets);
+        Add("Frames", NodeValue.Count(frames), ProExplain.StatFrames);
         if (reader.InvalidFrames > reader.NotReadFrames)
         {
-            Add("Invalid Frames", NodeValue.Integer(reader.InvalidFrames - reader.NotReadFrames), ProExplain.StatInvalidFrames);
+            Add("Invalid Frames", NodeValue.Count(reader.InvalidFrames - reader.NotReadFrames), ProExplain.StatInvalidFrames);
         }
 
         Add("Frame Length", NodeValue.Integer(p.FrameLength, "samples"), ProExplain.StatFrameLength);
@@ -159,18 +159,18 @@ internal static class ProReport
             reader.Distribution.AddTo(statistics, (name, value, description) => new Node(name, parent.Offset, parent.Length, value) { Description = description }, "Frame", "Frames", configuration?.IsVbr);
         }
 
-        Add("Frames Spanning Packets", NodeValue.Integer(reader.SpanningFrames), ProExplain.StatFramesSpanningPackets, Topics.WmaPackets);
-        Add("Most Frames in a Packet", NodeValue.Integer(reader.MostFramesInPacket), ProExplain.StatMostFramesInPacket, Topics.WmaPackets);
-        Add("Has Length Prefix", NodeValue.Boolean(p.HasLengthPrefix), ProExplain.StatHasLengthPrefix, Topics.WmaPackets);
+        Add("Frames Spanning Packets", NodeValue.Count(reader.SpanningFrames), ProExplain.StatFramesSpanningPackets, Topics.WmaPackets);
+        Add("Most Frames in a Packet", NodeValue.Count(reader.MostFramesInPacket), ProExplain.StatMostFramesInPacket, Topics.WmaPackets);
+        Add("HasLengthPrefix", NodeValue.Boolean(p.HasLengthPrefix), ProExplain.StatHasLengthPrefix, Topics.WmaPackets);
         Add("Most Subframes in a Frame", NodeValue.Integer(p.MaxSubframes), ProExplain.StatMostSubframes, Topics.WmaSubframes);
-        Add("Subframes", NodeValue.Integer(tally.Subframes), ProExplain.StatSubframes, Topics.WmaSubframes);
+        Add("Subframes", NodeValue.Count(tally.Subframes), ProExplain.StatSubframes, Topics.WmaSubframes);
         int sizes = tally.Sizes.Count(n => n > 0);
         Node sizeNode = Add("Subframe Sizes", NodeValue.Integer(sizes, "sizes", "size"), ProExplain.StatSubframeSizes, Topics.WmaSubframes);
         for (int k = 0; k < tally.Sizes.Length; k++)
         {
             if (tally.Sizes[k] > 0)
             {
-                sizeNode.Add($"{p.FrameLength >> k} samples", parent.Offset, parent.Length,
+                sizeNode.Add($"{Counts.Number(p.FrameLength >> k)} samples", parent.Offset, parent.Length,
                     NodeValue.Text(WmaText.Share(tally.Sizes[k], tally.Subframes, "subframe", "subframes")), ProExplain.StatSubframeSize);
             }
         }
@@ -189,16 +189,16 @@ internal static class ProReport
 
         if (p.Channels > 1)
         {
-            Add("Frames with a Postprocessing Transform", NodeValue.Integer(reader.PostprocessingFrames), ProExplain.StatPostprocessingFrames);
+            Add("Frames with a Postprocessing Transform", NodeValue.Count(reader.PostprocessingFrames), ProExplain.StatPostprocessingFrames);
         }
 
         if (p.HasDynamicRange)
         {
-            Add("Frames With Dynamic Range Gain", NodeValue.Integer(reader.DynamicRangeFrames), ProExplain.StatDynamicRangeFrames);
+            Add("Frames with Dynamic Range Gain", NodeValue.Count(reader.DynamicRangeFrames), ProExplain.StatDynamicRangeFrames);
         }
 
-        Add("Trimmed Frames", NodeValue.Integer(reader.TrimmedFrames), ProExplain.StatTrimmedFrames);
-        Add("Subframes with an Extended Header", NodeValue.Integer(tally.ExtendedHeaders), ProExplain.StatExtendedHeaders, Topics.WmaSubframes);
+        Add("Trimmed Frames", NodeValue.Count(reader.TrimmedFrames), ProExplain.StatTrimmedFrames);
+        Add("Subframes with an Extended Header", NodeValue.Count(tally.ExtendedHeaders), ProExplain.StatExtendedHeaders, Topics.WmaSubframes);
         if (tally.LosslessSubframes > 0)
         {
             Add("Lossless Subframes", NodeValue.Text(WmaText.Share(tally.LosslessSubframes, tally.Subframes, "subframe", "subframes")), ProExplain.StatLosslessSubframes, Topics.WmaSubframes);
@@ -206,16 +206,16 @@ internal static class ProReport
 
         if (p.IsLowRate)
         {
-            Add("Superframe Headers", NodeValue.Integer(tally.SuperframeHeaders), ProExplain.StatSuperframeHeaders, Topics.WmaUpperBand);
+            Add("Superframe Headers", NodeValue.Count(tally.SuperframeHeaders), ProExplain.StatSuperframeHeaders, Topics.WmaUpperBand);
             Add("Parametric Stereo", NodeValue.Text(WmaText.Share(tally.ParametricStereoFrames, frames, "frame", "frames")), ProExplain.StatParametricStereo, Topics.ParametricStereo);
             if (tally.RefusedFrames > 0)
             {
-                Add("Frames with Headers Not Read", NodeValue.Integer(tally.RefusedFrames), ProExplain.StatRefusedFrames, Topics.WmaUpperBand);
+                Add("Frames with Headers Not Read", NodeValue.Count(tally.RefusedFrames), ProExplain.StatRefusedFrames, Topics.WmaUpperBand);
             }
 
             if (tally.BitsAfterUpper > 0)
             {
-                Add("Frames with Bits after the Upper Band", NodeValue.Integer(tally.BitsAfterUpper), ProExplain.StatBitsAfterUpper, Topics.WmaUpperBand);
+                Add("Frames with Bits after the Upper Band", NodeValue.Count(tally.BitsAfterUpper), ProExplain.StatBitsAfterUpper, Topics.WmaUpperBand);
             }
         }
 
@@ -237,7 +237,7 @@ internal static class ProReport
             end.Add("Highest", parent.Offset, parent.Length, NodeValue.Integer(tally.LayerHighestEnd, "Hz"), ProExplain.StatLayerHighestEnd, Topics.WmaUpperBand);
         }
 
-        Add("Subframes with Vector Counts", NodeValue.Integer(tally.VectorCounted), ProExplain.StatVectorCounts, Topics.WmaCoefficients);
+        Add("Subframes with Vector Counts", NodeValue.Count(tally.VectorCounted), ProExplain.StatVectorCounts, Topics.WmaCoefficients);
         Add("Coded Channel Subframes", NodeValue.Text(WmaText.Share(tally.CodedChannels, tally.ChannelSubframes, "channel subframe", "channel subframes")), ProExplain.StatCodedChannels, Topics.WmaCoefficients);
         Add("Scale Factors Sent", NodeValue.Text(WmaText.Share(tally.ScaleFactorsSent, tally.CodedChannels, "channel subframe", "channel subframes")), ProExplain.StatScaleFactorsSent, Topics.WmaScaleFactors);
         Add("Scale Factors as Differences", NodeValue.Text(WmaText.Share(tally.ScaleFactorDifferences, tally.ScaleFactorsSent, "channel subframe", "channel subframes")), ProExplain.StatScaleFactorDifferences, Topics.WmaScaleFactors);
@@ -248,11 +248,11 @@ internal static class ProReport
             Add("Largest Quantization Step", NodeValue.Integer(tally.MaxStep), ProExplain.StatLargestStep, Topics.WmaScaleFactors);
         }
 
-        Add("Non-Zero Coefficients", NodeValue.Integer(tally.NonZero), ProExplain.StatNonZero, Topics.WmaCoefficients);
-        Add("Escape-Coded Coefficients", NodeValue.Integer(tally.Escapes), ProExplain.StatEscapes, Topics.WmaCoefficients);
+        Add("Non-Zero Coefficients", NodeValue.Count(tally.NonZero), ProExplain.StatNonZero, Topics.WmaCoefficients);
+        Add("Escape-Coded Coefficients", NodeValue.Count(tally.Escapes), ProExplain.StatEscapes, Topics.WmaCoefficients);
         if (tally.Damaged > 0)
         {
-            Add("Damaged Coefficient Codes", NodeValue.Integer(tally.Damaged), ProExplain.StatDamaged, Topics.WmaCoefficients);
+            Add("Damaged Coefficient Codes", NodeValue.Count(tally.Damaged), ProExplain.StatDamaged, Topics.WmaCoefficients);
         }
 
         if (p.LowFrequencyChannel >= 0)

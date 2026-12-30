@@ -207,7 +207,7 @@
                     },
                     {
                       "name": "Bitrate Record",
-                      "value": "stream 1: 1154456 bps",
+                      "value": "stream 1: 1,154,456 bps",
                       "offset": 160,
                       "length": 6,
                       "children": [
@@ -361,14 +361,14 @@
                           "length": 2
                         },
                         {
-                          "name": "Samples Per Second",
+                          "name": "Samples per Second",
                           "value": 44100,
                           "unit": "Hz",
                           "offset": 248,
                           "length": 4
                         },
                         {
-                          "name": "Average Bytes Per Second",
+                          "name": "Average Bytes per Second",
                           "value": 144004,
                           "unit": "bytes/s",
                           "offset": 252,
@@ -382,7 +382,7 @@
                           "length": 2
                         },
                         {
-                          "name": "Bits Per Sample",
+                          "name": "Bits per Sample",
                           "value": 16,
                           "unit": "bits",
                           "offset": 258,
@@ -403,14 +403,14 @@
                           "length": 18,
                           "children": [
                             {
-                              "name": "Bits Per Sample Low Byte",
+                              "name": "Bits per Sample Low Byte",
                               "value": 16,
                               "unit": "bits",
                               "offset": 262,
                               "length": 1
                             },
                             {
-                              "name": "Bits Per Sample High Byte",
+                              "name": "Bits per Sample High Byte",
                               "value": 0,
                               "offset": 263,
                               "length": 1
@@ -461,7 +461,7 @@
                                   "bitOrder": "leastSignificantFirst"
                                 },
                                 {
-                                  "name": "Has Length Prefix",
+                                  "name": "HasLengthPrefix",
                                   "value": false,
                                   "offset": 276,
                                   "length": 1,
@@ -470,7 +470,7 @@
                                   "bitOrder": "leastSignificantFirst"
                                 },
                                 {
-                                  "name": "Uses Dynamic Range Compression",
+                                  "name": "UsesDynamicRangeCompression",
                                   "value": true,
                                   "offset": 276,
                                   "length": 1,
@@ -479,7 +479,7 @@
                                   "bitOrder": "leastSignificantFirst"
                                 },
                                 {
-                                  "name": "Has LPC Flags",
+                                  "name": "HasLpcFlags",
                                   "value": true,
                                   "offset": 277,
                                   "length": 1,
@@ -790,7 +790,7 @@
                           "length": 2
                         },
                         {
-                          "name": "Average Time Per Frame",
+                          "name": "Average Time per Frame",
                           "value": 333.2666,
                           "unit": "ms",
                           "offset": 449,
@@ -5715,7 +5715,7 @@
                           "length": 201110
                         },
                         {
-                          "name": "Has Length Prefix",
+                          "name": "HasLengthPrefix",
                           "value": false,
                           "offset": 1649,
                           "length": 201110
@@ -5740,7 +5740,7 @@
                           "length": 201110,
                           "children": [
                             {
-                              "name": "2048 samples",
+                              "name": "2,048 samples",
                               "value": "44 subframes (100.0%)",
                               "offset": 1649,
                               "length": 201110
@@ -5846,7 +5846,7 @@
                               "bitLength": 4
                             },
                             {
-                              "name": "Has Seekable Frame in Packet",
+                              "name": "HasSeekableFrameInPacket",
                               "value": true,
                               "offset": 1727,
                               "length": 1,
@@ -5854,7 +5854,7 @@
                               "bitLength": 1
                             },
                             {
-                              "name": "Is Spliced",
+                              "name": "IsSpliced",
                               "value": false,
                               "offset": 1727,
                               "length": 1,
@@ -5912,7 +5912,7 @@
                               "bitLength": 4
                             },
                             {
-                              "name": "Has Seekable Frame in Packet",
+                              "name": "HasSeekableFrameInPacket",
                               "value": false,
                               "offset": 15131,
                               "length": 1,
@@ -5920,7 +5920,7 @@
                               "bitLength": 1
                             },
                             {
-                              "name": "Is Spliced",
+                              "name": "IsSpliced",
                               "value": false,
                               "offset": 15131,
                               "length": 1,
@@ -5987,7 +5987,7 @@
                               "bitLength": 4
                             },
                             {
-                              "name": "Has Seekable Frame in Packet",
+                              "name": "HasSeekableFrameInPacket",
                               "value": false,
                               "offset": 28535,
                               "length": 1,
@@ -5995,7 +5995,7 @@
                               "bitLength": 1
                             },
                             {
-                              "name": "Is Spliced",
+                              "name": "IsSpliced",
                               "value": false,
                               "offset": 28535,
                               "length": 1,
@@ -6062,7 +6062,7 @@
                               "bitLength": 4
                             },
                             {
-                              "name": "Has Seekable Frame in Packet",
+                              "name": "HasSeekableFrameInPacket",
                               "value": true,
                               "offset": 41939,
                               "length": 1,
@@ -6070,7 +6070,7 @@
                               "bitLength": 1
                             },
                             {
-                              "name": "Is Spliced",
+                              "name": "IsSpliced",
                               "value": false,
                               "offset": 41939,
                               "length": 1,
@@ -6137,7 +6137,7 @@
                               "bitLength": 4
                             },
                             {
-                              "name": "Has Seekable Frame in Packet",
+                              "name": "HasSeekableFrameInPacket",
                               "value": false,
                               "offset": 55343,
                               "length": 1,
@@ -6145,7 +6145,7 @@
                               "bitLength": 1
                             },
                             {
-                              "name": "Is Spliced",
+                              "name": "IsSpliced",
                               "value": false,
                               "offset": 55343,
                               "length": 1,
@@ -6210,7 +6210,7 @@
                               "bitLength": 4
                             },
                             {
-                              "name": "Has Seekable Frame in Packet",
+                              "name": "HasSeekableFrameInPacket",
                               "value": false,
                               "offset": 68747,
                               "length": 1,
@@ -6218,7 +6218,7 @@
                               "bitLength": 1
                             },
                             {
-                              "name": "Is Spliced",
+                              "name": "IsSpliced",
                               "value": false,
                               "offset": 68747,
                               "length": 1,
@@ -6285,7 +6285,7 @@
                               "bitLength": 4
                             },
                             {
-                              "name": "Has Seekable Frame in Packet",
+                              "name": "HasSeekableFrameInPacket",
                               "value": true,
                               "offset": 82151,
                               "length": 1,
@@ -6293,7 +6293,7 @@
                               "bitLength": 1
                             },
                             {
-                              "name": "Is Spliced",
+                              "name": "IsSpliced",
                               "value": false,
                               "offset": 82151,
                               "length": 1,
@@ -6360,7 +6360,7 @@
                               "bitLength": 4
                             },
                             {
-                              "name": "Has Seekable Frame in Packet",
+                              "name": "HasSeekableFrameInPacket",
                               "value": false,
                               "offset": 95555,
                               "length": 1,
@@ -6368,7 +6368,7 @@
                               "bitLength": 1
                             },
                             {
-                              "name": "Is Spliced",
+                              "name": "IsSpliced",
                               "value": false,
                               "offset": 95555,
                               "length": 1,
@@ -6435,7 +6435,7 @@
                               "bitLength": 4
                             },
                             {
-                              "name": "Has Seekable Frame in Packet",
+                              "name": "HasSeekableFrameInPacket",
                               "value": false,
                               "offset": 108959,
                               "length": 1,
@@ -6443,7 +6443,7 @@
                               "bitLength": 1
                             },
                             {
-                              "name": "Is Spliced",
+                              "name": "IsSpliced",
                               "value": false,
                               "offset": 108959,
                               "length": 1,
@@ -6510,7 +6510,7 @@
                               "bitLength": 4
                             },
                             {
-                              "name": "Has Seekable Frame in Packet",
+                              "name": "HasSeekableFrameInPacket",
                               "value": false,
                               "offset": 122363,
                               "length": 1,
@@ -6518,7 +6518,7 @@
                               "bitLength": 1
                             },
                             {
-                              "name": "Is Spliced",
+                              "name": "IsSpliced",
                               "value": false,
                               "offset": 122363,
                               "length": 1,
@@ -6585,7 +6585,7 @@
                               "bitLength": 4
                             },
                             {
-                              "name": "Has Seekable Frame in Packet",
+                              "name": "HasSeekableFrameInPacket",
                               "value": true,
                               "offset": 135767,
                               "length": 1,
@@ -6593,7 +6593,7 @@
                               "bitLength": 1
                             },
                             {
-                              "name": "Is Spliced",
+                              "name": "IsSpliced",
                               "value": false,
                               "offset": 135767,
                               "length": 1,
@@ -6660,7 +6660,7 @@
                               "bitLength": 4
                             },
                             {
-                              "name": "Has Seekable Frame in Packet",
+                              "name": "HasSeekableFrameInPacket",
                               "value": false,
                               "offset": 149171,
                               "length": 1,
@@ -6668,7 +6668,7 @@
                               "bitLength": 1
                             },
                             {
-                              "name": "Is Spliced",
+                              "name": "IsSpliced",
                               "value": false,
                               "offset": 149171,
                               "length": 1,
@@ -6727,7 +6727,7 @@
                               "bitLength": 4
                             },
                             {
-                              "name": "Has Seekable Frame in Packet",
+                              "name": "HasSeekableFrameInPacket",
                               "value": false,
                               "offset": 162575,
                               "length": 1,
@@ -6735,7 +6735,7 @@
                               "bitLength": 1
                             },
                             {
-                              "name": "Is Spliced",
+                              "name": "IsSpliced",
                               "value": false,
                               "offset": 162575,
                               "length": 1,
@@ -6802,7 +6802,7 @@
                               "bitLength": 4
                             },
                             {
-                              "name": "Has Seekable Frame in Packet",
+                              "name": "HasSeekableFrameInPacket",
                               "value": true,
                               "offset": 175979,
                               "length": 1,
@@ -6810,7 +6810,7 @@
                               "bitLength": 1
                             },
                             {
-                              "name": "Is Spliced",
+                              "name": "IsSpliced",
                               "value": false,
                               "offset": 175979,
                               "length": 1,
@@ -6877,7 +6877,7 @@
                               "bitLength": 4
                             },
                             {
-                              "name": "Has Seekable Frame in Packet",
+                              "name": "HasSeekableFrameInPacket",
                               "value": false,
                               "offset": 189383,
                               "length": 1,
@@ -6885,7 +6885,7 @@
                               "bitLength": 1
                             },
                             {
-                              "name": "Is Spliced",
+                              "name": "IsSpliced",
                               "value": false,
                               "offset": 189383,
                               "length": 1,
@@ -6956,7 +6956,7 @@
                         {
                           "name": "Frame",
                           "kind": "Frame",
-                          "value": "1 subframe, 37490 bits",
+                          "value": "1 subframe, 37,490 bits",
                           "offset": 1729,
                           "length": 4688,
                           "children": [
@@ -7000,12 +7000,12 @@
                             },
                             {
                               "name": "Subframe",
-                              "value": "2048 samples at 0, channels 1 2",
+                              "value": "2,048 samples at 0, channels 1 2",
                               "offset": 1731,
                               "length": 4685,
                               "children": [
                                 {
-                                  "name": "Is Seekable Subframe",
+                                  "name": "IsSeekableSubframe",
                                   "value": true,
                                   "offset": 1731,
                                   "length": 1,
@@ -7013,7 +7013,7 @@
                                   "bitLength": 1
                                 },
                                 {
-                                  "name": "Uses Arithmetic Coding",
+                                  "name": "UsesArithmeticCoding",
                                   "value": false,
                                   "offset": 1732,
                                   "length": 1,
@@ -7021,7 +7021,7 @@
                                   "bitLength": 1
                                 },
                                 {
-                                  "name": "Has Recursive Filter",
+                                  "name": "HasRecursiveFilter",
                                   "value": true,
                                   "offset": 1732,
                                   "length": 1,
@@ -7029,7 +7029,7 @@
                                   "bitLength": 1
                                 },
                                 {
-                                  "name": "Uses Mid/Side Stereo",
+                                  "name": "UsesMidSideStereo",
                                   "value": true,
                                   "offset": 1732,
                                   "length": 1,
@@ -7037,7 +7037,7 @@
                                   "bitLength": 1
                                 },
                                 {
-                                  "name": "Has Multichannel Filter",
+                                  "name": "HasMultichannelFilter",
                                   "value": true,
                                   "offset": 1732,
                                   "length": 1,
@@ -7085,7 +7085,7 @@
                                   "bitLength": 8
                                 },
                                 {
-                                  "name": "Is Raw PCM Subframe",
+                                  "name": "IsRawPcmSubframe",
                                   "value": false,
                                   "offset": 1740,
                                   "length": 1,
@@ -7119,7 +7119,7 @@
                                 },
                                 {
                                   "name": "Residuals (channel 1)",
-                                  "value": "2048 residuals, 0 escapes",
+                                  "value": "2,048 residuals, 0 escapes",
                                   "offset": 1741,
                                   "length": 2215,
                                   "bitOffset": 0,
@@ -7127,7 +7127,7 @@
                                 },
                                 {
                                   "name": "Residuals (channel 2)",
-                                  "value": "2048 residuals, 0 escapes",
+                                  "value": "2,048 residuals, 0 escapes",
                                   "offset": 3955,
                                   "length": 2461,
                                   "bitOffset": 5,
@@ -7136,7 +7136,7 @@
                               ]
                             },
                             {
-                              "name": "Has More Frames",
+                              "name": "HasMoreFrames",
                               "value": true,
                               "offset": 6416,
                               "length": 1,
@@ -7148,7 +7148,7 @@
                         {
                           "name": "Frame",
                           "kind": "Frame",
-                          "value": "1 subframe, 36953 bits",
+                          "value": "1 subframe, 36,953 bits",
                           "offset": 6416,
                           "length": 4620,
                           "children": [
@@ -7190,12 +7190,12 @@
                             },
                             {
                               "name": "Subframe",
-                              "value": "2048 samples at 0, channels 1 2",
+                              "value": "2,048 samples at 0, channels 1 2",
                               "offset": 6418,
                               "length": 4618,
                               "children": [
                                 {
-                                  "name": "Is Seekable Subframe",
+                                  "name": "IsSeekableSubframe",
                                   "value": false,
                                   "offset": 6418,
                                   "length": 1,
@@ -7203,7 +7203,7 @@
                                   "bitLength": 1
                                 },
                                 {
-                                  "name": "Is Raw PCM Subframe",
+                                  "name": "IsRawPcmSubframe",
                                   "value": false,
                                   "offset": 6418,
                                   "length": 1,
@@ -7237,7 +7237,7 @@
                                 },
                                 {
                                   "name": "Residuals (channel 1)",
-                                  "value": "2048 residuals, 0 escapes",
+                                  "value": "2,048 residuals, 0 escapes",
                                   "offset": 6418,
                                   "length": 2186,
                                   "bitOffset": 7,
@@ -7245,7 +7245,7 @@
                                 },
                                 {
                                   "name": "Residuals (channel 2)",
-                                  "value": "2048 residuals, 0 escapes",
+                                  "value": "2,048 residuals, 0 escapes",
                                   "offset": 8604,
                                   "length": 2432,
                                   "bitOffset": 0,
@@ -7254,7 +7254,7 @@
                               ]
                             },
                             {
-                              "name": "Has More Frames",
+                              "name": "HasMoreFrames",
                               "value": true,
                               "offset": 11035,
                               "length": 1,
@@ -7266,7 +7266,7 @@
                         {
                           "name": "Frame",
                           "kind": "Frame",
-                          "value": "1 subframe, 36884 bits",
+                          "value": "1 subframe, 36,884 bits",
                           "offset": 11035,
                           "length": 4643,
                           "ranges": [
@@ -7320,7 +7320,7 @@
                             },
                             {
                               "name": "Subframe",
-                              "value": "2048 samples at 0, channels 1 2",
+                              "value": "2,048 samples at 0, channels 1 2",
                               "offset": 11037,
                               "length": 4641,
                               "ranges": [
@@ -7335,7 +7335,7 @@
                               ],
                               "children": [
                                 {
-                                  "name": "Is Seekable Subframe",
+                                  "name": "IsSeekableSubframe",
                                   "value": false,
                                   "offset": 11037,
                                   "length": 1,
@@ -7343,7 +7343,7 @@
                                   "bitLength": 1
                                 },
                                 {
-                                  "name": "Is Raw PCM Subframe",
+                                  "name": "IsRawPcmSubframe",
                                   "value": false,
                                   "offset": 11037,
                                   "length": 1,
@@ -7377,7 +7377,7 @@
                                 },
                                 {
                                   "name": "Residuals (channel 1)",
-                                  "value": "2048 residuals, 0 escapes",
+                                  "value": "2,048 residuals, 0 escapes",
                                   "offset": 11038,
                                   "length": 2175,
                                   "bitOffset": 0,
@@ -7385,7 +7385,7 @@
                                 },
                                 {
                                   "name": "Residuals (channel 2)",
-                                  "value": "2048 residuals, 0 escapes",
+                                  "value": "2,048 residuals, 0 escapes",
                                   "offset": 13212,
                                   "length": 2466,
                                   "ranges": [
@@ -7402,7 +7402,7 @@
                               ]
                             },
                             {
-                              "name": "Has More Frames",
+                              "name": "HasMoreFrames",
                               "value": false,
                               "offset": 15677,
                               "length": 1,
@@ -7414,7 +7414,7 @@
                         {
                           "name": "Frame",
                           "kind": "Frame",
-                          "value": "1 subframe, 36730 bits",
+                          "value": "1 subframe, 36,730 bits",
                           "offset": 15677,
                           "length": 4592,
                           "children": [
@@ -7458,12 +7458,12 @@
                             },
                             {
                               "name": "Subframe",
-                              "value": "2048 samples at 0, channels 1 2",
+                              "value": "2,048 samples at 0, channels 1 2",
                               "offset": 15679,
                               "length": 4590,
                               "children": [
                                 {
-                                  "name": "Is Seekable Subframe",
+                                  "name": "IsSeekableSubframe",
                                   "value": false,
                                   "offset": 15679,
                                   "length": 1,
@@ -7471,7 +7471,7 @@
                                   "bitLength": 1
                                 },
                                 {
-                                  "name": "Is Raw PCM Subframe",
+                                  "name": "IsRawPcmSubframe",
                                   "value": false,
                                   "offset": 15679,
                                   "length": 1,
@@ -7505,7 +7505,7 @@
                                 },
                                 {
                                   "name": "Residuals (channel 1)",
-                                  "value": "2048 residuals, 0 escapes",
+                                  "value": "2,048 residuals, 0 escapes",
                                   "offset": 15680,
                                   "length": 2182,
                                   "bitOffset": 3,
@@ -7513,7 +7513,7 @@
                                 },
                                 {
                                   "name": "Residuals (channel 2)",
-                                  "value": "2048 residuals, 0 escapes",
+                                  "value": "2,048 residuals, 0 escapes",
                                   "offset": 17861,
                                   "length": 2408,
                                   "bitOffset": 3,
@@ -7522,7 +7522,7 @@
                               ]
                             },
                             {
-                              "name": "Has More Frames",
+                              "name": "HasMoreFrames",
                               "value": true,
                               "offset": 20268,
                               "length": 1,
@@ -7534,7 +7534,7 @@
                         {
                           "name": "Frame",
                           "kind": "Frame",
-                          "value": "1 subframe, 36595 bits",
+                          "value": "1 subframe, 36,595 bits",
                           "offset": 20268,
                           "length": 4576,
                           "children": [
@@ -7578,12 +7578,12 @@
                             },
                             {
                               "name": "Subframe",
-                              "value": "2048 samples at 0, channels 1 2",
+                              "value": "2,048 samples at 0, channels 1 2",
                               "offset": 20270,
                               "length": 4574,
                               "children": [
                                 {
-                                  "name": "Is Seekable Subframe",
+                                  "name": "IsSeekableSubframe",
                                   "value": false,
                                   "offset": 20270,
                                   "length": 1,
@@ -7591,7 +7591,7 @@
                                   "bitLength": 1
                                 },
                                 {
-                                  "name": "Is Raw PCM Subframe",
+                                  "name": "IsRawPcmSubframe",
                                   "value": false,
                                   "offset": 20271,
                                   "length": 1,
@@ -7625,7 +7625,7 @@
                                 },
                                 {
                                   "name": "Residuals (channel 1)",
-                                  "value": "2048 residuals, 0 escapes",
+                                  "value": "2,048 residuals, 0 escapes",
                                   "offset": 20271,
                                   "length": 2164,
                                   "bitOffset": 5,
@@ -7633,7 +7633,7 @@
                                 },
                                 {
                                   "name": "Residuals (channel 2)",
-                                  "value": "2048 residuals, 0 escapes",
+                                  "value": "2,048 residuals, 0 escapes",
                                   "offset": 22434,
                                   "length": 2410,
                                   "bitOffset": 7,
@@ -7642,7 +7642,7 @@
                               ]
                             },
                             {
-                              "name": "Has More Frames",
+                              "name": "HasMoreFrames",
                               "value": true,
                               "offset": 24843,
                               "length": 1,
@@ -7654,7 +7654,7 @@
                         {
                           "name": "Frame",
                           "kind": "Frame",
-                          "value": "1 subframe, 36556 bits",
+                          "value": "1 subframe, 36,556 bits",
                           "offset": 24843,
                           "length": 4602,
                           "ranges": [
@@ -7708,7 +7708,7 @@
                             },
                             {
                               "name": "Subframe",
-                              "value": "2048 samples at 0, channels 1 2",
+                              "value": "2,048 samples at 0, channels 1 2",
                               "offset": 24845,
                               "length": 4600,
                               "ranges": [
@@ -7723,7 +7723,7 @@
                               ],
                               "children": [
                                 {
-                                  "name": "Is Seekable Subframe",
+                                  "name": "IsSeekableSubframe",
                                   "value": false,
                                   "offset": 24845,
                                   "length": 1,
@@ -7731,7 +7731,7 @@
                                   "bitLength": 1
                                 },
                                 {
-                                  "name": "Is Raw PCM Subframe",
+                                  "name": "IsRawPcmSubframe",
                                   "value": false,
                                   "offset": 24845,
                                   "length": 1,
@@ -7765,7 +7765,7 @@
                                 },
                                 {
                                   "name": "Residuals (channel 1)",
-                                  "value": "2048 residuals, 0 escapes",
+                                  "value": "2,048 residuals, 0 escapes",
                                   "offset": 24846,
                                   "length": 2155,
                                   "bitOffset": 0,
@@ -7773,7 +7773,7 @@
                                 },
                                 {
                                   "name": "Residuals (channel 2)",
-                                  "value": "2048 residuals, 0 escapes",
+                                  "value": "2,048 residuals, 0 escapes",
                                   "offset": 27000,
                                   "length": 2445,
                                   "ranges": [
@@ -7790,7 +7790,7 @@
                               ]
                             },
                             {
-                              "name": "Has More Frames",
+                              "name": "HasMoreFrames",
                               "value": false,
                               "offset": 29444,
                               "length": 1,
@@ -7802,7 +7802,7 @@
                         {
                           "name": "Frame",
                           "kind": "Frame",
-                          "value": "1 subframe, 36524 bits",
+                          "value": "1 subframe, 36,524 bits",
                           "offset": 29444,
                           "length": 4567,
                           "children": [
@@ -7846,12 +7846,12 @@
                             },
                             {
                               "name": "Subframe",
-                              "value": "2048 samples at 0, channels 1 2",
+                              "value": "2,048 samples at 0, channels 1 2",
                               "offset": 29446,
                               "length": 4564,
                               "children": [
                                 {
-                                  "name": "Is Seekable Subframe",
+                                  "name": "IsSeekableSubframe",
                                   "value": false,
                                   "offset": 29446,
                                   "length": 1,
@@ -7859,7 +7859,7 @@
                                   "bitLength": 1
                                 },
                                 {
-                                  "name": "Is Raw PCM Subframe",
+                                  "name": "IsRawPcmSubframe",
                                   "value": false,
                                   "offset": 29446,
                                   "length": 1,
@@ -7893,7 +7893,7 @@
                                 },
                                 {
                                   "name": "Residuals (channel 1)",
-                                  "value": "2048 residuals, 0 escapes",
+                                  "value": "2,048 residuals, 0 escapes",
                                   "offset": 29447,
                                   "length": 2141,
                                   "bitOffset": 3,
@@ -7901,7 +7901,7 @@
                                 },
                                 {
                                   "name": "Residuals (channel 2)",
-                                  "value": "2048 residuals, 0 escapes",
+                                  "value": "2,048 residuals, 0 escapes",
                                   "offset": 31587,
                                   "length": 2423,
                                   "bitOffset": 2,
@@ -7910,7 +7910,7 @@
                               ]
                             },
                             {
-                              "name": "Has More Frames",
+                              "name": "HasMoreFrames",
                               "value": true,
                               "offset": 34010,
                               "length": 1,
@@ -7922,7 +7922,7 @@
                         {
                           "name": "Frame",
                           "kind": "Frame",
-                          "value": "1 subframe, 36550 bits",
+                          "value": "1 subframe, 36,550 bits",
                           "offset": 34010,
                           "length": 4569,
                           "children": [
@@ -7964,12 +7964,12 @@
                             },
                             {
                               "name": "Subframe",
-                              "value": "2048 samples at 0, channels 1 2",
+                              "value": "2,048 samples at 0, channels 1 2",
                               "offset": 34012,
                               "length": 4567,
                               "children": [
                                 {
-                                  "name": "Is Seekable Subframe",
+                                  "name": "IsSeekableSubframe",
                                   "value": false,
                                   "offset": 34012,
                                   "length": 1,
@@ -7977,7 +7977,7 @@
                                   "bitLength": 1
                                 },
                                 {
-                                  "name": "Is Raw PCM Subframe",
+                                  "name": "IsRawPcmSubframe",
                                   "value": false,
                                   "offset": 34012,
                                   "length": 1,
@@ -8011,7 +8011,7 @@
                                 },
                                 {
                                   "name": "Residuals (channel 1)",
-                                  "value": "2048 residuals, 0 escapes",
+                                  "value": "2,048 residuals, 0 escapes",
                                   "offset": 34012,
                                   "length": 2171,
                                   "bitOffset": 7,
@@ -8019,7 +8019,7 @@
                                 },
                                 {
                                   "name": "Residuals (channel 2)",
-                                  "value": "2048 residuals, 0 escapes",
+                                  "value": "2,048 residuals, 0 escapes",
                                   "offset": 36182,
                                   "length": 2397,
                                   "bitOffset": 5,
@@ -8028,7 +8028,7 @@
                               ]
                             },
                             {
-                              "name": "Has More Frames",
+                              "name": "HasMoreFrames",
                               "value": true,
                               "offset": 38578,
                               "length": 1,
@@ -8040,7 +8040,7 @@
                         {
                           "name": "Frame",
                           "kind": "Frame",
-                          "value": "1 subframe, 36532 bits",
+                          "value": "1 subframe, 36,532 bits",
                           "offset": 38578,
                           "length": 4600,
                           "ranges": [
@@ -8094,7 +8094,7 @@
                             },
                             {
                               "name": "Subframe",
-                              "value": "2048 samples at 0, channels 1 2",
+                              "value": "2,048 samples at 0, channels 1 2",
                               "offset": 38580,
                               "length": 4598,
                               "ranges": [
@@ -8109,7 +8109,7 @@
                               ],
                               "children": [
                                 {
-                                  "name": "Is Seekable Subframe",
+                                  "name": "IsSeekableSubframe",
                                   "value": false,
                                   "offset": 38580,
                                   "length": 1,
@@ -8117,7 +8117,7 @@
                                   "bitLength": 1
                                 },
                                 {
-                                  "name": "Is Raw PCM Subframe",
+                                  "name": "IsRawPcmSubframe",
                                   "value": false,
                                   "offset": 38581,
                                   "length": 1,
@@ -8151,7 +8151,7 @@
                                 },
                                 {
                                   "name": "Residuals (channel 1)",
-                                  "value": "2048 residuals, 0 escapes",
+                                  "value": "2,048 residuals, 0 escapes",
                                   "offset": 38581,
                                   "length": 2159,
                                   "bitOffset": 5,
@@ -8159,7 +8159,7 @@
                                 },
                                 {
                                   "name": "Residuals (channel 2)",
-                                  "value": "2048 residuals, 0 escapes",
+                                  "value": "2,048 residuals, 0 escapes",
                                   "offset": 40739,
                                   "length": 2439,
                                   "ranges": [
@@ -8176,7 +8176,7 @@
                               ]
                             },
                             {
-                              "name": "Has More Frames",
+                              "name": "HasMoreFrames",
                               "value": false,
                               "offset": 43177,
                               "length": 1,
@@ -8188,7 +8188,7 @@
                         {
                           "name": "Frame",
                           "kind": "Frame",
-                          "value": "1 subframe, 37520 bits",
+                          "value": "1 subframe, 37,520 bits",
                           "offset": 43177,
                           "length": 4691,
                           "children": [
@@ -8232,12 +8232,12 @@
                             },
                             {
                               "name": "Subframe",
-                              "value": "2048 samples at 0, channels 1 2",
+                              "value": "2,048 samples at 0, channels 1 2",
                               "offset": 43179,
                               "length": 4689,
                               "children": [
                                 {
-                                  "name": "Is Seekable Subframe",
+                                  "name": "IsSeekableSubframe",
                                   "value": true,
                                   "offset": 43179,
                                   "length": 1,
@@ -8245,7 +8245,7 @@
                                   "bitLength": 1
                                 },
                                 {
-                                  "name": "Uses Arithmetic Coding",
+                                  "name": "UsesArithmeticCoding",
                                   "value": false,
                                   "offset": 43179,
                                   "length": 1,
@@ -8253,7 +8253,7 @@
                                   "bitLength": 1
                                 },
                                 {
-                                  "name": "Has Recursive Filter",
+                                  "name": "HasRecursiveFilter",
                                   "value": true,
                                   "offset": 43179,
                                   "length": 1,
@@ -8261,7 +8261,7 @@
                                   "bitLength": 1
                                 },
                                 {
-                                  "name": "Uses Mid/Side Stereo",
+                                  "name": "UsesMidSideStereo",
                                   "value": true,
                                   "offset": 43179,
                                   "length": 1,
@@ -8269,7 +8269,7 @@
                                   "bitLength": 1
                                 },
                                 {
-                                  "name": "Has Multichannel Filter",
+                                  "name": "HasMultichannelFilter",
                                   "value": true,
                                   "offset": 43179,
                                   "length": 1,
@@ -8317,7 +8317,7 @@
                                   "bitLength": 8
                                 },
                                 {
-                                  "name": "Is Raw PCM Subframe",
+                                  "name": "IsRawPcmSubframe",
                                   "value": false,
                                   "offset": 43187,
                                   "length": 1,
@@ -8351,7 +8351,7 @@
                                 },
                                 {
                                   "name": "Residuals (channel 1)",
-                                  "value": "2048 residuals, 0 escapes",
+                                  "value": "2,048 residuals, 0 escapes",
                                   "offset": 43188,
                                   "length": 2208,
                                   "bitOffset": 3,
@@ -8359,7 +8359,7 @@
                                 },
                                 {
                                   "name": "Residuals (channel 2)",
-                                  "value": "2048 residuals, 0 escapes",
+                                  "value": "2,048 residuals, 0 escapes",
                                   "offset": 45395,
                                   "length": 2473,
                                   "bitOffset": 1,
@@ -8368,7 +8368,7 @@
                               ]
                             },
                             {
-                              "name": "Has More Frames",
+                              "name": "HasMoreFrames",
                               "value": true,
                               "offset": 47867,
                               "length": 1,
@@ -8380,7 +8380,7 @@
                         {
                           "name": "Frame",
                           "kind": "Frame",
-                          "value": "1 subframe, 36880 bits",
+                          "value": "1 subframe, 36,880 bits",
                           "offset": 47867,
                           "length": 4611,
                           "children": [
@@ -8424,12 +8424,12 @@
                             },
                             {
                               "name": "Subframe",
-                              "value": "2048 samples at 0, channels 1 2",
+                              "value": "2,048 samples at 0, channels 1 2",
                               "offset": 47869,
                               "length": 4609,
                               "children": [
                                 {
-                                  "name": "Is Seekable Subframe",
+                                  "name": "IsSeekableSubframe",
                                   "value": false,
                                   "offset": 47869,
                                   "length": 1,
@@ -8437,7 +8437,7 @@
                                   "bitLength": 1
                                 },
                                 {
-                                  "name": "Is Raw PCM Subframe",
+                                  "name": "IsRawPcmSubframe",
                                   "value": false,
                                   "offset": 47869,
                                   "length": 1,
@@ -8471,7 +8471,7 @@
                                 },
                                 {
                                   "name": "Residuals (channel 1)",
-                                  "value": "2048 residuals, 0 escapes",
+                                  "value": "2,048 residuals, 0 escapes",
                                   "offset": 47870,
                                   "length": 2171,
                                   "bitOffset": 0,
@@ -8479,7 +8479,7 @@
                                 },
                                 {
                                   "name": "Residuals (channel 2)",
-                                  "value": "2048 residuals, 0 escapes",
+                                  "value": "2,048 residuals, 0 escapes",
                                   "offset": 50040,
                                   "length": 2438,
                                   "bitOffset": 4,
@@ -8488,7 +8488,7 @@
                               ]
                             },
                             {
-                              "name": "Has More Frames",
+                              "name": "HasMoreFrames",
                               "value": true,
                               "offset": 52477,
                               "length": 1,
@@ -8500,7 +8500,7 @@
                         {
                           "name": "Frame",
                           "kind": "Frame",
-                          "value": "1 subframe, 36782 bits",
+                          "value": "1 subframe, 36,782 bits",
                           "offset": 52477,
                           "length": 4630,
                           "ranges": [
@@ -8554,7 +8554,7 @@
                             },
                             {
                               "name": "Subframe",
-                              "value": "2048 samples at 0, channels 1 2",
+                              "value": "2,048 samples at 0, channels 1 2",
                               "offset": 52479,
                               "length": 4628,
                               "ranges": [
@@ -8569,7 +8569,7 @@
                               ],
                               "children": [
                                 {
-                                  "name": "Is Seekable Subframe",
+                                  "name": "IsSeekableSubframe",
                                   "value": false,
                                   "offset": 52479,
                                   "length": 1,
@@ -8577,7 +8577,7 @@
                                   "bitLength": 1
                                 },
                                 {
-                                  "name": "Is Raw PCM Subframe",
+                                  "name": "IsRawPcmSubframe",
                                   "value": false,
                                   "offset": 52479,
                                   "length": 1,
@@ -8611,13 +8611,13 @@
                                 },
                                 {
                                   "name": "Residuals (channel 1)",
-                                  "value": "2048 residuals, 0 escapes",
+                                  "value": "2,048 residuals, 0 escapes",
                                   "offset": 52480,
                                   "length": 2174
                                 },
                                 {
                                   "name": "Residuals (channel 2)",
-                                  "value": "2048 residuals, 0 escapes",
+                                  "value": "2,048 residuals, 0 escapes",
                                   "offset": 54654,
                                   "length": 2453,
                                   "ranges": [
@@ -8634,7 +8634,7 @@
                               ]
                             },
                             {
-                              "name": "Has More Frames",
+                              "name": "HasMoreFrames",
                               "value": false,
                               "offset": 57106,
                               "length": 1,
@@ -8646,7 +8646,7 @@
                         {
                           "name": "Frame",
                           "kind": "Frame",
-                          "value": "1 subframe, 36664 bits",
+                          "value": "1 subframe, 36,664 bits",
                           "offset": 57106,
                           "length": 4584,
                           "children": [
@@ -8690,12 +8690,12 @@
                             },
                             {
                               "name": "Subframe",
-                              "value": "2048 samples at 0, channels 1 2",
+                              "value": "2,048 samples at 0, channels 1 2",
                               "offset": 57108,
                               "length": 4582,
                               "children": [
                                 {
-                                  "name": "Is Seekable Subframe",
+                                  "name": "IsSeekableSubframe",
                                   "value": false,
                                   "offset": 57108,
                                   "length": 1,
@@ -8703,7 +8703,7 @@
                                   "bitLength": 1
                                 },
                                 {
-                                  "name": "Is Raw PCM Subframe",
+                                  "name": "IsRawPcmSubframe",
                                   "value": false,
                                   "offset": 57109,
                                   "length": 1,
@@ -8737,7 +8737,7 @@
                                 },
                                 {
                                   "name": "Residuals (channel 1)",
-                                  "value": "2048 residuals, 0 escapes",
+                                  "value": "2,048 residuals, 0 escapes",
                                   "offset": 57109,
                                   "length": 2165,
                                   "bitOffset": 5,
@@ -8745,7 +8745,7 @@
                                 },
                                 {
                                   "name": "Residuals (channel 2)",
-                                  "value": "2048 residuals, 0 escapes",
+                                  "value": "2,048 residuals, 0 escapes",
                                   "offset": 59273,
                                   "length": 2417,
                                   "bitOffset": 2,
@@ -8754,7 +8754,7 @@
                               ]
                             },
                             {
-                              "name": "Has More Frames",
+                              "name": "HasMoreFrames",
                               "value": true,
                               "offset": 61689,
                               "length": 1,
@@ -8766,7 +8766,7 @@
                         {
                           "name": "Frame",
                           "kind": "Frame",
-                          "value": "1 subframe, 36577 bits",
+                          "value": "1 subframe, 36,577 bits",
                           "offset": 61689,
                           "length": 4573,
                           "children": [
@@ -8810,12 +8810,12 @@
                             },
                             {
                               "name": "Subframe",
-                              "value": "2048 samples at 0, channels 1 2",
+                              "value": "2,048 samples at 0, channels 1 2",
                               "offset": 61691,
                               "length": 4571,
                               "children": [
                                 {
-                                  "name": "Is Seekable Subframe",
+                                  "name": "IsSeekableSubframe",
                                   "value": false,
                                   "offset": 61691,
                                   "length": 1,
@@ -8823,7 +8823,7 @@
                                   "bitLength": 1
                                 },
                                 {
-                                  "name": "Is Raw PCM Subframe",
+                                  "name": "IsRawPcmSubframe",
                                   "value": false,
                                   "offset": 61692,
                                   "length": 1,
@@ -8857,7 +8857,7 @@
                                 },
                                 {
                                   "name": "Residuals (channel 1)",
-                                  "value": "2048 residuals, 0 escapes",
+                                  "value": "2,048 residuals, 0 escapes",
                                   "offset": 61692,
                                   "length": 2154,
                                   "bitOffset": 5,
@@ -8865,7 +8865,7 @@
                                 },
                                 {
                                   "name": "Residuals (channel 2)",
-                                  "value": "2048 residuals, 0 escapes",
+                                  "value": "2,048 residuals, 0 escapes",
                                   "offset": 63845,
                                   "length": 2417,
                                   "bitOffset": 5,
@@ -8874,7 +8874,7 @@
                               ]
                             },
                             {
-                              "name": "Has More Frames",
+                              "name": "HasMoreFrames",
                               "value": true,
                               "offset": 66261,
                               "length": 1,
@@ -8886,7 +8886,7 @@
                         {
                           "name": "Frame",
                           "kind": "Frame",
-                          "value": "1 subframe, 36631 bits",
+                          "value": "1 subframe, 36,631 bits",
                           "offset": 66262,
                           "length": 4611,
                           "ranges": [
@@ -8940,7 +8940,7 @@
                             },
                             {
                               "name": "Subframe",
-                              "value": "2048 samples at 0, channels 1 2",
+                              "value": "2,048 samples at 0, channels 1 2",
                               "offset": 66264,
                               "length": 4609,
                               "ranges": [
@@ -8955,7 +8955,7 @@
                               ],
                               "children": [
                                 {
-                                  "name": "Is Seekable Subframe",
+                                  "name": "IsSeekableSubframe",
                                   "value": false,
                                   "offset": 66264,
                                   "length": 1,
@@ -8963,7 +8963,7 @@
                                   "bitLength": 1
                                 },
                                 {
-                                  "name": "Is Raw PCM Subframe",
+                                  "name": "IsRawPcmSubframe",
                                   "value": false,
                                   "offset": 66264,
                                   "length": 1,
@@ -8997,7 +8997,7 @@
                                 },
                                 {
                                   "name": "Residuals (channel 1)",
-                                  "value": "2048 residuals, 0 escapes",
+                                  "value": "2,048 residuals, 0 escapes",
                                   "offset": 66264,
                                   "length": 2158,
                                   "bitOffset": 6,
@@ -9005,7 +9005,7 @@
                                 },
                                 {
                                   "name": "Residuals (channel 2)",
-                                  "value": "2048 residuals, 0 escapes",
+                                  "value": "2,048 residuals, 0 escapes",
                                   "offset": 68421,
                                   "length": 2452,
                                   "ranges": [
@@ -9022,7 +9022,7 @@
                               ]
                             },
                             {
-                              "name": "Has More Frames",
+                              "name": "HasMoreFrames",
                               "value": false,
                               "offset": 70872,
                               "length": 1,
@@ -9034,7 +9034,7 @@
                         {
                           "name": "Frame",
                           "kind": "Frame",
-                          "value": "1 subframe, 36598 bits",
+                          "value": "1 subframe, 36,598 bits",
                           "offset": 70872,
                           "length": 4576,
                           "children": [
@@ -9078,12 +9078,12 @@
                             },
                             {
                               "name": "Subframe",
-                              "value": "2048 samples at 0, channels 1 2",
+                              "value": "2,048 samples at 0, channels 1 2",
                               "offset": 70874,
                               "length": 4574,
                               "children": [
                                 {
-                                  "name": "Is Seekable Subframe",
+                                  "name": "IsSeekableSubframe",
                                   "value": false,
                                   "offset": 70874,
                                   "length": 1,
@@ -9091,7 +9091,7 @@
                                   "bitLength": 1
                                 },
                                 {
-                                  "name": "Is Raw PCM Subframe",
+                                  "name": "IsRawPcmSubframe",
                                   "value": false,
                                   "offset": 70874,
                                   "length": 1,
@@ -9125,7 +9125,7 @@
                                 },
                                 {
                                   "name": "Residuals (channel 1)",
-                                  "value": "2048 residuals, 0 escapes",
+                                  "value": "2,048 residuals, 0 escapes",
                                   "offset": 70875,
                                   "length": 2160,
                                   "bitOffset": 4,
@@ -9133,7 +9133,7 @@
                                 },
                                 {
                                   "name": "Residuals (channel 2)",
-                                  "value": "2048 residuals, 0 escapes",
+                                  "value": "2,048 residuals, 0 escapes",
                                   "offset": 73034,
                                   "length": 2414,
                                   "bitOffset": 2,
@@ -9142,7 +9142,7 @@
                               ]
                             },
                             {
-                              "name": "Has More Frames",
+                              "name": "HasMoreFrames",
                               "value": true,
                               "offset": 75447,
                               "length": 1,
@@ -9154,7 +9154,7 @@
                         {
                           "name": "Frame",
                           "kind": "Frame",
-                          "value": "1 subframe, 36415 bits",
+                          "value": "1 subframe, 36,415 bits",
                           "offset": 75447,
                           "length": 4553,
                           "children": [
@@ -9198,12 +9198,12 @@
                             },
                             {
                               "name": "Subframe",
-                              "value": "2048 samples at 0, channels 1 2",
+                              "value": "2,048 samples at 0, channels 1 2",
                               "offset": 75449,
                               "length": 4551,
                               "children": [
                                 {
-                                  "name": "Is Seekable Subframe",
+                                  "name": "IsSeekableSubframe",
                                   "value": false,
                                   "offset": 75449,
                                   "length": 1,
@@ -9211,7 +9211,7 @@
                                   "bitLength": 1
                                 },
                                 {
-                                  "name": "Is Raw PCM Subframe",
+                                  "name": "IsRawPcmSubframe",
                                   "value": false,
                                   "offset": 75449,
                                   "length": 1,
@@ -9245,7 +9245,7 @@
                                 },
                                 {
                                   "name": "Residuals (channel 1)",
-                                  "value": "2048 residuals, 0 escapes",
+                                  "value": "2,048 residuals, 0 escapes",
                                   "offset": 75450,
                                   "length": 2146,
                                   "bitOffset": 2,
@@ -9253,7 +9253,7 @@
                                 },
                                 {
                                   "name": "Residuals (channel 2)",
-                                  "value": "2048 residuals, 0 escapes",
+                                  "value": "2,048 residuals, 0 escapes",
                                   "offset": 77595,
                                   "length": 2405,
                                   "bitOffset": 2,
@@ -9262,7 +9262,7 @@
                               ]
                             },
                             {
-                              "name": "Has More Frames",
+                              "name": "HasMoreFrames",
                               "value": true,
                               "offset": 79999,
                               "length": 1,
@@ -9274,7 +9274,7 @@
                         {
                           "name": "Frame",
                           "kind": "Frame",
-                          "value": "1 subframe, 36528 bits",
+                          "value": "1 subframe, 36,528 bits",
                           "offset": 79999,
                           "length": 4599,
                           "ranges": [
@@ -9328,7 +9328,7 @@
                             },
                             {
                               "name": "Subframe",
-                              "value": "2048 samples at 0, channels 1 2",
+                              "value": "2,048 samples at 0, channels 1 2",
                               "offset": 80001,
                               "length": 4597,
                               "ranges": [
@@ -9343,7 +9343,7 @@
                               ],
                               "children": [
                                 {
-                                  "name": "Is Seekable Subframe",
+                                  "name": "IsSeekableSubframe",
                                   "value": false,
                                   "offset": 80001,
                                   "length": 1,
@@ -9351,7 +9351,7 @@
                                   "bitLength": 1
                                 },
                                 {
-                                  "name": "Is Raw PCM Subframe",
+                                  "name": "IsRawPcmSubframe",
                                   "value": false,
                                   "offset": 80001,
                                   "length": 1,
@@ -9385,7 +9385,7 @@
                                 },
                                 {
                                   "name": "Residuals (channel 1)",
-                                  "value": "2048 residuals, 0 escapes",
+                                  "value": "2,048 residuals, 0 escapes",
                                   "offset": 80002,
                                   "length": 2196,
                                   "ranges": [
@@ -9401,7 +9401,7 @@
                                 },
                                 {
                                   "name": "Residuals (channel 2)",
-                                  "value": "2048 residuals, 0 escapes",
+                                  "value": "2,048 residuals, 0 escapes",
                                   "offset": 82197,
                                   "length": 2401,
                                   "bitOffset": 4,
@@ -9410,7 +9410,7 @@
                               ]
                             },
                             {
-                              "name": "Has More Frames",
+                              "name": "HasMoreFrames",
                               "value": false,
                               "offset": 84597,
                               "length": 1,
@@ -9422,7 +9422,7 @@
                         {
                           "name": "Frame",
                           "kind": "Frame",
-                          "value": "1 subframe, 37398 bits",
+                          "value": "1 subframe, 37,398 bits",
                           "offset": 84597,
                           "length": 4675,
                           "children": [
@@ -9466,12 +9466,12 @@
                             },
                             {
                               "name": "Subframe",
-                              "value": "2048 samples at 0, channels 1 2",
+                              "value": "2,048 samples at 0, channels 1 2",
                               "offset": 84599,
                               "length": 4673,
                               "children": [
                                 {
-                                  "name": "Is Seekable Subframe",
+                                  "name": "IsSeekableSubframe",
                                   "value": true,
                                   "offset": 84599,
                                   "length": 1,
@@ -9479,7 +9479,7 @@
                                   "bitLength": 1
                                 },
                                 {
-                                  "name": "Uses Arithmetic Coding",
+                                  "name": "UsesArithmeticCoding",
                                   "value": false,
                                   "offset": 84599,
                                   "length": 1,
@@ -9487,7 +9487,7 @@
                                   "bitLength": 1
                                 },
                                 {
-                                  "name": "Has Recursive Filter",
+                                  "name": "HasRecursiveFilter",
                                   "value": true,
                                   "offset": 84599,
                                   "length": 1,
@@ -9495,7 +9495,7 @@
                                   "bitLength": 1
                                 },
                                 {
-                                  "name": "Uses Mid/Side Stereo",
+                                  "name": "UsesMidSideStereo",
                                   "value": true,
                                   "offset": 84599,
                                   "length": 1,
@@ -9503,7 +9503,7 @@
                                   "bitLength": 1
                                 },
                                 {
-                                  "name": "Has Multichannel Filter",
+                                  "name": "HasMultichannelFilter",
                                   "value": true,
                                   "offset": 84599,
                                   "length": 1,
@@ -9551,7 +9551,7 @@
                                   "bitLength": 8
                                 },
                                 {
-                                  "name": "Is Raw PCM Subframe",
+                                  "name": "IsRawPcmSubframe",
                                   "value": false,
                                   "offset": 84607,
                                   "length": 1,
@@ -9585,7 +9585,7 @@
                                 },
                                 {
                                   "name": "Residuals (channel 1)",
-                                  "value": "2048 residuals, 0 escapes",
+                                  "value": "2,048 residuals, 0 escapes",
                                   "offset": 84608,
                                   "length": 2206,
                                   "bitOffset": 3,
@@ -9593,7 +9593,7 @@
                                 },
                                 {
                                   "name": "Residuals (channel 2)",
-                                  "value": "2048 residuals, 0 escapes",
+                                  "value": "2,048 residuals, 0 escapes",
                                   "offset": 86813,
                                   "length": 2459,
                                   "bitOffset": 3,
@@ -9602,7 +9602,7 @@
                               ]
                             },
                             {
-                              "name": "Has More Frames",
+                              "name": "HasMoreFrames",
                               "value": true,
                               "offset": 89271,
                               "length": 1,
@@ -9614,7 +9614,7 @@
                         {
                           "name": "Frame",
                           "kind": "Frame",
-                          "value": "1 subframe, 36933 bits",
+                          "value": "1 subframe, 36,933 bits",
                           "offset": 89272,
                           "length": 4617,
                           "children": [
@@ -9658,12 +9658,12 @@
                             },
                             {
                               "name": "Subframe",
-                              "value": "2048 samples at 0, channels 1 2",
+                              "value": "2,048 samples at 0, channels 1 2",
                               "offset": 89274,
                               "length": 4615,
                               "children": [
                                 {
-                                  "name": "Is Seekable Subframe",
+                                  "name": "IsSeekableSubframe",
                                   "value": false,
                                   "offset": 89274,
                                   "length": 1,
@@ -9671,7 +9671,7 @@
                                   "bitLength": 1
                                 },
                                 {
-                                  "name": "Is Raw PCM Subframe",
+                                  "name": "IsRawPcmSubframe",
                                   "value": false,
                                   "offset": 89274,
                                   "length": 1,
@@ -9705,7 +9705,7 @@
                                 },
                                 {
                                   "name": "Residuals (channel 1)",
-                                  "value": "2048 residuals, 0 escapes",
+                                  "value": "2,048 residuals, 0 escapes",
                                   "offset": 89274,
                                   "length": 2192,
                                   "bitOffset": 6,
@@ -9713,7 +9713,7 @@
                                 },
                                 {
                                   "name": "Residuals (channel 2)",
-                                  "value": "2048 residuals, 0 escapes",
+                                  "value": "2,048 residuals, 0 escapes",
                                   "offset": 91465,
                                   "length": 2424,
                                   "bitOffset": 7,
@@ -9722,7 +9722,7 @@
                               ]
                             },
                             {
-                              "name": "Has More Frames",
+                              "name": "HasMoreFrames",
                               "value": true,
                               "offset": 93888,
                               "length": 1,
@@ -9734,7 +9734,7 @@
                         {
                           "name": "Frame",
                           "kind": "Frame",
-                          "value": "1 subframe, 36843 bits",
+                          "value": "1 subframe, 36,843 bits",
                           "offset": 93888,
                           "length": 4638,
                           "ranges": [
@@ -9788,7 +9788,7 @@
                             },
                             {
                               "name": "Subframe",
-                              "value": "2048 samples at 0, channels 1 2",
+                              "value": "2,048 samples at 0, channels 1 2",
                               "offset": 93890,
                               "length": 4636,
                               "ranges": [
@@ -9803,7 +9803,7 @@
                               ],
                               "children": [
                                 {
-                                  "name": "Is Seekable Subframe",
+                                  "name": "IsSeekableSubframe",
                                   "value": false,
                                   "offset": 93890,
                                   "length": 1,
@@ -9811,7 +9811,7 @@
                                   "bitLength": 1
                                 },
                                 {
-                                  "name": "Is Raw PCM Subframe",
+                                  "name": "IsRawPcmSubframe",
                                   "value": false,
                                   "offset": 93890,
                                   "length": 1,
@@ -9845,7 +9845,7 @@
                                 },
                                 {
                                   "name": "Residuals (channel 1)",
-                                  "value": "2048 residuals, 0 escapes",
+                                  "value": "2,048 residuals, 0 escapes",
                                   "offset": 93891,
                                   "length": 2203,
                                   "ranges": [
@@ -9861,7 +9861,7 @@
                                 },
                                 {
                                   "name": "Residuals (channel 2)",
-                                  "value": "2048 residuals, 0 escapes",
+                                  "value": "2,048 residuals, 0 escapes",
                                   "offset": 96093,
                                   "length": 2433,
                                   "bitOffset": 4,
@@ -9870,7 +9870,7 @@
                               ]
                             },
                             {
-                              "name": "Has More Frames",
+                              "name": "HasMoreFrames",
                               "value": false,
                               "offset": 98525,
                               "length": 1,
@@ -9882,7 +9882,7 @@
                         {
                           "name": "Frame",
                           "kind": "Frame",
-                          "value": "1 subframe, 36653 bits",
+                          "value": "1 subframe, 36,653 bits",
                           "offset": 98525,
                           "length": 4583,
                           "children": [
@@ -9926,12 +9926,12 @@
                             },
                             {
                               "name": "Subframe",
-                              "value": "2048 samples at 0, channels 1 2",
+                              "value": "2,048 samples at 0, channels 1 2",
                               "offset": 98527,
                               "length": 4581,
                               "children": [
                                 {
-                                  "name": "Is Seekable Subframe",
+                                  "name": "IsSeekableSubframe",
                                   "value": false,
                                   "offset": 98527,
                                   "length": 1,
@@ -9939,7 +9939,7 @@
                                   "bitLength": 1
                                 },
                                 {
-                                  "name": "Is Raw PCM Subframe",
+                                  "name": "IsRawPcmSubframe",
                                   "value": false,
                                   "offset": 98528,
                                   "length": 1,
@@ -9973,7 +9973,7 @@
                                 },
                                 {
                                   "name": "Residuals (channel 1)",
-                                  "value": "2048 residuals, 0 escapes",
+                                  "value": "2,048 residuals, 0 escapes",
                                   "offset": 98528,
                                   "length": 2179,
                                   "bitOffset": 5,
@@ -9981,7 +9981,7 @@
                                 },
                                 {
                                   "name": "Residuals (channel 2)",
-                                  "value": "2048 residuals, 0 escapes",
+                                  "value": "2,048 residuals, 0 escapes",
                                   "offset": 100706,
                                   "length": 2402,
                                   "bitOffset": 6,
@@ -9990,7 +9990,7 @@
                               ]
                             },
                             {
-                              "name": "Has More Frames",
+                              "name": "HasMoreFrames",
                               "value": true,
                               "offset": 103107,
                               "length": 1,
@@ -10002,7 +10002,7 @@
                         {
                           "name": "Frame",
                           "kind": "Frame",
-                          "value": "1 subframe, 36615 bits",
+                          "value": "1 subframe, 36,615 bits",
                           "offset": 103107,
                           "length": 4578,
                           "children": [
@@ -10046,12 +10046,12 @@
                             },
                             {
                               "name": "Subframe",
-                              "value": "2048 samples at 0, channels 1 2",
+                              "value": "2,048 samples at 0, channels 1 2",
                               "offset": 103109,
                               "length": 4576,
                               "children": [
                                 {
-                                  "name": "Is Seekable Subframe",
+                                  "name": "IsSeekableSubframe",
                                   "value": false,
                                   "offset": 103109,
                                   "length": 1,
@@ -10059,7 +10059,7 @@
                                   "bitLength": 1
                                 },
                                 {
-                                  "name": "Is Raw PCM Subframe",
+                                  "name": "IsRawPcmSubframe",
                                   "value": false,
                                   "offset": 103109,
                                   "length": 1,
@@ -10093,7 +10093,7 @@
                                 },
                                 {
                                   "name": "Residuals (channel 1)",
-                                  "value": "2048 residuals, 0 escapes",
+                                  "value": "2,048 residuals, 0 escapes",
                                   "offset": 103110,
                                   "length": 2161,
                                   "bitOffset": 2,
@@ -10101,7 +10101,7 @@
                                 },
                                 {
                                   "name": "Residuals (channel 2)",
-                                  "value": "2048 residuals, 0 escapes",
+                                  "value": "2,048 residuals, 0 escapes",
                                   "offset": 105270,
                                   "length": 2415,
                                   "bitOffset": 4,
@@ -10110,7 +10110,7 @@
                               ]
                             },
                             {
-                              "name": "Has More Frames",
+                              "name": "HasMoreFrames",
                               "value": true,
                               "offset": 107684,
                               "length": 1,
@@ -10122,7 +10122,7 @@
                         {
                           "name": "Frame",
                           "kind": "Frame",
-                          "value": "1 subframe, 36506 bits",
+                          "value": "1 subframe, 36,506 bits",
                           "offset": 107684,
                           "length": 4596,
                           "ranges": [
@@ -10176,7 +10176,7 @@
                             },
                             {
                               "name": "Subframe",
-                              "value": "2048 samples at 0, channels 1 2",
+                              "value": "2,048 samples at 0, channels 1 2",
                               "offset": 107686,
                               "length": 4594,
                               "ranges": [
@@ -10191,7 +10191,7 @@
                               ],
                               "children": [
                                 {
-                                  "name": "Is Seekable Subframe",
+                                  "name": "IsSeekableSubframe",
                                   "value": false,
                                   "offset": 107686,
                                   "length": 1,
@@ -10199,7 +10199,7 @@
                                   "bitLength": 1
                                 },
                                 {
-                                  "name": "Is Raw PCM Subframe",
+                                  "name": "IsRawPcmSubframe",
                                   "value": false,
                                   "offset": 107686,
                                   "length": 1,
@@ -10233,7 +10233,7 @@
                                 },
                                 {
                                   "name": "Residuals (channel 1)",
-                                  "value": "2048 residuals, 0 escapes",
+                                  "value": "2,048 residuals, 0 escapes",
                                   "offset": 107687,
                                   "length": 2175,
                                   "ranges": [
@@ -10249,7 +10249,7 @@
                                 },
                                 {
                                   "name": "Residuals (channel 2)",
-                                  "value": "2048 residuals, 0 escapes",
+                                  "value": "2,048 residuals, 0 escapes",
                                   "offset": 109862,
                                   "length": 2418,
                                   "bitOffset": 0,
@@ -10258,7 +10258,7 @@
                               ]
                             },
                             {
-                              "name": "Has More Frames",
+                              "name": "HasMoreFrames",
                               "value": false,
                               "offset": 112279,
                               "length": 1,
@@ -10270,7 +10270,7 @@
                         {
                           "name": "Frame",
                           "kind": "Frame",
-                          "value": "1 subframe, 36632 bits",
+                          "value": "1 subframe, 36,632 bits",
                           "offset": 112279,
                           "length": 4580,
                           "children": [
@@ -10314,12 +10314,12 @@
                             },
                             {
                               "name": "Subframe",
-                              "value": "2048 samples at 0, channels 1 2",
+                              "value": "2,048 samples at 0, channels 1 2",
                               "offset": 112281,
                               "length": 4578,
                               "children": [
                                 {
-                                  "name": "Is Seekable Subframe",
+                                  "name": "IsSeekableSubframe",
                                   "value": false,
                                   "offset": 112281,
                                   "length": 1,
@@ -10327,7 +10327,7 @@
                                   "bitLength": 1
                                 },
                                 {
-                                  "name": "Is Raw PCM Subframe",
+                                  "name": "IsRawPcmSubframe",
                                   "value": false,
                                   "offset": 112281,
                                   "length": 1,
@@ -10361,7 +10361,7 @@
                                 },
                                 {
                                   "name": "Residuals (channel 1)",
-                                  "value": "2048 residuals, 0 escapes",
+                                  "value": "2,048 residuals, 0 escapes",
                                   "offset": 112282,
                                   "length": 2157,
                                   "bitOffset": 2,
@@ -10369,7 +10369,7 @@
                                 },
                                 {
                                   "name": "Residuals (channel 2)",
-                                  "value": "2048 residuals, 0 escapes",
+                                  "value": "2,048 residuals, 0 escapes",
                                   "offset": 114438,
                                   "length": 2421,
                                   "bitOffset": 6,
@@ -10378,7 +10378,7 @@
                               ]
                             },
                             {
-                              "name": "Has More Frames",
+                              "name": "HasMoreFrames",
                               "value": true,
                               "offset": 116858,
                               "length": 1,
@@ -10390,7 +10390,7 @@
                         {
                           "name": "Frame",
                           "kind": "Frame",
-                          "value": "1 subframe, 36601 bits",
+                          "value": "1 subframe, 36,601 bits",
                           "offset": 116858,
                           "length": 4576,
                           "children": [
@@ -10434,12 +10434,12 @@
                             },
                             {
                               "name": "Subframe",
-                              "value": "2048 samples at 0, channels 1 2",
+                              "value": "2,048 samples at 0, channels 1 2",
                               "offset": 116860,
                               "length": 4574,
                               "children": [
                                 {
-                                  "name": "Is Seekable Subframe",
+                                  "name": "IsSeekableSubframe",
                                   "value": false,
                                   "offset": 116860,
                                   "length": 1,
@@ -10447,7 +10447,7 @@
                                   "bitLength": 1
                                 },
                                 {
-                                  "name": "Is Raw PCM Subframe",
+                                  "name": "IsRawPcmSubframe",
                                   "value": false,
                                   "offset": 116860,
                                   "length": 1,
@@ -10481,7 +10481,7 @@
                                 },
                                 {
                                   "name": "Residuals (channel 1)",
-                                  "value": "2048 residuals, 0 escapes",
+                                  "value": "2,048 residuals, 0 escapes",
                                   "offset": 116861,
                                   "length": 2164,
                                   "bitOffset": 2,
@@ -10489,7 +10489,7 @@
                                 },
                                 {
                                   "name": "Residuals (channel 2)",
-                                  "value": "2048 residuals, 0 escapes",
+                                  "value": "2,048 residuals, 0 escapes",
                                   "offset": 119024,
                                   "length": 2410,
                                   "bitOffset": 3,
@@ -10498,7 +10498,7 @@
                               ]
                             },
                             {
-                              "name": "Has More Frames",
+                              "name": "HasMoreFrames",
                               "value": true,
                               "offset": 121433,
                               "length": 1,
@@ -10510,7 +10510,7 @@
                         {
                           "name": "Frame",
                           "kind": "Frame",
-                          "value": "1 subframe, 36422 bits",
+                          "value": "1 subframe, 36,422 bits",
                           "offset": 121433,
                           "length": 4586,
                           "ranges": [
@@ -10564,7 +10564,7 @@
                             },
                             {
                               "name": "Subframe",
-                              "value": "2048 samples at 0, channels 1 2",
+                              "value": "2,048 samples at 0, channels 1 2",
                               "offset": 121435,
                               "length": 4584,
                               "ranges": [
@@ -10579,7 +10579,7 @@
                               ],
                               "children": [
                                 {
-                                  "name": "Is Seekable Subframe",
+                                  "name": "IsSeekableSubframe",
                                   "value": false,
                                   "offset": 121435,
                                   "length": 1,
@@ -10587,7 +10587,7 @@
                                   "bitLength": 1
                                 },
                                 {
-                                  "name": "Is Raw PCM Subframe",
+                                  "name": "IsRawPcmSubframe",
                                   "value": false,
                                   "offset": 121435,
                                   "length": 1,
@@ -10621,7 +10621,7 @@
                                 },
                                 {
                                   "name": "Residuals (channel 1)",
-                                  "value": "2048 residuals, 0 escapes",
+                                  "value": "2,048 residuals, 0 escapes",
                                   "offset": 121436,
                                   "length": 2172,
                                   "ranges": [
@@ -10637,7 +10637,7 @@
                                 },
                                 {
                                   "name": "Residuals (channel 2)",
-                                  "value": "2048 residuals, 0 escapes",
+                                  "value": "2,048 residuals, 0 escapes",
                                   "offset": 123607,
                                   "length": 2412,
                                   "bitOffset": 3,
@@ -10646,7 +10646,7 @@
                               ]
                             },
                             {
-                              "name": "Has More Frames",
+                              "name": "HasMoreFrames",
                               "value": false,
                               "offset": 126018,
                               "length": 1,
@@ -10658,7 +10658,7 @@
                         {
                           "name": "Frame",
                           "kind": "Frame",
-                          "value": "1 subframe, 36395 bits",
+                          "value": "1 subframe, 36,395 bits",
                           "offset": 126018,
                           "length": 4550,
                           "children": [
@@ -10702,12 +10702,12 @@
                             },
                             {
                               "name": "Subframe",
-                              "value": "2048 samples at 0, channels 1 2",
+                              "value": "2,048 samples at 0, channels 1 2",
                               "offset": 126020,
                               "length": 4548,
                               "children": [
                                 {
-                                  "name": "Is Seekable Subframe",
+                                  "name": "IsSeekableSubframe",
                                   "value": false,
                                   "offset": 126020,
                                   "length": 1,
@@ -10715,7 +10715,7 @@
                                   "bitLength": 1
                                 },
                                 {
-                                  "name": "Is Raw PCM Subframe",
+                                  "name": "IsRawPcmSubframe",
                                   "value": false,
                                   "offset": 126020,
                                   "length": 1,
@@ -10749,7 +10749,7 @@
                                 },
                                 {
                                   "name": "Residuals (channel 1)",
-                                  "value": "2048 residuals, 0 escapes",
+                                  "value": "2,048 residuals, 0 escapes",
                                   "offset": 126021,
                                   "length": 2153,
                                   "bitOffset": 0,
@@ -10757,7 +10757,7 @@
                                 },
                                 {
                                   "name": "Residuals (channel 2)",
-                                  "value": "2048 residuals, 0 escapes",
+                                  "value": "2,048 residuals, 0 escapes",
                                   "offset": 128173,
                                   "length": 2395,
                                   "bitOffset": 3,
@@ -10766,7 +10766,7 @@
                               ]
                             },
                             {
-                              "name": "Has More Frames",
+                              "name": "HasMoreFrames",
                               "value": true,
                               "offset": 130567,
                               "length": 1,
@@ -10778,7 +10778,7 @@
                         {
                           "name": "Frame",
                           "kind": "Frame",
-                          "value": "1 subframe, 36453 bits",
+                          "value": "1 subframe, 36,453 bits",
                           "offset": 130567,
                           "length": 4558,
                           "children": [
@@ -10822,12 +10822,12 @@
                             },
                             {
                               "name": "Subframe",
-                              "value": "2048 samples at 0, channels 1 2",
+                              "value": "2,048 samples at 0, channels 1 2",
                               "offset": 130569,
                               "length": 4556,
                               "children": [
                                 {
-                                  "name": "Is Seekable Subframe",
+                                  "name": "IsSeekableSubframe",
                                   "value": false,
                                   "offset": 130569,
                                   "length": 1,
@@ -10835,7 +10835,7 @@
                                   "bitLength": 1
                                 },
                                 {
-                                  "name": "Is Raw PCM Subframe",
+                                  "name": "IsRawPcmSubframe",
                                   "value": false,
                                   "offset": 130569,
                                   "length": 1,
@@ -10869,7 +10869,7 @@
                                 },
                                 {
                                   "name": "Residuals (channel 1)",
-                                  "value": "2048 residuals, 0 escapes",
+                                  "value": "2,048 residuals, 0 escapes",
                                   "offset": 130570,
                                   "length": 2172,
                                   "bitOffset": 3,
@@ -10877,7 +10877,7 @@
                                 },
                                 {
                                   "name": "Residuals (channel 2)",
-                                  "value": "2048 residuals, 0 escapes",
+                                  "value": "2,048 residuals, 0 escapes",
                                   "offset": 132741,
                                   "length": 2384,
                                   "bitOffset": 1,
@@ -10886,7 +10886,7 @@
                               ]
                             },
                             {
-                              "name": "Has More Frames",
+                              "name": "HasMoreFrames",
                               "value": true,
                               "offset": 135124,
                               "length": 1,
@@ -10898,7 +10898,7 @@
                         {
                           "name": "Frame",
                           "kind": "Frame",
-                          "value": "1 subframe, 36219 bits",
+                          "value": "1 subframe, 36,219 bits",
                           "offset": 135124,
                           "length": 4560,
                           "ranges": [
@@ -10952,7 +10952,7 @@
                             },
                             {
                               "name": "Subframe",
-                              "value": "2048 samples at 0, channels 1 2",
+                              "value": "2,048 samples at 0, channels 1 2",
                               "offset": 135126,
                               "length": 4558,
                               "ranges": [
@@ -10967,7 +10967,7 @@
                               ],
                               "children": [
                                 {
-                                  "name": "Is Seekable Subframe",
+                                  "name": "IsSeekableSubframe",
                                   "value": false,
                                   "offset": 135126,
                                   "length": 1,
@@ -10975,7 +10975,7 @@
                                   "bitLength": 1
                                 },
                                 {
-                                  "name": "Is Raw PCM Subframe",
+                                  "name": "IsRawPcmSubframe",
                                   "value": false,
                                   "offset": 135126,
                                   "length": 1,
@@ -11009,7 +11009,7 @@
                                 },
                                 {
                                   "name": "Residuals (channel 1)",
-                                  "value": "2048 residuals, 0 escapes",
+                                  "value": "2,048 residuals, 0 escapes",
                                   "offset": 135127,
                                   "length": 2168,
                                   "ranges": [
@@ -11025,7 +11025,7 @@
                                 },
                                 {
                                   "name": "Residuals (channel 2)",
-                                  "value": "2048 residuals, 0 escapes",
+                                  "value": "2,048 residuals, 0 escapes",
                                   "offset": 137294,
                                   "length": 2390,
                                   "bitOffset": 1,
@@ -11034,7 +11034,7 @@
                               ]
                             },
                             {
-                              "name": "Has More Frames",
+                              "name": "HasMoreFrames",
                               "value": false,
                               "offset": 139683,
                               "length": 1,
@@ -11046,7 +11046,7 @@
                         {
                           "name": "Frame",
                           "kind": "Frame",
-                          "value": "1 subframe, 37471 bits",
+                          "value": "1 subframe, 37,471 bits",
                           "offset": 139683,
                           "length": 4685,
                           "children": [
@@ -11090,12 +11090,12 @@
                             },
                             {
                               "name": "Subframe",
-                              "value": "2048 samples at 0, channels 1 2",
+                              "value": "2,048 samples at 0, channels 1 2",
                               "offset": 139685,
                               "length": 4683,
                               "children": [
                                 {
-                                  "name": "Is Seekable Subframe",
+                                  "name": "IsSeekableSubframe",
                                   "value": true,
                                   "offset": 139685,
                                   "length": 1,
@@ -11103,7 +11103,7 @@
                                   "bitLength": 1
                                 },
                                 {
-                                  "name": "Uses Arithmetic Coding",
+                                  "name": "UsesArithmeticCoding",
                                   "value": false,
                                   "offset": 139685,
                                   "length": 1,
@@ -11111,7 +11111,7 @@
                                   "bitLength": 1
                                 },
                                 {
-                                  "name": "Has Recursive Filter",
+                                  "name": "HasRecursiveFilter",
                                   "value": true,
                                   "offset": 139685,
                                   "length": 1,
@@ -11119,7 +11119,7 @@
                                   "bitLength": 1
                                 },
                                 {
-                                  "name": "Uses Mid/Side Stereo",
+                                  "name": "UsesMidSideStereo",
                                   "value": true,
                                   "offset": 139685,
                                   "length": 1,
@@ -11127,7 +11127,7 @@
                                   "bitLength": 1
                                 },
                                 {
-                                  "name": "Has Multichannel Filter",
+                                  "name": "HasMultichannelFilter",
                                   "value": true,
                                   "offset": 139686,
                                   "length": 1,
@@ -11173,7 +11173,7 @@
                                   "length": 1
                                 },
                                 {
-                                  "name": "Is Raw PCM Subframe",
+                                  "name": "IsRawPcmSubframe",
                                   "value": false,
                                   "offset": 139694,
                                   "length": 1,
@@ -11207,7 +11207,7 @@
                                 },
                                 {
                                   "name": "Residuals (channel 1)",
-                                  "value": "2048 residuals, 0 escapes",
+                                  "value": "2,048 residuals, 0 escapes",
                                   "offset": 139694,
                                   "length": 2214,
                                   "bitOffset": 5,
@@ -11215,7 +11215,7 @@
                                 },
                                 {
                                   "name": "Residuals (channel 2)",
-                                  "value": "2048 residuals, 0 escapes",
+                                  "value": "2,048 residuals, 0 escapes",
                                   "offset": 141907,
                                   "length": 2461,
                                   "bitOffset": 6,
@@ -11224,7 +11224,7 @@
                               ]
                             },
                             {
-                              "name": "Has More Frames",
+                              "name": "HasMoreFrames",
                               "value": true,
                               "offset": 144367,
                               "length": 1,
@@ -11236,7 +11236,7 @@
                         {
                           "name": "Frame",
                           "kind": "Frame",
-                          "value": "1 subframe, 36864 bits",
+                          "value": "1 subframe, 36,864 bits",
                           "offset": 144367,
                           "length": 4609,
                           "children": [
@@ -11280,12 +11280,12 @@
                             },
                             {
                               "name": "Subframe",
-                              "value": "2048 samples at 0, channels 1 2",
+                              "value": "2,048 samples at 0, channels 1 2",
                               "offset": 144369,
                               "length": 4607,
                               "children": [
                                 {
-                                  "name": "Is Seekable Subframe",
+                                  "name": "IsSeekableSubframe",
                                   "value": false,
                                   "offset": 144369,
                                   "length": 1,
@@ -11293,7 +11293,7 @@
                                   "bitLength": 1
                                 },
                                 {
-                                  "name": "Is Raw PCM Subframe",
+                                  "name": "IsRawPcmSubframe",
                                   "value": false,
                                   "offset": 144369,
                                   "length": 1,
@@ -11327,7 +11327,7 @@
                                 },
                                 {
                                   "name": "Residuals (channel 1)",
-                                  "value": "2048 residuals, 0 escapes",
+                                  "value": "2,048 residuals, 0 escapes",
                                   "offset": 144370,
                                   "length": 2168,
                                   "bitOffset": 1,
@@ -11335,7 +11335,7 @@
                                 },
                                 {
                                   "name": "Residuals (channel 2)",
-                                  "value": "2048 residuals, 0 escapes",
+                                  "value": "2,048 residuals, 0 escapes",
                                   "offset": 146537,
                                   "length": 2439,
                                   "bitOffset": 1,
@@ -11344,7 +11344,7 @@
                               ]
                             },
                             {
-                              "name": "Has More Frames",
+                              "name": "HasMoreFrames",
                               "value": true,
                               "offset": 148975,
                               "length": 1,
@@ -11356,7 +11356,7 @@
                         {
                           "name": "Frame",
                           "kind": "Frame",
-                          "value": "1 subframe, 36772 bits",
+                          "value": "1 subframe, 36,772 bits",
                           "offset": 148975,
                           "length": 4629,
                           "ranges": [
@@ -11410,7 +11410,7 @@
                             },
                             {
                               "name": "Subframe",
-                              "value": "2048 samples at 0, channels 1 2",
+                              "value": "2,048 samples at 0, channels 1 2",
                               "offset": 148977,
                               "length": 4627,
                               "ranges": [
@@ -11425,7 +11425,7 @@
                               ],
                               "children": [
                                 {
-                                  "name": "Is Seekable Subframe",
+                                  "name": "IsSeekableSubframe",
                                   "value": false,
                                   "offset": 148977,
                                   "length": 1,
@@ -11433,7 +11433,7 @@
                                   "bitLength": 1
                                 },
                                 {
-                                  "name": "Is Raw PCM Subframe",
+                                  "name": "IsRawPcmSubframe",
                                   "value": false,
                                   "offset": 148977,
                                   "length": 1,
@@ -11467,7 +11467,7 @@
                                 },
                                 {
                                   "name": "Residuals (channel 1)",
-                                  "value": "2048 residuals, 0 escapes",
+                                  "value": "2,048 residuals, 0 escapes",
                                   "offset": 148978,
                                   "length": 2202,
                                   "ranges": [
@@ -11483,7 +11483,7 @@
                                 },
                                 {
                                   "name": "Residuals (channel 2)",
-                                  "value": "2048 residuals, 0 escapes",
+                                  "value": "2,048 residuals, 0 escapes",
                                   "offset": 151179,
                                   "length": 2425,
                                   "bitOffset": 4,
@@ -11492,7 +11492,7 @@
                               ]
                             },
                             {
-                              "name": "Has More Frames",
+                              "name": "HasMoreFrames",
                               "value": false,
                               "offset": 153603,
                               "length": 1,
@@ -11504,7 +11504,7 @@
                         {
                           "name": "Frame",
                           "kind": "Frame",
-                          "value": "1 subframe, 36683 bits",
+                          "value": "1 subframe, 36,683 bits",
                           "offset": 153603,
                           "length": 4587,
                           "children": [
@@ -11548,12 +11548,12 @@
                             },
                             {
                               "name": "Subframe",
-                              "value": "2048 samples at 0, channels 1 2",
+                              "value": "2,048 samples at 0, channels 1 2",
                               "offset": 153605,
                               "length": 4584,
                               "children": [
                                 {
-                                  "name": "Is Seekable Subframe",
+                                  "name": "IsSeekableSubframe",
                                   "value": false,
                                   "offset": 153605,
                                   "length": 1,
@@ -11561,7 +11561,7 @@
                                   "bitLength": 1
                                 },
                                 {
-                                  "name": "Is Raw PCM Subframe",
+                                  "name": "IsRawPcmSubframe",
                                   "value": false,
                                   "offset": 153605,
                                   "length": 1,
@@ -11595,7 +11595,7 @@
                                 },
                                 {
                                   "name": "Residuals (channel 1)",
-                                  "value": "2048 residuals, 0 escapes",
+                                  "value": "2,048 residuals, 0 escapes",
                                   "offset": 153606,
                                   "length": 2158,
                                   "bitOffset": 4,
@@ -11603,7 +11603,7 @@
                                 },
                                 {
                                   "name": "Residuals (channel 2)",
-                                  "value": "2048 residuals, 0 escapes",
+                                  "value": "2,048 residuals, 0 escapes",
                                   "offset": 155763,
                                   "length": 2426,
                                   "bitOffset": 7,
@@ -11612,7 +11612,7 @@
                               ]
                             },
                             {
-                              "name": "Has More Frames",
+                              "name": "HasMoreFrames",
                               "value": true,
                               "offset": 158189,
                               "length": 1,
@@ -11624,7 +11624,7 @@
                         {
                           "name": "Frame",
                           "kind": "Frame",
-                          "value": "1 subframe, 36602 bits",
+                          "value": "1 subframe, 36,602 bits",
                           "offset": 158189,
                           "length": 4608,
                           "ranges": [
@@ -11676,7 +11676,7 @@
                             },
                             {
                               "name": "Subframe",
-                              "value": "2048 samples at 0, channels 1 2",
+                              "value": "2,048 samples at 0, channels 1 2",
                               "offset": 158191,
                               "length": 4606,
                               "ranges": [
@@ -11691,7 +11691,7 @@
                               ],
                               "children": [
                                 {
-                                  "name": "Is Seekable Subframe",
+                                  "name": "IsSeekableSubframe",
                                   "value": false,
                                   "offset": 158191,
                                   "length": 1,
@@ -11699,7 +11699,7 @@
                                   "bitLength": 1
                                 },
                                 {
-                                  "name": "Is Raw PCM Subframe",
+                                  "name": "IsRawPcmSubframe",
                                   "value": false,
                                   "offset": 158191,
                                   "length": 1,
@@ -11733,7 +11733,7 @@
                                 },
                                 {
                                   "name": "Residuals (channel 1)",
-                                  "value": "2048 residuals, 0 escapes",
+                                  "value": "2,048 residuals, 0 escapes",
                                   "offset": 158191,
                                   "length": 2156,
                                   "bitOffset": 7,
@@ -11741,7 +11741,7 @@
                                 },
                                 {
                                   "name": "Residuals (channel 2)",
-                                  "value": "2048 residuals, 0 escapes",
+                                  "value": "2,048 residuals, 0 escapes",
                                   "offset": 160346,
                                   "length": 2451,
                                   "ranges": [
@@ -11758,7 +11758,7 @@
                               ]
                             },
                             {
-                              "name": "Has More Frames",
+                              "name": "HasMoreFrames",
                               "value": false,
                               "offset": 162796,
                               "length": 1,
@@ -11770,7 +11770,7 @@
                         {
                           "name": "Frame",
                           "kind": "Frame",
-                          "value": "1 subframe, 36611 bits",
+                          "value": "1 subframe, 36,611 bits",
                           "offset": 162796,
                           "length": 4577,
                           "children": [
@@ -11814,12 +11814,12 @@
                             },
                             {
                               "name": "Subframe",
-                              "value": "2048 samples at 0, channels 1 2",
+                              "value": "2,048 samples at 0, channels 1 2",
                               "offset": 162798,
                               "length": 4575,
                               "children": [
                                 {
-                                  "name": "Is Seekable Subframe",
+                                  "name": "IsSeekableSubframe",
                                   "value": false,
                                   "offset": 162798,
                                   "length": 1,
@@ -11827,7 +11827,7 @@
                                   "bitLength": 1
                                 },
                                 {
-                                  "name": "Is Raw PCM Subframe",
+                                  "name": "IsRawPcmSubframe",
                                   "value": false,
                                   "offset": 162798,
                                   "length": 1,
@@ -11861,7 +11861,7 @@
                                 },
                                 {
                                   "name": "Residuals (channel 1)",
-                                  "value": "2048 residuals, 0 escapes",
+                                  "value": "2,048 residuals, 0 escapes",
                                   "offset": 162799,
                                   "length": 2172,
                                   "bitOffset": 0,
@@ -11869,7 +11869,7 @@
                                 },
                                 {
                                   "name": "Residuals (channel 2)",
-                                  "value": "2048 residuals, 0 escapes",
+                                  "value": "2,048 residuals, 0 escapes",
                                   "offset": 164970,
                                   "length": 2403,
                                   "bitOffset": 6,
@@ -11878,7 +11878,7 @@
                               ]
                             },
                             {
-                              "name": "Has More Frames",
+                              "name": "HasMoreFrames",
                               "value": true,
                               "offset": 167372,
                               "length": 1,
@@ -11890,7 +11890,7 @@
                         {
                           "name": "Frame",
                           "kind": "Frame",
-                          "value": "1 subframe, 36503 bits",
+                          "value": "1 subframe, 36,503 bits",
                           "offset": 167372,
                           "length": 4564,
                           "children": [
@@ -11934,12 +11934,12 @@
                             },
                             {
                               "name": "Subframe",
-                              "value": "2048 samples at 0, channels 1 2",
+                              "value": "2,048 samples at 0, channels 1 2",
                               "offset": 167374,
                               "length": 4562,
                               "children": [
                                 {
-                                  "name": "Is Seekable Subframe",
+                                  "name": "IsSeekableSubframe",
                                   "value": false,
                                   "offset": 167374,
                                   "length": 1,
@@ -11947,7 +11947,7 @@
                                   "bitLength": 1
                                 },
                                 {
-                                  "name": "Is Raw PCM Subframe",
+                                  "name": "IsRawPcmSubframe",
                                   "value": false,
                                   "offset": 167374,
                                   "length": 1,
@@ -11981,7 +11981,7 @@
                                 },
                                 {
                                   "name": "Residuals (channel 1)",
-                                  "value": "2048 residuals, 0 escapes",
+                                  "value": "2,048 residuals, 0 escapes",
                                   "offset": 167375,
                                   "length": 2168,
                                   "bitOffset": 3,
@@ -11989,7 +11989,7 @@
                                 },
                                 {
                                   "name": "Residuals (channel 2)",
-                                  "value": "2048 residuals, 0 escapes",
+                                  "value": "2,048 residuals, 0 escapes",
                                   "offset": 169542,
                                   "length": 2394,
                                   "bitOffset": 1,
@@ -11998,7 +11998,7 @@
                               ]
                             },
                             {
-                              "name": "Has More Frames",
+                              "name": "HasMoreFrames",
                               "value": true,
                               "offset": 171935,
                               "length": 1,
@@ -12010,7 +12010,7 @@
                         {
                           "name": "Frame",
                           "kind": "Frame",
-                          "value": "1 subframe, 36587 bits",
+                          "value": "1 subframe, 36,587 bits",
                           "offset": 171935,
                           "length": 4606,
                           "ranges": [
@@ -12064,7 +12064,7 @@
                             },
                             {
                               "name": "Subframe",
-                              "value": "2048 samples at 0, channels 1 2",
+                              "value": "2,048 samples at 0, channels 1 2",
                               "offset": 171937,
                               "length": 4604,
                               "ranges": [
@@ -12079,7 +12079,7 @@
                               ],
                               "children": [
                                 {
-                                  "name": "Is Seekable Subframe",
+                                  "name": "IsSeekableSubframe",
                                   "value": false,
                                   "offset": 171937,
                                   "length": 1,
@@ -12087,7 +12087,7 @@
                                   "bitLength": 1
                                 },
                                 {
-                                  "name": "Is Raw PCM Subframe",
+                                  "name": "IsRawPcmSubframe",
                                   "value": false,
                                   "offset": 171937,
                                   "length": 1,
@@ -12121,7 +12121,7 @@
                                 },
                                 {
                                   "name": "Residuals (channel 1)",
-                                  "value": "2048 residuals, 0 escapes",
+                                  "value": "2,048 residuals, 0 escapes",
                                   "offset": 171938,
                                   "length": 2164,
                                   "bitOffset": 2,
@@ -12129,7 +12129,7 @@
                                 },
                                 {
                                   "name": "Residuals (channel 2)",
-                                  "value": "2048 residuals, 0 escapes",
+                                  "value": "2,048 residuals, 0 escapes",
                                   "offset": 174101,
                                   "length": 2440,
                                   "ranges": [
@@ -12146,7 +12146,7 @@
                               ]
                             },
                             {
-                              "name": "Has More Frames",
+                              "name": "HasMoreFrames",
                               "value": false,
                               "offset": 176540,
                               "length": 1,
@@ -12158,7 +12158,7 @@
                         {
                           "name": "Frame",
                           "kind": "Frame",
-                          "value": "1 subframe, 37480 bits",
+                          "value": "1 subframe, 37,480 bits",
                           "offset": 176540,
                           "length": 4686,
                           "children": [
@@ -12202,12 +12202,12 @@
                             },
                             {
                               "name": "Subframe",
-                              "value": "2048 samples at 0, channels 1 2",
+                              "value": "2,048 samples at 0, channels 1 2",
                               "offset": 176542,
                               "length": 4684,
                               "children": [
                                 {
-                                  "name": "Is Seekable Subframe",
+                                  "name": "IsSeekableSubframe",
                                   "value": true,
                                   "offset": 176542,
                                   "length": 1,
@@ -12215,7 +12215,7 @@
                                   "bitLength": 1
                                 },
                                 {
-                                  "name": "Uses Arithmetic Coding",
+                                  "name": "UsesArithmeticCoding",
                                   "value": false,
                                   "offset": 176542,
                                   "length": 1,
@@ -12223,7 +12223,7 @@
                                   "bitLength": 1
                                 },
                                 {
-                                  "name": "Has Recursive Filter",
+                                  "name": "HasRecursiveFilter",
                                   "value": true,
                                   "offset": 176543,
                                   "length": 1,
@@ -12231,7 +12231,7 @@
                                   "bitLength": 1
                                 },
                                 {
-                                  "name": "Uses Mid/Side Stereo",
+                                  "name": "UsesMidSideStereo",
                                   "value": true,
                                   "offset": 176543,
                                   "length": 1,
@@ -12239,7 +12239,7 @@
                                   "bitLength": 1
                                 },
                                 {
-                                  "name": "Has Multichannel Filter",
+                                  "name": "HasMultichannelFilter",
                                   "value": true,
                                   "offset": 176543,
                                   "length": 1,
@@ -12287,7 +12287,7 @@
                                   "bitLength": 8
                                 },
                                 {
-                                  "name": "Is Raw PCM Subframe",
+                                  "name": "IsRawPcmSubframe",
                                   "value": false,
                                   "offset": 176551,
                                   "length": 1,
@@ -12321,7 +12321,7 @@
                                 },
                                 {
                                   "name": "Residuals (channel 1)",
-                                  "value": "2048 residuals, 0 escapes",
+                                  "value": "2,048 residuals, 0 escapes",
                                   "offset": 176551,
                                   "length": 2207,
                                   "bitOffset": 7,
@@ -12329,7 +12329,7 @@
                                 },
                                 {
                                   "name": "Residuals (channel 2)",
-                                  "value": "2048 residuals, 0 escapes",
+                                  "value": "2,048 residuals, 0 escapes",
                                   "offset": 178758,
                                   "length": 2468,
                                   "bitOffset": 0,
@@ -12338,7 +12338,7 @@
                               ]
                             },
                             {
-                              "name": "Has More Frames",
+                              "name": "HasMoreFrames",
                               "value": true,
                               "offset": 181225,
                               "length": 1,
@@ -12350,7 +12350,7 @@
                         {
                           "name": "Frame",
                           "kind": "Frame",
-                          "value": "1 subframe, 36809 bits",
+                          "value": "1 subframe, 36,809 bits",
                           "offset": 181225,
                           "length": 4602,
                           "children": [
@@ -12394,12 +12394,12 @@
                             },
                             {
                               "name": "Subframe",
-                              "value": "2048 samples at 0, channels 1 2",
+                              "value": "2,048 samples at 0, channels 1 2",
                               "offset": 181227,
                               "length": 4600,
                               "children": [
                                 {
-                                  "name": "Is Seekable Subframe",
+                                  "name": "IsSeekableSubframe",
                                   "value": false,
                                   "offset": 181227,
                                   "length": 1,
@@ -12407,7 +12407,7 @@
                                   "bitLength": 1
                                 },
                                 {
-                                  "name": "Is Raw PCM Subframe",
+                                  "name": "IsRawPcmSubframe",
                                   "value": false,
                                   "offset": 181227,
                                   "length": 1,
@@ -12441,7 +12441,7 @@
                                 },
                                 {
                                   "name": "Residuals (channel 1)",
-                                  "value": "2048 residuals, 0 escapes",
+                                  "value": "2,048 residuals, 0 escapes",
                                   "offset": 181228,
                                   "length": 2172,
                                   "bitOffset": 4,
@@ -12449,7 +12449,7 @@
                                 },
                                 {
                                   "name": "Residuals (channel 2)",
-                                  "value": "2048 residuals, 0 escapes",
+                                  "value": "2,048 residuals, 0 escapes",
                                   "offset": 183399,
                                   "length": 2428,
                                   "bitOffset": 4,
@@ -12458,7 +12458,7 @@
                               ]
                             },
                             {
-                              "name": "Has More Frames",
+                              "name": "HasMoreFrames",
                               "value": true,
                               "offset": 185826,
                               "length": 1,
@@ -12470,7 +12470,7 @@
                         {
                           "name": "Frame",
                           "kind": "Frame",
-                          "value": "1 subframe, 36792 bits",
+                          "value": "1 subframe, 36,792 bits",
                           "offset": 185826,
                           "length": 4632,
                           "ranges": [
@@ -12524,7 +12524,7 @@
                             },
                             {
                               "name": "Subframe",
-                              "value": "2048 samples at 0, channels 1 2",
+                              "value": "2,048 samples at 0, channels 1 2",
                               "offset": 185828,
                               "length": 4630,
                               "ranges": [
@@ -12539,7 +12539,7 @@
                               ],
                               "children": [
                                 {
-                                  "name": "Is Seekable Subframe",
+                                  "name": "IsSeekableSubframe",
                                   "value": false,
                                   "offset": 185828,
                                   "length": 1,
@@ -12547,7 +12547,7 @@
                                   "bitLength": 1
                                 },
                                 {
-                                  "name": "Is Raw PCM Subframe",
+                                  "name": "IsRawPcmSubframe",
                                   "value": false,
                                   "offset": 185829,
                                   "length": 1,
@@ -12581,7 +12581,7 @@
                                 },
                                 {
                                   "name": "Residuals (channel 1)",
-                                  "value": "2048 residuals, 0 escapes",
+                                  "value": "2,048 residuals, 0 escapes",
                                   "offset": 185829,
                                   "length": 2173,
                                   "bitOffset": 5,
@@ -12589,7 +12589,7 @@
                                 },
                                 {
                                   "name": "Residuals (channel 2)",
-                                  "value": "2048 residuals, 0 escapes",
+                                  "value": "2,048 residuals, 0 escapes",
                                   "offset": 188001,
                                   "length": 2457,
                                   "ranges": [
@@ -12606,7 +12606,7 @@
                               ]
                             },
                             {
-                              "name": "Has More Frames",
+                              "name": "HasMoreFrames",
                               "value": false,
                               "offset": 190457,
                               "length": 1,
@@ -12618,7 +12618,7 @@
                         {
                           "name": "Frame",
                           "kind": "Frame",
-                          "value": "1 subframe, 36737 bits",
+                          "value": "1 subframe, 36,737 bits",
                           "offset": 190457,
                           "length": 4593,
                           "children": [
@@ -12662,12 +12662,12 @@
                             },
                             {
                               "name": "Subframe",
-                              "value": "2048 samples at 0, channels 1 2",
+                              "value": "2,048 samples at 0, channels 1 2",
                               "offset": 190459,
                               "length": 4591,
                               "children": [
                                 {
-                                  "name": "Is Seekable Subframe",
+                                  "name": "IsSeekableSubframe",
                                   "value": false,
                                   "offset": 190459,
                                   "length": 1,
@@ -12675,7 +12675,7 @@
                                   "bitLength": 1
                                 },
                                 {
-                                  "name": "Is Raw PCM Subframe",
+                                  "name": "IsRawPcmSubframe",
                                   "value": false,
                                   "offset": 190459,
                                   "length": 1,
@@ -12709,7 +12709,7 @@
                                 },
                                 {
                                   "name": "Residuals (channel 1)",
-                                  "value": "2048 residuals, 0 escapes",
+                                  "value": "2,048 residuals, 0 escapes",
                                   "offset": 190460,
                                   "length": 2174,
                                   "bitOffset": 4,
@@ -12717,7 +12717,7 @@
                                 },
                                 {
                                   "name": "Residuals (channel 2)",
-                                  "value": "2048 residuals, 0 escapes",
+                                  "value": "2,048 residuals, 0 escapes",
                                   "offset": 192633,
                                   "length": 2417,
                                   "bitOffset": 3,
@@ -12726,7 +12726,7 @@
                               ]
                             },
                             {
-                              "name": "Has More Frames",
+                              "name": "HasMoreFrames",
                               "value": true,
                               "offset": 195049,
                               "length": 1,
@@ -12738,7 +12738,7 @@
                         {
                           "name": "Frame",
                           "kind": "Frame",
-                          "value": "1 subframe, 36642 bits",
+                          "value": "1 subframe, 36,642 bits",
                           "offset": 195049,
                           "length": 4582,
                           "children": [
@@ -12782,12 +12782,12 @@
                             },
                             {
                               "name": "Subframe",
-                              "value": "2048 samples at 0, channels 1 2",
+                              "value": "2,048 samples at 0, channels 1 2",
                               "offset": 195051,
                               "length": 4579,
                               "children": [
                                 {
-                                  "name": "Is Seekable Subframe",
+                                  "name": "IsSeekableSubframe",
                                   "value": false,
                                   "offset": 195051,
                                   "length": 1,
@@ -12795,7 +12795,7 @@
                                   "bitLength": 1
                                 },
                                 {
-                                  "name": "Is Raw PCM Subframe",
+                                  "name": "IsRawPcmSubframe",
                                   "value": false,
                                   "offset": 195052,
                                   "length": 1,
@@ -12829,7 +12829,7 @@
                                 },
                                 {
                                   "name": "Residuals (channel 1)",
-                                  "value": "2048 residuals, 0 escapes",
+                                  "value": "2,048 residuals, 0 escapes",
                                   "offset": 195052,
                                   "length": 2162,
                                   "bitOffset": 5,
@@ -12837,14 +12837,14 @@
                                 },
                                 {
                                   "name": "Residuals (channel 2)",
-                                  "value": "2048 residuals, 0 escapes",
+                                  "value": "2,048 residuals, 0 escapes",
                                   "offset": 197214,
                                   "length": 2416
                                 }
                               ]
                             },
                             {
-                              "name": "Has More Frames",
+                              "name": "HasMoreFrames",
                               "value": true,
                               "offset": 199630,
                               "length": 1,
@@ -12856,7 +12856,7 @@
                         {
                           "name": "Frame",
                           "kind": "Frame",
-                          "value": "1 subframe, 7419 bits",
+                          "value": "1 subframe, 7,419 bits",
                           "offset": 199630,
                           "length": 928,
                           "children": [
@@ -12890,7 +12890,7 @@
                             },
                             {
                               "name": "Trim",
-                              "value": "0 samples at the start, 1912 at the end",
+                              "value": "0 samples at the start, 1,912 at the end",
                               "offset": 199632,
                               "length": 2,
                               "bitOffset": 0,
@@ -12898,12 +12898,12 @@
                             },
                             {
                               "name": "Subframe",
-                              "value": "2048 samples at 0, channels 1 2",
+                              "value": "2,048 samples at 0, channels 1 2",
                               "offset": 199633,
                               "length": 925,
                               "children": [
                                 {
-                                  "name": "Is Seekable Subframe",
+                                  "name": "IsSeekableSubframe",
                                   "value": false,
                                   "offset": 199633,
                                   "length": 1,
@@ -12911,7 +12911,7 @@
                                   "bitLength": 1
                                 },
                                 {
-                                  "name": "Is Raw PCM Subframe",
+                                  "name": "IsRawPcmSubframe",
                                   "value": false,
                                   "offset": 199634,
                                   "length": 1,
@@ -12945,7 +12945,7 @@
                                 },
                                 {
                                   "name": "Residuals (channel 1)",
-                                  "value": "2048 residuals, 0 escapes",
+                                  "value": "2,048 residuals, 0 escapes",
                                   "offset": 199634,
                                   "length": 450,
                                   "bitOffset": 5,
@@ -12953,7 +12953,7 @@
                                 },
                                 {
                                   "name": "Residuals (channel 2)",
-                                  "value": "2048 residuals, 0 escapes",
+                                  "value": "2,048 residuals, 0 escapes",
                                   "offset": 200084,
                                   "length": 474,
                                   "bitOffset": 0,
@@ -12962,7 +12962,7 @@
                               ]
                             },
                             {
-                              "name": "Has More Frames",
+                              "name": "HasMoreFrames",
                               "value": false,
                               "offset": 200557,
                               "length": 1,
@@ -13402,11 +13402,11 @@
             "valueLabel": "subframe",
             "categories": [
               {
-                "name": "2048 samples",
+                "name": "2,048 samples",
                 "count": 44
               },
               {
-                "name": "1024 samples",
+                "name": "1,024 samples",
                 "count": 0
               },
               {

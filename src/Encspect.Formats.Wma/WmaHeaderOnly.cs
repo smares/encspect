@@ -64,7 +64,7 @@ internal static class WmaHeaderOnly
             Description = Explain.Statistics,
             Topic = topic,
         });
-        statistics.Add("Packets", parent.Offset, parent.Length, NodeValue.Integer(count), Explain.StatPackets);
+        statistics.Add("Packets", parent.Offset, parent.Length, NodeValue.Count(count), Explain.StatPackets);
         statistics.Add("Packet Bytes", parent.Offset, parent.Length, NodeValue.Integer(bytes, "bytes"), Explain.StatPacketBytes);
         statistics.Add("Block Alignment", parent.Offset, parent.Length, NodeValue.Integer(format.BlockAlign, "bytes"), Explain.StatBlockAlignment);
         if (count > 0)
@@ -150,5 +150,5 @@ internal static class WmaHeaderOnly
         });
     }
 
-    private static string Count(long count, string singular, string plural) => $"{count.ToString(CultureInfo.InvariantCulture)} {(count == 1 ? singular : plural)}";
+    private static string Count(long count, string singular, string plural) => Counts.Of(count, singular, plural);
 }

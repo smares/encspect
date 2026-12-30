@@ -292,14 +292,14 @@
                           "length": 2
                         },
                         {
-                          "name": "Samples Per Second",
+                          "name": "Samples per Second",
                           "value": 8000,
                           "unit": "Hz",
                           "offset": 216,
                           "length": 4
                         },
                         {
-                          "name": "Average Bytes Per Second",
+                          "name": "Average Bytes per Second",
                           "value": 16000,
                           "unit": "bytes/s",
                           "offset": 220,
@@ -313,7 +313,7 @@
                           "length": 2
                         },
                         {
-                          "name": "Bits Per Sample",
+                          "name": "Bits per Sample",
                           "value": 16,
                           "unit": "bits",
                           "offset": 226,
@@ -456,7 +456,7 @@
                     },
                     {
                       "name": "Command",
-                      "value": "FILENAME: next.asf at 1500 ms",
+                      "value": "FILENAME: next.asf at 1,500 ms",
                       "offset": 382,
                       "length": 26,
                       "children": [
@@ -490,7 +490,7 @@
                     },
                     {
                       "name": "Command",
-                      "value": "caption: Chorus é中 at 1500 ms",
+                      "value": "caption: Chorus é中 at 1,500 ms",
                       "offset": 408,
                       "length": 28,
                       "children": [
@@ -524,7 +524,7 @@
                     },
                     {
                       "name": "Command",
-                      "value": ":  at 4000000000 ms",
+                      "value": ":  at 4,000,000,000 ms",
                       "offset": 436,
                       "length": 10,
                       "children": [
@@ -2127,7 +2127,7 @@
                           "length": 562
                         },
                         {
-                          "name": "Bits Per Sample",
+                          "name": "Bits per Sample",
                           "value": 16,
                           "unit": "bits",
                           "offset": 722,

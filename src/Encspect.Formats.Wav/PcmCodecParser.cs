@@ -26,7 +26,7 @@ public sealed class PcmCodecParser : ICodecParser
         int channels = format.Channels;
         if (channels is < 1 or > PcmCoding.MaxChannels)
         {
-            throw new InvalidDataException($"The container states {channels} channels for the PCM samples, where 1 to {PcmCoding.MaxChannels} are read");
+            throw new InvalidDataException($"The container states {Counts.Number(channels)} channels for the PCM samples, where 1 to {Counts.Number(PcmCoding.MaxChannels)} are read");
         }
 
         long frameBytes = coding.FrameBytes(channels);
@@ -51,7 +51,7 @@ public sealed class PcmCodecParser : ICodecParser
             statistics.Add(Cover("Channel Layout", ChannelLayouts.Describe(layout), Explain.StatLayout, Topics.ChannelLayouts));
         }
 
-        statistics.Add(Cover("Bits Per Sample", NodeValue.Integer(coding.ContainerBits, "bits", "bit"), Explain.StatBits, Topics.PcmSamples));
+        statistics.Add(Cover("Bits per Sample", NodeValue.Integer(coding.ContainerBits, "bits", "bit"), Explain.StatBits, Topics.PcmSamples));
         statistics.Add(Cover("Sample Format", SampleFormat(coding), Explain.StatSampleFormat, Topics.PcmSamples));
         statistics.Add(Cover("Byte Order", coding.IsBigEndian ? "big-endian" : "little-endian", Explain.PcmByteOrder, Topics.PcmSamples));
         if (bitrate is not null)

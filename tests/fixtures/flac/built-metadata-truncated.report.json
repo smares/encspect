@@ -107,7 +107,7 @@
                   "bitLength": 3
                 },
                 {
-                  "name": "Bits Per Sample",
+                  "name": "Bits per Sample",
                   "value": 16,
                   "unit": "bits",
                   "offset": 20,
@@ -125,7 +125,7 @@
                   "bitLength": 36
                 },
                 {
-                  "name": "MD5 Signature",
+                  "name": "MD5 Checksum",
                   "value": "709bd22edf565da04de6aec16783d03e",
                   "offset": 26,
                   "length": 16
@@ -245,7 +245,7 @@
                   "length": 66
                 },
                 {
-                  "name": "Bits Per Sample",
+                  "name": "Bits per Sample",
                   "value": 16,
                   "unit": "bits",
                   "offset": 0,
@@ -266,7 +266,7 @@
                   "length": 66
                 },
                 {
-                  "name": "MD5 Signature",
+                  "name": "MD5 Checksum",
                   "value": "709bd22edf565da04de6aec16783d03e",
                   "offset": 0,
                   "length": 66
@@ -345,7 +345,7 @@
       {
         "severity": "Warning",
         "code": "flac.metadata-truncated",
-        "message": "The data ends inside the metadata block at 0x2A, which states 1000 bytes.",
+        "message": "The data ends inside the metadata block at 0x2A, which states 1,000 bytes.",
         "offset": 42,
         "length": 24,
         "path": [

@@ -89,10 +89,10 @@ The ASF Stream Properties Object holds a WAVEFORMATEX with format tag 0x000A, wh
 
 | Bits | Field | Node | Use |
 | --- | --- | --- | --- |
-| 0 | postfilter | "Uses Postfilter" | the decoder's postfilter is on; audio only |
+| 0 | postfilter | "UsesPostfilter" | the decoder's postfilter is on; audio only |
 | 1 | not read | "Unread Flag" | |
 | 2–5 | denoise strength | "Denoise Strength" | 0 to 11; 12 to 15 are rejected; audio only |
-| 6 | denoise tilt correction | "Uses Denoise Tilt Correction" | audio only |
+| 6 | denoise tilt correction | "UsesDenoiseTiltCorrection" | audio only |
 | 7–10 | DC level | "DC Level" | audio only |
 | 11 | not read | "Unread Flag" | |
 | 12 | 16 LSPs | "LSP Count" (value 10 or 16) | sets the LSP widths below |
@@ -175,7 +175,7 @@ FFmpeg's decoder takes the bytes it is handed and works on at most A of them at 
 | Bits | Field | Node | Use |
 | --- | --- | --- | --- |
 | 4 | sequence number | "Packet Sequence Number" | not read by FFmpeg |
-| 1 | residual LSPs | "Has Residual LSPs" | the flag F used by the superframes read while this header is the last one read |
+| 1 | residual LSPs | "HasResidualLsps" | the flag F used by the superframes read while this header is the last one read |
 | 6, repeated | superframe count | "Superframes in Packet" (the sum) | the values are added up; a value of 63 means another 6-bit value follows |
 | S | spillover V | "Spillover Bits" | bits after the header that finish the superframe the packet before ended in |
 
@@ -255,8 +255,8 @@ The first superframe: speech bit, sample count flag 0, 48 bits of residual LSPs 
 
 | Field | Width | Present | Node |
 | --- | --- | --- | --- |
-| speech | 1 | always | "Is Speech" |
-| sample count flag | 1 | speech is 1 | "Has Sample Count" |
+| speech | 1 | always | "IsSpeech" |
+| sample count flag | 1 | speech is 1 | "HasSampleCount" |
 | sample count | 12 | the flag is 1 | "Sample Count" |
 | residual LSPs | 48 (10 LSPs) or 60 (16) | F is 1 | "LSPs" ("10 LSPs for the three frames") |
 | three frames | see [Frame](#frame) | always | "Frame" |
@@ -395,7 +395,7 @@ What the golden reports show beyond names and values:
 - **Offsets and lengths:** the stream node, "Statistics", its entries, "Packets" and "Superframes" cover the container's node for the stream (its offset and length). A "Packet" node starts at its first byte and ends at the last byte of its last range; it has `Ranges` when its bytes are not contiguous in the file (the media object was put together from payloads). A "Superframe" node covers the bytes of the bits it used, at most the bits it had (the smaller of the bits the reading used and the bits available); it has `Ranges` when it lies in two packets whose bytes are not adjacent.
 - **Bit positions:** every field inside a packet or superframe that does not cover whole bytes carries its bit position (`Node.FromBits`), and the flag bits of the codec data are numbered least significant first (the other fields most significant first). A field whose bits lie in two ranges has `Ranges` and no bit position. A field that has a value and no bytes (read from the cache's old bytes) has length 0, kind `Detail` and no bit position, at the byte where the last used bit lies.
 - **Packet children** tile the packet's bits in the order of the list above and never overlap. "Superframes in Packet" covers 6 × (the count ÷ 63 + 1) bits (a count of 63 takes two values); "Spillover Bits" has the stated value V even where the packet holds fewer bits; "Skipped Spillover" and "Padding" in a spillover have the bits the packet holds. A "Superframe Data" node is left out for a superframe none of whose bits lie in the packet. "Unread Bits" before a node fills a gap that the late resync left; every child is clipped to the packet's length, and the final "Unread Bits" is only added where bits are left.
-- **Superframe children** for a failed superframe: "Is Speech" only, for music; up to "Has Sample Count" and "Sample Count" for a sample count above 480; else the fields up to the end of the last whole frame, then "Unread Bits" whose value is the bits the reading needed past that frame's end (not clipped to the bits it had; the node itself is clipped). A frame the reading started past the bits it had gets no node, except in a superframe that reads cache bytes.
+- **Superframe children** for a failed superframe: "IsSpeech" only, for music; up to "HasSampleCount" and "Sample Count" for a sample count above 480; else the fields up to the end of the last whole frame, then "Unread Bits" whose value is the bits the reading needed past that frame's end (not clipped to the bits it had; the node itself is clipped). A frame the reading started past the bits it had gets no node, except in a superframe that reads cache bytes.
 - **Rejected table:** the "Frame Type t" nodes of a rejected frame type table still place all 17 types, from the table's 3-bit groups; the types that no slot from 0 to 21 holds (for `voice-config-table`, types 3 and 4) show "no code".
 - **Frame children:** "LSPs" only where F is 0; "Frame Type" (value the type number, the code's bits); "Pitch" only for types 2 to 7, in samples (the node covers the P-bit field; its value is c); "Silence Gain" for type 0; "Window Index" for type 2 (6 bits, or 8); then "Blocks" (value "N blocks") with "Block 1" to "Block B", each of the width the [Blocks](#blocks) list and the [pitch state](#pitch-state) give (value "N bits"); a block is cut where the frame ends early.
 - **Findings only for accepted configurations:** `wma.voice-frame-type-overlap` and `wma.voice-frame-type-unreachable` are added only where the configuration passed the [checks](#checks) (also where the samples are encrypted); `wma.voice-channels` and every finding of the packets and superframes only where it passed and the samples are not encrypted. A rejected configuration has its check's warning and `wma.voice-not-read` only.
@@ -418,7 +418,7 @@ The statistics count what the walk read; a superframe "read" is one that did not
 | Ignored Bits | bits of a cached superframe's span (its copied tail and copied spillover) that it did not use, where it used only bits from the file (`wma.voice-superframe-padding`) |
 | Bits After the Last Superframe | the same for the superframe read at the end; the bits of a superframe that fails there as an overrun; and, where the last tail was refused by the cache, its length in place of either |
 | Skipped Spillover Bits | the stated V of every packet whose spillover had no start to finish |
-| Spillover Field, LSPs per Frame, Uses Postfilter, Pitch Range, Block Alignment, Nominal Bitrate, Frame Length (160) | from the configuration |
+| Spillover Field, LSPs per Frame, UsesPostfilter, Pitch Range, Block Alignment, Nominal Bitrate, Frame Length (160) | from the configuration |
 | Frame Types, Fixed Codebooks, Adaptive Codebooks, Blocks per Frame | the frames of the superframes read, by type and by what the type stands for |
 
 The series are the bitrate of each superframe (bits × R / its samples; 0 for one that failed or has no samples), at its first byte, and the bitrate of each second of output.
@@ -432,7 +432,7 @@ The series are the bitrate of each superframe (bits × R / its samples; 0 for on
   - "Average Bitrate" and "Average Superframe Bitrate" (where the duration is above 0; decimal, 1 place, kbps);
   - "Nominal Bitrate" (where above 0: the container's average bytes per second × 8 / 1,000; 1 place, kbps);
   - where superframes were read: "Smallest Superframe" and "Largest Superframe" (bytes, bits / 8, 1 place), "Minimum Bitrate" and "Maximum Bitrate" (bits × R / 480 / 1,000; 1 place, kbps);
-  - "Superframes Spanning Packets", "Most Superframes in a Packet", "Spillover Field" (bits), "Superframes with a Sample Count", "LSPs per Frame", "Superframes with Residual LSPs" (a share), "Superframes with Additional Data", "Uses Postfilter" (boolean), "Pitch Range" (text);
+  - "Superframes Spanning Packets", "Most Superframes in a Packet", "Spillover Field" (bits), "Superframes with a Sample Count", "LSPs per Frame", "Superframes with Residual LSPs" (a share), "Superframes with Additional Data", "UsesPostfilter" (boolean), "Pitch Range" (text);
   - "Ignored Bits", "Bits After the Last Superframe" and "Skipped Spillover Bits" (bits, each only above 0);
   - where frames were read, the groups "Frame Types" (value "N types"), "Fixed Codebooks" and "Adaptive Codebooks" (value "N kinds"), "Blocks per Frame" (value "N sizes").
 - **Shares** read "N frames (P.P%)" or "N superframes (P.P%)": the percentage of the total with one place, rounded to even on ties, 0 for a total of 0. The children of "Frame Types" are "Type t (name)" for each type that occurs, where the name is the one the "Frame" node uses without "Type t: "; those of "Fixed Codebooks" and "Adaptive Codebooks" the kinds that occur, with the first letter capitalized; those of "Blocks per Frame" "1 block" or "N blocks".

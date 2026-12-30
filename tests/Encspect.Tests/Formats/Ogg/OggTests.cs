@@ -205,7 +205,7 @@ public class OggTests
         Assert.EndsWith(",48000,Joint stereo,\"stereo (front left, front right)\",libopus 1.4,Medium,opusenc 0.2,Low,,,,,,,Vorbis Comment,0,0,0,false,,false,,,,,,,,,,,,,1,,,,,,,,,,,,,,,,", lines[2], StringComparison.Ordinal);
         Assert.EndsWith(",48000,Joint stereo,\"stereo (front left, front right)\",FFmpeg (Lavc60.31.102 opus),Medium,FFmpeg (Lavf60.16.100),Low,,,,,,,Vorbis Comment,0,0,0,false,,false,,,,,,,,,,,,,1,,,,,,,,,,,,,,,,", lines[3], StringComparison.Ordinal);
         Node head = reports[1].Root.Children.Single().Children.Single(c => c.Name == "Logical Stream").Children.Single(c => c.Name == "Opus Head");
-        Assert.Equal("44100 Hz", head.Children.Single(c => c.Name == "Input Sample Rate").Value?.ToString());
+        Assert.Equal("44100 Hz", Fixtures.Plain(head.Children.Single(c => c.Name == "Input Sample Rate").Value?.ToString()));
         Assert.False(reports[2].Streams.Single().IsVbr);
     }
 

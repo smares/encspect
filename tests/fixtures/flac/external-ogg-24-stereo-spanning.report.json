@@ -204,7 +204,7 @@
                       "bitLength": 3
                     },
                     {
-                      "name": "Bits Per Sample",
+                      "name": "Bits per Sample",
                       "value": 24,
                       "unit": "bits",
                       "offset": 57,
@@ -222,7 +222,7 @@
                       "bitLength": 36
                     },
                     {
-                      "name": "MD5 Signature",
+                      "name": "MD5 Checksum",
                       "value": "e1e751a888d08edfdd9571d30755f76d",
                       "offset": 63,
                       "length": 16
@@ -450,7 +450,7 @@
                       "length": 169172
                     },
                     {
-                      "name": "Bits Per Sample",
+                      "name": "Bits per Sample",
                       "value": 24,
                       "unit": "bits",
                       "offset": 28,
@@ -525,7 +525,7 @@
                       ]
                     },
                     {
-                      "name": "Subframes With Wasted Bits",
+                      "name": "Subframes with Wasted Bits",
                       "value": "6 subframes (100.0%)",
                       "offset": 28,
                       "length": 169172
@@ -567,7 +567,7 @@
                       "length": 169172
                     },
                     {
-                      "name": "MD5 Signature",
+                      "name": "MD5 Checksum",
                       "value": "e1e751a888d08edfdd9571d30755f76d",
                       "offset": 28,
                       "length": 169172
@@ -619,7 +619,7 @@
                       "length": 169172,
                       "children": [
                         {
-                          "name": "1536 to 1567 kbps",
+                          "name": "1,536 to 1,567 kbps",
                           "value": "3 frames (100.0%)",
                           "offset": 28,
                           "length": 169172
@@ -1872,7 +1872,7 @@
                     },
                     {
                       "name": "Packet Data",
-                      "value": "8196 bytes, packet 2",
+                      "value": "8,196 bytes, packet 2",
                       "offset": 255,
                       "length": 8196
                     }
@@ -3763,7 +3763,7 @@
                     },
                     {
                       "name": "Packet Data",
-                      "value": "65025 bytes, the start of packet 3, which continues on the next page",
+                      "value": "65,025 bytes, the start of packet 3, which continues on the next page",
                       "offset": 8733,
                       "length": 65025
                     }
@@ -3772,7 +3772,7 @@
                 {
                   "name": "Page",
                   "kind": "Frame",
-                  "value": "serial 0x2FF27B4F, sequence 4, granule 16384, continued packet",
+                  "value": "serial 0x2FF27B4F, sequence 4, granule 16,384, continued packet",
                   "offset": 73758,
                   "length": 65065,
                   "children": [
@@ -5660,7 +5660,7 @@
                     },
                     {
                       "name": "Packet Data",
-                      "value": "64260 bytes, the start of packet 4, which continues on the next page",
+                      "value": "64,260 bytes, the start of packet 4, which continues on the next page",
                       "offset": 74563,
                       "length": 64260
                     }
@@ -5669,7 +5669,7 @@
                 {
                   "name": "Page",
                   "kind": "Frame",
-                  "value": "serial 0x2FF27B4F, sequence 5, granule 40000, continued packet, end of stream",
+                  "value": "serial 0x2FF27B4F, sequence 5, granule 40,000, continued packet, end of stream",
                   "offset": 138823,
                   "length": 30377,
                   "children": [
@@ -6606,13 +6606,13 @@
                     },
                     {
                       "name": "Packet Data",
-                      "value": "1288 bytes, the end of packet 4",
+                      "value": "1,288 bytes, the end of packet 4",
                       "offset": 138970,
                       "length": 1288
                     },
                     {
                       "name": "Packet Data",
-                      "value": "28942 bytes, packet 5",
+                      "value": "28,942 bytes, packet 5",
                       "offset": 140258,
                       "length": 28942
                     }
@@ -6812,7 +6812,7 @@
             ]
           },
           {
-            "name": "Subframes With Wasted Bits",
+            "name": "Subframes with Wasted Bits",
             "valueLabel": "subframe",
             "categories": [
               {

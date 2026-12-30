@@ -90,7 +90,7 @@ class Source:
         self.frames = []
         for f in self.frame_nodes:
             start = self.frames[-1][1] if self.frames else 0
-            end_node = next(c for c in f["children"] if c["name"] == "Has More Frames")
+            end_node = next(c for c in f["children"] if c["name"] == "HasMoreFrames")
             end = self.position(end_node) + 1
             self.frames.append((start, end))
         self.stream = "".join(self.payload_bits(i) for i in range(len(self.objects)))
@@ -114,7 +114,7 @@ class Source:
 
     def is_seekable_frame(self, k):
         children = {c["name"]: c["value"] for c in self.first_subframe(k)["children"] if "value" in c}
-        return children.get("Is Seekable Subframe") is True or children.get("Is Raw PCM Subframe") is True
+        return children.get("IsSeekableSubframe") is True or children.get("IsRawPcmSubframe") is True
 
     def has_bit_fields(self, k, names):
         found = {c["name"]: c for c in self.first_subframe(k)["children"]}
@@ -197,7 +197,7 @@ def pick_frames(source):
     count = len(source.frames)
     middle = count // 2
     plain = next(k for k in range(middle, count - 1) if not source.is_seekable_frame(k) and source.has_bit_fields(k, ("LPC Filter", "Zero Low Bits")))
-    seekable = next(k for k in range(middle, count - 1) if source.is_seekable_frame(k) and source.has_bit_fields(k, ("Uses Arithmetic Coding",)))
+    seekable = next(k for k in range(middle, count - 1) if source.is_seekable_frame(k) and source.has_bit_fields(k, ("UsesArithmeticCoding",)))
     return plain, seekable
 
 
@@ -211,7 +211,7 @@ def build(source, kind, parameters):
         order, scaling, int_code, coefficients = parameters
         frames[plain] = frames[plain][:at] + "1" + lpc_bits(order, scaling, int_code, coefficients, source.channel_count()) + frames[plain][at + 1:]
     elif kind == "arith":
-        at = source.field(seekable_frame, "Uses Arithmetic Coding")
+        at = source.field(seekable_frame, "UsesArithmeticCoding")
         assert frames[seekable_frame][at] == "0"
         frames[seekable_frame] = frames[seekable_frame][:at] + "1" + frames[seekable_frame][at + 1:]
     elif kind == "zlb":

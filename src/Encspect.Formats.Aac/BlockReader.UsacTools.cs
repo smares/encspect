@@ -997,7 +997,7 @@ internal sealed partial class BlockReader
             }
 
             layout = AudioSpecificConfig.ParseUsacConfig(new MappedBytes(config, 0), (_, _, _, _) => { });
-            string text = layout is null ? "unreadable" : $"{layout.SampleRate} Hz, {Counts.Of(layout.Elements.Count, "element", "elements")}";
+            string text = layout is null ? "unreadable" : $"{Counts.Number(layout.SampleRate)} Hz, {Counts.Of(layout.Elements.Count, "element", "elements")}";
             Field(n, "Pre-Roll Configuration", configStart, bits.Original, text, Explain.UsacPreRollConfig, Topics.PreRoll);
             if (layout is null)
             {

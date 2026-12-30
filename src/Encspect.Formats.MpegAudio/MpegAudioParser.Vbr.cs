@@ -691,7 +691,7 @@ public sealed partial class MpegAudioParser
             // MP3+V names no encoder: the program that wrote it ran LAME, which the LAME tag names.
             if (region.Enhancement is { } enhanced && enhanced.Value?.ToString() != PlusVName)
             {
-                string leftOut = region.EnhancementLeftOut == 1 ? "the one" : $"the {region.EnhancementLeftOut}";
+                string leftOut = region.EnhancementLeftOut == 1 ? "the one" : $"the {Counts.Number(region.EnhancementLeftOut)}";
                 string text;
                 bool isSurround = enhanced.Value?.ToString() == "MP3 Surround";
                 if (isSurround)
@@ -699,8 +699,8 @@ public sealed partial class MpegAudioParser
                     SurroundScan scan = region.Surrounds[0];
                     IsWeak = scan.Verified < MinEnhancedSegments;
                     text = IsWeak
-                        ? $"{Counts.Of(scan.Verified + scan.Failed, "MP3 Surround element", "MP3 Surround elements")} with a length that fits, {scan.Verified} with a CRC-12 that holds"
-                        : $"{scan.Verified} MP3 Surround elements whose CRC-12 holds";
+                        ? $"{Counts.Of(scan.Verified + scan.Failed, "MP3 Surround element", "MP3 Surround elements")} with a length that fits, {Counts.Number(scan.Verified)} with a CRC-12 that holds"
+                        : $"{Counts.Number(scan.Verified)} MP3 Surround elements whose CRC-12 holds";
                 }
                 else if (region.IsNamedByElements)
                 {

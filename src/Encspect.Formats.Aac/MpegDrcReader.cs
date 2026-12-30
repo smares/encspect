@@ -496,7 +496,7 @@ internal static class MpegDrcReader
         bool noIndependentUse = false;
         if (b.Flag(one, "HasDependsOnDrcSet", Explain.DrcDependsOnPresent))
         {
-            dependsOn = (int)b.Read(one, "Depends On DRC Set", 6, Explain.DrcDependsOnSet);
+            dependsOn = (int)b.Read(one, "Depends on DRC Set", 6, Explain.DrcDependsOnSet);
         }
         else
         {

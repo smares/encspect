@@ -18,7 +18,7 @@ internal static class Nodes
             _ => Explain.AudioFormatOther,
         }, Topics.Stream));
         header.Add(map.Bytes("Channels", 6, 2, NodeValue.Integer(h.Channels, "channels", "channel"), Explain.Channels, Topics.Stream));
-        header.Add(map.Bytes("Bits Per Sample", 8, 2, NodeValue.Integer(h.BitsPerSample, "bits", "bit"), Explain.BitsPerSample, Topics.Stream));
+        header.Add(map.Bytes("Bits per Sample", 8, 2, NodeValue.Integer(h.BitsPerSample, "bits", "bit"), Explain.BitsPerSample, Topics.Stream));
         header.Add(map.Bytes("Sample Rate", 10, 4, NodeValue.Integer(h.SampleRate, "Hz"), Explain.SampleRate, Topics.Stream));
         header.Add(map.Bytes("Samples", 14, 4, NodeValue.Integer(h.Samples, "samples", "sample"), Explain.HeaderSamples, Topics.Stream));
         header.Add(map.Bytes("CRC-32", 18, 4, NodeValue.Hex(h.StoredCrc, 8), Explain.HeaderCrc, Topics.Crc));

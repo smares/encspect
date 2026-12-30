@@ -161,7 +161,7 @@ internal static partial class Nodes
         Node Bits(string name, int first, int last, NodeValue value, string description, string? topic = null) =>
             Node.FromBits(name, offset, first, last, value, NodeKind.Detail, description, topic, BitOrder.LeastSignificantFirst);
 
-        flags.Add(Bits("Bytes Per Sample", 0, 2, NodeValue.Integer(h.BytesPerSample, "bytes", "byte"), Explain.BytesPerSample));
+        flags.Add(Bits("Bytes per Sample", 0, 2, NodeValue.Integer(h.BytesPerSample, "bytes", "byte"), Explain.BytesPerSample));
         flags.Add(Bit("IsMono", 2, Explain.IsMono));
         flags.Add(Bit("IsHybrid", 3, Explain.IsHybrid, Topics.Hybrid));
         flags.Add(Bit("UsesJointStereo", 4, Explain.UsesJointStereo, Topics.MidSideStereo));
@@ -264,7 +264,7 @@ internal static partial class Nodes
     internal static Node Field(long offset, long length, string name, NodeValue? value, string description, string? topic = null) =>
         new(name, offset, length, value) { Description = description, Topic = topic };
 
-    internal static string Number(long value) => value.ToString(CultureInfo.InvariantCulture);
+    internal static string Number(long value) => Counts.Number(value);
 
     internal static string Printable(ReadOnlySpan<byte> bytes)
     {

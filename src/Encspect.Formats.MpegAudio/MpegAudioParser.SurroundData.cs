@@ -123,7 +123,7 @@ public sealed partial class MpegAudioParser
 
         foreach ((int type, int from, int to) in data.Skipped)
         {
-            fields.Add(element, "Skipped Layer", from, to, $"{LayerName(type)}, {to - from} bits", ExplainSurround.Skipped);
+            fields.Add(element, "Skipped Layer", from, to, $"{LayerName(type)}, {Counts.Number(to - from)} bits", ExplainSurround.Skipped);
         }
 
         fields.Add(element, "Padding", data.PaddingFrom, data.PaddingTo, NodeValue.Integer(data.PaddingTo - data.PaddingFrom, "bits", "bit"), ExplainSurround.Padding);
@@ -162,7 +162,7 @@ public sealed partial class MpegAudioParser
         {
             SurroundLayer layer = config.Layers[i];
             int width = i == 0 ? 0 : 6 + (i < config.Layers.Length - 1 ? (layer.SizeBits > 0 ? 5 : 1) : 0);
-            string text = layer.SizeBits > 0 ? $"{LayerName(layer.Type)}, size field of {layer.SizeBits} bits" : LayerName(layer.Type);
+            string text = layer.SizeBits > 0 ? $"{LayerName(layer.Type)}, size field of {Counts.Number(layer.SizeBits)} bits" : LayerName(layer.Type);
             // The first layer is always the parameter block and takes no bits here.
             fields.Add(layers, $"Layer {i + 1}", i == 0 ? at - 1 : at, i == 0 ? at : at + width, text, ExplainSurround.Layer);
             at += width;

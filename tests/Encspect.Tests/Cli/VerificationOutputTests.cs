@@ -286,8 +286,8 @@ public class VerificationOutputTests
         ReportCsvWriter.Write([report], writer, isVerifying);
         string[] lines = writer.ToString().Split("\r\n", StringSplitOptions.RemoveEmptyEntries);
         string[] header = lines[0].Split(',');
-        Assert.Equal("Is Verified", header[Array.IndexOf(header, "DRM Systems") + 1]);
-        return [header[Array.IndexOf(header, "Is Verified")], lines[1].Split(',')[Array.IndexOf(header, "Is Verified")]];
+        Assert.Equal("IsVerified", header[Array.IndexOf(header, "DRM Systems") + 1]);
+        return [header[Array.IndexOf(header, "IsVerified")], lines[1].Split(',')[Array.IndexOf(header, "IsVerified")]];
     }
 
     [Fact]
@@ -353,7 +353,7 @@ public class VerificationOutputTests
 
         string[] lines = output.Split("\r\n", StringSplitOptions.RemoveEmptyEntries);
         string[] header = lines[0].Split(',');
-        int column = Array.IndexOf(header, "Is Verified");
+        int column = Array.IndexOf(header, "IsVerified");
         Assert.True(column > 0);
         Assert.Equal("", lines[1].Split(',')[column]);
     }
@@ -423,7 +423,7 @@ public class VerificationOutputTests
             {
                 (_, string output, _) = RunWith(AnalyzerWithADecoder(), [.. args, "--csv", path]);
                 string[] lines = output.Split("\r\n", StringSplitOptions.RemoveEmptyEntries);
-                return lines[1].Split(',')[Array.IndexOf(lines[0].Split(','), "Is Verified")];
+                return lines[1].Split(',')[Array.IndexOf(lines[0].Split(','), "IsVerified")];
             }
 
             Assert.Equal("", Column());

@@ -207,7 +207,7 @@
                     },
                     {
                       "name": "Bitrate Record",
-                      "value": "stream 1: 128574 bps",
+                      "value": "stream 1: 128,574 bps",
                       "offset": 160,
                       "length": 6,
                       "children": [
@@ -361,14 +361,14 @@
                           "length": 2
                         },
                         {
-                          "name": "Samples Per Second",
+                          "name": "Samples per Second",
                           "value": 44100,
                           "unit": "Hz",
                           "offset": 248,
                           "length": 4
                         },
                         {
-                          "name": "Average Bytes Per Second",
+                          "name": "Average Bytes per Second",
                           "value": 16002,
                           "unit": "bytes/s",
                           "offset": 252,
@@ -382,7 +382,7 @@
                           "length": 2
                         },
                         {
-                          "name": "Bits Per Sample",
+                          "name": "Bits per Sample",
                           "value": 16,
                           "unit": "bits",
                           "offset": 258,
@@ -403,7 +403,7 @@
                           "length": 10,
                           "children": [
                             {
-                              "name": "Samples Per Block",
+                              "name": "Samples per Block",
                               "value": 34816,
                               "unit": "samples",
                               "offset": 262,
@@ -416,7 +416,7 @@
                               "length": 2,
                               "children": [
                                 {
-                                  "name": "Uses Exponent VLC",
+                                  "name": "UsesExponentVlc",
                                   "value": true,
                                   "offset": 266,
                                   "length": 1,
@@ -425,7 +425,7 @@
                                   "bitOrder": "leastSignificantFirst"
                                 },
                                 {
-                                  "name": "Uses Bit Reservoir",
+                                  "name": "UsesBitReservoir",
                                   "value": true,
                                   "offset": 266,
                                   "length": 1,
@@ -434,7 +434,7 @@
                                   "bitOrder": "leastSignificantFirst"
                                 },
                                 {
-                                  "name": "Uses Variable Block Length",
+                                  "name": "UsesVariableBlockLength",
                                   "value": true,
                                   "offset": 266,
                                   "length": 1,
@@ -755,7 +755,7 @@
                           "length": 2
                         },
                         {
-                          "name": "Average Time Per Frame",
+                          "name": "Average Time per Frame",
                           "value": 669.8888,
                           "unit": "ms",
                           "offset": 441,
@@ -3768,7 +3768,7 @@
                         },
                         {
                           "name": "Evidence",
-                          "value": "The codec data states 34816 samples per block (17 frames) with the bit reservoir and variable block lengths, as the encoders of the Windows Media Format SDK and of Media Foundation write them",
+                          "value": "The codec data states 34,816 samples per block (17 frames) with the bit reservoir and variable block lengths, as the encoders of the Windows Media Format SDK and of Media Foundation write them",
                           "offset": 1641,
                           "length": 50370
                         }
@@ -3989,7 +3989,7 @@
                           ]
                         },
                         {
-                          "name": "Uses Bit Reservoir",
+                          "name": "UsesBitReservoir",
                           "value": true,
                           "offset": 1641,
                           "length": 50370
@@ -4040,13 +4040,13 @@
                           "length": 50370
                         },
                         {
-                          "name": "Uses Variable Block Length",
+                          "name": "UsesVariableBlockLength",
                           "value": true,
                           "offset": 1641,
                           "length": 50370
                         },
                         {
-                          "name": "Uses Noise Substitution",
+                          "name": "UsesNoiseSubstitution",
                           "value": false,
                           "offset": 1641,
                           "length": 50370
@@ -4065,13 +4065,13 @@
                           "length": 50370,
                           "children": [
                             {
-                              "name": "2048 samples",
+                              "name": "2,048 samples",
                               "value": "32 blocks (15.8%)",
                               "offset": 1641,
                               "length": 50370
                             },
                             {
-                              "name": "1024 samples",
+                              "name": "1,024 samples",
                               "value": "33 blocks (16.3%)",
                               "offset": 1641,
                               "length": 50370
@@ -5048,7 +5048,7 @@
                           "children": [
                             {
                               "name": "Block",
-                              "value": "2048 samples, mid/side",
+                              "value": "2,048 samples, mid/side",
                               "offset": 1721,
                               "length": 22,
                               "children": [
@@ -5080,7 +5080,7 @@
                                   "bitLength": 3
                                 },
                                 {
-                                  "name": "Uses Mid/Side Stereo",
+                                  "name": "UsesMidSideStereo",
                                   "value": true,
                                   "offset": 1722,
                                   "length": 1,
@@ -5150,7 +5150,7 @@
                         {
                           "name": "Frame",
                           "kind": "Frame",
-                          "value": "8 blocks, 5154 bits",
+                          "value": "8 blocks, 5,154 bits",
                           "offset": 1743,
                           "length": 645,
                           "children": [
@@ -5170,7 +5170,7 @@
                                   "bitLength": 3
                                 },
                                 {
-                                  "name": "Uses Mid/Side Stereo",
+                                  "name": "UsesMidSideStereo",
                                   "value": false,
                                   "offset": 1743,
                                   "length": 1,
@@ -5211,7 +5211,7 @@
                                   "bitLength": 3
                                 },
                                 {
-                                  "name": "Uses Mid/Side Stereo",
+                                  "name": "UsesMidSideStereo",
                                   "value": false,
                                   "offset": 1744,
                                   "length": 1,
@@ -5252,7 +5252,7 @@
                                   "bitLength": 3
                                 },
                                 {
-                                  "name": "Uses Mid/Side Stereo",
+                                  "name": "UsesMidSideStereo",
                                   "value": false,
                                   "offset": 1744,
                                   "length": 1,
@@ -5293,7 +5293,7 @@
                                   "bitLength": 3
                                 },
                                 {
-                                  "name": "Uses Mid/Side Stereo",
+                                  "name": "UsesMidSideStereo",
                                   "value": false,
                                   "offset": 1745,
                                   "length": 1,
@@ -5382,7 +5382,7 @@
                                   "bitLength": 3
                                 },
                                 {
-                                  "name": "Uses Mid/Side Stereo",
+                                  "name": "UsesMidSideStereo",
                                   "value": false,
                                   "offset": 1967,
                                   "length": 1,
@@ -5471,7 +5471,7 @@
                                   "bitLength": 3
                                 },
                                 {
-                                  "name": "Uses Mid/Side Stereo",
+                                  "name": "UsesMidSideStereo",
                                   "value": false,
                                   "offset": 2125,
                                   "length": 1,
@@ -5560,7 +5560,7 @@
                                   "bitLength": 3
                                 },
                                 {
-                                  "name": "Uses Mid/Side Stereo",
+                                  "name": "UsesMidSideStereo",
                                   "value": false,
                                   "offset": 2181,
                                   "length": 1,
@@ -5649,7 +5649,7 @@
                                   "bitLength": 3
                                 },
                                 {
-                                  "name": "Uses Mid/Side Stereo",
+                                  "name": "UsesMidSideStereo",
                                   "value": false,
                                   "offset": 2256,
                                   "length": 1,
@@ -5727,13 +5727,13 @@
                         {
                           "name": "Frame",
                           "kind": "Frame",
-                          "value": "1 block, 2459 bits",
+                          "value": "1 block, 2,459 bits",
                           "offset": 2387,
                           "length": 308,
                           "children": [
                             {
                               "name": "Block",
-                              "value": "2048 samples, mid/side",
+                              "value": "2,048 samples, mid/side",
                               "offset": 2387,
                               "length": 308,
                               "children": [
@@ -5747,7 +5747,7 @@
                                   "bitLength": 3
                                 },
                                 {
-                                  "name": "Uses Mid/Side Stereo",
+                                  "name": "UsesMidSideStereo",
                                   "value": true,
                                   "offset": 2387,
                                   "length": 1,
@@ -5817,13 +5817,13 @@
                         {
                           "name": "Frame",
                           "kind": "Frame",
-                          "value": "1 block, 2048 bits",
+                          "value": "1 block, 2,048 bits",
                           "offset": 2694,
                           "length": 257,
                           "children": [
                             {
                               "name": "Block",
-                              "value": "2048 samples, mid/side",
+                              "value": "2,048 samples, mid/side",
                               "offset": 2694,
                               "length": 257,
                               "children": [
@@ -5837,7 +5837,7 @@
                                   "bitLength": 3
                                 },
                                 {
-                                  "name": "Uses Mid/Side Stereo",
+                                  "name": "UsesMidSideStereo",
                                   "value": true,
                                   "offset": 2695,
                                   "length": 1,
@@ -5907,13 +5907,13 @@
                         {
                           "name": "Frame",
                           "kind": "Frame",
-                          "value": "5 blocks, 7494 bits",
+                          "value": "5 blocks, 7,494 bits",
                           "offset": 2950,
                           "length": 938,
                           "children": [
                             {
                               "name": "Block",
-                              "value": "1024 samples, mid/side",
+                              "value": "1,024 samples, mid/side",
                               "offset": 2950,
                               "length": 168,
                               "children": [
@@ -5927,7 +5927,7 @@
                                   "bitLength": 3
                                 },
                                 {
-                                  "name": "Uses Mid/Side Stereo",
+                                  "name": "UsesMidSideStereo",
                                   "value": true,
                                   "offset": 2951,
                                   "length": 1,
@@ -6016,7 +6016,7 @@
                                   "bitLength": 3
                                 },
                                 {
-                                  "name": "Uses Mid/Side Stereo",
+                                  "name": "UsesMidSideStereo",
                                   "value": true,
                                   "offset": 3118,
                                   "length": 1,
@@ -6105,7 +6105,7 @@
                                   "bitLength": 3
                                 },
                                 {
-                                  "name": "Uses Mid/Side Stereo",
+                                  "name": "UsesMidSideStereo",
                                   "value": true,
                                   "offset": 3312,
                                   "length": 1,
@@ -6194,7 +6194,7 @@
                                   "bitLength": 3
                                 },
                                 {
-                                  "name": "Uses Mid/Side Stereo",
+                                  "name": "UsesMidSideStereo",
                                   "value": true,
                                   "offset": 3494,
                                   "length": 1,
@@ -6283,7 +6283,7 @@
                                   "bitLength": 3
                                 },
                                 {
-                                  "name": "Uses Mid/Side Stereo",
+                                  "name": "UsesMidSideStereo",
                                   "value": true,
                                   "offset": 3613,
                                   "length": 1,
@@ -6361,7 +6361,7 @@
                         {
                           "name": "Frame",
                           "kind": "Frame",
-                          "value": "5 blocks, 27067 bits",
+                          "value": "5 blocks, 27,067 bits",
                           "offset": 3887,
                           "length": 3384,
                           "children": [
@@ -6381,7 +6381,7 @@
                                   "bitLength": 3
                                 },
                                 {
-                                  "name": "Uses Mid/Side Stereo",
+                                  "name": "UsesMidSideStereo",
                                   "value": false,
                                   "offset": 3887,
                                   "length": 1,
@@ -6470,7 +6470,7 @@
                                   "bitLength": 3
                                 },
                                 {
-                                  "name": "Uses Mid/Side Stereo",
+                                  "name": "UsesMidSideStereo",
                                   "value": false,
                                   "offset": 4186,
                                   "length": 1,
@@ -6559,7 +6559,7 @@
                                   "bitLength": 3
                                 },
                                 {
-                                  "name": "Uses Mid/Side Stereo",
+                                  "name": "UsesMidSideStereo",
                                   "value": false,
                                   "offset": 4300,
                                   "length": 1,
@@ -6648,7 +6648,7 @@
                                   "bitLength": 3
                                 },
                                 {
-                                  "name": "Uses Mid/Side Stereo",
+                                  "name": "UsesMidSideStereo",
                                   "value": false,
                                   "offset": 4510,
                                   "length": 1,
@@ -6723,7 +6723,7 @@
                             },
                             {
                               "name": "Block",
-                              "value": "1024 samples",
+                              "value": "1,024 samples",
                               "offset": 4935,
                               "length": 2336,
                               "children": [
@@ -6737,7 +6737,7 @@
                                   "bitLength": 3
                                 },
                                 {
-                                  "name": "Uses Mid/Side Stereo",
+                                  "name": "UsesMidSideStereo",
                                   "value": false,
                                   "offset": 4936,
                                   "length": 1,
@@ -6815,7 +6815,7 @@
                         {
                           "name": "Frame",
                           "kind": "Frame",
-                          "value": "2 blocks, 4541 bits",
+                          "value": "2 blocks, 4,541 bits",
                           "offset": 7270,
                           "length": 600,
                           "ranges": [
@@ -6831,7 +6831,7 @@
                           "children": [
                             {
                               "name": "Block",
-                              "value": "1024 samples",
+                              "value": "1,024 samples",
                               "offset": 7270,
                               "length": 428,
                               "ranges": [
@@ -6855,7 +6855,7 @@
                                   "bitLength": 3
                                 },
                                 {
-                                  "name": "Uses Mid/Side Stereo",
+                                  "name": "UsesMidSideStereo",
                                   "value": false,
                                   "offset": 7271,
                                   "length": 1,
@@ -6938,7 +6938,7 @@
                             },
                             {
                               "name": "Block",
-                              "value": "1024 samples",
+                              "value": "1,024 samples",
                               "offset": 7698,
                               "length": 172,
                               "children": [
@@ -6952,7 +6952,7 @@
                                   "bitLength": 3
                                 },
                                 {
-                                  "name": "Uses Mid/Side Stereo",
+                                  "name": "UsesMidSideStereo",
                                   "value": false,
                                   "offset": 7698,
                                   "length": 1,
@@ -7030,13 +7030,13 @@
                         {
                           "name": "Frame",
                           "kind": "Frame",
-                          "value": "1 block, 2372 bits",
+                          "value": "1 block, 2,372 bits",
                           "offset": 7870,
                           "length": 297,
                           "children": [
                             {
                               "name": "Block",
-                              "value": "2048 samples, mid/side",
+                              "value": "2,048 samples, mid/side",
                               "offset": 7870,
                               "length": 297,
                               "children": [
@@ -7068,7 +7068,7 @@
                                   "bitLength": 3
                                 },
                                 {
-                                  "name": "Uses Mid/Side Stereo",
+                                  "name": "UsesMidSideStereo",
                                   "value": true,
                                   "offset": 7871,
                                   "length": 1,
@@ -7138,13 +7138,13 @@
                         {
                           "name": "Frame",
                           "kind": "Frame",
-                          "value": "1 block, 2434 bits",
+                          "value": "1 block, 2,434 bits",
                           "offset": 8166,
                           "length": 305,
                           "children": [
                             {
                               "name": "Block",
-                              "value": "2048 samples",
+                              "value": "2,048 samples",
                               "offset": 8166,
                               "length": 305,
                               "children": [
@@ -7158,7 +7158,7 @@
                                   "bitLength": 3
                                 },
                                 {
-                                  "name": "Uses Mid/Side Stereo",
+                                  "name": "UsesMidSideStereo",
                                   "value": false,
                                   "offset": 8166,
                                   "length": 1,
@@ -7228,7 +7228,7 @@
                         {
                           "name": "Frame",
                           "kind": "Frame",
-                          "value": "5 blocks, 12365 bits",
+                          "value": "5 blocks, 12,365 bits",
                           "offset": 8470,
                           "length": 1547,
                           "children": [
@@ -7248,7 +7248,7 @@
                                   "bitLength": 3
                                 },
                                 {
-                                  "name": "Uses Mid/Side Stereo",
+                                  "name": "UsesMidSideStereo",
                                   "value": false,
                                   "offset": 8471,
                                   "length": 1,
@@ -7337,7 +7337,7 @@
                                   "bitLength": 3
                                 },
                                 {
-                                  "name": "Uses Mid/Side Stereo",
+                                  "name": "UsesMidSideStereo",
                                   "value": false,
                                   "offset": 8704,
                                   "length": 1,
@@ -7426,7 +7426,7 @@
                                   "bitLength": 3
                                 },
                                 {
-                                  "name": "Uses Mid/Side Stereo",
+                                  "name": "UsesMidSideStereo",
                                   "value": false,
                                   "offset": 8892,
                                   "length": 1,
@@ -7515,7 +7515,7 @@
                                   "bitLength": 3
                                 },
                                 {
-                                  "name": "Uses Mid/Side Stereo",
+                                  "name": "UsesMidSideStereo",
                                   "value": false,
                                   "offset": 9190,
                                   "length": 1,
@@ -7590,7 +7590,7 @@
                             },
                             {
                               "name": "Block",
-                              "value": "1024 samples",
+                              "value": "1,024 samples",
                               "offset": 9408,
                               "length": 609,
                               "children": [
@@ -7604,7 +7604,7 @@
                                   "bitLength": 3
                                 },
                                 {
-                                  "name": "Uses Mid/Side Stereo",
+                                  "name": "UsesMidSideStereo",
                                   "value": false,
                                   "offset": 9408,
                                   "length": 1,
@@ -7682,7 +7682,7 @@
                         {
                           "name": "Frame",
                           "kind": "Frame",
-                          "value": "5 blocks, 10785 bits",
+                          "value": "5 blocks, 10,785 bits",
                           "offset": 10016,
                           "length": 1349,
                           "children": [
@@ -7702,7 +7702,7 @@
                                   "bitLength": 3
                                 },
                                 {
-                                  "name": "Uses Mid/Side Stereo",
+                                  "name": "UsesMidSideStereo",
                                   "value": false,
                                   "offset": 10016,
                                   "length": 1,
@@ -7791,7 +7791,7 @@
                                   "bitLength": 3
                                 },
                                 {
-                                  "name": "Uses Mid/Side Stereo",
+                                  "name": "UsesMidSideStereo",
                                   "value": false,
                                   "offset": 10204,
                                   "length": 1,
@@ -7880,7 +7880,7 @@
                                   "bitLength": 3
                                 },
                                 {
-                                  "name": "Uses Mid/Side Stereo",
+                                  "name": "UsesMidSideStereo",
                                   "value": false,
                                   "offset": 10523,
                                   "length": 1,
@@ -7969,7 +7969,7 @@
                                   "bitLength": 3
                                 },
                                 {
-                                  "name": "Uses Mid/Side Stereo",
+                                  "name": "UsesMidSideStereo",
                                   "value": false,
                                   "offset": 10705,
                                   "length": 1,
@@ -8044,7 +8044,7 @@
                             },
                             {
                               "name": "Block",
-                              "value": "1024 samples",
+                              "value": "1,024 samples",
                               "offset": 10873,
                               "length": 492,
                               "children": [
@@ -8058,7 +8058,7 @@
                                   "bitLength": 3
                                 },
                                 {
-                                  "name": "Uses Mid/Side Stereo",
+                                  "name": "UsesMidSideStereo",
                                   "value": false,
                                   "offset": 10873,
                                   "length": 1,
@@ -8136,13 +8136,13 @@
                         {
                           "name": "Frame",
                           "kind": "Frame",
-                          "value": "1 block, 1600 bits",
+                          "value": "1 block, 1,600 bits",
                           "offset": 11364,
                           "length": 201,
                           "children": [
                             {
                               "name": "Block",
-                              "value": "2048 samples",
+                              "value": "2,048 samples",
                               "offset": 11364,
                               "length": 201,
                               "children": [
@@ -8156,7 +8156,7 @@
                                   "bitLength": 3
                                 },
                                 {
-                                  "name": "Uses Mid/Side Stereo",
+                                  "name": "UsesMidSideStereo",
                                   "value": false,
                                   "offset": 11364,
                                   "length": 1,
@@ -8226,13 +8226,13 @@
                         {
                           "name": "Frame",
                           "kind": "Frame",
-                          "value": "1 block, 1543 bits",
+                          "value": "1 block, 1,543 bits",
                           "offset": 11564,
                           "length": 194,
                           "children": [
                             {
                               "name": "Block",
-                              "value": "2048 samples",
+                              "value": "2,048 samples",
                               "offset": 11564,
                               "length": 194,
                               "children": [
@@ -8246,7 +8246,7 @@
                                   "bitLength": 3
                                 },
                                 {
-                                  "name": "Uses Mid/Side Stereo",
+                                  "name": "UsesMidSideStereo",
                                   "value": false,
                                   "offset": 11564,
                                   "length": 1,
@@ -8316,13 +8316,13 @@
                         {
                           "name": "Frame",
                           "kind": "Frame",
-                          "value": "5 blocks, 8228 bits",
+                          "value": "5 blocks, 8,228 bits",
                           "offset": 11757,
                           "length": 1029,
                           "children": [
                             {
                               "name": "Block",
-                              "value": "1024 samples",
+                              "value": "1,024 samples",
                               "offset": 11757,
                               "length": 167,
                               "children": [
@@ -8336,7 +8336,7 @@
                                   "bitLength": 3
                                 },
                                 {
-                                  "name": "Uses Mid/Side Stereo",
+                                  "name": "UsesMidSideStereo",
                                   "value": false,
                                   "offset": 11757,
                                   "length": 1,
@@ -8425,7 +8425,7 @@
                                   "bitLength": 3
                                 },
                                 {
-                                  "name": "Uses Mid/Side Stereo",
+                                  "name": "UsesMidSideStereo",
                                   "value": false,
                                   "offset": 11923,
                                   "length": 1,
@@ -8514,7 +8514,7 @@
                                   "bitLength": 3
                                 },
                                 {
-                                  "name": "Uses Mid/Side Stereo",
+                                  "name": "UsesMidSideStereo",
                                   "value": false,
                                   "offset": 12115,
                                   "length": 1,
@@ -8603,7 +8603,7 @@
                                   "bitLength": 3
                                 },
                                 {
-                                  "name": "Uses Mid/Side Stereo",
+                                  "name": "UsesMidSideStereo",
                                   "value": false,
                                   "offset": 12395,
                                   "length": 1,
@@ -8692,7 +8692,7 @@
                                   "bitLength": 3
                                 },
                                 {
-                                  "name": "Uses Mid/Side Stereo",
+                                  "name": "UsesMidSideStereo",
                                   "value": false,
                                   "offset": 12597,
                                   "length": 1,
@@ -8770,7 +8770,7 @@
                         {
                           "name": "Frame",
                           "kind": "Frame",
-                          "value": "5 blocks, 10618 bits",
+                          "value": "5 blocks, 10,618 bits",
                           "offset": 12785,
                           "length": 1360,
                           "ranges": [
@@ -8786,7 +8786,7 @@
                           "children": [
                             {
                               "name": "Block",
-                              "value": "1024 samples",
+                              "value": "1,024 samples",
                               "offset": 12785,
                               "length": 495,
                               "children": [
@@ -8800,7 +8800,7 @@
                                   "bitLength": 3
                                 },
                                 {
-                                  "name": "Uses Mid/Side Stereo",
+                                  "name": "UsesMidSideStereo",
                                   "value": false,
                                   "offset": 12786,
                                   "length": 1,
@@ -8889,7 +8889,7 @@
                                   "bitLength": 3
                                 },
                                 {
-                                  "name": "Uses Mid/Side Stereo",
+                                  "name": "UsesMidSideStereo",
                                   "value": false,
                                   "offset": 13280,
                                   "length": 1,
@@ -8988,7 +8988,7 @@
                                   "bitLength": 3
                                 },
                                 {
-                                  "name": "Uses Mid/Side Stereo",
+                                  "name": "UsesMidSideStereo",
                                   "value": false,
                                   "offset": 13405,
                                   "length": 1,
@@ -9085,7 +9085,7 @@
                                   "bitLength": 3
                                 },
                                 {
-                                  "name": "Uses Mid/Side Stereo",
+                                  "name": "UsesMidSideStereo",
                                   "value": false,
                                   "offset": 13703,
                                   "length": 1,
@@ -9174,7 +9174,7 @@
                                   "bitLength": 3
                                 },
                                 {
-                                  "name": "Uses Mid/Side Stereo",
+                                  "name": "UsesMidSideStereo",
                                   "value": false,
                                   "offset": 13841,
                                   "length": 1,
@@ -9250,13 +9250,13 @@
                         {
                           "name": "Frame",
                           "kind": "Frame",
-                          "value": "1 block, 2588 bits",
+                          "value": "1 block, 2,588 bits",
                           "offset": 14144,
                           "length": 325,
                           "children": [
                             {
                               "name": "Block",
-                              "value": "2048 samples",
+                              "value": "2,048 samples",
                               "offset": 14144,
                               "length": 325,
                               "children": [
@@ -9288,7 +9288,7 @@
                                   "bitLength": 3
                                 },
                                 {
-                                  "name": "Uses Mid/Side Stereo",
+                                  "name": "UsesMidSideStereo",
                                   "value": false,
                                   "offset": 14145,
                                   "length": 1,
@@ -9337,7 +9337,7 @@
                                 },
                                 {
                                   "name": "Coefficients (channel 1)",
-                                  "value": "461 non-zero, last at 1438",
+                                  "value": "461 non-zero, last at 1,438",
                                   "offset": 14175,
                                   "length": 260,
                                   "bitOffset": 0,
@@ -9358,13 +9358,13 @@
                         {
                           "name": "Frame",
                           "kind": "Frame",
-                          "value": "1 block, 1684 bits",
+                          "value": "1 block, 1,684 bits",
                           "offset": 14468,
                           "length": 211,
                           "children": [
                             {
                               "name": "Block",
-                              "value": "2048 samples",
+                              "value": "2,048 samples",
                               "offset": 14468,
                               "length": 211,
                               "children": [
@@ -9378,7 +9378,7 @@
                                   "bitLength": 3
                                 },
                                 {
-                                  "name": "Uses Mid/Side Stereo",
+                                  "name": "UsesMidSideStereo",
                                   "value": false,
                                   "offset": 14468,
                                   "length": 1,
@@ -9427,7 +9427,7 @@
                                 },
                                 {
                                   "name": "Coefficients (channel 1)",
-                                  "value": "108 non-zero, last at 1072",
+                                  "value": "108 non-zero, last at 1,072",
                                   "offset": 14497,
                                   "length": 114,
                                   "bitOffset": 6,
@@ -9435,7 +9435,7 @@
                                 },
                                 {
                                   "name": "Coefficients (channel 2)",
-                                  "value": "62 non-zero, last at 1030",
+                                  "value": "62 non-zero, last at 1,030",
                                   "offset": 14610,
                                   "length": 69,
                                   "bitOffset": 3,
@@ -9448,13 +9448,13 @@
                         {
                           "name": "Frame",
                           "kind": "Frame",
-                          "value": "1 block, 2472 bits",
+                          "value": "1 block, 2,472 bits",
                           "offset": 14678,
                           "length": 310,
                           "children": [
                             {
                               "name": "Block",
-                              "value": "2048 samples",
+                              "value": "2,048 samples",
                               "offset": 14678,
                               "length": 310,
                               "children": [
@@ -9468,7 +9468,7 @@
                                   "bitLength": 3
                                 },
                                 {
-                                  "name": "Uses Mid/Side Stereo",
+                                  "name": "UsesMidSideStereo",
                                   "value": false,
                                   "offset": 14679,
                                   "length": 1,
@@ -9538,7 +9538,7 @@
                         {
                           "name": "Frame",
                           "kind": "Frame",
-                          "value": "7 blocks, 6875 bits",
+                          "value": "7 blocks, 6,875 bits",
                           "offset": 14987,
                           "length": 861,
                           "children": [
@@ -9558,7 +9558,7 @@
                                   "bitLength": 3
                                 },
                                 {
-                                  "name": "Uses Mid/Side Stereo",
+                                  "name": "UsesMidSideStereo",
                                   "value": false,
                                   "offset": 14988,
                                   "length": 1,
@@ -9647,7 +9647,7 @@
                                   "bitLength": 3
                                 },
                                 {
-                                  "name": "Uses Mid/Side Stereo",
+                                  "name": "UsesMidSideStereo",
                                   "value": false,
                                   "offset": 15124,
                                   "length": 1,
@@ -9736,7 +9736,7 @@
                                   "bitLength": 3
                                 },
                                 {
-                                  "name": "Uses Mid/Side Stereo",
+                                  "name": "UsesMidSideStereo",
                                   "value": false,
                                   "offset": 15237,
                                   "length": 1,
@@ -9825,7 +9825,7 @@
                                   "bitLength": 3
                                 },
                                 {
-                                  "name": "Uses Mid/Side Stereo",
+                                  "name": "UsesMidSideStereo",
                                   "value": false,
                                   "offset": 15390,
                                   "length": 1,
@@ -9914,7 +9914,7 @@
                                   "bitLength": 3
                                 },
                                 {
-                                  "name": "Uses Mid/Side Stereo",
+                                  "name": "UsesMidSideStereo",
                                   "value": false,
                                   "offset": 15471,
                                   "length": 1,
@@ -10003,7 +10003,7 @@
                                   "bitLength": 3
                                 },
                                 {
-                                  "name": "Uses Mid/Side Stereo",
+                                  "name": "UsesMidSideStereo",
                                   "value": false,
                                   "offset": 15543,
                                   "length": 1,
@@ -10078,7 +10078,7 @@
                             },
                             {
                               "name": "Block",
-                              "value": "1024 samples",
+                              "value": "1,024 samples",
                               "offset": 15669,
                               "length": 179,
                               "children": [
@@ -10092,7 +10092,7 @@
                                   "bitLength": 3
                                 },
                                 {
-                                  "name": "Uses Mid/Side Stereo",
+                                  "name": "UsesMidSideStereo",
                                   "value": false,
                                   "offset": 15670,
                                   "length": 1,
@@ -10170,7 +10170,7 @@
                         {
                           "name": "Frame",
                           "kind": "Frame",
-                          "value": "6 blocks, 6962 bits",
+                          "value": "6 blocks, 6,962 bits",
                           "offset": 15847,
                           "length": 871,
                           "children": [
@@ -10190,7 +10190,7 @@
                                   "bitLength": 3
                                 },
                                 {
-                                  "name": "Uses Mid/Side Stereo",
+                                  "name": "UsesMidSideStereo",
                                   "value": false,
                                   "offset": 15847,
                                   "length": 1,
@@ -10279,7 +10279,7 @@
                                   "bitLength": 3
                                 },
                                 {
-                                  "name": "Uses Mid/Side Stereo",
+                                  "name": "UsesMidSideStereo",
                                   "value": false,
                                   "offset": 16091,
                                   "length": 1,
@@ -10368,7 +10368,7 @@
                                   "bitLength": 3
                                 },
                                 {
-                                  "name": "Uses Mid/Side Stereo",
+                                  "name": "UsesMidSideStereo",
                                   "value": false,
                                   "offset": 16236,
                                   "length": 1,
@@ -10457,7 +10457,7 @@
                                   "bitLength": 3
                                 },
                                 {
-                                  "name": "Uses Mid/Side Stereo",
+                                  "name": "UsesMidSideStereo",
                                   "value": false,
                                   "offset": 16298,
                                   "length": 1,
@@ -10546,7 +10546,7 @@
                                   "bitLength": 3
                                 },
                                 {
-                                  "name": "Uses Mid/Side Stereo",
+                                  "name": "UsesMidSideStereo",
                                   "value": false,
                                   "offset": 16360,
                                   "length": 1,
@@ -10621,7 +10621,7 @@
                             },
                             {
                               "name": "Block",
-                              "value": "1024 samples",
+                              "value": "1,024 samples",
                               "offset": 16555,
                               "length": 163,
                               "children": [
@@ -10635,7 +10635,7 @@
                                   "bitLength": 3
                                 },
                                 {
-                                  "name": "Uses Mid/Side Stereo",
+                                  "name": "UsesMidSideStereo",
                                   "value": false,
                                   "offset": 16555,
                                   "length": 1,
@@ -10713,13 +10713,13 @@
                         {
                           "name": "Frame",
                           "kind": "Frame",
-                          "value": "1 block, 1980 bits",
+                          "value": "1 block, 1,980 bits",
                           "offset": 16717,
                           "length": 248,
                           "children": [
                             {
                               "name": "Block",
-                              "value": "2048 samples, mid/side",
+                              "value": "2,048 samples, mid/side",
                               "offset": 16717,
                               "length": 248,
                               "children": [
@@ -10733,7 +10733,7 @@
                                   "bitLength": 3
                                 },
                                 {
-                                  "name": "Uses Mid/Side Stereo",
+                                  "name": "UsesMidSideStereo",
                                   "value": true,
                                   "offset": 16717,
                                   "length": 1,
@@ -10803,13 +10803,13 @@
                         {
                           "name": "Frame",
                           "kind": "Frame",
-                          "value": "1 block, 1731 bits",
+                          "value": "1 block, 1,731 bits",
                           "offset": 16964,
                           "length": 218,
                           "children": [
                             {
                               "name": "Block",
-                              "value": "2048 samples, mid/side",
+                              "value": "2,048 samples, mid/side",
                               "offset": 16964,
                               "length": 218,
                               "children": [
@@ -10823,7 +10823,7 @@
                                   "bitLength": 3
                                 },
                                 {
-                                  "name": "Uses Mid/Side Stereo",
+                                  "name": "UsesMidSideStereo",
                                   "value": true,
                                   "offset": 16965,
                                   "length": 1,
@@ -10893,13 +10893,13 @@
                         {
                           "name": "Frame",
                           "kind": "Frame",
-                          "value": "6 blocks, 7676 bits",
+                          "value": "6 blocks, 7,676 bits",
                           "offset": 17181,
                           "length": 960,
                           "children": [
                             {
                               "name": "Block",
-                              "value": "1024 samples",
+                              "value": "1,024 samples",
                               "offset": 17181,
                               "length": 256,
                               "children": [
@@ -10913,7 +10913,7 @@
                                   "bitLength": 3
                                 },
                                 {
-                                  "name": "Uses Mid/Side Stereo",
+                                  "name": "UsesMidSideStereo",
                                   "value": false,
                                   "offset": 17181,
                                   "length": 1,
@@ -11002,7 +11002,7 @@
                                   "bitLength": 3
                                 },
                                 {
-                                  "name": "Uses Mid/Side Stereo",
+                                  "name": "UsesMidSideStereo",
                                   "value": false,
                                   "offset": 17436,
                                   "length": 1,
@@ -11089,7 +11089,7 @@
                                   "bitLength": 3
                                 },
                                 {
-                                  "name": "Uses Mid/Side Stereo",
+                                  "name": "UsesMidSideStereo",
                                   "value": false,
                                   "offset": 17523,
                                   "length": 1,
@@ -11178,7 +11178,7 @@
                                   "bitLength": 3
                                 },
                                 {
-                                  "name": "Uses Mid/Side Stereo",
+                                  "name": "UsesMidSideStereo",
                                   "value": false,
                                   "offset": 17776,
                                   "length": 1,
@@ -11267,7 +11267,7 @@
                                   "bitLength": 3
                                 },
                                 {
-                                  "name": "Uses Mid/Side Stereo",
+                                  "name": "UsesMidSideStereo",
                                   "value": false,
                                   "offset": 17841,
                                   "length": 1,
@@ -11356,7 +11356,7 @@
                                   "bitLength": 3
                                 },
                                 {
-                                  "name": "Uses Mid/Side Stereo",
+                                  "name": "UsesMidSideStereo",
                                   "value": false,
                                   "offset": 17902,
                                   "length": 1,
@@ -11434,7 +11434,7 @@
                         {
                           "name": "Frame",
                           "kind": "Frame",
-                          "value": "8 blocks, 8590 bits",
+                          "value": "8 blocks, 8,590 bits",
                           "offset": 18140,
                           "length": 1075,
                           "children": [
@@ -11454,7 +11454,7 @@
                                   "bitLength": 3
                                 },
                                 {
-                                  "name": "Uses Mid/Side Stereo",
+                                  "name": "UsesMidSideStereo",
                                   "value": false,
                                   "offset": 18141,
                                   "length": 1,
@@ -11543,7 +11543,7 @@
                                   "bitLength": 3
                                 },
                                 {
-                                  "name": "Uses Mid/Side Stereo",
+                                  "name": "UsesMidSideStereo",
                                   "value": false,
                                   "offset": 18266,
                                   "length": 1,
@@ -11632,7 +11632,7 @@
                                   "bitLength": 3
                                 },
                                 {
-                                  "name": "Uses Mid/Side Stereo",
+                                  "name": "UsesMidSideStereo",
                                   "value": false,
                                   "offset": 18386,
                                   "length": 1,
@@ -11721,7 +11721,7 @@
                                   "bitLength": 3
                                 },
                                 {
-                                  "name": "Uses Mid/Side Stereo",
+                                  "name": "UsesMidSideStereo",
                                   "value": false,
                                   "offset": 18457,
                                   "length": 1,
@@ -11810,7 +11810,7 @@
                                   "bitLength": 3
                                 },
                                 {
-                                  "name": "Uses Mid/Side Stereo",
+                                  "name": "UsesMidSideStereo",
                                   "value": false,
                                   "offset": 18736,
                                   "length": 1,
@@ -11899,7 +11899,7 @@
                                   "bitLength": 3
                                 },
                                 {
-                                  "name": "Uses Mid/Side Stereo",
+                                  "name": "UsesMidSideStereo",
                                   "value": false,
                                   "offset": 18892,
                                   "length": 1,
@@ -11988,7 +11988,7 @@
                                   "bitLength": 3
                                 },
                                 {
-                                  "name": "Uses Mid/Side Stereo",
+                                  "name": "UsesMidSideStereo",
                                   "value": false,
                                   "offset": 18979,
                                   "length": 1,
@@ -12077,7 +12077,7 @@
                                   "bitLength": 3
                                 },
                                 {
-                                  "name": "Uses Mid/Side Stereo",
+                                  "name": "UsesMidSideStereo",
                                   "value": false,
                                   "offset": 19089,
                                   "length": 1,
@@ -12155,13 +12155,13 @@
                         {
                           "name": "Frame",
                           "kind": "Frame",
-                          "value": "1 block, 2436 bits",
+                          "value": "1 block, 2,436 bits",
                           "offset": 19214,
                           "length": 305,
                           "children": [
                             {
                               "name": "Block",
-                              "value": "2048 samples, mid/side",
+                              "value": "2,048 samples, mid/side",
                               "offset": 19214,
                               "length": 305,
                               "children": [
@@ -12175,7 +12175,7 @@
                                   "bitLength": 3
                                 },
                                 {
-                                  "name": "Uses Mid/Side Stereo",
+                                  "name": "UsesMidSideStereo",
                                   "value": true,
                                   "offset": 19214,
                                   "length": 1,
@@ -12245,13 +12245,13 @@
                         {
                           "name": "Frame",
                           "kind": "Frame",
-                          "value": "1 block, 1959 bits",
+                          "value": "1 block, 1,959 bits",
                           "offset": 19643,
                           "length": 246,
                           "children": [
                             {
                               "name": "Block",
-                              "value": "2048 samples, mid/side",
+                              "value": "2,048 samples, mid/side",
                               "offset": 19643,
                               "length": 246,
                               "children": [
@@ -12283,7 +12283,7 @@
                                   "bitLength": 3
                                 },
                                 {
-                                  "name": "Uses Mid/Side Stereo",
+                                  "name": "UsesMidSideStereo",
                                   "value": true,
                                   "offset": 19644,
                                   "length": 1,
@@ -12353,13 +12353,13 @@
                         {
                           "name": "Frame",
                           "kind": "Frame",
-                          "value": "5 blocks, 7504 bits",
+                          "value": "5 blocks, 7,504 bits",
                           "offset": 19888,
                           "length": 939,
                           "children": [
                             {
                               "name": "Block",
-                              "value": "1024 samples",
+                              "value": "1,024 samples",
                               "offset": 19888,
                               "length": 172,
                               "children": [
@@ -12373,7 +12373,7 @@
                                   "bitLength": 3
                                 },
                                 {
-                                  "name": "Uses Mid/Side Stereo",
+                                  "name": "UsesMidSideStereo",
                                   "value": false,
                                   "offset": 19888,
                                   "length": 1,
@@ -12462,7 +12462,7 @@
                                   "bitLength": 3
                                 },
                                 {
-                                  "name": "Uses Mid/Side Stereo",
+                                  "name": "UsesMidSideStereo",
                                   "value": false,
                                   "offset": 20059,
                                   "length": 1,
@@ -12551,7 +12551,7 @@
                                   "bitLength": 3
                                 },
                                 {
-                                  "name": "Uses Mid/Side Stereo",
+                                  "name": "UsesMidSideStereo",
                                   "value": false,
                                   "offset": 20238,
                                   "length": 1,
@@ -12640,7 +12640,7 @@
                                   "bitLength": 3
                                 },
                                 {
-                                  "name": "Uses Mid/Side Stereo",
+                                  "name": "UsesMidSideStereo",
                                   "value": false,
                                   "offset": 20452,
                                   "length": 1,
@@ -12729,7 +12729,7 @@
                                   "bitLength": 3
                                 },
                                 {
-                                  "name": "Uses Mid/Side Stereo",
+                                  "name": "UsesMidSideStereo",
                                   "value": false,
                                   "offset": 20544,
                                   "length": 1,
@@ -12807,7 +12807,7 @@
                         {
                           "name": "Frame",
                           "kind": "Frame",
-                          "value": "5 blocks, 26170 bits",
+                          "value": "5 blocks, 26,170 bits",
                           "offset": 20826,
                           "length": 3272,
                           "children": [
@@ -12827,7 +12827,7 @@
                                   "bitLength": 3
                                 },
                                 {
-                                  "name": "Uses Mid/Side Stereo",
+                                  "name": "UsesMidSideStereo",
                                   "value": false,
                                   "offset": 20826,
                                   "length": 1,
@@ -12916,7 +12916,7 @@
                                   "bitLength": 3
                                 },
                                 {
-                                  "name": "Uses Mid/Side Stereo",
+                                  "name": "UsesMidSideStereo",
                                   "value": false,
                                   "offset": 20940,
                                   "length": 1,
@@ -13005,7 +13005,7 @@
                                   "bitLength": 3
                                 },
                                 {
-                                  "name": "Uses Mid/Side Stereo",
+                                  "name": "UsesMidSideStereo",
                                   "value": false,
                                   "offset": 21118,
                                   "length": 1,
@@ -13094,7 +13094,7 @@
                                   "bitLength": 3
                                 },
                                 {
-                                  "name": "Uses Mid/Side Stereo",
+                                  "name": "UsesMidSideStereo",
                                   "value": false,
                                   "offset": 21383,
                                   "length": 1,
@@ -13169,7 +13169,7 @@
                             },
                             {
                               "name": "Block",
-                              "value": "1024 samples",
+                              "value": "1,024 samples",
                               "offset": 21719,
                               "length": 2379,
                               "children": [
@@ -13183,7 +13183,7 @@
                                   "bitLength": 3
                                 },
                                 {
-                                  "name": "Uses Mid/Side Stereo",
+                                  "name": "UsesMidSideStereo",
                                   "value": false,
                                   "offset": 21720,
                                   "length": 1,
@@ -13261,13 +13261,13 @@
                         {
                           "name": "Frame",
                           "kind": "Frame",
-                          "value": "2 blocks, 5812 bits",
+                          "value": "2 blocks, 5,812 bits",
                           "offset": 24097,
                           "length": 728,
                           "children": [
                             {
                               "name": "Block",
-                              "value": "1024 samples",
+                              "value": "1,024 samples",
                               "offset": 24097,
                               "length": 572,
                               "children": [
@@ -13281,7 +13281,7 @@
                                   "bitLength": 3
                                 },
                                 {
-                                  "name": "Uses Mid/Side Stereo",
+                                  "name": "UsesMidSideStereo",
                                   "value": false,
                                   "offset": 24098,
                                   "length": 1,
@@ -13356,7 +13356,7 @@
                             },
                             {
                               "name": "Block",
-                              "value": "1024 samples",
+                              "value": "1,024 samples",
                               "offset": 24669,
                               "length": 156,
                               "children": [
@@ -13370,7 +13370,7 @@
                                   "bitLength": 3
                                 },
                                 {
-                                  "name": "Uses Mid/Side Stereo",
+                                  "name": "UsesMidSideStereo",
                                   "value": false,
                                   "offset": 24669,
                                   "length": 1,
@@ -13448,13 +13448,13 @@
                         {
                           "name": "Frame",
                           "kind": "Frame",
-                          "value": "1 block, 1536 bits",
+                          "value": "1 block, 1,536 bits",
                           "offset": 24824,
                           "length": 193,
                           "children": [
                             {
                               "name": "Block",
-                              "value": "2048 samples",
+                              "value": "2,048 samples",
                               "offset": 24824,
                               "length": 193,
                               "children": [
@@ -13468,7 +13468,7 @@
                                   "bitLength": 3
                                 },
                                 {
-                                  "name": "Uses Mid/Side Stereo",
+                                  "name": "UsesMidSideStereo",
                                   "value": false,
                                   "offset": 24824,
                                   "length": 1,
@@ -13538,13 +13538,13 @@
                         {
                           "name": "Frame",
                           "kind": "Frame",
-                          "value": "1 block, 1374 bits",
+                          "value": "1 block, 1,374 bits",
                           "offset": 25016,
                           "length": 172,
                           "children": [
                             {
                               "name": "Block",
-                              "value": "2048 samples",
+                              "value": "2,048 samples",
                               "offset": 25016,
                               "length": 172,
                               "children": [
@@ -13558,7 +13558,7 @@
                                   "bitLength": 3
                                 },
                                 {
-                                  "name": "Uses Mid/Side Stereo",
+                                  "name": "UsesMidSideStereo",
                                   "value": false,
                                   "offset": 25016,
                                   "length": 1,
@@ -13628,7 +13628,7 @@
                         {
                           "name": "Frame",
                           "kind": "Frame",
-                          "value": "6 blocks, 11270 bits",
+                          "value": "6 blocks, 11,270 bits",
                           "offset": 25188,
                           "length": 1441,
                           "ranges": [
@@ -13658,7 +13658,7 @@
                                   "bitLength": 3
                                 },
                                 {
-                                  "name": "Uses Mid/Side Stereo",
+                                  "name": "UsesMidSideStereo",
                                   "value": false,
                                   "offset": 25188,
                                   "length": 1,
@@ -13747,7 +13747,7 @@
                                   "bitLength": 3
                                 },
                                 {
-                                  "name": "Uses Mid/Side Stereo",
+                                  "name": "UsesMidSideStereo",
                                   "value": false,
                                   "offset": 25363,
                                   "length": 1,
@@ -13846,7 +13846,7 @@
                                   "bitLength": 3
                                 },
                                 {
-                                  "name": "Uses Mid/Side Stereo",
+                                  "name": "UsesMidSideStereo",
                                   "value": false,
                                   "offset": 25484,
                                   "length": 1,
@@ -13943,7 +13943,7 @@
                                   "bitLength": 3
                                 },
                                 {
-                                  "name": "Uses Mid/Side Stereo",
+                                  "name": "UsesMidSideStereo",
                                   "value": false,
                                   "offset": 25673,
                                   "length": 1,
@@ -14030,7 +14030,7 @@
                                   "bitLength": 3
                                 },
                                 {
-                                  "name": "Uses Mid/Side Stereo",
+                                  "name": "UsesMidSideStereo",
                                   "value": false,
                                   "offset": 25834,
                                   "length": 1,
@@ -14105,7 +14105,7 @@
                             },
                             {
                               "name": "Block",
-                              "value": "1024 samples",
+                              "value": "1,024 samples",
                               "offset": 25922,
                               "length": 707,
                               "children": [
@@ -14119,7 +14119,7 @@
                                   "bitLength": 3
                                 },
                                 {
-                                  "name": "Uses Mid/Side Stereo",
+                                  "name": "UsesMidSideStereo",
                                   "value": false,
                                   "offset": 25923,
                                   "length": 1,
@@ -14197,7 +14197,7 @@
                         {
                           "name": "Frame",
                           "kind": "Frame",
-                          "value": "7 blocks, 15084 bits",
+                          "value": "7 blocks, 15,084 bits",
                           "offset": 26628,
                           "length": 1886,
                           "children": [
@@ -14235,7 +14235,7 @@
                                   "bitLength": 3
                                 },
                                 {
-                                  "name": "Uses Mid/Side Stereo",
+                                  "name": "UsesMidSideStereo",
                                   "value": false,
                                   "offset": 26629,
                                   "length": 1,
@@ -14324,7 +14324,7 @@
                                   "bitLength": 3
                                 },
                                 {
-                                  "name": "Uses Mid/Side Stereo",
+                                  "name": "UsesMidSideStereo",
                                   "value": false,
                                   "offset": 26799,
                                   "length": 1,
@@ -14413,7 +14413,7 @@
                                   "bitLength": 3
                                 },
                                 {
-                                  "name": "Uses Mid/Side Stereo",
+                                  "name": "UsesMidSideStereo",
                                   "value": false,
                                   "offset": 26886,
                                   "length": 1,
@@ -14502,7 +14502,7 @@
                                   "bitLength": 3
                                 },
                                 {
-                                  "name": "Uses Mid/Side Stereo",
+                                  "name": "UsesMidSideStereo",
                                   "value": false,
                                   "offset": 27176,
                                   "length": 1,
@@ -14591,7 +14591,7 @@
                                   "bitLength": 3
                                 },
                                 {
-                                  "name": "Uses Mid/Side Stereo",
+                                  "name": "UsesMidSideStereo",
                                   "value": false,
                                   "offset": 27380,
                                   "length": 1,
@@ -14678,7 +14678,7 @@
                                   "bitLength": 3
                                 },
                                 {
-                                  "name": "Uses Mid/Side Stereo",
+                                  "name": "UsesMidSideStereo",
                                   "value": false,
                                   "offset": 27558,
                                   "length": 1,
@@ -14753,7 +14753,7 @@
                             },
                             {
                               "name": "Block",
-                              "value": "1024 samples",
+                              "value": "1,024 samples",
                               "offset": 27885,
                               "length": 629,
                               "children": [
@@ -14767,7 +14767,7 @@
                                   "bitLength": 3
                                 },
                                 {
-                                  "name": "Uses Mid/Side Stereo",
+                                  "name": "UsesMidSideStereo",
                                   "value": false,
                                   "offset": 27886,
                                   "length": 1,
@@ -14845,13 +14845,13 @@
                         {
                           "name": "Frame",
                           "kind": "Frame",
-                          "value": "1 block, 2015 bits",
+                          "value": "1 block, 2,015 bits",
                           "offset": 28513,
                           "length": 253,
                           "children": [
                             {
                               "name": "Block",
-                              "value": "2048 samples",
+                              "value": "2,048 samples",
                               "offset": 28513,
                               "length": 253,
                               "children": [
@@ -14865,7 +14865,7 @@
                                   "bitLength": 3
                                 },
                                 {
-                                  "name": "Uses Mid/Side Stereo",
+                                  "name": "UsesMidSideStereo",
                                   "value": false,
                                   "offset": 28514,
                                   "length": 1,
@@ -14935,13 +14935,13 @@
                         {
                           "name": "Frame",
                           "kind": "Frame",
-                          "value": "1 block, 1742 bits",
+                          "value": "1 block, 1,742 bits",
                           "offset": 28765,
                           "length": 219,
                           "children": [
                             {
                               "name": "Block",
-                              "value": "2048 samples",
+                              "value": "2,048 samples",
                               "offset": 28765,
                               "length": 219,
                               "children": [
@@ -14955,7 +14955,7 @@
                                   "bitLength": 3
                                 },
                                 {
-                                  "name": "Uses Mid/Side Stereo",
+                                  "name": "UsesMidSideStereo",
                                   "value": false,
                                   "offset": 28766,
                                   "length": 1,
@@ -15012,7 +15012,7 @@
                                 },
                                 {
                                   "name": "Coefficients (channel 2)",
-                                  "value": "78 non-zero, last at 1030",
+                                  "value": "78 non-zero, last at 1,030",
                                   "offset": 28898,
                                   "length": 86,
                                   "bitOffset": 1,
@@ -15025,13 +15025,13 @@
                         {
                           "name": "Frame",
                           "kind": "Frame",
-                          "value": "5 blocks, 8648 bits",
+                          "value": "5 blocks, 8,648 bits",
                           "offset": 28983,
                           "length": 1082,
                           "children": [
                             {
                               "name": "Block",
-                              "value": "1024 samples",
+                              "value": "1,024 samples",
                               "offset": 28983,
                               "length": 167,
                               "children": [
@@ -15045,7 +15045,7 @@
                                   "bitLength": 3
                                 },
                                 {
-                                  "name": "Uses Mid/Side Stereo",
+                                  "name": "UsesMidSideStereo",
                                   "value": false,
                                   "offset": 28983,
                                   "length": 1,
@@ -15134,7 +15134,7 @@
                                   "bitLength": 3
                                 },
                                 {
-                                  "name": "Uses Mid/Side Stereo",
+                                  "name": "UsesMidSideStereo",
                                   "value": false,
                                   "offset": 29150,
                                   "length": 1,
@@ -15221,7 +15221,7 @@
                                   "bitLength": 3
                                 },
                                 {
-                                  "name": "Uses Mid/Side Stereo",
+                                  "name": "UsesMidSideStereo",
                                   "value": false,
                                   "offset": 29416,
                                   "length": 1,
@@ -15310,7 +15310,7 @@
                                   "bitLength": 3
                                 },
                                 {
-                                  "name": "Uses Mid/Side Stereo",
+                                  "name": "UsesMidSideStereo",
                                   "value": false,
                                   "offset": 29752,
                                   "length": 1,
@@ -15399,7 +15399,7 @@
                                   "bitLength": 3
                                 },
                                 {
-                                  "name": "Uses Mid/Side Stereo",
+                                  "name": "UsesMidSideStereo",
                                   "value": false,
                                   "offset": 29854,
                                   "length": 1,
@@ -15477,13 +15477,13 @@
                         {
                           "name": "Frame",
                           "kind": "Frame",
-                          "value": "5 blocks, 10714 bits",
+                          "value": "5 blocks, 10,714 bits",
                           "offset": 30064,
                           "length": 1340,
                           "children": [
                             {
                               "name": "Block",
-                              "value": "1024 samples",
+                              "value": "1,024 samples",
                               "offset": 30064,
                               "length": 613,
                               "children": [
@@ -15497,7 +15497,7 @@
                                   "bitLength": 3
                                 },
                                 {
-                                  "name": "Uses Mid/Side Stereo",
+                                  "name": "UsesMidSideStereo",
                                   "value": false,
                                   "offset": 30064,
                                   "length": 1,
@@ -15586,7 +15586,7 @@
                                   "bitLength": 3
                                 },
                                 {
-                                  "name": "Uses Mid/Side Stereo",
+                                  "name": "UsesMidSideStereo",
                                   "value": false,
                                   "offset": 30677,
                                   "length": 1,
@@ -15675,7 +15675,7 @@
                                   "bitLength": 3
                                 },
                                 {
-                                  "name": "Uses Mid/Side Stereo",
+                                  "name": "UsesMidSideStereo",
                                   "value": false,
                                   "offset": 30806,
                                   "length": 1,
@@ -15764,7 +15764,7 @@
                                   "bitLength": 3
                                 },
                                 {
-                                  "name": "Uses Mid/Side Stereo",
+                                  "name": "UsesMidSideStereo",
                                   "value": false,
                                   "offset": 31091,
                                   "length": 1,
@@ -15853,7 +15853,7 @@
                                   "bitLength": 3
                                 },
                                 {
-                                  "name": "Uses Mid/Side Stereo",
+                                  "name": "UsesMidSideStereo",
                                   "value": false,
                                   "offset": 31174,
                                   "length": 1,
@@ -15931,7 +15931,7 @@
                         {
                           "name": "Frame",
                           "kind": "Frame",
-                          "value": "1 block, 2133 bits",
+                          "value": "1 block, 2,133 bits",
                           "offset": 31403,
                           "length": 299,
                           "ranges": [
@@ -15947,7 +15947,7 @@
                           "children": [
                             {
                               "name": "Block",
-                              "value": "2048 samples",
+                              "value": "2,048 samples",
                               "offset": 31403,
                               "length": 299,
                               "ranges": [
@@ -15971,7 +15971,7 @@
                                   "bitLength": 3
                                 },
                                 {
-                                  "name": "Uses Mid/Side Stereo",
+                                  "name": "UsesMidSideStereo",
                                   "value": false,
                                   "offset": 31404,
                                   "length": 1,
@@ -16049,13 +16049,13 @@
                         {
                           "name": "Frame",
                           "kind": "Frame",
-                          "value": "1 block, 1892 bits",
+                          "value": "1 block, 1,892 bits",
                           "offset": 31702,
                           "length": 237,
                           "children": [
                             {
                               "name": "Block",
-                              "value": "2048 samples, mid/side",
+                              "value": "2,048 samples, mid/side",
                               "offset": 31702,
                               "length": 237,
                               "children": [
@@ -16087,7 +16087,7 @@
                                   "bitLength": 3
                                 },
                                 {
-                                  "name": "Uses Mid/Side Stereo",
+                                  "name": "UsesMidSideStereo",
                                   "value": true,
                                   "offset": 31703,
                                   "length": 1,
@@ -16157,13 +16157,13 @@
                         {
                           "name": "Frame",
                           "kind": "Frame",
-                          "value": "1 block, 2414 bits",
+                          "value": "1 block, 2,414 bits",
                           "offset": 31938,
                           "length": 303,
                           "children": [
                             {
                               "name": "Block",
-                              "value": "2048 samples, mid/side",
+                              "value": "2,048 samples, mid/side",
                               "offset": 31938,
                               "length": 303,
                               "children": [
@@ -16177,7 +16177,7 @@
                                   "bitLength": 3
                                 },
                                 {
-                                  "name": "Uses Mid/Side Stereo",
+                                  "name": "UsesMidSideStereo",
                                   "value": true,
                                   "offset": 31938,
                                   "length": 1,
@@ -16247,7 +16247,7 @@
                         {
                           "name": "Frame",
                           "kind": "Frame",
-                          "value": "5 blocks, 7302 bits",
+                          "value": "5 blocks, 7,302 bits",
                           "offset": 32240,
                           "length": 913,
                           "children": [
@@ -16267,7 +16267,7 @@
                                   "bitLength": 3
                                 },
                                 {
-                                  "name": "Uses Mid/Side Stereo",
+                                  "name": "UsesMidSideStereo",
                                   "value": false,
                                   "offset": 32240,
                                   "length": 1,
@@ -16354,7 +16354,7 @@
                                   "bitLength": 3
                                 },
                                 {
-                                  "name": "Uses Mid/Side Stereo",
+                                  "name": "UsesMidSideStereo",
                                   "value": false,
                                   "offset": 32335,
                                   "length": 1,
@@ -16443,7 +16443,7 @@
                                   "bitLength": 3
                                 },
                                 {
-                                  "name": "Uses Mid/Side Stereo",
+                                  "name": "UsesMidSideStereo",
                                   "value": false,
                                   "offset": 32614,
                                   "length": 1,
@@ -16530,7 +16530,7 @@
                                   "bitLength": 3
                                 },
                                 {
-                                  "name": "Uses Mid/Side Stereo",
+                                  "name": "UsesMidSideStereo",
                                   "value": false,
                                   "offset": 32695,
                                   "length": 1,
@@ -16605,7 +16605,7 @@
                             },
                             {
                               "name": "Block",
-                              "value": "1024 samples",
+                              "value": "1,024 samples",
                               "offset": 32954,
                               "length": 199,
                               "children": [
@@ -16619,7 +16619,7 @@
                                   "bitLength": 3
                                 },
                                 {
-                                  "name": "Uses Mid/Side Stereo",
+                                  "name": "UsesMidSideStereo",
                                   "value": false,
                                   "offset": 32954,
                                   "length": 1,
@@ -16695,7 +16695,7 @@
                         {
                           "name": "Frame",
                           "kind": "Frame",
-                          "value": "5 blocks, 8461 bits",
+                          "value": "5 blocks, 8,461 bits",
                           "offset": 33153,
                           "length": 1058,
                           "children": [
@@ -16715,7 +16715,7 @@
                                   "bitLength": 3
                                 },
                                 {
-                                  "name": "Uses Mid/Side Stereo",
+                                  "name": "UsesMidSideStereo",
                                   "value": false,
                                   "offset": 33153,
                                   "length": 1,
@@ -16804,7 +16804,7 @@
                                   "bitLength": 3
                                 },
                                 {
-                                  "name": "Uses Mid/Side Stereo",
+                                  "name": "UsesMidSideStereo",
                                   "value": false,
                                   "offset": 33444,
                                   "length": 1,
@@ -16893,7 +16893,7 @@
                                   "bitLength": 3
                                 },
                                 {
-                                  "name": "Uses Mid/Side Stereo",
+                                  "name": "UsesMidSideStereo",
                                   "value": false,
                                   "offset": 33614,
                                   "length": 1,
@@ -16982,7 +16982,7 @@
                                   "bitLength": 3
                                 },
                                 {
-                                  "name": "Uses Mid/Side Stereo",
+                                  "name": "UsesMidSideStereo",
                                   "value": false,
                                   "offset": 33843,
                                   "length": 1,
@@ -17057,7 +17057,7 @@
                             },
                             {
                               "name": "Block",
-                              "value": "1024 samples",
+                              "value": "1,024 samples",
                               "offset": 34048,
                               "length": 163,
                               "children": [
@@ -17071,7 +17071,7 @@
                                   "bitLength": 3
                                 },
                                 {
-                                  "name": "Uses Mid/Side Stereo",
+                                  "name": "UsesMidSideStereo",
                                   "value": false,
                                   "offset": 34048,
                                   "length": 1,
@@ -17149,13 +17149,13 @@
                         {
                           "name": "Frame",
                           "kind": "Frame",
-                          "value": "1 block, 2044 bits",
+                          "value": "1 block, 2,044 bits",
                           "offset": 34210,
                           "length": 257,
                           "children": [
                             {
                               "name": "Block",
-                              "value": "2048 samples, mid/side",
+                              "value": "2,048 samples, mid/side",
                               "offset": 34210,
                               "length": 257,
                               "children": [
@@ -17169,7 +17169,7 @@
                                   "bitLength": 3
                                 },
                                 {
-                                  "name": "Uses Mid/Side Stereo",
+                                  "name": "UsesMidSideStereo",
                                   "value": true,
                                   "offset": 34211,
                                   "length": 1,
@@ -17239,13 +17239,13 @@
                         {
                           "name": "Frame",
                           "kind": "Frame",
-                          "value": "1 block, 2164 bits",
+                          "value": "1 block, 2,164 bits",
                           "offset": 34466,
                           "length": 271,
                           "children": [
                             {
                               "name": "Block",
-                              "value": "2048 samples, mid/side",
+                              "value": "2,048 samples, mid/side",
                               "offset": 34466,
                               "length": 271,
                               "children": [
@@ -17259,7 +17259,7 @@
                                   "bitLength": 3
                                 },
                                 {
-                                  "name": "Uses Mid/Side Stereo",
+                                  "name": "UsesMidSideStereo",
                                   "value": true,
                                   "offset": 34466,
                                   "length": 1,
@@ -17329,13 +17329,13 @@
                         {
                           "name": "Frame",
                           "kind": "Frame",
-                          "value": "5 blocks, 7411 bits",
+                          "value": "5 blocks, 7,411 bits",
                           "offset": 34736,
                           "length": 927,
                           "children": [
                             {
                               "name": "Block",
-                              "value": "1024 samples",
+                              "value": "1,024 samples",
                               "offset": 34736,
                               "length": 213,
                               "children": [
@@ -17349,7 +17349,7 @@
                                   "bitLength": 3
                                 },
                                 {
-                                  "name": "Uses Mid/Side Stereo",
+                                  "name": "UsesMidSideStereo",
                                   "value": false,
                                   "offset": 34737,
                                   "length": 1,
@@ -17438,7 +17438,7 @@
                                   "bitLength": 3
                                 },
                                 {
-                                  "name": "Uses Mid/Side Stereo",
+                                  "name": "UsesMidSideStereo",
                                   "value": false,
                                   "offset": 34948,
                                   "length": 1,
@@ -17527,7 +17527,7 @@
                                   "bitLength": 3
                                 },
                                 {
-                                  "name": "Uses Mid/Side Stereo",
+                                  "name": "UsesMidSideStereo",
                                   "value": false,
                                   "offset": 35179,
                                   "length": 1,
@@ -17616,7 +17616,7 @@
                                   "bitLength": 3
                                 },
                                 {
-                                  "name": "Uses Mid/Side Stereo",
+                                  "name": "UsesMidSideStereo",
                                   "value": false,
                                   "offset": 35313,
                                   "length": 1,
@@ -17705,7 +17705,7 @@
                                   "bitLength": 3
                                 },
                                 {
-                                  "name": "Uses Mid/Side Stereo",
+                                  "name": "UsesMidSideStereo",
                                   "value": false,
                                   "offset": 35451,
                                   "length": 1,
@@ -17783,7 +17783,7 @@
                         {
                           "name": "Frame",
                           "kind": "Frame",
-                          "value": "5 blocks, 13284 bits",
+                          "value": "5 blocks, 13,284 bits",
                           "offset": 35663,
                           "length": 1661,
                           "children": [
@@ -17803,7 +17803,7 @@
                                   "bitLength": 3
                                 },
                                 {
-                                  "name": "Uses Mid/Side Stereo",
+                                  "name": "UsesMidSideStereo",
                                   "value": false,
                                   "offset": 35663,
                                   "length": 1,
@@ -17892,7 +17892,7 @@
                                   "bitLength": 3
                                 },
                                 {
-                                  "name": "Uses Mid/Side Stereo",
+                                  "name": "UsesMidSideStereo",
                                   "value": false,
                                   "offset": 35790,
                                   "length": 1,
@@ -17981,7 +17981,7 @@
                                   "bitLength": 3
                                 },
                                 {
-                                  "name": "Uses Mid/Side Stereo",
+                                  "name": "UsesMidSideStereo",
                                   "value": false,
                                   "offset": 35876,
                                   "length": 1,
@@ -18070,7 +18070,7 @@
                                   "bitLength": 3
                                 },
                                 {
-                                  "name": "Uses Mid/Side Stereo",
+                                  "name": "UsesMidSideStereo",
                                   "value": false,
                                   "offset": 36168,
                                   "length": 1,
@@ -18145,7 +18145,7 @@
                             },
                             {
                               "name": "Block",
-                              "value": "1024 samples",
+                              "value": "1,024 samples",
                               "offset": 36356,
                               "length": 968,
                               "children": [
@@ -18159,7 +18159,7 @@
                                   "bitLength": 3
                                 },
                                 {
-                                  "name": "Uses Mid/Side Stereo",
+                                  "name": "UsesMidSideStereo",
                                   "value": false,
                                   "offset": 36356,
                                   "length": 1,
@@ -18237,13 +18237,13 @@
                         {
                           "name": "Frame",
                           "kind": "Frame",
-                          "value": "1 block, 1613 bits",
+                          "value": "1 block, 1,613 bits",
                           "offset": 37323,
                           "length": 203,
                           "children": [
                             {
                               "name": "Block",
-                              "value": "2048 samples",
+                              "value": "2,048 samples",
                               "offset": 37323,
                               "length": 203,
                               "children": [
@@ -18257,7 +18257,7 @@
                                   "bitLength": 3
                                 },
                                 {
-                                  "name": "Uses Mid/Side Stereo",
+                                  "name": "UsesMidSideStereo",
                                   "value": false,
                                   "offset": 37323,
                                   "length": 1,
@@ -18314,7 +18314,7 @@
                                 },
                                 {
                                   "name": "Coefficients (channel 2)",
-                                  "value": "114 non-zero, last at 1030",
+                                  "value": "114 non-zero, last at 1,030",
                                   "offset": 37418,
                                   "length": 108,
                                   "bitOffset": 2,
@@ -18327,7 +18327,7 @@
                         {
                           "name": "Frame",
                           "kind": "Frame",
-                          "value": "1 block, 2142 bits",
+                          "value": "1 block, 2,142 bits",
                           "offset": 37525,
                           "length": 300,
                           "ranges": [
@@ -18343,7 +18343,7 @@
                           "children": [
                             {
                               "name": "Block",
-                              "value": "2048 samples, mid/side",
+                              "value": "2,048 samples, mid/side",
                               "offset": 37525,
                               "length": 300,
                               "ranges": [
@@ -18367,7 +18367,7 @@
                                   "bitLength": 3
                                 },
                                 {
-                                  "name": "Uses Mid/Side Stereo",
+                                  "name": "UsesMidSideStereo",
                                   "value": true,
                                   "offset": 37525,
                                   "length": 1,
@@ -18445,13 +18445,13 @@
                         {
                           "name": "Frame",
                           "kind": "Frame",
-                          "value": "5 blocks, 5900 bits",
+                          "value": "5 blocks, 5,900 bits",
                           "offset": 37824,
                           "length": 738,
                           "children": [
                             {
                               "name": "Block",
-                              "value": "1024 samples",
+                              "value": "1,024 samples",
                               "offset": 37824,
                               "length": 170,
                               "children": [
@@ -18483,7 +18483,7 @@
                                   "bitLength": 3
                                 },
                                 {
-                                  "name": "Uses Mid/Side Stereo",
+                                  "name": "UsesMidSideStereo",
                                   "value": false,
                                   "offset": 37825,
                                   "length": 1,
@@ -18572,7 +18572,7 @@
                                   "bitLength": 3
                                 },
                                 {
-                                  "name": "Uses Mid/Side Stereo",
+                                  "name": "UsesMidSideStereo",
                                   "value": false,
                                   "offset": 37994,
                                   "length": 1,
@@ -18661,7 +18661,7 @@
                                   "bitLength": 3
                                 },
                                 {
-                                  "name": "Uses Mid/Side Stereo",
+                                  "name": "UsesMidSideStereo",
                                   "value": false,
                                   "offset": 38125,
                                   "length": 1,
@@ -18750,7 +18750,7 @@
                                   "bitLength": 3
                                 },
                                 {
-                                  "name": "Uses Mid/Side Stereo",
+                                  "name": "UsesMidSideStereo",
                                   "value": false,
                                   "offset": 38206,
                                   "length": 1,
@@ -18839,7 +18839,7 @@
                                   "bitLength": 3
                                 },
                                 {
-                                  "name": "Uses Mid/Side Stereo",
+                                  "name": "UsesMidSideStereo",
                                   "value": false,
                                   "offset": 38286,
                                   "length": 1,
@@ -18917,7 +18917,7 @@
                         {
                           "name": "Frame",
                           "kind": "Frame",
-                          "value": "5 blocks, 8295 bits",
+                          "value": "5 blocks, 8,295 bits",
                           "offset": 38562,
                           "length": 1037,
                           "children": [
@@ -18937,7 +18937,7 @@
                                   "bitLength": 3
                                 },
                                 {
-                                  "name": "Uses Mid/Side Stereo",
+                                  "name": "UsesMidSideStereo",
                                   "value": false,
                                   "offset": 38562,
                                   "length": 1,
@@ -19026,7 +19026,7 @@
                                   "bitLength": 3
                                 },
                                 {
-                                  "name": "Uses Mid/Side Stereo",
+                                  "name": "UsesMidSideStereo",
                                   "value": false,
                                   "offset": 38699,
                                   "length": 1,
@@ -19115,7 +19115,7 @@
                                   "bitLength": 3
                                 },
                                 {
-                                  "name": "Uses Mid/Side Stereo",
+                                  "name": "UsesMidSideStereo",
                                   "value": false,
                                   "offset": 38773,
                                   "length": 1,
@@ -19204,7 +19204,7 @@
                                   "bitLength": 3
                                 },
                                 {
-                                  "name": "Uses Mid/Side Stereo",
+                                  "name": "UsesMidSideStereo",
                                   "value": false,
                                   "offset": 38891,
                                   "length": 1,
@@ -19279,7 +19279,7 @@
                             },
                             {
                               "name": "Block",
-                              "value": "1024 samples",
+                              "value": "1,024 samples",
                               "offset": 39023,
                               "length": 576,
                               "children": [
@@ -19293,7 +19293,7 @@
                                   "bitLength": 3
                                 },
                                 {
-                                  "name": "Uses Mid/Side Stereo",
+                                  "name": "UsesMidSideStereo",
                                   "value": false,
                                   "offset": 39023,
                                   "length": 1,
@@ -19371,13 +19371,13 @@
                         {
                           "name": "Frame",
                           "kind": "Frame",
-                          "value": "2 blocks, 3435 bits",
+                          "value": "2 blocks, 3,435 bits",
                           "offset": 39598,
                           "length": 431,
                           "children": [
                             {
                               "name": "Block",
-                              "value": "1024 samples",
+                              "value": "1,024 samples",
                               "offset": 39598,
                               "length": 300,
                               "children": [
@@ -19391,7 +19391,7 @@
                                   "bitLength": 3
                                 },
                                 {
-                                  "name": "Uses Mid/Side Stereo",
+                                  "name": "UsesMidSideStereo",
                                   "value": false,
                                   "offset": 39599,
                                   "length": 1,
@@ -19466,7 +19466,7 @@
                             },
                             {
                               "name": "Block",
-                              "value": "1024 samples",
+                              "value": "1,024 samples",
                               "offset": 39897,
                               "length": 132,
                               "children": [
@@ -19480,7 +19480,7 @@
                                   "bitLength": 3
                                 },
                                 {
-                                  "name": "Uses Mid/Side Stereo",
+                                  "name": "UsesMidSideStereo",
                                   "value": false,
                                   "offset": 39898,
                                   "length": 1,
@@ -19558,13 +19558,13 @@
                         {
                           "name": "Frame",
                           "kind": "Frame",
-                          "value": "1 block, 2486 bits",
+                          "value": "1 block, 2,486 bits",
                           "offset": 40028,
                           "length": 311,
                           "children": [
                             {
                               "name": "Block",
-                              "value": "2048 samples, mid/side",
+                              "value": "2,048 samples, mid/side",
                               "offset": 40028,
                               "length": 311,
                               "children": [
@@ -19578,7 +19578,7 @@
                                   "bitLength": 3
                                 },
                                 {
-                                  "name": "Uses Mid/Side Stereo",
+                                  "name": "UsesMidSideStereo",
                                   "value": true,
                                   "offset": 40028,
                                   "length": 1,
@@ -19648,13 +19648,13 @@
                         {
                           "name": "Frame",
                           "kind": "Frame",
-                          "value": "1 block, 2439 bits",
+                          "value": "1 block, 2,439 bits",
                           "offset": 40339,
                           "length": 305,
                           "children": [
                             {
                               "name": "Block",
-                              "value": "2048 samples, mid/side",
+                              "value": "2,048 samples, mid/side",
                               "offset": 40339,
                               "length": 305,
                               "children": [
@@ -19668,7 +19668,7 @@
                                   "bitLength": 3
                                 },
                                 {
-                                  "name": "Uses Mid/Side Stereo",
+                                  "name": "UsesMidSideStereo",
                                   "value": true,
                                   "offset": 40339,
                                   "length": 1,
@@ -19738,7 +19738,7 @@
                         {
                           "name": "Frame",
                           "kind": "Frame",
-                          "value": "6 blocks, 8025 bits",
+                          "value": "6 blocks, 8,025 bits",
                           "offset": 40643,
                           "length": 1004,
                           "children": [
@@ -19758,7 +19758,7 @@
                                   "bitLength": 3
                                 },
                                 {
-                                  "name": "Uses Mid/Side Stereo",
+                                  "name": "UsesMidSideStereo",
                                   "value": false,
                                   "offset": 40644,
                                   "length": 1,
@@ -19847,7 +19847,7 @@
                                   "bitLength": 3
                                 },
                                 {
-                                  "name": "Uses Mid/Side Stereo",
+                                  "name": "UsesMidSideStereo",
                                   "value": false,
                                   "offset": 40776,
                                   "length": 1,
@@ -19936,7 +19936,7 @@
                                   "bitLength": 3
                                 },
                                 {
-                                  "name": "Uses Mid/Side Stereo",
+                                  "name": "UsesMidSideStereo",
                                   "value": false,
                                   "offset": 40837,
                                   "length": 1,
@@ -20025,7 +20025,7 @@
                                   "bitLength": 3
                                 },
                                 {
-                                  "name": "Uses Mid/Side Stereo",
+                                  "name": "UsesMidSideStereo",
                                   "value": false,
                                   "offset": 41152,
                                   "length": 1,
@@ -20114,7 +20114,7 @@
                                   "bitLength": 3
                                 },
                                 {
-                                  "name": "Uses Mid/Side Stereo",
+                                  "name": "UsesMidSideStereo",
                                   "value": false,
                                   "offset": 41249,
                                   "length": 1,
@@ -20189,7 +20189,7 @@
                             },
                             {
                               "name": "Block",
-                              "value": "1024 samples",
+                              "value": "1,024 samples",
                               "offset": 41323,
                               "length": 324,
                               "children": [
@@ -20203,7 +20203,7 @@
                                   "bitLength": 3
                                 },
                                 {
-                                  "name": "Uses Mid/Side Stereo",
+                                  "name": "UsesMidSideStereo",
                                   "value": false,
                                   "offset": 41323,
                                   "length": 1,
@@ -20281,7 +20281,7 @@
                         {
                           "name": "Frame",
                           "kind": "Frame",
-                          "value": "7 blocks, 7089 bits",
+                          "value": "7 blocks, 7,089 bits",
                           "offset": 41647,
                           "length": 887,
                           "children": [
@@ -20301,7 +20301,7 @@
                                   "bitLength": 3
                                 },
                                 {
-                                  "name": "Uses Mid/Side Stereo",
+                                  "name": "UsesMidSideStereo",
                                   "value": false,
                                   "offset": 41647,
                                   "length": 1,
@@ -20390,7 +20390,7 @@
                                   "bitLength": 3
                                 },
                                 {
-                                  "name": "Uses Mid/Side Stereo",
+                                  "name": "UsesMidSideStereo",
                                   "value": false,
                                   "offset": 41716,
                                   "length": 1,
@@ -20479,7 +20479,7 @@
                                   "bitLength": 3
                                 },
                                 {
-                                  "name": "Uses Mid/Side Stereo",
+                                  "name": "UsesMidSideStereo",
                                   "value": false,
                                   "offset": 41795,
                                   "length": 1,
@@ -20568,7 +20568,7 @@
                                   "bitLength": 3
                                 },
                                 {
-                                  "name": "Uses Mid/Side Stereo",
+                                  "name": "UsesMidSideStereo",
                                   "value": false,
                                   "offset": 42129,
                                   "length": 1,
@@ -20657,7 +20657,7 @@
                                   "bitLength": 3
                                 },
                                 {
-                                  "name": "Uses Mid/Side Stereo",
+                                  "name": "UsesMidSideStereo",
                                   "value": false,
                                   "offset": 42200,
                                   "length": 1,
@@ -20746,7 +20746,7 @@
                                   "bitLength": 3
                                 },
                                 {
-                                  "name": "Uses Mid/Side Stereo",
+                                  "name": "UsesMidSideStereo",
                                   "value": false,
                                   "offset": 42262,
                                   "length": 1,
@@ -20821,7 +20821,7 @@
                             },
                             {
                               "name": "Block",
-                              "value": "1024 samples",
+                              "value": "1,024 samples",
                               "offset": 42369,
                               "length": 165,
                               "children": [
@@ -20835,7 +20835,7 @@
                                   "bitLength": 3
                                 },
                                 {
-                                  "name": "Uses Mid/Side Stereo",
+                                  "name": "UsesMidSideStereo",
                                   "value": false,
                                   "offset": 42369,
                                   "length": 1,
@@ -20913,13 +20913,13 @@
                         {
                           "name": "Frame",
                           "kind": "Frame",
-                          "value": "1 block, 2077 bits",
+                          "value": "1 block, 2,077 bits",
                           "offset": 42533,
                           "length": 260,
                           "children": [
                             {
                               "name": "Block",
-                              "value": "2048 samples, mid/side",
+                              "value": "2,048 samples, mid/side",
                               "offset": 42533,
                               "length": 260,
                               "children": [
@@ -20933,7 +20933,7 @@
                                   "bitLength": 3
                                 },
                                 {
-                                  "name": "Uses Mid/Side Stereo",
+                                  "name": "UsesMidSideStereo",
                                   "value": true,
                                   "offset": 42533,
                                   "length": 1,
@@ -21003,13 +21003,13 @@
                         {
                           "name": "Frame",
                           "kind": "Frame",
-                          "value": "1 block, 2014 bits",
+                          "value": "1 block, 2,014 bits",
                           "offset": 42792,
                           "length": 253,
                           "children": [
                             {
                               "name": "Block",
-                              "value": "2048 samples, mid/side",
+                              "value": "2,048 samples, mid/side",
                               "offset": 42792,
                               "length": 253,
                               "children": [
@@ -21023,7 +21023,7 @@
                                   "bitLength": 3
                                 },
                                 {
-                                  "name": "Uses Mid/Side Stereo",
+                                  "name": "UsesMidSideStereo",
                                   "value": true,
                                   "offset": 42793,
                                   "length": 1,
@@ -21093,13 +21093,13 @@
                         {
                           "name": "Frame",
                           "kind": "Frame",
-                          "value": "7 blocks, 10125 bits",
+                          "value": "7 blocks, 10,125 bits",
                           "offset": 43539,
                           "length": 1267,
                           "children": [
                             {
                               "name": "Block",
-                              "value": "1024 samples",
+                              "value": "1,024 samples",
                               "offset": 43539,
                               "length": 244,
                               "children": [
@@ -21131,7 +21131,7 @@
                                   "bitLength": 3
                                 },
                                 {
-                                  "name": "Uses Mid/Side Stereo",
+                                  "name": "UsesMidSideStereo",
                                   "value": false,
                                   "offset": 43540,
                                   "length": 1,
@@ -21220,7 +21220,7 @@
                                   "bitLength": 3
                                 },
                                 {
-                                  "name": "Uses Mid/Side Stereo",
+                                  "name": "UsesMidSideStereo",
                                   "value": false,
                                   "offset": 43782,
                                   "length": 1,
@@ -21309,7 +21309,7 @@
                                   "bitLength": 3
                                 },
                                 {
-                                  "name": "Uses Mid/Side Stereo",
+                                  "name": "UsesMidSideStereo",
                                   "value": false,
                                   "offset": 43929,
                                   "length": 1,
@@ -21398,7 +21398,7 @@
                                   "bitLength": 3
                                 },
                                 {
-                                  "name": "Uses Mid/Side Stereo",
+                                  "name": "UsesMidSideStereo",
                                   "value": false,
                                   "offset": 44079,
                                   "length": 1,
@@ -21487,7 +21487,7 @@
                                   "bitLength": 3
                                 },
                                 {
-                                  "name": "Uses Mid/Side Stereo",
+                                  "name": "UsesMidSideStereo",
                                   "value": false,
                                   "offset": 44342,
                                   "length": 1,
@@ -21576,7 +21576,7 @@
                                   "bitLength": 3
                                 },
                                 {
-                                  "name": "Uses Mid/Side Stereo",
+                                  "name": "UsesMidSideStereo",
                                   "value": false,
                                   "offset": 44512,
                                   "length": 1,
@@ -21665,7 +21665,7 @@
                                   "bitLength": 3
                                 },
                                 {
-                                  "name": "Uses Mid/Side Stereo",
+                                  "name": "UsesMidSideStereo",
                                   "value": false,
                                   "offset": 44679,
                                   "length": 1,
@@ -21743,13 +21743,13 @@
                         {
                           "name": "Frame",
                           "kind": "Frame",
-                          "value": "6 blocks, 11025 bits",
+                          "value": "6 blocks, 11,025 bits",
                           "offset": 44805,
                           "length": 1379,
                           "children": [
                             {
                               "name": "Block",
-                              "value": "1024 samples",
+                              "value": "1,024 samples",
                               "offset": 44805,
                               "length": 431,
                               "children": [
@@ -21763,7 +21763,7 @@
                                   "bitLength": 3
                                 },
                                 {
-                                  "name": "Uses Mid/Side Stereo",
+                                  "name": "UsesMidSideStereo",
                                   "value": false,
                                   "offset": 44805,
                                   "length": 1,
@@ -21852,7 +21852,7 @@
                                   "bitLength": 3
                                 },
                                 {
-                                  "name": "Uses Mid/Side Stereo",
+                                  "name": "UsesMidSideStereo",
                                   "value": false,
                                   "offset": 45236,
                                   "length": 1,
@@ -21941,7 +21941,7 @@
                                   "bitLength": 3
                                 },
                                 {
-                                  "name": "Uses Mid/Side Stereo",
+                                  "name": "UsesMidSideStereo",
                                   "value": false,
                                   "offset": 45321,
                                   "length": 1,
@@ -22030,7 +22030,7 @@
                                   "bitLength": 3
                                 },
                                 {
-                                  "name": "Uses Mid/Side Stereo",
+                                  "name": "UsesMidSideStereo",
                                   "value": false,
                                   "offset": 45605,
                                   "length": 1,
@@ -22119,7 +22119,7 @@
                                   "bitLength": 3
                                 },
                                 {
-                                  "name": "Uses Mid/Side Stereo",
+                                  "name": "UsesMidSideStereo",
                                   "value": false,
                                   "offset": 45813,
                                   "length": 1,
@@ -22208,7 +22208,7 @@
                                   "bitLength": 3
                                 },
                                 {
-                                  "name": "Uses Mid/Side Stereo",
+                                  "name": "UsesMidSideStereo",
                                   "value": false,
                                   "offset": 45919,
                                   "length": 1,
@@ -22286,13 +22286,13 @@
                         {
                           "name": "Frame",
                           "kind": "Frame",
-                          "value": "1 block, 2505 bits",
+                          "value": "1 block, 2,505 bits",
                           "offset": 46183,
                           "length": 314,
                           "children": [
                             {
                               "name": "Block",
-                              "value": "2048 samples",
+                              "value": "2,048 samples",
                               "offset": 46183,
                               "length": 314,
                               "children": [
@@ -22306,7 +22306,7 @@
                                   "bitLength": 3
                                 },
                                 {
-                                  "name": "Uses Mid/Side Stereo",
+                                  "name": "UsesMidSideStereo",
                                   "value": false,
                                   "offset": 46183,
                                   "length": 1,
@@ -22376,13 +22376,13 @@
                         {
                           "name": "Frame",
                           "kind": "Frame",
-                          "value": "1 block, 1220 bits",
+                          "value": "1 block, 1,220 bits",
                           "offset": 46496,
                           "length": 153,
                           "children": [
                             {
                               "name": "Block",
-                              "value": "2048 samples",
+                              "value": "2,048 samples",
                               "offset": 46496,
                               "length": 153,
                               "children": [
@@ -22396,7 +22396,7 @@
                                   "bitLength": 3
                                 },
                                 {
-                                  "name": "Uses Mid/Side Stereo",
+                                  "name": "UsesMidSideStereo",
                                   "value": false,
                                   "offset": 46496,
                                   "length": 1,
@@ -22453,7 +22453,7 @@
                                 },
                                 {
                                   "name": "Coefficients (channel 2)",
-                                  "value": "59 non-zero, last at 1030",
+                                  "value": "59 non-zero, last at 1,030",
                                   "offset": 46589,
                                   "length": 60,
                                   "bitOffset": 1,
@@ -22466,13 +22466,13 @@
                         {
                           "name": "Frame",
                           "kind": "Frame",
-                          "value": "1 block, 2370 bits",
+                          "value": "1 block, 2,370 bits",
                           "offset": 46649,
                           "length": 297,
                           "children": [
                             {
                               "name": "Block",
-                              "value": "2048 samples, mid/side",
+                              "value": "2,048 samples, mid/side",
                               "offset": 46649,
                               "length": 297,
                               "children": [
@@ -22486,7 +22486,7 @@
                                   "bitLength": 3
                                 },
                                 {
-                                  "name": "Uses Mid/Side Stereo",
+                                  "name": "UsesMidSideStereo",
                                   "value": true,
                                   "offset": 46649,
                                   "length": 1,
@@ -22556,7 +22556,7 @@
                         {
                           "name": "Frame",
                           "kind": "Frame",
-                          "value": "5 blocks, 9487 bits",
+                          "value": "5 blocks, 9,487 bits",
                           "offset": 46945,
                           "length": 1187,
                           "children": [
@@ -22576,7 +22576,7 @@
                                   "bitLength": 3
                                 },
                                 {
-                                  "name": "Uses Mid/Side Stereo",
+                                  "name": "UsesMidSideStereo",
                                   "value": false,
                                   "offset": 46945,
                                   "length": 1,
@@ -22665,7 +22665,7 @@
                                   "bitLength": 3
                                 },
                                 {
-                                  "name": "Uses Mid/Side Stereo",
+                                  "name": "UsesMidSideStereo",
                                   "value": false,
                                   "offset": 47063,
                                   "length": 1,
@@ -22754,7 +22754,7 @@
                                   "bitLength": 3
                                 },
                                 {
-                                  "name": "Uses Mid/Side Stereo",
+                                  "name": "UsesMidSideStereo",
                                   "value": false,
                                   "offset": 47401,
                                   "length": 1,
@@ -22843,7 +22843,7 @@
                                   "bitLength": 3
                                 },
                                 {
-                                  "name": "Uses Mid/Side Stereo",
+                                  "name": "UsesMidSideStereo",
                                   "value": false,
                                   "offset": 47488,
                                   "length": 1,
@@ -22918,7 +22918,7 @@
                             },
                             {
                               "name": "Block",
-                              "value": "1024 samples",
+                              "value": "1,024 samples",
                               "offset": 47697,
                               "length": 435,
                               "children": [
@@ -22932,7 +22932,7 @@
                                   "bitLength": 3
                                 },
                                 {
-                                  "name": "Uses Mid/Side Stereo",
+                                  "name": "UsesMidSideStereo",
                                   "value": false,
                                   "offset": 47698,
                                   "length": 1,
@@ -23010,7 +23010,7 @@
                         {
                           "name": "Frame",
                           "kind": "Frame",
-                          "value": "5 blocks, 5941 bits",
+                          "value": "5 blocks, 5,941 bits",
                           "offset": 48131,
                           "length": 743,
                           "children": [
@@ -23030,7 +23030,7 @@
                                   "bitLength": 3
                                 },
                                 {
-                                  "name": "Uses Mid/Side Stereo",
+                                  "name": "UsesMidSideStereo",
                                   "value": false,
                                   "offset": 48131,
                                   "length": 1,
@@ -23119,7 +23119,7 @@
                                   "bitLength": 3
                                 },
                                 {
-                                  "name": "Uses Mid/Side Stereo",
+                                  "name": "UsesMidSideStereo",
                                   "value": false,
                                   "offset": 48389,
                                   "length": 1,
@@ -23208,7 +23208,7 @@
                                   "bitLength": 3
                                 },
                                 {
-                                  "name": "Uses Mid/Side Stereo",
+                                  "name": "UsesMidSideStereo",
                                   "value": false,
                                   "offset": 48455,
                                   "length": 1,
@@ -23297,7 +23297,7 @@
                                   "bitLength": 3
                                 },
                                 {
-                                  "name": "Uses Mid/Side Stereo",
+                                  "name": "UsesMidSideStereo",
                                   "value": false,
                                   "offset": 48561,
                                   "length": 1,
@@ -23372,7 +23372,7 @@
                             },
                             {
                               "name": "Block",
-                              "value": "1024 samples",
+                              "value": "1,024 samples",
                               "offset": 48706,
                               "length": 168,
                               "children": [
@@ -23386,7 +23386,7 @@
                                   "bitLength": 3
                                 },
                                 {
-                                  "name": "Uses Mid/Side Stereo",
+                                  "name": "UsesMidSideStereo",
                                   "value": false,
                                   "offset": 48706,
                                   "length": 1,
@@ -25072,11 +25072,11 @@
             "valueLabel": "block",
             "categories": [
               {
-                "name": "2048 samples",
+                "name": "2,048 samples",
                 "count": 32
               },
               {
-                "name": "1024 samples",
+                "name": "1,024 samples",
                 "count": 33
               },
               {
@@ -25926,7 +25926,7 @@
       {
         "severity": "Warning",
         "code": "asf.file-size",
-        "message": "The File Properties Object gives the file size as 55457 bytes, but the file holds 52011.",
+        "message": "The File Properties Object gives the file size as 55,457 bytes, but the file holds 52,011.",
         "offset": 70,
         "length": 8,
         "path": [
@@ -25940,7 +25940,7 @@
       {
         "severity": "Warning",
         "code": "asf.object-truncated",
-        "message": "The Data Object at 0x669 states a size of 53816 bytes, but the file ends 3446 bytes sooner: the file is cut short.",
+        "message": "The Data Object at 0x669 states a size of 53,816 bytes, but the file ends 3,446 bytes sooner: the file is cut short.",
         "offset": 1641,
         "length": 50370,
         "path": [
@@ -25979,7 +25979,7 @@
       {
         "severity": "Info",
         "code": "wma.frame-filler",
-        "message": "A frame that began in the superframe before is followed by bits that are not zero up to the bit offset the superframe states, which a decoder skips; the first has 3708 (in the superframe at 0xAA11).",
+        "message": "A frame that began in the superframe before is followed by bits that are not zero up to the bit offset the superframe states, which a decoder skips; the first has 3,708 (in the superframe at 0xAA11).",
         "offset": 42792,
         "length": 253,
         "path": [
@@ -26008,7 +26008,7 @@
       {
         "severity": "Warning",
         "code": "wma.superframe-short",
-        "message": "A unit of the stream's data holds fewer bytes than the block alignment of 5945, which a decoder rejects (FFmpeg's decoder); the first is at 0xC167.",
+        "message": "A unit of the stream's data holds fewer bytes than the block alignment of 5,945, which a decoder rejects (FFmpeg's decoder); the first is at 0xC167.",
         "offset": 49511,
         "length": 2500,
         "path": [

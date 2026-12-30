@@ -132,7 +132,7 @@ internal sealed partial class FileReader(ParseContext context)
 
     private static string ElementName(ulong id) => Schema.Find(id)?.Name ?? $"the unknown element {Ebml.IdText(id)}";
 
-    private static string Bytes(long count) => count == 1 ? "1 byte" : $"{count.ToString(CultureInfo.InvariantCulture)} bytes";
+    private static string Bytes(long count) => count == 1 ? "1 byte" : $"{Counts.Number(count)} bytes";
 
     private Node AddUnparsed(Node parent, long start, long end, HeaderProblem problem, string? where)
     {

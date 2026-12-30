@@ -585,7 +585,7 @@
                     },
                     {
                       "name": "SBR Data Rate",
-                      "value": "6288 bit/s (1.5% of the stream's bits)",
+                      "value": "6,288 bit/s (1.5% of the stream's bits)",
                       "offset": 0,
                       "length": 4761
                     },
@@ -1636,7 +1636,7 @@
       {
         "severity": "Warning",
         "code": "aac.header-rate-not-core",
-        "message": "The ADTS header states 44100 Hz, which is the output rate where it has to state the core's: 15 of the first 16 raw data blocks cannot be read at that rate, and all 16 read to their end at 22050 Hz, 16 of them with SBR data. Its channel configuration 2 is that of the output too: each block holds one channel, which parametric stereo makes two. The codec, sampling rate, channels and frame and coding figures here follow the header, as a decoder has to: the core runs at 22050 Hz, so the audio lasts twice as long as the duration shown, at half the bitrate.",
+        "message": "The ADTS header states 44,100 Hz, which is the output rate where it has to state the core's: 15 of the first 16 raw data blocks cannot be read at that rate, and all 16 read to their end at 22,050 Hz, 16 of them with SBR data. Its channel configuration 2 is that of the output too: each block holds one channel, which parametric stereo makes two. The codec, sampling rate, channels and frame and coding figures here follow the header, as a decoder has to: the core runs at 22,050 Hz, so the audio lasts twice as long as the duration shown, at half the bitrate.",
         "offset": 0,
         "length": 190,
         "count": 1
@@ -1676,7 +1676,7 @@
       {
         "severity": "Warning",
         "code": "aac.max-sfb-too-large",
-        "message": "3 raw data blocks are not read to their end; in the first, the ICS Info at 0x3C2 gives max_sfb 62, more than the 49 scalefactor bands of its window at 44100 Hz.",
+        "message": "3 raw data blocks are not read to their end; in the first, the ICS Info at 0x3C2 gives max_sfb 62, more than the 49 scalefactor bands of its window at 44,100 Hz.",
         "offset": 962,
         "length": 1,
         "count": 3

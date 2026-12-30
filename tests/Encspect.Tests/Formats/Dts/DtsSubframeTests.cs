@@ -117,6 +117,6 @@ public class DtsSubframeTests
         Report report = Analyzer.CreateDefault().Analyze(name, new MemoryStream(Fixture(name)));
         Assert.DoesNotContain(report.Findings, f => f.Code.StartsWith("dts.subframe-", StringComparison.Ordinal));
         Assert.Contains(report.Streams[0].Series, s => s.Name == "Coded Bandwidth");
-        Assert.Contains(report.Streams[0].CategorySeries, s => s.Name == "Subframes With Block Switching");
+        Assert.Contains(report.Streams[0].CategorySeries, s => s.Name == "Subframes with Block Switching");
     }
 }

@@ -250,8 +250,8 @@ internal sealed partial class BlockReader
             "HasDownmixLfeLevel" => T(NodeValue.Boolean(f.Value != 0), Explain.AncHasLfeLevel),
             "Downmix A Level" => T(MixLevel(AncillaryData.MixLevelTenths((int)f.Value)), Explain.AncDownmixA),
             "Downmix B Level" => T(MixLevel(AncillaryData.MixLevelTenths((int)f.Value)), Explain.AncDownmixB),
-            "Downmix Gain To 5 Channels" => T(NodeValue.Decimal(f.Value / 100.0, 2, "dB", showsSign: true), Explain.AncGain5),
-            "Downmix Gain To 2 Channels" => T(NodeValue.Decimal(f.Value / 100.0, 2, "dB", showsSign: true), Explain.AncGain2),
+            "Downmix Gain to 5 Channels" => T(NodeValue.Decimal(f.Value / 100.0, 2, "dB", showsSign: true), Explain.AncGain5),
+            "Downmix Gain to 2 Channels" => T(NodeValue.Decimal(f.Value / 100.0, 2, "dB", showsSign: true), Explain.AncGain2),
             "LFE Mix Level" => T(MixLevel(AncillaryData.LfeLevelTenths((int)f.Value)), Explain.AncLfeLevel),
             "Ancillary Data Sync 2" => T(NodeValue.Hex(f.Value, 2), Explain.AncSync2),
             "HasExtendedDownmixLevels2" => T(NodeValue.Boolean(f.Value != 0), Explain.AncHasExtendedLevels2),
@@ -272,7 +272,7 @@ internal sealed partial class BlockReader
     // fine_grain_timecode (C.4.2.14): two flag bits, then three bits of seconds, five of video frames and six of 1/64 of a frame.
     private static string FineTimecode(int value) => (value >> 14) != 2
         ? "not set"
-        : $"+{(value >> 11) & 7} s, frame {(value >> 6) & 31}, {value & 63}/64";
+        : $"+{(value >> 11) & 7} s, frame {Counts.Number((value >> 6) & 31)}, {value & 63}/64";
 
     // extension_payload of EXT_UNI_DRC (Table 4.59): uniDrc() (ISO/IEC 23003-4:2025 Table 54). A configuration in it is the one later gains are read with. Where the unit's bytes are not
     // contiguous in the file the bytes are shown as they were.

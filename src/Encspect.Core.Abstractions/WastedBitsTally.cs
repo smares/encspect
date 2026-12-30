@@ -171,7 +171,7 @@ public sealed class WastedBitsTally
     }
 
     private static string Counted(long count, WastedBitsWording wording) =>
-        count.ToString(CultureInfo.InvariantCulture) + " " + (count == 1 ? wording.Singular : wording.Plural);
+        Counts.Number(count) + " " + (count == 1 ? wording.Singular : wording.Plural);
 
     // A share in percent with one decimal, rounded half to even.
     public static string Share(long count, long total) =>
@@ -188,5 +188,5 @@ public sealed record LossyWavPattern(long Changes, long Moments, int Grid, long 
     // between names what a change is between, as the format counts it ("subframes of a channel").
     public string Evidence(string units, string between) =>
         string.Create(CultureInfo.InvariantCulture,
-            $"{Changes} changes of the wasted bits between {between}, at {Moments} moments, all on a grid of {Grid} samples (the greatest common divisor of the distances between them), and {WastedBitsTally.Share(Above, Units)} of the compared {units} above the smallest");
+            $"{Counts.Number(Changes)} changes of the wasted bits between {between}, at {Counts.Number(Moments)} moments, all on a grid of {Counts.Number(Grid)} samples (the greatest common divisor of the distances between them), and {WastedBitsTally.Share(Above, Units)} of the compared {units} above the smallest");
 }

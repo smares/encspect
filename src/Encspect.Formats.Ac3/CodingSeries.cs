@@ -204,25 +204,25 @@ internal sealed class CodingRecorder
         bool isFixed = !_key.IsEac3 && _longest <= BlocksPerFrame;
         if (nodes.BlockSwitching is { } switching)
         {
-            categories.Add(Make("Blocks With Block Switching", CodingCategories.BlockSwitching, GraphConcept.BlockSwitching, FrameResult.BlockSwitched, isFixed, offsets, shared,
+            categories.Add(Make("Blocks with Block Switching", CodingCategories.BlockSwitching, GraphConcept.BlockSwitching, FrameResult.BlockSwitched, isFixed, offsets, shared,
                 switching, Explain.BlockSwitchingSeries, Topics.AudioBlocks, time, cancellation));
         }
 
         if (_key.Acmod >= 2 && nodes.Coupling is { } coupling)
         {
-            categories.Add(Make("Blocks With Coupling", CodingCategories.Coupling, GraphConcept.StereoCoding, FrameResult.BlockCoupled, isFixed, offsets, shared,
+            categories.Add(Make("Blocks with Coupling", CodingCategories.Coupling, GraphConcept.StereoCoding, FrameResult.BlockCoupled, isFixed, offsets, shared,
                 coupling, Explain.CouplingSeries, Topics.Coupling, time, cancellation));
         }
 
         if (_key.Acmod == 2 && nodes.Rematrixing is { } rematrixing)
         {
-            categories.Add(Make("Blocks With Rematrixing", CodingCategories.Rematrixing, GraphConcept.StereoCoding, FrameResult.BlockRematrixed, isFixed, offsets, shared,
+            categories.Add(Make("Blocks with Rematrixing", CodingCategories.Rematrixing, GraphConcept.StereoCoding, FrameResult.BlockRematrixed, isFixed, offsets, shared,
                 rematrixing, Explain.RematrixingSeries, Topics.Rematrixing, time, cancellation));
         }
 
         if (_key.IsEac3 && nodes.SpectralExtension is { } spectral)
         {
-            categories.Add(Make("Blocks With Spectral Extension", CodingCategories.SpectralExtension, GraphConcept.CodedBandwidth, FrameResult.BlockSpectralExtension, isFixed, offsets,
+            categories.Add(Make("Blocks with Spectral Extension", CodingCategories.SpectralExtension, GraphConcept.CodedBandwidth, FrameResult.BlockSpectralExtension, isFixed, offsets,
                 shared, spectral, Explain.SpectralExtensionSeries, Topics.SpectralExtension, time, cancellation));
         }
 

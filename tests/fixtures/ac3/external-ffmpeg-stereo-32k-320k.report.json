@@ -120,7 +120,7 @@
                   "length": 21120
                 },
                 {
-                  "name": "Frames With Compression Gain",
+                  "name": "Frames with Compression Gain",
                   "value": 0,
                   "unit": "frames",
                   "offset": 0,
@@ -148,28 +148,28 @@
                   "length": 21120
                 },
                 {
-                  "name": "Blocks With Block Switching",
+                  "name": "Blocks with Block Switching",
                   "value": 0,
                   "unit": "blocks",
                   "offset": 0,
                   "length": 21120
                 },
                 {
-                  "name": "Blocks With Dynamic Range Gain",
+                  "name": "Blocks with Dynamic Range Gain",
                   "value": 0,
                   "unit": "blocks",
                   "offset": 0,
                   "length": 21120
                 },
                 {
-                  "name": "Blocks With Coupling",
+                  "name": "Blocks with Coupling",
                   "value": 0,
                   "unit": "blocks",
                   "offset": 0,
                   "length": 21120
                 },
                 {
-                  "name": "Blocks With Rematrixing",
+                  "name": "Blocks with Rematrixing",
                   "value": 12,
                   "unit": "blocks",
                   "offset": 0,
@@ -182,7 +182,7 @@
                   "length": 21120
                 },
                 {
-                  "name": "Blocks With Delta Bit Allocation",
+                  "name": "Blocks with Delta Bit Allocation",
                   "value": 0,
                   "unit": "blocks",
                   "offset": 0,
@@ -312,7 +312,7 @@
                     },
                     {
                       "name": "Frame Size Code",
-                      "value": "26 (320 kbps, 1920 bytes)",
+                      "value": "26 (320 kbps, 1,920 bytes)",
                       "offset": 4,
                       "length": 1,
                       "bitOffset": 2,
@@ -1608,7 +1608,7 @@
                     },
                     {
                       "name": "Frame Size Code",
-                      "value": "26 (320 kbps, 1920 bytes)",
+                      "value": "26 (320 kbps, 1,920 bytes)",
                       "offset": 1924,
                       "length": 1,
                       "bitOffset": 2,
@@ -2791,7 +2791,7 @@
                     },
                     {
                       "name": "Frame Size Code",
-                      "value": "26 (320 kbps, 1920 bytes)",
+                      "value": "26 (320 kbps, 1,920 bytes)",
                       "offset": 3844,
                       "length": 1,
                       "bitOffset": 2,
@@ -3972,7 +3972,7 @@
                     },
                     {
                       "name": "Frame Size Code",
-                      "value": "26 (320 kbps, 1920 bytes)",
+                      "value": "26 (320 kbps, 1,920 bytes)",
                       "offset": 5764,
                       "length": 1,
                       "bitOffset": 2,
@@ -5155,7 +5155,7 @@
                     },
                     {
                       "name": "Frame Size Code",
-                      "value": "26 (320 kbps, 1920 bytes)",
+                      "value": "26 (320 kbps, 1,920 bytes)",
                       "offset": 7684,
                       "length": 1,
                       "bitOffset": 2,
@@ -6424,7 +6424,7 @@
                     },
                     {
                       "name": "Frame Size Code",
-                      "value": "26 (320 kbps, 1920 bytes)",
+                      "value": "26 (320 kbps, 1,920 bytes)",
                       "offset": 9604,
                       "length": 1,
                       "bitOffset": 2,
@@ -7693,7 +7693,7 @@
                     },
                     {
                       "name": "Frame Size Code",
-                      "value": "26 (320 kbps, 1920 bytes)",
+                      "value": "26 (320 kbps, 1,920 bytes)",
                       "offset": 11524,
                       "length": 1,
                       "bitOffset": 2,
@@ -8903,7 +8903,7 @@
                     },
                     {
                       "name": "Frame Size Code",
-                      "value": "26 (320 kbps, 1920 bytes)",
+                      "value": "26 (320 kbps, 1,920 bytes)",
                       "offset": 13444,
                       "length": 1,
                       "bitOffset": 2,
@@ -10094,7 +10094,7 @@
                     },
                     {
                       "name": "Frame Size Code",
-                      "value": "26 (320 kbps, 1920 bytes)",
+                      "value": "26 (320 kbps, 1,920 bytes)",
                       "offset": 15364,
                       "length": 1,
                       "bitOffset": 2,
@@ -11277,7 +11277,7 @@
                     },
                     {
                       "name": "Frame Size Code",
-                      "value": "26 (320 kbps, 1920 bytes)",
+                      "value": "26 (320 kbps, 1,920 bytes)",
                       "offset": 17284,
                       "length": 1,
                       "bitOffset": 2,
@@ -12460,7 +12460,7 @@
                     },
                     {
                       "name": "Frame Size Code",
-                      "value": "26 (320 kbps, 1920 bytes)",
+                      "value": "26 (320 kbps, 1,920 bytes)",
                       "offset": 19204,
                       "length": 1,
                       "bitOffset": 2,
@@ -13935,7 +13935,7 @@
         ],
         "categorySeries": [
           {
-            "name": "Blocks With Block Switching",
+            "name": "Blocks with Block Switching",
             "concept": "blockSwitching",
             "valueLabel": "block",
             "valuesPerUnit": 6,
@@ -13962,7 +13962,7 @@
             ]
           },
           {
-            "name": "Blocks With Coupling",
+            "name": "Blocks with Coupling",
             "concept": "stereoCoding",
             "valueLabel": "block",
             "valuesPerUnit": 6,
@@ -13989,7 +13989,7 @@
             ]
           },
           {
-            "name": "Blocks With Rematrixing",
+            "name": "Blocks with Rematrixing",
             "concept": "stereoCoding",
             "valueLabel": "block",
             "valuesPerUnit": 6,

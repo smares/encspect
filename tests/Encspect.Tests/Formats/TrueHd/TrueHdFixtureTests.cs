@@ -346,7 +346,7 @@ public class TrueHdFixtureTests
         {
             string code = item.GetProperty("code").GetString()!;
             string contains = item.GetProperty("contains").GetString()!;
-            Finding? match = remaining.FirstOrDefault(f => f.Code == code && f.Message.Contains(contains, StringComparison.Ordinal));
+            Finding? match = remaining.FirstOrDefault(f => f.Code == code && Fixtures.Plain(f.Message).Contains(Fixtures.Plain(contains), StringComparison.Ordinal));
             Assert.True(match is not null, $"Missing finding {code} containing \"{contains}\". Findings: {string.Join("; ", findings.Select(f => $"{f.Code}: {f.Message}"))}");
             remaining.Remove(match);
         }

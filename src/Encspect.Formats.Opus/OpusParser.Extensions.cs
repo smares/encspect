@@ -256,7 +256,7 @@ public sealed partial class OpusParser
         int kind = KindOf(item.Id, payload, hasCelt);
         int first = start + item.Offset;
         int end = first + item.Size;
-        Node node = at.Bytes("Extension", first, end, $"{ExtensionLabel(kind)}, frame {item.Frame}, {Count(item.Size, "byte", "bytes")}", ExtensionDescription(kind), Topics.OpusExtensions);
+        Node node = at.Bytes("Extension", first, end, $"{ExtensionLabel(kind)}, frame {Counts.Number(item.Frame)}, {Count(item.Size, "byte", "bytes")}", ExtensionDescription(kind), Topics.OpusExtensions);
         if (item.IsRepeated)
         {
             node.Add(at.Bytes("ID", first, end, NodeValue.Integer(item.Id), Explain.ExtensionRepeatedId));

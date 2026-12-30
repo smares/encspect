@@ -122,7 +122,7 @@
                   "length": 6408
                 },
                 {
-                  "name": "Frames With Compression Gain",
+                  "name": "Frames with Compression Gain",
                   "value": 0,
                   "unit": "frames",
                   "offset": 0,
@@ -150,35 +150,35 @@
                   "length": 6408
                 },
                 {
-                  "name": "Blocks With Block Switching",
+                  "name": "Blocks with Block Switching",
                   "value": 0,
                   "unit": "blocks",
                   "offset": 0,
                   "length": 6408
                 },
                 {
-                  "name": "Blocks With Dynamic Range Gain",
+                  "name": "Blocks with Dynamic Range Gain",
                   "value": 0,
                   "unit": "blocks",
                   "offset": 0,
                   "length": 6408
                 },
                 {
-                  "name": "Blocks With Coupling",
+                  "name": "Blocks with Coupling",
                   "value": 0,
                   "unit": "blocks",
                   "offset": 0,
                   "length": 6408
                 },
                 {
-                  "name": "Blocks With Spectral Extension",
+                  "name": "Blocks with Spectral Extension",
                   "value": 0,
                   "unit": "blocks",
                   "offset": 0,
                   "length": 6408
                 },
                 {
-                  "name": "Blocks With Delta Bit Allocation",
+                  "name": "Blocks with Delta Bit Allocation",
                   "value": 0,
                   "unit": "blocks",
                   "offset": 0,
@@ -271,14 +271,14 @@
                   "length": 6408
                 },
                 {
-                  "name": "Frames With Object Audio",
+                  "name": "Frames with Object Audio",
                   "value": 3,
                   "unit": "frames",
                   "offset": 0,
                   "length": 6408
                 },
                 {
-                  "name": "Frames With Extension Type A",
+                  "name": "Frames with Extension Type A",
                   "value": 3,
                   "unit": "frames",
                   "offset": 0,
@@ -302,7 +302,7 @@
             {
               "name": "Frame",
               "kind": "Frame",
-              "value": "E-AC-3, independent substream 0, 2048 bytes, 3/2 + LFE",
+              "value": "E-AC-3, independent substream 0, 2,048 bytes, 3/2 + LFE",
               "offset": 0,
               "length": 2048,
               "children": [
@@ -2093,7 +2093,7 @@
             {
               "name": "Frame",
               "kind": "Frame",
-              "value": "E-AC-3, independent substream 0, 2048 bytes, 3/2 + LFE",
+              "value": "E-AC-3, independent substream 0, 2,048 bytes, 3/2 + LFE",
               "offset": 2048,
               "length": 2048,
               "children": [
@@ -3884,7 +3884,7 @@
             {
               "name": "Frame",
               "kind": "Frame",
-              "value": "E-AC-3, independent substream 0, 2048 bytes, 3/2 + LFE",
+              "value": "E-AC-3, independent substream 0, 2,048 bytes, 3/2 + LFE",
               "offset": 4096,
               "length": 2048,
               "children": [
@@ -5675,7 +5675,7 @@
             {
               "name": "Frame",
               "kind": "Frame",
-              "value": "E-AC-3, independent substream 0, 2048 bytes, 3/2 + LFE",
+              "value": "E-AC-3, independent substream 0, 2,048 bytes, 3/2 + LFE",
               "offset": 6144,
               "length": 264,
               "children": [
@@ -6934,7 +6934,7 @@
         ],
         "categorySeries": [
           {
-            "name": "Blocks With Block Switching",
+            "name": "Blocks with Block Switching",
             "concept": "blockSwitching",
             "valueLabel": "block",
             "categories": [
@@ -6966,7 +6966,7 @@
             ]
           },
           {
-            "name": "Blocks With Coupling",
+            "name": "Blocks with Coupling",
             "concept": "stereoCoding",
             "valueLabel": "block",
             "categories": [
@@ -6998,7 +6998,7 @@
             ]
           },
           {
-            "name": "Blocks With Spectral Extension",
+            "name": "Blocks with Spectral Extension",
             "concept": "codedBandwidth",
             "valueLabel": "block",
             "categories": [
@@ -7036,7 +7036,7 @@
       {
         "severity": "Warning",
         "code": "ac-3.frame-truncated",
-        "message": "The last frame at 0x1800 has 264 of its 2048 bytes.",
+        "message": "The last frame at 0x1800 has 264 of its 2,048 bytes.",
         "offset": 6144,
         "length": 264,
         "path": [

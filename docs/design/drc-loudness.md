@@ -31,7 +31,7 @@ As of origin/main `607d4d6b`.
 
 ### AC-3 and E-AC-3
 
-- **dialnorm** (A/52 5.4.2.8, 7.6; dialnorm2 for 1+1, 5.4.2.16), **compr** (5.4.2.9, 5.4.2.10, 7.7.2: heavy compression, ±48 dB, once per frame; compr2) and **dynrng** (5.4.3.3, 5.4.3.4, 7.7.1: ±24 dB, applied by default, persisting from the previous block of the frame, 0 dB where block 0 has none; dynrng2): **read today** with typed values in dB (`FrameSyntax.cs`, `FrameSyntax.Blocks.cs`, `Ac3Names`, `Tables`), counted in "Dialogue Normalization", "Frames With Compression Gain" and "Blocks With Dynamic Range Gain"; `ac-3.dialnorm-reserved` exists. No series ([ac3.md](../formats/ac3.md): "Not graphed: ... dynamic range gain").
+- **dialnorm** (A/52 5.4.2.8, 7.6; dialnorm2 for 1+1, 5.4.2.16), **compr** (5.4.2.9, 5.4.2.10, 7.7.2: heavy compression, ±48 dB, once per frame; compr2) and **dynrng** (5.4.3.3, 5.4.3.4, 7.7.1: ±24 dB, applied by default, persisting from the previous block of the frame, 0 dB where block 0 has none; dynrng2): **read today** with typed values in dB (`FrameSyntax.cs`, `FrameSyntax.Blocks.cs`, `Ac3Names`, `Tables`), counted in "Dialogue Normalization", "Frames with Compression Gain" and "Blocks with Dynamic Range Gain"; `ac-3.dialnorm-reserved` exists. No series ([ac3.md](../formats/ac3.md): "Not graphed: ... dynamic range gain").
 - **Programs of more than 5.1 channels** (Annex E 3.8.5): only the last dependent substream may carry compr and dynrng, which then apply to the whole program; compre is 1 there and 0 in every other dependent substream. **Not checked today.**
 - **Mixing metadata** (center, surround and LFE mix levels, program scale, Annex D's Lt/Rt and Lo/Ro levels, E-AC-3's premix compression word): read; no change here.
 - **EMDF payloads** 1 (program loudness) and 4 (DRC for portable devices) of ETSI TS 102 366 Annex H: named, not read; with 0.6 ([decision 9](#decisions)).
@@ -39,7 +39,7 @@ As of origin/main `607d4d6b`.
 ### Formats with the same concept, kept out unless decided
 
 - **DTS:** RANGE, the dynamic range coefficient per subframe (ETSI TS 102 114 5.5.1, D.4: 8 bits, -31.75 to +32.00 dB in 0.25 dB steps), is read by `SubframeWalker` and not kept; dialnorm is read; the extension substream's nuDRCCode (7.5.3.3) is named. The shared-concept rule asks for "DRC Gain" here too ([decision 9](#decisions)).
-- **WMA Professional:** "Dynamic Range Gain" is read as a raw integer; no source at hand maps it to dB, so it gets no series, and [asf-wma.md](../formats/asf-wma.md) says so under what is not covered. Its statistic "Frames with a Dynamic Range Gain" is renamed to the AC-3 wording ("Frames With Dynamic Range Gain") in the AC-3 pull request (one concept, one name; Title Case).
+- **WMA Professional:** "Dynamic Range Gain" is read as a raw integer; no source at hand maps it to dB, so it gets no series, and [asf-wma.md](../formats/asf-wma.md) says so under what is not covered. Its statistic "Frames with a Dynamic Range Gain" is renamed to the AC-3 wording ("Frames with Dynamic Range Gain") in the AC-3 pull request (one concept, one name; Title Case).
 - **Stated loudness of other formats** (the LAME tag's ReplayGain, Musepack, WAV `bext`, MP4 iTunNORM and `ludt`, the tags): 0.6's "Stated gain and loudness" ([stated-gain.md](stated-gain.md)).
 - **MPEG-H 3D Audio** carries MPEG-D DRC too (23003-4 C.6): with the MPEG-H parser (item 11), which reuses this reader.
 
@@ -66,8 +66,8 @@ As of origin/main `607d4d6b`.
 
 ### Statistics
 
-- **USAC and AAC with MPEG-D DRC** (as [usac.md](usac.md#figures-and-coding-graphs) named them): "Loudness (Stated)" with the program loudness, anchor loudness, loudness range, sample peak and true peak of each loudnessInfo (track or album, its DRC set and downmix, its measurement system), and "DRC Sets" with each set's effects; "Units With DRC Gain".
-- **AAC:** "Frames With Dynamic Range Gain" (dynamic_range_info, as WMA Pro's renamed statistic), "Program Reference Level" (distinct values), and from MPEG4_ancillary_data "Compression Gain" (frames and distinct values), "DRC Presentation Mode", the mix levels (distinct values).
+- **USAC and AAC with MPEG-D DRC** (as [usac.md](usac.md#figures-and-coding-graphs) named them): "Loudness (Stated)" with the program loudness, anchor loudness, loudness range, sample peak and true peak of each loudnessInfo (track or album, its DRC set and downmix, its measurement system), and "DRC Sets" with each set's effects; "Units with DRC Gain".
+- **AAC:** "Frames with Dynamic Range Gain" (dynamic_range_info, as WMA Pro's renamed statistic), "Program Reference Level" (distinct values), and from MPEG4_ancillary_data "Compression Gain" (frames and distinct values), "DRC Presentation Mode", the mix levels (distinct values).
 - **AC-3:** unchanged.
 
 ### Units
@@ -200,7 +200,7 @@ The options below stay as the record of what was weighed.
     - (b) Leave it; the encoder, hand-built and 23003-3 streams suffice.
     - **Recommended: (a)**, if its license allows the use, which is **unverified**.
 11. **The series name.** The nodes of AC-3 and WMA Pro say "Dynamic Range Gain"; the plan and survey say "DRC Gain".
-    - (a) "DRC Gain" for the series; the nodes and statistics keep the names of their specifications' fields ("Dynamic Range Gain", "Frames With Dynamic Range Gain", MPEG-D's "DRC Gain" nodes).
+    - (a) "DRC Gain" for the series; the nodes and statistics keep the names of their specifications' fields ("Dynamic Range Gain", "Frames with Dynamic Range Gain", MPEG-D's "DRC Gain" nodes).
     - (b) "Dynamic Range Gain" for the series and nodes.
     - **Recommended: (a)**, as the plan fixed it; the series' description names the field.
 

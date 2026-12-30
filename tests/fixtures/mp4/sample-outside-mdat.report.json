@@ -363,7 +363,7 @@
                             },
                             {
                               "name": "Duration",
-                              "value": "20480 (0.464 s)",
+                              "value": "20,480 (0.464 s)",
                               "offset": 276,
                               "length": 4
                             },
@@ -991,7 +991,7 @@
                                 },
                                 {
                                   "name": "stts",
-                                  "value": "20 samples, 20480 (0.464 s)",
+                                  "value": "20 samples, 20,480 (0.464 s)",
                                   "offset": 503,
                                   "length": 24,
                                   "children": [
@@ -1028,7 +1028,7 @@
                                     },
                                     {
                                       "name": "Entry",
-                                      "value": "20 × 1024",
+                                      "value": "20 × 1,024",
                                       "offset": 519,
                                       "length": 8,
                                       "children": [
@@ -1098,7 +1098,7 @@
                                           "length": 4
                                         },
                                         {
-                                          "name": "Samples Per Chunk",
+                                          "name": "Samples per Chunk",
                                           "value": 10,
                                           "offset": 547,
                                           "length": 4
@@ -13136,7 +13136,7 @@
       {
         "severity": "Warning",
         "code": "aac.max-sfb-too-large",
-        "message": "The ICS Info at 0x3A gives max_sfb 61, more than the 49 scalefactor bands of its window at 44100 Hz; the rest of its raw data block is not read.",
+        "message": "The ICS Info at 0x3A gives max_sfb 61, more than the 49 scalefactor bands of its window at 44,100 Hz; the rest of its raw data block is not read.",
         "offset": 58,
         "length": 2,
         "path": [

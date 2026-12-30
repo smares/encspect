@@ -453,7 +453,7 @@ public sealed partial class MpegAudioParser
         {
             hasTableMismatch = true;
             context.AddFinding(Severity.Warning, "mp3hd.frame-size-mismatch",
-                $"The frame access table's first {Counts.Of(entry + 1, "lossless entry", "lossless entries")} put lossless frame {index} at byte {sum} of the frames, but the frames before it have {Counts.Of(relative, "byte", "bytes")}.", data.Table!.Node);
+                $"The frame access table's first {Counts.Of(entry + 1, "lossless entry", "lossless entries")} put lossless frame {Counts.Number(index)} at byte {sum} of the frames, but the frames before it have {Counts.Of(relative, "byte", "bytes")}.", data.Table!.Node);
         }
 
         reading.Finish(position, result.Frames.Count < mp3.Count - 1);
@@ -486,7 +486,7 @@ public sealed partial class MpegAudioParser
         if (!belongs)
         {
             string why = compared > 0
-                ? $"{held} of {Counts.Of(compared, "lossless granule check", "lossless granule checks")} that could be compared hold"
+                ? $"{Counts.Number(held)} of {Counts.Of(compared, "lossless granule check", "lossless granule checks")} that could be compared hold"
                 : "no lossless granule check could be compared, and the MP3 stream is cut or the sizes do not fit";
             context.AddFinding(Severity.Warning, "mp3hd.data-mismatch",
                 $"The mp3HD data do not belong to these MP3 frames ({why}): they may be of another encode, or the MP3 data were changed. The file is analyzed as MP3.", result.FramesNode ?? layer);
@@ -499,14 +499,14 @@ public sealed partial class MpegAudioParser
             long frames = reading.Lost.Sum(r => (long)(r.To - r.From));
             double seconds = frames * 1152.0 / head.SampleRate;
             context.AddFinding(Severity.Warning, "mp3hd.position-lost",
-                $"The reading of the lossless frames lost its place in {Counts.Of(reading.Lost.Count, "stretch", "stretches")} of the data: {Counts.Of(frames, "frame", "frames")} ({seconds.ToString("0.0", CultureInfo.InvariantCulture)} s) cannot be read, the first stretch from lossless frame {from} to {to - 1}.{(reading.Lost[0].To < result.Frames.Count ? " Reading goes on where the frame access table gives the place again." : "")}",
+                $"The reading of the lossless frames lost its place in {Counts.Of(reading.Lost.Count, "stretch", "stretches")} of the data: {Counts.Of(frames, "frame", "frames")} ({seconds.ToString("0.0", CultureInfo.InvariantCulture)} s) cannot be read, the first stretch from lossless frame {Counts.Number(from)} to {Counts.Number(to - 1)}.{(reading.Lost[0].To < result.Frames.Count ? " Reading goes on where the frame access table gives the place again." : "")}",
                 result.Nodes.Frame(from), reading.Lost.Count);
         }
 
         if (result.Failed > 0)
         {
             context.AddFinding(Severity.Warning, "mp3hd.checksum-mismatch",
-                $"{result.Failed} of {Counts.Of(result.Checked, "lossless granule check", "lossless granule checks")} {Counts.Agree(result.Failed, "fails", "fail")}, the first in lossless frame {firstFailed}: the lossless data or the MP3 frames are damaged there.",
+                $"{Counts.Number(result.Failed)} of {Counts.Of(result.Checked, "lossless granule check", "lossless granule checks")} {Counts.Agree(result.Failed, "fails", "fail")}, the first in lossless frame {Counts.Number(firstFailed)}: the lossless data or the MP3 frames are damaged there.",
                 result.Nodes.Frame(firstFailed), (int)Math.Min(result.Failed, int.MaxValue));
         }
 
@@ -521,7 +521,7 @@ public sealed partial class MpegAudioParser
             int lossless = Math.Clamp(unit - 1, 0, result.Frames.Count - 1);
             string what = change > 0 ? $"{Counts.Of(change, "MP3 frame is", "MP3 frames are")} missing" : $"{Counts.Of(-change, "MP3 frame is", "MP3 frames are")} repeated";
             context.AddFinding(Severity.Warning, "mp3hd.frames-renumbered",
-                $"The MP3 frames are numbered anew from the one that goes with lossless frame {lossless}: {what} at or before it.", result.Nodes.Frame(lossless), numbers.Changes);
+                $"The MP3 frames are numbered anew from the one that goes with lossless frame {Counts.Number(lossless)}: {what} at or before it.", result.Nodes.Frame(lossless), numbers.Changes);
         }
 
         state.Mp3Hd = result;
@@ -549,7 +549,7 @@ public sealed partial class MpegAudioParser
             // Entry j covers frames gj-1 to gj+g-2, so the entries' sizes end before frame g times their number, less one.
             long covered = table.LosslessEntries.Count == 0 ? 0 : (table.FramesPerEntry * table.LosslessEntries.Count) - 1;
             long past = table.FramesPerEntry > count && covered > 0 ? 0 : Math.Max(0, count - covered);
-            table.Node.Add(new Node("Frames past the Last Entry", table.Node.Offset, table.Node.Length, NodeValue.Integer(past, "frames", "frame"))
+            table.Node.Add(new Node("Frames Past the Last Entry", table.Node.Offset, table.Node.Length, NodeValue.Integer(past, "frames", "frame"))
             {
                 Description = ExplainMp3Hd.FramesPast,
                 Topic = Topics.Mp3Hd,
@@ -576,13 +576,13 @@ public sealed partial class MpegAudioParser
             if (!data.IsTruncated)
             {
                 context.AddFinding(Severity.Warning, "mp3hd.frame-invalid",
-                    $"Lossless frame {read} cannot be read: a code is longer than the format has, or the data break or end inside it. It and the frames after it are not read.", node);
+                    $"Lossless frame {Counts.Number(read)} cannot be read: a code is longer than the format has, or the data break or end inside it. It and the frames after it are not read.", node);
             }
         }
         else if (isStoppedByCap)
         {
             context.AddFinding(Severity.Warning, "mp3hd.data-after-frames",
-                $"The mp3HD data are read no further than {MaxGranulesPastMp3} granules past the last MP3 frame: the header's sample count needs more than the MP3 stream gives, so the stream is cut or the count is wrong. The bytes after that are not read.", node);
+                $"The mp3HD data are read no further than {Counts.Number(MaxGranulesPastMp3)} granules past the last MP3 frame: the header's sample count needs more than the MP3 stream gives, so the stream is cut or the count is wrong. The bytes after that are not read.", node);
         }
         else if (read < audioFrames - 1 && !data.IsTruncated)
         {
@@ -600,7 +600,7 @@ public sealed partial class MpegAudioParser
         if (data.SampleCount is { } samples && samples > available && !data.IsTruncated && !isUnreadable && !isStoppedByCap)
         {
             context.AddFinding(Severity.Warning, "mp3hd.size-mismatch",
-                $"The mp3HD header states {Counts.Of(samples, "sample", "samples")}, but the frames give only {available}.", data.SampleCountNode!);
+                $"The mp3HD header states {Counts.Of(samples, "sample", "samples")}, but the frames give only {Counts.Number(available)}.", data.SampleCountNode!);
         }
     }
 
@@ -660,7 +660,7 @@ public sealed partial class MpegAudioParser
         double coreKbps = core * 8.0 * Clock / (coded * 1000.0);
         double losslessKbps = lossless * 8.0 * Clock / (coded * 1000.0);
         result.AverageKbps = coreKbps + losslessKbps;
-        node.Add(Make("Samples", NodeValue.Integer(samples), ExplainMp3Hd.StatSamples));
+        node.Add(Make("Samples", NodeValue.Count(samples), ExplainMp3Hd.StatSamples));
         // As the stream states them: the MP3 stream's cut frames and, in a cut stream, the samples past its last frame.
         long lost = Mp3HdSamplesPastMp3(result);
         for (int i = region.First; i < (region.End ?? frames.Count); i++)
@@ -678,7 +678,7 @@ public sealed partial class MpegAudioParser
             });
         }
 
-        node.Add(Make("Coded Samples", NodeValue.Integer(decoded), ExplainMp3Hd.StatCodedSamples));
+        node.Add(Make("Coded Samples", NodeValue.Count(decoded), ExplainMp3Hd.StatCodedSamples));
         node.Add(Make("Duration", Duration((long)((Int128)samples * Clock / header.SampleRate)), ExplainMp3Hd.StatDuration));
         node.Add(Make("Bitrate Mode", result.Audio.Count == 1 ? "unknown" : result.IsVbr ? "variable" : "constant", ExplainMp3Hd.StatBitrateMode));
         node.Add(Make("Average Bitrate", Kbps(result.AverageKbps), ExplainMp3Hd.StatAverageBitrate));

@@ -4,7 +4,7 @@
     python3 count_wma_lossless_targeted.py <analyzer> <folder> <result folder> [--workers N]
 
 The folder holds `wma/<file>.wma` and `records/<file>.wma.json` of windows-wma-encoder-matrix.yml (any depth). Runs the analyzer's CLI (--json) on every .wma file and takes from the report
-the subframes (the "Is Raw PCM Subframe" nodes, which every subframe has but one that stops at the arithmetic coding flag: that one counts only under arithmetic coding), those with an "LPC Filter" other than "none", those with "Uses Arithmetic Coding" true, the statistic "Subframes with
+the subframes (the "IsRawPcmSubframe" nodes, which every subframe has but one that stops at the arithmetic coding flag: that one counts only under arithmetic coding), those with an "LPC Filter" other than "none", those with "UsesArithmeticCoding" true, the statistic "Subframes with
 an LPC Filter" (absent where the file's format lacks the V3 RTM flag, so that LPC cannot be coded), the findings and the seekable, raw PCM and recursive filter counts. Writes
 <result>/counts.json (one row per file), <result>/summary.txt (the totals, and per signal type, level and relation, format and setting) and copies a file with LPC or arithmetic
 coding to <result>/flagged/. Prints the summary. Exit status 0 whether or not a flag is found (the answer is the output). Standard library only.
@@ -41,14 +41,14 @@ def examine(analyzer, path):
         value = text(node.get("value"))
         if name == "Frame":
             row["frames"] += 1
-        elif name == "Is Raw PCM Subframe":
+        elif name == "IsRawPcmSubframe":
             row["subframes"] += 1
             row["rawPcm"] += value is True
-        elif name == "Is Seekable Subframe":
+        elif name == "IsSeekableSubframe":
             row["seekable"] += value is True
         elif name == "LPC Filter" and value not in (None, "none"):
             row["lpc"] += 1
-        elif name == "Uses Arithmetic Coding" and value is True:
+        elif name == "UsesArithmeticCoding" and value is True:
             row["arithmetic"] += 1
         elif name == "Subframes with an LPC Filter":
             row["lpcStat"] = value

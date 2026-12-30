@@ -391,13 +391,13 @@
                   "length": 26240,
                   "children": [
                     {
-                      "name": "Mid/Side",
+                      "name": "Mid/side stereo",
                       "value": "25 subbands (58.1%)",
                       "offset": 0,
                       "length": 26240
                     },
                     {
-                      "name": "Left/Right",
+                      "name": "Left/right stereo",
                       "value": "18 subbands (41.9%)",
                       "offset": 0,
                       "length": 26240
@@ -416,7 +416,7 @@
             {
               "name": "Frame",
               "kind": "Frame",
-              "value": "13893 bits, 25 subbands, 22 mid/side",
+              "value": "13,893 bits, 25 subbands, 22 mid/side",
               "offset": 24,
               "length": 1744,
               "ranges": [
@@ -527,7 +527,7 @@
             {
               "name": "Frame",
               "kind": "Frame",
-              "value": "2379 bits, 5 subbands, 1 mid/side",
+              "value": "2,379 bits, 5 subbands, 1 mid/side",
               "offset": 1764,
               "length": 300,
               "children": [
@@ -608,7 +608,7 @@
             {
               "name": "Frame",
               "kind": "Frame",
-              "value": "2493 bits, 6 subbands, 1 mid/side",
+              "value": "2,493 bits, 6 subbands, 1 mid/side",
               "offset": 2064,
               "length": 316,
               "ranges": [
@@ -715,7 +715,7 @@
             {
               "name": "Frame",
               "kind": "Frame",
-              "value": "2363 bits, 7 subbands, 1 mid/side",
+              "value": "2,363 bits, 7 subbands, 1 mid/side",
               "offset": 2376,
               "length": 300,
               "ranges": [
@@ -776,7 +776,7 @@
             {
               "name": "Frame",
               "kind": "Frame",
-              "value": "200986 bits, 29 subbands, 11 mid/side",
+              "value": "200,986 bits, 29 subbands, 11 mid/side",
               "offset": 2676,
               "length": 23564,
               "children": [
@@ -1018,7 +1018,7 @@
       {
         "severity": "Warning",
         "code": "musepack.frame-truncated",
-        "message": "The frame at 0xA74 has 188512 bits of 201006 bits: the stream is cut short.",
+        "message": "The frame at 0xA74 has 188,512 bits of 201,006 bits: the stream is cut short.",
         "offset": 2676,
         "length": 23564,
         "path": [

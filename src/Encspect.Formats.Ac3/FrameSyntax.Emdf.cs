@@ -374,7 +374,7 @@ internal sealed partial class FrameSyntax
             if (_b.Position != declaredEnd && declaredEnd <= end)
             {
                 Report(Issue.EmdfLength, "EMDF Container", at, Math.Min(end, Math.Max(declaredEnd, _b.Position)),
-                    $"the fields end after {Counts.Of((_b.Position - body + 7) / 8, "byte", "bytes")}, but emdf_container_length gives {lengthBytes}");
+                    $"the fields end after {Counts.Of((_b.Position - body + 7) / 8, "byte", "bytes")}, but emdf_container_length gives {Counts.Number(lengthBytes)}");
             }
 
             stop = Math.Min(end, Math.Max(declaredEnd, _b.Position));

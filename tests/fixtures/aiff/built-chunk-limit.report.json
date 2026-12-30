@@ -39,7 +39,7 @@
             },
             {
               "name": "Common Chunk",
-              "value": "PCM, 2 channels, 44100 Hz, 16 bits",
+              "value": "PCM, 2 channels, 44,100 Hz, 16 bits",
               "offset": 12,
               "length": 26,
               "children": [
@@ -45244,7 +45244,7 @@
                           "length": 56
                         },
                         {
-                          "name": "Bits Per Sample",
+                          "name": "Bits per Sample",
                           "value": 16,
                           "unit": "bits",
                           "offset": 21038,
@@ -45310,7 +45310,7 @@
       {
         "severity": "Info",
         "code": "aiff.chunk-limit",
-        "message": "The chunks from 0x501C on are not listed: the report lists at most 2048 chunks; the Common Chunk, the Sound Data Chunk, the Format Version Chunk and the Channel Layout Chunk are still looked for.",
+        "message": "The chunks from 0x501C on are not listed: the report lists at most 2,048 chunks; the Common Chunk, the Sound Data Chunk, the Format Version Chunk and the Channel Layout Chunk are still looked for.",
         "offset": 20508,
         "length": 586,
         "path": [

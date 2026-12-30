@@ -51,7 +51,7 @@ Opus in [Ogg](ogg.md) (RFC 6716, RFC 7845), in [Matroska](matroska.md) and in [M
 - **Folded Bands** and **Noise-Filled Bands** (the share of the bands of the CELT frames, silent frames left out, with a partition that got no pulses and is filled by folding a lower band, or with noise where there is none; a band can count in both, and anti-collapse's noise is not counted; series of the same names, in percent per packet);
   - The host reads the series by the quantity `SeriesQuantities.IntensityStereoBound` and, with `--measure`, sets its median beside the start of the inter-channel coherence of the decoded audio as figures ([cli.md](../cli.md)).
 - **Replicated bands:** with `--measure`, the figure of the decoded audio's repeated fine structure ([the design](../design/spectral-analysis.md#as-built-step-9), [cli.md](../cli.md)) is reported, but it does not detect CELT's folding (see Not covered): no Opus file of Encspect's tests reads found, the 4 s harmonic files of 16 and 32 kbit/s included. The 1.5 s files also hold too few frames (10 are needed, 20 to pass).
-- **Frames With Redundancy** (frames that end with a redundant CELT frame that bridges a mode change, RFC 6716 section 4.5.1) and the SILK frames read. The committed files that switch mode and bandwidth, and what was observed about when libopus switches, are in [development.md](../development.md#opus-decoding).
+- **Frames with Redundancy** (frames that end with a redundant CELT frame that bridges a mode change, RFC 6716 section 4.5.1) and the SILK frames read. The committed files that switch mode and bandwidth, and what was observed about when libopus switches, are in [development.md](../development.md#opus-decoding).
 
 ## Stated gain and loudness
 

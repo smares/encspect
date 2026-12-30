@@ -125,7 +125,7 @@ public class MpegCodingSeriesTests
                 continue;
             }
 
-            int rate = int.Parse(Field(frames[i], "Header/Sample Rate")!.Split(' ')[0], System.Globalization.CultureInfo.InvariantCulture);
+            int rate = int.Parse(Fixtures.Plain(Field(frames[i], "Header/Sample Rate")!).Split(' ')[0], System.Globalization.CultureInfo.InvariantCulture);
             int highest = -1;
             foreach (Node subband in allocation.Children)
             {
@@ -185,14 +185,14 @@ public class MpegCodingSeriesTests
                 continue;
             }
 
-            int rate = int.Parse(Field(frame, "Header/Sample Rate")!.Split(' ')[0], System.Globalization.CultureInfo.InvariantCulture);
+            int rate = int.Parse(Fixtures.Plain(Field(frame, "Header/Sample Rate")!).Split(' ')[0], System.Globalization.CultureInfo.InvariantCulture);
             Node[] channels = [.. Fixtures.Resolve(frame, "Side Info").FirstOrDefault()?.Children.Where(g => g.Name.StartsWith("Granule", StringComparison.Ordinal)).SelectMany(g => g.Children) ?? []];
             int lines = 0;
             foreach (Node channel in channels)
             {
                 if (channel.Children.FirstOrDefault(c => c.Name == "Block Type")?.Value?.ToString() != "Short" && channel.Children.FirstOrDefault(c => c.Name == "Big Values")?.Value is { } big)
                 {
-                    lines = Math.Max(lines, 2 * int.Parse(big.ToString()!, System.Globalization.CultureInfo.InvariantCulture));
+                    lines = Math.Max(lines, 2 * int.Parse(Fixtures.Plain(big.ToString()!), System.Globalization.CultureInfo.InvariantCulture));
                 }
             }
 
@@ -276,8 +276,8 @@ public class MpegCodingSeriesTests
                         "None" => 0,
                         "Forbidden" => 12 * 16,
                         "Forbidden, without samples" => 0,
-                        _ when isLayer1 => 12 * int.Parse(value.Split(' ')[0], System.Globalization.CultureInfo.InvariantCulture),
-                        _ => 12 * Layer2SampleBits(int.Parse(value.Split(' ')[0], System.Globalization.CultureInfo.InvariantCulture)),
+                        _ when isLayer1 => 12 * int.Parse(Fixtures.Plain(value).Split(' ')[0], System.Globalization.CultureInfo.InvariantCulture),
+                        _ => 12 * Layer2SampleBits(int.Parse(Fixtures.Plain(value).Split(' ')[0], System.Globalization.CultureInfo.InvariantCulture)),
                     };
                 }
             }
@@ -378,7 +378,7 @@ public class MpegCodingSeriesTests
         Assert.Equal("Coded Bandwidth", perSecond.Anchor!.Name);
         Assert.Equal(bandwidth.Values.Span.ToArray().Max(), perSecond.Values.Span.ToArray().Max());
         Node anchor = perSecond.Anchor!;
-        Assert.Equal($"{bandwidth.Values.Span.ToArray().Max():0} Hz", anchor.Children.Single(c => c.Name == "Highest").Value!.ToString());
+        Assert.Equal($"{bandwidth.Values.Span.ToArray().Max():0} Hz", Fixtures.Plain(anchor.Children.Single(c => c.Name == "Highest").Value!.ToString()));
     }
 
     [Fact]
@@ -569,7 +569,7 @@ public class MpegCodingSeriesTests
 
     private static CategorySeries? Series(StreamInfo stream, string name) => stream.CategorySeries.FirstOrDefault(s => s.Name == name);
 
-    private static string? Field(Node node, string path) => Fixtures.Resolve(node, path).FirstOrDefault()?.Value?.ToString();
+    private static string? Field(Node node, string path) => Fixtures.Plain(Fixtures.Resolve(node, path).FirstOrDefault()?.Value?.ToString());
 
     // The complete audio frames of a stream, in file order.
     private static Node[] AudioFrames(StreamInfo stream)

@@ -338,7 +338,7 @@ internal sealed partial class FrameDecoder : IFrameDecoder
         }
         else if (_mpsAligned > 0)
         {
-            _context.AddFinding(Severity.Info, "decode.mps-not-applied", $"{_mpsAligned} access units state a time alignment of their MPEG Surround data (ldsacTimeAlign), which Encspect does not apply: they keep the matrices of the unit before and are left out.");
+            _context.AddFinding(Severity.Info, "decode.mps-not-applied", $"{Counts.Number(_mpsAligned)} access units state a time alignment of their MPEG Surround data (ldsacTimeAlign), which Encspect does not apply: they keep the matrices of the unit before and are left out.");
         }
 
         return [];
@@ -907,7 +907,7 @@ internal sealed partial class FrameDecoder : IFrameDecoder
         if (slots != _channels)
         {
             _lostBefore = true;
-            throw new InvalidDataException($"the block holds {slots} channel {(slots == 1 ? "stream" : "streams")}, the stream {_channels}");
+            throw new InvalidDataException($"the block holds {Counts.Number(slots)} channel {(slots == 1 ? "stream" : "streams")}, the stream {_channels}");
         }
 
         for (int ch = 0; ch < _channels; ch++)

@@ -68,7 +68,7 @@ public sealed class CategorySeriesBuilder
 
         if (_valuesPerUnit > 0 && codes.Length != _valuesPerUnit)
         {
-            throw new ArgumentException($"A unit of this series has {_valuesPerUnit} values.", nameof(codes));
+            throw new ArgumentException($"A unit of this series has {Counts.Number(_valuesPerUnit)} values.", nameof(codes));
         }
 
         if (!weights.IsEmpty && weights.Length != codes.Length)

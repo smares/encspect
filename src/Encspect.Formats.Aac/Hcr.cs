@@ -101,7 +101,7 @@ internal struct SerialCodeword
                 {
                     if (++_ones > 8)
                     {
-                        throw new BlockError("aac.escape-too-long", "holds an escape sequence of more than 8 leading ones, for a value above 8191", null);
+                        throw new BlockError("aac.escape-too-long", "holds an escape sequence of more than 8 leading ones, for a value above 8,191", null);
                     }
 
                     return false;

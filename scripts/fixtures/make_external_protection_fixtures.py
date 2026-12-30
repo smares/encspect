@@ -150,7 +150,7 @@ def manifest_for(entry, path):
     fields = {k.replace("/stsd/mp4a/", "/stsd/enca/"): v for k, v in mp4box_fields(path).items()}
     tenc = mp4box_tenc(path)
     fields.update({SINF + "/schm/Scheme Type": entry["scheme"], TENC + "/Default KID": KID_TEXT, TENC + "/Default IsProtected": "true" if tenc["isEncrypted"] == "1" else "false",
-                   TENC + "/Default Per Sample IV Size": f"{tenc.get('IV_size', '0')} bytes"})
+                   TENC + "/Default per Sample IV Size": f"{tenc.get('IV_size', '0')} bytes"})
     if "crypt_byte_block" in tenc:
         crypt, skip = int(tenc["crypt_byte_block"]), int(tenc["skip_byte_block"])
         fields[TENC + "/Default Crypt Byte Block"] = f"{crypt} {'block' if crypt == 1 else 'blocks'}"

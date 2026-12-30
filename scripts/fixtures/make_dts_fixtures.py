@@ -249,7 +249,7 @@ def build_substream_drc():
     parts = [m.exss([dict(lbr, drc=code)]) for code in (127, 107, 87, 147, 127)]
     fixture("exss-only-drc", ".dts", "Five extension substreams alone, each with an LBR asset whose dynamic range code changes from unit to unit (0, -5, -10, +5 and 0 dB): no core frame.",
             b"".join(parts), rows(parts), [stream("DTS Express", 48000, STEREO, None, 5 * 512)], [],
-            fields={"DTS/Statistics/Frames With Dynamic Range Coefficients": "5 frames", "DTS/Frame[3]/Extension Substream/Asset Descriptor 1/Dynamic Range Code": "+5.00 dB"},
+            fields={"DTS/Statistics/Frames with Dynamic Range Coefficients": "5 frames", "DTS/Frame[3]/Extension Substream/Asset Descriptor 1/Dynamic Range Code": "+5.00 dB"},
             crosscheck=cc(ffprobe=False, decode=False, decode_error="No valid DCA sub-stream found", libdca=False, skip={"ffprobe": "ffmpeg's parser reads the sampling frequency and the profile (DTS Express) from the LBR header, but its decoder rejects the substream ('No valid DCA sub-stream found', dcadec.c), so ffprobe gets no channels", "decode": "ffmpeg rejects the LBR stub, whose component is a header followed by filler", "libdca": "libdca reads core frames only."}))
 
     # A core frame whose RANGE is -5.75 dB and two assets (both active but in the last unit, where only the first is): the lowest of all of them is the frame's gain.
@@ -261,7 +261,7 @@ def build_substream_drc():
     fixture("exss-drc-two-assets", ".dts", "Five units of a core frame with a dynamic range coefficient of -5.75 dB and an extension substream of two assets with dynamic range codes; "
             "the last unit's audio presentation activates the first asset only, so the second's code of -30 dB does not count.", b"".join(parts), rows(parts),
             [stream("DTS-HD Master Audio", 48000, STEREO, "2/0", 5 * 512, vbr=True)], [],
-            fields={"DTS/Statistics/Frames With Dynamic Range Coefficients": "5 frames", "DTS/Statistics/Audio Assets": "2 assets"},
+            fields={"DTS/Statistics/Frames with Dynamic Range Coefficients": "5 frames", "DTS/Statistics/Audio Assets": "2 assets"},
             crosscheck=cc(ffprobe_profile=False, skip={"ffprobe_profile": PROFILE_STUB}))
 
     # Revision 2 codes, two per frame of 512 reference clock cycles, replace the asset's nuDRCCode; those of a version other than 1 are ignored.
@@ -272,7 +272,7 @@ def build_substream_drc():
     fixture("exss-drc-revision-2", ".dts", "Five units of a core frame and an extension substream whose asset has revision 2 dynamic range codes (lowest -10 and 0 dB), codes of a version "
             "other than 1, a dynamic range code alone (-10 dB) and none.", b"".join(parts), rows(parts),
             [stream("DTS-HD Master Audio", 48000, STEREO, "2/0", 5 * 512, vbr=True)], [],
-            fields={"DTS/Statistics/Frames With Dynamic Range Coefficients": "4 frames", "DTS/Frame[0]/Extension Substream/Asset Descriptor 1/Dynamic Range Revision 2 Codes": "2 codes, lowest -10.00 dB"},
+            fields={"DTS/Statistics/Frames with Dynamic Range Coefficients": "4 frames", "DTS/Frame[0]/Extension Substream/Asset Descriptor 1/Dynamic Range Revision 2 Codes": "2 codes, lowest -10.00 dB"},
             crosscheck=cc_lossless())
 
 
@@ -283,7 +283,7 @@ def build_substream_drc():
     fixture("core-rev2-aux", ".dts", "Seven core frames with Rev2 auxiliary data chunks: dynamic range codes that replace the core's -5.75 dB coefficient (lowest -5 and -15 dB), codes of a version "
             "other than 1, no chunk, a chunk with a dialogue normalization only, a chunk whose CRC-16 fails, and codes of 0 dB in a frame without coefficients.", b"".join(parts), rows(parts),
             [stream("DTS", 48000, STEREO, "2/0", 7 * 512)], [("dts.crc-mismatch", "Rev2 auxiliary data chunk's CRC-16")],
-            fields={"DTS/Statistics/Frames With Dynamic Range Coefficients": "7 frames", "DTS/Statistics/Dialogue Normalization": "0 dB, -4 dB", "DTS/Frame[0]/Core Substream/Core Audio Data/Rev2 Auxiliary Data Chunk/Chunk CRC/Check": "verified"},
+            fields={"DTS/Statistics/Frames with Dynamic Range Coefficients": "7 frames", "DTS/Statistics/Dialogue Normalization": "0 dB, -4 dB", "DTS/Frame[0]/Core Substream/Core Audio Data/Rev2 Auxiliary Data Chunk/Chunk CRC/Check": "verified"},
             crosscheck=cc())
 
 
@@ -291,7 +291,7 @@ def build_substream_drc():
     parts = [m.exss([dict(lbr, drc=code)], static=i >= 2) for i, code in enumerate((107, 87, 127, 67))]
     fixture("exss-drc-late-static", ".dts", "Four extension substreams alone, each with an LBR asset and a dynamic range code (-5, -10, 0 and -15 dB); the first two do not state the static fields, "
             "so their duration is not known.", b"".join(parts), rows(parts), [stream("DTS Express", 48000, STEREO, None, 2 * 512)], [],
-            fields={"DTS/Statistics/Frames With Dynamic Range Coefficients": "4 frames"},
+            fields={"DTS/Statistics/Frames with Dynamic Range Coefficients": "4 frames"},
             crosscheck=cc(ffprobe=False, decode=False, decode_error="No valid DCA sub-stream found", libdca=False, skip={"ffprobe": "ffmpeg rejects the LBR stub", "decode": "ffmpeg rejects the LBR stub", "libdca": "libdca reads core frames only."}))
 
     # Substream index 1, two presentations that activate the first and the second of three assets: the third (-30 dB) is not active.
@@ -567,7 +567,7 @@ def build_coded():
         switched = sum(sum(f.transient_mask) for f in frames)
         return {"DTS/Statistics/Coded Bandwidth/Lowest": f"{hertz(min(bands))} Hz", "DTS/Statistics/Coded Bandwidth/Most Common": f"{hertz(common)} Hz",
                 "DTS/Statistics/Coded Bandwidth/Highest": f"{hertz(max(bands))} Hz", "DTS/Statistics/Subframes Read": f"{read} subframes",
-                "DTS/Statistics/Subframes With Block Switching": f"{switched} {'subframe' if switched == 1 else 'subframes'}"}
+                "DTS/Statistics/Subframes with Block Switching": f"{switched} {'subframe' if switched == 1 else 'subframes'}"}
 
     def coded(name, description, count, form="16be", layout=STEREO, mode="2/0", rate=48000, extra=None, check=None, **options):
         options = {"coded": True, "rate": 29, **options}

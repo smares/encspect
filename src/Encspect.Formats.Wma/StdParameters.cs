@@ -93,11 +93,11 @@ internal sealed class StdParameters
         }
         else if (rate <= 0 || rate > 50_000)
         {
-            unsupported = $"the sampling rate is {rate} Hz, outside 1 to 50,000";
+            unsupported = $"the sampling rate is {Counts.Number(rate)} Hz, outside 1 to 50,000";
         }
         else if (channels is 0 or > 2)
         {
-            unsupported = $"the stream has {channels} channels, and 1 or 2 are decoded";
+            unsupported = $"the stream has {Counts.Number(channels)} channels, and 1 or 2 are decoded";
         }
         else if (bytesPerSecond == 0)
         {

@@ -278,7 +278,7 @@ public class OptimFrogFindingTests
 
         Finding finding = Single(report, "optimfrog.samples-mismatch");
         Assert.Equal(Severity.Warning, finding.Severity);
-        Assert.Contains("176400", finding.Message);
+        Assert.Contains("176400", Fixtures.Plain(finding.Message));
         Assert.Null(report.Streams.Single().Verification!.IsVerified);
     }
 
@@ -450,7 +450,7 @@ public class OptimFrogFindingTests
         Report report = Analyze(data);
 
         Finding limit = Single(report, "optimfrog.blocks-limit");
-        Assert.Contains($"{count + 1} blocks", limit.Message);
+        Assert.Contains($"{count + 1} blocks", Fixtures.Plain(limit.Message));
         Finding mismatch = Single(report, "optimfrog.block-crc-mismatch");
         Assert.Contains($"data block at 0x{Builder.MainBlock().Length + ((count - 1) * 22):X} ", mismatch.Message);
         Assert.All(report.Findings, f => Assert.NotNull(f.Path));

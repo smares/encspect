@@ -71,6 +71,7 @@
                 {
                   "name": "Size",
                   "value": 19208,
+                  "unit": "bytes",
                   "offset": 6,
                   "length": 4
                 }
@@ -96,6 +97,7 @@
                     {
                       "name": "Size",
                       "value": 19195,
+                      "unit": "bytes",
                       "offset": 14,
                       "length": 4
                     },
@@ -400,7 +402,7 @@
                               "length": 18
                             },
                             {
-                              "name": "Frames past the Last Entry",
+                              "name": "Frames Past the Last Entry",
                               "value": 3,
                               "unit": "frames",
                               "offset": 53,
@@ -442,7 +444,7 @@
                 },
                 {
                   "name": "Evidence",
-                  "value": "Syncsafe size of 19208 bytes",
+                  "value": "Syncsafe size of 19,208 bytes",
                   "offset": 6,
                   "length": 4
                 },
@@ -681,7 +683,7 @@
                           "children": [
                             {
                               "name": "Unpadded",
-                              "value": "11 frames of 1044 bytes",
+                              "value": "11 frames of 1,044 bytes",
                               "offset": 20262,
                               "length": 11484
                             }

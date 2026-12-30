@@ -357,7 +357,7 @@
                             },
                             {
                               "name": "Duration",
-                              "value": "30720 (0.697 s)",
+                              "value": "30,720 (0.697 s)",
                               "offset": 272,
                               "length": 4
                             },
@@ -886,7 +886,7 @@
                                                             },
                                                             {
                                                               "name": "UsacConfig",
-                                                              "value": "44100 Hz, 1024 samples per frame",
+                                                              "value": "44,100 Hz, 1,024 samples per frame",
                                                               "offset": 490,
                                                               "length": 15,
                                                               "bitOffset": 3,
@@ -903,7 +903,7 @@
                                                                 },
                                                                 {
                                                                   "name": "Core SBR Frame Length Index",
-                                                                  "value": "1 (1024 samples, no SBR)",
+                                                                  "value": "1 (1,024 samples, no SBR)",
                                                                   "offset": 491,
                                                                   "length": 1,
                                                                   "bitOffset": 0,
@@ -1264,7 +1264,7 @@
                                 },
                                 {
                                   "name": "stts",
-                                  "value": "30 samples, 30720 (0.697 s)",
+                                  "value": "30 samples, 30,720 (0.697 s)",
                                   "offset": 511,
                                   "length": 24,
                                   "children": [
@@ -1301,7 +1301,7 @@
                                     },
                                     {
                                       "name": "Entry",
-                                      "value": "30 × 1024",
+                                      "value": "30 × 1,024",
                                       "offset": 527,
                                       "length": 8,
                                       "children": [
@@ -1371,7 +1371,7 @@
                                           "length": 4
                                         },
                                         {
-                                          "name": "Samples Per Chunk",
+                                          "name": "Samples per Chunk",
                                           "value": 10,
                                           "offset": 555,
                                           "length": 4

@@ -172,7 +172,7 @@ internal sealed partial class FileReader
                 if (simple.BinaryNode is null || !(Math.Abs(simple.Number) < MaxLoudness))
                 {
                     _findings.Add(Severity.Info, "matroska.loudness-invalid", node, count =>
-                        $"{(count == 1 ? $"{name} holds no" : $"{count} EBU_R128 tags hold no")} finite number of 4 or 8 bytes in a TagBinary, the form the name's definition asks for (draft-ietf-cellar-tags, section 4.10), below 1,000,000 in magnitude (the limit of what is listed here){(count == 1 ? string.Empty : $"; the first is {name}")}, so nothing is listed for {(count == 1 ? "it" : "them")}.");
+                        $"{(count == 1 ? $"{name} holds no" : $"{Counts.Number(count)} EBU_R128 tags hold no")} finite number of 4 or 8 bytes in a TagBinary, the form the name's definition asks for (draft-ietf-cellar-tags, section 4.10), below 1,000,000 in magnitude (the limit of what is listed here){(count == 1 ? string.Empty : $"; the first is {name}")}, so nothing is listed for {(count == 1 ? "it" : "them")}.");
                     continue;
                 }
 
@@ -211,7 +211,7 @@ internal sealed partial class FileReader
         {
             string message = replayGain.InvalidMessage;
             _findings.Add(Severity.Info, "matroska.replaygain-invalid", replayGain.InvalidNode!(), count =>
-                count == 1 ? message : $"{message} {count - 1} more {(count == 2 ? "Tag holds" : "Tags hold")} such values.");
+                count == 1 ? message : $"{message} {Counts.Number(count - 1)} more {(count == 2 ? "Tag holds" : "Tags hold")} such values.");
         }
 
         if (list.Items.Count > 0 || list.Omitted > 0)
@@ -227,7 +227,7 @@ internal sealed partial class FileReader
         {
             string shown = StatedLevelText.Quoted(text, 20);
             _findings.Add(Severity.Info, "matroska.r128-gain-invalid", node, count =>
-                $"{(count == 1 ? $"{name} holds" : $"{count} R128 gain tags hold")} no integer from -32768 to 32767 in at most 6 characters (RFC 7845, section 5.2.1){(count == 1 ? ": " : $"; the first is {name}: ")}\"{shown}\".");
+                $"{(count == 1 ? $"{name} holds" : $"{Counts.Number(count)} R128 gain tags hold")} no integer from -32,768 to 32,767 in at most 6 characters (RFC 7845, section 5.2.1){(count == 1 ? ": " : $"; the first is {name}: ")}\"{shown}\".");
             return;
         }
 

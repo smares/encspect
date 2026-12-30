@@ -307,7 +307,7 @@ Why not further channels of the main stream:
 
 ### Statistics
 
-- **Main stream, under the multichannel statistics:** "Extension Bitstream" with "Frames With an Extension", "Header-Only Frames", "Extension Frame Size" (smallest, most common, largest) and "Extension Bitrate".
+- **Main stream, under the multichannel statistics:** "Extension Bitstream" with "Frames with an Extension", "Header-Only Frames", "Extension Frame Size" (smallest, most common, largest) and "Extension Bitrate".
 - **Multilingual stream:** "Channel Bit Share" per channel, "Coded Bandwidth" and "Lost Samples", the names other streams use.
 - **Checksums:** "extension CRC-16" is declared beside "frame CRC-16", with header coverage, and counted for the pair. The companion's own report counts it as well.
 

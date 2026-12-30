@@ -70,6 +70,7 @@
                 {
                   "name": "Size",
                   "value": 29,
+                  "unit": "bytes",
                   "offset": 6,
                   "length": 4
                 }
@@ -95,6 +96,7 @@
                     {
                       "name": "Size",
                       "value": 5,
+                      "unit": "bytes",
                       "offset": 14,
                       "length": 4
                     },
@@ -172,7 +174,7 @@
             },
             {
               "name": "SEEK",
-              "value": "next tag at least 100000 bytes after this one",
+              "value": "next tag at least 100,000 bytes after this one",
               "offset": 25,
               "length": 14,
               "children": [
@@ -190,6 +192,7 @@
                     {
                       "name": "Size",
                       "value": 4,
+                      "unit": "bytes",
                       "offset": 29,
                       "length": 4
                     },

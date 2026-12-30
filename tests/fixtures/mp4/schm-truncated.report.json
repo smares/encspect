@@ -363,7 +363,7 @@
                             },
                             {
                               "name": "Duration",
-                              "value": "30720 (0.697 s)",
+                              "value": "30,720 (0.697 s)",
                               "offset": 276,
                               "length": 4
                             },
@@ -1132,7 +1132,7 @@
                                                       "length": 1
                                                     },
                                                     {
-                                                      "name": "Default Per Sample IV Size",
+                                                      "name": "Default per Sample IV Size",
                                                       "value": 8,
                                                       "unit": "bytes",
                                                       "offset": 561,
@@ -1156,7 +1156,7 @@
                                 },
                                 {
                                   "name": "stts",
-                                  "value": "30 samples, 30720 (0.697 s)",
+                                  "value": "30 samples, 30,720 (0.697 s)",
                                   "offset": 578,
                                   "length": 24,
                                   "children": [
@@ -1193,7 +1193,7 @@
                                     },
                                     {
                                       "name": "Entry",
-                                      "value": "30 × 1024",
+                                      "value": "30 × 1,024",
                                       "offset": 594,
                                       "length": 8,
                                       "children": [
@@ -1263,7 +1263,7 @@
                                           "length": 4
                                         },
                                         {
-                                          "name": "Samples Per Chunk",
+                                          "name": "Samples per Chunk",
                                           "value": 10,
                                           "offset": 622,
                                           "length": 4
