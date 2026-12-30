@@ -290,6 +290,24 @@ public class OggTests
         Assert.InRange(stream.Measurements!.Samples, alone.Measurements!.Samples * 9 / 10, alone.Measurements.Samples);
     }
 
+    // One page of another file with a later number becomes the stream's newest page: the stream's own pages after it still go on from each
+    // other, and start nothing.
+    [Fact]
+    public void AForeignPageWithALaterNumberStartsNoStream()
+    {
+        byte[] a = File.ReadAllBytes(OggFixture("external-opusenc-varied-24-4-hard-cbr.opus"));
+        List<byte[]> pages = SplitPages(a);
+        uint serial = BinaryPrimitives.ReadUInt32LittleEndian(a.AsSpan(14));
+        byte[] foreign = SplitPages(File.ReadAllBytes(OggFixture("external-opusenc-bandlimited-speech-24-4-hard-cbr.opus")))[3];
+        byte[] later = Patched(Renumbered(WithSerial(foreign, serial), 9), 6, 3_000_000);
+        byte[] crossed = [.. pages.Take(5).SelectMany(p => p), .. later, .. pages.Skip(5).SelectMany(p => p)];
+
+        Report report = Analyzer.CreateDefault().Analyze("x.opus", new MemoryStream(crossed), Measure);
+
+        Assert.InRange(report.Streams[0].Measurements!.Samples, 600_000, 672_000);
+        Assert.DoesNotContain(report.Findings, f => f.Code == "ogg.bos-missing");
+    }
+
     [Fact]
     public void AStreamStartsAgainOnlyWhereBothNumbersGoBackAndTheNextPageGoesOn()
     {

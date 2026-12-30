@@ -440,7 +440,7 @@ public sealed partial class OggParser : IFormatParser
             return false;
         }
 
-        if (stream.Skipped(header.Sequence, header.Granule) || stream.Held(region, header))
+        if (PagesPast(stream.LastWhole, header) is not null || stream.Skipped(header.Sequence, header.Granule) || stream.Held(region, header))
         {
             return false;
         }
@@ -470,11 +470,11 @@ public sealed partial class OggParser : IFormatParser
     }
 
     private static bool ReturnsTo(LogicalStream previous, LogicalStream restarted, in PageHeader header) =>
-        PagesPast(previous, header) is { } past && !(PagesPast(restarted, header) <= past);
+        PagesPast(previous.Newest, header) is { } past && !(PagesPast(restarted.Newest, header) <= past);
 
-    // How many page sequence numbers a page is past the stream's newest one, where it goes on from it.
-    private static uint? PagesPast(LogicalStream stream, in PageHeader header) =>
-        stream.Newest is { } newest && Follows(newest.Sequence, header.Sequence) && header.Sequence - newest.Sequence <= RestartLostPages
+    // How many page sequence numbers a page is past one of a stream, where it goes on from it.
+    private static uint? PagesPast((uint Sequence, long Granule)? page, in PageHeader header) =>
+        page is { } newest && Follows(newest.Sequence, header.Sequence) && header.Sequence - newest.Sequence <= RestartLostPages
             && (header.Granule == -1 || header.Granule >= newest.Granule)
                 ? header.Sequence - newest.Sequence
                 : null;

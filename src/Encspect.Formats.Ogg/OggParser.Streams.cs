@@ -152,6 +152,9 @@ internal sealed class LogicalStream(int index, uint serial, int link, bool hasBo
     // Whether pages that follow one another by their numbers state granule positions that go back, so that going back says nothing.
     public bool GranulesGoBack { get; private set; }
 
+    // The last whole page in the file, whatever its number: a foreign page with a later one can stay the newest.
+    public (uint Sequence, long Granule)? LastWhole { get; private set; }
+
     // Where a later stream of the same serial number starts without a beginning-of-stream page.
     public long? RestartedAt { get; set; }
 
@@ -165,6 +168,7 @@ internal sealed class LogicalStream(int index, uint serial, int link, bool hasBo
 
     public void Note(in PageHeader header)
     {
+        LastWhole = (header.Sequence, header.Granule == -1 ? LastWhole?.Granule ?? -1 : header.Granule);
         if (Newest is { } newest && !OggParser.Follows(newest.Sequence, header.Sequence))
         {
             return;
