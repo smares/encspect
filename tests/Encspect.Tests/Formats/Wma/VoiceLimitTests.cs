@@ -20,7 +20,7 @@ public class VoiceLimitTests
         // 3 superframes in each media object of the 8 kHz file at 5 kbit/s are read in its packet, so 190,000 of them pass 524,288.
         Report report = Analyze("asf/external-windows-wmavoice-cbr-mono-8k-5.wma", 190_000);
         Finding limit = Assert.Single(report.Findings, f => f.Code == "wma.records-limit");
-        Assert.Contains("more than 524288 superframes", limit.Message, StringComparison.Ordinal);
+        Assert.Contains("more than 524,288 superframes", limit.Message, StringComparison.Ordinal);
         Assert.DoesNotContain(report.Findings, f => f.Code == "parse.failed");
 
         StreamInfo stream = Assert.Single(report.Streams);

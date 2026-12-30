@@ -200,8 +200,8 @@ public class AsfFindingTests
 
     // More commands and markers than become nodes: the first ones are nodes, the rest of the object is Extra Data, and the finding names the count.
     [Theory]
-    [InlineData("Script Command Object", "Command", 5000, "5000 commands")]
-    [InlineData("Marker Object", "Marker", 5000, "5000 markers")]
+    [InlineData("Script Command Object", "Command", 5000, "5,000 commands")]
+    [InlineData("Marker Object", "Marker", 5000, "5,000 markers")]
     public void LongListsOfCommandsAndMarkersAreShownAsFarAsTheyAreRead(string objectName, string entryName, int count, string counted)
     {
         byte[] list = objectName == "Marker Object" ? AsfBuilder.MarkersOf(count) : AsfBuilder.CommandsOf(count);

@@ -915,7 +915,7 @@ public class WmaProTests
         stream.Objects = [.. Enumerable.Range(0, 262_144 + 7).Select(_ => new byte[64])];
         CodecContext context = stream.RunPro();
         Finding finding = Assert.Single(context.Findings, f => f.Code == "wma.records-limit");
-        Assert.Equal("The stream has more than 262144 media objects; the 7 after them are not read, so the statistics and the series cover the first 262144.", finding.Message);
+        Assert.Equal("The stream has more than 262,144 media objects; the 7 after them are not read, so the statistics and the series cover the first 262,144.", finding.Message);
     }
 
     [Fact]

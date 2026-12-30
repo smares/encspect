@@ -47,6 +47,7 @@ public partial class SeparatorRulesTests
         ["Channel 0"] = "bits",
         ["Channel 1"] = "bits",
         ["Channel Reordering"] = "bits",
+        ["Check"] = "mp3HD's check value",
         ["Code Page"] = "a code",
         ["Coupling Band Structure"] = "bits",
         ["Phase Flags"] = "bits",
@@ -120,8 +121,12 @@ public partial class SeparatorRulesTests
     // Numbers a tag holds as its contents, which stay as they are, by the node's name.
     private static readonly HashSet<string> TagContents = new(StringComparer.Ordinal)
     {
-        "Counter", "Rating", "Track", "Right", "Left", "Peak Right", "Peak Left", "Right Back", "Left Back", "Peak Right Back", "Peak Left Back", "Center", "Peak Center", "Bass", "Peak Bass",
-        "Minimum Offset",
+        "Counter", "Minimum Offset", "Peak Volume", "Peak Volume Right", "Peak Volume Left", "Peak Volume Right Back", "Peak Volume Left Back", "Peak Volume Center",
+        "Peak Volume Bass", "Relative Volume Change, Right", "Relative Volume Change, Left", "Relative Volume Change, Right Back", "Relative Volume Change, Left Back",
+        "Relative Volume Change, Center", "Relative Volume Change, Bass", "Average Perceived Power Coefficient, Left", "Average Perceived Power Coefficient, Right",
+        "Maximum Perceived Power Coefficient, Left", "Maximum Perceived Power Coefficient, Right", "Peak Amplitude, Left", "Peak Amplitude, Right", "Catalog ID",
+        "Playlist ID", "Storefront ID", "Value", "data", "xu16", "xu32", "xu64", "WM/WMADRCAverageReference", "WM/WMADRCAverageTarget", "WM/WMADRCPeakReference",
+        "WM/WMADRCPeakTarget",
     };
 
     // The typed values in a report's tags that are written without separators though they reach 1,000; a tag's text values are its contents.

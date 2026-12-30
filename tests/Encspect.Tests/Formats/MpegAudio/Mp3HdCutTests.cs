@@ -85,7 +85,7 @@ public class Mp3HdCutTests
 
         long samples = Assert.Single(report.Streams).Samples;
         Assert.InRange(samples, 44100, 44999);
-        Assert.Contains($"give only {samples}.", Assert.Single(report.Findings, f => f.Code == "mp3hd.size-mismatch").Message);
+        Assert.Contains($"give only {Counts.Number(samples)}.", Assert.Single(report.Findings, f => f.Code == "mp3hd.size-mismatch").Message);
     }
 
     [Fact]
