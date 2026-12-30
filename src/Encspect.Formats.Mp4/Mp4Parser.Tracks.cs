@@ -622,7 +622,7 @@ public sealed partial class Mp4Parser
     private static long SampleCount(Track track) =>
         ((long?)track.Sizes?.Length ?? (track.SampleSize != 0 ? track.SampleCount : 0L)) + track.FragmentSamples.Count + track.EmptyFragmentSamples + track.UnkeptSamples;
 
-    // The mdat box that holds all of [start, end), by binary search over the boxes sorted by start; mdat boxes do not overlap, so the one that
+    // The mdat or imda box that holds all of [start, end), by binary search over the boxes sorted by start; mdat boxes do not overlap, so the one that
     // starts last at or before start is the only candidate.
     private static Node? FindMdat(State state, long start, long end)
     {

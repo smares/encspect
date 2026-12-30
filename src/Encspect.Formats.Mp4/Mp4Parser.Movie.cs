@@ -78,6 +78,12 @@ public sealed partial class Mp4Parser
                 return true;
             case "imda":
                 f.U32(node, "Identified Media Data ID", Explain.ImdaIdentifier);
+                if (depth == 0)
+                {
+                    // 8.1.4: an imda box holds media data as an mdat box does, so samples may lie in it.
+                    state.Mdats.Add((f.Position, f.End, node));
+                }
+
                 if (f.Remaining > 0)
                 {
                     node.Add(new Node("Data", f.Position, f.Remaining, NodeValue.Integer(f.Remaining, "bytes")) { Description = Explain.MediaData });
