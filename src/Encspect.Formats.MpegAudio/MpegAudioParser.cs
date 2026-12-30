@@ -58,6 +58,7 @@ public sealed partial class MpegAudioParser : IFormatParser, ICodecParser
         long limit = Math.Min(end, start + SniffLimit);
         SniffResult? incredible = null;
         int rejected = 0;
+        int tableFrames = MaxTableFrames;
         for (long at = from; at < limit; rejected++)
         {
             long position = FindStreamStart(blocks, at, limit, end, out int freeLength);
@@ -68,9 +69,9 @@ public sealed partial class MpegAudioParser : IFormatParser, ICodecParser
 
             blocks.TryReadUInt32(position, out uint raw);
             var header = new MpegHeader(raw);
-            (int frames, int verified, long chainEnd) = CountChain(blocks, position, header, freeLength, end);
+            (int frames, int verified, long chainEnd) = CountChain(blocks, position, header, freeLength, end, ref tableFrames);
             bool credible = header.IsFreeFormat
-                ? IsCredibleFreeFormat(blocks, position, header, freeLength, end)
+                ? IsCredibleFreeFormat(blocks, position, header, freeLength, end, ref tableFrames)
                 : position == start || (header.IsProtected
                     ? verified > 0
                     : HoldsWellFormedFrames(blocks, position, header, frames, FramesNeeded(blocks, header, frames, chainEnd, end), end));
@@ -89,13 +90,14 @@ public sealed partial class MpegAudioParser : IFormatParser, ICodecParser
 
     // The whole frames of the chain at position, at most SniffResult.MaxFrames, how many of them hold
     // their CRC, and where the last one ends.
-    private static (int Frames, int Verified, long End) CountChain(BlockReader blocks, long position, MpegHeader first, int freeLength, long end)
+    private static (int Frames, int Verified, long End) CountChain(BlockReader blocks, long position, MpegHeader first, int freeLength, long end, ref int tableFrames)
     {
         int frames = 0;
         int verified = 0;
+        int verifiedAsReal = 0;
+        bool hasTwoTables = first is { IsFreeFormat: true, Layer: 2 };
         long next = position;
         MpegHeader header = first;
-        bool isReal = first.IsFreeFormat && UsesRealBitrateTables(blocks, position, freeLength, end);
         while (frames < SniffResult.MaxFrames)
         {
             int length = header.FrameLength(freeLength);
@@ -105,9 +107,10 @@ public sealed partial class MpegAudioParser : IFormatParser, ICodecParser
             }
 
             frames++;
-            if (header.IsProtected && FrameCrcHolds(blocks, next, header, length, isReal))
+            if (header.IsProtected)
             {
-                verified++;
+                verified += FrameCrcHolds(blocks, next, header, length, isReal: false) ? 1 : 0;
+                verifiedAsReal += hasTwoTables && FrameCrcHolds(blocks, next, header, length, isReal: true) ? 1 : 0;
             }
 
             next += length;
@@ -122,7 +125,10 @@ public sealed partial class MpegAudioParser : IFormatParser, ICodecParser
             header = following;
         }
 
-        return (frames, verified, next);
+        // The tables are looked for only where they make a difference: other data holds thousands of chains, and the search reads up to 200 frames of each.
+        bool isReal = hasTwoTables && verified != verifiedAsReal
+            && UsesRealBitrateTables(blocks, position, freeLength, end, ref tableFrames);
+        return (frames, isReal ? verifiedAsReal : verified, next);
     }
 
     public void Parse(ParseContext context) => Parse(context, null, null, null);
@@ -1755,7 +1761,8 @@ public sealed partial class MpegAudioParser : IFormatParser, ICodecParser
             if (judged < MaxRejectedChains)
             {
                 judged++;
-                (int frames, _, _) = CountChain(blocks, at, header, 0, end);
+                int tableFrames = MaxTableFrames;
+                (int frames, _, _) = CountChain(blocks, at, header, 0, end, ref tableFrames);
                 if (HoldsWellFormedFrames(blocks, at, header, frames, 1, end))
                 {
                     return at;
@@ -2054,9 +2061,21 @@ public sealed partial class MpegAudioParser : IFormatParser, ICodecParser
     // (the 0xFFFF that ends a DTS subframe, in frames of one size) makes as well. Real free-format frames hold what their headers
     // promise, and those with a CRC pass it: the chain's frames that fit in the data must be well-formed, and in Layers I and II, where
     // free format is a curiosity, one of them must be protected and have the CRC its header says (ISO/IEC 11172-3 2.4.1.4, 2.4.3.1).
-    private static bool IsCredibleFreeFormat(BlockReader blocks, long position, MpegHeader first, int freeLength, long end)
+    private static bool IsCredibleFreeFormat(BlockReader blocks, long position, MpegHeader first, int freeLength, long end, ref int tableFrames)
     {
-        bool isReal = UsesRealBitrateTables(blocks, position, freeLength, end);
+        // As in CountChain, the tables are looked for only where they make a difference.
+        bool isCredible = IsCredibleFreeFormat(blocks, position, first, freeLength, end, isReal: false);
+        if (first.Layer != 2)
+        {
+            return isCredible;
+        }
+
+        bool isCredibleAsReal = IsCredibleFreeFormat(blocks, position, first, freeLength, end, isReal: true);
+        return isCredible != isCredibleAsReal && UsesRealBitrateTables(blocks, position, freeLength, end, ref tableFrames) ? isCredibleAsReal : isCredible;
+    }
+
+    private static bool IsCredibleFreeFormat(BlockReader blocks, long position, MpegHeader first, int freeLength, long end, bool isReal)
+    {
         var protectedFrames = new List<bool>();
         int count = 0;
         long next = position;
@@ -2548,6 +2567,7 @@ public sealed partial class MpegAudioParser : IFormatParser, ICodecParser
 
         // Whether the free-format Layer II stream of the frame before takes the tables of its real bitrate.
         private bool _usesRealBitrate;
+        private int _tableFrames = MaxTableFrames;
 
         // Decided at a stream's first frame and kept for every frame of it, over gaps, damage and a changed frame length, so that the parser reads the stream as the
         // decode session, which starts with it, was configured.
@@ -2560,7 +2580,7 @@ public sealed partial class MpegAudioParser : IFormatParser, ICodecParser
 
             if (Feed.Previous is not { } previous || !header.IsSameStream(previous))
             {
-                _usesRealBitrate = MpegAudioParser.UsesRealBitrateTables(Blocks, position, freeLength, end);
+                _usesRealBitrate = MpegAudioParser.UsesRealBitrateTables(Blocks, position, freeLength, end, ref _tableFrames);
             }
 
             return _usesRealBitrate;

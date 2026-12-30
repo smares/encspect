@@ -1,3 +1,4 @@
+using System.Buffers.Binary;
 using Encspect.Core;
 using Encspect.Formats.Ogg;
 using Encspect.Host;
@@ -229,6 +230,214 @@ public class OggTests
         // A serial number used again in the next link does not join the two streams.
         Report apart = Fixtures.AnalyzeMpeg("ogg/chained-same-serial.ogg");
         Assert.Equal([1, 2], apart.Streams.Select(s => s.PlaybackGroup));
+    }
+
+    // Two files of one serial number joined, the second without its header pages and first audio page (zero bytes in their place): from its
+    // first page on it is a stream of its own, without a known codec, and nothing of it is measured under the first one's headers.
+    [Theory]
+    [InlineData("external-aotuv-b5.7-q5.ogg", "external-oggenc-q10.ogg")]
+    [InlineData("external-opusenc-varied-24-4-hard-cbr.opus", "external-libopus-mono-silk-wb-level-steps.opus")]
+    public void AJoinedStreamWithoutItsFirstPagesIsNotReadAsTheOneBefore(string first, string second)
+    {
+        byte[] a = File.ReadAllBytes(OggFixture(first));
+        List<byte[]> b = SplitPages(File.ReadAllBytes(OggFixture(second)));
+        uint serial = BinaryPrimitives.ReadUInt32LittleEndian(a.AsSpan(14));
+        int audio = b.FindIndex(p => BinaryPrimitives.ReadInt64LittleEndian(p.AsSpan(6)) > 0);
+        byte[] joined = [.. a, .. new byte[b.Take(audio + 1).Sum(p => p.Length)], .. b.Skip(audio + 1).SelectMany(p => WithSerial(p, serial))];
+
+        Report alone = Analyzer.CreateDefault().Analyze(first, new MemoryStream(a), Measure);
+        Report report = Analyzer.CreateDefault().Analyze(first, new MemoryStream(joined), Measure);
+
+        StreamInfo stream = Assert.Single(report.Streams);
+        Assert.Equal(Assert.Single(alone.Streams).Samples, stream.Samples);
+        Assert.Equal(Assert.Single(alone.Streams).Measurements!.Samples, stream.Measurements!.Samples);
+        Assert.Contains("start again", report.Findings.Single(f => f.Code == "ogg.bos-missing").Message, StringComparison.Ordinal);
+        Assert.Equal(2, report.Root.Children.Single().Children.Count(c => c.Name == "Logical Stream"));
+    }
+
+    // What moves or spoils pages of one stream starts no stream again: the page sequence number and the granule position of a page must both go
+    // back to values the stream neither held nor skipped, and a later page must go on from them.
+    [Theory]
+    [InlineData("a lost stretch", 0, 1, 2, 3, 7, 8, 9)]
+    [InlineData("a start cut off", 5, 6, 7, 8, 9)]
+    [InlineData("a page moved later", 0, 1, 2, 4, 5, 6, 3, 7, 8, 9)]
+    [InlineData("two pages swapped", 0, 1, 2, 4, 3, 5, 6, 7, 8, 9)]
+    [InlineData("a stretch moved later", 0, 1, 2, 6, 7, 8, 3, 4, 5, 9)]
+    [InlineData("a stretch repeated", 0, 1, 2, 3, 4, 5, 3, 4, 5, 6, 7, 8, 9)]
+    public void MovedRepeatedAndLostPagesStartNoStreamAgain(string what, params int[] order)
+    {
+        List<byte[]> pages = SplitPages(Numbered(10).Bytes);
+
+        Report report = Analyzer.CreateDefault().Analyze(what, new MemoryStream([.. order.SelectMany(i => pages[i])]));
+
+        Assert.DoesNotContain(report.Findings, f => f.Code == "ogg.bos-missing" && f.Message.Contains("start again", StringComparison.Ordinal));
+        Assert.Single(report.Root.Children.Single().Children, c => c.Name == "Logical Stream");
+    }
+
+    // Two whole pages of another file under the same serial number, inside a stream: the pages after them are the stream's again.
+    [Fact]
+    public void PagesThatGoOnFromTheStreamBeforeARestartReturnToIt()
+    {
+        byte[] a = File.ReadAllBytes(OggFixture("external-opusenc-varied-24-4-hard-cbr.opus"));
+        List<byte[]> pages = SplitPages(a);
+        uint serial = BinaryPrimitives.ReadUInt32LittleEndian(a.AsSpan(14));
+        List<byte[]> foreign = SplitPages(File.ReadAllBytes(OggFixture("external-opusenc-bandlimited-speech-24-4-hard-cbr.opus")));
+        byte[] crossed = [.. pages.Take(9).SelectMany(p => p), .. WithSerial(foreign[3], serial), .. WithSerial(foreign[4], serial), .. pages.Skip(9).SelectMany(p => p)];
+
+        StreamInfo alone = Analyzer.CreateDefault().Analyze("x.opus", new MemoryStream(a), Measure).Streams[0];
+        StreamInfo stream = Analyzer.CreateDefault().Analyze("x.opus", new MemoryStream(crossed), Measure).Streams[0];
+
+        Assert.InRange(stream.Measurements!.Samples, alone.Measurements!.Samples * 9 / 10, alone.Measurements.Samples);
+        Report report = Analyzer.CreateDefault().Analyze("x.opus", new MemoryStream(crossed));
+        Assert.Contains("goes on after them", report.Findings.Single(f => f.Code == "ogg.bos-missing").Message, StringComparison.Ordinal);
+        Assert.DoesNotContain(report.Findings, f => f.Code == "ogg.eos-missing");
+    }
+
+    // One page of another file with a later number becomes the stream's newest page: the stream's own pages after it still go on from each
+    // other, and start nothing.
+    [Fact]
+    public void AForeignPageWithALaterNumberStartsNoStream()
+    {
+        byte[] a = File.ReadAllBytes(OggFixture("external-opusenc-varied-24-4-hard-cbr.opus"));
+        List<byte[]> pages = SplitPages(a);
+        uint serial = BinaryPrimitives.ReadUInt32LittleEndian(a.AsSpan(14));
+        byte[] foreign = SplitPages(File.ReadAllBytes(OggFixture("external-opusenc-bandlimited-speech-24-4-hard-cbr.opus")))[3];
+        byte[] later = Patched(Renumbered(WithSerial(foreign, serial), 9), 6, 3_000_000);
+        byte[] crossed = [.. pages.Take(5).SelectMany(p => p), .. later, .. pages.Skip(5).SelectMany(p => p)];
+
+        Report report = Analyzer.CreateDefault().Analyze("x.opus", new MemoryStream(crossed), Measure);
+
+        Assert.InRange(report.Streams[0].Measurements!.Samples, 600_000, 672_000);
+        Assert.DoesNotContain(report.Findings, f => f.Code == "ogg.bos-missing");
+    }
+
+    [Fact]
+    public void AStreamStartsAgainOnlyWhereBothNumbersGoBackAndTheNextPageGoesOn()
+    {
+        List<byte[]> pages = SplitPages(Numbered(10).Bytes);
+        static int Streams(IEnumerable<byte[]> pages) => Analyzer.CreateDefault().Analyze("x.ogg", new MemoryStream([.. pages.SelectMany(p => p)]))
+            .Root.Children.Single().Children.Count(c => c.Name == "Logical Stream");
+
+        // Pages 0 to 9, then a second file's pages from its third on.
+        Assert.Equal(2, Streams([.. pages, .. SplitPages(Numbered(6).Bytes).Skip(2)]));
+        // The same with the sequence numbers wrapping from the largest one to 0 on the way: nothing goes back.
+        Assert.Equal(1, Streams(pages.Select((p, i) => Renumbered(p, unchecked(uint.MaxValue - 4 + (uint)i)))));
+        // A page no packet ends on is not one the stream skipped, so the number after it can start again.
+        Assert.Equal(2, Streams([.. SplitPages(Numbered(10, unended: 5).Bytes), .. SplitPages(Numbered(8).Bytes).Skip(5)]));
+        // The second file's next page is damaged: the one after it confirms the restart.
+        List<byte[]> second = SplitPages(Numbered(5).Bytes);
+        second[3][^1] ^= 1;
+        Assert.Equal(2, Streams([.. pages, .. second.Skip(2)]));
+        // One page whose numbers say it, with no page going on from them.
+        Assert.Equal(1, Streams([.. pages.Take(8), Renumbered(SplitPages(Numbered(6).Bytes)[2], 2), pages[8], pages[9]]));
+        // A second file longer than the first by the time its first whole page comes has a granule position that goes on: not told apart.
+        Assert.Equal(1, Streams([.. pages.Take(3), .. SplitPages(Numbered(10).Bytes).Skip(3).Select((p, i) => Renumbered(p, (uint)i + 1))]));
+    }
+
+    // 200 streams in turn whose pages all go back and are never confirmed: each look ahead passes the 199 others, so the budget runs out long
+    // before the end, and the restart there is no longer looked for.
+    [Fact]
+    public void LookingAheadForARestartIsBoundedByTheSizeOfTheFile()
+    {
+        const int Count = 200;
+        var builder = new OggBuilder();
+        for (int round = 0; round < 40; round++)
+        {
+            for (uint serial = 1; serial <= Count; serial++)
+            {
+                byte[] page = new OggBuilder().Page(serial, round == 0 ? 1000 : 0, (byte)(round == 0 ? 2 : 0), "CELT    "u8.ToArray()).Bytes;
+                builder.Raw(Renumbered(page, round == 0 ? 100 : (uint)(50 - round)));
+            }
+        }
+
+        byte[] restart = new OggBuilder().Page(1, 160, 0, new byte[100]).Page(1, 320, 0, new byte[100]).Bytes;
+        foreach ((byte[] page, int i) in SplitPages(restart).Select((p, i) => (p, i)))
+        {
+            builder.Raw(Renumbered(page, (uint)(i + 2)));
+        }
+
+        Report report = Analyzer.CreateDefault().Analyze("x.ogg", new MemoryStream(builder.Bytes));
+
+        Assert.DoesNotContain(report.Findings, f => f.Code == "ogg.bos-missing" && f.Message.Contains("start again", StringComparison.Ordinal));
+    }
+
+    [Fact]
+    public void AStreamWhoseCodecIsUnknownDoesNotStartAgain()
+    {
+        var builder = new OggBuilder();
+        for (int i = 0; i < 10; i++)
+        {
+            builder.Page(7, i * 160, (byte)(i == 0 ? 2 : 0), [(byte)i]);
+        }
+
+        List<byte[]> pages = SplitPages(builder.Bytes);
+        byte[] file = [.. pages.SelectMany(p => p), .. pages.Skip(2).Take(3).SelectMany(p => Patched(p, 6, 100))];
+
+        Report report = Analyzer.CreateDefault().Analyze("x.ogg", new MemoryStream(file));
+
+        Assert.Single(report.Root.Children.Single().Children, c => c.Name == "Logical Stream");
+    }
+
+    // A stream whose own granule positions go back from its sixth page on: pages that arrive out of place in it start nothing.
+    [Fact]
+    public void AStreamWhoseGranulePositionsGoBackByThemselvesDoesNotStartAgain()
+    {
+        var builder = new OggBuilder();
+        for (int i = 0; i < 10; i++)
+        {
+            builder.Page(7, i < 5 ? i * 160 : (i * 160) - 700, (byte)(i == 0 ? 2 : 0), i == 0 ? "CELT    "u8.ToArray() : [(byte)i]);
+        }
+
+        byte[] file = [.. builder.Bytes, .. SplitPages(Numbered(6).Bytes).Skip(2).SelectMany(p => p)];
+
+        Report report = Analyzer.CreateDefault().Analyze("x.ogg", new MemoryStream(file));
+
+        Assert.Single(report.Root.Children.Single().Children, c => c.Name == "Logical Stream");
+    }
+
+    private static readonly AnalysisOptions Measure = new() { Decoding = new DecodeOptions { Measure = new MeasureOptions { Include = MeasurementSets.All } } };
+
+    // Pages of one packet each, sequence numbers from 0 and granule positions 160 apart, under one serial number.
+    private static OggBuilder Numbered(int count, int unended = -1)
+    {
+        var builder = new OggBuilder();
+        for (int i = 0; i < count; i++)
+        {
+            builder.Page(7, i == unended ? -1 : i * 160, (byte)(i == 0 ? 2 : 0), i == 0 ? "CELT    "u8.ToArray() : [(byte)i, (byte)count]);
+        }
+
+        return builder;
+    }
+
+    private static List<byte[]> SplitPages(byte[] data)
+    {
+        var pages = new List<byte[]>();
+        for (int at = 0; at < data.Length;)
+        {
+            int length = 27 + data[at + 26];
+            for (int i = 0; i < data[at + 26]; i++)
+            {
+                length += data[at + 27 + i];
+            }
+
+            pages.Add(data[at..(at + length)]);
+            at += length;
+        }
+
+        return pages;
+    }
+
+    private static byte[] WithSerial(byte[] page, uint serial) => Patched(page, 14, serial);
+
+    private static byte[] Renumbered(byte[] page, uint sequence) => Patched(page, 18, sequence);
+
+    private static byte[] Patched(byte[] page, int at, uint value)
+    {
+        byte[] patched = [.. page];
+        BinaryPrimitives.WriteUInt32LittleEndian(patched.AsSpan(at), value);
+        patched.AsSpan(22, 4).Clear();
+        BinaryPrimitives.WriteUInt32LittleEndian(patched.AsSpan(22), OggBuilder.Crc(patched));
+        return patched;
     }
 
     // Pages of streams past the analyzer's limit are recorded, with their segment tables, and their nodes say why their packets are not read.
