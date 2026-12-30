@@ -112,6 +112,7 @@ MANY_FRAMES = {
     "many-frames-16-stereo": ("music", 44100, 2, 16, 20, 4096, 2000),
     "many-frames-extra-high-16-stereo": ("music", 44100, 2, 16, 20, 4096, 4000),
     "many-frames-24-mono": ("music", 44100, 1, 24, 20, 4096, 2000),
+    "many-frames-long-16-mono": ("music", 44100, 1, 16, 8, 12288, 2000),
 }
 
 TOOL = f"mac, the console tool of the Monkey's Audio SDK {monkeys_audio_tool.VERSION}, built from {monkeys_audio_tool.NAME}"

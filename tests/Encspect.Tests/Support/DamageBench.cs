@@ -30,6 +30,12 @@ internal enum DamageKind
 
     // The file starts Seed bytes into the unit, with bytes that are no audio before them: a stream that starts late.
     CutStart,
+
+    // The file ends inside the unit, after as many of its bytes as Seed picks: at least one, never all.
+    CutEnd,
+
+    // The unit's bytes are zeros from a place inside it, which Seed picks, to its end: what is left of its start decodes, and a check there stays as it was.
+    ZeroedTail,
 }
 
 // Second, where set, is a later unit damaged the same way.
@@ -41,7 +47,9 @@ internal readonly record struct Damage(DamageKind Kind, int Unit, int Seed, int 
 // What one damage did to the measured audio, in LSB of 16 bits and samples per channel. Largest is over the measured samples; LargestInStep the same with the noise generators and the phases of generated
 // sines of the undamaged decode set to the damaged one's at every unit, which leaves only what the rule covers (equal to Largest where that already holds). Need: from the end of the damaged unit to
 // the last written sample past the bound, measured or not. LeftOut: the samples the undamaged decode measures and this one does not, without the damaged unit's own.
-internal sealed record DamageOutcome(Damage Damage, bool IsRevealed, double Largest, double LargestInStep, long LastPast, long Need, long LeftOut, long Uncompared = 0);
+// Unchecked: for a lossless decoder, the measured samples of units that no check can vouch for, whether right or not: those the decoder could not decode, and the one the file ends
+// inside, where the check follows the audio it covers.
+internal sealed record DamageOutcome(Damage Damage, bool IsRevealed, double Largest, double LargestInStep, long LastPast, long Need, long LeftOut, long Uncompared = 0, long Unchecked = 0);
 
 // Losses and failed checksums of single units of a file, each decoded and compared with the undamaged decode at the same positions (docs/design/measured-bound.md). The damage goes in where it
 // arises: at the decoder, in the packets a container hands on, or in the file.
@@ -135,6 +143,9 @@ internal sealed class DamageBench
         public int DamagedPacket { get; set; } = int.MaxValue;
 
         public HashSet<int> LostPackets { get; } = [];
+
+        // The units the decoder could not decode, by their place among those it was handed.
+        public List<int> Unreadable { get; } = [];
 
         public long Length { get; private set; }
 
@@ -286,15 +297,15 @@ internal sealed class DamageBench
     public DamageOutcome Apply(Damage damage)
     {
         byte[] file = _file;
-        if (damage.Kind is DamageKind.ZeroedUnit or DamageKind.FlippedUnit)
+        if (damage.Kind is DamageKind.ZeroedUnit or DamageKind.ZeroedTail or DamageKind.FlippedUnit)
         {
             file = [.. _file];
             foreach (int unit in damage.Hits)
             {
-                long[] bytes = [.. _intact.Frames[unit].Ranges.SelectMany(r => Enumerable.Range(0, (int)r.Length).Select(i => r.Offset + i))];
-                if (damage.Kind == DamageKind.ZeroedUnit)
+                long[] bytes = BytesOf(unit);
+                if (damage.Kind is DamageKind.ZeroedUnit or DamageKind.ZeroedTail)
                 {
-                    Array.ForEach(bytes, at => file[at] = 0);
+                    Array.ForEach(bytes[(damage.Kind == DamageKind.ZeroedTail ? Into(bytes, damage.Seed) : 0)..], at => file[at] = 0);
                 }
                 else
                 {
@@ -316,6 +327,12 @@ internal sealed class DamageBench
             return Compare(damage, broken, _intact, new Match([.. broken.Frames], (long)damage.Unit * samples, (damage.Unit + 1L) * samples));
         }
 
+        if (damage.Kind == DamageKind.CutEnd)
+        {
+            long[] bytes = BytesOf(damage.Unit);
+            file = _file[..(int)bytes[Into(bytes, damage.Seed)]];
+        }
+
         // By how many bytes a place in the damaged file lies before the same one in the file.
         long moved = 0;
         if (damage.Kind == DamageKind.CutStart)
@@ -328,10 +345,12 @@ internal sealed class DamageBench
         Run damaged = Decode(file, damage, null, keepsState: true);
         Match match = Matched(damage, damaged, moved);
         // What the undamaged file's frames are already in doubt for reveals nothing about the damage.
-        bool isRevealed = Reveals(damaged);
+        // A file that ends inside a unit shows that by itself.
+        bool isRevealed = damage.Kind == DamageKind.CutEnd || Reveals(damaged);
         DamageOutcome plain = Compare(damage, damaged, _intact, match) with { IsRevealed = isRevealed };
         Run[] unseen = isRevealed && damage.Kind == DamageKind.FlippedUnit && plain.Largest > _bound ? Unseen(damage, file) : [];
         plain = unseen.Length > 0 ? Compare(damage, damaged, _intact, match, unseen) with { IsRevealed = true } : plain;
+        plain = plain with { Unchecked = Unchecked(damage, damaged, match) };
         if (plain.Need == 0 || !isRevealed)
         {
             return plain;
@@ -362,9 +381,34 @@ internal sealed class DamageBench
         return plain with { LargestInStep = best.Largest, Need = best.Need, LastPast = best.LastPast };
     }
 
+    // The codecs whose units end in their check.
+    private static readonly HashSet<string> EndChecked = ["flac", "mlp", "tak", "truehd", "tta"];
+
+    private long Unchecked(Damage damage, Run damaged, Match match)
+    {
+        if (_bound != 0)
+        {
+            return 0;
+        }
+
+        IEnumerable<Frame> units = damaged.Unreadable.Select(i => damaged.Frames[i]);
+        if (damage.Kind == DamageKind.CutEnd && EndChecked.Contains(_codec) && match.Units[damage.Unit] is { } cut)
+        {
+            units = units.Append(cut);
+        }
+
+        return units.Distinct().Sum(f => damaged.Marks.Skip((int)f.First).Take(f.Samples).LongCount(m => m == 1));
+    }
+
+    private long[] BytesOf(int unit) => [.. _intact.Frames[unit].Ranges.SelectMany(r => Enumerable.Range(0, (int)r.Length).Select(i => r.Offset + i))];
+
+    // A place inside the unit, neither its first byte nor past its last; for every fourth seed its last byte, which is where a unit's checksum often is.
+    private static int Into(long[] bytes, int seed) => bytes.Length < 2 ? 0 : seed % 4 == 0 ? bytes.Length - 1 : 1 + new Random(seed).Next(bytes.Length - 1);
+
     // A lossless decoder's checksums over decoded audio (Monkey's Audio, WavPack, mp3HD) flag no frame in the parser: what shows such a damage is what the decoder leaves out.
+    // A unit the decoder cannot decode is shown by its finding.
     private bool Reveals(Run damaged) => damaged.Frames.Count != _intact.Frames.Count || !Flagged(damaged).SequenceEqual(Flagged(_intact))
-        || (_bound == 0 && !damaged.LeftOut.SequenceEqual(_intact.LeftOut));
+        || !damaged.Unreadable.SequenceEqual(_intact.Unreadable) || (_bound == 0 && !damaged.LeftOut.SequenceEqual(_intact.LeftOut));
 
     // The decodes with only some of the flipped bits, of those sets that nothing shows (a bit in data no check covers, or two that cancel in a check's sum): what they give by
     // themselves is damage nothing reveals, whatever the other bits show. The flips are at most a few, so every set is tried.
@@ -743,7 +787,15 @@ internal sealed class DamageBench
                     run.LeftOut.Add((frame.FirstSample + offset, frame.FirstSample + offset + frame.Samples));
                 }
 
-                return decoder.Decode(handed);
+                try
+                {
+                    return decoder.Decode(handed);
+                }
+                catch (Exception e) when (e is InvalidDataException or EndOfStreamException)
+                {
+                    run.Unreadable.Add(run.Frames.Count - 1);
+                    throw;
+                }
             }
 
             // Where the unit lost is the last one, no unit after it follows a gap: the decoder is told at the end, as a parser tells it.

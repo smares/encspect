@@ -6,8 +6,8 @@ Monkey's Audio.
 
 Scripts of `scripts/fixtures` that write this folder (docs/development.md): `make_monkeys_audio_fixtures.py`, `make_external_monkeys_audio_fixtures.py`, `make_interim_monkeys_audio_fixture.py`, `make_legacy_monkeys_audio_fixtures.py`.
 
-- Fixtures: 183.
-- With a manifest: 183, of which without a description: 175.
+- Fixtures: 184.
+- With a manifest: 184, of which without a description: 175.
 - Without a manifest: 0.
 
 Subfolders: [`hydrogenaudio`](hydrogenaudio/README.md).
@@ -203,7 +203,7 @@ Back to the [index of the folders](../README.md).
   - No description yet.
   - Alongside: [manifest](built-wav-header-cut-in-fmt.expected.json), [report](built-wav-header-cut-in-fmt.report.json), [decode golden](built-wav-header-cut-in-fmt.decode.json).
 
-## Written by an encoder (121)
+## Written by an encoder (122)
 
 - [`external-apev2-tag.ape`](external-apev2-tag.ape): Monkey's Audio; encoder: mac, the console tool of the Monkey's Audio SDK 13.44, built from MAC_1344_SDK.zip.
   - No description yet.
@@ -292,6 +292,9 @@ Back to the [index of the folders](../README.md).
 - [`external-many-frames-extra-high-16-stereo.ape`](external-many-frames-extra-high-16-stereo.ape): Monkey's Audio; encoder: mac, the console tool of the Monkey's Audio SDK 13.44, built from MAC_1344_SDK.zip, a frame at a time, put together by monkeys_audio_model.py.
   - 20 frames of 4,096 samples each, 16-bit stereo at compression level 4000, each frame of another stretch of the signal: what a damaged frame does to the frames after it can be seen (MeasuredBoundTests).
   - Alongside: [manifest](external-many-frames-extra-high-16-stereo.expected.json), [report](external-many-frames-extra-high-16-stereo.report.json), [decode golden](external-many-frames-extra-high-16-stereo.decode.json).
+- [`external-many-frames-long-16-mono.ape`](external-many-frames-long-16-mono.ape): Monkey's Audio; encoder: mac, the console tool of the Monkey's Audio SDK 13.44, built from MAC_1344_SDK.zip, a frame at a time, put together by monkeys_audio_model.py.
+  - 8 frames of 12,288 samples each, 16-bit mono at compression level 2000, each frame of another stretch of the signal: what a damaged frame does to the frames after it can be seen (MeasuredBoundTests).
+  - Alongside: [manifest](external-many-frames-long-16-mono.expected.json).
 - [`external-mask-5.1-sides.ape`](external-mask-5.1-sides.ape): Monkey's Audio; encoder: mac, the console tool of the Monkey's Audio SDK 13.44, built from MAC_1344_SDK.zip.
   - No description yet.
   - Alongside: [manifest](external-mask-5.1-sides.expected.json), [report](external-mask-5.1-sides.report.json), [decode golden](external-mask-5.1-sides.decode.json).
