@@ -554,9 +554,12 @@ public class Mp3ProSpanTests
     }
 
     // A lost frame takes a change of the header with it (two encodes joined): the frames to the next header are left out, and so is what the filter banks
-    // still hold after it (without that, 12.2 LSB were measured in the frame after the header's).
-    [Fact]
-    public void TheFilterBanksOfAStaleHeaderAreLeftOutAfterTheHeaderThatEndsTheDoubt()
+    // still hold after it (without that, 12.2 LSB were measured in the frame after the header's), and the chirp factors settle only on elements read under a header
+    // that is not doubted (without that, 6.5 LSB were measured three frames after the next header change).
+    [Theory]
+    [InlineData("mp3pro/external-musicmatch10-mp3pro-44k-cbr24.mp3", "sample-kit/external-nero-rom-mp3pro-cbr18-mono.mp3", 40)]
+    [InlineData("mp3pro/external-lamex-mp3pro-vbr-v2-mono.mp3", "sample-kit/external-nero-rom-mp3pro-cbr64.mp3", 41)]
+    public void NothingReadUnderAStaleHeaderIsMeasured(string start, string joined, int startFrames)
     {
         static byte[] Head(string name, int count)
         {
@@ -565,8 +568,8 @@ public class Mp3ProSpanTests
             return data[..(int)frames[count].Offset];
         }
 
-        byte[] first = Head("mp3pro/external-musicmatch10-mp3pro-44k-cbr24.mp3", 40);
-        byte[] second = Head("sample-kit/external-nero-rom-mp3pro-cbr18-mono.mp3", 37);
+        byte[] first = Head(start, startFrames);
+        byte[] second = Head(joined, 37);
         var bench = new DamageBench("joined.mp3", [.. first, .. second, .. first], "mp3pro");
 
         DamageOutcome outcome = bench.Apply(new Damage(DamageKind.ZeroedUnit, 40, 0));

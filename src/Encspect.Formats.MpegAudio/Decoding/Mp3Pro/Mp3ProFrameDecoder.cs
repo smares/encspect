@@ -321,6 +321,15 @@ internal sealed class Mp3ProFrameDecoder : IFrameDecoder
         bool isHeaderStale = _isHeaderDoubted && IsHeaderStale(index, record);
         bool endsStale = _wasHeaderStale && !isHeaderStale;
         _wasHeaderStale = isHeaderStale;
+        // What is read with a doubted header may be wrong, so it settles no chirp factor.
+        if (isHeaderStale)
+        {
+            foreach (Mp3ProChannel channel in _bands)
+            {
+                channel.ForgetChirp(channel.IsChirpUnsettledByFailure);
+            }
+        }
+
         bool isChirpSettling = _chirpSpan > 0;
         _chirpSpan = Math.Max(0, _chirpSpan - 1);
 
