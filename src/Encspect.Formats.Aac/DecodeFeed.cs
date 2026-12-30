@@ -187,7 +187,7 @@ internal sealed class DecodeFeed
 
         if (_ahead.IsWaiting)
         {
-            _ahead.Hold(unit with { Record = record.IsEmpty ? null : record.ToArray() });
+            _ahead.Hold(unit, record);
             if (_ahead.IsFull)
             {
                 Release(false);
@@ -207,9 +207,15 @@ internal sealed class DecodeFeed
     // Hands over the units that waited. ends: nothing waits after them.
     private void Release(bool isDoubted, bool ends = true)
     {
-        foreach (Held held in _ahead.Take(ends))
+        foreach ((Held held, byte[]? packed) in _ahead.Take(ends))
         {
-            Held unit = isDoubted ? held with { Record = Doubted(held.Record) } : held;
+            // Unpacked one at a time.
+            Held unit = held with { Record = packed is null ? null : RecordPacking.Unpack(packed) };
+            if (isDoubted && unit.Record is { } values)
+            {
+                values[BlockRecord.BlockFlags] |= BlockRecord.BlockSettingsDoubted;
+            }
+
             Forward(unit, unit.Record);
         }
     }

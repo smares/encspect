@@ -6,9 +6,10 @@ namespace Encspect.Formats.Aac;
 // UsacConfig of an audio pre-roll element (ISO/IEC 23003-3). The units wait here until a statement says whether the settings are still those in force before the loss.
 internal sealed class SettingsAhead
 {
-    // The most units that wait, about twice what the longest repeat period seen in the test files takes, and the most values they hold (8 MB).
+    // The most units that wait, about twice what the longest repeat period seen in the test files takes, and the most bytes their values hold, packed (RecordPacking): a unit
+    // of stereo takes some KB and one of 7.1 some more, so the units reach their number before the bytes do.
     internal const int MaxUnits = 128;
-    internal const int MaxValues = 1 << 21;
+    internal const int MaxBytes = 16 << 20;
 
     // In xHE-AAC, two units within this many of each other that do not read, while a statement is waited for, show that the configuration in force is not the stream's: a
     // change that no pre-roll states again reads so, and one damaged unit after a loss does not (docs/design/measured-bound.md).
@@ -20,7 +21,8 @@ internal sealed class SettingsAhead
     // The header of each SBR element (by the slot of its first channel stream) as the last unit that stated it did.
     private readonly Dictionary<int, int[]> _headers = [];
     private readonly List<DecodeFeed.Held> _units = [];
-    private int _values;
+    private readonly List<byte[]?> _records = [];
+    private int _bytes;
     private bool _isUsac;
 
     // Units handed over since the wait began, the last of them that did not read, and whether two of them have shown the configuration to be wrong.
@@ -30,7 +32,7 @@ internal sealed class SettingsAhead
 
     public bool IsWaiting { get; private set; }
 
-    public bool IsFull => _units.Count >= MaxUnits || _values >= MaxValues;
+    public bool IsFull => _units.Count >= MaxUnits || _bytes >= MaxBytes;
 
     // A unit was lost before the next one: what states the settings next is compared, where there is something that a lost unit could have changed.
     public void Lose(DecodeConfig config)
@@ -52,9 +54,12 @@ internal sealed class SettingsAhead
         return _isDoubted;
     }
 
-    // A unit that waits keeps no bytes: the decoder takes what it decodes from the values, and needs of the bytes only where they lie.
-    public void Hold(DecodeFeed.Held unit)
+    // A unit that waits keeps no bytes: the decoder takes what it decodes from the values, and needs of the bytes only where they lie. record: the unit's values.
+    public void Hold(DecodeFeed.Held unit, ReadOnlySpan<int> record)
     {
+        byte[]? packed = record.IsEmpty ? null : RecordPacking.Pack(record);
+        _records.Add(packed);
+        _bytes += packed?.Length ?? 0;
         MappedBytes frame = unit.Frame;
         _units.Add(unit with
         {
@@ -62,15 +67,15 @@ internal sealed class SettingsAhead
             FailsChecksum = unit.FailsChecksum || frame.FailsChecksum,
             ReleasedBytes = frame.Length,
         });
-        _values += unit.Record?.Length ?? 0;
     }
 
-    // The units that waited, in their order. ends: the wait is over, and what counted the units that did not read starts again.
-    public DecodeFeed.Held[] Take(bool ends)
+    // The units that waited, in their order, and each one's packed values. ends: the wait is over, and what counted the units that did not read starts again.
+    public (DecodeFeed.Held Unit, byte[]? Record)[] Take(bool ends)
     {
-        DecodeFeed.Held[] units = [.. _units];
+        (DecodeFeed.Held, byte[]?)[] units = [.. _units.Zip(_records)];
         _units.Clear();
-        _values = 0;
+        _records.Clear();
+        _bytes = 0;
         if (ends)
         {
             IsWaiting = false;

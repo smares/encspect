@@ -55,10 +55,26 @@ public class AacSettingsChangeTests
     {
         var ahead = new SettingsAhead();
 
-        ahead.Hold(new DecodeFeed.Held(new MappedBytes(new byte[4_000_000], 100), "Access Unit", null, 0, false, false, false, null));
-        DecodeFeed.Held held = Assert.Single(ahead.Take(true));
+        ahead.Hold(new DecodeFeed.Held(new MappedBytes(new byte[4_000_000], 100), "Access Unit", null, 0, false, false, false, null), []);
+        DecodeFeed.Held held = Assert.Single(ahead.Take(true)).Unit;
 
         Assert.Equal((0, 4_000_000, 100L, 4_000_100L), (held.Frame.Length, held.ReleasedBytes, held.Frame.FileStart, held.Frame.FileEnd));
+    }
+
+    // 5.1 and 7.1 have up to 12 slots of values a unit: the wait takes as many of their units as of stereo's.
+    [Fact]
+    public void UnitsOfManyChannelsWaitAsLongAsUnitsOfTwo()
+    {
+        var ahead = new SettingsAhead();
+        int[] record = [.. Enumerable.Range(0, 12 * BlockRecord.Stride).Select(i => i % 3 == 0 ? (i % 17) - 8 : 0)];
+        var unit = new DecodeFeed.Held(new MappedBytes(new byte[1], 0), "Access Unit", null, 0, false, false, false, null);
+        for (int i = 0; i < SettingsAhead.MaxUnits - 1; i++)
+        {
+            ahead.Hold(unit, record);
+        }
+
+        Assert.False(ahead.IsFull);
+        Assert.Equal(record, RecordPacking.Unpack(ahead.Take(true)[0].Record!));
     }
 
     private static byte[] Read(string name) => File.ReadAllBytes(Path.Combine(Fixtures.FixtureDirectory, "aac", name));
