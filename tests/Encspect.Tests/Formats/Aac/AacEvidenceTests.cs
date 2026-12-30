@@ -166,6 +166,14 @@ public class AacEvidenceTests
 // (BlockLog.Skip, which the parser calls where it hands the decoder such a block as lost) among them.
 public class AacEvidenceBoundTests
 {
+    [Fact]
+    public void ARefusalOfAnotherObjectTypeNamesWhatIsDecoded()
+    {
+        var config = new AacConfig { ObjectType = 3, CoreSampleRate = 44100, ChannelConfiguration = 2, CoreFrameLength = 1024 };
+
+        Assert.Equal("Only AAC Main, LC and LTP, ER AAC LC, LTP, LD and ELD, and xHE-AAC are decoded", BlockLog.Refusal(config));
+    }
+
     private static BlockLog Log() => new(new StreamSetup(new AacConfig { ObjectType = 2, CoreSampleRate = 44100, ChannelConfiguration = 2, CoreFrameLength = 1024 }), new FindingCollector());
 
     private static readonly BlockResult Block = new(true, 8, 0, true, false, null, true);

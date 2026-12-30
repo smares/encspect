@@ -31,7 +31,7 @@ internal sealed class BlockLog
     public DecodeFeed? Feed { get; set; }
 
     // Whether a stream of this configuration is decoded: AAC Main with frames of 1,024 samples, LC and LTP with 1,024 or 960, with SBR and PS where the stream has them (downsampled SBR included), and the error
-    // resilient ER AAC LC and LTP (1,024 or 960 samples) and LD (512 or 480) at epConfig 0 without SBR (docs/design/aac-main-ltp-er.md, "What waits").
+    // resilient ER AAC LC and LTP (1,024 or 960 samples) and LD (512 or 480) at epConfig 0 without SBR (docs/design/aac-main-ltp-er.md, "What waits"), ER AAC ELD at epConfig 0 with its own low delay SBR, and xHE-AAC (UsacRefusal).
     public static bool CanDecode(AacConfig config) => Refusal(config) is null;
 
     // Why a stream is not decoded, or null where it is.
@@ -57,7 +57,7 @@ internal sealed class BlockLog
             case 42:
                 return UsacRefusal(config);
             default:
-                return "Only AAC Main, LC and LTP with frames of 1,024 samples are decoded";
+                return "Only AAC Main, LC and LTP, ER AAC LC, LTP, LD and ELD, and xHE-AAC are decoded";
         }
     }
 
