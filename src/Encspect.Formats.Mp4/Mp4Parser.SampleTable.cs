@@ -623,12 +623,20 @@ public sealed partial class Mp4Parser
         uint count = f.Count32(node, "Entries", Explain.GroupDescriptionEntries);
         node.Value = $"{grouping} ({GroupingName(grouping)})";
         CheckGroupPlacement(state, node);
-        if (version == 3 && grouping is not ("roll" or "prol" or "seig") && state.ParentType is "stbl" or "traf")
+        if (version == 3 && grouping is not ("roll" or "prol" or "seig") && state.ParentType is "stbl" or "traf" && IsOfAudioTrack(state))
         {
-            // 8.9.3.1: a description of version 3 is essential, and a reader must not process a track with an essential one it does not know.
+            // 8.9.3.1: a description of version 3 is essential, and a reader must not process a track with an essential one it does not apply.
             state.Findings.Add(Severity.Info, "mp4.essential-sample-group", node, times => times == 1
-                ? $"The sgpd box at 0x{node.Offset:X} marks its {grouping} sample group essential and Encspect does not know it: ISO/IEC 14496-12 8.9.3.1 tells a reader to leave such a track alone. Encspect analyzes it."
-                : $"{Counts.Number(times)} sgpd boxes mark sample groups essential that Encspect does not know, first the {grouping} one at 0x{node.Offset:X}: ISO/IEC 14496-12 8.9.3.1 tells a reader to leave such a track alone. Encspect analyzes it.");
+                ? $"The sgpd box at 0x{node.Offset:X} marks its {grouping} sample group essential, and Encspect does not apply that grouping: ISO/IEC 14496-12 8.9.3.1 tells a reader that does not to leave the track alone. Encspect analyzes it."
+                : $"{Counts.Number(times)} sgpd boxes mark sample groups essential that Encspect does not apply, first the {grouping} one at 0x{node.Offset:X}: ISO/IEC 14496-12 8.9.3.1 tells a reader that does not to leave the track alone. Encspect analyzes it.");
+        }
+
+        // seig descriptions of a later version are not read; the other groupings are read with the layout of version 2.
+        if (version > 3 && grouping != "seig")
+        {
+            state.Findings.Add(Severity.Info, "mp4.sgpd-version", node, times => times == 1
+                ? $"The sgpd box at 0x{node.Offset:X} has version {version}, which ISO/IEC 14496-12 does not define; it is read as version 2."
+                : $"{Counts.Number(times)} sgpd boxes have versions that ISO/IEC 14496-12 does not define, first at 0x{node.Offset:X}; they are read as version 2.");
         }
 
         bool isSeig = grouping == "seig";
@@ -730,6 +738,10 @@ public sealed partial class Mp4Parser
         f.Skip(size);
         return true;
     }
+
+    // Whether the sample table or track fragment that is open belongs to an audio track.
+    private static bool IsOfAudioTrack(State state) =>
+        (state.ParentType == "traf" ? state.Fragment is { } fragment ? state.TracksById.GetValueOrDefault(fragment.TrackId) : null : state.Track)?.Handler == "soun";
 
     // Sample group boxes belong in the sample table or a track fragment (ISO/IEC 14496-12 8.9.2 and 8.9.3 place them there); elsewhere they are shown and reported.
     private static void CheckGroupPlacement(State state, Node node)

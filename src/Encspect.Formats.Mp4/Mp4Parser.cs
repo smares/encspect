@@ -665,7 +665,7 @@ public sealed partial class Mp4Parser : IFormatParser
 
         bool outerMediaInformation = state.IsInMediaInformation;
         state.IsInMediaInformation |= header.Type == "minf";
-        if (header.Type == "schi" && state.InSinf && state.CurrentEntry is { Protection: { } withData })
+        if (header.Type == "schi" && state.InSinf && state.CurrentEntry?.Protection?.Boxes is [.., { } withData])
         {
             withData.HasSchemeInformation = true;
         }
@@ -677,6 +677,7 @@ public sealed partial class Mp4Parser : IFormatParser
             {
                 state.InSinf = true;
                 protectedEntry.Protection ??= new EntryProtection(node);
+                protectedEntry.Protection.Boxes.Add(new SchemeBoxes(node));
             }
             else
             {
@@ -839,11 +840,16 @@ public sealed partial class Mp4Parser : IFormatParser
         {
             state.Findings.AddNow(Severity.Info, "mp4.moov-compressed", "The movie is in a compressed movie box (!mov, ISO/IEC 14496-12 8.16.6), which Encspect does not decompress, so its tracks and sample tables are not read.", compressed);
         }
-        else if (state.Moov is null)
+        else if (state.Moov is not null && state.CompressedMovie is { } second)
+        {
+            state.Findings.AddNow(Severity.Warning, "mp4.moov-and-compressed", "The file has both a moov box and a compressed movie box (!mov), where ISO/IEC 14496-12 8.16.6.1 allows only one; the moov box is read.", second);
+        }
+
+        if (state.Moov is null && state.CompressedMovie is null)
         {
             state.Findings.AddNow(Severity.Warning, "mp4.moov-missing", "The file has no moov box, so it has no tracks and no sample tables.", file);
         }
-        else if (state.FirstMdat is { } mdat && mdat < state.Moov && state.Fragments == 0)
+        else if (state.Moov is not null && state.FirstMdat is { } mdat && mdat < state.Moov && state.Fragments == 0)
         {
             state.Findings.AddNow(Severity.Info, "mp4.moov-after-mdat",
                 "The moov box follows the mdat box, so a player must read to the end of the file before it can play it (not optimized for streaming, no fast start).", state.MoovNode!);

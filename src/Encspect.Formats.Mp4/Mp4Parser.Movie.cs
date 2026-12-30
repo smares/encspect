@@ -69,6 +69,12 @@ public sealed partial class Mp4Parser
                 {
                     state.CompressedMovie ??= node;
                 }
+                else if (header.Type == "!mof" && depth == 0)
+                {
+                    state.Findings.Add(Severity.Info, "mp4.fragment-compressed", node, times => times == 1
+                        ? $"The movie fragment at 0x{node.Offset:X} is compressed (!mof, ISO/IEC 14496-12 8.16.7), which Encspect does not decompress, so its samples are not read."
+                        : $"{Counts.Number(times)} movie fragments are compressed (!mof, ISO/IEC 14496-12 8.16.7), first at 0x{node.Offset:X}; Encspect does not decompress them, so their samples are not read.");
+                }
 
                 if (f.Remaining > 0)
                 {
@@ -435,6 +441,13 @@ public sealed partial class Mp4Parser
         FullBox(node, f);
         uint rate = f.U32(node, "Sampling Rate", Explain.SamplingRate, unit: "Hz");
         node.Value = NodeValue.Integer(rate, "Hz");
+        if (rate == 0)
+        {
+            state.Findings.Add(Severity.Warning, "mp4.sampling-rate-zero", node, times => times == 1
+                ? $"The srat box at 0x{node.Offset:X} states a sampling rate of 0 Hz, so the sample entry's own rate is used."
+                : $"{Counts.Number(times)} srat boxes state a sampling rate of 0 Hz, first at 0x{node.Offset:X}; the sample entries' own rates are used.");
+        }
+
         if (state.CurrentEntry is { } entry && rate > 0)
         {
             entry.SampleRate = rate;

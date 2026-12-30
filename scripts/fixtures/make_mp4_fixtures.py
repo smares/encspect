@@ -2127,11 +2127,63 @@ def compressed_movie():
     samples = units("stereo", 20)
     track = Track(1, samples, 44100, 2, aac_entry(lc, 44100, 2))
     moov = box("moov", b"", mvhd(1000, 20 * 1024 * 1000 // 44100), track.trak([0, 0], 1000))
-    packed = zlib.compress(write([moov])[0][8:], 9)
+    deflate = zlib.compressobj(9, zlib.DEFLATED, -15)
+    packed = deflate.compress(write([moov])[0][8:]) + deflate.flush()
     data, records = write([ftyp(b"cmfc", 0, (b"cmfc", b"iso6")), box("otyp", b"", ftyp()), box("!mov", packed), box("mdat", b"".join(samples))])
     return [("movie-compressed", data, {
         "description": "A movie in a compressed movie box (!mov), after an otyp box holding the original file's ftyp box: the movie is not decompressed, so no track is read.", "length": len(data), "format": "MP4",
         "boxes": boxes_of(records, len(data)), "streams": [], "units": [], "fields": {}, "findings": [["mp4.moov-compressed", "compressed movie box"]], "crosscheck": SKIP_ALL})]
+
+
+def review_cases():
+    """Further cases of ISO/IEC 14496-12: compressed fragments, a compressed and a plain movie together, saio of a later version and odd values."""
+    lc = asc(2, 44100, 2, sbr=False, signaling="backward")
+    samples = units("stereo", 20)
+    stream_row = [stream("AAC LC", 44100, 2, "Stereo", 20 * 1024, vbr=True)]
+    out = []
+
+    def one(name, description, findings, data, records, offsets, streams=stream_row, rows=None, fields=None):
+        out.append((name, data, {
+            "description": description, "length": len(data), "format": "MP4", "boxes": boxes_of(records, len(data)), "streams": streams,
+            "units": unit_list(offsets[0], samples, 10) if rows is None else rows, "fields": fields or {}, "findings": [list(f) for f in findings], "crosscheck": SKIP_ALL}))
+
+    def built(**options):
+        return movie([Track(1, samples, 44100, 2, aac_entry(lc, 44100, 2), **options)])
+
+    deflate = zlib.compressobj(9, zlib.DEFLATED, -15)
+    packed = deflate.compress(box("mfhd", bytes(8)).write(0, [], [])) + deflate.flush()
+    stbl = box("stbl", b"", stsd(aac_entry(lc, 44100, 2)), stts([]), stsc([]), stsz([]), stco([]))
+    trak = box("trak", b"", tkhd(1, 0), box("mdia", b"", mdhd(44100, 0), hdlr(b"soun"), box("minf", b"", fullbox("smhd", 0, 0, bytes(4)), dinf(), stbl)))
+    moov = box("moov", b"", mvhd(1000, 0), trak, box("mvex", b"", fullbox("trex", 0, 0, u32(1) + u32(1) + u32(1024) + u32(0) + u32(0))))
+    data, records = write([ftyp(b"cmfc", 0, (b"cmfc", b"iso6")), moov, box("!mof", packed), box("mdat", b"".join(samples)), box("!mof", packed), box("mdat", b"")])
+    one("fragments-compressed", "A plain movie whose two fragments are compressed movie fragment boxes (!mof), which are not decompressed: no samples are read, and the analyzer says why.",
+        [["mp4.fragment-compressed", "2 movie fragments"]], data, records, None, streams=[], rows=[])
+
+    data, records, offsets = built()
+    deflate = zlib.compressobj(9, zlib.DEFLATED, -15)
+    extra = box("!mov", deflate.compress(box("mvhd", bytes(100)).write(0, [], [])) + deflate.flush())
+    data, records, offsets = movie([Track(1, samples, 44100, 2, aac_entry(lc, 44100, 2))], after=[extra])
+    one("moov-and-compressed", "A moov box and a compressed movie box (!mov) in one file, which ISO/IEC 14496-12 8.16.6.1 does not allow: the moov box is read.", [["mp4.moov-and-compressed", "only one"]], data, records, offsets)
+
+    entry = aac_entry(lc, 44100, 2)
+    entry.payload = entry.payload[:6] + u16(5) + entry.payload[8:]
+    data, records, offsets = movie([Track(1, samples, 44100, 2, entry)])
+    one("data-reference-index", "A sample description naming data reference 5 of a dref box that holds one: its samples are read from this file.", [["mp4.data-reference-index", "names data reference 5"]], data, records, offsets)
+
+    data, records, offsets = built(extra=[fullbox("sgpd", 4, 0, b"roll" + u32(2) + u32(0) + u32(1) + struct.pack(">h", -1)), fullbox("sbgp", 0, 0, b"roll" + u32(1) + u32(20) + u32(1))])
+    one("sample-group-later-version", "An sgpd box of version 4, which ISO/IEC 14496-12 does not define, holding a roll group: it is read as version 2.", [["mp4.sgpd-version", "read as version 2"]], data, records, offsets)
+
+    entry = aac_entry(lc, 44100, 2, extra=[fullbox("srat", 0, 0, u32(0))])
+    data, records, offsets = movie([Track(1, samples, 44100, 2, entry)])
+    one("srat-zero", "A sample entry with an srat box that states a sampling rate of 0: the entry's own rate is used.", [["mp4.sampling-rate-zero", "0 Hz"]], data, records, offsets)
+
+    data, records, offsets = built(extra=[fullbox("saio", 2, 0, u32(2) + u64(0x11) + u64(0x22))])
+    one("saio-version-2", "A saio box of version 2: every version but 0 has offsets of 64 bits (ISO/IEC 14496-12 8.7.9.2).", [], data, records, offsets)
+
+    video = Track(1, samples, 44100, 2, aac_entry(lc, 44100, 2), extra=[fullbox("sgpd", 3, 0, b"rap " + u32(1) + u32(0) + u32(1) + u8(0)), fullbox("sbgp", 0, 0, b"rap " + u32(1) + u32(20) + u32(1))])
+    data, records, offsets = movie([video])
+    one("sample-group-essential-rap", "An sgpd box of version 3 for the random access point grouping, which the analyzer names and does not apply.", [["mp4.essential-sample-group", "does not apply"]], data, records, offsets)
+    return out
 
 
 def write_fixture(directory, name, data, manifest):
@@ -2147,7 +2199,7 @@ def write_fixture(directory, name, data, manifest):
 def main():
     import aac_block_fixtures
 
-    fixtures = he_aac_configs() + [xhe(), eld()] + xhe_layouts() + layout_variants() + channel_layouts() + gapless() + too_lavc() + metadata() + id32() + mp3_in_mp4() + opus_in_mp4() + opus_edit_list() + opus_too_lavf() + opus_version() + route_fixtures() + quicktime() + chapters() + fragmented() + mp4_pack_gaps() + structure() + mp3_gap() + corrupt() + trailing_tags() + loudness() + edition_2026() + data_references() + unknown_versions() + compressed_movie()
+    fixtures = he_aac_configs() + [xhe(), eld()] + xhe_layouts() + layout_variants() + channel_layouts() + gapless() + too_lavc() + metadata() + id32() + mp3_in_mp4() + opus_in_mp4() + opus_edit_list() + opus_too_lavf() + opus_version() + route_fixtures() + quicktime() + chapters() + fragmented() + mp4_pack_gaps() + structure() + mp3_gap() + corrupt() + trailing_tags() + loudness() + edition_2026() + data_references() + unknown_versions() + compressed_movie() + review_cases()
     for name, data, manifest in fixtures:
         write_fixture(MP4, name, data, manifest)
     for name, data, manifest in adts_fixtures():

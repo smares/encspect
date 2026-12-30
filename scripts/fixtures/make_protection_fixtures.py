@@ -696,6 +696,19 @@ def corrupt():
     variant("sinf-schm-no-schi", "A sinf box with frma and a schm box of the scheme itun but no schi box, one without the other.",
             mp4a(2, 44100, esds(0x40, LC, 0, 0), sinf(frma(b"mp4a"), schm(b"itun")), format=b"enca"), [["mp4.protected-entry-no-schi", "has a schm box and no schi box"], SAMPLES_ENCRYPTED],
             scheme="Protection scheme itun")
+    variant("sinf-split", "Two sinf boxes, one with schm and no schi box and one with schi and no schm box: ISO/IEC 14496-12 13.4.2.1 asks both of each box.",
+            mp4a(2, 44100, esds(0x40, LC, 0, 0), sinf(frma(b"mp4a"), schm(b"itun")), sinf(frma(b"mp4a"), schi(tenc())), format=b"enca"),
+            [["mp4.protected-entry-no-schi", "has a schm box and no schi box"], ["mp4.protected-entry-no-schm", "has no schm box"], SAMPLES_ENCRYPTED], scheme="Protection scheme itun")
+    # Every sample in another file, by two data references.
+    first_entry = base(*cenc_sinf())
+    other_entry = base(*cenc_sinf())
+    other_entry.payload = other_entry.payload[:6] + u16(2) + other_entry.payload[8:]
+    urls = [fullbox("url ", 0, 0, b"a.bin\0"), fullbox("url ", 0, 0, b"b.bin\0")]
+    track = Track(1, ciphertext(20), 44100, 2, first_entry, more_entries=[other_entry], stsc_box=stsc([(1, 10, 1), (2, 10, 2)]), data_entries=urls)
+    data, records, offsets = movie([track])
+    out.append(("cenc-samples-elsewhere", data, manifest("A cenc track whose two sample descriptions use data references to two other files: no sample is read, and both references and the encryption are named.",
+                data, records, [], [], {}, [["mp4.samples-elsewhere", "data reference 2"], SAMPLES_ENCRYPTED], crosscheck=dict(skip_all, encryption={"ffprobe": None, "mediainfo": "Encrypted"}))))
+
     variant("cenc-no-tenc", "A cenc sinf box without tenc: the track's default encryption is not stated, so its samples are taken as encrypted.",
             base(schm(b"cenc")), [["mp4.protected-entry-no-tenc", "has no tenc box"], SAMPLES_ENCRYPTED])
     variant("tenc-iv-size", "A tenc box with a per-sample IV size of 3 bytes, where 0, 8 and 16 are valid.", base(schm(b"cenc"), schi(tenc(iv_size=3))),

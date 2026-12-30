@@ -82,6 +82,10 @@ public sealed partial class Mp4Parser
         if (state.InSinf && state.CurrentEntry is { Protection: { } protection })
         {
             protection.SchemeType ??= type;
+            if (protection.Boxes is [.., { } box])
+            {
+                box.SchemeType ??= type;
+            }
             protection.SchemeTypes.Add(type);
             protection.SchemeNode ??= node;
         }
@@ -318,7 +322,7 @@ public sealed partial class Mp4Parser
 
         uint count = f.Count32(node, "Entries", Explain.SaioEntries);
         node.Value = NodeValue.Integer(count, "entries", "entry");
-        int width = ReadAsVersion0Or1(state, node, "saio", version) == 1 ? 8 : 4;
+        int width = version == 0 ? 4 : 8;  // 8.7.9.2: 32-bit offsets in version 0 only.
         long room = f.Remaining / width;
         if (count > room)
         {
@@ -453,26 +457,35 @@ public sealed partial class Mp4Parser
                 state.Findings.AddNow(Severity.Warning, "mp4.protected-entry-no-frma", $"The sinf box of the {entry.Format} sample entry at 0x{entry.Node.Offset:X} has no frma box, so the original format is not stated (ISO/IEC 14496-12 13.4.2).", protection.SinfNode ?? entry.Node);
             }
 
-            if (protection.SchemeType is null && !protection.HasSchemeInformation)
-            {
-                // 13.4.2.1 and 13.4.6.1: both may be absent where MPEG-4 Systems' own protection signaling is used.
-                state.Findings.AddNow(Severity.Info, "mp4.protected-entry-no-schm",
-                    $"The sinf box of the {entry.Format} sample entry at 0x{entry.Node.Offset:X} has no schm and no schi box, so the scheme is not stated; ISO/IEC 14496-12 13.4.2.1 allows this where MPEG-4 Systems' own protection signaling is used.", protection.SinfNode ?? entry.Node);
-            }
-            else if (protection.SchemeType is null)
-            {
-                state.Findings.AddNow(Severity.Warning, "mp4.protected-entry-no-schm", $"The sinf box of the {entry.Format} sample entry at 0x{entry.Node.Offset:X} has no schm box, so the scheme is not stated (ISO/IEC 14496-12 13.4.2).", protection.SinfNode ?? entry.Node);
-            }
-            else if (ProtectsByCommonEncryption(protection.SchemeType) && protection.Encryption is null)
+            CheckSchemeBoxes(state, entry, protection);
+            if (protection.SchemeType is { } scheme && ProtectsByCommonEncryption(scheme) && protection.Encryption is null)
             {
                 state.Findings.AddNow(Severity.Warning, "mp4.protected-entry-no-tenc",
-                    $"The {protection.SchemeType} scheme of the sample entry at 0x{entry.Node.Offset:X} has no tenc box, so its samples' default encryption is not stated (ISO/IEC 23001-7).", protection.SchemeNode ?? entry.Node);
+                    $"The {scheme} scheme of the sample entry at 0x{entry.Node.Offset:X} has no tenc box, so its samples' default encryption is not stated (ISO/IEC 23001-7).", protection.SchemeNode ?? entry.Node);
             }
-            else if (!ProtectsByCommonEncryption(protection.SchemeType) && !protection.HasSchemeInformation)
-            {
-                state.Findings.AddNow(Severity.Warning, "mp4.protected-entry-no-schi",
-                    $"The sinf box of the {entry.Format} sample entry at 0x{entry.Node.Offset:X} has a schm box and no schi box, so the scheme's data is missing (ISO/IEC 14496-12 13.4.2).", protection.SinfNode ?? entry.Node);
-            }
+        }
+    }
+
+    // schm and schi go together in each sinf box; each kind of fault is reported once for an entry, at the first box that has it.
+    private static void CheckSchemeBoxes(State state, SampleEntry entry, EntryProtection protection)
+    {
+        string sinf = $"The sinf box of the {entry.Format} sample entry at 0x{entry.Node.Offset:X}";
+        if (protection.Boxes.FirstOrDefault(b => b.SchemeType is null && !b.HasSchemeInformation) is { } neither)
+        {
+            // 13.4.2.1 and 13.4.6.1: both may be absent where MPEG-4 Systems' own protection signaling is used.
+            state.Findings.AddNow(Severity.Info, "mp4.protected-entry-no-schm",
+                $"{sinf} has no schm and no schi box, so the scheme is not stated; ISO/IEC 14496-12 13.4.2.1 allows this where MPEG-4 Systems' own protection signaling is used.", neither.SinfNode);
+        }
+
+        if (protection.Boxes.FirstOrDefault(b => b.SchemeType is null && b.HasSchemeInformation) is { } noScheme)
+        {
+            state.Findings.AddNow(Severity.Warning, "mp4.protected-entry-no-schm", $"{sinf} has no schm box, so the scheme is not stated (ISO/IEC 14496-12 13.4.2).", noScheme.SinfNode);
+        }
+
+        // Common Encryption's schi box holds tenc, so its absence is said as a missing tenc box.
+        if (protection.Boxes.FirstOrDefault(b => b.SchemeType is { } type && !ProtectsByCommonEncryption(type) && !b.HasSchemeInformation) is { } noData)
+        {
+            state.Findings.AddNow(Severity.Warning, "mp4.protected-entry-no-schi", $"{sinf} has a schm box and no schi box, so the scheme's data is missing (ISO/IEC 14496-12 13.4.2).", noData.SinfNode);
         }
     }
 

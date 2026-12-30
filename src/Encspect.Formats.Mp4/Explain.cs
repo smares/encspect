@@ -83,7 +83,7 @@ internal static class Explain
     public const string TrackId = "The number that identifies the track in this file, unique and never 0 (ISO/IEC 14496-12 8.3.2.3).";
     public const string TrackDuration = "The track's presented length in the movie's timescale: the sum of its edits (more where the edit list repeats), or the media's length where it has none; all ones means indefinite (ISO/IEC 14496-12 8.3.2.3).";
     public const string Layer = "The front-to-back order of video tracks; lower numbers are closer to the viewer (ISO/IEC 14496-12 8.3.2.3).";
-    public const string AlternateGroup = "Tracks with the same nonzero group are alternatives of which a player plays one, such as audio in different languages; 0 means the track is in no group (ISO/IEC 14496-12 8.3.2.3).";
+    public const string AlternateGroup = "Tracks with the same nonzero group are alternatives of which a player plays one, such as audio in different languages; 0 means nothing is stated about its relations to other tracks (ISO/IEC 14496-12 8.3.2.3).";
     public const string TrackVolume = "The track's relative audio volume, 1.0 for full volume and 0 for a track that is not audio (ISO/IEC 14496-12 8.3.2.3).";
     public const string Width = "The visual width of the track, 0 for audio (ISO/IEC 14496-12 8.3.2.3).";
     public const string Height = "The visual height of the track, 0 for audio (ISO/IEC 14496-12 8.3.2.3).";

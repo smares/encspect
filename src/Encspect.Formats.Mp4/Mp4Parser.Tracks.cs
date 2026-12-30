@@ -107,6 +107,15 @@ public sealed partial class Mp4Parser
         StreamProtection? protection = isProtected ? new StreamProtection { Scheme = SchemeOf(entry), IsEncrypted = isEncrypted, Systems = [.. state.Systems] } : null;
         for (int i = 0; i < track.Entries.Count; i++)
         {
+            int reference = track.Entries[i].DataReferenceIndex;
+            if (track.DataReferences is { } references && (reference < 1 || reference > references.Count))
+            {
+                Node described = track.Entries[i].Node;
+                state.Findings.Add(Severity.Warning, "mp4.data-reference-index", described, times => times == 1
+                    ? $"The sample description at 0x{described.Offset:X} names data reference {reference}, but the dref box holds {Counts.Number(references.Count)}; its samples are read from this file."
+                    : $"{Counts.Number(times)} sample descriptions name data references that their dref boxes do not hold, first the one at 0x{described.Offset:X}; their samples are read from this file.");
+            }
+
             if (PlaceOf(track, track.Entries[i]) != DataPlace.ThisFile)
             {
                 track.ElsewhereDescriptions.Add((uint)i + 1);
@@ -132,6 +141,12 @@ public sealed partial class Mp4Parser
 
         if (ranges.Count == 0)
         {
+            // Samples that are all elsewhere give no stream; that they are protected is still said.
+            if (protection is not null && (track.ElsewhereDescriptions.Count > 0 || track.ElsewhereFragmentSamples.Count > 0))
+            {
+                ProtectionNotice(state, track, label, entry, protection, hasStream: false);
+            }
+
             return;
         }
 
@@ -151,7 +166,7 @@ public sealed partial class Mp4Parser
         int streams = state.Context.Streams.Count;
         if (protection is not null)
         {
-            ProtectionNotice(state, track, label, entry, protection);
+            ProtectionNotice(state, track, label, entry, protection, hasStream: true);
         }
 
         if (protection is { IsEncrypted: true } || (protection is not null && codec is null))
@@ -493,12 +508,12 @@ public sealed partial class Mp4Parser
     }
 
     // A protected track tells the reader so: its ciphertext is not read, or the scheme covers samples that are in the clear.
-    private static void ProtectionNotice(State state, Track track, string label, SampleEntry entry, StreamProtection protection)
+    private static void ProtectionNotice(State state, Track track, string label, SampleEntry entry, StreamProtection protection, bool hasStream)
     {
         if (protection.IsEncrypted)
         {
             state.Findings.AddNow(Severity.Info, "mp4.samples-encrypted",
-                $"The samples of the audio {label} are encrypted ({InSentence(protection.Scheme)}), so their frames are not read; the stream is described by its sample entry and sample tables.", entry.Node);
+                $"The samples of the audio {label} are encrypted ({InSentence(protection.Scheme)}), so their frames are not read{(hasStream ? "; the stream is described by its sample entry and sample tables" : string.Empty)}.", entry.Node);
         }
         else
         {

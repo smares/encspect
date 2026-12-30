@@ -360,6 +360,15 @@ public sealed partial class Mp4Parser
     }
 
     // What a sinf box says: its node, the original format, the scheme and the track encryption defaults.
+    private sealed class SchemeBoxes(Node sinf)
+    {
+        public Node SinfNode => sinf;
+
+        public string? SchemeType { get; set; }
+
+        public bool HasSchemeInformation { get; set; }
+    }
+
     private sealed class EntryProtection(Node sinf)
     {
         public Node SinfNode => sinf;
@@ -370,8 +379,8 @@ public sealed partial class Mp4Parser
 
         public Node? SchemeNode { get; set; }
 
-        // Whether a sinf box of the entry holds a schi box.
-        public bool HasSchemeInformation { get; set; }
+        // What each sinf box of the entry holds of schm and schi, which 13.4.2.1 asks of each box by itself.
+        public List<SchemeBoxes> Boxes { get; } = [];
 
         public TrackEncryptionInfo? Encryption { get; set; }
 

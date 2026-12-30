@@ -10,13 +10,13 @@
       "name": "File",
       "value": "MP4",
       "offset": 0,
-      "length": 955,
+      "length": 949,
       "children": [
         {
           "name": "MP4",
           "value": "cmfc (other brand)",
           "offset": 0,
-          "length": 955,
+          "length": 949,
           "children": [
             {
               "name": "ftyp",
@@ -139,11 +139,11 @@
               "name": "!mov",
               "value": "Compressed Movie",
               "offset": 60,
-              "length": 304,
+              "length": 298,
               "children": [
                 {
                   "name": "Size",
-                  "value": 304,
+                  "value": 298,
                   "unit": "bytes",
                   "offset": 60,
                   "length": 4
@@ -156,37 +156,37 @@
                 },
                 {
                   "name": "Compressed Data",
-                  "value": 296,
+                  "value": 290,
                   "unit": "bytes",
                   "offset": 68,
-                  "length": 296
+                  "length": 290
                 }
               ]
             },
             {
               "name": "mdat",
               "value": "Media Data",
-              "offset": 364,
+              "offset": 358,
               "length": 591,
               "children": [
                 {
                   "name": "Size",
                   "value": 591,
                   "unit": "bytes",
-                  "offset": 364,
+                  "offset": 358,
                   "length": 4
                 },
                 {
                   "name": "Type",
                   "value": "mdat",
-                  "offset": 368,
+                  "offset": 362,
                   "length": 4
                 },
                 {
                   "name": "Data",
                   "value": 583,
                   "unit": "bytes",
-                  "offset": 372,
+                  "offset": 366,
                   "length": 583
                 }
               ]
@@ -202,7 +202,7 @@
         "code": "mp4.moov-compressed",
         "message": "The movie is in a compressed movie box (!mov, ISO/IEC 14496-12 8.16.6), which Encspect does not decompress, so its tracks and sample tables are not read.",
         "offset": 60,
-        "length": 304,
+        "length": 298,
         "path": [
           0,
           2
