@@ -224,7 +224,7 @@ public sealed partial class Mp4Parser
         if (bodyEnd > f.End)
         {
             state.Findings.AddNow(Severity.Warning, "mp4.descriptor-overruns",
-                $"The {name} at 0x{start:X} declares {Counts.Of(size, "byte", "bytes")}, {bodyEnd - f.End} more than its box holds.", parent);
+                $"The {name} at 0x{start:X} declares {Counts.Of(size, "byte", "bytes")}, {Counts.Number(bodyEnd - f.End)} more than its box holds.", parent);
             bodyEnd = f.End;
         }
 

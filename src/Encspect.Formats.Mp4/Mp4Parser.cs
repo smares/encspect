@@ -356,7 +356,7 @@ public sealed partial class Mp4Parser : IFormatParser
                 }
                 else
                 {
-                    state.Findings.AddNow(Severity.Warning, "mp4.box-overruns-parent", $"The {header.Type} box at 0x{position:X} declares {Counts.Of(header.Size, "byte", "bytes")}, {header.End - end} more than its parent {parent.Name} holds.", node);
+                    state.Findings.AddNow(Severity.Warning, "mp4.box-overruns-parent", $"The {header.Type} box at 0x{position:X} declares {Counts.Of(header.Size, "byte", "bytes")}, {Counts.Number(header.End - end)} more than its parent {parent.Name} holds.", node);
                 }
             }
 

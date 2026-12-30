@@ -146,7 +146,7 @@ internal sealed class BoxFields(ByteReader reader, long position, long end)
         ulong seconds = Take(bytes);
         string text = seconds == 0 ? "0 (not set)"
             : seconds < (ulong)(DateTime.MaxValue - Epoch).TotalSeconds
-                ? $"{Counts.Number(seconds)} ({Epoch.AddSeconds(seconds).ToString("yyyy-MM-dd HH:mm:ss", CultureInfo.InvariantCulture)} UTC)"
+                ? $"{seconds} ({Epoch.AddSeconds(seconds).ToString("yyyy-MM-dd HH:mm:ss", CultureInfo.InvariantCulture)} UTC)"
                 : $"{seconds} (beyond the year 9999)";
         parent.Add(new Node(name, start, bytes, text) { Description = description });
     }

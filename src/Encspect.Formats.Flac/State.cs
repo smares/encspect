@@ -528,7 +528,7 @@ internal sealed class State
             int previousSize = _previousBlockSize;
             int previousIndex = _previousNode;
             Findings.Add(Severity.Warning, "flac.block-size-out-of-range", () => Nodes.Frame(records, previousIndex), _ =>
-                $"A frame before the last has {Counts.Of(previousSize, "sample", "samples")}, fewer than the {minimum.MinBlockSize} STREAMINFO gives as the smallest block size; only the last frame may be shorter.");
+                $"A frame before the last has {Counts.Of(previousSize, "sample", "samples")}, fewer than the {Counts.Number(minimum.MinBlockSize)} STREAMINFO gives as the smallest block size; only the last frame may be shorter.");
         }
 
         _previousBlockSize = header.BlockSize;
@@ -740,7 +740,7 @@ internal sealed class State
         {
             int size = header.BlockSize;
             Findings.Add(Severity.Warning, "flac.block-size-out-of-range", () => Nodes.Frame(records, index), _ =>
-                $"The frame at 0x{offset:X} has {Counts.Of(size, "sample", "samples")}, more than the {info.MaxBlockSize} STREAMINFO gives as the largest block size.");
+                $"The frame at 0x{offset:X} has {Counts.Of(size, "sample", "samples")}, more than the {Counts.Number(info.MaxBlockSize)} STREAMINFO gives as the largest block size.");
         }
 
         if (!isCut && !IsStatedForPart && ((info.MaxFrameSize != 0 && length > info.MaxFrameSize) || (info.MinFrameSize != 0 && length < info.MinFrameSize)))

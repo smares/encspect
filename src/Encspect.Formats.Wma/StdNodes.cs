@@ -394,7 +394,7 @@ internal sealed class StdNodes(StdParameters parameters, StdStream stream)
             FieldKind.Exponents => layout.Field($"Exponents (channel {channel})", f.Start, f.End,
                 parameters.UsesScaleFactorExponents ? "scale factor codes" : "line spectral pairs",
                 parameters.UsesScaleFactorExponents ? StdText.ExponentsScaleFactors : StdText.ExponentsLineSpectralPairs, Topics.WmaExponents),
-            _ => layout.Field($"Coefficients (channel {channel})", f.Start, f.End, $"{Counts.Number(f.A)} non-zero, last at {f.B.ToString(System.Globalization.CultureInfo.InvariantCulture)}", StdText.Coefficients, null),
+            _ => layout.Field($"Coefficients (channel {channel})", f.Start, f.End, $"{Counts.Number(f.A)} non-zero, last at {Counts.Number(f.B)}", StdText.Coefficients, null),
         };
     }
 }
