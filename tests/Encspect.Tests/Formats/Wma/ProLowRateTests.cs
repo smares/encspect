@@ -151,7 +151,7 @@ public class ProLowRateTests
     [Fact]
     public void BitsLeftAfterAPartThatIsNotTheUpperBandAreRefused()
     {
-        (LowRateRefusal refusal, _) = Read(Header + "1" + "0000000" + "1", final: false);
+        (LowRateRefusal refusal, _) = Read(Header + "1" + "0000000" + "1", final: false, sends: true);
         Assert.NotEqual(LowRateRefusal.None, refusal);
     }
 
@@ -232,6 +232,37 @@ public class ProLowRateTests
         Report report = Decode(data, out _);
 
         Assert.Contains(report.Findings, f => f.Code == "decode.extended-header-not-decoded");
+    }
+
+    // The extension adds bands to coded lines: a subframe that sends none, and is not the last, which would state that no extension follows, has none.
+    [Fact]
+    public void ACodingExtensionOfASubframeThatSendsNothingIsRefused()
+    {
+        Assert.Equal(LowRateRefusal.Coding, Read(Header + "1", final: false, sends: false).Item1);
+    }
+
+    // Two bits of a subframe without an extended header, which the check of the header's parts never sees: its transform turned off, or the second channel sending in place of the first.
+    [Theory]
+    [InlineData("Channel Transform", 1)]
+    [InlineData("Coefficients Sent", 0)]
+    public void ASecondSignalInASubframeWithoutAnExtendedHeaderIsRefused(string field, int from)
+    {
+        byte[] data = File.ReadAllBytes(Path.Combine(Fixtures.FixtureDirectory, "asf", "external-windows-wma10pro-cbr-32k-iclicks.wma"));
+        List<Node> frames = [.. WmaStandardStreams.FindAll(Decode(data, out _).Root, "Frame")];
+        Node target = frames.Skip(12).SelectMany(f => WmaStandardStreams.FindAll(f, "Subframe").SkipLast(1))
+            .Where(s => s.Children.Any(c => c.Name == "Extended Header" && c.Value!.ToString() == "none"))
+            .SelectMany(s => s.Children)
+            .First(c => c.Name == field && c.Ranges is null && c.BitLength == (from == 1 ? 3 : 2));
+        for (int bit = from; bit < from + 2; bit++)
+        {
+            int at = target.BitOffset!.Value + bit;
+            data[target.Offset + (at / 8)] ^= (byte)(0x80 >> (at % 8));
+        }
+
+        Report report = Decode(data, out _);
+
+        Assert.Contains(report.Findings, f => f.Code == "decode.extended-header-not-decoded" && f.Message.Contains("second channel", StringComparison.Ordinal));
+        Assert.DoesNotContain(report.Findings, f => f.Code == "wma.frame-invalid");
     }
 
     private static (int First, int Size) Packets(byte[] data)

@@ -280,13 +280,27 @@ internal sealed class ProLowRateReader
 
         if (refusal != LowRateRefusal.None)
         {
-            Refusal = refusal;
-            Stereo.IsPresent = false;
-            HasUpper = false;
+            Fail(refusal);
             isCoded = false;
             coding.Count = 0;
-            Lose();
         }
+    }
+
+    // A second channel that sends, or a transform that is not the pair's in every band, in any subframe: one without an extended header too, which Read never sees.
+    public void RefuseSecondChannel()
+    {
+        if (_hasHeader && Refusal == LowRateRefusal.None)
+        {
+            Fail(LowRateRefusal.SecondChannel);
+        }
+    }
+
+    private void Fail(LowRateRefusal refusal)
+    {
+        Refusal = refusal;
+        Stereo.IsPresent = false;
+        HasUpper = false;
+        Lose();
     }
 
     private LowRateRefusal ReadParts(int length, bool first, bool final, bool sends, int ends, bool secondChannel, bool codingSeen,
@@ -314,6 +328,12 @@ internal sealed class ProLowRateReader
         if (secondChannel)
         {
             return LowRateRefusal.SecondChannel;
+        }
+
+        // The extension adds bands above a subframe's coded lines, so a subframe in which nothing is sent has none (only the last states whether it follows).
+        if (!final && !sends && bits.Position < _end)
+        {
+            return LowRateRefusal.Coding;
         }
 
         at = bits.Position;
