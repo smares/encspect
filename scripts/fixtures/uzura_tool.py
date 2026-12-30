@@ -21,7 +21,7 @@ CACHE = pathlib.Path(__file__).resolve().parents[2] / ".cache" / "encoders"
 
 ARCHIVE = "uzura3.zip"
 SHA256 = "22b4bf9aa77547d9c0af49a35ea0efb1c2dcd1dabc23c56e8d845dada9e616e3"
-ADDRESSES = ["https://www.rarewares.org/rrw/files/mpeg/uzura3.zip"]
+ADDRESSES = ["https://www.rarewares.org/rrw/files/mpeg/uzura3.zip", downloads.private(f"mirrors/tools/encoders/{ARCHIVE}")]
 BINARY_SHA256 = "e8a58ea11df48f814783ed9f2429e60131766cac869e8b7c004eaf573b79511c"
 BANNER = "UZURA3 (MP3 Encoder/FORTRAN90) Ver.0.4b"
 
@@ -45,10 +45,10 @@ def fetch():
 
 
 # Uzura1 (2002), the same author's Layer I encoder, from Rarewares' ReallyRareWares too. It prints no version. Its archive holds only uzura1.exe and no license text: what it writes is committed
-# as test files; the program is fetched here and not committed or passed on.
+# as test files; the program is fetched here and not committed.
 LAYER1_ARCHIVE = "uzura1.zip"
 LAYER1_SHA256 = "fca04fe2043b51febecba2c625bc42e89454029f31f1e48c6f9f2c74a0c8dfcf"
-LAYER1_ADDRESSES = ["https://www.rarewares.org/rrw/files/mpeg/uzura1.zip"]
+LAYER1_ADDRESSES = ["https://www.rarewares.org/rrw/files/mpeg/uzura1.zip", downloads.private(f"mirrors/tools/encoders/{LAYER1_ARCHIVE}")]
 LAYER1_BINARY_SHA256 = "b70d8b71389c0c4032fccb5e321a36f48dfb904d13544c4fa644702eddb8325f"
 
 

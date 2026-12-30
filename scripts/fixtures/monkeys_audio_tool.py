@@ -1,7 +1,7 @@
 """The Monkey's Audio source the fixtures and checks are built from: SDK 13.44 (MAC_1344_SDK.zip), pinned by SHA-256.
 
 - The archive is on monkeysaudio.com (Matthew T. Ashland's site), under the 3-clause BSD license of its License.txt. The
-  Internet Archive's Wayback Machine had no copy of this release yet when it was pinned, so the site is the only address;
+  Internet Archive's Wayback Machine had no copy of this release yet when it was pinned, so the fallback is the copy in the private repository;
   check_sources.py, which a scheduled workflow runs, says when it stops serving it.
   The source is not redistributed; its license allows it, and the parts of Encspect's decoder that follow it carry its notice
   (THIRD-PARTY-NOTICES.md).
@@ -33,13 +33,13 @@ import downloads
 
 NAME = "MAC_1344_SDK.zip"
 SHA256 = "0c5c16432552f30ba715de44358b43accdf99b1a81546cd467cd32410f9d954e"
-ADDRESSES = ["https://monkeysaudio.com/files/MAC_1344_SDK.zip"]
+ADDRESSES = ["https://monkeysaudio.com/files/MAC_1344_SDK.zip", downloads.private(f"mirrors/tools/encoders/{NAME}")]
 VERSION = "13.44"
 
 # The previous release, whose encoder does not code the seventh channel of a seven-channel file.
 NAME_1342 = "MAC_1342_SDK.zip"
 SHA256_1342 = "0a763b3592d13183bbd6c04b12eb637d364de16791602733a897b72df8e87326"
-ADDRESSES_1342 = ["https://monkeysaudio.com/files/MAC_1342_SDK.zip"]
+ADDRESSES_1342 = ["https://monkeysaudio.com/files/MAC_1342_SDK.zip", downloads.private(f"mirrors/tools/encoders/{NAME_1342}")]
 VERSION_1342 = "13.42"
 
 

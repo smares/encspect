@@ -34,7 +34,7 @@ CACHE = pathlib.Path(__file__).resolve().parents[2] / ".cache" / "encoders"
 PREFIX = pathlib.Path(tempfile.gettempdir()) / "encspect-wine-acm"
 BASE = "https://www.rarewares.org/rrw/files/"
 
-ACMENC = ("acmenc-0.6.zip", "4c0b172f61ec97912b9854f108bf6273acd02c62b023731a95013bccb04baea5", BASE + "others/acmenc-0.6.zip")
+ACMENC = ("acmenc-0.6.zip", "4c0b172f61ec97912b9854f108bf6273acd02c62b023731a95013bccb04baea5", [BASE + "others/acmenc-0.6.zip", downloads.private("mirrors/tools/encoders/acmenc-0.6.zip")])
 ACMENC_FILES = {"acmenc.exe": "d30a6e329a69148d8ae52a9a04b950375b532ff9e640528bc892e7bdc5407d7b",
                 "libsndfile.dll": "08f9841e969d6c2451e94b9f6af7172765a643a5c84d4ed444ecd122db9cf205",
                 "id3lib.dll": "3c16f05c4fb3a4fb6ac98ee70edcd5f6d790827b43641bdbdfec52aaca2291af",
@@ -43,15 +43,15 @@ ACMENC_FILES = {"acmenc.exe": "d30a6e329a69148d8ae52a9a04b950375b532ff9e640528bc
 # Version -> installer, its SHA-256, the codec inside it, that file's SHA-256, the codec's long name and its "Version" in -ld.
 CODECS = {
     "1.9": dict(archive="l3codeca.exe", sha256="62d6075b863d957b0d0af8df579d70331e132cef23562bf7d725b32d40e39eac",
-                address=BASE + "fhg/l3codeca.exe", member="l3codeca.acm",
+                addresses=[BASE + "fhg/l3codeca.exe", downloads.private("mirrors/tools/encoders/l3codeca.exe")], member="l3codeca.acm",
                 member_sha256="ffcd2b9e6401d2614830999ea24eda2c48f8bf4fd3b2f9ad95eba89513080fe3",
                 name="Fraunhofer IIS MPEG Layer-3 Codec (advanced)", version="1.9.306"),
     "3.3": dict(archive="l3codecp-3.3.exe", sha256="a0b0117f9012627e07ab309fb9c4997b2b640081841aa565692c03ded54a542e",
-                address=BASE + "fhg/l3codecp-3.3.exe", member="L3CODECP.ACM",
+                addresses=[BASE + "fhg/l3codecp-3.3.exe", downloads.private("mirrors/tools/encoders/l3codecp-3.3.exe")], member="L3CODECP.ACM",
                 member_sha256="0805dc6c6f23dbf407454d8e8822077d97e25d558f898a62bf0528cceaf95162",
                 name="Fraunhofer IIS MPEG Layer-3 Codec (professional)", version="3.3.44"),
     "3.4": dict(archive="l3codecp-3.4.exe", sha256="766ba3b215429c620c59238576ef320589d71bf91be6003b43b8142036f80462",
-                address=BASE + "fhg/l3codecp-3.4.exe", member="l3codecp.acm",
+                addresses=[BASE + "fhg/l3codecp-3.4.exe", downloads.private("mirrors/tools/encoders/l3codecp-3.4.exe")], member="l3codecp.acm",
                 member_sha256="d36c439ebf1801c060a7dec668dbcac35091a83c8334462f55b0e2c419c6f4ce",
                 name="Fraunhofer IIS MPEG Layer-3 Codec (professional)", version="3.4.0"),
 }
@@ -82,15 +82,15 @@ def fetch(versions):
     if directory.exists():
         shutil.rmtree(directory)
     directory.mkdir()
-    name, digest, address = ACMENC
-    downloads.fetch([address], digest, CACHE / name)
+    name, digest, addresses = ACMENC
+    downloads.fetch(addresses, digest, CACHE / name)
     with zipfile.ZipFile(io.BytesIO((CACHE / name).read_bytes())) as files:
         for member, member_digest in ACMENC_FILES.items():
             (directory / member).write_bytes(checked(files.read(member), member_digest, member))
     for version in versions:
         codec = CODECS[version]
         installer = CACHE / codec["archive"]
-        downloads.fetch([codec["address"]], codec["sha256"], installer)
+        downloads.fetch(codec["addresses"], codec["sha256"], installer)
         with tempfile.TemporaryDirectory() as temp:
             subprocess.run(["7z", "x", "-y", f"-o{temp}", str(installer), codec["member"]], check=True, capture_output=True)
             (directory / f"fhg{version}.acm").write_bytes(checked((pathlib.Path(temp) / codec["member"]).read_bytes(), codec["member_sha256"], codec["member"]))

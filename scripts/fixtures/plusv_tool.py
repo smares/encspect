@@ -32,6 +32,7 @@ import plusv_blocks
 import plusv_manifest
 
 URL = "https://www.rarewares.org/rrw/files/mpeg/plusv110-win32bin.zip"
+ADDRESSES = [URL, downloads.private("mirrors/tools/encoders/plusv110-win32bin.zip")]
 SHA256 = "61beb2e65d4a594320ee0fc7d6920d9426bfb2d02d6349c9f7586b2480e09b83"
 PROGRAMS = ("plusv.exe", "lamepv.exe", "deinterleave.exe", "lame.exe")
 WINE_PREFIX = pathlib.Path(tempfile.gettempdir()) / "encspect-wine"
@@ -45,7 +46,7 @@ def fetch():
     directory = pathlib.Path(tempfile.mkdtemp(prefix="plusv-"))
     atexit.register(shutil.rmtree, directory, ignore_errors=True)
     archive = directory / "plusv.zip"
-    downloads.fetch([URL], SHA256, archive)
+    downloads.fetch(ADDRESSES, SHA256, archive)
     with zipfile.ZipFile(io.BytesIO(archive.read_bytes())) as packed:
         for name in PROGRAMS:
             (directory / name).write_bytes(packed.read(name))
