@@ -132,6 +132,21 @@ public class WmaStandardRuleTests
         Assert.DoesNotContain("the frame is counted in the samples", finding.Message, StringComparison.Ordinal);
     }
 
+    // A damaged stream of which one frame is read and one is lost: the frames' count, 512, holds the lost one already, and is under an eighth of the 8,000 samples the
+    // container states. Adding the lost samples once more would hide that.
+    [Fact]
+    public void TheCodingCheckCountsALostFrameOnce()
+    {
+        byte[] invalid = Enumerable.Repeat((byte)0xFF, 400).ToArray();
+        invalid[0] = 0x11;
+
+        (WmaStandardStreams.Result run, _) = Run(Superframe(0, 3, Frames(P, 3)), invalid, new byte[400]);
+
+        StreamInfo stream = Assert.Single(run.Streams);
+        Assert.Equal((512L, 512L), (stream.Samples, stream.LostSamples));
+        Assert.Contains(run.Findings, f => f.Code == "wma.coding-mismatch");
+    }
+
     // The superframe states three frames, begun in it; the third is whole in it. The valid frames are two (the analyzer defers the third),
     // and the rule counts three: (3 - 2) * 512.
     [Fact]

@@ -249,6 +249,33 @@ internal sealed class WmaStream(List<byte[]> objects, AudioFormat format, byte[]
         return AsfBuilder.Assemble(properties, 23 + Format.BlockAlign, packets);
     }
 
+    // The first frame whose start is the only one in its packet, behind the end of the frame before, and which goes on into the next packet (in the packing of
+    // WithFrameDroppedByACountOfZero).
+    public int FirstFrameBegunBehindTheCrossingOne()
+    {
+        int width = CountWidth;
+        int size = (Format.BlockAlign * 8) - 6 - width;
+        List<List<bool>> frames = Frames();
+        int at = 0;
+        for (int i = 0; i < frames.Count; i++)
+        {
+            if (size - (at % size) <= width)
+            {
+                at += size - (at % size);
+            }
+
+            int before = at - (at % size);
+            if (i > 0 && at % size > 0 && at - frames[i - 1].Count < before && (at % size) + frames[i].Count > size)
+            {
+                return i;
+            }
+
+            at += frames[i].Count;
+        }
+
+        throw new InvalidOperationException("No frame begins behind a crossing one and goes on.");
+    }
+
     public CodecContext RunPro() => Run(new WmaProParser());
 
     public CodecContext RunLossless() => Run(new WmaLosslessParser());

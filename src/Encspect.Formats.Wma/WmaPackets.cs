@@ -722,6 +722,7 @@ internal sealed class WmaPacketReader
         }
 
         int read = 0;
+        bool isAnyRead = false;
         while (!isError)
         {
             if (++read % 1024 == 0)
@@ -751,6 +752,7 @@ internal sealed class WmaPacketReader
 
             FrameOutcome result = ReadOne(bits, position, position + declared, declared, [new FramePart(packet, position, declared)]);
             position += declared;
+            isAnyRead = true;
             if (!result.IsValid)
             {
                 isError = true;
@@ -768,6 +770,14 @@ internal sealed class WmaPacketReader
         }
 
         int tail = Math.Max(0, end - position);
+        // Where no frame of this packet was read, no trailer bit says whether the bits left are one: the crossing frame's decides nothing (wma-pro-format.md,
+        // "Frames in packets"). A length prefix past the packet's end does, and so does any bit set where the prefix itself crosses.
+        if (!isError && !isAnyRead && tail > 0)
+        {
+            bits.Position = position;
+            isTrailerOne = tail > p.CountWidth ? (int)bits.Peek(p.CountWidth) > tail : !IsZeroFrom(bits, position, end);
+        }
+
         ref PacketRecord own = ref Record(packet);
         own.TailStart = position;
         own.TailBits = tail;

@@ -79,6 +79,20 @@ public class ProLowRateDamageTests
         Assert.True(tried > 2, $"{tried} frames cross a packet's end");
     }
 
+    // A frame that begins right behind the end of the frame before and goes on past its packet: no frame of that packet is read, whose trailer bit would announce it (the crossing
+    // frame's decides nothing). A count of 0 in the next packet drops it, and it is counted and reported.
+    [Fact]
+    public void AFrameThatBeginsBehindTheCrossingFrameAndIsDroppedIsCountedAndReported()
+    {
+        WmaStream stream = WmaStream.LoadPro("asf/external-windows-wma10pro-cbr-32k-vdrums.wma");
+        WmaStream damaged = stream.WithFrameDroppedByACountOfZero(stream.FirstFrameBegunBehindTheCrossingOne())!;
+
+        Report report = Analyzer.CreateDefault().Analyze("damaged.wma", new MemoryStream(damaged.ToAsf()));
+
+        Assert.Contains(report.Findings, f => f.Code == "wma.frame-dropped");
+        Assert.Equal(2048, Assert.Single(report.Streams).LostSamples);
+    }
+
     private static void Check(Dictionary<long, (float L, float R)> whole, byte[] data, string what)
     {
         (Dictionary<long, (float L, float R)> written, List<(long First, long Length)> held) = Decode(data);

@@ -112,7 +112,7 @@ public sealed class WmaStandardParser : ICodecParser
             }
         }
 
-        fit.Check(findings, parent, configuration, parameters.SampleRate, samples + stream.LostSamples, stream.Skipped > 0);
+        fit.Check(findings, parent, configuration, parameters.SampleRate, samples, stream.Skipped > 0);
         IReadOnlyList<Series> series = statistics is not null ? StdReport.Series(parameters, stream, statistics, context.CancellationToken) : [];
         context.AddStream(new StreamInfo
         {
