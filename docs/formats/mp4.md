@@ -101,6 +101,7 @@ The work and the memory the analysis takes are bounded by the file, not by what 
 - a `mvhd`, `tkhd`, `mdhd`, `elst` or `saio` box of a version ISO/IEC 14496-12 does not define (4.2.2), which is read as version 0 (`mp4.box-version-unknown`, information);
 - a movie in a compressed `!mov` box (`mp4.moov-compressed`, information; ISO/IEC 14496-12 8.16.6);
 - a `url ` data reference with neither the same-file flag nor a location (8.7.2.3), which is read as this file (`mp4.data-reference-no-location`);
+- a `tkhd` duration of all ones outside the two cases of 8.3.2.3 (a repeated edit list; no edit list and an `mdhd` duration of all ones; `mp4.tkhd-duration-indefinite`, information);
 - required boxes missing or present twice, and a box of variable size before ftyp (`mp4.ftyp-not-first`, ISO/IEC 14496-12 5.2.1 and 7.3.4; QuickTime's 20-byte `pnot` may precede it);
 - an essential sample group of a type Encspect does not know (`mp4.essential-sample-group`);
 - edit lists with empty edits, more than one media edit, a rate other than 1, a media time below -1 or media past its end (an edit's duration counts at its media rate, and a rate of 0 uses up no media; of a fragmented file, past the larger of the sum of its mdhd duration and the durations its track runs state, with `trex` and `tfhd` defaults, and the end of its fragments' timeline, each fragment's `tfdt` plus its runs' durations, since mdhd holds the media before the fragments, often 0; a fragment with two `tfhd` boxes adds nothing);

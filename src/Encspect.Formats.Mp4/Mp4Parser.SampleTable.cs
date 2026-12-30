@@ -392,23 +392,31 @@ public sealed partial class Mp4Parser
     }
 
     // 8.6.1.3: offsets from decoding to composition time, unsigned in version 0, signed in 1.
-    private static void CompositionOffsets(Node node, BoxFields f)
+    private static void CompositionOffsets(State state, Node node, BoxFields f)
     {
         int version = FullBox(node, f).Version;
         uint count = f.Count32(node, "Entries", Explain.CompositionEntries);
         long start = f.Position;
-        for (uint i = 0; i < count && f.Remaining >= 8 && i < MaxListedEntries; i++)
+        var entries = new List<(uint Count, long Offset)>();
+        ReadEntries(state, node, f, (uint)Math.Min(count, f.Remaining / 8), 8, "entries", (b, i, at) =>
         {
-            long at = f.Position;
-            uint samples = (uint)f.Take(4);
-            uint offset = (uint)f.Take(4);
-            var entry = new Node("Entry", at, 8, $"{Counts.Number(samples)} × {Counts.Number(version == 1 ? (int)offset : (long)offset)}") { Description = Explain.CompositionEntry };
-            entry.Add(new Node("Sample Count", at, 4, NodeValue.Count(samples)) { Description = Explain.CompositionRunCount });
-            entry.Add(new Node("Sample Offset", at + 4, 4, NodeValue.Integer(version == 1 ? (int)offset : offset)) { Description = Explain.CompositionOffset });
-            node.Add(entry);
+            uint samples = BigEndian32(b);
+            uint raw = BigEndian32(b[4..]);
+            long offset = version == 1 ? (int)raw : raw;
+            entries.Add((samples, offset));
+            if (i < MaxListedEntries)
+            {
+                var entry = new Node("Entry", at, 8, $"{Counts.Number(samples)} × {Counts.Number(offset)}") { Description = Explain.CompositionEntry };
+                entry.Add(new Node("Sample Count", at, 4, NodeValue.Count(samples)) { Description = Explain.CompositionRunCount });
+                entry.Add(new Node("Sample Offset", at + 4, 4, NodeValue.Integer(offset)) { Description = Explain.CompositionOffset });
+                node.Add(entry);
+            }
+        });
+        MoreEntries(node, count, start + (MaxListedEntries * 8L), Math.Min(f.End, start + (count * 8L)));
+        if (state.Track is { CompositionOffsets: null } track)
+        {
+            track.CompositionOffsets = entries;
         }
-
-        MoreEntries(node, count, f.Position, Math.Min(f.End, start + (count * 8L)));
     }
 
     // 8.7.4: which chunks hold how many samples, from each first chunk to the next entry's.

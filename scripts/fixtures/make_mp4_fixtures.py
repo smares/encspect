@@ -1206,6 +1206,15 @@ def mp4_pack_gaps():
     out += fragmented("fragmented-edit-open", [(0, 1024)],
                       "A fragmented MP4 without an mehd box whose edit list skips 1,024 samples and has an edit duration of 0, which stands for all samples of the movie and its fragments (ISO/IEC 14496-12 8.6.6.1).",
                       fields={"MP4/moov/trak/Gapless/Encoder Delay (Edit List)": "1024 samples", "MP4/moov/trak/Gapless/Samples (Edit List)": "29696 samples"}, mehd=False)
+    out += fragmented("fragmented-edit-open-whole-mdhd", [(0, 1024)],
+                      "A fragmented MP4 with an open edit whose mdhd box states the whole 30,720 samples, which the fragments hold again: the open edit's samples are those of the fragments' runs.",
+                      fields={"MP4/moov/trak/Gapless/Samples (Edit List)": "29696 samples"}, mehd=False, mdhd_duration=30720)
+    out += fragmented("fragmented-edit-open-decode-time", [(0, 1024)],
+                      "A fragmented MP4 with an open edit whose fragments start at a base media decode time of an hour: the open edit's samples are those of the fragments' runs.",
+                      fields={"MP4/moov/trak/Gapless/Samples (Edit List)": "29696 samples"}, mehd=False, decode_start=3600 * 44100)
+    out += fragmented("fragmented-edit-open-dwell", [(0, 1024, 0)],
+                      "A fragmented MP4 with an open edit at a media rate of 0, which holds one moment: the Gapless node states no samples for it.",
+                      findings=[("mp4.edit-list-rate", "other than 1")], mehd=False)
     out += fragmented("fragmented-edit-tfhd-duration", [(1300, 1024)],
                       "A fragmented MP4 whose tfhd boxes give a default sample duration of 2,048 (the trex default is 1,024) and whose edit list plays 1.3 s of the 1.393 s the fragments add up to: nothing is reported.",
                       tfhd_duration=2048)
@@ -1970,8 +1979,14 @@ def edition_2026():
                    crosscheck=SKIP_ALL))
     out.append(aac("edit-list-repeated", "An edit list with RepeatEdits (flag 1) and a tkhd duration of two runs of it: the track is as long as its repetitions, so the durations are not compared with the edits' sum.",
                    edits=[(length, 0)], edit_flags=1, presented=2 * length, crosscheck=SKIP_ALL))
-    out.append(aac("tkhd-duration-indefinite", "A tkhd duration of all ones, which means indefinite: it is not compared with the edits' sum.",
-                   edits=[(length, 0)], presented=0xFFFFFFFF, crosscheck=skip_mediainfo("MediaInfo gives a tkhd duration of all ones as one unit more than its figure.")))
+    out.append(aac("tkhd-duration-indefinite", "A tkhd duration of all ones without an edit list and with an mdhd duration of all ones: allowed (ISO/IEC 14496-12 8.3.2.3), so nothing is said.",
+                   mdhd_duration=0xFFFFFFFF, presented=0xFFFFFFFF, crosscheck=SKIP_ALL))
+    out.append(aac("tkhd-duration-indefinite-known", "A tkhd duration of all ones beside an edit list that does not repeat: ISO/IEC 14496-12 8.3.2.3 does not allow it, and the analyzer says so.",
+                   [["mp4.tkhd-duration-indefinite", "indefinite duration"]], edits=[(length, 0)], presented=0xFFFFFFFF, crosscheck=skip_mediainfo("MediaInfo gives a tkhd duration of all ones as one unit more than its figure.")))
+    out.append(aac("edit-list-single-dwell", "An edit list of one edit at a media rate of 0, which holds one moment: the Gapless node states no samples or padding for it.",
+                   [["mp4.edit-list-rate", "other than 1"]], edits=[(10000, 1024, 0)], crosscheck=SKIP_ALL))
+    out.append(aac("mdhd-composition-offsets", "A track whose ctts box delays every sample by 1,024 and whose mdhd duration counts it, as ISO/IEC 14496-12 8.4.2.3 recommends: no mismatch with stts.",
+                   extra=[fullbox("ctts", 0, 0, u32(1) + u32(20) + u32(1024))], mdhd_duration=21 * 1024, crosscheck=SKIP_ALL))
     out.append(aac("edit-list-dwell", "An edit list whose second edit has a media rate of 0 (a dwell) of 10 seconds at media time 1,024: it holds one moment and uses up no media, so it does not end past the media.",
                    [["mp4.edit-list-several-edits", "2 stretches"], ["mp4.edit-list-rate", "other than 1"]], edits=[(length, 0), (10000, 1024, 0)], crosscheck=SKIP_ALL))
 

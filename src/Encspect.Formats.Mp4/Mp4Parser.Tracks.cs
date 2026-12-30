@@ -451,7 +451,7 @@ public sealed partial class Mp4Parser
         }
 
         Edit[] media = [.. edits.Where(e => e.MediaTime >= 0)];
-        if (media.Length != 1)
+        if (media.Length != 1 || media[0].Rate != 1)
         {
             return null;
         }
@@ -1109,6 +1109,14 @@ public sealed partial class Mp4Parser
     // media's duration (8.3.2.3).
     private static void CheckDurations(State state, Track track)
     {
+        // 8.3.2.3: all ones is for a track whose duration cannot be determined: a repeated edit list, or no edit list and no mdhd duration.
+        if (track.TrackDuration is { } stated && IsIndefinite(stated) && track.TrackHeader is { } header && !track.IsEditListRepeated
+            && !(track.Edits is not { Count: > 0 } && track.MediaDuration is { } unknown && IsIndefinite(unknown)))
+        {
+            state.Findings.AddNow(Severity.Info, "mp4.tkhd-duration-indefinite",
+                $"The tkhd box of track {track.Id} gives an indefinite duration (all ones), which ISO/IEC 14496-12 8.3.2.3 allows for an edit list that repeats, or without an edit list where the mdhd duration is all ones too.", header);
+        }
+
         if (track.TimeToSample is not { } stts || track.MediaHeader is not { } mdhd || state.Fragments > 0)
         {
             return;
@@ -1121,7 +1129,8 @@ public sealed partial class Mp4Parser
         }
 
         string label = $"track {track.Id}";
-        if (track.MediaDuration is { } media && media != total && !IsIndefinite(media))
+        // 8.4.2.3 recommends the end of the last sample composed, so a duration with the composition offsets of ctts is as good as one without them.
+        if (track.MediaDuration is { } media && media != total && !IsIndefinite(media) && media != CompositionEnd(track))
         {
             state.Findings.AddNow(Severity.Warning, "mp4.duration-mismatch",
                 $"The mdhd box of {label} gives a duration of {BoxFields.DurationText(media, track.Timescale)}, but its samples' durations in stts add up to {BoxFields.DurationText(total, track.Timescale)}.", mdhd);
@@ -1133,7 +1142,7 @@ public sealed partial class Mp4Parser
             return;
         }
 
-        // 8.3.2.3: a duration of all ones is indefinite, and a repeated edit list may make the track longer than its edits (8.6.6.3).
+        // A duration of all ones is indefinite, and a repeated edit list may make the track longer than its edits (8.6.6.3).
         bool hasEdits = track.Edits is { Count: > 0 };
         if (track.IsEditListRepeated || IsIndefinite(presented) || (!hasEdits && IsIndefinite(mediaDuration)))
         {
@@ -1148,6 +1157,41 @@ public sealed partial class Mp4Parser
             state.Findings.AddNow(Severity.Warning, "mp4.duration-mismatch",
                 $"The tkhd box of {label} gives a duration of {BoxFields.DurationText(presented, state.MovieTimescale)}, but its {(track.Edits is { Count: > 0 } ? "edit list comes" : "media's duration comes")} to {(expected / state.MovieTimescale).ToString("N3", CultureInfo.InvariantCulture)} s.", tkhd);
         }
+    }
+
+    // The largest composition time plus its sample's duration, from the stts and ctts runs walked side by side; null without a ctts box.
+    private static ulong? CompositionEnd(Track track)
+    {
+        if (track.CompositionOffsets is not { } offsets || track.TimeToSample is not { } durations)
+        {
+            return null;
+        }
+
+        long end = 0;
+        long time = 0;
+        int run = 0;
+        long left = offsets.Count > 0 ? offsets[0].Count : 0;
+        foreach ((uint count, uint delta) in durations)
+        {
+            long rest = count;
+            while (rest > 0)
+            {
+                while (left == 0 && run + 1 < offsets.Count)
+                {
+                    left = offsets[++run].Count;
+                }
+
+                // Samples past the last ctts run have no offset.
+                long taken = left == 0 ? rest : Math.Min(rest, left);
+                long offset = left == 0 ? 0 : offsets[run].Offset;
+                time = (long)Math.Min((double)time + ((double)taken * delta), long.MaxValue / 4);
+                end = Math.Max(end, time + offset);
+                left -= left == 0 ? 0 : taken;
+                rest -= taken;
+            }
+        }
+
+        return (ulong)Math.Max(end, 0);
     }
 
     // The media of a fragmented track: what mdhd holds before the fragments and what the fragments add, or the end of their timeline where that is later.
@@ -1206,17 +1250,19 @@ public sealed partial class Mp4Parser
                 Edit edit = media[0];
                 // 8.6.6.1: without an mehd box, a last edit of duration 0 in a fragmented file stands for all samples of the movie and its fragments.
                 bool isOpen = edit.SegmentDuration == 0 && state.Fragments > 0 && !state.HasMovieExtendsHeader && edits[^1] == edit;
+                // An open edit lasts as long as the samples do (8.6.6.1): those of the tables and of the fragments' runs. A rate other than 1
+                // (a dwell or another speed, 8.6.6.3) says nothing about how many samples are presented.
                 long presented = isOpen
-                    ? (long)Math.Min(FragmentedDuration(track), long.MaxValue) - edit.MediaTime
+                    ? (long)Math.Min(Saturate(total, track.FragmentDuration), long.MaxValue) - edit.MediaTime
                     : (long)Math.Round(edit.SegmentDuration * (double)track.Timescale / state.MovieTimescale, MidpointRounding.ToEven);
                 editDelay = edit.MediaTime;
                 nodes.Add(Cover("Encoder Delay (Edit List)", Units(edit.MediaTime), Explain.EditDelay));
-                if (!isOpen || presented > 0)
+                if (edit.Rate == 1 && (!isOpen || presented > 0))
                 {
                     nodes.Add(Cover("Samples (Edit List)", Units(presented), Explain.EditSamples));
                 }
 
-                if (!isOpen && total > 0 && (long)total - edit.MediaTime - presented is var padding and >= 0)
+                if (edit.Rate == 1 && !isOpen && total > 0 && (long)total - edit.MediaTime - presented is var padding and >= 0)
                 {
                     editPadding = padding;
                     nodes.Add(Cover("Encoder Padding (Edit List)", Units(padding), Explain.EditPadding));

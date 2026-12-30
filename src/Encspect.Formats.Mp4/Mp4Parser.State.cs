@@ -247,6 +247,8 @@ public sealed partial class Mp4Parser
 
         public Node? ChunkOffsetNode { get; set; }
 
+        public List<(uint Count, long Offset)>? CompositionOffsets { get; set; }
+
         public List<Edit>? Edits { get; set; }
 
         public Node? EditListNode { get; set; }

@@ -164,7 +164,7 @@ public sealed partial class Mp4Parser
                 TimeToSample(state, node, f);
                 return true;
             case "ctts":
-                CompositionOffsets(node, f);
+                CompositionOffsets(state, node, f);
                 return true;
             case "stsc":
                 SampleToChunk(state, node, f);
