@@ -7,6 +7,10 @@ internal sealed class FrameDecoder : IFrameDecoder
     // The most sample times (one sample of every channel) decoded between two checks of the token, two charges and two writes to the sink.
     internal const int MaxChunk = 4096;
 
+    // The most samples over all channels that a frame may hold for the decoder to keep them until its codes are read to the end, so that the measurements can leave
+    // out those of a frame that fails partway (docs/design/damaged-units.md). A larger frame is read once without output first.
+    internal const long DefaultMaxHeldSamples = 1 << 23;
+
     // The values of a channel's filter, Rice codes and predictor. Every frame starts from the same state.
     internal sealed class Channel
     {
@@ -33,6 +37,14 @@ internal sealed class FrameDecoder : IFrameDecoder
     internal const long FilterUnits = 24;
     internal const long PredictorUnits = 10;
 
+    // Where a decoded chunk goes: to the sink, into the held samples, or nowhere (a pass that only finds where the codes fail).
+    private enum Output
+    {
+        Sink,
+        Hold,
+        None,
+    }
+
     private readonly DecodeContext _context;
     private readonly uint _sampleRate;
     private readonly int _channels;
@@ -44,12 +56,19 @@ internal sealed class FrameDecoder : IFrameDecoder
     private readonly int[] _coded;
     private readonly int[] _output;
     private readonly long _perSample;
+    private readonly long _maxHeldSamples;
     private IPcmSink? _sink;
+    private int[] _held = [];
+    private int _decoded;
     private readonly OutOfRangeSamples _outOfRange = new();
+
+    // Confines the samples of a frame that is read a second time, which _outOfRange has counted.
+    private readonly OutOfRangeSamples _again = new();
     private readonly string _depthFrom;
 
-    public FrameDecoder(DecodeContext context, uint sampleRate, int channels, int bitsPerSample)
+    public FrameDecoder(DecodeContext context, uint sampleRate, int channels, int bitsPerSample, long maxHeldSamples = DefaultMaxHeldSamples)
     {
+        _maxHeldSamples = maxHeldSamples;
         _context = context;
         _sampleRate = sampleRate;
         _channels = channels;
@@ -92,29 +111,50 @@ internal sealed class FrameDecoder : IFrameDecoder
             ChannelLayout = _channels switch { 1 => [Speaker.FrontCenter], 2 => [Speaker.FrontLeft, Speaker.FrontRight], _ => null },
         });
 
-        foreach (Channel channel in _state)
+        bool isHeld = (long)samples * _channels <= _maxHeldSamples;
+        if (isHeld && _held.Length < samples * _channels)
         {
-            channel.Reset();
+            _held = new int[samples * _channels];
         }
 
-        var bits = new BitSource(coded);
-        for (int done = 0; done < samples;)
+        long consumed;
+        long outside = _outOfRange.Count;
+        try
         {
-            _context.CancellationToken.ThrowIfCancellationRequested();
-            int count = Math.Min(_chunk, samples - done);
+            consumed = DecodeCodes(frame, coded, samples, isHeld ? Output.Hold : Output.None);
+        }
+        catch (Exception ex) when (ex is InvalidDataException or EndOfStreamException)
+        {
+            // The codes do not read to the frame's end, so what was decoded before that point is left out of the measurements and written.
+            _context.WithholdFromMeasurements(frame.FirstSample, _decoded, WithholdReason.DamagedData);
+            if (isHeld)
+            {
+                Release(frame, samples, _decoded);
+                throw;
+            }
 
-            // A sample of every channel takes one bit or more, so the bytes left cap what a chunk can decode; the charge follows the smaller count.
-            long possible = Math.Max(1, ((8L * (coded.Length - bits.ConsumedBytes)) + 8) / _channels);
-            _context.AddWork(checked(_perSample * _channels * Math.Min(count, possible)));
-            DecodeChunk(ref bits, count);
-            _outOfRange.Confine(_output, _chunk, _channels, count, 8 * _depth, frame.FirstSample + done, frame);
-            _sink.Write(new PcmBlock(frame.FirstSample + done, count, _channels, _chunk, _output));
-            done += count;
+            DecodeCodes(frame, coded, samples, Output.Sink);
+            throw;
+        }
+
+        // No encoder's input lies outside the depth: the header states another depth or channel count than the one the frame was coded with, which its CRC-32 does not show.
+        if (_outOfRange.Count > outside)
+        {
+            _context.WithholdFromMeasurements(frame.FirstSample, samples, WithholdReason.DamagedData);
+        }
+
+        if (isHeld)
+        {
+            Release(frame, samples, samples);
+        }
+        else
+        {
+            DecodeCodes(frame, coded, samples, Output.Sink);
         }
 
         // The reference ignores bytes after the last code and its byte of padding; they are reported, since no checksum over the decoded audio would show a
         // frame whose codes end early (tta-format.md, section 8).
-        long after = coded.Length - bits.ConsumedBytes;
+        long after = coded.Length - consumed;
         if (after > 0)
         {
             MappedBytes bytes = frame.Bytes;
@@ -126,6 +166,55 @@ internal sealed class FrameDecoder : IFrameDecoder
 
         return samples;
     }
+
+    // Decodes the frame's codes chunk by chunk from the filters' start and returns the bytes they take.
+    private long DecodeCodes(in CodedFrame frame, ReadOnlySpan<byte> coded, int samples, Output output)
+    {
+        foreach (Channel channel in _state)
+        {
+            channel.Reset();
+        }
+
+        var bits = new BitSource(coded);
+        for (_decoded = 0; _decoded < samples;)
+        {
+            _context.CancellationToken.ThrowIfCancellationRequested();
+            int count = Math.Min(_chunk, samples - _decoded);
+
+            // A sample of every channel takes one bit or more, so the bytes left cap what a chunk can decode; the charge follows the smaller count.
+            long possible = Math.Max(1, ((8L * (coded.Length - bits.ConsumedBytes)) + 8) / _channels);
+            _context.AddWork(checked(_perSample * _channels * Math.Min(count, possible)));
+            DecodeChunk(ref bits, count);
+            (output == Output.Sink ? _again : _outOfRange).Confine(_output, _chunk, _channels, count, 8 * _depth, frame.FirstSample + _decoded, frame);
+            if (output == Output.Hold)
+            {
+                for (int c = 0; c < _channels; c++)
+                {
+                    _output.AsSpan(c * _chunk, count).CopyTo(_held.AsSpan((c * samples) + _decoded, count));
+                }
+            }
+            else if (output == Output.Sink)
+            {
+                Write(frame, _output, _chunk, _decoded, count);
+            }
+
+            _decoded += count;
+        }
+
+        return bits.ConsumedBytes;
+    }
+
+    // Gives the first `count` held samples of each channel to the sink; a channel's samples are `stride` apart.
+    private void Release(in CodedFrame frame, int stride, int count)
+    {
+        for (int done = 0; done < count; done += _chunk)
+        {
+            Write(frame, _held.AsSpan(done), stride, done, Math.Min(_chunk, count - done));
+        }
+    }
+
+    private void Write(in CodedFrame frame, Span<int> planes, int stride, int done, int count) =>
+        _sink!.Write(new PcmBlock(frame.FirstSample + done, count, _channels, stride, planes[..((stride * (_channels - 1)) + count)]));
 
     public IReadOnlyList<ChecksumResult> Finish(DecodeEnd end)
     {

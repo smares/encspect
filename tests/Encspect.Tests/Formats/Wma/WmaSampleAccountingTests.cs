@@ -44,7 +44,7 @@ public class WmaSampleAccountingTests
         StreamInfo stream = Assert.Single(report.Streams);
         StreamMeasurements m = stream.Measurements!;
         Assert.DoesNotContain(report.Findings, f => f.Code is "decode.failed" or "measure.failed" or "parse.failed");
-        return (stream.Samples, stream.Verification!.DecodedSamples, m.WithheldSamples - m.WithheldByReason[WithholdReason.ChecksumFailed], stream.LostSamples, m.LostSamples);
+        return (stream.Samples, stream.Verification!.DecodedSamples, m.WithheldSamples - m.WithheldByReason[WithholdReason.ChecksumFailed] - m.WithheldByReason[WithholdReason.DamagedData], stream.LostSamples, m.LostSamples);
     }
 
     // A Professional stream whose last media object holds no frame: the lost frame lies after the last valid one, and the output ends after it.

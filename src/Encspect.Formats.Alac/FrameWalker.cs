@@ -93,6 +93,12 @@ internal sealed class WalkResult
 
     public long RestEnd { get; set; }
 
+    // Whether a frame that reads shows what none of the encoders of the test files writes, and damage does: bytes after the end tag or no end tag, more or fewer channels than the
+    // cookie states, elements of differing or too long sample counts, or reserved bits or a fault in an element the decoder does not read. An uncompressed element
+    // that states bytes shifted is not counted: the reference decoder reads it without complaint.
+    public bool ShowsDamage(int channels, int length) =>
+        IsEndMissing || (HasEnd && (Walked < length || ChannelsRead < channels)) || ExceedingElement >= 0 || ReservedElement >= 0 || DifferingElement >= 0 || LongElement >= 0 || IsFaultBeyond;
+
     public void Reset()
     {
         Fault = WalkFault.None;

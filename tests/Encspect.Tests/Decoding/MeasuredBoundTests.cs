@@ -27,6 +27,12 @@ public partial class MeasuredBoundTests(ITestOutputHelper output)
     private static readonly DamageKind[] Units = [DamageKind.LostUnit, DamageKind.FailedPacket];
     private static readonly DamageKind[] OwnChecks = [DamageKind.LostUnit, DamageKind.ZeroedUnit, DamageKind.FlippedUnit];
 
+    // Damage that leaves a unit's start as it was, for the lossless decoders, which may write a part of a unit.
+    private static readonly DamageKind[] Partway = [DamageKind.CutEnd, DamageKind.ZeroedTail];
+    private static readonly DamageKind[] LosslessUnits = [.. OwnChecks, .. Partway];
+    // Zeros at the end of a unit of a format without a check give samples nothing shows to be wrong: only a file that ends inside a unit is tried there.
+    private static readonly DamageKind[] LosslessPackets = [.. Packets, DamageKind.CutEnd];
+
     private static readonly Case[] Cases =
     [
         new("Speex", "speex", Units, ["ogg/external-speexenc-wb-vbr.spx", "ogg/*.spx", "ogg/sample-kit/*.spx", "matroska/*.mka", "mp4/*.m4a"]),
@@ -50,21 +56,21 @@ public partial class MeasuredBoundTests(ITestOutputHelper output)
         new("xHE-AAC", "usac", Packets, ["aac/exhale-sbr.m4a", "aac/exhale*.m4a", "aac/xaac-*.m4a", "aac/xhe-*.m4a"]),
         new("WMA Standard", "wma", Packets, ["asf/external-windows-wma92-cbr-stereo-44k-128.wma", "asf/external-windows-wma92-*.wma", "asf/external-msaudio-*.wma", "asf/external-ffmpeg-wma*.wma"]),
         new("WMA Professional", "wma-pro", Packets, ["asf/external-windows-wma10pro-cbr-stereo-44k-128.wma", "asf/external-windows-wma10pro-*.wma"]),
-        new("WMA Lossless", "wma-lossless", Packets, ["asf/external-windows-wma92lossless-stereo-44k-16.wma", "asf/external-windows-wma92lossless-*.wma", "matroska/external-ffmpeg-acm-wma-lossless.mka"]),
+        new("WMA Lossless", "wma-lossless", LosslessPackets, ["asf/external-windows-wma92lossless-stereo-44k-16.wma", "asf/external-windows-wma92lossless-*.wma", "matroska/external-ffmpeg-acm-wma-lossless.mka"]),
         new("WMA Voice", "wma-voice", Packets, ["asf/external-windows-wmavoice-cbr-mono-8k-8-speech.wma", "asf/external-windows-wmavoice-*.wma"]),
         new("GSM 6.10", "gsm610", [DamageKind.ZeroedGsmBlock], ["aiff/built-aifc-gsm-random-mono.aifc"]),
         new("WMA Voice of a steady tone", "wma-voice", Packets, ["asf/external-windows-wmavoice-cbr-mono-16k-16.wma"]),
-        new("TrueHD", "truehd", OwnChecks, ["truehd/external-truehd-stereo-48k-24.thd", "truehd/external-*.thd"]),
-        new("MLP", "mlp", OwnChecks, ["truehd/external-mlp-51-48k-24.mlp", "truehd/external-*.mlp"]),
-        new("FLAC", "flac", OwnChecks, ["flac/external-ffmpeg-16-in-24-mid-side-b512.flac", "flac/*.flac"]),
-        new("ALAC", "alac", Packets, ["alac/external-alacconvert-16-stereo.m4a", "alac/*.m4a", "alac/*.mka"]),
-        new("WavPack", "wavpack", OwnChecks, ["wavpack/external-lossless-16-stereo-small-blocks.wv", "wavpack/*.wv"]),
-        new("TTA", "tta", OwnChecks, ["tta/external-many-frames-*.tta", "tta/*.tta"]),
-        new("Monkey's Audio", "monkeys-audio", OwnChecks, ["monkeys-audio/external-many-frames-*.ape", "monkeys-audio/*.ape"]),
-        new("TAK", "tak", OwnChecks, ["tak/external-pair-noisy-p4m.tak", "tak/*.tak"]),
+        new("TrueHD", "truehd", LosslessUnits, ["truehd/external-truehd-stereo-48k-24.thd", "truehd/external-*.thd"]),
+        new("MLP", "mlp", LosslessUnits, ["truehd/external-mlp-51-48k-24.mlp", "truehd/external-*.mlp"]),
+        new("FLAC", "flac", LosslessUnits, ["flac/external-ffmpeg-16-in-24-mid-side-b512.flac", "flac/*.flac"]),
+        new("ALAC", "alac", LosslessPackets, ["alac/external-alacconvert-16-stereo.m4a", "alac/*.m4a", "alac/*.mka"]),
+        new("WavPack", "wavpack", LosslessUnits, ["wavpack/external-lossless-16-stereo-small-blocks.wv", "wavpack/*.wv"]),
+        new("TTA", "tta", LosslessUnits, ["tta/external-many-frames-*.tta", "tta/*.tta"]),
+        new("Monkey's Audio", "monkeys-audio", LosslessUnits, ["monkeys-audio/external-many-frames-*.ape", "monkeys-audio/*.ape"]),
+        new("TAK", "tak", LosslessUnits, ["tak/external-pair-noisy-p4m.tak", "tak/*.tak"]),
         new("mp3PRO", "mp3pro", OwnChecks, ["mpeg-audio/mp3pro/external-lamex-mp3pro-vbr-v2-stereo.mp3", "mpeg-audio/mp3pro/external-*.mp3"]),
         new("MP3+V", "mp3v", OwnChecks, ["mpeg-audio/mp3v/external-plusv-44k-stereo-cbr64.mp3", "mpeg-audio/mp3v/*.mp3"]),
-        new("mp3HD", "mp3hd", OwnChecks, ["mpeg-audio/mp3hd/external-mp3hd-clicks-st44-cbr128.mp3", "mpeg-audio/mp3hd/*.mp3"]),
+        new("mp3HD", "mp3hd", LosslessUnits, ["mpeg-audio/mp3hd/external-mp3hd-clicks-st44-cbr128.mp3", "mpeg-audio/mp3hd/*.mp3"]),
         new("MP3 Surround", "mp3surround", OwnChecks, ["mpeg-audio/mp3-surround/external-fhg-channels-in-turn.mp3", "mpeg-audio/mp3-surround/*.mp3"]),
     ];
 
@@ -77,6 +83,9 @@ public partial class MeasuredBoundTests(ITestOutputHelper output)
         "wavpack/built-channel-info-four.wv",
         // Its blocks lie past 2^31, further out than the harness holds, without any damage.
         "flac/built-old-variable-past-2-31.flac",
+        // Its frames overlap in the undamaged decode (their numbers count half of their samples), so that what another frame wrote over is compared.
+        "flac/built-block-size-out-of-range.flac",
+        "flac/built-streaminfo-invalid.flac",
     ];
 
     // A file that an open case names is left to that case.
@@ -163,6 +172,7 @@ public partial class MeasuredBoundTests(ITestOutputHelper output)
 
         Assert.True(outcome.LargestInStep <= DamageRule.MaximumFor(codec), string.Create(CultureInfo.InvariantCulture, $"{outcome.LargestInStep:F1} LSB off"));
         Assert.InRange(outcome.Uncompared, 0, MaximumUncompared);
+        Assert.Equal(0, outcome.Unchecked);
     }
 
     // Damages by their seed, which picks the bits flipped, and the second unit where two are damaged: the lines the random run prints.
@@ -216,6 +226,9 @@ public partial class MeasuredBoundTests(ITestOutputHelper output)
     // WavPack: a flipped block index, which no CRC covers, places the block before what is written, where the measurements stop.
     [InlineData("wavpack/external-ffmpeg-silence-16-in-24.wv", "wavpack", DamageKind.FlippedUnit, 55, 60802)]
     [InlineData("wavpack/external-ffmpeg-silence-16-in-24.wv", "wavpack", DamageKind.FlippedUnit, 24, 79118)]
+    // WavPack: or far past it, where the block, whose audio its CRC vouches for, is measured and compared with what it holds undamaged.
+    [InlineData("wavpack/external-ffmpeg-silence-16-in-24.wv", "wavpack", DamageKind.FlippedUnit, 30, 77141)]
+    [InlineData("wavpack/external-ffmpeg-silence-16-in-24.wv", "wavpack", DamageKind.FlippedUnit, 81, 32515)]
     // WMA Voice's superframes between two damaged packets: the bench knows each by the packet it was read in.
     [InlineData("asf/external-windows-wmavoice-cbr-mono-8k-4-speech.wma", "wma-voice", DamageKind.LostPacket, 5, 0, 10)]
     [InlineData("asf/external-windows-wmavoice-cbr-mono-8k-5.wma", "wma-voice", DamageKind.FailedPacket, 6, 38868, 11)]
@@ -232,6 +245,7 @@ public partial class MeasuredBoundTests(ITestOutputHelper output)
 
         Assert.True(outcome.LargestInStep <= DamageRule.MaximumFor(codec), string.Create(CultureInfo.InvariantCulture, $"{outcome.LargestInStep:F1} LSB off"));
         Assert.InRange(outcome.Uncompared, 0, MaximumUncompared);
+        Assert.Equal(0, outcome.Unchecked);
     }
 
     // A file whose start is cut off, inside a frame or at its end, with bytes that are no audio before the rest: the stream starts late, and what is measured is still the undamaged decode's.
@@ -288,9 +302,9 @@ public partial class MeasuredBoundTests(ITestOutputHelper output)
             foreach (int into in new[] { 0, 7 })
             {
                 DamageOutcome outcome = bench.Apply(new Damage(DamageKind.CutStart, unit, into));
-                if (outcome.LargestInStep > DamageRule.MaximumFor(codec) || outcome.Uncompared > MaximumUncompared)
+                if (outcome.LargestInStep > DamageRule.MaximumFor(codec) || outcome.Uncompared > MaximumUncompared || outcome.Unchecked > 0)
                 {
-                    worst.Add(string.Create(CultureInfo.InvariantCulture, $"unit {unit}+{into}: {outcome.LargestInStep:F1} LSB off, {outcome.Uncompared} uncompared"));
+                    worst.Add(string.Create(CultureInfo.InvariantCulture, $"unit {unit}+{into}: {outcome.LargestInStep:F1} LSB off, {outcome.Uncompared} uncompared, {outcome.Unchecked} unchecked"));
                 }
             }
         }
@@ -365,6 +379,7 @@ public partial class MeasuredBoundTests(ITestOutputHelper output)
         var lines = new List<string>();
         double worst = 0;
         long uncompared = 0;
+        long unverified = 0;
         int tried = 0;
         var skipped = new List<string>();
         foreach (string path in FilesOf(one, isSweep))
@@ -389,13 +404,14 @@ public partial class MeasuredBoundTests(ITestOutputHelper output)
                     tried++;
                     worst = o.IsRevealed ? Math.Max(worst, o.LargestInStep) : worst;
                     uncompared = o.IsRevealed ? Math.Max(uncompared, o.Uncompared) : uncompared;
+                    unverified = Math.Max(unverified, o.Unchecked);
                     lines.Add(string.Create(CultureInfo.InvariantCulture,
-                        $"{name}\t{file}\t{kind}\t{unit}\t{(o.IsRevealed ? 1 : 0)}\t{o.Largest:F2}\t{o.LargestInStep:F2}\t{o.LastPast}\t{o.Need}\t{o.LeftOut}\t{bench.SampleRate}\t{bench.Samples}\t{o.Uncompared}"));
+                        $"{name}\t{file}\t{kind}\t{unit}\t{(o.IsRevealed ? 1 : 0)}\t{o.Largest:F2}\t{o.LargestInStep:F2}\t{o.LastPast}\t{o.Need}\t{o.LeftOut}\t{bench.SampleRate}\t{bench.Samples}\t{o.Uncompared}\t{o.Unchecked}"));
                 }
             }
         }
 
-        string summary = string.Create(CultureInfo.InvariantCulture, $"{name}: {tried} damages, at most {worst:F1} LSB off, at most {uncompared} measured samples uncompared");
+        string summary = string.Create(CultureInfo.InvariantCulture, $"{name}: {tried} damages, at most {worst:F1} LSB off, at most {uncompared} measured samples uncompared, {unverified} unchecked");
         output.WriteLine(summary);
         foreach (string file in skipped)
         {
@@ -410,7 +426,7 @@ public partial class MeasuredBoundTests(ITestOutputHelper output)
         }
 
         Assert.True(tried > 0, $"{name}: no file");
-        Assert.True(uncompared <= MaximumUncompared, summary + "\n" + string.Join("\n", lines));
+        Assert.True(uncompared <= MaximumUncompared && unverified == 0, summary + "\n" + string.Join("\n", lines));
         Assert.True(worst <= Math.Max(DamageRule.MaximumFor(one.Codec), one.Known), summary + "\n" + string.Join("\n", lines));
         Assert.True(one.Known == 0 || worst > DamageRule.MaximumFor(one.Codec), $"{name} keeps the rule now: its Known goes");
     }

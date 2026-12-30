@@ -15,7 +15,7 @@ public partial class MeasuredBoundTests
     private const int ListedFindings = 100;
     private const int ListedErrors = 20;
 
-    private sealed record Finding(Case One, string Line, double Off, long Uncompared);
+    private sealed record Finding(Case One, string Line, double Off, long Uncompared, long Unchecked);
 
     private sealed record Count(int Damages, int Revealed);
 
@@ -50,11 +50,11 @@ public partial class MeasuredBoundTests
             }
 
             int unit = random.Next(from, units);
-            // The seed picks the bits that are flipped; the other kinds ignore it.
-            int flips = kind is DamageKind.FlippedUnit or DamageKind.FailedPacket ? random.Next(100_000) : 0;
+            // The seed picks the bits that are flipped, or the place in the unit where the file ends or the zeros begin; the other kinds ignore it.
+            int flips = kind is DamageKind.FlippedUnit or DamageKind.FailedPacket or DamageKind.CutEnd or DamageKind.ZeroedTail ? random.Next(100_000) : 0;
             // Half of the time a second unit a few after the first one is damaged too, but not with flipped bits: those of one unit can be shown and those of the other by nothing,
             // which the rule does not cover.
-            int second = kind != DamageKind.FlippedUnit && random.Next(2) == 0 ? unit + 1 + random.Next(6) : 0;
+            int second = kind is not (DamageKind.FlippedUnit or DamageKind.CutEnd) && random.Next(2) == 0 ? unit + 1 + random.Next(6) : 0;
             var damage = new Damage(kind, unit, flips, second < units ? second : 0);
             if (drawn.Add((path, damage)))
             {
@@ -113,9 +113,9 @@ public partial class MeasuredBoundTests
                 {
                     DamageOutcome o = benches[path]!.Apply(damage);
                     revealed += o.IsRevealed ? 1 : 0;
-                    if (o.IsRevealed && (o.LargestInStep > Math.Min(bound, DamageRule.MaximumFor(one.Codec)) || o.Uncompared > MaximumUncompared))
+                    if (o.IsRevealed && (o.LargestInStep > Math.Min(bound, DamageRule.MaximumFor(one.Codec)) || o.Uncompared > MaximumUncompared || o.Unchecked > 0))
                     {
-                        run.Findings.Enqueue(new Finding(one, row, o.LargestInStep, o.Uncompared));
+                        run.Findings.Enqueue(new Finding(one, row, o.LargestInStep, o.Uncompared, o.Unchecked));
                     }
                 }
                 catch (Exception e)
@@ -192,7 +192,7 @@ public partial class MeasuredBoundTests
             text.AppendLine("```");
             foreach (Finding f in listed)
             {
-                text.AppendLine(CultureInfo.InvariantCulture, $"{f.Line} // {f.One.Name}: {f.Off:F1} LSB off, {f.Uncompared} uncompared");
+                text.AppendLine(CultureInfo.InvariantCulture, $"{f.Line} // {f.One.Name}: {f.Off:F1} LSB off, {f.Uncompared} uncompared, {f.Unchecked} unchecked");
             }
 
             text.AppendLine("```");

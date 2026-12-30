@@ -8,6 +8,16 @@ namespace Encspect.Formats.Tta.Decoding;
 // over the decoded audio, so the decoder runs only where a front end asks for the samples.
 public sealed class TtaDecoder : IDecoder
 {
+    private readonly long _maxHeldSamples;
+
+    public TtaDecoder()
+        : this(FrameDecoder.DefaultMaxHeldSamples)
+    {
+    }
+
+    // A frame larger than maxHeldSamples is read twice instead of held (FrameDecoder); the tests lower it to reach that path with small files.
+    internal TtaDecoder(long maxHeldSamples) => _maxHeldSamples = maxHeldSamples;
+
     public string Id => TtaCodecParser.CodecId;
 
     public bool DeclaresChecksums => false;
@@ -47,12 +57,12 @@ public sealed class TtaDecoder : IDecoder
             throw new InvalidDataException("The header states no channels or no sample rate");
         }
 
-        return new FrameDecoder(context, header.SampleRate, header.Channels, header.BitsPerSample);
+        return new FrameDecoder(context, header.SampleRate, header.Channels, header.BitsPerSample, _maxHeldSamples);
     }
 
     // A track a container stores without the header (Matroska's A_TTA1 as FFmpeg and mkvmerge write it): the sample rate, channels and bit depth come from the
     // container, and the samples of each frame from the parser, which counts the last frame's codes. The audio format is not known; the frames are decoded as format 1.
-    private static FrameDecoder FromContainer(DecodeContext context)
+    private FrameDecoder FromContainer(DecodeContext context)
     {
         if (context.Setup.Format is not { } format)
         {
@@ -74,6 +84,6 @@ public sealed class TtaDecoder : IDecoder
             throw new InvalidDataException("The container states no channels or no sample rate for the stream");
         }
 
-        return new FrameDecoder(context, (uint)format.SampleRate, format.Channels, format.BitsPerSample);
+        return new FrameDecoder(context, (uint)format.SampleRate, format.Channels, format.BitsPerSample, _maxHeldSamples);
     }
 }

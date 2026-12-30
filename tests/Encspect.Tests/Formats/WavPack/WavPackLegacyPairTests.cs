@@ -360,6 +360,22 @@ public class WavPackLegacyPairTests
         Assert.DoesNotContain(report.Findings, f => f.Code == "wavpack.legacy-data-ended");
     }
 
+    // Without a sample count, version 3's CRC is not compared.
+    [Theory]
+    [InlineData("external-wv340-high.wv")]
+    [InlineData("external-wv397-very-fast.wv")]
+    public void ALosslessStreamWithoutACountAndASampleOutOfRangeHasNothingMeasured(string name)
+    {
+        byte[] main = File.ReadAllBytes(Fixture(name));
+        main.AsSpan(main.AsSpan().IndexOf("wvpk"u8) + 16, 4).Fill(0xFF);
+        main[main.Length / 2] ^= 1;
+
+        Report report = Measure(main, null);
+
+        AssertNothingMeasured(report, "outside the bits per sample");
+        Assert.Contains(report.Findings, f => f.Code == "wavpack.sample-out-of-range");
+    }
+
     [Fact]
     public void AHeaderWithNoBitstreamNamesNoWithheldSamples()
     {

@@ -99,7 +99,7 @@ public class AlacDecoderFixtureTests
     public void SamplesBeyondTheBitDepthAreWrittenAsTheirLowBits(string name, int bits)
     {
         var sink = new CollectingSink(2);
-        var options = new AnalysisOptions { Decoding = new DecodeOptions { Output = _ => sink } };
+        var options = new AnalysisOptions { Decoding = new DecodeOptions { Output = _ => sink, Measure = new MeasureOptions() } };
         using FileStream stream = File.OpenRead(Path.Combine(Fixtures.FixtureDirectory, name));
         Report report = Analyzer.CreateDefault().Analyze(Path.GetFileName(name), stream, options);
 
@@ -107,6 +107,9 @@ public class AlacDecoderFixtureTests
         Finding finding = Assert.Single(report.Findings, f => f.Code == "alac.sample-out-of-range");
         Assert.Equal(Severity.Warning, finding.Severity);
         Assert.Equal(8, finding.Count);
+        // No encoder's input is outside the depth, so the frame is damaged and the measurements leave it out.
+        StreamMeasurements measured = Assert.Single(report.Streams).Measurements!;
+        Assert.True(measured.WithheldByReason[WithholdReason.DamagedData] > 0);
         Assert.Contains($"outside the {bits} bits per sample", finding.Message, StringComparison.Ordinal);
         Assert.Contains("at sample position 1001 of channel 1, in the frame", finding.Message, StringComparison.Ordinal);
         JsonElement manifest = Fixtures.LoadMpegManifest(name);
