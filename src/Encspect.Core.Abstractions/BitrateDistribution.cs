@@ -50,7 +50,7 @@ public sealed class BitrateDistribution
         foreach ((int bin, int count) in _bins)
         {
             string range = bin == LastBin ? $"{Counts.Number(bin * BinWidth)} kbps and more" : $"{Counts.Number(bin * BinWidth)} to {Counts.Number((bin * BinWidth) + BinWidth - 1)} kbps";
-            string units = count.ToString(CultureInfo.InvariantCulture) + " " + (count == 1 ? unit : plural);
+            string units = Counts.Number(count) + " " + (count == 1 ? unit : plural);
             string share = (Math.Round(count * 1000.0 / Units, MidpointRounding.ToEven) / 10).ToString("F1", CultureInfo.InvariantCulture) + "%";
             distribution.Add(cover(range, $"{units} ({share})", $"The {plural} whose bitrate falls in this range, and their share."));
         }

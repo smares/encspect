@@ -171,7 +171,7 @@ public sealed class WmaStandardParser : ICodecParser
         });
     }
 
-    internal static string Count(long count, string singular, string plural) => $"{count.ToString(CultureInfo.InvariantCulture)} {(count == 1 ? singular : plural)}";
+    internal static string Count(long count, string singular, string plural) => Counts.Of(count, singular, plural);
 
     private static List<WmaEncoder.Trait> Traits(StdParameters parameters, ReadOnlySpan<byte> data, StdStream stream)
     {

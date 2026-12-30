@@ -519,7 +519,7 @@ internal sealed class SetupDecoder
             }
 
             Close(Count(bookCount, "book", "books"));
-            Close($"type {type}, coefficients {begin} to {Counts.Number(end)}, partitions of {size + 1}, {Count(classifications + 1, "classification", "classifications")}");
+            Close($"type {type}, coefficients {Counts.Number(begin)} to {Counts.Number(end)}, partitions of {size + 1}, {Count(classifications + 1, "classification", "classifications")}");
         }
 
         Close($"{Count(_residues, "residue", "residues")}, type {string.Join(" and ", types)}");
@@ -784,7 +784,7 @@ internal sealed class SetupDecoder
         : $"the {name.ToLowerInvariant()} field";
 
     private static string Count(long count, string singular, string plural) =>
-        $"{count.ToString(CultureInfo.InvariantCulture)} {(count == 1 ? singular : plural)}";
+        Counts.Of(count, singular, plural);
 
     private sealed record Group(string Name, long Start, string Description, string? Topic)
     {

@@ -42,5 +42,5 @@ public sealed partial class SpeexParser : ICodecParser
     }
 
     private static string Count(long count, string singular, string plural) =>
-        $"{count.ToString(CultureInfo.InvariantCulture)} {(count == 1 ? singular : plural)}";
+        Counts.Of(count, singular, plural);
 }

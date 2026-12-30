@@ -171,7 +171,7 @@ public sealed class WastedBitsTally
     }
 
     private static string Counted(long count, WastedBitsWording wording) =>
-        count.ToString(CultureInfo.InvariantCulture) + " " + (count == 1 ? wording.Singular : wording.Plural);
+        Counts.Number(count) + " " + (count == 1 ? wording.Singular : wording.Plural);
 
     // A share in percent with one decimal, rounded half to even.
     public static string Share(long count, long total) =>

@@ -359,7 +359,7 @@ public sealed class VorbisCommentTagParser : ITagParser
             return Encoding.UTF8.GetString(bytes.Length > MaxDecodedValueBytes ? bytes[..MaxDecodedValueBytes] : bytes);
         }
 
-        private static string Count(long count, string singular, string plural) => count == 1 ? $"1 {singular}" : $"{count} {plural}";
+        private static string Count(long count, string singular, string plural) => Counts.Of(count, singular, plural);
 
         private static string Shorten(string text) => text.Length > 40 ? text[..40] + "…" : text;
     }

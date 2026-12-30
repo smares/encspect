@@ -151,7 +151,7 @@ internal sealed class StreamFigures(long sampleRate)
     }
 
     public static string Counted(long count, string unitName, string unitPlural) =>
-        count.ToString(CultureInfo.InvariantCulture) + " " + (count == 1 ? unitName.ToLowerInvariant() : unitPlural);
+        Counts.Number(count) + " " + (count == 1 ? unitName.ToLowerInvariant() : unitPlural);
 
     // A share in percent with one decimal, rounded half to even.
     public static string Share(long count, long total) =>

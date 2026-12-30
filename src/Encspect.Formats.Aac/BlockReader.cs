@@ -451,7 +451,7 @@ internal sealed partial class BlockReader
 
     private int Packed() => Math.Min(_elementCount, 15) << 24 | (_elementIds & 0xFFFFFF);
 
-    private static string Count(int count, string what) => count == 1 ? $"1 {what}" : $"{count} {what}s";
+    private static string Count(int count, string what) => Counts.Of(count, what, what + "s");
 
     // single_channel_element and lfe_channel_element (ISO/IEC 14496-3 4.4.2): an instance tag
     // and an individual_channel_stream.

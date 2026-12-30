@@ -2547,12 +2547,12 @@ public sealed partial class MpegAudioParser : IFormatParser, ICodecParser
     // "0x" and the file offset of the image position; map is where the image lies in the file where that is not its own offsets (null where it is).
     private static string At(ImageMap? map, long position) => $"0x{(map?.FileOf(position) ?? position):X}";
 
-    private static string Frames(int count) => count == 1 ? "1 frame" : $"{count.ToString(CultureInfo.InvariantCulture)} frames";
+    private static string Frames(int count) => count == 1 ? "1 frame" : $"{Counts.Number(count)} frames";
 
     // The count of frames with the verb that agrees with it.
     private static string Frames(int count, string singular, string plural) => $"{Frames(count)} {(count == 1 ? singular : plural)}";
 
-    private static string Times(int count) => count == 1 ? "once" : $"{count.ToString(CultureInfo.InvariantCulture)} times";
+    private static string Times(int count) => count == 1 ? "once" : $"{Counts.Number(count)} times";
 
     // What a file's frames share: the bytes, the findings, and the bit reservoir with the main-data
     // runs it has recorded, which frames on both sides of a tag can own.

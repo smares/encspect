@@ -1444,5 +1444,5 @@ public sealed partial class AsfParser
     };
 
     internal static string Plural(long count, string singular, string plural) =>
-        $"{count.ToString(CultureInfo.InvariantCulture)} {(count == 1 ? singular : plural)}";
+        Counts.Of(count, singular, plural);
 }
