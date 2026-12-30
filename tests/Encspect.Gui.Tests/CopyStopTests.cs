@@ -105,7 +105,7 @@ public class CopyStopTests
             window.Model.CopyDone(new string('a', 12_800));
             Assert.Equal("Copied 12.5 KiB", window.Model.CommandStatus);
             window.Model.CopyDone(new string('a', 1023));
-            Assert.Equal("Copied 1023 bytes", window.Model.CommandStatus);
+            Assert.Equal("Copied 1,023 bytes", window.Model.CommandStatus);
             window.Model.CopyDone(new string('a', 1024));
             Assert.Equal("Copied 1 KiB", window.Model.CommandStatus);
         }
