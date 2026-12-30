@@ -6,8 +6,8 @@ MP4 and AAC.
 
 Scripts of `scripts/fixtures` that write this folder (docs/development.md): `make_mp4_fixtures.py`, `aac_block_fixtures.py`, `make_protection_fixtures.py`, `make_external_aac_fixtures.py`, `make_external_protection_fixtures.py`, `make_external_mp4_fixtures.py`, `make_external_mpeg_in_mp4_fixtures.py`, `make_ffmpeg91_aac_fixtures.py`, `import_macos_aac_fixtures.py`, `import_windows_aac_fixtures.py`.
 
-- Fixtures: 363.
-- With a manifest: 363, of which without a description: 0.
+- Fixtures: 364.
+- With a manifest: 364, of which without a description: 0.
 - Without a manifest: 0.
 
 Subfolders: [`hydrogenaudio`](hydrogenaudio/README.md).
@@ -119,7 +119,7 @@ Back to the [index of the folders](../README.md).
   - MP4Box -quiet -crypt {crypt} {clear} -out {out} on 1.5 s of a 440/660 Hz tone, with the test key and key ID of this script.
   - Alongside: [manifest](mp4box-cens-aac.expected.json), [report](mp4box-cens-aac.report.json), [decode golden](mp4box-cens-aac.decode.json).
 
-## Origin not recorded (329)
+## Origin not recorded (330)
 
 - [`aac-too-lavc.m4a`](aac-too-lavc.m4a): MP4; origin not recorded.
   - AAC LC with ffmpeg's signature in a fill element of its first access unit, laid out as the first access unit of tests/fixtures/aac/ffmpeg-adts.aac shows it, and a tool atom set to a libavcodec encoder ID: the atom adds to the encoder's evidence and names no writer.
@@ -985,6 +985,9 @@ Back to the [index of the folders](../README.md).
 - [`usac-fac-invalid.m4a`](usac-fac-invalid.m4a): MP4; origin not recorded.
   - xHE-AAC whose linear prediction frame's forward aliasing cancellation data codes a quantizer beyond what the syntax allows.
   - Alongside: [manifest](usac-fac-invalid.expected.json), [report](usac-fac-invalid.report.json), [decode golden](usac-fac-invalid.decode.json).
+- [`usac-gain-span-harmonic-sbr.m4a`](usac-gain-span-harmonic-sbr.m4a): MP4; origin not recorded.
+  - xHE-AAC at 48,000 Hz, mono, of linear prediction units of fdk-aac's xhe-fdk-mono-rap1.m4a in another order, with the harmonic transposer switched on and one ACELP gain raised: the gain's threshold after a loss reaches the second unit after its own through the transposer's delay.
+  - Alongside: [manifest](usac-gain-span-harmonic-sbr.expected.json), [report](usac-gain-span-harmonic-sbr.report.json).
 - [`usac-gap-before-dependent.m4a`](usac-gap-before-dependent.m4a): MP4; origin not recorded.
   - xHE-AAC whose third access unit lies outside the file, so that the dependent unit after it follows a gap and has no arithmetic coder context to be read with.
   - Alongside: [manifest](usac-gap-before-dependent.expected.json), [report](usac-gap-before-dependent.report.json), [decode golden](usac-gap-before-dependent.decode.json).

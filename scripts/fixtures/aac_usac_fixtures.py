@@ -18,6 +18,7 @@ from pathlib import Path
 
 from aac_block_fixtures import mp4_only, stream
 from aac_model import Writer, sbr_bands, sbr_envelope, sbr_grid, sbr_noise
+from alac_model import find
 from mp4_boxes import Bits, Track, fullbox, movie, rate_index, sgpd_roll, u32
 
 RATE = 44100
@@ -387,9 +388,60 @@ def sync_fixtures():
     return out
 
 
+# The unit of xhe-fdk-mono-rap1.m4a each unit of usac-gain-span-harmonic-sbr comes from, the bit its core starts at (behind the extension elements, the audio pre-roll among them), its length
+# in bytes without the harmonic transposer, the bit of its SBR data where the transposer's fields go, and its length with them.
+GAIN_SPAN_FIRST = [
+    (110, 2789, 133, 912, 133), (111, 20, 121, 811, 122), (112, 20, 125, 852, 126), (113, 20, 123, 829, 123), (114, 20, 127, 856, 127), (115, 20, 128, 857, 128),
+    (116, 20, 152, 1083, 153), (117, 20, 33, 132, 33), (33, 2733, 141, 972, 142), (34, 20, 123, 831, 124), (35, 20, 126, 852, 126), (36, 20, 124, 851, 124), (37, 20, 121, 803, 122),
+    (38, 20, 124, 851, 124), (39, 20, 127, 855, 127), (40, 20, 122, 835, 123), (41, 20, 121, 817, 121), (42, 36, 135, 915, 136), (44, 1787, 124, 853, 125),
+]
+GAIN_SPAN_LAST = [(44, 2797, 136, 931, 136), (45, 20, 122, 816, 122), (46, 20, 126, 851, 126), (47, 20, 129, 884, 129), (48, 20, 121, 838, 122), (49, 20, 126, 857, 126)]
+
+
+def gain_span_fixtures():
+    """usac-gain-span-harmonic-sbr, from units of the committed xhe-fdk-mono-rap1.m4a (fdk-aac, 4:1 eSBR): the stream's linear prediction units in another order, with harmonicSBR set
+    in the configuration and, in every unit's SBR data, sbrPatchingMode 0, sbrOversamplingFlag 0 and sbrPitchInBinsFlag 0 (ISO/IEC 23003-3, 5.2), and one ACELP gain raised in unit 6.
+    Losing unit 14 leaves the ACELP gain threshold unknown in a unit whose output the transposer's delay carries into the second unit after it."""
+    source = (Path(__file__).resolve().parents[2] / "tests" / "fixtures" / "aac" / "xhe-fdk-mono-rap1.m4a").read_bytes()
+    stbl = find(source, 0, len(source), ["moov", "trak", "mdia", "minf", "stbl"])
+    stsz, stco, stsc, stsd = (find(source, *stbl, [kind]) for kind in ("stsz", "stco", "stsc", "stsd"))
+    count = struct.unpack(">I", source[stsz[0] + 8:stsz[0] + 12])[0]
+    sizes = struct.unpack(f">{count}I", source[stsz[0] + 12:stsz[0] + 12 + 4 * count])
+    runs = [struct.unpack(">III", source[stsc[0] + 8 + 12 * i:stsc[0] + 20 + 12 * i]) for i in range(struct.unpack(">I", source[stsc[0] + 4:stsc[0] + 8])[0])]
+    offsets = struct.unpack(f">{struct.unpack('>I', source[stco[0] + 4:stco[0] + 8])[0]}I", source[stco[0] + 8:stco[1]])
+    units = []
+    for chunk, offset in enumerate(offsets):
+        for _ in range([per for first, per, _ in runs if first <= chunk + 1][-1]):
+            units.append(source[offset:offset + sizes[len(units)]])
+            offset += len(units[-1])
+    # The decoder specific info (tag 5) of the esds box, whose length the muxer writes in four bytes.
+    at = source.index(b"\x05\x80\x80\x80", stsd[0]) + 4
+    cfg = bytearray(source[at + 1:at + 1 + source[at]])
+    cfg[53] |= 0x80  # harmonicSBR
+
+    def rewritten(recipe, raised):
+        number, start, length, position, total = recipe
+        bits = "".join(f"{byte:08b}" for byte in units[number])
+        # usacIndependencyFlag, then both extension elements absent. Bit 1787 of unit 44 starts a dependent unit inside its audio pre-roll.
+        independent = "0" if start == 1787 else bits[0]
+        body = (independent + "00" + bits[start:])[:8 * length].ljust(8 * length, "0")
+        if number == 116:
+            # The gain codebook's index of one ACELP subframe, raised.
+            body = body[:249] + "1" + body[250:449] + "1110010" + body[456:] if raised else body
+        body = (body[:position] + "000" + body[position:])[:8 * total].ljust(8 * total, "0")
+        return int(body, 2).to_bytes(total, "big")
+
+    out = [rewritten(recipe, raised) for raised, group in ((True, GAIN_SPAN_FIRST), (False, GAIN_SPAN_FIRST), (False, GAIN_SPAN_LAST)) for recipe in group]
+    name = "usac-gain-span-harmonic-sbr"
+    description = ("xHE-AAC at 48,000 Hz, mono, of linear prediction units of fdk-aac's xhe-fdk-mono-rap1.m4a in another order, with the harmonic transposer switched on and one ACELP "
+                   "gain raised: the gain's threshold after a loss reaches the second unit after its own through the transposer's delay.")
+    return [("mp4",) + mp4_only(name, description, bytes(cfg), 48000, 1, out, [4096] * len(out),
+                                [stream("xHE-AAC (USAC)", 48000, 1, "Mono", len(out) * 4096, vbr=True, encoder=("Fraunhofer FDK xHE-AAC encoder (libfdk-xhe-aac)", "Medium"))], {}, [], CHECK)]
+
+
 def fixtures():
     """(directory, name, data, manifest) of every fixture."""
-    out = sync_fixtures() + gap_fixtures() + roll_fixtures()
+    out = sync_fixtures() + gap_fixtures() + roll_fixtures() + gain_span_fixtures()
     for name, seed in SEEDS.items():
         description, text, frame = SEED_DESCRIPTIONS[name]
         cfg, units, channels = seeded(name, seed)

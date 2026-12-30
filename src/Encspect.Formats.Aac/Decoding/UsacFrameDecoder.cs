@@ -230,6 +230,7 @@ internal sealed class UsacFrameDecoder : IFrameDecoder
     // The channels whose ACELP gain threshold is unknown since a gap (UsacLpd), and the units whose measurements still leave out what such a gain reaches: the frame lags by half its length.
     private readonly bool[] _isThresholdLost;
     private int _gainSpan;
+    private readonly int _gainUnits;
 
     // The units after the one that clears the flags whose output still carries the wrong unit's QMF analysis history and the generator's history of it (the design's "plus the core's 1,024").
     internal const int SbrSettleUnits = 2;
@@ -364,14 +365,26 @@ internal sealed class UsacFrameDecoder : IFrameDecoder
 
         _sbrPlanar = _isSbr ? new float[_outChannels * _outputLines] : _planar;
         // Only stereoConfigIndex 3 runs SBR behind the upmix, whose hybrid filter then delays the output with it.
-        _delayed = new DelayedOutput(SbrReach(setup.SbrRatioIndex, _isHarmonic, _mps.Any(m => m is not null) && setup.Elements.Any(x => x.StereoConfigIndex == 3)));
+        bool isBehindMps = _mps.Any(m => m is not null) && setup.Elements.Any(x => x.StereoConfigIndex == 3);
+        _delayed = new DelayedOutput(SbrReach(setup.SbrRatioIndex, _isHarmonic, isBehindMps));
+        _gainUnits = GainUnits(setup.SbrRatioIndex, _isHarmonic, isBehindMps, _outputLines);
     }
+
+    private static int HarmonicDelay(int ratioIndex) => ratioIndex == 1 ? 4096 : 2048;
 
     // The delay of eSBR's banks and buffers at the output rate, rounded up (SbrDelayTests): 6 slots of 64 samples behind the analysis at the ratios 2:1 and 8:3, 12 at 4:1; harmonic SBR adds the
     // 32 columns of ESBR_HBE_DELAY_OFFSET (64 at 4:1), and SBR behind MPEG Surround 2-1-2 (stereoConfigIndex 3) the 6 slots of its hybrid filter.
     internal static int SbrReach(int ratioIndex, bool isHarmonic, bool isBehindMps) =>
         ratioIndex == 0 ? 0
-        : (ratioIndex switch { 1 => 1348, 2 => 963, _ => 962 }) + (isHarmonic ? (ratioIndex == 1 ? 4096 : 2048) : 0) + (isBehindMps ? 384 : 0);
+        : (ratioIndex switch { 1 => 1348, 2 => 963, _ => 962 }) + (isHarmonic ? HarmonicDelay(ratioIndex) : 0) + (isBehindMps ? 384 : 0);
+
+    // The units, from the one whose ACELP gain threshold is unknown, that its output reaches: the core lags by half a frame, SBR adds its reach to that, and the harmonic transposer's
+    // windows ring on behind its delay for as long again (43.8 LSB of 16 bits 340 samples into the third unit after the frame's own at 4:1, without that; the reach is where an impulse comes out).
+    internal static int GainUnits(int ratioIndex, bool isHarmonic, bool isBehindMps, int outputLines)
+    {
+        int end = (outputLines / 2) + SbrReach(ratioIndex, isHarmonic, isBehindMps) + (isHarmonic ? HarmonicDelay(ratioIndex) : 0);
+        return 1 + ((end + outputLines - 1) / outputLines);
+    }
 
     // The core channels of each element (a pair of stereoConfigIndex 1 codes one) and its output channels (a pair always makes two); returns the number of output channels.
     internal static int ChannelLayout(IReadOnlyList<(string Kind, int StereoConfigIndex)> elements, int[] coreFirst, int[] coreWidth, int[] outFirst)
@@ -1437,7 +1450,7 @@ internal sealed class UsacFrameDecoder : IFrameDecoder
 
         if (lpd.IsGainUnknown)
         {
-            _gainSpan = 2;
+            _gainSpan = _gainUnits;
         }
 
         return lpd.IsTainted;

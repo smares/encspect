@@ -13,6 +13,35 @@ public class UsacLpdWithheldTests
 {
     private const int Lines = 1024;
 
+    // Harmonic SBR's reach, the half frame the core lags and the transposer's ringing take the ACELP frame whose gain threshold a loss left unknown into the third unit after it (585 LSB
+    // measured in the second without it).
+    [Theory]
+    [InlineData(DamageKind.LostPacket)]
+    [InlineData(DamageKind.FailedPacket)]
+    internal void TheGainsSpanReachesAsFarAsTheTransposerCarriesIt(DamageKind kind)
+    {
+        const string name = "usac-gain-span-harmonic-sbr.m4a";
+        var bench = new DamageBench(name, File.ReadAllBytes(Path.Combine(Fixtures.FixtureDirectory, "mp4", name)), "usac");
+
+        DamageOutcome outcome = bench.Apply(new Damage(kind, 14, 1));
+
+        Assert.InRange(outcome.LargestInStep, 0, DamageRule.MaximumLsb);
+    }
+
+    // The units from the one with the unknown gain: without SBR and at 2:1, 8:3 and 4:1 by copy-up, and with the harmonic transposer or MPEG Surround before SBR.
+    [Theory]
+    [InlineData(0, false, false, 1024, 2)]
+    [InlineData(3, false, false, 2048, 2)]
+    [InlineData(2, false, false, 2048, 2)]
+    [InlineData(1, false, false, 4096, 2)]
+    [InlineData(3, true, false, 2048, 4)]
+    [InlineData(2, true, false, 2048, 4)]
+    [InlineData(1, true, false, 4096, 4)]
+    [InlineData(3, false, true, 2048, 3)]
+    [InlineData(3, true, true, 2048, 5)]
+    public void TheGainsSpanIsCountedFromTheReach(int ratioIndex, bool isHarmonic, bool isBehindMps, int outputLines, int units) =>
+        Assert.Equal(units, UsacFrameDecoder.GainUnits(ratioIndex, isHarmonic, isBehindMps, outputLines));
+
     [Theory]
     [InlineData(new[] { 3, 3, 3, 3 }, new[] { 1024, 0, 0, 0 }, 0, true, true, false)]
     [InlineData(new[] { 2, 2, 2, 2 }, new[] { 512, 0, 512, 0 }, 0, true, true, false)]
