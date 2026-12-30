@@ -66,6 +66,7 @@ whose value or children change with its name is listed as changed under both nam
 import argparse
 import copy
 import fnmatch
+import functools
 import json
 import pathlib
 import re
@@ -75,6 +76,7 @@ import sys
 TAG = "__path"
 CHANGE_FILES = ("tests/fixtures/*/golden-changes.json", "tests/fixtures/golden-changes.json")
 GOLDENS = (".report.json", ".measure.json", ".decode.json")
+LONG_NUMBER = re.compile(r"(?<![\w.,#/-])-?\d{4,}(?!\w)")
 # A pull request that changes more goldens than this without a change file fails: the changes of that many files are not reviewed by eye.
 UNSTATED_LIMIT = 20
 
@@ -618,21 +620,31 @@ def with_old_texts(old, new, change):
         return [with_old_texts(before, after, change) for before, after in zip(old, new)]
     if not isinstance(old, str) or not isinstance(new, str):
         return new
-    renamed = change.get("renamedTexts", {})
+    return with_old_text(old, new, tuple(change.get("renamedTexts", {}).items()), change.get("separators", False))
+
+
+@functools.lru_cache(maxsize=None)
+def renaming(renamed):
+    words = "|".join(re.escape(text) for text, _ in sorted(renamed, key=lambda pair: len(pair[0]), reverse=True))
+    return re.compile(rf"(?<!\w)(?:{words})(?!\w)"), dict(renamed)
+
+
+# The goldens repeat the same texts many times.
+@functools.lru_cache(maxsize=1 << 18)
+def with_old_text(old, new, renamed, separators):
     expected = old
     if renamed:
-        words = "|".join(re.escape(text) for text in sorted(renamed, key=len, reverse=True))
-        expected = re.sub(rf"(?<!\w)(?:{words})(?!\w)", lambda match: renamed[match.group()], old)
-    if new == expected or (change.get("separators") and separators_added(expected, new)):
+        pattern, names = renaming(renamed)
+        expected = pattern.sub(lambda match: names[match.group()], old)
+    if new == expected or (separators and separators_added(expected, new)):
         return old
     return f"{new} (expected {expected})" if new == old else new
 
 
 def separators_added(old, new):
     """Whether new is old with commas added to whole numbers of four digits or more, each written in groups of three."""
-    numbers = re.compile(r"(?<![\w.,#/-])-?\d{4,}(?![\w])")
     parts, position = [], 0
-    for match in numbers.finditer(old):
+    for match in LONG_NUMBER.finditer(old):
         plain = match.group()
         choices = [re.escape(plain)] if plain.lstrip("-").startswith("0") else [re.escape(plain), re.escape(f"{int(plain):,}")]
         parts += [re.escape(old[position:match.start()]), "(?:" + "|".join(choices) + ")"]
