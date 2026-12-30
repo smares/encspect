@@ -122,8 +122,12 @@ internal sealed class DamageBench
 
         public List<(long From, long To)> LeftOut { get; } = [];
 
-        // The blocks placed further out than the arrays hold, and after End the number of their samples that are measured: they cannot be compared.
-        private readonly List<(long From, long To)> _far = [];
+        // The blocks placed further out than the arrays hold, with their samples, and after End the number of their samples that are measured.
+        private readonly List<(long From, long To, float[][] Pcm)> _far = [];
+
+        // The samples of the block placed at a far position, or null where none is or the measurements leave a part of it out.
+        public float[][]? MeasuredFar(long from, int samples) =>
+            _far.FirstOrDefault(f => f.From == from && f.To == from + samples && !LeftOut.Any(o => o.From < f.To && o.To > f.From)).Pcm;
 
         public long FarMeasured { get; private set; }
 
@@ -189,10 +193,18 @@ internal sealed class DamageBench
 
         private void WriteAt(PcmBlock block, long position)
         {
-            // A block number or sample count changed by damage (FLAC, WavPack, ALAC) can place a block further out than the arrays hold: its samples count as uncompared unless they are withheld.
+            // A block number or sample count changed by damage (FLAC, WavPack, ALAC) can place a block further out than the arrays hold. Unless it is withheld, what it holds is compared
+            // with the unit it was read from, and counts as uncompared where no unit matches it.
             if (position > 1L << 24)
             {
-                _far.Add((position, position + block.Length));
+                var far = new float[block.Channels][];
+                for (int c = 0; c < far.Length; c++)
+                {
+                    far[c] = new float[block.Length];
+                    Copy(block, c, far[c]);
+                }
+
+                _far.Add((position, position + block.Length, far));
                 return;
             }
 
@@ -214,23 +226,27 @@ internal sealed class DamageBench
 
             for (int c = 0; c < block.Channels; c++)
             {
-                Span<float> target = Pcm[c].AsSpan((int)position, block.Length);
-                if (block.Format == SampleFormat.Integer)
-                {
-                    ReadOnlySpan<int> integers = block.IntegerChannel(c);
-                    for (int i = 0; i < target.Length; i++)
-                    {
-                        target[i] = integers[i] / FullScale;
-                    }
-                }
-                else
-                {
-                    block.Floats.Slice(c * block.Stride, block.Length).CopyTo(target);
-                }
+                Copy(block, c, Pcm[c].AsSpan((int)position, block.Length));
             }
 
             Marks.AsSpan((int)position, block.Length).Fill(1);
             Length = Math.Max(Length, end);
+        }
+
+        private void Copy(PcmBlock block, int channel, Span<float> target)
+        {
+            if (block.Format == SampleFormat.Integer)
+            {
+                ReadOnlySpan<int> integers = block.IntegerChannel(channel);
+                for (int i = 0; i < target.Length; i++)
+                {
+                    target[i] = integers[i] / FullScale;
+                }
+            }
+            else
+            {
+                block.Floats.Slice(channel * block.Stride, block.Length).CopyTo(target);
+            }
         }
 
         public void End(long samples)
@@ -644,6 +660,25 @@ internal sealed class DamageBench
             need = apart > _bound ? Math.Max(need, i + 1) : need;
             past = apart > _bound ? Math.Max(past, i + 1) : past;
             largest = Math.Max(largest, apart);
+        }
+
+        // A unit placed past what the arrays hold has no position to compare by: its samples are compared with those of the unit it was read from.
+        for (int u = 0; u < match.Units.Length; u++)
+        {
+            Frame unit = intact.Frames[u];
+            if (match.Units[u] is not { } other || unit.First + unit.Samples > intact.Length || damaged.MeasuredFar(other.First, unit.Samples) is not { } pcm)
+            {
+                continue;
+            }
+
+            uncompared -= unit.Samples;
+            for (int c = 0; c < Math.Min(pcm.Length, intact.Pcm.Length); c++)
+            {
+                for (int i = 0; i < unit.Samples; i++)
+                {
+                    largest = Math.Max(largest, Math.Abs(pcm[c][i] - (double)intact.Pcm[c][unit.First + i]) * 32768.0);
+                }
+            }
         }
 
         return new DamageOutcome(damage, true, largest, largest, past - match.End, need - match.End, leftOut, uncompared);

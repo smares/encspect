@@ -224,6 +224,9 @@ public partial class MeasuredBoundTests(ITestOutputHelper output)
     // WavPack: a flipped block index, which no CRC covers, places the block before what is written, where the measurements stop.
     [InlineData("wavpack/external-ffmpeg-silence-16-in-24.wv", "wavpack", DamageKind.FlippedUnit, 55, 60802)]
     [InlineData("wavpack/external-ffmpeg-silence-16-in-24.wv", "wavpack", DamageKind.FlippedUnit, 24, 79118)]
+    // WavPack: or far past it, where the block, whose audio its CRC vouches for, is measured and compared with what it holds undamaged.
+    [InlineData("wavpack/external-ffmpeg-silence-16-in-24.wv", "wavpack", DamageKind.FlippedUnit, 30, 77141)]
+    [InlineData("wavpack/external-ffmpeg-silence-16-in-24.wv", "wavpack", DamageKind.FlippedUnit, 81, 32515)]
     // WMA Voice's superframes between two damaged packets: the bench knows each by the packet it was read in.
     [InlineData("asf/external-windows-wmavoice-cbr-mono-8k-4-speech.wma", "wma-voice", DamageKind.LostPacket, 5, 0, 10)]
     [InlineData("asf/external-windows-wmavoice-cbr-mono-8k-5.wma", "wma-voice", DamageKind.FailedPacket, 6, 38868, 11)]
