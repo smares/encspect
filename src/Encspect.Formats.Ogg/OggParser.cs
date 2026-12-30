@@ -435,7 +435,7 @@ public sealed partial class OggParser : IFormatParser
             return false;
         }
 
-        if (header.Granule < 0 || stream.Newest is not { } newest || header.Granule >= newest.Granule || Follows(newest.Sequence, header.Sequence))
+        if (header.Granule < 0 || stream.GranulesGoBack || stream.Newest is not { } newest || header.Granule >= newest.Granule || Follows(newest.Sequence, header.Sequence))
         {
             return false;
         }

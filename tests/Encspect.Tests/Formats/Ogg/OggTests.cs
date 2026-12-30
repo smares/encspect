@@ -353,6 +353,23 @@ public class OggTests
         Assert.Single(report.Root.Children.Single().Children, c => c.Name == "Logical Stream");
     }
 
+    // A stream whose own granule positions go back from its sixth page on: pages that arrive out of place in it start nothing.
+    [Fact]
+    public void AStreamWhoseGranulePositionsGoBackByThemselvesDoesNotStartAgain()
+    {
+        var builder = new OggBuilder();
+        for (int i = 0; i < 10; i++)
+        {
+            builder.Page(7, i < 5 ? i * 160 : (i * 160) - 700, (byte)(i == 0 ? 2 : 0), i == 0 ? "CELT    "u8.ToArray() : [(byte)i]);
+        }
+
+        byte[] file = [.. builder.Bytes, .. SplitPages(Numbered(6).Bytes).Skip(2).SelectMany(p => p)];
+
+        Report report = Analyzer.CreateDefault().Analyze("x.ogg", new MemoryStream(file));
+
+        Assert.Single(report.Root.Children.Single().Children, c => c.Name == "Logical Stream");
+    }
+
     private static readonly AnalysisOptions Measure = new() { Decoding = new DecodeOptions { Measure = new MeasureOptions { Include = MeasurementSets.All } } };
 
     // Pages of one packet each, sequence numbers from 0 and granule positions 160 apart, under one serial number.

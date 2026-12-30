@@ -149,6 +149,9 @@ internal sealed class LogicalStream(int index, uint serial, int link, bool hasBo
     // The stream of the same serial number that this one restarted from.
     public LogicalStream? Previous { get; set; }
 
+    // Whether pages that follow one another by their numbers state granule positions that go back, so that going back says nothing.
+    public bool GranulesGoBack { get; private set; }
+
     // Where a later stream of the same serial number starts without a beginning-of-stream page.
     public long? RestartedAt { get; set; }
 
@@ -178,6 +181,7 @@ internal sealed class LogicalStream(int index, uint serial, int link, bool hasBo
             return;
         }
 
+        GranulesGoBack |= header.Granule < Newest?.Granule;
         if (Newest is { } last && header.Sequence != unchecked(last.Sequence + 1))
         {
             _skipped.Enqueue((last.Sequence, header.Sequence, last.Granule, header.Granule));
