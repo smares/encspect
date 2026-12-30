@@ -37,10 +37,12 @@ internal sealed class SettingsAhead
 
     public bool IsFull => _units.Count >= MaxUnits || _bytes >= MaxBytes;
 
-    // A unit was lost before the next one: what states the settings next is compared, where there is something that a lost unit could have changed.
-    public void Lose(DecodeConfig config)
+    // A unit was lost before the next one: what states the settings next is compared, where there is something that a lost unit could have changed. record: that next unit's
+    // values, whose header in force, where the unit states none, is the one from before the loss; it is all there is where no unit was handed over yet.
+    public void Lose(DecodeConfig config, ReadOnlySpan<int> record)
     {
         _isUsac = config.Usac is not null;
+        Note(config, record, false);
         IsWaiting |= _isUsac || (config.IsSbrSignaled && _headers.Count > 0);
         _restated.Clear();
     }
@@ -124,7 +126,10 @@ internal sealed class SettingsAhead
     }
 
     // Keeps the headers in force in a unit which is handed over, which its values hold whether it states them or not: low delay SBR's may be stated by the AudioSpecificConfig alone.
-    public void Note(DecodeConfig config, ReadOnlySpan<int> record)
+    public void Note(DecodeConfig config, ReadOnlySpan<int> record) => Note(config, record, true);
+
+    // stated: also the headers that the unit states itself.
+    private void Note(DecodeConfig config, ReadOnlySpan<int> record, bool stated)
     {
         if (record.IsEmpty || !config.IsSbrSignaled || config.Usac is not null)
         {
@@ -134,7 +139,7 @@ internal sealed class SettingsAhead
         for (int s = 0; s < record[BlockRecord.SbrSlots]; s++)
         {
             ReadOnlySpan<int> slot = Slot(record, s);
-            if (slot[SbrRecord.Valid] != 1)
+            if (slot[SbrRecord.Valid] != 1 || (!stated && slot[SbrRecord.HasHeader] != 0))
             {
                 continue;
             }

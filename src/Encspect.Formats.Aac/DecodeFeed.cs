@@ -169,7 +169,7 @@ internal sealed class DecodeFeed
     {
         if (unit.FollowsGap)
         {
-            _ahead.Lose(_config);
+            _ahead.Lose(_config, record);
         }
 
         if (_ahead.IsWaiting && _ahead.Ask(record) is { } differs)

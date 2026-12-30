@@ -94,7 +94,19 @@ public class AacSettingsChangeTests
         var ahead = new SettingsAhead();
         ahead.Note(Sbr, Headers((0, false, 5)));
 
-        ahead.Lose(Sbr);
+        ahead.Lose(Sbr, Headers((0, false, 5)));
+
+        Assert.True(ahead.IsWaiting);
+        Assert.True(ahead.Ask(Headers((0, true, 6))));
+    }
+
+    // The first unit of a stream was lost: the header in force is the one the first unit read holds, unstated.
+    [Fact]
+    public void AHeaderInForceAfterALostFirstUnitIsWaitedFor()
+    {
+        var ahead = new SettingsAhead();
+
+        ahead.Lose(Sbr, Headers((0, false, 5)));
 
         Assert.True(ahead.IsWaiting);
         Assert.True(ahead.Ask(Headers((0, true, 6))));
@@ -106,12 +118,12 @@ public class AacSettingsChangeTests
     {
         var ahead = new SettingsAhead();
         ahead.Note(Sbr, Headers((0, true, 5), (1, true, 5)));
-        ahead.Lose(Sbr);
+        ahead.Lose(Sbr, []);
 
         Assert.Null(ahead.Ask(Headers((0, true, 5), (1, false, 5))));
         Assert.True(ahead.Ask(Headers((0, false, 5), (1, true, 6))));
 
-        ahead.Lose(Sbr);
+        ahead.Lose(Sbr, []);
         Assert.Null(ahead.Ask(Headers((1, true, 5))));
         Assert.False(ahead.Ask(Headers((0, true, 5))));
     }
