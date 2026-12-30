@@ -453,7 +453,13 @@ public sealed partial class Mp4Parser
                 state.Findings.AddNow(Severity.Warning, "mp4.protected-entry-no-frma", $"The sinf box of the {entry.Format} sample entry at 0x{entry.Node.Offset:X} has no frma box, so the original format is not stated (ISO/IEC 14496-12 13.4.2).", protection.SinfNode ?? entry.Node);
             }
 
-            if (protection.SchemeType is null)
+            if (protection.SchemeType is null && !protection.HasSchemeInformation)
+            {
+                // 13.4.2.1 and 13.4.6.1: both may be absent where MPEG-4 Systems' own protection signaling is used.
+                state.Findings.AddNow(Severity.Info, "mp4.protected-entry-no-schm",
+                    $"The sinf box of the {entry.Format} sample entry at 0x{entry.Node.Offset:X} has no schm and no schi box, so the scheme is not stated; ISO/IEC 14496-12 13.4.2.1 allows this where MPEG-4 Systems' own protection signaling is used.", protection.SinfNode ?? entry.Node);
+            }
+            else if (protection.SchemeType is null)
             {
                 state.Findings.AddNow(Severity.Warning, "mp4.protected-entry-no-schm", $"The sinf box of the {entry.Format} sample entry at 0x{entry.Node.Offset:X} has no schm box, so the scheme is not stated (ISO/IEC 14496-12 13.4.2).", protection.SinfNode ?? entry.Node);
             }
@@ -461,6 +467,11 @@ public sealed partial class Mp4Parser
             {
                 state.Findings.AddNow(Severity.Warning, "mp4.protected-entry-no-tenc",
                     $"The {protection.SchemeType} scheme of the sample entry at 0x{entry.Node.Offset:X} has no tenc box, so its samples' default encryption is not stated (ISO/IEC 23001-7).", protection.SchemeNode ?? entry.Node);
+            }
+            else if (!ProtectsByCommonEncryption(protection.SchemeType) && !protection.HasSchemeInformation)
+            {
+                state.Findings.AddNow(Severity.Warning, "mp4.protected-entry-no-schi",
+                    $"The sinf box of the {entry.Format} sample entry at 0x{entry.Node.Offset:X} has a schm box and no schi box, so the scheme's data is missing (ISO/IEC 14496-12 13.4.2).", protection.SinfNode ?? entry.Node);
             }
         }
     }

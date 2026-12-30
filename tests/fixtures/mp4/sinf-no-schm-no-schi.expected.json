@@ -1,0 +1,292 @@
+{
+ "description": "A sinf box with frma and neither schm nor schi, which the standard allows where MPEG-4 Systems' own protection signaling is used: the scheme is not stated; the samples are taken as encrypted.",
+ "length": 11086,
+ "format": "MP4",
+ "boxes": [
+  [
+   "ftyp",
+   0,
+   28
+  ],
+  [
+   "moov",
+   28,
+   715
+  ],
+  [
+   "moov/mvhd",
+   36,
+   108
+  ],
+  [
+   "moov/trak",
+   144,
+   599
+  ],
+  [
+   "moov/trak/tkhd",
+   152,
+   92
+  ],
+  [
+   "moov/trak/mdia",
+   244,
+   499
+  ],
+  [
+   "moov/trak/mdia/mdhd",
+   252,
+   32
+  ],
+  [
+   "moov/trak/mdia/hdlr",
+   284,
+   45
+  ],
+  [
+   "moov/trak/mdia/minf",
+   329,
+   414
+  ],
+  [
+   "moov/trak/mdia/minf/smhd",
+   337,
+   16
+  ],
+  [
+   "moov/trak/mdia/minf/dinf",
+   353,
+   36
+  ],
+  [
+   "moov/trak/mdia/minf/dinf/dref",
+   361,
+   28
+  ],
+  [
+   "moov/trak/mdia/minf/dinf/dref/url ",
+   377,
+   12
+  ],
+  [
+   "moov/trak/mdia/minf/stbl",
+   389,
+   354
+  ],
+  [
+   "moov/trak/mdia/minf/stbl/stsd",
+   397,
+   126
+  ],
+  [
+   "moov/trak/mdia/minf/stbl/stsd/enca",
+   413,
+   110
+  ],
+  [
+   "moov/trak/mdia/minf/stbl/stsd/enca/esds",
+   449,
+   54
+  ],
+  [
+   "moov/trak/mdia/minf/stbl/stsd/enca/sinf",
+   503,
+   20
+  ],
+  [
+   "moov/trak/mdia/minf/stbl/stsd/enca/sinf/frma",
+   511,
+   12
+  ],
+  [
+   "moov/trak/mdia/minf/stbl/stts",
+   523,
+   24
+  ],
+  [
+   "moov/trak/mdia/minf/stbl/stsc",
+   547,
+   28
+  ],
+  [
+   "moov/trak/mdia/minf/stbl/stsz",
+   575,
+   140
+  ],
+  [
+   "moov/trak/mdia/minf/stbl/stco",
+   715,
+   28
+  ],
+  [
+   "mdat",
+   743,
+   10343
+  ]
+ ],
+ "streams": [
+  {
+   "codec": "AAC LC",
+   "sample_rate": 44100,
+   "channels": 2,
+   "channel_mode": "Stereo",
+   "channel_layout": [
+    "front left",
+    "front right"
+   ],
+   "samples": 30720,
+   "is_vbr": true,
+   "protection": {
+    "scheme": "Protection scheme not stated",
+    "is_encrypted": true,
+    "systems": []
+   }
+  }
+ ],
+ "units": [],
+ "samples": [
+  [
+   751,
+   300
+  ],
+  [
+   1051,
+   337
+  ],
+  [
+   1388,
+   374
+  ],
+  [
+   1762,
+   321
+  ],
+  [
+   2083,
+   358
+  ],
+  [
+   2441,
+   305
+  ],
+  [
+   2746,
+   342
+  ],
+  [
+   3088,
+   379
+  ],
+  [
+   3467,
+   326
+  ],
+  [
+   3793,
+   363
+  ],
+  [
+   4156,
+   310
+  ],
+  [
+   4466,
+   347
+  ],
+  [
+   4813,
+   384
+  ],
+  [
+   5197,
+   331
+  ],
+  [
+   5528,
+   368
+  ],
+  [
+   5896,
+   315
+  ],
+  [
+   6211,
+   352
+  ],
+  [
+   6563,
+   389
+  ],
+  [
+   6952,
+   336
+  ],
+  [
+   7288,
+   373
+  ],
+  [
+   7661,
+   320
+  ],
+  [
+   7981,
+   357
+  ],
+  [
+   8338,
+   304
+  ],
+  [
+   8642,
+   341
+  ],
+  [
+   8983,
+   378
+  ],
+  [
+   9361,
+   325
+  ],
+  [
+   9686,
+   362
+  ],
+  [
+   10048,
+   309
+  ],
+  [
+   10357,
+   346
+  ],
+  [
+   10703,
+   383
+  ]
+ ],
+ "fields": {},
+ "findings": [
+  [
+   "mp4.protected-entry-no-schm",
+   "no schm and no schi box"
+  ],
+  [
+   "mp4.samples-encrypted",
+   "are encrypted"
+  ]
+ ],
+ "crosscheck": {
+  "ffprobe": false,
+  "mp4box": false,
+  "faad": null,
+  "encryption": {
+   "ffprobe": null,
+   "mediainfo": "Encrypted"
+  },
+  "skip": {
+   "all": "a damaged file, which tools read in their own ways"
+  }
+ }
+}

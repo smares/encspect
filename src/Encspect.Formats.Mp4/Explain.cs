@@ -173,6 +173,7 @@ internal static class Explain
     public const string SamplingRate = "The actual sampling rate of the audio, which the sample entry's 16.16 field may only be a multiple or a fraction of (ISO/IEC 14496-12 12.2.3).";
     public const string ImdaReference = "The identifier of the imda box that holds the media data; offsets count from the start of its payload (ISO/IEC 14496-12 8.7.2).";
     public const string ImdaIdentifier = "The number by which a data reference entry names this box (ISO/IEC 14496-12 8.1.4).";
+    public const string CompressedData = "The compressed payload of the box this one stands for, without that box's header (ISO/IEC 14496-12 8.16.3); it is not decompressed.";
     public const string SaizSizes = "The size in bytes of each sample's auxiliary information, one number per sample of 1, 2 or 4 bytes by the box's version 0, 1 or 2 (ISO/IEC 14496-12 8.7.8.2).";
     public const string SaioEntries = "The number of offsets that follow: one, or one for each chunk, or in a track fragment one for each run (ISO/IEC 14496-12 8.7.9.3).";
     public const string SaioOffset = "Where a chunk's or run's auxiliary information starts, relative to the file or fragment as the box's context says (ISO/IEC 14496-12 8.7.9).";
@@ -448,6 +449,11 @@ internal static class Explain
         "tenc" => "Track encryption box: the track's default encryption parameters: whether its samples are protected, the size of their initialization vectors, the default key ID and, where samples carry no vector, a constant one (ISO/IEC 23001-7).",
         "pssh" => "Protection system specific header box: the data one DRM system needs to get the keys, named by the system's ID (ISO/IEC 23001-7).",
         "senc" => "Sample encryption box: the initialization vector and subsample ranges of each sample of a track or track fragment (ISO/IEC 23001-7).",
+        "!mov" => "Compressed movie box: the movie box's content, compressed (ISO/IEC 14496-12 8.16.6). It is not decompressed.",
+        "!mof" => "Compressed movie fragment box: a movie fragment box's content, compressed (ISO/IEC 14496-12 8.16.7). It is not decompressed.",
+        "!six" => "Compressed segment index box: a segment index box's content, compressed (ISO/IEC 14496-12 8.16.8). It is not decompressed.",
+        "!ssx" => "Compressed subsegment index box: a subsegment index box's content, compressed (ISO/IEC 14496-12 8.16.9). It is not decompressed.",
+        "otyp" => "Original file type box: the brand information of the file before it was transformed, for example compressed (ISO/IEC 14496-12 8.16.5).",
         "imda" => "Identified media data box: media data that a data reference names by the box's identifier, its offsets counted from the start of the payload (ISO/IEC 14496-12 8.1.4). Its samples are not read.",
         "imdt" => "Data entry identified media data: the media data is in the imda box with this identifier (ISO/IEC 14496-12 8.7.2).",
         "snim" => "Data entry sequence number identified media data: the media data of each movie fragment is in the imda box whose identifier is the fragment's sequence number (ISO/IEC 14496-12 8.7.2).",

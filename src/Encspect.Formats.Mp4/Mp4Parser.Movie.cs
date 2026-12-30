@@ -63,6 +63,19 @@ public sealed partial class Mp4Parser
                 FullBox(node, f);
                 node.Value = "media data in imda boxes";
                 return true;
+            case "!mov" or "!mof" or "!six" or "!ssx":
+                // 8.16.3: the compressed payload of the box this one replaces, without its header.
+                if (header.Type == "!mov" && depth == 0)
+                {
+                    state.CompressedMovie ??= node;
+                }
+
+                if (f.Remaining > 0)
+                {
+                    node.Add(new Node("Compressed Data", f.Position, f.Remaining, NodeValue.Integer(f.Remaining, "bytes")) { Description = Explain.CompressedData });
+                }
+
+                return true;
             case "imda":
                 f.U32(node, "Identified Media Data ID", Explain.ImdaIdentifier);
                 if (f.Remaining > 0)

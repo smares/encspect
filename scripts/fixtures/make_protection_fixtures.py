@@ -690,6 +690,11 @@ def corrupt():
     variant("sinf-no-schm", "A sinf box with frma and a schi box holding tenc, but no schm box: the scheme is not stated; the samples are taken as encrypted.",
             mp4a(2, 44100, esds(0x40, LC, 0, 0), sinf(frma(b"mp4a"), schi(tenc())), format=b"enca"), [["mp4.protected-entry-no-schm", "has no schm box"], SAMPLES_ENCRYPTED],
             scheme="Protection scheme not stated")
+    variant("sinf-no-schm-no-schi", "A sinf box with frma and neither schm nor schi, which the standard allows where MPEG-4 Systems' own protection signaling is used: the scheme is not stated; the samples are taken as encrypted.",
+            mp4a(2, 44100, esds(0x40, LC, 0, 0), sinf(frma(b"mp4a")), format=b"enca"), [["mp4.protected-entry-no-schm", "no schm and no schi box"], SAMPLES_ENCRYPTED], scheme="Protection scheme not stated")
+    variant("sinf-schm-no-schi", "A sinf box with frma and a schm box of the scheme itun but no schi box, one without the other.",
+            mp4a(2, 44100, esds(0x40, LC, 0, 0), sinf(frma(b"mp4a"), schm(b"itun")), format=b"enca"), [["mp4.protected-entry-no-schi", "has a schm box and no schi box"], SAMPLES_ENCRYPTED],
+            scheme="Protection scheme itun")
     variant("cenc-no-tenc", "A cenc sinf box without tenc: the track's default encryption is not stated, so its samples are taken as encrypted.",
             base(schm(b"cenc")), [["mp4.protected-entry-no-tenc", "has no tenc box"], SAMPLES_ENCRYPTED])
     variant("tenc-iv-size", "A tenc box with a per-sample IV size of 3 bytes, where 0, 8 and 16 are valid.", base(schm(b"cenc"), schi(tenc(iv_size=3))),

@@ -18,7 +18,8 @@ public sealed partial class Mp4Parser
         public string? MajorBrand { get; set; }
 
         // QuickTime lays out sound sample descriptions of version 1 and 2 differently from ISO/IEC
-        // 14496-12; a file without an ftyp box is QuickTime's.
+        // 14496-12. A file without an ftyp box is taken as QuickTime's: our choice, as the files at hand
+        // without one are QuickTime's, where ISO/IEC 14496-12 5.2.1 has a reader read it as brand mp41.
         public bool IsQuickTime { get; set; } = true;
 
         public bool HasQuickTimeBrand { get; set; }
@@ -26,6 +27,9 @@ public sealed partial class Mp4Parser
         public long? Moov { get; set; }
 
         public Node? MoovNode { get; set; }
+
+        // The top-level compressed movie box, whose movie is not read.
+        public Node? CompressedMovie { get; set; }
 
         public int MoovCount { get; set; }
 
@@ -354,6 +358,9 @@ public sealed partial class Mp4Parser
         public string? SchemeType { get; set; }
 
         public Node? SchemeNode { get; set; }
+
+        // Whether a sinf box of the entry holds a schi box.
+        public bool HasSchemeInformation { get; set; }
 
         public TrackEncryptionInfo? Encryption { get; set; }
 
