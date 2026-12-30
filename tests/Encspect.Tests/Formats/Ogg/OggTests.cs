@@ -303,6 +303,10 @@ public class OggTests
         Assert.Equal(1, Streams(pages.Select((p, i) => Renumbered(p, unchecked(uint.MaxValue - 4 + (uint)i)))));
         // A page no packet ends on is not one the stream skipped, so the number after it can start again.
         Assert.Equal(2, Streams([.. SplitPages(Numbered(10, unended: 5).Bytes), .. SplitPages(Numbered(8).Bytes).Skip(5)]));
+        // The second file's next page is damaged: the one after it confirms the restart.
+        List<byte[]> second = SplitPages(Numbered(5).Bytes);
+        second[3][^1] ^= 1;
+        Assert.Equal(2, Streams([.. pages, .. second.Skip(2)]));
         // One page whose numbers say it, with no page going on from them.
         Assert.Equal(1, Streams([.. pages.Take(8), Renumbered(SplitPages(Numbered(6).Bytes)[2], 2), pages[8], pages[9]]));
         // A second file longer than the first by the time its first whole page comes has a granule position that goes on: not told apart.

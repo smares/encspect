@@ -22,7 +22,7 @@ The Ogg container (RFC 3533). Its codecs have their own pages: [Speex](speex.md)
     - it passes its CRC, and both its page sequence number and its granule position go back, compared with the newest page of the stream that passed its CRC and has a granule position;
     - the stream's own granule positions have not gone back before, from one page to a later numbered one;
     - the stream neither skipped its sequence number at such a granule position (a page that arrives late) nor held the very page before (a repeated page);
-    - the stream's next page in the file passes its CRC and follows it by at most 16 page numbers without going on from the newest one (or it is the file's last page and carries the end-of-stream flag).
+    - the stream's next page in the file that passes its CRC follows it by at most 16 page numbers without going on from the newest one (or it is the file's last page and carries the end-of-stream flag).
 
     The new stream has no identification header, so its codec is unknown and nothing of it is decoded or measured; the next beginning-of-stream page starts a stream as usual. A later page that goes on from the earlier stream's newest page (at most 16 numbers further, fewer than from the new stream's, the granule position not lower) returns the serial number to that stream, as after a few whole pages of another file inside it; a stream that had ended is not returned to. A gap, a wrapped sequence number, a stream cut at its start and pages moved, swapped or repeated within one stream start nothing. The look ahead for that next page reads at most four times the file's size in all, so only a crafted file of many such pages runs out of it.
 - **Codecs:** each stream's packets go to the codec parser its first packet names.

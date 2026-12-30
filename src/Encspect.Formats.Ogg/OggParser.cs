@@ -454,12 +454,13 @@ public sealed partial class OggParser : IFormatParser
                 break;
             }
 
-            if (next.Serial == header.Serial)
+            // A damaged page of the stream confirms nothing either way, so the one after it is asked.
+            if (next.Serial == header.Serial && Pages.ComputeCrc(window, next) == next.Crc)
             {
                 // The stream going on past its newest page, as after one odd page, confirms nothing.
                 bool isStreamGoingOn = Follows(newest.Sequence, next.Sequence) && (next.Granule == -1 || next.Granule >= newest.Granule);
                 return !isStreamGoingOn && !next.IsBeginning && Follows(header.Sequence, next.Sequence) && next.Sequence - header.Sequence <= RestartLostPages
-                    && (next.Granule == -1 || next.Granule >= header.Granule) && Pages.ComputeCrc(window, next) == next.Crc;
+                    && (next.Granule == -1 || next.Granule >= header.Granule);
             }
 
             position += next.Length;
