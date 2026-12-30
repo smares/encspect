@@ -93,9 +93,10 @@ public sealed partial class MpegAudioParser : IFormatParser, ICodecParser
     {
         int frames = 0;
         int verified = 0;
+        int verifiedAsReal = 0;
+        bool hasTwoTables = first is { IsFreeFormat: true, Layer: 2 };
         long next = position;
         MpegHeader header = first;
-        bool isReal = first.IsFreeFormat && UsesRealBitrateTables(blocks, position, freeLength, end);
         while (frames < SniffResult.MaxFrames)
         {
             int length = header.FrameLength(freeLength);
@@ -105,9 +106,10 @@ public sealed partial class MpegAudioParser : IFormatParser, ICodecParser
             }
 
             frames++;
-            if (header.IsProtected && FrameCrcHolds(blocks, next, header, length, isReal))
+            if (header.IsProtected)
             {
-                verified++;
+                verified += FrameCrcHolds(blocks, next, header, length, isReal: false) ? 1 : 0;
+                verifiedAsReal += hasTwoTables && FrameCrcHolds(blocks, next, header, length, isReal: true) ? 1 : 0;
             }
 
             next += length;
@@ -122,7 +124,9 @@ public sealed partial class MpegAudioParser : IFormatParser, ICodecParser
             header = following;
         }
 
-        return (frames, verified, next);
+        // The tables are looked for only where they make a difference: other data holds thousands of chains, and the search reads up to 200 frames of each.
+        bool isReal = hasTwoTables && verified != verifiedAsReal && UsesRealBitrateTables(blocks, position, freeLength, end);
+        return (frames, isReal ? verifiedAsReal : verified, next);
     }
 
     public void Parse(ParseContext context) => Parse(context, null, null, null);
@@ -2056,7 +2060,19 @@ public sealed partial class MpegAudioParser : IFormatParser, ICodecParser
     // free format is a curiosity, one of them must be protected and have the CRC its header says (ISO/IEC 11172-3 2.4.1.4, 2.4.3.1).
     private static bool IsCredibleFreeFormat(BlockReader blocks, long position, MpegHeader first, int freeLength, long end)
     {
-        bool isReal = UsesRealBitrateTables(blocks, position, freeLength, end);
+        // As in CountChain, the tables are looked for only where they make a difference.
+        bool isCredible = IsCredibleFreeFormat(blocks, position, first, freeLength, end, isReal: false);
+        if (first.Layer != 2)
+        {
+            return isCredible;
+        }
+
+        bool isCredibleAsReal = IsCredibleFreeFormat(blocks, position, first, freeLength, end, isReal: true);
+        return isCredible != isCredibleAsReal && UsesRealBitrateTables(blocks, position, freeLength, end) ? isCredibleAsReal : isCredible;
+    }
+
+    private static bool IsCredibleFreeFormat(BlockReader blocks, long position, MpegHeader first, int freeLength, long end, bool isReal)
+    {
         var protectedFrames = new List<bool>();
         int count = 0;
         long next = position;
