@@ -16,4 +16,4 @@ A checksum that fails over data the parser still reads does not make a unit lost
 
 **What it is not.** Positions no unit declares, though a number or a header total shows them, are missing samples, and a count with no units to read, such as an encrypted track's timing, is only stated. Neither is lost. The lost samples of the measurements are another figure: the positions between the first and last coded sample that no decoded block covers.
 
-**What you see.** The samples and the duration they give, and a Lost Samples statistic where there are any. It is a figure with a basis, not a statement that the audio cannot be rebuilt.
+**What you see.** The samples and the duration they give, and a Lost Samples statistic where there are any. It is a figure with a basis, not a statement that the audio cannot be rebuilt. Encspect fills in nothing; what a player does with such a spot is up to it (see [withheld samples](withheld-samples)).

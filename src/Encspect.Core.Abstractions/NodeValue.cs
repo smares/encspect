@@ -41,6 +41,9 @@ public sealed class NodeValue : IEquatable<NodeValue>, ISpanFormattable
 
     public NodeValueKind Kind { get; }
 
+    // What an Integer value's text says after its unit, in parentheses; not part of the number JSON and CSV write.
+    public string? Note { get; private init; }
+
     // What an Integer or Decimal counts or measures ("kbps", "Hz", "s", "bytes", "samples", "dB"),
     // or null for a plain number.
     public string? Unit { get; }
@@ -139,6 +142,17 @@ public sealed class NodeValue : IEquatable<NodeValue>, ISpanFormattable
         return new NodeValue(NodeValueKind.Decimal, null, 0, value, decimals, unit, null, showsSign);
     }
 
+    public NodeValue WithNote(string note)
+    {
+        ArgumentException.ThrowIfNullOrEmpty(note);
+        if (Kind != NodeValueKind.Integer)
+        {
+            throw new InvalidOperationException("Only an Integer value takes a note.");
+        }
+
+        return new NodeValue(Kind, _text, _integer, _decimal, Digits, Unit, _singularUnit, ShowsSign) { Note = note };
+    }
+
     public static NodeValue Boolean(bool value) => value ? True : False;
 
     // An integer shown in hexadecimal with at least digits digits, such as a CRC or a flags field.
@@ -187,7 +201,7 @@ public sealed class NodeValue : IEquatable<NodeValue>, ISpanFormattable
     public override string ToString() => Kind switch
     {
         NodeValueKind.Text => _text!,
-        NodeValueKind.Integer => WithUnit(_integer.ToString(CultureInfo.InvariantCulture), _integer == 1 && _singularUnit is not null ? _singularUnit : Unit),
+        NodeValueKind.Integer => WithNoteAfter(WithUnit(_integer.ToString(CultureInfo.InvariantCulture), _integer == 1 && _singularUnit is not null ? _singularUnit : Unit)),
         NodeValueKind.Decimal => WithUnit(FormatDecimal(), Unit),
         NodeValueKind.Boolean => _integer != 0 ? "true" : "false",
         _ => "0x" + Unsigned.ToString("X" + Digits.ToString(CultureInfo.InvariantCulture), CultureInfo.InvariantCulture),
@@ -209,7 +223,8 @@ public sealed class NodeValue : IEquatable<NodeValue>, ISpanFormattable
                     && Advance(ref charsWritten, hexWritten);
             case NodeValueKind.Integer:
                 return _integer.TryFormat(destination, out charsWritten, default, CultureInfo.InvariantCulture)
-                    && AppendUnit(destination, ref charsWritten, _integer == 1 && _singularUnit is not null ? _singularUnit : Unit);
+                    && AppendUnit(destination, ref charsWritten, _integer == 1 && _singularUnit is not null ? _singularUnit : Unit)
+                    && (Note is null || (Append(destination, ref charsWritten, " (") && Append(destination, ref charsWritten, Note) && Append(destination, ref charsWritten, ")")));
             default:
                 string text = FormatDecimal();
                 return Append(destination, ref charsWritten, text) && AppendUnit(destination, ref charsWritten, Unit);
@@ -220,7 +235,7 @@ public sealed class NodeValue : IEquatable<NodeValue>, ISpanFormattable
 
     public bool Equals(NodeValue? other) =>
         other is not null && Kind == other.Kind && _text == other._text && _integer == other._integer && _decimal.Equals(other._decimal)
-        && Digits == other.Digits && Unit == other.Unit && _singularUnit == other._singularUnit && ShowsSign == other.ShowsSign;
+        && Digits == other.Digits && Unit == other.Unit && _singularUnit == other._singularUnit && ShowsSign == other.ShowsSign && Note == other.Note;
 
     public override bool Equals(object? obj) => obj is NodeValue other && Equals(other);
 
@@ -236,6 +251,8 @@ public sealed class NodeValue : IEquatable<NodeValue>, ISpanFormattable
         string text = value.ToString("F" + Digits.ToString(CultureInfo.InvariantCulture), CultureInfo.InvariantCulture);
         return ShowsSign && value >= 0 ? "+" + text : text;
     }
+
+    private string WithNoteAfter(string text) => Note is null ? text : $"{text} ({Note})";
 
     private static string WithUnit(string number, string? unit) => unit is null ? number : number + " " + unit;
 

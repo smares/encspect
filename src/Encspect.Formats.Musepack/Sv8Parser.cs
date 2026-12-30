@@ -1414,7 +1414,7 @@ internal static class Sv8Parser
         statistics.Add(Cover("Samples", NodeValue.Integer(samples, "samples", "sample"), Explain.StatSamples));
         if (lost > 0)
         {
-            statistics.Add(new Node("Lost Samples", node.Offset, node.Length, NodeValue.Integer(lost, "samples", "sample")) { Description = StreamInfo.LostSamplesDescription, Topic = Topics.SamplesAndLostSamples });
+            statistics.Add(new Node("Lost Samples", node.Offset, node.Length, StreamInfo.LostSamplesValue(lost, coded * Sv7Parser.FrameSamples, rate)) { Description = StreamInfo.LostSamplesDescription, Topic = Topics.SamplesAndLostSamples });
         }
         statistics.Add(Cover("Duration", NodeValue.Decimal(duration, 3, "s"), Explain.StatDuration));
         figures.AddTo(statistics, Cover, "Packet", "packets", inBytes: true, out Node bitrate);
@@ -1502,6 +1502,7 @@ internal static class Sv8Parser
             },
             Samples = samples,
             LostSamples = lost,
+            CodedSamples = coded * Sv7Parser.FrameSamples,
             Duration = duration,
             AverageBitrate = figures.AverageBitrate,
             IsVbr = true,

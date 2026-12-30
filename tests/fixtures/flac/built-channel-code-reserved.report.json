@@ -4161,7 +4161,7 @@
       {
         "severity": "Warning",
         "code": "flac.sample-number-discontinuity",
-        "message": "The frame at 0x4499 starts at sample 12288, but the frame before it ends at 8192: 4096 samples are missing.",
+        "message": "The frame at 0x4499 starts at sample 12288, but the frame before it ends at 8192: 4096 samples are missing (less than 0.1 s).",
         "offset": 17561,
         "length": 8578,
         "path": [

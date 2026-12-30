@@ -58,7 +58,7 @@ internal static class SpeexFixtureChecks
             Node statistics = stream.Children.Single(c => c.Kind == NodeKind.Statistics);
             foreach (JsonProperty field in speex.GetProperty("statistics").EnumerateObject())
             {
-                string? value = Fixtures.Resolve(statistics, field.Name).FirstOrDefault()?.Value?.ToString();
+                string? value = Fixtures.StatedText(Fixtures.Resolve(statistics, field.Name).FirstOrDefault()?.Value);
                 Assert.True(field.Value.GetString() == value, $"{where}: statistics {field.Name} is \"{value}\", expected \"{field.Value.GetString()}\"");
             }
 

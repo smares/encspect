@@ -1217,7 +1217,7 @@
       {
         "severity": "Warning",
         "code": "flac.sample-number-discontinuity",
-        "message": "The frame at 0x2707 starts at sample 4032, but the frame before it ends at 3456: 576 samples are missing.",
+        "message": "The frame at 0x2707 starts at sample 4032, but the frame before it ends at 3456: 576 samples are missing (less than 0.1 s).",
         "offset": 9991,
         "length": 2328,
         "count": 1

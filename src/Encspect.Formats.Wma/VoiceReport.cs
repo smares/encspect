@@ -50,7 +50,7 @@ internal static class VoiceReport
         Add("Samples", NodeValue.Integer(t.Samples, "samples"), VoiceExplain.StatSamples);
         if (t.LostSamples > 0)
         {
-            node.Add("Lost Samples", container.Offset, container.Length, NodeValue.Integer(t.LostSamples, "samples"), StreamInfo.LostSamplesDescription, StreamInfo.LostSamplesTopic);
+            node.Add("Lost Samples", container.Offset, container.Length, StreamInfo.LostSamplesValue(t.LostSamples, t.Samples, rate), StreamInfo.LostSamplesDescription, StreamInfo.LostSamplesTopic);
         }
 
         Add("Duration", NodeValue.Decimal(duration, 3, "s"), VoiceExplain.StatDuration);

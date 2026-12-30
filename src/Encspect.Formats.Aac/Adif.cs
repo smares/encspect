@@ -204,6 +204,7 @@ internal static class Adif
             ChannelLayout = config.OutputLayout,
             Samples = figures.Samples,
             LostSamples = figures.Lost,
+            CodedSamples = figures.CodedSamples,
             Duration = figures.Duration,
             AverageBitrate = figures.AverageBitrate,
             IsVbr = figures.IsVariable,

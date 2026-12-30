@@ -228,7 +228,7 @@ internal static class Summary
 
         if (lostSamples > 0)
         {
-            statistics.Add(Cover("Lost Samples", NodeValue.Integer(lostSamples, "samples", "sample"), StreamInfo.LostSamplesDescription, StreamInfo.LostSamplesTopic));
+            statistics.Add(Cover("Lost Samples", StreamInfo.LostSamplesValue(lostSamples, codedSamples ?? frames, common.IsRateValid ? (long)Math.Min(common.SampleRate, int.MaxValue) : 0), StreamInfo.LostSamplesDescription, StreamInfo.LostSamplesTopic));
         }
 
         statistics.Add(Cover("Duration", NodeValue.Decimal(duration, 3, "s"), Explain.StatDuration));
@@ -294,6 +294,7 @@ internal static class Summary
             BitsPerSample = bits,
             Samples = frames,
             LostSamples = lostSamples,
+            CodedSamples = codedSamples,
             Duration = duration,
             AverageBitrate = bitrate,
         });
