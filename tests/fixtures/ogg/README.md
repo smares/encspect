@@ -6,8 +6,8 @@ Ogg, Speex, Vorbis, Opus.
 
 Scripts of `scripts/fixtures` that write this folder (docs/development.md): `make_ogg_fixtures.py`, `make_vorbis_opus_fixtures.py`, `make_external_ogg_fixtures.py`, `make_external_vorbis_opus_fixtures.py`.
 
-- Fixtures: 200.
-- With a manifest: 200, of which without a description: 151.
+- Fixtures: 201.
+- With a manifest: 201, of which without a description: 151.
 - Without a manifest: 0.
 
 Subfolders: [`damaged-units`](damaged-units/README.md), [`fuzz`](fuzz/README.md), [`hydrogenaudio`](hydrogenaudio/README.md), [`sample-kit`](sample-kit/README.md).
@@ -299,7 +299,7 @@ Back to the [index of the folders](../README.md).
   - No description yet.
   - Alongside: [manifest](external-speexenc-wb-vbr.expected.json), [report](external-speexenc-wb-vbr.report.json), [decode golden](external-speexenc-wb-vbr.decode.json).
 
-## Origin not recorded (106)
+## Origin not recorded (107)
 
 - [`bad-crc.spx`](bad-crc.spx): Ogg Speex; origin not recorded.
   - No description yet.
@@ -472,6 +472,9 @@ Back to the [index of the folders](../README.md).
 - [`packet-spanning-pages.spx`](packet-spanning-pages.spx): Ogg Speex; origin not recorded.
   - No description yet.
   - Alongside: [manifest](packet-spanning-pages.expected.json), [report](packet-spanning-pages.report.json), [decode golden](packet-spanning-pages.decode.json).
+- [`restart-without-headers.spx`](restart-without-headers.spx): Ogg Speex; origin not recorded.
+  - Two Speex files of one serial number joined, the second with zero bytes in place of its two header pages and first audio page.
+  - Alongside: [manifest](restart-without-headers.expected.json).
 - [`sequence-gap.spx`](sequence-gap.spx): Ogg Speex; origin not recorded.
   - No description yet.
   - Alongside: [manifest](sequence-gap.expected.json), [report](sequence-gap.report.json), [decode golden](sequence-gap.decode.json), [measurements](sequence-gap.measure.json).

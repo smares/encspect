@@ -18,6 +18,12 @@ The Ogg container (RFC 3533). Its codecs have their own pages: [Speex](speex.md)
 - **Window:** the scan reads through two windows of 256 KiB and replaces the one used least recently, so a search that probes ahead of its position does not read the window again for every candidate. A candidate page is checked against the page that must follow it before its CRC is computed.
 - **Logical streams:** each stream's packets are followed across pages, in multiplexed and chained files, with resync after damage.
   - A beginning-of-stream page after other pages, or after every stream of the current link has ended, starts the next link of a chain; streams of one link are multiplexed.
+  - **A joined stream without its first pages:** where the next file repeats the serial number (RFC 3533 forbids it) and its beginning-of-stream page is lost, its pages would be read with the headers of the stream before, which can name other codebooks or another channel count. A page starts a new logical stream instead (`ogg.bos-missing`) where all of this holds:
+    - it passes its CRC, and both its page sequence number and its granule position go back, compared with the newest page of the stream that passed its CRC and has a granule position;
+    - the stream neither skipped its sequence number at such a granule position (a page that arrives late) nor held the very page before (a repeated page);
+    - the stream's next page in the file passes its CRC and follows it by at most 16 page numbers (or it is the file's last page and carries the end-of-stream flag).
+
+    The new stream has no identification header, so its codec is unknown and nothing of it is decoded or measured; the next beginning-of-stream page starts a stream as usual. A gap, a wrapped sequence number, a stream cut at its start and pages moved, swapped or repeated within one stream start nothing.
 - **Codecs:** each stream's packets go to the codec parser its first packet names.
   - The first packet is recognized for Speex, Vorbis, Opus, FLAC, Theora, Skeleton, CELT, Kate, Dirac, PCM and VP8 by their identification headers. A stream whose codec has no parser gets its node with the pages' figures and an info finding; an unknown first packet gets one too.
 - **Packets handed over:** the packets of a page that fails its CRC reach the codec parser as the page holds them, and so do the packets with bytes present on a truncated page, the one the data cuts flagged as cut (`MappedBytes.IsCut`); a packet left unfinished at the end of a stream is handed over cut. libogg drops these pages, so a decoder lacks their packets; the codec parsers count the packets' declared samples and record a cut packet as lost samples. The granule position of a truncated page is not used.
@@ -34,7 +40,7 @@ The Ogg container (RFC 3533). Its codecs have their own pages: [Speex](speex.md)
 
 What breaks RFC 3533, such as:
 
-- a missing beginning- or end-of-stream page;
+- a missing beginning- or end-of-stream page, and page numbers and granule positions that start again (above);
 - a gap in the page sequence;
 - granule positions that go back;
 - continuation flags that do not match;
@@ -68,6 +74,7 @@ Findings of one kind are reported once per stream, with a count.
 - **Recognized, not analyzed:** the mappings of Theora, Skeleton, CELT, Kate, Dirac, PCM and VP8 are told apart by their first packet and named, but only their pages are read; the stream gets `ogg.codec-not-analyzed`, and no stream figures, packets or tags.
 - **Unknown mappings:** a first packet no mapping names is `ogg.codec-unknown`; its pages are read too.
 - **Analyzed:** Speex, Vorbis and Opus.
+- **A joined stream whose granule position does not go back:** where the second file repeats the serial number, its first pages are lost and its first whole page already states a granule position past the last one of the stream before (a first file of a second or two), or its page number is one the first stream itself lost there, nothing in the pages tells them apart, and it is read, and measured, with the first stream's headers.
 - **Streams past the limit** above, and the packets of any stream over 64 MiB, are not read.
 - Anything that needs decoding: no audio is rebuilt.
 - A packet is checked by nothing but its page's CRC in Vorbis, Opus and Speex, so a page whose bytes are damaged and whose CRC holds again (or a packet damaged before it was paged) is measured as it decodes; a page with a failing CRC and intact bytes withholds its packets all the same, since the CRC cannot say which byte changed.

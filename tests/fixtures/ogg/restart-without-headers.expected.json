@@ -1,0 +1,729 @@
+{
+ "description": "Two Speex files of one serial number joined, the second with zero bytes in place of its two header pages and first audio page.",
+ "length": 2936,
+ "regions": [
+  {
+   "name": "Ogg",
+   "offset": 0,
+   "length": 2936
+  }
+ ],
+ "pages": [
+  {
+   "name": "Page",
+   "offset": 0,
+   "length": 108,
+   "serial": 1431655765,
+   "sequence": 0,
+   "granule": 0,
+   "flags": 2,
+   "crc_ok": true
+  },
+  {
+   "name": "Page",
+   "offset": 108,
+   "length": 60,
+   "serial": 1431655765,
+   "sequence": 1,
+   "granule": 0,
+   "flags": 0,
+   "crc_ok": true
+  },
+  {
+   "name": "Page",
+   "offset": 168,
+   "length": 317,
+   "serial": 1431655765,
+   "sequence": 2,
+   "granule": 1560,
+   "flags": 0,
+   "crc_ok": true
+  },
+  {
+   "name": "Page",
+   "offset": 485,
+   "length": 317,
+   "serial": 1431655765,
+   "sequence": 3,
+   "granule": 3160,
+   "flags": 0,
+   "crc_ok": true
+  },
+  {
+   "name": "Page",
+   "offset": 802,
+   "length": 317,
+   "serial": 1431655765,
+   "sequence": 4,
+   "granule": 4760,
+   "flags": 0,
+   "crc_ok": true
+  },
+  {
+   "name": "Page",
+   "offset": 1119,
+   "length": 317,
+   "serial": 1431655765,
+   "sequence": 5,
+   "granule": 6360,
+   "flags": 4,
+   "crc_ok": true
+  },
+  {
+   "name": "Gap",
+   "offset": 1436,
+   "length": 390
+  },
+  {
+   "name": "Page",
+   "offset": 1826,
+   "length": 222,
+   "serial": 1431655765,
+   "sequence": 3,
+   "granule": 1560,
+   "flags": 0,
+   "crc_ok": true
+  },
+  {
+   "name": "Page",
+   "offset": 2048,
+   "length": 222,
+   "serial": 1431655765,
+   "sequence": 4,
+   "granule": 2360,
+   "flags": 0,
+   "crc_ok": true
+  },
+  {
+   "name": "Page",
+   "offset": 2270,
+   "length": 222,
+   "serial": 1431655765,
+   "sequence": 5,
+   "granule": 3160,
+   "flags": 0,
+   "crc_ok": true
+  },
+  {
+   "name": "Page",
+   "offset": 2492,
+   "length": 222,
+   "serial": 1431655765,
+   "sequence": 6,
+   "granule": 3960,
+   "flags": 0,
+   "crc_ok": true
+  },
+  {
+   "name": "Page",
+   "offset": 2714,
+   "length": 222,
+   "serial": 1431655765,
+   "sequence": 7,
+   "granule": 4760,
+   "flags": 4,
+   "crc_ok": true
+  }
+ ],
+ "streams": [
+  {
+   "serial": "0x55555555",
+   "codec": "Speex",
+   "link": 1,
+   "pages": 6,
+   "packets": 42,
+   "has_eos": true,
+   "speex": {
+    "header": {
+     "Speex String": "Speex   ",
+     "Speex Version": "1.2.1",
+     "Version ID": "1",
+     "Header Size": "80 bytes",
+     "Sample Rate": "8000 Hz",
+     "Mode": "Narrowband",
+     "Mode Bitstream Version": "4",
+     "Channels": "1",
+     "Bitrate": "-1 (not given)",
+     "Frame Size": "160 samples",
+     "IsVbr": "false",
+     "Frames Per Packet": "1",
+     "Extra Headers": "0",
+     "Reserved 1": "0",
+     "Reserved 2": "0"
+    },
+    "packets": [
+     [
+      205,
+      28
+     ],
+     [
+      233,
+      28
+     ],
+     [
+      261,
+      28
+     ],
+     [
+      289,
+      28
+     ],
+     [
+      317,
+      28
+     ],
+     [
+      345,
+      28
+     ],
+     [
+      373,
+      28
+     ],
+     [
+      401,
+      28
+     ],
+     [
+      429,
+      28
+     ],
+     [
+      457,
+      28
+     ],
+     [
+      522,
+      28
+     ],
+     [
+      550,
+      28
+     ],
+     [
+      578,
+      28
+     ],
+     [
+      606,
+      28
+     ],
+     [
+      634,
+      28
+     ],
+     [
+      662,
+      28
+     ],
+     [
+      690,
+      28
+     ],
+     [
+      718,
+      28
+     ],
+     [
+      746,
+      28
+     ],
+     [
+      774,
+      28
+     ],
+     [
+      839,
+      28
+     ],
+     [
+      867,
+      28
+     ],
+     [
+      895,
+      28
+     ],
+     [
+      923,
+      28
+     ],
+     [
+      951,
+      28
+     ],
+     [
+      979,
+      28
+     ],
+     [
+      1007,
+      28
+     ],
+     [
+      1035,
+      28
+     ],
+     [
+      1063,
+      28
+     ],
+     [
+      1091,
+      28
+     ],
+     [
+      1156,
+      28
+     ],
+     [
+      1184,
+      28
+     ],
+     [
+      1212,
+      28
+     ],
+     [
+      1240,
+      28
+     ],
+     [
+      1268,
+      28
+     ],
+     [
+      1296,
+      28
+     ],
+     [
+      1324,
+      28
+     ],
+     [
+      1352,
+      28
+     ],
+     [
+      1380,
+      28
+     ],
+     [
+      1408,
+      28
+     ]
+    ],
+    "frames": [
+     [
+      [
+       4,
+       null,
+       null,
+       0
+      ]
+     ],
+     [
+      [
+       4,
+       null,
+       null,
+       0
+      ]
+     ],
+     [
+      [
+       4,
+       null,
+       null,
+       0
+      ]
+     ],
+     [
+      [
+       4,
+       null,
+       null,
+       0
+      ]
+     ],
+     [
+      [
+       4,
+       null,
+       null,
+       0
+      ]
+     ],
+     [
+      [
+       4,
+       null,
+       null,
+       0
+      ]
+     ],
+     [
+      [
+       4,
+       null,
+       null,
+       0
+      ]
+     ],
+     [
+      [
+       4,
+       null,
+       null,
+       0
+      ]
+     ],
+     [
+      [
+       4,
+       null,
+       null,
+       0
+      ]
+     ],
+     [
+      [
+       4,
+       null,
+       null,
+       0
+      ]
+     ],
+     [
+      [
+       4,
+       null,
+       null,
+       0
+      ]
+     ],
+     [
+      [
+       4,
+       null,
+       null,
+       0
+      ]
+     ],
+     [
+      [
+       4,
+       null,
+       null,
+       0
+      ]
+     ],
+     [
+      [
+       4,
+       null,
+       null,
+       0
+      ]
+     ],
+     [
+      [
+       4,
+       null,
+       null,
+       0
+      ]
+     ],
+     [
+      [
+       4,
+       null,
+       null,
+       0
+      ]
+     ],
+     [
+      [
+       4,
+       null,
+       null,
+       0
+      ]
+     ],
+     [
+      [
+       4,
+       null,
+       null,
+       0
+      ]
+     ],
+     [
+      [
+       4,
+       null,
+       null,
+       0
+      ]
+     ],
+     [
+      [
+       4,
+       null,
+       null,
+       0
+      ]
+     ],
+     [
+      [
+       4,
+       null,
+       null,
+       0
+      ]
+     ],
+     [
+      [
+       4,
+       null,
+       null,
+       0
+      ]
+     ],
+     [
+      [
+       4,
+       null,
+       null,
+       0
+      ]
+     ],
+     [
+      [
+       4,
+       null,
+       null,
+       0
+      ]
+     ],
+     [
+      [
+       4,
+       null,
+       null,
+       0
+      ]
+     ],
+     [
+      [
+       4,
+       null,
+       null,
+       0
+      ]
+     ],
+     [
+      [
+       4,
+       null,
+       null,
+       0
+      ]
+     ],
+     [
+      [
+       4,
+       null,
+       null,
+       0
+      ]
+     ],
+     [
+      [
+       4,
+       null,
+       null,
+       0
+      ]
+     ],
+     [
+      [
+       4,
+       null,
+       null,
+       0
+      ]
+     ],
+     [
+      [
+       4,
+       null,
+       null,
+       0
+      ]
+     ],
+     [
+      [
+       4,
+       null,
+       null,
+       0
+      ]
+     ],
+     [
+      [
+       4,
+       null,
+       null,
+       0
+      ]
+     ],
+     [
+      [
+       4,
+       null,
+       null,
+       0
+      ]
+     ],
+     [
+      [
+       4,
+       null,
+       null,
+       0
+      ]
+     ],
+     [
+      [
+       4,
+       null,
+       null,
+       0
+      ]
+     ],
+     [
+      [
+       4,
+       null,
+       null,
+       0
+      ]
+     ],
+     [
+      [
+       4,
+       null,
+       null,
+       0
+      ]
+     ],
+     [
+      [
+       4,
+       null,
+       null,
+       0
+      ]
+     ],
+     [
+      [
+       4,
+       null,
+       null,
+       0
+      ]
+     ]
+    ],
+    "statistics": {
+     "Packets": "40",
+     "Frames": "40",
+     "Coded Samples": "6400 samples",
+     "Encoder Delay": "40 samples",
+     "End Trimming": "0 samples",
+     "Samples": "6360 samples",
+     "Duration": "0.795 s",
+     "Average Bitrate": "11.2 kbps",
+     "Minimum Bitrate": "11.2 kbps",
+     "Maximum Bitrate": "11.2 kbps",
+     "Bitrate Mode": "constant",
+     "Bitrate Distribution": null,
+     "Bitrate Distribution/0 to 31 kbps": "40 packets (100.0%)",
+     "Packet Sizes": "1 size",
+     "Packet Sizes/28 bytes": "40 packets (100.0%), 11.2 kbps",
+     "Narrowband Submodes": "1 submode",
+     "Narrowband Submodes/Submode 4 (220 bits)": "40 frames (100.0%)",
+     "Coded Bandwidth": null,
+     "Coded Bandwidth/Lowest": "4000 Hz",
+     "Coded Bandwidth/Most Common": "4000 Hz",
+     "Coded Bandwidth/Highest": "4000 Hz",
+     "Narrowband Line Spectral Pairs, First Stage": "1 entry",
+     "Narrowband Line Spectral Pairs, First Stage/Index 0": "40 frames (100.0%)",
+     "Narrowband Line Spectral Pairs, Lower Half 1": "1 entry",
+     "Narrowband Line Spectral Pairs, Lower Half 1/Index 0": "40 frames (100.0%)",
+     "Narrowband Line Spectral Pairs, Upper Half 1": "1 entry",
+     "Narrowband Line Spectral Pairs, Upper Half 1/Index 0": "40 frames (100.0%)",
+     "Pitch Gain Index": "1 entry",
+     "Pitch Gain Index/Index 0": "160 subframes (100.0%)",
+     "Gain Correction Index": "1 entry",
+     "Gain Correction Index/Index 0": "160 subframes (100.0%)",
+     "Pitch Coding": "1 coding",
+     "Pitch Coding/Coded Pitch": "40 frames (100.0%)"
+    },
+    "comment": {
+     "vendor": "Encoded with Speex 1.2.1",
+     "comments": []
+    },
+    "speexdec_samples": 6320
+   }
+  },
+  {
+   "serial": "0x55555555",
+   "codec": "Unknown",
+   "link": 1,
+   "pages": 5,
+   "packets": 25,
+   "has_eos": true
+  }
+ ],
+ "stream_infos": [
+  {
+   "codec": "Speex narrowband",
+   "sample_rate": 8000,
+   "channels": 1,
+   "channel_layout": [
+    "front center"
+   ],
+   "samples": 6360,
+   "lost_samples": 0,
+   "duration": 0.795,
+   "average_bitrate": 11.2,
+   "is_vbr": false,
+   "playback_group": 1
+  }
+ ],
+ "findings": [
+  {
+   "code": "ogg.junk",
+   "contains": "390 bytes at 0x59C"
+  },
+  {
+   "code": "ogg.bos-missing",
+   "contains": "start again"
+  },
+  {
+   "code": "ogg.codec-unknown",
+   "contains": "starts with bytes no Ogg mapping is known for"
+  }
+ ],
+ "crosscheck": {
+  "valid": false,
+  "oggz_validate": [
+   "missing *** bos"
+  ],
+  "not_compared": {
+   "oggz info and dump": "oggz tells streams apart by their serial number and counts the pages after the zeros as the first stream's",
+   "ogginfo, ffprobe and speexdec": "they know no stream but by its serial number, and read the pages after the zeros as the first stream's or not at all"
+  }
+ }
+}

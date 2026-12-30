@@ -57,6 +57,8 @@ internal sealed class Mp3ProFrameDecoder : IFrameDecoder
     // After a failed element, a frame without a usable header may follow frames that had band replication in the undamaged stream (a header that failed its CRC-8 is not applied), so its chirp factors are not those of a decoder that has seen none.
     private bool _hasFailedElement;
     private int _nextHeader = -1;
+    // The frame before was made with a header in force that may be the wrong one, which the band replication's filter banks still hold.
+    private bool _wasHeaderStale;
     private int _coreSpan;
     // Why the last frame that failed a check or was in doubt is: what the core's span, the second channel's core span and the chirp factors' it left are withheld for.
     private WithholdReason _doubtReason;
@@ -315,6 +317,8 @@ internal sealed class Mp3ProFrameDecoder : IFrameDecoder
 
         _isHeaderDoubted |= (record.Flags & SbrFlags.CrcFailed) != 0 || isRangeLost;
         bool isHeaderStale = _isHeaderDoubted && IsHeaderStale(index, record);
+        bool holdsStale = _wasHeaderStale;
+        _wasHeaderStale = isHeaderStale;
         bool isChirpSettling = _chirpSpan > 0;
         _chirpSpan = Math.Max(0, _chirpSpan - 1);
 
@@ -480,6 +484,11 @@ internal sealed class Mp3ProFrameDecoder : IFrameDecoder
         {
             _context.WithholdFromMeasurements(frame.FirstSample + skipped, samples - skipped, isChirpSettling && _isChirpSpanByFailure ? _doubtReason : WithholdReason.AfterGap);
         }
+        else if (holdsStale && skipped == 0 && !isChecksum && !isUnheaded)
+        {
+            // The header that ends the doubt takes effect at once, but the output still comes through the filter banks' delay.
+            _context.WithholdFromMeasurements(frame.FirstSample, DelaySamples, WithholdReason.AfterGap);
+        }
 
         _sink ??= _context.DeclareOutput(new PcmFormat(_outputRate, _channels, 32, SampleFormat.Float32)
         {
@@ -581,6 +590,7 @@ internal sealed class Mp3ProFrameDecoder : IFrameDecoder
 
     private void BeginSpan()
     {
+        _wasHeaderStale = false;
         _gap.Begin(MinimumSpan);
         _crc = default;
         _gapSecond = _gap;

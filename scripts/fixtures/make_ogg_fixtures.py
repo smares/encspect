@@ -1013,6 +1013,33 @@ def chained_same_serial():
     f.write()
 
 
+def restart_without_headers():
+    # Two files of one serial number joined, the second without its two header pages and first audio page (zero bytes in their place): its page
+    # sequence number and granule position start again, so it is a stream whose first pages are missing, not the first one going on.
+    f = Fixture("restart-without-headers")
+    f.description = "Two Speex files of one serial number joined, the second with zero bytes in place of its two header pages and first audio page."
+    a_packets, a_granules = speex_packets(0, cbr(40, 4))
+    b_packets, b_granules = speex_packets(0, cbr(30, 5))
+    first = m.pages_for(0x55555555, a_packets, a_granules, default_cuts(40, per_page=10))
+    for p in first:
+        f.w.write(p)
+    boundary = len(f.w.data)
+    second = m.pages_for(0x55555555, b_packets, b_granules, default_cuts(30, per_page=5))
+    lost = sum(27 + len(p.lacing) + len(p.body) for p in second[:3])
+    f.w.junk(bytes(lost))
+    for p in second[3:]:
+        f.w.write(p)
+    f.stream(0x55555555, first, window=(0, boundary))
+    f.stream(0x55555555, second[3:], codec="Unknown", window=(boundary, len(f.w.data)))
+    f.finding("ogg.junk", f"{lost} bytes at 0x{boundary:X}")
+    f.finding("ogg.bos-missing", "start again")
+    f.finding("ogg.codec-unknown", "starts with bytes no Ogg mapping is known for")
+    f.crosscheck = {"valid": False, "oggz_validate": ["missing *** bos"], "not_compared": {
+        "oggz info and dump": "oggz tells streams apart by their serial number and counts the pages after the zeros as the first stream's",
+        "ogginfo, ffprobe and speexdec": "they know no stream but by its serial number, and read the pages after the zeros as the first stream's or not at all"}}
+    f.write()
+
+
 def ignored_bits():
     # Bits after the frames the header gives per packet, which decoders never read (speexdec decodes exactly the header's frames
     # per packet): an undefined narrowband submode, a frame that runs past the packet and a wideband layer of submode 0 that
@@ -1096,7 +1123,7 @@ FIXTURES = [
     comment_edge_cases, writer_claims_differ, encoder_other_format, encoder_other_format_no_vendor, comment_empty, unknown_codec, tags_around, tag_signature_in_last_page,
     bad_crc, sequence_gap, truncated_page, missing_eos, garbage_between_pages, oggs_in_mp3, huge_lacing, continuation_errors,
     granule_errors, bos_missing, comment_invalid, header_invalid, header_bad_mode, header_short, frames_corrupt, deep_nesting,
-    eos_inside_packet, truncated_page_empty_packet, chained_same_serial, ignored_bits, comment_many, wideband_layer_skip,
+    eos_inside_packet, truncated_page_empty_packet, chained_same_serial, restart_without_headers, ignored_bits, comment_many, wideband_layer_skip,
 ]
 
 
