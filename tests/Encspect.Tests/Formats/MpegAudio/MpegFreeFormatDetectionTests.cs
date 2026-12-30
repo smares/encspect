@@ -1,3 +1,4 @@
+using System.Buffers.Binary;
 using Encspect.Core;
 using Encspect.Formats.MpegAudio;
 using Encspect.Host;
@@ -113,5 +114,79 @@ public class MpegFreeFormatDetectionTests
         Report report = Analyzer.CreateDefault().Analyze("both.wav", new MemoryStream([.. wave, .. chain]));
         Assert.Equal("WAV", report.Root.Value?.ToString());
         Assert.DoesNotContain(report.Findings, f => f.Code is "format.weak-candidate" or "format.unrecognized");
+    }
+
+    // Frames of another format can hold thousands of chains with a free-format Layer II header: the search for the tables, which reads up to 200 frames of a chain,
+    // must not run for each of them (20 GB and ten seconds for this file, 60 MB without).
+    [Fact]
+    public void ManyFreeFormatChainsInOtherDataCostLittleToReject()
+    {
+        byte[] data = FlacBuilder.LpcStream(40_000);
+        Sniff(data);
+        long before = GC.GetAllocatedBytesForCurrentThread();
+        Assert.True(Sniff(data) < 90);
+        long allocated = GC.GetAllocatedBytesForCurrentThread() - before;
+        Assert.True(allocated < 200_000_000, $"Rejecting the chains allocated {allocated:N0} bytes.");
+    }
+
+    // Made so that nearly every chain's frames hold their CRC under one table and the other in turn, and no search decides: only the limit on the
+    // searches bounds them (1.4 GB and a second; 19 GB and ten seconds without it).
+    [Fact]
+    public void ChainsWhoseTablesDifferAreSearchedForALimitedNumberOnly()
+    {
+        const int length = 256;
+        var random = new Random(1);
+        byte[] data = new byte[1 << 20];
+        for (int frame = 0; frame < data.Length / length; frame++)
+        {
+            byte[] bytes = new byte[length];
+            random.NextBytes(bytes);
+            bytes = [.. bytes.Select(b => (byte)Math.Min(b | 0x92, 0xFE))];
+            uint raw = 0xFFFC0000;
+            BinaryPrimitives.WriteUInt32BigEndian(bytes, raw);
+            if (frame % 17 == 0)
+            {
+                var header = new MpegHeader(raw);
+                var audio = Layer2AudioData.Read(bytes, frame % 34 == 0 ? header.WithFrameLength(length) : header);
+                ushort crc = Crc16.ComputeBits(bytes, audio.AllocationStart, audio.ScalefactorStart - audio.AllocationStart, Crc16.ComputeBits(bytes, 16, 16));
+                BinaryPrimitives.WriteUInt16BigEndian(bytes.AsSpan(4), crc);
+            }
+
+            bytes.CopyTo(data, frame * length);
+        }
+
+        long before = GC.GetAllocatedBytesForCurrentThread();
+        Sniff(data);
+        long allocated = GC.GetAllocatedBytesForCurrentThread() - before;
+        Assert.True(allocated < 3_000_000_000, $"The sniff allocated {allocated:N0} bytes.");
+    }
+
+    // A file whose streams change every three frames: the tables are searched for as many streams as a report keeps, not at every change
+    // (0.3 GB; 2.3 GB without the limit, and more with the file's length).
+    [Fact]
+    public void ManyChangesBetweenFreeFormatStreamsAreSearchedForALimitedNumberOnly()
+    {
+        const int length = 250;
+        var random = new Random(3);
+        byte[] data = new byte[(1 << 20) / length * length];
+        for (int frame = 0; frame < data.Length / length; frame++)
+        {
+            Span<byte> bytes = data.AsSpan(frame * length, length);
+            for (int i = 40; i < length; i++)
+            {
+                bytes[i] = (byte)random.Next(0xF0);
+            }
+
+            bytes[0] = 0xFF;
+            bytes[1] = 0xFD;
+            bytes[2] = (byte)(frame / 3 % 2 == 0 ? 0 : 0x08);
+            bytes[4] = 0x10;
+        }
+
+        long before = GC.GetAllocatedBytesForCurrentThread();
+        Report report = Analyzer.CreateDefault().Analyze("streams.mp2", new MemoryStream(data), new AnalysisOptions());
+        long allocated = GC.GetAllocatedBytesForCurrentThread() - before;
+        Assert.NotEmpty(report.Streams);
+        Assert.True(allocated < 800_000_000, $"The analysis allocated {allocated:N0} bytes.");
     }
 }
