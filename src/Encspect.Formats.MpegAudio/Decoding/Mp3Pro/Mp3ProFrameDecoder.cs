@@ -233,7 +233,7 @@ internal sealed class Mp3ProFrameDecoder : IFrameDecoder
             (_gap.Minimum, _gap.Tight) = (Math.Max(1, left), record.Reason is SbrReason.Range or SbrReason.Border);
             _gapSecond = _gap;
             _gapSecond.Minimum = Math.Max(1, leftSecond);
-            Mp3ProBands lostTables = _plan.Scan.Tables[record.Header];
+            Mp3ProBands lostTables = _plan.Scan.Headers[record.Header].Tables;
             for (int c = 0; c < coreChannels; c++)
             {
                 _bands[c].AdvanceNoise(((int)(record.NoiseSlots >> (8 * Math.Min(c, 1))) & 0xFF) * (lostTables.K2 - lostTables.Kx));
@@ -563,7 +563,7 @@ internal sealed class Mp3ProFrameDecoder : IFrameDecoder
             }
         }
 
-        _isHeaderDoubted = _nextHeader < records.Count && _plan.Scan.Headers[records[_nextHeader].Header] != _plan.Scan.Headers[record.Header];
+        _isHeaderDoubted = _nextHeader < records.Count && _plan.Scan.Headers[records[_nextHeader].Header].Header != _plan.Scan.Headers[record.Header].Header;
         return _isHeaderDoubted;
     }
 

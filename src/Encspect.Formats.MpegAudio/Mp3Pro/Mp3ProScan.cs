@@ -220,9 +220,8 @@ internal sealed class Mp3ProScan(int coreRate)
     private int _recordCount;
     private bool _firstIsMono;
 
-    public List<SbrHeader> Headers { get; } = [];
-
-    public List<Mp3ProBands> Tables { get; } = [];
+    // The accepted headers, one for each that differs from the one before, each with the band tables it gives (SbrRecord.Header is the index).
+    public List<(SbrHeader Header, Mp3ProBands Tables)> Headers { get; } = [];
 
     public SbrTally Tally { get; } = new();
 
@@ -517,7 +516,7 @@ internal sealed class Mp3ProScan(int coreRate)
 
             bool changed = !_hasAccepted || !_stored!.SameTables(header);
             Mp3ProBands? tables = _tables;
-            bool isNew = Headers.Count == 0 || Headers[^1] != header;
+            bool isNew = Headers.Count == 0 || Headers[^1].Header != header;
             if (changed)
             {
                 tables = Mp3ProBands.Build(header, OutputRate, 0, out string? error);
@@ -539,17 +538,12 @@ internal sealed class Mp3ProScan(int coreRate)
                 }
 
                 record.Flags |= SbrFlags.Rebuilt;
-
-                Tables.Add(tables);
             }
 
+            // A header that equals the one before brings the same tables, also where they were built again (after a header whose checksum failed).
             if (isNew)
             {
-                Headers.Add(header);
-                if (!changed)
-                {
-                    Tables.Add(tables!);
-                }
+                Headers.Add((header, tables!));
             }
 
             _stored = header;

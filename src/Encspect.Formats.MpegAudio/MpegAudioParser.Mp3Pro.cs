@@ -231,7 +231,7 @@ public sealed partial class MpegAudioParser
             position += header?.Bits ?? 0;
         }
 
-        SbrHeader? inForce = r.Header >= 0 ? scan.Headers[r.Header] : null;
+        SbrHeader? inForce = r.Header >= 0 ? scan.Headers[r.Header].Header : null;
         if (header is not null && inForce is null)
         {
             return;
@@ -239,7 +239,7 @@ public sealed partial class MpegAudioParser
 
         if (framing.HasHeader && header is not null && r.Header >= 0)
         {
-            Mp3ProBands tables = scan.Tables[r.Header];
+            Mp3ProBands tables = scan.Headers[r.Header].Tables;
             int rate = scan.OutputRate;
             Node range = Node.FromBits("Replicated Range", mapped, position, position, null, NodeKind.Detail, ExplainSbr.ReplicatedRange, Topics.ReplicatedBands);
             range.Value = $"{Number(tables.Kx * rate / 128)} to {Number(tables.K2 * rate / 128)} Hz";
@@ -253,7 +253,7 @@ public sealed partial class MpegAudioParser
             return;
         }
 
-        Mp3ProBands used = scan.Tables[r.Header];
+        Mp3ProBands used = scan.Headers[r.Header].Tables;
         var trace = new SbrTrace();
         SbrData? data = Mp3ProElement.ReadChannelData(segment, position, framing.IsMono, used, inForce, out _, trace);
         int limit = segment.Length * 8;
@@ -492,7 +492,7 @@ public sealed partial class MpegAudioParser
                     break;
                 case SbrReason.Range or SbrReason.SecondChannelFailed:
                     state.Findings.Add(Severity.Warning, "mpeg-audio.mp3pro-envelope-out-of-range", Node(), count =>
-                        $"{Frames(count, "has", "have")} a summed envelope level outside the range of 0 to {Counts.Number(scan.Headers.Count > 0 && scan.Headers[Math.Max(0, (int)record.Header)].AmplitudeResolution == 0 ? 70 : 35)} steps, the first at {state.Findings.At(where)}; {(count == 1 ? "the frame is" : "the frames are")} lost.");
+                        $"{Frames(count, "has", "have")} a summed envelope level outside the range of 0 to {Counts.Number(scan.Headers.Count > 0 && scan.Headers[Math.Max(0, (int)record.Header)].Header.AmplitudeResolution == 0 ? 70 : 35)} steps, the first at {state.Findings.At(where)}; {(count == 1 ? "the frame is" : "the frames are")} lost.");
                     break;
                 case SbrReason.ElementType:
                     state.Findings.Add(Severity.Warning, "mpeg-audio.mp3pro-element-type-changed", Node(), count =>
@@ -601,10 +601,10 @@ public sealed partial class MpegAudioParser
         }
 
         sbr.Add("Core Sample Rate", start, length, NodeValue.Integer(scan.OutputRate / 2, "Hz"), ExplainSbr.StatCoreRate);
-        if (scan.Headers.Count > 0 && scan.Tables.Count > 0)
+        if (scan.Headers.Count > 0)
         {
-            SbrHeader h = scan.Headers[0];
-            Mp3ProBands b = scan.Tables[0];
+            SbrHeader h = scan.Headers[0].Header;
+            Mp3ProBands b = scan.Headers[0].Tables;
             int rate = scan.OutputRate;
             sbr.Add("Start Frequency", start, length, $"{h.StartFrequency} (QMF band {b.Kx}, {Number(b.Kx * rate / 128)} Hz)", ExplainSbr.StatStart);
             sbr.Add("Stop Frequency", start, length, $"{h.StopFrequency} (QMF band {b.K2}, {Number(b.K2 * rate / 128)} Hz)", ExplainSbr.StatStop);
@@ -617,7 +617,7 @@ public sealed partial class MpegAudioParser
             {
                 AddPatches(range, "Patches with Patch Field", alternate, start, length);
             }
-            sbr.Add("HasHeaderChanges", start, length, NodeValue.Boolean(scan.Headers.Any(x => !x.SameTables(h))), ExplainSbr.StatHeaderChanges);
+            sbr.Add("HasHeaderChanges", start, length, NodeValue.Boolean(scan.Headers.Any(x => !x.Header.SameTables(h))), ExplainSbr.StatHeaderChanges);
         }
 
         int channelsCount = t.FrameClasses.Sum();
@@ -756,10 +756,10 @@ public sealed partial class MpegAudioParser
             _size.Add(_unit, second, r.HasElement ? r.DataLength : null, 0);
             if (r.Header >= 0)
             {
-                Mp3ProBands tables = _scan.Tables[r.Header];
+                Mp3ProBands tables = _scan.Headers[r.Header].Tables;
                 _crossover.Add(_unit, second, tables.Kx * _scan.OutputRate / 128, 0);
                 _upper.Add(_unit, second, tables.K2 * _scan.OutputRate / 128, 0);
-                _width.Add(_unit, second, r.IsMono ? _scan.Headers[r.Header].PseudoStereoWidth : null, 0);
+                _width.Add(_unit, second, r.IsMono ? _scan.Headers[r.Header].Header.PseudoStereoWidth : null, 0);
             }
             else
             {
