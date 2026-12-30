@@ -105,7 +105,7 @@ public sealed partial class MpegAudioParser
         return element;
     }
 
-    private static void ReportSurround(StreamState state, SurroundScan scan)
+    private static void ReportSurround(StreamState state, SurroundScan scan, bool isDecodedAsMp3Hd)
     {
         if (scan.IsInfoElementFailed)
         {
@@ -130,12 +130,12 @@ public sealed partial class MpegAudioParser
                 // With fewer right CRCs than name a stream by themselves, damage is not the only explanation.
                 string cause = scan.Verified >= MinEnhancedSegments ? "the spatial data are damaged" : "the spatial data are damaged, or laid out in a way the analyzer does not know";
                 state.Findings.Add(Severity.Warning, "mpeg-audio.mp3-surround-crc-mismatch", SurroundFindingNode(scan, index), count =>
-                    $"{Frames(count, "has", "have")} an MP3 Surround element whose CRC-12 differs from the one computed over its data, the first at {state.Findings.At(where)}; {cause}. {(count == 1 ? "The frame is" : "The frames are")} written as the downmix.");
+                    $"{Frames(count, "has", "have")} an MP3 Surround element whose CRC-12 differs from the one computed over its data, the first at {state.Findings.At(where)}; {cause}.{(isDecodedAsMp3Hd ? "" : count == 1 ? " The frame is written as the downmix." : " The frames are written as the downmix.")}");
             }
             else
             {
                 state.Findings.Add(Severity.Warning, "mpeg-audio.mp3-surround-element-length", SurroundFindingNode(scan, index), count =>
-                    $"{Frames(count, "has", "have")} an MP3 Surround element whose length runs past the frame's ancillary data or is shorter than its own header, the first at {state.Findings.At(where)}; {(count == 1 ? "it is" : "they are")} not checked, and written as the downmix.");
+                    $"{Frames(count, "has", "have")} an MP3 Surround element whose length runs past the frame's ancillary data or is shorter than its own header, the first at {state.Findings.At(where)}; {(count == 1 ? "it is" : "they are")} not checked{(isDecodedAsMp3Hd ? "" : ", and written as the downmix")}.");
             }
         }
     }
@@ -145,7 +145,7 @@ public sealed partial class MpegAudioParser
         [.. state.Build.SurroundScans.Where(s => s.Records[0].Frame >= start && s.Records[0].Frame < end)];
 
     // One finding with the count of the stream's frames that have no element.
-    private static void ReportSurroundMissing(StreamState state, SurroundScan scan, bool isPlusVReported)
+    private static void ReportSurroundMissing(StreamState state, SurroundScan scan, bool isPlusVReported, bool isDecodedAsMp3Hd)
     {
         int missing = isPlusVReported ? scan.Missing - scan.MissingWithPlusV : scan.Missing;
         if (missing == 0)
@@ -158,7 +158,7 @@ public sealed partial class MpegAudioParser
         {
             state.CheckCancellation(k);
             state.Findings.Add(Severity.Warning, "mpeg-audio.mp3-surround-element-missing", FindingNode(first), count =>
-                $"{Frames(count, "has", "have")} no MP3 Surround element in {(count == 1 ? "its" : "their")} ancillary data, the first at {state.Findings.At(first.Offset)}; the frames are written as the downmix.");
+                $"{Frames(count, "has", "have")} no MP3 Surround element in {(count == 1 ? "its" : "their")} ancillary data, the first at {state.Findings.At(first.Offset)}{(isDecodedAsMp3Hd ? "" : "; the frames are written as the downmix")}.");
         }
     }
 

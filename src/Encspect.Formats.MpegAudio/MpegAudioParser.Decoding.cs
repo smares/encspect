@@ -88,6 +88,7 @@ public sealed partial class MpegAudioParser
 
         // The first headers of the current stream and of the one before it.
         private MpegHeader? _startHeader;
+        private int? _behindMp3Hd;
         private MpegHeader? _earlierStartHeader;
 
         // The first frames of all streams, and of those decoded as MP3 Surround (docs/design/mp3-surround.md, "The decision").
@@ -125,6 +126,13 @@ public sealed partial class MpegAudioParser
         // The most frames of another stream that a damaged header leaves between the two parts of one.
         private const int MaximumSplitFrames = 2;
 
+        // Where the stream that the frame belongs to starts.
+        public int StartOf(int frame)
+        {
+            int at = _starts.BinarySearch(frame);
+            return _starts[at >= 0 ? at : ~at - 1];
+        }
+
         public void StartStream(StreamState state, int index, Node? node, MpegHeader header, bool isVbrHeader)
         {
             Settle(state, index);
@@ -148,6 +156,11 @@ public sealed partial class MpegAudioParser
             // The first stream behind mp3HD data waits: only the whole file tells whether the data belong to it.
             bool mayBeMp3Hd = Streams == 1 && header.Layer == 3 && header.IsMpeg1 && state.Context!.TagPayloads.Count > 0;
             IsCandidate = mayBeMp3Hd || (header.Layer == 3 && !header.IsMpeg1 && header.SampleRate is 16000 or 22050 or 24000);
+            if (mayBeMp3Hd)
+            {
+                _behindMp3Hd = index;
+            }
+
             (Session, StreamStart, StreamNode, Position, PendingGap) = (null, index, node, 0, isAfterGap);
             (_isUndecided, _held) = (header.Layer == 3 && header.IsMpeg1 && !IsLimited && !mayBeMp3Hd, 0);
             if (IsDeferred && !IsLimited)
@@ -159,6 +172,63 @@ public sealed partial class MpegAudioParser
             {
                 Candidates.Add((index, node));
             }
+        }
+
+        // The first stream behind mp3HD data that turned out not to be its own waits as a candidate, so Settle has not asked whether it is MP3 Surround: its first
+        // frames, as many as a held stream is decided from, say it here.
+        public void DecideSurroundBehindMp3Hd(StreamState state)
+        {
+            if (_behindMp3Hd is not { } start || IsSurroundAsCore)
+            {
+                return;
+            }
+
+            ChunkedList<Entry> frames = state.Build.Frames;
+            int end = start;
+            int audio = 0;
+            MpegHeader? previous = null;
+            for (int i = start; i < frames.Count; i++)
+            {
+                state.CheckCancellation(i - start);
+                if (!frames[i].IsGap)
+                {
+                    var header = frames[i].Parsed;
+                    if ((previous is { } last && !header.IsSameStream(last)) || (!frames[i].IsVbrHeader && ++audio > HeldFrames))
+                    {
+                        break;
+                    }
+
+                    previous = header;
+                }
+
+                end = i + 1;
+            }
+
+            if (ScanOfFrames(state, start, end).Streams.Any(IsDecodableSurround))
+            {
+                _surroundStarts.Add(start);
+            }
+        }
+
+        private static AncillaryScan ScanOfFrames(StreamState state, int start, int end)
+        {
+            ChunkedList<Entry> frames = state.Build.Frames;
+            var scan = new AncillaryScan(state.Blocks, new ByteStore());
+            for (int i = start; i < end; i++)
+            {
+                ref readonly Entry entry = ref frames[i];
+                if (!entry.IsGap)
+                {
+                    scan.Add(entry, i);
+                }
+                else if (!entry.IsZeroBytes)
+                {
+                    scan.Resync();
+                }
+            }
+
+            scan.Close();
+            return scan;
         }
 
         // Up to two zero bytes are padding, as between two frames of one stream, where they are no gap: no frame is lost in them.
@@ -325,21 +395,7 @@ public sealed partial class MpegAudioParser
 
             _isUndecided = false;
             ChunkedList<Entry> frames = state.Build.Frames;
-            var scan = new AncillaryScan(state.Blocks, new ByteStore());
-            for (int i = StreamStart; i < end; i++)
-            {
-                ref readonly Entry entry = ref frames[i];
-                if (!entry.IsGap)
-                {
-                    scan.Add(entry, i);
-                }
-                else if (!entry.IsZeroBytes)
-                {
-                    scan.Resync();
-                }
-            }
-
-            scan.Close();
+            AncillaryScan scan = ScanOfFrames(state, StreamStart, end);
             bool isSurround = !IsSurroundAsCore && scan.Streams.Any(IsDecodableSurround);
             if (isSurround)
             {

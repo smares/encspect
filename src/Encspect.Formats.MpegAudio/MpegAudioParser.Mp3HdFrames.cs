@@ -536,7 +536,6 @@ public sealed partial class MpegAudioParser
 
         state.Mp3Hd = result;
         result.Paired = Math.Min(result.Frames.Count, mp3.Count - 1);
-        AddLosslessStatistics(state, first, result);
     }
 
     private static void AddFrameNodes(ParseContext context, TagPayload payload, Mp3HdData data, Node layer, Mp3HdStream result, long rest, long restLength)

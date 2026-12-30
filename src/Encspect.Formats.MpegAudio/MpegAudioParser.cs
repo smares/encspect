@@ -176,6 +176,15 @@ public sealed partial class MpegAudioParser : IFormatParser, ICodecParser
         stream.Feed.DecodeDeferred(stream);
         CheckMusicCrcs(stream);
         CheckLameSettings(stream);
+
+        // Before the ancillary scan, which names each stream and says what it is decoded to: where the mp3HD data do not belong to the first stream, it is decoded as MP3,
+        // as MP3 Surround where its first frames say so.
+        ReadMp3Hd(stream, context);
+        if (stream.Mp3Hd is null)
+        {
+            stream.Feed.DecideSurroundBehindMp3Hd(stream);
+        }
+
         foreach (RegionState region in stream.Regions)
         {
             ScanAncillary(stream, region);
@@ -185,7 +194,11 @@ public sealed partial class MpegAudioParser : IFormatParser, ICodecParser
         }
 
         AddStatistics(stream);
-        ReadMp3Hd(stream, context);
+        if (stream.Mp3Hd is { } restored)
+        {
+            AddLosslessStatistics(stream, restored.FirstFrame, restored);
+        }
+
         DecodeMp3Hd(stream);
         stream.Feed.DecodeCandidates(stream, FeedsLostFramesAsCore);
         if (map is not null)
