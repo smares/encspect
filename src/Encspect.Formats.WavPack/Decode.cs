@@ -196,7 +196,7 @@ internal static class Decode
         3 => "DSDIFF",
         4 => "DSF",
         5 => "AIFF",
-        _ => $"unknown ({format})",
+        _ => $"unknown ({Counts.Number(format)})",
     };
 
     // The sample rate of ID_SAMPLE_RATE: 3 bytes, or 4 with the high bit of the last reserved.
@@ -273,7 +273,7 @@ internal static class Decode
         0 => "stored",
         1 => "fast",
         3 => "high",
-        _ => $"unknown ({mode})",
+        _ => $"unknown ({Counts.Number(mode)})",
     };
 
     public static bool IsDsdModeValid(int mode) => mode is 0 or 1 or 3;

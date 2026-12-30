@@ -174,7 +174,7 @@ public sealed partial class Mp4Parser
         {
             Node rest = f.Remaining > 0 ? node.Add(new Node("Unused Bytes", f.Position, f.Remaining, NodeValue.Integer(f.Remaining, "bytes")) { Description = Explain.UnusedBytes }) : node;
             state.Findings.AddNow(Severity.Warning, "mp4.nero-field-count-invalid",
-                $"The field list at 0x{header.Offset:X} of Nero's tags box states {Counts.Of(count, "field", "fields")}, but {(read < count ? $"holds {read}" : $"{Counts.Of(f.Remaining, "byte", "bytes")} follow the {read}")}.", rest);
+                $"The field list at 0x{header.Offset:X} of Nero's tags box states {Counts.Of(count, "field", "fields")}, but {(read < count ? $"holds {Counts.Number(read)}" : $"{Counts.Of(f.Remaining, "byte", "bytes")} follow the {read}")}.", rest);
             f.Skip(f.Remaining);
         }
     }

@@ -280,7 +280,7 @@ internal static class Sv8Parser
             if (packet.IsTruncated)
             {
                 state.Findings.AddNow(Severity.Warning, "musepack.packet-truncated",
-                    $"The audio packet at 0x{packet.Offset:X} declares {Counts.Of(packet.Size, "byte", "bytes")}; the data holds {packet.Length}: the stream is cut short.", PacketShell(state, index));
+                    $"The audio packet at 0x{packet.Offset:X} declares {Counts.Of(packet.Size, "byte", "bytes")}; the data holds {Counts.Number(packet.Length)}: the stream is cut short.", PacketShell(state, index));
             }
 
             WalkAudio(state, cache, index, packet);
@@ -701,7 +701,7 @@ internal static class Sv8Parser
     {
         Packet packet = state.Packets[index];
         long frames = state.FramesIn(index);
-        return $"{frames} {(frames == 1 ? "frame" : "frames")}, {Counts.Number(packet.Length)} bytes";
+        return $"{Counts.Number(frames)} {(frames == 1 ? "frame" : "frames")}, {Counts.Number(packet.Length)} bytes";
     }
 
     private static Node PacketNode(State state, int index)

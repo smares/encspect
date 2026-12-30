@@ -202,7 +202,7 @@ internal sealed class SetupDecoder
         }
 
         string range = used == 0 ? "no codewords" : shortest == longest ? $"{Count(Math.Min(shortest, 32), "bit", "bits")} each" : $"{shortest} to {(longest > 32 ? "over 32" : longest)} bits";
-        Node lengthsNode = Close($"{used} of {Count(entries, "entry", "entries")} used, {range}");
+        Node lengthsNode = Close($"{Counts.Number(used)} of {Count(entries, "entry", "entries")} used, {range}");
         CheckTree(index, lengths, used, lengthsNode);
 
         Field("Lookup Type", 4, v => NodeValue.Integer(v), Explain.LookupType, out int lookup);
@@ -226,7 +226,7 @@ internal sealed class SetupDecoder
         }
 
         _books.Add((dimensions, entries, lookup));
-        Close($"{dimensions} {(dimensions == 1 ? "dimension" : "dimensions")}, {Count(entries, "entry", "entries")}, lookup type {lookup}");
+        Close($"{Counts.Number(dimensions)} {(dimensions == 1 ? "dimension" : "dimensions")}, {Count(entries, "entry", "entries")}, lookup type {lookup}");
     }
 
     // The codeword lengths must make a complete prefix code (section 3.2.1): libvorbis 1.3.7
@@ -519,7 +519,7 @@ internal sealed class SetupDecoder
             }
 
             Close(Count(bookCount, "book", "books"));
-            Close($"type {type}, coefficients {begin} to {end}, partitions of {size + 1}, {Count(classifications + 1, "classification", "classifications")}");
+            Close($"type {type}, coefficients {begin} to {Counts.Number(end)}, partitions of {size + 1}, {Count(classifications + 1, "classification", "classifications")}");
         }
 
         Close($"{Count(_residues, "residue", "residues")}, type {string.Join(" and ", types)}");

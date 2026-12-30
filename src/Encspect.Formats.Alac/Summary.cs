@@ -107,7 +107,7 @@ internal static class Summary
         {
             uint length = c.FrameLength;
             s.Findings.AddNow(Severity.Warning, "alac.frame-length-invalid",
-                $"The cookie states a frame length of {length}, which is 0 or more than the {Counts.Number(AlacCookie.MaxFrameLength)} samples per channel a decoder is designed for.", Field(cookie, "Specific Config", "Frame Length"));
+                $"The cookie states a frame length of {Counts.Number(length)}, which is 0 or more than the {Counts.Number(AlacCookie.MaxFrameLength)} samples per channel a decoder is designed for.", Field(cookie, "Specific Config", "Frame Length"));
         }
 
         if (c.SampleRate == 0)

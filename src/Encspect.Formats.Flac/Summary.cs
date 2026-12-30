@@ -124,7 +124,7 @@ internal static partial class Summary
             if (s.Frames > 0)
             {
                 s.Findings.Add(Severity.Info, "flac.total-samples-unknown", () => s.Md5Node ?? stream, _ =>
-                    $"STREAMINFO does not say how many samples the stream holds (the count is 0, as an encoder writes it when it cannot seek back); the frames hold {s.Samples}.");
+                    $"STREAMINFO does not say how many samples the stream holds (the count is 0, as an encoder writes it when it cannot seek back); the frames hold {Counts.Number(s.Samples)}.");
             }
         }
         else if (!s.IsStatedForPart && info.TotalSamples != s.Samples && s.Frames > 0)
@@ -132,7 +132,7 @@ internal static partial class Summary
             long stated = info.TotalSamples;
             long counted = s.Samples;
             s.Findings.Add(Severity.Warning, "flac.total-samples-mismatch", s.Stream, _ =>
-                $"STREAMINFO says the stream holds {Counts.Of(stated, "sample", "samples")}, but its frames hold {counted}{(counted < stated ? $", {stated - counted} fewer" : $", {counted - stated} more")}.");
+                $"STREAMINFO says the stream holds {Counts.Of(stated, "sample", "samples")}, but its frames hold {counted}{(counted < stated ? $", {stated - counted} fewer" : $", {Counts.Number(counted - stated)} more")}.");
         }
 
         if (StreamInfoBlock.IsMd5Unknown(s.InfoBytes!.Span))

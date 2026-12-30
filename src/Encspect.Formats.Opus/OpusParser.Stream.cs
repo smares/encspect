@@ -758,14 +758,14 @@ public sealed partial class OpusParser
                 if (offset < _offset)
                 {
                     _findings.Add(Severity.Warning, "opus.end-trimming-early", field, count =>
-                        $"{Count(count, "granule position", "granule positions")} before the last page {(count == 1 ? "is" : "are")} smaller than the samples of the packets before {(count == 1 ? "it" : "them")}: the first, at 0x{field.Offset:X}, is {position} where the packets give {expected}. RFC 7845 allows trimming the end only on the end-of-stream page (section 4.4).");
+                        $"{Count(count, "granule position", "granule positions")} before the last page {(count == 1 ? "is" : "are")} smaller than the samples of the packets before {(count == 1 ? "it" : "them")}: the first, at 0x{field.Offset:X}, is {Counts.Number(position)} where the packets give {Counts.Number(expected)}. RFC 7845 allows trimming the end only on the end-of-stream page (section 4.4).");
                     _shiftedFrom = _offset;
                     _offset = offset;
                 }
                 else
                 {
                     _findings.Add(Severity.Warning, "opus.granule-inconsistent", field, count =>
-                        $"{Count(count, "granule position does", "granule positions do")} not match the samples of the packets before {(count == 1 ? "it" : "them")}: the first, at 0x{field.Offset:X}, is {position} where the packets give {expected} (RFC 7845, section 4).");
+                        $"{Count(count, "granule position does", "granule positions do")} not match the samples of the packets before {(count == 1 ? "it" : "them")}: the first, at 0x{field.Offset:X}, is {Counts.Number(position)} where the packets give {Counts.Number(expected)} (RFC 7845, section 4).");
                     // A shift is reported once: the pages after it are measured against the new offset, as libopusfile anchors each page on its own position.
                     _shiftedFrom = _offset;
                     _offset = offset;
@@ -924,7 +924,7 @@ public sealed partial class OpusParser
             if (trim < 0)
             {
                 _findings.Add(Severity.Warning, "opus.granule-beyond-packets", field, _ =>
-                    $"The last granule position, {position} at 0x{field.Offset:X}, is {Count(-trim, "sample", "samples")} beyond what the packets before it hold; decoders end the stream earlier than it says.");
+                    $"The last granule position, {Counts.Number(position)} at 0x{field.Offset:X}, is {Count(-trim, "sample", "samples")} beyond what the packets before it hold; decoders end the stream earlier than it says.");
                 return 0;
             }
 
@@ -934,7 +934,7 @@ public sealed partial class OpusParser
             {
                 long stated = trim;
                 _findings.Add(Severity.Warning, "opus.end-trimming-large", field, _ =>
-                    $"The last granule position, {position} at 0x{field.Offset:X}, trims {Count(stated, "sample", "samples")} from the end, more than the {_lastPacketSamples} of the last packet, which RFC 7845 asks trimming not to exceed (section 4.4)."
+                    $"The last granule position, {Counts.Number(position)} at 0x{field.Offset:X}, trims {Count(stated, "sample", "samples")} from the end, more than the {_lastPacketSamples} of the last packet, which RFC 7845 asks trimming not to exceed (section 4.4)."
                     + (stated > kept ? $" The analyzer trims at most the {Counts.Number(kept)} samples of the packets it holds back." : ""));
             }
 

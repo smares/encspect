@@ -27,7 +27,7 @@ public sealed partial class VorbisParser
             PacketFlags.NotAudio => bytes + ", not audio",
             PacketFlags.BadMode => bytes + ", mode not readable",
             PacketFlags.Unread => bytes,
-            _ => $"{bytes}, {(packet.IsLong ? "long" : "short")} block of {records.BlockSize(packet)}, mode {packet.Mode}",
+            _ => $"{bytes}, {(packet.IsLong ? "long" : "short")} block of {Counts.Number(records.BlockSize(packet))}, mode {packet.Mode}",
         };
     }
 

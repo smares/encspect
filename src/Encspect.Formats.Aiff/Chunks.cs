@@ -46,7 +46,7 @@ internal static class Chunks
     public static void FormatVersion(State s, Fields f, Node chunk, long length)
     {
         s.VersionChunks++;
-        uint stamp = f.Dword("Timestamp", Explain.FverTimestamp, v => v == AifcVersion1 ? NodeValue.Text($"{v} (version 1 of AIFF-C)") : NodeValue.Integer(v), Topics.Container);
+        uint stamp = f.Dword("Timestamp", Explain.FverTimestamp, v => v == AifcVersion1 ? NodeValue.Text($"{Counts.Number(v)} (version 1 of AIFF-C)") : NodeValue.Integer(v), Topics.Container);
         if (s.VersionChunks == 1)
         {
             s.Version = stamp;

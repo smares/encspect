@@ -246,7 +246,7 @@ internal static class Reader
         {
             long stated = header.BlockSize;
             s.Findings.Add(Severity.Warning, "wavpack.block-truncated", () => Nodes.Block(s.Records, entry), _ =>
-                $"The block at 0x{offset:X} states {Bytes(stated)}, but the data ends after {length} of them.", "block");
+                $"The block at 0x{offset:X} states {Bytes(stated)}, but the data ends after {Counts.Number(length)} of them.", "block");
         }
         else if ((status & BlockStatus.Oversized) != 0)
         {
@@ -348,7 +348,7 @@ internal static class Reader
                 {
                     long sizeField = size;
                     s.Findings.Add(Severity.Warning, "wavpack.subblock-overrun", () => Nodes.SubBlock(s.Records, entry, index), count2 =>
-                        $"The sub-block at 0x{atOffset:X} states {Bytes(sizeField)}, but {available} are left in the block{(count2 > 1 ? $" ({Counts.Of(count2, "block", "blocks")})" : string.Empty)}.");
+                        $"The sub-block at 0x{atOffset:X} states {Bytes(sizeField)}, but {Counts.Number(available)} are left in the block{(count2 > 1 ? $" ({Counts.Of(count2, "block", "blocks")})" : string.Empty)}.");
                 }
 
                 if (IsWrapper(function))

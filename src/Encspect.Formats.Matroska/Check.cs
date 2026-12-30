@@ -270,7 +270,7 @@ internal sealed partial class FileReader
         if (segment.TimestampScale != 1_000_000)
         {
             _findings.AddNow(Severity.Info, "matroska.webm-timestamp-scale",
-                $"The TimestampScale is {segment.TimestampScale} ns, where the WebM Container Guidelines set 1,000,000 (a tick of a millisecond).", segment.Node!);
+                $"The TimestampScale is {Counts.Number(segment.TimestampScale)} ns, where the WebM Container Guidelines set 1,000,000 (a tick of a millisecond).", segment.Node!);
         }
     }
 }

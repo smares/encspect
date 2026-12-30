@@ -1154,13 +1154,13 @@ public sealed partial class Mp4Parser
             if (total > 0 && state.Fragments == 0 && (ulong)sum != total && !(lossless && (ulong)(sum - smpb.Padding) == total))
             {
                 state.Findings.AddNow(Severity.Warning, "mp4.itunsmpb-total",
-                    $"iTunSMPB's encoder delay, samples and padding add up to {sum}, but the samples of track {track.Id} last {Counts.Of(total, "unit", "units")} of its timescale.", smpb.Node);
+                    $"iTunSMPB's encoder delay, samples and padding add up to {Counts.Number(sum)}, but the samples of track {track.Id} last {Counts.Of(total, "unit", "units")} of its timescale.", smpb.Node);
             }
 
             if (editDelay is { } delay && delay != smpb.Delay)
             {
                 state.Findings.AddNow(Severity.Warning, "mp4.gapless-disagree",
-                    $"The edit list of track {track.Id} skips {Counts.Of(delay, "sample", "samples")} at the start, but iTunSMPB gives an encoder delay of {smpb.Delay}; players that read one or the other play different samples.", smpb.Node);
+                    $"The edit list of track {track.Id} skips {Counts.Of(delay, "sample", "samples")} at the start, but iTunSMPB gives an encoder delay of {Counts.Number(smpb.Delay)}; players that read one or the other play different samples.", smpb.Node);
             }
             else if (editPadding is { } padding && padding != smpb.Padding)
             {
@@ -1218,7 +1218,7 @@ public sealed partial class Mp4Parser
             // The edit's node where it is listed, else the node that counts the rest.
             Node shown = at < MaxListedEntries ? elst.Children.Where(c => c.Name == "Edit").ElementAt(at) : elst.Children.FirstOrDefault(c => c.Name == "More Entries") ?? elst;
             state.Findings.AddNow(Severity.Warning, "mp4.edit-beyond-media",
-                $"An edit of {label} plays media up to {(beyond.MediaTime + (beyond.SegmentDuration * (double)track.Timescale / state.MovieTimescale)).ToString("F0", CultureInfo.InvariantCulture)} units, past the media's {duration}.", shown);
+                $"An edit of {label} plays media up to {(beyond.MediaTime + (beyond.SegmentDuration * (double)track.Timescale / state.MovieTimescale)).ToString("F0", CultureInfo.InvariantCulture)} units, past the media's {Counts.Number(duration)}.", shown);
         }
     }
 }

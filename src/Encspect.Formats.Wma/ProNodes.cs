@@ -80,7 +80,7 @@ internal sealed class ProNodes(StreamData data, ProParameters parameters)
                     long trimStart = trace.Get();
                     long trimEnd = trace.Get();
                     bool hasStartTrim = trace.Get() != 0;
-                    string trimText = hasTrim ? $"{(hasStartTrim ? Counts.Of(trimStart, "sample", "samples") + " at the start" : "none at the start")}, {trimEnd} at the end" : "none";
+                    string trimText = hasTrim ? $"{(hasStartTrim ? Counts.Of(trimStart, "sample", "samples") + " at the start" : "none at the start")}, {Counts.Number(trimEnd)} at the end" : "none";
                     children.Add(At("Trim", cursor, trimBits, NodeValue.Text(trimText), ProExplain.Trim));
                     cursor += trimBits;
                     break;
@@ -159,7 +159,7 @@ internal sealed class ProNodes(StreamData data, ProParameters parameters)
             }
         }
 
-        string text = $"{Counts.Number(length)} samples at {sub.Start}, {(channels.Count == 1 ? "channel" : "channels")} {string.Join(' ', channels)}{failure}";
+        string text = $"{Counts.Number(length)} samples at {Counts.Number(sub.Start)}, {(channels.Count == 1 ? "channel" : "channels")} {string.Join(' ', channels)}{failure}";
         Node node = BitNodes.Make(_table, parts, sub.From, sub.To, "Subframe", NodeValue.Text(text), ProExplain.Subframe, Topics.WmaSubframes, NodeKind.Detail, false);
         foreach (Node child in sub.Nodes)
         {
@@ -438,7 +438,7 @@ internal sealed class ProNodes(StreamData data, ProParameters parameters)
                     long escapes = trace.Get();
                     long codebook = trace.Get();
                     bool isDamaged = trace.Get() != 0;
-                    string codeText = $"{nonZero} non-zero, {Counts.Of(escapes, "escape", "escapes")}, codebook {codebook}{(isDamaged ? ", damaged" : string.Empty)}";
+                    string codeText = $"{Counts.Number(nonZero)} non-zero, {Counts.Of(escapes, "escape", "escapes")}, codebook {codebook}{(isDamaged ? ", damaged" : string.Empty)}";
                     coefficients[owner] = N($"Coefficients (channel {members[owner] + 1})", cursor, codeBits, NodeValue.Text(codeText), ProExplain.Coefficients, Topics.WmaCoefficients);
                     cursor += codeBits;
                     break;

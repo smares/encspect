@@ -137,7 +137,7 @@ public sealed class ApeTagParser : ITagParser
         long itemsStart = end - footer.Size;
         if (itemsStart < reader.Start)
         {
-            return TagProbe.Reject(footerStart, $"the tag size {footer.Size} exceeds the {Counts.Of(end - reader.Start, "byte", "bytes")} up to the end of the footer");
+            return TagProbe.Reject(footerStart, $"the tag size {Counts.Number(footer.Size)} exceeds the {Counts.Of(end - reader.Start, "byte", "bytes")} up to the end of the footer");
         }
 
         var builder = new Builder(reader, footer, "footer", footerStart);

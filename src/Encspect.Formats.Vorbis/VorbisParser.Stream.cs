@@ -803,7 +803,7 @@ public sealed partial class VorbisParser
                 Int128 expected = Expected();
                 Node field = packet.EndPositionField ?? _parent;
                 _findings.Add(Severity.Warning, "vorbis.granule-inconsistent", field, count =>
-                    $"{Count(count, "granule position does", "granule positions do")} not match the samples the packets before {(count == 1 ? "it" : "them")} return: the first, at 0x{field.Offset:X}, is {position} where the packets give {expected}. Only the last page may end the stream early (section A.2). Each later page is compared with the count continued from the position before it.");
+                    $"{Count(count, "granule position does", "granule positions do")} not match the samples the packets before {(count == 1 ? "it" : "them")} return: the first, at 0x{field.Offset:X}, is {Counts.Number(position)} where the packets give {expected}. Only the last page may end the stream early (section A.2). Each later page is compared with the count continued from the position before it.");
             }
 
             if (isEnd)
@@ -988,7 +988,7 @@ public sealed partial class VorbisParser
             if (-discarded > limit && report)
             {
                 _findings.Add(Severity.Warning, "vorbis.start-trimming-large", field, _ =>
-                    $"The first granule position discards {Samples(-discarded)} at the start, more than the {limit} the first two audio packets return, which the Vorbis I specification allows at most (section A.2); the packet that carries the position returns {_firstPositionReturned}, and the start trimming is taken as {trim}.");
+                    $"The first granule position discards {Samples(-discarded)} at the start, more than the {Counts.Number(limit)} the first two audio packets return, which the Vorbis I specification allows at most (section A.2); the packet that carries the position returns {Counts.Number(_firstPositionReturned)}, and the start trimming is taken as {Counts.Number(trim)}.");
             }
 
             return trim;
@@ -1046,13 +1046,13 @@ public sealed partial class VorbisParser
             if (_beyondPackets is { } beyond)
             {
                 _findings.Add(Severity.Warning, "vorbis.granule-beyond-packets", beyond.Field, _ =>
-                    $"The last granule position, {beyond.Position} at 0x{beyond.Field.Offset:X}, is {Samples(beyond.Trim)} beyond the count continued from the granule position before it; the packets end before it, so nothing is trimmed.");
+                    $"The last granule position, {Counts.Number(beyond.Position)} at 0x{beyond.Field.Offset:X}, is {Samples(beyond.Trim)} beyond the count continued from the granule position before it; the packets end before it, so nothing is trimmed.");
             }
 
             if (_largeTrim is { } large)
             {
                 _findings.Add(Severity.Warning, "vorbis.end-trimming-large", large.Field, _ =>
-                    $"The last granule position, {large.Position} at 0x{large.Field.Offset:X}, trims {Samples(large.Trim)} from the end, more than the {large.Limit} the last audio packet returns, which the Vorbis I specification allows at most (section A.2); the end trimming is taken as {large.Limit}.");
+                    $"The last granule position, {Counts.Number(large.Position)} at 0x{large.Field.Offset:X}, trims {Samples(large.Trim)} from the end, more than the {Counts.Number(large.Limit)} the last audio packet returns, which the Vorbis I specification allows at most (section A.2); the end trimming is taken as {Counts.Number(large.Limit)}.");
             }
 
             return _endTrim;

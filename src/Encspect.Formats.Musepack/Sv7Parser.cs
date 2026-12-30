@@ -447,7 +447,7 @@ internal static class Sv7Parser
         if (h.LastSamples > FrameSamples)
         {
             state.Findings.AddNow(Severity.Warning, "musepack.last-frame-samples-invalid",
-                $"The header gives {Counts.Of(h.LastSamples, "sample", "samples")} for the last frame, more than a frame's {FrameSamples}; libmpcdec refuses the stream.", Field("Last Frame Samples"));
+                $"The header gives {Counts.Of(h.LastSamples, "sample", "samples")} for the last frame, more than a frame's {Counts.Number(FrameSamples)}; libmpcdec refuses the stream.", Field("Last Frame Samples"));
         }
 
         if (h.Unused != 0)
@@ -711,7 +711,7 @@ internal static class Sv7Parser
         if (h.Gapless && state.FinalSamples is { } final && final != h.LastSamples)
         {
             state.Findings.AddNow(Severity.Warning, "musepack.last-frame-samples-differ",
-                $"The 11 bits after the last frame give {Counts.Of(final, "sample", "samples")}, the header {h.LastSamples}; with true gapless, libmpcdec takes the bits after the frame, and so does the analyzer.",
+                $"The 11 bits after the last frame give {Counts.Of(final, "sample", "samples")}, the header {Counts.Number(h.LastSamples)}; with true gapless, libmpcdec takes the bits after the frame, and so does the analyzer.",
                 header.Children.First(c => c.Name == "Last Frame Samples"));
         }
 

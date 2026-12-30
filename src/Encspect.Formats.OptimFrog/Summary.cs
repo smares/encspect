@@ -164,7 +164,7 @@ internal static class Summary
             long stated = b.Length;
             long present = Math.Max(0, r.DataEnd - b.Offset - Layout.BlockHeaderLength);
             s.Findings.Add(Severity.Warning, "optimfrog.block-cut", At(index), _ =>
-                $"The data ends inside the {id} block at 0x{b.Offset:X}, which states {Counts.Of(stated, "byte", "bytes")}; {present} of them {Counts.Agree(present, "is", "are")} there. The block is read as far as it goes, and a cut data block's CRC-32 is not compared.");
+                $"The data ends inside the {id} block at 0x{b.Offset:X}, which states {Counts.Of(stated, "byte", "bytes")}; {Counts.Number(present)} of them {Counts.Agree(present, "is", "are")} there. The block is read as far as it goes, and a cut data block's CRC-32 is not compared.");
         }
 
         if (s.CrcFailures > 0)

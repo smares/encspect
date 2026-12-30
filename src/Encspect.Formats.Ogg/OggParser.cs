@@ -559,7 +559,7 @@ public sealed partial class OggParser : IFormatParser
             long offset = header.Offset;
             long granule = header.Granule;
             region.Findings.Add(stream.Index, Severity.Warning, "ogg.granule-backwards", GranuleField(offset), count =>
-                $"The granule position of the logical stream 0x{stream.Serial:X8} goes back {Times(count)}, the first time at 0x{offset:X} from {last} to {granule}; players that seek or show the time by it get lost.");
+                $"The granule position of the logical stream 0x{stream.Serial:X8} goes back {Times(count)}, the first time at 0x{offset:X} from {Counts.Number(last)} to {Counts.Number(granule)}; players that seek or show the time by it get lost.");
         }
 
         stream.LastGranule = header.Granule;
@@ -639,7 +639,7 @@ public sealed partial class OggParser : IFormatParser
         {
             long granule = header.Granule;
             region.Findings.Add(stream.Index, Severity.Warning, "ogg.granule-without-packet", GranuleField(offset), count =>
-                $"{CountPages(count)} of the logical stream 0x{stream.Serial:X8} {(count == 1 ? "completes" : "complete")} no packet but {(count == 1 ? "has" : "have")} a granule position ({granule} at 0x{offset:X}, the first) instead of -1, which RFC 3533 requires there.");
+                $"{CountPages(count)} of the logical stream 0x{stream.Serial:X8} {(count == 1 ? "completes" : "complete")} no packet but {(count == 1 ? "has" : "have")} a granule position ({Counts.Number(granule)} at 0x{offset:X}, the first) instead of -1, which RFC 3533 requires there.");
         }
 
         if (header.IsEnd && outcome.EndsInsidePacket)

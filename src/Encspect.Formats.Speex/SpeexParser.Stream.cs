@@ -431,7 +431,7 @@ public sealed partial class SpeexParser
                 long expected = _coded - _delay!.Value;
                 Node field = packet.EndPositionField ?? _parent;
                 _findings.Add(Severity.Warning, "speex.granule-inconsistent", field, count =>
-                    $"{Count(count, "granule position does", "granule positions do")} not match the samples of the packets before {(count == 1 ? "it" : "them")}: the first, at 0x{field.Offset:X}, is {position} where the packets give {expected}. Players that take the time from them show it wrong.");
+                    $"{Count(count, "granule position does", "granule positions do")} not match the samples of the packets before {(count == 1 ? "it" : "them")}: the first, at 0x{field.Offset:X}, is {Counts.Number(position)} where the packets give {Counts.Number(expected)}. Players that take the time from them show it wrong.");
             }
 
             _afterGap = false;
@@ -528,7 +528,7 @@ public sealed partial class SpeexParser
             if (trim < 0)
             {
                 _findings.Add(Severity.Warning, "speex.granule-beyond-packets", field, _ =>
-                    $"The last granule position, {position} at 0x{field.Offset:X}, is {Count(-trim, "sample", "samples")} beyond what the packets before it hold; decoders end the stream earlier than it says.");
+                    $"The last granule position, {Counts.Number(position)} at 0x{field.Offset:X}, is {Count(-trim, "sample", "samples")} beyond what the packets before it hold; decoders end the stream earlier than it says.");
                 return 0;
             }
 

@@ -436,7 +436,7 @@ internal static partial class Legacy
         {
             long counted = fromData;
             findings.Add(Severity.Warning, "wavpack.total-samples-mismatch", samples, _ =>
-                $"The header says the file holds {Counts.Of(header.TotalSamples, "sample", "samples")}, but the stored data chunk's size is that of {counted}; libwavpack takes the data chunk's count, 3.97's decoder the header's.");
+                $"The header says the file holds {Counts.Of(header.TotalSamples, "sample", "samples")}, but the stored data chunk's size is that of {Counts.Number(counted)}; libwavpack takes the data chunk's count, 3.97's decoder the header's.");
         }
 
         if (header.IsVersion3 && (header.Flags & LegacyHeader.ExtremeDecorrFlag) != 0 && nodes.Flags is { } flags)

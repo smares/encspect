@@ -275,14 +275,14 @@ internal static class Reader
             uint final = h.FinalFrameBlocks;
             uint size = h.BlocksPerFrame;
             f.Add(Severity.Warning, "monkeys-audio.final-frame-blocks", () => Field("Final Frame Blocks"), _ =>
-                $"The header states {Counts.Number(final)} samples in the final frame, more than the {size} of a frame; the SDK refuses such a file.");
+                $"The header states {Counts.Number(final)} samples in the final frame, more than the {Counts.Number(size)} of a frame; the SDK refuses such a file.");
         }
 
         if (h.HasDescriptor && !ApeHeader.IsKnownLevel(h.CompressionLevel))
         {
             int level = h.CompressionLevel;
             f.Add(Severity.Warning, "monkeys-audio.compression-level", () => Field("Compression Level"), _ =>
-                $"The header states compression level {level}, which is none of 1000 (fast) to 5000 (insane); the SDK builds no predictors for it, so the frames cannot be decoded.");
+                $"The header states compression level {Counts.Number(level)}, which is none of 1000 (fast) to 5000 (insane); the SDK builds no predictors for it, so the frames cannot be decoded.");
         }
 
         if (h.TotalFrames == 0)

@@ -423,7 +423,7 @@ internal sealed class State
             HasGap = true;
             long expected = NextSample;
             Findings.Add(Severity.Warning, "flac.sample-number-discontinuity", () => Nodes.Frame(records, index), count =>
-                $"The frame at 0x{offset:X} starts at sample {Counts.Number(first)}, but the frame before it ends at {expected}: {(first > expected ? $"{Counts.Of(first - expected, "sample", "samples")} {Counts.Agree(first - expected, "is", "are")} missing{StreamInfo.AmountSuffix(first - expected, 0, Info is { SampleRate: > 0 } info ? info.SampleRate : FirstRate)}" : "the frames overlap or are out of order")}{(count > 1 ? $", and {Counts.Of(count - 1, "more frame", "more frames")} {Counts.Agree(count - 1, "breaks", "break")} the sequence" : string.Empty)}.");
+                $"The frame at 0x{offset:X} starts at sample {Counts.Number(first)}, but the frame before it ends at {Counts.Number(expected)}: {(first > expected ? $"{Counts.Of(first - expected, "sample", "samples")} {Counts.Agree(first - expected, "is", "are")} missing{StreamInfo.AmountSuffix(first - expected, 0, Info is { SampleRate: > 0 } info ? info.SampleRate : FirstRate)}" : "the frames overlap or are out of order")}{(count > 1 ? $", and {Counts.Of(count - 1, "more frame", "more frames")} {Counts.Agree(count - 1, "breaks", "break")} the sequence" : string.Empty)}.");
         }
 
         NextSample = first + blockSize;

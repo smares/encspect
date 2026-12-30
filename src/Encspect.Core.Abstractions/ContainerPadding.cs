@@ -9,7 +9,7 @@ public static class ContainerPadding
     public static long ToSamples(double seconds, int rate) => (long)Math.Floor((seconds * rate) + 0.5);
 
     public static string LargeMessage(long padding, long held, int frames) =>
-        $"The DiscardPadding of the last block is {Count(padding)}, more than the {Count(held)} its {(frames == 1 ? "frame holds" : $"{Counts.Number(frames)} frames hold")} (RFC 9559, section 5.1.3.5.7); the end trimming is taken as {held}.";
+        $"The DiscardPadding of the last block is {Count(padding)}, more than the {Count(held)} its {(frames == 1 ? "frame holds" : $"{Counts.Number(frames)} frames hold")} (RFC 9559, section 5.1.3.5.7); the end trimming is taken as {Counts.Number(held)}.";
 
     // The same for an end trimming that an edit list states: the packets the analyzer holds back are the last `frames` of the track, whatever blocks there are.
     public static string LargeEditMessage(long padding, long held, int frames) =>

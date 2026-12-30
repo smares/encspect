@@ -18,7 +18,7 @@ public sealed partial class Mp4Parser
         if (available < count)
         {
             state.Findings.AddNow(Severity.Warning, "mp4.entries-exceed-box",
-                $"The {node.Name} box at 0x{node.Offset:X} declares {count} {what}, but holds room for {available}.", node);
+                $"The {node.Name} box at 0x{node.Offset:X} declares {Counts.Number(count)} {what}, but holds room for {available}.", node);
         }
 
         var buffer = new byte[(int)Math.Min((long)available * size, EntryBlock - (EntryBlock % size))];
@@ -763,7 +763,7 @@ public sealed partial class Mp4Parser
                 continue;
             }
 
-            var entry = new Node("Entry", at, 8, $"{Counts.Of(samples, "sample", "samples")} in group {index}") { Description = Explain.SampleToGroupEntry };
+            var entry = new Node("Entry", at, 8, $"{Counts.Of(samples, "sample", "samples")} in group {Counts.Number(index)}") { Description = Explain.SampleToGroupEntry };
             entry.Add(new Node("Sample Count", at, 4, NodeValue.Count(samples)) { Description = Explain.GroupSampleCount });
             entry.Add(new Node("Group Description Index", at + 4, 4, NodeValue.Integer(index)) { Description = Explain.GroupDescriptionIndex });
             node.Add(entry);

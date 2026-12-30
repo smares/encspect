@@ -357,7 +357,7 @@ internal static class Chunks
         }
         else if (isRange ? raw is < 0 or > 9999 : raw is < -9999 or > 9999)
         {
-            value = NodeValue.Text($"{raw} (out of range, ignored)");
+            value = NodeValue.Text($"{Counts.Number(raw)} (out of range, ignored)");
             isOutOfRange = true;
         }
         else
@@ -371,7 +371,7 @@ internal static class Chunks
             int stated = raw;
             s.Findings.Add(Severity.Warning, "wav.bext-loudness-out-of-range", field, count => count == 1
                 ? $"The {name} of the bext chunk is {stated}, outside its valid range and not 0x7FFF, the value for not used (EBU Tech 3285, section 2.4), so it is ignored."
-                : $"{count} loudness values of the bext chunk are outside their valid range and not 0x7FFF, the value for not used (EBU Tech 3285, section 2.4), the first the {name} of {stated}; they are ignored.");
+                : $"{count} loudness values of the bext chunk are outside their valid range and not 0x7FFF, the value for not used (EBU Tech 3285, section 2.4), the first the {name} of {Counts.Number(stated)}; they are ignored.");
         }
         else if (version >= 2 && raw != 0x7FFF)
         {

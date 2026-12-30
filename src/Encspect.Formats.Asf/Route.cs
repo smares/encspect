@@ -77,7 +77,7 @@ public sealed partial class AsfParser
             else if (state.FileSize != (ulong)state.Reader.Length)
             {
                 findings.AddNow(Severity.Warning, "asf.file-size",
-                    $"The File Properties Object gives the file size as {Counts.Of(state.FileSize, "byte", "bytes")}, but the file holds {state.Reader.Length}.", state.FileSizeNode!);
+                    $"The File Properties Object gives the file size as {Counts.Of(state.FileSize, "byte", "bytes")}, but the file holds {Counts.Number(state.Reader.Length)}.", state.FileSizeNode!);
             }
 
             if (state.MinPacketSize != state.MaxPacketSize)

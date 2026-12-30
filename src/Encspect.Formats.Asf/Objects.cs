@@ -187,7 +187,7 @@ public sealed partial class AsfParser
     private static void TooManyEntries(State state, Node node, Fields f, string what, string from)
     {
         state.Findings.AddNow(Severity.Warning, "asf.too-many-entries",
-            $"The {node.Name} counts {what}; the first {MaxListEntries} are read, and the rest of the object, {from} 0x{f.Position:X}, is not.", node);
+            $"The {node.Name} counts {what}; the first {Counts.Number(MaxListEntries)} are read, and the rest of the object, {from} 0x{f.Position:X}, is not.", node);
     }
 
     // ---- Header Object (section 3.1) ----
@@ -267,7 +267,7 @@ public sealed partial class AsfParser
             if (header.End > end && parent.Children.Count > 0)
             {
                 state.Findings.AddNow(Severity.Warning, "asf.object-overruns",
-                    $"The {AsfGuids.ObjectName(header.Id) ?? "object"} at 0x{position:X} states a size of {Counts.Of(header.Size, "byte", "bytes")}, {header.End - end} more than the {parent.Name} that holds it has left; it is read up to the end of the {parent.Name}.",
+                    $"The {AsfGuids.ObjectName(header.Id) ?? "object"} at 0x{position:X} states a size of {Counts.Of(header.Size, "byte", "bytes")}, {Counts.Number(header.End - end)} more than the {parent.Name} that holds it has left; it is read up to the end of the {parent.Name}.",
                     parent.Children[^1]);
             }
 
@@ -1345,7 +1345,7 @@ public sealed partial class AsfParser
                 ushort flags = f.Reader.ReadUInt16LittleEndian();
                 uint bitrate = f.Reader.ReadUInt32LittleEndian();
                 int number = flags & 0x7F;
-                Node record = node.Add("Bitrate Record", at, 6, $"stream {number}: {bitrate} bps", Explain.BitrateRecord);
+                Node record = node.Add("Bitrate Record", at, 6, $"stream {number}: {Counts.Number(bitrate)} bps", Explain.BitrateRecord);
                 Node flagsNode = record.Add("Flags", at, 2, NodeValue.Hex(flags, 4), Explain.BitrateRecordFlags);
                 Fields.Bits(flagsNode, "Stream Number", at, 0, 7, NodeValue.Integer(number), Explain.BitrateRecordStreamNumber);
                 Fields.Bits(flagsNode, "Reserved", at, 7, 9, NodeValue.Hex(flags >> 7, 4), Explain.BitrateRecordReserved);

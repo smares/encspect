@@ -187,7 +187,7 @@ public sealed class DtsHdParser : IFormatParser
             chunk.Add(new Node("Chunk Size", position + 8, 8, NodeValue.Integer((long)size, "bytes", "byte")) { Description = Explain.ChunkSize, Topic = Topics.File });
             if (truncated)
             {
-                state.Context.AddFinding(Severity.Warning, "dts-hd.chunk-truncated", $"The {id} chunk at 0x{position:X} has a size of {Counts.Of(size, "byte", "bytes")}, but the file has {available} after its header.", chunk);
+                state.Context.AddFinding(Severity.Warning, "dts-hd.chunk-truncated", $"The {id} chunk at 0x{position:X} has a size of {Counts.Of(size, "byte", "bytes")}, but the file has {Counts.Number(available)} after its header.", chunk);
             }
 
             if (size < 4)

@@ -290,7 +290,7 @@ public sealed class FlacCodecParser : ICodecParser
             _further = new Node("Further Metadata Blocks", _moreStart, _moreEnd - _moreStart, NodeValue.Integer(_more, "blocks", "block")) { Description = Explain.FurtherMetadataBlocks, Topic = Topics.MetadataBlocks };
             s.AddLeading(_further);
             int count = _more;
-            s.Findings.Add(Severity.Info, "flac.metadata-blocks-not-listed", s.Stream, _ => $"The report lists the first {Encspect.Formats.Flac.Metadata.MaxListedBlocks} metadata blocks; {Counts.Of(count, "more", "more")} {Counts.Agree(count, "is", "are")} read but not listed.");
+            s.Findings.Add(Severity.Info, "flac.metadata-blocks-not-listed", s.Stream, _ => $"The report lists the first {Counts.Number(Encspect.Formats.Flac.Metadata.MaxListedBlocks)} metadata blocks; {Counts.Of(count, "more", "more")} {Counts.Agree(count, "is", "are")} read but not listed.");
         }
 
         // Bytes in a packet after the frame or metadata block it carries: the first case gets a node, the rest are counted in the finding.

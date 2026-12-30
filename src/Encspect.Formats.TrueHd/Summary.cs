@@ -49,7 +49,7 @@ internal static class Summary
 
             if (container.Box.PeakDataRate != first.PeakDataRate)
             {
-                differences.Add($"a peak data rate of {container.Box.PeakDataRate} sixteenths of a bit per sample period where the major sync has {first.PeakDataRate}");
+                differences.Add($"a peak data rate of {Counts.Number(container.Box.PeakDataRate)} sixteenths of a bit per sample period where the major sync has {Counts.Number(first.PeakDataRate)}");
             }
 
             if (differences.Count > 0)

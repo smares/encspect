@@ -144,7 +144,7 @@ public sealed class TtaCodecParser : ICodecParser
                     bool hasLength = s.ContainerSamples is not null;
                     Records records = s.Records;
                     s.Findings.Add(Severity.Info, "tta.last-frame-samples-ambiguous", () => index < Records.MaxEntries ? Nodes.Frame(records, index) : s.Stream, _ =>
-                        $"The codes of the last frame end in its last byte after any of {Counts.Number(found.First)} to {Counts.Number(found.Last)} samples, since codes of a bit fit the padding; the analyzer counts {chosen}, "
+                        $"The codes of the last frame end in its last byte after any of {Counts.Number(found.First)} to {Counts.Number(found.Last)} samples, since codes of a bit fit the padding; the analyzer counts {Counts.Number(chosen)}, "
                         + (hasLength ? "the nearest to what the container's length leaves." : "the fewest, as the container states no length."));
                 }
             }

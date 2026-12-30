@@ -176,7 +176,7 @@ public sealed partial class Mp4Parser
                 long room = f.Remaining / 16;
                 if (count > room)
                 {
-                    state.Findings.AddNow(Severity.Warning, "mp4.pssh-kids-exceed-box", $"The pssh box at 0x{node.Offset:X} declares {count} key IDs, but holds room for {room}.", node);
+                    state.Findings.AddNow(Severity.Warning, "mp4.pssh-kids-exceed-box", $"The pssh box at 0x{node.Offset:X} declares {Counts.Number(count)} key IDs, but holds room for {room}.", node);
                 }
 
                 long kidsStart = f.Position;

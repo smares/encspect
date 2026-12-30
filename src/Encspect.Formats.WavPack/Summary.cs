@@ -147,7 +147,7 @@ internal static partial class Summary
             if (declared != counted)
             {
                 s.Findings.Add(Severity.Warning, "wavpack.total-samples-mismatch", () => Nodes.HeaderField(s.Records, s.DeclaredEntry, "Total Samples"), _ =>
-                    $"The first block says the file holds {Counts.Of(declared, "sample", "samples")}, but its audio blocks hold {counted}.");
+                    $"The first block says the file holds {Counts.Of(declared, "sample", "samples")}, but its audio blocks hold {Counts.Number(counted)}.");
             }
         }
         else if (s.FirstIndex <= 0)

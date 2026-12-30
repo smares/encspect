@@ -146,7 +146,7 @@ internal static class Metadata
             s.Findings.Add(Severity.Warning, "flac.streaminfo-invalid", node, _ => $"The STREAMINFO block at 0x{offset:X} {text}.", problem);
         if (info.MinBlockSize < 16 || info.MaxBlockSize < 16)
         {
-            Invalid("block size", $"states a block size below 16 samples ({info.MinBlockSize} to {info.MaxBlockSize}), the least the specification allows");
+            Invalid("block size", $"states a block size below 16 samples ({info.MinBlockSize} to {Counts.Number(info.MaxBlockSize)}), the least the specification allows");
         }
         else if (info.MinBlockSize > info.MaxBlockSize)
         {

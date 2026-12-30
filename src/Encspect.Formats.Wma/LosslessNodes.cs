@@ -70,7 +70,7 @@ internal sealed class LosslessNodes(StreamData data, LosslessParameters paramete
                     bool hasTrim = trace.Get() != 0;
                     long trimStart = trace.Get();
                     long trimEnd = trace.Get();
-                    string trimText = hasTrim ? $"{Counts.Of(trimStart, "sample", "samples")} at the start, {trimEnd} at the end" : "none";
+                    string trimText = hasTrim ? $"{Counts.Of(trimStart, "sample", "samples")} at the start, {Counts.Number(trimEnd)} at the end" : "none";
                     children.Add(At("Trim", cursor, trimBits, NodeValue.Text(trimText), LosslessExplain.Trim));
                     cursor += trimBits;
                     break;
@@ -146,7 +146,7 @@ internal sealed class LosslessNodes(StreamData data, LosslessParameters paramete
             }
         }
 
-        string text = $"{Counts.Number(sub.Length)} samples at {sub.Start}, {(channels.Count == 1 ? "channel" : "channels")} {string.Join(' ', channels)}{(isInvalid ? ", invalid" : string.Empty)}";
+        string text = $"{Counts.Number(sub.Length)} samples at {Counts.Number(sub.Start)}, {(channels.Count == 1 ? "channel" : "channels")} {string.Join(' ', channels)}{(isInvalid ? ", invalid" : string.Empty)}";
         Node node = BitNodes.Make(_table, parts, sub.From, sub.To, "Subframe", NodeValue.Text(text), ProExplain.Subframe, Topics.WmaSubframes, NodeKind.Detail, false);
         foreach (Node child in sub.Nodes)
         {

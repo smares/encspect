@@ -289,7 +289,7 @@ internal static class Summary
             long stated = info.Samples;
             long counted = f.Samples;
             s.Findings.Add(Severity.Warning, "tak.total-samples-mismatch", stream, _ =>
-                $"The stream info states {Counts.Of(stated, "sample", "samples")} of each channel, but the frames hold {counted}{(counted < stated ? $", {stated - counted} fewer" : $", {counted - stated} more")}.");
+                $"The stream info states {Counts.Of(stated, "sample", "samples")} of each channel, but the frames hold {counted}{(counted < stated ? $", {stated - counted} fewer" : $", {Counts.Number(counted - stated)} more")}.");
         }
     }
 
