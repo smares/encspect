@@ -619,7 +619,7 @@ A superframe header states the start line anew, and no set is predicted from bef
 | R1 scorr | -120.2 | -120.4 | V6 vvoice3 | -90.8 | -120.7 |
 | R1 slevel | -100.7 | -120.7 | | | |
 
-The fixtures `external-windows-wma10pro-cbr-32k-*` are the first packets of three R1 encodes and of the drum encode (`vdrums`), and `derived-windows-wma10pro-32k-cut-end.asf` is the last cut after its second packet, where only the headers show the loss.
+The fixtures `external-windows-wma10pro-cbr-32k-*` are the first packets of three R1 encodes and of the drum encode (`vdrums`), and `derived-windows-wma10pro-32k-cut-end.asf` is the last cut after its second packet, where the headers and the frame its end leaves unfinished show the loss.
 
 ## Not determined
 

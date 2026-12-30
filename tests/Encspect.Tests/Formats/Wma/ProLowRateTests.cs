@@ -238,7 +238,11 @@ public class ProLowRateTests
     [Fact]
     public void ACodingExtensionOfASubframeThatSendsNothingIsRefused()
     {
-        Assert.Equal(LowRateRefusal.Coding, Read(Header + "1", final: false, sends: false).Item1);
+        // A coding extension of four bands, which is read where the subframe sends: not seen before, three bits of its parameters, the value 1 for the count of bands,
+        // the bit that must be 1, the first level and the differences.
+        string coded = Header + "0" + "000" + "00001" + "1" + "0000000" + new string('0', 40);
+        Assert.Equal(LowRateRefusal.None, Read(coded, final: false, sends: true).Item1);
+        Assert.Equal(LowRateRefusal.Coding, Read(coded, final: false, sends: false).Item1);
     }
 
     // Two bits of a subframe without an extended header, which the check of the header's parts never sees: its transform turned off, or the second channel sending in place of the first.
