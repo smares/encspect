@@ -16,6 +16,7 @@ public partial class SeparatorRulesTests
         + @"|\b[0-9A-F]*[A-F][0-9A-F]*\b" // hexadecimal digits
         + @"|\b[01]{4,}\b" // bits
         + @"|\b\d{4}-\d\d-\d\d|\b\d\d/\d\d/\d{4}|\b(\d{1,2} )?(January|February|March|April|May|June|July|August|September|October|November|December) \d{4}\b|\b[A-Z][a-z]{2} +\d{1,2} \d{4}" // dates
+        + @"|\b2726318400 \(version 1 of AIFF-C\)" // the time stamp that names AIFF-C's version
         + @"|-?\b\d+(, -?\d+)+\b", // a list of values, where a comma would join them
         RegexOptions.CultureInvariant)]
     private static partial Regex PlainForms();
