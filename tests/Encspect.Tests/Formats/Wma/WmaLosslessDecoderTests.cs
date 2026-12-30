@@ -213,6 +213,25 @@ public class WmaLosslessDecoderTests
         Assert.Equal(stream.Measurements.WithheldSamples, stream.Measurements.WithheldByReason[WithholdReason.ChecksumFailed]);
     }
 
+    // Frame 1's last bit, which says whether another frame follows it, cleared: a decoder leaves the rest of the run unread although the next packet's count places
+    // the end of the last frame at its end. What is decoded from there up to the next seekable subframe misses the state of the skipped frames, so the
+    // measurements leave it out.
+    [Fact]
+    public void AfterFramesLeftUnreadTheMeasurementsLeaveOutUpToTheNextSeekableSubframe()
+    {
+        byte[] data = Read(WmaStream.Lossless);
+        byte[] packet = WmaStream.LoadLossless().Objects[0];
+        // The bit after the packet header (23 bits), frame 0 (37,493 bits) and frame 1 (36,834 bits).
+        int bit = (data.AsSpan().IndexOf(packet) * 8) + 23 + 37_493 + 36_834 - 1;
+        data[bit / 8] &= (byte)~(0x80 >> (bit % 8));
+
+        (Report report, _) = Decode(data, new MeasureOptions());
+        StreamInfo stream = Assert.Single(report.Streams);
+
+        Assert.Contains(report.Findings, f => f.Code == "wma.frame-boundary");
+        Assert.True(stream.Measurements!.WithheldByReason[WithholdReason.DamagedData] > 0);
+    }
+
     // Frames handed to the decoder directly, as the walk stores them: a frame of two channels of 2,048 samples.
     private sealed class Direct
     {
