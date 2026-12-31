@@ -37,13 +37,13 @@
 | --- | --- | --- |
 | a residual flag 0 in a unit without a core | "a channel is coded against a core the stream does not have" | FFmpeg refuses the frame; `decode.not-possible`, since nothing else can be decoded |
 | AMODE 10 to 15 or user defined | "the core's channel arrangement is not decoded" | the core decoder refuses them too |
-| AMODE 3, SUMF or SUMS | "the core's channels are coded as sum and difference" | [open question 1](#open-questions) |
+| AMODE 3, SUMF or SUMS | "the core's channels are coded as sum and difference" | [decision 1](#decisions-of-the-lead) |
 | LFF 1 beside an LFE channel with residual flag 0 | "the core's LFE channel is decimated by 128" | FFmpeg refuses LFF 1 in its fixed-point output |
-| XCh, XXCH or X96 in the core frame, or XBR, XXCH or X96 in the substream | "the core has an extension (XCh)", with the extension's name | the parser does not read their subframes; [open question 2](#open-questions) |
+| XCh, XXCH or X96 in the core frame, or XBR, XXCH or X96 in the substream | "the core has an extension (XCh)", with the extension's name | the parser does not read their subframes; [decision 2](#decisions-of-the-lead) |
 | a lossless sampling frequency other than the core's or twice it | "the lossless extension's sampling frequency is not the core's or twice it" | no filter is known |
 | a flagged channel whose speaker the core does not have | "a channel is coded against a core channel that does not exist" | FFmpeg falls back to the core |
 | an embedded downmix in a set outside the hierarchy | "a channel set outside the hierarchy carries an embedded downmix" | FFmpeg falls back to the core |
-| three sets with an embedded downmix | "three channel sets carry an embedded downmix" | [open question 3](#open-questions) |
+| three sets with an embedded downmix | "three channel sets carry an embedded downmix" | [decision 3](#decisions-of-the-lead) |
 | a negative or zero downmix scale | "a downmix scale is not positive" | FFmpeg and C.9 differ, and no file has one |
 
 - The conditions concern channels with residual flag 0. Where every flag is 1 the core is not used, as in step 1, and only the downmix lines apply.
@@ -421,21 +421,23 @@ After step 1's third pull request. Lines without fixtures and goldens.
 2. **Core and residual** (parser 250, decoder 250, host 40, tests 400, scripts 300). Feeding, `AddCore`, channel mapping, the new refusals, state and loss, verification, work units, findings, the [format's page](../formats/dts.md), the article. The 16-bit and the 96 kHz file become exact. This changes what a stream with a core reports, so its goldens move.
 3. **The downmix reversal** (parser 100, decoder 200, tests 250, scripts 150). `DownmixReversal` and its fixtures. The 7.1 file becomes exact.
 
-## Open questions
+## Decisions of the lead
+
+The lead followed the design's recommendation in all five questions (2026-12-31).
 
 1. **Sum/difference and AMODE 3 beside XLL.** FFmpeg takes the coded channels as they are, without undoing the sum and difference. That is its behavior in hand-built streams; no real file has it, and an encoder may well have meant the opposite.
    - (a) refuse; (b) follow FFmpeg.
-   - **Recommended: (a).** A wrong reading gives loud wrong audio under the word "lossless". A real file would settle it in minutes.
+   - **Decided: (a).** A wrong reading gives loud wrong audio under the word "lossless". A real file would settle it in minutes.
 2. **Cores with XCh (6.1).** FFmpeg decodes them beside XLL with the same arithmetic, the sixth channel included, exact in every sample. It does not undo the matrix of the center surround (PCMR's flag) there. The parser does not read XCh's subframes.
    - (a) refuse now and add it with the XCh decoder; (b) read XCh in step 2.
-   - **Recommended: (a).** XCh is an item of the plan by itself, and its subframes are the core's. XXCH, XBR and X96 with data were not tried.
+   - **Decided: (a).** XCh is an item of the plan by itself, and its subframes are the core's. XXCH, XBR and X96 with data were not tried.
 3. **Three sets with embedded downmixes.** Most of the arithmetic is [known](#three-sets-measured-in-part-refused).
    - (a) refuse; (b) build it once the script encoder shows FFmpeg to be exact with residuals other than 0.
-   - **Recommended: (a)** for the first version, with (b) as a follow-up where pull request 3 finds it cheap. No real file is known.
+   - **Decided: (a)** for the first version, with (b) as a follow-up where pull request 3 finds it cheap. No real file is known.
 4. **A frame whose lossless part is damaged.** (a) lost, as above; (b) write the core's samples, as FFmpeg does, and leave them out of the measurements.
-   - **Recommended: (a),** the project's rule for lossless formats, and step 1's decision 1.
+   - **Decided: (a),** the project's rule for lossless formats, and step 1's decision 1.
 5. **Overflow.** (a) write and report, as above; (b) refuse the frame.
-   - **Recommended: (a).** The difference concerns samples that are clipped many times over.
+   - **Decided: (a).** The difference concerns samples that are clipped many times over.
 
 ## Not verified
 
