@@ -1,7 +1,7 @@
 """Builds FAAC, the Freeware Advanced Audio Coder, for encoder-written fixtures: the releases 1.31.1, 1.40
 and 1.50 (which write "libfaac <version>" into a fill element) and 2.0, 2.1 and 2.2 (which do not, and add
 HE-AAC), each from its tag's commit in github.com/FreewareAdvancedAudio/faac (before it,
-github.com/knik0/faac, which now redirects there; both serve the same commits of the releases up to 2.2, and 3.0 only the first).
+github.com/knik0/faac, which now redirects there; both serve the same commits of the releases up to 2.2, and 3.0 and 3.2 only the first).
 
 The commit is the pin, as for fdk_tool.py and exhale_tool.py: git checks the whole tree against it, where a
 tag archive's bytes (GitHub builds it on request) are not promised to stay the same. check_sources.py asks
@@ -15,6 +15,8 @@ bundle in the private repository (downloads.fetch_commit).
   would otherwise choose by its size. A build from a tarball, without .git, writes "FAAC <version>".
 - 3.0 builds with meson like 1.40 and later, and its front ends link the libraries statically; its parametric stereo
   encoder (HE-AAC v2) is behind the build option -Dencoder-ps=true, off by default, and is the variant "3.0-ps".
+- 3.2 builds like 3.0; its xHE-AAC encoder (USAC, mono and stereo, MP4 or raw only) is behind -Dencoder-usac=true, the variant "3.2-usac".
+  Its releases 3.0.1 to 3.1.2 were built too and are not pinned: Encspect's reading of their files (codec, layouts, findings) is 3.0's.
   Its tool atom is "FAAC <version> (<tag>)" (git describe names the release's tag, not a commit) followed by the
   rate or mode, the sample rate, the cutoff and the profile, and then the settings that differ from the defaults.
 - FAAC refuses to overwrite its output, and 1.x writes the current time into the MP4 movie header: regenerating
@@ -40,8 +42,8 @@ import downloads  # noqa: E402
 
 REPOSITORIES = ["https://github.com/FreewareAdvancedAudio/faac.git", "https://github.com/knik0/faac.git"]
 
-# The releases the old repository, knik0/faac, does not serve: it stops at 2.2 (its refs/tags has no faac-3.0).
-ONLY_IN_FIRST_REPOSITORY = {"faac-3.0"}
+# The releases the old repository, knik0/faac, does not serve: it stops at 2.2 (its refs/tags has no faac-3.0 or faac-3.2).
+ONLY_IN_FIRST_REPOSITORY = {"faac-3.0", "faac-3.2"}
 
 
 def repositories(tag):
@@ -58,6 +60,7 @@ RELEASES = {
     "2.1": ("faac-2.1", "028707109fe62da278870138e152ac664f9c6a4f", "meson", "FAAC 2.1.0"),
     "2.2": ("faac-2.2", "6acbe23ac9318d8f731ef38e0a56365f70af4797", "meson", "FAAC 2.2.0 (6acbe23)"),
     "3.0": ("faac-3.0", "63f5a05b590b958e263be5a6998de7b8dcfda100", "meson", "FAAC 3.0.0 (faac-3.0)"),
+    "3.2": ("faac-3.2", "506464b6880421cbe20b72b7784b2fd451ab117f", "meson", "FAAC 3.2.0 (faac-3.2)"),
 }
 
 # The SHA-256 of each release's copy in the private repository, a git bundle of the tag and its commit.
@@ -69,11 +72,13 @@ BUNDLES = {
     "2.1": "06ff2769473d4991a72e5ef8c9b08e7fc08ee69e2aa39bb1e53d5fe0aa844ba4",
     "2.2": "641604e3b487ae99423609adc3fed61fbd56a6378adaf03d3154d45f7a5242b1",
     "3.0": "0c08d46a397f0ddc731a01300ddb5d626f9cf479bf3f99e5982a5b5d080c520d",
+    "3.2": "f5873edb6d4b8e297e15c443c61682b359c03c4d16dc3e9fadaff00c6983ce65",
 }
 
 # Builds of a release with other meson options, named "<version>-<variant>": 3.0 builds its parametric stereo encoder
-# (HE-AAC v2) only with -Dencoder-ps=true, off by default (the release notes: the patents have not expired).
-VARIANTS = {"3.0-ps": ("3.0", ["-Dencoder-ps=true"])}
+# (HE-AAC v2) only with -Dencoder-ps=true, off by default (the release notes: the patents have not expired), and 3.2 its
+# xHE-AAC encoder only with -Dencoder-usac=true, also off by default.
+VARIANTS = {"3.0-ps": ("3.0", ["-Dencoder-ps=true"]), "3.2-usac": ("3.2", ["-Dencoder-usac=true"])}
 
 
 def pin(release):

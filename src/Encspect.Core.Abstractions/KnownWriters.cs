@@ -29,7 +29,7 @@ public static class KnownWriters
     {
         // LAME 3.100: the external-lame-* fixtures (make_external_mpeg_fixtures.py), Layer III only.
         ["LAME"] = (MpegAudio, "MPEG audio"),
-        // FAAC 1.30 to 2.2 (faac_tool.py, make_external_aac_fixtures.py): AAC in ADTS and MP4.
+        // FAAC 1.30 to 3.2 (faac_tool.py, make_external_aac_fixtures.py): AAC in ADTS and MP4, and from 3.2 xHE-AAC too (WritesUsac).
         ["faac"] = (Aac, "AAC"),
         // fdkaac 1.0.0 with libfdk-aac 2.0.2 (fdk_tool.py, make_external_aac_fixtures.py): AAC in ADTS and MP4.
         ["fdkaac"] = (Aac, "AAC"),
@@ -47,6 +47,14 @@ public static class KnownWriters
         ["flac"] = (Flac, "FLAC"),
     };
 
+    // FAAC 3.2 added an xHE-AAC encoder (its release notes); the earlier releases write AAC only. version is the text after "faac".
+    private static bool IsFaacWithUsac(ReadOnlySpan<char> version)
+    {
+        ReadOnlySpan<char> rest = version.TrimStart();
+        int end = rest.IndexOfAnyExcept("0123456789.");
+        return Version.TryParse(end < 0 ? rest : rest[..end], out Version? stated) && stated >= new Version(3, 2);
+    }
+
     // What the software named by a writer's text writes, as a label such as "MPEG audio", when it is listed and writes another kind
     // of stream than kind; null when the text names software that is not listed or writes that kind. A row matches only a text that
     // starts with the software's name, optionally followed by ".exe", and then white space, a digit (its version, as in "LAME3.100")
@@ -62,7 +70,7 @@ public static class KnownWriters
         {
             if (text.StartsWith(name, StringComparison.OrdinalIgnoreCase) && EndsName(text.AsSpan(name.Length)))
             {
-                return rowKind != kind ? label : null;
+                return rowKind != kind && !(kind == Usac && name == "faac" && IsFaacWithUsac(text.AsSpan(name.Length))) ? label : null;
             }
         }
 

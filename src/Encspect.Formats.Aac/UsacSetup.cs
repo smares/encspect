@@ -28,7 +28,7 @@ internal sealed class UsacSetup
         // A core frame of 768 lines is read with the tables of the rate 4/3 above the core's (libxaac, ixheaacd_decode_create).
         int tableRate = CoreFrameLength == 768 ? (int)((long)CoreSampleRate * 4 / 3) : CoreSampleRate;
         RateIndex = 0;
-        while (RateIndex < UsacTableData.SamplingBoundaries.Length - 1 && UsacTableData.SamplingBoundaries[RateIndex] > tableRate)
+        while (RateIndex < UsacTableData.SamplingBoundaries.Length && UsacTableData.SamplingBoundaries[RateIndex] > tableRate)
         {
             RateIndex++;
         }

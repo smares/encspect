@@ -328,6 +328,7 @@ public partial class WriterRoleTests
     [InlineData("WavPack 5.6.0", KnownWriters.MpegAudio, "WavPack")]
     [InlineData("LAME3.100", KnownWriters.WavPack, "MPEG audio")]
     [InlineData("FAAC2", KnownWriters.Usac, "AAC")]
+    [InlineData("FAAC 3.0.0 (faac-3.0), ABR 32kbps", KnownWriters.Usac, "AAC")]
     [InlineData("opusenc.exe", KnownWriters.Vorbis, "Opus")]
     [InlineData("opusenc.exe 0.2", KnownWriters.Vorbis, "Opus")]
     public void SoftwareThatWritesAnotherFormatIsKnown(string writer, string kind, string writes) =>
@@ -336,6 +337,8 @@ public partial class WriterRoleTests
     [Theory]
     [InlineData("LAME 3.100", KnownWriters.MpegAudio)]
     [InlineData("FAAC 2.2.0 (6acbe23)", KnownWriters.Aac)]
+    [InlineData("FAAC 3.2.0 (faac-3.2), ABR 32kbps, 44100Hz, cutoff 7019Hz, xHE", KnownWriters.Usac)]
+    [InlineData("FAAC 3.2.0 (faac-3.2), ABR 128kbps, 44100Hz, cutoff 19293Hz, LC", KnownWriters.Aac)]
     [InlineData("exhale 1.2.2", KnownWriters.Usac)]
     [InlineData("WavPack 5.6.0", KnownWriters.WavPack)]
     [InlineData("FFmpeg (Lavf60.16.100)", KnownWriters.WavPack)]
