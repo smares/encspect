@@ -57,20 +57,19 @@ The Coding Summary: the count and share of channel modes, joint stereo modes, st
 
 Encspect is a pre-release in development. This README describes the main branch, which can be ahead of the last release, 0.6.0; what that release contains is in [its own README](https://github.com/smares/encspect/blob/v0.6.0/README.md). Download builds for Windows, macOS and Linux from the [releases page](https://github.com/smares/encspect/releases); they are not signed (see the release notes).
 
-**Formats** ([all formats and how deeply each is read](docs/formats/README.md)). Their audio is decoded for `--measure` unless a line says otherwise; what a decoder leaves out is on the format's page.
+**Formats** ([all formats and how deeply each is read](docs/formats/README.md)). Their audio is decoded for `--measure` unless a line says otherwise; what a decoder leaves out is on the format's page. Where a format stores a checksum over its audio, decoding a file compares it ([`--verify`](docs/cli.md#--verify)).
 
-- **Lossy:**
-  - [MP1, MP2 and MP3](docs/formats/mpeg-audio.md), with mp3PRO, MP3 Surround, mp3HD (lossless) and MP3+V
+- **Audio formats:**
+  - [MP1, MP2 and MP3](docs/formats/mpeg-audio.md), with mp3PRO, MP3 Surround, mp3HD and MP3+V
   - [DCC-Studio](docs/formats/dcc-studio.md) (`.mpp`)
   - [AAC](docs/formats/aac.md), including HE-AAC and xHE-AAC
   - [AC-3 and E-AC-3](docs/formats/ac3.md)
-  - [DTS and DTS-HD](docs/formats/dts.md), also [`.dtshd`](docs/formats/dtshd.md) (the core only is decoded)
+  - [DTS and DTS-HD](docs/formats/dts.md) (only the core is decoded), also in [`.dtshd` files](docs/formats/dtshd.md)
   - [Vorbis](docs/formats/vorbis.md), [Opus](docs/formats/opus.md) and [Speex](docs/formats/speex.md)
   - [Musepack](docs/formats/musepack.md)
-  - [Windows Media Audio](docs/formats/asf-wma.md), Lossless and Voice included
-- **Lossless**, with stored checksums verified:
-  - [FLAC](docs/formats/flac.md)
+  - [Windows Media Audio](docs/formats/asf-wma.md): Standard, Professional, Lossless and Voice
   - [WavPack](docs/formats/wavpack.md)
+  - [FLAC](docs/formats/flac.md)
   - [Monkey's Audio](docs/formats/monkeys-audio.md)
   - [TTA](docs/formats/tta.md)
   - [TAK](docs/formats/tak.md)
