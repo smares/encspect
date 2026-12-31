@@ -9588,7 +9588,7 @@
       {
         "severity": "Info",
         "code": "aac.sbr-signaled-without-payload",
-        "message": "The AudioSpecificConfig signals SBR, but none of the 30 raw data blocks holds an SBR payload, which 4.5.2.8.2.2 puts after each single channel and channel pair element; the decoder withholds every block rather than play the core alone.",
+        "message": "The AudioSpecificConfig signals SBR, but none of the 30 raw data blocks holds an SBR payload, which 4.5.2.8.2.2 puts after each single channel and channel pair element; the decoder writes the core upsampled, and the measurements leave it out.",
         "offset": 492,
         "length": 4,
         "path": [

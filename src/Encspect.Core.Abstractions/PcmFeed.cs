@@ -63,7 +63,7 @@ public static class PcmFeed
         {
             int count = (int)Math.Min(perSlice, frames - done);
             int length = checked((int)(count * frameBytes));
-            session.Decode(new CodedFrame(new MappedBytes(buffer.AsMemory(0, length), node.Offset), node.Name, firstFrame + done, count) { Node = node });
+            session.Decode(new CodedFrame(new MappedBytes(buffer.AsMemory(0, length), node.Offset), node.Name, firstFrame + done, count) { Node = node, HasNoFileBytes = true });
             done += count;
         }
     }

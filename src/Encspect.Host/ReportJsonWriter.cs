@@ -124,10 +124,11 @@ public static class ReportJsonWriter
         writer.WritePropertyName("root");
         WriteNode(writer, report.Root, filter, explain, 0);
 
+        var paths = new FilteredPaths(report.Root, filter);
         writer.WriteStartArray("streams");
         foreach (StreamInfo stream in report.Streams)
         {
-            WriteStream(writer, stream, report.Root, filter, explain);
+            WriteStream(writer, stream, paths, filter, explain);
         }
 
         writer.WriteEndArray();
@@ -150,7 +151,7 @@ public static class ReportJsonWriter
                 writer.WriteNumber("length", finding.Node.Length);
             }
 
-            if (finding.Path is { } path && FilteredPath(report.Root, filter, path) is { } shownPath)
+            if (finding.Path is { } path && paths.Of(path) is { } shownPath)
             {
                 WritePath(writer, "path", shownPath);
             }
@@ -215,47 +216,77 @@ public static class ReportJsonWriter
 
     // The paths the host finds index the whole tree; the JSON holds only the nodes the filter keeps, so
     // each index is counted among the kept siblings. A path whose target or one of whose ancestors is
-    // hidden names no node of the JSON and becomes null.
-    private static IReadOnlyList<int>? FilteredPath(Node root, ReportFilter filter, IReadOnlyList<int> path)
+    // hidden names no node of the JSON and becomes null. One instance serves one report and counts each
+    // node's children once, however many paths pass through them (a damaged file's findings can be many
+    // thousands of siblings).
+    private sealed class FilteredPaths(Node root, ReportFilter filter)
     {
-        if (filter.Hidden == ReportSections.None)
+        private readonly Step _root = new();
+
+        private sealed class Step
         {
-            return path;
+            // For each child, how many kept ones come before it, or -1 where it is hidden.
+            public int[]? Before;
+
+            public Dictionary<int, Step> Children { get; } = [];
         }
 
-        var shown = new List<int>(path.Count);
-        Node node = root;
-        foreach (int index in path)
+        public IReadOnlyList<int>? Of(IReadOnlyList<int> path)
         {
-            IReadOnlyList<Node> children = node.Children;
-            if (index < 0 || index >= children.Count || !filter.Includes(children[index]))
+            if (filter.Hidden == ReportSections.None)
             {
-                return null;
+                return path;
             }
 
-            int before = 0;
-            for (int i = 0; i < index; i++)
+            var shown = new List<int>(path.Count);
+            Node node = root;
+            Step step = _root;
+            for (int depth = 0; depth < path.Count; depth++)
             {
-                if (filter.Includes(children[i]))
+                int index = path[depth];
+                IReadOnlyList<Node> children = node.Children;
+                step.Before ??= CountKept(children);
+                if (index < 0 || index >= step.Before.Length || step.Before[index] < 0)
                 {
-                    before++;
+                    return null;
+                }
+
+                shown.Add(step.Before[index]);
+                if (depth + 1 < path.Count)
+                {
+                    node = children[index];
+                    if (!step.Children.TryGetValue(index, out Step? next))
+                    {
+                        step.Children.Add(index, next = new Step());
+                    }
+
+                    step = next;
                 }
             }
 
-            shown.Add(before);
-            node = children[index];
+            return shown;
         }
 
-        return shown;
+        private int[] CountKept(IReadOnlyList<Node> children)
+        {
+            var before = new int[children.Count];
+            int kept = 0;
+            for (int i = 0; i < before.Length; i++)
+            {
+                before[i] = filter.Includes(children[i]) ? kept++ : -1;
+            }
+
+            return before;
+        }
     }
 
-    private static void WriteStream(Utf8JsonWriter writer, StreamInfo stream, Node root, ReportFilter filter, bool explain)
+    private static void WriteStream(Utf8JsonWriter writer, StreamInfo stream, FilteredPaths paths, ReportFilter filter, bool explain)
     {
         writer.WriteStartObject();
         writer.WriteStartArray("nodes");
         foreach (IReadOnlyList<int>? fullPath in stream.NodePaths)
         {
-            IReadOnlyList<int>? path = fullPath is null ? null : FilteredPath(root, filter, fullPath);
+            IReadOnlyList<int>? path = fullPath is null ? null : paths.Of(fullPath);
             if (path is null)
             {
                 writer.WriteNullValue();
@@ -386,7 +417,7 @@ public static class ReportJsonWriter
 
         if (filter.ShowsStated && stream.StatedLevels.Count > 0)
         {
-            WriteStatedLevels(writer, stream, root, filter, explain);
+            WriteStatedLevels(writer, stream, paths, explain);
         }
 
         if (stream.Measurements is { } measurements && filter.ShowsMeasurements)
@@ -1991,7 +2022,7 @@ public static class ReportJsonWriter
 
     // statedLevels: per entry quantity, scope, value (lowest and highest where it changes over the stream), unit, reference, field, carrier, isFileLevel, isApplied and path, with
     // drcSetId, downmixId, eqSetId, measurementSystem and reliability where MPEG-D or ludt state them; statedLevelsOmitted only where a limit left entries out.
-    private static void WriteStatedLevels(Utf8JsonWriter writer, StreamInfo stream, Node root, ReportFilter filter, bool explain)
+    private static void WriteStatedLevels(Utf8JsonWriter writer, StreamInfo stream, FilteredPaths paths, bool explain)
     {
         writer.WriteStartArray("statedLevels");
         foreach (StatedLevel level in stream.StatedLevels)
@@ -2062,7 +2093,7 @@ public static class ReportJsonWriter
                 }
             }
 
-            if (level.Path is { } path && FilteredPath(root, filter, path) is { } shown)
+            if (level.Path is { } path && paths.Of(path) is { } shown)
             {
                 WritePath(writer, "path", shown);
             }

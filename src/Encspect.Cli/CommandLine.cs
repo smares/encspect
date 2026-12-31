@@ -116,6 +116,11 @@ internal static class CommandLine
         for (int i = 0; i < args.Count; i++)
         {
             string arg = args[i];
+            if (arg.Length == 0)
+            {
+                return Fail(stderr, $"Argument {Counts.Number(i + 1)} is empty, which names no file or folder.");
+            }
+
             if (arg == "-")
             {
                 return Fail(stderr, "Reading standard input (-) is not supported; name a file, as ./- for a file named -.");

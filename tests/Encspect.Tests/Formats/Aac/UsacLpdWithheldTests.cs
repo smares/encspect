@@ -3,6 +3,7 @@ using Encspect.Core;
 using Encspect.Formats.Aac;
 using Encspect.Formats.Aac.Decoding;
 using Encspect.Host;
+using Encspect.Tests.Decoding;
 
 namespace Encspect.Tests.Formats.Aac;
 
@@ -12,6 +13,62 @@ namespace Encspect.Tests.Formats.Aac;
 public class UsacLpdWithheldTests
 {
     private const int Lines = 1024;
+
+    // Harmonic SBR's reach, the half frame the core lags and the transposer's ringing take the ACELP frame whose gain threshold a loss left unknown into the third unit after it (585 LSB
+    // measured in the second without it).
+    [Theory]
+    [InlineData(DamageKind.LostPacket)]
+    [InlineData(DamageKind.FailedPacket)]
+    internal void TheGainsSpanReachesAsFarAsTheTransposerCarriesIt(DamageKind kind)
+    {
+        const string name = "usac-gain-span-harmonic-sbr.m4a";
+        var bench = new DamageBench(name, File.ReadAllBytes(Path.Combine(Fixtures.FixtureDirectory, "mp4", name)), "usac");
+
+        DamageOutcome outcome = bench.Apply(new Damage(kind, 14, 1));
+
+        Assert.InRange(outcome.LargestInStep, 0, DamageRule.MaximumLsb);
+    }
+
+    // MPEG Surround behind SBR rings on after the upmix of the unit with the unknown threshold (stereoConfigIndex 1 and 2; up to 177 LSB measured in the third unit without it). The stream is
+    // put together from units of xaac-mps212-lpd, with the last ACELP gain of unit 51 raised, and in the second case the gain of the first ACELP frame of the unit after the loss too.
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void TheGainsSpanReachesAsFarAsMpegSurroundsDecorrelatorRings(bool raisesFirstFrame)
+    {
+        byte[] file = File.ReadAllBytes(Path.Combine(Fixtures.FixtureDirectory, "aac", "xaac-mps212-lpd.m4a"));
+        (byte[] entry, List<byte[]> source) = DecoderWorkTests.AacCases.Mp4Units(file);
+        byte[] raised = [.. source[51]];
+        raised[131] = 0x72;
+        byte[] after = [.. source[42]];
+        if (raisesFirstFrame)
+        {
+            (after[20], after[21]) = (0xAC, 0x80);
+        }
+
+        List<byte[]> units = [.. source.Take(51), raised, source[52], source[44], source[27], source[28], .. Enumerable.Repeat(source[13], 16), after, .. Enumerable.Repeat(source[28], 10)];
+        var bench = new DamageBench("spliced.m4a", LdMpsWithheldTests.MovieOf(entry, units, 4096), "usac");
+
+        DamageOutcome outcome = bench.Apply(new Damage(DamageKind.LostPacket, 52, 1));
+
+        Assert.InRange(outcome.LargestInStep, 0, DamageRule.MaximumLsb);
+    }
+
+    // The units from the one with the unknown gain: without SBR and at 2:1, 8:3 and 4:1 by copy-up, and with the harmonic transposer, MPEG Surround before SBR or behind it.
+    [Theory]
+    [InlineData(0, false, false, false, 1024, 2)]
+    [InlineData(3, false, false, false, 2048, 2)]
+    [InlineData(2, false, false, false, 2048, 2)]
+    [InlineData(1, false, false, false, 4096, 2)]
+    [InlineData(3, true, false, false, 2048, 4)]
+    [InlineData(2, true, false, false, 2048, 4)]
+    [InlineData(1, true, false, false, 4096, 4)]
+    [InlineData(3, false, true, false, 2048, 3)]
+    [InlineData(3, true, true, false, 2048, 5)]
+    [InlineData(3, false, false, true, 2048, 3)]
+    [InlineData(3, true, false, true, 2048, 5)]
+    public void TheGainsSpanIsCountedFromTheReach(int ratioIndex, bool isHarmonic, bool isBehindMps, bool isMpsBehindSbr, int outputLines, int units) =>
+        Assert.Equal(units, UsacFrameDecoder.GainUnits(ratioIndex, isHarmonic, isBehindMps, isMpsBehindSbr, outputLines));
 
     [Theory]
     [InlineData(new[] { 3, 3, 3, 3 }, new[] { 1024, 0, 0, 0 }, 0, true, true, false)]
@@ -408,7 +465,7 @@ public class UsacLpdWithheldTests
     // depend on them are left out as after any gap. The figure is the samples left out; MeasuredBoundTests holds the two rules on signal.
     [Theory]
     [InlineData("xaac-lpd-random-access.m4a", 16384)]
-    [InlineData("xaac-mps212-lpd.m4a", 30720)]
+    [InlineData("xaac-mps212-lpd.m4a", 32768)]
     public void TheCoreStateStaysUnknownBehindAPreroll(string name, long leftOut)
     {
         byte[] data = File.ReadAllBytes(Path.Combine(Fixtures.FixtureDirectory, "aac", name));

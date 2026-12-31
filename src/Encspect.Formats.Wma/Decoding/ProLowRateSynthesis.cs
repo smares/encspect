@@ -655,10 +655,6 @@ internal sealed class ProLowRateSynthesis
         for (long i = first; i < _tileCount && _tiles[i % TileRing].Frame <= index; i++)
         {
             Tile tile = _tiles[i % TileRing];
-            if (tile.Frame != index)
-            {
-                continue;
-            }
 
             Transforms(i, tile, frame);
         }

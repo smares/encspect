@@ -119,6 +119,9 @@ FIXTURE_BOUNDED = {
     "xhe-fdk-tones-24k.m4a": (
         "MPEG Surround 2-1-2: the set added at the frame's end writes its phase resolution, which the threshold of the phase smoothing reads; libxaac leaves that entry as it was, "
         "and FDK AAC's output, as a black box, is the analyzer's (docs/design/usac.md, \"Where libxaac departs from the standard\")", 171, 5.7),
+    "usac-gain-span-harmonic-sbr.m4a": (
+        "outside the samples of LIBXAAC_START_UP: in units 8, 9, 27 and 28, behind a linear prediction unit of 33 bytes, the band the harmonic transposer builds (6 to 16 kHz) differs, about 40 dB below the signal "
+        "there; the core is within 1 LSB", 20, 1.2),
 }
 
 
@@ -149,6 +152,7 @@ LIBXAAC_START_UP = {
     "xaac-switched-cut-preroll-one.m4a": "0:2048",
     "xaac-switched-preroll-ends-fd-lpd.m4a": "0:4096",
     "xaac-fd-preroll-cut-fill.m4a": "0:1024",
+    "usac-gain-span-harmonic-sbr.m4a": "0:16384",
 }
 
 # The fixtures libxaac decodes nothing of where the analyzer decodes some, each with the reason. A listed file libxaac decodes, and an unlisted file it does not, fails the run.
@@ -377,7 +381,7 @@ def fixture_run(args, base, dump_command, xaacdec):
         bounded = FIXTURE_BOUNDED.get(path.name)
         if bounded is not None:
             reason, most, rms = bounded
-            beyond, problem_beyond = aac.compare(manifest, reference, channels, 0, ["--skip-full-scale", "--max-lsb", str(most), "--rms-lsb", str(rms)], fmt="int16")
+            beyond, problem_beyond = aac.compare(manifest, reference, channels, 0, ["--skip-full-scale", "--max-lsb", str(most), "--rms-lsb", str(rms)] + (["--exclude", span] if span is not None else []), fmt="int16")
             if problem_beyond or not problem:
                 failed += 1
                 print(f"FAIL {path.name}: listed in FIXTURE_BOUNDED, but " + (problem_beyond or "it meets the usual bound"))

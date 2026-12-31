@@ -174,7 +174,7 @@ public sealed partial class OggParser : IFormatParser
                     long cut = Pages.FindChain(window, position + header.HeaderLength, next, end, region.Resync, cancellationToken);
                     if (cut >= 0)
                     {
-                        AddPage(region, window, header, 0, (int)(cut - position), PageStatus.Truncated, runs);
+                        AddPage(region, window, header, 0, (int)(cut - position), PageStatus.Truncated | PageStatus.CutByPage, runs);
                         position = cut;
                         inSync = true;
                         continue;
@@ -197,7 +197,8 @@ public sealed partial class OggParser : IFormatParser
                 long stop = cut >= 0 ? cut : end;
                 if (stop - position >= PageHeader.FixedLength)
                 {
-                    AddPage(region, window, header, 0, (int)Math.Min(stop - position, PageHeader.MaxLength), PageStatus.Truncated, runs);
+                    PageStatus status = cut >= 0 ? PageStatus.Truncated | PageStatus.CutByPage : PageStatus.Truncated;
+                    AddPage(region, window, header, 0, (int)Math.Min(stop - position, PageHeader.MaxLength), status, runs);
                 }
                 else
                 {

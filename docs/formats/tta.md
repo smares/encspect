@@ -147,7 +147,6 @@ The channel mode of two channels is always "Joint stereo": TTA1 codes each chann
 - TTA2, and a decrypted view of audio format 2.
 - Finding frames in a file whose seek table is damaged beyond its CRC-32 (the description says such a file can be decoded only in an "unseekable" mode; the analyzer follows the lengths).
 - No check of the audio beyond the frames' CRC-32s: the stream stores none over the decoded samples. Every frame has a CRC-32, so none is unprotected, but a stream whose writer computes it wrongly has every frame withheld and measures nothing.
-- Compression ratio per frame, which [coding-graphs.md](../design/coding-graphs.md) plans for TTA after the parser.
 
 ## Articles
 

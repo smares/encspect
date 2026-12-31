@@ -528,9 +528,12 @@ internal sealed class StdStream
 
     public int AnnouncedLastMargin { get; private set; }
 
-    // The valid frames less the first, plus the lost frames, times the frame length: the count where the rule does not apply. Less the lost frames it is what
-    // FFmpeg's decoder outputs. A stream with no valid frame counts the lost frames past the dropped first ones only.
-    public long FramesCountSamples => (Math.Max(0, ValidFrames - 1) + LostFrames - (ValidFrames == 0 ? LostDropped : 0)) * Parameters.FrameLength;
+    // The count where the rule does not apply, times the frame length. With the bit reservoir: the valid frames, the lost ones and the announced last where it is whole (it is
+    // decoded, though it is no valid frame), less the two the decoder drops. Without: the valid frames less the first, plus the lost ones. A stream with no valid frame counts the
+    // lost frames past the dropped first ones only.
+    public long FramesCountSamples => (Parameters.UsesBitReservoir
+        ? Math.Max(0, ValidFrames + LostFrames + (HasAnnouncedLast ? 1 : 0) - DroppedFrames)
+        : Math.Max(0, ValidFrames - 1) + LostFrames - (ValidFrames == 0 ? LostDropped : 0)) * Parameters.FrameLength;
 
     // The declared samples of the lost frames, at the coded stage: each counts a frame length. Under the rule only the frame the last superframe announces and nothing finishes (UnfinishedLast) is lost; off the rule every lost frame counts.
     public long LostSamples => (LostFrames * Parameters.FrameLength) - RecoveredSamples;

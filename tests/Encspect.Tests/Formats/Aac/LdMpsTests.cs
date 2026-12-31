@@ -31,6 +31,15 @@ public class LdMpsTests
     }
 
     // FramingInfo with one set and no framing, independency 1, CLD mode 0, ICC mode 0, smoothing mode 0: every value is the default.
+    // A configuration that its length cuts has no tree to speak of: the fields after the cut read as 0.
+    [Fact]
+    public void ACutConfigurationIsNotReportedAsAnotherTree()
+    {
+        var cut = new LdMpsConfig(0, 0, 0, 0, 0, false, 0, 0, 0, 0, IsCut: true);
+
+        Assert.Equal("a length that cuts its fields short", cut.NotApplied(1, 512, false, false));
+    }
+
     [Fact]
     public void A_frame_of_default_values_ends_after_its_smoothing_mode()
     {

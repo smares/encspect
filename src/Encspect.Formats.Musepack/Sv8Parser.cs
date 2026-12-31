@@ -411,15 +411,17 @@ internal static class Sv8Parser
         }
 
         state.FedFrames += count;
-        long payloadStart = packet.Offset + packet.HeaderLength;
-        long payloadBytes = packet.Length - packet.HeaderLength;
-        long payloadBits = payloadBytes * 8;
+        long payloadBits = (packet.Length - packet.HeaderLength) * 8;
         long windowFirst = -1;
         int windowLength = 0;
         long bit = 0;
         int highest = -1;
         int noise = 0;
         int frames = 0;
+
+        // The frames of a packet have no lengths of their own, so where one does not come out the damage lies anywhere before it: the frames before it are no better.
+        bool isEndless = count < perPacket && EndsNowhere(state, feed, cache, packet, header, count);
+        bool isInDoubt = feed.IsDecoding && (isEndless || DoesNotComeOut(state, feed, cache, packet, header, count));
         for (long frame = 0; frame < count; frame++)
         {
             if ((frame & 1023) == 0)
@@ -434,35 +436,19 @@ internal static class Sv8Parser
                 break;
             }
 
-            long byteIndex = bit >> 3;
-            if (windowFirst < 0 || byteIndex < windowFirst || (byteIndex + SubbandFeed.FrameWindowBytes > windowFirst + windowLength && windowFirst + windowLength < payloadBytes))
-            {
-                windowFirst = byteIndex;
-                windowLength = (int)Math.Min(SubbandFeed.PacketWindowBytes, Math.Max(0, payloadBytes - byteIndex));
-                cache.Read(payloadStart + byteIndex, feed.Buffer.AsSpan(0, windowLength));
-            }
-
-            int at = (int)(bit - (windowFirst * 8));
-            feed.Begin(windowLength, at, (int)Math.Min(payloadBits - (windowFirst * 8), windowLength * 8L));
-            var facts = new WalkFacts();
-            Sv8Syntax.Walk(feed.State, feed.Bits, frame == 0, header.MaxBands, header.MidSide, ref facts);
-            long end = (windowFirst * 8) + feed.Bits.Position;
-            if (facts.Problems == WalkProblems.None && frame == perPacket - 1 && payloadBits - end > 7)
-            {
-                facts.Problems |= WalkProblems.DataShort;
-            }
-
-            if (facts.Problems == WalkProblems.None && feed.Bits.IsOverrun)
-            {
-                facts.Problems |= WalkProblems.DataOverrun;
-            }
+            WalkFacts facts = ReadFrame(feed, cache, packet, header, frame, bit, ref windowFirst, ref windowLength, out long end);
 
             // A frame that starts in the padding bits at the end of a packet which holds fewer frames than the stream header states is no frame (libmpcdec fails at it, as at the
             // end of any packet): the packet ends there.
-            if (facts.Problems != WalkProblems.None && frame > 0 && payloadBits - bit < 8 && (facts.Problems & (WalkProblems.DataOverrun | WalkProblems.HeaderOverrun | WalkProblems.Syntax)) != 0)
+            if (IsPadding(facts, frame, payloadBits - bit))
             {
                 MissingFrames(state, feed, index, packet, position + (frame * Sv7Parser.FrameSamples), count - frame);
                 break;
+            }
+
+            if (isEndless && frame == count - 1)
+            {
+                facts.Problems |= WalkProblems.DataShort;
             }
 
             if (facts.Problems != WalkProblems.None)
@@ -486,7 +472,7 @@ internal static class Sv8Parser
 
             if (feed.IsDecoding)
             {
-                feed.Feed(position + (frame * Sv7Parser.FrameSamples), facts, false, packet.Offset, packet.Offset + packet.Length, "Audio Packet");
+                feed.Feed(position + (frame * Sv7Parser.FrameSamples), facts, false, packet.Offset, packet.Offset + packet.Length, "Audio Packet", isInDoubt: isInDoubt);
             }
 
             highest = Math.Max(highest, facts.UsedBands);
@@ -501,6 +487,110 @@ internal static class Sv8Parser
         state.Stereo.AddAll(feed.Codes.AsSpan(0, frames));
         // One entry for the packet: the highest used subband plus 1 (0 for none) in the low 6 bits and the noise-substituted channels of its frames above them, held to 24 bits.
         state.Bandwidths[index] = (Math.Min(noise, 0xFFFFFF) << 6) | (highest + 1);
+    }
+
+    // Reads the frame that starts at bit of the packet's payload: the window of bytes it needs, then its walk. end: the bit after it.
+    private static WalkFacts ReadFrame(SubbandFeed feed, BlockCache cache, Packet packet, StreamHeaderInfo header, long frame, long bit, ref long windowFirst, ref int windowLength, out long end)
+    {
+        long payloadStart = packet.Offset + packet.HeaderLength;
+        long payloadBytes = packet.Length - packet.HeaderLength;
+        long payloadBits = payloadBytes * 8;
+        long byteIndex = bit >> 3;
+        if (windowFirst < 0 || byteIndex < windowFirst || (byteIndex + SubbandFeed.FrameWindowBytes > windowFirst + windowLength && windowFirst + windowLength < payloadBytes))
+        {
+            windowFirst = byteIndex;
+            windowLength = (int)Math.Min(SubbandFeed.PacketWindowBytes, Math.Max(0, payloadBytes - byteIndex));
+            cache.Read(payloadStart + byteIndex, feed.Buffer.AsSpan(0, windowLength));
+        }
+
+        int at = (int)(bit - (windowFirst * 8));
+        feed.Begin(windowLength, at, (int)Math.Min(payloadBits - (windowFirst * 8), windowLength * 8L));
+        var facts = new WalkFacts();
+        Sv8Syntax.Walk(feed.State, feed.Bits, frame == 0, header.MaxBands, header.MidSide, ref facts);
+        end = (windowFirst * 8) + feed.Bits.Position;
+        if (facts.Problems == WalkProblems.None && frame == header.FramesPerPacket - 1 && payloadBits - end > 7)
+        {
+            facts.Problems |= WalkProblems.DataShort;
+        }
+
+        if (facts.Problems == WalkProblems.None && feed.Bits.IsOverrun)
+        {
+            facts.Problems |= WalkProblems.DataOverrun;
+        }
+
+        return facts;
+    }
+
+    // A frame that starts in the padding bits at the end of a packet which holds fewer frames than the stream header states is no frame (libmpcdec fails at it, as at the
+    // end of any packet): the packet ends there.
+    private static bool IsPadding(WalkFacts facts, long frame, long bitsLeft) =>
+        facts.Problems != WalkProblems.None && frame > 0 && bitsLeft < 8 && (facts.Problems & (WalkProblems.DataOverrun | WalkProblems.HeaderOverrun | WalkProblems.Syntax)) != 0;
+
+    // Walks the packet's frames without handing any on, and says whether one is damaged. The state the walk carries is put back.
+    private static bool DoesNotComeOut(State state, SubbandFeed feed, BlockCache cache, Packet packet, StreamHeaderInfo header, long count)
+    {
+        feed.Saved.CopyFrom(feed.State);
+        long payloadBits = (packet.Length - packet.HeaderLength) * 8;
+        long windowFirst = -1;
+        int windowLength = 0;
+        long bit = 0;
+        bool isDamaged = false;
+        for (long frame = 0; frame < count && bit < payloadBits && !isDamaged; frame++)
+        {
+            if ((frame & 1023) == 0)
+            {
+                state.Cancellation.ThrowIfCancellationRequested();
+            }
+
+            WalkFacts facts = ReadFrame(feed, cache, packet, header, frame, bit, ref windowFirst, ref windowLength, out long end);
+            if (IsPadding(facts, frame, payloadBits - bit))
+            {
+                break;
+            }
+
+            isDamaged = facts.Problems != WalkProblems.None;
+            bit = end;
+        }
+
+        feed.State.CopyFrom(feed.Saved);
+        return isDamaged;
+    }
+
+    // The last packet, of which the header counts only some frames: it is written whole (libmpcenc pads it with silent frames; mpccut copies it, frames past the new end
+    // included), so one of its frames from the last counted one on ends at its end. Where none does, the walk has read the counted frames wrongly. The frames past the
+    // count are walked for this only.
+    private static bool EndsNowhere(State state, SubbandFeed feed, BlockCache cache, Packet packet, StreamHeaderInfo header, long count)
+    {
+        feed.Saved.CopyFrom(feed.State);
+        long payloadBits = (packet.Length - packet.HeaderLength) * 8;
+        long windowFirst = -1;
+        int windowLength = 0;
+        long bit = 0;
+        long walked = 0;
+        for (; walked < header.FramesPerPacket && bit < payloadBits; walked++)
+        {
+            if ((walked & 1023) == 0)
+            {
+                state.Cancellation.ThrowIfCancellationRequested();
+            }
+
+            WalkFacts facts = ReadFrame(feed, cache, packet, header, walked, bit, ref windowFirst, ref windowLength, out long end);
+            if (facts.Problems != WalkProblems.None)
+            {
+                break;
+            }
+
+            bit = end;
+            if (walked >= count - 1 && payloadBits - end <= 7)
+            {
+                break;
+            }
+        }
+
+        // A packet that stops within the counted frames is short of frames or damaged, which the walk of those frames finds.
+        bool isEndless = walked >= count && payloadBits - bit > 7;
+        feed.State.CopyFrom(feed.Saved);
+        return isEndless;
     }
 
     // The used subbands of a packet's frames from Bandwidths' entry, -1 where the packet has none; and its noise-substituted subband channels.

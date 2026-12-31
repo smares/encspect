@@ -32,7 +32,7 @@ internal static class ProExplain
     public const string FrameData = "A frame that lies wholly in this packet.";
     public const string FrameStart = "The start of a frame that goes on in the next packet.";
     public const string Padding = "Bits after the last frame of the packet, which belong to no frame.";
-    public const string UnfinishedFrame = "Bits after a frame that says another follows, with no frame read from them: the start of a frame that no packet finished.";
+    public const string UnfinishedFrame = "Bits that begin a frame, with no frame read from them: no packet finished it.";
 
     // Frames.
     public const string Frames = "Every frame read from the packets, in order, with its layout. A frame holds the same number of samples of every channel.";
@@ -52,17 +52,6 @@ internal static class ProExplain
     public const string LayerHeader = "The header of the upper band layer: where the layer ends, how many bands each channel has and which shapes they use (Tables 35 and 37 of Microsoft's patent US 7,885,819 B2).";
     public const string LayerChannel = "The bands of the upper band layer of one channel, from the line after its last coded line to the end of the layer: each band copies lower lines or takes noise and is scaled to its level.";
     public const string LayerNotRebuilt = "The extended header's bits hold header options or codes that Microsoft's encoder was not seen to write, so they are not rebuilt.";
-    public static string Refused(LowRateRefusal refusal) => refusal switch
-    {
-        LowRateRefusal.SuperframeHeader => "a superframe header whose fixed bits or start line are not those seen",
-        LowRateRefusal.SecondChannel => "the second channel sends coefficients, or the channel transform is not the pair's in every band",
-        LowRateRefusal.Stereo => "stereo parameters in a form not seen",
-        LowRateRefusal.Coding => "a coding-domain extension in a form not seen",
-        LowRateRefusal.UpperBand => "an upper band part in a form not seen",
-        LowRateRefusal.BitsLeft => "bits are left after the last part",
-        LowRateRefusal.Truncated => "the bits end inside a part",
-        _ => "no reason",
-    };
 
     public const string SuperframeHeader = "The header of every tenth frame of the 32 kbit/s mode: 74 bits that are the same in every one, the line at which the upper band starts and 8 more fixed bits. Frames between it and the next one build on it.";
     public const string NoSuperframeHeader = "The first bit of the frame's first extended header: 0, so no superframe header follows.";
@@ -183,5 +172,17 @@ internal static class ProExplain
         ProFault.NeedsMoreBits => "it needs more bits than it has",
         ProFault.LengthPrefix => "its length prefix is not where its data ends",
         _ => string.Empty,
+    };
+
+    public static string Refused(LowRateRefusal refusal) => refusal switch
+    {
+        LowRateRefusal.SuperframeHeader => "a superframe header whose fixed bits or start line are not those seen",
+        LowRateRefusal.SecondChannel => "the second channel sends coefficients, or the channel transform is not the pair's in every band",
+        LowRateRefusal.Stereo => "stereo parameters in a form not seen",
+        LowRateRefusal.Coding => "a coding-domain extension in a form not seen",
+        LowRateRefusal.UpperBand => "an upper band part in a form not seen",
+        LowRateRefusal.BitsLeft => "bits are left after the last part",
+        LowRateRefusal.Truncated => "the bits end inside a part",
+        _ => "no reason",
     };
 }

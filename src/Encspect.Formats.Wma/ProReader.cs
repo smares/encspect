@@ -845,14 +845,20 @@ internal sealed class ProFrameReader(ProParameters parameters, ProTally tally) :
         bool isCoded = false;
         bool isLayer = false;
         int headers = state.IsSuperframeStart ? 1 : 0;
+        bool isSecondSent = members != 2 || _sends[1] || !_isFullTransform;
         if (_fill > 0)
         {
             Bits bits = _bits;
             int at = bits.Position;
             bits.Position = _fillAt;
             bool isRefused = state.Refusal != LowRateRefusal.None;
-            state.Read(bits, _fillAt + _fill, length, start == 0, isFinal, _sends[0] || (members > 1 && _sends[1]), _ends[0], members != 2 || _sends[1] || !_isFullTransform, _isCodingSeen,
+            state.Read(bits, _fillAt + _fill, length, start == 0, isFinal, _sends[0] || (members > 1 && _sends[1]), _ends[0], isSecondSent, _isCodingSeen,
                 _tiles.AsSpan(0, _tileCount), _coding, out isCoded);
+            if (isSecondSent)
+            {
+                state.RefuseSecondChannel();
+            }
+
             bits.Position = at;
             tally.SuperframeHeaders += state.IsSuperframeStart && headers == 0 ? 1 : 0;
             isLayer = isCoded || (isFinal && state.HasUpper);
@@ -860,6 +866,10 @@ internal sealed class ProFrameReader(ProParameters parameters, ProTally tally) :
             {
                 TraceLowRate(state, isCoded, isFinal, length, headers);
             }
+        }
+        else if (isSecondSent)
+        {
+            state.RefuseSecondChannel();
         }
 
         _isCodingSeen |= isCoded;

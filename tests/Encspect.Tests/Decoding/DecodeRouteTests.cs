@@ -1104,6 +1104,32 @@ public class DecodeRouteTests
         Assert.Contains(report.Findings, f => f.Code == "decode.frame-invalid");
     }
 
+    // Where the decoder delivered what it counted, the reason states only the frames: "against" announces a difference.
+    [Fact]
+    public void AFrameThatFailsBeforeItWritesLeavesAReasonWithoutSampleCounts()
+    {
+        IPcmSink? sink = null;
+        var decoder = new ScriptedDecoder
+        {
+            OnOpened = context => sink = context.DeclareOutput(new PcmFormat(44100, 2, 16, SampleFormat.Integer)),
+            OnDecode = f =>
+            {
+                if (f.FirstSample == 100)
+                {
+                    throw new InvalidDataException("the second chunk is bad");
+                }
+
+                sink!.Write(new PcmBlock(f.FirstSample, f.Samples, 2, f.Samples, new int[f.Samples * 2]));
+                return f.Samples;
+            },
+            OnFinish = _ => Md5(),
+        };
+
+        Report report = Analyze(new FrameParser(), [decoder], new AnalysisOptions { Decoding = new DecodeOptions { Measure = new MeasureOptions() } });
+
+        Assert.Equal("1 frame was not decoded", Assert.Single(report.Streams).Measurements!.Reason);
+    }
+
     [Fact]
     public void ACanceledAnalysisEndsNoSinkOfAFormatParserOrOfARoutedCodecParser()
     {

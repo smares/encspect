@@ -72946,7 +72946,7 @@
       {
         "severity": "Warning",
         "code": "mpeg-audio.mp3pro-border-mismatch",
-        "message": "2 frames have a first envelope that starts at another time slot than where the previous frame ended, the first at 0x4D21; the first envelope is stretched to the previous border and its levels raised.",
+        "message": "2 frames have a first envelope that starts at another time slot than where the previous frame ended, the first at 0x4D21. Where that envelope is coded across time the frame is lost; where it is coded across frequency it is stretched to the previous border and its levels raised, or, if it ends at or before that border, decoded as read.",
         "offset": 19745,
         "length": 15,
         "path": [

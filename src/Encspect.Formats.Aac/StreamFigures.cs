@@ -62,10 +62,10 @@ internal sealed class StreamFigures(int sampleRate)
         }
     }
 
-    // A unit that counts its declared samples only: a packet the container cut is in no unit count, size or bitrate.
     // The samples before the end trim.
     public long CodedSamples => Samples + Trimmed;
 
+    // A unit that counts its declared samples only: a packet the container cut is in no unit count, size or bitrate.
     public void AddSamples(long samples) => Samples += samples;
 
     // A unit that counts its declared samples but whose bytes are not a unit's to count (an ADIF block that breaks, whose extent is unknown).
