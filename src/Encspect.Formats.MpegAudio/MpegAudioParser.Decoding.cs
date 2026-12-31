@@ -574,7 +574,6 @@ public sealed partial class MpegAudioParser
                         BitsPerSample = 32,
                         Configuration = ConfigurationOf(state, entry.Offset, entry.Parsed, file),
                         IsLossy = true,
-                        SaysWhenEveryFrameIsLost = true,
                         Shared = plan,
                     });
                     Multilingual[start] = session;

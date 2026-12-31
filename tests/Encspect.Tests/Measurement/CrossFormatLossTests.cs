@@ -53,6 +53,15 @@ public class CrossFormatLossTests
         Assert.Equal((120L, 120L), (stream.LostSamples, stream.Measurements!.LostSamples));
     }
 
+    [Fact]
+    public void AStreamWhoseFramesAreAllRefusedSaysSoAndNotThatTheMeasuringStopped()
+    {
+        const string name = "tta/built-seek-table-past-end.tta";
+        StreamMeasurements m = Measure(Fixture(name), name).Streams.Single().Measurements!;
+
+        Assert.Equal((MeasurementStatus.NotPossible, "every frame's data were lost"), (m.Status, m.Reason));
+    }
+
     // A wrong CRC-32 of the Tracks puts the Audio element's figures in doubt, which nothing else checks for native PCM.
     [Fact]
     public void NativePcmUnderAFailingCrcOverTracksIsWithheld()
