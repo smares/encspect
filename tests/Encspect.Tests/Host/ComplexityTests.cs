@@ -160,6 +160,29 @@ public class ComplexityTests
         Assert.DoesNotContain(report.Findings, f => f.Code == "parse.failed");
     }
 
+    // mp3HD data beside runs of four MP3 frames with bytes that are no frames between them, all of another bitrate than the last frame with a number: no run gets
+    // one, and looking for that frame once walked back over all of them (161 s for this test, against 12 s without the walk).
+    // Both times are of a Release build on the development machine under load.
+    [Fact]
+    public void ManyRunsOfMp3FramesThatGetNoNumberBesideMp3HdData()
+    {
+        const int audioFrames = 800_000;
+        byte[] encode = File.ReadAllBytes(Path.Combine(Fixtures.FixtureDirectory, "mpeg-audio", "mp3hd", "external-mp3hd-chord-st48-vbr2.mp3"));
+        int info = 10 + (encode[6] << 21) + (encode[7] << 14) + (encode[8] << 7) + encode[9];
+        int[] kbps = [0, 32, 40, 48, 56, 64, 80, 96, 112, 128, 160, 192, 224, 256, 320];
+        int audio = info + (144_000 * kbps[encode[info + 2] >> 4] / 48_000) + ((encode[info + 2] >> 1) & 1);
+
+        // A frame of zeros at the bitrate of that index, 48 kHz, without padding.
+        byte[] Zeros(int index) => [encode[audio], encode[audio + 1], (byte)((index << 4) | (encode[audio + 2] & 0x0C)), encode[audio + 3], .. new byte[(144_000 * kbps[index] / 48_000) - 4]];
+
+        byte[] junk = [0x55, 0x55, 0x55];
+        byte[] run = [.. Repeat(Zeros(1), 4), .. junk];
+
+        Report report = Timed([.. encode[..audio], .. Repeat(Zeros(2), 4), .. junk, .. Repeat(run, audioFrames / 4)]);
+
+        Assert.DoesNotContain(report.Findings, f => f.Code == "parse.failed");
+    }
+
     // Packets of 40 bytes that each start a media object of 16 MiB and never finish it: the buffer of an object
     // grows with its fragments, where it was allocated at the size it stated (299 s for 200,000 of them).
     [Fact]

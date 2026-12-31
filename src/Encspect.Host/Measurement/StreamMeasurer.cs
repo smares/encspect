@@ -113,6 +113,9 @@ internal sealed class StreamMeasurer
     private long _lost;
     private int _gaps;
     private bool _hasReceived;
+
+    // True once any block was written, a block that lies whole in failed units included, which never reaches Process.
+    private bool _hasBlock;
     private long _received;
     private long _firstReceived;
     private long _trimStart;
@@ -703,6 +706,7 @@ internal sealed class StreamMeasurer
             return;
         }
 
+        _hasBlock = true;
         try
         {
             if (_dsd is not null && block.Format == SampleFormat.Dsd)
@@ -1816,7 +1820,7 @@ internal sealed class StreamMeasurer
             Overlap(_pending, from, to, withheld);
 
             // Blocks came and none was measured: the positions of the stream that no withheld span holds were not decoded, and are lost all the same.
-            if (_hasReceived && _hasCodedRange && status is MeasurementStatus.Complete or MeasurementStatus.Incomplete)
+            if (_hasBlock && _hasCodedRange && status is MeasurementStatus.Complete or MeasurementStatus.Incomplete)
             {
                 long missing = Math.Max(0, to - from - withheld.Sum() - _lost);
                 leading = Math.Min(missing, Math.Max(0, _firstReceived - from));

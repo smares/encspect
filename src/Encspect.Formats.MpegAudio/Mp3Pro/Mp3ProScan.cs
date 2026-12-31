@@ -54,6 +54,9 @@ internal enum SbrFlags : ushort
 
     // The element's continuity bit is 0.
     ContinuityClear = 512,
+
+    // The last element before this record that could be read and passes its CRC has a continuity bit of 0.
+    FollowsContinuityClear = 1024,
 }
 
 // One frame's record: where its segment is, what became of it, and the figures the series and statistics take from it.
@@ -84,8 +87,6 @@ internal struct SbrRecord
 
     // What the frame's own element decided before the gate: a gated stream's records read as off, and its findings keep these.
     public SbrReason FindingReason;
-
-    public SbrDecision FindingDecision;
 
     public SbrNoElement NoElement;
 
@@ -220,9 +221,8 @@ internal sealed class Mp3ProScan(int coreRate)
     private int _recordCount;
     private bool _firstIsMono;
 
-    public List<SbrHeader> Headers { get; } = [];
-
-    public List<Mp3ProBands> Tables { get; } = [];
+    // The accepted headers, one for each that differs from the one before, each with the band tables it gives (SbrRecord.Header is the index).
+    public List<(SbrHeader Header, Mp3ProBands Tables)> Headers { get; } = [];
 
     public SbrTally Tally { get; } = new();
 
@@ -243,6 +243,9 @@ internal sealed class Mp3ProScan(int coreRate)
     private bool _isJudged;
 
     private bool _isAfterVbrHeader;
+
+    // Kept here so that the decoder need not walk back to the last readable element (FollowsContinuityClear).
+    private bool _lastReadClearsContinuity;
 
     private int _beforeFrames;
 
@@ -355,6 +358,16 @@ internal sealed class Mp3ProScan(int coreRate)
         {
             // A frame lost to its border has read its grid, so the next frame's border is still checked against where it ended.
             ResetAfterLost(keepsBorder: record.Reason == SbrReason.Border);
+        }
+
+        if (_lastReadClearsContinuity)
+        {
+            record.Flags |= SbrFlags.FollowsContinuityClear;
+        }
+
+        if ((record.Flags & (SbrFlags.Readable | SbrFlags.CrcFailed)) == SbrFlags.Readable)
+        {
+            _lastReadClearsContinuity = (record.Flags & SbrFlags.ContinuityClear) != 0;
         }
 
         if (KeepsRecords)
@@ -517,7 +530,7 @@ internal sealed class Mp3ProScan(int coreRate)
 
             bool changed = !_hasAccepted || !_stored!.SameTables(header);
             Mp3ProBands? tables = _tables;
-            bool isNew = Headers.Count == 0 || Headers[^1] != header;
+            bool isNew = Headers.Count == 0 || Headers[^1].Header != header;
             if (changed)
             {
                 tables = Mp3ProBands.Build(header, OutputRate, 0, out string? error);
@@ -539,17 +552,12 @@ internal sealed class Mp3ProScan(int coreRate)
                 }
 
                 record.Flags |= SbrFlags.Rebuilt;
-
-                Tables.Add(tables);
             }
 
+            // A header that equals the one before brings the same tables, also where they were built again (after a header whose checksum failed).
             if (isNew)
             {
-                Headers.Add(header);
-                if (!changed)
-                {
-                    Tables.Add(tables!);
-                }
+                Headers.Add((header, tables!));
             }
 
             _stored = header;
@@ -1027,7 +1035,6 @@ internal sealed class Mp3ProScan(int coreRate)
         {
             SbrRecord record = Records[i];
             record.FindingReason = record.Reason;
-            record.FindingDecision = record.Decision;
             if (record.Reason == SbrReason.ReadFailed)
             {
                 Tally.Unread++;

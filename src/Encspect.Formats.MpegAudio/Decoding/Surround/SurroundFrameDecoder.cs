@@ -42,6 +42,9 @@ internal sealed class SurroundFrameDecoder : IFrameDecoder
     // Whether an element has been applied, and, where frames without one came before it, the position from which the output holds nothing of theirs.
     private bool _isStarted;
     private bool _hadOff;
+
+    // A mono frame since the last applied one: the output still holds some of its downmix, as that of the frames before the first element does.
+    private bool _isAfterMono;
     private long _cleanFrom;
 
     // The frames after lost ones that are decoded but not written, whose output depends on the core's state before the loss, and the same over two-channel frames for the
@@ -120,7 +123,7 @@ internal sealed class SurroundFrameDecoder : IFrameDecoder
             return 0;
         }
 
-        Measure(frame.FirstSample, isApplied, off, doubtfulFrom);
+        Measure(frame.FirstSample, header.IsMono, isApplied, off, doubtfulFrom);
         _sink ??= _context.DeclareOutput(new PcmFormat(_stream.SampleRate, Channels, 32, SampleFormat.Float32) { ChannelLayout = ChannelLayouts.FromWaveMask(0x3F, Channels) });
         _sink.Write(new PcmBlock(frame.FirstSample, FrameSamples, Channels, FrameSamples, _planar));
         return FrameSamples;
@@ -128,16 +131,18 @@ internal sealed class SurroundFrameDecoder : IFrameDecoder
 
     // Leaves out of the measurements what is not the stream's six channels: the frames without a usable element, the samples that may differ from the undamaged decode
     // after damage (from doubtfulFrom, the start of the frame's last doubtful set: the overlap of a set and the delay of the back channels hold it on), and the
-    // samples after the first element that still hold some of the downmix before it.
-    private void Measure(long firstSample, bool isApplied, WithholdReason off, long doubtfulFrom)
+    // samples after the first element, or after a mono frame, that still hold some of the downmix before it.
+    private void Measure(long firstSample, bool isMono, bool isApplied, WithholdReason off, long doubtfulFrom)
     {
         if (!isApplied)
         {
             _hadOff = true;
+            _isAfterMono |= isMono;
         }
-        else if (!_isStarted)
+        else if (!_isStarted || _isAfterMono)
         {
             _isStarted = true;
+            _isAfterMono = false;
             _cleanFrom = Math.Max(_cleanFrom, _hadOff ? firstSample + FrameSamples + _synthesis.BackDelay : 0);
         }
 

@@ -187,7 +187,7 @@ The format doc states the full syntax when the parser is built.
 ## When a stream decodes as 5.1
 
 - **The decision** is made where MP3+V's is, on the frames the feed holds (106 at most): the stream is named MP3 Surround by those frames, has two channels, and one of them has a usable element. Then its decoder writes six channels from the first frame on.
-- **Elements that begin later** (a joined file): the stream is named, decoded as stereo, and says so (`mpeg-audio.mp3-surround-decoded-as-core`). Waiting for the whole file would make every MP3 be read twice. The reference decides by the first audio frame alone.
+- **Elements that begin later** (a joined file): the stream is named, decoded as stereo, and says so (`mpeg-audio.mp3-surround-decoded-as-core`). Waiting for the whole file would make every MP3 be read twice. The reference decides by the first frame with an ancillary byte within the first 8,192 bytes, an Info frame included, so a LAME Info frame without an element gives stereo there; `mpeg-audio.mp3-surround-late-start` looks at the first audio frame and does not say that.
 - **A first frame without an element** does not turn the file into stereo, unlike in the reference. The frames before the first usable element are written as the downmix and not measured; an info finding says that programs which decide by the first frame play the file as stereo.
 - **Dual channel** decodes as stereo does, to 5.1, with the first channel as left. The channel mode of the header still says dual channel.
 - **Frames of the stream that are mono** are off: written as the core in left and right, their elements unused. The reference takes their samples for pairs, applies their elements to these and writes half a frame, which is not copied. A stream that starts in mono is not MP3 Surround.
@@ -325,7 +325,7 @@ The rule ([plan.md](../plan.md), "One bound for measured audio after damage"): a
 
 | Case | Written | Measured |
 |---|---|---|
-| Frame off before the first element, mono, or with data that cannot be applied | the downmix in left and right | no, nor the frames after it until the bounds agree |
+| Frame off before the first element, mono, or with data that cannot be applied | the downmix in left and right | no, nor the frames after it until the bounds agree; after a mono frame, as after the frames before the first element |
 | A failed CRC-12 (as "checksum failed"), a wrong length, invalid data, or no element once they have begun | the same | no, as a lost unit: with the margin and the doubtful sets as after a lost frame |
 | Frames before the first usable element | the downmix | no; from the first usable element on yes, as soon as the overlap and the back channels' delay hold nothing older |
 | Lost MP3 frame, main data not available | nothing | no |
@@ -343,9 +343,9 @@ The rule ([plan.md](../plan.md), "One bound for measured audio after damage"): a
 ## Combinations
 
 - **mp3PRO:** excluded by the MPEG version (its cores are MPEG-2).
-- **MP3+V at the full rate:** both can stand in one frame's ancillary bytes. A stream has one decoder. The rule belongs to the item "Invalid combinations of MP3 extensions" of [plan.md](../plan.md); decided for it: verified elements win over MP3+V's evidence, since they have a checksum and PlusV has none. Until it is built MP3+V wins, as today.
+- **MP3+V at the full rate:** both can stand in one frame's ancillary bytes. A stream has one decoder. The rule belongs to the item "Invalid combinations of MP3 extensions" of [plan.md](../plan.md); decided for it: verified elements win over MP3+V's evidence, since they have a checksum and PlusV has none. It is built.
 - **mp3HD:** mutually exclusive by the lead's rule, since no known encoder writes both. The host's warning `mp3hd.unexpected-stream` is built; MP3 Surround is decoded as usual.
-- **32 kHz, mono, MPEG-2:** not MP3 Surround. The reference programs refuse 32 kHz, and the element has no other band table. Verified elements there become a finding with the same plan item.
+- **32 kHz, mono, MPEG-2:** not MP3 Surround. The reference programs refuse 32 kHz, and the element has no other band table. Verified elements there get the finding that the same item built.
 
 ## Tables
 

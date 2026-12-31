@@ -156,7 +156,7 @@ internal sealed class Mp3ProFrameDecoder : IFrameDecoder
         _keepsWide = frame.FollowsGap && previous >= 0 && previous < _plan.Scan.Records.Count && _plan.Scan.Records[previous].Reason == SbrReason.TablesNotBuilt;
         // Where the last element read carries a continuity bit of 0, MusicMatch Jukebox 10 does not widen the range at an unbuildable header (black box, docs/development.md): the next frame with tables is
         // narrow again. An element that fails its checksum does not count.
-        _isNarrowDue |= _keepsWide && LastReadClearsContinuity(previous);
+        _isNarrowDue |= _keepsWide && (_plan.Scan.Records[previous].Flags & SbrFlags.FollowsContinuityClear) != 0;
         if (gap)
         {
             _lostSecond = CoreDependentFrames;
@@ -233,7 +233,7 @@ internal sealed class Mp3ProFrameDecoder : IFrameDecoder
             (_gap.Minimum, _gap.Tight) = (Math.Max(1, left), record.Reason is SbrReason.Range or SbrReason.Border);
             _gapSecond = _gap;
             _gapSecond.Minimum = Math.Max(1, leftSecond);
-            Mp3ProBands lostTables = _plan.Scan.Tables[record.Header];
+            Mp3ProBands lostTables = _plan.Scan.Headers[record.Header].Tables;
             for (int c = 0; c < coreChannels; c++)
             {
                 _bands[c].AdvanceNoise(((int)(record.NoiseSlots >> (8 * Math.Min(c, 1))) & 0xFF) * (lostTables.K2 - lostTables.Kx));
@@ -563,7 +563,7 @@ internal sealed class Mp3ProFrameDecoder : IFrameDecoder
             }
         }
 
-        _isHeaderDoubted = _nextHeader < records.Count && _plan.Scan.Headers[records[_nextHeader].Header] != _plan.Scan.Headers[record.Header];
+        _isHeaderDoubted = _nextHeader < records.Count && _plan.Scan.Headers[records[_nextHeader].Header].Header != _plan.Scan.Headers[record.Header].Header;
         return _isHeaderDoubted;
     }
 
@@ -645,20 +645,6 @@ internal sealed class Mp3ProFrameDecoder : IFrameDecoder
         }
 
         return withheld;
-    }
-
-    private bool LastReadClearsContinuity(int before)
-    {
-        for (int i = before - 1; i >= 0; i--)
-        {
-            SbrFlags flags = _plan.Scan.Records[i].Flags;
-            if ((flags & (SbrFlags.Readable | SbrFlags.CrcFailed)) == SbrFlags.Readable)
-            {
-                return (flags & SbrFlags.ContinuityClear) != 0;
-            }
-        }
-
-        return false;
     }
 
     private Mp3ProBands FieldOne(SbrCapture capture)

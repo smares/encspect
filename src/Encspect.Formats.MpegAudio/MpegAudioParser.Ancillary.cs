@@ -220,10 +220,13 @@ public sealed partial class MpegAudioParser
                 string carried = isMixedPro
                     ? $"its ancillary data, {Counts.Of(stream.Bytes, "byte", "bytes")} with those of the frames that carry MP3+V data, carry its spectral band replication data"
                     : $"{Counts.Of(stream.Bytes, "byte", "bytes")} of ancillary data carry its spectral band replication data";
+                // Where the mp3HD data restore the stream, it is decoded from them and nothing of the elements is applied.
+                bool isDecodedAsMp3Hd = surround is { Records.Count: > 0 } && state.Mp3Hd?.FirstFrame == state.Feed.StartOf(surround.Records[0].Frame);
                 string message = name == "mp3PRO"
                     ? $"The stream is mp3PRO: {carried}. Decoders without mp3PRO support play only the MP3 core at {Counts.Number(header.SampleRate)} Hz, without the high frequencies."
                     : $"The stream is MP3 Surround: its {Counts.Of(stream.Bytes, "byte", "bytes")} of ancillary data hold {Counts.Of(surround!.Verified + surround.Failed, "element", "elements")} of spatial data, {Counts.Number(surround.Verified)} of them with a CRC-12 that holds, from which an MP3 Surround decoder restores 5.1 channels. {(isDecodedAsSurround
                         ? "They are decoded and measured here; decoders without MP3 Surround support play only the stereo downmix."
+                        : isDecodedAsMp3Hd ? "The stream is decoded from its mp3HD data here, and the elements are not applied."
                         : "Only the stereo downmix is decoded here, as decoders without MP3 Surround support play it.")}";
                 state.Findings.AddNow(Severity.Info, name == "mp3PRO" ? "mpeg-audio.mp3pro" : "mpeg-audio.mp3-surround", message, node);
                 if (name == "MP3 Surround" && surround is not null && SurroundElementsNode(state, surround) is { } elementsNode)
@@ -233,18 +236,18 @@ public sealed partial class MpegAudioParser
                     region.MoreAncillary.Add(elementsNode);
                     foreach ((SurroundRecord Record, ByteRange[] Ranges) inHeader in surround.Headers)
                     {
-                        region.MoreAncillary.Add(SurroundElementNode(state.Build, inHeader.Record, inHeader.Ranges, Explain.SurroundHeaderElement, null, null));
+                        region.MoreAncillary.Add(SurroundElementNode(state.Build, inHeader.Record, inHeader.Ranges, surround.InfoElement is { } info && info.Offset == inHeader.Record.Offset ? Explain.SurroundInfoElement : Explain.SurroundHeaderElement, null, null));
                     }
 
-                    if (!isDecodedAsSurround && surround.HasDecodedRecord && state.Feed.IsWithinStreamLimit(surround.Records[0].Frame))
+                    if (!isDecodedAsSurround && !isDecodedAsMp3Hd && surround.HasDecodedRecord && state.Feed.IsWithinStreamLimit(surround.Records[0].Frame))
                     {
                         state.Findings.AddNow(Severity.Info, "mpeg-audio.mp3-surround-decoded-as-core",
                             $"No MP3 Surround element can be applied within the first {Counts.Number(DecodeFeed.HeldFrames)} frames, where the decoder's channels are decided, so the stream is decoded as the stereo downmix, although elements that can be applied follow.", node);
                     }
 
-                    ReportSurround(state, surround);
-                    ReportSurroundData(state, surround);
-                    ReportSurroundMissing(state, surround, stream.ForeignPlusV.Frames > 0);
+                    ReportSurround(state, surround, isDecodedAsMp3Hd);
+                    ReportSurroundData(state, surround, isDecodedAsMp3Hd);
+                    ReportSurroundMissing(state, surround, stream.ForeignPlusV.Frames > 0, isDecodedAsMp3Hd);
                 }
             }
         }
@@ -629,7 +632,12 @@ public sealed partial class MpegAudioParser
             bool isBeforeAudio = _headerIsInfo && (scan.FirstFrame < 0 || _headerIndex < scan.FirstFrame);
             if (at < 0)
             {
-                scan.IsInfoElementFailed |= isBeforeAudio && SurroundElement.HasCandidate(data);
+                // An Info frame before the audio is where a converter writes an element, so one without a right CRC there is damage.
+                if (isBeforeAudio && SurroundElement.HasCandidate(data))
+                {
+                    scan.FailedInfoFrame = _headerIndex;
+                }
+
                 return;
             }
 
@@ -791,6 +799,7 @@ public sealed partial class MpegAudioParser
             _surroundLimit = -1;
             _previousEnd = null;
             _hasPrevious = false;
+            (_proEnd, _proIndex) = (-1, -1);
         }
 
         // The previous frame's element cannot be read. A cut frame is left out of the statistics (R5), so it has no decision.
