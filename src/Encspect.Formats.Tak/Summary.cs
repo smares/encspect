@@ -364,12 +364,13 @@ internal static class Summary
         }
 
         // Where the file is cut, the samples are those of the frames it holds a byte of (docs/design/samples-definition.md): the stream info's count is a stated figure.
-        bool isCut = r.DeclaredEnd > r.DataEnd || frames.CutFrames > 0 || r.IsMetadataCut;
+        bool isCut = r.DeclaredEnd > r.DataEnd || frames.CutFrames > 0 || r.IsMetadataCut || (frames.Frames > 0 && !frames.IsLastFlagged);
         long samples = isCut ? frames.Samples : info.Samples;
 
         uint? mask = r.WaveDataObject?.WavHeader?.Format?.Mask;
         IReadOnlyList<Speaker>? layout = LayoutOf(info, mask);
-        var shared = new DecodeShared { Info = info, Md5 = r.Md5, Md5At = r.Md5Object?.DataOffset ?? 0, Layout = layout };
+        // The MD5 is of the whole audio, which a cut file does not hold.
+        var shared = new DecodeShared { Info = info, Md5 = isCut ? null : r.Md5, Md5At = r.Md5Object?.DataOffset ?? 0, Layout = layout };
         IDecodeSession session = s.Context.StartDecoding(CodecId, new DecodeSetup { Stream = stream, Channels = info.Channels, BitsPerSample = info.BitsPerSample, Samples = samples, Shared = shared });
         CodingSeries? coding = Feeding.Run(s, reader, session, shared);
 

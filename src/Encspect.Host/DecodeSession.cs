@@ -37,7 +37,7 @@ internal sealed class DecodeSession : IDecodeSession
     private long _framesDecoded;
     private long _framesNotDecoded;
 
-    // Of the frames not decoded, those the parser handed as unreadable: their data were lost.
+    // The unit before was one the parser handed as unreadable: its data were lost.
     private bool _isAfterUnreadable;
     private bool _isEndAtLoss;
     private long _decodedSamples;
@@ -586,7 +586,7 @@ internal sealed class DecodeSession : IDecodeSession
             {
                 Status = MeasurementStatus.NotPossible,
                 Reason = "every frame's data were lost",
-                LostSamples = Math.Max(_setup.Samples ?? 0, _hasCodedRange ? _codedEnd : 0),
+                LostSamples = _hasCodedRange ? _codedEnd : _setup.Samples ?? 0,
                 Channels = _setup.Channels,
             };
         }

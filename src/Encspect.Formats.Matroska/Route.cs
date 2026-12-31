@@ -698,7 +698,14 @@ internal sealed partial class FileReader
         // Where the CodecPrivate fails a CRC-32 (the Tracks or an element above it), what the codec decodes with is in doubt, so every packet counts as failing.
         // Native PCM has no CodecPrivate: its Audio element says how the samples are laid out, and no check of the frames would show a wrong depth or channel count (TTA
         // takes its figures from there too, but its frames have checksums).
-        long setup = track.CodecId?.StartsWith("A_PCM", StringComparison.Ordinal) == true ? (track.AudioNode ?? track.Node).Offset : track.CodecPrivateOffset;
+        long setup = track.CodecPrivateOffset;
+        if (track.CodecId?.StartsWith("A_PCM", StringComparison.Ordinal) == true)
+        {
+            // The last byte: a CRC-32 inside the Audio element covers what follows it there, not the element's start.
+            Node audio = track.AudioNode ?? track.Node;
+            setup = audio.Offset + audio.Length - 1;
+        }
+
         bool failsSetup = setup >= 0 && _failedCrc.Exists(r => setup >= r.Start && setup < r.End);
         foreach (MappedBytes header in headers)
         {

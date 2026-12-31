@@ -57,9 +57,11 @@ public class CrossFormatLossTests
     public void AStreamWhoseFramesAreAllRefusedSaysSoAndNotThatTheMeasuringStopped()
     {
         const string name = "tta/built-seek-table-past-end.tta";
-        StreamMeasurements m = Measure(Fixture(name), name).Streams.Single().Measurements!;
+        StreamInfo stream = Measure(Fixture(name), name).Streams.Single();
+        StreamMeasurements m = stream.Measurements!;
 
         Assert.Equal((MeasurementStatus.NotPossible, "every frame's data were lost"), (m.Status, m.Reason));
+        Assert.Equal((46080L, 46080L), (stream.LostSamples, m.LostSamples));
     }
 
     // A wrong CRC-32 of the Tracks puts the Audio element's figures in doubt, which nothing else checks for native PCM.
@@ -71,6 +73,28 @@ public class CrossFormatLossTests
         int tracks = file.AsSpan().LastIndexOf<byte>([0x16, 0x54, 0xAE, 0x6B]);
         int crc = tracks + file.AsSpan(tracks).IndexOf<byte>([0xBF, 0x84]);
         file[crc + 2] ^= 1;
+        Report report = Measure(file, "damaged.mka");
+
+        StreamMeasurements m = report.Streams.Single().Measurements!;
+        Assert.Contains(report.Findings, f => f.Code == "matroska.crc-mismatch");
+        Assert.Equal(0, m.Samples);
+        Assert.True(m.WithheldByReason[WithholdReason.ChecksumFailed] > 0);
+    }
+
+    // The same for a CRC-32 inside the Audio element, which covers only what follows it there. It takes the place of the sampling frequency, and the Tracks' own CRC-32 is made void.
+    [Fact]
+    public void NativePcmUnderAFailingCrcInsideTheAudioElementIsWithheld()
+    {
+        string path = Directory.GetFiles(Path.Combine(Fixtures.FixtureDirectory, "matroska"), "external-ffmpeg-pcm-*.mka").Order(StringComparer.Ordinal).First();
+        byte[] file = File.ReadAllBytes(path);
+        int tracks = file.AsSpan().LastIndexOf<byte>([0x16, 0x54, 0xAE, 0x6B]);
+        file[tracks + file.AsSpan(tracks).IndexOf<byte>([0xBF, 0x84])] = 0xEC;
+        int channels = tracks + file.AsSpan(tracks).IndexOf<byte>([0x9F, 0x81]);
+        int rate = tracks + file.AsSpan(tracks).IndexOf<byte>([0xB5, 0x88]);
+        Assert.Equal(channels + 3, rate);
+        byte[] count = file[channels..rate];
+        new byte[] { 0xBF, 0x84, 1, 2, 3, 4, 0xEC, 0x82, 0, 0 }.CopyTo(file, channels);
+        count.CopyTo(file, channels + 10);
         Report report = Measure(file, "damaged.mka");
 
         StreamMeasurements m = report.Streams.Single().Measurements!;

@@ -730,7 +730,7 @@ The reasons of `wma.frame-invalid` and `wma.lossless-subframe-not-read`, and of 
 
 ### Finding messages
 
-The texts are Encspect's own prose, so they are quoted here; `{...}` is a figure, written as plain digits without separators. Whoever may not read the removed reader needs them for goldens that stay as they are.
+The texts are Encspect's own prose, so they are quoted here; `{...}` is a figure, with thousands separators from 1,000 on. Whoever may not read the removed reader needs them for goldens that stay as they are.
 
 - **Collection:** `wma.packet-short`, `wma.packet-long`, `wma.packet-sequence`, `wma.frame-dropped`, `wma.frame-invalid` and `wma.lossless-subframe-not-read` are reported once per stream, at the first case, with the number of cases as the finding's count; the message has the singular form for one case and the plural form for more, with the first case's figures. The others are reported once, immediately, and end with a period. Immediate findings come first, then the collected ones in the order of their first case.
 - **Function names:** no current text names an FFmpeg function. `wma.packet-short` cites the file `wmaprodec.c` and the others say "FFmpeg's decoder" or "a decoder"; they are kept as they are, and the implementer changes no golden's message for this reason. Were a text to name a function, the implementer would drop the name, keep the file name and update the messages of the affected goldens only.

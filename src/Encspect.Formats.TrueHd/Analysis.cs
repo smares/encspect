@@ -204,8 +204,8 @@ internal sealed class Analysis
 
     public long FirstSample { get; private set; }
 
-    // The units lost before the session started: where they begin and the samples they span.
-    private (long First, long Samples, long Offset) _unheard;
+    // The units lost before the session started: how many, where they begin and the samples they span.
+    private (long Units, long First, long Samples, long Offset) _unheard;
 
     private Records R => Records;
 
@@ -628,7 +628,7 @@ internal sealed class Analysis
         else if (Session is null)
         {
             // The session starts with the first readable unit, which hands it these.
-            _unheard = (_unheard.Samples == 0 ? FirstSample : _unheard.First, _unheard.Samples + samples, _unheard.Samples == 0 ? offset : _unheard.Offset);
+            _unheard = (_unheard.Units + 1, _unheard.Samples == 0 ? FirstSample : _unheard.First, _unheard.Samples + samples, _unheard.Samples == 0 ? offset : _unheard.Offset);
         }
 
         FirstSample += samples;
@@ -1190,9 +1190,10 @@ internal sealed class Analysis
             Channels = state.LastMatrixChannel + 1,
             BitsPerSample = sync.BitDepth,
         });
-        if (_unheard.Samples > 0 && Session.IsDecoding)
+        int unitSamples = _unheard.Units == 0 ? 0 : (int)(_unheard.Samples / _unheard.Units);
+        for (long i = 0; i < _unheard.Units && Session.IsDecoding; i++)
         {
-            Session.Decode(new CodedFrame(new MappedBytes(ReadOnlyMemory<byte>.Empty, _unheard.Offset), Nodes.UnitName, _unheard.First, (int)Math.Min(int.MaxValue, _unheard.Samples))
+            Session.Decode(new CodedFrame(new MappedBytes(ReadOnlyMemory<byte>.Empty, _unheard.Offset), Nodes.UnitName, _unheard.First + (i * unitSamples), unitSamples)
             {
                 IsUnreadable = true,
                 IsDamaged = true,

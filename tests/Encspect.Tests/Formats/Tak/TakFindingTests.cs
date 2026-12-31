@@ -708,5 +708,9 @@ public class TakFindingTests
         // A frame cut in its middle counts once, as lost.
         StreamInfo inFrame = Analyze(System.IO.File.ReadAllBytes(Path.Combine(Fixtures.FixtureDirectory, "tak", "built-cut-audio.tak"))).Streams.Single();
         Assert.Equal((11024L, 5512L), (inFrame.Samples, inFrame.LostSamples));
+
+        // Without a last frame info object, only the flag of the last frame is missing.
+        byte[] unmarked = System.IO.File.ReadAllBytes(Path.Combine(Fixtures.FixtureDirectory, "tak", "built-no-last-frame-info.tak"));
+        Assert.Equal(5512, Analyze(unmarked[..4209]).Streams.Single().Samples);
     }
 }
