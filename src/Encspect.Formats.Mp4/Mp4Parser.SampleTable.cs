@@ -1,3 +1,4 @@
+using System.Globalization;
 using Encspect.Core;
 
 namespace Encspect.Formats.Mp4;
@@ -791,7 +792,7 @@ public sealed partial class Mp4Parser
                 continue;
             }
 
-            var entry = new Node("Entry", at, 8, $"{Counts.Of(samples, "sample", "samples")} in group {Counts.Number(index)}") { Description = Explain.SampleToGroupEntry };
+            var entry = new Node("Entry", at, 8, $"{Counts.Of(samples, "sample", "samples")} in group {index.ToString(CultureInfo.InvariantCulture)}") { Description = Explain.SampleToGroupEntry };
             entry.Add(new Node("Sample Count", at, 4, NodeValue.Count(samples)) { Description = Explain.GroupSampleCount });
             entry.Add(new Node("Group Description Index", at + 4, 4, NodeValue.Integer(index)) { Description = Explain.GroupDescriptionIndex });
             node.Add(entry);
