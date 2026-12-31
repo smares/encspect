@@ -667,7 +667,7 @@ damaged_fixture("derived-windows-wma10pro-32k-object-lost",
                 "a media object is missing from the file.")
 damaged_fixture("derived-windows-wma10pro-32k-cut-end",
                 [finding("asf.file-size", "but the file holds"), finding("asf.packet-count", "counts 4 data packets"), finding("asf.packet-count", "Data Object counts 4"),
-                 finding("asf.object-truncated", "the file is cut short")],
+                 finding("asf.object-truncated", "the file is cut short"), finding("wma.frame-unfinished", "no packet follows to finish")],
                 "the file is cut short after a packet.")
 damaged_fixture("derived-windows-wma10pro-stereo-44k-128-object-short",
                 [finding("asf.object-incomplete", "handed to the codec's parser"), finding("wma.packet-short", "fewer bytes than the block alignment")],
