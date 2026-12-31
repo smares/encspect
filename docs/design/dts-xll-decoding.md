@@ -316,20 +316,22 @@ Sizes are estimates in lines of code without fixtures and goldens.
 
 Then step 2, if its experiments find an arithmetic that reproduces FFmpeg to the bit.
 
-## Open questions for the lead
+## Decisions of the lead
 
-1. **A frame with an invalid segment.** (a) unreadable as a whole; (b) skip the segment and write the others, as Table 8-10 allows. **Recommendation: (a).** With prediction the later segments are wrong as well, and the project's rule for lossless formats is to write a unit whole or not at all.
-2. **A stream with a core before step 2.** (a) keep decoding the core, with `dts.lossless-not-decoded`; (b) decode nothing. **Recommendation: (a).** It is today's output, declared lossy; the finding closes the gap in the wording.
-3. **Samples beyond the storage width.** (a) clamp and report; (b) keep the low bits. **Recommendation: (a)**, as decided for WMA Lossless on 2026-12-22 for the same reason: no checksum over decoded audio, and FFmpeg saturates.
-4. **Bit width adjustment and the word "lossless".** (a) keep `IsLossless` true and show the figure; (b) call such a stream not lossless. **Recommendation: (a).** The coding is lossless for the bits it holds, and what authoring removed is a figure, not a verdict.
-5. **The unconfirmed range of the band CRC.** (a) compare and count failures; (b) compare, but report "not compared" until a real file confirms the range. **Recommendation: (a) for the most significant part**, whose range the text leaves little doubt about, **and (b) for the least significant part**, which could be checked from its own start or together with the part before it. A wrong range would otherwise withhold sound audio of a whole file.
+The lead followed the design's recommendation in all seven questions (2026-12-31).
+
+1. **A frame with an invalid segment.** (a) unreadable as a whole; (b) skip the segment and write the others, as Table 8-10 allows. **Decided: (a).** With prediction the later segments are wrong as well, and the project's rule for lossless formats is to write a unit whole or not at all.
+2. **A stream with a core before step 2.** (a) keep decoding the core, with `dts.lossless-not-decoded`; (b) decode nothing. **Decided: (a).** It is today's output, declared lossy; the finding closes the gap in the wording.
+3. **Samples beyond the storage width.** (a) clamp and report; (b) keep the low bits. **Decided: (a)**, as decided for WMA Lossless on 2026-12-22 for the same reason: no checksum over decoded audio, and FFmpeg saturates.
+4. **Bit width adjustment and the word "lossless".** (a) keep `IsLossless` true and show the figure; (b) call such a stream not lossless. **Decided: (a).** The coding is lossless for the bits it holds, and what authoring removed is a figure, not a verdict.
+5. **The unconfirmed range of the band CRC.** (a) compare and count failures; (b) compare, but report "not compared" until a real file confirms the range. **Decided: (a) for the most significant part**, whose range the text leaves little doubt about, **and (b) for the least significant part**, which could be checked from its own start or together with the part before it. A wrong range would otherwise withhold sound audio of a whole file.
    - With (b), a stream with least significant parts stays "unknown", never "yes".
-6. **The walk over streams with a core.** (a) in every analysis; (b) only where the stream is decoded. **Recommendation: (a)**, the rule of every other format, unless pull request 1 measures a slowdown that matters: whole frames are then read where only their headers are now.
-7. **Frames spread over several units.** (a) leave to a later item with a real file as its trigger; (b) build it in step 1. **Recommendation: (a).** None of the real files has one, and the parser's present reading (a missing sync word) needs a design of its own. A Blu-ray stream with smoothing would be such a file.
+6. **The walk over streams with a core.** (a) in every analysis; (b) only where the stream is decoded. **Decided: (a)**, the rule of every other format, unless pull request 1 measures a slowdown that matters: whole frames are then read where only their headers are now.
+7. **Frames spread over several units.** (a) leave to a later item with a real file as its trigger; (b) build it in step 1. **Decided: (a).** None of the real files has one, and the parser's present reading (a missing sync word) needs a design of its own. A Blu-ray stream with smoothing would be such a file.
 
 ## Not verified
 
-- The byte range of the band CRC-16 (question 5).
+- The byte range of the band CRC-16 (decision 5).
 - Whether residual flags count original or coded channels where they differ inside a set. Table 8-4's position before the order suggests original. No real set mixes them. Step 1 needs all flags 1, so only step 2 depends on it.
 - Reused parameters in a real encoder's stream: FFmpeg's reading is the only witness.
 - Storage of more than 24 bits, more than eight channels in a frame, segments of fewer than 64 samples, and frames of more than 4,096 samples.
