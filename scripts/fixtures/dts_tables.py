@@ -1,12 +1,13 @@
 #!/usr/bin/env python3
 """Writes and checks the numeric tables of the DTS core entropy pass and decoder from ETSI TS 102 114 V1.6.1, Annex D.
 
-    dts_tables.py --write   writes SubframeTables.cs (the parser's tables) and Decoding/FilterTables.cs (the decoder's) from the pinned PDF
+    dts_tables.py --write   writes SubframeTables.cs (the parser's tables), Decoding/FilterTables.cs (the decoder's) and Decoding/Lossless/CoreTableData.cs (the integer core's)
+                            from the pinned PDF
     dts_tables.py --check   fails where the committed files differ from what --write would produce
 
 The tables are format data that the specification defines (docs/development.md, "Where the format tables come from"): the Huffman code books of D.5, the scale factor
 tables of D.1, the quantization step sizes of D.2, the joint intensity scale factors of D.3 and the 512-tap filters of D.8 (the 32-band reconstruction filter bank,
-perfect and non-perfect, and the two LFE interpolation filters). The text comes from `pdftotext -layout` of the pinned PDF (dts_specs.py), which the script reads from
+perfect and non-perfect, and the two LFE interpolation filters), of D.9 (1,024 taps of 64 subbands) and D.11 (the downmix tables). The text comes from `pdftotext -layout` of the pinned PDF (dts_specs.py), which the script reads from
 the download cache and never commits. The block code books of D.6 are not generated: each is the arithmetic code of C.3.2 (the code of element k at level index l is
 (l + (levels - 1) / 2) * levels^k, element 1 being k = 0), which the decoder computes with a division and a remainder; the PDF's table V.7 has a typo (47 for 147).
 
@@ -17,7 +18,9 @@ D.10.1 (the ADPCM coefficient vectors) and D.10.2 (the high-frequency VQ vectors
 table is not included here" (V1.6.1, pages 275 and 276).
 """
 
+import decimal
 import fractions
+import json
 import os
 import pathlib
 import re
@@ -34,6 +37,8 @@ ROOT = HERE.parents[1]
 PARSER_OUTPUT = ROOT / "src" / "Encspect.Formats.Dts" / "SubframeTables.cs"
 DECODER_OUTPUT = ROOT / "src" / "Encspect.Formats.Dts" / "Decoding" / "FilterTables.cs"
 VECTOR_OUTPUT = ROOT / "src" / "Encspect.Formats.Dts" / "Decoding" / "VectorData.cs"
+CORE_OUTPUT = ROOT / "src" / "Encspect.Formats.Dts" / "Decoding" / "Lossless" / "CoreTableData.cs"
+MEASURED = HERE / "dts_core_tables.json"
 CACHE = pathlib.Path(os.environ.get("ENCSPECT_DOWNLOAD_CACHE", ROOT / ".cache")) / "dts-specs"
 
 
@@ -240,6 +245,106 @@ def filters(lines):
     return columns
 
 
+def x96_taps(lines):
+    """D.9: the 1,024 taps of the synthesis filter of 64 subbands, printed in three columns of (number from 1, value)."""
+    section = clause(lines, r"^D\.9\s+1 024 tap FIR", r"^D\.10\s+VQ Tables")
+    values = {}
+    for line in section:
+        # Numbers from 1,000 are printed with a space after the thousand ("1 024").
+        tokens = re.sub(r"(?<!\S)1 (0\d\d)(?!\S)", r"1\1", line).split()
+        if len(tokens) % 2 or not tokens:
+            continue
+        pairs = list(zip(tokens[0::2], tokens[1::2]))
+        if all(re.fullmatch(r"\d+", i) and re.fullmatch(r"-?\d,\d+e[-+]\d+", v) for i, v in pairs):
+            for i, v in pairs:
+                # The PDF repeats the entry 160 in the row of 33, with the same value.
+                assert values.get(int(i), v) == v, i
+                values[int(i)] = v
+    assert sorted(values) == list(range(1, 1025)), len(values)
+    return [values[i].replace(",", ".") for i in range(1, 1025)]
+
+
+def downmix_tables(lines):
+    """D.11: DmixTable (241 entries, units of 2^-15) and InvDmixTable (201 entries from index 40, units of 2^-16)."""
+    section = clause(lines, r"^D\.11\s+Look-up Table", r"^Annex E")
+    dmix, inverse = {}, {}
+    for line in section:
+        tokens = line.split()
+        if len(tokens) == 6 and re.fullmatch(r"\d+", tokens[0]) and re.fullmatch(r"\d+", tokens[3]):
+            index = int(tokens[0])
+            assert index not in dmix, index
+            dmix[index] = int(tokens[3])
+            if tokens[4] != "N/A":
+                assert int(tokens[4]) == index - 40, tokens
+                inverse[index] = int(tokens[5])
+    assert sorted(dmix) == list(range(241)) and sorted(inverse) == list(range(40, 241))
+    return [dmix[i] for i in range(241)], [inverse[i] for i in range(40, 241)]
+
+
+def fixed(value, scale):
+    """floor(value * scale + 1/2) of the decimal value of a tap."""
+    with decimal.localcontext() as context:
+        context.prec = 60
+        return int((value * scale + decimal.Decimal("0.5")).to_integral_value(rounding=decimal.ROUND_FLOOR))
+
+
+def core_tables(lines):
+    """The integer tables of the core under the lossless extension (docs/design/dts-xll-core.md): D.8, D.9 and D.11 from the specification, the constants no rule on them gives
+    from dts_core_tables.json, and the joint factors from the formula behind D.3."""
+    measured = json.loads(MEASURED.read_text(encoding="utf-8"))
+    perfect, nonperfect, _, _ = filters(lines)
+    with decimal.localcontext() as context:
+        context.prec = 60
+        scale32 = decimal.Decimal(2) ** 28 * decimal.Decimal(2).sqrt()
+    tables = {}
+    for name, key, column in (("Perfect", "perfectReconstruction", perfect), ("NonPerfect", "nonPerfectReconstruction", nonperfect)):
+        taps = [fixed(decimal.Decimal(v), scale32) for v in column]
+        for index, value in measured["synthesis"][key].items():
+            taps[int(index)], taps[511 - int(index)] = value, -value
+        assert all(taps[511 - i] == -taps[i] for i in range(512)), name
+        tables[name] = taps
+    tables["Wide"] = [fixed(decimal.Decimal(v), decimal.Decimal(2) ** 29) for v in x96_taps(lines)]
+    half = measured["lfe64"]["taps"]
+    assert len(half) == 256
+    tables["Lfe"] = half + half[::-1]
+    # n = 15625 x 10^((index - 64) / 40), rounded (the half at index 24 goes down); D.3 prints n / 15625 to six significant digits.
+    joint = []
+    with decimal.localcontext() as context:
+        context.prec = 60
+        for i, printed in enumerate(joint_scale(lines)):
+            exact = decimal.Decimal(15625) * decimal.Decimal(10) ** (decimal.Decimal(i - 64) / 40)
+            n = fixed(exact, 1) if i != 24 else 1562
+            value = decimal.Decimal(printed)
+            assert abs(decimal.Decimal(n) / 15625 - value) <= decimal.Decimal(1).scaleb(value.as_tuple().exponent), (i, n, printed)
+            joint.append(n)
+    tables["JointFactor"] = [fixed(decimal.Decimal(n) / 15625, 2 ** 17) for n in joint]
+    tables["Downmix"], tables["InverseDownmix"] = downmix_tables(lines)
+    return tables
+
+
+def write_core(lines):
+    tables = core_tables(lines)
+    comments = {
+        "Perfect": "D.8, the 32-band filter of FILTS 1 in units of 2^-21: round(tap x 2^28.5), with the measured exceptions.",
+        "NonPerfect": "D.8, the 32-band filter of FILTS 0, the same way.",
+        "Wide": "D.9, the 1,024 taps of the 64-band filter in units of 2^-20: round(tap x 2^29).",
+        "Lfe": "The interpolation filter of the LFE channel for LFF 2 in units of 2^-23, measured (dts_core_tables.json), mirrored to 512 taps.",
+        "JointFactor": "D.3 as factors in units of 2^-17: round(n / 15625 x 2^17) with n = 15625 x 10^((index - 64) / 40) rounded.",
+        "Downmix": "D.11, DmixTable: |coefficient| in units of 2^-15 by index.",
+        "InverseDownmix": "D.11, InvDmixTable: the reciprocal in units of 2^-16, by index less 40.",
+    }
+    out = [HEADER.format(sha=dts_specs.SHA256)
+           + "// The integer constants that no rule on those tables gives were measured from FFmpeg 8.0.1's fixed-point output as a black box (scripts/fixtures/dts_core_tables.json,\n"
+           + "// measure_dts_core.py; docs/development.md).\n"]
+    out.append("namespace Encspect.Formats.Dts.Decoding.Lossless;\n")
+    out.append("internal static class CoreTableData\n{")
+    for name, values in tables.items():
+        out.append(f"    // {comments[name]}")
+        out.append(f"    public static ReadOnlySpan<int> {name} => new int[]\n    {{\n" + format_ints(values) + "\n    };\n")
+    out.append("}\n")
+    return "\n".join(out)
+
+
 def format_ints(values, per_line=16, indent="        "):
     lines = []
     for i in range(0, len(values), per_line):
@@ -353,7 +458,7 @@ def write_vectors(lines):
 def main():
     mode = sys.argv[1] if len(sys.argv) > 1 else "--check"
     lines = spec_lines()
-    files = {PARSER_OUTPUT: write_parser(lines), DECODER_OUTPUT: write_decoder(lines), VECTOR_OUTPUT: write_vectors(lines)}
+    files = {PARSER_OUTPUT: write_parser(lines), DECODER_OUTPUT: write_decoder(lines), VECTOR_OUTPUT: write_vectors(lines), CORE_OUTPUT: write_core(lines)}
     if mode == "--write":
         for path, content in files.items():
             path.parent.mkdir(parents=True, exist_ok=True)
