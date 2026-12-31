@@ -185,6 +185,8 @@ public class OggDamagedUnitsTests
 
         Assert.Equal(1, FailedPages(report));
         Assert.Equal(0, m.Samples);
+        // The samples the end trimming cuts are trimmed, not lost.
+        Assert.Equal((0L, 986L), (m.LostSamples, m.TrimmedSamples));
         Assert.True(m.WithheldByReason[WithholdReason.ChecksumFailed] > 0);
     }
 

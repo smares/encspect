@@ -120,6 +120,8 @@ internal sealed class StreamMeasurer
     private long _trimmedLeading;
     private long _trimmedTrailing;
     private long _trimmedInner;
+    // Of the leading trimmed samples, those a range the syntax trims took while nothing was measured yet: they lie inside the coded range, unlike what the start trimming takes.
+    private long _cutBeforeStart;
     private long _pendingInner;
     private readonly List<(long First, long End)> _innerTrims = [];
     private readonly List<(long First, long End, WithholdReason Reason)> _damaged = [];
@@ -996,6 +998,7 @@ internal sealed class StreamMeasurer
         if (keep == 0 && block.Length > 0)
         {
             _trimmedLeading += lead + (_hasStarted ? 0 : cut);
+            _cutBeforeStart += _hasStarted ? 0 : cut;
             _pendingInner += _hasStarted ? cut : 0;
             _trimmedTrailing += trail;
             _received = blockEnd;
@@ -1818,7 +1821,7 @@ internal sealed class StreamMeasurer
             // Blocks came and none was measured: the positions of the stream that no withheld span holds were not decoded, and are lost all the same.
             if (_hasReceived && _hasCodedRange && status is MeasurementStatus.Complete or MeasurementStatus.Incomplete)
             {
-                long missing = Math.Max(0, to - from - withheld.Sum() - _lost);
+                long missing = Math.Max(0, to - from - withheld.Sum() - _lost - _cutBeforeStart);
                 leading = Math.Min(missing, Math.Max(0, _firstReceived - from));
                 trailing = missing - leading + _overflow;
             }
