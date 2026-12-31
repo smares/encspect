@@ -19,8 +19,11 @@ public class FormatTests
     {
         Assert.Equal("139 kbps VBR", Format.Bitrate(138.97, true));
         Assert.Equal("128 kbps CBR", Format.Bitrate(128, false));
+        Assert.Equal("2,365 kbps VBR", Format.Bitrate(2364.6, true));
+        Assert.Equal("0 kbps", Format.Bitrate(0.2, null));
         Assert.Equal("44.1 kHz", Format.SampleRate(44100));
         Assert.Equal("11.025 kHz", Format.SampleRate(11025));
+        Assert.Equal("2,822.4 kHz", Format.SampleRate(2822400));
         Assert.Equal("LAME 3.100 (high)", Format.Encoder("LAME 3.100", Confidence.High));
         Assert.Equal("0x1A, 4 bytes", Format.Location(new Node("x", 0x1A, 4)));
         Assert.Equal("0x1+3, 2 bits", Format.Location(Node.FromBits("x", 1, 3, 5)));
