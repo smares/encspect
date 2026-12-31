@@ -107,7 +107,7 @@ FILL_ZEROS = 20
 
 
 def preroll_unit(inner_config, units, zeros=None):
-    """An access unit whose first element is an audio pre-roll extension element (Table 33): the configuration, crossfade off, the units as (stated length or None, bytes),
+    """An access unit whose first element is an audio pre-roll extension element (Table 71): the configuration, crossfade off, the units as (stated length or None, bytes),
     then a mono channel element of silence."""
     payload = Bits()
     escaped(payload, len(inner_config), 4, 4, 8)

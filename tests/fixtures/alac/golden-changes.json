@@ -1,28 +1,13 @@
 {
  "goldens": [
-  "tests/fixtures/alac/built-channels-missing.measure.json",
-  "tests/fixtures/alac/built-element-invalid-shift.measure.json",
-  "tests/fixtures/alac/built-element-reserved-bits.measure.json",
-  "tests/fixtures/alac/built-element-samples-differ.measure.json",
-  "tests/fixtures/alac/built-element-unknown-cce.measure.json",
-  "tests/fixtures/alac/built-element-unknown-pce.measure.json",
-  "tests/fixtures/alac/built-frame-overrun-header.measure.json",
-  "tests/fixtures/alac/built-frame-overrun-no-audio.measure.json",
-  "tests/fixtures/alac/built-frame-overrun-residuals.measure.json",
-  "tests/fixtures/alac/built-partial-frame-too-long.measure.json",
-  "tests/fixtures/alac/built-residual-run-too-long.measure.json"
+  "tests/fixtures/alac/built-tuning-kb-zero.measure.json"
  ],
  "changed": [
-  {"scope": "measurement", "path": [], "fields": ["reason"], "to": "1 frame was not decoded", "goldens": ["tests/fixtures/alac/built-channels-missing.measure.json"], "reason": "The reason names the frames not decoded alone where the sample counts agree."},
-  {"scope": "measurement", "path": [], "fields": ["reason"], "to": "1 frame was not decoded", "goldens": ["tests/fixtures/alac/built-element-invalid-shift.measure.json"], "reason": "The reason names the frames not decoded alone where the sample counts agree."},
-  {"scope": "measurement", "path": [], "fields": ["reason"], "to": "1 frame was not decoded", "goldens": ["tests/fixtures/alac/built-element-reserved-bits.measure.json"], "reason": "The reason names the frames not decoded alone where the sample counts agree."},
-  {"scope": "measurement", "path": [], "fields": ["reason"], "to": "1 frame was not decoded", "goldens": ["tests/fixtures/alac/built-element-samples-differ.measure.json"], "reason": "The reason names the frames not decoded alone where the sample counts agree."},
-  {"scope": "measurement", "path": [], "fields": ["reason"], "to": "1 frame was not decoded", "goldens": ["tests/fixtures/alac/built-element-unknown-cce.measure.json"], "reason": "The reason names the frames not decoded alone where the sample counts agree."},
-  {"scope": "measurement", "path": [], "fields": ["reason"], "to": "1 frame was not decoded", "goldens": ["tests/fixtures/alac/built-element-unknown-pce.measure.json"], "reason": "The reason names the frames not decoded alone where the sample counts agree."},
-  {"scope": "measurement", "path": [], "fields": ["reason"], "to": "1 frame was not decoded", "goldens": ["tests/fixtures/alac/built-frame-overrun-header.measure.json"], "reason": "The reason names the frames not decoded alone where the sample counts agree."},
-  {"scope": "measurement", "path": [], "fields": ["reason"], "to": "1 frame was not decoded", "goldens": ["tests/fixtures/alac/built-frame-overrun-no-audio.measure.json"], "reason": "The reason names the frames not decoded alone where the sample counts agree."},
-  {"scope": "measurement", "path": [], "fields": ["reason"], "to": "1 frame was not decoded", "goldens": ["tests/fixtures/alac/built-frame-overrun-residuals.measure.json"], "reason": "The reason names the frames not decoded alone where the sample counts agree."},
-  {"scope": "measurement", "path": [], "fields": ["reason"], "to": "1 frame was not decoded", "goldens": ["tests/fixtures/alac/built-partial-frame-too-long.measure.json"], "reason": "The reason names the frames not decoded alone where the sample counts agree."},
-  {"scope": "measurement", "path": [], "fields": ["reason"], "to": "1 frame was not decoded", "goldens": ["tests/fixtures/alac/built-residual-run-too-long.measure.json"], "reason": "The reason names the frames not decoded alone where the sample counts agree."}
+  {"scope": "measurement", "path": [], "fields": ["status"], "to": "notPossible", "goldens": ["tests/fixtures/alac/built-tuning-kb-zero.measure.json"], "reason": "A stream whose frames were all lost or refused has a measurement record, with its lost samples."},
+  {"scope": "measurement", "path": [], "fields": ["lostSamples"], "to": 10000, "goldens": ["tests/fixtures/alac/built-tuning-kb-zero.measure.json"], "reason": "A stream whose frames were all lost or refused has a measurement record, with its lost samples."},
+  {"scope": "measurement", "path": [], "fields": ["channels"], "to": 2, "goldens": ["tests/fixtures/alac/built-tuning-kb-zero.measure.json"], "reason": "A stream whose frames were all lost or refused has a measurement record, with its lost samples."}
+ ],
+ "added": [
+  {"scope": "measurement", "path": [], "key": "reason", "reason": "A stream whose frames were all lost or refused has a measurement record, with its lost samples."}
  ]
 }

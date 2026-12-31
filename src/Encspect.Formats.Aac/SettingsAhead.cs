@@ -13,8 +13,8 @@ internal enum UnitReading
 
 // The look-ahead of DecodeFeed after a loss or a unit that failed its checksum, to the next statement of the settings that only some units state: SBR's header (ISO/IEC 14496-3 4.4.2.8) and, in xHE-AAC, the
 // UsacConfig of an audio pre-roll element (ISO/IEC 23003-3). The units wait here until a statement says whether the settings are still those in force before the damage. A unit that failed
-// starts a wait in HE-AAC only, for the headers of SBR and of parametric stereo, and the units of that wait are in doubt whatever the next header states: an equal one does not
-// show that nothing changed in between.
+// starts a wait in HE-AAC only, for the headers of SBR and of parametric stereo. Where such a header has recurred, the units of that wait are in doubt whatever the next one states,
+// for an equal one does not show that nothing changed in between; one stated once before is compared, and puts the units before it in doubt only where it differs.
 internal sealed class SettingsAhead
 {
     // The most units that wait: files state an xHE-AAC UsacConfig every 10 s (the ezcd-fdk and ezcd-iis test files every 214 units), which is 469 units at 48 kHz and 1,024 samples
@@ -37,16 +37,25 @@ internal sealed class SettingsAhead
     // The elements whose header has been stated again, unchanged, since the last loss.
     private readonly HashSet<int> _restated = [];
 
-    // Whether parametric stereo's header (ISO/IEC 14496-3 8.6.4) has been stated again since the last damage: a unit that failed waits for it too, while after a loss parametric
-    // stereo waits for it by itself (8.6.6.2).
-    private bool _isPsRestated;
+    // The modes of parametric stereo's header (ISO/IEC 14496-3 8.6.5) in force, for a unit that failed: after a loss parametric stereo waits for a header by itself (8.6.6.2).
+    private const int PsModesStart = SbrRecord.Ps + SbrRecord.PsEnableIid;
+    private const int PsModesLength = SbrRecord.PsIccMode + 1 - SbrRecord.PsEnableIid;
+    private int[]? _psModes;
 
-    // How often each of the two headers has been stated, and how long ago. A unit that failed waits for those that have been stated again, and not longer ago than a wait lasts:
-    // where a stream states one once, nothing would ever answer (docs/design/measured-bound.md).
+    // How often each of the two headers has been stated, and how long ago (docs/design/measured-bound.md).
     private Statements _sbrStated;
     private Statements _psStated;
+
+    // The headers a unit that failed waits for: one that has recurred (awaited: the units up to it are in doubt whatever it states) or one stated once (compared: they are only
+    // where it differs). Whether each, SBR's after a loss too, has been stated since the last damage, whether it differed, and how many of the units that wait are in doubt.
     private bool _awaitsSbr;
     private bool _awaitsPs;
+    private bool _comparesSbr;
+    private bool _comparesPs;
+    private bool _isSbrAnswered;
+    private bool _isPsAnswered;
+    private bool _isSbrDiffering;
+    private int _doubted;
 
     // What the units that wait follow: a loss, a unit that failed its checksum, or both.
     private bool _isAfterLoss;
@@ -65,11 +74,18 @@ internal sealed class SettingsAhead
     private bool _isDoubted;
     private int _trusted;
 
-    // The first of the units that wait that is in doubt by what they read as, or null.
-    public int? DoubtedFrom => _isDoubted ? _trusted : null;
+    // Whether units that did not read put some of the units that wait in doubt.
+    public bool IsDoubtedByReading => _isDoubted;
 
-    // The same when no statement is coming: the units that waited for a unit that failed are in doubt then, all of them.
-    public int? DoubtedAtEnd => DoubtedFrom ?? (_isAfterFail ? 0 : null);
+    // The units that wait which are in doubt, where Ask said that there are some.
+    public Range Doubted => _isAfterFail ? .._doubted : Range.All;
+
+    // The same when no statement is coming: after a unit that failed, all of them where a header that recurs, or one that differed, is still waited for.
+    public Range DoubtedAtEnd =>
+        _isDoubted ? _trusted..
+        : !_isAfterFail ? ..0
+        : (_awaitsSbr && !_isSbrAnswered) || (_awaitsPs && !_isPsAnswered) || (_isSbrDiffering && !_isSbrAnswered) ? Range.All
+        : .._doubted;
 
     // The flag of the units in doubt: whether a unit that failed is among what they follow.
     public int DoubtFlag => _isAfterFail ? BlockRecord.BlockFailDoubted : BlockRecord.BlockSettingsDoubted;
@@ -124,11 +140,13 @@ internal sealed class SettingsAhead
     {
         if (config.Usac is null)
         {
-            if (config.IsSbrSignaled && (_sbrStated.IsAnswerable || _psStated.IsAnswerable))
+            if (config.IsSbrSignaled && (_sbrStated.IsRecent || _psStated.IsRecent))
             {
                 IsWaiting = _isAfterFail = true;
-                _awaitsSbr |= _sbrStated.IsAnswerable;
-                _awaitsPs |= _psStated.IsAnswerable;
+                _awaitsSbr |= _sbrStated.IsRecent && _sbrStated.HasRecurred;
+                _awaitsPs |= _psStated.IsRecent && _psStated.HasRecurred;
+                _comparesSbr |= _sbrStated.IsRecent && !_sbrStated.HasRecurred;
+                _comparesPs |= _psStated.IsRecent && !_psStated.HasRecurred;
             }
 
             Forget();
@@ -137,8 +155,16 @@ internal sealed class SettingsAhead
 
     private void Forget()
     {
+        // A header that differed stays seen: the units before this damage are in doubt, whatever the elements not heard from yet state after it.
+        if (_isSbrDiffering && !_isSbrAnswered)
+        {
+            _doubted = _units.Count;
+        }
+
         _restated.Clear();
-        _isPsRestated = false;
+        _isSbrAnswered = false;
+        _isPsAnswered = false;
+        _isSbrDiffering = false;
     }
 
     // What a unit that is about to wait read as.
@@ -201,14 +227,17 @@ internal sealed class SettingsAhead
             _isAfterFail = false;
             _awaitsSbr = false;
             _awaitsPs = false;
+            _comparesSbr = false;
+            _comparesPs = false;
+            _doubted = 0;
         }
 
         return units;
     }
 
-    // Whether the units that waited are in doubt, once the units have told: after a loss true as soon as one states a header other than that in force, false when every SBR element
-    // has stated its header again (each may do so in a unit of its own); after a unit that failed true once the headers it waits for have been stated again, whatever they state
-    // (SBR's by every element, parametric stereo's); null before that.
+    // Whether units that waited are in doubt (Doubted names them), once the units have told: after a loss true as soon as one states a header other than that in force, false when
+    // every SBR element has stated its header again (each may do so in a unit of its own); after a unit that failed once every header waited for has been stated again, SBR's by
+    // every element; null before that.
     public bool? Ask(ReadOnlySpan<int> record)
     {
         if (record.IsEmpty)
@@ -227,20 +256,46 @@ internal sealed class SettingsAhead
             ReadOnlySpan<int> slot = Slot(record, s);
             if (slot[SbrRecord.HasHeader] != 0 && slot[SbrRecord.Valid] == 1 && _headers.TryGetValue(slot[SbrRecord.ChannelSlot], out int[]? header))
             {
-                if (!_isAfterFail && !slot.Slice(SbrRecord.AmpRes, HeaderLength).SequenceEqual(header))
+                if (!slot.Slice(SbrRecord.AmpRes, HeaderLength).SequenceEqual(header))
                 {
-                    return true;
+                    if (!_isAfterFail)
+                    {
+                        return true;
+                    }
+
+                    _isSbrDiffering = true;
                 }
 
                 _restated.Add(slot[SbrRecord.ChannelSlot]);
             }
 
-            _isPsRestated |= StatesPsHeader(slot);
+            if (!_isPsAnswered && StatesPsHeader(slot))
+            {
+                _isPsAnswered = true;
+                // No modes are noted where only a unit that waited has stated them: there is nothing to show that these are the same.
+                if (_awaitsPs || (_comparesPs && (_psModes is null || !slot.Slice(PsModesStart, PsModesLength).SequenceEqual(_psModes))))
+                {
+                    _doubted = _units.Count;
+                }
+            }
         }
 
-        bool isSbrRestated = _restated.Count > 0 && _restated.Count == _headers.Count;
-        bool isAnswered = _isAfterFail ? (!_awaitsSbr || isSbrRestated) && (!_awaitsPs || _isPsRestated) : isSbrRestated;
-        return isAnswered ? _isAfterFail : null;
+        if (!_isSbrAnswered && _restated.Count > 0 && _restated.Count == _headers.Count)
+        {
+            _isSbrAnswered = true;
+            if (_awaitsSbr || _isSbrDiffering)
+            {
+                _doubted = _units.Count;
+            }
+        }
+
+        if (!_isAfterFail)
+        {
+            return _isSbrAnswered ? false : null;
+        }
+
+        bool isAnswered = (_isSbrAnswered || !(_awaitsSbr || _comparesSbr || _isAfterLoss)) && (_isPsAnswered || !(_awaitsPs || _comparesPs));
+        return isAnswered ? _doubted > 0 : null;
     }
 
     // Keeps the headers in force in a unit which is handed over, which its values hold whether it states them or not: low delay SBR's may be stated by the AudioSpecificConfig alone.
@@ -268,6 +323,10 @@ internal sealed class SettingsAhead
             }
 
             slot.Slice(SbrRecord.AmpRes, HeaderLength).CopyTo(header);
+            if (StatesPsHeader(slot) ? stated : _psModes is not null && slot[SbrRecord.HasPs] == 1)
+            {
+                slot.Slice(PsModesStart, PsModesLength).CopyTo(_psModes ??= new int[PsModesLength]);
+            }
         }
     }
 
@@ -283,7 +342,10 @@ internal sealed class SettingsAhead
         private int _times;
         private int _since;
 
-        public readonly bool IsAnswerable => _times >= 2 && _since <= MaxUnits;
+        // Stated, and not longer ago than a wait lasts.
+        public readonly bool IsRecent => _times > 0 && _since <= MaxUnits;
+
+        public readonly bool HasRecurred => _times >= 2;
 
         public void NextUnit() => _since++;
 

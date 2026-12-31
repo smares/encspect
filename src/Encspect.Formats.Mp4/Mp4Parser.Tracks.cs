@@ -30,7 +30,7 @@ public sealed partial class Mp4Parser
     }
 
     // The sample entry's coding as the codec route names it: MPEG-4 audio by its esds box's object
-    // type (ISO/IEC 14496-1 Table 5, ISO/IEC 14496-14 5.6), QuickTime's ".mp3", AC-3 and E-AC-3
+    // type (ISO/IEC 14496-1 Table 5, ISO/IEC 14496-14 6.7), QuickTime's ".mp3", AC-3 and E-AC-3
     // (ETSI TS 102 366 F.3, F.5), and DTS (ETSI TS 102 114 E.2.2.1, and object type 0xA9, which MediaInfo's
     // object type table (File_Mpeg4_Descriptors.cpp) gives for DTS). ALAC is read when the entry has its alac box, which holds the magic cookie that reading a frame needs.
     // A protected entry is read as the original format its sinf box names.
@@ -584,7 +584,7 @@ public sealed partial class Mp4Parser
 
     // The software behind the AAC track, from the way it lays out the file. Every AAC file afconvert encoded on macOS 15.7
     // (59 files on each of arm64 and x86-64: AAC-LC including 5.1, HE-AAC, HE-AAC v2, AAC-LD and AAC-ELD, in M4A, M4B, MP4, 3GP and 3GP2)
-    // has a DecoderConfigDescriptor whose stream type byte is 0x14, the reserved bit that ISO/IEC 14496-1 7.2.6.6
+    // has a DecoderConfigDescriptor whose stream type byte is 0x14, the reserved bit that ISO/IEC 14496-1 6.2.6.6
     // sets to 1 written as 0; all 85 esds boxes of the 86 other fixtures (ffmpeg, fdkaac, FAAC, MP4Box, hand-built) write 0x15. The M4A and M4B
     // files also carry an sbtd box in the sample entry, and all of them a free box that pads the audio data to a
     // 4,096-byte boundary (afconvert's --no-filler changed nothing in these files). The writer also gives the padding to
@@ -627,7 +627,7 @@ public sealed partial class Mp4Parser
     }
 
     // What the file says about the bitrate: Apple's encoder records its mode in Encoding Params, and
-    // ISO/IEC 14496-1 7.2.6.6.2 sets avgBitrate to 0 for a variable bitrate; another avgBitrate states no mode.
+    // ISO/IEC 14496-1 6.2.6.6.2 sets avgBitrate to 0 for a variable bitrate; another avgBitrate states no mode.
     private static bool? IsVbr(State state, SampleEntry entry, bool first)
     {
         if (first && state.EncodingParams is { Mode: { } mode })

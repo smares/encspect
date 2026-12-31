@@ -2,7 +2,7 @@
 id: usac-bass-postfilter
 title: The bass postfilter (USAC)
 related: usac-lpd-core, usac-acelp
-references: ISO/IEC 23003-3 5.4 (bpf_control_info), 7.17; libxaac decoder/ixheaacd_lpd.c (ixheaacd_bass_post_filter)
+references: ISO/IEC 23003-3 5.3.2 (bpf_control_info), 7.17; libxaac decoder/ixheaacd_lpd.c (ixheaacd_bass_post_filter)
 ---
 
 **The problem.** Coding noise between the harmonics of a low, voiced sound is audible as roughness, and in a speech codec it falls where the signal has little energy to hide it.

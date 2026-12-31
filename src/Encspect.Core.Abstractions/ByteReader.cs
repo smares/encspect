@@ -93,6 +93,37 @@ public sealed class ByteReader
         return buffer.SequenceEqual(expected);
     }
 
+    // Where the run of zero bytes from start ends, at most at end and at the reader's end: a short read first, as most runs are short, then blocks of 64 KiB, each searched
+    // by vectors, so that a file of gigabytes of zeros is not walked byte by byte. Moves the position.
+    public long ZeroRunEnd(long start, long end)
+    {
+        end = Math.Min(end, End);
+        if (start < Start || start >= end)
+        {
+            return start;
+        }
+
+        Span<byte> buffer = stackalloc byte[64];
+        byte[]? block = null;
+        long position = start;
+        while (position < end)
+        {
+            Span<byte> read = buffer[..(int)Math.Min(buffer.Length, end - position)];
+            Position = position;
+            Read(read);
+            int found = read.IndexOfAnyExcept((byte)0);
+            if (found >= 0)
+            {
+                return position + found;
+            }
+
+            position += read.Length;
+            buffer = block ??= new byte[1 << 16];
+        }
+
+        return end;
+    }
+
     public byte ReadByte()
     {
         _monitor.CancellationToken.ThrowIfCancellationRequested();

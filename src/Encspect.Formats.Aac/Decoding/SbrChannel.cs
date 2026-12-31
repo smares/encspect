@@ -612,7 +612,7 @@ internal sealed class SbrChannel
         }
     }
 
-    // bs_sbr_preprocessing (ISO/IEC 23003-3 7.5.5.2; ixheaacd_pre_processing): a gain per low band QMF band that levels the low band's spectral envelope, from a third degree polynomial fitted to its
+    // bs_sbr_preprocessing (ISO/IEC 23003-3 7.5.2.2; ixheaacd_pre_processing): a gain per low band QMF band that levels the low band's spectral envelope, from a third degree polynomial fitted to its
     // level in decibels over the frame's time slots.
     [MethodImpl(MethodImplOptions.AggressiveOptimization)]
     private void PreProcessing(int bands, int start, int end, Span<float> gain)
@@ -739,7 +739,7 @@ internal sealed class SbrChannel
 
     private static readonly float[] InterTesGamma = [0.0f, 1.0f, 2.0f, 4.0f];
 
-    // Inter-TES (ISO/IEC 23003-3 7.5.6; ixheaacd_apply_inter_tes): the high band's gain over the envelope's time slots follows the low band's temporal envelope, with the strength gamma of
+    // Inter-TES (ISO/IEC 23003-3 7.6; ixheaacd_apply_inter_tes): the high band's gain over the envelope's time slots follows the low band's temporal envelope, with the strength gamma of
     // bs_inter_temp_shape_mode, and the high band's energy over the envelope stays what it was.
     [MethodImpl(MethodImplOptions.AggressiveOptimization)]
     private void InterTes(int first, int count, int kx, int bands, int mode)

@@ -633,7 +633,7 @@ USAC_UNIT_PAD = 4
 
 
 def decoder_specific_info(stsd):
-    """The DecoderSpecificInfo of the sample entry's esds box, by walking its descriptors (ISO/IEC 14496-1 7.2.6): a tag byte, a length of seven bits a byte, then the body. A search for
+    """The DecoderSpecificInfo of the sample entry's esds box, by walking its descriptors (ISO/IEC 14496-1 6.2.6): a tag byte, a length of seven bits a byte, then the body. A search for
     the tag bytes would stop at a bit rate of the DecoderConfigDescriptor that holds them."""
     at = stsd.index(b"esds") + 8
     for tag, fixed in ((3, 3), (4, 13), (5, 0)):

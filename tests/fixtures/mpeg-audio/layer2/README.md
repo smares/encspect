@@ -236,7 +236,7 @@ Back to the [index of the folders](../../README.md).
   - Multichannel at 48000 Hz whose header uses the reserved center value 2 in every frame, with valid multichannel CRCs: read as no center, so 2/2, and reported.
   - Alongside: [manifest](mc-center-reserved.expected.json), [report](mc-center-reserved.report.json), [decode golden](mc-center-reserved.decode.json).
 - [`mc-center-reserved-second-stereo.mp2`](mc-center-reserved-second-stereo.mp2): MPEG audio Layer II; origin not recorded.
-  - Multichannel at 48000 Hz whose header uses the reserved center value 2 with a second stereo programme and dyn_second_stereo set in some subband groups: read as no center, so 2/0 + 2/0, and the second programme's right channel copies its left where the bit is set. The multichannel CRCs hold.
+  - Multichannel at 48000 Hz whose header uses the reserved center value 2 with a second stereo program and dyn_second_stereo set in some subband groups: read as no center, so 2/0 + 2/0, and the second program's right channel copies its left where the bit is set. The multichannel CRCs hold.
   - Alongside: [manifest](mc-center-reserved-second-stereo.expected.json), [report](mc-center-reserved-second-stereo.report.json), [decode golden](mc-center-reserved-second-stereo.decode.json).
 - [`mc-chance-crc.mp2`](mc-chance-crc.mp2): MPEG audio Layer II; origin not recorded.
   - MPEG-1 Layer II at 48000 Hz and 384 kbps whose ancillary data reads as a multichannel extension in all 20 frames, but whose multichannel CRC holds in only two, as random data passes it about once in 65,536 frames: two passes among 20 frames are chance, so no multichannel extension is reported and the stream is its stereo base.
@@ -263,10 +263,10 @@ Back to the [index of the folders](../../README.md).
   - MPEG-1 Layer II at 48000 Hz and 384 kbps carrying 3/2 with phantom center coding: the center channel has no allocation above subband 11.
   - Alongside: [manifest](mc-phantom-center.expected.json), [report](mc-phantom-center.report.json), [decode golden](mc-phantom-center.decode.json).
 - [`mc-second-stereo.mp2`](mc-second-stereo.mp2): MPEG audio Layer II; origin not recorded.
-  - MPEG-1 Layer II at 48000 Hz and 384 kbps carrying 3/0 + 2/0: a center channel and a second stereo programme.
+  - MPEG-1 Layer II at 48000 Hz and 384 kbps carrying 3/0 + 2/0: a center channel and a second stereo program.
   - Alongside: [manifest](mc-second-stereo.expected.json), [report](mc-second-stereo.report.json), [decode golden](mc-second-stereo.decode.json).
 - [`mc-second-stereo-crosstalk.mp2`](mc-second-stereo-crosstalk.mp2): MPEG audio Layer II; origin not recorded.
-  - MPEG-1 Layer II at 48000 Hz and 384 kbps carrying 3/0 + 2/0 with dynamic crosstalk: dyn_cross_mode 0 and 1 in the subband groups and dyn_second_stereo set in some, where the second programme's right channel copies its left.
+  - MPEG-1 Layer II at 48000 Hz and 384 kbps carrying 3/0 + 2/0 with dynamic crosstalk: dyn_cross_mode 0 and 1 in the subband groups and dyn_second_stereo set in some, where the second program's right channel copies its left.
   - Alongside: [manifest](mc-second-stereo-crosstalk.expected.json), [report](mc-second-stereo-crosstalk.report.json), [decode golden](mc-second-stereo-crosstalk.decode.json).
 - [`mc-too-long.mp2`](mc-too-long.mp2): MPEG audio Layer II; origin not recorded.
   - MPEG-1 Layer II at 48000 Hz and 128 kbps carrying 3/2 + LFE whose first four frames hold their multichannel side information with a valid CRC, and whose last two frames announce no extension bitstream, with audio data that leaves no room for it: their multichannel side information is longer than the frame.

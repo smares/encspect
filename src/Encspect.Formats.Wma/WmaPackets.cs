@@ -808,15 +808,15 @@ internal sealed class WmaPacketReader
             int left = end - position;
             int declared = left > p.CountWidth ? (int)bits.Peek(p.CountWidth) : 0;
             DroppedFrames++;
-            Feed?.Lost(1);
             if (_isLossless)
             {
                 // A Lossless frame counts its length less its end trim, which the frame states.
                 FrameOutcome probe = _probe.Read(bits, position, declared > 0 && declared <= left ? position + declared : end, declared, _trace);
-                Samples += Math.Max(0, p.FrameLength - probe.TrimEnd);
+                LoseLossless(probe.TrimEnd);
             }
             else
             {
+                Feed?.Lost(1);
                 Samples += p.FrameLength;
             }
 
@@ -1374,8 +1374,16 @@ internal sealed class WmaPacketReader
         {
             FrameOutcome result = _probe.Read(joined, position, total, 0, _trace);
             DroppedFrames++;
-            Feed?.Lost(1);
-            Samples += _isLossless ? Math.Max(0, p.FrameLength - result.TrimEnd) : p.FrameLength;
+            if (_isLossless)
+            {
+                LoseLossless(result.TrimEnd);
+            }
+            else
+            {
+                Feed?.Lost(1);
+                Samples += p.FrameLength;
+            }
+
             position += Math.Max(result.Bits, 1);
             if (!result.IsValid || (!result.Trailer && !(isFirst && _isLossless)))
             {
@@ -1558,6 +1566,23 @@ internal sealed class WmaPacketReader
         }
     }
 
+    // A lost Lossless frame counts its length less its end trim, and the trim counts with those of the frames that were read.
+    private void LoseLossless(int endTrim)
+    {
+        Samples += Math.Max(0, _p.FrameLength - endTrim);
+        CountTrim(endTrim);
+        Feed?.Lost(1, endTrim: endTrim);
+    }
+
+    private void CountTrim(int endTrim)
+    {
+        if (endTrim != 0)
+        {
+            TrimmedFrames++;
+            TrimmedSamples += Math.Min(endTrim, _p.FrameLength);
+        }
+    }
+
     // The samples a decoder outputs for a Lossless frame.
     private long OutputOf(in FrameOutcome result)
     {
@@ -1684,7 +1709,8 @@ internal sealed class WmaPacketReader
             if (_isLossless && _isDeclaredStart)
             {
                 DeclaredInvalidFrames++;
-                Feed?.Lost(1);
+                CountTrim(result.TrimEnd);
+                Feed?.Lost(1, endTrim: result.TrimEnd);
             }
 
             return;
@@ -1710,10 +1736,14 @@ internal sealed class WmaPacketReader
         SmallestBits = Math.Min(SmallestBits, result.Bits);
         LargestBits = Math.Max(LargestBits, result.Bits);
         Distribution.Add(RateOf(result.Bits, p));
-        if (result.TrimStart != 0 || result.TrimEnd != 0)
+        if (_isLossless)
+        {
+            CountTrim(result.TrimEnd);
+        }
+        else if (result.TrimStart != 0 || result.TrimEnd != 0)
         {
             TrimmedFrames++;
-            TrimmedSamples += _isLossless ? result.TrimEnd : result.TrimStart + (long)result.TrimEnd;
+            TrimmedSamples += result.TrimStart + (long)result.TrimEnd;
         }
 
         if (result.HasPostprocessing)

@@ -1,40 +1,11 @@
 {
  "goldens": [
-  "tests/fixtures/asf/derived-windows-wma10pro-32k-cut-end.report.json",
-  "tests/fixtures/asf/derived-windows-wma10pro-32k-object-lost.report.json",
-  "tests/fixtures/asf/derived-windows-wma92lossless-stereo-44k-16-damaged.decode.json",
-  "tests/fixtures/asf/derived-windows-wma92lossless-stereo-44k-16-frame-damaged.decode.json",
-  "tests/fixtures/asf/derived-windows-wma92lossless-stereo-44k-16-header-damaged.decode.json",
-  "tests/fixtures/asf/derived-windows-wma92lossless-stereo-44k-16-object-lost.decode.json",
-  "tests/fixtures/asf/derived-windows-wma92lossless-stereo-44k-16-object-short.decode.json",
-  "tests/fixtures/asf/derived-windows-wma92lossless-stereo-44k-16-objects-lost-16.decode.json",
-  "tests/fixtures/asf/derived-windows-wma92lossless-stereo-44k-16-sequence-late.decode.json",
-  "tests/fixtures/asf/derived-windows-wma92lossless-stereo-44k-16-two-damages.decode.json",
-  "tests/fixtures/asf/external-windows-wma10pro-cbr-32k-iclicks.report.json",
-  "tests/fixtures/asf/external-windows-wma10pro-cbr-32k-mbands.report.json",
-  "tests/fixtures/asf/external-windows-wma10pro-cbr-32k-sangle.report.json",
-  "tests/fixtures/asf/external-windows-wma10pro-cbr-32k-vdrums.report.json",
-  "tests/fixtures/asf/external-windows-wma92lossless-5.1-48k-24.decode.json",
-  "tests/fixtures/asf/external-windows-wma92lossless-stereo-44k-16-complexity100.decode.json",
-  "tests/fixtures/asf/external-windows-wma92lossless-stereo-44k-16-complexity50.decode.json",
-  "tests/fixtures/asf/external-windows-wma92lossless-stereo-44k-16-latency-dec50.decode.json",
-  "tests/fixtures/asf/external-windows-wma92lossless-stereo-44k-16-latency-enc100.decode.json",
-  "tests/fixtures/asf/external-windows-wma92lossless-stereo-44k-16-no-drc.decode.json",
-  "tests/fixtures/asf/external-windows-wma92lossless-stereo-44k-16.decode.json",
-  "tests/fixtures/asf/external-windows-wma92lossless-stereo-44k-24.decode.json"
+  "tests/fixtures/asf/derived-windows-wma92-stereo-44k-128-object-cut.decode.json",
+  "tests/fixtures/asf/fragments-in-two-streams.decode.json",
+  "tests/fixtures/asf/writer-stamp-last.decode.json",
+  "tests/fixtures/asf/writer-stamp-not-last.decode.json"
  ],
  "changed": [
-  {"scope": "decode", "fields": ["gaps", "lostSamples"], "reason": "WMA: the end trim of a Lossless stream is trimmed, not lost, and a frame dropped by a count of 0 is lost."},
-  {"path": ["ASF", "Data Object", "Windows Media Audio Professional", "Statistics", "Coded Samples"], "fields": ["value"], "goldens": ["tests/fixtures/asf/derived-windows-wma10pro-32k-cut-end.report.json"], "reason": "The unfinished frame at the end of the last packet is found, and its samples are lost."},
-  {"scope": "stream", "fields": ["lostSamples"], "goldens": ["tests/fixtures/asf/derived-windows-wma10pro-32k-cut-end.report.json"], "reason": "The unfinished frame at the end of the last packet is found, and its samples are lost."},
-  {"scope": "finding", "code": "wma.frame-unfinished", "fields": ["message"], "goldens": ["tests/fixtures/asf/derived-windows-wma10pro-32k-object-lost.report.json", "tests/fixtures/asf/external-windows-wma10pro-cbr-32k-iclicks.report.json", "tests/fixtures/asf/external-windows-wma10pro-cbr-32k-mbands.report.json", "tests/fixtures/asf/external-windows-wma10pro-cbr-32k-sangle.report.json", "tests/fixtures/asf/external-windows-wma10pro-cbr-32k-vdrums.report.json"], "reason": "The message holds for a frame whose length its prefix announces."}
- ],
- "added": [
-  {"scope": "node", "parent": ["ASF", "Data Object", "Windows Media Audio Professional", "Packets", "Packet"], "name": "Unfinished Frame", "goldens": ["tests/fixtures/asf/derived-windows-wma10pro-32k-cut-end.report.json"]},
-  {"scope": "node", "parent": ["ASF", "Data Object", "Windows Media Audio Professional", "Statistics"], "name": "Lost Samples", "goldens": ["tests/fixtures/asf/derived-windows-wma10pro-32k-cut-end.report.json"]},
-  {"scope": "finding", "code": "wma.frame-unfinished", "goldens": ["tests/fixtures/asf/derived-windows-wma10pro-32k-cut-end.report.json"]}
- ],
- "removed": [
-  {"parent": ["ASF", "Data Object", "Windows Media Audio Professional", "Packets", "Packet"], "name": "Padding", "goldens": ["tests/fixtures/asf/derived-windows-wma10pro-32k-cut-end.report.json"]}
+  {"scope": "decode", "fields": ["gaps", "lostSamples"], "reason": "WMA: frames lost at the end of the file count as lost, not trimmed; a stream whose frames were all lost or refused has a measurement record, with its lost samples."}
  ]
 }

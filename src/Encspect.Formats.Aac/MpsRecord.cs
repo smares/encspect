@@ -1,6 +1,6 @@
 namespace Encspect.Formats.Aac;
 
-// The values of one MPEG Surround 2-1-2 frame (Mps212Data, ISO/IEC 23003-3 Table 41), stored for the decoder in one slot of the block's record (BlockRecord, KindMps) after the SBR slots.
+// The values of one MPEG Surround 2-1-2 frame (Mps212Data, ISO/IEC 23003-3 Table 56), stored for the decoder in one slot of the block's record (BlockRecord, KindMps) after the SBR slots.
 // The walk stores what the syntax codes, in the form libxaac's parser hands to its frame decoding (ixheaacd_mps_frame_parsing): the decoder adds up the differences against the frame
 // before and maps the bands (ixheaacd_mps_frame_decode), so the slot holds no state of the stream.
 //

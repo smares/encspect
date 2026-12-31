@@ -1,3 +1,4 @@
+using System.Globalization;
 using Encspect.Core;
 
 namespace Encspect.Formats.Mp4;
@@ -181,8 +182,8 @@ public sealed partial class Mp4Parser
         _ => FormatName(format) is "other" ? format : FormatName(format),
     };
 
-    // ISO/IEC 14496-14 5.6 (esds) with ISO/IEC 14496-1 7.2.6.5 (ES_Descriptor), 7.2.6.6
-    // (DecoderConfigDescriptor) and 7.2.6.7 (DecoderSpecificInfo). A descriptor's size takes one to
+    // ISO/IEC 14496-14 6.7 (esds) with ISO/IEC 14496-1 6.2.6.5 (ES_Descriptor), 6.2.6.6
+    // (DecoderConfigDescriptor) and 6.2.6.7 (DecoderSpecificInfo). A descriptor's size takes one to
     // four bytes, seven bits each, the top bit set on all but the last.
     private static void ElementaryStreamDescriptor(State state, Node node, BoxFields f)
     {
@@ -791,7 +792,7 @@ public sealed partial class Mp4Parser
                 continue;
             }
 
-            var entry = new Node("Entry", at, 8, $"{Counts.Of(samples, "sample", "samples")} in group {Counts.Number(index)}") { Description = Explain.SampleToGroupEntry };
+            var entry = new Node("Entry", at, 8, $"{Counts.Of(samples, "sample", "samples")} in group {index.ToString(CultureInfo.InvariantCulture)}") { Description = Explain.SampleToGroupEntry };
             entry.Add(new Node("Sample Count", at, 4, NodeValue.Count(samples)) { Description = Explain.GroupSampleCount });
             entry.Add(new Node("Group Description Index", at + 4, 4, NodeValue.Integer(index)) { Description = Explain.GroupDescriptionIndex });
             node.Add(entry);

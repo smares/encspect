@@ -168,7 +168,7 @@ What the file states is listed in the stream's Stated block ([cli.md](../cli.md#
 - RANGE and a Rev2 auxiliary data chunk of a core component inside an extension substream asset: the walk over the subframes and the search for the chunk are the core stream's only, so the component's DYNF shows as a field but neither "DRC Gain" nor "Frames with Dynamic Range Coefficients" counts it.
 - The dynamic range coefficients (RANGE, 5.5.1) are read and not applied to the decoder's output: the specification lets a decoder ignore them, and the samples are the ones the coding states.
 - The channel arrangements 10 to 15 and the user defined ones are not decoded: the report says so once (`decode.not-possible`) and the walk and the statistics read them all the same.
-- The core's optional information (time stamp, auxiliary data) beyond its flags and the Rev2 auxiliary data chunk (planned: entropy pass, as DTS coding statistics).
+- The core's optional information (time stamp, auxiliary data) beyond its flags and the Rev2 auxiliary data chunk (queued for 0.7: DTS coding statistics by an entropy pass, [plan.md](../plan.md#07-gaps-in-the-formats-already-read), "Coding figures and fields left from 0.6").
 - DTS-HD files (`.dtshd`) are read by their own parser, see [dtshd.md](dtshd.md).
 
 ## Articles

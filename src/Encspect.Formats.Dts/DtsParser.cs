@@ -43,7 +43,7 @@ public sealed class DtsParser : IFormatParser
     {
         ByteReader reader = context.Reader;
         var cache = new BlockCache(reader);
-        long start = ZeroRunEnd(cache, reader.Start, reader.End);
+        long start = cache.ZeroRunEnd(reader.Start, reader.End);
         long found = FindChain(cache, start, Math.Min(reader.End, start + SniffLimit), reader.End, new CrcBudget());
         if (found < 0)
         {
@@ -59,7 +59,7 @@ public sealed class DtsParser : IFormatParser
     internal static bool StartsWithChain(ByteReader reader)
     {
         var cache = new BlockCache(reader);
-        long start = ZeroRunEnd(cache, reader.Start, Math.Min(reader.End, reader.Start + SniffLimit));
+        long start = cache.ZeroRunEnd(reader.Start, Math.Min(reader.End, reader.Start + SniffLimit));
         return start < reader.End && FindChain(cache, start, start + 1, reader.End, new CrcBudget()) == start;
     }
 
@@ -272,16 +272,5 @@ public sealed class DtsParser : IFormatParser
         }
 
         return -1;
-    }
-
-    private static long ZeroRunEnd(BlockCache cache, long start, long end)
-    {
-        long position = start;
-        while (position < end && cache.ByteAt(position) == 0)
-        {
-            position++;
-        }
-
-        return position;
     }
 }

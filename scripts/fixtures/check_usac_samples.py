@@ -87,7 +87,7 @@ def usac_layout(config):
     if bits.read(4) == 15:
         bits.read(24)
     bits.read(4)
-    # UsacConfig (Table 13).
+    # UsacConfig (Table 7).
     if bits.read(5) == 31:
         bits.read(24)
     sbr_ratio = {0: 0, 1: 0, 2: 2, 3: 3, 4: 1}[bits.read(3)]

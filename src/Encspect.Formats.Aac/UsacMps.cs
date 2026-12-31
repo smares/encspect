@@ -1,6 +1,6 @@
 namespace Encspect.Formats.Aac;
 
-// The MPEG Surround 2-1-2 frame of a channel pair element of USAC (Mps212Data, ISO/IEC 23003-3 Table 41; libxaac ixheaacd_mps_frame_parsing, Apache License 2.0) and, in its low-delay mode, of
+// The MPEG Surround 2-1-2 frame of a channel pair element of USAC (Mps212Data, ISO/IEC 23003-3 Table 56; libxaac ixheaacd_mps_frame_parsing, Apache License 2.0) and, in its low-delay mode, of
 // ER AAC ELD (LDSpatialFrame, ISO/IEC 23003-2 Annex B; libxaac ixheaacd_ld_mps_frame_parsing): the number of parameter
 // sets and their time slots, then the entropy-coded level differences (CLD), correlations (ICC) and, with phase coding, phase differences (IPD) of each set, the smoothing data and the
 // temporal shaping data. The walk decodes the codewords, which it needs to find where the data ends (the sign bits and escapes depend on the values), and stores what it decodes in

@@ -133,7 +133,7 @@ public sealed partial class MpegAudioParser
         for (int i = start - 1; i >= 0 && state.Build.Frames[i].IsGap; i--)
         {
             Entry gap = state.Build.Frames[i];
-            bytes += ZeroRunEnd(state.Blocks, gap.Offset, gap.Offset + gap.Length) == gap.Offset + gap.Length ? 0 : gap.Length;
+            bytes += state.Blocks.ZeroRunEnd(gap.Offset, gap.Offset + gap.Length) == gap.Offset + gap.Length ? 0 : gap.Length;
         }
 
         return bytes;

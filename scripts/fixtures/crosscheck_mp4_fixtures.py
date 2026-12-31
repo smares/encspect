@@ -784,7 +784,7 @@ def sbr_signaling(report, stream_node, codec):
 def mediainfo_aac_mode(report, node, track_box):
     """The bitrate mode MediaInfo gives an AAC stream, which follows frame sizes more than the
     encoder's declaration that the analyzer reports (ADTS buffer fullness 0x7FF, ADIF's
-    bitstream_type, esds avgBitrate 0 by ISO/IEC 14496-1 7.2.6.6.2):
+    bitstream_type, esds avgBitrate 0 by ISO/IEC 14496-1 6.2.6.6.2):
 
     - ADIF: bitstream_type (File_Aac_Main.cpp, adif_header).
     - ADTS: VBR where the largest frame exceeds the smallest by more than 2 %, and none otherwise

@@ -2,7 +2,7 @@
 id: audio-specific-config
 title: The AudioSpecificConfig
 related: aac-object-types, sbr, adts, mp4-sample-tables
-references: ISO/IEC 14496-3 1.6.2.1, 4.4.1, 4.4.1.1; ISO/IEC 14496-1 7.2.6.7; ISO/IEC 14496-14 5.6
+references: ISO/IEC 14496-3 1.6.2.1, 4.4.1, 4.4.1.1; ISO/IEC 14496-1 6.2.6.7; ISO/IEC 14496-14 6.7
 ---
 
 **The problem.** AAC access units do not say how they are coded. A decoder has to know the object type, the sample rate and the channels before it reads the first one.

@@ -3,7 +3,7 @@ using Encspect.Formats.Aac;
 
 namespace Encspect.Tests.Formats.Aac;
 
-// The walk's reading of the MPEG Surround 2-1-2 frame (UsacMps.Read) and the values it stores in the record (MpsRecord): frames written here from the syntax of ISO/IEC 23003-3 Table 41 with the
+// The walk's reading of the MPEG Surround 2-1-2 frame (UsacMps.Read) and the values it stores in the record (MpsRecord): frames written here from the syntax of ISO/IEC 23003-3 Table 56 with the
 // codewords of the trees, so that each coding of the values (PCM, differences across frequency and time, one and two dimensions, pairs, signs and swaps) is read back as it was written.
 // The conformance streams the walk is held to are in scripts/fixtures/usac_conformance.py; the stored values equal libxaac's, which a traced build prints, in all 23 of its MPEG Surround streams.
 public class UsacMpsTests
