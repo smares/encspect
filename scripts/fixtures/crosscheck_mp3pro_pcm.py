@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Compares the PCM of Encspect's mp3PRO decoder with that of mpg123 with dBpoweramp's mp3PRO patch (a black box, mp3pro_mpg123_tool.py), on every
-committed mp3PRO fixture (docs/development.md, "mp3PRO decoding"; docs/plan.md, "A black-box cross-check of mp3PRO decoding").
+committed mp3PRO fixture (docs/development.md, "mp3PRO decoding").
 
     python3 scripts/fixtures/crosscheck_mp3pro_pcm.py [--pcmdump CMD] [--work DIR]
 
