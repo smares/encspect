@@ -515,7 +515,8 @@ public sealed partial class GraphView
         ReadOnlySpan<byte> rgb = MagmaRamp.Rgb;
         var stops = new GradientStops();
         const int Stops = 17;
-        for (int i = 0; i < Stops; i++)
+        // From the ramp's top down, since the renderer needs the stops with rising offsets.
+        for (int i = Stops - 1; i >= 0; i--)
         {
             int entry = i * (MagmaRamp.Entries - 1) / (Stops - 1);
             stops.Add(new GradientStop(Color.FromRgb(rgb[entry * 3], rgb[(entry * 3) + 1], rgb[(entry * 3) + 2]), 1 - ((double)i / (Stops - 1))));

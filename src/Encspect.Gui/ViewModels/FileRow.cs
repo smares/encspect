@@ -127,11 +127,11 @@ public sealed class FileRow : ObservableObject
     public int? Infos => _summary?.Summary.Infos;
 
     // Zero shows as nothing, so the counts that matter stand out.
-    public string? ErrorsText => Errors is > 0 and var count ? count.ToString(System.Globalization.CultureInfo.InvariantCulture) : null;
+    public string? ErrorsText => Errors is > 0 and var count ? Counts.Number(count) : null;
 
-    public string? WarningsText => Warnings is > 0 and var count ? count.ToString(System.Globalization.CultureInfo.InvariantCulture) : null;
+    public string? WarningsText => Warnings is > 0 and var count ? Counts.Number(count) : null;
 
-    public string? InfosText => Infos is > 0 and var count ? count.ToString(System.Globalization.CultureInfo.InvariantCulture) : null;
+    public string? InfosText => Infos is > 0 and var count ? Counts.Number(count) : null;
 
     // The findings column sorts by errors, then warnings, then infos, so the worst files come
     // first when it sorts descending.

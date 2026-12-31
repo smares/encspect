@@ -786,6 +786,23 @@ public class AudioPanelTests
         window.Close();
     }
 
+    // The color bar runs through the ramp, its top color at 0 dB and its bottom one at -160 dB.
+    [AvaloniaFact]
+    public void The_color_bar_beside_the_spectrogram_shows_the_ramp()
+    {
+        (Window window, GraphView view) = ShowGrid(2, (_, _) => 0);
+        Rect plot = view.AudioPlotArea()!.Value;
+        double x = plot.Right + 17; // the middle of the bar, which begins 12 px from the plot and is 10 px wide
+        foreach (int decibels in new[] { -4, -40, -80, -120, -156 })
+        {
+            Color expected = GraphView.RampColor((byte)(decibels + MeasurementLimits.GridOffset));
+            Color drawn = PixelOf(window, view, new Point(x, plot.Top + (-decibels / 160.0 * plot.Height)));
+            Assert.InRange(Math.Abs(expected.R - drawn.R) + Math.Abs(expected.G - drawn.G) + Math.Abs(expected.B - drawn.B), 0, 30);
+        }
+
+        window.Close();
+    }
+
     [AvaloniaFact]
     public void A_spectrogram_with_few_columns_draws_blocks_not_a_fade()
     {
