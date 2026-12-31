@@ -660,6 +660,7 @@ internal sealed class WmaPacketReader
             DropSaved();
             if (DroppedFrames > before)
             {
+                Losses++;
                 _reader.Lose();
                 _findings.Add(Severity.Warning, "wma.frame-dropped", () => PacketNode(packet), n =>
                     n == 1

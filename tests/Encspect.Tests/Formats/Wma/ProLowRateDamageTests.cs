@@ -61,7 +61,9 @@ public class ProLowRateDamageTests
     {
         WmaStream stream = WmaStream.LoadPro($"asf/external-windows-wma10pro-cbr-32k-{name}.wma");
         // Packed anew with nothing dropped: without the start of a frame that ends the file, so it writes that far.
-        (Dictionary<long, (float L, float R)> whole, _) = Decode(stream.WithFrameDroppedByACountOfZero(-1)!.ToAsf());
+        byte[] repacked = stream.WithFrameDroppedByACountOfZero(-1)!.ToAsf();
+        (Dictionary<long, (float L, float R)> whole, _) = Decode(repacked);
+        long samples = Samples(repacked);
         int tried = 0;
         for (int lost = 1; lost < 60; lost++)
         {
@@ -73,6 +75,8 @@ public class ProLowRateDamageTests
             tried++;
             byte[] file = damaged.ToAsf();
             Assert.Contains(Analyzer.CreateDefault().Analyze("damaged.wma", new MemoryStream(file)).Findings, f => f.Code == "wma.frame-dropped");
+            // The positions of the dropped frame are lost ones, so the stream is as long as before.
+            Assert.Equal(samples, Samples(file));
             Check(whole, file, $"frame {lost} dropped");
         }
 
@@ -91,7 +95,10 @@ public class ProLowRateDamageTests
 
         Assert.Contains(report.Findings, f => f.Code == "wma.frame-dropped");
         Assert.Equal(2048, Assert.Single(report.Streams).LostSamples);
+        Assert.Equal(Samples(stream.WithFrameDroppedByACountOfZero(-1)!.ToAsf()), report.Streams[0].Samples);
     }
+
+    private static long Samples(byte[] file) => Assert.Single(Analyzer.CreateDefault().Analyze("whole.wma", new MemoryStream(file)).Streams).Samples;
 
     private static void Check(Dictionary<long, (float L, float R)> whole, byte[] data, string what)
     {
