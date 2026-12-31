@@ -56,7 +56,7 @@ public static class Format
 
     public static string Bitrate(double kbps, bool? isVbr)
     {
-        string text = Math.Round(kbps).ToString("0", Invariant) + " kbps";
+        string text = Math.Round(kbps).ToString("#,0", Invariant) + " kbps";
         return isVbr switch
         {
             true => text + " VBR",
@@ -65,7 +65,7 @@ public static class Format
         };
     }
 
-    public static string SampleRate(int hertz) => (hertz / 1000.0).ToString("0.###", Invariant) + " kHz";
+    public static string SampleRate(int hertz) => (hertz / 1000.0).ToString("#,0.###", Invariant) + " kHz";
 
     public static string Encoder(string encoder, Confidence? confidence) =>
         confidence is { } level ? $"{encoder} ({level.ToString().ToLowerInvariant()})" : encoder;
