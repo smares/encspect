@@ -433,7 +433,7 @@ A channel that codes no line in a subframe without a channel transform takes no 
 4. **Resolution,** 2 bits, once per subframe, after the first band that is not noise.
 5. **Exponent,** with its flag and not for copies with noise: 0 for 0.5, 10 for 1, 11 for 2. Without it 1.
 6. **Sign,** 1 bit with its flag; 1 inverts the band.
-7. **Vector:** 6 bits for noise. For a copy, with R = start - width + 1 possible places: 0 bits where R is at most 1, otherwise min(6, ceil(log2 R)). With R up to 64 a vector of R or more seems to make Microsoft's decoder refuse the stream (seen in one crafted file).
+7. **Vector:** 6 bits for noise. For a copy, with R = start - width + 1 possible places: 0 bits where R is at most 1, otherwise min(6, ceil(log2 R)). Where R is 0 or less (no room for a copy of the band's width below the start), the layer's reader, like the script, takes the vector as 0 and copies from line 0; the 32 kbit/s mode's readers refuse it ([What Encspect refuses](#the-32-kbits-mode)). With R up to 64 a vector of R or more seems to make Microsoft's decoder refuse the stream (seen in one crafted file).
 8. **Copy with noise:** a noise vector, 6 bits, and a noise level as a difference from the band's own level (level + 2d - 1), which is no reference for the next band.
 
 **The lines of a band.**
@@ -581,10 +581,11 @@ After the last frame the time signals of steps 3 and 5 count as 0 from the end o
 - other constant bits or a start line of 240 or more in the superframe header;
 - a parameter update bit in the coding-domain extension or the upper band, and a first-level bit of 0;
 - in the stereo part: a first bit of 1 and no tile with parameters, parameters in another tile than the middle one or in more than one, a prediction from a set where there is none;
-- in the coding-domain extension: pairs of bands, a start at or past the end, a level more than 1,000 from 0, a copy's vector of R or more where R is at most 64;
+- in the coding-domain extension: pairs of bands, a start at or past the end, a level more than 1,000 from 0, a copy's vector of R or more where R is at most 64 (with R of 0 or less the vector takes no bits and counts as 0, so it is refused too: there is nothing below the start to copy, and no encode shows what Microsoft's decoder does; the layer's reader accepts it, as its script does);
 - in the upper band: no tile covered, the `110` form in a region of fewer than 8 or more than 10 tiles, a start line outside 0 to 239, more than one set of vectors (which crafted streams confirm; no encode has it, a single flipped bit often gives it, 24 of 750 tried, 17 of them with no other sign, and the format has no checksum, so reading on could decode garbage), a copy's vector of R or more where R is at most 64;
 - a second channel that sends coefficients, or a subframe whose channel transform is not the pair's in every band;
-- a header that ends inside a part, or has bits left after a part other than the upper band. Bits after the upper band are ignored, as Microsoft's decoder ignores them (the statistics count the frames, with an info finding `wma.extended-bits-after-upper`).
+- a coding-domain extension in a subframe in which no channel sends coefficients (the script would add its bands from line 0; no encode has it);
+- a header that ends inside a part, or has a bit of 1 left after a part other than the upper band (zero bits left there are accepted as padding, as the script accepts them). Bits after the upper band are ignored, as Microsoft's decoder ignores them (the statistics count the frames, with an info finding `wma.extended-bits-after-upper`).
 
 After a refusal the frame's output is withheld, with that of the frames beside it, which depend on its input, and that of the frames that follow up to the next superframe header (`decode.extended-header-not-decoded`). Nothing is guessed. The same holds up to the next superframe header after a lost or unreadable frame, without a finding of its own, and before the first one of a stream.
 
@@ -618,7 +619,7 @@ A superframe header states the start line anew, and no set is predicted from bef
 | R1 scorr | -120.2 | -120.4 | V6 vvoice3 | -90.8 | -120.7 |
 | R1 slevel | -100.7 | -120.7 | | | |
 
-The fixtures `external-windows-wma10pro-cbr-32k-*` are the first packets of three R1 encodes and of the drum encode (`vdrums`), and `derived-windows-wma10pro-32k-cut-end.asf` is the last cut after its second packet, where only the headers show the loss.
+The fixtures `external-windows-wma10pro-cbr-32k-*` are the first packets of three R1 encodes and of the drum encode (`vdrums`), and `derived-windows-wma10pro-32k-cut-end.asf` is the last cut after its second packet, where the headers and the frame its end leaves unfinished show the loss.
 
 ## Not determined
 

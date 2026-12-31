@@ -26,7 +26,7 @@ internal static class StdReport
         }
 
         Add("Frame Length", NodeValue.Integer(p.FrameLength, "samples"), StdText.StatFrameLength);
-        Add("Samples", NodeValue.Integer(samples, "samples"), stream.IsRuleApplicable ? StdText.StatSamplesDecoder : StdText.StatSamples);
+        Add("Samples", NodeValue.Integer(samples, "samples"), stream.IsRuleApplicable ? StdText.StatSamplesDecoder : p.UsesBitReservoir && !stream.HasAnnouncedLast ? StdText.StatSamplesWithoutAnnouncedLast : StdText.StatSamples);
         if (stream.LostSamples > 0)
         {
             Add("Lost Samples", StreamInfo.LostSamplesValue(stream.LostSamples, CodedSamples(p, stream, samples), p.SampleRate), StreamInfo.LostSamplesDescription, topic: StreamInfo.LostSamplesTopic);

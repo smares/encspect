@@ -53,6 +53,67 @@ public class ProLowRateDamageTests
         Assert.Equal(0, (first + length) % Frame);
     }
 
+    // A frame cut at its packet's end, whose rest the next packet's count of 0 leaves out: the packets are all there, in order.
+    [Theory]
+    [InlineData("sangle")]
+    [InlineData("iclicks")]
+    public void WhatIsMeasuredAroundAFrameDroppedByACountOfZeroIsTheUndamagedDecode(string name)
+    {
+        WmaStream stream = WmaStream.LoadPro($"asf/external-windows-wma10pro-cbr-32k-{name}.wma");
+        // Packed anew with nothing dropped: without the start of a frame that ends the file, so it writes that far.
+        byte[] repacked = stream.WithFrameDroppedByACountOfZero(-1)!.ToAsf();
+        (Dictionary<long, (float L, float R)> whole, _) = Decode(repacked);
+        long samples = Samples(repacked);
+        int tried = 0;
+        for (int lost = 1; lost < 60; lost++)
+        {
+            if (stream.WithFrameDroppedByACountOfZero(lost) is not { } damaged)
+            {
+                continue;
+            }
+
+            tried++;
+            byte[] file = damaged.ToAsf();
+            Assert.Contains(Analyzer.CreateDefault().Analyze("damaged.wma", new MemoryStream(file)).Findings, f => f.Code == "wma.frame-dropped");
+            // The positions of the dropped frame are lost ones, so the stream is as long as before.
+            Assert.Equal(samples, Samples(file));
+            Check(whole, file, $"frame {lost} dropped");
+        }
+
+        Assert.True(tried > 2, $"{tried} frames cross a packet's end");
+    }
+
+    // A frame that begins right behind the end of the frame before and goes on past its packet: no frame of that packet is read, whose trailer bit would announce it (the crossing
+    // frame's decides nothing). A count of 0 in the next packet drops it, and it is counted and reported.
+    [Fact]
+    public void AFrameThatBeginsBehindTheCrossingFrameAndIsDroppedIsCountedAndReported()
+    {
+        WmaStream stream = WmaStream.LoadPro("asf/external-windows-wma10pro-cbr-32k-vdrums.wma");
+        WmaStream damaged = stream.WithFrameDroppedByACountOfZero(stream.FirstFrameBegunBehindTheCrossingOne())!;
+
+        Report report = Analyzer.CreateDefault().Analyze("damaged.wma", new MemoryStream(damaged.ToAsf()));
+
+        Assert.Contains(report.Findings, f => f.Code == "wma.frame-dropped");
+        Assert.Equal(2048, Assert.Single(report.Streams).LostSamples);
+        Assert.Equal(Samples(stream.WithFrameDroppedByACountOfZero(-1)!.ToAsf()), report.Streams[0].Samples);
+    }
+
+    // A packet whose checksum fails and of which nothing else gives a sign: the stream is packed with whole frames only, and the damage makes the packet's first length prefix 0,
+    // so that no frame of it is read, nothing is saved and the next packet's count is 0.
+    [Fact]
+    public void WhatIsMeasuredAfterAFailedPacketThatOnlyItsChecksumShowsIsTheUndamagedDecode()
+    {
+        WmaStream stream = WmaStream.LoadPro("asf/external-windows-wma10pro-cbr-32k-mbands.wma").InWholeFrames();
+        int width = 31 - int.LeadingZeroCount(stream.Format.BlockAlign) + 4;
+        long[] prefix = [.. Enumerable.Range(6 + width, width).Where(b => WmaStream.GetBits(stream.Objects[1], b, 1) != 0).Select(b => (long)b)];
+
+        DamageOutcome outcome = new DamageBench("whole.wma", stream.ToAsf(), "wma-pro") { Bits = prefix }.Apply(new Damage(DamageKind.FailedPacket, 1, 0));
+
+        Assert.True(outcome.LargestInStep <= 4, $"off by {outcome.LargestInStep} LSB");
+    }
+
+    private static long Samples(byte[] file) => Assert.Single(Analyzer.CreateDefault().Analyze("whole.wma", new MemoryStream(file)).Streams).Samples;
+
     private static void Check(Dictionary<long, (float L, float R)> whole, byte[] data, string what)
     {
         (Dictionary<long, (float L, float R)> written, List<(long First, long Length)> held) = Decode(data);

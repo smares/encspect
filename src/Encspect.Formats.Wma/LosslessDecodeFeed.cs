@@ -16,6 +16,9 @@ internal sealed class LosslessDecodeFeed : IFrameFeed
     private readonly LosslessRecordWriter _writer = new();
     private long _next;
 
+    // Where the samples of the last frame end, or null where a lost frame follows it: the positions the frame's end trim leaves are Trimmed Samples, not lost ones.
+    private long? _end;
+
     public LosslessDecodeFeed(AnalysisContext context, Node stream, LosslessParameters parameters)
     {
         _parameters = parameters;
@@ -55,6 +58,7 @@ internal sealed class LosslessDecodeFeed : IFrameFeed
     public void Frame(byte[] data, int startBit, int bitCount, long fileStart, in FrameOutcome result, bool failsChecksum)
     {
         long first = _next++ * _parameters.FrameLength;
+        _end = first + Math.Max(0, _parameters.FrameLength - result.TrimEnd);
         bool follows = _isGap;
         // After a gap or a counted loss the decoder waits for a seekable subframe anyway.
         bool isInDoubt = _isUnread && !follows && !_hasLost;
@@ -91,6 +95,7 @@ internal sealed class LosslessDecodeFeed : IFrameFeed
         if (count > 0)
         {
             _hasLost = true;
+            _end = null;
             _latch.Loss();
         }
 
@@ -104,5 +109,13 @@ internal sealed class LosslessDecodeFeed : IFrameFeed
         }
     }
 
-    public StreamVerification Finish() => _session.Finish([]);
+    public StreamVerification Finish()
+    {
+        if (_end is { } end)
+        {
+            _session.Trim(0, end);
+        }
+
+        return _session.Finish([]);
+    }
 }

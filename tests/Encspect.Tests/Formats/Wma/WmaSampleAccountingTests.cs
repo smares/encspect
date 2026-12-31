@@ -48,6 +48,25 @@ public class WmaSampleAccountingTests
     }
 
     // A Professional stream whose last media object holds no frame: the lost frame lies after the last valid one, and the output ends after it.
+    // With the bit reservoir the decoder writes two frames fewer than the stream codes; where the frame the last superframe announces is not whole (the file is cut, or the
+    // superframe is rejected), no frame stands for it among the two.
+    [Theory]
+    [InlineData(3, true, 64_768L)]
+    [InlineData(11, false, 63_488L)]
+    public void AStandardStreamWithoutAWholeAnnouncedLastFrameAddsUp(int dropped, bool isCut, long expected)
+    {
+        byte[] file = File.ReadAllBytes(Path.Combine(Fixtures.FixtureDirectory, "asf", "external-windows-wma92-cbr-mono-22k-16-av-tones.wma"));
+        const int Packet = 682;
+        int data = file.AsSpan().IndexOf(DataObject) + 50;
+        int end = isCut ? file.Length - Packet : file.Length;
+        byte[] damaged = [.. file.AsSpan(0, data + (dropped * Packet)), .. file.AsSpan(data + ((dropped + 1) * Packet), end - data - ((dropped + 1) * Packet))];
+
+        var (samples, written, withheld, lost, _) = Account(damaged);
+
+        Assert.Equal(expected, samples);
+        Assert.Equal(samples, written + withheld + lost);
+    }
+
     [Fact]
     public void AProfessionalStreamThatEndsInALostFrameCountsItInTheSamplesAndTheLostSamples()
     {
@@ -100,6 +119,16 @@ public class WmaSampleAccountingTests
 
     // A Lossless stream damaged at its start: the frames after the loss are withheld until a seekable subframe, and the sum holds.
     // No committed fixture withholds a Lossless stream whole, so the declared-before-withheld order of LosslessFrameDecoder has no test of its own: this stream keeps measured blocks.
+    // The last frame writes its samples less its end trim; the positions left are trimmed, not lost.
+    [Fact]
+    public void ALosslessStreamsEndTrimIsNotCountedAsLost()
+    {
+        var (samples, written, withheld, lost, measured) = Account(File.ReadAllBytes(Path.Combine(Fixtures.FixtureDirectory, "asf", "external-windows-wma92lossless-stereo-44k-16-complexity100.wma")));
+
+        Assert.Equal((0L, 0L), (lost, measured));
+        Assert.Equal(samples, written + withheld);
+    }
+
     [Fact]
     public void ALosslessStreamDamagedAtItsStartAddsUp()
     {

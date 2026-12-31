@@ -36,6 +36,7 @@ public class WmaFindingTests
         ["wma.format-unsupported"] = () => Header(new WmaLosslessParser(), Lossless, 0x0163, s => BinaryPrimitives.WriteUInt16LittleEndian(s.Data, 12)),
         ["wma.extended-bits-after-upper"] = () => FromStream(WmaStream.LoadPro("asf/external-windows-wma10pro-cbr-32k-mbands.wma"), s => s.Objects[0][379] ^= 0x80, new WmaProParser()),
         ["wma.frame-boundary"] = () => FromStream(WmaStream.LoadLossless(), s => WmaStream.SetBits(s.Objects[1], 6, 17, 4036), new WmaLosslessParser()),
+        ["wma.frame-dropped"] = () => FromStream(WmaStream.LoadPro(), s => s.Objects = Enumerable.Range(1, 20).Select(s.WithFrameDroppedByACountOfZero).First(x => x is not null)!.Objects, new WmaProParser()),
         ["wma.frame-invalid"] = () => FromStream(WmaStream.LoadPro(), s => WmaStream.SetBits(s.Objects[0], 22, 16, WmaStream.GetBits(s.Objects[0], 22, 16) + 1), new WmaProParser()),
         ["wma.lossless-subframe-not-read"] = () => FromStream(WmaStream.LoadPro("asf/external-windows-wma10pro-cbr-stereo-48k-256-lossless-subframe.wma"), s => s.Data[0] = 24, new WmaProParser()),
         ["wma.frame-unfinished"] = () => FromStream(WmaStream.LoadPro(), s => s.Objects.RemoveAt(s.Objects.Count - 1), new WmaProParser()),
