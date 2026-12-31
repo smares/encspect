@@ -17,7 +17,7 @@ public class Mp3ProFaultSequenceTests(ITestOutputHelper output)
     private const int Committed = 300;
 
     // In 16-bit steps. Past a correct span the two decodes nearly always differ by less than 1 (round-off), and most outputs that still depend on a fault by 16 and more. The
-    // committed sequences keep the bound; more of them (MP3PRO_FAULT_SEQUENCES) still hold the known differences of docs/plan.md.
+    // committed sequences keep the bound; MP3PRO_FAULT_SEQUENCES runs more of them.
     private const double Bound = DamageRule.MaximumLsb;
 
     private enum Fault { Lost, ElementChecksum, CoreChecksum, LevelOutOfRange }

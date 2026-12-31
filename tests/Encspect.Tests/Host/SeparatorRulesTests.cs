@@ -4,7 +4,7 @@ using Encspect.Core;
 
 namespace Encspect.Tests.Host;
 
-// The plan's "Thousands separators in text for people": a number from 1,000 on has a comma in every finding, reason, name and value. Checked over every
+// The rule of docs/development.md on thousands separators: a number from 1,000 on has a comma in every finding, reason, name and value. Checked over every
 // golden (report, decode and measure) here, and over the rendered text report of every fixture, typed values included, by CrossFormatNamingTests
 // (ProblemsInTextReport), and the typed values of every tag (ProblemsInTags). JSON's own numbers, offsets in hexadecimal and the contents a tag holds
 // (its text values, and the numbers listed in TagContents) are not text here; in a golden a tag's numbers are JSON's own, so it is skipped whole. what else stays plain is taken out below by
