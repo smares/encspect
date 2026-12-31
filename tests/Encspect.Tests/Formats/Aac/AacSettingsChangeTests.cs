@@ -112,6 +112,38 @@ public class AacSettingsChangeTests
         Assert.Equal(isWaiting, ahead.IsWaiting);
     }
 
+    // A header that a stream states once is not waited for, while the other one, which recurs, is. Neither encoder writes such a stream; it is put together from its units: Nero's
+    // unit 0 states both headers and units 11 to 19 SBR's alone, FDK AAC's unit 0 both and units 1 to 8 parametric stereo's alone.
+    [Theory]
+    [InlineData("sample-kit/external-neroaacenc-1002-hev2-cbr32.m4a", 11, 9)]
+    [InlineData("fdkaac-he-v2.m4a", 1, 8)]
+    public void AFailedUnitDoesNotWaitForAHeaderThatIsStatedOnce(string name, int first, int count)
+    {
+        (byte[] entry, List<byte[]> source) = DecoderWorkTests.AacCases.Mp4Units(Read(name));
+        List<byte[]> units = [source[0], .. Enumerable.Repeat(source.Skip(first).Take(count), 80).SelectMany(x => x)];
+        var bench = new DamageBench("joined.m4a", LdMpsWithheldTests.MovieOf(entry, units, 2048), "aac") { Bits = [5] };
+
+        DamageOutcome outcome = bench.Apply(new Damage(DamageKind.FailedPacket, 100, 1));
+
+        Assert.InRange(outcome.LeftOut, 2048, 16 * 2048);
+        Assert.InRange(outcome.LargestInStep, 0, DamageRule.MaximumLsb);
+    }
+
+    // A wait ends after as many units as it holds, also where no header came: what the failed unit hid is measured then (docs/design/damaged-units.md, the exception). Units 9 to 16
+    // state no header, so the change of unit 8's is never restated.
+    [Fact]
+    public void AFailedUnitsWaitEndsWithTheUnitsItHolds()
+    {
+        (byte[] entry, List<byte[]> source) = DecoderWorkTests.AacCases.Mp4Units(Read("windows-hev2-m4a-cbr-st44.m4a"));
+        List<byte[]> units = [.. source.Take(9), .. Enumerable.Repeat(source.Skip(9).Take(8), 70).SelectMany(x => x), .. source.Skip(17).Take(15)];
+        var bench = new DamageBench("joined.m4a", LdMpsWithheldTests.MovieOf(entry, units, 2048), "aac") { Bits = [5] };
+
+        DamageOutcome outcome = bench.Apply(new Damage(DamageKind.FailedPacket, 8, 1));
+
+        Assert.InRange(outcome.LeftOut, SettingsAhead.MaxUnits * 2048, (SettingsAhead.MaxUnits + 4) * 2048);
+        Assert.InRange(outcome.LargestInStep, 1000, double.MaxValue);
+    }
+
     // The second encode states its configuration once, in the lost unit: only that the units after it do not read shows the change.
     [Fact]
     public void AfterALostConfigurationThatIsNotStatedAgainUnitsThatDoNotReadLeaveTheRestOut()
