@@ -23,7 +23,7 @@
 
 - The core's bit-exact integers, for channels whose residual flag is 0.
 - The reversal of an embedded downmix (8.6.2, C.9, D.11).
-- All three real files need step 2: they have residual flag 0 on every channel, except the rear pair of the 7.1 file, and two of them embed a downmix.
+- All three real files need step 2. They have residual flag 0 on every channel, except the rear pair of the 7.1 file, and two of them embed a downmix.
 
 ### Not in either step
 
@@ -184,7 +184,7 @@ The result is the plane of the set: integers at the source resolution. This is [
 5. a replacement set;
 6. sets of different sampling frequency, resolution or storage width;
 7. mapping coefficients, or a set that is no loudspeaker feed, except a single set of two channels without coefficients;
-8. more than three sets, or more than eight channels in a set or in the frame;
+8. more than three sets or more than eight channels in a set, which FFmpeg refuses, or more than eight channels in the frame, which no run has checked;
 9. a decoding delay above 0, or a frame that does not start in its unit;
 10. storage above 24 bits: no run has checked it.
 
@@ -217,7 +217,7 @@ The unit is the frame. Nothing crosses frames, so no span after a damaged frame 
 
 - **Header, sub-header or index fails its CRC, or a header field is invalid:** the frame is unreadable (Table 8-10: go on to the next frame). Its samples are lost.
 - **A band CRC fails and the segments read to their end:** the frame is decoded and written with `FailsChecksum`; the measurements withhold it as "checksum failed", as [damaged-units.md](damaged-units.md) has it.
-- **A segment is invalid or its byte count does not fit:** the frame is unreadable, whether or not a CRC fails too. Table 8-10 would skip to the next segment. FFmpeg writes the frame: it sets the segment's residuals to 0 and predicts through it, so with prediction the rest of the frame is wrong too, seen in all four damaged streams with a predictor ([question 1](#open-questions-for-the-lead)).
+- **A segment is invalid or its byte count does not fit:** the frame is unreadable, whether or not a CRC fails too. Table 8-10 would skip to the next segment. FFmpeg writes the frame: it sets the segment's residuals to 0 and predicts through it. In all four damaged streams with a predictor, the later segments of the frame differed from the source, too; in the two without one they were right ([question 1](#open-questions-for-the-lead)).
 - **A frame cut by the end of the data:** unreadable, counted in the samples ([samples-definition.md](samples-definition.md)).
 - **A frame whose sample count is not the one the unit declares:** unreadable, so positions stay right.
 - **A packet that fails its container's check:** `FailsChecksum`, as for the core.
@@ -243,7 +243,7 @@ They go into the DTS table of [coding-graphs.md](coding-graphs.md#the-survey) as
 | --- | --- | --- | --- |
 | "Highest Predictor Order" | adaptive orders of the frame's channels (0 to 15) | highest and average | numeric per frame, concept Prediction, as FLAC, ALAC, TAK and TrueHD |
 | "Predictor Types" | per channel: "None", "Fixed Predictor", "Adaptive Predictor" | channels | shares per frame |
-| "Fixed Predictor Orders" | orders 1 to 3, as FLAC's | channels | none: one channel frame in thousands uses them in the real files |
+| "Fixed Predictor Orders" | orders 1 to 3, as FLAC's | channels | none: 2 of the 34,168 channel frames of the real files use them |
 | "Residual Coding" | per channel and segment: "Rice", "Hybrid Rice", "Linear" | channel segments | shares per frame |
 | "Pairwise Decorrelation" | pairs with a coefficient other than 0 | pairs, of all pairs | share per frame, in percent |
 | "Segments per Frame" | common header | values with counts | only where it varies, as FLAC's "Block Size" |
@@ -324,7 +324,7 @@ Then step 2, if its experiments find an arithmetic that reproduces FFmpeg to the
 4. **Bit width adjustment and the word "lossless".** (a) keep `IsLossless` true and show the figure; (b) call such a stream not lossless. **Recommendation: (a).** The coding is lossless for the bits it holds, and what authoring removed is a figure, not a verdict.
 5. **The unconfirmed range of the band CRC.** (a) compare and count failures; (b) compare, but report "not compared" until a real file confirms the range. **Recommendation: (a) for the most significant part**, whose range the text leaves little doubt about, **and (b) for the least significant part**, which could be checked from its own start or together with the part before it. A wrong range would otherwise withhold sound audio of a whole file.
    - With (b), a stream with least significant parts stays "unknown", never "yes".
-6. **The walk over streams with a core.** (a) in every analysis; (b) only where the stream is decoded. **Recommendation: (a)**, the rule of every other format, unless pull request 1 measures a slowdown that matters; the frames' bytes are then read twice as often as now at most.
+6. **The walk over streams with a core.** (a) in every analysis; (b) only where the stream is decoded. **Recommendation: (a)**, the rule of every other format, unless pull request 1 measures a slowdown that matters: whole frames are then read where only their headers are now.
 7. **Frames spread over several units.** (a) leave to a later item with a real file as its trigger; (b) build it in step 1. **Recommendation: (a).** None of the real files has one, and the parser's present reading (a missing sync word) needs a design of its own. A Blu-ray stream with smoothing would be such a file.
 
 ## Not verified
@@ -332,6 +332,6 @@ Then step 2, if its experiments find an arithmetic that reproduces FFmpeg to the
 - The byte range of the band CRC-16 (question 5).
 - Whether residual flags count original or coded channels where they differ inside a set. Table 8-4's position before the order suggests original. No real set mixes them. Step 1 needs all flags 1, so only step 2 depends on it.
 - Reused parameters in a real encoder's stream: FFmpeg's reading is the only witness.
-- Storage of more than 24 bits, segments of fewer than 64 samples, and frames of more than 4,096 samples.
+- Storage of more than 24 bits, more than eight channels in a frame, segments of fewer than 64 samples, and frames of more than 4,096 samples.
 - FFmpeg's results on invalid values beyond the runs above.
 - FFmpeg versions other than 6.1.1 for rounds one, three and four and for the derived real files.
