@@ -575,13 +575,13 @@ Written before the decision to decode. "Now" and "today" in it mean 2026-12-24, 
 
 ### Confirmed by encodes
 
-Three one-second encodes of the project's own signals with the tools 1.5.0, made on 2026-12-24 (`tests/fixtures/mpeg-audio/mp3hd`) showed:
+Three one-second encodes of the project's own signals with the tools 1.5.0, made on 2026-12-24 (`tests/fixtures/mpeg-audio/mp3hd`), showed:
 
 - The tool's decoder returns the input bit for bit (the two files checked).
 - The ID3v2.4 tag before the MP3 frames holds one frame `XHD3`, the last frame of the tag, followed by 3 bytes of padding.
 - The frame's flags are 0x1000 (read only) without other frames and 0x2000 (discard when the file is altered) with a title and artist.
 - The MP3 stream starts with a Xing header frame and carries an Original File Length block with a delay of 1,201 samples; with a title the tool also writes TENC and an ID3v1 tag.
-- The study probed nothing beyond these ordinary encodes and did not look inside the frame. **Since then** the frame's content was read with the clean-room description ([Basis](#basis)).
+- Nothing beyond these ordinary encodes was probed at that time, and nobody had looked inside the frame. **Since then** the frame's content was read with the clean-room description ([Basis](#basis)).
 
 ### Public sources
 
@@ -635,7 +635,7 @@ The claim is in [a blog post of 2009-03-25](https://daniel.haxx.se/blog/?p=635),
 - **What the study left open:** whether the residual is coded with SLS's bit-plane codes (BPGC, CBAC, LEMC) adapted to 576 lines. **Since then:** it is not; the code is an adaptive Golomb code.
 - **Conclusion:** 14496-3 cannot serve as the specification of a decoder. Encspect should not call the data SLS.
 
-### What the study could verify
+### What the study did not verify
 
 **Not verified by the study:** every property of the lossless data, since it read documents only. That the tool's round trip is bit-exact and that the frame is `XHD3` were confirmed by the encodes made later ([Confirmed by encodes](#confirmed-by-encodes)).
 
